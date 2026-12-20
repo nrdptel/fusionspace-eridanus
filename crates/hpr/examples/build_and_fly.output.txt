@@ -9,7 +9,7 @@ stability margin (calibers)         1.92      2.99
 
 From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:
 Rail exit:  21.7 m/s
-warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 Apogee:     1106.6 m above the pad, at 13.69 s, 282 m west of it
 Top speed:  186 m/s (Mach 0.56)
 Landing:    877 m east of the pad, at 4.6 m/s, at 246.3 s

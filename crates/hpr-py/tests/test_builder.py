@@ -272,7 +272,8 @@ def test_a_subsonic_flight_meets_no_shape_drag_issue():
 
 def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     """The synthetic two-stage rocket, past Mach 1: its tangent-ogive nose meets #67 and #222,
-    and its conical interstage, a shoulder, #67; its two fin sets meet #858 and #69, at any speed;
+    and its conical interstage, a shoulder, #67; its two fin sets meet #70 past Mach 1, and #858
+    and #69 at any speed;
     its nose meets #706 too; base drag (#68), the whole drag faster than sound (#1513), friction
     (#18) and the base rule (#913) need no part, nor its motors' curves flown as measured at every
     air pressure (#1264). Its booster's fins fly behind its sustainer's
@@ -294,12 +295,13 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     flight = hpr.Flight(rocket, hpr.Environment(32.99, -106.97, 1400.0), 1.5)
     warnings = flight.issue_warnings
     assert [warning["issue"] for warning in warnings] == [
-        67, 68, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 2139,
-        219, 1777, 2134, 106, 2137, 1521, 1019,
+        67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
+        2139, 219, 1777, 2134, 106, 2137, 1521, 1019,
     ]
     assert [warning["parts"] for warning in warnings] == [
         ["nose", "interstage"],
         [],
+        ["sustainer-fins", "booster-fins"],
         ["nose"],
         ["sustainer-fins", "booster-fins"],
         ["sustainer-fins", "booster-fins"],
@@ -331,7 +333,7 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
             "issue", "kind", "url", "max_mach", "time_s", "parts", "message"
         }
     assert [warning["kind"] for warning in warnings] == (
-        ["drag"] * 9 + ["flight"] + ["stability"] * 7
+        ["drag"] * 10 + ["flight"] + ["stability"] * 7
         + ["flight", "stability", "flight", "flight", "flight", "flight", "flight"]
     )
     # Flown on a drag table of its own, the flight's drag isn't hpr's, so it meets none of the
