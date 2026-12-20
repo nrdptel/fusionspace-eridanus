@@ -235,7 +235,7 @@
         "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
       ],
       "reader_warnings": [
-        "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: AeroTech I284W: its curve file 5f4294d20002e9000000003b gives the case as 297 mm long, and HPR Sim's motor catalog as 298 mm. HPR Sim flies 298 mm, with the case's aft end at the nozzle. If 297 mm is right, the motor's mass sits 0.5 mm farther aft than flown, and the stability margin reads high, the side that flatters. OpenRocket 24.12 places the mass elsewhere, so its margin differs too (issue #2067)",
+        "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: AeroTech I284W: its curve file 5f4294d20002e9000000003b gives the case as 297 mm long, and HPR Sim's motor catalog as 298 mm. HPR Sim flies 298 mm, with the case's aft end at the nozzle. If 297 mm is right, the motor's mass sits 0.5 mm farther aft than flown, and the stability margin reads high, the side that flatters. OpenRocket 24.12 places the mass elsewhere, so its margin differs too (issue #2067). Neither length need be the certified one: on 43 motors checked, the catalog's agreed with the certification figure on 27 and ThrustCurve.org's record on 34, and where the certified length is neither, the margin may read high or low (issue #2109)",
         "openrocket/rocket/stage[0]/bodytube[5]/innertube[3]: I284W's curve file 5f4294d20002e9000000003b is more than 1% from ThrustCurve.org's figures for it: total impulse -1.28%, average thrust +7.89%"
       ],
       "predicted_apogee_m": 706.0050369857114,
