@@ -31,6 +31,7 @@ use sha2::{Digest, Sha256};
 
 const RECORD: &str = "docs/research/flattering-side-sort.toml";
 const NOTE: &str = "docs/research/flattering-side-sort.md";
+const SINCE_NOTE: &str = "docs/research/flattering-side-sort-since.md";
 const ADR: &str =
     "docs/decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md";
 const ISSUES_RS: &str = "crates/hpr-sim/src/issues.rs";
@@ -358,11 +359,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 77] = [
         "crates/hpr-sim/src/issues.rs",
         "#1827), and faster than sound (+26% to +54% at 16°). So {low}\",",
     ),
-    (
-        1828,
-        "crates/hpr-sim/src/issues.rs",
-        "(#1828). So {low}\"",
-    ),
+    (1828, "crates/hpr-sim/src/issues.rs", "(#1828). So {low}\""),
     (
         618,
         "crates/hpr-sim/src/issues.rs",
@@ -1437,7 +1434,10 @@ fn since_sample(record: &Record) -> Vec<u32> {
         .filter(|r| r.since == Some(true) && !closed.contains(&r.number))
         .map(|r| {
             let digest = Sha256::digest(format!("ADR-412:{}", r.number).as_bytes());
-            (digest.iter().map(|b| format!("{b:02x}")).collect(), r.number)
+            (
+                digest.iter().map(|b| format!("{b:02x}")).collect(),
+                r.number,
+            )
         })
         .collect();
     digests.sort();
@@ -1474,7 +1474,10 @@ fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
     }
     for closed in &record.since.closed {
         let n = closed.number;
-        assert!(wanted.contains(&n), "closed #{n} is not of the issues since");
+        assert!(
+            wanted.contains(&n),
+            "closed #{n} is not of the issues since"
+        );
         assert!(
             !closed.by.trim().is_empty(),
             "closed #{n} names no pull request or reason"
@@ -1498,7 +1501,12 @@ fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
         "the rows marked since are the issues M10.2b8 adds, but those a merged fix closed"
     );
     for row in record.issue.iter().filter(|r| r.since.is_some()) {
-        assert_eq!(row.since, Some(true), "#{}: since is true or absent", row.number);
+        assert_eq!(
+            row.since,
+            Some(true),
+            "#{}: since is true or absent",
+            row.number
+        );
     }
 }
 
@@ -1509,7 +1517,10 @@ fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
 fn the_audits_ten_are_adr_451s_rule_and_no_disagreement_left_the_cautious_sort() {
     let record = full_record();
     let sample = since_sample(&record);
-    assert_eq!(record.since.audit.sample, sample, "the audit's 10 are the rule's");
+    assert_eq!(
+        record.since.audit.sample, sample,
+        "the audit's 10 are the rule's"
+    );
     let mut disagreements = Vec::new();
     for row in record.issue.iter().filter(|r| r.since == Some(true)) {
         let n = row.number;
@@ -1540,5 +1551,85 @@ fn the_audits_ten_are_adr_451s_rule_and_no_disagreement_left_the_cautious_sort()
     assert!(
         disagreements.len() <= 1,
         "more than 1 disagreement, sort again: {disagreements:?}"
+    );
+}
+
+/// The note on the issues since (ADR-451): its table, its two lists and its audit's 10 are the
+/// record's rows marked `since`.
+#[test]
+fn the_note_on_the_issues_since_is_the_records() {
+    let record = full_record();
+    let rows: Vec<&Row> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true))
+        .collect();
+    let part = read(SINCE_NOTE);
+    let mut wanted = vec![
+        "| sort | issues | warned by name | not warned |".to_owned(),
+        "|---|---|---|---|".to_owned(),
+    ];
+    let (mut warned_all, mut unwarned_all) = (0, 0);
+    for (sort, label) in SORTS.iter().zip(LABELS) {
+        let of: Vec<&&Row> = rows.iter().filter(|r| r.sort == *sort).collect();
+        if needs_warning(sort) {
+            let warned = of.iter().filter(|r| r.warned == Some(true)).count();
+            let unwarned = of.len() - warned;
+            warned_all += warned;
+            unwarned_all += unwarned;
+            wanted.push(format!(
+                "| {label} | {} | {warned} | {unwarned} |",
+                of.len()
+            ));
+        } else {
+            wanted.push(format!(
+                "| {label} | {} | not needed | not needed |",
+                of.len()
+            ));
+        }
+    }
+    wanted.push(format!(
+        "| all | {} | {warned_all} | {unwarned_all} |",
+        rows.len()
+    ));
+    assert!(
+        part.contains(&wanted.join("\n")),
+        "{SINCE_NOTE}: its table isn't the record's:\n{}",
+        wanted.join("\n")
+    );
+    let flat_part = flat(&part);
+    let listed = |label: &str, end: &str| -> BTreeSet<u32> {
+        let text = between(&flat_part, label, end, SINCE_NOTE);
+        numbers(text, label).into_iter().collect()
+    };
+    let by = |warned: bool| -> BTreeSet<u32> {
+        rows.iter()
+            .filter(|r| r.warned == Some(warned))
+            .map(|r| r.number)
+            .collect()
+    };
+    assert_eq!(
+        listed(
+            &format!("**Warned by name ({warned_all}):**"),
+            "**Not warned"
+        ),
+        by(true),
+        "{SINCE_NOTE}: its warned list"
+    );
+    assert_eq!(
+        listed(
+            &format!("**Not warned ({unwarned_all}):**"),
+            "## The blind audit"
+        ),
+        by(false),
+        "{SINCE_NOTE}: its not-warned list"
+    );
+    let sample: Vec<u32> = numbers(
+        between(&flat_part, "They are", ". It agreed", SINCE_NOTE),
+        "its 10",
+    );
+    assert_eq!(
+        sample, record.since.audit.sample,
+        "{SINCE_NOTE}: its list of the 10"
     );
 }

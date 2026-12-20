@@ -13,7 +13,7 @@ issue they warn of.
 How far to trust it: each sort rests on what the issue and its comments show, not on a new measurement. A validation
 audit sorted 30 of them again from the issues alone and agreed on 29 about whether a warning is needed (§5); a physics
 review and a validation audit of the record moved 11 more (§2). A sort moves when an issue's evidence does;
-[M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
+[M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way, in [its own note](flattering-side-sort-since.md).
 
 **In short.**
 - **282 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
@@ -137,16 +137,14 @@ names it, and M10.2b3 decides whether that warning can name them too.
 
 ## 4. The warnings that name a closed issue
 
-Three of the issues `issues.rs` warns of, #1198, #1290 and #585, are closed, and #1788 and #1790 of those `known_air.rs` warns of. Each was closed by the pull request that added
-or sized its warning, not by a fix, and the error it warns of is unchanged:
+Three of the issues `issues.rs` warns of, #1198, #1290 and #585, are closed, and #1788 and #1790 of those `known_air.rs` warns of. Each was closed by the pull request that added or sized its warning, not by a fix, and the error it warns of is unchanged:
 
 - **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
   of the tunnel's center of pressure at Mach 0.9 on NASA TN D-4013's two Arcas Robin models.
 - **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.11 to 0.92 calibers on the short model, and about 0.08 fitted over −3° to 4°.
 - **#1788** (the thermometer's 2 K and a logger that takes its pad as sea level), closed by #1804. It quotes no measured size.
 - **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
-- **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes
-  and sized the bias. #18's warning names it, and the default finish is unchanged.
+- **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes and sized the bias. #18's warning names it, and the default finish is unchanged.
 
 The five warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
 `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture,

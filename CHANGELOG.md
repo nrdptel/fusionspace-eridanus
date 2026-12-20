@@ -201,21 +201,21 @@ day's-air correction.
 | [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | log speed at apogee (smoother), deployment speed | speed at apogee reads low on average |
 | [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777) | stability margin | margin reads high |
 | [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | corrected top speed interval on a humid field | top speed reads low; truth above interval more than 1 in 20 |
-| [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805) | corrected apogee and descent rate (hpr analyze --temperature) | corrected heights read low on a humid field; a cold day missed |
+| [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805) | corrected apogee and descent rate (`hpr analyze --temperature`) | corrected heights read low on a humid field; a cold day missed |
 | [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807) | flutter speed and figure 3 ratio | flutter speed reads high |
 | [#1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812) | base drag, apogee, top speed (Mach 0.6 to 0.8) | drag reads high from about Mach 0.6 |
 | [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814) | Clopper-Pearson bounds on how often the apogee ranges hold the 60 logged flights | coverage intervals too narrow |
-| [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815) | burn-time scatter: hpr mc and validation apogee ranges, rail-exit speed, peak acceleration | burn-time spread too narrow |
+| [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815) | burn-time scatter: `hpr mc` and validation apogee ranges, rail-exit speed, peak acceleration | burn-time spread too narrow |
 | [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) | fin leading-edge drag past Mach 1, apogee, top speed, drift | drag reads high past Mach 1 |
 | [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827) | steep boattail transonic drag, apogee (Mach 0.8 to 1.0) | drag reads high, apogee low, unwarned by #72 |
 | [#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828) | nose pressure drag below Mach 0.8, apogee, top speed; warning text | drag reads high below the Mach 0.8 edge |
-| [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829) | top acceleration's bound (a load, hpr analyze) | bound too narrow for a part that reads low |
-| [#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830) | hpr sim's delay band and the deployment speed at its short end | band holds less than it claims, mostly early |
-| [#1871](https://github.com/nrdptel/fusionspace-eridanus/issues/1871) | the trust note's low-side figure under hpr sim and hpr mc | range too narrow: 'by at most 20%' where a public flight read 29% low |
+| [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829) | top acceleration's bound (a load, `hpr analyze`) | bound too narrow for a part that reads low |
+| [#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830) | `hpr sim`'s delay band and the deployment speed at its short end | band holds less than it claims, mostly early |
+| [#1871](https://github.com/nrdptel/fusionspace-eridanus/issues/1871) | the trust note's low-side figure under `hpr sim` and `hpr mc` | range too narrow: 'by at most 20%' where a public flight read 29% low |
 | [#1881](https://github.com/nrdptel/fusionspace-eridanus/issues/1881) | apogee from Python's Flight, MonteCarlo and FlightLog.fit | a hot day's apogee reads low |
 | [#1882](https://github.com/nrdptel/fusionspace-eridanus/issues/1882) | static stability margin in Python | margin reads high |
-| [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) | corrected apogee and descent rate intervals (hpr analyze --temperature) | corrected height reads low; truth above the interval more than 1 in 20 |
-| [#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977) | corrected top speed's interval on a humid field (hpr analyze --temperature) | truth above the interval more than 1 in 20 |
+| [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) | corrected apogee and descent rate intervals (`hpr analyze --temperature`) | corrected height reads low; truth above the interval more than 1 in 20 |
+| [#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977) | corrected top speed's interval on a humid field (`hpr analyze --temperature`) | truth above the interval more than 1 in 20 |
 | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | highest height after a late ignition on a flight begun in the air | a late climb left out: the top reads low |
 | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | supersonic center of pressure, stability margin | CP aft, margin reads high |
 | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | descent rate with a drogue beside an open main | descent rate reads low |
@@ -261,15 +261,15 @@ day's-air correction.
 | [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | corrected apogee and its interval (day's air) | flattering where the pad temperature comes from a distant station; reads high if a logger takes the pad as sea level |
 | [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811) | descent drift and time, fill speed, opening load (library Inflation::knacke callers) | drift short; descent and fill speed high |
 | [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) | a motor delay's firing time and deployment speed, and the optimum delay | charge fires late in the simulation: speed low where it fires near or before apogee, high well after; optimum delay short |
-| [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831) | printed impulse class (hpr motors list and show) against certification level | class low on 6 motors, high on 16 |
+| [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831) | printed impulse class (`hpr motors` list and show) against certification level | class low on 6 motors, high on 16 |
 | [#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870) | center of gravity, stability margin (part wedged in a nose or transition) | margin high where room widens aft, low where it narrows |
-| [#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942) | corrected apogee, top speed and descent rate (hpr analyze --temperature) | low below 45.5 deg latitude, high above |
+| [#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942) | corrected apogee, top speed and descent rate (`hpr analyze --temperature`) | low below 45.5 deg latitude, high above |
 | [#1984](https://github.com/nrdptel/fusionspace-eridanus/issues/1984) | fin-body junction drag and step drag where the warnings miss | junction drag low on fins thicker than about 7% of chord; a step's drag high where unwarned |
 | [#2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041) | deployment, delay-line and top speeds; analyze and compare speeds | rounding to nearest flatters values just short of a digit |
 | [#2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045) | stability margin from the motor overhang as the docs define it | margin low for most reloadables, high with the 01750 nozzle |
 | [#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059) | apogee predicted from the boost cut | 12% low to 14% high |
 | [#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114) | rail-exit speed | an example prints a guideless rail-exit speed, high, with no warning; a guide with no copies reads it low |
-| [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | drift and landing spread (hpr mc), apogee | drift too near nominal; apogee high |
+| [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | drift and landing spread (`hpr mc`), apogee | drift too near nominal; apogee high |
 | [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136) | pitch damping near Mach 1 (Basic Finner) | high against DREV, low against DRDC |
 
 **The 59 whose sign isn't known,** since no reference sizes it yet. Each warns as if it flattered:
