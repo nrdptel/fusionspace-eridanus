@@ -1,0 +1,518 @@
+# The analyzer guide's comparison (M10.2b5, ADR-448, ADR-209 §8): what HPR Sim's analyzer and the
+# comparable flight-log tools each do, one capability a row. `cargo xtask guides` writes it into
+# docs/analyzer-compared.md. The evidence behind it is the analyzer's survey,
+# docs/research/analyzer-survey.md, and the flight-log tools table,
+# docs/research/log-analyzer-tools-table.md; each cell here was checked again on the tool's own
+# pages on the date its tool gives.
+#
+# Each tool other than HPR Sim names the release whose documentation was read (or that it is a web
+# service with no version), when it came out, the date it was read and its pages. Each cell says
+# yes, partly or no: another tool's names the page that shows it, and a partly or a no says in a
+# note what that page shows instead; HPR Sim's yes names the page of this site that covers it, its
+# partly that page and the open milestone that brings the rest, its no the milestone. A no says
+# what the documentation shows, never that a tool can't; a yes says a tool can do a thing, never
+# how well.
+
+[[tool]]
+id = "hpr"
+name = "HPR Sim"
+
+[[tool]]
+id = "rocketpy"
+name = "RocketPy"
+release = "1.14.0"
+released = "2026-12-02"
+checked_on = "2026-12-19"
+note = "Its FlightComparator is the part that meets a log. Its documentation was searched for a fit of drag, wind or mass for the flight-log tools table of December 11, 2026. The pages below were read again on December 19, 2026"
+
+[[tool.source]]
+id = "comparator"
+title = "RocketPy's guide: Flight Comparator"
+url = "https://docs.rocketpy.org/en/latest/user/flight_comparator.html"
+
+[[tool.source]]
+id = "example-hedy"
+title = "RocketPy's examples: Hedy, TU Wien Space Team, 2025"
+url = "https://docs.rocketpy.org/en/latest/examples/hedy_flight_sim.html"
+
+[[tool.source]]
+id = "flight"
+title = "RocketPy's guide: Flight Class Usage"
+url = "https://docs.rocketpy.org/en/latest/user/flight.html"
+
+[[tool.source]]
+id = "pypi"
+title = "RocketPy on the Python Package Index"
+url = "https://pypi.org/project/rocketpy/"
+
+[[tool.source]]
+id = "home"
+title = "RocketPy's documentation: home"
+url = "https://docs.rocketpy.org/en/latest/index.html"
+
+[[tool]]
+id = "prfl"
+name = "Pocket Rocket Flight Lab"
+release = "version 1.0, build 354"
+released = "2026-12-06"
+checked_on = "2026-12-19"
+note = "It is GPL-3.0-or-later, so only its Markdown documents were read, never its code. They were unchanged on December 19, 2026 since its last commit of December 8, 2026"
+
+[[tool.source]]
+id = "readme"
+title = "Pocket Rocket Flight Lab's README"
+url = "https://github.com/dustintlee-blahblah/PocketRocketFlightLab/blob/main/README.md"
+
+[[tool.source]]
+id = "changelog"
+title = "Pocket Rocket Flight Lab's changelog"
+url = "https://github.com/dustintlee-blahblah/PocketRocketFlightLab/blob/main/CHANGELOG.md"
+
+[[tool]]
+id = "astraea"
+name = "Astraea"
+release = "2.0.0"
+released = "2026-12-15"
+checked_on = "2026-12-19"
+note = "Its changelog heads 2.0.0, while its newest tag is 1.0.0 of December 12, 2026; its README and changelog were read on its main branch"
+
+[[tool.source]]
+id = "readme"
+title = "Astraea's README"
+url = "https://github.com/akhan157/astraea/blob/main/README.md"
+
+[[tool.source]]
+id = "changelog"
+title = "Astraea's changelog"
+url = "https://github.com/akhan157/astraea/blob/main/CHANGELOG.md"
+
+[[tool]]
+id = "altimetercloud"
+name = "Altimeter Cloud"
+release = "web service, no version given"
+checked_on = "2026-12-19"
+note = "Its public pages were read; its upload box takes another make's log only after a sign-in and publishes each upload on a public flight page"
+
+[[tool.source]]
+id = "flight-1691"
+title = "Altimeter Cloud: flight 1691"
+url = "https://www.altimetercloud.com/flights/1691/"
+
+[[tool.source]]
+id = "upload"
+title = "Altimeter Cloud: flight log upload"
+url = "https://www.altimetercloud.com/upload/"
+
+[[tool.source]]
+id = "impulse"
+title = "Altimeter Cloud: calculating a flight's motor impulse from the flight data"
+url = "https://www.altimetercloud.com/rocketry-news/calculating-a-flights-motor-impulse-from-the-flight-data/"
+
+[[tool.source]]
+id = "flight-info-page"
+title = "Altimeter Cloud's Nano V1 manual: the flight info page"
+url = "https://www.altimetercloud.com/support/nano-v1/flight-info-page/"
+
+[[tool]]
+id = "flightlab"
+name = "FlightLab (Jolly Logic)"
+release = "1.2.454"
+released = "2026-12-18"
+checked_on = "2026-12-19"
+note = "The app itself needs a sign-in, so only its public pages were read"
+
+[[tool.source]]
+id = "changelog"
+title = "FlightLab's changelog"
+url = "https://flightlab.jollylogic.com/changelog.html"
+
+[[tool.source]]
+id = "faq"
+title = "FlightLab's FAQ"
+url = "https://flightlab.jollylogic.com/faq.html"
+
+[[tool.source]]
+id = "rockets"
+title = "FlightLab's flight modes: Rockets"
+url = "https://flightlab.jollylogic.com/modes/rockets.html"
+
+[[tool]]
+id = "featherweight"
+name = "Featherweight UI"
+release = "1.1.11"
+released = "2026-12-16"
+checked_on = "2026-12-19"
+note = "Its store listing and the Blue Raven page that lists the app's features were read; the app itself was not run"
+
+[[tool.source]]
+id = "app-store"
+title = "Featherweight UI on Apple's App Store"
+url = "https://apps.apple.com/us/app/featherweight-ui/id1641310058"
+
+[[tool.source]]
+id = "blue-raven"
+title = "Featherweight: Blue Raven altimeter, phone app features"
+url = "https://www.featherweightaltimeters.com/blue-raven-altimeter.html"
+
+[[capability]]
+id = "reads-many-makers"
+label = "Reads logs from more than one maker's altimeters"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/reading-a-flight-log.md"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "partly"
+source = "example-hedy"
+note = "it reads a CSV table through a column map the user writes, as this example does for a CATS Vega export. Its documents name no maker's layout read as it comes"
+
+[[capability.cell]]
+tool = "prfl"
+has = "yes"
+source = "readme"
+note = "it names Featherweight, Altus Metrum, Eggtimer, PerfectFlite, Missile Works, Jolly Logic and Apogee files"
+
+[[capability.cell]]
+tool = "astraea"
+has = "partly"
+source = "changelog"
+note = "it imports an altimeter or GPS log as a CSV or GPX file; its documents name no maker's layout"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "yes"
+source = "upload"
+note = "its upload box reads other makes' logs after a sign-in, from the nine file types it lists"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "yes"
+source = "changelog"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "app-store"
+note = "it connects Featherweight's own Bluetooth devices and names no other maker's log"
+
+[[capability]]
+id = "reading-bound"
+label = "States a bound on each reading it takes from a log"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/reading-a-flight-log.md"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "no"
+source = "comparator"
+note = "it reports the errors between data and a simulation, and no range on a measured reading"
+
+[[capability.cell]]
+tool = "prfl"
+has = "no"
+source = "changelog"
+note = "the ± it shows is on the predicted apogee; it documents no range on a reading from a log"
+
+[[capability.cell]]
+tool = "astraea"
+has = "no"
+source = "readme"
+note = "its 90% interval is on the predicted apogee; it documents no range on a reading from a log"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "partly"
+source = "flight-1691"
+note = "it gives a ± on the rail angle only; the apogee, speeds and descent rates carry none"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "no"
+source = "changelog"
+note = "it filters spikes and marks events, and documents no range on a reading"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "blue-raven"
+note = "its flight summary lists maxima and rates with no range"
+
+[[capability]]
+id = "beside-simulation"
+label = "Sets a log beside its simulation"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/comparing-a-flight.md"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "yes"
+source = "comparator"
+note = "with the mean and root-mean-square errors and four events"
+
+[[capability.cell]]
+tool = "prfl"
+has = "yes"
+source = "readme"
+note = "event by event, the design flown the same way"
+
+[[capability.cell]]
+tool = "astraea"
+has = "yes"
+source = "readme"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "no"
+source = "flight-1691"
+note = "its flight page sets no simulation of the design beside the log, only an apogee worked out with no drag"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "partly"
+source = "rockets"
+note = "this page says it checks flight data against OpenRocket or RockSim predictions; its changelog lists no import of a simulation"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "blue-raven"
+note = "its simulated flight tests the deployment settings before a flight and is not set beside a log"
+
+[[capability]]
+id = "fits-drag"
+label = "Fits drag to a log"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/fitting-a-flight.md#the-caveat"
+note = "its interval fails one of its synthetic tests, so the fitted drag can read high"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "no"
+source = "comparator"
+note = "its comparison reports differences and fits nothing"
+
+[[capability.cell]]
+tool = "prfl"
+has = "yes"
+source = "readme"
+note = "from the apogee, or from the coast an accelerometer logged"
+
+[[capability.cell]]
+tool = "astraea"
+has = "yes"
+source = "changelog"
+note = "a drag scale fitted to the coast"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "yes"
+source = "impulse"
+note = "a drag constant fitted to the coast"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "no"
+source = "changelog"
+note = "it lists no drag figure or fit"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "blue-raven"
+note = "its summary gives the largest drag deceleration in the coast as a reading, and fits nothing"
+
+[[capability]]
+id = "fits-with-intervals"
+label = "Fits drag and impulse to a log, with an interval on each"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/fitting-a-flight.md"
+note = "both intervals have a known limit. The drag's fails one of its synthetic tests, and the impulse's held fewer truths than it states on some designs, so either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "no"
+source = "comparator"
+note = "its comparison reports differences and fits nothing"
+
+[[capability.cell]]
+tool = "prfl"
+has = "no"
+source = "readme"
+note = "it calibrates drag only, with no interval on it"
+
+[[capability.cell]]
+tool = "astraea"
+has = "no"
+source = "changelog"
+note = "it fits a drag scale only, with no interval on it"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "no"
+source = "impulse"
+note = "it fits a drag constant and works out the motor's impulse, with no interval on either"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "no"
+source = "changelog"
+note = "it lists no fit"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "blue-raven"
+note = "it lists no fit"
+
+[[capability]]
+id = "offline-library"
+label = "Reads a log offline, from a command line or a library"
+
+[[capability.cell]]
+tool = "hpr"
+has = "yes"
+page = "docs/python.md"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "yes"
+source = "pypi"
+note = "a Python library"
+
+[[capability.cell]]
+tool = "prfl"
+has = "partly"
+source = "readme"
+note = "it reads a log offline in its app, on a phone or in a browser; it documents no command line or library for it"
+
+[[capability.cell]]
+tool = "astraea"
+has = "partly"
+source = "changelog"
+note = "it reads a log offline in its desktop app or its installed browser app; it documents no command line or library for it"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "no"
+source = "upload"
+note = "it is a web service; its upload takes another make's log only after a sign-in and publishes it"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "no"
+source = "faq"
+note = "it is a web application that needs a connection and a sign-in"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "partly"
+source = "app-store"
+note = "a phone app downloads its own devices' logs by Bluetooth; it documents no command line or library"
+
+[[capability]]
+id = "phone-summary"
+label = "Gives a flight's summary on a phone at the field"
+
+[[capability.cell]]
+tool = "hpr"
+has = "no"
+milestone = "M9.4"
+note = "it is a command line, a Python package and a Rust library"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "no"
+source = "home"
+note = "it is a Python library and documents no phone app"
+
+[[capability.cell]]
+tool = "prfl"
+has = "yes"
+source = "readme"
+note = "it runs on a phone with no connection, and an imported log opens beside its prediction"
+
+[[capability.cell]]
+tool = "astraea"
+has = "no"
+source = "changelog"
+note = "phones get a notice that it needs a desktop-size window"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "partly"
+source = "flight-info-page"
+note = "its own Nano altimeter writes a flight page that opens on a phone offline; another make's log is read on the website, which needs a connection"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "partly"
+source = "faq"
+note = "it works in a phone's browser but needs a connection; offline, only the AltimeterThree app shows that altimeter's own flights"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "yes"
+source = "blue-raven"
+note = "a summary downloaded and shown after the flight, for its own devices"
+
+[[capability]]
+id = "replay-3d"
+label = "Replays a flight in 3D"
+
+[[capability.cell]]
+tool = "hpr"
+has = "partly"
+page = "docs/format/ghost-files.md"
+milestone = "M9.2"
+note = "it writes a flight's path for another program to replay, and has no viewer of its own"
+
+[[capability.cell]]
+tool = "rocketpy"
+has = "no"
+source = "flight"
+note = "its 3D plot and animation draw a simulated flight, and its comparison draws paths in 2D"
+
+[[capability.cell]]
+tool = "prfl"
+has = "no"
+source = "changelog"
+note = "its 3D view flies the simulated path; it documents no 3D view of a logged flight"
+
+[[capability.cell]]
+tool = "astraea"
+has = "no"
+source = "changelog"
+note = "its 3D playback flies a simulated run; it documents none of a logged flight"
+
+[[capability.cell]]
+tool = "altimetercloud"
+has = "yes"
+source = "flight-1691"
+note = "its Animation tab plays the logged flight with its tilt, pitch, roll and yaw, given the altimeter's mounting, in a page that loads a 3D library"
+
+[[capability.cell]]
+tool = "flightlab"
+has = "no"
+source = "changelog"
+note = "its charts are flat; it lists no 3D view"
+
+[[capability.cell]]
+tool = "featherweight"
+has = "no"
+source = "blue-raven"
+note = "the app graphs the logged data; its rocket picture is of a simulated flight"

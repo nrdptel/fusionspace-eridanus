@@ -160,6 +160,11 @@ fn guides() -> Vec<Guide> {
             figures: Vec::new(),
         },
         Guide {
+            page: analyzer::COMPARED,
+            quotes: analyzer::compared_quotes(),
+            figures: Vec::new(),
+        },
+        Guide {
             page: "docs/drag-through-mach-1.md",
             quotes: drag::quotes(),
             figures: vec![(
@@ -855,8 +860,11 @@ fn without_comments(html: &str) -> Option<String> {
 /// integers are its form (an exponent, the 2 of ½, a count of terms), and each number with a
 /// decimal point in it is a quote, read as prose is ([`formula_quotes`]).
 fn prose(name: &str, page: &str) -> Read {
-    // The comparison table's markers count on its own page only (`features.rs`).
-    let tables_allowed = name == crate::features::PAGE;
+    // A comparison table's markers count on its own page only (`features.rs`).
+    let comparison =
+        (crate::features::COMPARISONS.iter()).find(|comparison| comparison.page == name);
+    let tables_allowed = comparison.is_some();
+    let region_start = comparison.map_or(crate::features::REGION_START, |c| c.region_start);
     let options = Options::ENABLE_TABLES
         | Options::ENABLE_FOOTNOTES
         | Options::ENABLE_STRIKETHROUGH
@@ -994,20 +1002,17 @@ fn prose(name: &str, page: &str) -> Read {
                 } else if lower.contains("features:")
                     && !(tables_allowed
                         && block_html
-                        && (trimmed == crate::features::REGION_START
-                            || trimmed == crate::features::REGION_END))
+                        && (trimmed == region_start || trimmed == crate::features::REGION_END))
                 {
                     markers.push((
                         at,
                         format!(
                             "a comparison table's marker must be a comment on its own, \
-                             `{}` or `{}`, and only on {}",
-                            crate::features::REGION_START,
+                             `{region_start}` or `{}`, and only on a comparison page",
                             crate::features::REGION_END,
-                            crate::features::PAGE
                         ),
                     ));
-                } else if trimmed == crate::features::REGION_START {
+                } else if trimmed == region_start {
                     if table.replace(at).is_some() {
                         markers.push((at, "a comparison table opens inside another".to_owned()));
                     }
@@ -1747,6 +1752,18 @@ mod tests {
         );
         assert!(
             problems.iter().any(|p| p.contains("`24.12`")),
+            "{problems:?}"
+        );
+        // Each comparison page takes its own marker only: the analyzer's passes on its page and
+        // fails on the simulator's.
+        let analyzer = page.replace(start, crate::features::ANALYZER.region_start);
+        assert_eq!(
+            page_problems(crate::features::ANALYZER.page, &analyzer, &[]),
+            Vec::<String>::new()
+        );
+        let problems = page_problems(name, &analyzer, &[]);
+        assert!(
+            problems.iter().any(|p| p.contains("only on")),
             "{problems:?}"
         );
         // A marker with text after it is no marker, so it can't hold a region open.

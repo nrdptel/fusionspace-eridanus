@@ -13,6 +13,7 @@ it. The guides check (`cargo xtask guides`) lets a number stand in a marked bloc
 
 import contextlib
 import io
+import math
 import os
 import platform
 import re
@@ -31,7 +32,7 @@ WRITE = os.environ.get("HPR_WRITE_DOCS") == "1"
 # where macOS printed 0.101. Their outputs are held exactly on the platform that writes them,
 # macOS on Apple silicon, and by their words on the others, as `cargo xtask cli` holds the same
 # pages' command-line examples.
-FITTED = {"docs/fitting-a-flight.md"}
+FITTED = {"docs/fitting-a-flight.md", "docs/analyzer-tour.md"}
 WRITING_PLATFORM = sys.platform == "darwin" and platform.machine() == "arm64"
 NUMBER = re.compile(r"(?:(?<=[ (])[-−])?[0-9]+(?:[.,][0-9]+)*")
 
@@ -43,6 +44,7 @@ def words(text):
     return re.sub(r" +", " ", NUMBER.sub("#", text))
 
 TOUR = "docs/simulator-tour.md"
+ANALYZER_TOUR = "docs/analyzer-tour.md"
 
 
 def unmarked_blocks(page):
@@ -115,6 +117,7 @@ def test_every_marked_example_prints_what_its_page_says(repo, monkeypatch):
     pages = sorted(path for path in (repo / "docs").rglob("*.md") if PYTHON_EXAMPLE in path.read_text(encoding="utf-8"))
     names = [path.relative_to(repo).as_posix() for path in pages]
     assert TOUR in names, "the tour's python"
+    assert ANALYZER_TOUR in names, "the analyzer tour's python"
     for name in names:
         pairs = marked_blocks(name, (repo / name).read_text(encoding="utf-8"))
         run_page(repo, monkeypatch, name, pairs)
@@ -157,6 +160,31 @@ def test_the_tours_python_flies_what_its_command_line_printed(repo, monkeypatch)
     warned = re.findall(r"^warning: (\w+), issue #(\d+):", printed, re.MULTILINE)
     assert warned == [(w["kind"], str(w["issue"])) for w in flight.issue_warnings]
     assert len(warned) > 0
+
+
+def test_the_analyzer_tours_python_reads_what_its_command_line_printed(repo, monkeypatch):
+    """The analyzer's tour says its Python reads the log `hpr analyze` read above it: the same
+    file, the same mapping, the same readings. This holds the apogee, its bound and the withheld
+    top speed to the command's regenerated block."""
+    page = (repo / ANALYZER_TOUR).read_text(encoding="utf-8")
+    namespace = run_page(repo, monkeypatch, ANALYZER_TOUR, marked_blocks(ANALYZER_TOUR, page))
+    readings = namespace["readings"]
+    printed = cli_block(
+        page,
+        "hpr analyze validation/fixtures/logs/compare/level-1-flown.csv "
+        "--mapping validation/fixtures/logs/compare/level-1.mapping.json",
+    )
+    apogee = summary_line(printed, "apogee")
+    assert apogee.split()[1] == f"{readings['apogee']['height_m']:.1f}"
+    # The command rounds a bound outward, to the tenth above, letting a part in 10⁹ go as
+    # `rounded_up` in `crates/hpr-cli/src/units.rs` does; the example rounds to the nearest tenth.
+    tenths = readings["apogee"]["bound_m"] * 10
+    assert f" within {math.ceil(tenths - abs(tenths) * 1e-9) / 10:.1f} m (" in apogee
+    assert readings["max_speed"]["status"] == "withheld"
+    assert summary_line(printed, "top speed").split()[2] == "withheld:"
+    fitted = namespace["fitted"]
+    assert [row["parameter"] for row in fitted["parameters"]][0] == "drag_scale"
+    assert fitted["converged"]
 
 
 def test_the_package_readme_runs(repo):

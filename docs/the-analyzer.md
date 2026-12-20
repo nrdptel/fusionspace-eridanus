@@ -83,6 +83,8 @@ from the repository too ([Python](python.md#install-it)).
   [Reading your own logger](your-own-logger.md),
   [Comparing a flight with its simulation](comparing-a-flight.md) and
   [Fitting a simulation to a flight](fitting-a-flight.md).
+- [Compared with other log tools](analyzer-compared.md) sets the analyzer beside the tools fliers
+  read their logs with.
 - [HPR Sim](the-simulator.md) is the simulator's guide.
 
 The trust note's flights are among those RocketPy's documentation flies against their teams'

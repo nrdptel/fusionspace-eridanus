@@ -11,6 +11,8 @@ use super::{Quote, Reports, fixed, meters, percent, signed_percent};
 
 /// The landing page.
 pub(super) const LANDING: &str = "docs/the-analyzer.md";
+/// The comparison with other log tools.
+pub(super) const COMPARED: &str = crate::features::ANALYZER.page;
 /// The tour.
 pub(super) const TOUR: &str = "docs/analyzer-tour.md";
 /// The analyzer's residuals against the public teams' logs (M7.3a).
@@ -141,6 +143,23 @@ fn title(r: &Reports, flight: &str) -> Result<String, String> {
         Some(at) if title.ends_with(')') => title[..at].to_owned(),
         _ => title.to_owned(),
     })
+}
+
+/// The analyzer's comparison page's quotes: the residuals it gives as what has been measured, and
+/// the weather's credit. Its table is written from its record (`features.rs`).
+pub(super) fn compared_quotes() -> Vec<Quote> {
+    vec![
+        Quote {
+            template: "It has read {} public teams' logs, each beside HPR Sim's flight of the \
+                       team's design. Where it read the apogee, HPR Sim's simulated apogee missed \
+                       the logged one by {} on average without signs",
+            holes: |r| {
+                let (_, _, unsigned, _) = spread(r)?;
+                Ok(vec![flight_count(r)?.to_string(), unsigned])
+            },
+        },
+        copernicus(),
+    ]
 }
 
 /// The landing page's quotes.

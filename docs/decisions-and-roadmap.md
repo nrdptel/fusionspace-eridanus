@@ -476,6 +476,7 @@ until someone rewrites it in plainer words.
 | [ADR-445: M10.2b33: Python and the guides, the checks Python lacked and the optimizer guide's fix][adr-445] | [ADR-440][adr-440] gave [M10.2b33](#m10-2b33) two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in the finding's own sentence, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it. |  |
 | [ADR-446: M10.2b34: roll damping and the Earth's rate, and M10.2b3 met][adr-446] | [ADR-440][adr-440] gave [M10.2b34](#m10-2b34) the last three issues of [M10.2b3](#m10-2b3). A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the Basic Finner. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. The spin reads low below Mach 1.5, its sign unsettled near it. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so [M10.2b3](#m10-2b3) is met. |  |
 | [ADR-447: M10.2b4: the analyzer's survey, landing page and tour][adr-447] | The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since `THIRD-PARTY-NOTICES.md` has no license entry that lets one be drawn from the teams' logs. |  |
+| [ADR-448: M10.2b5: Python in the analyzer's tour, and its comparison with other log tools][adr-448] | The analyzer's tour reads and fits its log from Python, its output written and checked by the docs test, and a test holds the Python's readings to the command's. A new last page of the guide compares the analyzer with six log tools, its table written from a record as the simulator's is. It says no result has been measured against another tool's yet, and names the gaps the others' documentation shows. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1128,7 +1129,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b2"></a>[M10.2b2][done-8] | The flattering-side sort | done |
 | <a id="m10-2b3"></a>[M10.2b3][done-8] | The warnings the sort asks for | done |
 | <a id="m10-2b4"></a>[M10.2b4][done-8] | The analyzer's survey, landing page and tour | done |
-| <a id="m10-2b5"></a>[M10.2b5][phase-8] | Python in the tour and its comparison section | not yet done |
+| <a id="m10-2b5"></a>[M10.2b5][done-8] | Python in the tour and its comparison section | done |
 | <a id="m10-2b6"></a>[M10.2b6][phase-8] | Version, changelog, install pages, README's top | not yet done |
 | <a id="m10-2b7"></a>[M10.2b7][phase-8] | The emulated flyers' pass | not yet done |
 | <a id="m10-2b8"></a>[M10.2b8][phase-8] | The checklist | not yet done |
@@ -1720,6 +1721,7 @@ is the milestone that added or will add that test.
 [adr-445]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0445-m10-2b33-python-and-the-guides.md
 [adr-446]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0446-m10-2b34-roll-damping-and-the-earths-rate.md
 [adr-447]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0447-m10-2b4-the-analyzers-survey-landing-page-and-tour.md
+[adr-448]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0448-m10-2b5-python-in-the-analyzers-tour-and-its-comparison.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

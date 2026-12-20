@@ -510,6 +510,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b33 Python and the guides ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b34 Roll damping and the Earth's rate ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b4 The analyzer's survey, landing page and tour ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b5 Python in the tour and its comparison section ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2479,6 +2480,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b33 Python and the guides** *Done when:* ADR-440's (met: ADR-445).
       - [x] **M10.2b34 Roll damping and the Earth's rate** *Done when:* ADR-440's (met: ADR-446).
     - [x] **M10.2b4 The analyzer's survey, landing page and tour** *Done when:* ADR-412's (met: ADR-447).
+    - [x] **M10.2b5 Python in the tour and its comparison section** *Done when:* ADR-412's (met: ADR-448).
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

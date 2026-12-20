@@ -1,6 +1,8 @@
-//! The simulator guide's comparison (M0.8a3, ADR-209 §8, ADR-248): what HPR Sim and the
-//! comparable simulators each do, one capability a row, read from
-//! `validation/features/simulator.toml`.
+//! The guides' comparisons (ADR-209 §8): what HPR Sim and the comparable tools each do, one
+//! capability a row. The simulator guide's (M0.8a3, ADR-248) is read from
+//! `validation/features/simulator.toml`, the analyzer guide's (M10.2b5, ADR-448) from
+//! `validation/features/analyzer.toml`; each [`Comparison`] names its record, its page and its
+//! region's opening marker.
 //!
 //! Each other tool's cell says yes, partly or no and names the page of that tool's documentation
 //! that shows it, from the release and on the date the record gives; a partly or a no says what
@@ -9,9 +11,9 @@
 //! without its note, and a record in which no capability is HPR Sim's alone, since ADR-209 §8
 //! asks the guide to name one.
 //!
-//! `cargo xtask guides` writes the table, its notes and its sources into the comparison page
-//! between [`REGION_START`] and [`REGION_END`], and `--check` fails a stale region; the scoreboard
-//! counts each tool's yes cells into its `features.count` row.
+//! `cargo xtask guides` writes the table, its notes and its sources into each comparison page
+//! between its region's opening marker and [`REGION_END`], and `--check` fails a stale region;
+//! the scoreboard counts each simulator's yes cells into its `features.count` row.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -20,17 +22,46 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-/// The record.
-pub(crate) const RECORD: &str = "validation/features/simulator.toml";
+/// One guide's comparison: its record, the page that shows it, and the comment that opens the
+/// region `cargo xtask guides` writes there.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Comparison {
+    pub record: &'static str,
+    pub page: &'static str,
+    pub region_start: &'static str,
+    /// The tools the record must list first, in this order: the scoreboard's columns for the
+    /// simulator's, HPR Sim alone for the analyzer's.
+    first_tools: &'static [&'static str],
+}
+
+/// The simulator guide's comparison.
+pub(crate) const SIMULATOR: Comparison = Comparison {
+    record: "validation/features/simulator.toml",
+    page: "docs/simulator-compared.md",
+    region_start: "<!-- features: table; written by `cargo xtask guides` from validation/features/simulator.toml; do not edit -->",
+    first_tools: &SCOREBOARD_TOOLS,
+};
+/// The analyzer guide's comparison.
+pub(crate) const ANALYZER: Comparison = Comparison {
+    record: "validation/features/analyzer.toml",
+    page: "docs/analyzer-compared.md",
+    region_start: "<!-- features: table; written by `cargo xtask guides` from validation/features/analyzer.toml; do not edit -->",
+    first_tools: &["hpr"],
+};
+/// Every comparison `cargo xtask guides` writes.
+pub(crate) const COMPARISONS: [Comparison; 2] = [SIMULATOR, ANALYZER];
+
+/// The simulator's record, which the scoreboard counts.
+pub(crate) const RECORD: &str = SIMULATOR.record;
 /// The page that shows it.
-pub(crate) const PAGE: &str = "docs/simulator-compared.md";
+pub(crate) const PAGE: &str = SIMULATOR.page;
 /// The roadmap, whose open entries HPR Sim's missing capabilities name.
 const ROADMAP: &str = "docs/ROADMAP.md";
-/// The comment that opens the region `cargo xtask guides` writes, and the one that ends it.
-pub(crate) const REGION_START: &str = "<!-- features: table; written by `cargo xtask guides` from validation/features/simulator.toml; do not edit -->";
+/// The comment that opens the simulator's region, and the one that ends every region.
+pub(crate) const REGION_START: &str = SIMULATOR.region_start;
 pub(crate) const REGION_END: &str = "<!-- features: end -->";
 
-/// The tools the scoreboard has columns for, first in the record and in this order.
+/// The tools the scoreboard has columns for, first in the simulator's record and in this order.
 const SCOREBOARD_TOOLS: [&str; 3] = ["hpr", "openrocket", "rocketpy"];
 
 /// What a tool's documentation, or HPR Sim's site, shows of a capability.
@@ -125,29 +156,47 @@ pub(crate) struct Record {
 }
 
 impl Record {
-    /// Reads the record under `root` and holds it to the rules in the module's docs.
+    /// Reads the simulator's record under `root` and holds it to the rules in the module's docs.
     pub(crate) fn read(root: &Path) -> Result<Self, String> {
-        let text = fs::read_to_string(root.join(RECORD))
-            .map_err(|error| format!("reading {RECORD}: {error}"))?;
-        let record: Self = toml::from_str(&text).map_err(|error| format!("{RECORD}: {error}"))?;
+        Self::read_for(root, &SIMULATOR)
+    }
+
+    /// Reads `comparison`'s record under `root` and holds it to the rules in the module's docs.
+    pub(crate) fn read_for(root: &Path, comparison: &Comparison) -> Result<Self, String> {
+        let file = comparison.record;
+        let text = fs::read_to_string(root.join(file))
+            .map_err(|error| format!("reading {file}: {error}"))?;
+        let record: Self = toml::from_str(&text).map_err(|error| format!("{file}: {error}"))?;
         let roadmap = fs::read_to_string(root.join(ROADMAP))
             .map_err(|error| format!("reading {ROADMAP}: {error}"))?;
-        let problems = record.problems(&roadmap, &|page| root.join(page).is_file());
+        let problems = record.problems_for(comparison, &roadmap, &|page| root.join(page).is_file());
         if problems.is_empty() {
             Ok(record)
         } else {
-            Err(format!("{RECORD}:\n  {}", problems.join("\n  ")))
+            Err(format!("{file}:\n  {}", problems.join("\n  ")))
         }
     }
 
-    /// What breaks the rules, given the roadmap and which of the site's pages exist.
+    /// What breaks the simulator's rules, given the roadmap and which of the site's pages exist.
+    #[cfg(test)]
     fn problems(&self, roadmap: &str, exists: &dyn Fn(&str) -> bool) -> Vec<String> {
+        self.problems_for(&SIMULATOR, roadmap, exists)
+    }
+
+    /// What breaks the rules of `comparison`'s record, given the roadmap and which of the site's
+    /// pages exist.
+    fn problems_for(
+        &self,
+        comparison: &Comparison,
+        roadmap: &str,
+        exists: &dyn Fn(&str) -> bool,
+    ) -> Vec<String> {
         let mut problems = Vec::new();
         let ids: Vec<&str> = self.tool.iter().map(|tool| tool.id.as_str()).collect();
-        if ids.len() < 2 || ids[..SCOREBOARD_TOOLS.len().min(ids.len())] != SCOREBOARD_TOOLS {
+        let first = comparison.first_tools;
+        if ids.len() < 2 || ids[..first.len().min(ids.len())] != *first {
             problems.push(format!(
-                "lists the tools {ids:?}; it must start with {SCOREBOARD_TOOLS:?}, the \
-                 scoreboard's columns, in that order"
+                "lists the tools {ids:?}; it must start with {first:?}, in that order"
             ));
         }
         if ids.iter().collect::<BTreeSet<_>>().len() != ids.len() {
@@ -250,10 +299,20 @@ impl Record {
         self.tool.iter().find(|tool| tool.id == id)
     }
 
-    /// The region the page holds between [`REGION_START`] and [`REGION_END`], markers included:
-    /// the table, what HPR Sim alone has, where it has less, each partly or no in words, and the
-    /// pages read.
+    /// The simulator's region ([`Record::region_for`]).
+    #[cfg(test)]
     pub(crate) fn region(&self, roadmap: &str) -> Result<String, String> {
+        self.region_for(&SIMULATOR, roadmap)
+    }
+
+    /// The region `comparison`'s page holds between its opening marker and [`REGION_END`],
+    /// markers included: the table, what HPR Sim alone has, where it has less, each partly or no
+    /// in words, and the pages read.
+    pub(crate) fn region_for(
+        &self,
+        comparison: &Comparison,
+        roadmap: &str,
+    ) -> Result<String, String> {
         // Held to the rules first, so a cell is where the tools' order says.
         if let Some(capability) = (self.capability.iter()).find(|capability| {
             let tools = capability.cell.iter().map(|cell| cell.tool.as_str());
@@ -264,7 +323,7 @@ impl Record {
                 capability.id
             ));
         }
-        let mut out = format!("{REGION_START}\n\n");
+        let mut out = format!("{}\n\n", comparison.region_start);
         // Two columns, every tool's answer in one cell that wraps, so the table fits a phone's
         // width without scrolling: a column a tool would push the last ones out of sight.
         out.push_str("| Capability | Each tool |\n|---|---|\n");
@@ -619,52 +678,76 @@ fn prose_date(date: &str) -> Result<String, String> {
     Ok(format!("{name} {day}, {year}"))
 }
 
-/// The page's region as it stands, markers included, or why it can't be found: each marker must
-/// stand once on the page, on a line of its own, the start before the end.
+/// The simulator page's region as it stands ([`committed_region_in`]).
+#[cfg(test)]
 pub(crate) fn committed_region(page: &str) -> Result<&str, String> {
-    for marker in [REGION_START, REGION_END] {
+    committed_region_in(&SIMULATOR, page)
+}
+
+/// `comparison`'s page's region as it stands, markers included, or why it can't be found: each
+/// marker must stand once on the page, on a line of its own, the start before the end.
+pub(crate) fn committed_region_in<'a>(
+    comparison: &Comparison,
+    page: &'a str,
+) -> Result<&'a str, String> {
+    let name = comparison.page;
+    let start_marker = comparison.region_start;
+    for marker in [start_marker, REGION_END] {
         let count = page.matches(marker).count();
         let alone = page.lines().filter(|line| line.trim() == marker).count();
         if count != 1 || alone != 1 {
             return Err(format!(
-                "{PAGE} must hold `{marker}` once, on a line of its own; it holds it {count} \
+                "{name} must hold `{marker}` once, on a line of its own; it holds it {count} \
                  times, {alone} on a line of its own"
             ));
         }
     }
-    let start = page.find(REGION_START).unwrap_or_default();
+    let start = page.find(start_marker).unwrap_or_default();
     let end = page.find(REGION_END).unwrap_or_default();
     if end < start {
-        return Err(format!("{PAGE}'s table ends before it starts"));
+        return Err(format!("{name}'s table ends before it starts"));
     }
     Ok(&page[start..end + REGION_END.len()])
 }
 
-/// Whether the page's region is what the record writes now: `Some(problem)` if not.
-pub(crate) fn stale(root: &Path) -> Result<Option<String>, String> {
-    let page = fs::read_to_string(root.join(PAGE)).map_err(|error| format!("{PAGE}: {error}"))?;
-    let page = page.replace("\r\n", "\n");
-    let roadmap = fs::read_to_string(root.join(ROADMAP))
-        .map_err(|error| format!("reading {ROADMAP}: {error}"))?;
-    let region = Record::read(root)?.region(&roadmap)?;
-    Ok((committed_region(&page)? != region).then(|| {
-        format!("{PAGE}'s table is not what {RECORD} writes now; run `cargo xtask guides`")
-    }))
+/// Each comparison page whose region isn't what its record writes now, as a problem.
+pub(crate) fn stale(root: &Path) -> Result<Vec<String>, String> {
+    let mut problems = Vec::new();
+    for comparison in &COMPARISONS {
+        let (page, region) = page_and_region(root, comparison)?;
+        if committed_region_in(comparison, &page)? != region {
+            problems.push(format!(
+                "{}'s table is not what {} writes now; run `cargo xtask guides`",
+                comparison.page, comparison.record
+            ));
+        }
+    }
+    Ok(problems)
 }
 
-/// Writes the page's region from the record, if it is stale.
-pub(crate) fn write(root: &Path) -> Result<(), String> {
-    if stale(root)?.is_none() {
-        return Ok(());
-    }
-    let page = fs::read_to_string(root.join(PAGE)).map_err(|error| format!("{PAGE}: {error}"))?;
+/// `comparison`'s page as committed, and the region its record writes now.
+fn page_and_region(root: &Path, comparison: &Comparison) -> Result<(String, String), String> {
+    let name = comparison.page;
+    let page = fs::read_to_string(root.join(name)).map_err(|error| format!("{name}: {error}"))?;
     let page = page.replace("\r\n", "\n");
     let roadmap = fs::read_to_string(root.join(ROADMAP))
         .map_err(|error| format!("reading {ROADMAP}: {error}"))?;
-    let region = Record::read(root)?.region(&roadmap)?;
-    let old = committed_region(&page)?;
-    fs::write(root.join(PAGE), page.replacen(old, &region, 1))
-        .map_err(|error| format!("{PAGE}: {error}"))
+    let region = Record::read_for(root, comparison)?.region_for(comparison, &roadmap)?;
+    Ok((page, region))
+}
+
+/// Writes each comparison page's region from its record, where it is stale.
+pub(crate) fn write(root: &Path) -> Result<(), String> {
+    for comparison in &COMPARISONS {
+        let (page, region) = page_and_region(root, comparison)?;
+        let old = committed_region_in(comparison, &page)?;
+        if old != region {
+            let name = comparison.page;
+            fs::write(root.join(name), page.replacen(old, &region, 1))
+                .map_err(|error| format!("{name}: {error}"))?;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -756,6 +839,45 @@ mod tests {
         assert_eq!(record.count("rocketpy"), 0);
         let only: Vec<&str> = record.only_hpr().iter().map(|c| c.id.as_str()).collect();
         assert_eq!(only, ["command-line"]);
+    }
+
+    /// The analyzer's comparison asks only that HPR Sim come first, so a record of other tools
+    /// passes it where the simulator's would fail; each region opens with its own marker, and
+    /// each committed page is found by its own.
+    #[test]
+    fn each_comparison_holds_its_own_record_and_marker() {
+        let exists = |page: &str| page == "docs/cli.md";
+        let mut record = record();
+        record.tool.swap(1, 2);
+        for capability in &mut record.capability {
+            capability.cell.swap(1, 2);
+        }
+        assert!(
+            record
+                .problems_for(&SIMULATOR, ROADMAP, &exists)
+                .iter()
+                .any(|p| p.contains("must start with"))
+        );
+        assert_eq!(
+            record.problems_for(&ANALYZER, ROADMAP, &exists),
+            Vec::<String>::new()
+        );
+        let mut first = record.clone();
+        first.tool.swap(0, 1);
+        for capability in &mut first.capability {
+            capability.cell.swap(0, 1);
+        }
+        assert!(
+            first
+                .problems_for(&ANALYZER, ROADMAP, &exists)
+                .iter()
+                .any(|p| p.contains("must start with [\"hpr\"]"))
+        );
+        let region = record.region_for(&ANALYZER, ROADMAP).unwrap();
+        assert!(region.starts_with(ANALYZER.region_start));
+        let page = format!("# A page\n\n{region}\n");
+        assert_eq!(committed_region_in(&ANALYZER, &page).unwrap(), region);
+        assert!(committed_region_in(&SIMULATOR, &page).is_err());
     }
 
     /// Each rule fails a record that breaks it, by its own message.
@@ -894,12 +1016,19 @@ mod tests {
         }
     }
 
-    /// The committed record keeps the rules, and the page holds its region as it writes it now.
+    /// Each committed record keeps the rules, and each page holds its region as it writes it now.
     #[test]
-    fn the_committed_record_and_page_are_current() {
+    fn the_committed_records_and_pages_are_current() {
         let root = crate::designs::root().unwrap();
-        Record::read(&root).unwrap();
-        assert_eq!(stale(&root).unwrap(), None);
+        for comparison in &COMPARISONS {
+            Record::read_for(&root, comparison).unwrap();
+        }
+        assert_eq!(stale(&root).unwrap(), Vec::<String>::new());
+        // The analyzer's page names this capability as HPR Sim's alone: a cell that turns it
+        // into another tool's partly ends the claim, so it fails here, not only in the prose.
+        let analyzer = Record::read_for(&root, &ANALYZER).unwrap();
+        let only: Vec<&str> = analyzer.only_hpr().iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(only, ["fits-with-intervals"]);
     }
 
     /// A yes's note shows; a partly row reads "in part"; two rows HPR Sim alone has read as a
