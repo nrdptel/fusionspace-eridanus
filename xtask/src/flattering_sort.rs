@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 77] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 82] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -434,6 +434,31 @@ const OTHER_WARNINGS: [(u32, &str, &str); 77] = [
         1263,
         "crates/hpr-cli/src/sim.rs",
         "\"the profile keeps no time of its own, so HPR Sim can't check it against the \\",
+    ),
+    (
+        1814,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1814: the counts of logged flights such a range held treat the 60 \\",
+    ),
+    (
+        1815,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \\",
+    ),
+    (
+        1878,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1878: the mass without motors is scattered by 10.75%, the first reading \\",
+    ),
+    (
+        1807,
+        "crates/hpr-sim/src/flutter.rs",
+        "Either puts the flutter speed high (#1807 names both)\"",
+    ),
+    (
+        1811,
+        "crates/hpr-sim/src/recovery.rs",
+        "\"issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \\",
     ),
 ];
 

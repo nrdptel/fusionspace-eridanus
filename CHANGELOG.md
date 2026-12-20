@@ -59,7 +59,7 @@ has each part with its pages.
 - **The motors.** ThrustCurve.org's 1,004 solid motors are bundled, as of October 28, 2026, where
   0.1.0 had 32. The 924 with a curve file fly offline, and `hpr motors update` fetches newer ones.
 - **The warnings.** Each of the 161 issues in *Known gaps* below prints a warning naming it
-  on a flight, log, fit or comparison that meets its condition, but the 38 *Known gaps* names
+  on a flight, log, fit or comparison that meets its condition, but the 33 *Known gaps* names
   as not warned yet. Two closed issues warn too: the
   flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
@@ -120,13 +120,9 @@ finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issue
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the
 day's-air correction.
 
-**Not warned yet.** 38 of the update's issues print no warning naming them:
+**Not warned yet.** 33 of the update's issues print no warning naming them:
 [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805),
-[#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807),
-[#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811),
 [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813),
-[#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814),
-[#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815),
 [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817),
 [#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818),
 [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829),
@@ -134,7 +130,6 @@ day's-air correction.
 [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831),
 [#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870),
 [#1871](https://github.com/nrdptel/fusionspace-eridanus/issues/1871),
-[#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878),
 [#1881](https://github.com/nrdptel/fusionspace-eridanus/issues/1881),
 [#1882](https://github.com/nrdptel/fusionspace-eridanus/issues/1882),
 [#1936](https://github.com/nrdptel/fusionspace-eridanus/issues/1936),
