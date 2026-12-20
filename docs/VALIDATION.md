@@ -185,8 +185,8 @@ past Mach 1.98. #1572's says its sign is unmeasured, so it names both sides. #91
 reads low below Mach 0.5 and high past it. #1513's says its drag read high near Mach 1.08, below
 another code's past Mach 1 and low from Mach 1.83.
 
-#70's and #222's are conditional. HPR Sim has no sharp fin section, so #70 applies if your airfoil
-fins are really sharp-edged. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
+#70's and #222's are conditional. HPR Sim has no sharp or beveled fin section, so #70 applies if your
+fins, drawn as any section, are really sharp-edged or beveled. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
 warns at any speed, since every flight is subsonic for a while. Its error runs both ways, and the
 warning covers the side where the drag reads high.
 

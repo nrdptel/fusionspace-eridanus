@@ -1,6 +1,6 @@
 # ADR-180: The drag issue warnings, and M1.14a2's split (2026-10-06)
 
-- **Status:** accepted
+- **Status:** accepted; the conditions of #67, #68, #70 and #72 widened by [ADR-451](0451-m10-2b8-the-checklist.md): from Mach 0.7, 0.6 and 0.8, and #70 on fins of any section
 - **Summary:** M1.14a2 splits in two: a2 the warnings for the five drag issues on ADR-163 §4's list (#67, #68, #70, #72, #222), a3 the four stability ones (#87, #120, #121, #172). A drag warning comes from the flight's top Mach number and the design's parts: a nose or shoulder whose shape takes the closed-form cone past Mach 0.8 (#67); every rocket past Mach 0.8, adding the low side from 1.5 once past 1.2 (#68); airfoil fins past Mach 1 (#70); a boattail steeper than 10° past Mach 1 (#72); an ogive nose or airfoil fins past Mach 1 (#222). Each Mach edge is exclusive; a NaN top Mach number raises every warning the design's shape allows; a flight on a drag of its own raises none. The library, `hpr sim` (text and JSON) and Python report them.
 
 **Context.** [ADR-163](0163-the-second-pass-products-and-priorities.md) §4 lists nine issues that
