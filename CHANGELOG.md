@@ -139,7 +139,7 @@ corrections.
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | apogee time interval | interval covers less than 90% |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | log liftoff, landing and flight-time intervals | interval covers less than 90% for some loggers |
 | [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | fit impulse and drag intervals | impulse reads high; intervals under 90% |
-| [#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262) | hpr compare residuals | comparison looks closer than the data support |
+| [#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262) | `hpr compare` residuals | comparison looks closer than the data support |
 | [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344) | real-flight climb RMS on the accuracy page | comparison looks closer than it is |
 | [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | speed off the rail | rail-exit speed reads high |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | fitted wind (log with a track), drift | wind reads 0.05 to 0.43 m/s slow; 90% interval misses past 12 m/s |
@@ -236,7 +236,7 @@ corrections.
 | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | base drag behind a boattail below Mach 0.8, so apogee | sign not measured |
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | fit's drag, impulse and wind | sign not measured; answer depends on platform's stop |
 | [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | fit's standard errors and intervals | sign not measured |
-| [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | corrected apogee, top speed and descent rate intervals (hpr analyze --temperature) | sign not measured on a real flight |
+| [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | corrected apogee, top speed and descent rate intervals (`hpr analyze --temperature`) | sign not measured on a real flight |
 
 **The fit's drag interval fails its test.** On 1,000 synthetic flights flown with a model unlike
 the fit's own, 79 true drag scales lay below `hpr fit`'s 90% interval, where a 90% interval leaves

@@ -1,7 +1,7 @@
 # FusionSpace HPR
 
-Here's a flight HPR Sim flew: the how-to guides' Level 1 rocket, an OpenRocket design, on an
-AeroTech H170M motor.
+Here's a flight [HPR Sim](https://hpr.fusionspace.co/) flew: the how-to guides' Level 1 rocket, an
+OpenRocket design, on an AeroTech H170M motor.
 
 ```text
 $ hpr sim validation/fixtures/ork/guides/level-1.ork
