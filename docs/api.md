@@ -226,10 +226,10 @@ and the recovery settings, into the flight:
 The crates are on crates.io, Rust's public package registry. `cargo add fusionspace-hpr@0.2.0`
 adds release 0.2.0's front door, which your code calls `hpr` and which re-exports the crates under
 it. It builds on each of the six systems the release has files for, Linux on x86-64, Linux on
-64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Its features `net`, `parquet` and `parallel` add the online data
-sources, Parquet export and Monte Carlo on worker threads
-([Install a release](getting-started.md#install-a-release)). Until version 1.0, a new minor
-version, such as 0.3, may change the API.
+64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Its
+features `net`, `parquet` and `parallel` add the online data sources, Parquet export and Monte
+Carlo on worker threads ([Install a release](getting-started.md#install-a-release)). Until version
+1.0, a new minor version, such as 0.3, may change the API.
 
 Release 0.2.0 is being prepared. Until it's out, `cargo add fusionspace-hpr` adds 0.1.0, the
 latest release, and the line naming 0.2.0 fails. This site describes the `main` branch, at 0.2.0,
