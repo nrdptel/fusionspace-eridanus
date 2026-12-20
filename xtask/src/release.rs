@@ -856,6 +856,58 @@ mod tests {
     /// line that installs that version by number, and *Getting started* names each system's
     /// archive at that version. The archives are the ones *How a release is built* lists, so a
     /// system the release drops or adds shows up here.
+    /// ADR-449 decision 1, ADR-451: the publishing dispatch builds from a commit whose pages say
+    /// the version is out. `docs/releasing.md`'s step names every tracked file that still says a
+    /// version is *being prepared*, but the decision records, their two indexes and the flyers'
+    /// records, which keep what was true when they were written.
+    #[test]
+    fn the_release_step_names_every_file_that_says_being_prepared() {
+        let root = root();
+        let output = Command::new("git")
+            .args(["ls-files", "-z"])
+            .current_dir(&root)
+            .output()
+            .expect("git ls-files runs");
+        assert!(output.status.success(), "git ls-files failed");
+        let kept = |path: &str| {
+            path.starts_with("docs/decisions/")
+                || path.starts_with("validation/flyers/")
+                || [
+                    "docs/DECISIONS.md",
+                    "docs/decisions-and-roadmap.md",
+                    "docs/analyzer-flyers-pass.md",
+                    "docs/releasing.md",
+                    // This test, which names the words it looks for.
+                    "xtask/src/release.rs",
+                ]
+                .contains(&path)
+        };
+        let releasing = fs::read_to_string(root.join("docs/releasing.md")).unwrap();
+        let step = releasing
+            .split_once("**First, the commit the release is built from says it's out.**")
+            .and_then(|(_, rest)| rest.split_once("A test holds this list"))
+            .map(|(step, _)| step)
+            .expect("releasing.md holds the step");
+        let mut saying = Vec::new();
+        for path in String::from_utf8_lossy(&output.stdout).split('\0') {
+            if path.is_empty() || kept(path) || path.starts_with("refs/") {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(root.join(path)) else {
+                continue;
+            };
+            if text.to_lowercase().contains("being prepared") {
+                saying.push(path.to_owned());
+                assert!(
+                    step.contains(&format!("`{path}`")),
+                    "{path} says a version is being prepared, and releasing.md's step doesn't name it"
+                );
+            }
+        }
+        assert!(!saying.is_empty(), "the test found no file to hold");
+        assert!(step.contains("`IN PREPARATION` to `RELEASED`"));
+    }
+
     #[test]
     fn the_install_pages_install_the_version_on_each_of_the_six_systems() {
         let root = root();
