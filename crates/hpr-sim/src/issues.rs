@@ -996,6 +996,13 @@ pub enum KnownIssue {
     /// and the flight's highest height ([`highest_height_m`]), not in the apogee, so the apogee
     /// reads low ([`IssueDetail::LateIgnitions`]).
     MotorLitAfterApogee,
+    /// [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124): a motor lit on a
+    /// flight begun in the air on its way down, with no apogee before it. With no apogee to count
+    /// from it isn't listed as lit after the apogee, so [`Self::MotorLitAfterApogee`] doesn't
+    /// fire, and the height the flight began from is in neither the apogee nor
+    /// [`highest_height_m`]. Where the flight began higher than it climbs after the ignition,
+    /// both read low, the side that flatters a ceiling ([`late_ignition_issue_warnings`]).
+    LitWithoutApogee,
     /// [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): a sustainer whose static
     /// margin falls below zero after the stages part, or whose pitching moment turns it away from
     /// its path where HPR Sim can give no margin. No logged flight checks how HPR Sim flies an
@@ -1170,6 +1177,7 @@ impl KnownIssue {
             Self::AssumedStandPressure => 2073,
             Self::NoRailGuides => 1201,
             Self::PartPastAftEnd => 1494,
+            Self::LitWithoutApogee => 2124,
             Self::MotorLitAfterApogee => 1236,
             Self::UnstableSustainer => 670,
             Self::RailPlayLeftOut => 2135,
@@ -1216,6 +1224,7 @@ impl KnownIssue {
             | Self::ImportedNormalForceTable
             | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
+            | Self::LitWithoutApogee
             | Self::DelayFromCurveEnd
             | Self::RailPlayLeftOut
             | Self::BuiltCenterOfGravityOffAxis
@@ -1294,6 +1303,7 @@ impl KnownIssue {
         !matches!(
             self,
             Self::MarginReadsHigh
+                | Self::LitWithoutApogee
                 | Self::DelayFromCurveEnd
                 | Self::DrogueBesideMain
                 | Self::RailPlayLeftOut
@@ -2240,6 +2250,13 @@ impl IssueWarning {
                 )
             }
             KnownIssue::MotorLitAfterApogee => late_ignition_message(self.detail.as_ref()),
+            KnownIssue::LitWithoutApogee => "a motor lit as the flight, begun in the air on its \
+                 way down, fell, with no apogee before it. So it isn't listed as lit after the \
+                 apogee, and #1236's warning doesn't fire. The height the flight began from is in \
+                 neither the apogee nor the highest height. Where the flight began higher than it \
+                 climbs after the ignition, both read low, the side that flatters a ceiling. \
+                 Check the starting height against it"
+                .to_owned(),
             KnownIssue::UnstableSustainer => {
                 let falls = match &self.detail {
                     Some(IssueDetail::SustainerMargin { margin_cal, time_s })
@@ -3601,7 +3618,13 @@ pub fn rail_issue_warnings(
 /// flight after it, if higher). At any speed, whatever the drag; none for a flight with
 /// no top Mach number or no motor lit after its apogee.
 ///
+/// It warns of [#2124][i2124] too, for every motor lit while the flight falls (its
+/// [`crate::EventKind::Ignition`]'s vertical speed below zero, or NaN) with no apogee event at or
+/// before it: a flight begun in the air on its way down, which has no apogee to count from. Its
+/// parts are those motors' mounts. A motor lit on the way up, before the apogee, meets neither.
+///
 /// [i1236]: https://github.com/nrdptel/fusionspace-eridanus/issues/1236
+/// [i2124]: https://github.com/nrdptel/fusionspace-eridanus/issues/2124
 /// [adr-442]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0442-m10-2b31-the-flights-path.md
 #[must_use]
 pub fn late_ignition_issue_warnings(
@@ -3612,10 +3635,38 @@ pub fn late_ignition_issue_warnings(
     let Some(max_mach) = summary.max_mach else {
         return Vec::new();
     };
-    if summary.late_ignitions.is_empty() {
-        return Vec::new();
-    }
     let placed = |index: usize| assembly.motors.get(index);
+    let mut warnings = Vec::new();
+    // Lit while falling with no apogee yet (#2124): `FlightMetrics` lists no late ignition then.
+    let apogee_s = result
+        .event(crate::flight::EventKind::Apogee)
+        .map(|event| event.sample.time_s);
+    let mut unseen: Vec<String> = Vec::new();
+    for event in &result.events {
+        let crate::flight::EventKind::Ignition(index) = event.kind else {
+            continue;
+        };
+        let falling = !(event.sample.vertical_speed_m_s >= 0.0);
+        let no_apogee_yet = apogee_s.is_none_or(|apogee_s| apogee_s > event.sample.time_s);
+        if falling
+            && no_apogee_yet
+            && let Some(motor) = placed(index)
+            && !unseen.contains(&motor.mount)
+        {
+            unseen.push(motor.mount.clone());
+        }
+    }
+    if !unseen.is_empty() {
+        warnings.push(IssueWarning {
+            issue: KnownIssue::LitWithoutApogee,
+            max_mach,
+            parts: unseen,
+            detail: None,
+        });
+    }
+    if summary.late_ignitions.is_empty() {
+        return warnings;
+    }
     let mut parts: Vec<String> = Vec::new();
     for late in &summary.late_ignitions {
         if let Some(motor) = placed(late.motor)
@@ -3664,16 +3715,20 @@ pub fn late_ignition_issue_warnings(
             .map_or(f64::NAN, |peak| peak.value),
         largest,
     );
-    vec![IssueWarning {
-        issue: KnownIssue::MotorLitAfterApogee,
-        max_mach,
-        parts,
-        detail: Some(IssueDetail::LateIgnitions {
-            motors,
-            apogee_m,
-            highest_m,
-        }),
-    }]
+    warnings.insert(
+        0,
+        IssueWarning {
+            issue: KnownIssue::MotorLitAfterApogee,
+            max_mach,
+            parts,
+            detail: Some(IssueDetail::LateIgnitions {
+                motors,
+                apogee_m,
+                highest_m,
+            }),
+        },
+    );
+    warnings
 }
 
 /// The unstable sustainer's issue a flight meets ([#670][i670], [ADR-442][adr-442]): the least
@@ -9109,7 +9164,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 65] = [
+    const EVERY_ISSUE: [KnownIssue; 66] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9176,6 +9231,7 @@ mod tests {
         KnownIssue::RailPlayLeftOut,
         KnownIssue::DrogueBesideMain,
         KnownIssue::DelayFromCurveEnd,
+        KnownIssue::LitWithoutApogee,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9248,6 +9304,7 @@ mod tests {
             KnownIssue::RailPlayLeftOut => 63,
             KnownIssue::DrogueBesideMain => 64,
             KnownIssue::DelayFromCurveEnd => 65,
+            KnownIssue::LitWithoutApogee => 66,
         }
     }
 
