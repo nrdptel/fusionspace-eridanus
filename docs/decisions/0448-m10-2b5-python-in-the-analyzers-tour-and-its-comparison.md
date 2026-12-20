@@ -26,12 +26,14 @@ checked against that tool's current documents, with the date. What was there on 
 - **The simulator's comparison** ([ADR-248][adr-248]) is written by `cargo xtask guides` from a
   record whose reader refuses a cell without its page, a no without its note, and a record in which
   no capability is HPR Sim's alone.
-- **The survey** ([the analyzer's survey][survey]) re-read 23 tools' documents on that day. It
-  found no measured comparison of the analyzer with another tool.
+- **The survey** ([the analyzer's survey][survey]) re-read 23 tools' documents on that day,
+  keeping some manuals as read on December 11. It found no measured comparison of the analyzer
+  with another tool.
 
 **Decision.**
 
-1. **The tour's Python reads the log and fits it,** in one marked block: `FlightLog.read` with the
+1. **The tour's Python reads the log and fits it,** in one marked block, so the tour now runs a
+   fit where [ADR-447][adr-447] decision 3 only linked one: `FlightLog.read` with the
    mapping, the apogee and the withheld top speed from `readings()`, then `fit` from the commands'
    default launch. The tour is added to the docs test's pages that run the fit, so its numbers
    are held exactly on the writing platform and by their words on the others. A test holds the
@@ -42,10 +44,10 @@ checked against that tool's current documents, with the date. What was there on 
    uses. The reader now takes a comparison's record, page and marker as one value, so both
    comparisons are held to the same rules.
 3. **Six tools:** RocketPy's flight comparator, Pocket Rocket Flight Lab, Astraea, Altimeter
-   Cloud, FlightLab and Featherweight UI. They are the survey's tools that set a log beside a
-   simulation, fit drag, read many makers' logs, or give the richest summary at the field. The
-   makers' single-family programs and the simulators that do nothing with a log are left to the
-   survey.
+   Cloud, FlightLab and Featherweight UI. Each sets a log beside a simulation, fits drag, reads
+   several makers' logs or gives a summary at the field. Others that do one of these, such as
+   RockSim Pro and Fili Rocketry, are left to the survey, as are the makers' single-family
+   programs and the simulators that do nothing with a log.
 4. **No measured row.** No result of the analyzer has been measured against another tool's, so
    the page says so under *Measured side by side*, gives what has been measured (the residuals
    against HPR Sim's flights) and names RocketPy's comparator as the first to add. The gaps
@@ -59,6 +61,10 @@ checked against that tool's current documents, with the date. What was there on 
   increment: it needs an oracle script and a report of its own, a milestone's work.
 - **Hold the tour's fit by a rounded summary only.** Rejected: the docs test already holds a
   fit's output by its words across platforms, as it does on the fitting page.
+
+The capability none of the others has is fitting drag and impulse with an interval on each.
+HPR Sim's cell notes that it fits wind and mass too, but that the wind has an interval only from
+a log with a track and that the log barely narrows the mass, so the row claims no more than holds.
 
 **Consequences.** The analyzer's guide has three pages, as the simulator's has. A cell of the
 record that goes stale on a tool's new release is fixed in the record, and `cargo xtask guides`

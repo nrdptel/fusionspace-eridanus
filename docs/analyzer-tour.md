@@ -12,7 +12,7 @@ covers it in full.
 [FusionSpace HPR · Analyzer](the-analyzer.md) says what the analyzer is and how to install it.
 
 > **How far to trust it.** A test reads every number in this tour's text from a committed report.
-> CI reruns its commands and redraws its picture from what they print. The guide rocket's log is
+> CI reruns its commands and Python and redraws its picture from their output. The guide rocket's log is
 > invented, made from a simulation with its heights read low, so it shows the reading, not a real
 > flight.
 >
@@ -245,11 +245,12 @@ predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
 ## From Python
 
 **The `fusionspace.hpr` package reads the same log and fits it.** `FlightLog.read` takes the log
-and its mapping, `readings()` gives what `hpr analyze` printed as a dict, and `fit` runs the fit
-`hpr fit` runs. The release's package has no `FlightLog`, so build it from your copy of the
+and its mapping, and `readings()` gives what `hpr analyze` printed as a dict. `fit` runs the fit
+`hpr fit` runs ([Fitting a simulation to a flight](fitting-a-flight.md#run-it)). The release's package has no `FlightLog`, so build it from your copy of the
 repository ([Python](python.md#install-it)). Run this from the repository's root. It prints the
-apogee and why the top speed was withheld. Then it fits the guide rocket's flight to the log, at
-sea level in standard air and calm, from the commands' default rail:
+apogee and why the top speed was withheld. Then it fits the guide rocket's flight to the log. The
+`Environment` is a latitude, a longitude and an elevation: sea level, in standard air with no
+wind given. The rail is the commands' default:
 
 <!-- python: example -->
 ```python
@@ -286,10 +287,15 @@ the fitted flight misses the log by 0.8 m RMS
 The apogee is the one `hpr analyze` printed, and a test holds the two equal. The bound's last digit
 can differ, as the command rounds a bound up and the example to the nearest tenth. `transonic` is
 the reason's code for the withheld top speed, as the JSON output gives it. The fit's lines are its
-parameters. `not_asked` marks the burn time's scale, whose interval was never tested.
-`height_alone` marks the wind on a log with no latitude and longitude
+parameters. Each `_scale` multiplies the design's own value, so one is no change, and most come
+with an interval. `not_asked` marks the burn time's scale, whose interval was never tested.
+
+The east wind is no finding. Heights alone can't tell wind from a low flight. So on a log with no
+latitude and longitude, the fit is told a floor of wind, toward the east when none is given.
+`height_alone` marks that wind, which has no interval
 ([the wind on a log of height alone](fitting-a-flight.md#the-wind-on-a-log-of-height-alone)).
-The drag's interval carries the caveat above. A fit's last digits differ by platform, so CI holds
+The log is invented, so these answers aren't checked against a real flight here, and the drag's
+interval carries the caveat above. A fit's last digits differ by platform, so CI holds
 them exactly only on the Mac that wrote them, and by their words elsewhere.
 [Fitting a simulation to a flight](fitting-a-flight.md#from-python) gives the rest of what `fit`
 returns.

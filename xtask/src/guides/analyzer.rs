@@ -145,15 +145,14 @@ fn title(r: &Reports, flight: &str) -> Result<String, String> {
     })
 }
 
-/// The landing page's quotes.
 /// The analyzer's comparison page's quotes: the residuals it gives as what has been measured, and
 /// the weather's credit. Its table is written from its record (`features.rs`).
 pub(super) fn compared_quotes() -> Vec<Quote> {
     vec![
         Quote {
             template: "It has read {} public teams' logs, each beside HPR Sim's flight of the \
-                       team's design. Where it read the apogee, HPR Sim's missed by {} on average \
-                       without signs",
+                       team's design. Where it read the apogee, HPR Sim's simulated apogee missed \
+                       the logged one by {} on average without signs",
             holes: |r| {
                 let (_, _, unsigned, _) = spread(r)?;
                 Ok(vec![flight_count(r)?.to_string(), unsigned])
@@ -163,6 +162,7 @@ pub(super) fn compared_quotes() -> Vec<Quote> {
     ]
 }
 
+/// The landing page's quotes.
 pub(super) fn landing_quotes() -> Vec<Quote> {
     vec![
         Quote {

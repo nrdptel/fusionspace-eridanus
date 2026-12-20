@@ -176,8 +176,10 @@ def test_the_analyzer_tours_python_reads_what_its_command_line_printed(repo, mon
     )
     apogee = summary_line(printed, "apogee")
     assert apogee.split()[1] == f"{readings['apogee']['height_m']:.1f}"
-    # The command rounds a bound outward, to the tenth above; the example to the nearest tenth.
-    assert f" within {math.ceil(readings['apogee']['bound_m'] * 10) / 10:.1f} m (" in apogee
+    # The command rounds a bound outward, to the tenth above, letting a part in 10⁹ go as
+    # `rounded_up` in `crates/hpr-cli/src/units.rs` does; the example rounds to the nearest tenth.
+    tenths = readings["apogee"]["bound_m"] * 10
+    assert f" within {math.ceil(tenths - abs(tenths) * 1e-9) / 10:.1f} m (" in apogee
     assert readings["max_speed"]["status"] == "withheld"
     assert summary_line(printed, "top speed").split()[2] == "withheld:"
     fitted = namespace["fitted"]

@@ -23,7 +23,7 @@ name = "RocketPy"
 release = "1.14.0"
 released = "2026-12-02"
 checked_on = "2026-12-19"
-note = "Its FlightComparator is the part that meets a log. The search of its whole documentation for a fit of drag, wind or mass is the flight-log tools table's of December 11, 2026; the pages below were read again on December 19, 2026"
+note = "Its FlightComparator is the part that meets a log. Its documentation was searched for a fit of drag, wind or mass for the flight-log tools table of December 11, 2026. The pages below were read again on December 19, 2026"
 
 [[tool.source]]
 id = "comparator"
@@ -56,7 +56,7 @@ name = "Pocket Rocket Flight Lab"
 release = "version 1.0, build 354"
 released = "2026-12-06"
 checked_on = "2026-12-19"
-note = "It is GPL-3.0-or-later, so only its Markdown documents were read, never its code; they were the same on its main branch on December 19, 2026 as at its last commit of December 8, 2026"
+note = "It is GPL-3.0-or-later, so only its Markdown documents were read, never its code. They were unchanged on December 19, 2026 since its last commit of December 8, 2026"
 
 [[tool.source]]
 id = "readme"
@@ -91,7 +91,7 @@ id = "altimetercloud"
 name = "Altimeter Cloud"
 release = "web service, no version given"
 checked_on = "2026-12-19"
-note = "Its public pages were read; a log from another make is taken only after a sign-in, and each upload is published on a public flight page"
+note = "Its public pages were read; its upload box takes another make's log only after a sign-in and publishes each upload on a public flight page"
 
 [[tool.source]]
 id = "flight-1691"
@@ -167,7 +167,7 @@ page = "docs/reading-a-flight-log.md"
 tool = "rocketpy"
 has = "partly"
 source = "example-hedy"
-note = "it reads a CSV table through a column map the user writes, as this example does for a CATS Vega export; its documents name no maker's layout read as it comes"
+note = "it reads a CSV table through a column map the user writes, as this example does for a CATS Vega export. Its documents name no maker's layout read as it comes"
 
 [[capability.cell]]
 tool = "prfl"
@@ -273,7 +273,7 @@ source = "readme"
 tool = "altimetercloud"
 has = "no"
 source = "flight-1691"
-note = "its flight page sets no simulation beside the log; its altitude predictor is a separate calculator"
+note = "its flight page sets no simulation of the design beside the log, only an apogee worked out with no drag"
 
 [[capability.cell]]
 tool = "flightlab"
@@ -294,7 +294,8 @@ label = "Fits drag to a log"
 [[capability.cell]]
 tool = "hpr"
 has = "yes"
-page = "docs/fitting-a-flight.md"
+page = "docs/fitting-a-flight.md#the-caveat"
+note = "its interval fails one of its synthetic tests, so the fitted drag can read high"
 
 [[capability.cell]]
 tool = "rocketpy"
@@ -333,49 +334,50 @@ source = "blue-raven"
 note = "its summary gives the largest drag deceleration in the coast as a reading, and fits nothing"
 
 [[capability]]
-id = "fits-wind-mass"
-label = "Fits wind and mass to a log, with an interval on each fitted value"
+id = "fits-with-intervals"
+label = "Fits drag and impulse to a log, with an interval on each"
 
 [[capability.cell]]
 tool = "hpr"
 has = "yes"
 page = "docs/fitting-a-flight.md"
+note = "it fits wind and mass too. The wind has an interval only from a log with a track, and the log barely narrows the mass"
 
 [[capability.cell]]
 tool = "rocketpy"
 has = "no"
 source = "comparator"
-note = "it lists no fit of wind or mass"
+note = "its comparison reports differences and fits nothing"
 
 [[capability.cell]]
 tool = "prfl"
 has = "no"
 source = "readme"
-note = "it calibrates drag only, with no interval on it, and lists no fit of wind or mass"
+note = "it calibrates drag only, with no interval on it"
 
 [[capability.cell]]
 tool = "astraea"
 has = "no"
 source = "changelog"
-note = "it fits a drag scale only; the liftoff mass is typed in, and it lists no fit of wind and no interval on the scale"
+note = "it fits a drag scale only, with no interval on it"
 
 [[capability.cell]]
 tool = "altimetercloud"
 has = "no"
 source = "impulse"
-note = "it takes the loaded mass from the flyer, fits only the drag constant, and lists no fit of wind"
+note = "it fits a drag constant and works out the motor's impulse, with no interval on either. Its article lists sources of error only"
 
 [[capability.cell]]
 tool = "flightlab"
 has = "no"
 source = "changelog"
-note = "it lists no fit of wind or mass"
+note = "it lists no fit"
 
 [[capability.cell]]
 tool = "featherweight"
 has = "no"
 source = "blue-raven"
-note = "it lists no fit of wind or mass"
+note = "it lists no fit"
 
 [[capability]]
 id = "offline-library"
@@ -408,7 +410,7 @@ note = "it reads a log offline in its desktop app or its installed browser app; 
 tool = "altimetercloud"
 has = "no"
 source = "upload"
-note = "it is a web service; another make's log needs a sign-in and is published"
+note = "it is a web service; its upload takes another make's log only after a sign-in and publishes it"
 
 [[capability.cell]]
 tool = "flightlab"
@@ -477,7 +479,7 @@ tool = "hpr"
 has = "partly"
 page = "docs/format/ghost-files.md"
 milestone = "M9.2"
-note = "it writes a flight's path for a viewer to replay"
+note = "it writes a flight's path for another program to replay, and has no viewer of its own"
 
 [[capability.cell]]
 tool = "rocketpy"

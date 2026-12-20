@@ -1754,6 +1754,18 @@ mod tests {
             problems.iter().any(|p| p.contains("`24.12`")),
             "{problems:?}"
         );
+        // Each comparison page takes its own marker only: the analyzer's passes on its page and
+        // fails on the simulator's.
+        let analyzer = page.replace(start, crate::features::ANALYZER.region_start);
+        assert_eq!(
+            page_problems(crate::features::ANALYZER.page, &analyzer, &[]),
+            Vec::<String>::new()
+        );
+        let problems = page_problems(name, &analyzer, &[]);
+        assert!(
+            problems.iter().any(|p| p.contains("only on")),
+            "{problems:?}"
+        );
         // A marker with text after it is no marker, so it can't hold a region open.
         let tailed = page.replace(
             &format!("{end}\n"),
