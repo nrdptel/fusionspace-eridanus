@@ -6346,10 +6346,10 @@ mod tests {
     }
 
     /// **A widening transition used as the nose is no flare.** With nothing marched, the first
-    /// sloped part is the body's first: a transition from a 4 mm tip to the body, ahead of a tube
+    /// sloped part is the body's first: a transition from a tip of 4 mm radius to the body, ahead of a tube
     /// and fins, leaves the method as [`SupersonicFallback::Other`], as it did before the flare
-    /// had its own switch, so #2127's warning doesn't name the nose. The same transition behind a
-    /// nose stays a flare.
+    /// had its own switch, so #2127's warning doesn't name the nose. A flare behind a nose, the
+    /// 10° one drawn a hair off a cone, still takes the flare's switch.
     #[test]
     fn a_transition_leading_the_body_is_no_flare() {
         let fore_r = 0.027;

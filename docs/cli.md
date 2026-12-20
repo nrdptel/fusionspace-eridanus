@@ -498,10 +498,10 @@ gives the issues' address, where `<number>` is the issue's. Three more flight wa
 how the rocket turns about itself: #1033 and #1348 on canted fins, whose spin reads low below
 Mach 1.5, and #1521 on every flight where the Earth turns
 ([the roll damping's and the Earth's rate's](VALIDATION.md#the-roll-and-earth-rate-warnings)).
-Four more concern the flight's path: #2124, a motor lit while falling with no apogee before it;
+Four flight warnings concern the flight's path: #2124, a motor lit while falling with no apogee before it;
 #2134 and #2135, a built rocket's center of gravity off its axis and a tilted rail's guide play;
-and #2137, the pitch damping. Two more concern the descent: #1813, a charge on a motor's delay,
-and #2133, a drogue still open beside a main. Three more concern the margin faster than sound:
+and #2137, the pitch damping. Two warnings concern the descent: #1813, a charge on a motor's delay (flight),
+and #2133, a drogue still open beside a main (drag). Three stability warnings concern the margin faster than sound:
 #2127, a flare the supersonic method doesn't take; #2139, the method's center of pressure; and
 #2140, a pointed tip near its sonic angle.
 A flight on a drag table of your own
