@@ -823,7 +823,7 @@ impl InflationIssue {
                 "issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \
                  its airspeed at line stretch, not over his filling distance of n nominal \
                  diameters, so one deployed near rest falls almost drag-free for a long \
-                 stretch: in the issue's case, an 8.3 kg rocket's 1.5 m canopy deployed at \
+                 stretch. In the issue's case, an 8.3 kg rocket's 1.5 m canopy deployed at \
                  1 m/s lost 216 m before full against 12 m. The descent's time and drift read \
                  short, its speeds high"
             }
