@@ -11,14 +11,16 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 > **How far to trust it.** A test reads every number on this page from a committed report. Each
 > reading states a bound on its error, set and checked on HPR Sim's synthetic flights. No real
 > flight with a truth apart from its log has checked them yet
-> ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)). The
-> analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
-> its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and
-> withheld the other's. HPR Sim's apogees missed those 6 by −9.1% to +10.4% one by one, 6.0% on
-> average without signs. Before release 0.2.0, three written flyers did this guide's tasks from
-> the release's files alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful
-> newcomer could follow it, not that fliers want the analyzer or trust its numbers. The safety
-> code and the range safety officer (the RSO) decide whether a rocket flies.
+> ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)).
+> Before release 0.2.0, three written flyers did this guide's tasks from the release's files
+> alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful newcomer could follow
+> it, not that fliers want the analyzer or trust its numbers. The safety code and the range safety
+> officer (the RSO) decide whether a rocket flies.
+
+The analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
+its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and
+withheld the other's. HPR Sim's apogees missed those 6 by −9.1% to +10.4% one by one, 6.0% on
+average without signs.
 
 ## What it is
 
@@ -91,7 +93,7 @@ from the repository too ([Python](python.md#install-it)).
   with the guide alone, and what they met.
 - [HPR Sim](the-simulator.md) is the simulator's guide.
 
-The trust note's flights are among those RocketPy's documentation flies against their teams'
+The public teams' flights above are among those RocketPy's documentation flies against their teams'
 logs. University rocketry teams published them. HPR Sim flies each in ERA5 weather: generated
 using Copernicus Climate Change Service information 2026, and contains modified Copernicus
 Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible
