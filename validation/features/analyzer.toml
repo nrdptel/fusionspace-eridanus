@@ -185,7 +185,7 @@ note = "it imports an altimeter or GPS log as a CSV or GPX file; its documents n
 tool = "altimetercloud"
 has = "yes"
 source = "upload"
-note = "it reads other makes' logs after a sign-in, from the nine file types its upload box lists"
+note = "its upload box reads other makes' logs after a sign-in, from the nine file types it lists"
 
 [[capability.cell]]
 tool = "flightlab"
@@ -341,7 +341,7 @@ label = "Fits drag and impulse to a log, with an interval on each"
 tool = "hpr"
 has = "yes"
 page = "docs/fitting-a-flight.md"
-note = "it fits wind and mass too. The wind has an interval only from a log with a track, and the log barely narrows the mass"
+note = "the drag's interval fails one of its synthetic tests, so the fitted drag can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
 
 [[capability.cell]]
 tool = "rocketpy"
@@ -365,7 +365,7 @@ note = "it fits a drag scale only, with no interval on it"
 tool = "altimetercloud"
 has = "no"
 source = "impulse"
-note = "it fits a drag constant and works out the motor's impulse, with no interval on either. Its article lists sources of error only"
+note = "it fits a drag constant and works out the motor's impulse, with no interval on either"
 
 [[capability.cell]]
 tool = "flightlab"

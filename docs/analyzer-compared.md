@@ -52,7 +52,7 @@ brings it.
   - RocketPy (partly): it reads a CSV table through a column map the user writes, as this example does for a CATS Vega export. Its documents name no maker's layout read as it comes.
   - Pocket Rocket Flight Lab (yes): it names Featherweight, Altus Metrum, Eggtimer, PerfectFlite, Missile Works, Jolly Logic and Apogee files.
   - Astraea (partly): it imports an altimeter or GPS log as a CSV or GPX file; its documents name no maker's layout.
-  - Altimeter Cloud (yes): it reads other makes' logs after a sign-in, from the nine file types its upload box lists.
+  - Altimeter Cloud (yes): its upload box reads other makes' logs after a sign-in, from the nine file types it lists.
   - Featherweight UI (no): it connects Featherweight's own Bluetooth devices and names no other maker's log.
 - States a bound on each reading it takes from a log:
   - RocketPy (no): it reports the errors between data and a simulation, and no range on a measured reading.
@@ -76,11 +76,11 @@ brings it.
   - FlightLab (Jolly Logic) (no): it lists no drag figure or fit.
   - Featherweight UI (no): its summary gives the largest drag deceleration in the coast as a reading, and fits nothing.
 - Fits drag and impulse to a log, with an interval on each:
-  - HPR Sim (yes): it fits wind and mass too. The wind has an interval only from a log with a track, and the log barely narrows the mass.
+  - HPR Sim (yes): the drag's interval fails one of its synthetic tests, so the fitted drag can read high. It fits wind and mass too, but the wind has an interval only from a log with a track.
   - RocketPy (no): its comparison reports differences and fits nothing.
   - Pocket Rocket Flight Lab (no): it calibrates drag only, with no interval on it.
   - Astraea (no): it fits a drag scale only, with no interval on it.
-  - Altimeter Cloud (no): it fits a drag constant and works out the motor's impulse, with no interval on either. Its article lists sources of error only.
+  - Altimeter Cloud (no): it fits a drag constant and works out the motor's impulse, with no interval on either.
   - FlightLab (Jolly Logic) (no): it lists no fit.
   - Featherweight UI (no): it lists no fit.
 - Reads a log offline, from a command line or a library:
@@ -145,8 +145,8 @@ holds the project's comparisons with OpenRocket and RocketPy. None of its rows, 
 committed report, sets the analyzer's readings or fits beside another tool's on the same logs. So each lead in the table is an absence in another
 tool's documentation, not a measured win.
 
-What has been measured is the analyzer's readings against HPR Sim's flights, and its bounds
-against synthetic logs. It has read 7 public teams' logs, each beside HPR Sim's flight of the
+What has been compared is the analyzer's readings with HPR Sim's flights, and its bounds with
+synthetic logs. It has read 7 public teams' logs, each beside HPR Sim's flight of the
 team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.0%
 on average without signs. That's the simulator's error against the logs, not the analyzer's
 ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
@@ -170,7 +170,8 @@ Beyond the table's rows, these are gaps the other tools' documentation shows:
   one flight on one clock.
 - It takes no weather model's pressure. Altimeter Cloud can take a weather model's sea-level
   pressure. The analyzer corrects a log's heights only from what the flier gives: the day's
-  temperature, and the pad's pressure where the log lacks one.
+  temperature, and the pad's pressure where the log gives neither a pressure nor an altitude
+  above sea level.
 
 [The analyzer's survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/analyzer-survey.md)
 sets out these gaps, with the sources and the dates they were read.

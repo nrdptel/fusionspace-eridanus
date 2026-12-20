@@ -12,8 +12,8 @@ covers it in full.
 [FusionSpace HPR · Analyzer](the-analyzer.md) says what the analyzer is and how to install it.
 
 > **How far to trust it.** A test reads every number in this tour's text from a committed report.
-> CI reruns its commands and Python and redraws its picture from their output. The guide rocket's log is
-> invented, made from a simulation with its heights read low, so it shows the reading, not a real
+> CI reruns its commands and Python and redraws its picture from a command's output. The guide rocket's log is
+> invented from a simulation with its heights read low, so it shows the reading, not a real
 > flight.
 >
 > The tour ends on a public flight. It's one of 7 public teams' logs the analyzer has read. Where
@@ -287,7 +287,7 @@ the fitted flight misses the log by 0.8 m RMS
 The apogee is the one `hpr analyze` printed, and a test holds the two equal. The bound's last digit
 can differ, as the command rounds a bound up and the example to the nearest tenth. `transonic` is
 the reason's code for the withheld top speed, as the JSON output gives it. The fit's lines are its
-parameters. Each `_scale` multiplies the design's own value, so one is no change, and most come
+parameters. Each `_scale` multiplies the design's or the motor file's own value, so one is no change, and most come
 with an interval. `not_asked` marks the burn time's scale, whose interval was never tested.
 
 The east wind is no finding. Heights alone can't tell wind from a low flight. So on a log with no
