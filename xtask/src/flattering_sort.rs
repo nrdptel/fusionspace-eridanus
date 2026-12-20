@@ -357,7 +357,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         1827,
         "crates/hpr-sim/src/issues.rs",
-        "#1827), and faster than sound (+26% to +54% at 16°). So {low}\",",
+        "(#1827). Faster than sound it is +26% to +54% at 16°. So {low}\",",
     ),
     (1828, "crates/hpr-sim/src/issues.rs", "(#1828). So {low}\""),
     (
@@ -393,7 +393,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         635,
         "crates/hpr-sim/src/issues.rs",
-        "0.8 to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that \\",
+        "0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that \\",
     ),
     (
         709,
@@ -518,12 +518,12 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         2138,
         "crates/hpr-sim/src/issues.rs",
-        "22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body \\",
+        "78% high, 90% at Mach 0.8 (#2138). It shows in the body \\",
     ),
     (
         2080,
         "crates/hpr-sim/src/issues.rs",
-        "the excess at Mach 1.53 and 6.6% at 2.03, the larger part near Mach 1.5 (#2080)\"",
+        "It gives 6.6% at 2.03, the larger part near Mach 1.5 (#2080)\"",
     ),
     (
         2078,
@@ -538,7 +538,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         1830,
         "crates/hpr-cli/src/sim_text.rs",
-        "certification firings (#1830: flown delays leave it, most often early){soonest}: \\",
+        "certification firings (flown delays leave it, most often early, #1830){soonest}: \\",
     ),
     (
         2114,

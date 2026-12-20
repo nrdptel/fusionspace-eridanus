@@ -296,6 +296,7 @@ warning: issue #858, drag
 warning: issue #69, drag
 warning: issue #18, drag
 warning: issue #913, drag
+warning: issue #1813, flight
 warning: issue #741, drag
 warning: issue #756, drag
 warning: issue #1038, drag
@@ -304,6 +305,8 @@ warning: issue #172, stability
 warning: issue #1290, stability
 warning: issue #1198, stability
 warning: issue #1201, flight
+warning: issue #2134, flight
+warning: issue #2137, flight
 warning: issue #1521, flight
 warning: issue #1019, flight
 above Mach 0.8 from 1.45 s to 1.89 s, in the recording

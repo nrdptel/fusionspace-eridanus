@@ -391,7 +391,7 @@ wind_east_m_s: 0.014, height_alone
 wind_north_m_s: -6.375, height_alone
 mass_scale: 1.003, 0.985 to 1.021
 79 of 1000 truths lay below the drag's
-17 known issues met
+20 known issues met
 ```
 <!-- python: end -->
 

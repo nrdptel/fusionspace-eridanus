@@ -418,7 +418,7 @@ impl Rocket {
     /// Adds a motor tube `length_m` long, with an `inner_diameter_m` bore and a wall `wall_m`
     /// thick, in the tube before it. It sits flush with that tube's aft end unless `position` and
     /// `offset_m` place it. The motor's aft end, the end its stated length is counted from, sits
-    /// `overhang_m` past the tube's aft end: on a reloadable motor that is usually the aft
+    /// `overhang_m` past the tube's aft end. On a reloadable motor that is usually the aft
     /// closure's face or the thrust flange, not the nozzle exit.
     #[pyo3(signature = (
         length_m, inner_diameter_m, wall_m, material, *, overhang_m = 0.0, position = None,
@@ -636,7 +636,7 @@ impl Rocket {
     /// along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
     /// makes some planes weaker than others. `None` where the rocket has no normal force to find a
     /// center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
-    /// their static margin: below Mach 0.8 the fins' lift grows with the Mach number, so the margin
+    /// their static margin. Below Mach 0.8 the fins' lift grows with the Mach number, so the margin
     /// at Mach 0.3 reads a few hundredths of a caliber higher.
     #[pyo3(signature = (time_s = 0.0, mach = 0.0))]
     fn static_margin_cal(&self, time_s: f64, mach: f64) -> PyResult<Option<f64>> {

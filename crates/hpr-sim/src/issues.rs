@@ -1910,7 +1910,7 @@ impl IssueWarning {
                 "a cone-like nose's or shoulder's pressure drag reads high from Mach \
                  {TRANSONIC_NOSE_DRAG_MACH} (about twice a measured cone's at Mach 0.85, still \
                  +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, \
-                 where the handbook has 0, and about 9 times the handbook's 0.007 at Mach 0.9 \
+                 where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 \
                  (#1828). So {low}"
             ),
             KnownIssue::BaseDrag => {
@@ -1927,7 +1927,7 @@ impl IssueWarning {
                     what.push_str(
                         ". On Hart's measured free flight of a fin-stabilized body, HPR Sim's \
                          formulas worked by hand read the whole drag 19% to 38% high from Mach \
-                         0.8 to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that \
+                         0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that \
                          does to a real flight's apogee is not yet sized (#709)",
                     );
                 }
@@ -1941,14 +1941,14 @@ impl IssueWarning {
             }
             KnownIssue::SharpFinDrag => format!(
                 "HPR Sim has no sharp-edged (double-wedge) or beveled fin section. Drawn as an \
-                 airfoil, square or rounded, such a fin's drag reads high faster than sound: a \
+                 airfoil, square or rounded, such a fin's drag reads high faster than sound. A \
                  beveled edge's leading-edge drag is 0.37 to 0.50 of the square rule from Mach \
                  1.5 to 1.75 (#1826). If these fins are sharp or beveled, {low}"
             ),
             KnownIssue::SteepBoattailDrag => format!(
                 "a boattail steeper than {:.0}° drags high from Mach {STEEP_BOATTAIL_MACH}, \
-                 where its transonic rise starts (+38% to +60% at Mach 0.9 on 16° boattails, \
-                 #1827), and faster than sound (+26% to +54% at 16°). So {low}",
+                 where its transonic rise starts: +38% to +60% at Mach 0.9 on 16° boattails \
+                 (#1827). Faster than sound it is +26% to +54% at 16°. So {low}",
                 STEEP_BOATTAIL_RAD.to_degrees()
             ),
             KnownIssue::SupersonicPressureDrag => format!(
@@ -1970,12 +1970,12 @@ impl IssueWarning {
             // The sizes: the issue's table, which `hpr_aero`'s
             // `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft` pins.
             KnownIssue::FlareFallback => format!(
-                "a flare the shock-expansion method doesn't take, one not conical, behind a \
-                 boattail or ahead of another part that lifts, takes the whole body off the method \
-                 from Mach {SUPERSONIC_SWITCH_MACH}. On a flared test rocket, a flare drawn a hair \
-                 off a cone put the center of pressure 0.05 to 0.91 calibers aft of the same flare \
-                 drawn as a cone, at 4° from Mach 3 to 4. So the margin may read high, the side \
-                 that flatters"
+                "a flare the shock-expansion method doesn't take moves the whole body off the \
+                 method from Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or sits \
+                 behind a boattail or ahead of another part that lifts. A flared test rocket was \
+                 measured at 4° from Mach 3 to 4. There a flare drawn a hair off a cone put the \
+                 center of pressure 0.05 to 0.91 calibers aft of a true cone's. So the margin may \
+                 read high, the side that flatters"
             ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
@@ -2184,7 +2184,7 @@ impl IssueWarning {
             ),
             KnownIssue::ThickFinJunctionDrag => format!(
                 "on fins thicker than about {:.0}% of their root chord, Hoerner's fin-body junction \
-                 term turns unfavorable, so leaving the junction out (#69) reads the drag low \
+                 term turns unfavorable. Leaving the junction out (#69) then reads the drag low \
                  there, by an amount no measurement sizes on a hobby fin (#1984). So {high}",
                 THICK_FIN_JUNCTION_RATIO * 100.0
             ),
@@ -2332,9 +2332,10 @@ impl IssueWarning {
                 .to_owned(),
             // The sizes: `docs/research/drogue-beside-main-drag.md`, its summary.
             KnownIssue::DrogueBesideMain => "a device stays attached when a later one on its \
-                 body opens, as a drogue beside a main, and HPR Sim adds their whole drag areas. \
-                 A research note estimates a drogue under an open main adds about 80% of its own \
-                 drag, 50% to 90%, from a measured wake and 14 drogues seen in photos. So a \
+                 body opens, as a drogue beside a main. HPR Sim adds their whole drag areas. A \
+                 research note estimates a drogue under an open main adds about 80% of its own \
+                 drag, 50% to 90%. It reads that from a measured wake and 14 drogues seen in \
+                 photos. So a \
                  typical design lands about 1% faster than flown, 0.5% to 2.7%. If the drogue \
                  adds nothing, it is 9.5% faster at a drogue with a fifth of the main's drag area. \
                  The descent rate and landing speed read low, the side that flatters. A harness \
@@ -2470,10 +2471,11 @@ impl IssueWarning {
             // (its §4).
             KnownIssue::SubsonicRollDamping => "canted fins spin the rocket, against a roll \
                  damping no committed comparison checks below Mach 1.5. On the Basic Finner, two \
-                 public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
-                 as far as their roll forcing is right. On median fin shapes at Mach 0.3, \
-                 against a vortex lattice and measured spins, the roll model reads the spin about \
-                 22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body \
+                 public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22. Damping that \
+                 reads high makes the roll rate the fins drive read low, as far as their roll \
+                 forcing is right. On median fin shapes at Mach 0.3, against a vortex lattice and \
+                 measured spins, the roll model reads the spin about 22% low. It reads the damping \
+                 78% high, 90% at Mach 0.8 (#2138). It shows in the body \
                  rates a flight exports, and in how the spin couples into the pitch and yaw. One \
                  body is a sample, not a bound"
                 .to_owned(),
@@ -2483,24 +2485,24 @@ impl IssueWarning {
                  No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
                  reads high too, so which way the roll rate the canted fins drive errs there isn't \
                  settled. From Mach 2.3 it reads low or about right. On its rectangular fins, \
-                 HPR Sim's rule halving the load inside each fin tip's Mach cone gives 16.9% of \
-                 the excess at Mach 1.53 and 6.6% at 2.03, the larger part near Mach 1.5 (#2080)"
+                 HPR Sim's rule halving the load inside each fin tip's Mach cone gives 16.9% of the \
+                 excess at Mach 1.53. It gives 6.6% at 2.03, the larger part near Mach 1.5 (#2080)"
             ),
             // The sizes: `docs/research/finner-pitch-damping-subsonic.md`'s summary, and #2136's
             // from `basic-finner-damping-split-near-mach-1.md`.
             KnownIssue::PitchDampingReadsLow => {
                 let mut what = "HPR Sim's pitch damping slows the rocket's swing about its path. \
                      It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the \
-                     wire and INCAS sets, and 3% to 56% on the Air Force Finner, worst near Mach \
-                     1.05. So a swing after a gust or the rail dies out slower than it would, the \
+                     wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst \
+                     near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the \
                      side that doesn't flatter. No committed comparison scores those sets yet, and \
                      how far the path and drift move isn't sized"
                     .to_owned();
                 if past(mach, PITCH_DAMPING_NEAR_SONIC_MACH) {
                     what.push_str(
                         ". Near Mach 1 the sets disagree. On the Basic Finner at Mach 1.077, HPR \
-                         Sim's reads 14% to 25.4% above DREV's fits, the side that flatters, and \
-                         22% to 41% below DRDC's 2000 fits, cause not found (#2136)",
+                         Sim's reads 14% to 25.4% above DREV's fits, the side that flatters. It \
+                         reads 22% to 41% below DRDC's 2000 fits, cause not found (#2136)",
                     );
                 }
                 what
@@ -2659,7 +2661,7 @@ impl IssueWarning {
                 .to_owned(),
             // The sizes: `docs/research/steep-cone-near-sonic.md`'s summary.
             KnownIssue::ConeTableNearSonic => "faster than sound, HPR Sim takes the pointed nose \
-                 tip's normal force from its cone tables, which run right up to the sonic angle, \
+                 tip's normal force from its cone tables. They run right up to the sonic angle, \
                  where the cone's surface flow turns sonic. This flight passes Mach numbers where \
                  the tip is within 2.5° of it. There measured cones read 0.74 to 0.92 of the \
                  theory, so the tip's normal-force slope reads 9% to 35% high. That moves the \
@@ -2668,8 +2670,8 @@ impl IssueWarning {
             // The sizes: the issue's, from `docs/research/steep-tip-body-measured.md`.
             KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
                  from its nose as NACA TN 3527 does. Re-implementations of that march put the \
-                 center of pressure 0.16 to 0.56 calibers aft of measured on cone-cylinders 4 to \
-                 5.1 calibers long, from Mach 1.4 to 2.2. HPR Sim's own march isn't yet flown on \
+                 center of pressure 0.16 to 0.56 calibers aft of measured, from Mach 1.4 to 2.2. \
+                 The bodies were cone-cylinders 4 to 5.1 calibers long. HPR Sim's own march isn't yet flown on \
                  those bodies, and TN 3527 was tested from Mach 3 only. So the margin may read \
                  high, the side that flatters"
                 .to_owned(),
@@ -5321,7 +5323,9 @@ mod tests {
                 at(above(TRANSONIC_NOSE_DRAG_MACH)),
             )[0]
             .message();
-            assert!(message.contains("about 9 times the handbook's 0.007 at Mach 0.9 (#1828)"));
+            assert!(
+                message.contains("At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828)")
+            );
         }
     }
 
@@ -5657,7 +5661,7 @@ mod tests {
         let message = stability_issue_warnings(Some(&flare), None, at(3.0))[0].message();
         for words in [
             "issue #2127: a flare the shock-expansion method doesn't take",
-            "takes the whole body off the method from Mach 1.2",
+            "moves the whole body off the method from Mach 1.2",
             "0.05 to 0.91 calibers aft",
             "So the margin may read high, the side that flatters",
         ] {
@@ -8143,7 +8147,7 @@ mod tests {
         let message = warning.message();
         for words in [
             "issue #2139: faster than sound, HPR Sim marches the body from its nose",
-            "0.16 to 0.56 calibers aft of measured on cone-cylinders",
+            "0.16 to 0.56 calibers aft of measured, from Mach 1.4 to 2.2.",
             "So the margin may read high, the side that flatters.",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
@@ -9286,7 +9290,7 @@ mod tests {
         let message = message_at(KnownIssue::BaseDrag, 0.9);
         for needle in [
             "HPR Sim's formulas worked by hand read the whole drag 19% to 38% high from Mach 0.8 \
-             to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635).",
+             to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635).",
             "What that does to a real flight's apogee is not yet sized (#709).",
             "So the apogee, top speed and drift read low",
         ] {
@@ -9912,8 +9916,9 @@ mod tests {
         );
         // #2138 rides on #1033's condition, every canted set at any speed, on the same side.
         assert!(
-            subsonic
-                .contains("spin about 22% low and the damping 78% high, 90% at Mach 0.8 (#2138)"),
+            subsonic.contains(
+                "spin about 22% low. It reads the damping 78% high, 90% at Mach 0.8 (#2138)"
+            ),
             "{subsonic}"
         );
         let supersonic = IssueWarning {
@@ -9926,7 +9931,7 @@ mod tests {
         assert!(supersonic.contains("11.7% to 27.5% high"), "{supersonic}");
         // #2080 rides on #1348's condition, canted fins past Mach 1.5, and nowhere else.
         assert!(
-            supersonic.contains("16.9% of the excess at Mach 1.53 and 6.6% at 2.03"),
+            supersonic.contains("16.9% of the excess at Mach 1.53. It gives 6.6% at 2.03"),
             "{supersonic}"
         );
         assert!(supersonic.contains("(#2080)"), "{supersonic}");
@@ -10012,7 +10017,10 @@ mod tests {
                 "{said}"
             );
             assert!(said.contains("4% to 30% below Mach 0.97"), "{said}");
-            assert!(said.contains("3% to 56% on the Air Force Finner"), "{said}");
+            assert!(
+                said.contains("On the Air Force Finner it reads 3% to 56% low"),
+                "{said}"
+            );
             assert!(said.contains("the side that doesn't flatter"), "{said}");
             assert!(!said.contains("#2136"), "{said}");
         }

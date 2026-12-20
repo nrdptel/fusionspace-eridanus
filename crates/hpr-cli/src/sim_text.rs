@@ -711,7 +711,7 @@ fn delay(flight: &SimFlight) -> Option<String> {
         // (`docs/research/delay-offset-in-flight-logs.md`, `docs/research/tmt-delay-study-2018.md`).
         format!(
             "the delay may fire {tolerance_s:.1} s short or long by NFPA 1125's tolerance for \
-             certification firings (#1830: flown delays leave it, most often early){soonest}: \
+             certification firings (flown delays leave it, most often early, #1830){soonest}: \
              {ends}{}",
             if unbraked {
                 " (no speed for a fall with nothing open, which HPR Sim doesn't predict)"

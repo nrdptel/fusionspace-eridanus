@@ -89,9 +89,9 @@ Each track counts what it leaves out, in `fixes`, `heights_too_fast`, `heights_b
 `moments_left_out`. CZML and glTF say how many rows went. A fix goes when any of these holds:
 
 - it is empty, out of range, or within 0.01° of latitude 0° and longitude 0°, which is a receiver's way of saying no fix;
-- its receiver marks it as not measured: in an NMEA 0183 log, a `GGA` of fix quality 0 (no fix)
-  or 6 (dead reckoning), or an `RMC` of status `V` (void), whose position the reader keeps as a
-  gap ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)). These have a count
+- its receiver marks it as not measured. In an NMEA 0183 log that is a `GGA` of fix quality 0
+  (no fix) or 6 (dead reckoning), or an `RMC` of status `V` (void). The reader keeps its position
+  as a gap ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)). These have a count
   of their own, `fixes.not_measured`, apart from the empty cells' `fixes.not_a_place`, and CZML
   and glTF say how many went;
 - its clock didn't go forward;
@@ -198,9 +198,9 @@ So the formats agree with each other. What ties them to the log is pinned apart 
 - The rocket's own position where a log holds another first
   ([#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817)). The track takes the
   log's first latitude and longitude. A Featherweight ground station's log writes the station's
-  own position before the tracker's, and a GPX file of several track segments gives the first
+  own position before the tracker's. A GPX file of several track segments gives the first
   segment's alone, which can stop short in the boost. `hpr analyze --ghost` prints a warning
-  naming the issue on any log with more than one latitude or longitude channel, except an NMEA
-  0183 log's, whose positions are one receiver's.
+  naming the issue on any log with more than one latitude or longitude channel. An NMEA 0183
+  log is the exception, as its positions are one receiver's.
 - The Python package: `hpr analyze` only so far
   ([#1085](https://github.com/nrdptel/fusionspace-eridanus/issues/1085)).
