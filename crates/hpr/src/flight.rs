@@ -432,6 +432,15 @@ impl Flight {
             &result,
             summary.max_mach,
         ));
+        // A charge on a motor's delay is timed from its curve's end, not NFPA 1125's burn end
+        // (#1813), whatever the drag.
+        issue_warnings.extend(hpr_sim::issues::delay_clock_issue_warnings(
+            simulation.assembly(),
+            simulation.recovery(),
+            simulation.ejections(),
+            &result,
+            summary.max_mach,
+        ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
         // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264,
         // #2073).

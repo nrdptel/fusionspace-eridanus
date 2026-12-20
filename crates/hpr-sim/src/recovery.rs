@@ -2444,6 +2444,92 @@ mod tests {
     }
 
     #[test]
+    fn a_charge_on_a_motor_delay_warns_of_1813_with_its_curves_tail() {
+        // #1813 on both sides: a device fired by the motor's delay meets it, quoting how far the
+        // curve's last point runs past its 5%-of-peak burn end; one fired at apogee doesn't, nor
+        // one whose delay the flight ends before; no top Mach number, none.
+        use crate::issues::{IssueDetail, KnownIssue, delay_clock_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.5,
+            time_s: 3.0,
+            height_above_ground_m: 100.0,
+        };
+        let fly = |trigger: Trigger, max_time_s: f64| {
+            let sim = Simulation::new(
+                &with_delay(design("rocketpy-valetudo"), 2.0),
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings {
+                    max_time_s,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap()
+            .with_recovery(vec![Device::new(
+                "ejection",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
+                trigger,
+            )])
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            (sim, result)
+        };
+        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 3600.0);
+        let placed = &sim.assembly().motors[0];
+        let motor = &placed.mounted.motor;
+        let gap_s = motor.burnout_time_s() - motor.curve().burn_window_s().1;
+        assert!(gap_s > 0.0, "{gap_s}");
+        let warnings =
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak));
+        let [warning] = &warnings[..] else {
+            panic!("{warnings:?}")
+        };
+        assert_eq!(warning.issue, KnownIssue::DelayFromCurveEnd);
+        assert_eq!(warning.number(), 1813);
+        assert_eq!(warning.parts, [placed.mount.clone()]);
+        assert_eq!(warning.detail, Some(IssueDetail::DelayClock { gap_s }));
+        let message = warning.message();
+        for words in [
+            "issue #1813: a motor's ejection delay is timed from its thrust curve's last point.",
+            "NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below \
+             5% of its peak.",
+            "a median 0.067 s later, up to 3.65 s",
+            "the optimum delay reads that much short",
+            "the deployment speed reads low, the side that flatters",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
+        // The flight's own tail, to two figures rounded up.
+        let quoted: f64 = message
+            .split("On this flight's motor that point comes ")
+            .nth(1)
+            .and_then(|rest| rest.split(" s before the curve's last.").next())
+            .and_then(|figure| figure.parse().ok())
+            .unwrap_or_else(|| panic!("{message}"));
+        assert!(
+            quoted >= gap_s && quoted < gap_s * 1.1,
+            "{quoted} for {gap_s}"
+        );
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, None)
+                .is_empty()
+        );
+        let (sim, result) = fly(Trigger::Apogee, 3600.0);
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
+                .is_empty()
+        );
+        // Cut before burnout: the delay never fires.
+        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 1.0);
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
+                .is_empty()
+        );
+    }
+
+    #[test]
     fn a_motor_delay_fires_a_device_and_a_canopy_fills_by_knackes_law() {
         // The ejection charge of Valetudo's motor (a 2 s delay after its 3.26 s burn) fires the
         // canopy, which then fills over t_f = n D₀/v from the airspeed at line stretch, its drag

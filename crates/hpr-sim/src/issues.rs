@@ -940,6 +940,16 @@ pub enum KnownIssue {
     /// body with no attitude of its own, so the push's direction was taken from the body's flight
     /// through the air, an assumption no logged deployment has checked (evidence row G20).
     PushDirectionAssumed,
+    /// [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813): a motor's ejection
+    /// delay is timed from its thrust curve's last point
+    /// ([`hpr_motor::SolidMotor::burnout_time_s`]), where NFPA 1125 §7.8.4 and the certifiers
+    /// start it as the thrust falls below 5% of peak ([`hpr_motor::ThrustCurve::burn_window_s`]):
+    /// on the 924 catalog motors' default curves a median 0.067 s later, up to 3.65 s
+    /// (`docs/research/delay-clock-start.md`). So a charge on the delay fires that much late, and
+    /// the optimum delay reads that much short: the deployment speed reads low where the charge
+    /// fires near or before apogee, the side that flatters, and high well after it
+    /// ([`IssueDetail::DelayClock`], [`delay_clock_issue_warnings`]).
+    DelayFromCurveEnd,
     /// [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038): the opening shock is
     /// flown on an inflation law no hobby opening has checked; logged section peaks put the
     /// default instant opening below the measured peak on some flights and above it on others.
@@ -1152,6 +1162,7 @@ impl KnownIssue {
             Self::PleatedStreamer => 1165,
             Self::PastItsFit => 1264,
             Self::DroppedPartUnchecked => 666,
+            Self::DelayFromCurveEnd => 1813,
             Self::PushDirectionAssumed => 673,
             Self::OpeningLoadUnmeasured => 1038,
             Self::StageCenterInertia => 1424,
@@ -1205,6 +1216,7 @@ impl KnownIssue {
             | Self::ImportedNormalForceTable
             | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
+            | Self::DelayFromCurveEnd
             | Self::RailPlayLeftOut
             | Self::BuiltCenterOfGravityOffAxis
             | Self::PitchDampingReadsLow
@@ -1282,6 +1294,7 @@ impl KnownIssue {
         !matches!(
             self,
             Self::MarginReadsHigh
+                | Self::DelayFromCurveEnd
                 | Self::DrogueBesideMain
                 | Self::RailPlayLeftOut
                 | Self::BuiltCenterOfGravityOffAxis
@@ -1414,6 +1427,12 @@ pub enum IssueDetail {
     StandPressure {
         /// The exit's area, m².
         exit_area_m2: f64,
+    },
+    /// #1813: how long after the 5%-of-peak burn end the curve's last point comes, s, on the motor
+    /// whose fired delay has the longest such tail ([`delay_clock_issue_warnings`]).
+    DelayClock {
+        /// The gap, s.
+        gap_s: f64,
     },
     /// #1494: how far the farthest of the parts reaches past the aft end the rail's travel is
     /// measured from ([`crate::rail::Guides::aft_station_m`], [`rail_issue_warnings`]).
@@ -2372,6 +2391,25 @@ impl IssueWarning {
                  off by up to twice the push over its mass. Its peak, and where and when it lands, \
                  may read either way"
                 .to_owned(),
+            // The clause and the sizes: `docs/research/delay-clock-start.md` §1 to §3.
+            KnownIssue::DelayFromCurveEnd => {
+                let here = match &self.detail {
+                    Some(IssueDetail::DelayClock { gap_s }) => format!(
+                        " On this flight's motor that point comes {} s before the curve's last.",
+                        two_figures_up(*gap_s)
+                    ),
+                    _ => String::new(),
+                };
+                format!(
+                    "a motor's ejection delay is timed from its thrust curve's last point. NFPA \
+                     1125 §7.8.4, and the certifiers with it, start it where the thrust falls \
+                     below 5% of its peak.{here} On the 924 catalog motors' curves the last point \
+                     comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires \
+                     that much late, and the optimum delay reads that much short. Where the charge \
+                     fires near or before apogee, the deployment speed reads low, the side that \
+                     flatters; well after it, high"
+                )
+            }
             // `docs/research/hobby-deployment-fast-logs.md` §4 and `canopy-opening-loads.md` §4.
             KnownIssue::OpeningLoadUnmeasured => "the opening shock is flown with a device's \
                  whole drag area at once, the default, or growing over a filling time. No measured \
@@ -2850,6 +2888,82 @@ pub fn ejection_issue_warnings(
         max_mach,
         parts: Vec::new(),
         detail: None,
+    }]
+}
+
+/// The delay's clock a flight meets ([#1813][i1813]): a charge fired on a motor's ejection delay
+/// ([`crate::Trigger::MotorDelay`]), a device's in `devices` (its [`crate::EventKind::Trigger`]) or
+/// an ejection's in `ejections` (its [`crate::EventKind::Ejection`]), on the flight or a separated
+/// body. Such a charge fires the delay after the motor's curve ends, where NFPA 1125 times it from
+/// the 5%-of-peak burn end. The warning lists the fired motors' mounts, each once in the
+/// assembly's order, and keeps the longest gap between the two
+/// ([`IssueDetail::DelayClock`]). A fired motor whose curve ends at its burn end exactly has no
+/// gap; a flight whose every fired motor has none meets nothing. A NaN gap warns. At any speed,
+/// whatever the drag; none for a flight with no top Mach number.
+///
+/// [i1813]: https://github.com/nrdptel/fusionspace-eridanus/issues/1813
+#[must_use]
+pub fn delay_clock_issue_warnings(
+    assembly: &hpr_design::Assembly,
+    devices: &[Device],
+    ejections: &[crate::Ejection],
+    result: &FlightResult,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    use crate::flight::EventKind;
+    use crate::recovery::Trigger;
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let kinds = result.events.iter().map(|event| event.kind).chain(
+        result
+            .bodies
+            .iter()
+            .flat_map(|body| body.events.iter().map(|event| event.kind)),
+    );
+    let mut fired = vec![false; assembly.motors.len()];
+    for kind in kinds {
+        let trigger = match kind {
+            EventKind::Trigger(index) => devices.get(index).map(|device| device.trigger),
+            EventKind::Ejection(index) => ejections.get(index).map(|ejection| ejection.trigger),
+            _ => None,
+        };
+        if let Some(Trigger::MotorDelay { motor }) = trigger
+            && let Some(slot) = fired.get_mut(motor)
+        {
+            *slot = true;
+        }
+    }
+    let mut parts: Vec<String> = Vec::new();
+    let mut gap_s: Option<f64> = None;
+    for (placed, _) in assembly
+        .motors
+        .iter()
+        .zip(&fired)
+        .filter(|(_, fired)| **fired)
+    {
+        let motor = &placed.mounted.motor;
+        let gap = motor.burnout_time_s() - motor.curve().burn_window_s().1;
+        if gap == 0.0 {
+            continue;
+        }
+        if !parts.contains(&placed.mount) {
+            parts.push(placed.mount.clone());
+        }
+        // A NaN gap is kept over any number, so a broken curve can't hide behind another.
+        gap_s = Some(match gap_s {
+            Some(longest) if !(gap.is_nan() || gap > longest) => longest,
+            _ => gap,
+        });
+    }
+    let Some(gap_s) = gap_s else {
+        return Vec::new();
+    };
+    vec![IssueWarning {
+        issue: KnownIssue::DelayFromCurveEnd,
+        max_mach,
+        parts,
+        detail: Some(IssueDetail::DelayClock { gap_s }),
     }]
 }
 
@@ -8995,7 +9109,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 64] = [
+    const EVERY_ISSUE: [KnownIssue; 65] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9061,6 +9175,7 @@ mod tests {
         KnownIssue::BuiltCenterOfGravityOffAxis,
         KnownIssue::RailPlayLeftOut,
         KnownIssue::DrogueBesideMain,
+        KnownIssue::DelayFromCurveEnd,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9132,6 +9247,7 @@ mod tests {
             KnownIssue::BuiltCenterOfGravityOffAxis => 62,
             KnownIssue::RailPlayLeftOut => 63,
             KnownIssue::DrogueBesideMain => 64,
+            KnownIssue::DelayFromCurveEnd => 65,
         }
     }
 
@@ -9689,6 +9805,8 @@ mod tests {
             KnownIssue::AssumedStandPressure => Some(IssueDetail::StandPressure {
                 exit_area_m2: 0.123_456,
             }),
+            // A curve's tail of six figures.
+            KnownIssue::DelayFromCurveEnd => Some(IssueDetail::DelayClock { gap_s: 3.654_321 }),
             // A part reaching past the aft end by six figures of millimeters.
             KnownIssue::PartPastAftEnd => Some(IssueDetail::AftOverhang {
                 overhang_m: 0.123_456,
