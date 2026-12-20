@@ -168,8 +168,8 @@ correction.
 | [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814) | Clopper-Pearson bounds on how often the apogee ranges hold the 60 logged flights | coverage intervals too narrow |
 | [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815) | burn-time scatter: `hpr mc` and validation apogee ranges, rail-exit speed, peak acceleration | burn-time spread too narrow |
 | [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) | fin leading-edge drag past Mach 1, apogee, top speed, drift | drag reads high past Mach 1 |
-| [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827) | steep boattail transonic drag, apogee (Mach 0.8 to 1.0) | drag reads high, apogee low, unwarned by #72 |
-| [#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828) | nose pressure drag below Mach 0.8, apogee, top speed; warning text | drag reads high below the Mach 0.8 edge |
+| [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827) | steep boattail transonic drag, apogee (Mach 0.8 to 1.0) | drag reads high, apogee low; #72's warning names it from Mach 0.8 |
+| [#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828) | nose pressure drag below Mach 0.8, apogee, top speed; warning text | drag reads high below Mach 0.8; #67's warning names it from Mach 0.7 |
 | [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829) | top acceleration's bound (a load, `hpr analyze`) | bound too narrow for a part that reads low |
 | [#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830) | `hpr sim`'s delay band and the deployment speed at its short end | band holds less than it claims, mostly early |
 | [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) | corrected apogee and descent rate intervals (`hpr analyze --temperature`) | corrected height reads low; truth above the interval more than 1 in 20 |
