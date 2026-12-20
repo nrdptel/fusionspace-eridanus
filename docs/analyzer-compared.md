@@ -106,16 +106,16 @@ brings it.
 **The pages read.**
 
 - HPR Sim: each cell links the page of this site that shows it, or the step of the roadmap that brings it.
-- RocketPy 1.14.0, released December 2, 2026, read on December 19, 2026. Its FlightComparator is the part that meets a log. The search of its whole documentation for a fit of drag, wind or mass is the flight-log tools table's of 2026-12-11; the pages below were read again on 2026-12-19.
+- RocketPy 1.14.0, released December 2, 2026, read on December 19, 2026. Its FlightComparator is the part that meets a log. The search of its whole documentation for a fit of drag, wind or mass is the flight-log tools table's of December 11, 2026; the pages below were read again on December 19, 2026.
   - [RocketPy's guide: Flight Comparator](https://docs.rocketpy.org/en/latest/user/flight_comparator.html)
   - [RocketPy's examples: Hedy, TU Wien Space Team, 2025](https://docs.rocketpy.org/en/latest/examples/hedy_flight_sim.html)
   - [RocketPy's guide: Flight Class Usage](https://docs.rocketpy.org/en/latest/user/flight.html)
   - [RocketPy on the Python Package Index](https://pypi.org/project/rocketpy/)
   - [RocketPy's documentation: home](https://docs.rocketpy.org/en/latest/index.html)
-- Pocket Rocket Flight Lab 1.0 (build 354), released December 6, 2026, read on December 19, 2026. It is GPL-3.0-or-later, so only its Markdown documents were read, never its code; they were the same on its main branch on 2026-12-19 as at its last commit of 2026-12-08.
+- Pocket Rocket Flight Lab version 1.0, build 354, released December 6, 2026, read on December 19, 2026. It is GPL-3.0-or-later, so only its Markdown documents were read, never its code; they were the same on its main branch on December 19, 2026 as at its last commit of December 8, 2026.
   - [Pocket Rocket Flight Lab's README](https://github.com/dustintlee-blahblah/PocketRocketFlightLab/blob/main/README.md)
   - [Pocket Rocket Flight Lab's changelog](https://github.com/dustintlee-blahblah/PocketRocketFlightLab/blob/main/CHANGELOG.md)
-- Astraea 2.0.0, released December 15, 2026, read on December 19, 2026. Its changelog heads 2.0.0, while its newest tag is 1.0.0 of 2026-12-12; its README and changelog were read on its main branch.
+- Astraea 2.0.0, released December 15, 2026, read on December 19, 2026. Its changelog heads 2.0.0, while its newest tag is 1.0.0 of December 12, 2026; its README and changelog were read on its main branch.
   - [Astraea's README](https://github.com/akhan157/astraea/blob/main/README.md)
   - [Astraea's changelog](https://github.com/akhan157/astraea/blob/main/CHANGELOG.md)
 - Altimeter Cloud web service, no version given, read on December 19, 2026. Its public pages were read; a log from another make is taken only after a sign-in, and each upload is published on a public flight page.
