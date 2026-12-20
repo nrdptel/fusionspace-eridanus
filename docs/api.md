@@ -5,8 +5,8 @@ public type, function and constant.
 
 **The API reference documents FusionSpace HPR's code: every public type, function and constant,
 generated from the source by rustdoc, Rust's documentation tool.** Use it when you write a program
-with the `hpr` library, as [Getting started](getting-started.md) does. The library is released (0.1.0)
-but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
+with the `hpr` library, as [Getting started](getting-started.md) does. The library is released
+(0.1.0, with 0.2.0 being prepared) but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
 crate's builder ([The builder](the-builder.md)).
 
 **Where to read it.** On the site, the crate names below open the reference. On GitHub they lead
@@ -223,14 +223,18 @@ and the recovery settings, into the flight:
 
 ## Using it from your own program
 
-Release 0.1.0 is on crates.io, Rust's public package registry. `cargo add fusionspace-hpr` adds
-the front door, which your code calls `hpr` and which re-exports the crates under it. Its features
-`net`, `parquet` and `parallel` add the online data sources, Parquet export and Monte Carlo on
-worker threads ([Install a release](getting-started.md#install-a-release)). Until version 1.0, a
-new minor version, such as 0.2, may change the API.
+The crates are on crates.io, Rust's public package registry. `cargo add fusionspace-hpr@0.2.0`
+adds release 0.2.0's front door, which your code calls `hpr` and which re-exports the crates under
+it. It builds on each of the six systems the release has files for, Linux on x86-64, Linux on
+64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM, and on any
+other that Rust builds for. Its features `net`, `parquet` and `parallel` add the online data
+sources, Parquet export and Monte Carlo on worker threads
+([Install a release](getting-started.md#install-a-release)). Until version 1.0, a new minor
+version, such as 0.3, may change the API.
 
-This site describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks some of what
-the pages show ([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
+Release 0.2.0 is being prepared. Until it's out, `cargo add fusionspace-hpr` adds 0.1.0, the
+latest release, and the line naming 0.2.0 fails. This site describes the `main` branch, at 0.2.0,
+and release 0.1.0 lacks some of what the pages show ([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
 Among them are the warnings that the flight margin may read high from Mach 0.6 and past Mach 0.8.
 
 To follow `main` instead of a release, a program outside this repository can depend on a crate

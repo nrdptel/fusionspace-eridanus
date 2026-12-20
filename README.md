@@ -1,7 +1,20 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/readme-banner-dark.png 1x, .github/brand/readme-banner-dark@2x.png 2x"><source media="(prefers-color-scheme: light)" srcset=".github/brand/readme-banner-light.png 1x, .github/brand/readme-banner-light@2x.png 2x"><img alt="FusionSpace HPR: FS-ACHERNAR · SW · TOOL 001" src=".github/brand/readme-banner-dark.png" width="100%"></picture>
-
 # FusionSpace HPR
-[![vs RocketPy, same inputs: the gated metrics that pass](docs/images/census-badge.svg)](docs/accuracy.md#the-census) [![real flights: the mean apogee error against its target](docs/images/real-flights-badge.svg)](docs/accuracy.md#real-flights)
+
+Here's a flight HPR Sim flew: the how-to guides' Level 1 rocket, an OpenRocket design, on an
+AeroTech H170M motor.
+
+```text
+$ hpr sim validation/fixtures/ork/guides/level-1.ork
+apogee                1065.1 m (3494 ft) above the site at 11.62 s
+rail exit speed       26.3 m/s (86 ft/s)
+vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
+top speed             285.6 m/s (937 ft/s) at 1.73 s
+landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.5 m/s (15 ft/s)
+```
+
+Those are five lines of what it prints. [The whole readout](#install-and-first-flight) also gives
+the apogee's 50% and 90% ranges, each with how many of 60 real flights such a range held, and a
+warning for each known error the flight meets.
 
 [FusionSpace HPR · Sim](https://hpr.fusionspace.co/) (called hpr-sim before release 0.1) flies a
 hobby or high-power rocket from the rail to the ground. It tells you how far to trust the numbers
@@ -10,17 +23,18 @@ library. It's open source and works offline, and I built it to fit inside other 
 checked against independent simulators and real flights, and the results are published, misses
 included.
 
-**Status: RELEASED.** Version 0.1.0, the first release, came out on October 8, 2026, but HPR Sim
-isn't ready to rely on yet. I'm working toward release 0.2 here, which I estimate by the end of December
-2026, with room for work running long
+[![vs RocketPy, same inputs: the gated metrics that pass](docs/images/census-badge.svg)](docs/accuracy.md#the-census) [![real flights: the mean apogee error against its target](docs/images/real-flights-badge.svg)](docs/accuracy.md#real-flights)
+
+**Status:** version 0.2.0 is being prepared, and HPR Sim isn't ready to rely on yet. I estimate
+0.2.0 by the end of December 2026, with room for work running long
 ([each release's estimate](https://hpr.fusionspace.co/plan.html#when-each-release-may-come)).
-The documentation is at
+Until it's out, the latest release is 0.1.0, out since October 8, 2026. The documentation is at
 <https://hpr.fusionspace.co/>: a searchable guide, with the API reference (rustdoc) beside it.
 
 ## What works today
 
-This is what `main` does, and [the changelog](CHANGELOG.md) says what release 0.1.0 holds. Every
-model cites its source and has tests.
+This is what `main` does, which is to become release 0.2.0, and [the changelog](CHANGELOG.md) says
+what each release holds. Every model cites its source and has tests.
 [Start here](docs/start-here.md#what-works-today) lists each part with its page.
 
 - It flies a rocket in six degrees of freedom (6-DOF), three of position and three of rotation,
@@ -85,24 +99,32 @@ European Commission nor ECMWF is responsible for any use made of it.
 
 ## Install and first flight
 
-Release 0.1.0 is out, four ways:
+Release 0.2.0 has files for six systems: Linux on x86-64, Linux on 64-bit ARM, Macs with Apple
+silicon, Intel Macs, Windows on x86-64 and Windows on ARM. It's being prepared: until it's out,
+each line below that names no version installs 0.1.0, and each line that names 0.2.0 fails.
+Release 0.1.0 has no files for Linux on 64-bit ARM, Intel Macs or Windows on ARM, so there, build
+it from the repository, below. Each way gives you the `hpr` command, the Python package or the
+library:
 
-- **The command line:** download the `fusionspace-hpr` archive for your system from
-  [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or run
-  `cargo install fusionspace-hpr-cli --locked`. Either one gives you the `hpr` command.
-- **The command line from a package manager:** `brew install nrdptel/tap/fusionspace-hpr` with
-  Homebrew, or on Windows with Scoop,
+- **The command line with Homebrew,** on a Mac or on Linux:
+  `brew install nrdptel/tap/fusionspace-hpr`.
+- **The command line with Scoop,** on Windows:
   `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
-  `scoop install fusionspace/fusionspace-hpr`
-  ([Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release)).
-- **Python:** `pip install fusionspace-hpr`, then `from fusionspace import hpr`.
-- **A Rust program:** `cargo add fusionspace-hpr`, then `use hpr::…`.
+  `scoop install fusionspace/fusionspace-hpr`.
+- **The command line by hand,** on any of the six: download the archive named
+  `fusionspace-hpr-0.2.0-` and your system from
+  [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or, with Rust,
+  run `cargo binstall fusionspace-hpr-cli@0.2.0` or
+  `cargo install fusionspace-hpr-cli --version 0.2.0 --locked`.
+- **Python,** on any of the six: `pip install fusionspace-hpr==0.2.0`, then
+  `from fusionspace import hpr`.
+- **A Rust program,** on any of the six: `cargo add fusionspace-hpr@0.2.0`, then `use hpr::…`.
 
-[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) has
-the details, and [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says
-what 0.1.0 does, how far to trust it, and its known gaps.
+[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
+system's files, and [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says
+what each release does, how far to trust it, and its known gaps.
 
-This README and the site describe the `main` branch, which is ahead of 0.1.0. On 0.1.0, `hpr sim`
+This README and the site describe the `main` branch, which is at 0.2.0. On 0.1.0, `hpr sim`
 doesn't warn that the flight margin may read high from Mach 0.6 and past Mach 0.8
 ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). Release 0.1.0's catalog
@@ -359,7 +381,7 @@ brought the site, the command line, the plot and the exports in line with it.
 
 ## License
 
-`FS-ACHERNAR · SW · TOOL 001` · version 0.1.0 · part of [FusionSpace](https://fusionspace.co).
+`FS-ACHERNAR · SW · TOOL 001` · version 0.2.0 · part of [FusionSpace](https://fusionspace.co).
 Licensed under either of
 
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))

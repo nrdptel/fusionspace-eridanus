@@ -29,10 +29,11 @@ Install a release, or gather what you need to build HPR Sim yourself.
 
 ### Which version these pages describe
 
-These pages describe the repository's `main` branch, which is ahead of release 0.1.0, the latest
-release. Until release 0.2.0 comes out, every install line on this site and in the README installs
-0.1.0. So a page may show a command, an option or a line of output that 0.1.0 doesn't have. The
-outputs in the guides are `main`'s, and CI checks them against `main`'s `hpr`.
+These pages describe the repository's `main` branch, at version 0.2.0, which is being prepared for
+release. Until release 0.2.0 comes out, the latest release is 0.1.0, and every install line on this
+site and in the README that names no version installs it. So a page may show a command, an option
+or a line of output that 0.1.0 doesn't have. The outputs in the guides are `main`'s, and CI checks
+them against `main`'s `hpr`.
 
 The guides use these, which 0.1.0's tagged source lacks:
 
@@ -86,49 +87,60 @@ change from one commit to the next.
 
 ### Install a release
 
-Release 0.1.0 is out. Each part installs without a copy of the repository. It lacks some of what
-these pages show, the margin warnings among it
-([which version these pages describe](#which-version-these-pages-describe)). The rest of this page
-builds HPR Sim from the repository instead, which works too.
+Each part installs without a copy of the repository, on six systems: Linux on x86-64, Linux on
+64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Release
+0.2.0 is being prepared. Until it's out, each line below that names no version installs 0.1.0, the
+latest release, and each line that names 0.2.0 fails. Release 0.1.0 has files for Linux on x86-64,
+Macs with Apple silicon and Windows on x86-64 only. On the other three, build it from source, the
+last way in the list below, or from the repository as the rest of this page does. Release 0.1.0
+also lacks some of what these pages show, the margin warnings among it
+([which version these pages describe](#which-version-these-pages-describe)).
 
-Release 0.1 has files for Linux on x86-64, Macs with Apple silicon, and Windows on x86-64. From
-release 0.2 there are also files for Linux on 64-bit ARM, Windows on ARM and Intel Macs. On one of
-those three, release 0.1 has no files: build it from source (the last way in the list below).
+Release 0.2.0's files, by system:
+
+| system | the command line's archive | its package manager | the Python wheel |
+|---|---|---|---|
+| Linux on x86-64 | `fusionspace-hpr-0.2.0-x86_64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Linux on 64-bit ARM | `fusionspace-hpr-0.2.0-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Macs with Apple silicon | `fusionspace-hpr-0.2.0-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Intel Macs | `fusionspace-hpr-0.2.0-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Windows on x86-64 | `fusionspace-hpr-0.2.0-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
+| Windows on ARM | `fusionspace-hpr-0.2.0-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, its oldest |
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
   ([issue #434](https://github.com/nrdptel/fusionspace-eridanus/issues/434)). Whichever way you
   install it, the command is `hpr`. `hpr --version` shows the install worked: it prints
   `FusionSpace HPR` and the version. [The command line](cli.md) documents its commands.
-  - **Homebrew**, on a Mac with Apple silicon or on Linux on x86-64, and on an Intel Mac or on
-    Linux on 64-bit ARM from release 0.2: `brew install nrdptel/tap/fusionspace-hpr`. Naming the tap in full adds
-    it, so there's no separate `brew tap` step. `brew upgrade` takes each new release.
-  - **Scoop**, on Windows on x86-64, and on Windows on ARM from release 0.2:
+  - **Homebrew**, on a Mac or on Linux: `brew install nrdptel/tap/fusionspace-hpr`. Naming the tap
+    in full adds it, so there's no separate `brew tap` step. `brew upgrade` takes each new release.
+    Release 0.1.0's formula serves only Macs with Apple silicon and Linux on x86-64.
+  - **Scoop**, on Windows:
     `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
     `scoop install fusionspace/fusionspace-hpr`. `scoop update fusionspace-hpr` takes each new
-    release.
+    release. Release 0.1.0's manifest serves only Windows on x86-64.
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
-    installed: `cargo binstall fusionspace-hpr-cli` downloads the release's archive instead of
-    compiling. Where it finds no archive, it compiles the crate, as `cargo install` does. That
-    happens for releases before release 0.2, whose crate on crates.io lacks the lines that point it at the
-    archives.
-  - **By hand.** Download the archive for your system from
+    installed: `cargo binstall fusionspace-hpr-cli@0.2.0` downloads the release's archive instead
+    of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does. That
+    happens for 0.1.0, whose crate on crates.io lacks the lines that point it at the archives.
+  - **By hand.** Download the archive for your system, named in the table above, from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
-    put `hpr` on your path. Each is named `fusionspace-hpr-<version>-<system>`, and the package
-    managers install the same files.
+    put `hpr` on your path. The package managers install the same files.
   - **From source,** anywhere else, or with Rust installed:
-    `cargo install fusionspace-hpr-cli --locked` builds it.
-- The Python package installs with `pip install fusionspace-hpr`, and it imports as
-  `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves CPython 3.10 and later on
-  each system the archives are for (CPython 3.11 on Windows on ARM, its oldest). Elsewhere pip builds it from
-  source, which needs Rust ([Python](python.md#install-it)).
-- For your own Rust program, `cargo add fusionspace-hpr` adds the library's front-door crate. A
-  program uses it as `hpr` (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API reference](api.md#using-it-from-your-own-program)).
+    `cargo install fusionspace-hpr-cli --version 0.2.0 --locked` builds it.
+- The Python package installs with `pip install fusionspace-hpr==0.2.0`, and it imports as
+  `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves each system in the table, for
+  the CPython versions it names. Elsewhere pip builds it from source, which needs Rust
+  ([Python](python.md#install-it)).
+- For your own Rust program, `cargo add fusionspace-hpr@0.2.0` adds the library's front-door
+  crate, on any of the six systems and any other that Rust builds for. A program uses it as `hpr`
+  (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API
+  reference](api.md#using-it-from-your-own-program)).
 
 Each archive and wheel holds the project's two licenses and the license texts of everything compiled
 into it. [How a release is built](releasing.md) lists the files and the checks each passed.
-[The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says what 0.1.0 does,
-how far to trust it, and its known gaps.
+[The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says what each
+release does, how far to trust it, and its known gaps.
 
 Three cautions for the downloaded archives:
 
@@ -136,7 +148,7 @@ Three cautions for the downloaded archives:
   by Apple. To allow it, run `xattr -d com.apple.quarantine hpr` in the folder you unpacked it
   into. This applies to an archive downloaded in a web browser. Homebrew doesn't mark a formula's
   download for that check, so an `hpr` it installs runs as it is.
-- The Linux files are for x86-64 and need the GNU C library (glibc) 2.17 or later. Run
+- The Linux files need the GNU C library (glibc) 2.17 or later. Run
   `ldd --version`: its first line ends in your glibc's version. By their glibc, that means RHEL
   and CentOS 7, Debian 8, Ubuntu 14.04 and anything newer. The release's checks run on a CentOS 7
   image, and the others aren't run one by one.

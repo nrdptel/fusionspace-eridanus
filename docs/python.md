@@ -41,13 +41,17 @@ Install the package, fly a first rocket, and read its recording.
 
 ### Install it
 
-`pip install fusionspace-hpr` installs release 0.1.0 from PyPI, with NumPy. One wheel serves
-CPython 3.10 and later on Linux on x86-64, on Macs with Apple silicon, and on Windows on x86-64.
-The Linux wheel needs glibc 2.17 or later. On any other system, or on Linux with an older glibc,
+`pip install fusionspace-hpr==0.2.0` installs release 0.2.0 from PyPI, with NumPy. One wheel
+serves CPython 3.10 and later on each of six systems: Linux on x86-64, Linux on 64-bit ARM, Macs
+with Apple silicon, Intel Macs and Windows on x86-64, and CPython 3.11 and later on Windows on ARM.
+The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with an older glibc,
 pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
-This page describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks
+Release 0.2.0 is being prepared. Until it's out, `pip install fusionspace-hpr` installs 0.1.0, the
+latest release, and the line above fails. Release 0.1.0 has wheels for Linux on x86-64, Macs with
+Apple silicon and Windows on x86-64 only. This page describes the `main` branch, at 0.2.0, and
+release 0.1.0 lacks
 `MonteCarlo.spread`, `MonteCarlo.issue_warnings`, the `tip_off=` argument, `Motor.warnings`,
 `Flight.notes`, `FlightLog` and `log.fit`. Its `Environment` takes a longitude past ±180°, and its
 `from_file` raises no `UserWarning` and runs no design checks. Its `flight.issue_warnings` lacks issues
