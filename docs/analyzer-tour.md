@@ -52,8 +52,8 @@ terminal shows it, with five parts marked:
   it trusted less ([the smoother](physics/smoother.md)).
 - **D, how far to trust it.** What the readings are, what their bounds were checked on, and what
   to do before relying on them.
-- **E, the warnings.** Each names a known gap in how the readings or the smoother work, the issue
-  that tracks it, and which way it can push them, or that the way isn't measured. Most say the
+- **E, the warnings.** Each names a known gap in how the readings or the smoother work, and the
+  issue that tracks it. It says which way the gap can push them, or that the way isn't measured. Most say the
   intervals were judged on synthetic flights alone.
 
 The same run as text, to copy or search:
@@ -242,6 +242,58 @@ Its drag interval fails one of its synthetic tests: the fitted drag can read hig
 predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
+## From Python
+
+**The `fusionspace.hpr` package reads the same log and fits it.** `FlightLog.read` takes the log
+and its mapping, `readings()` gives what `hpr analyze` printed as a dict, and `fit` runs the fit
+`hpr fit` runs. The release's package has no `FlightLog`, so build it from your copy of the
+repository ([Python](python.md#install-it)). Run this from the repository's root. It prints the
+apogee and why the top speed was withheld. Then it fits the guide rocket's flight to the log, at
+sea level in standard air and calm, from the commands' default rail:
+
+<!-- python: example -->
+```python
+from fusionspace import hpr
+
+folder = "validation/fixtures/logs/compare"
+log = hpr.FlightLog.read(f"{folder}/level-1-flown.csv", mapping=f"{folder}/level-1.mapping.json")
+readings = log.readings()
+apogee = readings["apogee"]
+print(f"apogee {apogee['height_m']:.1f} m above the pad, within {apogee['bound_m']:.1f} m")
+print(f"top speed {readings['max_speed']['status']}: {readings['max_speed']['reason']}")
+rocket = hpr.Rocket.from_file("validation/fixtures/ork/guides/level-1.ork")
+fitted = log.fit(rocket, hpr.Environment(0.0, 0.0, 0.0), rail_length_m=1.5)
+for row in fitted["parameters"]:
+    interval = row["interval_90"]
+    said = f"{interval['low']:.3f} to {interval['high']:.3f}" if interval else row["no_interval"]
+    print(f"{row['parameter']}: {row['value']:.3f}, {said}")
+print(f"the fitted flight misses the log by {fitted['rms_m']:.1f} m RMS")
+```
+
+```text
+apogee 1015.6 m above the pad, within 77.1 m
+top speed withheld: transonic
+drag_scale: 1.038, 0.985 to 1.086
+impulse_scale: 0.954, 0.921 to 0.989
+burn_time_scale: 1.035, not_asked
+wind_east_m_s: 5.542, height_alone
+wind_north_m_s: 0.042, height_alone
+mass_scale: 1.003, 0.986 to 1.021
+the fitted flight misses the log by 0.8 m RMS
+```
+<!-- python: end -->
+
+The apogee is the one `hpr analyze` printed, and a test holds the two equal. The bound's last digit
+can differ, as the command rounds a bound up and the example to the nearest tenth. `transonic` is
+the reason's code for the withheld top speed, as the JSON output gives it. The fit's lines are its
+parameters. `not_asked` marks the burn time's scale, whose interval was never tested.
+`height_alone` marks the wind on a log with no latitude and longitude
+([the wind on a log of height alone](fitting-a-flight.md#the-wind-on-a-log-of-height-alone)).
+The drag's interval carries the caveat above. A fit's last digits differ by platform, so CI holds
+them exactly only on the Mac that wrote them, and by their words elsewhere.
+[Fitting a simulation to a flight](fitting-a-flight.md#from-python) gives the rest of what `fit`
+returns.
+
 ## A public flight
 
 The guide rocket's log is invented, so it says nothing about real loggers. The public teams'
@@ -288,6 +340,8 @@ European Commission nor ECMWF is responsible for any use made of it. The
 - To set a flight beside its simulation, read
   [Comparing a flight with its simulation](comparing-a-flight.md) and
   [Fitting a simulation to a flight](fitting-a-flight.md).
+- [Compared with other log tools](analyzer-compared.md) says what the analyzer does beside the
+  tools fliers read their logs with.
 - Every command and flag is in [The command line](cli.md).
 - To simulate a flight first, take [A tour of HPR Sim](simulator-tour.md).
 

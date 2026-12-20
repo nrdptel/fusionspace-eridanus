@@ -63,6 +63,7 @@
   - [Compared with other simulators](simulator-compared.md)
 - [FusionSpace HPR · Analyzer](the-analyzer.md)
   - [A tour of the analyzer](analyzer-tour.md)
+  - [Compared with other log tools](analyzer-compared.md)
 
 # Rocketry explained
 
