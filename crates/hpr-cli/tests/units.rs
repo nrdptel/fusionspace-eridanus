@@ -120,7 +120,8 @@ fn sim_gives_us_units_in_brackets() {
             "burnout               2.14 s    398.6 m   (1308 ft)   239.5 m/s   (786 ft/s)",
             "apogee               11.47 s   1033.4 m   (3390 ft)     7.8 m/s    (25 ft/s)",
             "ground hit          238.98 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
-            "top speed             284.7 m/s (934 ft/s) at 1.73 s",
+            // Rounded up, as a top speed that reads low flatters a flutter margin (#2041).
+            "top speed             284.8 m/s (935 ft/s) at 1.73 s",
             "landing               1130.4 m (3709 ft) from the pad at 238.98 s, at 7.5 m/s (25 ft/s)",
         ],
     );

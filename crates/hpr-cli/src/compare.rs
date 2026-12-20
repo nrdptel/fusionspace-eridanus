@@ -1167,7 +1167,10 @@ fn simulated_text(what: TimelineWhat, cell: &TimelineCell) -> String {
             value, is_floor, ..
         } => {
             let at_least = if *is_floor { "at least " } else { "" };
-            format!("{at_least}{}", analyze::together::value_text(what, *value))
+            format!(
+                "{at_least}{}",
+                analyze::together::simulated_value_text(what, *value)
+            )
         }
         TimelineCell::Withheld { detail } => format!("withheld: {detail}"),
     }

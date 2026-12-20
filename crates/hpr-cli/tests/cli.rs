@@ -11015,10 +11015,17 @@ fn sim_gives_each_deployment_its_airspeed() {
         .lines()
         .find(|line| line.starts_with("deployment"))
         .unwrap();
+    // Rounded up, as a deployment's speeds are (#2041), a part in 10⁹ let go as
+    // `units::rounded_up` lets it go.
+    let up = |value: f64, scale: f64| {
+        let scaled = value * scale;
+        (scaled - scaled.abs() * 1e-9).ceil() / scale
+    };
     assert!(
         row.ends_with(&format!(
-            ", airspeed {air:.1} m/s ({:.0} ft/s)",
-            air / 0.3048
+            ", airspeed {:.1} m/s ({:.0} ft/s)",
+            up(air, 10.0),
+            up(air / 0.3048, 1.0)
         )),
         "{row}"
     );
