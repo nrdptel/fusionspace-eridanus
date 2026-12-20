@@ -1841,9 +1841,16 @@ const REGULAR_PAINT_M: f64 = 60e-6;
 /// OpenRocket, and are left without one here. The 60 µm is OpenRocket's choice, not a measured
 /// hobby finish ([finish roughness note][note]).
 ///
+/// The warning on a word not in the table names [issue #2149][2149] on an outside part: 15 outside
+/// parts in the private collection carry such words (run-together, or a polished or unfinished
+/// variant), and the finish meant may be smoother or rougher than 60 µm, so the part's skin
+/// friction, and with it the apogee and top speed, may read either way. A part inside the body
+/// flies no finish, so its warning names no issue.
+///
 /// [doc]: https://openrocket.sourceforge.net/techdoc.pdf
 /// [guide]: https://hpr.fusionspace.co/format/ork.html
 /// [216]: https://github.com/nrdptel/fusionspace-eridanus/issues/216
+/// [2149]: https://github.com/nrdptel/fusionspace-eridanus/issues/2149
 /// [note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-finish-roughness.md
 pub(super) fn finish(values: &mut Values<'_>, outside: bool) -> Option<Finish> {
     let default = outside.then_some(Finish::Custom {
@@ -1866,7 +1873,9 @@ pub(super) fn finish(values: &mut Values<'_>, outside: bool) -> Option<Finish> {
                     "`{other}` is not a surface finish this reader has a roughness for; the part \
                      took {}",
                     if outside {
-                        "OpenRocket's, regular paint (60 µm)"
+                        "OpenRocket's, regular paint (60 µm). The finish meant may be smoother \
+                         or rougher, so the drag may read high or low, and with it the apogee \
+                         and top speed low or high (issue #2149)"
                     } else {
                         "none"
                     }
