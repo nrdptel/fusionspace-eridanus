@@ -145,8 +145,9 @@ Line by line:
 - `Environment` takes the launch site's latitude and longitude in degrees (longitude positive
   east, so negative in the Americas) and its elevation in meters. The air is the
   [US Standard Atmosphere 1976](physics/atmosphere.md). On a day warmer than it at the site, the
-  rocket can climb higher than the apogee given: from a 1,400 m (4,593 ft) field,
-  [`hpr sim`'s 54 mm example](cli.md#a-hot-or-cold-day) climbs about 6.5% higher on a 35 °C (95 °F) day. Give the
+  rocket can climb higher than the apogee given. From an elevation of 1,400 m (4,593 ft),
+  [`hpr sim`'s 54 mm (2.1 in) example](cli.md#a-hot-or-cold-day) climbs about 1,790 m (5,870 ft)
+  on a 35 °C (95 °F) day, against 1,680 m (5,510 ft) in standard air. Give the
   pad's air as `temperature_c=` and `pressure_hpa=`, as `hpr sim`'s `--temperature` and
   `--pressure`; either one is the standard's where it isn't given, and the standard is shifted to
   pass through them. The wind is the same at every height, and blows **from** `wind_from_deg`,

@@ -63,7 +63,7 @@ stability margin (calibers)         1.92      2.99
 
 From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:
 Rail exit:  21.7 m/s
-warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 Apogee:     1106.6 m above the pad, at 13.69 s, 282 m west of it
 Top speed:  186 m/s (Mach 0.56)
 Landing:    877 m east of the pad, at 4.6 m/s, at 246.3 s
@@ -212,7 +212,7 @@ motor        liftoff  margin  rail exit   apogee  top speed  best delay
 F15            0.569    3.00       10.0    206.9         55         4.6
 F52C           0.548    3.32       18.5    438.6        106         8.0
 168H54-10A     0.675    1.92       21.7   1134.6        186        10.5
-warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 ```
 
 `set_motor` swaps the motor in the tube, so one rocket flies on all three. The H54 reaches
@@ -303,7 +303,7 @@ At liftoff: 0.760 kg, center of gravity 0.728 m from the nose,
 stability margin 1.07 calibers at Mach 0.3.
 
 Rail exit:  30.0 m/s
-warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 Apogee:     1119.3 m above the pad, at 11.77 s
 Top speed:  302 m/s (Mach 0.91)
 Landing:    at 4.6 m/s, at 250.8 s

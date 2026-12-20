@@ -567,7 +567,7 @@ How motors, clusters, pods and parallel stages join the rocket.
   end, with the nozzle exit 12.5 to 49 mm (0.49 to 1.9 in) aft of it on most nozzles; Cesaroni's
   Pro75 and Pro98 lengths end at the thrust flange
   ([issue #2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045)). Measured from the
-  nozzle exit, such a motor sits too far aft and the margin reads low; with AeroTech's 01750
+  nozzle exit, such a motor sits too far aft and the margin reads low; with AeroTech's `01750`
   nozzle, whose exit is 10 mm (0.39 in) inside the closure, it sits too far forward and the margin
   reads high. A mount that is a cluster of
   tubes holds the motor in every tube ([below](#clusters)).

@@ -9305,3 +9305,38 @@ figure = "4,593 ft"
 near = "flown from 1,400 m (4,593 ft)"
 is = "chosen"
 why = "The launch site's elevation chosen for the nozzle-exit probe's flights (ADR-435), 1,400 m in feet: an input."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 g"
+near = "Liftoff withheld and one span past"
+is = "constant"
+why = "The acceleration a burn's span must pass, LIFTOFF_ACCELERATION_M_S2 in crates/hpr-flightdata/src/readings.rs, twice standard gravity."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 g"
+near = "One span past 2 g with liftoff withheld"
+is = "constant"
+why = "The acceleration a burn's span must pass, LIFTOFF_ACCELERATION_M_S2 in crates/hpr-flightdata/src/readings.rs, twice standard gravity."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 g"
+near = "Where the trace then holds one span past"
+is = "constant"
+why = "The acceleration a burn's span must pass, LIFTOFF_ACCELERATION_M_S2 in crates/hpr-flightdata/src/readings.rs, twice standard gravity."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 K"
+near = "A temperature given more than"
+is = "constant"
+why = "KNOWN_AIR_EDGE_REACH_K, 2.1 K in crates/hpr-flightdata/src/readings/interval.rs: the cold-day line sits that far inside the intervals' coldest day, so a temperature given more than that off can carry a day across it."
+
+[[figure]]
+page = "docs/cli.md"
+figure = "2 °C"
+near = "And a temperature given more than"
+is = "constant"
+why = "KNOWN_AIR_EDGE_REACH_K, 2.1 K in crates/hpr-flightdata/src/readings/interval.rs: the cold-day line sits that far inside the intervals' coldest day, so a temperature given more than that off can carry a day across it."
