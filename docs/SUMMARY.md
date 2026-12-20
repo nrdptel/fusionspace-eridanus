@@ -64,6 +64,7 @@
 - [FusionSpace HPR · Analyzer](the-analyzer.md)
   - [A tour of the analyzer](analyzer-tour.md)
   - [Compared with other log tools](analyzer-compared.md)
+  - [The flyers' pass for release 0.2.0](analyzer-flyers-pass.md)
 
 # Rocketry explained
 
