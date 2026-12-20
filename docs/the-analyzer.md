@@ -12,7 +12,7 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 > reading states a bound on its error, set and checked on HPR Sim's synthetic flights. No real
 > flight with a truth apart from its log has checked them yet
 > ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)).
-> Before release 0.2.0, three written flyers did this guide's tasks from the release's files
+> Before this release went out, three written flyers did this guide's tasks from its files
 > alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful newcomer could follow
 > it, not that fliers want the analyzer or trust its numbers. The safety code and the range safety
 > officer (the RSO) decide whether a rocket flies.
@@ -89,7 +89,7 @@ from the repository too ([Python](python.md#install-it)).
   [Fitting a simulation to a flight](fitting-a-flight.md).
 - [Compared with other log tools](analyzer-compared.md) sets the analyzer beside the tools fliers
   read their logs with.
-- [The flyers' pass for release 0.2.0](analyzer-flyers-pass.md) says how three written flyers did
+- [The flyers' pass](analyzer-flyers-pass.md) says how three written flyers did
   with the guide alone, and what they met.
 - [HPR Sim](the-simulator.md) is the simulator's guide.
 
