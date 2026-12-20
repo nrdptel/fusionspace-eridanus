@@ -119,9 +119,8 @@ Save the printed mapping to a file, `hpr analyze flight.csv --print-mapping > fl
 and give `Alt` what the header leaves out: its quantity, `altitude_above_ground`, and its unit,
 `ft`. Then mark it as the primary track, `"primary": 1`, its column counted from 0. A mapping or
 layout file may be UTF-8, or UTF-16 with its byte-order mark, as Windows PowerShell version 5.1 saves what
-`>` sends it. Edited, it reads as the folder's own
-[`flight.mapping.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/own-logger/flight.mapping.json)
-does:
+`>` sends it. The edited mapping is the folder's own
+[`flight.mapping.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/own-logger/flight.mapping.json):
 
 <!-- quote: validation/fixtures/logs/own-logger/flight.mapping.json -->
 ```json

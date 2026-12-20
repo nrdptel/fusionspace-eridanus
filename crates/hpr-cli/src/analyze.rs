@@ -319,6 +319,7 @@ pub(crate) fn reading_issue(number: u32, message: &str, url: String) -> ReadingI
 /// follow on standard error.
 fn print_mapping(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let path = &args.log;
+    refuse_a_design(path)?;
     let bytes = crate::read_file(path)?;
     let (mapping, notes) = custom::header_mapping(&bytes, args.sheet).map_err(|error| {
         Failure::helped(
@@ -365,19 +366,24 @@ fn read_description<T>(
     })
 }
 
+/// Refuses a design given where the log goes, as when `hpr fit` or `hpr compare` has its two
+/// files swapped, by the path's extension, before a reader or the mapping blames its contents.
+fn refuse_a_design(path: &str) -> Result<(), Failure> {
+    if crate::convert_design::is_design(path) {
+        return Err(Failure::helped(
+            format!("{path}: this is a design file, not a flight log"),
+            "give the log first and the design after it, as hpr compare and hpr fit take them; \
+             hpr analyze reads a log alone",
+        ));
+    }
+    Ok(())
+}
+
 /// Reads the flight log: by the mapping, the layout or the FIP header given, or else by its
 /// format's own reader, a workbook's sheet or a dump's recording as chosen.
 pub(crate) fn read_log(args: &AnalyzeArgs) -> Result<FlightLog, Failure> {
     let path = args.log.as_str();
-    // A design given where the log goes, as when `hpr fit` or `hpr compare` has its two files
-    // swapped: refused by its extension before a reader, or the mapping, blames its contents.
-    if crate::convert_design::is_design(path) {
-        return Err(Failure::helped(
-            format!("{path}: this is a design file, not a flight log"),
-            "give the log first and the design after it, as `hpr fit LOG DESIGN`; \
-             hpr analyze reads a log alone",
-        ));
-    }
+    refuse_a_design(path)?;
     if let Some(file) = &args.mapping {
         let mapping = read_description(file, custom::mapping_from_json, MAPPING_SCHEMA)?;
         let bytes = crate::read_file(path)?;

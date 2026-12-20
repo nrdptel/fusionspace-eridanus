@@ -946,11 +946,13 @@ mod tests {
         assert!(changelog_problems(&gapless, version)[0].contains("Known gaps"));
     }
 
-    /// The release's flyers' pass (ADR-377 §2 and §3, ADR-412's M10.2b7) is recorded whole:
-    /// three personas with a cited source, each persona's tasks with what counts as success,
-    /// each task's result, time, tries, steps and problems, two or three planted defects with at
-    /// least one caught, what was filed, and what the pass doesn't show, said again in the
-    /// changelog's entry and the analyzer guide's trust note (ADR-377 §5).
+    /// The release's flyers' pass (ADR-377 §2 and §3, ADR-412's M10.2b7) keeps its parts: three
+    /// personas with a cited source; each persona's tasks with a budget; each task's outcome,
+    /// time, tries, steps and problems, a task marked done inside its budget; two or three
+    /// planted defects with at least one caught by a flyer; links to the plan's commit, the
+    /// `Release` run and the filed issue; and what the pass doesn't show, said again in the
+    /// changelog's entry and the analyzer guide's trust note (ADR-377 §5). Whether the plan's
+    /// commit came before the pass, and who played the flyers, it can't check: the record says.
     #[test]
     fn the_flyers_pass_is_recorded_with_what_it_doesnt_show() {
         let root = root();
@@ -960,6 +962,9 @@ mod tests {
         let problems = flyers_pass_problems(&page, &changelog, &guide);
         assert!(problems.is_empty(), "{problems:?}");
         for file in [
+            "brief-a.md",
+            "brief-b.md",
+            "brief-c.md",
             "flyer-a.md",
             "flyer-b.md",
             "flyer-c.md",
@@ -970,6 +975,7 @@ mod tests {
             assert!(path.is_file(), "{} is missing", path.display());
         }
         // Each way a record can fall short fails, and says which.
+        let d4 = "| D4 | a confusing default | x | B |\n";
         let broken = [
             (
                 page.replacen("](https://www.nar.org", "](nar", 1).replacen(
@@ -980,6 +986,7 @@ mod tests {
                 "A's persona cites no source",
             ),
             (page.replacen("*Wants:*", "*Hopes:*", 1), "A's persona"),
+            (page.replacen("**C. ", "**Z. ", 1), "no persona C"),
             (
                 page.replacen("| C4 | done |", "| C5 | done |", 1),
                 "C4 has no result",
@@ -989,9 +996,21 @@ mod tests {
                 "B3's result",
             ),
             (
-                page.replace("| B |\n", "| no one |\n")
-                    .replace("| B, met; C, seen |", "| no one |"),
+                page.replacen("| B3 | done | 17 | 2 |", "| B3 | done | 17 | 9 |", 1),
+                "B3 is marked done past its budget",
+            ),
+            (
+                page.replacen("| B3 | done | 17 | 2 |", "| B3 | done | 1800 | 2 |", 1),
+                "B3 is marked done past its budget",
+            ),
+            (
+                page.replace("| B |\n", "| none |\n")
+                    .replace("| B, C |\n", "| none |\n"),
                 "no planted defect was caught",
+            ),
+            (
+                page.replacen("\n\nC's mapping", &format!("\n{d4}\nC's mapping"), 1),
+                "4 planted defects",
             ),
             (
                 page.replacen("### What the pass doesn't show", "### Notes", 1),
@@ -1001,9 +1020,11 @@ mod tests {
                 page.replacen("/commit/8a6cad3c", "/tree/8a6cad3c", 1),
                 "plan's commit",
             ),
+            (page.replace("/actions/runs/", "/actions/"), "Release run"),
             (page.replace("/issues/216", "/pull/216"), "filed"),
         ];
         for (text, fault) in broken {
+            assert_ne!(text, page, "the mutation for `{fault}` changed nothing");
             let found = flyers_pass_problems(&text, &changelog, &guide);
             assert!(
                 found.iter().any(|problem| problem.contains(fault)),
@@ -1016,17 +1037,34 @@ mod tests {
         assert!(flyers_pass_problems(&page, &changelog, &unlinked)[0].contains("trust note"));
     }
 
+    /// A Markdown table row's cells, trimmed.
+    fn cells(row: &str) -> Vec<&str> {
+        row.trim()
+            .trim_matches('|')
+            .split(" | ")
+            .map(str::trim)
+            .collect()
+    }
+
     /// What is missing from the flyers' pass's record, its changelog line or its trust note.
     fn flyers_pass_problems(page: &str, changelog: &str, guide: &str) -> Vec<String> {
         let mut problems = Vec::new();
-        let section = |text: &'_ str, heading: &str| -> String {
-            text.split_once(heading)
-                .map(|(_, rest)| rest.split("\n## ").next().unwrap_or_default().to_owned())
+        // A section runs from its heading to the next heading of any level.
+        let section = |heading: &str| -> String {
+            page.split_once(heading)
+                .map(|(_, rest)| {
+                    let end = [rest.find("\n## "), rest.find("\n### ")]
+                        .into_iter()
+                        .flatten()
+                        .min()
+                        .unwrap_or(rest.len());
+                    rest[..end].to_owned()
+                })
                 .unwrap_or_default()
         };
-        let flyers = section(page, "\n## The flyers\n");
-        let tasks = section(page, "\n## The tasks\n");
-        let happened = section(page, "\n## What happened\n");
+        let flyers = section("\n## The flyers\n");
+        let tasks = section("\n## The tasks\n");
+        let happened = section("\n## What happened\n");
         for persona in ["A", "B", "C"] {
             let Some(text) = flyers
                 .split(&format!("**{persona}. "))
@@ -1044,16 +1082,24 @@ mod tests {
                     problems.push(format!("{persona}'s persona says nothing under {part}"));
                 }
             }
-            let ids: Vec<String> = tasks
+            // Each task's row: id, flyer, what to do, success, minutes allowed, tries allowed.
+            let planned: Vec<Vec<&str>> = tasks
                 .lines()
-                .filter_map(|row| row.strip_prefix(&format!("| {persona}")))
-                .filter_map(|rest| rest.split(' ').next())
-                .map(|digit| format!("{persona}{digit}"))
+                .filter(|row| row.starts_with(&format!("| {persona}")))
+                .map(cells)
                 .collect();
-            if ids.is_empty() {
+            if planned.is_empty() {
                 problems.push(format!("{persona} has no tasks"));
             }
-            for id in ids {
+            for task in planned {
+                let id = task[0];
+                let budget = (task.len() == 6)
+                    .then(|| Some((task[4].parse::<u32>().ok()?, task[5].parse::<u32>().ok()?)))
+                    .flatten();
+                let Some((minutes, tries)) = budget else {
+                    problems.push(format!("{id}'s plan needs its minutes and tries allowed"));
+                    continue;
+                };
                 let Some(row) = happened
                     .lines()
                     .find(|row| row.starts_with(&format!("| {id} |")))
@@ -1061,21 +1107,37 @@ mod tests {
                     problems.push(format!("{id} has no result"));
                     continue;
                 };
-                let cells: Vec<&str> = row.trim_matches('|').split(" | ").map(str::trim).collect();
-                if cells.len() != 6
-                    || cells.iter().any(|cell| cell.is_empty())
-                    || !["done", "failed"].contains(&cells[1])
-                {
+                // Id, outcome, seconds taken, tries used, steps, problems.
+                let result = cells(row);
+                let taken = (result.len() == 6)
+                    .then(|| {
+                        Some((
+                            result[2].parse::<u32>().ok()?,
+                            result[3].parse::<u32>().ok()?,
+                        ))
+                    })
+                    .flatten();
+                let Some((seconds, used)) = taken.filter(|_| {
+                    result.iter().all(|cell| !cell.is_empty())
+                        && ["done", "failed"].contains(&result[1])
+                }) else {
                     problems.push(format!(
                         "{id}'s result needs its outcome, time, tries, steps and problems: {row}"
+                    ));
+                    continue;
+                };
+                if result[1] == "done" && (seconds > 60 * minutes || used > tries) {
+                    problems.push(format!(
+                        "{id} is marked done past its budget of {minutes} minutes and {tries} tries"
                     ));
                 }
             }
         }
-        let defects = section(page, "\n### The planted defects\n");
-        let planted: Vec<&str> = defects
+        let defects = section("\n### The planted defects\n");
+        let planted: Vec<Vec<&str>> = defects
             .lines()
             .filter(|row| row.starts_with("| D"))
+            .map(cells)
             .collect();
         if !(2..=3).contains(&planted.len()) {
             problems.push(format!(
@@ -1083,26 +1145,39 @@ mod tests {
                 planted.len()
             ));
         }
-        if planted
-            .iter()
-            .all(|row| row.trim_end().ends_with("| no one |"))
-        {
+        // Caught when the last cell names a flyer: `B`, or `B, C`.
+        let caught = planted.iter().any(|row| {
+            row.last().is_some_and(|by| {
+                by.split(',')
+                    .any(|name| ["A", "B", "C"].contains(&name.trim()))
+            })
+        });
+        if !caught {
             problems
                 .push("no planted defect was caught: the pass is void and runs again".to_owned());
         }
-        let commit = "https://github.com/nrdptel/fusionspace-eridanus/commit/";
-        let committed = happened.split(commit).nth(1).is_some_and(|rest| {
-            rest.len() >= 40 && rest[..40].bytes().all(|byte| byte.is_ascii_hexdigit())
-        });
+        let repository = "https://github.com/nrdptel/fusionspace-eridanus/";
+        let committed = happened
+            .split(&format!("{repository}commit/"))
+            .skip(1)
+            .filter_map(|rest| rest.get(..40))
+            .any(|sha| sha.bytes().all(|byte| byte.is_ascii_hexdigit()));
         if !committed {
             problems.push("the record links no plan's commit, made before the pass".to_owned());
         }
-        if !section(page, "\n### What was fixed and what was filed\n")
-            .contains("https://github.com/nrdptel/fusionspace-eridanus/issues/")
+        let run = happened
+            .split(&format!("{repository}actions/runs/"))
+            .nth(1)
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
+        if !run {
+            problems.push("the record links no Release run its files came from".to_owned());
+        }
+        if !section("\n### What was fixed and what was filed\n")
+            .contains(&format!("{repository}issues/"))
         {
             problems.push("the problems the pull request leaves aren't filed".to_owned());
         }
-        if !section(page, "\n### What the pass doesn't show\n").contains("\n- ") {
+        if !section("\n### What the pass doesn't show\n").contains("\n- ") {
             problems.push("the record doesn't say what the pass doesn't show".to_owned());
         }
         let entry = changelog.split("\n## ").nth(1).unwrap_or_default();

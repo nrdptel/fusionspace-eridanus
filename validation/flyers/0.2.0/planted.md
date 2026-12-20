@@ -3,7 +3,7 @@
 Copy: `/tmp/flyers/release/`. Pristine download: `/tmp/flyers/dl/` (untouched; its tar.gz and wheel
 hashes equal the release copy's originals). The repository was not touched. The wheel, the `hpr`
 binary and every other site file are unchanged. `site/print.html` and `site/searchindex.js` still
-hold the original text of D2 and D3, as the brief said to leave them alone, so a flyer who
+hold the original text of D2 and D3, as the planter's instructions said to leave them alone, so a flyer who
 searches the site or reads the print page may see the unplanted wording.
 
 Three defects, three kinds, one on each flyer's path (D1 is shared by A and B).

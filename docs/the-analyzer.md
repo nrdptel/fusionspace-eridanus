@@ -12,10 +12,10 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 > reading states a bound on its error, set and checked on HPR Sim's synthetic flights. No real
 > flight with a truth apart from its log has checked them yet
 > ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)).
-> Before this release went out, three written flyers did this guide's tasks from its files
-> alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful newcomer could follow
-> it, not that fliers want the analyzer or trust its numbers. The safety code and the range safety
-> officer (the RSO) decide whether a rocket flies.
+> Before this release, three written flyers, personas standing in for fliers, did this guide's
+> tasks from its files alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful
+> newcomer could follow it, not that fliers want the analyzer or trust its numbers. The safety
+> code and the range safety officer (the RSO) decide whether a rocket flies.
 
 The analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
 its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and

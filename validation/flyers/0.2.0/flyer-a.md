@@ -1,6 +1,8 @@
+(As flyer A wrote it, with one phrase naming the reading program replaced by words.)
+
 # Usability pass record: flyer A (Level 1), FusionSpace HPR 0.2.0
 
-Setup: read /tmp/flyers/rules.txt first. FOLDER = /tmp/flyers/A. Guide pages were read from FOLDER/site/ (HTML, through the Read tool and FOLDER/text/strip.py, a small HTML-to-text helper I wrote into FOLDER/text/ and ran with python3 -I). I did not open any file outside FOLDER, any .git directory, or any source file (no .rs, no package Python, no scripts under the repository). The only file I fetched was the example log, from raw.githubusercontent.com, into FOLDER/logs/.
+Setup: read /tmp/flyers/rules.txt first. FOLDER = /tmp/flyers/A. Guide pages were read from FOLDER/site/ (HTML, by reading the files directly and FOLDER/text/strip.py, a small HTML-to-text helper I wrote into FOLDER/text/ and ran with python3 -I). I did not open any file outside FOLDER, any .git directory, or any source file (no .rs, no package Python, no scripts under the repository). The only file I fetched was the example log, from raw.githubusercontent.com, into FOLDER/logs/.
 
 Clock readings (from `date`): 07:01:35, 07:01:50, 07:02:11, 07:02:14, 07:02:34, 07:02:50, 07:03:15, 07:03:17. Task boundaries fall between these readings; I did not take a reading at every boundary.
 

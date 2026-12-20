@@ -181,6 +181,10 @@ fn cases(folder: &Path) -> Vec<Case> {
             "give the log first and the design after it",
         ),
         case(&["analyze", &guide], "hpr analyze reads a log alone"),
+        case(
+            &["analyze", &guide, "--print-mapping"],
+            "hpr analyze reads a log alone",
+        ),
         // An empty log, which no mapping or layout can read.
         case(
             &["analyze", &file("empty.csv")],

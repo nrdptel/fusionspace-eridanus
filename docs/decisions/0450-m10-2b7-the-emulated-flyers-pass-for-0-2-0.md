@@ -1,7 +1,7 @@
 # ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0 (2026-12-20)
 
 - **Status:** accepted; meets [M10.2b7][m10-2b7] ([ADR-412][adr-412]); the first pass of [ADR-377][adr-377] §3; adds no model and changes no tolerance or reference
-- **Summary:** Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. Twelve smaller problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note.
+- **Summary:** Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 21 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note.
 
 [m10-2b7]: ../decisions-and-roadmap.md#m10-2b7
 [adr-377]: 0377-no-release-waits-on-users-and-release-0-2-comes-next.md
@@ -32,26 +32,32 @@ said in the record, the changelog's 0.2.0 entry and the analyzer's guide. Two fa
    `8a6cad3c` at 12:33 UTC on December 20, 2026, and the flyers started at 13:01 UTC. Success is
    judged against what the release prints for the same command, by the person running the pass.
 2. **The files were a `Release` build of `main` at `e93d70b9`,** run 50624957568 with *publish*
-   off: the Apple-silicon archive, its wheel, and the built site. Each flyer had a folder of its
-   own copy and might download what the guide links to, never the program's source.
-3. **Two reviewers played the three flyers.** One played the Level 1 flier; the other the Student
-   Launch flight lead and the IREC data lead. A third planted the defects and played none. Each
+   off: the Apple-silicon archive and its wheel, with the docs site built from the same commit's
+   pages. Each flyer had a folder of its own copy and might download what the guide links to,
+   never the program's source. Each flyer's brief, with its persona and its tasks' success words,
+   is committed beside its record.
+3. **Two reviewers played the three flyers,** at the same time. One played the Level 1 flier; the
+   other the Student Launch flight lead and the IREC data lead. A third planted the defects and
+   played none. Each
    flyer was told the files are 0.2.0, so where the guide sends them to the repository for
    `compare`, `fit` or `FlightLog`, the release's own files serve.
 4. **Three defects, one of each kind:** `LICENSE-MIT` left out of the archive, the fitting page's
    command with its files swapped, and the own-logger page's unit given as m for ft. The first two
-   were caught. Nobody met the third, since its page's JSON block still gave the right unit.
+   were caught, the second by two flyers. Nobody caught the third: C's mapping had the right unit,
+   and when C tried m and saw the apogee withheld, C took it for the analyzer working well.
 5. **What the pass found is fixed where it's small.** The command line's `hpr analyze`,
    `hpr compare` and `hpr fit` now refuse a design given as the log and say to give the log
    first. Planting the swapped command showed that their error blamed the mapping instead. A
    refusal test pins each. Six pages say how to put `hpr` on the path, install a downloaded wheel,
    read the version, find the examples' files, read each interval's key, and round an interval
-   outward before quoting it. Python's readings are unrounded, so a plain rounding quotes an
+   outward before quoting it. Python's readings are unrounded, so a plain rounding can quote an
    interval narrower than the one stated. The rest is filed in [#2166][i2166], one checklist.
-6. **A test holds the record whole.** `cargo test -p xtask` fails when a persona lacks a cited
-   source, a task lacks its result, the planted defects number other than two or three or none was
-   caught, the plan's commit or the filed issue is missing, or the record, the changelog's entry
-   or the guide's trust note stops saying what the pass doesn't show.
+6. **A test holds the record's parts.** `cargo test -p xtask` fails when a persona lacks a cited
+   source, a task lacks its budget or its result, a task is marked done past its budget, the
+   planted defects number other than two or three or no flyer caught one, the link to the plan's
+   commit, the `Release` run or the filed issue is missing, or the record, the changelog's entry
+   or the guide's trust note stops saying what the pass doesn't show. Whether the commit came
+   before the pass, and who played each flyer, it can't check; the record and the briefs say.
 
 **Alternatives considered.**
 
@@ -65,5 +71,5 @@ said in the record, the changelog's 0.2.0 entry and the analyzer's guide. Two fa
 
 **Consequences.** Release 0.2.0's checklist ([M10.2b8](../decisions-and-roadmap.md#m10-2b8)) has
 its flyers' pass. The "being prepared" sentences confused all three flyers, which bears out
-[ADR-449][adr-449] decision 1's step; [#2165][i2165] adds it to that checklist. Release 0.5's study
+[ADR-449][adr-449] decision 1's step; [#2165][i2165] asks for it in that checklist. Release 0.5's study
 pools this pass's two catches out of three with the later passes' ([ADR-377][adr-377] §4).
