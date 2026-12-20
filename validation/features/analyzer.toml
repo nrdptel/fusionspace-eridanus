@@ -3,7 +3,8 @@
 # docs/analyzer-compared.md. The evidence behind it is the analyzer's survey,
 # docs/research/analyzer-survey.md, and the flight-log tools table,
 # docs/research/log-analyzer-tools-table.md; each cell here was checked again on the tool's own
-# pages on the date its tool gives.
+# pages on the date its tool gives, except where a cell rests on an earlier search that its tool's
+# note names (RocketPy's search of its whole documentation for a fit, on December 11, 2026).
 #
 # Each tool other than HPR Sim names the release whose documentation was read (or that it is a web
 # service with no version), when it came out, the date it was read and its pages. Each cell says
@@ -73,8 +74,9 @@ id = "astraea"
 name = "Astraea"
 release = "2.0.0"
 released = "2026-12-15"
+released_in = "its changelog"
 checked_on = "2026-12-19"
-note = "Its changelog heads 2.0.0, while its newest tag is 1.0.0 of December 12, 2026; its README and changelog were read on its main branch"
+note = "No 2.0.0 tag or release existed when it was read; its newest tag then was 1.0.0 of December 12, 2026. Its README and changelog were read on its main branch"
 
 [[tool.source]]
 id = "readme"
@@ -340,8 +342,8 @@ label = "Fits drag and impulse to a log, with an interval on each"
 [[capability.cell]]
 tool = "hpr"
 has = "yes"
-page = "docs/fitting-a-flight.md"
-note = "both intervals have a known limit. The drag's fails one of its synthetic tests, and the impulse's held fewer truths than it states on some designs, so either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
+page = "docs/fitting-a-flight.md#the-warnings"
+note = "both intervals have a known limit. The drag's fails one of its synthetic tests. The impulse's held the true value fewer than 90 times in 100 on at least one design of one synthetic set. So either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
 
 [[capability.cell]]
 tool = "rocketpy"

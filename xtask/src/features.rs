@@ -102,9 +102,15 @@ pub(crate) struct Tool {
     /// The release whose documentation was read; HPR Sim's cells name this site's pages instead.
     #[serde(default)]
     pub release: Option<String>,
-    /// When that release came out, `YYYY-MM-DD`.
+    /// When that release came out, `YYYY-MM-DD`. A tool with none (a web service with no
+    /// version) names the date its pages were read beside each of its cells, since nothing else
+    /// says which pages its answers are from.
     #[serde(default)]
     pub released: Option<String>,
+    /// Where `released` is read from when the release has no tag or published release of its own
+    /// (`its changelog`): the page then says the release is dated there, not that it came out.
+    #[serde(default)]
+    pub released_in: Option<String>,
     /// When the pages were read, `YYYY-MM-DD`.
     #[serde(default)]
     pub checked_on: Option<String>,
@@ -330,9 +336,14 @@ impl Record {
         for capability in &self.capability {
             let mut answers = Vec::new();
             for (cell, tool) in capability.cell.iter().zip(&self.tool) {
+                // A tool with no release date (a web service) names the date its pages were read.
+                let read = match (&tool.released, &tool.checked_on) {
+                    (None, Some(date)) => format!(" (read {})", prose_date(date)?),
+                    _ => String::new(),
+                };
                 // No-break spaces keep a tool's name whole and beside its answer.
                 answers.push(format!(
-                    "{}\u{a0}[{}]({})",
+                    "{}\u{a0}[{}]({}){read}",
                     tool.name.replace(' ', "\u{a0}"),
                     cell.has.words(),
                     self.link(cell)?
@@ -347,7 +358,8 @@ impl Record {
         let _ = writeln!(
             out,
             "Of the capabilities above, as far as each tool's documentation shows, HPR Sim alone \
-             {}: each of the others' cells in {} says no.",
+             of the {} tools in the table {}: each of the others' cells in {} says no.",
+            number_word(self.tool.len()),
             list(&only),
             if only.len() == 1 {
                 "that row"
@@ -398,8 +410,8 @@ impl Record {
         }
 
         out.push_str(
-            "\n**Each cell's note.** Every partly and no says what the page its cell links to shows \
-             instead; a yes may carry a limit its documentation states.\n\n",
+            "\n**Each cell's note.** Every partly and no says what the page its cell links to shows, \
+             or that it shows none; a yes may carry a limit its documentation states.\n\n",
         );
         for capability in &self.capability {
             let mut notes = Vec::new();
@@ -441,9 +453,10 @@ impl Record {
             let (Some(release), Some(checked_on)) = (&tool.release, &tool.checked_on) else {
                 return Err(format!("{}: no release or date read", tool.id));
             };
-            let released = match &tool.released {
-                Some(date) => format!(", released {}", prose_date(date)?),
-                None => String::new(),
+            let released = match (&tool.released, &tool.released_in) {
+                (Some(date), None) => format!(", released {}", prose_date(date)?),
+                (Some(date), Some(source)) => format!(", dated {} in {source}", prose_date(date)?),
+                (None, _) => String::new(),
             };
             let note = match &tool.note {
                 Some(note) => format!(" {}", sentence_end(note)),
@@ -490,7 +503,12 @@ fn tool_problems(tool: &Tool) -> Vec<String> {
     let mut problems = Vec::new();
     let at = |what: &str| format!("{}: {what}", tool.id);
     if tool.id == "hpr" {
-        if tool.release.is_some() || tool.checked_on.is_some() || !tool.source.is_empty() {
+        if tool.release.is_some()
+            || tool.released.is_some()
+            || tool.released_in.is_some()
+            || tool.checked_on.is_some()
+            || !tool.source.is_empty()
+        {
             problems.push(at(
                 "HPR Sim's cells name this site's pages, so it has no release, date or sources",
             ));
@@ -510,6 +528,13 @@ fn tool_problems(tool: &Tool) -> Vec<String> {
         && !crate::steps::is_date(date)
     {
         problems.push(at(&format!("released `{date}` isn't a date")));
+    }
+    match (&tool.released, &tool.released_in) {
+        (None, Some(_)) => problems.push(at("names where its release is dated, but no date")),
+        (Some(_), Some(source)) if source.trim().is_empty() => {
+            problems.push(at("released_in is empty"));
+        }
+        _ => {}
     }
     if tool.source.is_empty() {
         problems.push(at("lists no source"));
@@ -646,6 +671,17 @@ fn list(items: &[String]) -> String {
         [one] => one.clone(),
         [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
     }
+}
+
+/// A count as running prose writes it: a word up to twelve, digits past.
+fn number_word(count: usize) -> String {
+    const WORDS: [&str; 13] = [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
+    ];
+    WORDS
+        .get(count)
+        .map_or_else(|| count.to_string(), |word| (*word).to_owned())
 }
 
 /// `YYYY-MM-DD` as running prose writes a date: October 12, 2026.
@@ -929,6 +965,18 @@ mod tests {
             "isn't a date",
         );
         fails(
+            |r| r.tool[2].released_in = Some("its changelog".to_owned()),
+            "names where its release is dated, but no date",
+        );
+        fails(
+            |r| r.tool[1].released_in = Some(" ".to_owned()),
+            "released_in is empty",
+        );
+        fails(
+            |r| r.tool[0].released = Some("2026-01-01".to_owned()),
+            "has no release, date or sources",
+        );
+        fails(
             |r| r.capability[1].id = "command-line".to_owned(),
             "listed twice",
         );
@@ -1006,11 +1054,13 @@ mod tests {
         );
         for expected in [
             "| Capability | Each tool |",
-            "| Flies a design from a command line | HPR\u{a0}Sim\u{a0}[yes](cli.md); OpenRocket\u{a0}[no](https://example.org/guide); RocketPy\u{a0}[no](https://example.org/docs) |",
+            "| Flies a design from a command line | HPR\u{a0}Sim\u{a0}[yes](cli.md); OpenRocket\u{a0}[no](https://example.org/guide); RocketPy\u{a0}[no](https://example.org/docs) (read October 12, 2026) |",
             "- Draws a design in a window: OpenRocket does. HPR Sim doesn't yet; [Desktop app shell](decisions-and-roadmap.md#m9-1) on the roadmap brings it.",
             "- Flies a design from a command line:\n  - OpenRocket (no): its arguments set options for the window.\n  - RocketPy (no): a Python library.\n",
             "- OpenRocket 24.12, released July 27, 2025, read on October 12, 2026.\n  - [Its guide](https://example.org/guide)\n",
-            "as far as each tool's documentation shows, HPR Sim alone *flies a design from a command line*: each of the others' cells in that row says no.",
+            "as far as each tool's documentation shows, HPR Sim alone of the three tools in the table *flies a design from a command line*: each of the others' cells in that row says no.",
+            "Every partly and no says what the page its cell links to shows, or that it shows none;",
+            "- RocketPy 1.13.0, read on October 12, 2026.\n",
         ] {
             assert!(region.contains(expected), "{expected:?} not in\n{region}");
         }
@@ -1057,6 +1107,19 @@ mod tests {
         let mut swapped = record();
         swapped.capability[0].cell.swap(1, 2);
         assert!(swapped.region(ROADMAP).is_err());
+        // A release dated only in a changelog says so, and a tool with a release date names no
+        // reading date beside its cells.
+        let mut dated = record();
+        dated.tool[1].released_in = Some("its changelog".to_owned());
+        let region = dated.region(ROADMAP).unwrap();
+        assert!(
+            region.contains("- OpenRocket 24.12, dated July 27, 2025 in its changelog, read on October 12, 2026.\n"),
+            "{region}"
+        );
+        assert!(
+            region.contains("OpenRocket\u{a0}[no](https://example.org/guide); "),
+            "{region}"
+        );
     }
 
     /// The page's region is found only when each marker stands once, alone on its line.
