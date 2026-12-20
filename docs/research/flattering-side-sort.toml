@@ -265,13 +265,13 @@ closed = [
   { number = 2086, by = "pull request #2076: Fit flights relay their design's layout, and wall-clock tests run alone (the night run failed before it merged; closed by hand once a full run passed with it)", fixed = true },
   { number = 2132, by = "pull request #2146: Say which way and how far a mid-length motor center of mass moves the pad margin", fixed = true },
   { number = 2150, by = "closed by hand on 2026-12-19: the night run's failed job, the site's page-vitals check, passed when rerun on the same commit; nothing on main to fix", fixed = false },
-  { number = 1818, by = "M10.2b8's pull request (ADR-451): the NMEA reader keeps a position its receiver marks as not measured (GGA quality 0 or 6, RMC status V) out of the fixes, and the ghost counts them apart as not_measured; a test on the cold-start sample", fixed = true },
-  { number = 1831, by = "M10.2b8's pull request (ADR-451): hpr motors list and show take a catalog motor's impulse class from its certified designation, and show names the curve's class where it differs; tests on both", fixed = true },
-  { number = 1871, by = "M10.2b8's pull request (ADR-451): the trust note under hpr sim and hpr mc gives the 12 public flights' low side, 7 low, the lowest by 29.2%, held to the committed report by a test, and hpr mc's names its own flights", fixed = true },
-  { number = 1881, by = "M10.2b8's pull request (ADR-451): Python's Environment takes the pad's temperature and pressure, refused as hpr sim refuses them, and Flight, MonteCarlo and fit fly that air; tests on a warm pad", fixed = true },
-  { number = 1882, by = "M10.2b8's pull request (ADR-451): Python's static_margin_cal() and margin() default to Mach 0, as hpr sim's margin; a test holds them to a flight's", fixed = true },
-  { number = 1942, by = "M10.2b8's pull request (ADR-451): the corrected readings' turn to geometric height states its latitude's part (WGS 84's Somigliana gravity), on the readings page and in a test, and #1788's warning names it", fixed = true },
-  { number = 2045, by = "M10.2b8's pull request (ADR-451): a motor's overhang is defined from the end its stated length is counted from, in the design format, both pages and Python", fixed = true },
+  { number = 1818, by = "pull request #2168 (ADR-451): the NMEA reader keeps a position its receiver marks as not measured (GGA quality 0 or 6, RMC status V) out of the fixes, and the ghost counts them apart as not_measured; a test on the cold-start sample", fixed = true },
+  { number = 1831, by = "pull request #2168 (ADR-451): hpr motors list and show take a catalog motor's impulse class from its certified designation, and show names the curve's class where it differs; tests on both", fixed = true },
+  { number = 1871, by = "pull request #2168 (ADR-451): the trust note under hpr sim and hpr mc gives the 12 public flights' low side, 7 low, the lowest by 29.2%, held to the committed report by a test, and hpr mc's names its own flights", fixed = true },
+  { number = 1881, by = "pull request #2168 (ADR-451): Python's Environment takes the pad's temperature and pressure, refused as hpr sim refuses them, and Flight, MonteCarlo and fit fly that air; tests on a warm pad", fixed = true },
+  { number = 1882, by = "pull request #2168 (ADR-451): Python's static_margin_cal() and margin() default to Mach 0, as hpr sim's margin; a test holds them to a flight's", fixed = true },
+  { number = 1942, by = "pull request #2168 (ADR-451): the corrected readings' turn to geometric height states its latitude's part (WGS 84's Somigliana gravity), on the readings page and in a test, and #1788's warning names it", fixed = true },
+  { number = 2045, by = "pull request #2168 (ADR-451): a motor's overhang is defined from the end its stated length is counted from, in the design format, both pages and Python", fixed = true },
 ]
 
 [since.audit]
@@ -3396,7 +3396,7 @@ sort = "not-accuracy"
 bears_on = "deployment, delay-line and top speeds; analyze and compare speeds"
 side = "rounding to nearest flatters values just short of a digit"
 evidence = "Charge and deployment rows, the delay line's 'falling at' speed, the top speed, and hpr analyze on two or more logs and hpr compare still round to nearest: half a digit either way; low flatters a deployment speed."
-note = "Moved from mixed on 2026-12-20, when M10.2b8's pull request rounded the speeds it names on their cautious side (ADR-451): what it leaves is tests, docs and the #1777 rule's extra warning, on the cautious side."
+note = "Moved from mixed on 2026-12-20, when pull request #2168 rounded the speeds it names on their cautious side (ADR-451): what it leaves is tests, docs and the #1777 rule's extra warning, on the cautious side."
 since = true
 
 [[issue]]
