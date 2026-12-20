@@ -92,13 +92,21 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
 /// prints and pins, rounded outward: the cut moved by −1.10 to +1.40 s, the apogee by −2.1% to
 /// +2.6% for the moved cut alone, by −12.0% to +13.1% for runs of bad readings past ignition, and by
 /// −27.5% to +6.5% for a barometer's stalls.
+///
+/// It names [#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059) beside it, on
+/// the same predictions: the fit of the log up to the cut reads the bad readings near ignition
+/// as they were logged, though the cut's own rules pass over them, so a run that reaches past
+/// ignition moves the fitted impulse and the predicted apogee, from −12.0% to +13.1% on the
+/// issue's synthetic logs; low readings put it high and high readings low, and the low side
+/// flatters a waiver.
 pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
     number: 1774,
     text: "issue #1774: bad readings that run past ignition, and a barometer that stalls in the \
            coast, still move the boost cut on synthetic logs, by 1.1 s early to 1.4 s late, \
            each cut after burnout. The moved cut alone shifts those logs' predicted apogees by \
-           3% at most. The fit reads the bad readings too: the runs shift it from 12% low to 14% \
-           high, the stalls from 28% low to 7% high, and some logs get no prediction",
+           3% at most. The fit reads the bad readings too (issue #2059, which the cut's rules \
+           don't stop): the runs shift it from 12% low to 14% high, the stalls from 28% low to \
+           7% high, and some logs get no prediction",
 };
 
 /// Every issue a report warns of, in issue order.
@@ -189,6 +197,20 @@ pub fn joined(names: &[&str]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The boost cut's warning names #2059, the fit that reads the bad readings the cut's rules
+    /// pass over, with the sizes its issue gives, rounded outward.
+    #[test]
+    fn the_boost_cuts_warning_names_the_fits_bad_readings() {
+        let text = BOOST_CUT_LONG_RUN.text;
+        assert!(text.starts_with("issue #1774: "), "{text}");
+        assert!(text.contains("(issue #2059, "), "{text}");
+        assert!(text.contains("from 12% low to 14% high"), "{text}");
+        assert!(
+            BOOST_CUT_LONG_RUN.what().starts_with("bad readings"),
+            "{text}"
+        );
+    }
 
     #[test]
     fn each_warning_names_its_own_issue_first() {

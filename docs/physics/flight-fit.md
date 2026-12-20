@@ -509,7 +509,9 @@ the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/m
 prediction from the cut, and on each mean, difference and interval of them. Bad readings that run past ignition, and
 a barometer that stalls in the coast, can still move the cut. On synthetic logs they move it by 1.1 s early to 1.4 s late
 ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). On those logs the moved cut alone shifts the predicted
-apogee by 3% at most, and the bad readings shift it more ([what a moved cut does](#what-a-moved-cut-does)).
+apogee by 3% at most, and the bad readings shift it more, as the fit reads them though the cut's rules pass over
+them ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059); [what a moved cut does](#what-a-moved-cut-does)). The
+reports' warning names both issues.
 [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
 every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
 errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
