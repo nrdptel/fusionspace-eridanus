@@ -1,0 +1,816 @@
+{
+  "format": "hpr-design",
+  "version": "0.2",
+  "provenance": {
+    "tool": "FusionSpace HPR",
+    "tool_version": "0.1.0",
+    "designation": "FS-ACHERNAR · SW · TOOL 001"
+  },
+  "rocket": {
+    "name": "Two-stage guide rocket",
+    "stages": [
+      {
+        "id": "6a1d0000-0000-4000-8000-000000000002",
+        "name": "Sustainer",
+        "components": [
+          {
+            "id": "6a1d0000-0000-4000-8000-000000000003",
+            "name": "Nose cone",
+            "part": {
+              "nose_cone": {
+                "shape": {
+                  "kind": "ogive",
+                  "radius_ratio": 1.0
+                },
+                "length_m": 0.28,
+                "base_radius_m": 0.033,
+                "wall": {
+                  "kind": "shell",
+                  "thickness_m": 0.002
+                },
+                "shoulder": null,
+                "material": {
+                  "name": "Polystyrene",
+                  "density": {
+                    "kind": "bulk",
+                    "kg_m3": 1050.0
+                  }
+                }
+              }
+            },
+            "finish": {
+              "kind": "custom",
+              "roughness_m": 0.00006
+            }
+          },
+          {
+            "id": "6a1d0000-0000-4000-8000-000000000004",
+            "name": "Airframe",
+            "part": {
+              "body_tube": {
+                "length_m": 0.9,
+                "outer_radius_m": 0.033,
+                "thickness_m": 0.0012,
+                "material": {
+                  "name": "Kraft phenolic",
+                  "density": {
+                    "kind": "bulk",
+                    "kg_m3": 950.0
+                  }
+                }
+              }
+            },
+            "finish": {
+              "kind": "custom",
+              "roughness_m": 0.00006
+            },
+            "children": [
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000005",
+                "name": "Parachute",
+                "part": {
+                  "parachute": {
+                    "diameter_m": 0.91,
+                    "canopy_material": {
+                      "name": "Ripstop nylon",
+                      "density": {
+                        "kind": "surface",
+                        "kg_m2": 0.067
+                      }
+                    },
+                    "line_count": 8,
+                    "line_length_m": 0.9,
+                    "line_material": {
+                      "name": "Tubular nylon",
+                      "density": {
+                        "kind": "line",
+                        "kg_m": 0.0025
+                      }
+                    },
+                    "packing": {
+                      "length_m": 0.1,
+                      "radius_m": 0.03,
+                      "radial_offset_m": 0.0,
+                      "angle_rad": 0.0
+                    }
+                  }
+                },
+                "position": {
+                  "from": "top",
+                  "aft_offset_m": 0.05
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000006",
+                "name": "Shock cord",
+                "part": {
+                  "mass_component": {
+                    "mass_kg": 0.06,
+                    "packing": {
+                      "length_m": 0.06,
+                      "radius_m": 0.025,
+                      "radial_offset_m": 0.0,
+                      "angle_rad": 0.0
+                    }
+                  }
+                },
+                "position": {
+                  "from": "top",
+                  "aft_offset_m": 0.16
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000007",
+                "name": "Motor mount tube",
+                "part": {
+                  "inner_tube": {
+                    "length_m": 0.26,
+                    "outer_radius_m": 0.0205,
+                    "thickness_m": 0.001,
+                    "radial_offset_m": 0.0,
+                    "angle_rad": 0.0,
+                    "material": {
+                      "name": "Kraft phenolic",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 950.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                },
+                "motor_mount": {
+                  "overhang_m": 0.01
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000008",
+                "name": "Forward centering ring",
+                "part": {
+                  "centering_ring": {
+                    "length_m": 0.006,
+                    "outer_radius_m": 0.0318,
+                    "inner_radius_m": 0.0205,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": -0.25
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000009",
+                "name": "Aft centering ring",
+                "part": {
+                  "centering_ring": {
+                    "length_m": 0.006,
+                    "outer_radius_m": 0.0318,
+                    "inner_radius_m": 0.0205,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-00000000000a",
+                "name": "Fins",
+                "part": {
+                  "fin_set": {
+                    "count": 3,
+                    "planform": {
+                      "kind": "trapezoidal",
+                      "root_chord_m": 0.13,
+                      "tip_chord_m": 0.06,
+                      "span_m": 0.075,
+                      "sweep_m": 0.07
+                    },
+                    "thickness_m": 0.003,
+                    "cross_section": "square",
+                    "tab": null,
+                    "cant_rad": 0.0,
+                    "base_angle_rad": 0.0,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                },
+                "finish": {
+                  "kind": "custom",
+                  "roughness_m": 0.00006
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "6a1d0000-0000-4000-8000-000000000102",
+        "name": "Booster",
+        "components": [
+          {
+            "id": "6a1d0000-0000-4000-8000-000000000104",
+            "name": "Booster airframe",
+            "part": {
+              "body_tube": {
+                "length_m": 0.4,
+                "outer_radius_m": 0.033,
+                "thickness_m": 0.0012,
+                "material": {
+                  "name": "Kraft phenolic",
+                  "density": {
+                    "kind": "bulk",
+                    "kg_m3": 950.0
+                  }
+                }
+              }
+            },
+            "finish": {
+              "kind": "custom",
+              "roughness_m": 0.00006
+            },
+            "children": [
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000107",
+                "name": "Booster motor mount",
+                "part": {
+                  "inner_tube": {
+                    "length_m": 0.2,
+                    "outer_radius_m": 0.0205,
+                    "thickness_m": 0.001,
+                    "radial_offset_m": 0.0,
+                    "angle_rad": 0.0,
+                    "material": {
+                      "name": "Kraft phenolic",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 950.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                },
+                "motor_mount": {
+                  "overhang_m": 0.01
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000108",
+                "name": "Booster forward centering ring",
+                "part": {
+                  "centering_ring": {
+                    "length_m": 0.006,
+                    "outer_radius_m": 0.0318,
+                    "inner_radius_m": 0.0205,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": -0.19
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-000000000109",
+                "name": "Booster aft centering ring",
+                "part": {
+                  "centering_ring": {
+                    "length_m": 0.006,
+                    "outer_radius_m": 0.0318,
+                    "inner_radius_m": 0.0205,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                }
+              },
+              {
+                "id": "6a1d0000-0000-4000-8000-00000000010a",
+                "name": "Booster fins",
+                "part": {
+                  "fin_set": {
+                    "count": 3,
+                    "planform": {
+                      "kind": "trapezoidal",
+                      "root_chord_m": 0.13,
+                      "tip_chord_m": 0.06,
+                      "span_m": 0.075,
+                      "sweep_m": 0.07
+                    },
+                    "thickness_m": 0.003,
+                    "cross_section": "square",
+                    "tab": null,
+                    "cant_rad": 0.0,
+                    "base_angle_rad": 0.0,
+                    "material": {
+                      "name": "Birch plywood",
+                      "density": {
+                        "kind": "bulk",
+                        "kg_m3": 630.0
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "from": "bottom",
+                  "aft_offset_m": 0.0
+                },
+                "finish": {
+                  "kind": "custom",
+                  "roughness_m": 0.00006
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "reference_diameter": {
+      "kind": "maximum"
+    },
+    "configurations": [
+      {
+        "id": "6a1d0000-0000-4000-8000-0000000002c1",
+        "name": "",
+        "motors": [
+          {
+            "mount": "6a1d0000-0000-4000-8000-000000000007",
+            "designation": "141G78-15A",
+            "diameter_m": 0.038,
+            "length_m": 0.126,
+            "motor": {
+              "curve": {
+                "times_s": [
+                  0.0,
+                  0.006,
+                  0.018,
+                  0.036,
+                  0.047,
+                  0.084,
+                  0.135,
+                  0.238,
+                  0.438,
+                  0.63,
+                  0.859,
+                  1.283,
+                  1.447,
+                  1.643,
+                  1.713,
+                  1.743,
+                  1.79,
+                  1.818,
+                  1.852
+                ],
+                "thrusts_n": [
+                  0.0,
+                  104.068,
+                  137.928,
+                  70.707,
+                  62.242,
+                  73.694,
+                  78.176,
+                  84.151,
+                  89.628,
+                  88.135,
+                  87.139,
+                  77.18,
+                  70.707,
+                  67.719,
+                  64.234,
+                  54.275,
+                  18.424,
+                  6.473,
+                  0.0
+                ]
+              },
+              "propellant": {
+                "model": "column",
+                "mass_kg": 0.069,
+                "center_m": 0.063,
+                "outer_radius_m": 0.019,
+                "inner_radius_m": 0.0,
+                "length_m": 0.126
+              },
+              "dry": {
+                "mass_kg": 0.128,
+                "cg_m": 0.063,
+                "axial_inertia_kg_m2": 0.000046208,
+                "transverse_inertia_kg_m2": 0.000192448
+              },
+              "nozzle": null
+            },
+            "delay": {
+              "kind": "seconds",
+              "value": 10.0
+            },
+            "ignition": {
+              "burnout": {
+                "mount": "6a1d0000-0000-4000-8000-000000000107",
+                "delay_s": 0.0
+              }
+            }
+          },
+          {
+            "mount": "6a1d0000-0000-4000-8000-000000000107",
+            "designation": "H170M",
+            "diameter_m": 0.038,
+            "length_m": 0.191,
+            "motor": {
+              "curve": {
+                "times_s": [
+                  0.0,
+                  0.017,
+                  0.032,
+                  0.104,
+                  0.205,
+                  0.292,
+                  0.314,
+                  0.324,
+                  0.364,
+                  0.423,
+                  0.458,
+                  0.574,
+                  0.616,
+                  0.663,
+                  0.71,
+                  0.735,
+                  0.876,
+                  0.963,
+                  1.22,
+                  1.245,
+                  1.279,
+                  1.46,
+                  1.47,
+                  1.515,
+                  1.591,
+                  1.7,
+                  1.73,
+                  1.782,
+                  1.824,
+                  1.886,
+                  1.93,
+                  2.0,
+                  2.138
+                ],
+                "thrusts_n": [
+                  0.0,
+                  182.491,
+                  199.6,
+                  195.971,
+                  180.936,
+                  188.712,
+                  198.563,
+                  187.157,
+                  180.936,
+                  192.86,
+                  189.231,
+                  197.526,
+                  205.821,
+                  190.268,
+                  190.268,
+                  197.526,
+                  188.712,
+                  193.897,
+                  176.788,
+                  185.083,
+                  172.122,
+                  152.422,
+                  159.68,
+                  147.237,
+                  136.35,
+                  131.165,
+                  114.575,
+                  67.397,
+                  39.401,
+                  18.145,
+                  8.813,
+                  3.111,
+                  0.0
+                ]
+              },
+              "propellant": {
+                "model": "column",
+                "mass_kg": 0.1825,
+                "center_m": 0.0955,
+                "outer_radius_m": 0.019,
+                "inner_radius_m": 0.0,
+                "length_m": 0.191
+              },
+              "dry": {
+                "mass_kg": 0.14750000000000002,
+                "cg_m": 0.0955,
+                "axial_inertia_kg_m2": 0.00005324750000000001,
+                "transverse_inertia_kg_m2": 0.0004750360416666668
+              },
+              "nozzle": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "motors": {
+    "configurations": [
+      {
+        "id": "6a1d0000-0000-4000-8000-0000000002c1",
+        "name": "",
+        "default": true,
+        "declared": true,
+        "inactive_stages": [],
+        "motors": [
+          {
+            "mount": "6a1d0000-0000-4000-8000-000000000007",
+            "stage": 0,
+            "kind": "reload",
+            "manufacturer": "Cesaroni Technology",
+            "designation": "141G78-15A",
+            "digest": null,
+            "diameter_m": 0.038,
+            "length_m": 0.126,
+            "delay": {
+              "kind": "seconds",
+              "value": 10.0
+            },
+            "ignition": {
+              "event": "burnout",
+              "delay_s": 0.0
+            },
+            "curve": {
+              "source": "catalog",
+              "motor_id": "5f4294d200023100000002ec",
+              "simfile_id": "5f4294d20002e900000006ff",
+              "motor": {
+                "curve": {
+                  "times_s": [
+                    0.0,
+                    0.006,
+                    0.018,
+                    0.036,
+                    0.047,
+                    0.084,
+                    0.135,
+                    0.238,
+                    0.438,
+                    0.63,
+                    0.859,
+                    1.283,
+                    1.447,
+                    1.643,
+                    1.713,
+                    1.743,
+                    1.79,
+                    1.818,
+                    1.852
+                  ],
+                  "thrusts_n": [
+                    0.0,
+                    104.068,
+                    137.928,
+                    70.707,
+                    62.242,
+                    73.694,
+                    78.176,
+                    84.151,
+                    89.628,
+                    88.135,
+                    87.139,
+                    77.18,
+                    70.707,
+                    67.719,
+                    64.234,
+                    54.275,
+                    18.424,
+                    6.473,
+                    0.0
+                  ]
+                },
+                "propellant": {
+                  "model": "column",
+                  "mass_kg": 0.069,
+                  "center_m": 0.063,
+                  "outer_radius_m": 0.019,
+                  "inner_radius_m": 0.0,
+                  "length_m": 0.126
+                },
+                "dry": {
+                  "mass_kg": 0.128,
+                  "cg_m": 0.063,
+                  "axial_inertia_kg_m2": 0.000046208,
+                  "transverse_inertia_kg_m2": 0.000192448
+                },
+                "nozzle": null
+              }
+            }
+          },
+          {
+            "mount": "6a1d0000-0000-4000-8000-000000000107",
+            "stage": 1,
+            "kind": "reload",
+            "manufacturer": "AeroTech",
+            "designation": "H170M",
+            "digest": null,
+            "diameter_m": 0.038,
+            "length_m": 0.191,
+            "delay": null,
+            "ignition": {
+              "event": "automatic",
+              "delay_s": 0.0
+            },
+            "curve": {
+              "source": "catalog",
+              "motor_id": "5f4294d20002310000000387",
+              "simfile_id": "5f4294d20002e90000000719",
+              "motor": {
+                "curve": {
+                  "times_s": [
+                    0.0,
+                    0.017,
+                    0.032,
+                    0.104,
+                    0.205,
+                    0.292,
+                    0.314,
+                    0.324,
+                    0.364,
+                    0.423,
+                    0.458,
+                    0.574,
+                    0.616,
+                    0.663,
+                    0.71,
+                    0.735,
+                    0.876,
+                    0.963,
+                    1.22,
+                    1.245,
+                    1.279,
+                    1.46,
+                    1.47,
+                    1.515,
+                    1.591,
+                    1.7,
+                    1.73,
+                    1.782,
+                    1.824,
+                    1.886,
+                    1.93,
+                    2.0,
+                    2.138
+                  ],
+                  "thrusts_n": [
+                    0.0,
+                    182.491,
+                    199.6,
+                    195.971,
+                    180.936,
+                    188.712,
+                    198.563,
+                    187.157,
+                    180.936,
+                    192.86,
+                    189.231,
+                    197.526,
+                    205.821,
+                    190.268,
+                    190.268,
+                    197.526,
+                    188.712,
+                    193.897,
+                    176.788,
+                    185.083,
+                    172.122,
+                    152.422,
+                    159.68,
+                    147.237,
+                    136.35,
+                    131.165,
+                    114.575,
+                    67.397,
+                    39.401,
+                    18.145,
+                    8.813,
+                    3.111,
+                    0.0
+                  ]
+                },
+                "propellant": {
+                  "model": "column",
+                  "mass_kg": 0.1825,
+                  "center_m": 0.0955,
+                  "outer_radius_m": 0.019,
+                  "inner_radius_m": 0.0,
+                  "length_m": 0.191
+                },
+                "dry": {
+                  "mass_kg": 0.14750000000000002,
+                  "cg_m": 0.0955,
+                  "axial_inertia_kg_m2": 0.00005324750000000001,
+                  "transverse_inertia_kg_m2": 0.0004750360416666668
+                },
+                "nozzle": null
+              }
+            }
+          }
+        ],
+        "unread": [],
+        "left_out": null,
+        "staging": {
+          "after_stage": 0,
+          "trigger": {
+            "burnout": {
+              "mount": "6a1d0000-0000-4000-8000-000000000107",
+              "delay_s": 0.0
+            }
+          },
+          "time_s": 2.138
+        }
+      }
+    ]
+  },
+  "recovery": {
+    "devices": [
+      {
+        "id": "6a1d0000-0000-4000-8000-000000000005",
+        "stage": 0,
+        "kind": "parachute",
+        "cd": {
+          "kind": "stated",
+          "value": 0.8
+        },
+        "deployment": {
+          "event": "ejection",
+          "altitude_m": null,
+          "delay_s": 0.0
+        },
+        "configurations": {}
+      }
+    ],
+    "separations": [
+      {
+        "id": "6a1d0000-0000-4000-8000-000000000102",
+        "stage": 1,
+        "separation": {
+          "event": "burnout",
+          "altitude_m": null,
+          "delay_s": 0.0
+        },
+        "configurations": {}
+      }
+    ],
+    "unread": [],
+    "unread_separations": []
+  },
+  "simulations": [],
+  "extensions": {
+    "x-openrocket": {
+      "parts": [],
+      "sections": [],
+      "tags": [],
+      "attributes": []
+    }
+  },
+  "source_files": []
+}

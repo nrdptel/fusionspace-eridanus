@@ -563,7 +563,7 @@ bears_on = "stability margin through Mach 1"
 side = "CP sign not given"
 evidence = "Arcas slope reads +25% at Mach 0.9 and CP up to 2.36 calibers off with no sign stated; the NASA four-fin body is not yet flown."
 warned = true
-warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15)"
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on its condition, a margin past Mach 0.8, though this measurement starts at Mach 0.6; a margin from Mach 0.6 to 0.8 warns of #1290 without naming it (M10.2b15)"
 
 [[issue]]
 number = 619
@@ -849,7 +849,7 @@ bears_on = "normal-force slope and center of pressure, so flight margin"
 side = "sign not measured"
 evidence = "Allen 2001 fits are given but HPR Sim's errors are not; a comment notes measured body CP moves forward 0.33-0.48 cal from Mach 1.0 to 1.2 where HPR Sim's body has no Mach term."
 warned = true
-warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15)"
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on its condition, a margin past Mach 0.8, though this measurement starts at Mach 0.6; a margin from Mach 0.6 to 0.8 warns of #1290 without naming it (M10.2b15)"
 
 [[issue]]
 number = 715

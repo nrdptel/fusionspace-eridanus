@@ -2382,8 +2382,8 @@ $$
     behind its sustainer's. Each set's normal force is taken as if it flew alone, so the summed
     slope and the margin may read high. On a two-stage tunnel model at low speed the rocket's
     slope, its sets summed so, came to 36.6 per radian against 14.8 to 19.2 measured
-    ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line)).
-    Such a design warns of [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730).
+    ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line)). Such a
+    design warns of [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730).
   - Damping coefficients for pitch and yaw. They would replace the local-flow damping below, not
     add to it, or it would be counted twice; HPR Sim keeps the local flow:
     - In a flight, pitch and yaw damping come only from evaluating each component in its own
