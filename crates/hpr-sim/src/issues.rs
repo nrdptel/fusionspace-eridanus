@@ -643,6 +643,18 @@ pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 /// the roll row's band starts. Exclusive, as every Mach edge here.
 pub const SUPERSONIC_ROLL_DAMPING_MACH: f64 = 1.5;
 
+/// The Mach number past which a flight meets #2137 ([`KnownIssue::PitchDampingReadsLow`]): the
+/// lowest of the wire and INCAS sets' 24 test cases, Mach 0.4 to 1.28, against which HPR Sim's
+/// pitch damping reads low (`docs/research/finner-pitch-damping-subsonic.md`). Below it no set
+/// scores the damping, and a flight that slow swings little. Exclusive, as every Mach edge here.
+pub const PITCH_DAMPING_LOW_MACH: f64 = 0.4;
+
+/// The Mach number past which #2137's warning names #2136 too: Mach 1, below the Basic Finner's
+/// Mach 1.077 row, where the measured sets disagree, and below the notch from Mach 1.06 to 1.12
+/// where a model that tracks the statics reads 1.5 to 1.8 times DREV's damping
+/// (`docs/research/finner-transonic-damping-notch.md`). Exclusive, as every Mach edge here.
+pub const PITCH_DAMPING_NEAR_SONIC_MACH: f64 = 1.0;
+
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
 /// brackets after the meters, as the command line prints them (ADR-210).
 const FOOT_M: f64 = 0.3048;
@@ -1000,6 +1012,17 @@ pub enum KnownIssue {
     /// linear theory for a rolling rectangle, so it is the larger part near Mach 1.5
     /// (`docs/research/fin-cant-spin-and-damping-measured.md` §4).
     SupersonicRollDamping,
+    /// [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137): the pitch damping,
+    /// which slows the rocket's swing about its path, reads low against finned test bodies: 4% to
+    /// 30% below Mach 0.97 on the wire and INCAS sets, and 3% to 56% on the Air Force Finner,
+    /// worst near Mach 1.05 (`docs/research/finner-pitch-damping-subsonic.md`). No committed
+    /// comparison scores those sets yet. Past [`PITCH_DAMPING_NEAR_SONIC_MACH`] the warning names
+    /// [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136) too: on the Basic
+    /// Finner at Mach 1.077 HPR Sim's reads 14% to 25.4% above DREV's fits, the side that
+    /// flatters, and 22% to 41% below DRDC's 2000 fits, cause not found
+    /// (`docs/research/basic-finner-damping-split-near-mach-1.md`)
+    /// ([`pitch_damping_issue_warnings`]).
+    PitchDampingReadsLow,
     /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
     /// equations take the launch frame as inertial, so the Earth's rate enters a flight only
     /// through the Coriolis force on its center of gravity ([ADR-011][adr-011]). The attitude
@@ -1115,6 +1138,7 @@ impl KnownIssue {
             Self::DryProfileAir => 595,
             Self::WindTableNearGround => 890,
             Self::SubsonicRollDamping => 1033,
+            Self::PitchDampingReadsLow => 2137,
             Self::SupersonicRollDamping => 1348,
             Self::EarthRateLeftOut => 1521,
             Self::ThickFinJunctionDrag => 1984,
@@ -1153,6 +1177,7 @@ impl KnownIssue {
             | Self::ImportedNormalForceTable
             | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
+            | Self::PitchDampingReadsLow
             | Self::SinglePodMoment
             | Self::BodyDampingStation
             | Self::NearCalmWindDirection
@@ -2239,6 +2264,25 @@ impl IssueWarning {
                  HPR Sim's rule halving the load inside each fin tip's Mach cone gives 16.9% of \
                  the excess at Mach 1.53 and 6.6% at 2.03, the larger part near Mach 1.5 (#2080)"
             ),
+            // The sizes: `docs/research/finner-pitch-damping-subsonic.md`'s summary, and #2136's
+            // from `basic-finner-damping-split-near-mach-1.md`.
+            KnownIssue::PitchDampingReadsLow => {
+                let mut what = "HPR Sim's pitch damping slows the rocket's swing about its path. \
+                     It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the \
+                     wire and INCAS sets, and 3% to 56% on the Air Force Finner, worst near Mach \
+                     1.05. So a swing after a gust or the rail dies out slower than it would, the \
+                     side that doesn't flatter. No committed comparison scores those sets yet, and \
+                     how far the path and drift move isn't sized"
+                    .to_owned();
+                if past(mach, PITCH_DAMPING_NEAR_SONIC_MACH) {
+                    what.push_str(
+                        ". Near Mach 1 the sets disagree. On the Basic Finner at Mach 1.077, HPR \
+                         Sim's reads 14% to 25.4% above DREV's fits, the side that flatters, and \
+                         22% to 41% below DRDC's 2000 fits, cause not found (#2136)",
+                    );
+                }
+                what
+            }
             // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
             KnownIssue::EarthRateLeftOut => "the rotational equations take the launch frame \
                  as inertial, so the Earth's rate turns the flight only through the Coriolis \
@@ -3968,6 +4012,30 @@ pub fn roll_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<Issue
         });
     }
     warnings
+}
+
+/// The pitch damping's issue a flight meets ([#2137][i2137]): every flight past
+/// [`PITCH_DAMPING_LOW_MACH`], whatever its drag or its normal force, since HPR Sim's damping is
+/// flown under a table of the flight's own too. Past [`PITCH_DAMPING_NEAR_SONIC_MACH`] its message
+/// names [#2136][i2136] as well. The warning is the flight's whole: it names no part. A flight with
+/// no top Mach number meets none, as every warning here; a NaN one counts as past the edge.
+///
+/// [i2137]: https://github.com/nrdptel/fusionspace-eridanus/issues/2137
+/// [i2136]: https://github.com/nrdptel/fusionspace-eridanus/issues/2136
+#[must_use]
+pub fn pitch_damping_issue_warnings(max_mach: Option<Peak>) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    if !past(max_mach.value, PITCH_DAMPING_LOW_MACH) {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::PitchDampingReadsLow,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
+    }]
 }
 
 /// The Earth's rate left out of the rotational equations ([#1521][i1521], [ADR-446][adr-446]),
@@ -8762,7 +8830,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 61] = [
+    const EVERY_ISSUE: [KnownIssue; 62] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -8824,6 +8892,7 @@ mod tests {
         KnownIssue::SupersonicRollDamping,
         KnownIssue::EarthRateLeftOut,
         KnownIssue::ThickFinJunctionDrag,
+        KnownIssue::PitchDampingReadsLow,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -8891,6 +8960,7 @@ mod tests {
             KnownIssue::SupersonicRollDamping => 58,
             KnownIssue::EarthRateLeftOut => 59,
             KnownIssue::ThickFinJunctionDrag => 60,
+            KnownIssue::PitchDampingReadsLow => 61,
         }
     }
 
@@ -9174,6 +9244,46 @@ mod tests {
         assert!(supersonic.contains("(#2080)"), "{supersonic}");
         assert!(!subsonic.contains("#2080"), "{subsonic}");
         assert!(!supersonic.contains("#2138"), "{supersonic}");
+    }
+
+    #[test]
+    fn the_pitch_damping_warns_past_mach_0_4_and_names_2136_past_mach_1() {
+        // #2137 on both sides of Mach 0.4, the edge exclusive; #2136 named on both sides of
+        // Mach 1; a NaN top counts as past both; no top Mach number, none.
+        let message = |mach: f64| -> Option<String> {
+            let warnings = pitch_damping_issue_warnings(at(mach));
+            assert!(warnings.len() <= 1);
+            warnings.first().map(|warning| {
+                assert_eq!(warning.number(), 2137);
+                assert_eq!(warning.issue.kind(), IssueKind::Flight);
+                assert!(warning.issue.has_mach_condition());
+                assert!(warning.parts.is_empty() && warning.detail.is_none());
+                warning.message()
+            })
+        };
+        assert_eq!(message(0.3), None);
+        assert_eq!(message(PITCH_DAMPING_LOW_MACH), None);
+        assert!(pitch_damping_issue_warnings(None).is_empty());
+        for mach in [0.41, 0.9, PITCH_DAMPING_NEAR_SONIC_MACH] {
+            let said = message(mach).unwrap_or_else(|| panic!("{mach}"));
+            assert!(
+                said.starts_with("issue #2137: HPR Sim's pitch damping"),
+                "{said}"
+            );
+            assert!(said.contains("4% to 30% below Mach 0.97"), "{said}");
+            assert!(said.contains("3% to 56% on the Air Force Finner"), "{said}");
+            assert!(said.contains("the side that doesn't flatter"), "{said}");
+            assert!(!said.contains("#2136"), "{said}");
+        }
+        for mach in [1.01, 2.5, f64::NAN] {
+            let said = message(mach).unwrap_or_else(|| panic!("{mach}"));
+            assert!(
+                said.contains("14% to 25.4% above DREV's fits, the side that flatters"),
+                "{said}"
+            );
+            assert!(said.contains("22% to 41% below DRDC's 2000 fits"), "{said}");
+            assert!(said.contains("cause not found (#2136)."), "{said}");
+        }
     }
 
     #[test]

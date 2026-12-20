@@ -583,6 +583,11 @@ impl Flight {
             &simulation.assembly().layout,
             summary.max_mach,
         ));
+        // The pitch damping is HPR Sim's under a drag or a normal-force table of the flight's own
+        // too (#2137, #2136).
+        issue_warnings.extend(hpr_sim::issues::pitch_damping_issue_warnings(
+            summary.max_mach,
+        ));
         issue_warnings.extend(hpr_sim::issues::earth_rate_issue_warnings(
             environment,
             summary.max_mach,
