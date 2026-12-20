@@ -1725,8 +1725,8 @@ impl IssueWarning {
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
                  high. Three comparisons that would size this are not yet made in full, and a \
-                 fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin \
-                 pairs (#710) were measured in a tunnel \
+                 fourth gap is read by eye only. NASA's \
+                 four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
                  from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic \
                  Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
                  center of pressure sits forward of the measured one, the safe side (#619). On \
@@ -5001,9 +5001,9 @@ mod tests {
                 "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
                  read high. Three comparisons that would size this are not yet made in full, \
-                 and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen \
-                 2001's fin pairs (#710) were measured in \
-                 a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
+                 and a fourth gap is read by eye only. NASA's \
+                 four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
+                 from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
                  The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
                  HPR Sim's center of pressure sits forward of the measured one, the safe side \
                  (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach \

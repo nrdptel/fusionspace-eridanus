@@ -431,29 +431,31 @@ The margin's checks, case by case:
 - A rocket with one fin set behind another, as a two-stage stack has, warns of
   [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730). Any other pair of fin or
   tube fin sets on one body does too, two tube fin sets beside each other included. Flat fin sets
-  side by side on one stage warn of [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) instead when
-  they have more than four fins between them, and of neither with four or fewer. HPR Sim takes each
-  set's normal force as if it flew alone, though the one behind flies in the other's
-  [downwash](glossary.md#downwash). On a two-stage tunnel model at low speed (Hagerty, 1975), the
-  rocket's [normal-force slope](glossary.md#normal-force-slope), its sets summed so, came to 36.6
-  per radian against 14.8 to 19.2 measured. On the stations of the stock Estes kit, trailing edges
-  5 in (127 mm) apart, that puts the center of pressure 1.0 to 2.0 [calibers](glossary.md#caliber)
-  forward of the summed one, the range the warning prints, and 1.4 to 2.0 near 0°, where the
-  static margin is taken. That the tunnel model was built to those stations is only of medium
-  confidence. With trailing edges 4 in (102 mm) apart, as the report's sketch draws them, the move
-  is 0.9 to 1.7 calibers, and 1.2 to 1.7 near 0°
+  side by side on one stage are the exception. With more than four fins between them they warn of
+  [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) instead, and with four or
+  fewer of neither. HPR Sim takes each set's normal force as if it flew alone, though the one
+  behind flies in the other's [downwash](glossary.md#downwash).
+
+  Hagerty measured a two-stage tunnel model at low speed in 1975. Its
+  [normal-force slope](glossary.md#normal-force-slope), its sets summed as HPR Sim sums them, came
+  to 36.6 per radian against 14.8 to 19.2 measured. The stock Estes kit's trailing edges are 5 in
+  (127 mm) apart. On those stations the center of pressure sits 1.0 to 2.0
+  [calibers](glossary.md#caliber) forward of the summed one, the range the warning prints. Near 0°,
+  where the static margin is taken, it is 1.4 to 2.0. That the model was built to those stations
+  is only of medium confidence. The report's sketch draws the trailing edges 4 in (102 mm) apart.
+  That gives 0.9 to 1.7 calibers, and 1.2 to 1.7 near 0°
   ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
-  In that arithmetic each inch (25 mm) between the sets moves it 0.13 to 0.28 calibers more.
+  In that arithmetic each inch (25 mm) between the sets adds 0.13 to 0.28 calibers.
 
-  A wider gap can move it further. On an invented stack with the same fins on both stages and a
-  gap of 5.9 calibers, the shares another tunnel measured on fin sets in line at Mach 1.62
-  (Grigsby, NACA RM L51J15, 1952) give 1.2 to 4.0 calibers. That is enough to leave a stack the
-  sum calls stable by 1 to 2 calibers neutral or unstable
+  A wider gap can move it further. Take an invented stack with the same fins on both stages and a
+  gap of 5.9 calibers. Grigsby measured fin sets in line in another tunnel at Mach 1.62 (NACA
+  RM L51J15, 1952). His measured shares put that stack's center of pressure 1.2 to 4.0 calibers
+  forward. That can leave a stack the sum calls stable by 1 to 2 calibers neutral or unstable
   ([the downwash note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tandem-fin-downwash.md)). Nothing
   measures a tube fin set in another's downwash: tube fins count by analogy. Between Mach 0.09 and
   1.62, no measurement of two fin sets in line gives a whole model's normal force. So on such a
-  design the margin may read high by a caliber or more, perhaps several, and a margin of 1 to 2
+  design the margin may read high by a caliber or more, perhaps several. A margin of 1 to 2
   calibers may be none. The range safety officer and the safety code decide whether it flies.
 
 - HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
@@ -546,11 +548,12 @@ The margin's checks, case by case:
 ### The warning on a two-stage design
 
 The guide rocket with a booster added shows the warning: find its `issue #730` line among the
-others. Its booster is a 0.40 m (15.7 in) tube of the same diameter with a copy of the sustainer's
-fins at its aft end, on an AeroTech H170M. The sustainer's Cesaroni 141G78-15A lights as the
-booster burns out, and the two part there. The fin sets' trailing edges are 0.40 m apart, about 6
-calibers, twice the tunnel model's 3. The design is invented for this page, to show the
-warning, not to fly: by the arithmetic above, its margin of 1.86 calibers off the rail may be none.
+others. Its booster is a 0.40 m (15.7 in) tube of the same diameter, on an AeroTech H170M. A copy
+of the sustainer's fins sits at its aft end. The sustainer's Cesaroni 141G78-15A lights as the
+booster burns out, and the two part there. The fin sets' trailing edges are 0.40 m (15.7 in)
+apart, about 6 calibers, twice the tunnel model's 3. The design is invented for this page, to show
+the warning, not to fly. By the arithmetic above, its margin of 1.86 calibers off the rail may be
+none.
 
 <!-- cli: example `hpr sim validation/fixtures/ork/guides/two-stage.hpr`; written by `cargo xtask cli`; do not edit -->
 

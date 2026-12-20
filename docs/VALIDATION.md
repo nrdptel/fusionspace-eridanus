@@ -240,17 +240,18 @@ Ten read high, #730's on two tunnels' evidence, at Mach 0.03 to 0.09 and at 1.62
 | [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777) | a shoulder that runs past the end of the body part it fits into, or through a ring, bulkhead or tube inside it, can't be built as drawn, yet each part's mass flies where it is drawn. Either part may be the one drawn wrong, so a center of gravity taken from the parts may sit ahead of the built rocket's or behind it: the margin may read high or low | a nose cone's or transition's shoulder past the far end of the body part it fits into, or overlapping a rigid part inside that body part that reaches past the shoulder's bore by more than a fit's tolerance (0.8 mm (0.031 in) for a bore of 30 to 120 mm (1.2 to 4.7 in), as the design checks allow) or that its cap crosses, on any flight |
 
 #1198's warning also names three comparisons of the normal force through Mach 1 not yet made in
-full, and a fourth gap read by eye. NASA's four-fin body (Allen, NASA/TM-2005-213541, 2005;
-[#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618)) and Allen's fin pairs and body
-(NASA TM-2001-210652, 2001; [#710](https://github.com/nrdptel/fusionspace-eridanus/issues/710)) were
-measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic
-Finner, measured in a tunnel and a range from Mach 0.5 (Dupuis, DRDC TM 2002-136, 2002), is not
-scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward
-of the range's (Dupuis and Hathaway, DREV-TM-9703, 1997), the safe side
+full, and a fourth gap read by eye. Allen measured two of them in a tunnel from Mach 0.6 past
+Mach 1. One is NASA's four-fin body (NASA/TM-2005-213541, 2005;
+[#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618)). The other is fin pairs on a
+body (NASA TM-2001-210652, 2001; [#710](https://github.com/nrdptel/fusionspace-eridanus/issues/710)).
+HPR Sim is not yet scored against either. The Basic Finner was measured in a tunnel and a range
+from Mach 0.5 (Dupuis, DRDC TM 2002-136, 2002). HPR Sim is not scored against it from Mach 0.78
+to 1. At Mach 1.08, just past that, HPR Sim's center of pressure sits forward of the range's
+(Dupuis and Hathaway, DREV-TM-9703, 1997), the safe side
 ([#619](https://github.com/nrdptel/fusionspace-eridanus/issues/619)). On one fin planform, HPR
 Sim's fin lift slope rises 43% from Mach 0.8 to 1. Nearby wings gain 0 to 10% from Mach 0.70 to
-0.98 (Emerson, NACA TN 3671, 1956), and DATCOM's chart 21 to 25% to its peak at Mach 1.07, both
-read by eye from their figures; the gap is not scored
+0.98 (Emerson, NACA TN 3671, 1956). DATCOM's chart gains 21 to 25% to its peak at Mach 1.07. Both
+were read by eye from their figures, and the gap is not scored
 ([#1346](https://github.com/nrdptel/fusionspace-eridanus/issues/1346)).
 
 #679's warning names three more on its condition, every tube fin set. A 1997 blower-jet test of
