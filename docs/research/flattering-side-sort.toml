@@ -2862,8 +2862,8 @@ sort = "mixed"
 bears_on = "a motor delay's firing time and deployment speed, and the optimum delay"
 side = "charge fires late in the simulation: speed low where it fires near or before apogee, high well after; optimum delay short"
 evidence = "MotorDelay times the delay from the curve's last sample; NFPA 1125 7.8.4 and CAR start at the 5%-of-peak fall, a median 0.067 s (up to 3.65 s, L400) earlier; the optimum delay reads short and fires before apogee."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::DelayFromCurveEnd (#1813; hpr sim, compare, fit, Python), a charge fired on a motor's delay, quoting that motor's own gap"
 since = true
 
 [[issue]]
@@ -2960,8 +2960,8 @@ sort = "flattering"
 bears_on = "hpr sim's delay band and the deployment speed at its short end"
 side = "band holds less than it claims, mostly early"
 evidence = "The line's 'may fire 2.0 s short or long', but flown delays leave the band 9 of 69 and TMT's re-fires 12 of 40, 11 early; a delay 1.0 s shorter meets 24.5 m/s, 2.8 times the printed end's pressure."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-cli/src/sim_text.rs, hpr sim's delay line (text), names it"
 since = true
 
 [[issue]]
@@ -3489,8 +3489,8 @@ sort = "unknown"
 bears_on = "inertia across the axis under a covering mass override on a stage on the axis with a motor aboard"
 side = "not probed; OpenRocket's sum may exceed HPR Sim's by m (x - X)^2"
 evidence = "No probe has measured OpenRocket's sum with a covering mass and motor aboard; if it counts parts twice, as on a parallel stage, its inertia exceeds HPR Sim's by m (x - X)^2; no flattering direction is listed."
-warned = false
-warned_by = "issues.rs KnownIssue::StageCenterInertia (#1424; hpr sim, compare, fit, Python), which since ADR-436 also warns of a covering mass alone on a stage on the axis"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::StageCenterInertia (#1424; hpr sim, compare, fit, Python) names it"
 since = true
 
 [[issue]]
@@ -3500,8 +3500,8 @@ sort = "unknown"
 bears_on = "roll damping past Mach 1.5, roll rate of canted fins"
 side = "damping high; the roll rate's side unsettled"
 evidence = "HPR Sim's half-load tip-cone rule alone puts roll damping +16.9% high at Mach 1.53 and +6.6% at 2.03 of the page's +27.5% and +16.5% against NOL; the warnings say the roll rate's side near Mach 1.5 isn't settled."
-warned = false
-warned_by = "issues.rs KnownIssue::SupersonicRollDamping (#1348) gives the same 11.7% to 27.5% excess past Mach 1.5 (hpr sim, compare, fit, Python)"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::SupersonicRollDamping (#1348; hpr sim, compare, fit, Python) names it, canted fins past Mach 1.5"
 since = true
 
 [[issue]]
@@ -3576,8 +3576,8 @@ sort = "mixed"
 bears_on = "rail-exit speed"
 side = "an example prints a guideless rail-exit speed, high, with no warning; a guide with no copies reads it low"
 evidence = "Guides::of counts a rail button with no copies, a phantom guide shortening the travel so rail-exit speed reads low, the issue's safe side; a fin tab's rounding could draw #1494 as a cautious false alarm; rest: wording."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::NoRailGuides (#1201; hpr sim, compare, fit, Python, and the library's examples) names it, on every guideless design's rail-exit speed"
 audit = "mixed"
 before_audit = "safe"
 note = "The blind audit read it mixed: the library's examples print rail-exit speeds with no guides and no warning, one meeting a 100 ft/s minimum on the flattering side. It takes the cautious sort (ADR-451)."
@@ -3599,8 +3599,8 @@ sort = "flattering"
 bears_on = "highest height after a late ignition on a flight begun in the air"
 side = "a late climb left out: the top reads low"
 evidence = "A flight begun in the air on its way down has no apogee event, so a motor lit later isn't listed as late and its climb isn't kept, leaving the highest height low; the rest: tests, docs, messages."
-warned = false
-warned_by = "issues.rs KnownIssue::MotorLitAfterApogee (#1236), which needs an apogee event and so doesn't fire there (hpr sim, compare, fit, Python)"
+warned = true
+warned_by = "issues.rs KnownIssue::LitWithoutApogee (#2124; hpr sim, compare, fit, Python), a motor lit while falling with no apogee before it"
 since = true
 
 [[issue]]
@@ -3619,8 +3619,8 @@ sort = "flattering"
 bears_on = "supersonic center of pressure, stability margin"
 side = "CP aft, margin reads high"
 evidence = "A non-conical flare drops the whole body to slender-body theory past Mach 1.2 with no warning; a hair off a cone, the CP moves aft at every angle and Mach tried, 0.74 to 0.91 calibers at 2 deg."
-warned = false
-warned_by = "issues.rs KnownIssue::MarginReadsHigh (#172) on every flight with a margin, up to 0.11 caliber, not this switch"
+warned = true
+warned_by = "issues.rs KnownIssue::FlareFallback (#2127; hpr sim, compare, fit, Python), past Mach 1.2 on a flare the supersonic method doesn't take"
 since = true
 
 [[issue]]
@@ -3648,8 +3648,8 @@ sort = "flattering"
 bears_on = "descent rate with a drogue beside an open main"
 side = "descent rate reads low"
 evidence = "Drag areas are added; a drogue beside a main adds about 80% of its drag, so a typical design lands about 1% faster (0.5% to 2.7%) than simulated, up to 9.5% at r = 0.2 if it adds nothing."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::DrogueBesideMain (#2133; hpr sim, compare, fit, Python), a device still attached when a later one on its body opens"
 since = true
 
 [[issue]]
@@ -3659,8 +3659,8 @@ sort = "mixed"
 bears_on = "drift and landing spread (hpr mc), apogee"
 side = "drift too near nominal; apogee high"
 evidence = "Built rocket's CG 0.5 to 0.75 mm off axis turns the path 2.0 to 4.4 deg per mm by burnout; omitted, drift reads too near nominal (14 to 76 m, flattering), mean apogee 0.07% to 0.13% high (safe); inferred."
-warned = false
-warned_by = "issues.rs KnownIssue::OffAxisCenterOfGravity (#219), on a CG the design draws off the axis, not a build's tolerance (hpr sim, compare, fit, Python)"
+warned = true
+warned_by = "issues.rs KnownIssue::BuiltCenterOfGravityOffAxis (#2134; hpr sim, compare, fit, Python), every flight that leaves the rail"
 audit = "mixed"
 since = true
 
@@ -3671,8 +3671,8 @@ sort = "flattering"
 bears_on = "a tilted rail's tip-off turn, drift and landing area"
 side = "turn reads low, landing nearer the pad"
 evidence = "Both omit guide play and launcher motion, 0 to 3.5 times the pivot's rate in missile tests; on rigid hobby clamps up to 0.4 deg and 1.0 deg/s down range, so a tilted rail's turn reads low, flattering for landing."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::RailPlayLeftOut (#2135; hpr sim, compare, fit, Python), a flight off a tilted rail"
 since = true
 
 [[issue]]
@@ -3682,8 +3682,8 @@ sort = "mixed"
 bears_on = "pitch damping near Mach 1 (Basic Finner)"
 side = "high against DREV, low against DRDC"
 evidence = "HPR Sim's pitch damping at Mach 1.077 reads +14% to +25.4% above DREV's fits, the side the issue calls flattering, and -22% to -41% against DRDC's 2000 fits, cause not found."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::PitchDampingReadsLow (#2137; hpr sim, compare, fit, Python) names it past Mach 1"
 since = true
 
 [[issue]]
@@ -3693,8 +3693,8 @@ sort = "unknown"
 bears_on = "pitch damping, angle-of-attack motion"
 side = "pitch damping reads low; no flattering direction given"
 evidence = "On the wire and INCAS sets HPR Sim's pitch damping reads 4% to 30% low below Mach 0.97, the Air Force Finner 3% to 56% low, worst near Mach 1.05; as with #1033, no safety number's sign given."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::PitchDampingReadsLow (#2137; hpr sim, compare, fit, Python), every flight past Mach 0.4"
 since = true
 
 [[issue]]
@@ -3704,8 +3704,8 @@ sort = "unknown"
 bears_on = "canted fins' roll rate and roll damping"
 side = "spin about 22% low, damping 78% to 90% high"
 evidence = "Against a lattice and measured spins the roll model reads the spin about 22% low and the damping 78% high at Mach 0.3 (90% at Mach 0.8); a roll rate has no listed flattering direction."
-warned = false
-warned_by = "issues.rs KnownIssue::SupersonicRollDamping (#1348; hpr sim, compare, fit, Python), canted fins past Mach 1.5 only"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::SubsonicRollDamping (#1033; hpr sim, compare, fit, Python) names it, every canted fin set"
 since = true
 
 [[issue]]
@@ -3715,8 +3715,8 @@ sort = "flattering"
 bears_on = "supersonic center of pressure of cone-cylinders, stability margin"
 side = "CP aft, margin reads high"
 evidence = "Re-implementations of TN 3527's march put CP 0.16 to 0.56 caliber aft of measured on 4 to 5.1 caliber cylinders at Mach 1.4 to 2.2, so an aft CP reads margin high; not yet flown through HPR Sim."
-warned = false
-warned_by = "issues.rs KnownIssue::MarginReadsHigh (#172) on every flight with a margin, up to 0.11 caliber, not this body's carry-over"
+warned = true
+warned_by = "issues.rs KnownIssue::MarchedCenterOfPressure (#2139; hpr sim, compare, fit, Python), a vehicle the march flies past its join and past Mach 1.4"
 since = true
 
 [[issue]]
@@ -3726,8 +3726,8 @@ sort = "unknown"
 bears_on = "cone normal-force slope near the sonic angle, nose center of pressure, margin"
 side = "slope reads high near the sonic angle; margin sign not given"
 evidence = "Running cone tables to the sonic angle overstates slope 9% to 35% (measured 0.74 to 0.92 of theory); a point 0.7 deg short reads 8% low, Convair's 30 deg cone just past it 11% low; tip CP unscored."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::ConeTableNearSonic (#2140; hpr sim, compare, fit, Python), a pointed tip within 2.5° of its sonic angle, past its join"
 since = true
 
 [[issue]]

@@ -371,9 +371,12 @@ $$
     the guide next ahead of the aft-most one passes the top of the rail, and the tip-off phase
     follows. With one guide, or with tip-off turned off, it ends when the aft edge of the
     aft-most guide passes the top. With no guides, it ends when the aft end does, as from a
-    tower. On a rail or a rod that is the longest travel the rail allows, so the rail-exit speed
-    is an upper bound, and the flight warns of it
-    ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)).
+    tower. On a rail or a rod that is the longest travel the rail allows, so, while the rocket
+    still speeds up on the rail, the rail-exit speed is an upper bound, and the flight warns of
+    it ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)). A rocket whose
+    thrust falls below its weight and friction before the top leaves slower on the longer
+    travel, the safe side
+    ([#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114)).
   - If the speed along the rail falls to zero, the rocket returns to the pad phase, at rest where
     it stopped. It is held there, even if the force down the rail exceeds friction and a real
     rocket would slide back.

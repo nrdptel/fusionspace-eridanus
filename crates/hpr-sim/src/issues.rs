@@ -1074,7 +1074,11 @@ pub enum KnownIssue {
     /// [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201): a design with no rail
     /// button or launch lug leaves the rail when its aft end passes the top, as from a tower
     /// ([`crate::rail::Guides::exit_travel_m`]). On a rail or a rod its last guide, forward of
-    /// the aft end, leaves first, so the rail-exit speed is an upper bound: it reads high.
+    /// the aft end, leaves first, so the rail-exit speed is an upper bound: it reads high. That
+    /// holds while the rocket still speeds up on the rail; one whose thrust falls below its weight
+    /// and friction before the top would leave slower on the longer travel, the safe side. The
+    /// message names [#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114), whose
+    /// flattering part is a guideless design's printed speed.
     NoRailGuides,
     /// [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494): the aft end the
     /// rail's travel is measured from ([`crate::rail::Guides::aft_station_m`]) counts the body,
@@ -2349,9 +2353,9 @@ impl IssueWarning {
             KnownIssue::NoRailGuides => "the design has no rail button or launch lug. So the \
                  rail exit is taken where its aft end passes the rail's top, as from a tower, the \
                  longest travel the rail allows. On a rail or a rod the rocket leaves when its \
-                 last guide does, forward of its aft end. So the rail-exit speed is an upper \
-                 bound and reads high, the side that flatters. Add the guides to the design for \
-                 the speed it leaves at"
+                 last guide does, forward of its aft end. So, while it still speeds up on the \
+                 rail, the rail-exit speed is an upper bound and reads high, the side that \
+                 flatters (#2114). Add the guides to the design for the speed it leaves at"
                 .to_owned(),
             KnownIssue::PartPastAftEnd => {
                 let overhang = match &self.detail {
@@ -6368,6 +6372,11 @@ mod tests {
             "{message}"
         );
         assert!(message.contains("upper bound and reads high"), "{message}");
+        assert!(
+            message.contains("while it still speeds up on the rail")
+                && message.contains("flatters (#2114)"),
+            "{message}"
+        );
         assert!(!message.contains("This flight reaches"), "{message}");
     }
 

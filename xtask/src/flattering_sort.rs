@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 93] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -514,6 +514,36 @@ const OTHER_WARNINGS: [(u32, &str, &str); 93] = [
         1870,
         "crates/hpr-design/src/checks.rs",
         "may read high (issue #1870, \\",
+    ),
+    (
+        2138,
+        "crates/hpr-sim/src/issues.rs",
+        "22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body \\",
+    ),
+    (
+        2080,
+        "crates/hpr-sim/src/issues.rs",
+        "the excess at Mach 1.53 and 6.6% at 2.03, the larger part near Mach 1.5 (#2080)\"",
+    ),
+    (
+        2078,
+        "crates/hpr-sim/src/issues.rs",
+        "axis with a motor aboard (#2078). Once a motor or another stage moves the \\",
+    ),
+    (
+        2136,
+        "crates/hpr-sim/src/issues.rs",
+        "22% to 41% below DRDC's 2000 fits, cause not found (#2136)\",",
+    ),
+    (
+        1830,
+        "crates/hpr-cli/src/sim_text.rs",
+        "certification firings (#1830: flown delays leave it, most often early){soonest}: \\",
+    ),
+    (
+        2114,
+        "crates/hpr-sim/src/issues.rs",
+        "flatters (#2114). Add the guides to the design for the speed it leaves at\"",
     ),
 ];
 

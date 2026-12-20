@@ -16,14 +16,14 @@ opened in that time, none reopened or labeled later. A merged fix had closed 50 
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 17 | 11 | 6 |
-| mixed | 8 | 4 | 4 |
-| unknown sign | 11 | 6 | 5 |
+| flattering | 17 | 17 | 0 |
+| mixed | 8 | 8 | 0 |
+| unknown sign | 11 | 11 | 0 |
 | safe side | 3 | not needed | not needed |
 | not an accuracy error | 60 | not needed | not needed |
-| all | 99 | 21 | 15 |
+| all | 99 | 36 | 0 |
 
-**Warned by name (21):** #1805, #1807, #1811, #1812, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1870, #1878, #1888, #1936, #1950, #1977, #1984, #2059, #2109 and #2149. **Not warned (15):** #1813, #1830, #2078, #2080, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139 and #2140.
+**Warned by name (36):** #1805, #1807, #1811, #1812, #1813, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1830, #1870, #1878, #1888, #1936, #1950, #1977, #1984, #2059, #2078, #2080, #2109, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139, #2140 and #2149. **Not warned (0):** none.
 
 ## The blind audit
 

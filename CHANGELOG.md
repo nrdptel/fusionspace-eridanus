@@ -59,8 +59,7 @@ has each part with its pages.
 - **The motors.** ThrustCurve.org's 1,004 solid motors are bundled, as of October 28, 2026, where
   0.1.0 had 32. The 924 with a curve file fly offline, and `hpr motors update` fetches newer ones.
 - **The warnings.** Each of the 153 issues in *Known gaps* below prints a warning naming it
-  on a flight, log, fit or comparison that meets its condition, but the 15 *Known gaps* names
-  as not warned yet. Two closed issues warn too: the
+  on a flight, log, fit or comparison that meets its condition. Two closed issues warn too: the
   flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
   ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
@@ -119,23 +118,6 @@ of them have closed since the sort without removing their error, and their warni
 finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) and
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the day's-air
 correction.
-
-**Not warned yet.** 15 of the update's issues print no warning naming them:
-[#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813),
-[#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830),
-[#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078),
-[#2080](https://github.com/nrdptel/fusionspace-eridanus/issues/2080),
-[#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114),
-[#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124),
-[#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127),
-[#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133),
-[#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134),
-[#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135),
-[#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136),
-[#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137),
-[#2138](https://github.com/nrdptel/fusionspace-eridanus/issues/2138),
-[#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) and
-[#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140). Each is in its table below.
 
 **The 54 that err on the flattering side:**
 
