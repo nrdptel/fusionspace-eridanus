@@ -71,7 +71,7 @@ one holds and how likely each goal is:
   [the logged flights' apogees](decisions-and-roadmap.md#m2-3c1) and named fixes
   ([release 0.1](decisions-and-roadmap.md#m10-1)). It shipped with its known limits listed. Among
   them is drag that reads high above Mach 0.8, so the apogee there reads low.
-- Release 0.2, the flight analyzer: it reads the common altimeters' logs on their own, with no design
+- Release 0.2, the flight analyzer, being prepared as 0.2.0: it reads the common altimeters' logs on their own, with no design
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
   ([Fitting a simulation to a flight](fitting-a-flight.md)). The fit's drag interval fails one
