@@ -914,6 +914,14 @@ pub enum KnownIssue {
     /// [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756): under an open device the
     /// descent leaves out the airframe's own drag, so the descent time and drift read short.
     AirframeDragUnderDevice,
+    /// [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133): a device that opened
+    /// earlier and stays attached when a later one on its body opens, as a drogue beside a main,
+    /// adds its whole drag area to the pair. A research note estimates a drogue under an open main
+    /// adds about 80% of its own drag (50% to 90%), so a typical design lands about 1% faster than
+    /// flown (0.5% to 2.7%), and √(1+r) times faster if it adds nothing, 9.5% at a drag-area ratio
+    /// r of 0.2 (`docs/research/drogue-beside-main-drag.md`). So the descent rate reads low, the
+    /// side that flatters ([`recovery_issue_warnings`]).
+    DrogueBesideMain,
     /// [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165): neither streamer
     /// correlation takes pleats, which slow a streamer's fall, and a rolled streamer falls faster
     /// than the default predicts.
@@ -1139,6 +1147,7 @@ impl KnownIssue {
             Self::ImportedNormalForceTable => 672,
             Self::ShoulderOutOfPlace => 1777,
             Self::CanopyDragAtSpeed => 741,
+            Self::DrogueBesideMain => 2133,
             Self::AirframeDragUnderDevice => 756,
             Self::PleatedStreamer => 1165,
             Self::PastItsFit => 1264,
@@ -1220,6 +1229,7 @@ impl KnownIssue {
             | Self::SupersonicRollDamping
             | Self::EarthRateLeftOut => IssueKind::Flight,
             Self::TransonicNoseDrag
+            | Self::DrogueBesideMain
             | Self::BaseDrag
             | Self::SharpFinDrag
             | Self::SteepBoattailDrag
@@ -1272,6 +1282,7 @@ impl KnownIssue {
         !matches!(
             self,
             Self::MarginReadsHigh
+                | Self::DrogueBesideMain
                 | Self::RailPlayLeftOut
                 | Self::BuiltCenterOfGravityOffAxis
                 | Self::SubsonicBoattailDrag
@@ -2169,6 +2180,16 @@ impl IssueWarning {
                  the safe side, and the descent time and a wind's drift read short, most under a \
                  small device such as a drogue. Logged descents have not yet sized it"
                 .to_owned(),
+            // The sizes: `docs/research/drogue-beside-main-drag.md`, its summary.
+            KnownIssue::DrogueBesideMain => "a device stays attached when a later one on its \
+                 body opens, as a drogue beside a main, and HPR Sim adds their whole drag areas. \
+                 A research note estimates a drogue under an open main adds about 80% of its own \
+                 drag, 50% to 90%, from a measured wake and 14 drogues seen in photos. So a \
+                 typical design lands about 1% faster than flown, 0.5% to 2.7%. If the drogue \
+                 adds nothing, it is 9.5% faster at a drogue with a fifth of the main's drag area. \
+                 The descent rate and landing speed read low, the side that flatters. A harness \
+                 that keeps the two canopies close loses more. No flight checks it"
+                .to_owned(),
             // `docs/research/streamer-pleat-nar-reports.md`'s table of Stenberg's drops.
             KnownIssue::PleatedStreamer => "neither streamer correlation takes pleats. On \
                  Stenberg's drops the default one predicted pleated streamers 37% to 109% faster \
@@ -2936,6 +2957,56 @@ pub(crate) fn opened_devices(
     opened
 }
 
+/// The indices in `devices` of the devices that opened in `result`, the flight's or a separated
+/// part's, before another on the same body ([`Device::body`]) opened, and were still attached
+/// when it did: not released by it ([`Device::released_by`], which cuts a drogue away once the
+/// main is fully open) nor released before it opened. Neither may be a tumble, whose drag is the
+/// airframe's own. Two that open at the same instant descend as one set from the start, so
+/// neither is the other's drogue. In `devices`' order, each once.
+fn devices_beside_later_ones(devices: &[Device], result: &FlightResult) -> Vec<usize> {
+    use crate::flight::EventKind;
+    let events = result
+        .events
+        .iter()
+        .map(|event| (event.kind, event.sample.time_s))
+        .chain(result.bodies.iter().flat_map(|body| {
+            body.events
+                .iter()
+                .map(|event| (event.kind, event.sample.time_s))
+        }));
+    // The first opening and the first release of each device, on whichever track it is.
+    let mut opened_s: Vec<Option<f64>> = vec![None; devices.len()];
+    let mut released_s: Vec<Option<f64>> = vec![None; devices.len()];
+    for (kind, time_s) in events {
+        let (slot, index) = match kind {
+            EventKind::Deployment(index) => (&mut opened_s, index),
+            EventKind::Release(index) => (&mut released_s, index),
+            _ => continue,
+        };
+        if let Some(at) = slot.get_mut(index) {
+            *at = Some(at.map_or(time_s, |earlier: f64| earlier.min(time_s)));
+        }
+    }
+    let canopy = |index: usize| !matches!(devices[index].drag, DeviceDrag::Tumble { .. });
+    (0..devices.len())
+        .filter(|&first| {
+            let Some(first_s) = opened_s[first].filter(|_| canopy(first)) else {
+                return false;
+            };
+            (0..devices.len()).any(|later| {
+                let Some(later_s) = opened_s[later].filter(|_| canopy(later)) else {
+                    return false;
+                };
+                later != first
+                    && devices[later].body == devices[first].body
+                    && first_s < later_s
+                    && devices[first].released_by != Some(later)
+                    && released_s[first].is_none_or(|cut_s| cut_s > later_s)
+            })
+        })
+        .collect()
+}
+
 /// The descent's known issues a flight meets, for the devices that opened in `result`, the
 /// flight's or a separated part's, `devices` being the flight's devices
 /// ([`crate::Simulation::recovery`]). They hold at any speed, whatever the rocket's drag:
@@ -2951,6 +3022,9 @@ pub(crate) fn opened_devices(
 /// - [#1038][i1038], where any device but a tumble opens: its opening shock is flown on an
 ///   inflation law ([`crate::Inflation`]) that no measured hobby opening checks, whichever law.
 ///   A tumble has no inflation: its drag is the airframe's own from the instant it starts.
+/// - [#2133][i2133], where a device but a tumble stays attached when a later one on its body, not
+///   a tumble, opens ([`devices_beside_later_ones`]): a drogue beside a main, whose drag areas the
+///   descent adds whole.
 ///
 /// Each warns once, whatever the number of devices that meet it, and only for a flight with a
 /// top Mach number (`max_mach`), as the others. A device index past `devices` is another
@@ -2960,6 +3034,7 @@ pub(crate) fn opened_devices(
 /// [i756]: https://github.com/nrdptel/fusionspace-eridanus/issues/756
 /// [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
 /// [i1038]: https://github.com/nrdptel/fusionspace-eridanus/issues/1038
+/// [i2133]: https://github.com/nrdptel/fusionspace-eridanus/issues/2133
 #[must_use]
 pub fn recovery_issue_warnings(
     devices: &[Device],
@@ -2996,6 +3071,10 @@ pub fn recovery_issue_warnings(
         (
             any(|drag| !matches!(drag, DeviceDrag::Tumble { .. })),
             KnownIssue::OpeningLoadUnmeasured,
+        ),
+        (
+            !devices_beside_later_ones(devices, result).is_empty(),
+            KnownIssue::DrogueBesideMain,
         ),
     ]
     .into_iter()
@@ -8981,6 +9060,7 @@ mod tests {
         KnownIssue::PitchDampingReadsLow,
         KnownIssue::BuiltCenterOfGravityOffAxis,
         KnownIssue::RailPlayLeftOut,
+        KnownIssue::DrogueBesideMain,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9051,6 +9131,7 @@ mod tests {
             KnownIssue::PitchDampingReadsLow => 61,
             KnownIssue::BuiltCenterOfGravityOffAxis => 62,
             KnownIssue::RailPlayLeftOut => 63,
+            KnownIssue::DrogueBesideMain => 64,
         }
     }
 

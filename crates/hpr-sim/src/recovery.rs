@@ -5819,6 +5819,70 @@ mod tests {
     }
 
     #[test]
+    fn a_drogue_still_attached_when_the_main_opens_warns_of_2133() {
+        // #2133 on both sides: a drogue open when a later main on its body opens meets it; one
+        // the main cuts away, one released before the main opens, a pair that opens together,
+        // a tumble beside a main, and a drogue alone don't.
+        use crate::issues::{KnownIssue, recovery_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.2,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let air = UniformAir::sea_level();
+        let warns = |devices: Vec<Device>| -> bool {
+            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
+            let result = sim
+                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            let warned: Vec<KnownIssue> = recovery_issue_warnings(&devices, &result, Some(peak))
+                .into_iter()
+                .map(|warning| warning.issue)
+                .collect();
+            warned.contains(&KnownIssue::DrogueBesideMain)
+        };
+        let drogue = || open_at_start(DeviceDrag::canopy(CanopyType::FlatCircular, 0.4));
+        let main_at = |time_s: f64| {
+            Device::new(
+                "main",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+                Trigger::Time { time_s },
+            )
+        };
+        assert!(warns(vec![drogue(), main_at(START_S + 3.0)]));
+        // The main listed first opens later all the same.
+        assert!(warns(vec![main_at(START_S + 3.0), drogue()]));
+        let mut cut = drogue();
+        cut.released_by = Some(1);
+        assert!(!warns(vec![cut, main_at(START_S + 3.0)]));
+        assert!(!warns(vec![drogue(), main_at(START_S)]));
+        assert!(!warns(vec![drogue()]));
+        let assembly = design("rocketpy-valetudo").assemble("example").unwrap();
+        let tumble = open_at_start(DeviceDrag::tumbling(&assembly).unwrap());
+        assert!(!warns(vec![tumble, main_at(START_S + 3.0)]));
+        // A main whose own charge fires after the landing never opens beside the drogue.
+        assert!(!warns(vec![drogue(), main_at(5_000.0)]));
+        let message = crate::issues::IssueWarning {
+            issue: KnownIssue::DrogueBesideMain,
+            max_mach: peak,
+            parts: Vec::new(),
+            detail: None,
+        }
+        .message();
+        for words in [
+            "issue #2133: a device stays attached when a later one on its body opens",
+            "about 80% of its own drag, 50% to 90%",
+            "about 1% faster than flown, 0.5% to 2.7%",
+            "The descent rate and landing speed read low, the side that flatters.",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
+        assert!(!KnownIssue::DrogueBesideMain.has_mach_condition());
+    }
+
+    #[test]
     fn the_descents_issues_warn_where_their_devices_open() {
         // M10.2b24 (ADR-431): a parachute, as a canopy or a drag area, meets #741 and #756; a
         // streamer #756 and #1165, and #1264 where it falls past its fit's speeds; a tumble none
