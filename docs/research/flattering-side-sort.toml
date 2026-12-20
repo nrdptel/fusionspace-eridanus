@@ -63,6 +63,214 @@ rule = "the 30 of the population whose SHA-256 of `ADR-412:<n>` is lowest, as he
 sample = [70, 73, 312, 337, 362, 364, 614, 616, 756, 761, 828, 871, 879, 913, 914, 915, 916, 1041, 1247, 1253, 1281, 1348, 1354, 1355, 1406, 1409, 1431, 1437, 1499, 1542]
 blind = "sorted from the issues alone, by a validation audit that saw neither this file nor any draft of it"
 
+[since]
+# M10.2b8 (ADR-412 decision 1, ADR-451): each issue opened, reopened or labeled P-critical or env-core
+# after the record's day, sorted the same way. Its rows carry since = true.
+day = "2026-12-20"
+rule = "every issue opened, reopened or labeled P-critical or env-core after 2026-12-08, the record's day, to this day: 149, all opened in that time (none reopened or labeled later)"
+added = [
+  { number = 1805, why = "opened 2026-12-09 with env-core" },
+  { number = 1807, why = "opened 2026-12-09 with env-core" },
+  { number = 1808, why = "opened 2026-12-09 with env-core" },
+  { number = 1809, why = "opened 2026-12-09 with env-core" },
+  { number = 1810, why = "opened 2026-12-09 with env-core" },
+  { number = 1811, why = "opened 2026-12-09 with env-core" },
+  { number = 1812, why = "opened 2026-12-09 with env-core" },
+  { number = 1813, why = "opened 2026-12-09 with env-core" },
+  { number = 1814, why = "opened 2026-12-09 with env-core" },
+  { number = 1815, why = "opened 2026-12-09 with env-core" },
+  { number = 1816, why = "opened 2026-12-09 with env-core" },
+  { number = 1817, why = "opened 2026-12-09 with env-core" },
+  { number = 1818, why = "opened 2026-12-09 with env-core" },
+  { number = 1823, why = "opened 2026-12-09 with env-core" },
+  { number = 1824, why = "opened 2026-12-09 with env-core" },
+  { number = 1825, why = "opened 2026-12-09 with env-core" },
+  { number = 1826, why = "opened 2026-12-09 with env-core" },
+  { number = 1827, why = "opened 2026-12-09 with env-core" },
+  { number = 1828, why = "opened 2026-12-09 with env-core" },
+  { number = 1829, why = "opened 2026-12-09 with env-core" },
+  { number = 1830, why = "opened 2026-12-09 with env-core" },
+  { number = 1831, why = "opened 2026-12-09 with env-core" },
+  { number = 1832, why = "opened 2026-12-09 with env-core" },
+  { number = 1833, why = "opened 2026-12-09 with env-core" },
+  { number = 1834, why = "opened 2026-12-09 with env-core" },
+  { number = 1835, why = "opened 2026-12-09 with env-core" },
+  { number = 1836, why = "opened 2026-12-09 with env-core" },
+  { number = 1837, why = "opened 2026-12-09 with env-core" },
+  { number = 1838, why = "opened 2026-12-09 with env-core" },
+  { number = 1839, why = "opened 2026-12-09 with env-core" },
+  { number = 1840, why = "opened 2026-12-09 with env-core" },
+  { number = 1841, why = "opened 2026-12-09 with env-core" },
+  { number = 1842, why = "opened 2026-12-09 with env-core" },
+  { number = 1843, why = "opened 2026-12-09 with env-core" },
+  { number = 1844, why = "opened 2026-12-09 with env-core" },
+  { number = 1845, why = "opened 2026-12-09 with env-core" },
+  { number = 1846, why = "opened 2026-12-09 with env-core" },
+  { number = 1847, why = "opened 2026-12-09 with env-core" },
+  { number = 1848, why = "opened 2026-12-09 with env-core" },
+  { number = 1849, why = "opened 2026-12-09 with env-core" },
+  { number = 1850, why = "opened 2026-12-09 with env-core" },
+  { number = 1851, why = "opened 2026-12-09 with env-core" },
+  { number = 1852, why = "opened 2026-12-09 with env-core" },
+  { number = 1853, why = "opened 2026-12-09 with env-core" },
+  { number = 1854, why = "opened 2026-12-09 with env-core" },
+  { number = 1855, why = "opened 2026-12-09 with env-core" },
+  { number = 1856, why = "opened 2026-12-09 with env-core" },
+  { number = 1857, why = "opened 2026-12-09 with env-core" },
+  { number = 1858, why = "opened 2026-12-09 with env-core" },
+  { number = 1859, why = "opened 2026-12-09 with env-core" },
+  { number = 1860, why = "opened 2026-12-09 with env-core" },
+  { number = 1861, why = "opened 2026-12-09 with env-core" },
+  { number = 1862, why = "opened 2026-12-09 with env-core" },
+  { number = 1863, why = "opened 2026-12-09 with env-core" },
+  { number = 1864, why = "opened 2026-12-09 with env-core" },
+  { number = 1869, why = "opened 2026-12-09 with env-core" },
+  { number = 1870, why = "opened 2026-12-09 with env-core" },
+  { number = 1871, why = "opened 2026-12-09 with env-core" },
+  { number = 1872, why = "opened 2026-12-09 with env-core" },
+  { number = 1878, why = "opened 2026-12-09 with env-core" },
+  { number = 1881, why = "opened 2026-12-09 with env-core" },
+  { number = 1882, why = "opened 2026-12-09 with env-core" },
+  { number = 1883, why = "opened 2026-12-09 with env-core" },
+  { number = 1884, why = "opened 2026-12-09 with env-core" },
+  { number = 1885, why = "opened 2026-12-09 with env-core" },
+  { number = 1888, why = "opened 2026-12-09 with env-core" },
+  { number = 1892, why = "opened 2026-12-09 with env-core" },
+  { number = 1899, why = "opened 2026-12-09 with env-core" },
+  { number = 1907, why = "opened 2026-12-10 with env-core" },
+  { number = 1921, why = "opened 2026-12-10 with env-core" },
+  { number = 1927, why = "opened 2026-12-10 with env-core" },
+  { number = 1933, why = "opened 2026-12-10 with env-core" },
+  { number = 1936, why = "opened 2026-12-10 with env-core" },
+  { number = 1937, why = "opened 2026-12-10 with env-core" },
+  { number = 1942, why = "opened 2026-12-10 with env-core" },
+  { number = 1950, why = "opened 2026-12-10 with env-core" },
+  { number = 1962, why = "opened 2026-12-11 with env-core" },
+  { number = 1963, why = "opened 2026-12-11 with env-core" },
+  { number = 1964, why = "opened 2026-12-11 with env-core" },
+  { number = 1965, why = "opened 2026-12-11 with env-core" },
+  { number = 1968, why = "opened 2026-12-11 with env-core" },
+  { number = 1973, why = "opened 2026-12-12 with env-core" },
+  { number = 1975, why = "opened 2026-12-12 with env-core" },
+  { number = 1977, why = "opened 2026-12-12 with env-core" },
+  { number = 1978, why = "opened 2026-12-12 with env-core" },
+  { number = 1979, why = "opened 2026-12-12 with env-core" },
+  { number = 1981, why = "opened 2026-12-12 with env-core" },
+  { number = 1984, why = "opened 2026-12-12 with env-core" },
+  { number = 1988, why = "opened 2026-12-13 with env-core" },
+  { number = 1989, why = "opened 2026-12-13 with P-critical" },
+  { number = 1995, why = "opened 2026-12-13 with env-core" },
+  { number = 2000, why = "opened 2026-12-13 with env-core" },
+  { number = 2003, why = "opened 2026-12-13 with env-core" },
+  { number = 2004, why = "opened 2026-12-13 with env-core" },
+  { number = 2015, why = "opened 2026-12-14 with env-core" },
+  { number = 2019, why = "opened 2026-12-14 with env-core" },
+  { number = 2023, why = "opened 2026-12-14 with env-core" },
+  { number = 2029, why = "opened 2026-12-14 with env-core" },
+  { number = 2034, why = "opened 2026-12-15 with env-core" },
+  { number = 2035, why = "opened 2026-12-15 with env-core" },
+  { number = 2038, why = "opened 2026-12-15 with env-core" },
+  { number = 2041, why = "opened 2026-12-15 with env-core" },
+  { number = 2043, why = "opened 2026-12-15 with env-core" },
+  { number = 2045, why = "opened 2026-12-15 with env-core" },
+  { number = 2047, why = "opened 2026-12-15 with env-core" },
+  { number = 2049, why = "opened 2026-12-15 with env-core" },
+  { number = 2051, why = "opened 2026-12-15 with env-core" },
+  { number = 2053, why = "opened 2026-12-15 with env-core" },
+  { number = 2055, why = "opened 2026-12-15 with env-core" },
+  { number = 2058, why = "opened 2026-12-16 with env-core" },
+  { number = 2059, why = "opened 2026-12-16 with env-core" },
+  { number = 2066, why = "opened 2026-12-16 with env-core" },
+  { number = 2067, why = "opened 2026-12-16 with env-core" },
+  { number = 2070, why = "opened 2026-12-16 with P-critical" },
+  { number = 2072, why = "opened 2026-12-16 with env-core" },
+  { number = 2073, why = "opened 2026-12-16 with env-core" },
+  { number = 2074, why = "opened 2026-12-16 with env-core" },
+  { number = 2078, why = "opened 2026-12-17 with env-core" },
+  { number = 2080, why = "opened 2026-12-17 with env-core" },
+  { number = 2084, why = "opened 2026-12-17 with env-core" },
+  { number = 2085, why = "opened 2026-12-17 with env-core" },
+  { number = 2086, why = "opened 2026-12-17 with P-critical" },
+  { number = 2089, why = "opened 2026-12-17 with env-core" },
+  { number = 2095, why = "opened 2026-12-17 with env-core" },
+  { number = 2102, why = "opened 2026-12-17 with env-core" },
+  { number = 2103, why = "opened 2026-12-17 with env-core" },
+  { number = 2109, why = "opened 2026-12-17 with env-core" },
+  { number = 2114, why = "opened 2026-12-18 with env-core" },
+  { number = 2116, why = "opened 2026-12-18 with env-core" },
+  { number = 2124, why = "opened 2026-12-18 with env-core" },
+  { number = 2126, why = "opened 2026-12-18 with env-core" },
+  { number = 2127, why = "opened 2026-12-18 with env-core" },
+  { number = 2129, why = "opened 2026-12-19 with env-core" },
+  { number = 2131, why = "opened 2026-12-19 with env-core" },
+  { number = 2132, why = "opened 2026-12-19 with env-core" },
+  { number = 2133, why = "opened 2026-12-19 with env-core" },
+  { number = 2134, why = "opened 2026-12-19 with env-core" },
+  { number = 2135, why = "opened 2026-12-19 with env-core" },
+  { number = 2136, why = "opened 2026-12-19 with env-core" },
+  { number = 2137, why = "opened 2026-12-19 with env-core" },
+  { number = 2138, why = "opened 2026-12-19 with env-core" },
+  { number = 2139, why = "opened 2026-12-19 with env-core" },
+  { number = 2140, why = "opened 2026-12-19 with env-core" },
+  { number = 2141, why = "opened 2026-12-19 with env-core" },
+  { number = 2145, why = "opened 2026-12-19 with env-core" },
+  { number = 2147, why = "opened 2026-12-19 with env-core" },
+  { number = 2149, why = "opened 2026-12-19 with env-core" },
+  { number = 2150, why = "opened 2026-12-19 with P-critical" },
+  { number = 2154, why = "opened 2026-12-19 with env-core" },
+]
+closed = [
+  { number = 1808, by = "pull request #1879: Say which way the printed rail-exit speed and the zero-angle margin lean", fixed = true },
+  { number = 1809, by = "pull request #1887: Say which way leaving out body compressibility moves the margin, and fix a Niskanen page", fixed = true },
+  { number = 1810, by = "pull request #1889: Correct ADR-257's mutation probe pass rates to exact sums", fixed = true },
+  { number = 1823, by = "pull request #1890: Quote the metrics example's committed output and say how the boost acceleration reads as a load", fixed = true },
+  { number = 1824, by = "pull request #1893: List the secant ogive's reading among the unsettled ones on the .ork page", fixed = true },
+  { number = 1825, by = "pull request #1894: Say which flights meet the near-calm wind warning (#8)", fixed = true },
+  { number = 1836, by = "pull request #2009: Cite IGRA 2 as NCEI asks", fixed = true },
+  { number = 1837, by = "pull request #1866: Say a canopy takes its diameter, not a radius, on the own-rocket page", fixed = true },
+  { number = 1838, by = "pull request #1868: Say the flight margin may read high from Mach 0.6, and the rail-exit speed leans high", fixed = true },
+  { number = 1839, by = "pull request #1895: Give the catalog rocket's margin its limits on a Mach 0.91 flight", fixed = true },
+  { number = 1840, by = "pull request #1897: Say the pages follow main, and what release 0.1.0 lacks", fixed = true },
+  { number = 1844, by = "pull request #1900: Say hpr doesn't re-run the validation, name compare and fit, and define a clipped top and d_B/d_1", fixed = true },
+  { number = 1853, by = "pull request #1901: Name the trajectory CSV's columns as the file heads them", fixed = true },
+  { number = 1854, by = "pull request #1902: Say what the exported files and maps hold on the export page", fixed = true },
+  { number = 1857, by = "pull request #1904: Say which constant drags match a table to the bit, what a refused drag names, and link the guide's chapter", fixed = true },
+  { number = 1858, by = "pull request #1906: Say what the landing ellipse shows against a field, and date the run times", fixed = true },
+  { number = 1859, by = "pull request #1908: Say the optimization example's five motors are picked from the 125 that fit, and name the pre-push script", fixed = true },
+  { number = 1860, by = "pull request #1911: Add six terms to the glossary and bring eight entries up to their pages", fixed = true },
+  { number = 1861, by = "pull request #1912: Say what the harness flies, which tests CI skips, the model pages' headings and that a quoted figure may be rounded", fixed = true },
+  { number = 1862, by = "pull request #1913: Mark the forensics crate's residuals and fit done, and count hpr_net's six sources", fixed = true },
+  { number = 1863, by = "pull request #1917: Say which check confirms a sample's hash, where it runs, and that G23's sample can't be fetched again", fixed = true },
+  { number = 1883, by = "pull request #1923: Give the recovery triggers the altimeters' measured firing times and clocks", fixed = true },
+  { number = 1885, by = "pull request #1929: Say which command line output carries US units in brackets", fixed = true },
+  { number = 1899, by = "pull request #1941: Say where tests of bodies alone support the body-lift coefficient, and where they don't", fixed = true },
+  { number = 1907, by = "pull request #1947: Say the small-angle normal force reads low below the fins' break and high past it", fixed = true },
+  { number = 1921, by = "pull request #1938: Point student-launch-apogees' USF flight-3 source at an archive copy that holds the post", fixed = true },
+  { number = 1933, by = "pull request #1948: Open the smoother's charge window when a Blue Raven output fired", fixed = true },
+  { number = 1964, by = "pull request #1993: Take the two-altimeter figure as 0.34% a unit", fixed = true },
+  { number = 1979, by = "pull request #1992: Check a boost cut's pad top against the window after it", fixed = true },
+  { number = 1989, by = "pull request #1990: Retry a failed toolchain download in CI", fixed = true },
+  { number = 2000, by = "pull request #2162: Count a touch that rounds to an overlap as fins in line, and settle #730's wording, figures and example", fixed = true },
+  { number = 2003, by = "pull request #2130: Put the tube fin margin warning's advice first and scope the drag warning's figures", fixed = true },
+  { number = 2004, by = "pull request #2060: Move a run of low pad readings back to the pad before the boost cut fits across it", fixed = true },
+  { number = 2019, by = "pull request #2052: Say in the known risks that tip-off is flown by default", fixed = true },
+  { number = 2023, by = "pull request #2128: Follow up the supersonic flare, boattail and carryover warnings' reviews", fixed = true },
+  { number = 2034, by = "pull request #2050: Keep the early-deployment note's errors to groups of five or more flights", fixed = true },
+  { number = 2049, by = "pull request #2062: Give the roll-rate note the coning costs the steady-angle note has", fixed = true },
+  { number = 2066, by = "pull request #2119: Amend ADR-347's ERA5 drift figure, and the three notes that repeat it", fixed = true },
+  { number = 2067, by = "pull request #2106: Warn where a digest-named file's own case length differs from the catalog's", fixed = true },
+  { number = 2070, by = "pull request #2076: Fit flights relay their design's layout, and wall-clock tests run alone", fixed = true },
+  { number = 2073, by = "pull request #2099: Warn that a .ork nozzle's thrust correction assumes a sea-level test stand", fixed = true },
+  { number = 2086, by = "pull request #2076: Fit flights relay their design's layout, and wall-clock tests run alone (the night run failed before it merged; closed by hand once a full run passed with it)", fixed = true },
+  { number = 2132, by = "pull request #2146: Say which way and how far a mid-length motor center of mass moves the pad margin", fixed = true },
+  { number = 2150, by = "closed by hand on 2026-12-19: the night run's failed job, the site's page-vitals check, passed when rerun on the same commit; nothing on main to fix", fixed = false },
+]
+
+[since.audit]
+rule = "the 10 open issues of the issues since whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text; more than 1 disagreement on whether a warning is needed sorts them all again"
+sample = [1812, 1816, 1848, 1849, 1852, 1869, 1872, 2038, 2114, 2134]
+blind = "sorted from the issues alone, by a validation audit that saw neither this file nor any draft of it"
+
 [[issue]]
 number = 8
 title = "Layered wind: near-calm levels still swing the interpolated direction"
@@ -2593,3 +2801,1057 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Leftovers of #1799; the issue says none is a wrong number and none errs flattering (an extra drag warning on the cautious side)."
+
+[[issue]]
+number = 1805
+title = "M10.2b9 follow-ups: the day's-air warnings' reviews"
+sort = "flattering"
+bears_on = "corrected apogee and descent rate (hpr analyze --temperature)"
+side = "corrected heights read low on a humid field; a cold day missed"
+evidence = "Humidity pulls corrected heights low, not only the top speed, as the height draw comes from nine dry stations; a thermometer over 2 K off gives a day 11 K cold as 7 K, with no cold-day warning."
+warned = false
+warned_by = "known_air.rs KnownAirIssue::HumidField (#1790) on the corrected top speed only, and KnownAirIssue::ColdDay (#1888) past 12.9 K under standard (hpr analyze --temperature)"
+since = true
+
+[[issue]]
+number = 1807
+title = "Flutter page: name aerodynamic heating and thin-edged sections among what puts t"
+sort = "flattering"
+bears_on = "flutter speed and figure 3 ratio"
+side = "flutter speed reads high"
+evidence = "Built-in shear moduli are room-temperature; fins heat toward 345 K at Mach 1.05, 460 K at Mach 2 (NCAMP's hot G12 0.34 vs 0.70 Msi); a double wedge's G_E/G is 0.5, so V_f reads 41% high with its material's G."
+warned = false
+warned_by = "flutter.rs FlutterIssue::NoHobbyFinMeasured (#675, every flutter reading) and FlutterIssue::BelowBandPastFlutterSpeed (#1769, whose doc names a warm fin); neither names heating or the section"
+since = true
+
+[[issue]]
+number = 1811
+title = "Fill Knacke's canopies over a distance, so a near-rest deployment doesn't fall d"
+sort = "mixed"
+bears_on = "descent drift and time, fill speed, opening load (library Inflation::knacke callers)"
+side = "drift short; descent and fill speed high"
+evidence = "FillConstant canopy deployed near rest falls almost drag-free: at 1 m/s, 216 m lost before full vs 12 m, top speed 29.3 vs 11.7 m/s, load 116 vs 110 N; a descent too short reads drift short (flattering), speeds high."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1812
+title = "Start the base-drag warning where measured bases put the rule high, near Mach 0."
+sort = "flattering"
+bears_on = "base drag, apogee, top speed (Mach 0.6 to 0.8)"
+side = "drag reads high from about Mach 0.6"
+evidence = "Fleeman's rule reads high from about Mach 0.6: Hart's body +0.028 at 0.7, Cubbage's cylinder +0.050 to +0.084 at 0.6 to 0.9, #913's base +0.024 at 0.71; #68 warns from 0.8, so flights peaking between read apogee low."
+warned = false
+warned_by = "issues.rs KnownIssue::BaseDrag (#68) from Mach 0.8; KnownIssue::BaseDragRule (#913)'s message says the rule reads high past Mach 0.5 on a full-scale base (hpr sim, compare, fit, Python)"
+audit = "flattering"
+since = true
+
+[[issue]]
+number = 1813
+title = "Time a motor's ejection delay from a sourced burnout; the curve's last point run"
+sort = "mixed"
+bears_on = "a motor delay's firing time and deployment speed, and the optimum delay"
+side = "charge fires late in the simulation: speed low where it fires near or before apogee, high well after; optimum delay short"
+evidence = "MotorDelay times the delay from the curve's last sample; NFPA 1125 7.8.4 and CAR start at the 5%-of-peak fall, a median 0.067 s (up to 3.65 s, L400) earlier; the optimum delay reads short and fires before apogee."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1814
+title = "State the independence the apogee ranges' coverage bounds assume, and bound the "
+sort = "flattering"
+bears_on = "Clopper-Pearson bounds on how often the apogee ranges hold the 60 logged flights"
+side = "coverage intervals too narrow"
+evidence = "Flights of one design share its bias, so the two-sided 95% bounds read narrower than the data support: 71.48% to 91.71% for the 90% range at 60 flights becomes 65.3% to 94.4% at 30 effective flights."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1815
+title = "Burn-time spread: take the flown-against-file range's wider end, 13.0%, or recor"
+sort = "flattering"
+bears_on = "burn-time scatter: hpr mc and validation apogee ranges, rail-exit speed, peak acceleration"
+side = "burn-time spread too narrow"
+evidence = "Burn time scatters at 9.2%, the bottom of the flown-against-file range 9.2% to 13.0% (9.2 x sqrt 2), where impulse takes its top; rail-exit speed and peak acceleration get spreads about 1.4 times too narrow in hpr mc's default."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1816
+title = "Pin the four unpinned Wood Handbook moduli (birch, oak, maple, spruce) in the sh"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gap: the four Wood Handbook moduli (birch, oak, maple, spruce) match the page and the code today but are held only as finite and positive."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1817
+title = "Ghost files: draw the rocket's fixes, not a log's first position channels (a gro"
+sort = "unknown"
+bears_on = "ghost file track, fitted wind from a track"
+side = "sign turns with layout and direction"
+evidence = "The ghost takes fixed GS columns or GPX segment 1 (stops at 92.6 m); the fit's sphere reads 400 m east, 300 m north as 399.16 m, 300.79 m, wind scale off tenths of a percent either way."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1818
+title = "NMEA: keep void and dead-reckoned positions out of the fixes a track is built fr"
+sort = "unknown"
+bears_on = "GPS track from NMEA logs: the ghost and the fit's horizontal track"
+side = "held positions read as fixes; sign not given"
+evidence = "GGA quality 6 and RMC status V rows repeating the 164215 position while the receiver reports 22.4 kn read as fixes: a false one-second stop about 11.5 m short and zero velocity, then a catch-up; sign not given."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1826
+title = "Raise the sharp-fin warning (#70) for fins drawn square or rounded too: a bevele"
+sort = "flattering"
+bears_on = "fin leading-edge drag past Mach 1, apogee, top speed, drift"
+side = "drag reads high past Mach 1"
+evidence = "Beveled fins drawn square or rounded get the blunt-edge rule; bevel drag is 0.37 to 0.50 of it from Mach 1.5 to 1.75 (beveled Calisto C_D0 0.038 to 0.056 high, 7.1% to 10.3%); #70 warns for Airfoil fins only."
+warned = false
+warned_by = "issues.rs KnownIssue::SharpFinDrag (#70; hpr sim, compare, fit, Python), past Mach 1 on Airfoil fins only"
+since = true
+
+[[issue]]
+number = 1827
+title = "Start the steep-boattail warning (#72) where the boattail's transonic rise start"
+sort = "flattering"
+bears_on = "steep boattail transonic drag, apogee (Mach 0.8 to 1.0)"
+side = "drag reads high, apogee low, unwarned by #72"
+evidence = "Below Mach 1 the rise carries #72's excess (16 deg rows +38.2% to +60.4% at Mach 0.9); #72 warns only past Mach 1.0; a 54 mm rocket peaking at Mach 0.89-0.93 reads apogee 0.6% to 1.2% low, flattering."
+warned = false
+warned_by = "issues.rs KnownIssue::SubsonicBoattailDrag (#73) prints on such a flight but quotes the rule below Mach 0.8; KnownIssue::SteepBoattailDrag (#72) starts past Mach 1.0"
+since = true
+
+[[issue]]
+number = 1828
+title = "Nose-drag warnings: size #67 for an ogive by the ogive's data, give its edge a r"
+sort = "flattering"
+bears_on = "nose pressure drag below Mach 0.8, apogee, top speed; warning text"
+side = "drag reads high below the Mach 0.8 edge"
+evidence = "Niskanen's eq. 3.87 rises below #67's Mach 0.8 edge: a 3:1 tangent ogive takes 0.006 at 0.7 (MIL-HDBK-762's sample has 0) and 0.011 at 0.75 (0.1% to 0.3% of apogee); messages undersize the ogive's excess, call #222's sign unresolved."
+warned = false
+warned_by = "issues.rs KnownIssue::TransonicNoseDrag (#67) from Mach 0.8 and KnownIssue::SupersonicPressureDrag (#222) (hpr sim, compare, fit, Python)"
+since = true
+
+[[issue]]
+number = 1829
+title = "Top acceleration: size the bound's scale term for a part that reads 10% low, a n"
+sort = "flattering"
+bears_on = "top acceleration's bound (a load, hpr analyze)"
+side = "bound too narrow for a part that reads low"
+evidence = "Scale term 0.10 of reading; a part 10% low errs 0.111 of it: under a true 50 g top a quiet part reads 441.3 m/s2, reading plus bound about 488.6, 0.35% under truth (hand estimate); no flight miss seen."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1830
+title = "Say on hpr sim's delay line that its band is NFPA 1125's tolerance for certifica"
+sort = "flattering"
+bears_on = "hpr sim's delay band and the deployment speed at its short end"
+side = "band holds less than it claims, mostly early"
+evidence = "The line's 'may fire 2.0 s short or long', but flown delays leave the band 9 of 69 and TMT's re-fires 12 of 40, 11 early; a delay 1.0 s shorter meets 24.5 m/s, 2.8 times the printed end's pressure."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1831
+title = "Take a catalog motor's impulse class from its certified designation, not its cur"
+sort = "mixed"
+bears_on = "printed impulse class (hpr motors list and show) against certification level"
+side = "class low on 6 motors, high on 16"
+evidence = "Class is the curve file's integrated impulse; certification, by designation: 22 of 1,004 motors differ, 6 a class lower (I218R reads H at 319.15 N s; J440 reads I, a Level 2 motor under --class I), 16 higher."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1832
+title = "Cite NFPA 1125's delay and impulse wording as the 2017 edition's, not a 2019 one"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Citation: the docs and doc comments name a 2019 edition of NFPA 1125 that doesn't exist; the quoted wording is unchanged, so no number moves."
+since = true
+
+[[issue]]
+number = 1833
+title = "Builder example: print the margin against a cited rule of thumb instead of \"too "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording: the builder example prints a fly verdict with no cited rule; the two designs it turns away read -2.11 and 0.33 calibers, so the outcome is conservative and 'the wording and the missing source are the defect'."
+since = true
+
+[[issue]]
+number = 1834
+title = "Optimization page: say its limits are IREC's 2025 guide's, which the 2026 and 20"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: the optimization page and its example cite IREC's 2025 guide's limits as current; the 2026 and 2027 guides moved to 25 m/s and margins as a share of length. No printed number is wrong for the stated limits."
+since = true
+
+[[issue]]
+number = 1835
+title = "Synthetic flights page: fix the dead NAR safety-code link; log readings: scope t"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A dead safety-code link and the attribution of the codes' 20 deg and thrust-to-weight rules; the issue says no wrong interval is shown."
+since = true
+
+[[issue]]
+number = 1841
+title = "hpr compare and hpr fit help: replace --motor CTI-J350, which names no motor, in"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Help examples give --motor CTI-J350, which names no catalog motor and is refused; a docs and test gap, no printed number moves."
+since = true
+
+[[issue]]
+number = 1842
+title = "The command line page: add compare and fit to the intro, document their options"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs read-through of docs/cli.md: commands and options left out, flag rules clap enforces unstated, and ten lines that misdescribe output; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 1843
+title = "The command line page: list hpr sim's plot and weather profile in the command ta"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs infrastructure: the command table and two hand-written blocks can drift from the program; they match it today."
+since = true
+
+[[issue]]
+number = 1845
+title = "Getting started: six RocketPy rockets, a configuration's id, the trust box's 770"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Prose: the getting-started page miscounts RocketPy's rockets, calls an id a name, sets 770 m beside a program that prints 780 m without the setups' difference, and promises output the program doesn't print."
+since = true
+
+[[issue]]
+number = 1846
+title = "Fly your .ork: don't send readers to fetch the invented test motor, give --delay"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: the .ork guide's fetch step for an invented motor, an example without --delay, and what a warning's issue number means; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 1847
+title = "Pick a motor: say hpr mc --delay-sd scatters the delay from the command line (pr"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording: the guide sends a reader to the library for a delay scatter that hpr mc --delay-sd already gives."
+since = true
+
+[[issue]]
+number = 1848
+title = "Reading a flight log: take the day's-air correction off \"what it doesn't do yet\""
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Prose: the log page lists the day's-air correction as not done though --temperature does it, and omits the printed 95% lower end (2.24 s) that the worked log's true burnout (2.10 s) falls below."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1849
+title = "Your own logger: list the Python readings' 90% intervals, lower ends and day_air"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: the logger page leaves out the Python readings' interval keys, lower ends and day_air, and its save step overwrites a committed mapping; no printed number is wrong."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1850
+title = "Comparing a flight: quote Bella Lui's residuals from the report, give Prometheus"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Page prose: a guide quotes Bella Lui's residuals off the committed report, gives Prometheus's residual without its interval and links the glossary's top; the report's own numbers are right."
+since = true
+
+[[issue]]
+number = 1851
+title = "Fitting a flight: say --launch-time is compare's and fit's own option, not one h"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Prose: the fitting page lists --launch-time among hpr sim's options; it is compare's and fit's own, so hpr sim gives a usage error."
+since = true
+
+[[issue]]
+number = 1852
+title = "Stability for certification: hold the page's accuracy figures to their reports i"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gap: the certification page's accuracy figures match their reports today, but no check holds them."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1855
+title = "Builder examples: print the catalog rocket's known-issue warnings beside its mar"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Example programs: catalog_rocket prints its margin without the known-issue warnings hpr sim prints for the flight, and a comment's motor count is stale; no printed number changes."
+since = true
+
+[[issue]]
+number = 1856
+title = "Python page: list the \"release\" event, source or drop the gravity switch's figur"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Prose: the Python page's event and readings() lists are incomplete, add_fins' required material= is unstated, and its gravity-switch figures are unsourced; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 1864
+title = "Evidence register: link the issue numbers it writes, and name OpenRocket's as Op"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Bookkeeping: the generated evidence register writes issue numbers unlinked and OpenRocket's as this repository's."
+since = true
+
+[[issue]]
+number = 1869
+title = "Describe the impulse spread's 21 pairs as the re-checked note does"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Bookkeeping: the impulse spread's evidence is described loosely; the issue says 3.56%, 2.5% and 5.03% hold."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1870
+title = "Design checks: say on the wedged-part warning that the stability margin may read"
+sort = "mixed"
+bears_on = "center of gravity, stability margin (part wedged in a nose or transition)"
+side = "margin high where room widens aft, low where it narrows"
+evidence = "A part fitting only aft of its drawn place flies its CG forward: the nose example's 0.3 kg bay sits 13.6 mm forward, about +0.2 calibers on the printed margin; a transition narrowing aft reads margin low instead."
+warned = false
+warned_by = "checks.rs Finding::InternalPartWedgedInParent design check (hpr sim, Python): says the part flies where drawn, gives no margin direction and names no issue"
+since = true
+
+[[issue]]
+number = 1871
+title = "Trust note: its low side quotes the 60 logged flights, \"by at most 20%\", though"
+sort = "flattering"
+bears_on = "the trust note's low-side figure under hpr sim and hpr mc"
+side = "range too narrow: 'by at most 20%' where a public flight read 29% low"
+evidence = "Every hpr sim and hpr mc result's note quotes 60 logged flights, 'read low on 15, by at most 20%', but 12 public flights read low on 7, the lowest by 29.16%, so the printed bound overclaims."
+warned = false
+warned_by = "trust.rs's closing note (hpr sim, hpr mc) advises room above the apogee, quoting the 60 flights' 20% alone"
+since = true
+
+[[issue]]
+number = 1872
+title = "Trusting a simulation: don't call the 60 flights the less flattering set or the "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Guide prose overstated which set flatters less and what the 95/95 line bounds; #1920 fixed the prose and a count waits on a quote. No printed number is wrong."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 1878
+title = "Re-derive the design-file mass spread and median growth from the re-checked pair"
+sort = "unknown"
+bears_on = "design-file mass spread (apogee ranges), as-built growth in the real-flights report"
+side = "spread wide; growth's effect unsigned"
+evidence = "The re-checked note moves the spread from 10.75% to 10.4% (ranges 'err a little wide, not narrow') and the median growth from +7.4% to +6.8%, which shifts the report's growth-adjusted count with no sign given."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1881
+title = "Python: an Environment flies only the standard atmosphere, with no pad temperatu"
+sort = "flattering"
+bears_on = "apogee from Python's Flight, MonteCarlo and FlightLog.fit"
+side = "a hot day's apogee reads low"
+evidence = "Python flies only the 1976 standard atmosphere, no pad temperature, pressure or warm-day sentence; the 54 mm example climbs 1,680 m standard, 1,790 m at 35 deg C (+6.5%), the page's rocket 1,020 m, 1,074 m (+5.3%)."
+warned = false
+warned_by = "none in Python; hpr sim's and hpr mc's trust note (trust.rs) says a day warmer than standard can climb higher"
+since = true
+
+[[issue]]
+number = 1882
+title = "Python: static_margin_cal() and margin() default to Mach 0.3, so they read about"
+sort = "flattering"
+bears_on = "static stability margin in Python"
+side = "margin reads high"
+evidence = "Python's static_margin_cal() and margin() default to Mach 0.3 where hpr sim takes it at Mach 0; on the docs' rocket the CP moves aft from 0.7773 to 0.7789 m, 0.029 caliber higher, fin slope up to 4.8% more."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1884
+title = "Python page: say the recording's position, velocity and acceleration columns are"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Prose and docstrings: the Python page and Flight.columns don't say the position, velocity and acceleration columns are the nose tip's, or that angles go in as degrees; the columns themselves are right."
+since = true
+
+[[issue]]
+number = 1888
+title = "Corrected apogee on days colder than −15 K: the cold band's shares are fitted on"
+sort = "flattering"
+bears_on = "corrected apogee and descent rate intervals (hpr analyze --temperature)"
+side = "corrected height reads low; truth above the interval more than 1 in 20"
+evidence = "Cold band fitted on no day below -15 K; soundings put 9.6% (-20 to -15 K), 13.6% (colder) of afternoons below its 3 km p5, against 2.7% at -15 to -10 K, so corrected heights read low (inferred)."
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ColdDay (hpr analyze --temperature, text and JSON, on a corrected apogee or descent rate past 12.9 K under standard)"
+since = true
+
+[[issue]]
+number = 1892
+title = "Follow-ups from the cold band's 95/95 upper limit (#1891)"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to the cold band's 95/95 limit (#1891); the issue says none is a wrong number."
+since = true
+
+[[issue]]
+number = 1927
+title = "Name M1.14f where two pages say no milestone plans thrust misalignment"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording: two pages say no milestone plans thrust misalignment, though M1.14f does."
+since = true
+
+[[issue]]
+number = 1936
+title = "M10.2b12's review follow-ups: #1070's message, the comparison's figure, #789 fro"
+sort = "unknown"
+bears_on = "logged top acceleration and burnout on a log that starts in the coast"
+side = "a shock taken as the burn; sign not given"
+evidence = "With liftoff withheld, the only span past 2 g before apogee can be a shock, taken as the burn, unwarned; the issue asks to count such logs, sign not given; the rest: a message, figure warnings, tests, docs."
+warned = false
+warned_by = "readings/issues.rs ReadingsIssue::BurnOrShock (#789), on a trace that rises past 2 g again, not the single-span case (hpr analyze, compare, Python)"
+since = true
+
+[[issue]]
+number = 1937
+title = "Carry the disturbance that lifts Macie XL flight 1's header apogee 14–17 m in th"
+sort = "safe"
+bears_on = "a real-flight comparison's logged apogee (macie-xl-1)"
+side = "logged apogee reads high, so HPR Sim's error reads more negative"
+evidence = "The StratoLogger header lifts flight 1's logged apogee 16.2 to 20.5 m above the smooth apex, one-sided upward; read the smooth way the error moves from -16.20% to about -14.6%, the direction the issue says flatters HPR Sim."
+since = true
+
+[[issue]]
+number = 1942
+title = "State or draw the latitude's part of the corrected readings' turn to geometric h"
+sort = "mixed"
+bears_on = "corrected apogee, top speed and descent rate (hpr analyze --temperature)"
+side = "low below 45.5 deg latitude, high above"
+evidence = "The turn to geometric height takes g0 at every latitude, so corrected readings sit low by 0.04% at 40.8 N, 0.12% at 31.9 N and 0.17% at 25 N (the flattering side), and about 0.03% high at 49 N."
+warned = false
+warned_by = "known_air.rs KnownAirIssue::ThermometerAndPad (#1788) on any reading corrected for the day's air (hpr analyze): names the thermometer and the pad, not the latitude's term"
+since = true
+
+[[issue]]
+number = 1950
+title = "Charge windows on Blue Raven logs: the pages, timing and length"
+sort = "unknown"
+bears_on = "smoothed barometric height near Blue Raven charges"
+side = "charge pressure outside the window; sign not given"
+evidence = "Blue Raven log: 0.5 s window closes at 48.30 s; barometer 4133.7 ft at 48.32 s, 1208.8 to 2247.3 ft to 49.20 s, against 1445.6 ft at 47.80 s: the main charge's pulse reaches the smoother; sign not given."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 1962
+title = "Give Notre Dame's 2020 refit as a range in the Student Launch apogees note"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Research note: Notre Dame 2020's refit is quoted at its range's top (-1.6%) without saying so; no number HPR Sim prints."
+since = true
+
+[[issue]]
+number = 1963
+title = "Digits check follow-ups from #1961: a paragraph's Mach word, tolerance wording, "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to the docs digits check (gaps that err toward not checking or strict), test cases and doc wording; 'none changes a figure the site prints'."
+since = true
+
+[[issue]]
+number = 1965
+title = "Bring the pages that quote the two-altimeter spread in line with its re-check"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: pages and the digit rule quote the two-altimeter spread's earlier figures (median 0.37%, 0.4% per unit) after its re-check (0.39%, about 0.34%); no number HPR Sim prints changes."
+since = true
+
+[[issue]]
+number = 1968
+title = "Follow-ups from #1967: the synthetic-log warnings' wording, a pad test and the t"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to the synthetic-log warnings; the issue says none changes a number HPR Sim prints and each errs toward warning."
+since = true
+
+[[issue]]
+number = 1973
+title = "M10.2b20 follow-ups: passing quotes, the altimeter kind, hpr compare's climb RMS"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups from M10.2b20: which page passages name the known issues, a shared helper, tests, warning wording and report sorting; whether hpr compare's climb RMS should name #1344 is #1344's error, not one this issue shows."
+since = true
+
+[[issue]]
+number = 1975
+title = "Record the Rocketry Forum's terms where the notices and the evidence register sa"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Licensing records: four files say the Rocketry Forum states no terms where its site-wide terms (read 2026-12-12) apply; no printed number."
+since = true
+
+[[issue]]
+number = 1977
+title = "Corrected top speed on a humid field: hold its interval with the humid soundings"
+sort = "flattering"
+bears_on = "corrected top speed's interval on a humid field (hpr analyze --temperature)"
+side = "truth above the interval more than 1 in 20"
+evidence = "With the humid midday soundings drawn, the truth lay above the corrected top speed's interval on 27 of 353 readings against 16 of 353 with the committed draw, past ADR-416's 1 in 20, the flattering side for a fin's margin."
+warned = false
+warned_by = "known_air.rs KnownAirIssue::HumidField (#1790; hpr analyze --temperature, text and JSON), which gives the 0.41 to 0.51% gap but not the interval's misses"
+since = true
+
+[[issue]]
+number = 1978
+title = "Humid-field top-speed warning: hold its doc copies and tidy the pages' wording"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to #1790's warning: record bookkeeping, tests holding its doc copies, and wording, including a quoted 0.51% upper end shown as 0.5; 'none changes the interval'."
+since = true
+
+[[issue]]
+number = 1981
+title = "Boost cut's bad-top refusal: pin its logs per case and tidy what the reviews lef"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups of the boost cut's refusal: per-log test pins, unmeasured edges of a refusal with a clear message, docs and report wording; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 1984
+title = "Follow-ups from the subsonic drag warnings (M10.2b13)"
+sort = "mixed"
+bears_on = "fin-body junction drag and step drag where the warnings miss"
+side = "junction drag low on fins thicker than about 7% of chord; a step's drag high where unwarned"
+evidence = "Hoerner's junction term turns unfavorable on fins thicker than about 7% of their chord, where leaving it out reads drag low against #69's 'reads high'; #864 charges a step high for part of a flight it doesn't warn on."
+warned = false
+warned_by = "issues.rs KnownIssue::FinInterferenceDrag (#69, every fin set) and KnownIssue::StepDrag (#864, judged at the top Mach number in sea-level air)"
+since = true
+
+[[issue]]
+number = 1988
+title = "Follow-ups from the fast drag warnings' review (M10.2b14)"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups from M10.2b14: 'none changes which flights warn or which way a warning leans; each is wording, a figure's rounding or a test gap'."
+since = true
+
+[[issue]]
+number = 1995
+title = "Pin the two-altimeter count's untested edges and clarify its paragraph"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gaps and wording on the two-altimeter count: unpinned rounding and equality edges and an unstated resampling method; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 2015
+title = "Flutter page: give LV2c's G10 range on a sourced shear modulus, not the unsource"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Page prose: LV2c's G10 ratio rests on an unsourced 7.69 GPa; the issue says it errs to the safe side of the page's reading, and no G10 is built in, so no printed number moves."
+since = true
+
+[[issue]]
+number = 2029
+title = "Follow-ups from the 2026-12-14 review's pull request"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to a script's flag parsing, the site cache check, an ADR's and the evidence rows' wording; 'none of which moves a number'."
+since = true
+
+[[issue]]
+number = 2035
+title = "Follow-ups to the apogee bias's sensitivity runs and override split"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups of which the issue says 'None changes a number the report gives': a fourth sensitivity run, checks, a double read, doc comments and stale figures in notes."
+since = true
+
+[[issue]]
+number = 2038
+title = "Follow-ups to the Monte Carlo idle-scatter warnings"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to the idle-scatter warnings (#2037); the issue says none is a wrong number."
+audit = "not-accuracy"
+since = true
+
+[[issue]]
+number = 2041
+title = "Follow-ups from M10.2b23: rounding the remaining speeds, tests, the #1777 rule a"
+sort = "mixed"
+bears_on = "deployment, delay-line and top speeds; analyze and compare speeds"
+side = "rounding to nearest flatters values just short of a digit"
+evidence = "Charge and deployment rows, the delay line's 'falling at' speed, the top speed, and hpr analyze on two or more logs and hpr compare still round to nearest: half a digit either way; low flatters a deployment speed."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2043
+title = "Flutter page, guide and G22: rounding and wording left from M10.2b16"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording and rounding on the flutter page, guide and row G22; the issue says 'None changes a reading or a warning'."
+since = true
+
+[[issue]]
+number = 2045
+title = "Define a motor's overhang from the end its catalog length is counted from, not t"
+sort = "mixed"
+bears_on = "stability margin from the motor overhang as the docs define it"
+side = "margin low for most reloadables, high with the 01750 nozzle"
+evidence = "Measured from nozzle exit, most RMS and Pro motors sit 4 to 49 mm too far aft (margin low); 01750 nozzle 10 mm too far forward (margin high); 0.013 to 0.076 caliber per 10 mm, 54 to 98 mm kits."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2047
+title = "Launch-line wind note: the hours from 10 a.m. to noon, and small wording from #2"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording of the launch line's one-height wind note (hours, which reading, the flight measured) and a calm shortcut deciding whether a stored wind's note prints; no flown number moves."
+since = true
+
+[[issue]]
+number = 2051
+title = "Early-deployment note: scope the strata sentence to its cuts, and date its count"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording in the early-deployment note: scope its strata sentence to its cuts and date its counts against the report; no printed number."
+since = true
+
+[[issue]]
+number = 2053
+title = "Known risks' tip-off line: scope which way turning it off errs, and pin its othe"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording: scope a research note's tip-off clause to 23 of 26 flights and pin two more figures; review advisories."
+since = true
+
+[[issue]]
+number = 2055
+title = "M10.2b24 follow-ups: the descent's warnings' coverage, tests and wording"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups from M10.2b24: warning coverage the docs already state, an over-warning on the safe side, tests and wording; the descent errors themselves are #741's, #1264's and the others'."
+since = true
+
+[[issue]]
+number = 2058
+title = "Follow up the recovery events' reviews (M10.2b25)"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups of the recovery events: a seventh fast log inside the message's range (0.49 to 2.65), partless lists, a citation's version, docs and untested edges; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 2059
+title = "Boost prediction: the fit still reads the bad readings near ignition that the cu"
+sort = "mixed"
+bears_on = "apogee predicted from the boost cut"
+side = "12% low to 14% high"
+evidence = "The fit reads bad readings near ignition that the cut ignores: runs 8 to 60 m low put predicted apogee -3.0% to +13.1%, runs high -12.0% to +2.3%; the issue says either way; low side flatters a waiver."
+warned = false
+warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (#1774, the reports' apogees predicted from the boost cut), which gives these sizes"
+since = true
+
+[[issue]]
+number = 2072
+title = "Quote the hot-day-corrected IREC figures in the next-flight refit note"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A research note's IREC errors read high from hot-day scoresheets (+10.3% plain becomes +3.5%); a note's figures, not a number HPR Sim prints."
+since = true
+
+[[issue]]
+number = 2074
+title = "M10.2b26 follow-ups: fin-tab writer edge cases, the edge probe's record, page wo"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups: a fin-tab writer edge in hand-edited files, untested reader edges, the edge probe's record and page wording; no number HPR Sim prints is shown wrong."
+since = true
+
+[[issue]]
+number = 2078
+title = "Probe OpenRocket's inertia beside a covering mass override on a stage on the axi"
+sort = "unknown"
+bears_on = "inertia across the axis under a covering mass override on a stage on the axis with a motor aboard"
+side = "not probed; OpenRocket's sum may exceed HPR Sim's by m (x - X)^2"
+evidence = "No probe has measured OpenRocket's sum with a covering mass and motor aboard; if it counts parts twice, as on a parallel stage, its inertia exceeds HPR Sim's by m (x - X)^2; no flattering direction is listed."
+warned = false
+warned_by = "issues.rs KnownIssue::StageCenterInertia (#1424; hpr sim, compare, fit, Python), which since ADR-436 also warns of a covering mass alone on a stage on the axis"
+since = true
+
+[[issue]]
+number = 2080
+title = "Name the tip-cone rule as the larger cause of the roll damping's excess near Mac"
+sort = "unknown"
+bears_on = "roll damping past Mach 1.5, roll rate of canted fins"
+side = "damping high; the roll rate's side unsettled"
+evidence = "HPR Sim's half-load tip-cone rule alone puts roll damping +16.9% high at Mach 1.53 and +6.6% at 2.03 of the page's +27.5% and +16.5% against NOL; the warnings say the roll rate's side near Mach 1.5 isn't settled."
+warned = false
+warned_by = "issues.rs KnownIssue::SupersonicRollDamping (#1348) gives the same 11.7% to 27.5% excess past Mach 1.5 (hpr sim, compare, fit, Python)"
+since = true
+
+[[issue]]
+number = 2084
+title = "Count the axial pressure's moment in the supersonic body's center of pressure"
+sort = "safe"
+bears_on = "supersonic body center of pressure, stability margin"
+side = "center of pressure forward; margin reads low"
+evidence = "Leaving out the axial pressure's moment puts a cone's center of pressure forward by tan(theta)/3 calibers (0.056 on a 3:1 cone), 0.02 to 0.05 behind 3:1 to 5:1 ogives; 'Forward is the conservative side: the static margin reads low.'"
+since = true
+
+[[issue]]
+number = 2085
+title = "M10.2b27 follow-ups: a parallel stage's kept center, an edited drag flag, Python"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "M10.2b27 follow-ups; the issue says none changes a number HPR Sim prints."
+since = true
+
+[[issue]]
+number = 2089
+title = "Update the Fig. 22 cross-check and the hot-jet note to the re-checked power-on r"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs and a fixture's cross_check quote a re-checked figure (0.0162 becomes 0.0144); 'the conclusion, about the stated 0.005, holds', and a research note's old figures; no printed number."
+since = true
+
+[[issue]]
+number = 2095
+title = "Say in aero.md that Calisto's 18.4° boattail keeps 0.74 of the flat base, not d_"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: one aero.md sentence says Calisto's 18.4 deg boattail keeps d_B/d_1 (0.685) where the code's separation blend keeps 0.740; the issue says 'No printed number is wrong'."
+since = true
+
+[[issue]]
+number = 2102
+title = "Stand-pressure warning (#2073): follow-ups from its review"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups to #2073's stand-pressure warning: tests, over-warnings and the message's scope; the printed error is #2073's own."
+since = true
+
+[[issue]]
+number = 2103
+title = "Correct the ISL and Magnus statements in the finner pitch-damping research note"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A research note's statements on DRDC's Magnus instability and ISL's sources are wrong; a note's text, not a printed number."
+since = true
+
+[[issue]]
+number = 2109
+title = "Follow-ups to the digest-named file's case length (#2067)"
+sort = "unknown"
+bears_on = "catalog motor case length and center of mass, stability margin"
+side = "length off the certification figure; sign not given"
+evidence = "The catalog flies each motor's file-header length, which matches the certification figure in 27 of 43 checked rows against 34 for ThrustCurve.org's record and is 0.5 mm or more off on 172 of 1,004 motors; margin change unmeasured."
+warned = false
+warned_by = "catalog.rs's case-length warning (#2067), on a digest-named .ork file 1 mm or more from the catalog's length (hpr sim)"
+since = true
+
+[[issue]]
+number = 2114
+title = "Follow-ups from the rail-exit speed's warnings (#2113)"
+sort = "mixed"
+bears_on = "rail-exit speed"
+side = "an example prints a guideless rail-exit speed, high, with no warning; a guide with no copies reads it low"
+evidence = "Guides::of counts a rail button with no copies, a phantom guide shortening the travel so rail-exit speed reads low, the issue's safe side; a fin tab's rounding could draw #1494 as a cautious false alarm; rest: wording."
+warned = false
+warned_by = ""
+audit = "mixed"
+before_audit = "safe"
+note = "The blind audit read it mixed: the library's examples print rail-exit speeds with no guides and no warning, one meeting a 100 ft/s minimum on the flattering side. It takes the cautious sort (ADR-451)."
+since = true
+
+[[issue]]
+number = 2116
+title = "Follow-ups from the few-landings note and the scattered flights' top check (#211"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups from M10.2b30: shared helpers, a non-finite apogee printed as 'NaN m', tests, and page wording and rounding (23.32% printed 23.3%) in docs; no flown number moves."
+since = true
+
+[[issue]]
+number = 2124
+title = "M10.2b31 follow-ups: the flight's path warnings' tests, docs and messages"
+sort = "flattering"
+bears_on = "highest height after a late ignition on a flight begun in the air"
+side = "a late climb left out: the top reads low"
+evidence = "A flight begun in the air on its way down has no apogee event, so a motor lit later isn't listed as late and its climb isn't kept, leaving the highest height low; the rest: tests, docs, messages."
+warned = false
+warned_by = "issues.rs KnownIssue::MotorLitAfterApogee (#1236), which needs an apogee event and so doesn't fire there (hpr sim, compare, fit, Python)"
+since = true
+
+[[issue]]
+number = 2126
+title = "Weather warnings: wording and test follow-ups from #2125"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Weather-warning follow-ups (#2125); the issue says none changes a number or a warning's sign."
+since = true
+
+[[issue]]
+number = 2127
+title = "A flare that isn't conical takes the whole body off the supersonic method, and t"
+sort = "flattering"
+bears_on = "supersonic center of pressure, stability margin"
+side = "CP aft, margin reads high"
+evidence = "A non-conical flare drops the whole body to slender-body theory past Mach 1.2 with no warning; a hair off a cone, the CP moves aft at every angle and Mach tried, 0.74 to 0.91 calibers at 2 deg."
+warned = false
+warned_by = "issues.rs KnownIssue::MarginReadsHigh (#172) on every flight with a margin, up to 0.11 caliber, not this switch"
+since = true
+
+[[issue]]
+number = 2129
+title = "Follow-ups from the supersonic warnings' follow-up reviews (#2128)"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gaps and wording from the supersonic warnings' reviews; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 2131
+title = "Tube fin warnings: follow-ups from #2130's reviews"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording follow-ups to the tube fin warnings (#2130)."
+since = true
+
+[[issue]]
+number = 2133
+title = "Recovery page: give the loss when a drogue flies beside an open main its cited s"
+sort = "flattering"
+bears_on = "descent rate with a drogue beside an open main"
+side = "descent rate reads low"
+evidence = "Drag areas are added; a drogue beside a main adds about 80% of its drag, so a typical design lands about 1% faster (0.5% to 2.7%) than simulated, up to 9.5% at r = 0.2 if it adds nothing."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2134
+title = "Name a built rocket's lateral center-of-gravity offset among what a flight leave"
+sort = "mixed"
+bears_on = "drift and landing spread (hpr mc), apogee"
+side = "drift too near nominal; apogee high"
+evidence = "Built rocket's CG 0.5 to 0.75 mm off axis turns the path 2.0 to 4.4 deg per mm by burnout; omitted, drift reads too near nominal (14 to 76 m, flattering), mean apogee 0.07% to 0.13% high (safe); inferred."
+warned = false
+warned_by = "issues.rs KnownIssue::OffAxisCenterOfGravity (#219), on a CG the design draws off the axis, not a build's tolerance (hpr sim, compare, fit, Python)"
+audit = "mixed"
+since = true
+
+[[issue]]
+number = 2135
+title = "Tip-off: name guide play and launcher motion as left out, and which way that err"
+sort = "flattering"
+bears_on = "a tilted rail's tip-off turn, drift and landing area"
+side = "turn reads low, landing nearer the pad"
+evidence = "Both omit guide play and launcher motion, 0 to 3.5 times the pivot's rate in missile tests; on rigid hobby clamps up to 0.4 deg and 1.0 deg/s down range, so a tilted rail's turn reads low, flattering for landing."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2136
+title = "Pitch damping at Mach 1.077 reads 25.4% above one campaign's fit, the flattering"
+sort = "mixed"
+bears_on = "pitch damping near Mach 1 (Basic Finner)"
+side = "high against DREV, low against DRDC"
+evidence = "HPR Sim's pitch damping at Mach 1.077 reads +14% to +25.4% above DREV's fits, the side the issue calls flattering, and -22% to -41% against DRDC's 2000 fits, cause not found."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2137
+title = "Score pitch damping on the wire and INCAS sets and the Air Force Finner, Mach 0."
+sort = "unknown"
+bears_on = "pitch damping, angle-of-attack motion"
+side = "pitch damping reads low; no flattering direction given"
+evidence = "On the wire and INCAS sets HPR Sim's pitch damping reads 4% to 30% low below Mach 0.97, the Air Force Finner 3% to 56% low, worst near Mach 1.05; as with #1033, no safety number's sign given."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2138
+title = "Roll model: the tip and root factors read the spin low and the damping high agai"
+sort = "unknown"
+bears_on = "canted fins' roll rate and roll damping"
+side = "spin about 22% low, damping 78% to 90% high"
+evidence = "Against a lattice and measured spins the roll model reads the spin about 22% low and the damping 78% high at Mach 0.3 (90% at Mach 0.8); a roll rate has no listed flattering direction."
+warned = false
+warned_by = "issues.rs KnownIssue::SupersonicRollDamping (#1348; hpr sim, compare, fit, Python), canted fins past Mach 1.5 only"
+since = true
+
+[[issue]]
+number = 2139
+title = "Fly the measured cone-cylinders through the supersonic march and pin which way i"
+sort = "flattering"
+bears_on = "supersonic center of pressure of cone-cylinders, stability margin"
+side = "CP aft, margin reads high"
+evidence = "Re-implementations of TN 3527's march put CP 0.16 to 0.56 caliber aft of measured on 4 to 5.1 caliber cylinders at Mach 1.4 to 2.2, so an aft CP reads margin high; not yet flown through HPR Sim."
+warned = false
+warned_by = "issues.rs KnownIssue::MarginReadsHigh (#172) on every flight with a margin, up to 0.11 caliber, not this body's carry-over"
+since = true
+
+[[issue]]
+number = 2140
+title = "A measured cone fixture: the replots' 14 points and the ten rows near the sonic"
+sort = "unknown"
+bears_on = "cone normal-force slope near the sonic angle, nose center of pressure, margin"
+side = "slope reads high near the sonic angle; margin sign not given"
+evidence = "Running cone tables to the sonic angle overstates slope 9% to 35% (measured 0.74 to 0.92 of theory); a point 0.7 deg short reads 8% low, Convair's 30 deg cone just past it 11% low; tip CP unscored."
+warned = false
+warned_by = ""
+since = true
+
+[[issue]]
+number = 2141
+title = "Aero page: name the cone table's near-sonic overstatement at Mach 1.5 to 1.8"
+sort = "safe"
+bears_on = "a nose cap's normal-force slope near its sonic angle, margin, loads"
+side = "slope high, margin low, loads high"
+evidence = "30 deg cone column overstates slope 9% to 35% near its sonic angle at Mach 1.67 to 1.76 (+5.0% at Mach 1.75); on a finned rocket that moves center of pressure forward: margin low, loads high, cautious."
+since = true
+
+[[issue]]
+number = 2145
+title = "Follow-ups from M10.2b33: Python's design checks and notes against hpr sim's, te"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups on Python's design-check notes against hpr sim's, tests and docs; 'none changes a number the simulator prints'."
+since = true
+
+[[issue]]
+number = 2147
+title = "Motor center-of-mass note: shorter line, defined terms, and a stricter table tes"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording, defined terms, a stricter table test and a Python docstring for the motor center-of-mass note; the issue says 'none a wrong number'."
+since = true
+
+[[issue]]
+number = 2149
+title = "Finish runs: scope the older roughness sentences, and read the finish words the "
+sort = "unknown"
+bears_on = "skin-friction roughness of outside parts with unread finish words"
+side = "15 parts flown at 60 um; the real finish may be smoother or rougher"
+evidence = "15 outside collection parts carry finish words the .ork reader has no roughness for (run-together, polished or unfinished) and fly 60 um with a warning; OpenRocket reads unknown words as 60 um too; each part's sign is open."
+warned = false
+warned_by = ".ork reader's Unusual warning on a finish word it has no roughness for (crates/hpr-io/src/ork/attached.rs finish(), on reading the design)"
+since = true
+
+[[issue]]
+number = 2150
+title = "Nightly full checks failed on main"
+sort = "not-accuracy"
+bears_on = "none: the night run's checks"
+side = "none"
+evidence = "A night run's site page-vitals check failed on timing and passed when rerun on the same commit; no printed number is wrong."
+since = true
+
+[[issue]]
+number = 2154
+title = "M10.2b34's leftovers: the roll and Earth's-rate warnings' wording, tests and doc"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups from M10.2b34: warning wording and rounding, tests and docs; 'none of it changes a warning's condition or makes a printed number wrong'."
+since = true

@@ -424,7 +424,18 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
 struct Record {
     population: Population,
     audit: Audit,
+    since: Since,
     issue: Vec<Row>,
+}
+
+/// M10.2b8's part (ADR-412 decision 1, ADR-451): each issue opened, reopened or labeled
+/// `P-critical` or `env-core` after the record's day, sorted the same way, its rows marked
+/// `since`. `closed` lists those closed since: a merged fix's have no row.
+#[derive(Deserialize)]
+struct Since {
+    added: Vec<Added>,
+    closed: Vec<Closed>,
+    audit: Audit,
 }
 
 #[derive(Deserialize)]
@@ -472,6 +483,7 @@ struct Row {
     audit: Option<String>,
     before_audit: Option<String>,
     note: Option<String>,
+    since: Option<bool>,
 }
 
 fn root() -> PathBuf {
@@ -482,7 +494,15 @@ fn read(path: &str) -> String {
     fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
+/// The record as M10.2b2 sorted it: its rows only, not those M10.2b8 added (`since`).
 fn record() -> Record {
+    let mut record = full_record();
+    record.issue.retain(|r| r.since != Some(true));
+    record
+}
+
+/// The record whole, M10.2b8's rows with M10.2b2's.
+fn full_record() -> Record {
     toml::from_str(&read(RECORD)).unwrap_or_else(|e| panic!("{RECORD}: {e}"))
 }
 
@@ -917,7 +937,11 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
 #[test]
 fn every_issue_a_warning_names_is_marked_warned_and_every_warned_row_has_one() {
     let known = known_issues();
-    let rows: BTreeMap<u32, Row> = record().issue.into_iter().map(|r| (r.number, r)).collect();
+    let rows: BTreeMap<u32, Row> = full_record()
+        .issue
+        .into_iter()
+        .map(|r| (r.number, r))
+        .collect();
     let mut named = BTreeMap::new();
     for (number, variant) in &known {
         named.insert(*number, format!("KnownIssue::{variant}"));
@@ -1326,7 +1350,7 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
 /// interval (ADR-385), which the release goes ahead without.
 #[test]
 fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
-    let record = record();
+    let record = full_record();
     let changelog = read("CHANGELOG.md");
     let entry = changelog
         .split("\n## ")
@@ -1380,5 +1404,121 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     assert!(
         gaps.contains("docs/decisions/0385-") && gaps.contains("The fit's drag interval"),
         "CHANGELOG.md: the known gaps don't give the fit's drag interval with ADR-385"
+    );
+}
+
+/// The 10 of M10.2b8's sample (ADR-451): the lowest SHA-256 of `ADR-412:<n>` over the issues
+/// since that are still open, M10.2b8's rows less those closed since.
+fn since_sample(record: &Record) -> Vec<u32> {
+    let closed: BTreeSet<u32> = record.since.closed.iter().map(|c| c.number).collect();
+    let mut digests: Vec<(String, u32)> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true) && !closed.contains(&r.number))
+        .map(|r| {
+            let digest = Sha256::digest(format!("ADR-412:{}", r.number).as_bytes());
+            (digest.iter().map(|b| format!("{b:02x}")).collect(), r.number)
+        })
+        .collect();
+    digests.sort();
+    let mut sample: Vec<u32> = digests.iter().take(10).map(|(_, n)| *n).collect();
+    sample.sort_unstable();
+    sample
+}
+
+/// M10.2b8 (ADR-412 decision 1, ADR-451): the rows marked `since` are the issues it adds, each
+/// once and none of M10.2b2's population, less those a merged fix closed; an issue closed any
+/// other way keeps its row.
+#[test]
+fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
+    let record = full_record();
+    let mut earlier: BTreeSet<u32> = adr_population().into_iter().collect();
+    earlier.extend(record.population.added.iter().map(|a| a.number));
+    let mut wanted = BTreeSet::new();
+    for added in &record.since.added {
+        assert!(
+            !added.why.trim().is_empty(),
+            "#{} is added with no reason",
+            added.number
+        );
+        assert!(
+            !earlier.contains(&added.number),
+            "#{} is already of M10.2b2's population",
+            added.number
+        );
+        assert!(
+            wanted.insert(added.number),
+            "#{} is added twice",
+            added.number
+        );
+    }
+    for closed in &record.since.closed {
+        let n = closed.number;
+        assert!(wanted.contains(&n), "closed #{n} is not of the issues since");
+        assert!(
+            !closed.by.trim().is_empty(),
+            "closed #{n} names no pull request or reason"
+        );
+        assert!(
+            closed.first_sort.is_none() && closed.audit.is_none(),
+            "closed #{n}: the issues since were sampled after it closed"
+        );
+        if closed.fixed {
+            wanted.remove(&n);
+        }
+    }
+    let have: BTreeSet<u32> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true))
+        .map(|r| r.number)
+        .collect();
+    assert_eq!(
+        have, wanted,
+        "the rows marked since are the issues M10.2b8 adds, but those a merged fix closed"
+    );
+    for row in record.issue.iter().filter(|r| r.since.is_some()) {
+        assert_eq!(row.since, Some(true), "#{}: since is true or absent", row.number);
+    }
+}
+
+/// M10.2b8's blind audit (ADR-451): its 10 are the rule's, each of them and no other row since
+/// has the audit's sort, a row keeps its first sort only where the audit changed whether it
+/// needs a warning, every disagreement left the sort that needs one, and there is at most one.
+#[test]
+fn the_audits_ten_are_adr_451s_rule_and_no_disagreement_left_the_cautious_sort() {
+    let record = full_record();
+    let sample = since_sample(&record);
+    assert_eq!(record.since.audit.sample, sample, "the audit's 10 are the rule's");
+    let mut disagreements = Vec::new();
+    for row in record.issue.iter().filter(|r| r.since == Some(true)) {
+        let n = row.number;
+        assert_eq!(
+            row.audit.is_some(),
+            sample.contains(&n),
+            "#{n}: an audit sort only on the 10"
+        );
+        let Some(audit) = row.audit.as_deref() else {
+            continue;
+        };
+        assert!(SORTS.contains(&audit), "#{n}: audit sort {audit:?}");
+        let first = row.before_audit.as_deref().unwrap_or(&row.sort);
+        if let Some(before) = row.before_audit.as_deref() {
+            assert!(
+                before != row.sort && needs_warning(before) != needs_warning(audit),
+                "#{n}: before_audit only where the audit's rule changed the sort"
+            );
+        }
+        if needs_warning(first) != needs_warning(audit) {
+            assert!(
+                needs_warning(&row.sort),
+                "#{n}: the audit disagrees and the sort needs no warning"
+            );
+            disagreements.push(n);
+        }
+    }
+    assert!(
+        disagreements.len() <= 1,
+        "more than 1 disagreement, sort again: {disagreements:?}"
     );
 }
