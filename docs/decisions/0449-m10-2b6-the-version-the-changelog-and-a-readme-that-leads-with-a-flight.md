@@ -1,6 +1,7 @@
 # ADR-449: M10.2b6: the version, the changelog, and a README that leads with a flight (2026-12-20)
 
-- **Status:** accepted; meets [M10.2b6][m10-2b6] ([ADR-412][adr-412] decision 1) and closes [#1444][i1444]; replaces [ADR-164][adr-164]'s README banner; adds no model and changes no tolerance, reference or scoreboard number
+- **Status:** accepted; meets [M10.2b6][m10-2b6] ([ADR-412][adr-412] decision 1) and closes [#1444][i1444]; replaces [ADR-164][adr-164]'s README banner; adds no model and changes no tolerance or reference
+- **Scoreboard:** `interop.largest.openrocket` worse in release 0.3: the 0.2.0 stamp changed the bytes of every `.ork` file HPR Sim writes, so OpenRocket flew the 73 exports again. Its own runs of the same designs differ in about the ninth significant digit, which moved the largest apogee change through a round trip from 0.000050% to 0.000058%, under its 0.002% bar. No model changed.
 - **Summary:** The workspace moves to 0.2.0 before release 0.2.0 is out. So every page names 0.2.0 as being prepared: a line that names no version still installs 0.1.0, and one that names 0.2.0 fails until the release is published. The changelog's 0.2.0 entry lists the flattering-side sort's 117 issues in three tables, which a test holds to the sort's record. The README's top drops the banner that wore the designation and leads with five lines of a flight's readout. A test holds those lines to the example the README runs further down.
 
 [m10-2b6]: ../decisions-and-roadmap.md#m10-2b6
@@ -63,7 +64,11 @@ gaps listing every issue [the sort][sort] finds flattering, mixed or of unknown 
    a sentence, since each still warns. A test holds each table to its sort's rows in order and
    checks its count, #462, #504 and the fit's drag interval. The entry is written by hand once and
    not regenerated: a release's notes describe it as it shipped.
-5. **The dry run runs in CI.** The project's settings refuse `cargo publish` on the maintainer's
+5. **The round trip is flown again.** The `.ork` files HPR Sim writes carry its version, so
+   each export's digest changed, and the check that OpenRocket flew the file HPR Sim writes today
+   failed. OpenRocket flew the 73 exports again, and the report and the scoreboard were written
+   from that run.
+6. **The dry run runs in CI.** The project's settings refuse `cargo publish` on the maintainer's
    machine, a dry run included. So the `Release` workflow, dispatched with *publish* off on this
    increment's branch, runs `cargo publish --workspace --dry-run --locked` in its `crates` job.
 
