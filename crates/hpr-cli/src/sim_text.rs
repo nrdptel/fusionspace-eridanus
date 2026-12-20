@@ -620,9 +620,13 @@ fn delay(flight: &SimFlight) -> Option<String> {
         .held
         .as_ref()
         .filter(|held| burnouts().all(|e| e.time_s <= held.apogee_s));
+    // Burnout is the thrust curve's last point, where NFPA 1125 times a delay from the burn's
+    // end, where the thrust falls below 5% of its peak: so the coast, the delay that fires at
+    // apogee, reads short by the gap, as a real delay runs from the earlier point (#1813).
     let coast = held.map(|held| {
         format!(
-            "apogee {:.2} s after burnout, with the charges held",
+            "apogee {:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
+             1125's burn end (#1813), with the charges held",
             held.coast_s
         )
     });

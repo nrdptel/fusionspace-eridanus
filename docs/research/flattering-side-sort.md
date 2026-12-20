@@ -13,7 +13,7 @@ issue they warn of.
 How far to trust it: each sort rests on what the issue and its comments show, not on a new measurement. A validation
 audit sorted 30 of them again from the issues alone and agreed on 29 about whether a warning is needed (§5); a physics
 review and a validation audit of the record moved 11 more (§2). A sort moves when an issue's evidence does;
-[M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way, in [its own note](flattering-side-sort-since.md).
+[M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts the 149 opened since in [its own note](flattering-side-sort-since.md), 153 to warn of in all.
 
 **In short.**
 - **282 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the

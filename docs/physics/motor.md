@@ -179,7 +179,7 @@ short name and designation; `hpr motors list --json` gives each motor's selector
   NAR's Level 1 procedures (revision of January 1, 2022) say "Manufacturer's designations, not
   certification test data, will be used to identify suitability for the certification level
   being attempted". On 22 of the 1,004 motors the default file's total impulse falls in another
-  class, 6 a class lower (the I218R's file gives 319.2 N·s, an H) and 16 higher;
+  class, 6 a class lower (the I218R's file gives 319.1 N·s, an H) and 16 higher;
   `hpr motors show` says so under the class
   ([issue #1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)).
 - Each motor's names and stated figures are its record's, unchanged. Its listed figures are its

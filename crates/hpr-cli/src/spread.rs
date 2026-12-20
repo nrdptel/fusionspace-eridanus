@@ -315,7 +315,7 @@ pub(crate) enum RangesIssue {
     /// with one common share. Flights of one design or one owner share its errors (ADR-332), so
     /// the share a range holds is known less closely than the count reads: the bounds are too
     /// narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
-    /// has bounds of 71.48% to 91.71%, which widen to 65.3% to 94.4% at 30 independent flights.
+    /// has bounds of 71.47% to 91.71%, which widen to 65.2% to 94.4% at 30 independent flights.
     CountsTakeFlightsAsIndependent,
     /// [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
     /// scattered at 9.2% (`Dispersion::design_file`), one test's spread about its motor's mean.
@@ -359,8 +359,8 @@ impl RangesIssue {
                 "issue #1814: the counts of logged flights such a range held treat the 60 \
                  flights as independent, but flights of one design or one owner share their \
                  errors, so how often such a range holds is known less closely than the count \
-                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen \
-                 to 65.3% to 94.4% if the flights count as 30 independent ones"
+                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen \
+                 to 65.2% to 94.4% if the flights count as 30 independent ones"
             }
             Self::BurnTimeSpreadAtItsLowEnd => {
                 "issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \

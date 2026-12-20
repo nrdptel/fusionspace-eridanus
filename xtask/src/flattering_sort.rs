@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -508,7 +508,8 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         2109,
         "crates/hpr-motor/src/catalog.rs",
-        "neither, the margin may read high or low (issue #2109)",
+        // With the line after it, so the test's copy of the sentence can't stand in for it.
+        "neither, the margin may read high or low (issue #2109)\",\n            self.motor.name(),",
     ),
     (
         1870,
@@ -523,7 +524,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
     (
         2080,
         "crates/hpr-sim/src/issues.rs",
-        "It gives 6.6% at 2.03, the larger part near Mach 1.5 (#2080)\"",
+        "near Mach 1.5 (#2080)\"",
     ),
     (
         2078,
@@ -544,6 +545,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 99] = [
         2114,
         "crates/hpr-sim/src/issues.rs",
         "flatters (#2114). Add the guides to the design for the speed it leaves at\"",
+    ),
+    (
+        1813,
+        "crates/hpr-cli/src/sim_text.rs",
+        "1125's burn end (#1813), with the charges held\",",
     ),
 ];
 

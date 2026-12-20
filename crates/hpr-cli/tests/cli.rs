@@ -2804,7 +2804,8 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         // while the rocket climbs, measured against that apogee. The band's long end comes after
         // the payload's parachute opens at the split, which the held flight leaves shut.
         &format!(
-            "apogee {coast_s:.2} s after burnout, with the charges held; the stack comes apart \
+            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
+             1125's burn end (#1813), with the charges held; the stack comes apart \
              2.00 s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
              {:.2} s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's \
              tolerance for certification firings (flown delays leave it, most often early, #1830): climbing \
@@ -5999,7 +6000,8 @@ fn sim_text_reads_by_name() {
     assert!(coast_s > 3.0 && coast_s < 10.0, "{coast_s}");
     // Set 10 s, the charge fires after apogee; set 3 s, before. The sign is the check.
     let late = format!(
-        "\ndelay                 apogee {coast_s:.2} s after burnout, with the charges held; the \
+        "\ndelay                 apogee {coast_s:.2} s after burnout, timed from the thrust curve's \
+         last point, not NFPA 1125's burn end (#1813), with the charges held; the \
          motor's delay is 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
          s short or long by NFPA 1125's tolerance for \
          certification firings (flown delays leave it, most often early, #1830): ",
@@ -12908,7 +12910,10 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
         .find(|line| line.starts_with("delay "))
         .expect("a delay line");
     for words in [
-        format!("apogee {coast_s:.2} s after burnout, with the charges held"),
+        format!(
+            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not \
+             NFPA 1125's burn end (#1813), with the charges held"
+        ),
         format!("its charge fires {:.2} s before apogee", coast_s - 6.0),
         "the delay may fire 1.5 s short or long by NFPA 1125's tolerance for \
          certification firings (flown delays leave it, most often early, #1830): climbing at "

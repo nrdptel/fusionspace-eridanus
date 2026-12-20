@@ -779,16 +779,17 @@ fn unsigned_zero(text: String) -> String {
 pub enum KnownIssue {
     /// [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67): the closed-form cone's pressure
     /// drag, which cones, ogives and some power and parabolic series take, reads high from
-    /// Mach 0.8.
+    /// Mach 0.7 ([`TRANSONIC_NOSE_DRAG_MACH`]; #1828).
     TransonicNoseDrag,
-    /// [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68): base drag reads high from Mach 0.8
-    /// to 1.2 and low from 1.5.
+    /// [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68): base drag reads high from Mach 0.6
+    /// ([`BASE_DRAG_HIGH_MACH`]; #1812) to 1.2 and low from 1.5.
     BaseDrag,
     /// [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70): a sharp fin section's drag reads
-    /// high faster than sound. HPR Sim has no sharp section, so the warning goes with the airfoil.
+    /// high faster than sound, and a beveled one's (#1826). HPR Sim has neither section, so the
+    /// warning goes with every fin set past Mach 1, whatever section it is drawn with.
     SharpFinDrag,
     /// [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72): a steep boattail's drag reads high
-    /// faster than sound.
+    /// from Mach 0.8 ([`STEEP_BOATTAIL_MACH`]; #1827), where its transonic rise starts.
     SteepBoattailDrag,
     /// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222): supersonic pressure drag about twice
     /// OpenRocket's on an ogive nose and airfoil fins.
@@ -806,10 +807,12 @@ pub enum KnownIssue {
     /// [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the
     /// shock-expansion method doesn't take ([`hpr_aero::SupersonicFallback::Flare`]: one not
     /// conical, behind a boattail, or ahead of another part that carries lift) takes the whole body
-    /// off the method, so it keeps slender-body theory at every speed. On the flared test rocket,
-    /// a flare drawn a hair off a cone puts the center of pressure 0.05 to 0.91 calibers aft of the
-    /// same flare drawn as a cone, at 4° from Mach 3 to 4, so the margin reads high
-    /// (`hpr_aero`'s `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`).
+    /// off the method, so it keeps slender-body theory at every speed. Computed on the flared test
+    /// rocket, a flare drawn a hair off a cone puts the center of pressure aft of the same flare
+    /// drawn as a cone past its join, from Mach 1.5 to 4, by up to 0.91 calibers at 4°, so the
+    /// margin reads high (`hpr_aero`'s
+    /// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`). That
+    /// sizes the switch against the method, not against a tunnel.
     FlareFallback,
     /// [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172): the static margin read up to
     /// 0.1108 calibers higher than OpenRocket's on four private designs, cause unknown.
@@ -1018,6 +1021,13 @@ pub enum KnownIssue {
     /// r of 0.2 (`docs/research/drogue-beside-main-drag.md`). So the descent rate reads low, the
     /// side that flatters ([`recovery_issue_warnings`]).
     DrogueBesideMain,
+    /// [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811): a canopy on Knacke's
+    /// fill constant ([`crate::Inflation::FillConstant`]) fills over a time fixed from its
+    /// airspeed at line stretch, not over his filling distance of n nominal diameters, so one
+    /// deployed near rest falls almost drag-free for a long stretch: the descent's time and drift
+    /// read short, the side that flatters ([`recovery_issue_warnings`]). `hpr sim` and an
+    /// OpenRocket file's flight open at once, so only a library flight given the law meets it.
+    FillTimeFromLineStretch,
     /// [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165): neither streamer
     /// correlation takes pleats, which slow a streamer's fall, and a rolled streamer falls faster
     /// than the default predicts.
@@ -1150,8 +1160,9 @@ pub enum KnownIssue {
     /// Mach 2.3 it reads low or about right ([`roll_issue_warnings`]). It names
     /// [#2080](https://github.com/nrdptel/fusionspace-eridanus/issues/2080) too: on the Basic
     /// Finner's rectangular fins, HPR Sim's rule halving the load inside each fin tip's Mach cone
-    /// gives 16.9% of the excess at Mach 1.53 and 6.6% at 2.03, more than NACA Report 925's
-    /// linear theory for a rolling rectangle, so it is the larger part near Mach 1.5
+    /// alone adds 16.9% to the damping at Mach 1.53, of the 27.5% excess, and 6.6% of 16.5% at
+    /// 2.03, over NACA Report 925's linear theory for a rolling rectangle, so it is the larger
+    /// part near Mach 1.5
     /// (`docs/research/fin-cant-spin-and-damping-measured.md` §4).
     SupersonicRollDamping,
     /// [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137): the pitch damping,
@@ -1268,6 +1279,7 @@ impl KnownIssue {
             Self::ShoulderOutOfPlace => 1777,
             Self::CanopyDragAtSpeed => 741,
             Self::DrogueBesideMain => 2133,
+            Self::FillTimeFromLineStretch => 1811,
             Self::AirframeDragUnderDevice => 756,
             Self::PleatedStreamer => 1165,
             Self::PastItsFit => 1264,
@@ -1359,6 +1371,7 @@ impl KnownIssue {
             | Self::EarthRateLeftOut => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::DrogueBesideMain
+            | Self::FillTimeFromLineStretch
             | Self::BaseDrag
             | Self::SharpFinDrag
             | Self::SteepBoattailDrag
@@ -1416,6 +1429,8 @@ impl KnownIssue {
                 | Self::LitWithoutApogee
                 | Self::DelayFromCurveEnd
                 | Self::DrogueBesideMain
+                | Self::FillTimeFromLineStretch
+                | Self::ThickFinJunctionDrag
                 | Self::RailPlayLeftOut
                 | Self::BuiltCenterOfGravityOffAxis
                 | Self::SubsonicBoattailDrag
@@ -1975,10 +1990,10 @@ impl IssueWarning {
             KnownIssue::FlareFallback => format!(
                 "a flare the shock-expansion method doesn't take moves the whole body off the \
                  method from Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or sits \
-                 behind a boattail or ahead of another part that lifts. A flared test rocket was \
-                 measured at 4° from Mach 3 to 4. There a flare drawn a hair off a cone put the \
-                 center of pressure 0.05 to 0.91 calibers aft of a true cone's. So the margin may \
-                 read high, the side that flatters"
+                 behind a boattail or ahead of another part that lifts. HPR Sim was run on a \
+                 flared test rocket from Mach 1.5 to 4. A flare drawn a hair off a cone put the \
+                 center of pressure aft of a true cone's, by up to 0.91 calibers at 4°. So the \
+                 margin may read high, the side that flatters"
             ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
@@ -2338,12 +2353,21 @@ impl IssueWarning {
                  body opens, as a drogue beside a main. HPR Sim adds their whole drag areas. A \
                  research note estimates a drogue under an open main adds about 80% of its own \
                  drag, 50% to 90%. It reads that from a measured wake and 14 drogues seen in \
-                 photos. So a \
-                 typical design lands about 1% faster than flown, 0.5% to 2.7%. If the drogue \
+                 photos. So a typical design lands about 1% faster than flown, 0.5% to 2.7%. If \
+                 the drogue \
                  adds nothing, it is 9.5% faster at a drogue with a fifth of the main's drag area. \
                  The descent rate and landing speed read low, the side that flatters. A harness \
                  that keeps the two canopies close loses more. No flight checks it"
                 .to_owned(),
+            // The words: `crate::recovery::InflationIssue::FillTimeFromLineStretch`'s, which the
+            // law's own `issues()` gives a caller without a flight.
+            KnownIssue::FillTimeFromLineStretch => {
+                crate::recovery::InflationIssue::FillTimeFromLineStretch
+                    .message()
+                    .trim_start_matches("issue #1811: ")
+                    .trim_end_matches('.')
+                    .to_owned()
+            }
             // `docs/research/streamer-pleat-nar-reports.md`'s table of Stenberg's drops.
             KnownIssue::PleatedStreamer => "neither streamer correlation takes pleats. On \
                  Stenberg's drops the default one predicted pleated streamers 37% to 109% faster \
@@ -2488,8 +2512,9 @@ impl IssueWarning {
                  No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
                  reads high too, so which way the roll rate the canted fins drive errs there isn't \
                  settled. From Mach 2.3 it reads low or about right. On its rectangular fins, \
-                 HPR Sim's rule halving the load inside each fin tip's Mach cone gives 16.9% of the \
-                 excess at Mach 1.53. It gives 6.6% at 2.03, the larger part near Mach 1.5 (#2080)"
+                 HPR Sim's rule halving the load inside each fin tip's Mach cone adds 16.9% at \
+                 Mach 1.53, of the 27.5%. It adds 6.6% of 16.5% at 2.03, so it is the larger part \
+                 near Mach 1.5 (#2080)"
             ),
             // The sizes: `docs/research/finner-pitch-damping-subsonic.md`'s summary, and #2136's
             // from `basic-finner-damping-split-near-mach-1.md`.
@@ -2497,9 +2522,9 @@ impl IssueWarning {
                 let mut what = "HPR Sim's pitch damping slows the rocket's swing about its path. \
                      It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the \
                      wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst \
-                     near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the \
-                     side that doesn't flatter. No committed comparison scores those sets yet, and \
-                     how far the path and drift move isn't sized"
+                     near Mach 1.05. So a swing after a gust or the rail dies out slower than it \
+                     would, the side that doesn't flatter its steadiness. No committed comparison \
+                     scores those sets yet, and how far the path and drift move isn't sized"
                     .to_owned();
                 if past(mach, PITCH_DAMPING_NEAR_SONIC_MACH) {
                     what.push_str(
@@ -2705,9 +2730,6 @@ fn past(value: f64, edge: f64) -> bool {
     value.is_nan() || value > edge
 }
 
-/// The half-angle of a transition that narrows aft, rad: `atan((r_fore − r_aft)/l)`, its mean
-/// angle (a conical boattail's own). `None` for one that doesn't narrow, and for one of no
-/// length, which the drag buildup takes as a step, not a boattail.
 /// Whether a fin set is thicker than [`THICK_FIN_JUNCTION_RATIO`] of its root chord (#1984). A
 /// NaN thickness or chord counts, as a NaN does everywhere here.
 fn thick_fin_set(fins: &hpr_design::FinSet) -> bool {
@@ -2715,6 +2737,9 @@ fn thick_fin_set(fins: &hpr_design::FinSet) -> bool {
     ratio.is_nan() || ratio > THICK_FIN_JUNCTION_RATIO
 }
 
+/// The half-angle of a transition that narrows aft, rad: `atan((r_fore − r_aft)/l)`, its mean
+/// angle (a conical boattail's own). `None` for one that doesn't narrow, and for one of no
+/// length, which the drag buildup takes as a step, not a boattail.
 fn boattail_angle_rad(fore_radius_m: f64, aft_radius_m: f64, length_m: f64) -> Option<f64> {
     let drop_m = fore_radius_m - aft_radius_m;
     // Written out so a NaN radius or length counts as narrowing: a broken number can't hide one.
@@ -3298,6 +3323,9 @@ fn devices_beside_later_ones(devices: &[Device], result: &FlightResult) -> Vec<u
 ///   A tumble has no inflation: its drag is the airframe's own from the instant it starts.
 /// - [#2133][i2133], where a device but a tumble stays attached when a later one on its body, not
 ///   a tumble, opens: a drogue beside a main, whose drag areas the descent adds whole.
+/// - [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), where a device opened
+///   on Knacke's fill constant: its filling time is fixed from its airspeed at line stretch, so
+///   one deployed near rest falls almost drag-free for a long stretch.
 ///
 /// Each warns once, whatever the number of devices that meet it, and only for a flight with a
 /// top Mach number (`max_mach`), as the others. A device index past `devices` is another
@@ -3317,12 +3345,16 @@ pub fn recovery_issue_warnings(
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
-    let opened: Vec<&DeviceDrag> = opened_devices(devices, result)
+    let opened_devices: Vec<&Device> = opened_devices(devices, result)
         .into_iter()
         .filter_map(|(index, _)| devices.get(index))
-        .map(|device| &device.drag)
         .collect();
+    let opened: Vec<&DeviceDrag> = opened_devices.iter().map(|device| &device.drag).collect();
     let any = |meets: fn(&DeviceDrag) -> bool| opened.iter().any(|drag| meets(drag));
+    // A device opened on Knacke's fill constant (#1811), whatever its airspeed at line stretch.
+    let fills_on_knackes_constant = opened_devices
+        .iter()
+        .any(|device| matches!(device.inflation, crate::Inflation::FillConstant { .. }));
     [
         (
             any(|drag| {
@@ -3348,6 +3380,10 @@ pub fn recovery_issue_warnings(
         (
             !devices_beside_later_ones(devices, result).is_empty(),
             KnownIssue::DrogueBesideMain,
+        ),
+        (
+            fills_on_knackes_constant,
+            KnownIssue::FillTimeFromLineStretch,
         ),
     ]
     .into_iter()
@@ -5517,6 +5553,9 @@ mod tests {
             "{message}"
         );
         assert!(message.contains("issue #1984"), "{message}");
+        // At any speed, so the message takes no Mach clause.
+        assert!(!KnownIssue::ThickFinJunctionDrag.has_mach_condition());
+        assert!(!message.contains("This flight reaches"), "{message}");
     }
 
     #[test]
@@ -5664,7 +5703,7 @@ mod tests {
         for words in [
             "issue #2127: a flare the shock-expansion method doesn't take",
             "moves the whole body off the method from Mach 1.2",
-            "0.05 to 0.91 calibers aft",
+            "aft of a true cone's, by up to 0.91 calibers at 4°",
             "So the margin may read high, the side that flatters",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
@@ -9508,7 +9547,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 70] = [
+    const EVERY_ISSUE: [KnownIssue; 71] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9579,6 +9618,7 @@ mod tests {
         KnownIssue::FlareFallback,
         KnownIssue::MarchedCenterOfPressure,
         KnownIssue::ConeTableNearSonic,
+        KnownIssue::FillTimeFromLineStretch,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9655,6 +9695,7 @@ mod tests {
             KnownIssue::FlareFallback => 67,
             KnownIssue::MarchedCenterOfPressure => 68,
             KnownIssue::ConeTableNearSonic => 69,
+            KnownIssue::FillTimeFromLineStretch => 70,
         }
     }
 
@@ -9933,7 +9974,8 @@ mod tests {
         assert!(supersonic.contains("11.7% to 27.5% high"), "{supersonic}");
         // #2080 rides on #1348's condition, canted fins past Mach 1.5, and nowhere else.
         assert!(
-            supersonic.contains("16.9% of the excess at Mach 1.53. It gives 6.6% at 2.03"),
+            supersonic
+                .contains("adds 16.9% at Mach 1.53, of the 27.5%. It adds 6.6% of 16.5% at 2.03"),
             "{supersonic}"
         );
         assert!(supersonic.contains("(#2080)"), "{supersonic}");
@@ -10023,7 +10065,10 @@ mod tests {
                 said.contains("On the Air Force Finner it reads 3% to 56% low"),
                 "{said}"
             );
-            assert!(said.contains("the side that doesn't flatter"), "{said}");
+            assert!(
+                said.contains("the side that doesn't flatter its steadiness"),
+                "{said}"
+            );
             assert!(!said.contains("#2136"), "{said}");
         }
         for mach in [1.01, 2.5, f64::NAN] {

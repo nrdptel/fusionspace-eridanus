@@ -182,8 +182,8 @@ fn checked_and_instead(air: Air, flown: &str, reaches: &str, ranges: &str) -> St
         "Against {FLIGHTS} logged flights of fliers' own designs, the simulated apogee averaged \
          {MEAN_PERCENT:.1}% above the logged one. HPR Sim flew each in its day's air from ERA5, a \
          weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee was within 10% on \
-         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. On \
-         {PUBLIC_FLIGHTS} public logged flights it read low on {PUBLIC_LOW}, the lowest by \
+         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. On a \
+         separate set, {PUBLIC_FLIGHTS} public logged flights, it read low on {PUBLIC_LOW}, the lowest by \
          {PUBLIC_LOWEST_PERCENT:.1}%. {ranges}{standard}Plan \
          a waiver or a field's ceiling with room above this apogee; the altimeter's reading is \
          the one to log, and the range safety officer decides.{MORE}{ACCURACY_URL}"
@@ -501,7 +501,7 @@ mod tests {
         // The note prints them.
         let note = flight(Air::Standard, false);
         assert!(
-            note.contains("On 12 public logged flights it read low on 7, the lowest by 29.2%. "),
+            note.contains("On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.2%. "),
             "{note}"
         );
     }

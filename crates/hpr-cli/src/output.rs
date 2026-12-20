@@ -1092,7 +1092,7 @@ pub struct SimFlag {
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
     /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,
-    /// 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
+    /// 1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
     /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 or
     /// 2140 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,
     /// 213, 219, 1424
@@ -1108,7 +1108,8 @@ pub struct SimIssue {
     /// tilted rail's guide play and launcher motion, 1813 for a charge on a motor's delay timed
     /// from its curve's end and 2124 for a motor lit falling with no apogee before it, of kind
     /// flight. Some messages name another
-    /// issue on the same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484,
+    /// issue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709
+    /// and 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
     /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678,
     /// 1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names

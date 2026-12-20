@@ -728,8 +728,9 @@ impl Inflation {
 
     /// Knacke's filling time and growth exponent for `kind`, where his tables print both.
     ///
-    /// The law given is [`Inflation::FillConstant`], which meets a known issue: print
-    /// [`Inflation::issues`]' warning beside any number from a flight that flies it.
+    /// The law given is [`Inflation::FillConstant`], which meets a known issue: a flight whose
+    /// device opens on it carries its warning ([`crate::issues::recovery_issue_warnings`]), and
+    /// [`Inflation::issues`] gives it to a caller without a flight.
     #[must_use]
     pub const fn knacke(kind: CanopyType) -> Option<Self> {
         match (kind.fill_constant(), kind.growth_exponent()) {
@@ -5966,6 +5967,68 @@ mod tests {
             assert!(message.contains(words), "{words:?} not in {message}");
         }
         assert!(!KnownIssue::DrogueBesideMain.has_mach_condition());
+    }
+
+    #[test]
+    fn a_canopy_opened_on_knackes_fill_constant_warns_of_1811() {
+        // #1811 on both sides: a canopy that opens on Knacke's fill constant meets it, in a
+        // flight's own warnings and not only by the law's `issues()`; one opening at once, one
+        // on a filling time, and a fill-constant canopy that never opens don't.
+        use crate::issues::{KnownIssue, recovery_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.2,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let air = UniformAir::sea_level();
+        let warns = |devices: Vec<Device>| -> bool {
+            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
+            let result = sim
+                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .unwrap();
+            recovery_issue_warnings(&devices, &result, Some(peak))
+                .iter()
+                .any(|warning| warning.issue == KnownIssue::FillTimeFromLineStretch)
+        };
+        let canopy = |inflation: Option<Inflation>, time_s: f64| {
+            let device = Device::new(
+                "main",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+                Trigger::Time { time_s },
+            );
+            match inflation {
+                Some(inflation) => device.with_inflation(inflation),
+                None => device,
+            }
+        };
+        let knacke = Inflation::knacke(CanopyType::FlatCircular);
+        assert!(knacke.is_some());
+        assert!(warns(vec![canopy(knacke, START_S)]));
+        assert!(!warns(vec![canopy(None, START_S)]));
+        assert!(!warns(vec![canopy(
+            Some(Inflation::FillingTime {
+                time_s: 0.5,
+                exponent: 2.0
+            }),
+            START_S
+        )]));
+        // Its charge fires after the landing, so it never opens.
+        assert!(!warns(vec![canopy(knacke, 5_000.0)]));
+        let message = crate::issues::IssueWarning {
+            issue: KnownIssue::FillTimeFromLineStretch,
+            max_mach: peak,
+            parts: Vec::new(),
+            detail: None,
+        }
+        .message();
+        assert!(
+            message
+                .starts_with("issue #1811: a canopy on Knacke's fill constant fills over a time"),
+            "{message}"
+        );
+        assert!(!message.contains(".."), "{message}");
+        assert!(!KnownIssue::FillTimeFromLineStretch.has_mach_condition());
     }
 
     #[test]

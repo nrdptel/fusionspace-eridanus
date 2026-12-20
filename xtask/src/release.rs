@@ -851,11 +851,6 @@ mod tests {
         ("Windows on ARM", "aarch64-pc-windows-msvc.zip"),
     ];
 
-    /// M10.2b6 (ADR-412): the README, *Getting started*, *Python* and *The API reference* say how
-    /// to install the workspace's version on each of the six systems: each names all six and a
-    /// line that installs that version by number, and *Getting started* names each system's
-    /// archive at that version. The archives are the ones *How a release is built* lists, so a
-    /// system the release drops or adds shows up here.
     /// ADR-449 decision 1, ADR-451: the publishing dispatch builds from a commit whose pages say
     /// the version is out. `docs/releasing.md`'s step names every tracked file that still says a
     /// version is *being prepared*, but the decision records, their two indexes and the flyers'
@@ -908,6 +903,11 @@ mod tests {
         assert!(step.contains("`IN PREPARATION` to `RELEASED`"));
     }
 
+    /// M10.2b6 (ADR-412): the README, *Getting started*, *Python* and *The API reference* say how
+    /// to install the workspace's version on each of the six systems: each names all six and a
+    /// line that installs that version by number, and *Getting started* names each system's
+    /// archive at that version. The archives are the ones *How a release is built* lists, so a
+    /// system the release drops or adds shows up here.
     #[test]
     fn the_install_pages_install_the_version_on_each_of_the_six_systems() {
         let root = root();

@@ -138,7 +138,7 @@ apogee                914.5 m (3000 ft) above the site at 11.42 s
 apogee, 50% range     851.2 to 975.7 m (2792 to 3202 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     791.0 to 1102.4 m (2595 to 3617 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       25.9 m/s (85 ft/s)
-delay                 apogee 9.42 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 0.58 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 14.1 m/s (47 ft/s) to 2.58 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
+delay                 apogee 9.42 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 0.58 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 14.1 m/s (47 ft/s) to 2.58 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
 vertical descent      4.7 m/s (16 ft/s) at landing under `Parachute`
 
 motor: 1 × H125-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -146,7 +146,7 @@ recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
-warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen to 65.3% to 94.4% if the flights count as 30 independent ones
+warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
 warning: drag, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Measured bases held with no sting put the rule 0.028 to 0.084 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.64 at 1.6 s
@@ -163,7 +163,7 @@ warning: stability, issue #172: the static margin read up to 0.1108 calibers abo
 warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.64 at 1.6 s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift reads too near nominal, by 14 m to 76 m, the side that flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high, the safe side for a waiver
-warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.64 at 1.6 s
+warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.64 at 1.6 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.64 at 1.6 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -186,15 +186,15 @@ landing               0.7 m (2 ft) from the pad at 202.71 s, at 4.7 m/s (16 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
-flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
-times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
-angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
-range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
-misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
-a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
-day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
-is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On a separate set, 12
+public logged flights, it read low on 7, the lowest by 29.2%. The apogee's ranges are from this
+flight flown many times more with the mass without motors, the drag, the motors' impulse and burn
+time and the rail's angles scattered, as for a rocket known only by its design file. On those 60
+flights such a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a 50%
+range; in most misses the logged apogee fell below its range. This flight was flown in the standard
+atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
+--weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
+altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -217,7 +217,7 @@ apogee                1320.4 m (4332 ft) above the site at 12.02 s
 apogee, 50% range     1226.8 to 1418.7 m (4025 to 4655 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     1131.2 to 1599.4 m (3711 to 5248 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       42.3 m/s (138 ft/s)
-delay                 apogee 11.02 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 1.02 s before apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 30.9 m/s (102 ft/s) to falling at 9.5 m/s (32 ft/s)
+delay                 apogee 11.02 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 1.02 s before apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 30.9 m/s (102 ft/s) to falling at 9.5 m/s (32 ft/s)
 vertical descent      5.0 m/s (17 ft/s) at landing under `Parachute`
 
 motor: 1 × I377-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -226,7 +226,7 @@ launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 warning: design checks, the motor in `Motor mount tube` reaches 22.0 mm past the mount's forward end (configuration [H170M-10] with --motor I377-CT --delay 10). The mass, CG and margin are for the motor as drawn: where a ring or bulkhead closes the mount there, the real case sits that much further aft. At ignition the static margin is 1.11 calibers as drawn, and 0.93 with the case 22.0 mm further aft
-warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen to 65.3% to 94.4% if the flights count as 30 independent ones
+warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 1.10 at 1.1 s
@@ -250,7 +250,7 @@ warning: stability, issue #1290: on one of two wind-tunnel models, the center of
 warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Three comparisons that would size this are not yet made in full, and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 1.10 at 1.1 s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift reads too near nominal, by 14 m to 76 m, the side that flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high, the safe side for a waiver
-warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. Near Mach 1 the sets disagree. On the Basic Finner at Mach 1.077, HPR Sim's reads 14% to 25.4% above DREV's fits, the side that flatters. It reads 22% to 41% below DRDC's 2000 fits, cause not found (#2136). This flight reaches Mach 1.10 at 1.1 s
+warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. Near Mach 1 the sets disagree. On the Basic Finner at Mach 1.077, HPR Sim's reads 14% to 25.4% above DREV's fits, the side that flatters. It reads 22% to 41% below DRDC's 2000 fits, cause not found (#2136). This flight reaches Mach 1.10 at 1.1 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 1.10 at 1.1 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -273,15 +273,15 @@ landing               0.8 m (3 ft) from the pad at 269.86 s, at 5.0 m/s (17 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
-flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
-times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
-angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
-range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
-misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
-a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
-day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
-is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On a separate set, 12
+public logged flights, it read low on 7, the lowest by 29.2%. The apogee's ranges are from this
+flight flown many times more with the mass without motors, the drag, the motors' impulse and burn
+time and the rail's angles scattered, as for a rocket known only by its design file. On those 60
+flights such a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a 50%
+range; in most misses the logged apogee fell below its range. This flight was flown in the standard
+atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
+--weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
+altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -354,8 +354,8 @@ Compare the climb at the short end and the fall at the long end with your parach
 harness's ratings.
 
 In the H125 flight above, the coast is 9.42 s, and the 10 s delay fires the charge 0.58 s after
-apogee. A delay 2.0 s short fires it climbing at 14.1 m/s (46 ft/s). One 2.0 s long fires it
-2.58 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
+apogee. A delay 2.0 s short fires it climbing at 14.1 m/s (46 ft/s), which the line
+rounds up to 47 in feet. One 2.0 s long fires it 2.58 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
 10, 12, 14 and 18 s, more than its file's header lists, so 10 s is the nearest. The simulator
 flies any delay you give. Give one the maker sells, or one your motor's delay can be adjusted to.
 
@@ -381,7 +381,7 @@ apogee                1100.7 m (3611 ft) above the site at 11.48 s
 apogee, 50% range     1023.1 to 1174.6 m (3356 to 3854 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     948.3 to 1313.1 m (3111 to 4308 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       28.8 m/s (94 ft/s)
-delay                 apogee 9.82 s after burnout, with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s)
+delay                 apogee 9.82 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s)
 vertical descent      4.6 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -389,7 +389,7 @@ recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
-warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen to 65.3% to 94.4% if the flights count as 30 independent ones
+warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.83 at 1.8 s
@@ -408,7 +408,7 @@ warning: stability, issue #1290: on one of two wind-tunnel models, the center of
 warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Three comparisons that would size this are not yet made in full, and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.83 at 1.8 s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at
 warning: flight, issue #2134: a built rocket's center of gravity sits a little off its axis, which no design file holds, and HPR Sim flies it on the axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm to 3.1 mm with every tolerance at its limit. No hobby offset is published, so these are assumed figures. In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So the drift reads too near nominal, by 14 m to 76 m, the side that flatters a range or a safety area. The mean apogee reads 0.07% to 0.13% high, the safe side for a waiver
-warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.83 at 1.8 s
+warning: flight, issue #2137: HPR Sim's pitch damping slows the rocket's swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a swing after a gust or the rail dies out slower than it would, the side that doesn't flatter its steadiness. No committed comparison scores those sets yet, and how far the path and drift move isn't sized. This flight reaches Mach 0.83 at 1.8 s
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.83 at 1.8 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -431,15 +431,15 @@ landing               0.7 m (2 ft) from the pad at 247.48 s, at 4.6 m/s (15 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
-flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
-times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
-angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
-range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
-misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
-a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
-day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
-is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On a separate set, 12
+public logged flights, it read low on 7, the lowest by 29.2%. The apogee's ranges are from this
+flight flown many times more with the mass without motors, the drag, the motors' impulse and burn
+time and the rail's angles scattered, as for a rocket known only by its design file. On those 60
+flights such a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a 50%
+range; in most misses the logged apogee fell below its range. This flight was flown in the standard
+atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
+--weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
+altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 

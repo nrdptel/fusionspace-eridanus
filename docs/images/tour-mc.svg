@@ -172,9 +172,9 @@
 <text x="52" y="2759" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #2137: HPR Sim&apos;s pitch damping slows the rocket&apos;s</text>
 <text x="52" y="2775" xml:space="preserve" fill="#0B0F1C">    swing about its path. It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the</text>
 <text x="52" y="2791" xml:space="preserve" fill="#0B0F1C">    wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05. So a</text>
-<text x="52" y="2807" xml:space="preserve" fill="#0B0F1C">    swing after a gust or the rail dies out slower than it would, the side that doesn&apos;t flatter. No</text>
-<text x="52" y="2823" xml:space="preserve" fill="#0B0F1C">    committed comparison scores those sets yet, and how far the path and drift move isn&apos;t sized.</text>
-<text x="52" y="2839" xml:space="preserve" fill="#0B0F1C">    This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="2807" xml:space="preserve" fill="#0B0F1C">    swing after a gust or the rail dies out slower than it would, the side that doesn&apos;t flatter its</text>
+<text x="52" y="2823" xml:space="preserve" fill="#0B0F1C">    steadiness. No committed comparison scores those sets yet, and how far the path and drift move</text>
+<text x="52" y="2839" xml:space="preserve" fill="#0B0F1C">    isn&apos;t sized. This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="2855" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1521: the rotational equations take the launch frame</text>
 <text x="52" y="2871" xml:space="preserve" fill="#0B0F1C">    as inertial, so the Earth&apos;s rate turns the flight only through the Coriolis force on its center</text>
 <text x="52" y="2887" xml:space="preserve" fill="#0B0F1C">    of gravity. Where the air barely turns the rocket, its attitude relative to the ground may</text>
@@ -191,11 +191,11 @@
 <text x="52" y="3079" xml:space="preserve" fill="#0B0F1C">inputs&apos; scatter alone, not from the model&apos;s error. Against 60 logged flights of fliers&apos; own designs,</text>
 <text x="52" y="3095" xml:space="preserve" fill="#0B0F1C">the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in its day&apos;s air from</text>
 <text x="52" y="3111" xml:space="preserve" fill="#0B0F1C">ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee</text>
-<text x="52" y="3127" xml:space="preserve" fill="#0B0F1C">was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged flights it read low on</text>
-<text x="52" y="3143" xml:space="preserve" fill="#0B0F1C">7, the lowest by 29.2%. This run&apos;s flights were flown in the standard atmosphere. On a day warmer</text>
-<text x="52" y="3159" xml:space="preserve" fill="#0B0F1C">than it at the site, the rocket can climb higher than this apogee; --weather flies the day&apos;s air.</text>
-<text x="52" y="3175" xml:space="preserve" fill="#0B0F1C">Plan a waiver or a field&apos;s ceiling with room above this apogee; the altimeter&apos;s reading is the one</text>
-<text x="52" y="3191" xml:space="preserve" fill="#0B0F1C">to log, and the range safety officer decides.</text>
+<text x="52" y="3127" xml:space="preserve" fill="#0B0F1C">was within 10% on 31 and read low on 15, by at most 20%. On a separate set, 12 public logged</text>
+<text x="52" y="3143" xml:space="preserve" fill="#0B0F1C">flights, it read low on 7, the lowest by 29.2%. This run&apos;s flights were flown in the standard</text>
+<text x="52" y="3159" xml:space="preserve" fill="#0B0F1C">atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;</text>
+<text x="52" y="3175" xml:space="preserve" fill="#0B0F1C">--weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the</text>
+<text x="52" y="3191" xml:space="preserve" fill="#0B0F1C">altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
 <text x="52" y="3207" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="179.3" x2="40" y2="179.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="179.3" r="9" fill="#0B0F1C"/><text x="18" y="183.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="515.3" x2="40" y2="515.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="515.3" r="9" fill="#0B0F1C"/><text x="18" y="519.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>

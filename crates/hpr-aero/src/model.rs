@@ -111,7 +111,8 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 /// theory flies it whole: the first switch along the body that stopped the run
 /// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the four named switches has
 /// its issue. On the tests' rockets with full-size fins, a span of 1.11 calibers, each moves the
-/// center of pressure aft or leaves it, which overstates the margin. With fins of half that size
+/// center of pressure aft or leaves it, which overstates the margin (the flare's in
+/// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`). With fins of half that size
 /// or less the long lip's moves it either way, and without fins the other two turn forward at
 /// an angle of attack of 0° (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
 ///
@@ -1794,9 +1795,12 @@ impl AeroModel {
                         component: body.id.clone(),
                     }
                 }
-                // A part that widens aft is a flare the run didn't take (#2127). Not `>=`, so a
-                // NaN area reads as another rule.
-                Some((_, body)) if body.geometry.aft_area_m2 > body.geometry.fore_area_m2 => {
+                // A part that widens aft is a flare the run didn't take (#2127), once the run
+                // has marched: with nothing marched the part is the body's first, a transition
+                // used as a nose, and no flare. Not `>=`, so a NaN area reads as another rule.
+                Some((_, body))
+                    if marched > 0 && body.geometry.aft_area_m2 > body.geometry.fore_area_m2 =>
+                {
                     SupersonicFallback::Flare {
                         component: body.id.clone(),
                     }
@@ -6343,6 +6347,46 @@ mod tests {
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
     /// M1.8e17 flies through the method.
+    /// **A widening transition used as the nose is no flare.** With nothing marched, the first
+    /// sloped part is the body's first: a transition from a 4 mm tip to the body, ahead of a tube
+    /// and fins, leaves the method for another reason, not [`SupersonicFallback::Flare`], so
+    /// #2127's warning doesn't name the nose. The same transition behind a nose stays a flare.
+    #[test]
+    fn a_transition_leading_the_body_is_no_flare() {
+        let fore_r = 0.027;
+        let mut tail = component("tail", body_part(0.7, fore_r, fore_r), None);
+        tail.children = vec![component(
+            "fins",
+            fin_set(
+                4,
+                FinPlanform::Trapezoidal {
+                    root_chord_m: 0.12,
+                    tip_chord_m: 0.05,
+                    span_m: 0.06,
+                    sweep_m: 0.07,
+                },
+            ),
+            Some(Position::Bottom { aft_offset_m: 0.0 }),
+        )];
+        let lead = component("lead", body_part(0.25, 0.004, fore_r), None);
+        let leading = one_stage(vec![lead, tail], ReferenceDiameter::Maximum {});
+        let fallback = model(&leading).supersonic_fallback();
+        assert!(
+            !matches!(fallback, Some(SupersonicFallback::Flare { .. })),
+            "{fallback:?}"
+        );
+        let flared = flared_rocket(10.0);
+        let mut drawn = flared.clone();
+        let Part::Transition(transition) = &mut drawn.stages[0].components[2].part else {
+            panic!("the flared rocket's third part is its flare")
+        };
+        transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
+        assert!(matches!(
+            model(&drawn).supersonic_fallback(),
+            Some(SupersonicFallback::Flare { .. })
+        ));
+    }
+
     fn flared_rocket(flare_deg: f64) -> hpr_design::Rocket {
         let (fore_r, flare_l) = (0.027, 0.3);
         let aft_r = fore_r + flare_l * flare_deg.to_radians().tan();

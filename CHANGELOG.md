@@ -106,10 +106,12 @@ information 2026; neither the European Commission nor ECMWF is responsible for a
 
 **Errors that can flatter a number.** These are the 153 issues that [the flattering-side
 sort](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md)
+and [its update](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort-since.md)
 found can, or may, make a number look safer than it is on some flight: a margin or a speed off the
 rail too high, an apogee, a top speed or a drift too low, or an interval narrower than it claims. 54
-err on that side, 41 err either way by the flight, and for 58 the sign isn't known. The sort read
-the issues open on December 8, 2026, and its update on December 20 the 149 opened since. Each prints
+err on that side, 41 err either way by the flight, and for 58 the sign isn't known. The first sort
+covered the issues open on December 8, 2026. The update covered the 149 opened from then to
+December 20. Each prints
 a warning naming it where a flight, a log, a fit or a comparison meets its condition. Near a limit,
 leave room on the side the error leans: a margin to spare above the minimum, an apogee estimate
 below the waiver's ceiling with room above it, a recovery area wider than the drift printed. Three
@@ -124,9 +126,9 @@ correction.
 | issue | the number it bears on | which way it errs |
 |---|---|---|
 | [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction drag, apogee, top speed | drag reads high, apogee low |
-| [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67) | nose pressure drag, apogee, top speed | drag reads high Mach 0.8 to 1.5 |
+| [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67) | nose pressure drag, apogee, top speed | drag reads high Mach 0.7 to 1.5 (#1828) |
 | [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70) | fin drag, apogee, top speed | drag reads high past Mach 1 |
-| [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | boattail wave drag, apogee, top speed | drag reads high past Mach 1 |
+| [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | boattail wave drag, apogee, top speed | drag reads high from Mach 0.8 (#1827) and past Mach 1 |
 | [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) | stability margin | margin reads high |
 | [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179) | booster drift and apogee | booster apogee low, landing too close |
 | [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) | stability margin | margin reads high |
@@ -220,7 +222,7 @@ correction.
 | [#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870) | center of gravity, stability margin (part wedged in a nose or transition) | margin high where room widens aft, low where it narrows |
 | [#1984](https://github.com/nrdptel/fusionspace-eridanus/issues/1984) | fin-body junction drag and step drag where the warnings miss | junction drag low on fins thicker than about 7% of chord; a step's drag high where unwarned |
 | [#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059) | apogee predicted from the boost cut | 12% low to 14% high |
-| [#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114) | rail-exit speed | an example prints a guideless rail-exit speed, high, with no warning; a guide with no copies reads it low |
+| [#2114](https://github.com/nrdptel/fusionspace-eridanus/issues/2114) | rail-exit speed | a guideless design's rail-exit speed reads high, and #1201's warning names this issue; a guide with no copies reads it low, the safe side |
 | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | drift and landing spread (`hpr mc`), apogee | drift too near nominal; apogee high |
 | [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136) | pitch damping near Mach 1 (Basic Finner) | high against DREV, low against DRDC |
 

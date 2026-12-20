@@ -314,7 +314,7 @@ number = 67
 title = "Transonic cone and ogive drag reads 2 to 3 times the measured and handbook value"
 sort = "flattering"
 bears_on = "nose pressure drag, apogee, top speed"
-side = "drag reads high Mach 0.8 to 1.5"
+side = "drag reads high Mach 0.7 to 1.5 (#1828)"
 evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +48% at 1.1 vs Stoney's NASA TR R-100 cone; ogive 2-3x MIL-HDBK-762 and TN D-3516 values; no low side shown."
 warned = true
 warned_by = "issues.rs KnownIssue::TransonicNoseDrag (hpr sim, compare, fit, Python)"
@@ -355,7 +355,7 @@ number = 72
 title = "Steep boattails in a thick boundary layer: supersonic wave drag reads 26% to 54%"
 sort = "flattering"
 bears_on = "boattail wave drag, apogee, top speed"
-side = "drag reads high past Mach 1"
+side = "drag reads high from Mach 0.8 (#1827) and past Mach 1"
 evidence = "Steep boattails read +26.4% to +54.1% vs Cubbage RM L57B21 (16 deg) and +13.5% to +50.8% on the Arcas Robin's 15 deg; gentle ones sit within -6.3% to +17.4%."
 warned = true
 warned_by = "issues.rs KnownIssue::SteepBoattailDrag (hpr sim, compare, fit, Python)"
@@ -2840,7 +2840,7 @@ bears_on = "descent drift and time, fill speed, opening load (library Inflation:
 side = "drift short; descent and fill speed high"
 evidence = "FillConstant canopy deployed near rest falls almost drag-free: at 1 m/s, 216 m lost before full vs 12 m, top speed 29.3 vs 11.7 m/s, load 116 vs 110 N; a descent too short reads drift short (flattering), speeds high."
 warned = true
-warned_by = "crates/hpr-sim/src/recovery.rs InflationIssue::FillTimeFromLineStretch (Inflation::issues, for library callers of FillConstant; nothing hpr sim, a .ork or Python flies meets it)"
+warned_by = "issues.rs KnownIssue::FillTimeFromLineStretch (#1811; the Rust library's flights, as nothing hpr sim, a .ork or Python flies opens on the law), a device opened on Knacke's fill constant; and crates/hpr-sim/src/recovery.rs InflationIssue::FillTimeFromLineStretch from the law's issues()"
 since = true
 
 [[issue]]
@@ -2863,7 +2863,7 @@ bears_on = "a motor delay's firing time and deployment speed, and the optimum de
 side = "charge fires late in the simulation: speed low where it fires near or before apogee, high well after; optimum delay short"
 evidence = "MotorDelay times the delay from the curve's last sample; NFPA 1125 7.8.4 and CAR start at the 5%-of-peak fall, a median 0.067 s (up to 3.65 s, L400) earlier; the optimum delay reads short and fires before apogee."
 warned = true
-warned_by = "issues.rs KnownIssue::DelayFromCurveEnd (#1813; hpr sim, compare, fit, Python), a charge fired on a motor's delay, quoting that motor's own gap"
+warned_by = "issues.rs KnownIssue::DelayFromCurveEnd (#1813; hpr sim, compare, fit, Python), a charge fired on a motor's delay, quoting that motor's own gap; and crates/hpr-cli/src/sim_text.rs, hpr sim's delay line (text), on every coast it prints"
 since = true
 
 [[issue]]
@@ -3574,7 +3574,7 @@ number = 2114
 title = "Follow-ups from the rail-exit speed's warnings (#2113)"
 sort = "mixed"
 bears_on = "rail-exit speed"
-side = "an example prints a guideless rail-exit speed, high, with no warning; a guide with no copies reads it low"
+side = "a guideless design's rail-exit speed reads high, and #1201's warning names this issue; a guide with no copies reads it low, the safe side"
 evidence = "Guides::of counts a rail button with no copies, a phantom guide shortening the travel so rail-exit speed reads low, the issue's safe side; a fin tab's rounding could draw #1494 as a cautious false alarm; rest: wording."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::NoRailGuides (#1201; hpr sim, compare, fit, Python, and the library's examples) names it, on every guideless design's rail-exit speed"
