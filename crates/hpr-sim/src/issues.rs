@@ -117,6 +117,30 @@
 //! | [#595][i595] | a profile with no humidity is flown dry, denser than a humid day's air, so the apogee reads low | air from a profile whose levels give no humidity ([`hpr_atmos::Atmosphere::table_without_humidity`]), as ERA5's do |
 //! | [#890][i890] | a wind table holds its lowest level's wind below it and runs in straight lines between its levels, where the real wind near the ground curves; no power or log law joins it | a wind from a table ([`hpr_atmos::Wind::table_heights_msl_m`]) that isn't calm |
 //!
+//! Nine more came from the issues sorted after the flattering-side record. Each holds whatever
+//! the drag but #2127, #2139 and #2140, which are HPR Sim's normal force's, and the message says
+//! which way its number errs:
+//!
+//! | issue | the error | the condition |
+//! |---|---|---|
+//! | [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137) | the pitch damping reads low against finned test bodies; past Mach 1 its warning names [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136), where the measured sets disagree | past [`PITCH_DAMPING_LOW_MACH`] ([`pitch_damping_issue_warnings`]) |
+//! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
+//! | [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135) | guide play and launcher motion are left out, so a tilted rail's turn reads low | a flight that leaves a tilted rail ([`launch_issue_warnings`]) |
+//! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
+//! | [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) | a motor's delay is timed from its curve's last point, not NFPA 1125's 5%-of-peak burn end | a charge fired on a motor's delay ([`delay_clock_issue_warnings`]) |
+//! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
+//! | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | a flare the method doesn't take puts the whole body on slender-body theory, the margin high | that switch, past [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]) |
+//! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on measured cone-cylinders, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
+//! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle past its join ([`supersonic_body_issue_warnings`]) |
+//!
+//! Three messages name another issue on their own's condition: #1033's
+//! [#2138](https://github.com/nrdptel/fusionspace-eridanus/issues/2138), the roll model's spin
+//! and damping against a lattice; #1348's
+//! [#2080](https://github.com/nrdptel/fusionspace-eridanus/issues/2080), the tip-cone rule's
+//! share of the damping's excess; and #1424's
+//! [#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078), a covering mass with a
+//! motor aboard that no probe has measured.
+//!
 //! Each Mach edge is exclusive, as the envelope's are ([`crate::envelope`]): a flight whose top
 //! Mach number is exactly at an edge raises nothing, and a NaN top Mach number raises every
 //! warning whose shape the design has, so a broken number can't hide one.
@@ -1265,15 +1289,17 @@ impl KnownIssue {
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
+    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139 and
+    /// #2140, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213, #219, #1424 and
     /// #1432, whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
     /// for #1264, whose models are a streamer's drag and a motor's thrust, for #2073, a motor's
     /// thrust, for #1201 and #1494, the rail-exit speed, for #666 and #673, a dropped part's
-    /// flight and a pushed piece's path, and for #670, #1236 and #1538, the flight's path after a
-    /// split, a late ignition and the rail; the drag
+    /// flight and a pushed piece's path, for #670, #1236, #1538 and #2124, the flight's path after a
+    /// split, a late ignition and the rail, for #2134 and #2135, the launch's, for #2137, the pitch
+    /// damping, and for #1813, a charge on a motor's delay; the drag
     /// for the rest, the descent's
-    /// (#741, #756, #1165) and the opening shock's (#1038) among them.
+    /// (#741, #756, #1165, #2133) and the opening shock's (#1038) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
     #[must_use]
@@ -1353,7 +1379,8 @@ impl KnownIssue {
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290) or its center of gravity
+    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139, #2140) or its
+    /// center of gravity
     /// (#1777) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
     pub fn is_stability(self) -> bool {
@@ -1364,8 +1391,9 @@ impl KnownIssue {
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
-    /// #741, #756, #1038, #1165, #1264 and #2073, which are the descent's and the motor's,
-    /// #1201 and #1494, which are the rail's, #670, #1236 and #1538, which are the path's,
+    /// #741, #756, #1038, #1165, #2133, #1264, #1813 and #2073, which are the descent's and the
+    /// motor's, #1201 and #1494, which are the rail's, #670, #1236, #1538 and #2124, which are the
+    /// path's, #2134 and #2135, which are the launch's,
     /// #595 and #890, which are the weather's, #1033, the roll damping below Mach 1.5, which any
     /// flight is for a time, #1521, the Earth's rate,
     /// and #8, #213, #219, #1424 and #1432, which are the wind's and the rocket's at any speed.
@@ -1450,15 +1478,19 @@ pub struct IssueWarning {
     /// for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's, and for a design with no
     /// guides (#1201, [`KnownIssue::NoRailGuides`]), for an unstable sustainer (#670) and an
-    /// angle off the rail (#1538), for the weather's (#595, #890), and for the Earth's rate
-    /// (#1521). For the roll damping (#1033, #1348) it holds the canted fin sets. For a late ignition (#1236) it holds the mounts of the motors
-    /// lit after the apogee. For a stage's inertia (#1424, #1432) it
+    /// angle off the rail (#1538), for the weather's (#595, #890), for the Earth's rate
+    /// (#1521), the pitch damping (#2137), the launch's (#2134, #2135) and a drogue beside a main
+    /// (#2133). For the roll damping (#1033, #1348) it holds the canted fin sets. For a late
+    /// ignition (#1236, #2124) it holds the mounts of the motors lit late, and for a charge on a
+    /// motor's delay (#1813) the mounts of the motors whose delay fired one. For a flare the method
+    /// doesn't take (#2127) it holds the flare, and for the march's center of pressure and a tip
+    /// near its sonic angle (#2139, #2140) the nose. For a stage's inertia (#1424, #1432) it
     /// holds the ids of the stages whose overrides meet the condition, and for #1494 the parts
     /// that reach past the aft end: a part inside the body, a nose cone or transition by its aft
     /// shoulder, a fin set by its tab.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106, #219,
-    /// #670, #1236, #1264, #1494, #1538, #2073), and whether a motor burned, for #913; `None` for the rest, and in a
+    /// #670, #1236, #1264, #1494, #1538, #1813, #2073), and whether a motor burned, for #913; `None` for the rest, and in a
     /// record saved before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
@@ -3747,7 +3779,8 @@ pub fn late_ignition_issue_warnings(
         let crate::flight::EventKind::Ignition(index) = event.kind else {
             continue;
         };
-        let falling = !(event.sample.vertical_speed_m_s >= 0.0);
+        let speed = event.sample.vertical_speed_m_s;
+        let falling = speed.is_nan() || speed < 0.0;
         let no_apogee_yet = apogee_s.is_none_or(|apogee_s| apogee_s > event.sample.time_s);
         if falling
             && no_apogee_yet
@@ -4463,7 +4496,7 @@ pub fn launch_issue_warnings(
     if !left_rail {
         return Vec::new();
     }
-    let tilted = !(rail.elevation_rad >= std::f64::consts::FRAC_PI_2);
+    let tilted = rail.elevation_rad.is_nan() || rail.elevation_rad < std::f64::consts::FRAC_PI_2;
     [
         (true, KnownIssue::BuiltCenterOfGravityOffAxis),
         (tilted, KnownIssue::RailPlayLeftOut),

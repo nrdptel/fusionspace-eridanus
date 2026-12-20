@@ -2419,24 +2419,28 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
     assert_eq!(
         numbers(&launch.fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019
+            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&launch.clone().drag_model(HprsOwn).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
+        [
+            1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
+        ]
     );
     let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
     assert_eq!(
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
+        [
+            1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
+        ]
     );
     // The rocket as built, one fin set: its #858 and #69, #18, #913, #741, #756, #1264, #172,
     // #1201 and #1019.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1521, 1019
+            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
 }

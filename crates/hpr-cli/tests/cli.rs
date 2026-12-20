@@ -9807,11 +9807,14 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // center of pressure, #172, which every flight with a margin raises
     // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
     // Mach 0.8, and #680, its conical interstage, a flare the supersonic method marches, past the
-    // body's join; then two of the flight's path, whose signs depend on the case (ADR-201): #219,
-    // its rail buttons putting its center of gravity off the axis, then #1777, its interstage's
-    // fore shoulder through the sustainer's aft centering ring, and #106, past the body's
-    // supersonic join's start; then #1521, the Earth's rate, which every flight where the Earth
-    // turns raises; last, #1019, the top Mach number's, which every flight raises.
+    // body's join, and #2139, the march's center of pressure past Mach 1.4, naming the nose; then
+    // two of the flight's path, whose signs depend on the case (ADR-201): #219, its rail buttons
+    // putting its center of gravity off the axis, then #1777, its interstage's fore shoulder
+    // through the sustainer's aft centering ring, #2134, a built rocket's center of gravity off
+    // its axis, which every flight off the rail raises, and #106, past the body's supersonic
+    // join's start; then #2137, the pitch damping past Mach 0.4, and #1521, the Earth's rate,
+    // which every flight where the Earth turns raises; last, #1019, the top Mach number's, which
+    // every flight raises.
     let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
     let issues = document["issues"].as_array().unwrap();
@@ -9823,7 +9826,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         numbers,
         [
             67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
-            219, 1777, 106, 1521, 1019
+            2139, 219, 1777, 2134, 106, 2137, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -9847,21 +9850,25 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "stability",
             "stability",
             "stability",
+            "stability",
             "flight",
             "stability",
+            "flight",
+            "flight",
             "flight",
             "flight",
             "flight"
         ]
     );
-    for empty in [7, 9, 10, 13, 14, 15, 17, 20, 21] {
+    for empty in [7, 9, 10, 13, 14, 15, 18, 20, 22, 23, 24] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
     assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[18]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[17]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[19]["parts"], serde_json::json!(["interstage"]));
     assert_eq!(issues[12]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[19]["parts"],
+        issues[21]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
     assert_eq!(issues[6]["parts"], serde_json::json!(["nose"]));
@@ -9922,7 +9929,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .collect();
     assert_eq!(
         numbers,
-        [68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1521, 1019]
+        [
+            68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
+        ]
     );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
     let drag: Vec<&str> = out
@@ -13602,7 +13611,7 @@ fn compare_carries_the_warnings_its_flight_meets() {
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
     assert_eq!(
         numbers(&compared),
-        [858, 69, 18, 913, 1264, 172, 1521, 1019]
+        [858, 69, 18, 913, 1264, 172, 2134, 1521, 1019]
     );
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
@@ -14337,7 +14346,12 @@ fn fit_fits_a_public_flight() {
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1538, 1521, 1019]);
+    assert_eq!(
+        met,
+        [
+            73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+        ]
+    );
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
     assert!(
         out.contains(

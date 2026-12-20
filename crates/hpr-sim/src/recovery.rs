@@ -2488,7 +2488,7 @@ mod tests {
         };
         assert_eq!(warning.issue, KnownIssue::DelayFromCurveEnd);
         assert_eq!(warning.number(), 1813);
-        assert_eq!(warning.parts, [placed.mount.clone()]);
+        assert_eq!(warning.parts, std::slice::from_ref(&placed.mount));
         assert_eq!(warning.detail, Some(IssueDetail::DelayClock { gap_s }));
         let message = warning.message();
         for words in [
