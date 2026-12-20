@@ -540,7 +540,7 @@ impl ReadingsIssue {
             Self::ScaleShare => {
                 "issue #1829: the top acceleration's bound takes the accelerometer's scale \
                  error as a tenth of the reading, the ADXL375's ±10% sensitivity, but that 10% is \
-                 a share of the truth: a part 10% low errs by 0.111 of its reading, so the term \
+                 a share of the truth. A part 10% low errs by 0.111 of its reading, so the term \
                  covers a part up to 9.1% low. By the issue's hand estimate, a quiet part 10% \
                  low under a true 50 g top reads 441.3 m/s², and the reading plus its bound \
                  comes to about 488.6 m/s², 0.35% under the truth, the flattering side for a load; \
