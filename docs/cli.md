@@ -505,8 +505,9 @@ Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stabili
 
 OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay` line:
 `apogee 5.91 s after burnout, with the charges held; the motor's delay is 5 s; its charge fires
-0.91 s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing at 25.1 m/s
-(82 ft/s) to falling at 5.7 m/s (19 ft/s)`.
+0.91 s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's tolerance for
+certification firings (flown delays leave it, most often early, #1830): climbing at 25.2 m/s
+(83 ft/s) to falling at 5.8 m/s (19 ft/s)`.
 
 In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #595, #670, #890, #913, #1019, #1198, #1290, #1513, #1521 or #1538; for #1236 the mounts of the motors lit late, for #1033 and #1348 the canted fin sets) and its `message`. The JSON's `summary` holds what the warnings after a split, a late ignition and the rail read ([when they warn](VALIDATION.md#the-late-split-and-off-rail-warnings)), which the readout doesn't print: `late_ignitions` and `max_height_after_late_ignition_m` (the top of a climb after a late ignition, which #1236's message gives), `min_sustainer_static_margin_cal` and `max_sustainer_moment_slope_per_rad` (#670), and `max_angle_of_attack_off_rail_rad` (#1538, in radians).
 
