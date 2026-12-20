@@ -61,9 +61,9 @@ withholds one instead of guessing.
   bound ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)). A top clipped at
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
-  out](#what-it-leaves-out)). Twenty known issues of these readings print a warning on a log that
-  meets them, three of them on the accelerometer's top acceleration and burnout (#787, #789 and
-  #1070) and five on the synthetic logs the bounds and intervals were judged on
+  out](#what-it-leaves-out)). Twenty-two known issues of these readings print a warning on a log
+  that meets them, five of them on the accelerometer's top acceleration and burnout (#787, #789,
+  #1070, #1829 and #1936) and five on the synthetic logs the bounds and intervals were judged on
   ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
   temperature isn't in the apogee, and a log where it moved far or fast gets a note
   ([The altimeter's own temperature](#the-altimeters-own-temperature)).
@@ -2054,9 +2054,9 @@ truth beside the logs, that doesn't say how each rocket came down.
 
 ### Warnings that name an issue
 
-Twelve known issues bear on the readings off the height track, three on the accelerometer's top
+Twelve known issues bear on the readings off the height track, five on the accelerometer's top
 acceleration and burnout, and five on the synthetic logs the bounds and intervals were judged on.
-A log that meets one gets a warning naming it. They give twenty-one warnings, because #774 gives
+A log that meets one gets a warning naming it. They give twenty-three warnings, because #774 gives
 two: the top speed's and the apogee time's. A warning withdraws nothing. It says which reading to trust less, and which way
 it may lean where the issue's evidence gives a side. A lean no issue records still goes unsaid.
 
@@ -2091,16 +2091,19 @@ interval. The library gives them as `Readings::issues`, and Python as
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
 | [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families an interval was judged on samples up to ten times as dense as a real file's | A log that may be a Blue Raven's (below): every interval and lower end off its barometric track. An Eggtimer's: those from the apogee down | Those intervals and lower ends |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
+| [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829) | The top acceleration's bound takes the part's scale error as a tenth of the reading, the ADXL375's ±10% sensitivity. That 10% is a share of the truth, so a part 10% low errs by 0.111 of its reading, and the term covers a part up to 9.1% low. By the issue's hand estimate, a quiet part 10% low under a true 50 g top reads 441.3 m/s² (1,448 ft/s²), and the reading plus its bound comes to about 488.6 m/s² (1,603 ft/s²), 0.35% under the truth: the flattering side for a load. The bound's other terms have covered it so far, and no flight has shown such a miss | Every top acceleration | The top acceleration |
+| [#1936](https://github.com/nrdptel/fusionspace-eridanus/issues/1936) | With liftoff withheld, the accelerometer is searched from the log's first sample, and a trace that passes 2 g in one span alone before apogee has that span taken as the burn. On a log that starts in the coast it can be a charge's or a canopy's shock, read as the top and the burn's end. Which way they lean isn't known | Liftoff withheld and one span past 2 g (below) | The top acceleration and burnout, with their intervals and lower ends |
 
 A warning bears on its own reading and on the readings built from it. The mean descent rate's
 bound carries the apogee's bounds and the pad's error. A canopy's leg that starts at the apogee
 is measured from the apogee's own sample. A height above the pad stands on the pad.
 
-Twelve of the twenty-one warnings print on every reading of their kind, because no log can show
-the condition is absent. A record doesn't say whether a transient stood in its top, how fast its
-canopy filled, how its port reads, whether its first samples are good, how its logger's
-accelerometer leans, how its noise differs from the synthetic loggers', or whether its readings
-would pass a truth taken apart from the log. The other nine have a condition the log does show:
+Thirteen of the twenty-three warnings print on every reading of their kind, because no log can
+show the condition is absent. A record doesn't say whether a transient stood in its top, how fast
+its canopy filled, how its port reads, whether its first samples are good, how its logger's
+accelerometer leans or how far off its scale is, how its noise differs from the synthetic
+loggers', or whether its readings would pass a truth taken apart from the log. The other ten
+have a condition the log does show:
 
 - **The record's own heights** ([#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701)). A log read from its pressure channel is turned into
   heights here and gets no warning. A record can't say whether its altitude is the logger's own
@@ -2141,6 +2144,12 @@ would pass a truth taken apart from the log. The other nine have a condition the
   A trace whose acceleration rises past 2 g once gets none, nor one whose other pulse the spike
   filter takes out, as it does a charge's 30 ms shock. The count is the accelerometer's `spans`
   in the library, and `method.accelerometer.spans` in `hpr analyze --json`.
+- **One span past 2 g with liftoff withheld**
+  ([#1936](https://github.com/nrdptel/fusionspace-eridanus/issues/1936)). A log that starts in
+  the climb or the coast has no liftoff read, and the accelerometer is searched from its first
+  sample. Where the trace then holds one span past 2 g, that span is taken as the burn, as it is
+  on any log, but on a log that starts in the coast it can be a shock. A log whose liftoff is read
+  gets none, nor one with more than one span, which warns of #789 instead.
 
 Bad first samples ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)) warn on every apogee, whatever the sample rate. The issue
 lists its cases at 5 samples a second and slower. A test here pins the same misreading at 10

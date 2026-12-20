@@ -3,7 +3,7 @@
 //! ([ADR-414][adr-414], [ADR-417][adr-417], [ADR-418][adr-418]).
 //!
 //! **What it is for.** A reading is a claim. Twelve open issues bear on the height track's,
-//! three on the accelerometer's top acceleration and burnout, and five on the synthetic logs the
+//! five on the accelerometer's top acceleration and burnout, and five on the synthetic logs the
 //! bounds and intervals were judged on. A flyer reading an apogee, a top
 //! speed or a burnout should see which of them this log meets, by number, beside the number
 //! itself: [`Readings::issues`] gives them, and `hpr analyze`, `hpr compare`, `hpr fit` and
@@ -106,6 +106,8 @@ with_all! {
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
 /// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | on a log that may be a Blue Raven's ([`Readings::log_format`], [`LogFormat::may_be_blue_raven`]), every interval off its barometric track; on an Eggtimer's, the intervals from the apogee down |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
+/// | #1829 | the top acceleration's scale term, a tenth of the reading, covers a part reading up to 9.1% low, not 10% | every top acceleration |
+/// | #1936 | where liftoff is withheld, the one span past 2 g before apogee is taken as the burn, and on a log that starts in the coast it can be a shock | the top acceleration and burnout, with their intervals and lower ends, on a log with liftoff withheld and one [`Accelerometer::spans`](super::Accelerometer::spans) |
 ///
 /// A condition a log can't show warns wherever it may hold, as the day's-air warnings do
 /// ([`super::KnownAirIssue`]): no log shows that its top held no charge's transient, so #761
@@ -178,6 +180,26 @@ pub enum ReadingsIssue {
     /// [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301): the barometer's
     /// gain in the bounds is a reading of one datasheet's band.
     GainBand,
+    /// [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829): the top
+    /// acceleration's bound takes the part's scale error as [`ACCEL_SCALE_SHARE`] of the
+    /// reading, the ADXL375's ±10% sensitivity, but that ±10% is a share of the truth: a part 10%
+    /// low reads `0.9 f` and errs by `0.1/0.9 = 0.111` of its reading, so the term covers a part
+    /// up to 9.1% low (`0.10/1.10`). Reading low is the flattering side for a load, and the
+    /// readings page offers the top plus its bound for one. The issue's hand estimate: a quiet
+    /// part 10% low under a true 50 g top, 490.3 m/s², reads 441.3 m/s², and the reading plus
+    /// its bound comes to about 488.6 m/s², 0.35% under the truth. The other terms have covered
+    /// it so far: no flight has shown such a miss.
+    ///
+    /// [`ACCEL_SCALE_SHARE`]: super::ACCEL_SCALE_SHARE
+    ScaleShare,
+    /// [#1936](https://github.com/nrdptel/fusionspace-eridanus/issues/1936), its third point:
+    /// with liftoff withheld, as on a log that starts in the climb or the coast, the
+    /// accelerometer's search starts at the log's first sample, and where its trace passes 2 g
+    /// in one span alone before apogee, that span is taken as the burn whether it holds 0.5 s or
+    /// not. On a log that starts in the coast it can be a charge's or a canopy's shock, read as
+    /// the top and the burn's end; [`Self::BurnOrShock`] (#789) doesn't warn, as it needs two
+    /// spans. Which way the top and burnout lean isn't known, and no such log has been counted.
+    CoastStart,
 }
 }
 
@@ -208,6 +230,8 @@ impl ReadingsIssue {
             Self::PortOrLag => 1281,
             Self::SyntheticRates => 1299,
             Self::GainBand => 1301,
+            Self::ScaleShare => 1829,
+            Self::CoastStart => 1936,
         }
     }
 
@@ -263,8 +287,9 @@ impl ReadingsIssue {
                 Part::DescentRate,
             ],
             Self::CanopyFilling => &[Part::MainOpening],
+            Self::ScaleShare => &[Part::TopAcceleration],
             Self::AveragedNoise => &[Part::Burnout, Part::BurnoutInterval],
-            Self::BurnOrShock => &[
+            Self::BurnOrShock | Self::CoastStart => &[
                 Part::TopAcceleration,
                 Part::TopAccelerationInterval,
                 Part::TopAccelerationLowerEnd,
@@ -512,6 +537,22 @@ impl ReadingsIssue {
                  hotter sensor the sheet's band is wider than the bounds take, so the heights', \
                  the top speed's and the descent rates' bounds may be too narrow"
             }
+            Self::ScaleShare => {
+                "issue #1829: the top acceleration's bound takes the accelerometer's scale \
+                 error as a tenth of the reading, the ADXL375's ±10% sensitivity, but that 10% is \
+                 a share of the truth: a part 10% low errs by 0.111 of its reading, so the term \
+                 covers a part up to 9.1% low. By the issue's hand estimate, a quiet part 10% \
+                 low under a true 50 g top reads 441.3 m/s², and the reading plus its bound \
+                 comes to about 488.6 m/s², 0.35% under the truth, the flattering side for a load; \
+                 the other terms have covered it so far, and no flight has shown such a miss"
+            }
+            Self::CoastStart => {
+                "issue #1936: liftoff is withheld, as on a log that starts in the climb or the \
+                 coast, and the accelerometer's cleaned trace passes 2 g before apogee in one \
+                 span alone, which the readings take as the burn; on a log that starts in the \
+                 coast that span can be a charge's or a canopy's shock, read as the top \
+                 acceleration and the burn's end, and which way they lean isn't known"
+            }
         }
     }
 }
@@ -622,6 +663,15 @@ impl Readings {
                 .accelerometer
                 .as_ref()
                 .is_some_and(|accelerometer| accelerometer.spans != 1),
+            // One span with liftoff withheld; 0, a record written before the count was, can't
+            // say there was more than one, so it warns here as it does of #789.
+            ReadingsIssue::CoastStart => {
+                self.liftoff.value().is_none()
+                    && self
+                        .accelerometer
+                        .as_ref()
+                        .is_some_and(|accelerometer| accelerometer.spans <= 1)
+            }
             // A main read with no opening is the whole descent's leg, from the apogee's sample.
             ReadingsIssue::ChargeTransient => {
                 part != Part::MainRate
@@ -659,7 +709,8 @@ impl Readings {
             | ReadingsIssue::TimesByLogger
             | ReadingsIssue::AccelerationByLogger
             | ReadingsIssue::PortOrLag
-            | ReadingsIssue::GainBand => true,
+            | ReadingsIssue::GainBand
+            | ReadingsIssue::ScaleShare => true,
         }
     }
 
@@ -818,9 +869,10 @@ mod tests {
 
     use ReadingsIssue::{
         AccelerationByLogger, ApogeeTimeByLogger, ApogeeTimeNoise, AveragedNoise,
-        BarometerNoiseShape, BurnOrShock, CanopyFilling, ChargeTransient, FirstSamples, GainBand,
-        NoIndependentTruth, OwnHeightColumn, PadNoise, PortCoefficient, PortOrLag, ShorterPad,
-        SlowDrogue, SyntheticNoise, SyntheticRates, TimesByLogger, TopSpeedNearTheCut,
+        BarometerNoiseShape, BurnOrShock, CanopyFilling, ChargeTransient, CoastStart, FirstSamples,
+        GainBand, NoIndependentTruth, OwnHeightColumn, PadNoise, PortCoefficient, PortOrLag,
+        ScaleShare, ShorterPad, SlowDrogue, SyntheticNoise, SyntheticRates, TimesByLogger,
+        TopSpeedNearTheCut,
     };
 
     /// A whole flight under two canopies off a 5 s pad, longer than any synthetic log's least,
@@ -887,6 +939,8 @@ mod tests {
             SlowDrogue,
             ShorterPad,
             SyntheticRates,
+            ScaleShare,
+            CoastStart,
         ] {
             assert!(read.parts_meeting(issue).is_empty(), "{issue:?}");
         }
@@ -1222,7 +1276,7 @@ mod tests {
             FlightTimeInterval, Landing, LandingInterval, Liftoff, LiftoffInterval, MainOpening,
             MainRate, TopAcceleration, TopAccelerationInterval, TopAccelerationLowerEnd, TopSpeed,
         };
-        let on: [(ReadingsIssue, &[Part]); 21] = [
+        let on: [(ReadingsIssue, &[Part]); 23] = [
             (
                 OwnHeightColumn,
                 &[
@@ -1413,6 +1467,18 @@ mod tests {
                     MainRate,
                 ],
             ),
+            (ScaleShare, &[TopAcceleration]),
+            (
+                CoastStart,
+                &[
+                    TopAcceleration,
+                    TopAccelerationInterval,
+                    TopAccelerationLowerEnd,
+                    Burnout,
+                    BurnoutInterval,
+                    BurnoutLowerEnd,
+                ],
+            ),
         ];
         assert_eq!(on.map(|(issue, _)| issue), *ReadingsIssue::ALL);
         for (issue, parts) in on {
@@ -1507,7 +1573,7 @@ mod tests {
             numbers,
             [
                 701, 725, 761, 773, 774, 774, 779, 787, 789, 805, 872, 876, 958, 1052, 1056, 1062,
-                1070, 1103, 1281, 1299, 1301
+                1070, 1103, 1281, 1299, 1301, 1829, 1936
             ]
         );
         for issue in ReadingsIssue::ALL {
