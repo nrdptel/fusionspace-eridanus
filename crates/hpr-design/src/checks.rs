@@ -227,8 +227,9 @@ pub enum Finding {
     /// An internal part other than a packed part fits inside a nose cone or transition where the
     /// profile is widest along the part, to [`fit_tolerance_m`], but reaches into the wall where
     /// the profile narrows, past that tolerance: as drawn it can't slide that far in (warning,
-    /// #313). It flies where it is drawn, so its mass sits a little nearer the narrow end than it
-    /// could.
+    /// #313). It flies where it is drawn, so its mass sits nearer the narrow end than it could: on
+    /// the design page's worked example, a tube in a conical nose drawn 90 mm forward of the
+    /// nearest place it fits.
     InternalPartWedgedInParent {
         /// Component id.
         component: String,
@@ -240,6 +241,15 @@ pub enum Finding {
         room_m: f64,
         /// The room where the profile is widest along the part, m.
         widest_room_m: f64,
+        /// Whether the parent has more room aft of the part than its least along it, as a nose
+        /// cone does: the part can sit only farther aft than drawn, so its center of gravity
+        /// flies forward of where it can be and the stability margin may read high, the side that
+        /// flatters ([issue #1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870);
+        /// a 0.3 kg bay drawn so in a 2 kg rocket 66 mm across reads about 0.2 calibers high).
+        /// In a transition that narrows aft it can sit only farther forward, and the margin reads
+        /// low instead. Read as `false` from a finding saved before it was kept.
+        #[serde(default)]
+        room_widens_aft: bool,
     },
     /// A packed part (a mass component, parachute, streamer or shock cord) reaches past the room
     /// in its parent, its center inside the room (warning). Its width is how it is packed, which
@@ -639,16 +649,27 @@ impl Finding {
                 reach_m,
                 room_m,
                 widest_room_m,
+                room_widens_aft,
             } => {
                 let (reach, room) = mm_pair(*reach_m, *room_m);
                 let (_, widest) = mm_pair(*reach_m, *widest_room_m);
-                format!(
+                let mut text = format!(
                     "{} reaches {reach} from the axis of {}, which narrows to {room} of room \
                      along it ({widest} where widest). It can't slide in that far as drawn, and \
                      flies where it is drawn",
                     name(component),
                     name(parent)
-                )
+                );
+                if *room_widens_aft {
+                    text.push_str(
+                        ". The room widens aft of it, so it can sit only farther aft. The center \
+                         of gravity flies forward of where it can be, and the stability margin \
+                         may read high (issue #1870, \
+                         https://github.com/nrdptel/fusionspace-eridanus/issues/1870; #367 sizes \
+                         how far such a mass moves)",
+                    );
+                }
+                text
             }
             Self::PackedPartWiderThanParent {
                 component,
@@ -1526,15 +1547,15 @@ fn attached_findings(
             .packing()
             .map(|packing| reach_m - packing.radius_m <= least_m + LENGTH_TOLERANCE_M);
         let rigid = packed_center_inside.is_none();
+        // Room anywhere aft of the part, to the container's end, that is more than the least
+        // along it: the part could fit only farther aft (#367, #1870). A NaN room counts.
+        // A part that runs past the container's aft end is measured at that end.
+        let end = container.aft_station_m();
+        let room_widens_aft = room_m(container, aft.min(end), end).is_none_or(|aft_room| {
+            let most_m = aft_room.most_m;
+            most_m.is_nan() || least_m.is_nan() || most_m > least_m + LENGTH_TOLERANCE_M
+        });
         findings.push(if packed_center_inside == Some(true) {
-            // Room anywhere aft of the part, to the container's end, that is more than the least
-            // along it: the part could fit only farther aft (#367). A NaN room counts.
-            // A part that runs past the container's aft end is measured at that end.
-            let end = container.aft_station_m();
-            let room_widens_aft = room_m(container, aft.min(end), end).is_none_or(|aft_room| {
-                let most_m = aft_room.most_m;
-                most_m.is_nan() || least_m.is_nan() || most_m > least_m + LENGTH_TOLERANCE_M
-            });
             Finding::PackedPartWiderThanParent {
                 component: component.id.clone(),
                 parent: container.id.clone(),
@@ -1558,6 +1579,7 @@ fn attached_findings(
                 reach_m,
                 room_m: least_m,
                 widest_room_m: most_m,
+                room_widens_aft,
             }
         } else if let Some((reach_m, room_m)) = cap {
             Finding::RingAgainstParentEnd {
@@ -2118,6 +2140,7 @@ mod tests {
                 reach_m: 0.0245,
                 room_m: 0.0115,
                 widest_room_m: 0.025,
+                room_widens_aft: true,
             },
             Finding::MotorIntoBlock {
                 configuration: id("cfg"),
@@ -3237,6 +3260,77 @@ mod tests {
         let _ = check_layout(&layout);
     }
 
+    /// #1870: a rigid part wedged in a transition (#313) could sit only where the transition is
+    /// wider. Where that is aft (widening aft, as a nose cone does) its drawn center of gravity is
+    /// forward of where it can be, the flattering side, and the warning says the margin may read
+    /// high and names #1870; where it is forward (narrowing aft) it is the safe side, and the
+    /// warning doesn't. The nose cone's case is pinned in `a_part_in_a_nose_cone_needs_room_where_it_sits`.
+    #[test]
+    fn a_wedged_part_names_1870_only_where_the_room_widens_aft_of_it() {
+        let wedged = |fore_radius_m: f64, aft_radius_m: f64| {
+            let transition = Part::Transition(crate::Transition {
+                shape: crate::NoseShape::Conical {},
+                clipped: false,
+                length_m: 0.2,
+                fore_radius_m,
+                aft_radius_m,
+                wall: crate::Wall::Shell { thickness_m: 0.002 },
+                fore_shoulder: None,
+                aft_shoulder: None,
+                material: crate::Material::bulk("PLA", 1240.0),
+            });
+            let mut middle = body("transition", transition);
+            // A 100 mm tube of 22.8 mm radius at the wide end: 23 mm of room there, 18 mm at its
+            // other end.
+            let position = if fore_radius_m < aft_radius_m {
+                bottom(0.0)
+            } else {
+                top(0.0)
+            };
+            middle.children = vec![attached("bay", inner_tube(0.1, 0.0228, 0.001), position)];
+            let design = rocket(vec![stage(
+                "sustainer",
+                vec![
+                    body("nose", crate::testing::nose(0.2, fore_radius_m)),
+                    middle,
+                    body("airframe", tube(0.6, aft_radius_m, 0.0015)),
+                ],
+            )]);
+            let findings: Vec<Finding> = check(&design)
+                .unwrap()
+                .into_iter()
+                .filter(|f| matches!(f, Finding::InternalPartWedgedInParent { .. }))
+                .collect();
+            assert_eq!(findings.len(), 1, "{findings:?}");
+            let Finding::InternalPartWedgedInParent {
+                room_widens_aft, ..
+            } = &findings[0]
+            else {
+                unreachable!("filtered to the wedged finding")
+            };
+            (
+                *room_widens_aft,
+                findings[0].describe(&|id: &str| id.to_owned()),
+            )
+        };
+        let clause = "The room widens aft of it, so it can sit only farther aft. The center of \
+                      gravity flies forward of where it can be, and the stability margin may read \
+                      high (issue #1870";
+        let (widens, text) = wedged(0.015, 0.025);
+        assert!(widens, "{text}");
+        assert!(text.contains(clause), "{text}");
+        let (narrows, text) = wedged(0.025, 0.015);
+        assert!(!narrows, "{text}");
+        assert!(
+            text.contains("It can't slide in that far as drawn"),
+            "{text}"
+        );
+        assert!(
+            !text.contains("#1870") && !text.contains("margin"),
+            "{text}"
+        );
+    }
+
     /// #367: a packed mass too wide for a transition's room where it is drawn could sit only
     /// where the transition is wider. Where that is aft (a shoulder, widening aft) its drawn
     /// center of gravity is forward of where it can be, the flattering side, and the warning
@@ -3386,15 +3480,24 @@ mod tests {
                     reach_m,
                     room_m,
                     widest_room_m,
+                    room_widens_aft,
                 },
             ] => {
                 assert_eq!((component.as_str(), parent.as_str()), ("part", "nose"));
                 assert_eq!(*reach_m, 0.0245);
                 assert!((room_m - room(0.1)).abs() < 1e-15, "{room_m}");
                 assert!((widest_room_m - room(0.2)).abs() < 1e-15, "{widest_room_m}");
+                assert!(*room_widens_aft);
             }
             other => panic!("{other:?}"),
         }
+        // The cone widens aft of it, so it can sit only farther aft: the margin may read high,
+        // and the warning names #1870 (and #367, which sizes how far).
+        let text = wedged[0].describe(&|id: &str| id.to_owned());
+        assert!(
+            text.contains("the stability margin may read high (issue #1870"),
+            "{text}"
+        );
         // Past fit tolerance even at the base: an error, on the widest room.
         let wide = findings(inner_tube(0.1, 0.0265, 0.001), bottom(0.0));
         assert!(

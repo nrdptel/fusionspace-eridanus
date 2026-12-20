@@ -1088,7 +1088,14 @@ moves the center of gravity forward and raises the stability margin.
   narrows. Past the tolerance of the least room, that's `internal_part_wedged_in_parent`, a
   warning. It can't slide that far in as drawn, and the simulator flies it where it is drawn. The
   usual case is a coupler (a short inner tube that joins two sections) drawn reaching into a nose
-  cone from its base.
+  cone from its base. Where the room widens aft of the part, as in a nose cone, it can sit only
+  farther aft, so the center of gravity flies forward of where it can be and the stability margin
+  may read high: the warning says so and names
+  [issue #1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870). In the worked
+  example below, the tube's forward end can come no nearer the tip than 190 mm (7.5 in), 90 mm
+  (3.5 in) aft of where it is drawn. As a 0.3 kg bay in a 2 kg rocket 66 mm (2.6 in) across, that
+  reads the margin about 0.2 calibers high. In a transition that narrows aft the part can sit only
+  farther forward, and the margin reads low instead.
 - **Packed parts** are measured against the least room, with the
   [packed-part rule](#a-packed-part-wider-than-its-bore). It's a warning while the part's center is
   in that room, and an error once it is out. A mass on the axis at a cone's tip warns, since the
