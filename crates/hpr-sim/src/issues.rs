@@ -644,6 +644,45 @@ pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 /// as every Mach edge here.
 pub const MARCHED_CP_MACH: f64 = 1.4;
 
+/// How near its sonic angle a pointed tip's cone meets #2140 ([`KnownIssue::ConeTableNearSonic`]),
+/// rad: 2.5°, the span short of the sonic angle the near-sonic note's ten rows hold, over which
+/// measured slopes read 0.74 to 0.92 of the cone tables' theory
+/// (`docs/research/steep-cone-near-sonic.md`).
+pub const NEAR_SONIC_CONE_RAD: f64 = 2.5 * std::f64::consts::PI / 180.0;
+
+/// The highest free-stream Mach number [`sonic_surface_mach`] looks to: past it a cone whose
+/// surface flow is still subsonic counts as never turning sonic, as no flight in the envelope's
+/// Mach 0 to 3.5 reaches it.
+const SONIC_SEARCH_TOP_MACH: f64 = 10.0;
+
+/// The free-stream Mach number from which a cone of half-angle `half_angle_rad` has supersonic
+/// surface flow, its sonic angle: below it the shock detaches or the surface flow is subsonic
+/// ([`hpr_aero::shock_expansion::cone_flow`], whose error counts as subsonic), found by bisection
+/// to 1e-6 in Mach. Infinite where the surface flow is subsonic even at [`SONIC_SEARCH_TOP_MACH`];
+/// NaN for a NaN angle.
+fn sonic_surface_mach(half_angle_rad: f64) -> f64 {
+    if half_angle_rad.is_nan() {
+        return f64::NAN;
+    }
+    let supersonic = |mach: f64| {
+        hpr_aero::shock_expansion::cone_flow(mach, half_angle_rad)
+            .is_ok_and(|flow| flow.surface_mach >= 1.0)
+    };
+    if !supersonic(SONIC_SEARCH_TOP_MACH) {
+        return f64::INFINITY;
+    }
+    let (mut below, mut above) = (1.0_f64, SONIC_SEARCH_TOP_MACH);
+    while above - below > 1e-6 {
+        let middle = 0.5 * (below + above);
+        if supersonic(middle) {
+            above = middle;
+        } else {
+            below = middle;
+        }
+    }
+    above
+}
+
 /// The Mach number past which a flight with canted fins meets #1348
 /// ([`KnownIssue::SupersonicRollDamping`]): the lowest of the Basic Finner's measured roll
 /// damping that the roll fixture scores, NOL's Mach 1.53 tunnel points, rounded down to where
@@ -917,6 +956,14 @@ pub enum KnownIssue {
     /// (`docs/research/steep-tip-body-measured.md`). A center of pressure aft of the true one reads
     /// the margin high ([`supersonic_body_issue_warnings`], past [`MARCHED_CP_MACH`]).
     MarchedCenterOfPressure,
+    /// [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140): faster than sound the
+    /// method takes a pointed nose tip's normal force from its cone tables, which run right up to
+    /// the sonic angle, where the cone's surface flow turns sonic. Measured cones within 2.5° of
+    /// it read 0.74 to 0.92 of the theory, so the tables overstate the tip's normal-force slope by
+    /// 9% to 35% (`docs/research/steep-cone-near-sonic.md`). That moves the nose's center of
+    /// pressure, the tip's own unscored, so which way the margin errs isn't known
+    /// ([`supersonic_body_issue_warnings`], [`NEAR_SONIC_CONE_RAD`]).
+    ConeTableNearSonic,
     /// [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672): a normal-force table of
     /// the flight's own, as read from a RASAero II export. One real export has been flown, to
     /// Mach 0.75; past the table's last angle of attack, and at 0° faster than Mach 1.3, HPR Sim
@@ -1183,6 +1230,7 @@ impl KnownIssue {
             Self::TubeFinNormalForce => 679,
             Self::FinBodyCarryover => 1020,
             Self::SupersonicFlare => 680,
+            Self::ConeTableNearSonic => 2140,
             Self::MarchedCenterOfPressure => 2139,
             Self::SupersonicBoattailOrBluntTip => 681,
             Self::ImportedNormalForceTable => 672,
@@ -1232,6 +1280,7 @@ impl KnownIssue {
     pub fn kind(self) -> IssueKind {
         match self {
             Self::RadiusStepFallback
+            | Self::ConeTableNearSonic
             | Self::MarchedCenterOfPressure
             | Self::FlareFallback
             | Self::LongLipFallback
@@ -2570,6 +2619,14 @@ impl IssueWarning {
                  the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
                  power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach \
                  3. So the margin may read high or low"
+                .to_owned(),
+            // The sizes: `docs/research/steep-cone-near-sonic.md`'s summary.
+            KnownIssue::ConeTableNearSonic => "faster than sound, HPR Sim takes the pointed nose \
+                 tip's normal force from its cone tables, which run right up to the sonic angle, \
+                 where the cone's surface flow turns sonic. This flight passes Mach numbers where \
+                 the tip is within 2.5° of it. There measured cones read 0.74 to 0.92 of the \
+                 theory, so the tip's normal-force slope reads 9% to 35% high. That moves the \
+                 nose's center of pressure, and which way the margin errs isn't known"
                 .to_owned(),
             // The sizes: the issue's, from `docs/research/steep-tip-body-measured.md`.
             KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
@@ -4095,6 +4152,13 @@ pub fn body_station_issue_warnings(
 /// A vehicle also past [`MARCHED_CP_MACH`] meets [#2139][i2139], naming its nose: re-implementations
 /// of the march put measured cone-cylinders' center of pressure aft, so the margin may read high.
 ///
+/// A vehicle with a pointed tip ([`hpr_aero::AeroModel::pointed_tip_half_angle_rad`]) meets
+/// [#2140][i2140], naming its nose, where its speeds past its join's start reach the Mach numbers
+/// at which the tip's half-angle lies within [`NEAR_SONIC_CONE_RAD`] short of its sonic angle:
+/// past the Mach number at which the tip's surface flow turns sonic, or the join's start if
+/// later, and that edge below the one at which a cone [`NEAR_SONIC_CONE_RAD`] steeper turns sonic.
+/// A NaN half-angle meets it.
+///
 /// Two flares meet neither #680 nor #681 though slender-body theory flies them past Mach 1.2. One
 /// the method doesn't march (not conical, or followed by a part that carries lift) takes the whole
 /// body off the method; losing it reads the margin high on the flared test rocket, and
@@ -4103,6 +4167,7 @@ pub fn body_station_issue_warnings(
 ///
 /// [i2127]: https://github.com/nrdptel/fusionspace-eridanus/issues/2127
 /// [i2139]: https://github.com/nrdptel/fusionspace-eridanus/issues/2139
+/// [i2140]: https://github.com/nrdptel/fusionspace-eridanus/issues/2140
 /// [i680]: https://github.com/nrdptel/fusionspace-eridanus/issues/680
 /// [i681]: https://github.com/nrdptel/fusionspace-eridanus/issues/681
 /// [i672]: https://github.com/nrdptel/fusionspace-eridanus/issues/672
@@ -4118,6 +4183,7 @@ pub fn supersonic_body_issue_warnings(
     let mut flares: Vec<String> = Vec::new();
     let mut tails: Vec<String> = Vec::new();
     let mut noses: Vec<String> = Vec::new();
+    let mut near_sonic: Vec<String> = Vec::new();
     let name = |parts: &mut Vec<String>, id: &str| {
         if !parts.iter().any(|part| part == id) {
             parts.push(id.to_owned());
@@ -4151,6 +4217,15 @@ pub fn supersonic_body_issue_warnings(
         {
             name(&mut noses, &nose.id);
         }
+        if let Some(tip_rad) = aero.pointed_tip_half_angle_rad()
+            && let Some(nose) = marched.first()
+        {
+            let from = largest(sonic_surface_mach(tip_rad), body.join_start_mach);
+            let until = sonic_surface_mach(tip_rad + NEAR_SONIC_CONE_RAD);
+            if tip_rad.is_nan() || (past(top_mach, from) && from < until) {
+                name(&mut near_sonic, &nose.id);
+            }
+        }
         if aero.has_blunt_tip()
             && let Some(nose) = marched.first()
         {
@@ -4171,6 +4246,7 @@ pub fn supersonic_body_issue_warnings(
         (KnownIssue::SupersonicFlare, flares),
         (KnownIssue::SupersonicBoattailOrBluntTip, tails),
         (KnownIssue::MarchedCenterOfPressure, noses),
+        (KnownIssue::ConeTableNearSonic, near_sonic),
     ]
     .into_iter()
     .filter(|(_, parts)| !parts.is_empty())
@@ -7878,12 +7954,14 @@ mod tests {
     }
 
     /// The flare's and the boattail's or blunt tip's warnings among `warnings` (#680, #681), each
-    /// with its parts: #2139, which every vehicle the method marches past Mach 1.4 meets, has its
-    /// own test (`the_march_warns_of_2139_past_mach_1_4_naming_the_nose`).
+    /// with its parts: #2139, which every vehicle the method marches past Mach 1.4 meets, and
+    /// #2140, a pointed tip near its sonic angle, have their own tests
+    /// (`the_march_warns_of_2139_past_mach_1_4_naming_the_nose`,
+    /// `a_tip_near_its_sonic_angle_warns_of_2140`).
     fn body_numbers(warnings: &[IssueWarning]) -> Vec<(u32, Vec<String>)> {
         numbers_and_parts(warnings)
             .into_iter()
-            .filter(|(number, _)| *number != 2139)
+            .filter(|(number, _)| !matches!(number, 2139 | 2140))
             .collect()
     }
 
@@ -7892,6 +7970,89 @@ mod tests {
             &[(aero, at(mach))],
             at(mach),
         ))
+    }
+
+    #[test]
+    fn a_tip_near_its_sonic_angle_warns_of_2140() {
+        // The sonic angle as the near-sonic note gives it: a 30° cone turns sonic at Mach 1.67 and
+        // a 32° one by Mach 1.76 (`docs/research/steep-cone-near-sonic.md` §5).
+        let thirty = sonic_surface_mach(30.0_f64.to_radians());
+        assert!((1.64..1.70).contains(&thirty), "{thirty}");
+        let thirty_two = sonic_surface_mach(32.0_f64.to_radians());
+        assert!((1.72..1.79).contains(&thirty_two), "{thirty_two}");
+        assert!(sonic_surface_mach(f64::NAN).is_nan());
+        assert_eq!(sonic_surface_mach(80.0_f64.to_radians()), f64::INFINITY);
+        // #2140 on both sides: a conical nose of 25° meets it past the Mach number its tip turns
+        // sonic at, when that is below the one a 27.5° cone does, and the join started; a slender
+        // 7° cone, whose window lies below every join's start, never does; nor does a blunt tip.
+        let conical = |half_angle_deg: f64| {
+            let mut rocket = buttonless();
+            let Part::BodyTube(tube) = &rocket.stages[0].components[1].part else {
+                unreachable!("the synthetic design's second part is its airframe")
+            };
+            let radius_m = tube.outer_radius_m;
+            let Part::NoseCone(cone) = &mut rocket.stages[0].components[0].part else {
+                unreachable!("the synthetic design starts with its nose")
+            };
+            cone.shape = NoseShape::Conical {};
+            cone.base_radius_m = radius_m;
+            cone.length_m = radius_m / half_angle_deg.to_radians().tan();
+            AeroModel::new(&rocket.layout().unwrap_or_else(|error| panic!("{error}")))
+                .unwrap_or_else(|error| panic!("{error}"))
+        };
+        let near = |aero: &AeroModel, mach: f64| -> Vec<Vec<String>> {
+            supersonic_body_issue_warnings(&[(aero, at(mach))], at(mach))
+                .into_iter()
+                .filter(|warning| warning.issue == KnownIssue::ConeTableNearSonic)
+                .map(|warning| warning.parts)
+                .collect()
+        };
+        let steep = conical(25.0);
+        let tip = steep.pointed_tip_half_angle_rad().unwrap();
+        assert!(
+            (tip.to_degrees() - 25.0).abs() < 1e-6,
+            "{}",
+            tip.to_degrees()
+        );
+        let start = steep.supersonic_body().unwrap().join_start_mach;
+        let from = largest(sonic_surface_mach(tip), start);
+        let until = sonic_surface_mach(tip + NEAR_SONIC_CONE_RAD);
+        assert!(from < until, "{from} {until}");
+        assert!(near(&steep, from).is_empty());
+        let nose = vec![vec!["nose".to_owned()]];
+        for mach in [above(from), until, 3.0, f64::NAN] {
+            assert_eq!(near(&steep, mach), nose, "{mach}");
+        }
+        let slender = conical(7.0);
+        let start = slender.supersonic_body().unwrap().join_start_mach;
+        assert!(
+            sonic_surface_mach(7.0_f64.to_radians() + NEAR_SONIC_CONE_RAD) <= start,
+            "{start}"
+        );
+        for mach in [1.5, 2.5, 3.5] {
+            assert!(near(&slender, mach).is_empty(), "{mach}");
+        }
+        let blunt = nosed_aero(NoseShape::Elliptical {}, None);
+        assert_eq!(blunt.pointed_tip_half_angle_rad(), None);
+        assert!(near(&blunt, 3.0).is_empty());
+        let [warning] = &supersonic_body_issue_warnings(&[(&steep, at(3.0))], at(3.0))
+            .into_iter()
+            .filter(|warning| warning.issue == KnownIssue::ConeTableNearSonic)
+            .collect::<Vec<_>>()[..]
+        else {
+            panic!("one warning");
+        };
+        assert_eq!(warning.issue.kind(), IssueKind::Stability);
+        let message = warning.message();
+        for words in [
+            "issue #2140: faster than sound, HPR Sim takes the pointed nose tip's normal force",
+            "within 2.5° of it",
+            "0.74 to 0.92 of the theory",
+            "reads 9% to 35% high",
+            "which way the margin errs isn't known",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
     }
 
     #[test]
@@ -9298,7 +9459,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 68] = [
+    const EVERY_ISSUE: [KnownIssue; 69] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9368,6 +9529,7 @@ mod tests {
         KnownIssue::LitWithoutApogee,
         KnownIssue::FlareFallback,
         KnownIssue::MarchedCenterOfPressure,
+        KnownIssue::ConeTableNearSonic,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9443,6 +9605,7 @@ mod tests {
             KnownIssue::LitWithoutApogee => 66,
             KnownIssue::FlareFallback => 67,
             KnownIssue::MarchedCenterOfPressure => 68,
+            KnownIssue::ConeTableNearSonic => 69,
         }
     }
 

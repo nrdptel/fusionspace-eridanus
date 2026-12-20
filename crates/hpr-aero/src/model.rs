@@ -2292,6 +2292,16 @@ impl AeroModel {
         })
     }
 
+    /// The half-angle of the body's pointed nose tip, rad, whose cone the shock-expansion method
+    /// reads from its cone tables to start its march ([`ShockExpansionBody::vertex_angle_rad`]).
+    /// `None` for a blunt or vertical tip, which flies a Newtonian cap instead, and for a body the
+    /// method can't lay out at all. It doesn't build the method's table.
+    pub fn pointed_tip_half_angle_rad(&self) -> Option<f64> {
+        let run = self.supersonic_run.as_ref()?;
+        let body = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).ok()?;
+        (!body.has_blunt_tip()).then(|| body.vertex_angle_rad())
+    }
+
     /// Why the shock-expansion method doesn't fly this body faster than sound, or `None` when it
     /// does ([`Self::supersonic_body`] is `Some`). Like that, the first call may build the table.
     /// A body with no run at all, such as one read back from JSON, gives `Other`.
