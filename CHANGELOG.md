@@ -6,6 +6,275 @@ the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the lib
 patch release (0.1.1) carries only a fix for a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
+## 0.2.0 (being prepared)
+
+**The second release: the flight log analyzer beside the simulator, and a warning wherever a
+flight meets one of the 117 issues the flattering-side sort found can make a number look safer
+than it is.** Every number it prints
+is an estimate from a model or a reading of a log, never a go/no-go verdict: a motor's printed data
+and your range safety officer decide. Until this release is out, the latest one is 0.1.0, below.
+
+### What it holds
+
+- **The command line, `hpr`,** as an archive for six systems: Linux on x86-64, Linux on 64-bit
+  ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Linux on 64-bit
+  ARM, Intel Macs and Windows on ARM are new. It also comes from crates.io as `fusionspace-hpr-cli`.
+  Homebrew installs it on a Mac or on Linux, Scoop on Windows, and `cargo binstall` downloads the
+  archive rather than compiling. The Linux archives need the GNU C library (glibc) 2.17 or later.
+  The Windows `hpr.exe` carries its C runtime, so it no longer needs Microsoft's Visual C++
+  Redistributable.
+- **The Python package, `fusionspace-hpr`,** which imports as `fusionspace.hpr`: one wheel per
+  system for CPython 3.10 and later (CPython 3.11 and later on Windows on ARM), and the source
+  package ([Python](https://hpr.fusionspace.co/python.html)).
+- **The library: 13 crates on crates.io,** `fusionspace-hpr`, the front door (`use hpr::…` in
+  code), and the `fusionspace-hpr-*` crates under it
+  ([the API reference](https://hpr.fusionspace.co/api.html)). Its API changed from 0.1.0's, as a
+  minor version before 1.0 may.
+- **The license files,** as in 0.1.0: each archive and wheel carries the two licenses, MIT and
+  Apache-2.0, the notices of outside sources and the license texts of every crate compiled in
+  ([How a release is built](https://hpr.fusionspace.co/releasing.html)).
+
+[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
+system's files and says how to install each.
+
+### What works
+
+Everything 0.1.0 did, below, and what follows. [Start here](https://hpr.fusionspace.co/start-here.html#what-works-today)
+has each part with its pages.
+
+- **The analyzer.** `hpr analyze` reads a flight log on its own, with no design file: by a
+  format's own reader, or another logger's table by a column mapping and binary records by a
+  record layout. From any logger's barometric altitude or pressure it takes the liftoff, apogee,
+  top speed and landing, each within a bound held on synthetic flights, or withholds one with
+  the reason. Two logs of one flight read side by side on one timeline, never averaged, and
+  a ghost file carries them on one clock, as JSON, CZML or glTF ([A tour of the analyzer](https://hpr.fusionspace.co/analyzer-tour.html),
+  [Compared with other log tools](https://hpr.fusionspace.co/analyzer-compared.html)).
+- **A log beside its simulation.** `hpr compare` sets a log against the flight simulated for it,
+  with that flight's warnings, and draws both. `hpr fit` fits the drag, impulse, wind and mass the
+  log points to, most with a 90% interval
+  ([Comparing a flight](https://hpr.fusionspace.co/comparing-a-flight.html),
+  [Fitting a flight](https://hpr.fusionspace.co/fitting-a-flight.html)).
+- **The apogee's ranges.** `hpr sim` prints the apogee's 50% and 90% ranges under the apogee, each
+  with how many of 60 logged flights such a range held, and draws them on its plot.
+- **The motors.** ThrustCurve.org's 1,004 solid motors are bundled, as of October 28, 2026, where
+  0.1.0 had 32. The 924 with a curve file fly offline, and `hpr motors update` fetches newer ones.
+- **The warnings.** Each of the 117 issues in *Known gaps* below prints a warning naming it
+  on a flight, log, fit or comparison that meets its condition. Two closed issues warn too: the
+  flight margin may read high from Mach 0.6
+  ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
+  ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
+- **Tip-off,** the rocket pitching as it leaves the rail, is flown by default for a design with
+  two or more rail guides at different stations.
+- **From Python:** `FlightLog` and `log.fit`, `MonteCarlo.spread`, the `tip_off=` argument,
+  `Motor.warnings` and `Flight.notes`; `Rocket.from_file` runs the design checks and raises their
+  warnings as `UserWarning`s.
+- **Two product guides,** each with a tour and a comparison with other tools:
+  [the simulator's](https://hpr.fusionspace.co/the-simulator.html) and
+  [the analyzer's](https://hpr.fusionspace.co/the-analyzer.html).
+
+### How far to trust it
+
+[Accuracy](https://hpr.fusionspace.co/accuracy.html) has every comparison, gaps included.
+In brief:
+
+- **Against 60 logged flights of fliers' own designs, flown in their day's air, HPR Sim's apogees
+  are +8.0% above the logs on average (12.1% without signs), and OpenRocket's +6.7% (11.3%).**
+  Neither meets the 5% target. HPR Sim's apogee was within 10% on 31 of them and read low on 15,
+  by at most 20%. On the 23 held out from later choices of model, HPR Sim misses by 16.3% without
+  signs
+  ([private collection](https://hpr.fusionspace.co/accuracy.html#real-flights-of-the-private-collection)).
+- **Against 12 public real flights, the mean absolute apogee error is 8.8%,** within 5% on 3 of
+  the 12. One by one they miss by −29.16% to +10.39%, and 7 of the 12 read low
+  ([real flights](https://hpr.fusionspace.co/accuracy.html#real-flights)).
+- **The apogee's ranges.** On those 60 flights a 90% range held the logged apogee on 50, and a 50%
+  range on 18, too few for a 50% range; in most misses the logged apogee fell below its range.
+- **Given the same drag, whole flights match RocketPy's:** 142 of 142 gated metrics pass on 9
+  flights ([against RocketPy](https://hpr.fusionspace.co/accuracy.html#whole-flights-against-rocketpy)).
+- **The analyzer's and the fit's 90% intervals were tested on synthetic flights only;** no real
+  flight has checked them ([Fitting a flight](https://hpr.fusionspace.co/fitting-a-flight.html)).
+
+The 60 flights' weather is ERA5, a reanalysis of past weather, generated using Copernicus Climate
+Change Service information 2026, and contains modified Copernicus Climate Change Service
+information 2026; neither the European Commission nor ECMWF is responsible for any use made of it.
+
+### Known gaps
+
+**Errors that can flatter a number.** These are the 117 issues that
+[the flattering-side sort](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md)
+found can make a number look safer than it is on some flight: a margin or a speed off the rail too
+high, an apogee, a top speed or a drift too low, or an interval narrower than it claims. 37 err on
+that side, 33 err either way by the flight, and for 47 the sign isn't known. Each prints a warning
+naming it where a flight, a log, a fit or a comparison meets its condition. Near a limit, leave
+room on the side the error leans: a margin to spare above the minimum, an apogee estimate below the
+waiver's ceiling with room above it, a recovery area wider than the drift printed. Three of them
+have closed since the sort without removing their error, and their warnings still print:
+[#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585), which sized the bias a smooth
+finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) and
+[#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the
+day's-air correction.
+
+**The 37 that err on the flattering side:**
+
+| issue | the number it bears on | which way it errs |
+|---|---|---|
+| [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction drag, apogee, top speed | drag reads high, apogee low |
+| [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67) | nose pressure drag, apogee, top speed | drag reads high Mach 0.8 to 1.5 |
+| [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70) | fin drag, apogee, top speed | drag reads high past Mach 1 |
+| [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | boattail wave drag, apogee, top speed | drag reads high past Mach 1 |
+| [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) | stability margin | margin reads high |
+| [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179) | booster drift and apogee | booster apogee low, landing too close |
+| [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) | stability margin | margin reads high |
+| [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) | fin center of pressure, stability margin | margin reads high |
+| [#354](https://github.com/nrdptel/fusionspace-eridanus/issues/354) | separated part drift and landing | drift short (descent fast) |
+| [#367](https://github.com/nrdptel/fusionspace-eridanus/issues/367) | center of gravity, stability margin | margin reads high |
+| [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585) | apogee (skin friction at default finish) | drag reads high, apogee low for smooth finishes |
+| [#595](https://github.com/nrdptel/fusionspace-eridanus/issues/595) | apogee (ERA5 weather flights) | apogee reads low (dry air too dense) |
+| [#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635) | apogee, top speed (transonic drag) | drag reads high, apogee low |
+| [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706) | apogee and top speed (supersonic nose drag) | drag reads high, apogee low |
+| [#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709) | apogee for flights past Mach 0.8 | transonic drag reads high, apogee low |
+| [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730) | stability margin | margin reads high with in-line fin sets |
+| [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756) | drogue descent time and drift | drift and descent time read short (rate reads high) |
+| [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | log liftoff reading's bound | bound too narrow with correlated pad noise |
+| [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | log top speed and apogee-time bound | top speed fit reads low; bound narrow |
+| [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779) | main opening time bound | bound too narrow |
+| [#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787) | accelerometer burnout bound | bound too narrow for correlated noise |
+| [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864) | drag and apogee | drag high, apogee low |
+| [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | top-speed reading's bound | bound too narrow |
+| [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) | log readings' intervals | bounds too narrow on real files |
+| [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019) | max Mach | max Mach reads low |
+| [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) | smoother apogee interval | interval too narrow on hot days |
+| [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | apogee time interval | interval covers less than 90% |
+| [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | log liftoff, landing and flight-time intervals | interval covers less than 90% for some loggers |
+| [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | fit impulse and drag intervals | impulse reads high; intervals under 90% |
+| [#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262) | `hpr compare` residuals | comparison looks closer than the data support |
+| [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344) | real-flight climb RMS on the accuracy page | comparison looks closer than it is |
+| [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | speed off the rail | rail-exit speed reads high |
+| [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | fitted wind (log with a track), drift | wind reads 0.05 to 0.43 m/s slow; 90% interval misses past 12 m/s |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | smoother and fit intervals on high flights | barometer gain prior too narrow higher up |
+| [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | log speed at apogee (smoother), deployment speed | speed at apogee reads low on average |
+| [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777) | stability margin | margin reads high |
+| [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | corrected top speed interval on a humid field | top speed reads low; truth above interval more than 1 in 20 |
+
+**The 33 that err either way,** by the flight or by the case. Each warns as if it flattered:
+
+| issue | the number it bears on | which way it errs |
+|---|---|---|
+| [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68) | base drag, apogee, top speed | drag high Mach ~0.55 to 1.2; low below 0.5 and above 1.5 |
+| [#69](https://github.com/nrdptel/fusionspace-eridanus/issues/69) | fin interference drag, apogee | drag low near Mach 1 and above; high below Mach 0.8 |
+| [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73) | subsonic boattail drag, apogee | high on steep boattails; low on long ones |
+| [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) | normal force, center of pressure, stability margin | margin high on finned rockets past Mach 1.2 |
+| [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | normal force, center of pressure, stability margin | margin high with full-size fins; low with small or none |
+| [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121) | normal force, center of pressure, stability margin | margin high with full-size fins from Mach 2 |
+| [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) | supersonic pressure and base drag, apogee | nose drag high past Mach 1.3; powered base drag low |
+| [#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484) | fin skin friction drag, apogee | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
+| [#614](https://github.com/nrdptel/fusionspace-eridanus/issues/614) | apogee (subsonic fin-edge drag) | LE terms read high (apogee low); square TE reads low |
+| [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | apogee, top speed (nose wave drag) | drag high on slender noses near Mach 2 and at 1.4-1.5; low at Mach 3 |
+| [#622](https://github.com/nrdptel/fusionspace-eridanus/issues/622) | apogee, top speed (supersonic fin trailing edge) | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
+| [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633) | apogee, top speed (power-on base drag) | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
+| [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675) | flutter speed and flutter margin | reads high on coupled laminates and wood wings near Mach 1 |
+| [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | analyzer intervals judged on synthetic logs | ejection pulses too shallow (flattering); pad noise louder (safe) |
+| [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741) | descent time, drift, landing energy | drift short on long lines; descent rate low on short lines |
+| [#782](https://github.com/nrdptel/fusionspace-eridanus/issues/782) | apogee (surface roughness) | printed parts: apogee high (safe); bare paper tubes: friction high, apogee low (flattering) |
+| [#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789) | log top acceleration and burnout | short second burn missed: top reads low |
+| [#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805) | log main descent rate and its bound | rate reads high; bound misses the true rate |
+| [#858](https://github.com/nrdptel/fusionspace-eridanus/issues/858) | drag and apogee | leading-edge drag high (apogee low); trailing-edge low |
+| [#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870) | apogee | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
+| [#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913) | apogee (base drag) | drag high Mach 0.71 to 0.82, low below 0.5 |
+| [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) | stability margin (fin-body carryover) | margin low on most rockets; high where the center of pressure lies aft of a fin set's carryover, as on the Base drag hack, whose tail widens behind its fins |
+| [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038) | opening load | Instant reads low on 500 Hz Blue Raven logs |
+| [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | log top acceleration interval | reads low (truth above) on AltOS logs; over-covers on 500 Hz IMU |
+| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | log apogee reading | high first samples read apogee low at slow rates; low ones read high |
+| [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) | fit drag-scale interval | too narrow when heights fit worse than 1 m; too wide when within 1 m |
+| [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | streamer descent rate and drift | pleated: descent high, drift short; rolled: descent low |
+| [#1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263) | apogee and drift under --weather | cooler or windier air reads the apogee low, calmer air the drift short; warmer air is safe |
+| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | streamer descent rate; apogee at high sites | descent low on large streamers by paper trend; apogee low at altitude |
+| [#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513) | drag and apogee, Basic Finner | drag high at Mach 1.08; low at Mach 1.83-3.15 |
+| [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514) | drag and apogee, square fin trailing edges | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
+| [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774) | boost cut, so a log's prediction from the cut | cut early on 13 logs of a sweep, late on 27; the predicted apogee either way |
+| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | corrected apogee and its interval (day's air) | flattering where the pad temperature comes from a distant station; reads high if a logger takes the pad as sea level |
+
+**The 47 whose sign isn't known,** since no reference sizes it yet. Each warns as if it flattered:
+
+| issue | the number it bears on | which way it errs |
+|---|---|---|
+| [#8](https://github.com/nrdptel/fusionspace-eridanus/issues/8) | wind profile, drift and apogee | sign turns with the case |
+| [#64](https://github.com/nrdptel/fusionspace-eridanus/issues/64) | fin normal force, stability margin | sign against a reference not measured |
+| [#106](https://github.com/nrdptel/fusionspace-eridanus/issues/106) | pitch and yaw damping, flight path | sign turns with the case |
+| [#213](https://github.com/nrdptel/fusionspace-eridanus/issues/213) | trim and roll, flight path | sign turns with the case |
+| [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219) | drift and apogee | sign turns with the CG offset |
+| [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228) | tube-fin drag and center of pressure | drag low; CP sign not measured |
+| [#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234) | tube fins: margin | theory says margin low; unmeasured |
+| [#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618) | stability margin through Mach 1 | CP sign not given |
+| [#619](https://github.com/nrdptel/fusionspace-eridanus/issues/619) | stability margin through Mach 1 | CP forward at 1.08 and 1.29; band unmeasured |
+| [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | dropped booster's descent and drift | sign not measured |
+| [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667) | apogee, top speed (power-on base drag) | sign unsettled |
+| [#668](https://github.com/nrdptel/fusionspace-eridanus/issues/668) | flight path, drift (CG off axis) | sign not measured |
+| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | apogee of an unstable sustainer; flight off a rod or rail | sign not measured |
+| [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) | normal force and center of pressure from a RASAero II export | sign not measured |
+| [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) | ejected parts' deployment paths | sign not measured |
+| [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) | real-flight apogee error on the accuracy page | sign turns with the day and the flight: a log that is a height raises HPR Sim's compared heights on a day warmer than standard, so a high error grows and a low one shrinks; whether any log is a height is not known |
+| [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) | apogee | sign not measured |
+| [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678) | supersonic drag, apogee | sign against measurement not known |
+| [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679) | tube fins' normal force and center of pressure, so stability margin | sign not measured |
+| [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) | flared body's supersonic normal force, so stability margin | sign not measured |
+| [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) | boattail and blunt-tip supersonic normal force and CP, so stability margin | sign not measured |
+| [#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701) | log apogee reading | columns read high on public logs; pad-step sign not given |
+| [#710](https://github.com/nrdptel/fusionspace-eridanus/issues/710) | normal-force slope and center of pressure, so flight margin | sign not measured |
+| [#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717) | fit and apogee from a GNSS height track | sign not measured |
+| [#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761) | log apogee reading and its bound | sign not measured |
+| [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767) | tube-fin normal force, center and drag | sign not given |
+| [#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875) | log readings' intervals, drag fit | sign not measured |
+| [#890](https://github.com/nrdptel/fusionspace-eridanus/issues/890) | drift, apogee (wind near ground) | sign not measured |
+| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | log readings' intervals | sign not measured |
+| [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | smoother's intervals | coverage on real flights not measured |
+| [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033) | roll rate | roll damping reads high, spin low |
+| [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) | log readings' 90% intervals | coverage on real flights not measured |
+| [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073) | smoothed apogee (log analyzer) | sign not measured |
+| [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | log top speed reading | sign not measured on the low readers |
+| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | smoother interval coverage figures on synthetic sets | sign not measured |
+| [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | log readings' barometer gain bound | bound narrow outside 0 to 50 °C |
+| [#1346](https://github.com/nrdptel/fusionspace-eridanus/issues/1346) | stability margin, Mach 0.8-1.0 | fin lift rises too steeply; level not scored |
+| [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) | roll damping (roll rate) | roll damping reads high; no flattering direction listed |
+| [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) | EuRoC 2022 compared apogee errors | sign not established |
+| [#1424](https://github.com/nrdptel/fusionspace-eridanus/issues/1424) | inertia across the axis with a motor aboard | reads 1.6% low at launch, 1.1% at burnout |
+| [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432) | rocket inertia with a parallel stage's covering override | reads 0.07-4.67% low vs OpenRocket |
+| [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521) | body rates and attitude in long near-vacuum coasts | sign not given |
+| [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | normal force off the rail in a crosswind; weathercocking | sign against reality unknown |
+| [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | base drag behind a boattail below Mach 0.8, so apogee | sign not measured |
+| [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | fit's drag, impulse and wind | sign not measured; answer depends on platform's stop |
+| [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | fit's standard errors and intervals | sign not measured |
+| [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | corrected apogee, top speed and descent rate intervals (`hpr analyze --temperature`) | sign not measured on a real flight |
+
+**The fit's drag interval fails its test.** On 1,000 synthetic flights flown with a model unlike
+the fit's own, 79 true drag scales lay below `hpr fit`'s 90% interval, where a 90% interval leaves
+50, so on a real flight the fitted drag's interval may hold less than it says. `hpr fit` prints a
+caveat beside it. The two rules tried to correct it each failed a check, and the release goes
+ahead without one
+([the record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md);
+[Fitting a flight](https://hpr.fusionspace.co/fitting-a-flight.html)).
+
+**Two checks of the site's speed stay open.** On the longest pages, the check of how fast a tap on
+the menu answers gives verdicts that change with the speed of the machine running it
+([#462](https://github.com/nrdptel/fusionspace-eridanus/issues/462), [#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)). What stays open is the check's own reading on fast
+machines, left open when the release's issues were closed
+([the record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md)).
+
+**Not in this release:**
+
+- `hpr diagnose`, which would say what went wrong in a flight, and `hpr optimize`, which would
+  search a design from the command line: both refuse.
+- RockSim, RASAero and RocketPy files; C and WebAssembly interfaces; a desktop, web or mobile app.
+- Motors other than commercial solids: no hybrids, liquids or research motors.
+- Effects a flight leaves out: gusts and a motor's thrust off its axis. A turbulence model exists,
+  but no flight uses it.
+- From Python: no staged flights, no motor swapped into a design read from a file, no Monte Carlo
+  landing ellipses, no built-in winds that change with height or weather files, and no parts
+  catalog ([what is not here yet](https://hpr.fusionspace.co/python.html#what-is-not-here-yet)).
+- The validation harness isn't published: its check runs from a copy of the repository, as
+  `cargo xtask validate --check`.
+- Some of the private collection's flights aren't flown yet, each for a cause with its own issue
+  ([private collection](https://hpr.fusionspace.co/accuracy.html#real-flights-of-the-private-collection)).
+
 ## 0.1.0 (2026-10-08)
 
 **The first release: the simulator, as a Rust library, the `hpr` command line and the Python

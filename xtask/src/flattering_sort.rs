@@ -1295,3 +1295,90 @@ fn the_notes_counts_table_lists_and_audit_are_the_records() {
     let agreement = format!("**{agree} agree with the record's first sort.**");
     assert!(audit.contains(&agreement), "{NOTE}: §5 lacks {agreement:?}");
 }
+
+/// The issues the table under `heading` in `gaps` links, in its order: each row's first cell.
+fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
+    let Some((_, after)) = gaps.split_once(heading) else {
+        panic!("CHANGELOG.md: the known gaps lack `{heading}`");
+    };
+    after
+        .lines()
+        .skip_while(|line| !line.starts_with('|'))
+        .take_while(|line| line.starts_with('|'))
+        .skip(2)
+        .map(|line| {
+            let cell = line
+                .trim_start_matches('|')
+                .split(" | ")
+                .next()
+                .unwrap_or_default();
+            numbers(cell, "a changelog row")
+                .first()
+                .copied()
+                .unwrap_or_else(|| panic!("CHANGELOG.md: a row names no issue: {line}"))
+        })
+        .collect()
+}
+
+/// M10.2b6 (ADR-412 decision 1): the known gaps of the changelog's entry for release 0.2.0,
+/// list by number every issue this record sorts as flattering, mixed or of unknown sign, warned or
+/// not, each in its sort's table under a heading that counts it; and #462, #504 and the fit's drag
+/// interval (ADR-385), which the release goes ahead without.
+#[test]
+fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
+    let record = record();
+    let changelog = read("CHANGELOG.md");
+    let entry = changelog
+        .split("\n## ")
+        .find(|entry| entry.starts_with("0.2.0 ("))
+        .expect("CHANGELOG.md has release 0.2.0's entry");
+    let gaps = between(
+        entry,
+        "### Known gaps\n",
+        "**Not in this release:**",
+        "CHANGELOG.md",
+    );
+    let mut listed = 0;
+    for (sort, heading) in [
+        ("flattering", "that err on the flattering side:**"),
+        ("mixed", "that err either way,**"),
+        ("unknown", "whose sign isn't known,**"),
+    ] {
+        let rows: Vec<u32> = record
+            .issue
+            .iter()
+            .filter(|r| r.sort == sort)
+            .map(|r| r.number)
+            .collect();
+        let mut sorted = rows.clone();
+        sorted.sort_unstable();
+        let table = gaps_table(gaps, heading);
+        assert_eq!(
+            table, sorted,
+            "CHANGELOG.md: the {sort} table isn't the record's {sort} rows, in order"
+        );
+        let counted = format!("**The {} {heading}", rows.len());
+        assert!(gaps.contains(&counted), "CHANGELOG.md: no `{counted}`");
+        listed += rows.len();
+    }
+    let total = record
+        .issue
+        .iter()
+        .filter(|r| needs_warning(&r.sort))
+        .count();
+    assert_eq!(listed, total);
+    assert!(
+        gaps.contains(&format!("These are the {total} issues")),
+        "CHANGELOG.md: the known gaps don't count the {total}"
+    );
+    for issue in [462, 504] {
+        assert!(
+            gaps.contains(&format!("/issues/{issue})")),
+            "CHANGELOG.md: the known gaps don't link #{issue}"
+        );
+    }
+    assert!(
+        gaps.contains("docs/decisions/0385-") && gaps.contains("The fit's drag interval"),
+        "CHANGELOG.md: the known gaps don't give the fit's drag interval with ADR-385"
+    );
+}

@@ -12,7 +12,7 @@ never write numbers or make safety calls: every number comes from the engine.
   ([ADR-286][adr-286]) adds a step: OpenRocket's jar, run as an outside oracle, saves each exported
   design without flying it, and HPR Sim reads the saved file back. Moves: `interop.changed` (0 of
   151 configurations today), `interop.failed` (2 of 75 designs, the two HPR Sim can't read) and
-  `interop.largest` (0.000050%), all measured only to OpenRocket's open. *Done when:* the round trip saves all 151 through OpenRocket and counts the
+  `interop.largest` (0.000058%), all measured only to OpenRocket's open. *Done when:* the round trip saves all 151 through OpenRocket and counts the
   saves that fail or move an apogee by more than 0.002%, and a test holds one design through the
   save step.
 - SOON: HPR Sim's own flight time, held. User: anyone flying thousands of runs (`hpr mc`, the

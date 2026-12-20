@@ -702,7 +702,7 @@ pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
 /// Refuses a document whose JSON holds an array where `document`, written back, holds an object.
 ///
 /// serde reads a struct, or a variant of an enum tagged inside its object, from an array of its
-/// fields in order (`"provenance": ["FusionSpace HPR", "0.1.0"]`), and a struct whose fields all have
+/// fields in order (`"provenance": ["FusionSpace HPR", "0.2.0"]`), and a struct whose fields all have
 /// defaults from `[]`. The schema wants an object there, so the reader refuses it too: every
 /// object HPR Sim writes is one in the text it reads.
 ///

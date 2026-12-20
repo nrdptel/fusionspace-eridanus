@@ -539,9 +539,12 @@ mod tests {
     }
 
     /// The READMEs in `writing.md`'s order (*READMEs and docs*, #387): what it is, then a status
-    /// in a drawing word (`principles.md` §7) with the version, what works and what doesn't,
-    /// how to install it, where the details are, and last the license with the designation and
-    /// the version. Every published crate shows the project README on crates.io.
+    /// in words with the version, what works and what doesn't, how to install it, where the
+    /// details are, and last the license with the designation and the version. A README's top is
+    /// a front page (`principles.md` at the product system's `dd7552f`, *Three levels* and §7,
+    /// #1444): it says its status in words, not in a drawing word, and the project README leads
+    /// with a flight HPR Sim flew ([`readme_lead_problems`]). Every published crate shows the
+    /// project README on crates.io.
     #[test]
     fn the_readmes_follow_the_writing_order_with_the_version() {
         let root = root();
@@ -549,7 +552,8 @@ mod tests {
         let version = workspace["workspace"]["package"]["version"]
             .as_str()
             .unwrap();
-        let licensed = format!("`FS-ACHERNAR · SW · TOOL 001` · version {version} · part of");
+        let designation = hpr_core::tool::DESIGNATION;
+        let licensed = format!("`{designation}` · version {version} · part of");
         let readmes: [(&str, &[&str]); 2] = [
             (
                 "README.md",
@@ -599,21 +603,12 @@ mod tests {
                 order.last(),
                 "{path}: the license comes last"
             );
-            let before_sections = text.split("\n## ").next().unwrap_or_default();
-            let status = before_sections
-                .lines()
-                .find(|line| line.starts_with("**Status: "))
-                .unwrap_or_else(|| panic!("{path}: no status before the first section"));
-            assert!(
-                ["IN PREPARATION", "RELEASED", "WITHDRAWN"]
-                    .iter()
-                    .any(|word| status.starts_with(&format!("**Status: {word}.**"))),
-                "{path}: the status is not a drawing word: {status}"
-            );
-            assert!(
-                status.contains(&format!("Version {version},")),
-                "{path}: the status doesn't give version {version}"
-            );
+            let problems = status_problems(&text, version);
+            assert!(problems.is_empty(), "{path}: {problems:?}");
+            if path == "README.md" {
+                let problems = readme_lead_problems(&text);
+                assert!(problems.is_empty(), "{path}: {problems:?}");
+            }
             let license = text.rsplit("\n## License\n").next().unwrap_or_default();
             assert!(license.contains(&licensed), "{path}: no `{licensed}`");
         }
@@ -628,6 +623,355 @@ mod tests {
                 "{name} doesn't show the project README"
             );
         }
+    }
+
+    /// The drawing words a record's status takes (`principles.md` §7), which a front page's
+    /// status leaves for words.
+    const DRAWING_WORDS: [&str; 3] = ["IN PREPARATION", "RELEASED", "WITHDRAWN"];
+
+    /// What is wrong with a README's status: before the first section, a paragraph opening
+    /// `**Status:**` that gives `version` in words, in no drawing word.
+    fn status_problems(text: &str, version: &str) -> Vec<String> {
+        let before_sections = text.split("\n## ").next().unwrap_or_default();
+        let Some(status) = before_sections
+            .split("\n\n")
+            .map(|paragraph| paragraph.trim())
+            .find(|paragraph| paragraph.starts_with("**Status"))
+        else {
+            return vec!["no status before the first section".to_owned()];
+        };
+        let status = status.split_whitespace().collect::<Vec<_>>().join(" ");
+        let mut problems = Vec::new();
+        if !status.starts_with("**Status:** ") {
+            problems.push(format!("the status doesn't open `**Status:** `: {status}"));
+        }
+        if let Some(word) = DRAWING_WORDS.iter().find(|word| status.contains(*word)) {
+            problems.push(format!(
+                "the status says it in the drawing word {word}, not in words"
+            ));
+        }
+        // The version as a word: not the start of a longer one, such as 0.2.0 in 0.2.01.
+        let given = status
+            .match_indices(&format!("version {version}"))
+            .any(|(at, word)| {
+                !status[at + word.len()..].starts_with(|c: char| c.is_ascii_alphanumeric())
+            });
+        if !given {
+            problems.push(format!("the status doesn't give version {version}"));
+        }
+        problems
+    }
+
+    /// What keeps the project README's top from leading with a flight HPR Sim flew (#1444): the
+    /// title opens the file, and between it and the first section the first block must be a
+    /// sentence, then a
+    /// `text` block that opens with an example's command as typed, `$ hpr sim …`, and whose
+    /// every other line is a line of what that example prints further down, as `cargo xtask cli`
+    /// writes it, so the lead can't go stale. No picture, badge or status comes before the
+    /// flight, and the designation stays out of the top: it is given with the version under
+    /// *License*.
+    fn readme_lead_problems(text: &str) -> Vec<String> {
+        let mut problems = Vec::new();
+        let Some(after_title) = text.strip_prefix("# FusionSpace HPR\n") else {
+            return vec!["the README doesn't open with its title, `# FusionSpace HPR`".to_owned()];
+        };
+        let top = after_title.split("\n## ").next().unwrap_or_default();
+        if top.contains(hpr_core::tool::DESIGNATION) {
+            problems.push("the designation is given above the first section".to_owned());
+        }
+        let Some((before, rest)) = top.split_once("```text\n") else {
+            problems.push("no `text` block of a flight above the first section".to_owned());
+            return problems;
+        };
+        let before = before.trim();
+        if before.is_empty()
+            || ["<", "[![", "![", "**Status", "#"]
+                .iter()
+                .any(|mark| before.starts_with(mark) || before.contains(&format!("\n{mark}")))
+        {
+            problems.push(format!(
+                "the top doesn't lead with a sentence and the flight: `{before}` comes first"
+            ));
+        }
+        let lead: Vec<&str> = rest
+            .split("\n```")
+            .next()
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .collect();
+        let Some(command) = lead.first().and_then(|line| line.strip_prefix("$ ")) else {
+            problems.push("the flight's block doesn't open with `$ ` and the command".to_owned());
+            return problems;
+        };
+        if !command.starts_with("hpr sim ") {
+            problems.push(format!(
+                "the flight's block runs `{command}`, not `hpr sim`"
+            ));
+        }
+        let marker = format!("<!-- cli: example `{command}`;");
+        let Some((_, example)) = text.split_once(&marker) else {
+            problems.push(format!("no example below runs `{command}`"));
+            return problems;
+        };
+        let printed: Vec<&str> = example
+            .split("<!-- cli: end -->")
+            .next()
+            .unwrap_or_default()
+            .lines()
+            .collect();
+        if lead.len() < 2 {
+            problems.push("the flight's block gives no line of the flight".to_owned());
+        }
+        for line in &lead[1..] {
+            if !printed.contains(line) {
+                problems.push(format!("`{line}` isn't a line the example prints"));
+            }
+        }
+        problems
+    }
+
+    /// Whether the first of `problems` says `what`: a check that no longer catches its planted
+    /// fault fails by name, not by an index out of bounds.
+    fn first_says(problems: &[String], what: &str, fault: &str) {
+        assert!(
+            problems.first().is_some_and(|p| p.contains(what)),
+            "{fault} got past the check: {problems:?}"
+        );
+    }
+
+    #[test]
+    fn a_readme_top_without_its_flight_or_with_a_drawing_word_fails() {
+        let root = root();
+        let text = fs::read_to_string(root.join("README.md")).unwrap();
+        let workspace = read(&root.join("Cargo.toml"));
+        let version = workspace["workspace"]["package"]["version"]
+            .as_str()
+            .unwrap();
+        assert!(readme_lead_problems(&text).is_empty());
+        assert!(status_problems(&text, version).is_empty());
+        let title = "# FusionSpace HPR\n";
+        // The banner above the title, as the README had it before #1444, or one under it.
+        let above = format!("<picture></picture>\n\n{text}");
+        first_says(
+            &readme_lead_problems(&above),
+            "doesn't open with its title",
+            "a banner above the title",
+        );
+        let banner = text.replacen(title, &format!("{title}<picture></picture>\n\n"), 1);
+        first_says(
+            &readme_lead_problems(&banner),
+            "doesn't lead",
+            "a banner over the flight",
+        );
+        let badge = text.replacen(title, &format!("{title}[![a badge](b.svg)](a.md)\n\n"), 1);
+        first_says(
+            &readme_lead_problems(&badge),
+            "doesn't lead",
+            "a badge over the flight",
+        );
+        let designation = hpr_core::tool::DESIGNATION;
+        let designated = text.replacen(title, &format!("{title}{designation}\n\n"), 1);
+        first_says(
+            &readme_lead_problems(&designated),
+            "designation",
+            "the designation on top",
+        );
+        // A lead of the command alone, its lines blank.
+        let start = text.find("```text\n$ hpr sim ").unwrap() + "```text\n".len();
+        let command_end = start + text[start..].find('\n').unwrap() + 1;
+        let block_end = command_end + text[command_end..].find("```").unwrap();
+        let blank = format!("{}\n{}", &text[..command_end], &text[block_end..]);
+        first_says(
+            &readme_lead_problems(&blank),
+            "gives no line",
+            "a lead with no flight",
+        );
+        // A lead line the example no longer prints: a stale apogee.
+        let lead_apogee = text
+            .lines()
+            .find(|line| line.starts_with("apogee  "))
+            .unwrap();
+        let stale = text.replacen(lead_apogee, &format!("{lead_apogee}0"), 1);
+        first_says(
+            &readme_lead_problems(&stale),
+            "isn't a line the example prints",
+            "a stale lead line",
+        );
+        // A command no example runs.
+        let other = text.replacen("$ hpr sim ", "$ hpr sim --offline ", 1);
+        first_says(
+            &readme_lead_problems(&other),
+            "no example below runs",
+            "another command",
+        );
+        // The status in a drawing word, or without the version, or with a longer one.
+        let drawn = text.replacen("**Status:** ", "**Status:** RELEASED. ", 1);
+        first_says(
+            &status_problems(&drawn, version),
+            "drawing word RELEASED",
+            "a drawing word",
+        );
+        let old = status_problems(&text, "0.1.9");
+        assert_eq!(old, ["the status doesn't give version 0.1.9"]);
+        let longer = text.replacen(
+            &format!("version {version}"),
+            &format!("version {version}1"),
+            1,
+        );
+        first_says(
+            &status_problems(&longer, version),
+            "doesn't give version",
+            "a longer version",
+        );
+        let ended = text.replacen(
+            &format!("version {version} "),
+            &format!("version {version}. "),
+            1,
+        );
+        assert!(
+            status_problems(&ended, version).is_empty(),
+            "a version ending its sentence"
+        );
+        let none = text.replacen("**Status:** ", "Status: ", 1);
+        assert_eq!(
+            status_problems(&none, version),
+            ["no status before the first section"]
+        );
+    }
+
+    /// The six systems a release has files for (ADR-162 §2, ADR-412), as the pages name them,
+    /// each with its target's archive.
+    const SYSTEMS: [(&str, &str); 6] = [
+        ("Linux on x86-64", "x86_64-unknown-linux-gnu.tar.gz"),
+        ("Linux on 64-bit ARM", "aarch64-unknown-linux-gnu.tar.gz"),
+        ("Macs with Apple silicon", "aarch64-apple-darwin.tar.gz"),
+        ("Intel Macs", "x86_64-apple-darwin.tar.gz"),
+        ("Windows on x86-64", "x86_64-pc-windows-msvc.zip"),
+        ("Windows on ARM", "aarch64-pc-windows-msvc.zip"),
+    ];
+
+    /// M10.2b6 (ADR-412): the README, *Getting started*, *Python* and *The API reference* say how
+    /// to install the workspace's version on each of the six systems: each names all six and a
+    /// line that installs that version by number, and *Getting started* names each system's
+    /// archive at that version. The archives are the ones *How a release is built* lists, so a
+    /// system the release drops or adds shows up here.
+    #[test]
+    fn the_install_pages_install_the_version_on_each_of_the_six_systems() {
+        let root = root();
+        let workspace = read(&root.join("Cargo.toml"));
+        let version = workspace["workspace"]["package"]["version"]
+            .as_str()
+            .unwrap();
+        let flat = |path: &str| {
+            let text = fs::read_to_string(root.join(path)).unwrap();
+            text.split_whitespace().collect::<Vec<_>>().join(" ")
+        };
+        let releasing = flat("docs/releasing.md");
+        let listed = releasing.matches("| `fusionspace-hpr-<version>-").count();
+        assert_eq!(
+            listed,
+            SYSTEMS.len(),
+            "releasing.md lists {listed} archives"
+        );
+        for (_, target) in SYSTEMS {
+            assert!(
+                releasing.contains(&format!("`fusionspace-hpr-<version>-{target}`")),
+                "releasing.md lists no {target} archive"
+            );
+        }
+        let pages: [(&str, &[String]); 4] = [
+            (
+                "README.md",
+                &[
+                    format!("pip install fusionspace-hpr=={version}"),
+                    format!("cargo add fusionspace-hpr@{version}"),
+                    format!("cargo install fusionspace-hpr-cli --version {version} --locked"),
+                ],
+            ),
+            (
+                "docs/getting-started.md",
+                &[
+                    format!("pip install fusionspace-hpr=={version}"),
+                    format!("cargo add fusionspace-hpr@{version}"),
+                    format!("cargo binstall fusionspace-hpr-cli@{version}"),
+                ],
+            ),
+            (
+                "docs/python.md",
+                &[format!("pip install fusionspace-hpr=={version}")],
+            ),
+            (
+                "docs/api.md",
+                &[format!("cargo add fusionspace-hpr@{version}")],
+            ),
+        ];
+        for (page, lines) in pages {
+            let text = flat(page);
+            for (system, _) in SYSTEMS {
+                assert!(text.contains(system), "{page} doesn't name {system}");
+            }
+            for line in lines {
+                assert!(text.contains(line.as_str()), "{page} doesn't give `{line}`");
+            }
+        }
+        let started = flat("docs/getting-started.md");
+        for (system, target) in SYSTEMS {
+            let archive = format!("`fusionspace-hpr-{version}-{target}`");
+            assert!(
+                started.contains(&format!("| {system} | {archive} |")),
+                "getting-started.md's table doesn't give {system} its {archive}"
+            );
+        }
+    }
+
+    /// M10.2b6 (ADR-412, ADR-162 §2): `CHANGELOG.md` opens with the workspace's version's entry,
+    /// which holds what it holds, what works, how far to trust it and the known gaps, in that
+    /// order. The flattering-side sort's own test holds what the gaps list
+    /// (`flattering_sort::the_changelog_lists_every_issue_the_sort_needs_a_warning_for`), and
+    /// `cargo xtask site` its links and labels.
+    #[test]
+    fn the_changelog_opens_with_the_versions_entry() {
+        let root = root();
+        let workspace = read(&root.join("Cargo.toml"));
+        let version = workspace["workspace"]["package"]["version"]
+            .as_str()
+            .unwrap();
+        let text = fs::read_to_string(root.join("CHANGELOG.md")).unwrap();
+        let problems = changelog_problems(&text, version);
+        assert!(problems.is_empty(), "CHANGELOG.md: {problems:?}");
+        // An entry for an older version first, or one missing a part, fails.
+        assert!(!changelog_problems(&text, "0.9.0").is_empty());
+        let gapless = text.replacen("### Known gaps", "### Gaps", 1);
+        assert!(changelog_problems(&gapless, version)[0].contains("Known gaps"));
+    }
+
+    /// What is wrong with the changelog's first entry against `version`.
+    fn changelog_problems(text: &str, version: &str) -> Vec<String> {
+        let mut entries = text.split("\n## ").skip(1);
+        let Some(entry) = entries.next() else {
+            return vec!["no release's entry".to_owned()];
+        };
+        if !entry.starts_with(&format!("{version} (")) {
+            let heading = entry.lines().next().unwrap_or_default();
+            return vec![format!("the first entry is `{heading}`, not {version}'s")];
+        }
+        let parts: Vec<&str> = entry
+            .lines()
+            .filter_map(|line| line.strip_prefix("### "))
+            .collect();
+        let wanted = [
+            "What it holds",
+            "What works",
+            "How far to trust it",
+            "Known gaps",
+        ];
+        if parts != wanted {
+            return vec![format!(
+                "{version}'s entry has the parts {parts:?}; it needs {wanted:?}, with Known gaps"
+            )];
+        }
+        Vec::new()
     }
 
     /// ADR-199 §2 and §4: the names of the packages, the release and the pages.

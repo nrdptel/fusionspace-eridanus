@@ -42,7 +42,7 @@ pub const SCHEMA: SchemaVersion = SchemaVersion {
 
 /// The `creator` written on the document: the program's name, version and designation in the
 /// FusionSpace product system, as [`hpr_core::tool::stamp`] writes them
-/// (`FusionSpace HPR 0.1.0 · FS-ACHERNAR · SW · TOOL 001`). OpenRocket keeps the attribute as text and does not
+/// (`FusionSpace HPR 0.2.0 · FS-ACHERNAR · SW · TOOL 001`). OpenRocket keeps the attribute as text and does not
 /// parse it.
 #[must_use]
 pub fn creator() -> String {
