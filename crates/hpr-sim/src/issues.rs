@@ -637,6 +637,13 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
 /// a NaN angle counts as past it.
 pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 
+/// The Mach number past which a vehicle the shock-expansion method flies past its join's start
+/// meets #2139 ([`KnownIssue::MarchedCenterOfPressure`]): the lowest of the measured
+/// cone-cylinders' Mach numbers, 1.4 to 2.2, against which re-implementations of the method's
+/// march read the center of pressure aft (`docs/research/steep-tip-body-measured.md`). Exclusive,
+/// as every Mach edge here.
+pub const MARCHED_CP_MACH: f64 = 1.4;
+
 /// The Mach number past which a flight with canted fins meets #1348
 /// ([`KnownIssue::SupersonicRollDamping`]): the lowest of the Basic Finner's measured roll
 /// damping that the roll fixture scores, NOL's Mach 1.53 tunnel points, rounded down to where
@@ -903,6 +910,13 @@ pub enum KnownIssue {
     /// to the Arcas Robin's power-series nose, 37.2% high at Mach 1.5 (`docs/physics/aero.md`).
     /// The sign is not measured, so the margin may read high or low.
     SupersonicBoattailOrBluntTip,
+    /// [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139): re-implementations of
+    /// the march HPR Sim flies faster than sound (NACA TN 3527's) put the center of pressure 0.16
+    /// to 0.56 calibers aft of measured on cone-cylinders 4 to 5.1 calibers long, from Mach 1.4 to
+    /// 2.2, and HPR Sim's own march isn't yet flown on those bodies
+    /// (`docs/research/steep-tip-body-measured.md`). A center of pressure aft of the true one reads
+    /// the margin high ([`supersonic_body_issue_warnings`], past [`MARCHED_CP_MACH`]).
+    MarchedCenterOfPressure,
     /// [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672): a normal-force table of
     /// the flight's own, as read from a RASAero II export. One real export has been flown, to
     /// Mach 0.75; past the table's last angle of attack, and at 0° faster than Mach 1.3, HPR Sim
@@ -1169,6 +1183,7 @@ impl KnownIssue {
             Self::TubeFinNormalForce => 679,
             Self::FinBodyCarryover => 1020,
             Self::SupersonicFlare => 680,
+            Self::MarchedCenterOfPressure => 2139,
             Self::SupersonicBoattailOrBluntTip => 681,
             Self::ImportedNormalForceTable => 672,
             Self::ShoulderOutOfPlace => 1777,
@@ -1217,6 +1232,7 @@ impl KnownIssue {
     pub fn kind(self) -> IssueKind {
         match self {
             Self::RadiusStepFallback
+            | Self::MarchedCenterOfPressure
             | Self::FlareFallback
             | Self::LongLipFallback
             | Self::SteepTipFallback
@@ -2554,6 +2570,14 @@ impl IssueWarning {
                  the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
                  power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach \
                  3. So the margin may read high or low"
+                .to_owned(),
+            // The sizes: the issue's, from `docs/research/steep-tip-body-measured.md`.
+            KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
+                 from its nose as NACA TN 3527 does. Re-implementations of that march put the \
+                 center of pressure 0.16 to 0.56 calibers aft of measured on cone-cylinders 4 to \
+                 5.1 calibers long, from Mach 1.4 to 2.2. HPR Sim's own march isn't yet flown on \
+                 those bodies, and TN 3527 was tested from Mach 3 only. So the margin may read \
+                 high, the side that flatters"
                 .to_owned(),
             KnownIssue::ImportedNormalForceTable => "the normal force and its center come from the \
                  flight's own table, read from a RASAero II export, and the damping from HPR Sim. \
@@ -4068,13 +4092,17 @@ pub fn body_station_issue_warnings(
 /// issue ([`normal_force_table_issue_warnings`]). A lip in a boattail's wake, which carries nothing
 /// faster than sound, meets neither, nor does a flight with no top Mach number.
 ///
-/// Two flares meet neither though slender-body theory flies them past Mach 1.2. One the method
-/// doesn't march (not conical, or followed by a part that carries lift) takes the whole body off
-/// the method; losing it reads the margin high on the flared test rocket, and
-/// [#2127][i2127] owns that gap, which no warning names yet. A conical flare the method marches
+/// A vehicle also past [`MARCHED_CP_MACH`] meets [#2139][i2139], naming its nose: re-implementations
+/// of the march put measured cone-cylinders' center of pressure aft, so the margin may read high.
+///
+/// Two flares meet neither #680 nor #681 though slender-body theory flies them past Mach 1.2. One
+/// the method doesn't march (not conical, or followed by a part that carries lift) takes the whole
+/// body off the method; losing it reads the margin high on the flared test rocket, and
+/// [#2127][i2127] warns of it ([`stability_issue_warnings`]). A conical flare the method marches
 /// flies slender-body theory until the vehicle passes its join's start, as every body does there.
 ///
 /// [i2127]: https://github.com/nrdptel/fusionspace-eridanus/issues/2127
+/// [i2139]: https://github.com/nrdptel/fusionspace-eridanus/issues/2139
 /// [i680]: https://github.com/nrdptel/fusionspace-eridanus/issues/680
 /// [i681]: https://github.com/nrdptel/fusionspace-eridanus/issues/681
 /// [i672]: https://github.com/nrdptel/fusionspace-eridanus/issues/672
@@ -4089,6 +4117,7 @@ pub fn supersonic_body_issue_warnings(
     };
     let mut flares: Vec<String> = Vec::new();
     let mut tails: Vec<String> = Vec::new();
+    let mut noses: Vec<String> = Vec::new();
     let name = |parts: &mut Vec<String>, id: &str| {
         if !parts.iter().any(|part| part == id) {
             parts.push(id.to_owned());
@@ -4117,6 +4146,11 @@ pub fn supersonic_body_issue_warnings(
             continue;
         }
         let marched = aero.supersonic_marched();
+        if past(top_mach, MARCHED_CP_MACH)
+            && let Some(nose) = marched.first()
+        {
+            name(&mut noses, &nose.id);
+        }
         if aero.has_blunt_tip()
             && let Some(nose) = marched.first()
         {
@@ -4136,6 +4170,7 @@ pub fn supersonic_body_issue_warnings(
     [
         (KnownIssue::SupersonicFlare, flares),
         (KnownIssue::SupersonicBoattailOrBluntTip, tails),
+        (KnownIssue::MarchedCenterOfPressure, noses),
     ]
     .into_iter()
     .filter(|(_, parts)| !parts.is_empty())
@@ -7842,11 +7877,73 @@ mod tests {
             .collect()
     }
 
+    /// The flare's and the boattail's or blunt tip's warnings among `warnings` (#680, #681), each
+    /// with its parts: #2139, which every vehicle the method marches past Mach 1.4 meets, has its
+    /// own test (`the_march_warns_of_2139_past_mach_1_4_naming_the_nose`).
+    fn body_numbers(warnings: &[IssueWarning]) -> Vec<(u32, Vec<String>)> {
+        numbers_and_parts(warnings)
+            .into_iter()
+            .filter(|(number, _)| *number != 2139)
+            .collect()
+    }
+
     fn body_warnings(aero: &AeroModel, mach: f64) -> Vec<(u32, Vec<String>)> {
-        numbers_and_parts(&supersonic_body_issue_warnings(
+        body_numbers(&supersonic_body_issue_warnings(
             &[(aero, at(mach))],
             at(mach),
         ))
+    }
+
+    #[test]
+    fn the_march_warns_of_2139_past_mach_1_4_naming_the_nose() {
+        // #2139 on both sides: a vehicle the method marches meets it past its join's start and
+        // past Mach 1.4, naming its nose, and not at or below either; one the method doesn't fly
+        // (on a table of the flight's own, or marching nothing) never does.
+        let marched = |aero: &AeroModel, mach: f64| -> Vec<Vec<String>> {
+            supersonic_body_issue_warnings(&[(aero, at(mach))], at(mach))
+                .into_iter()
+                .filter(|warning| warning.issue == KnownIssue::MarchedCenterOfPressure)
+                .map(|warning| warning.parts)
+                .collect()
+        };
+        let nose = vec![vec!["nose".to_owned()]];
+        for shape in [
+            NoseShape::Conical {},
+            NoseShape::Ogive { radius_ratio: 1.0 },
+        ] {
+            let aero = nosed_aero(shape, None);
+            let start = aero.supersonic_body().unwrap().join_start_mach;
+            let edge = largest(start, MARCHED_CP_MACH);
+            assert!(marched(&aero, edge).is_empty(), "{shape:?}");
+            assert!(marched(&aero, 1.0).is_empty(), "{shape:?}");
+            for mach in [above(edge), 2.0, 4.0, f64::NAN] {
+                assert_eq!(marched(&aero, mach), nose, "{shape:?} at {mach}");
+            }
+            let tabled = aero
+                .clone()
+                .with_normal_force_table(invented_table())
+                .unwrap();
+            assert!(marched(&tabled, 2.0).is_empty());
+        }
+        // Past its join, below Mach 1.4: a join that starts below 1.4 leaves the gap between.
+        let aero = nosed_aero(NoseShape::Conical {}, None);
+        let start = aero.supersonic_body().unwrap().join_start_mach;
+        if start < MARCHED_CP_MACH {
+            assert!(marched(&aero, MARCHED_CP_MACH).is_empty());
+        }
+        let [warning] = &supersonic_body_issue_warnings(&[(&aero, at(2.0))], at(2.0))[..] else {
+            panic!("one warning");
+        };
+        assert_eq!(warning.issue.kind(), IssueKind::Stability);
+        assert!(warning.issue.has_mach_condition());
+        let message = warning.message();
+        for words in [
+            "issue #2139: faster than sound, HPR Sim marches the body from its nose",
+            "0.16 to 0.56 calibers aft of measured on cone-cylinders",
+            "So the margin may read high, the side that flatters.",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
     }
 
     /// A small RASAero II export with invented numbers: 9 per radian, the center of pressure
@@ -7893,7 +7990,7 @@ mod tests {
             }
             // A NaN top for the flight counts as past the vehicle's join, as for #106.
             assert_eq!(
-                numbers_and_parts(&supersonic_body_issue_warnings(
+                body_numbers(&supersonic_body_issue_warnings(
                     &[(&aero, at(1.0))],
                     at(f64::NAN)
                 )),
@@ -7906,7 +8003,7 @@ mod tests {
             assert!(supersonic_body_issue_warnings(&[(&aero, at(2.0))], None).is_empty());
             // Two vehicles with the same parts name them once.
             assert_eq!(
-                numbers_and_parts(&supersonic_body_issue_warnings(
+                body_numbers(&supersonic_body_issue_warnings(
                     &[(&aero, at(2.0)), (&aero, at(2.0))],
                     at(2.0)
                 )),
@@ -9201,7 +9298,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 67] = [
+    const EVERY_ISSUE: [KnownIssue; 68] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9270,6 +9367,7 @@ mod tests {
         KnownIssue::DelayFromCurveEnd,
         KnownIssue::LitWithoutApogee,
         KnownIssue::FlareFallback,
+        KnownIssue::MarchedCenterOfPressure,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9344,6 +9442,7 @@ mod tests {
             KnownIssue::DelayFromCurveEnd => 65,
             KnownIssue::LitWithoutApogee => 66,
             KnownIssue::FlareFallback => 67,
+            KnownIssue::MarchedCenterOfPressure => 68,
         }
     }
 
