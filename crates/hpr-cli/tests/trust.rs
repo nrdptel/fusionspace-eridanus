@@ -98,7 +98,7 @@ fn sim_says_its_figures_are_simulated_and_ends_with_how_far_to_trust_them() {
         "Against 60 logged flights of fliers' own designs, the simulated apogee averaged 8.0% \
          above the logged one. HPR Sim flew each in its day's air from ERA5, a weather \
          reanalysis, and each logged apogee is the height climbed in it. The simulated apogee was within 10% on 31 and read low on 15, \
-         by at most 20%.",
+         by at most 20%. On 12 public logged flights it read low on 7, the lowest by 29.2%.",
         // Flown without --weather, so in the standard atmosphere, which the note says (#1256).
         "This flight was flown in the standard atmosphere. On a day warmer than it at the site, \
          the rocket can climb higher than this apogee; --weather flies the day's air.",
@@ -133,8 +133,8 @@ fn mc_says_its_spread_is_the_inputs_not_the_models() {
     // Flown without --weather: the note says so (#1256).
     assert!(
         note.contains(
-            "These flights were flown in the standard atmosphere. On a day warmer than it at the \
-             site, the rocket can climb higher than this apogee; --weather flies the day's air."
+            "This run's flights were flown in the standard atmosphere. On a day warmer than it at \
+             the site, the rocket can climb higher than this apogee; --weather flies the day's air."
         ),
         "{note}"
     );
