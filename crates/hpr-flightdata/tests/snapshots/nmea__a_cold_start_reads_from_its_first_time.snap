@@ -55,7 +55,7 @@ expression: log
         48.11741166666667,
         48.11752,
         48.11761833333333,
-        48.11761833333333,
+        null,
         48.11772333333333
       ]
     },
@@ -95,7 +95,7 @@ expression: log
         11.516701666666666,
         11.516815,
         11.516923333333333,
-        11.516923333333333,
+        null,
         11.517043333333334
       ]
     },
@@ -615,7 +615,7 @@ expression: log
         48.11741166666667,
         48.11752,
         48.11761833333333,
-        48.11761833333333,
+        null,
         48.11772333333333
       ]
     },
@@ -655,7 +655,7 @@ expression: log
         11.516701666666666,
         11.516815,
         11.516923333333333,
-        11.516923333333333,
+        null,
         11.517043333333334
       ]
     },
@@ -1161,6 +1161,7 @@ expression: log
     "the time goes back 1 times, by up to 2.000 s. The samples are kept in the file's order, each channel's times as its sentences give them. A receiver's UTC may step a few minutes after a cold start, when the satellites' leap-second count reaches it",
     "1 lines hold no sentence, no `$`: noise, or a sentence cut at its start, the first line 1, \"��Rq��\": skipped",
     "1 lines hold a sentence cut off before its checksum, the first line 56, \"$GPGSA,A,3,03,07,1�\\0\\0�\\0\\0\\0�\\0\\0\\0�\\0\\0\": skipped",
-    "the file holds 18 NUL bytes, or stand-ins (U+FFFD) for bytes that aren't UTF-8, on 2 lines, the last line 56: left out"
+    "the file holds 18 NUL bytes, or stand-ins (U+FFFD) for bytes that aren't UTF-8, on 2 lines, the last line 56: left out",
+    "2 `GGA` or `RMC` sentences write a position the receiver marks as not measured, a `GGA` fix quality of 0 (no fix) or 6 (dead reckoning) or an `RMC` status of `V` (void): their latitude and longitude are gaps, so no track takes them for fixes"
   ]
 }

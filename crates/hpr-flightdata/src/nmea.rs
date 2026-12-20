@@ -87,6 +87,13 @@
 //! | `GSV` | `PRN n elevation`, `PRN n azimuth` | [`Quantity::Angle`], degrees | as written, azimuth from true north |
 //! | `GSV` | `PRN n SNR` | [`Quantity::Number`] | as written, dB, 00 to 99 |
 //!
+//! **Held positions.** A `GGA` whose fix quality is 0 (no fix) or 6 (estimated, dead reckoning),
+//! and an `RMC` whose status is `V` (void), don't give a measured position (*NMEA Revealed*, the
+//! `GGA` and `RMC` fields). The samples show such sentences repeating the last fix's position
+//! while the receiver reports a speed, so a track that took them would stop for a second and
+//! catch up (#1818). Their `latitude` and `longitude` are gaps, counted in a note; the rest of
+//! each sentence, its altitude, speed, quality and status among it, is read as written.
+//!
 //! `RMC`'s magnetic variation and mode, and `GGA`'s DGPS age and station, are left out when every
 //! sentence leaves them empty (no sample fills the variation). A `GSV` sentence's message count
 //! and number order the burst, and `GSA`'s list of satellites used is kept as its count; fields
@@ -745,6 +752,24 @@ struct Reader {
     last_gga_tod: Option<i64>,
     pairs: usize,
     pairs_agree: usize,
+    /// `GGA` and `RMC` sentences whose position was written but held as a gap, as the receiver
+    /// marks it not measured ([`held_position`]).
+    held_positions: usize,
+}
+
+/// Whether a `GGA` or `RMC` sentence's position isn't a measured one: a `GGA` whose fix quality
+/// is 0, no fix, or 6, estimated (dead reckoning), or an `RMC` whose status is `V`, void
+/// (*NMEA Revealed*, "GGA - Global Positioning System Fix Data" and "RMC - Recommended Minimum
+/// Navigation Information"). A quality or status left empty or unreadable isn't taken as held.
+fn held_position(kind: Kind, fields: &[&str]) -> bool {
+    match kind {
+        Kind::Gga => matches!(
+            field_value(fields, 5, Rule::Number),
+            Some(Ok(quality)) if quality == 0.0 || quality == 6.0
+        ),
+        Kind::Rmc => fields.get(1).is_some_and(|status| status.trim() == "V"),
+        Kind::Gsa | Kind::Gsv => false,
+    }
 }
 
 /// Reads a GPS receiver's NMEA 0183 sentences.
@@ -773,6 +798,7 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
         last_gga_tod: None,
         pairs: 0,
         pairs_agree: 0,
+        held_positions: 0,
     };
     let mut lines = LineCounts::default();
     let mut sentences = 0usize;
@@ -890,9 +916,22 @@ impl Reader {
             Kind::Gsa => GSA,
             Kind::Gsv => &[],
         };
-        for (slot, (_, _, place, rule, _)) in layout.iter().enumerate() {
+        // A position the receiver marks as not measured is a gap (#1818).
+        let held = held_position(kind, fields);
+        let mut held_written = false;
+        for (slot, (_, quantity, place, rule, _)) in layout.iter().enumerate() {
             let track = address.fixed[slot];
-            self.tracks[track].push_field(time_s, field_value(fields, *place, *rule));
+            let value = field_value(fields, *place, *rule);
+            let position = matches!(quantity, Quantity::Latitude | Quantity::Longitude);
+            if held && position {
+                held_written |= value.is_some();
+                self.tracks[track].push(time_s, f64::NAN);
+            } else {
+                self.tracks[track].push_field(time_s, value);
+            }
+        }
+        if held_written {
+            self.held_positions += 1;
         }
         match kind {
             Kind::Gga => {
@@ -1154,6 +1193,15 @@ impl Reader {
         ];
         notes.extend(self.clock_notes());
         notes.extend(self.file_notes(lines));
+        if self.held_positions > 0 {
+            notes.push(format!(
+                "{} `GGA` or `RMC` sentences write a position the receiver marks as not \
+                 measured, a `GGA` fix quality of 0 (no fix) or 6 (dead reckoning) or an `RMC` \
+                 status of `V` (void): their latitude and longitude are gaps, so no track takes \
+                 them for fixes",
+                self.held_positions
+            ));
+        }
         let mut single = Notes::default();
         for track in &self.tracks {
             if track.bad > 0 {

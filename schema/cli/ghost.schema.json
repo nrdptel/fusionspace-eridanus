@@ -86,7 +86,7 @@
           "minimum": 0
         },
         "not_a_place": {
-          "description": "Left out: an empty cell, not a place, or a receiver's zero.",
+          "description": "Left out: an empty cell, not a place, or a receiver's zero. An NMEA 0183 log's position\nthat its receiver marks as not measured (a `GGA` fix quality of 0 or 6, an `RMC` status\nof `V`) is read as an empty cell, and counted here.",
           "type": "integer",
           "format": "uint",
           "minimum": 0

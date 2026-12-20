@@ -215,7 +215,9 @@ pub struct FixCounts {
     pub given: usize,
     /// Those kept.
     pub kept: usize,
-    /// Left out: an empty cell, not a place, or a receiver's zero.
+    /// Left out: an empty cell, not a place, or a receiver's zero. An NMEA 0183 log's position
+    /// that its receiver marks as not measured (a `GGA` fix quality of 0 or 6, an `RMC` status
+    /// of `V`) is read as an empty cell, and counted here.
     pub not_a_place: usize,
     /// Left out: the clock didn't go forward.
     pub clock_back: usize,
@@ -2147,5 +2149,27 @@ mod tests {
         refused(|g| g.pad.latitude_deg = Some(200.0));
         let ok = little_ghost(Some(1.0), Some(1.0));
         assert!(ok.to_czml().is_ok() && ok.to_gltf().is_ok());
+    }
+
+    /// #1818: the cold-start sample's second of dead reckoning, a `GGA` of quality 6 and an
+    /// `RMC` of status `V` repeating the last fix's position, gives the ghost no fix: the reader
+    /// holds its position as a gap, which the counts take as not a place, beside the five rows
+    /// before the first fix.
+    #[test]
+    fn a_held_nmea_position_is_no_fix() {
+        let log =
+            crate::import::read(include_bytes!("../tests/samples/nmea-cold-start.txt")).unwrap();
+        let latitude = channel(&log, Quantity::Latitude).unwrap();
+        assert_eq!(latitude.column, "GPGGA latitude");
+        let held_s = latitude.time_s[14];
+        assert!(latitude.values[14].is_nan());
+        let fixes = screened_fixes(&log);
+        assert_eq!(fixes.counts.given, 16);
+        assert_eq!(fixes.counts.not_a_place, 6, "{:?}", fixes.counts);
+        assert_eq!(fixes.counts.kept, 7, "{:?}", fixes.counts);
+        // Held at 9 s on the log's clock, after a kept fix at 8 s: kept had it been read.
+        assert!((held_s - 9.0).abs() < 1e-9, "{held_s}");
+        assert!(!fixes.time_s.contains(&held_s), "{:?}", fixes.time_s);
+        assert!(fixes.time_s.contains(&8.0) && fixes.time_s.contains(&10.0));
     }
 }

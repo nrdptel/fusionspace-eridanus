@@ -97,6 +97,24 @@ fn a_cold_start_reads_from_its_first_time() {
     );
     assert_eq!(channel(&log, "GPRMC mode").values[14], 6.0);
     assert_eq!(channel(&log, "GPGGA fix quality").values[14], 6.0);
+    // #1818: that second's `GGA` (quality 6) and `RMC` (status `V`) repeat the 164215
+    // position while the receiver reports 22.4 knots; neither is kept as a fix, and the
+    // seconds either side, quality 1 and status `A`, are.
+    for column in [
+        "GPGGA latitude",
+        "GPGGA longitude",
+        "GPRMC latitude",
+        "GPRMC longitude",
+    ] {
+        let values = &channel(&log, column).values;
+        assert!(values[14].is_nan(), "{column}: {}", values[14]);
+        assert!(values[13].is_finite() && values[15].is_finite(), "{column}");
+    }
+    note_with(
+        &log,
+        "2 `GGA` or `RMC` sentences write a position the receiver marks as not measured",
+        "their latitude and longitude are gaps",
+    );
 
     // 4807.0380,N is 48° 7.038′, 48.1173°; 22.40 knots is 11.5236 m/s.
     let latitude = channel(&log, "GPGGA latitude");
