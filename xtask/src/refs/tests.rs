@@ -217,10 +217,13 @@ fn fetch_is_idempotent_and_verify_checks_every_hash() {
             .set_modified(time)
     };
     set_mtime(old).unwrap();
+    // Refresh the stat cache explicitly: `git status` only rewrites it when it may take the
+    // index lock, which `GIT_OPTIONAL_LOCKS=0` forbids.
+    git_ok(&checkout, &["update-index", "--refresh"]);
     assert_eq!(
         git_ok(&checkout, &["status", "--porcelain"]),
         "",
-        "refreshes the stat cache"
+        "the refreshed stat cache matches the file"
     );
     fs::write(&data, "t,z\n0,9\n").unwrap();
     set_mtime(old).unwrap();
