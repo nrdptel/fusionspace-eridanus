@@ -1,7 +1,7 @@
 # The flyers' pass for release 0.2.0
 
-Three written flyers tried the release's files and the analyzer's guide before 0.2.0 went out.
-This page gives who they were, what they had to do, and what happened.
+Who the three written flyers were, what they had to do with release 0.2.0's files and guide, and
+what happened.
 
 This page is for a flier deciding how far the guide can be followed on its own. It's also for
 anyone checking how the release was tested. A flyer here is a persona: a written flier with a
