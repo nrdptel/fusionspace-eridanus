@@ -9714,8 +9714,8 @@ fn sim_flags_a_flight_past_the_validated_range() {
 #[test]
 fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // The synthetic two-stage rocket, past Mach 1: #67 (its tangent-ogive nose and its conical
-    // interstage, a shoulder, transonic), #68 (base drag, every rocket) and #222 (the nose's
-    // supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
+    // interstage, a shoulder, transonic), #68 (base drag, every rocket), #70 (its fins, of any
+    // section, which may be sharp or beveled, #1826) and #222 (the nose's supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
     // speed), #706 (the ogive nose's supersonic pressure drag), #1513 (the whole drag faster
     // than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
     // #913 (the base rule, every flight on hpr's drag), #1264 (its motors' curves flown as measured
@@ -9739,14 +9739,15 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 219,
-            1777, 106, 1521, 1019
+            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
+            219, 1777, 106, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
     assert_eq!(
         kinds,
         [
+            "drag",
             "drag",
             "drag",
             "drag",
@@ -9770,18 +9771,18 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "flight"
         ]
     );
-    for empty in [6, 8, 9, 12, 13, 14, 16, 19, 20] {
+    for empty in [7, 9, 10, 13, 14, 15, 17, 20, 21] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
-    assert_eq!(issues[15]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[17]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[11]["parts"], serde_json::json!(["sustainer-fins"]));
+    assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[18]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[12]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[18]["parts"],
+        issues[19]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
-    assert_eq!(issues[5]["parts"], serde_json::json!(["nose"]));
-    for fins in [3, 4, 10] {
+    assert_eq!(issues[6]["parts"], serde_json::json!(["nose"]));
+    for fins in [2, 4, 5, 11] {
         assert_eq!(
             issues[fins]["parts"],
             serde_json::json!(["sustainer-fins", "booster-fins"])
@@ -9791,9 +9792,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         issues[0]["parts"],
         serde_json::json!(["nose", "interstage"])
     );
-    assert_eq!(issues[2]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[3]["parts"], serde_json::json!(["nose"]));
     assert_eq!(issues[1]["parts"], serde_json::json!([]));
-    assert_eq!(issues[7]["parts"], serde_json::json!([]));
+    assert_eq!(issues[8]["parts"], serde_json::json!([]));
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).err;
     for issue in issues {
         assert_eq!(issue["max_mach"], document["summary"]["max_mach"]);
@@ -9823,8 +9824,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         1,
         "{out}"
     );
-    // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's 0.6 (the next, 0.8):
-    // it raises #73 for its 18.4° boattail, which needs no speed (ADR-189), its fins' #858 and
+    // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's and #68's 0.6 (#1812;
+    // the next, 0.7, is a cone-like nose's, which it lacks): it raises #68, #73 for its 18.4°
+    // boattail, which needs no speed (ADR-189), its fins' #858 and
     // #69, #18, #913, #1572 for the base behind that boattail, #1264 for its motor's curve flown
     // as measured at every air pressure, #172, #1290 and #1019.
     let path = repo_file("validation/designs/rocketpy-calisto-tests-motor-at-minus-1.373.json");
@@ -9837,15 +9839,15 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .collect();
     assert_eq!(
         numbers,
-        [73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1521, 1019]
+        [68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1521, 1019]
     );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
     let drag: Vec<&str> = out
         .lines()
         .filter(|line| line.starts_with("warning: drag, "))
         .collect();
-    assert_eq!(drag.len(), 6, "{out}");
-    for (line, number) in drag.iter().zip([73, 858, 69, 18, 913, 1572]) {
+    assert_eq!(drag.len(), 7, "{out}");
+    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 913, 1572]) {
         assert!(
             line.starts_with(&format!("warning: drag, issue #{number}: ")),
             "{out}"
@@ -13615,8 +13617,9 @@ fn fit_carries_the_warnings_its_flight_meets() {
     let mut plain = met.clone();
     plain.retain(|number| *number != 1538);
     assert_eq!(plain, numbers(&flown));
-    assert!(met.contains(&172), "{met:?}");
-    for number in [70, 72, 87, 120, 121] {
+    // #70 waits for no shape: its fins, of any section, may be sharp or beveled (#1826).
+    assert!(met.contains(&172) && met.contains(&70), "{met:?}");
+    for number in [72, 87, 120, 121] {
         assert!(!met.contains(&number), "#{number} in {met:?}");
     }
 }
