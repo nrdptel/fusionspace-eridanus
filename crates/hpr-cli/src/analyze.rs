@@ -196,10 +196,15 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .iter()
             .try_for_each(|note| diagnostics.line(Level::Note, note))?;
         ghosts
+            .lines
             .iter()
             .try_for_each(|line| diagnostics.line(Level::Note, line))?;
         let warned = issue_lines(&document, "", diagnostics)?;
-        issues_help_line(warned, diagnostics)
+        ghosts
+            .warnings
+            .iter()
+            .try_for_each(|line| diagnostics.line(Level::Warning, line))?;
+        issues_help_line(warned || !ghosts.warnings.is_empty(), diagnostics)
     })
 }
 

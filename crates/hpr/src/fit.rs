@@ -212,7 +212,7 @@ impl Caveat {
 /// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
 /// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz | a fit of a barometer's heights from a Blue Raven, or from a file that can't show its logger ([`LogFit::log_format`], [`LogFormat::may_be_blue_raven`]) |
 /// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
-/// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs | a fit of a log with a track |
+/// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs; beside it #1817, the track's fixes turned to meters on a sphere and taken from the log's first position channels | a fit of a log with a track |
 /// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a barometric log whose apogee is past [`GAIN_ISSUE_HEIGHT_M`] above its pad |
 ///
@@ -246,7 +246,14 @@ pub enum FitIssue {
     /// before it settled, and a fit can stop so on one platform and settle on another.
     Unsettled,
     /// [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651): the wind fitted
-    /// from a track reads slow.
+    /// from a track reads slow. Its message names
+    /// [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817) beside it, on the
+    /// same condition: the fit turns the fixes into meters on a sphere of the IUGG mean radius,
+    /// not the pad's WGS 84 radii, so at 33° N a drift of 400 m east and 300 m north reads
+    /// 399.16 m and 300.79 m, and a fitted wind's scale is off by a few tenths of a percent,
+    /// either way by direction; and it takes the log's first latitude and longitude channels,
+    /// which on a Featherweight ground station's log are the station's and on a GPX file are
+    /// the first segment's.
     TrackWind,
     /// [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654): the noise and the
     /// height bins come from an answer the fit didn't keep.
@@ -330,7 +337,11 @@ impl FitIssue {
             Self::TrackWind => {
                 "issue #1651: the wind fitted from a track read slower than the wind flown on \
                  every noise-free synthetic log tried, and in the fastest of those winds its 90% \
-                 interval missed the wind flown; the cause isn't found"
+                 interval missed the wind flown; the cause isn't found. Beside it (#1817: the \
+                 fit turns the track's fixes into meters on a sphere, not the pad's WGS 84 \
+                 frame, so the fitted wind's scale is off by a few tenths of a percent, and \
+                 it takes the log's first latitude and longitude, which on a ground station's \
+                 log or a GPX file of several segments may not be the rocket's)"
             }
             Self::NoiseFromAnother => {
                 "issue #1654: the fit kept another answer than the one its noise and height bins \

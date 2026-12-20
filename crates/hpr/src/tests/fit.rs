@@ -771,6 +771,12 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
             .fit_issues()
             .contains(&FitIssue::SyntheticRates)
     );
+    // #1651's message names #1817 beside it, the track's sphere and first position channels,
+    // on the same condition: a fit with a track, and not one without.
+    let track_wind = FitIssue::TrackWind.message();
+    assert!(track_wind.contains("(#1817: "), "{track_wind}");
+    assert!(fitted.fit_issues().contains(&FitIssue::TrackWind));
+    assert!(!height_alone.fit_issues().contains(&FitIssue::TrackWind));
     // Every issue has a number of its own, rising, and a message that starts with it.
     let numbers: Vec<u32> = FitIssue::ALL.iter().map(|issue| issue.number()).collect();
     assert_eq!(numbers, [725, 958, 1221, 1299, 1597, 1651, 1654, 1752]);

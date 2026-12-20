@@ -190,5 +190,12 @@ So the formats agree with each other. What ties them to the log is pinned apart 
   ([#1086](https://github.com/nrdptel/fusionspace-eridanus/issues/1086)). Each of RocketPy's split
   files gives its own ghost, as a GPS track has no liftoff.
 - Attitude: nothing here turns the marker.
+- The rocket's own position where a log holds another first
+  ([#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817)). The track takes the
+  log's first latitude and longitude. A Featherweight ground station's log writes the station's
+  own position before the tracker's, and a GPX file of several track segments gives the first
+  segment's alone, which can stop short in the boost. `hpr analyze --ghost` prints a warning
+  naming the issue on any log with more than one latitude or longitude channel, except an NMEA
+  0183 log's, whose positions are one receiver's.
 - The Python package: `hpr analyze` only so far
   ([#1085](https://github.com/nrdptel/fusionspace-eridanus/issues/1085)).

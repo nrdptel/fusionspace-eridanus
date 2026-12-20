@@ -76,6 +76,7 @@ pub(super) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             }
         }
         ghosts
+            .lines
             .iter()
             .try_for_each(|line| diagnostics.line(Level::Note, line))?;
         // Each log's smoothed apogee has a cell in the rows above: its known issues, by log.
@@ -83,6 +84,11 @@ pub(super) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         for (index, log) in together.logs.iter().enumerate() {
             // A comma after the log, so each warning keeps the one colon after its issue.
             warned |= super::issue_lines(log, &format!("log {}, ", index + 1), diagnostics)?;
+        }
+        // The ghost file's tracks' known issues (#1817), by log.
+        for line in &ghosts.warnings {
+            diagnostics.line(Level::Warning, line)?;
+            warned = true;
         }
         super::issues_help_line(warned, diagnostics)
     })

@@ -58,7 +58,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::filter::median;
-use crate::log::{Channel, FlightLog, Quantity};
+use crate::log::{Channel, FlightLog, LogFormat, Quantity};
 use crate::readings::{Reading, Readings};
 use crate::timeline;
 
@@ -293,6 +293,78 @@ struct Fixes {
 /// The log's first channel of a quantity.
 fn channel(log: &FlightLog, quantity: Quantity) -> Option<&Channel> {
     log.channels_of(quantity).next()
+}
+
+/// A known issue a ghost file's track meets, by its number on GitHub ([`issues`]; [ADR-414][adr-414],
+/// the decision that a number warns where it prints).
+///
+/// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum GhostIssue {
+    /// [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the track takes the
+    /// log's first latitude, longitude and GNSS height channels, and two layouts the readers
+    /// produce put another position first. A Featherweight ground station's log writes the
+    /// station's own `GS Lat`, `GS Lon` and `GS Alt asl` before the tracker's, so the ghost's
+    /// east and north, and its up with no barometer, are a fixed point; a GPX file's track
+    /// segments are channel sets of their own, and the ghost keeps the first, which in the
+    /// issue's sample stops at 92.6 m of its climb. Which way east, north and up err turns with
+    /// the layout. It warns on a log that holds more than one channel of latitude or of
+    /// longitude, where the first may not be the rocket's, except an NMEA 0183 log's, whose
+    /// channels are one receiver's `GGA` and `RMC` positions.
+    FirstPositionChannel,
+}
+
+impl GhostIssue {
+    /// Every issue, in the order of their numbers.
+    pub const ALL: [Self; 1] = [Self::FirstPositionChannel];
+
+    /// The issue's number on GitHub.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        match self {
+            Self::FirstPositionChannel => 1817,
+        }
+    }
+
+    /// The issue's page.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// What the issue means for the ghost's track, in words that start with its number.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::FirstPositionChannel => {
+                "issue #1817: the log holds more than one channel of latitude or longitude, and \
+                 the ghost takes the first; on a Featherweight ground station's log that is the \
+                 station's own position, a fixed point, and on a GPX file of several track \
+                 segments it is the first segment's, which can stop short in the boost, so the \
+                 track's east, north and, with no barometer, up may not be the rocket's"
+            }
+        }
+    }
+}
+
+/// The known issues a log's ghost track meets, in the order of their numbers ([`GhostIssue`]).
+#[must_use]
+pub fn issues(log: &FlightLog) -> Vec<GhostIssue> {
+    let several = |quantity| log.channels_of(quantity).nth(1).is_some();
+    GhostIssue::ALL
+        .into_iter()
+        .filter(|issue| match issue {
+            GhostIssue::FirstPositionChannel => {
+                log.format != LogFormat::Nmea0183
+                    && (several(Quantity::Latitude) || several(Quantity::Longitude))
+            }
+        })
+        .collect()
 }
 
 /// The pad frame at a place; `None` if it isn't one.
@@ -2171,5 +2243,33 @@ mod tests {
         assert!((held_s - 9.0).abs() < 1e-9, "{held_s}");
         assert!(!fixes.time_s.contains(&held_s), "{:?}", fixes.time_s);
         assert!(fixes.time_s.contains(&8.0) && fixes.time_s.contains(&10.0));
+    }
+
+    /// #1817 on the samples whose first position isn't the rocket's: a Featherweight ground
+    /// station's log, its station's columns first, and a GPX file of two segments; not on a
+    /// tracker's own log with one position, nor on an NMEA log's `GGA` and `RMC` positions.
+    #[test]
+    fn a_log_with_another_position_first_warns_that_the_ghost_takes_the_first() {
+        let read = |bytes: &[u8]| crate::import::read(bytes).unwrap();
+        let station = read(include_bytes!("../tests/samples/fwgps-ground-station-lora.csv"));
+        assert!(
+            channel(&station, Quantity::Latitude)
+                .unwrap()
+                .column
+                .starts_with("GS ")
+        );
+        assert_eq!(issues(&station), [GhostIssue::FirstPositionChannel]);
+        let segments = read(include_bytes!("../tests/samples/gpx-1.0-tracker.gpx"));
+        assert_eq!(issues(&segments), [GhostIssue::FirstPositionChannel]);
+        let tracker = read(include_bytes!("../tests/samples/fwgps-tracker-newer.csv"));
+        assert_eq!(tracker.channels_of(Quantity::Latitude).count(), 1);
+        assert_eq!(issues(&tracker), []);
+        let nmea = read(include_bytes!("../tests/samples/nmea-cold-start.txt"));
+        assert!(nmea.channels_of(Quantity::Latitude).count() > 1);
+        assert_eq!(issues(&nmea), []);
+        assert_eq!(issues(&climb()), []);
+        let message = GhostIssue::FirstPositionChannel.message();
+        assert!(message.starts_with("issue #1817: "), "{message}");
+        assert!(GhostIssue::FirstPositionChannel.url().ends_with("/issues/1817"));
     }
 }

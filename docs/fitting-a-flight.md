@@ -310,7 +310,9 @@ of a barometer's heights carries one on the synthetic barometers' noise
 Raven's, including a table read by a mapping, carries another on their sample rate
 ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). A fit
 of a log with latitude and longitude carries one on the wind fitted from a track
-([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. Three more
+([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. The same warning names
+[#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the track's fixes are turned
+into meters on a sphere, and taken from the log's first position channels. Three more
 come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for
 a fit that stopped before it settled. One is for a fit whose noise came from an answer it didn't
 keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).

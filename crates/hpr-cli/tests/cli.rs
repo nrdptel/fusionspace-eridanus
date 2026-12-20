@@ -8529,6 +8529,36 @@ fn analyze_writes_a_ghost_file_in_each_format_and_changes_nothing_else() {
     );
 }
 
+/// #1817: a ghost file of a log whose first position may not be the rocket's warns so, on
+/// standard error after the readings' warnings, with the issues' help line; a log with one
+/// position doesn't, nor the same log without a ghost file. (Beside another log the warning
+/// would name its log, but a GNSS-only log like these has no liftoff to share a timeline by.)
+#[test]
+fn analyze_warns_when_a_ghosts_first_position_may_not_be_the_rockets() {
+    let folder = tempfile::tempdir().unwrap();
+    let ghost = folder.path().join("g.json").to_string_lossy().into_owned();
+    let station = repo_file("crates/hpr-flightdata/tests/samples/fwgps-ground-station-lora.csv");
+    let tracked = repo_file("validation/fixtures/logs/ghost/invented-tracked.csv");
+    let warning = "warning: ghost, issue #1817: ";
+    let run = |args: &[&str]| {
+        let output = hpr(args);
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {output:?}");
+        text(&output.stderr)
+    };
+    let warned = run(&["analyze", &station, "--ghost", &ghost]);
+    assert_eq!(warned.matches(warning).count(), 1, "{warned}");
+    assert!(
+        warned.ends_with(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
+        ),
+        "{warned}"
+    );
+    // Without a ghost file, no ghost's warning.
+    assert!(!run(&["analyze", &station]).contains("#1817"));
+    // One position: none.
+    assert!(!run(&["analyze", &tracked, "--ghost", &ghost]).contains("#1817"));
+}
+
 /// Every real flight log in RocketPy's repository with an altitude or a GNSS track
 /// ([`rocketpy_rockets`]), by the command a person would type; `cargo xtask ghost --check` reads
 /// their files back with outside readers.
@@ -14587,6 +14617,7 @@ fn fit_warns_of_its_own_known_issues() {
         "{warned}"
     );
     assert!(!warned.contains("#1651"), "{warned}");
+    assert!(!warned.contains("#1817"), "{warned}");
     assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
 }
 
