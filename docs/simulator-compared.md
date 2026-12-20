@@ -56,7 +56,7 @@ design. Check a tool's own pages before you switch.
 | Warns when a flight leaves its models' assumptions | HPR Sim [yes](fly-your-ork.md#fly-the-file-as-it-is); OpenRocket [yes](https://github.com/openrocket/openrocket/releases/download/OpenRocket_technical_documentation-v13.05/OpenRocket_technical_documentation-v13.05.pdf#page=87); RocketPy [no](https://docs.rocketpy.org/en/latest/reference/classes/exceptions.html); RASAero II [no](https://rasaero.com/dloads/RASAero%20II%20Users%20Manual.pdf#page=114) |
 | Names the known gaps in its models that bear on each flight, and which way each pushes the numbers where that is known | HPR Sim [yes](fly-your-ork.md#fly-the-file-as-it-is); OpenRocket [no](https://github.com/openrocket/openrocket/releases/download/OpenRocket_technical_documentation-v13.05/OpenRocket_technical_documentation-v13.05.pdf#page=87); RocketPy [no](https://docs.rocketpy.org/en/latest/reference/classes/exceptions.html); RASAero II [no](https://rasaero.com/dloads/RASAero%20II%20Users%20Manual.pdf#page=114) |
 
-**What none of the others has.** Of the capabilities above, as far as each tool's documentation shows, HPR Sim alone *flies a design file from a command line* and *names the known gaps in its models that bear on each flight, and which way each pushes the numbers where that is known*: each of the others' cells in those rows says no.
+**What none of the others has.** Of the capabilities above, as far as each tool's documentation shows, HPR Sim alone of the four tools in the table *flies a design file from a command line* and *names the known gaps in its models that bear on each flight, and which way each pushes the numbers where that is known*: each of the others' cells in those rows says no.
 
 **Where HPR Sim has less.** Each row where another tool says yes and HPR Sim doesn't, with the step of the roadmap that brings it:
 
@@ -65,7 +65,7 @@ design. Check a tool's own pages before you switch.
 - Flies airbrakes driven by a control law: RocketPy does. HPR Sim doesn't yet; [Airbrakes](decisions-and-roadmap.md#m6-4) on the roadmap brings it.
 - Flies a hybrid or liquid motor with its tanks: RocketPy does. HPR Sim doesn't yet; [Certified hybrids](decisions-and-roadmap.md#m11-3) on the roadmap brings it.
 
-**Each cell's note.** Every partly and no says what the page its cell links to shows instead; a yes may carry a limit its documentation states.
+**Each cell's note.** Every partly and no says what the page its cell links to shows, or that it shows none; a yes may carry a limit its documentation states.
 
 - Opens an OpenRocket `.ork` design file:
   - RocketPy (no): it has no `.ork` reader; a design is typed in as Python.

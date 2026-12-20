@@ -1,6 +1,6 @@
 # ADR-447: M10.2b4: the analyzer's survey, landing page and tour (2026-12-19)
 
-- **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number
+- **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number; decision 3's tour, which only linked the fit, is amended by [ADR-448][adr-448], whose tour runs it from Python
 - **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since `THIRD-PARTY-NOTICES.md` has no license entry that lets one be drawn from the teams' logs.
 
 [m10-2b4]: ../decisions-and-roadmap.md#m10-2b4
@@ -10,6 +10,7 @@
 [adr-282]: 0282-the-project-tests-each-ui-milestone-itself.md
 [adr-337]: 0337-the-macie-xl-predictions-each-flight-s-stored-simulation-flown-as-saved.md
 [adr-412]: 0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
+[adr-448]: 0448-m10-2b5-python-in-the-analyzers-tour-and-its-comparison.md
 [survey]: ../research/analyzer-survey.md
 [tools]: ../research/log-analyzer-tools.md
 [landing]: ../the-analyzer.md
