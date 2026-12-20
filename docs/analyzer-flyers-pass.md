@@ -10,10 +10,10 @@ committed before the pass ran, so what counts as success couldn't move to fit wh
 
 > **How far to trust it.** The pass shows that a careful newcomer could do these tasks with the
 > release's files and guide. It doesn't show that fliers want the tool or trust its numbers. Nor
-> does it show them using it in their own workflow, on a launch field, or after weeks. The project assumes written flyers keep going where people give up, and
-> report fewer problems. It also assumes they agree with each other more than people do, so they
-> are never counted as people. That gap stays open until people outside
-> the project use a release
+> does it show them using it in their own workflow, on a launch field, or after weeks. The project
+> assumes written flyers keep going where people give up, and report fewer problems. It also
+> assumes they agree with each other more than people do, so they are never counted as people.
+> That gap stays open until people outside the project use a release
 > ([the decision that sets the pass](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 > The safety code and the range safety officer (the RSO) decide whether a rocket flies.
 
