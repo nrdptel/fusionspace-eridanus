@@ -921,6 +921,9 @@ pub enum KnownIssue {
     /// OpenRocket 24.12 sums its parts where the design puts them beside a point at that center,
     /// so with a motor aboard, beside an added mass and a center that covers the parts, HPR Sim's
     /// inertia across the axis is 1.6% under OpenRocket's at launch on its probe design. Neither is measured on a flying rocket.
+    /// It names [#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078) too: under a
+    /// mass that covers the parts, with a motor aboard, no probe has measured OpenRocket's sum on
+    /// a stage on the axis, which may exceed HPR Sim's inertia by `m (x − X)²`.
     StageCenterInertia,
     /// [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432): a parallel stage whose
     /// overrides state its mass or center of gravity and leave its parts in place is weighed as
@@ -981,13 +984,21 @@ pub enum KnownIssue {
     /// below Mach 1.5, which no committed comparison checks. On the Basic Finner, public tunnel
     /// sets put HPR Sim's 66% to 99% high at Mach 0.22, so the roll rate canted fins drive reads
     /// low ([`roll_issue_warnings`]). Every flight is subsonic for a time, so it holds at any
-    /// speed.
+    /// speed. It names [#2138](https://github.com/nrdptel/fusionspace-eridanus/issues/2138) too:
+    /// on median fin shapes at Mach 0.3, against a vortex lattice and measured spins, the roll
+    /// model reads the spin about 22% low and the damping 78% high (90% at Mach 0.8), the same
+    /// side (`docs/research/fin-cant-spin-and-damping-measured.md`).
     SubsonicRollDamping,
     /// [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348): the roll damping
     /// past Mach 1.5, 11.7% to 27.5% high against the Basic Finner's in NOL's wind tunnel, Mach
     /// 1.53 to 2.76, and scored on no range curve there but DREV's. Near Mach 1.5 the roll forcing
     /// reads high too, so which way the roll rate canted fins drive errs there isn't settled; from
-    /// Mach 2.3 it reads low or about right ([`roll_issue_warnings`]).
+    /// Mach 2.3 it reads low or about right ([`roll_issue_warnings`]). It names
+    /// [#2080](https://github.com/nrdptel/fusionspace-eridanus/issues/2080) too: on the Basic
+    /// Finner's rectangular fins, HPR Sim's rule halving the load inside each fin tip's Mach cone
+    /// gives 16.9% of the excess at Mach 1.53 and 6.6% at 2.03, more than NACA Report 925's
+    /// linear theory for a rolling rectangle, so it is the larger part near Mach 1.5
+    /// (`docs/research/fin-cant-spin-and-damping-measured.md` §4).
     SupersonicRollDamping,
     /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
     /// equations take the launch frame as inertial, so the Earth's rate enters a flight only
@@ -2208,20 +2219,25 @@ impl IssueWarning {
                  leaves the rail into, how far it weathercocks and its drift may read high or low"
                 .to_owned(),
             // The sizes: `docs/research/basic-finner-roll-damping-below-mach-1-5.md` §3 and the
-            // aero page's roll section.
+            // aero page's roll section; #2138's, issue #2138 from
+            // `docs/research/fin-cant-spin-and-damping-measured.md`, which #2080's are from too
+            // (its §4).
             KnownIssue::SubsonicRollDamping => "canted fins spin the rocket, against a roll \
                  damping no committed comparison checks below Mach 1.5. On the Basic Finner, two \
                  public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
-                 as far as their roll forcing is right. It shows in the body rates a flight \
-                 exports, and in how the spin couples into the pitch and yaw. One body is a \
-                 sample, not a bound"
+                 as far as their roll forcing is right. On median fin shapes at Mach 0.3, \
+                 against a vortex lattice and measured spins, the roll model reads the spin about \
+                 22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body rates a flight exports, and in how the spin couples \
+                 into the pitch and yaw. One body is a sample, not a bound"
                 .to_owned(),
             KnownIssue::SupersonicRollDamping => format!(
                 "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
                  27.5% high against the Basic Finner's in NOL's wind tunnel, Mach 1.53 to 2.76. \
                  No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
                  reads high too, so which way the roll rate the canted fins drive errs there isn't \
-                 settled. From Mach 2.3 it reads low or about right"
+                 settled. From Mach 2.3 it reads low or about right. On its rectangular fins, \
+                 HPR Sim's rule halving the load inside each fin tip's Mach cone gives 16.9% of \
+                 the excess at Mach 1.53 and 6.6% at 2.03, the larger part near Mach 1.5 (#2080)"
             ),
             // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
             KnownIssue::EarthRateLeftOut => "the rotational equations take the launch frame \
@@ -2264,7 +2280,8 @@ impl IssueWarning {
                  which doesn't say how its mass is spread. HPR Sim weighs the stage as one body at \
                  its center, its parts' inertia taken about it. OpenRocket adds the parts at their \
                  own places, then a point mass at that center. Under a mass that covers the parts, \
-                 OpenRocket counts their mass twice. Once a motor or another stage moves the \
+                 OpenRocket counts their mass twice. No probe has measured that on a stage on the \
+                 axis with a motor aboard (#2078). Once a motor or another stage moves the \
                  rocket's center off the stage's, the two inertias across the axis can differ. \
                  Neither is measured on a flying rocket. How far the rocket turns into a wind or off a tilted rail goes \
                  with that inertia. So the apogee and the drift may read low or high. Nothing \
@@ -7117,6 +7134,16 @@ mod tests {
             );
         }
         assert!(warnings[1].message().contains("counts their mass twice"));
+        // #2078 rides on #1424's condition, which since ADR-436 holds a covering mass alone on a
+        // stage on the axis (the `mass` cases above), and on no parallel stage's.
+        assert!(
+            warnings[0].message().contains(
+                "No probe has measured that on a stage on the axis with a motor aboard (#2078)."
+            ),
+            "{}",
+            warnings[0].message()
+        );
+        assert!(!warnings[1].message().contains("#2078"));
     }
 
     /// The synthetic design's aerodynamics, with `extra` appended to its airframe's stack.
@@ -9125,6 +9152,12 @@ mod tests {
             subsonic.contains("66% to 99% high at Mach 0.22"),
             "{subsonic}"
         );
+        // #2138 rides on #1033's condition, every canted set at any speed, on the same side.
+        assert!(
+            subsonic
+                .contains("spin about 22% low and the damping 78% high, 90% at Mach 0.8 (#2138)"),
+            "{subsonic}"
+        );
         let supersonic = IssueWarning {
             issue: KnownIssue::SupersonicRollDamping,
             max_mach: at(1.6).unwrap(),
@@ -9133,6 +9166,14 @@ mod tests {
         }
         .message();
         assert!(supersonic.contains("11.7% to 27.5% high"), "{supersonic}");
+        // #2080 rides on #1348's condition, canted fins past Mach 1.5, and nowhere else.
+        assert!(
+            supersonic.contains("16.9% of the excess at Mach 1.53 and 6.6% at 2.03"),
+            "{supersonic}"
+        );
+        assert!(supersonic.contains("(#2080)"), "{supersonic}");
+        assert!(!subsonic.contains("#2080"), "{subsonic}");
+        assert!(!supersonic.contains("#2138"), "{supersonic}");
     }
 
     #[test]
