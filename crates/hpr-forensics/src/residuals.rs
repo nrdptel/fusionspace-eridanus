@@ -1319,11 +1319,12 @@ mod tests {
 
         // The speeds are the smoother's, of a barometer alone: its intervals' issues (the
         // synthetic noise's, the barometer's and no real flight's), the day's air on its prior,
-        // the sample rates' of a table that can't show its logger, and its speed's own. The
-        // apogee's isn't a speed's.
+        // the sample rates' of a table that can't show its logger, and its speed's own, and a
+        // Blue Raven's charge outlasting its window, as the table may be one and a charge
+        // de-weighted its barometer (#1950). The apogee's isn't a speed's.
         assert!(matches!(climbed.speed_m_s, Speed::Read(_)));
         let numbers: Vec<u32> = climbed.speed_issues.iter().map(|i| i.number()).collect();
-        assert_eq!(numbers, [725, 958, 981, 1041, 1299, 1760]);
+        assert_eq!(numbers, [725, 958, 981, 1041, 1299, 1760, 1950]);
         // A track whose apogee is past its reading's bound: that issue is a height's, and the
         // speeds leave it out.
         let mut past = smoother::smooth(&clean).unwrap();

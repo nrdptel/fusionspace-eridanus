@@ -761,9 +761,10 @@ struct Reader {
 }
 
 /// The name, after the address, of a `GGA`'s or `RMC`'s channel that marks with 1 each sentence
-/// whose written position was held as a gap ([`held_position`]), and is a gap on every other: a
-/// track's user counts the fixes so dropped by it ([`crate::ghost::FixCounts::not_measured`]).
-/// It is left out of a file where no position was held.
+/// whose written position was held as a gap, as its receiver marks it not measured, and is a gap
+/// on every other: a track's user counts the fixes so dropped by it
+/// ([`crate::ghost::FixCounts::not_measured`]). It is left out of a file where no position was
+/// held.
 pub const NOT_MEASURED: &str = "position not measured";
 
 /// Whether a `GGA` or `RMC` sentence's position isn't a measured one: a `GGA` whose fix quality
