@@ -1904,7 +1904,10 @@ its records show the bundle lacks ([newer motors](#newer-motors-and-the-bundles-
 
 `hpr motors list` lists the catalog. Three filters narrow it, and each one given must match:
 
-- `--class` takes an [impulse class](glossary.md#impulse-class), such as `J`.
+- `--class` takes an [impulse class](glossary.md#impulse-class), such as `J`. A motor's class is
+  the one its designation names, which certification levels go by, as `hpr motors search`'s is.
+  On 22 motors the curve's total impulse falls in another class
+  ([The whole catalog](physics/motor.md#the-whole-catalog)).
 - `--diameter` takes a casing diameter in millimeters, such as `54`, and matches to a tolerance of
   0.5 mm (0.020 in).
 - `--manufacturer` takes a maker as the `maker` column spells it (`AeroTech`, `Cesaroni`, `Loki`,
@@ -2009,7 +2012,11 @@ It works each figure out from the thrust curve, the list of time and thrust poin
 file:
 
 - The [total impulse](glossary.md#total-impulse) is the area under the curve, with its points
-  joined by straight lines. It sets the [impulse class](glossary.md#impulse-class).
+  joined by straight lines. For a motor from a file it sets the
+  [impulse class](glossary.md#impulse-class). A catalog motor's class is the one its designation
+  names, which certification levels go by. Where the curve's total impulse falls in another class,
+  as on 22 of the 1,004 motors, a line under the class names that one
+  ([issue #1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)).
 - The [burn time](glossary.md#burn-time) is measured the [NFPA 1125](glossary.md#nfpa-1125) way.
   It runs from when the thrust first rises past a threshold, 5% of its peak, to when it last falls
   back to it.

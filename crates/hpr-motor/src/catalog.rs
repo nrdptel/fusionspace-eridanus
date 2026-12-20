@@ -1257,6 +1257,31 @@ pub fn bundled_curve_text(file: &str) -> Option<&'static str> {
 }
 
 impl CatalogMotor {
+    /// The impulse class its designation gives: the class that leads its common name, such as
+    /// `I` for `I218`; `None` where the name leads with none. Certification levels go by this
+    /// class, not by the impulse measured (issue
+    /// [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)): the NAR's Level 1
+    /// procedures (revision of January 1, 2022) say "Manufacturer's designations, not
+    /// certification test data, will be used to identify suitability for the certification level
+    /// being attempted". [`CatalogMotor::impulse_class`] is the default curve file's integrated
+    /// impulse's class instead, which lies in another class on 22 of the bundled 1,004 motors: 6
+    /// a class lower (the AeroTech I218R's curve gives 319.15 N·s, an H) and 16 higher.
+    pub fn designated_class(&self) -> Option<ImpulseClass> {
+        let name = self.common_name.trim();
+        let (label, rest) = ["1/8A", "1/4A", "1/2A"]
+            .iter()
+            .find_map(|fraction| name.strip_prefix(fraction).map(|rest| (*fraction, rest)))
+            .or_else(|| {
+                let letter = name.get(..1)?;
+                Some((letter, name.get(1..)?))
+            })?;
+        // A class letter is followed by the average thrust's digits, as in `I218` or `1/2A3`.
+        if !rest.starts_with(|c: char| c.is_ascii_digit()) {
+            return None;
+        }
+        label.parse().ok()
+    }
+
     /// The delay settings read from [`CatalogMotor::delays`]; empty when none are recorded.
     pub fn delays(&self) -> DelayList {
         DelayList::parse(self.delays.as_deref().unwrap_or(""))
@@ -1732,6 +1757,42 @@ mod tests {
     /// The bundled catalog, which these tests hold.
     fn bundled() -> &'static Catalog {
         Catalog::bundled().unwrap()
+    }
+
+    /// Issue #1831: every bundled motor's common name leads with its designated class, and on
+    /// 22 of them the curve's class differs, 6 a class lower and 16 higher, as the issue counted.
+    #[test]
+    fn the_designated_class_leads_the_common_name() {
+        let class = |name: &str| bundled().find(name).next().unwrap().designated_class();
+        let label = |name: &str| class(name).unwrap().label();
+        assert_eq!(label("I218R"), "I");
+        assert_eq!(label("BB-38-640"), "J");
+        assert_eq!(label("H155F"), "H");
+        assert_eq!(label("I600R"), "I");
+        assert_eq!(label("1266J760-19A"), "J");
+        let (mut lower, mut higher) = (0, 0);
+        for motor in &bundled().motors {
+            let designated = motor
+                .designated_class()
+                .unwrap_or_else(|| panic!("{} has no designated class", motor.common_name));
+            let curve = motor.impulse_class;
+            if curve < designated {
+                lower += 1;
+            } else if curve > designated {
+                higher += 1;
+            }
+        }
+        assert_eq!((lower, higher), (6, 16));
+        // The fractions of an A class, and a name that doesn't lead with a class.
+        let named = |common_name: &str| CatalogMotor {
+            common_name: common_name.to_owned(),
+            ..bundled().motors[0].clone()
+        };
+        assert_eq!(named("1/2A3").designated_class().unwrap().label(), "1/2A");
+        assert_eq!(named("1/8A0.3").designated_class().unwrap().label(), "1/8A");
+        assert_eq!(named("MICRO_MAXX").designated_class(), None);
+        assert_eq!(named("").designated_class(), None);
+        assert_eq!(named("J").designated_class(), None);
     }
 
     /// M5.7a's 32 files, as OpenRocket's fixture lists them, are each indexed under their motor

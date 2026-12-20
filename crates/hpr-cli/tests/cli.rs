@@ -520,7 +520,7 @@ fn motors_list_is_the_catalog() {
         assert_eq!(listed["designation"], motor.designation.as_str());
         assert_eq!(
             listed["impulse_class"],
-            motor.impulse_class.label().as_str()
+            motor.designated_class().unwrap().label().as_str()
         );
         assert_eq!(listed["total_impulse_ns"], motor.total_impulse_ns);
         assert_eq!(listed["burn_time_s"], motor.burn_time_s);
@@ -540,7 +540,7 @@ fn motors_list_is_the_catalog() {
     let expected = catalog
         .motors
         .iter()
-        .filter(|m| m.impulse_class.label() == "J")
+        .filter(|m| m.designated_class().unwrap().label() == "J")
         .count();
     assert!(expected > 0);
     assert_eq!(class_j.len(), expected);
@@ -607,6 +607,56 @@ fn motors_list_is_the_catalog() {
     // The title line and a blank one, the head's two lines (names, then units), a row a motor,
     // and the blank line and the note.
     assert_eq!(table.lines().count(), 4 + expected + 2);
+}
+
+/// Issue #1831: `motors list` lists and filters on the class a motor's designation gives, which
+/// certification levels go by, and `motors show` says where the curve's impulse falls in another.
+#[test]
+fn a_motors_class_is_its_designations() {
+    let names = |class: &str| -> Vec<String> {
+        let listed = json(
+            &["motors", "list", "--class", class],
+            0,
+            "motors-list.schema.json",
+        );
+        listed["motors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["designation"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let class_i = names("I");
+    for designated_i in ["I218R", "I600R", "I350R", "I65W", "HP-I65W"] {
+        assert!(class_i.iter().any(|d| d == designated_i), "{designated_i}");
+    }
+    // The J440, a Level 2 motor whose curve gives an I's impulse, and the HP-H45W, an H whose
+    // curve gives an I's.
+    assert!(!class_i.iter().any(|d| d == "BB-38-640" || d == "HP-H45W"));
+    assert!(names("J").iter().any(|d| d == "BB-38-640"));
+    assert!(names("H").iter().any(|d| d == "H155F"));
+    assert!(!names("G").iter().any(|d| d == "H155F"));
+
+    // Its curve file draws warnings of its own, on standard error.
+    let shown = text(&hpr(&["motors", "show", "I218R"]).stdout);
+    assert!(
+        shown.contains("  impulse class    I (320.01–640 N·s)\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains(
+            "by its designation, which certification levels go by; this curve's total impulse \
+             falls in class H (160.01–320 N·s) (issue #1831)"
+        ),
+        "{shown}"
+    );
+    let document = json(&["motors", "show", "I218R"], 0, "motors-show.schema.json");
+    assert_eq!(document["motors"][0]["impulse_class"], "I");
+    assert_eq!(document["motors"][0]["curve_impulse_class"], "H");
+    // A motor whose curve agrees with its designation says nothing more.
+    let agreeing = text_ok(&["motors", "show", "1266J760-19A"]);
+    assert!(agreeing.contains("  impulse class    J ("), "{agreeing}");
+    assert!(!agreeing.contains("#1831"), "{agreeing}");
 }
 
 /// A filter that can't mean anything is refused rather than matching nothing.

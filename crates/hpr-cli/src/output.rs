@@ -80,7 +80,8 @@ pub struct ListedMotor {
     pub manufacturer: String,
     /// The manufacturer's abbreviation, such as `CTI`.
     pub manufacturer_abbrev: String,
-    /// The impulse class, such as `J`.
+    /// The impulse class its designation gives, such as `J`, which certification levels go by
+    /// and `--class` takes (issue #1831).
     pub impulse_class: String,
     /// `single_use`, `reload` or `hybrid`.
     pub motor_type: MotorKind,
@@ -356,8 +357,13 @@ pub struct MotorFigures {
     pub loaded_mass_kg: f64,
     /// Total impulse, N·s: the thrust curve's area, joining its points with straight lines.
     pub total_impulse_ns: f64,
-    /// The impulse class the total impulse falls in, such as `J`.
+    /// The impulse class, such as `J`: for a catalog motor the one its designation gives, which
+    /// certification levels go by (issue #1831); for a motor from a file the one its total
+    /// impulse falls in.
     pub impulse_class: String,
+    /// The impulse class the total impulse falls in, which differs from `impulse_class` on 22 of
+    /// the catalog's motors (issue #1831).
+    pub curve_impulse_class: String,
     /// Average thrust, N: total impulse over the burn time.
     pub average_thrust_n: f64,
     /// Peak thrust, N: the curve's largest point.

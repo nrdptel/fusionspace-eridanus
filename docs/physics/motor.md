@@ -173,6 +173,15 @@ design's motor ([every motor by name](../decisions-and-roadmap.md#m5-7b2)). 32 d
 shared by several makers. Such a motor's *selector*, the name that finds it alone, is its maker's
 short name and designation; `hpr motors list --json` gives each motor's selector.
 
+- Each motor's [impulse class](../glossary.md#impulse-class), as `hpr motors list` and
+  `hpr motors show` print it and `--class` takes it, is the one its designation names: `I` for
+  the AeroTech I218R. Certification levels go by the designation, not the measured impulse: the
+  NAR's Level 1 procedures (revision of January 1, 2022) say "Manufacturer's designations, not
+  certification test data, will be used to identify suitability for the certification level
+  being attempted". On 22 of the 1,004 motors the default file's total impulse falls in another
+  class, 6 a class lower (the I218R's file gives 319.15 N·s, an H) and 16 higher;
+  `hpr motors show` says so under the class
+  ([issue #1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)).
 - Each motor's names and stated figures are its record's, unchanged. Its listed figures are its
   default file's own: a passing file where it has one, else the first by format and by who
   measured it. The 80 motors with no file that reads list their record's figures, and can't fly:

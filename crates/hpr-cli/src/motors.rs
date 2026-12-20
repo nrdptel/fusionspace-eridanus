@@ -156,7 +156,7 @@ fn list(args: &ListArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         .filter(|motor| {
             class
                 .as_ref()
-                .is_none_or(|c| motor.impulse_class.label() == *c)
+                .is_none_or(|c| designated_class(motor).label() == *c)
         })
         .filter(|motor| {
             args.diameter
@@ -211,8 +211,8 @@ fn catalog_span(catalog: &Catalog) -> (String, String) {
         (Some((low, high)), Some((narrow, wide))) => format!(
             "no motor in the bundled catalog matches every filter given. Its motors run from class \
              {} to {}, and from {} mm to {} mm across",
-            low.impulse_class.label(),
-            high.impulse_class.label(),
+            designated_class(low).label(),
+            designated_class(high).label(),
             narrow.diameter_mm,
             wide.diameter_mm
         ),
@@ -263,6 +263,13 @@ fn maker(catalog: &Catalog, name: &str) -> Result<String, Failure> {
     ))
 }
 
+/// The impulse class `motor`'s designation gives, which certification levels go by (issue #1831,
+/// [`CatalogMotor::designated_class`]); its default curve's class where its name leads with none.
+/// Every bundled motor's name leads with one (a test in `hpr-motor` holds it).
+fn designated_class(motor: &CatalogMotor) -> ImpulseClass {
+    motor.designated_class().unwrap_or(motor.impulse_class)
+}
+
 /// One catalog motor, as listed.
 fn listed(catalog: &Catalog, motor: &CatalogMotor) -> Result<ListedMotor, Failure> {
     Ok(ListedMotor {
@@ -271,7 +278,7 @@ fn listed(catalog: &Catalog, motor: &CatalogMotor) -> Result<ListedMotor, Failur
         common_name: motor.common_name.clone(),
         manufacturer: motor.manufacturer.clone(),
         manufacturer_abbrev: motor.manufacturer_abbrev.clone(),
-        impulse_class: motor.impulse_class.label(),
+        impulse_class: designated_class(motor).label(),
         motor_type: kind(motor.motor_type)?,
         diameter_mm: motor.diameter_mm,
         length_mm: motor.length_mm,
@@ -543,6 +550,7 @@ fn from_catalog(name: &str) -> Result<(MotorShow, Vec<Option<String>>), Failure>
             },
             solid.curve(),
             &delays,
+            Some(designated_class(motor)),
         )?);
         propellants.push(
             motor
@@ -716,6 +724,7 @@ fn from_file(path: &str, format: MotorFile) -> Result<MotorShow, Failure> {
                     },
                     &curve,
                     &delays,
+                    None,
                 )?);
             }
         }
@@ -740,6 +749,7 @@ fn from_file(path: &str, format: MotorFile) -> Result<MotorShow, Failure> {
                     },
                     &curve,
                     &delays,
+                    None,
                 )?);
             }
         }
@@ -773,7 +783,9 @@ struct Envelope {
     loaded_mass_kg: f64,
 }
 
-/// A motor's figures from its curve.
+/// A motor's figures from its curve. `designated` is the class a catalog motor's designation
+/// gives (issue #1831), which its impulse class is; a motor from a file has none, and takes its
+/// curve's.
 fn figures(
     name: &str,
     manufacturer: &str,
@@ -781,17 +793,17 @@ fn figures(
     envelope: Envelope,
     curve: &ThrustCurve,
     delays: &DelayList,
+    designated: Option<ImpulseClass>,
 ) -> Result<MotorFigures, Failure> {
     let total_impulse_ns = curve.total_impulse_ns();
-    let impulse_class = ImpulseClass::from_total_impulse(total_impulse_ns)
-        .map_err(|error| {
-            Failure::library(
-                format!("{name}: {error}"),
-                "a motor's total impulse is above zero and within class Z; check the curve's \
-                 thrust points, newtons against seconds",
-            )
-        })?
-        .label();
+    let curve_class = ImpulseClass::from_total_impulse(total_impulse_ns).map_err(|error| {
+        Failure::library(
+            format!("{name}: {error}"),
+            "a motor's total impulse is above zero and within class Z; check the curve's \
+             thrust points, newtons against seconds",
+        )
+    })?;
+    let impulse_class = designated.unwrap_or(curve_class).label();
     let (burn_start_s, burn_end_s) = curve.burn_window_s();
     Ok(MotorFigures {
         name: name.to_owned(),
@@ -803,6 +815,7 @@ fn figures(
         loaded_mass_kg: envelope.loaded_mass_kg,
         total_impulse_ns,
         impulse_class,
+        curve_impulse_class: curve_class.label(),
         average_thrust_n: curve.average_thrust_n(),
         peak_thrust_n: curve.peak_thrust_n(),
         burn_time_s: curve.burn_time_s(),
@@ -886,6 +899,16 @@ fn show_text(
             "  impulse class    {}",
             class_range(&motor.impulse_class)
         )?;
+        // A curve whose impulse falls in another class than the designation's (issue #1831):
+        // certification levels go by the designation.
+        if motor.curve_impulse_class != motor.impulse_class {
+            writeln!(
+                out,
+                "                   by its designation, which certification levels go by; this \
+                 curve's total impulse falls in class {} (issue #1831)",
+                class_range(&motor.curve_impulse_class)
+            )?;
+        }
         writeln!(out, "  total impulse    {:.1} N·s", motor.total_impulse_ns)?;
         writeln!(
             out,
