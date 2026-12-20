@@ -55,10 +55,10 @@ Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wi
 
 `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
 wind_from_deg=0.0, gravity="ellipsoidal", wind=None, temperature_c=None, pressure_hpa=None)`:
-a launch site at `latitude_deg` and
-`longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
-the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
-would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
+a launch site at `latitude_deg` and `longitude_deg`, `elevation_m` above sea level. Longitude
+is positive east, so negative in the Americas. A longitude outside -180 to 180 is refused, as
+`hpr sim` refuses it. The library would wrap it, so a slip such as `-1069.7` for `-106.97`
+would put the site somewhere else.
 
 By default there's no wind. `wind_speed_m_s` makes one blowing **from** `wind_from_deg`,
 clockwise from true north, the same at every height. Or give a wind of your own, as a Python
@@ -81,9 +81,9 @@ atmosphere, on a day warmer than it at the site, the rocket can climb higher tha
 given: from a 1,400 m field `hpr sim`'s 54 mm example climbs about 6.5% higher on a 35 °C
 day. A temperature outside -90 to 60 °C is refused, and so is a pressure more than 15% from
 the standard's at the site, which may be one reduced to sea level as a weather report gives
-it: give the station's own. The shift holds all the way up, which a real day's warmth does not, so
-a flight from a warm pad that climbs more than 10 km above it (or past 11 km above sea level)
-says in `Flight.notes` that the air flown there may be denser than the day's.
+it: give the station's own. The shift holds all the way up, which a real day's warmth does
+not, so a flight from a warm pad that climbs more than 10 km above it (or past 11 km above sea
+level) says in `Flight.notes` that the air flown there may be denser than the day's.
 
 ## `Flight`
 
