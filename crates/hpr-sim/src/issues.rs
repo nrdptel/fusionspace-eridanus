@@ -770,6 +770,15 @@ pub enum KnownIssue {
     /// (an off-axis lug, rail button, pod or mass) makes the thrust turn the rocket in HPR Sim's
     /// flight, and not in OpenRocket's; no reference sizes it.
     OffAxisCenterOfGravity,
+    /// [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134): a built rocket's center
+    /// of gravity off its axis, which no design file holds, is left out. A research note infers
+    /// 0.5 mm to 0.75 mm for a typical build, 1.8 mm to 3.1 mm with every tolerance at its limit;
+    /// no hobby offset is published. In boost it turns the path like a thrust offset, 2.0° to 4.4°
+    /// per mm by burnout, so leaving it out reads the drift too near nominal, by 14 m to 76 m, the
+    /// side that flatters a range or safety area, and the mean apogee 0.07% to 0.13% high
+    /// (`docs/research/lateral-cg-offset.md`). Every flight that leaves the rail meets it
+    /// ([`launch_issue_warnings`]); [`Self::OffAxisCenterOfGravity`] is an offset the design draws.
+    BuiltCenterOfGravityOffAxis,
     /// [#213](https://github.com/nrdptel/fusionspace-eridanus/issues/213): a single pod's drag and normal force
     /// act on the rocket's axis, so the trim and roll they make off it are left out.
     SinglePodMoment,
@@ -980,6 +989,14 @@ pub enum KnownIssue {
     /// rocket. HPR Sim's normal force there is 1.23 to 2.71 times RocketPy's, and nothing measured
     /// on a whole hobby rocket says which is nearer ([`IssueDetail::OffRailAngle`]).
     OffRailAngleOfAttack,
+    /// [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135): the rail guides' play
+    /// and the launcher's own motion are left out of how the rocket leaves the rail. In missile
+    /// tests they set the turn off the rail, 0 to 3.5 times gravity's pivot alone; on rigid hobby
+    /// clamps a sketch gives up to 0.4° and 1.0°/s more down range. So a tilted rail's turn reads
+    /// low, and a landing area drawn from it too small, the side that flatters; a soft mount is
+    /// unbounded (`docs/research/launcher-tip-off-measured.md`). A flight that leaves a tilted
+    /// rail meets it ([`launch_issue_warnings`]).
+    RailPlayLeftOut,
     /// [#595](https://github.com/nrdptel/fusionspace-eridanus/issues/595): air from a weather
     /// profile whose levels give no humidity, as an ERA5 profile's never do
     /// ([`hpr_atmos::Atmosphere::table_without_humidity`]), is flown dry. On a humid day dry air
@@ -1098,6 +1115,7 @@ impl KnownIssue {
             Self::FreeformFinCenterOfPressure => 326,
             Self::BoosterAirframeDrag => 179,
             Self::DragFreeSeparatedPart => 354,
+            Self::BuiltCenterOfGravityOffAxis => 2134,
             Self::OffAxisCenterOfGravity => 219,
             Self::SinglePodMoment => 213,
             Self::BodyDampingStation => 106,
@@ -1134,6 +1152,7 @@ impl KnownIssue {
             Self::PartPastAftEnd => 1494,
             Self::MotorLitAfterApogee => 1236,
             Self::UnstableSustainer => 670,
+            Self::RailPlayLeftOut => 2135,
             Self::OffRailAngleOfAttack => 1538,
             Self::DryProfileAir => 595,
             Self::WindTableNearGround => 890,
@@ -1177,6 +1196,8 @@ impl KnownIssue {
             | Self::ImportedNormalForceTable
             | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
+            | Self::RailPlayLeftOut
+            | Self::BuiltCenterOfGravityOffAxis
             | Self::PitchDampingReadsLow
             | Self::SinglePodMoment
             | Self::BodyDampingStation
@@ -1251,6 +1272,8 @@ impl KnownIssue {
         !matches!(
             self,
             Self::MarginReadsHigh
+                | Self::RailPlayLeftOut
+                | Self::BuiltCenterOfGravityOffAxis
                 | Self::SubsonicBoattailDrag
                 | Self::FinSetsAtOneStation
                 | Self::FinSetBehindAnother
@@ -2228,6 +2251,26 @@ impl IssueWarning {
                      weathercocks, its path and its drift may read high or low"
                 )
             }
+            // The sizes: `docs/research/lateral-cg-offset.md`, its summary and its table of what
+            // leaving the offset out does.
+            KnownIssue::BuiltCenterOfGravityOffAxis => "a built rocket's center of gravity sits \
+                 a little off its axis, which no design file holds, and HPR Sim flies it on the \
+                 axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
+                 to 3.1 mm with every tolerance at its limit. No hobby offset is published, so \
+                 these are assumed figures. In boost the offset turns the path as a thrust offset \
+                 does, 2.0° to 4.4° per mm by burnout. So the drift reads too near nominal, by 14 \
+                 m to 76 m, the side that flatters a range or a safety area. The mean apogee reads \
+                 0.07% to 0.13% high, the safe side for a waiver"
+                .to_owned(),
+            // The sizes: `docs/research/launcher-tip-off-measured.md`, its summary.
+            KnownIssue::RailPlayLeftOut => "the rocket leaves a tilted rail with no play in its \
+                 guides and no motion of the launcher. In missile tests those set the turn off the \
+                 rail, 0 to 3.5 times the turn from gravity's pivot alone. On rigid hobby clamps a \
+                 sketch gives up to 0.4° and 1.0°/s more down range. So the turn off the rail \
+                 reads low, and the landing point may lie farther from the pad than flown. A \
+                 landing area drawn from it is too small, the side that flatters. A soft mount's \
+                 share is unbounded"
+                .to_owned(),
             // The sizes: `docs/research/era5-surface-temperature.md` §4's table.
             KnownIssue::DryProfileAir => "the weather profile's levels give no humidity, as an \
                  ERA5 profile's never do, so its air is flown dry. On a humid day dry air is \
@@ -4012,6 +4055,49 @@ pub fn roll_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<Issue
         });
     }
     warnings
+}
+
+/// The launch's issues a flight meets, at any speed and whatever the drag, on a flight that leaves
+/// the rail (`left_rail`; one begun in the air meets neither):
+///
+/// - [#2134][i2134], every such flight: a built rocket's center of gravity off its axis, which no
+///   design file holds, turns its path in boost, and HPR Sim leaves it out.
+/// - [#2135][i2135], where `rail` is tilted, its elevation below vertical (a NaN elevation counts):
+///   the guides' play and the launcher's motion are left out, so the turn off the rail reads low.
+///   On a vertical rail gravity gives the pivot no side to turn to, and the issue sizes only a
+///   tilted rail's turn.
+///
+/// Each is the flight's whole: it names no part and quotes no figure of the flight's. A flight
+/// with no top Mach number meets none, as every warning here.
+///
+/// [i2134]: https://github.com/nrdptel/fusionspace-eridanus/issues/2134
+/// [i2135]: https://github.com/nrdptel/fusionspace-eridanus/issues/2135
+#[must_use]
+pub fn launch_issue_warnings(
+    rail: &crate::Rail,
+    left_rail: bool,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    if !left_rail {
+        return Vec::new();
+    }
+    let tilted = !(rail.elevation_rad >= std::f64::consts::FRAC_PI_2);
+    [
+        (true, KnownIssue::BuiltCenterOfGravityOffAxis),
+        (tilted, KnownIssue::RailPlayLeftOut),
+    ]
+    .into_iter()
+    .filter(|(meets, _)| *meets)
+    .map(|(_, issue)| IssueWarning {
+        issue,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
+    })
+    .collect()
 }
 
 /// The pitch damping's issue a flight meets ([#2137][i2137]): every flight past
@@ -8830,7 +8916,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 62] = [
+    const EVERY_ISSUE: [KnownIssue; 64] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -8893,6 +8979,8 @@ mod tests {
         KnownIssue::EarthRateLeftOut,
         KnownIssue::ThickFinJunctionDrag,
         KnownIssue::PitchDampingReadsLow,
+        KnownIssue::BuiltCenterOfGravityOffAxis,
+        KnownIssue::RailPlayLeftOut,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -8961,6 +9049,8 @@ mod tests {
             KnownIssue::EarthRateLeftOut => 59,
             KnownIssue::ThickFinJunctionDrag => 60,
             KnownIssue::PitchDampingReadsLow => 61,
+            KnownIssue::BuiltCenterOfGravityOffAxis => 62,
+            KnownIssue::RailPlayLeftOut => 63,
         }
     }
 
@@ -9244,6 +9334,59 @@ mod tests {
         assert!(supersonic.contains("(#2080)"), "{supersonic}");
         assert!(!subsonic.contains("#2080"), "{subsonic}");
         assert!(!supersonic.contains("#2138"), "{supersonic}");
+    }
+
+    #[test]
+    fn the_launchs_warnings_hold_off_the_rail_and_off_a_tilted_one() {
+        // #2134 on both sides: a flight that leaves the rail meets it, one that doesn't (begun in
+        // the air) doesn't. #2135 on both sides: a tilted rail meets it, a vertical one doesn't; a
+        // NaN elevation counts as tilted. No top Mach number, none.
+        let rail = |elevation_deg: f64| crate::Rail {
+            elevation_rad: elevation_deg.to_radians(),
+            ..crate::Rail::vertical(3.0)
+        };
+        let numbers = |rail: &crate::Rail, left: bool, max_mach| -> Vec<u32> {
+            launch_issue_warnings(rail, left, max_mach)
+                .iter()
+                .map(IssueWarning::number)
+                .collect()
+        };
+        let vertical = crate::Rail::vertical(3.0);
+        assert_eq!(numbers(&vertical, true, at(0.3)), [2134]);
+        assert_eq!(numbers(&rail(85.0), true, at(0.3)), [2134, 2135]);
+        assert_eq!(numbers(&rail(89.99), true, at(2.5)), [2134, 2135]);
+        let mut broken = vertical;
+        broken.elevation_rad = f64::NAN;
+        assert_eq!(numbers(&broken, true, at(0.3)), [2134, 2135]);
+        assert_eq!(numbers(&rail(85.0), false, at(0.3)), Vec::<u32>::new());
+        assert_eq!(numbers(&vertical, false, at(0.3)), Vec::<u32>::new());
+        assert_eq!(numbers(&rail(85.0), true, None), Vec::<u32>::new());
+        let warnings = launch_issue_warnings(&rail(85.0), true, at(0.3));
+        for warning in &warnings {
+            assert_eq!(warning.issue.kind(), IssueKind::Flight);
+            assert!(!warning.issue.has_mach_condition());
+            assert!(warning.parts.is_empty() && warning.detail.is_none());
+        }
+        let offset = warnings[0].message();
+        for words in [
+            "issue #2134: a built rocket's center of gravity sits a little off its axis",
+            "0.5 mm to 0.75 mm for a typical build",
+            "2.0° to 4.4° per mm by burnout",
+            "the drift reads too near nominal, by 14 m to 76 m, the side that flatters",
+            "0.07% to 0.13% high, the safe side for a waiver",
+        ] {
+            assert!(offset.contains(words), "{words:?} not in {offset}");
+        }
+        let play = warnings[1].message();
+        for words in [
+            "issue #2135: the rocket leaves a tilted rail with no play in its guides",
+            "0 to 3.5 times the turn from gravity's pivot alone",
+            "up to 0.4° and 1.0°/s more down range",
+            "the turn off the rail reads low",
+            "too small, the side that flatters",
+        ] {
+            assert!(play.contains(words), "{words:?} not in {play}");
+        }
     }
 
     #[test]

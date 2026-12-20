@@ -539,6 +539,13 @@ impl Flight {
             summary.rail_exit_speed_m_s.is_some(),
             summary.max_mach,
         ));
+        // A built rocket's center of gravity off its axis, and a tilted rail's guide play and
+        // launcher motion, are left out whatever the drag or normal force (#2134, #2135).
+        issue_warnings.extend(hpr_sim::issues::launch_issue_warnings(
+            &simulation.rail(),
+            summary.rail_exit_speed_m_s.is_some(),
+            summary.max_mach,
+        ));
         // A motor lit after the apogee and a sustainer unstable after the split are the flight's
         // path, whatever the drag or normal force (#1236, #670).
         issue_warnings.extend(hpr_sim::issues::late_ignition_issue_warnings(
