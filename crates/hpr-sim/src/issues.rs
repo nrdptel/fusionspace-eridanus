@@ -35,8 +35,10 @@
 //!
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
-//! a forward-swept fin past Mach 1 ([#64][i64]), fin sets sharing a station ([#325][i325]), fin
-//! sets one behind another on one body, as a two-stage stack's, at any speed ([#730][i730]), a
+//! a forward-swept fin past Mach 1 ([#64][i64]), fin sets sharing a station ([#325][i325]), any
+//! two fin or tube fin sets on one body but fin sets side by side on one stage, as a two-stage
+//! stack's fins one behind the other or two tube fin sets beside each other, at any speed
+//! ([#730][i730]), a
 //! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
 //! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
@@ -402,6 +404,13 @@ pub const SUBSONIC_BOATTAIL_RULE_RAD: f64 = 0.165_148_677_414_626_83;
 /// with more than this between them are counted apart by HPR Sim and together by OpenRocket
 /// ([issue #325](https://github.com/nrdptel/fusionspace-eridanus/issues/325)).
 pub const FINS_WITHOUT_INTERFERENCE: u32 = 4;
+
+/// How far two fin sets' roots may overlap along the axis and still count as touching end to end,
+/// one behind the other ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)),
+/// not side by side: 1 nm. Sets placed from different ends compute their stations by different
+/// sums, so a touch can come out overlapping by a rounding error (a few times 1e-17 m at a
+/// station near 1 m). A real overlap is millimeters at least.
+pub const FIN_SETS_TOUCH_M: f64 = 1e-9;
 
 /// How much of the margin gap on OpenRocket's *Pods--airframes and winglets* example counting
 /// fin sets apart explains, calibers: about 0.029 of 0.071 to 0.076
@@ -1713,8 +1722,8 @@ impl IssueWarning {
             KnownIssue::TransonicCenterOfPressure => format!(
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
-                 high. Four comparisons that would size this are not yet made in full. NASA's \
-                 four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
+                 high. Three comparisons that would size this are not yet made in full, and a \
+                 fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
                  from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic \
                  Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
                  center of pressure sits forward of the measured one, the safe side (#619). On \
@@ -1767,7 +1776,7 @@ impl IssueWarning {
             ),
             KnownIssue::BoosterAirframeDrag => "a booster dropped at a separation flies on as a \
                  point with only its devices' drag. A real one first coasts nose-first on its \
-                 airframe's drag. As HPR Sim tumbles a .ork file's booster side-on from the \
+                 airframe's drag. As HPR Sim tumbles a design file's booster side-on from the \
                  split, its peak and drift likely read short. For a booster with nothing open at \
                  the split, see #354"
                 .to_owned(),
@@ -4006,7 +4015,7 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
 /// The fin and tube fin sets of `layout` that fly one behind another on the same airframe or pod
 /// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)).
 /// One rule: every pair of sets on one airframe or pod set counts, except two fin sets on one stage
-/// whose roots overlap along the axis by more than a touch. Those sit side by side, at one
+/// whose roots overlap along the axis by more than a touch ([`FIN_SETS_TOUCH_M`]). Those sit side by side, at one
 /// station, where [`fin_sets_at_one_station`] warns past four fins. So sets touching end to end
 /// count, as do a booster's fins beside or behind a sustainer's and a tube fin set beside any
 /// other, which #325 doesn't count. On one body, only fin sets side by side on one stage with
@@ -4024,13 +4033,14 @@ fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
     let in_line = |(i, a): &(usize, &PlacedComponent), (j, b): &(usize, &PlacedComponent)| {
         let (a_fore, a_aft) = (a.fore_station_m, a.fore_station_m + a.length_m);
         let (b_fore, b_aft) = (b.fore_station_m, b.fore_station_m + b.length_m);
-        // Two fin sets on one stage whose roots overlap by more than a touch; a NaN station
-        // makes this false, so the pair counts.
+        // Two fin sets on one stage whose roots overlap by more than a touch, FIN_SETS_TOUCH_M,
+        // so a touch that rounds to a sliver of overlap still counts; a NaN station makes this
+        // false, so the pair counts.
         let side_by_side = a.stage == b.stage
             && matches!(a.part, Part::FinSet(_))
             && matches!(b.part, Part::FinSet(_))
-            && a_aft > b_fore
-            && b_aft > a_fore;
+            && a_aft - b_fore > FIN_SETS_TOUCH_M
+            && b_aft - a_fore > FIN_SETS_TOUCH_M;
         i != j && layout.pod_set_of(*i) == layout.pod_set_of(*j) && !side_by_side
     };
     fin_sets
@@ -4986,8 +4996,8 @@ mod tests {
             message.starts_with(
                 "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
-                 read high. Four comparisons that would size this are not yet made in full. \
-                 NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in \
+                 read high. Three comparisons that would size this are not yet made in full, \
+                 and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in \
                  a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
                  The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
                  HPR Sim's center of pressure sits forward of the measured one, the safe side \
@@ -5752,7 +5762,9 @@ mod tests {
     /// Issue #730: every pair of fin or tube fin sets on one body meets it, each listed, at any
     /// speed and whatever their fin counts, but two fin sets on one stage whose roots overlap by
     /// more than a touch (side by side, #325's). So touching sets, sets on two stages and a tube fin
-    /// set beside another meet it. A two-stage stack's booster fins behind its sustainer's meet it.
+    /// set beside another meet it, which "one behind another" alone would not say. A two-stage
+    /// stack's booster fins behind its sustainer's meet it. Two and two fin sets side by side on
+    /// one stage meet neither #730 nor #325.
     /// Its message gives the measured slopes and the center of pressure's move, and no top speed.
     #[test]
     fn a_fin_set_behind_another_meets_730_a_hair_apart() {
@@ -5764,6 +5776,24 @@ mod tests {
         // Touching end to end: both, with two and two fins (too few for #325) and with one fin.
         assert_eq!(station_numbers(&finned(&[(2, 0.0), (2, 0.15)])), both);
         assert_eq!(station_numbers(&finned(&[(1, 0.0), (1, 0.15)])), both);
+        // A touch that computes as overlapping by a rounding error, as sets placed from different
+        // ends can, is still a touch: both. Past FIN_SETS_TOUCH_M they sit side by side: neither.
+        let nudged = |overlap_m: f64| {
+            let mut layout = finned(&[(2, 0.0), (2, 0.15)]);
+            let fins = |layout: &Layout, id: &str| {
+                (layout.components.iter())
+                    .position(|component| component.id == id)
+                    .unwrap_or_else(|| panic!("no {id}"))
+            };
+            let (aft, fore) = (fins(&layout, "fins0"), fins(&layout, "fins1"));
+            let fore_aft_m = layout.components[aft].fore_station_m;
+            let length_m = layout.components[fore].length_m;
+            layout.components[fore].fore_station_m = fore_aft_m - length_m + overlap_m;
+            layout
+        };
+        assert_eq!(station_numbers(&nudged(1e-12)), both);
+        assert_eq!(station_numbers(&nudged(0.5 * FIN_SETS_TOUCH_M)), both);
+        assert!(station_numbers(&nudged(2.0 * FIN_SETS_TOUCH_M)).is_empty());
         // A millimeter apart and more: both, with three and three, the whole list.
         assert_eq!(station_numbers(&finned(&[(2, 0.0), (2, 0.151)])), both);
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.151)])), both);
@@ -5796,6 +5826,13 @@ mod tests {
         let fins0 = at_id(&podded, "fins0");
         podded.components[fins0].parent = Some(pods);
         assert_eq!(numbered(&podded, 730), both);
+        // Each on a pod set of its own, never: two pod sets are two bodies.
+        let mut other_pods = podded.components[pods].clone();
+        other_pods.id = "other-pods".to_owned();
+        podded.components.push(other_pods);
+        let other = podded.components.len() - 1;
+        podded.components[fins0].parent = Some(other);
+        assert!(numbered(&podded, 730).is_empty());
         // A NaN station counts, the cautious side.
         let mut broken = finned(&[(3, 0.0), (3, 0.0)]);
         let fins0 = at_id(&broken, "fins0");

@@ -112,7 +112,7 @@ warning: drag, issue #1038: the opening shock is flown with a device's whole dra
 warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.84 at 1.7 s
-warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Four comparisons that would size this are not yet made in full. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.84 at 1.7 s
+warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Three comparisons that would size this are not yet made in full, and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.84 at 1.7 s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.84 at 1.7 s
@@ -227,7 +227,7 @@ warning: drag, issue #1038: the opening shock is flown with a device's whole dra
 warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
 warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.83 at 1.8 s
-warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Four comparisons that would size this are not yet made in full. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.83 at 1.8 s
+warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. Three comparisons that would size this are not yet made in full, and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of pressure sits forward of the measured one, the safe side (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.83 at 1.8 s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at
 warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.83 at 1.8 s
@@ -429,15 +429,110 @@ The margin's checks, case by case:
   *Pods-\-powered with recovery deployment* read 0.070 calibers above OpenRocket's too, cause not
   yet traced.
 - A rocket with one fin set behind another, as a two-stage stack has, warns of
-  [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730). HPR Sim takes each set's
-  normal force as if it flew alone, though the one behind flies in the other's
-  [downwash](glossary.md#downwash). On a two-stage tunnel model at low speed, the rocket's
+  [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730). So does any other pair of fin
+  or tube fin sets on one body, two tube fin sets beside each other included. Only fin sets side by
+  side on one stage meet neither #730 nor #325 when they have four fins or fewer between them.
+  HPR Sim takes each set's normal force as if it flew alone, though the one behind flies in the
+  other's [downwash](glossary.md#downwash). On a two-stage tunnel model at low speed, the rocket's
   [normal-force slope](glossary.md#normal-force-slope), its sets summed so, came to 36.6 per radian
   against 14.8 to 19.2 measured. On the model's fin stations, trailing edges 5 in (127 mm) apart,
   that puts the center of pressure 1.0 to 2.0 [calibers](glossary.md#caliber) forward of the
-  summed one ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
+  summed one. Those are the stock kit's stations, and that the model used them is of medium
+  confidence. With a booster of about 4 in (102 mm), as the report's sketch draws it, the move is
+  0.9 to 1.7 calibers ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
-  So the margin may read high by as much or more.
+  So the margin may read high by 0.9 calibers or more.
+
+  The move follows the gap between the sets in that arithmetic, but nothing measures another gap.
+  Nothing measures a tube fin set in another's downwash either: tube fins count by analogy. The
+  measurements are at Mach 0.03 to 0.09 and, on another tunnel's sets in line, at Mach 1.62, with
+  nothing between. On such a design, check how much margin is left with 0.9 calibers or more taken
+  off the printed one. The range safety officer and the safety code decide whether it flies.
+
+The guide rocket with a booster added shows the warning. Its booster is a 0.40 m (15.7 in) tube of
+the same diameter with a copy of the sustainer's fins at its aft end, on an AeroTech H170M. The
+sustainer's Cesaroni 141G78-15A lights as the booster burns out, and the two part there. The design
+is invented for this page. Its margin of 1.86 calibers off the rail, with 0.9 calibers or more taken
+off, leaves under 1:
+
+<!-- cli: example `hpr sim validation/fixtures/ork/guides/two-stage.hpr`; written by `cargo xtask cli`; do not edit -->
+
+```text,wrap
+$ hpr sim validation/fixtures/ork/guides/two-stage.hpr
+Two-stage guide rocket (two-stage.hpr)
+configuration 1 of 1: [141G78-15A; H170M]
+a simulated flight, not a measurement
+
+static margin         1.77 calibers on the pad, 1.86 calibers off the rail; least in flight 1.86 calibers, at 0.15 s, before apogee
+CG and CP             1.061 m (41.8 in) and 1.184 m (46.6 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
+apogee                1320.6 m (4333 ft) above the site at 13.31 s
+apogee, 50% range     1235.4 to 1407.2 m (4053 to 4617 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     1146.7 to 1577.0 m (3762 to 5174 ft); such a range held the logged apogee on 50 of 60 flights
+rail exit speed       21.5 m/s (70 ft/s)
+delay                 apogee 9.32 s after burnout, with the charges held; 141G78-15A's delay is 10 s
+vertical descent      4.4 m/s (15 ft/s) at landing under `Parachute`
+
+motor: 1 × 141G78-15A (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit 0 s after the motor in `Booster motor mount` burns out
+motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Booster motor mount`, lit at launch
+recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 13.99 s
+recovery: `Booster, tumbling` on part 1 at the separation, 0.030 m² of drag area, opened at 2.14 s
+launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
+note: the stack comes apart under power at 2.138 s: part 1, `Booster`, drops away, and the sustainer, part 0, flies on. Part 1 flies as a point with only its devices' drag, tumbling side-on from the split until a device of its own opens. A real booster flies nose-first for a while, so its peak and landing are rough, likely too low and too close to the pad. Its landing is not pinned on a map
+note: each of the file's devices opens fully at its event, its part's own (a part's apogee is its own). It opens with the file's drag coefficient or OpenRocket's own. Once one opens, its part descends as a point under the open devices' drag alone
+note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
+warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.69 at 3.6 s
+warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
+warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². Against measured flat bases it reads 0.02 to 0.04 low from Mach 0.06 to 0.30, so the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high on a full-scale base, 0.024 at Mach 0.71 and 0.035 at 0.82, so the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. On a minimum-diameter rocket, tests with a jet near Mach 0.6 to 1.0 put that 0.11 to 0.20 low (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.69 at 3.6 s
+warning: drag, issue #179: a booster dropped at a separation flies on as a point with only its devices' drag. A real one first coasts nose-first on its airframe's drag. As HPR Sim tumbles a design file's booster side-on from the split, its peak and drift likely read short. For a booster with nothing open at the split, see #354
+warning: flight, issue #666: a booster, middle or parallel stage dropped at a separation flies on as a point, a mass under its own devices' drag alone. No log of a dropped part's flight has checked that flight. So its peak, its descent rate, and where and when it lands may each read high or low. #179 says which way its airframe's drag likely leans
+warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
+warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
+warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
+warning: flight, issue #1264: a motor's thrust is flown as its curve was measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure times its exit area. From a site above that stand the apogee then reads low, the side that flatters a waiver. From below it the apogee reads high if the motor burns out below the stand's height, and either way if not
+warning: stability, issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more
+warning: stability, issue #1020: HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. OpenRocket's Base drag hack example has a tail that widens behind its fins. There, acting at the fins' center of pressure, it lowers the margin 0.015 calibers; acting a quarter of the way back along their root chord, 0.054. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high. This flight reaches Mach 0.69 at 3.6 s
+warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.69 at 3.6 s
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So the rail-exit speed is an upper bound and reads high, the side that flatters. Add the guides to the design for the speed it leaves at
+warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the Earth's rate turns the flight only through the Coriolis force on its center of gravity. Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or stability figure is known to move, and which way any would isn't known
+warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.69 at 3.6 s
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
+
+event                   time                 height                    speed
+liftoff               0.00 s      0.5 m      (2 ft)     0.0 m/s     (0 ft/s)
+rail exit             0.15 s      2.0 m      (7 ft)    21.5 m/s    (70 ft/s)
+ignition              2.14 s    290.6 m    (954 ft)   187.2 m/s   (614 ft/s)
+separation            2.14 s    290.6 m    (954 ft)   187.2 m/s   (614 ft/s)
+burnout               3.99 s    696.8 m   (2286 ft)   223.4 m/s   (733 ft/s)
+apogee               13.31 s   1320.6 m   (4333 ft)     0.1 m/s     (0 ft/s)
+charge               13.99 s   1318.3 m   (4325 ft)     6.6 m/s    (22 ft/s)
+deployment           13.99 s   1318.3 m   (4325 ft)     6.6 m/s    (22 ft/s), airspeed 6.6 m/s (22 ft/s)
+ground hit          306.18 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)
+(heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
+airspeed through the air)
+
+top speed             233.1 m/s (765 ft/s) at 3.59 s
+top Mach number       0.690
+landing               1.1 m (4 ft) from the pad at 306.18 s, at 4.4 m/s (15 ft/s)
+landing, part 1       0.0 m (0 ft) from the pad at 30.79 s, at 13.1 m/s (43 ft/s): rough, as it flew as a point with only its devices' drag
+
+How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
+fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
+its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
+are from this flight flown many times more with the mass without motors, the drag, the motors'
+impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
+file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
+too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
+flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
+than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
+this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
+More: https://hpr.fusionspace.co/accuracy.html
+```
+
+<!-- cli: end -->
+
 - HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
   of OpenRocket's examples, adding that carryover would raise the margin, so leaving it out is the
   safe side. At low speed the carryover acts on the body beside a fin set's root, a tenth to a
