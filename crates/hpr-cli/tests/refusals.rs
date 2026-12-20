@@ -161,6 +161,30 @@ fn cases(folder: &Path) -> Vec<Case> {
             &["analyze", &repo("Cargo.toml")],
             "another logger's table is read by a column mapping (--mapping)",
         ),
+        // A design given where the log goes: the two files swapped, with or without a mapping.
+        case(
+            &[
+                "fit",
+                &guide,
+                &repo("validation/fixtures/logs/compare/level-1-flown.csv"),
+            ],
+            "give the log first and the design after it",
+        ),
+        case(
+            &[
+                "compare",
+                &guide,
+                &repo("validation/fixtures/logs/compare/level-1-flown.csv"),
+                "--mapping",
+                &repo("validation/fixtures/logs/compare/level-1.mapping.json"),
+            ],
+            "give the log first and the design after it",
+        ),
+        case(&["analyze", &guide], "hpr analyze reads a log alone"),
+        case(
+            &["analyze", &guide, "--print-mapping"],
+            "hpr analyze reads a log alone",
+        ),
         // An empty log, which no mapping or layout can read.
         case(
             &["analyze", &file("empty.csv")],

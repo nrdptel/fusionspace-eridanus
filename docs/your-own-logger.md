@@ -119,7 +119,8 @@ Save the printed mapping to a file, `hpr analyze flight.csv --print-mapping > fl
 and give `Alt` what the header leaves out: its quantity, `altitude_above_ground`, and its unit,
 `ft`. Then mark it as the primary track, `"primary": 1`, its column counted from 0. A mapping or
 layout file may be UTF-8, or UTF-16 with its byte-order mark, as Windows PowerShell version 5.1 saves what
-`>` sends it. The file the folder holds:
+`>` sends it. The edited mapping is the folder's own
+[`flight.mapping.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/own-logger/flight.mapping.json):
 
 <!-- quote: validation/fixtures/logs/own-logger/flight.mapping.json -->
 ```json
@@ -567,6 +568,14 @@ time, `bound_m_s` for a speed or a descent rate, and `bound_m_s2` for the top ac
 reading also holds its `source`, `provenance` and `method`. The apogee, the top speed, the
 top acceleration and burnout also say whether each is a [floor](glossary.md#floor), `is_floor`. The
 top acceleration says why it clipped, `clip`: `"range"`, `"flat"` or `None`.
+
+A reading with a 90% interval holds it as a dict of `low` and `high`
+([the 90% intervals](physics/log-readings.md#the-90-intervals)). It's `interval_s` for a time,
+such as liftoff's, and `interval_m_s` for a speed or a descent rate. The apogee holds two,
+`height_interval_m` and `time_interval_s`. The landing holds its time's and its mean descent
+rate's, `mean_descent_rate_interval_m_s`. The values aren't rounded. To
+quote an interval, round its low end down and its high end up, as `hpr analyze` does, so the
+interval you quote is never narrower than the one it states.
 
 A reading withheld holds its `reason` and a `detail` in words. Beside the readings, these say how
 they were taken:

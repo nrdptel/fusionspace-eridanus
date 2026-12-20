@@ -20,7 +20,9 @@ designed and, if you give it, under the launch day's weather ([Draw it](#draw-it
 Give the log, then the design, its motor and the launch, as `hpr sim` takes them ([the command line](cli.md)).
 This example's log is invented. It is the repository's Level 1 guide rocket flown in a 6 m/s (13 mph) wind,
 with its heights read 4% low and rounded to a foot ([how it is made](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/compare/make.py)).
-The simulation flies the same rocket in calm air, so you can see what a known lean looks like:
+The simulation flies the same rocket in calm air, so you can see what a known lean looks like.
+The example's three files are in the repository, not in the release's archive. Run it from a
+copy of the repository (`git clone https://github.com/nrdptel/fusionspace-eridanus`), inside its folder, `cd fusionspace-eridanus`:
 
 <!-- cli: example `hpr compare validation/fixtures/logs/compare/level-1-flown.csv validation/fixtures/ork/guides/level-1.ork --mapping validation/fixtures/logs/compare/level-1.mapping.json`; written by `cargo xtask cli`; do not edit -->
 

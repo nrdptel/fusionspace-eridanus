@@ -48,6 +48,10 @@ The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with
 pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
+A wheel downloaded from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases)
+installs by its path, such as `pip install ./fusionspace_hpr-0.2.0-cp310-abi3-macosx_11_0_arm64.whl`.
+After `from fusionspace import hpr`, `hpr.__version__` gives the version installed.
+
 Release 0.2.0 is being prepared. Until it's out, `pip install fusionspace-hpr` installs 0.1.0, the
 latest release, and the line above fails. Release 0.1.0 has wheels for Linux on x86-64, Macs with
 Apple silicon and Windows on x86-64 only. This page describes the `main` branch, at 0.2.0, and

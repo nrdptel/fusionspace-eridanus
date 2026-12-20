@@ -125,7 +125,10 @@ Release 0.2.0's files, by system:
     happens for 0.1.0, whose crate on crates.io lacks the lines that point it at the archives.
   - **By hand.** Download the archive for your system, named in the table above, from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
-    put `hpr` on your path. The package managers install the same files.
+    put `hpr` in a folder on your path. On macOS or Linux, from the unpacked folder,
+    `sudo mkdir -p /usr/local/bin && sudo mv hpr /usr/local/bin/` puts it in a usual one. On
+    Windows, add the unpacked folder to `Path`, or use Scoop. The package managers install the
+    same files.
   - **From source,** anywhere else, or with Rust installed:
     `cargo install fusionspace-hpr-cli --version 0.2.0 --locked` builds it.
 - The Python package installs with `pip install fusionspace-hpr==0.2.0`, and it imports as

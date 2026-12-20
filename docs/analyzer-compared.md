@@ -5,8 +5,9 @@ where it has less.
 
 This page is for a flier or a team choosing a tool for their logs. It's also for one who already
 uses a maker's program or a simulator's log view and wants to know what the analyzer would add.
-It's the last page of the analyzer's guide, after
+It's the third page of the analyzer's guide, after
 [FusionSpace HPR · Analyzer](the-analyzer.md) and [A tour of the analyzer](analyzer-tour.md).
+[The flyers' pass](analyzer-flyers-pass.md) follows it.
 
 The table sets HPR Sim beside six other tools:
 [RocketPy](https://docs.rocketpy.org/en/latest/index.html),

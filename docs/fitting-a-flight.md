@@ -34,7 +34,11 @@ to a foot
 ([how it is made](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/compare/make.py)).
 The fit is told the day's wind. It also solves for a barometer's scale
 ([the method](physics/flight-fit.md#how-it-works)), but is told that it is 1 give or take 0.14%,
-one standard deviation. That is far less than 4%. See where the error goes:
+one standard deviation. That is far less than 4%.
+
+The example's files are in the repository, not in the release's archive. Run it from a copy of
+the repository (`git clone https://github.com/nrdptel/fusionspace-eridanus`), inside its folder, `cd fusionspace-eridanus`. See where
+the error goes:
 
 <!-- cli: example `hpr fit validation/fixtures/logs/compare/level-1-flown.csv validation/fixtures/ork/guides/level-1.ork --mapping validation/fixtures/logs/compare/level-1.mapping.json --wind 6`; written by `cargo xtask cli`; do not edit -->
 

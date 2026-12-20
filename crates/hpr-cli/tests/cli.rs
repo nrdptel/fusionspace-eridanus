@@ -8628,11 +8628,12 @@ fn analyze_refuses_what_it_cannot_read() {
         "{document:#}"
     );
 
+    // A design given as the log is named as one before any reader tries it.
     let design = repo_file("validation/fixtures/ork/pod-flights/pods-none.ork");
     let document = json_error(&["analyze", &design], 1, "input");
     assert!(
-        said(&document).contains("the file is in none of the layouts HPR Sim reads so far")
-            && said(&document).contains("is read by a column mapping (--mapping)"),
+        said(&document).contains("this is a design file, not a flight log")
+            && said(&document).contains("hpr analyze reads a log alone"),
         "{document:#}"
     );
 

@@ -75,7 +75,9 @@ one holds and how likely each goal is:
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
   ([Fitting a simulation to a flight](fitting-a-flight.md)). The fit's drag interval fails one
-  synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)).
+  synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
+  flyers did the analyzer guide's tasks from the release's files alone
+  ([the flyers' pass](analyzer-flyers-pass.md)).
 - Release 0.3, accuracy and diagnosis: the simulator measured against logged flights and improved, and a
   flight's likely faults ranked from its log. It adds a second,
   [Bayesian interval](physics/flight-fit.md#the-bayesian-option) on the fitted drag.

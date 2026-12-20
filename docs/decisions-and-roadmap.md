@@ -478,6 +478,7 @@ until someone rewrites it in plainer words.
 | [ADR-447: M10.2b4: the analyzer's survey, landing page and tour][adr-447] | The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since `THIRD-PARTY-NOTICES.md` has no license entry that lets one be drawn from the teams' logs. |  |
 | [ADR-448: M10.2b5: Python in the analyzer's tour, and its comparison with other log tools][adr-448] | The analyzer's tour reads and fits its log from Python, its output written and checked by the docs test, and a test holds the Python's readings to the command's. A new last page of the guide compares the analyzer with six log tools, its table written from a record as the simulator's is. It says no result has been measured against another tool's yet, and names the gaps the others' documentation shows. |  |
 | [ADR-449: M10.2b6: the version, the changelog, and a README that leads with a flight][adr-449] | The workspace moves to 0.2.0 before release 0.2.0 is out. So the install pages name 0.2.0 as being prepared: a line that names no version still installs 0.1.0, and one that names 0.2.0 fails until the release is published. Those words come out in the commit the release is built from. The changelog's 0.2.0 entry lists the flattering-side sort's 117 issues in three tables, which a test holds to the sort's record. The README's top drops the banner that wore the designation and leads with four lines of a simulated flight's readout. A test holds those lines to the example the README runs further down. |  |
+| [ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0][adr-450] | Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1132,7 +1133,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b4"></a>[M10.2b4][done-8] | The analyzer's survey, landing page and tour | done |
 | <a id="m10-2b5"></a>[M10.2b5][done-8] | Python in the tour and its comparison section | done |
 | <a id="m10-2b6"></a>[M10.2b6][done-8] | Version, changelog, install pages, README's top | done |
-| <a id="m10-2b7"></a>[M10.2b7][phase-8] | The emulated flyers' pass | not yet done |
+| <a id="m10-2b7"></a>[M10.2b7][done-8] | The emulated flyers' pass | done |
 | <a id="m10-2b8"></a>[M10.2b8][phase-8] | The checklist | not yet done |
 | <a id="m10-2b9"></a>[M10.2b9][done-8] | The day's air given | done |
 | <a id="m10-2b10"></a>[M10.2b10][done-8] | The smoother, fit and comparison | done |
@@ -1724,6 +1725,7 @@ is the milestone that added or will add that test.
 [adr-447]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0447-m10-2b4-the-analyzers-survey-landing-page-and-tour.md
 [adr-448]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0448-m10-2b5-python-in-the-analyzers-tour-and-its-comparison.md
 [adr-449]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0449-m10-2b6-the-version-the-changelog-and-a-readme-that-leads-with-a-flight.md
+[adr-450]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0450-m10-2b7-the-emulated-flyers-pass-for-0-2-0.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
