@@ -24,7 +24,7 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 - **117 of the 117 are warned by name, 0 are not.** Those 0 are what is left of [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16, M10.2b18, M10.2b19
   to M10.2b25, M10.2b27, M10.2b31, M10.2b32 and M10.2b34 warned of 97 more (§2), 95 of them still open. Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251, #1201, #1253, #1474, #1727, #1236, #1272 and #1239 (§3).
-- **The four warnings that name a closed issue still hold** (#1198, #1290, #1788 and #1790, §4).
+- **The five warnings that name a closed issue still hold** (#1198, #1290, #1788, #1790 and #585, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
 ## 1. The population
@@ -137,7 +137,7 @@ names it, and M10.2b3 decides whether that warning can name them too.
 
 ## 4. The warnings that name a closed issue
 
-Two of the issues `issues.rs` warns of, #1198 and #1290, are closed, and #1788 and #1790 of those `known_air.rs` warns of. Each was closed by the pull request that added
+Three of the issues `issues.rs` warns of, #1198, #1290 and #585, are closed, and #1788 and #1790 of those `known_air.rs` warns of. Each was closed by the pull request that added
 or sized its warning, not by a fix, and the error it warns of is unchanged:
 
 - **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
@@ -145,8 +145,10 @@ or sized its warning, not by a fix, and the error it warns of is unchanged:
 - **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.11 to 0.92 calibers on the short model, and about 0.08 fitted over −3° to 4°.
 - **#1788** (the thermometer's 2 K and a logger that takes its pad as sea level), closed by #1804. It quotes no measured size.
 - **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
+- **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes
+  and sized the bias. #18's warning names it, and the default finish is unchanged.
 
-The four warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
+The five warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
 `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture,
 `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's
 points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic
