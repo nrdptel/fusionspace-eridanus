@@ -476,7 +476,7 @@ pub use day_air::{
 pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
-    PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air,
+    PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air, standard_gravity_shortfall,
 };
 pub use sensor_temperature::{
     SENSOR_MEDIAN_S, SENSOR_MOVE_K, SENSOR_PAD_S, SENSOR_RATE_K_PER_S, SENSOR_RATE_SPAN_S,

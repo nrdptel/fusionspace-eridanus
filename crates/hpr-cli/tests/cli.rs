@@ -7411,7 +7411,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     );
     assert!(!shown.contains("less sure than 90%"), "{shown}");
     // The corrected readings' known issues (ADR-414, M10.2b9), each a warning naming it and
-    // held in the JSON as the library gives them: a warm day's three, not the cold day's #1888.
+    // held in the JSON as the library gives them: a warm day's four, not the cold day's #1888.
     let issues = |document: &serde_json::Value| -> Vec<u64> {
         document["known_air"]["issues"]
             .as_array()
@@ -7421,7 +7421,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
             .collect()
     };
     let wanted: Vec<u64> = air.issues().iter().map(|i| u64::from(i.number())).collect();
-    assert_eq!(issues(&document), [1782, 1788, 1790]);
+    assert_eq!(issues(&document), [1782, 1788, 1790, 1805]);
     assert_eq!(issues(&document), wanted);
     for issue in air.issues() {
         let entry = &document["known_air"]["issues"]
@@ -7454,7 +7454,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let cold = json(&cold_args, 0, "analyze.schema.json");
     let offset = cold["known_air"]["offset_k"].as_f64().unwrap();
     assert!((-15.0..-12.9).contains(&offset), "{offset}");
-    assert_eq!(issues(&cold), [1782, 1788, 1790, 1888]);
+    assert_eq!(issues(&cold), [1782, 1788, 1790, 1805, 1888]);
     assert!(
         streams(&cold_args)
             .err
@@ -7467,7 +7467,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let fitted = json(&fitted_args, 0, "analyze.schema.json");
     let offset = fitted["known_air"]["offset_k"].as_f64().unwrap();
     assert!((-12.9..-10.0).contains(&offset), "{offset}");
-    assert_eq!(issues(&fitted), [1782, 1788, 1790]);
+    assert_eq!(issues(&fitted), [1782, 1788, 1790, 1805]);
     assert!(!streams(&fitted_args).err.contains("#1888"), "fitted day");
     // 45 °C is past the 15 K the intervals were fitted on.
     // Past 15 K the note is on standard output, so `streams` can't take it: the exit is held here.

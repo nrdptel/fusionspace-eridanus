@@ -1210,6 +1210,19 @@ about 0.1% at 3 km (1.9 mi) above a 1,500 m (4,921 ft) pad. The top speed and th
 are corrected by the same factor, taken at their own heights. For the top speed, that height is the
 one the log gives it at.
 
+That turn to geometric height takes the standard's sea-level gravity, 9.80665 m/s², at every
+latitude ([#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942), the latitude's
+part). Real gravity at the ground is lower than that below about 45.5° latitude, and there a
+pressure step spans more height than the standard says. So the corrected heights and speeds read
+low against their true height by $1 - \gamma(\varphi)/g_0$, where $\gamma(\varphi)$ is the WGS 84
+normal gravity at the pad's latitude $\varphi$: 0.04% at 40.8° N, 0.12% at 31.9° N and 0.17% at
+25° N, the flattering side for a waiver and a fin's margin. Above 45.5° they read high, about
+0.03% at 49° N. The correction doesn't take the pad's latitude and the intervals don't draw this
+part, so it has the same sign on every flight at one latitude. It is small beside the air's own
+error, and the
+[#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) warning, on the thermometer
+and the pad, names it.
+
 **A worked example.** The synthetic Pnut log in the [guide](../cli.md#the-days-air) reads an apogee
 of 390.1 m (1,280 ft). Given 27 °C (80.6 °F) at the pad and a pressure of 980 hPa, its pressure
 altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. So

@@ -3085,7 +3085,7 @@ corrected height may still read low, so its interval reaches well above it. On a
 15 K (27 °F) from standard, the output adds a line: `note: the intervals were fitted on days
 within 15 K of standard; on this day, … K off, they are less sure than 90%`.
 
-Four known issues bear on the corrected readings. After the readings, `hpr analyze` prints a
+Five known issues bear on the corrected readings. After the readings, `hpr analyze` prints a
 `warning:` line naming each one that applies, then a `help:` line with the issues' address: put a
 warning's number where it says `<number>`. The readings' own warnings and the smoothed apogee's
 come before them ([the readings'](physics/log-readings.md#warnings-that-name-an-issue),
@@ -3098,7 +3098,11 @@ A warning withdraws no reading. It says what to trust less:
   2 °C between the temperature given and the pad's air, which may be too narrow for a weather
   station's temperature. And a logger that counts its pad as sea level, rather than as the
   pad's own pressure altitude, makes the corrected heights read high where the pad's pressure is
-  below 1,013.25 hPa, the standard's at sea level, and low where it is above.
+  below 1,013.25 hPa, the standard's at sea level, and low where it is above. The warning also
+  names [#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942): the turn to true
+  height takes the standard's gravity at every latitude, so the corrected readings read low below
+  about 45.5° latitude, by 0.04% at 40.8° N and 0.17% at 25° N, and high above, about 0.03% at
+  49° N ([why](physics/log-readings.md#with-the-days-air-given)).
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field the true speed may lie
   above its interval more often than the interval allows
   ([why](physics/log-readings.md#with-the-days-air-given)). The interval takes the air's
@@ -3107,7 +3111,17 @@ A warning withdraws no reading. It says what to trust less:
   500 m (328 to 1,640 ft) above the pad 0.4 to 0.5% of the speed lower against the truth than
   the dry stations' balloons do, in the mean and at the 5th
   [percentile](glossary.md#percentile). On a morning flight the gap is larger, and above 500 m
-  (1,640 ft) it isn't sized.
+  (1,640 ft) it isn't sized. The warning also names
+  [#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977): with humid midday balloons
+  drawn on the synthetic flights, the truth lay above the interval more often than 1 time in 20
+  on days within 10 K (18 °F) of standard.
+- [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805), on a corrected apogee or
+  descent rate: both take the air's moisture from the same nine dry stations' balloons, and how
+  far a humid field pulls a corrected height low isn't sized, so they may read low past their
+  intervals. And a temperature given more than 2 °C off the pad's air can put a day colder than
+  the intervals' coldest on the warm side of the
+  [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) cold-day line, with no
+  cold-day warning.
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
   is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
   flights' days within 15 K (27 °F) of the standard's temperature. On a colder day the
