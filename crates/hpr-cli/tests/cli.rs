@@ -1490,7 +1490,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
     ];
     let said_of_runs = said.replace(
         "which this flight reaches",
-        "which the highest of these flights reaches",
+        "which the highest of this run's flights reaches",
     );
     assert_ne!(said_of_runs, said);
     let document = json(&mc, 0, "mc.schema.json");
