@@ -705,8 +705,14 @@ fn delay(flight: &SimFlight) -> Option<String> {
         } else {
             format!("{shortest} to {longest}")
         };
+        // The band is NFPA 1125's tolerance for a motor type's certification firings, which
+        // flown delays leave, most often early (#1830): 9 of 69 logged field flights, and 12 of
+        // 40 certified motors Tripoli Motor Testing re-fired, 11 of them early
+        // (`docs/research/delay-offset-in-flight-logs.md`, `docs/research/tmt-delay-study-2018.md`).
         format!(
-            "the delay may fire {tolerance_s:.1} s short or long (NFPA 1125){soonest}: {ends}{}",
+            "the delay may fire {tolerance_s:.1} s short or long by NFPA 1125's tolerance for \
+             certification firings (#1830: flown delays leave it, most often early){soonest}: \
+             {ends}{}",
             if unbraked {
                 " (no speed for a fall with nothing open, which HPR Sim doesn't predict)"
             } else {

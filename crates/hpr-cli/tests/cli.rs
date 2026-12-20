@@ -2806,7 +2806,8 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         &format!(
             "apogee {coast_s:.2} s after burnout, with the charges held; the stack comes apart \
              2.00 s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
-             {:.2} s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing \
+             {:.2} s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's \
+             tolerance for certification firings (#1830: flown delays leave it, most often early): climbing \
              at ",
             coast_s - 2.0
         ),
@@ -6000,7 +6001,8 @@ fn sim_text_reads_by_name() {
     let late = format!(
         "\ndelay                 apogee {coast_s:.2} s after burnout, with the charges held; the \
          motor's delay is 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
-         s short or long (NFPA 1125): ",
+         s short or long by NFPA 1125's tolerance for \
+         certification firings (#1830: flown delays leave it, most often early): ",
         10.0 - coast_s
     );
     assert!(flown.contains(&late), "{late}: {flown}");
@@ -6016,7 +6018,8 @@ fn sim_text_reads_by_name() {
     let flown = streams(&["sim", &early]).out;
     let early = format!(
         "; the motor's delay is 3 s; its charge fires {:.2} s before apogee; the delay may \
-         fire 1.5 s short or long (NFPA 1125): climbing at ",
+         fire 1.5 s short or long by NFPA 1125's tolerance for \
+         certification firings (#1830: flown delays leave it, most often early): climbing at ",
         coast_s - 3.0
     );
     assert!(flown.contains(&early), "{early}: {flown}");
@@ -12898,7 +12901,9 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
     for words in [
         format!("apogee {coast_s:.2} s after burnout, with the charges held"),
         format!("its charge fires {:.2} s before apogee", coast_s - 6.0),
-        "the delay may fire 1.5 s short or long (NFPA 1125): climbing at ".to_owned(),
+        "the delay may fire 1.5 s short or long by NFPA 1125's tolerance for \
+         certification firings (#1830: flown delays leave it, most often early): climbing at "
+            .to_owned(),
     ] {
         assert!(line.contains(&words), "{words:?} not in {line}");
     }
@@ -12968,7 +12973,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
         .expect("a delay line")
         .to_owned();
     assert!(
-        line.contains("the delay may fire 2.0 s short or long (NFPA 1125): climbing at "),
+        line.contains("the delay may fire 2.0 s short or long by NFPA 1125's tolerance for \
+                       certification firings (#1830: flown delays leave it, most often early): climbing at "),
         "{line}"
     );
     let past = format!(
@@ -12996,7 +13002,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     let printed = streams(&args).out;
     assert!(
         printed.contains(&format!(
-            "the delay may fire 1.6 s short or long (NFPA 1125): past {:.2} s, when `Drogue \
+            "the delay may fire 1.6 s short or long by NFPA 1125's tolerance for \
+             certification firings (#1830: flown delays leave it, most often early): past {:.2} s, when `Drogue \
                  parachute` opens as flown (no speed, since the flight with the charges held leaves \
                  it shut) at either end",
             number(&drogue["opened_s"])

@@ -691,7 +691,9 @@ pub struct SimHeld {
 /// The span a motor's ejection delay may fire in, by NFPA 1125 (2019, §8.1.7 and §8.2.7): its
 /// label, give or take 1.5 s or 20 %, whichever is greater, but not more than 3 s. The code holds a
 /// motor type's certification firings to it; it bounds no single motor, nor a delay drilled to a
-/// time no label gives.
+/// time no label gives. Flown delays leave it, most often early
+/// ([#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830)): 9 of 69 logged field
+/// flights, and 12 of 40 certified motors re-fired by Tripoli Motor Testing, 11 of them early.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimDelayBand {
     /// The motor's set delay, s after burnout.
