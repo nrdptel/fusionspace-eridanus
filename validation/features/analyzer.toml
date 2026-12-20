@@ -4,10 +4,13 @@
 # docs/research/analyzer-survey.md, and the flight-log tools table,
 # docs/research/log-analyzer-tools-table.md; each cell here was checked again on the tool's own
 # pages on the date its tool gives, except where a cell rests on an earlier search that its tool's
-# note names (RocketPy's search of its whole documentation for a fit, on December 11, 2026).
+# note names (RocketPy's search of its whole documentation for a fit, for the flight-log tools table
+# of December 11, 2026).
 #
 # Each tool other than HPR Sim names the release whose documentation was read (or that it is a web
-# service with no version), when it came out, the date it was read and its pages. Each cell says
+# service with no version), when it came out (or, with `released_in`, where that date is read from
+# when the release has no tag of its own), the date it was read and its pages. A tool with no release
+# date shows the date it was read beside each of its cells. Each cell says
 # yes, partly or no: another tool's names the page that shows it, and a partly or a no says in a
 # note what that page shows instead; HPR Sim's yes names the page of this site that covers it, its
 # partly that page and the open milestone that brings the rest, its no the milestone. A no says

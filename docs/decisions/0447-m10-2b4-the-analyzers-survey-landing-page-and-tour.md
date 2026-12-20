@@ -1,6 +1,6 @@
 # ADR-447: M10.2b4: the analyzer's survey, landing page and tour (2026-12-19)
 
-- **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number; decision 3's tour, which only linked a fit from Python, is amended by [ADR-448][adr-448], whose tour runs the fit
+- **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number; decision 3's tour, which only linked the fit, is amended by [ADR-448][adr-448], whose tour runs it from Python
 - **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since `THIRD-PARTY-NOTICES.md` has no license entry that lets one be drawn from the teams' logs.
 
 [m10-2b4]: ../decisions-and-roadmap.md#m10-2b4

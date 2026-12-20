@@ -248,11 +248,18 @@ impl Record {
     }
 
     /// Text the region would set into Markdown that could break it: a table's `|`, a link's
-    /// brackets, HTML's `<`, or a line break, in a name, a label, a note or a source's title.
+    /// brackets, HTML's `<`, or a line break, in a name, a release, where a release is dated, a
+    /// label, a note or a source's title.
     fn text_problems(&self) -> Vec<String> {
         let mut texts: Vec<(String, &str)> = Vec::new();
         for tool in &self.tool {
             texts.push((format!("{}'s name", tool.id), &tool.name));
+            if let Some(release) = &tool.release {
+                texts.push((format!("{}'s release", tool.id), release));
+            }
+            if let Some(released_in) = &tool.released_in {
+                texts.push((format!("{}'s released_in", tool.id), released_in));
+            }
             if let Some(note) = &tool.note {
                 texts.push((format!("{}'s note", tool.id), note));
             }
@@ -338,7 +345,8 @@ impl Record {
             for (cell, tool) in capability.cell.iter().zip(&self.tool) {
                 // A tool with no release date (a web service) names the date its pages were read.
                 let read = match (&tool.released, &tool.checked_on) {
-                    (None, Some(date)) => format!(" (read {})", prose_date(date)?),
+                    // A no-break space keeps the date beside the answer it dates.
+                    (None, Some(date)) => format!("\u{a0}(read {})", prose_date(date)?),
                     _ => String::new(),
                 };
                 // No-break spaces keep a tool's name whole and beside its answer.
@@ -977,6 +985,18 @@ mod tests {
             "has no release, date or sources",
         );
         fails(
+            |r| r.tool[0].released_in = Some("its changelog".to_owned()),
+            "has no release, date or sources",
+        );
+        fails(
+            |r| r.tool[1].released_in = Some("its <changelog".to_owned()),
+            "openrocket's released_in holds `|`",
+        );
+        fails(
+            |r| r.tool[1].release = Some("24.12\n25.01".to_owned()),
+            "openrocket's release holds `|`",
+        );
+        fails(
             |r| r.capability[1].id = "command-line".to_owned(),
             "listed twice",
         );
@@ -1054,7 +1074,7 @@ mod tests {
         );
         for expected in [
             "| Capability | Each tool |",
-            "| Flies a design from a command line | HPR\u{a0}Sim\u{a0}[yes](cli.md); OpenRocket\u{a0}[no](https://example.org/guide); RocketPy\u{a0}[no](https://example.org/docs) (read October 12, 2026) |",
+            "| Flies a design from a command line | HPR\u{a0}Sim\u{a0}[yes](cli.md); OpenRocket\u{a0}[no](https://example.org/guide); RocketPy\u{a0}[no](https://example.org/docs)\u{a0}(read October 12, 2026) |",
             "- Draws a design in a window: OpenRocket does. HPR Sim doesn't yet; [Desktop app shell](decisions-and-roadmap.md#m9-1) on the roadmap brings it.",
             "- Flies a design from a command line:\n  - OpenRocket (no): its arguments set options for the window.\n  - RocketPy (no): a Python library.\n",
             "- OpenRocket 24.12, released July 27, 2025, read on October 12, 2026.\n  - [Its guide](https://example.org/guide)\n",

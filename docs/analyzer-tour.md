@@ -298,8 +298,8 @@ The log is invented, so these answers aren't checked against a real flight here.
 interval carries the caveat above, and the impulse's has one of its own
 ([the warnings](fitting-a-flight.md#the-warnings)). A fit's last digits differ by platform: the
 lines the fit prints, from `drag_scale` to the RMS miss, can end in other digits on another
-machine. So CI holds the block's numbers exactly only on the Mac that wrote them, and by their
-words elsewhere.
+machine. So CI holds the block's numbers exactly only on the Mac that wrote them. Elsewhere it
+masks each number and checks the words, such as `not_asked` and `height_alone`.
 [Fitting a simulation to a flight](fitting-a-flight.md#from-python) gives the rest of what `fit`
 returns.
 
