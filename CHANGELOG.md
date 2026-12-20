@@ -59,7 +59,7 @@ has each part with its pages.
 - **The motors.** ThrustCurve.org's 1,004 solid motors are bundled, as of October 28, 2026, where
   0.1.0 had 32. The 924 with a curve file fly offline, and `hpr motors update` fetches newer ones.
 - **The warnings.** Each of the 161 issues in *Known gaps* below prints a warning naming it
-  on a flight, log, fit or comparison that meets its condition, but the 43 *Known gaps* names
+  on a flight, log, fit or comparison that meets its condition, but the 38 *Known gaps* names
   as not warned yet. Two closed issues warn too: the
   flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
@@ -120,19 +120,15 @@ finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issue
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the
 day's-air correction.
 
-**Not warned yet.** 43 of the update's issues print no warning naming them:
+**Not warned yet.** 38 of the update's issues print no warning naming them:
 [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805),
 [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807),
 [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811),
-[#1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812),
 [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813),
 [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814),
 [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815),
 [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817),
 [#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818),
-[#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826),
-[#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827),
-[#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828),
 [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829),
 [#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830),
 [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831),
@@ -145,7 +141,6 @@ day's-air correction.
 [#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942),
 [#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950),
 [#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977),
-[#1984](https://github.com/nrdptel/fusionspace-eridanus/issues/1984),
 [#2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041),
 [#2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045),
 [#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059),
@@ -470,7 +465,7 @@ drift printed.
 | [#64](https://github.com/nrdptel/fusionspace-eridanus/issues/64) | a forward-swept fin's supersonic lift reads high | the margin, past Mach 1 | yes |
 | [#367](https://github.com/nrdptel/fusionspace-eridanus/issues/367) | a packed mass drawn too wide for a nose cone's or a shoulder's room, where its center of gravity can't sit | the margin | yes, in the design checks' warning |
 | [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction is taken as fully turbulent: on a smooth surface the drag reads high, by about 2% on RocketPy's Calisto at Mach 0.3 | the apogee and top speed | yes, on every flight on HPR Sim's drag |
-| [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73) | the subsonic boattail rule: no drag for a long boattail where measurements give some, and on 16° ones from 40.8% too low to 41.7% too high | the apogee and top speed, below Mach 1, where it reads high | yes, for a boattail steeper than 9.5° (`atan(1/6)`), where the rule starts to give it drag |
+| [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73) | the subsonic boattail rule: no drag for a long boattail where measurements give some, and on 16° ones from 30.2% too low to 41.7% too high | the apogee and top speed, below Mach 1, where it reads high | yes, for a boattail steeper than 9.5° (`atan(1/6)`), where the rule starts to give it drag |
 | [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179) | a booster dropped at a separation tumbles side-on from the split, with no airframe drag, where a real one first coasts nose-first | the booster's peak and drift, which likely read short | yes, on every flight that drops a booster, at any speed |
 | [#354](https://github.com/nrdptel/fusionspace-eridanus/issues/354) | a separated part has no drag at all until its first device opens | its drift, which likely reads short for a falling part | yes, when a separated part starts with nothing open; `hpr mc` warns only for its nominal flight, not for a drawn lag |
 | [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219) | a center of gravity off the axis, as an off-axis lug, rail button or pod puts it: HPR Sim flies the moment the thrust makes about it, OpenRocket doesn't, and no reference sizes it | the apogee or the drift, low or high by which side the offset faces | yes, when the center of gravity sits more than 1e-9 m off the axis, which most designs with a lug or a rail button do |

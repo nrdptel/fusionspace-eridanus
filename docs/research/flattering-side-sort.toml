@@ -358,7 +358,7 @@ title = "Niskanen's subsonic boattail rule gives long boattails no drag; Cubbage
 sort = "mixed"
 bears_on = "subsonic boattail drag, apogee"
 side = "high on steep boattails; low on long ones"
-evidence = "Cubbage RM L57B21: 16 deg boattails read -40.8% to +41.7% and the Arcas 15 deg is over-predicted (flattering); 5.6 and 8 deg get 0 where 0.024-0.051 is measured (safe)."
+evidence = "Cubbage RM L57B21: 16 deg boattails read -30.2% to +41.7% and the Arcas 15 deg is over-predicted (flattering); 5.6 and 8 deg get 0 where 0.024-0.051 is measured (safe)."
 warned = true
 warned_by = "issues.rs KnownIssue::SubsonicBoattailDrag (hpr sim, compare, fit, Python)"
 audit = "mixed"
@@ -2842,8 +2842,8 @@ sort = "flattering"
 bears_on = "base drag, apogee, top speed (Mach 0.6 to 0.8)"
 side = "drag reads high from about Mach 0.6"
 evidence = "Fleeman's rule reads high from about Mach 0.6: Hart's body +0.028 at 0.7, Cubbage's cylinder +0.050 to +0.084 at 0.6 to 0.9, #913's base +0.024 at 0.71; #68 warns from 0.8, so flights peaking between read apogee low."
-warned = false
-warned_by = "issues.rs KnownIssue::BaseDrag (#68) from Mach 0.8; KnownIssue::BaseDragRule (#913)'s message says the rule reads high past Mach 0.5 on a full-scale base (hpr sim, compare, fit, Python)"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::BaseDrag's message names it from Mach 0.6 (hpr sim, compare, fit, Python)"
 audit = "flattering"
 since = true
 
@@ -2919,8 +2919,8 @@ sort = "flattering"
 bears_on = "fin leading-edge drag past Mach 1, apogee, top speed, drift"
 side = "drag reads high past Mach 1"
 evidence = "Beveled fins drawn square or rounded get the blunt-edge rule; bevel drag is 0.37 to 0.50 of it from Mach 1.5 to 1.75 (beveled Calisto C_D0 0.038 to 0.056 high, 7.1% to 10.3%); #70 warns for Airfoil fins only."
-warned = false
-warned_by = "issues.rs KnownIssue::SharpFinDrag (#70; hpr sim, compare, fit, Python), past Mach 1 on Airfoil fins only"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::SharpFinDrag's message names it, for fins of any section past Mach 1 (hpr sim, compare, fit, Python)"
 since = true
 
 [[issue]]
@@ -2930,8 +2930,8 @@ sort = "flattering"
 bears_on = "steep boattail transonic drag, apogee (Mach 0.8 to 1.0)"
 side = "drag reads high, apogee low, unwarned by #72"
 evidence = "Below Mach 1 the rise carries #72's excess (16 deg rows +38.2% to +60.4% at Mach 0.9); #72 warns only past Mach 1.0; a 54 mm rocket peaking at Mach 0.89-0.93 reads apogee 0.6% to 1.2% low, flattering."
-warned = false
-warned_by = "issues.rs KnownIssue::SubsonicBoattailDrag (#73) prints on such a flight but quotes the rule below Mach 0.8; KnownIssue::SteepBoattailDrag (#72) starts past Mach 1.0"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::SteepBoattailDrag's message names it, from Mach 0.8 (hpr sim, compare, fit, Python)"
 since = true
 
 [[issue]]
@@ -2941,8 +2941,8 @@ sort = "flattering"
 bears_on = "nose pressure drag below Mach 0.8, apogee, top speed; warning text"
 side = "drag reads high below the Mach 0.8 edge"
 evidence = "Niskanen's eq. 3.87 rises below #67's Mach 0.8 edge: a 3:1 tangent ogive takes 0.006 at 0.7 (MIL-HDBK-762's sample has 0) and 0.011 at 0.75 (0.1% to 0.3% of apogee); messages undersize the ogive's excess, call #222's sign unresolved."
-warned = false
-warned_by = "issues.rs KnownIssue::TransonicNoseDrag (#67) from Mach 0.8 and KnownIssue::SupersonicPressureDrag (#222) (hpr sim, compare, fit, Python)"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::TransonicNoseDrag's message names it, from Mach 0.7 (hpr sim, compare, fit, Python)"
 since = true
 
 [[issue]]
@@ -3388,8 +3388,8 @@ sort = "mixed"
 bears_on = "fin-body junction drag and step drag where the warnings miss"
 side = "junction drag low on fins thicker than about 7% of chord; a step's drag high where unwarned"
 evidence = "Hoerner's junction term turns unfavorable on fins thicker than about 7% of their chord, where leaving it out reads drag low against #69's 'reads high'; #864 charges a step high for part of a flight it doesn't warn on."
-warned = false
-warned_by = "issues.rs KnownIssue::FinInterferenceDrag (#69, every fin set) and KnownIssue::StepDrag (#864, judged at the top Mach number in sea-level air)"
+warned = true
+warned_by = "issues.rs KnownIssue::ThickFinJunctionDrag (hpr sim, compare, fit, Python), on fins thicker than 7% of their root chord; a step's gap past #864's condition is not warned"
 since = true
 
 [[issue]]

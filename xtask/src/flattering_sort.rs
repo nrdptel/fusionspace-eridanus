@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 77] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -344,6 +344,26 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
         "against 0.0028 on a tunnel model (#484). So their drag may read low: {high}\"",
     ),
     (
+        1812,
+        "crates/hpr-sim/src/issues.rs",
+        "base area from Mach 0.6 to 0.9 (#1812). So {low}\"",
+    ),
+    (
+        1826,
+        "crates/hpr-sim/src/issues.rs",
+        "1.5 to 1.75 (#1826). If these fins are sharp or beveled, {low}\"",
+    ),
+    (
+        1827,
+        "crates/hpr-sim/src/issues.rs",
+        "#1827), and faster than sound (+26% to +54% at 16°). So {low}\",",
+    ),
+    (
+        1828,
+        "crates/hpr-sim/src/issues.rs",
+        "(#1828). So {low}\"",
+    ),
+    (
         618,
         "crates/hpr-sim/src/issues.rs",
         "four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \\",
@@ -376,12 +396,12 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
     (
         635,
         "crates/hpr-sim/src/issues.rs",
-        "to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that does to \\",
+        "0.8 to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that \\",
     ),
     (
         709,
         "crates/hpr-sim/src/issues.rs",
-        "a real flight's apogee is not yet sized (#709)\",",
+        "does to a real flight's apogee is not yet sized (#709)\",",
     ),
     (
         622,
