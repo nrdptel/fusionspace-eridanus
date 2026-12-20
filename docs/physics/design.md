@@ -560,8 +560,17 @@ How motors, clusters, pods and parallel stages join the rocket.
 ### Motors and configurations
 
 - A [`MotorMount`](../api/hpr_design/config/struct.MotorMount.html) on a body tube or
-  inner tube holds a motor. Its `overhang_m` is how far the nozzle exit sits aft of the mount's aft
-  end. A mount that is a cluster of tubes holds the motor in every tube ([below](#clusters)).
+  inner tube holds a motor. Its `overhang_m` is how far the motor's aft end sits aft of the
+  mount's aft end: the end the motor's stated length is counted from. On a reloadable motor that
+  is usually the aft closure's face or the case's thrust flange, not the nozzle exit, which can
+  stick out past it. AeroTech's RMS-75 and RMS-98 sheets count the length from the aft closure's
+  end, with the nozzle exit 12.5 to 49 mm (0.49 to 1.9 in) aft of it on most nozzles; Cesaroni's
+  Pro75 and Pro98 lengths end at the thrust flange
+  ([issue #2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045)). Measured from the
+  nozzle exit, such a motor sits too far aft and the margin reads low; with AeroTech's 01750
+  nozzle, whose exit is 10 mm (0.39 in) inside the closure, it sits too far forward and the margin
+  reads high. A mount that is a cluster of
+  tubes holds the motor in every tube ([below](#clusters)).
 - A [`Configuration`](../api/hpr_design/config/struct.Configuration.html)
   puts at most one [`MountedMotor`](../api/hpr_design/config/struct.MountedMotor.html) in each
   mount. A mounted motor is a [`SolidMotor`](../api/hpr_motor/motor/struct.SolidMotor.html) with
@@ -570,8 +579,8 @@ How motors, clusters, pods and parallel stages join the rocket.
   which doesn't delay ignition. It also has its
   [`ignition`](../api/hpr_design/config/enum.Ignition.html): at launch unless told otherwise
   ([Staging](staging.md#when-a-motor-lights)).
-- The motor's axis runs forward from the nozzle exit ([Solid motors](motor.md)).
-  With $s_{\mathrm{aft}}$ the station of the mount's aft end, the nozzle exit is at station
+- The motor's axis runs forward from that aft end, which [Solid motors](motor.md) calls the
+  nozzle exit. With $s_{\mathrm{aft}}$ the station of the mount's aft end, it is at station
   $s_{\mathrm{aft}} + \text{overhang}$, on the mount's axis. For an inner tube offset $r$ from the
   body axis at angle $\theta$ (from $x_B$ toward $y_B$), that is at $(r\cos\theta, r\sin\theta)$.
   Otherwise it is on the body axis. A motor

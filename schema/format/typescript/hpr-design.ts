@@ -986,7 +986,9 @@ export interface MotorConfiguration {
 /** Makes a body tube or inner tube a motor mount. */
 export interface MotorMount {
   /**
-   * How far the nozzle exit sits aft of the mount's aft end, m (negative when recessed).
+   * How far the motor's aft end sits aft of the mount's aft end, m (negative when recessed):
+   * the end the motor's stated length is counted from. On a reloadable motor that is usually
+   * the aft closure's face or the case's thrust flange, not the nozzle exit (issue #2045).
    *
    * Absent means `0.0`.
    */

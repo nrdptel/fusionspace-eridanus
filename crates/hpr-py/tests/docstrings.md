@@ -730,7 +730,9 @@ the default, `"middle"`, `"bottom"` or `"after"`) and `offset_m` aft of there.
 
 Adds a motor tube `length_m` long, with an `inner_diameter_m` bore and a wall `wall_m`
 thick, in the tube before it. It sits flush with that tube's aft end unless `position` and
-`offset_m` place it. The motor's nozzle sticks out `overhang_m` past its aft end.
+`offset_m` place it. The motor's aft end, the end its stated length is counted from, sits
+`overhang_m` past the tube's aft end: on a reloadable motor that is usually the aft
+closure's face or the thrust flange, not the nozzle exit.
 
 ### `Rocket.add_nose`
 

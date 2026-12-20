@@ -2038,7 +2038,7 @@
       "properties": {
         "overhang_m": {
           "default": 0.0,
-          "description": "How far the nozzle exit sits aft of the mount's aft end, m (negative when recessed).",
+          "description": "How far the motor's aft end sits aft of the mount's aft end, m (negative when recessed):\nthe end the motor's stated length is counted from. On a reloadable motor that is usually\nthe aft closure's face or the case's thrust flange, not the nozzle exit (issue #2045).",
           "format": "double",
           "type": "number"
         }

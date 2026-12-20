@@ -545,7 +545,11 @@ It has eight steps.
      automatic. Then three tubes or more are wide enough to touch the body and each other, and no
      wider, closing the ring. One or two tubes take the body's radius.
    - Setting `motor_mount` makes a body tube or inner tube a motor mount. Its `overhang_m` is how
-     far the nozzle sits aft of the mount's end.
+     far the motor's aft end sits aft of the mount's end: the end its stated length is counted
+     from. On a reloadable motor that is usually the aft closure's face or the thrust flange, not
+     the nozzle exit. A 75 or 98 mm AeroTech motor seated on its aft closure has an overhang of
+     12.7 mm (0.5 in)
+     ([issue #2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045)).
    - <a id="packing"></a>A
      [`MassComponent`](api/hpr_design/parts/struct.MassComponent.html) is a mass and its
      [`Packing`](api/hpr_design/parts/struct.Packing.html): the size of the solid cylinder the
