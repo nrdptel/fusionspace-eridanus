@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "xtask", "xtask/voice"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.98.1"
 license = "MIT OR Apache-2.0"
@@ -16,21 +16,21 @@ readme = "README.md"
 # or hpr-validate; `cargo xtask wasm-check` enforces this. It also enforces the rules a crate
 # declares in `[package.metadata.hpr] forbids`, which is how hpr-flightdata keeps the simulator
 # out of flight-log analysis (ADR-046).
-hpr = { path = "crates/hpr", version = "0.1.0", package = "fusionspace-hpr" }
-hpr-aero = { path = "crates/hpr-aero", version = "0.1.0", package = "fusionspace-hpr-aero" }
-hpr-analysis = { path = "crates/hpr-analysis", version = "0.1.0", package = "fusionspace-hpr-analysis" }
-hpr-atmos = { path = "crates/hpr-atmos", version = "0.1.0", package = "fusionspace-hpr-atmos" }
-hpr-cli = { path = "crates/hpr-cli", version = "0.1.0", package = "fusionspace-hpr-cli" }
-hpr-core = { path = "crates/hpr-core", version = "0.1.0", package = "fusionspace-hpr-core" }
-hpr-design = { path = "crates/hpr-design", version = "0.1.0", package = "fusionspace-hpr-design" }
-hpr-flightdata = { path = "crates/hpr-flightdata", version = "0.1.0", package = "fusionspace-hpr-flightdata" }
-hpr-forensics = { path = "crates/hpr-forensics", version = "0.1.0", package = "fusionspace-hpr-forensics" }
-hpr-format = { path = "crates/hpr-format", version = "0.1.0", package = "fusionspace-hpr-format" }
-hpr-io = { path = "crates/hpr-io", version = "0.1.0", package = "fusionspace-hpr-io" }
-hpr-motor = { path = "crates/hpr-motor", version = "0.1.0", package = "fusionspace-hpr-motor" }
-hpr-net = { path = "crates/hpr-net", version = "0.1.0", package = "fusionspace-hpr-net" }
-hpr-sim = { path = "crates/hpr-sim", version = "0.1.0", package = "fusionspace-hpr-sim" }
-hpr-validate = { path = "crates/hpr-validate", version = "0.1.0" }
+hpr = { path = "crates/hpr", version = "0.2.0", package = "fusionspace-hpr" }
+hpr-aero = { path = "crates/hpr-aero", version = "0.2.0", package = "fusionspace-hpr-aero" }
+hpr-analysis = { path = "crates/hpr-analysis", version = "0.2.0", package = "fusionspace-hpr-analysis" }
+hpr-atmos = { path = "crates/hpr-atmos", version = "0.2.0", package = "fusionspace-hpr-atmos" }
+hpr-cli = { path = "crates/hpr-cli", version = "0.2.0", package = "fusionspace-hpr-cli" }
+hpr-core = { path = "crates/hpr-core", version = "0.2.0", package = "fusionspace-hpr-core" }
+hpr-design = { path = "crates/hpr-design", version = "0.2.0", package = "fusionspace-hpr-design" }
+hpr-flightdata = { path = "crates/hpr-flightdata", version = "0.2.0", package = "fusionspace-hpr-flightdata" }
+hpr-forensics = { path = "crates/hpr-forensics", version = "0.2.0", package = "fusionspace-hpr-forensics" }
+hpr-format = { path = "crates/hpr-format", version = "0.2.0", package = "fusionspace-hpr-format" }
+hpr-io = { path = "crates/hpr-io", version = "0.2.0", package = "fusionspace-hpr-io" }
+hpr-motor = { path = "crates/hpr-motor", version = "0.2.0", package = "fusionspace-hpr-motor" }
+hpr-net = { path = "crates/hpr-net", version = "0.2.0", package = "fusionspace-hpr-net" }
+hpr-sim = { path = "crates/hpr-sim", version = "0.2.0", package = "fusionspace-hpr-sim" }
+hpr-validate = { path = "crates/hpr-validate", version = "0.2.0" }
 
 # Third-party crates. Each one needs a line of justification in the PR that adds it.
 # The `hpr` command line's colors: the product system's `fs_style.rs` writes its roles as `anstyle`
