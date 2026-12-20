@@ -46,7 +46,9 @@ serves CPython 3.10 and later on each of six systems: Linux on x86-64, Linux on 
 with Apple silicon, Intel Macs and Windows on x86-64, and CPython 3.11 and later on Windows on ARM.
 The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with an older glibc,
 pip builds the source package, which needs Rust
-([Install a release](getting-started.md#install-a-release)).
+([Install a release](getting-started.md#install-a-release)). A wheel you've downloaded installs
+by its path, such as `pip install ./fusionspace_hpr-0.2.0-cp310-abi3-macosx_11_0_arm64.whl`, and
+`hpr.__version__` gives the version installed.
 
 Release 0.2.0 is being prepared. Until it's out, `pip install fusionspace-hpr` installs 0.1.0, the
 latest release, and the line above fails. Release 0.1.0 has wheels for Linux on x86-64, Macs with

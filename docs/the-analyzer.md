@@ -15,8 +15,10 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 > analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
 > its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and
 > withheld the other's. HPR Sim's apogees missed those 6 by −9.1% to +10.4% one by one, 6.0% on
-> average without signs. The safety code and the range safety officer (the RSO) decide whether a
-> rocket flies.
+> average without signs. Before release 0.2.0, three written flyers did this guide's tasks from
+> the release's files alone ([the flyers' pass](analyzer-flyers-pass.md)). That shows a careful
+> newcomer could follow it, not that fliers want the analyzer or trust its numbers. The safety
+> code and the range safety officer (the RSO) decide whether a rocket flies.
 
 ## What it is
 
@@ -85,6 +87,8 @@ from the repository too ([Python](python.md#install-it)).
   [Fitting a simulation to a flight](fitting-a-flight.md).
 - [Compared with other log tools](analyzer-compared.md) sets the analyzer beside the tools fliers
   read their logs with.
+- [The flyers' pass for release 0.2.0](analyzer-flyers-pass.md) says how three written flyers did
+  with the guide alone, and what they met.
 - [HPR Sim](the-simulator.md) is the simulator's guide.
 
 The trust note's flights are among those RocketPy's documentation flies against their teams'

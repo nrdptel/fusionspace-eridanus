@@ -92,6 +92,11 @@ In brief:
   flights ([against RocketPy](https://hpr.fusionspace.co/accuracy.html#whole-flights-against-rocketpy)).
 - **The analyzer's and the fit's 90% intervals were tested on synthetic flights only;** no real
   flight has checked them ([Fitting a flight](https://hpr.fusionspace.co/fitting-a-flight.html)).
+- **Three written flyers did twelve tasks from this release's files and its guide alone,** and
+  all twelve succeeded. They caught two of the three defects planted in their copy. That shows a
+  careful newcomer could follow the guide. It doesn't show that fliers want the analyzer, trust
+  its numbers or keep using it, and written flyers aren't counted as people
+  ([the flyers' pass](https://hpr.fusionspace.co/analyzer-flyers-pass.html)).
 
 The 60 flights' weather is ERA5, a reanalysis of past weather, generated using Copernicus Climate
 Change Service information 2026, and contains modified Copernicus Climate Change Service

@@ -103,7 +103,9 @@ hpr analyze flight.pf2
 
 reads any layout the library tells from the file alone. It prints the readings as text, each
 with the bound its error stays within ("within …"), or as one JSON document with `--json`.
-[`hpr analyze`](cli.md#hpr-analyze) shows its output on an example log, and its
+[`hpr analyze`](cli.md#hpr-analyze) shows its output on an example log,
+[`synthetic-pnut.pf2`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/synthetic-pnut.pf2),
+and its
 [JSON schema](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/cli/analyze.schema.json) lists
 the fields.
 
@@ -310,7 +312,9 @@ The log is of a flight invented for the tests
 2.1 s after the start of the log. Then it coasts with no drag to 390.3 m (1,280.5 ft) at 10.26 s.
 Each bound below is the one [`hpr analyze`](cli.md#hpr-analyze) prints for the same log. A
 bound's feet are converted exactly here, where `hpr analyze` rounds them up: the drogue's bound
-below reads 7.2 ft/s here and 8 ft/s there.
+below reads 7.2 ft/s here and 8 ft/s there. It rounds each descent rate up as well, to the side
+that doesn't flatter a landing. So the mean descent rate below, 10.9 m/s (36 ft/s) here, prints as
+11.0 m/s (36 ft/s) there, and the drogue's 21.7 m/s (71 ft/s) as 21.8 m/s (72 ft/s).
 
 - **Liftoff**, 0.80 s, within 0.81 s: the last sample before the altitude climbs out of the pad's
   noise allowance. The allowance is at least 2 m (6.6 ft) and a step. The rocket left the pad at

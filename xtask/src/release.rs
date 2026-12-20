@@ -946,6 +946,189 @@ mod tests {
         assert!(changelog_problems(&gapless, version)[0].contains("Known gaps"));
     }
 
+    /// The release's flyers' pass (ADR-377 §2 and §3, ADR-412's M10.2b7) is recorded whole:
+    /// three personas with a cited source, each persona's tasks with what counts as success,
+    /// each task's result, time, tries, steps and problems, two or three planted defects with at
+    /// least one caught, what was filed, and what the pass doesn't show, said again in the
+    /// changelog's entry and the analyzer guide's trust note (ADR-377 §5).
+    #[test]
+    fn the_flyers_pass_is_recorded_with_what_it_doesnt_show() {
+        let root = root();
+        let page = fs::read_to_string(root.join("docs/analyzer-flyers-pass.md")).unwrap();
+        let changelog = fs::read_to_string(root.join("CHANGELOG.md")).unwrap();
+        let guide = fs::read_to_string(root.join("docs/the-analyzer.md")).unwrap();
+        let problems = flyers_pass_problems(&page, &changelog, &guide);
+        assert!(problems.is_empty(), "{problems:?}");
+        for file in [
+            "flyer-a.md",
+            "flyer-b.md",
+            "flyer-c.md",
+            "planted.md",
+            "rules.txt",
+        ] {
+            let path = root.join("validation/flyers/0.2.0").join(file);
+            assert!(path.is_file(), "{} is missing", path.display());
+        }
+        // Each way a record can fall short fails, and says which.
+        let broken = [
+            (
+                page.replacen("](https://www.nar.org", "](nar", 1).replacen(
+                    "](https://www.tripoli.org",
+                    "](tripoli",
+                    1,
+                ),
+                "A's persona cites no source",
+            ),
+            (page.replacen("*Wants:*", "*Hopes:*", 1), "A's persona"),
+            (
+                page.replacen("| C4 | done |", "| C5 | done |", 1),
+                "C4 has no result",
+            ),
+            (
+                page.replacen("| B3 | done | 17 | 2 |", "| B3 | done | 17 |  |", 1),
+                "B3's result",
+            ),
+            (
+                page.replace("| B |\n", "| no one |\n")
+                    .replace("| B, met; C, seen |", "| no one |"),
+                "no planted defect was caught",
+            ),
+            (
+                page.replacen("### What the pass doesn't show", "### Notes", 1),
+                "doesn't show",
+            ),
+            (
+                page.replacen("/commit/8a6cad3c", "/tree/8a6cad3c", 1),
+                "plan's commit",
+            ),
+            (page.replace("/issues/216", "/pull/216"), "filed"),
+        ];
+        for (text, fault) in broken {
+            let found = flyers_pass_problems(&text, &changelog, &guide);
+            assert!(
+                found.iter().any(|problem| problem.contains(fault)),
+                "{fault}: {found:?}"
+            );
+        }
+        let quiet = changelog.replacen("aren't counted as people", "are people", 1);
+        assert!(flyers_pass_problems(&page, &quiet, &guide)[0].contains("changelog"));
+        let unlinked = guide.replacen("](analyzer-flyers-pass.md)).", "]).", 1);
+        assert!(flyers_pass_problems(&page, &changelog, &unlinked)[0].contains("trust note"));
+    }
+
+    /// What is missing from the flyers' pass's record, its changelog line or its trust note.
+    fn flyers_pass_problems(page: &str, changelog: &str, guide: &str) -> Vec<String> {
+        let mut problems = Vec::new();
+        let section = |text: &'_ str, heading: &str| -> String {
+            text.split_once(heading)
+                .map(|(_, rest)| rest.split("\n## ").next().unwrap_or_default().to_owned())
+                .unwrap_or_default()
+        };
+        let flyers = section(page, "\n## The flyers\n");
+        let tasks = section(page, "\n## The tasks\n");
+        let happened = section(page, "\n## What happened\n");
+        for persona in ["A", "B", "C"] {
+            let Some(text) = flyers
+                .split(&format!("**{persona}. "))
+                .nth(1)
+                .map(|rest| rest.split("\n**").next().unwrap_or_default())
+            else {
+                problems.push(format!("no persona {persona}"));
+                continue;
+            };
+            if !text.contains("](https://") {
+                problems.push(format!("{persona}'s persona cites no source"));
+            }
+            for part in ["*Knows:*", "*Owns:*", "*Wants:*"] {
+                if !text.contains(part) {
+                    problems.push(format!("{persona}'s persona says nothing under {part}"));
+                }
+            }
+            let ids: Vec<String> = tasks
+                .lines()
+                .filter_map(|row| row.strip_prefix(&format!("| {persona}")))
+                .filter_map(|rest| rest.split(' ').next())
+                .map(|digit| format!("{persona}{digit}"))
+                .collect();
+            if ids.is_empty() {
+                problems.push(format!("{persona} has no tasks"));
+            }
+            for id in ids {
+                let Some(row) = happened
+                    .lines()
+                    .find(|row| row.starts_with(&format!("| {id} |")))
+                else {
+                    problems.push(format!("{id} has no result"));
+                    continue;
+                };
+                let cells: Vec<&str> = row.trim_matches('|').split(" | ").map(str::trim).collect();
+                if cells.len() != 6
+                    || cells.iter().any(|cell| cell.is_empty())
+                    || !["done", "failed"].contains(&cells[1])
+                {
+                    problems.push(format!(
+                        "{id}'s result needs its outcome, time, tries, steps and problems: {row}"
+                    ));
+                }
+            }
+        }
+        let defects = section(page, "\n### The planted defects\n");
+        let planted: Vec<&str> = defects
+            .lines()
+            .filter(|row| row.starts_with("| D"))
+            .collect();
+        if !(2..=3).contains(&planted.len()) {
+            problems.push(format!(
+                "{} planted defects, not two or three",
+                planted.len()
+            ));
+        }
+        if planted
+            .iter()
+            .all(|row| row.trim_end().ends_with("| no one |"))
+        {
+            problems
+                .push("no planted defect was caught: the pass is void and runs again".to_owned());
+        }
+        let commit = "https://github.com/nrdptel/fusionspace-eridanus/commit/";
+        let committed = happened.split(commit).nth(1).is_some_and(|rest| {
+            rest.len() >= 40 && rest[..40].bytes().all(|byte| byte.is_ascii_hexdigit())
+        });
+        if !committed {
+            problems.push("the record links no plan's commit, made before the pass".to_owned());
+        }
+        if !section(page, "\n### What was fixed and what was filed\n")
+            .contains("https://github.com/nrdptel/fusionspace-eridanus/issues/")
+        {
+            problems.push("the problems the pull request leaves aren't filed".to_owned());
+        }
+        if !section(page, "\n### What the pass doesn't show\n").contains("\n- ") {
+            problems.push("the record doesn't say what the pass doesn't show".to_owned());
+        }
+        let entry = changelog.split("\n## ").nth(1).unwrap_or_default();
+        if !(entry.contains("analyzer-flyers-pass.html")
+            && entry.contains("aren't counted as people"))
+        {
+            problems.push(
+                "the changelog's entry doesn't say what the flyers' pass doesn't show".to_owned(),
+            );
+        }
+        let trust: String = guide
+            .lines()
+            .skip_while(|line| !line.starts_with("> **How far to trust it.**"))
+            .take_while(|line| line.starts_with('>'))
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !(trust.contains("(analyzer-flyers-pass.md)") && trust.contains("not that fliers want"))
+        {
+            problems.push(
+                "the analyzer guide's trust note doesn't say what the flyers' pass doesn't show"
+                    .to_owned(),
+            );
+        }
+        problems
+    }
+
     /// What is wrong with the changelog's first entry against `version`.
     fn changelog_problems(text: &str, version: &str) -> Vec<String> {
         let mut entries = text.split("\n## ").skip(1);
