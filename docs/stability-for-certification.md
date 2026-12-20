@@ -514,9 +514,9 @@ The margin's checks, case by case:
     measured in a NASA wind tunnel.
 
   On seeing either, leave room both ways near a limit that matters past Mach 1.2, and compare the
-  margin there with another program's. A flare that isn't conical warns of neither, though it
-  takes the whole body off the supersonic method. On the test rocket the code checks, that puts
-  the center of pressure aft and reads the margin high
+  margin there with another program's. A flare that isn't conical takes the whole body off the
+  supersonic method, and warns of its own issue past Mach 1.2. On the test rocket the code checks,
+  that puts the center of pressure aft and reads the margin high
   ([#2127, a flare that isn't conical](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,
