@@ -9493,7 +9493,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 69] = [
+    const EVERY_ISSUE: [KnownIssue; 70] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
