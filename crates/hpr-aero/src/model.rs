@@ -6345,12 +6345,11 @@ mod tests {
         );
     }
 
-    /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
-    /// M1.8e17 flies through the method.
     /// **A widening transition used as the nose is no flare.** With nothing marched, the first
     /// sloped part is the body's first: a transition from a 4 mm tip to the body, ahead of a tube
-    /// and fins, leaves the method for another reason, not [`SupersonicFallback::Flare`], so
-    /// #2127's warning doesn't name the nose. The same transition behind a nose stays a flare.
+    /// and fins, leaves the method as [`SupersonicFallback::Other`], as it did before the flare
+    /// had its own switch, so #2127's warning doesn't name the nose. The same transition behind a
+    /// nose stays a flare.
     #[test]
     fn a_transition_leading_the_body_is_no_flare() {
         let fore_r = 0.027;
@@ -6370,10 +6369,9 @@ mod tests {
         )];
         let lead = component("lead", body_part(0.25, 0.004, fore_r), None);
         let leading = one_stage(vec![lead, tail], ReferenceDiameter::Maximum {});
-        let fallback = model(&leading).supersonic_fallback();
-        assert!(
-            !matches!(fallback, Some(SupersonicFallback::Flare { .. })),
-            "{fallback:?}"
+        assert_eq!(
+            model(&leading).supersonic_fallback(),
+            Some(SupersonicFallback::Other)
         );
         let flared = flared_rocket(10.0);
         let mut drawn = flared.clone();
@@ -6387,6 +6385,8 @@ mod tests {
         ));
     }
 
+    /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
+    /// M1.8e17 flies through the method.
     fn flared_rocket(flare_deg: f64) -> hpr_design::Rocket {
         let (fore_r, flare_l) = (0.027, 0.3);
         let aft_r = fore_r + flare_l * flare_deg.to_radians().tan();

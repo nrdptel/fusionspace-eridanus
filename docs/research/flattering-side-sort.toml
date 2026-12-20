@@ -277,7 +277,7 @@ closed = [
 [since.audit]
 rule = "the 10 open issues of the issues since whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text; more than 1 disagreement on whether a warning is needed sorts them all again"
 sample = [1812, 1816, 1848, 1849, 1852, 1869, 1872, 2038, 2114, 2134]
-blind = "sorted from the issues alone, by a validation audit that saw neither this file nor any draft of it"
+blind = "sorted from the issues alone, by a validation audit"
 
 [[issue]]
 number = 8

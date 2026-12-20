@@ -30,6 +30,6 @@ pull request #2168 fixes 7 more; none of those has a row.
 ## The blind audit
 
 The 10 open issues of these whose SHA-256 of `ADR-412:<n>` is lowest, sorted from the issues
-alone by a validation audit that saw no draft. They are #1812, #1816, #1848, #1849, #1852, #1869, #1872, #2038, #2114 and #2134. It agreed with the sort on whether a warning is
+alone by a validation audit. They are #1812, #1816, #1848, #1849, #1852, #1869, #1872, #2038, #2114 and #2134. It agreed with the sort on whether a warning is
 needed for 9. On #2114 it read mixed where the sort read safe, and the row takes mixed, the cautious sort (ADR-451
 decision 3): one disagreement, at the limit of 1 and not past it.

@@ -1,6 +1,6 @@
 # ADR-451: M10.2b8: release 0.2.0's checklist (2026-12-20)
 
-- **Status:** accepted; works toward [M10.2b8][m10-2b8] ([ADR-412][adr-412]); sorts the issues opened since [M10.2b2][m10-2b2]'s record and warns of those that need it; moves three drag warnings' edges earlier and widens a fourth on their issues' evidence; adds the warnings the sort asks for; changes no model, tolerance or reference
+- **Status:** accepted; meets [M10.2b8][m10-2b8] ([ADR-412][adr-412]); sorts the issues opened since [M10.2b2][m10-2b2]'s record and warns of those that need it; moves three drag warnings' edges earlier and widens a fourth on their issues' evidence; adds the warnings the sort asks for; changes no model, tolerance or reference
 - **Summary:** 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. A merged fix had closed 43 by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from.
 
 [m10-2b2]: ../decisions-and-roadmap.md#m10-2b2
@@ -37,7 +37,7 @@ days added 149.
    drawn. The changelog's test and the warnings' test read every row.
 3. **A blind audit of 10.** ADR-412's rule, at a third of its size: the 10 open issues of the
    population whose SHA-256 of `ADR-412:<n>` is lowest, sorted from the issues alone by a validation
-   audit that saw no draft. More than 1 disagreement on whether a warning is needed would have
+   audit. More than 1 disagreement on whether a warning is needed would have
    sorted all 99 again, the same share as ADR-412's 3 of 30. The audit disagreed on one: [#2114][i2114], sorted safe (a guide
    with no copies reads the rail-exit speed low), which the audit read as mixed, since the
    library's examples print a guideless rail-exit speed with no warning and one meets a 100 ft/s
@@ -68,7 +68,7 @@ days added 149.
    and a dispatch from `main` can only run once that pull request has merged. A squash merge of a
    branch up to date with `main` gives `main` the branch head's tree byte for byte, so a `Release`
    run from the pull request's last head builds what `main`'s merge commit holds. The run from the
-   merge commit follows in the same cycle and is the *done when*'s evidence. If any of its jobs but
+   merge commit follows right after the merge and is the *done when*'s evidence. If any of its jobs but
    the publishing ones fails, M10.2 goes back to open in `ROADMAP.md`, and its fix goes through a
    pull request of its own.
 

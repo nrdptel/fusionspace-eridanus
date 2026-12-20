@@ -527,8 +527,9 @@ The exponent sets the shape of the growth:
   (4.9 ft) flat circular canopy, deployed at apogee at 1 m/s (3.3 ft/s), lost 216 m (709 ft)
   before full, against 12 m (39 ft) filled over the distance. So its descent reads short in time
   and drift, the flattering side for a field, and its speeds high
-  ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), whose warning
-  `Inflation::issues` gives a library caller). `hpr sim`, an OpenRocket file's flight and the
+  ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), whose warning a library
+  flight whose device opens on the law carries, and `Inflation::issues` gives a caller without a
+  flight). `hpr sim`, an OpenRocket file's flight and the
   Python package fly `Instant`, so none meets it.
 
 #### The fill constant at hobby speeds

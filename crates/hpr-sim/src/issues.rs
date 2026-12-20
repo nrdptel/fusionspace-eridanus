@@ -1411,8 +1411,8 @@ impl KnownIssue {
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
-    /// #741, #756, #1038, #1165, #2133, #1264, #1813 and #2073, which are the descent's and the
-    /// motor's, #1201 and #1494, which are the rail's, #670, #1236, #1538 and #2124, which are the
+    /// #741, #756, #1038, #1165, #2133, #1811, #1264, #1813 and #2073, which are the descent's
+    /// and the motor's, #1984, a fin's thickness, #1201 and #1494, which are the rail's, #670, #1236, #1538 and #2124, which are the
     /// path's, #2134 and #2135, which are the launch's,
     /// #595 and #890, which are the weather's, #1033, the roll damping below Mach 1.5, which any
     /// flight is for a time, #1521, the Earth's rate,
