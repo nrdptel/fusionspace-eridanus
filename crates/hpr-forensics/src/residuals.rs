@@ -1330,12 +1330,12 @@ mod tests {
         let mut past = smoother::smooth(&clean).unwrap();
         past.health.apogee_past_reading_bound = true;
         let met: Vec<u32> = past.issues().iter().map(|i| i.number()).collect();
-        assert_eq!(met, [725, 958, 981, 1041, 1073, 1299, 1760]);
+        assert_eq!(met, [725, 958, 981, 1041, 1073, 1299, 1760, 1950]);
         let of_the_speeds: Vec<u32> = issues_of_the_speeds(&past)
             .iter()
             .map(|i| i.number())
             .collect();
-        assert_eq!(of_the_speeds, [725, 958, 981, 1041, 1299, 1760]);
+        assert_eq!(of_the_speeds, [725, 958, 981, 1041, 1299, 1760, 1950]);
     }
 
     /// With ignition between a slower log's samples, the clocks' offset is all that's left, and it

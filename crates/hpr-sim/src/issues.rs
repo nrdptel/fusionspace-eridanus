@@ -3294,8 +3294,7 @@ fn devices_beside_later_ones(devices: &[Device], result: &FlightResult) -> Vec<u
 ///   inflation law ([`crate::Inflation`]) that no measured hobby opening checks, whichever law.
 ///   A tumble has no inflation: its drag is the airframe's own from the instant it starts.
 /// - [#2133][i2133], where a device but a tumble stays attached when a later one on its body, not
-///   a tumble, opens ([`devices_beside_later_ones`]): a drogue beside a main, whose drag areas the
-///   descent adds whole.
+///   a tumble, opens: a drogue beside a main, whose drag areas the descent adds whole.
 ///
 /// Each warns once, whatever the number of devices that meet it, and only for a flight with a
 /// top Mach number (`max_mach`), as the others. A device index past `devices` is another
