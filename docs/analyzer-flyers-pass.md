@@ -9,8 +9,8 @@ public source, played by a reviewer that built none of the analyzer. The plan co
 committed before the pass ran, so what counts as success couldn't move to fit what happened.
 
 > **How far to trust it.** The pass shows that a careful newcomer could do these tasks with the
-> release's files and the guide. It doesn't show that fliers want the tool or trust its numbers. Nor
-> does it show them using it in their own workflow, on a launch field, or after weeks. The project assumes that written flyers keep going where people give up, and
+> release's files and guide. It doesn't show that fliers want the tool or trust its numbers. Nor
+> does it show them using it in their own workflow, on a launch field, or after weeks. The project assumes written flyers keep going where people give up, and
 > report fewer problems. It also assumes they agree with each other more than people do, so they
 > are never counted as people. That gap stays open until people outside
 > the project use a release
