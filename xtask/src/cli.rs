@@ -923,7 +923,7 @@ mod tests {
                 &[5, 5],
             ),
             // The events' speed holds a deployment's airspeed in words where a device opens.
-            ("event", &[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]),
+            ("event", &[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]),
             ("height, m MSL", &[6]),
             ("landing ellipse", &[3, 3, 3, 3]),
         ];
@@ -940,7 +940,7 @@ mod tests {
         );
         assert_eq!(
             read_words(read),
-            "33 tables' heads read, 98 columns of numbers"
+            "34 tables' heads read, 100 columns of numbers"
         );
     }
 
