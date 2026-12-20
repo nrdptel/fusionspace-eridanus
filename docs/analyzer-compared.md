@@ -76,7 +76,7 @@ brings it.
   - FlightLab (Jolly Logic) (no): it lists no drag figure or fit.
   - Featherweight UI (no): its summary gives the largest drag deceleration in the coast as a reading, and fits nothing.
 - Fits drag and impulse to a log, with an interval on each:
-  - HPR Sim (yes): the drag's interval fails one of its synthetic tests, so the fitted drag can read high. It fits wind and mass too, but the wind has an interval only from a log with a track.
+  - HPR Sim (yes): both intervals have a known limit. The drag's fails one of its synthetic tests, and the impulse's held fewer truths than it states on some designs, so either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track.
   - RocketPy (no): its comparison reports differences and fits nothing.
   - Pocket Rocket Flight Lab (no): it calibrates drag only, with no interval on it.
   - Astraea (no): it fits a drag scale only, with no interval on it.

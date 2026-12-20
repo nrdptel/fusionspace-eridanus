@@ -63,8 +63,10 @@ checked against that tool's current documents, with the date. What was there on 
   fit's output by its words across platforms, as it does on the fitting page.
 
 The capability none of the others has is fitting drag and impulse with an interval on each.
-HPR Sim's cell notes that the drag's interval fails one of its synthetic tests, and that it fits
-wind and mass too, but that the wind has an interval only from a log with a track.
+HPR Sim's cell notes that both intervals have a known limit, the drag's failing one of its
+synthetic tests and the impulse's holding fewer truths than it states on some designs. It also
+notes that it fits wind and mass too, but that the wind has an interval only from a log with a
+track.
 
 **Consequences.** The analyzer's guide has three pages, as the simulator's has. A cell of the
 record that goes stale on a tool's new release is fixed in the record, and `cargo xtask guides`

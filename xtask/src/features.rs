@@ -1024,6 +1024,11 @@ mod tests {
             Record::read_for(&root, comparison).unwrap();
         }
         assert_eq!(stale(&root).unwrap(), Vec::<String>::new());
+        // The analyzer's page names this capability as HPR Sim's alone: a cell that turns it
+        // into another tool's partly ends the claim, so it fails here, not only in the prose.
+        let analyzer = Record::read_for(&root, &ANALYZER).unwrap();
+        let only: Vec<&str> = analyzer.only_hpr().iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(only, ["fits-with-intervals"]);
     }
 
     /// A yes's note shows; a partly row reads "in part"; two rows HPR Sim alone has read as a

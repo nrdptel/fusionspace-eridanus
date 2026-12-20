@@ -341,7 +341,7 @@ label = "Fits drag and impulse to a log, with an interval on each"
 tool = "hpr"
 has = "yes"
 page = "docs/fitting-a-flight.md"
-note = "the drag's interval fails one of its synthetic tests, so the fitted drag can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
+note = "both intervals have a known limit. The drag's fails one of its synthetic tests, and the impulse's held fewer truths than it states on some designs, so either fitted value can read high. It fits wind and mass too, but the wind has an interval only from a log with a track"
 
 [[capability.cell]]
 tool = "rocketpy"

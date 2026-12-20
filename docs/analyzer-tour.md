@@ -294,8 +294,9 @@ The east wind is no finding. Heights alone can't tell wind from a low flight. So
 latitude and longitude, the fit is told a floor of wind, toward the east when none is given.
 `height_alone` marks that wind, which has no interval
 ([the wind on a log of height alone](fitting-a-flight.md#the-wind-on-a-log-of-height-alone)).
-The log is invented, so these answers aren't checked against a real flight here, and the drag's
-interval carries the caveat above. A fit's last digits differ by platform, so CI holds
+The log is invented, so these answers aren't checked against a real flight here. The drag's
+interval carries the caveat above, and the impulse's has one of its own
+([the warnings](fitting-a-flight.md#the-warnings)). A fit's last digits differ by platform, so CI holds
 them exactly only on the Mac that wrote them, and by their words elsewhere.
 [Fitting a simulation to a flight](fitting-a-flight.md#from-python) gives the rest of what `fit`
 returns.
