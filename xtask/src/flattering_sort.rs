@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 82] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 90] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -459,6 +459,46 @@ const OTHER_WARNINGS: [(u32, &str, &str); 82] = [
         1811,
         "crates/hpr-sim/src/recovery.rs",
         "\"issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \\",
+    ),
+    (
+        1805,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1805: the corrected apogee and descent rate take",
+    ),
+    (
+        1977,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "(#1977: with humid midday soundings drawn",
+    ),
+    (
+        1942,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "(#1942: the turn to geometric height takes",
+    ),
+    (
+        1829,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1829: the top acceleration's bound takes the accelerometer's scale \\",
+    ),
+    (
+        1936,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1936: liftoff is withheld, as on a log that starts in the climb or the \\",
+    ),
+    (
+        1950,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1950: the log may be a Blue Raven's",
+    ),
+    (
+        1817,
+        "crates/hpr-flightdata/src/ghost.rs",
+        "\"issue #1817: the log holds more than one channel",
+    ),
+    (
+        2059,
+        "crates/hpr-validate/src/known_issues.rs",
+        "(issue #2059, which the cut's rules",
     ),
 ];
 

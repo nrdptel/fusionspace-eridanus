@@ -2810,8 +2810,8 @@ sort = "flattering"
 bears_on = "corrected apogee and descent rate (hpr analyze --temperature)"
 side = "corrected heights read low on a humid field; a cold day missed"
 evidence = "Humidity pulls corrected heights low, not only the top speed, as the height draw comes from nine dry stations; a thermometer over 2 K off gives a day 11 K cold as 7 K, with no cold-day warning."
-warned = false
-warned_by = "known_air.rs KnownAirIssue::HumidField (#1790) on the corrected top speed only, and KnownAirIssue::ColdDay (#1888) past 12.9 K under standard (hpr analyze --temperature)"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::HumidHeights (hpr analyze --temperature, text and JSON)"
 since = true
 
 [[issue]]
@@ -2898,8 +2898,8 @@ sort = "unknown"
 bears_on = "ghost file track, fitted wind from a track"
 side = "sign turns with layout and direction"
 evidence = "The ghost takes fixed GS columns or GPX segment 1 (stops at 92.6 m); the fit's sphere reads 400 m east, 300 m north as 399.16 m, 300.79 m, wind scale off tenths of a percent either way."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/ghost.rs GhostIssue (hpr analyze --ghost text); crates/hpr/src/fit.rs names it in FitIssue::TrackWind's message"
 since = true
 
 [[issue]]
@@ -2953,8 +2953,8 @@ sort = "flattering"
 bears_on = "top acceleration's bound (a load, hpr analyze)"
 side = "bound too narrow for a part that reads low"
 evidence = "Scale term 0.10 of reading; a part 10% low errs 0.111 of it: under a true 50 g top a quiet part reads 441.3 m/s2, reading plus bound about 488.6, 0.35% under truth (hand estimate); no flight miss seen."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ScaleShare (hpr analyze, compare and fit's readings, Python; every top acceleration)"
 since = true
 
 [[issue]]
@@ -3264,8 +3264,8 @@ sort = "unknown"
 bears_on = "logged top acceleration and burnout on a log that starts in the coast"
 side = "a shock taken as the burn; sign not given"
 evidence = "With liftoff withheld, the only span past 2 g before apogee can be a shock, taken as the burn, unwarned; the issue asks to count such logs, sign not given; the rest: a message, figure warnings, tests, docs."
-warned = false
-warned_by = "readings/issues.rs ReadingsIssue::BurnOrShock (#789), on a trace that rises past 2 g again, not the single-span case (hpr analyze, compare, Python)"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::CoastStart (hpr analyze and Python, liftoff withheld with one span)"
 since = true
 
 [[issue]]
@@ -3284,8 +3284,8 @@ sort = "mixed"
 bears_on = "corrected apogee, top speed and descent rate (hpr analyze --temperature)"
 side = "low below 45.5 deg latitude, high above"
 evidence = "The turn to geometric height takes g0 at every latitude, so corrected readings sit low by 0.04% at 40.8 N, 0.12% at 31.9 N and 0.17% at 25 N (the flattering side), and about 0.03% high at 49 N."
-warned = false
-warned_by = "known_air.rs KnownAirIssue::ThermometerAndPad (#1788) on any reading corrected for the day's air (hpr analyze): names the thermometer and the pad, not the latitude's term"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ThermometerAndPad's message (#1788's; hpr analyze --temperature, text and JSON)"
 since = true
 
 [[issue]]
@@ -3295,8 +3295,8 @@ sort = "unknown"
 bears_on = "smoothed barometric height near Blue Raven charges"
 side = "charge pressure outside the window; sign not given"
 evidence = "Blue Raven log: 0.5 s window closes at 48.30 s; barometer 4133.7 ft at 48.32 s, 1208.8 to 2247.3 ft to 49.20 s, against 1445.6 ft at 47.80 s: the main charge's pulse reaches the smoother; sign not given."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::BlueRavenCharge (hpr analyze, compare and Python's smoother)"
 since = true
 
 [[issue]]
@@ -3360,8 +3360,8 @@ sort = "flattering"
 bears_on = "corrected top speed's interval on a humid field (hpr analyze --temperature)"
 side = "truth above the interval more than 1 in 20"
 evidence = "With the humid midday soundings drawn, the truth lay above the corrected top speed's interval on 27 of 353 readings against 16 of 353 with the committed draw, past ADR-416's 1 in 20, the flattering side for a fin's margin."
-warned = false
-warned_by = "known_air.rs KnownAirIssue::HumidField (#1790; hpr analyze --temperature, text and JSON), which gives the 0.41 to 0.51% gap but not the interval's misses"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::HumidField's message (#1790's; hpr analyze --temperature, text and JSON)"
 since = true
 
 [[issue]]
@@ -3531,8 +3531,8 @@ sort = "mixed"
 bears_on = "apogee predicted from the boost cut"
 side = "12% low to 14% high"
 evidence = "The fit reads bad readings near ignition that the cut ignores: runs 8 to 60 m low put predicted apogee -3.0% to +13.1%, runs high -12.0% to +2.3%; the issue says either way; low side flatters a waiver."
-warned = false
-warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (#1774, the reports' apogees predicted from the boost cut), which gives these sizes"
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN's text (#1774's; the reports that print the moved cut)"
 since = true
 
 [[issue]]
