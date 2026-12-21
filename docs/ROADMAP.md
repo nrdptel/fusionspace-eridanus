@@ -656,14 +656,14 @@ three personas and two or three planted defects, void if it catches none (ADR-37
 - [ ] **M10.4 Release 0.4, folded into release 0.3** (ADR-452). Its checklist joined M10.3's; its
   M6.4, M6.2e and M6.8 moved after 1.0 (M10.7 and later). *Done when:* M10.3 is met.
 - [ ] **M10.5 The app's beta download** (release 0.5, folded into 1.0 by ADR-452). *Done when:* the
-  checklist holds for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and M9.2a; it opens a design or a log, flies, plots and replays it in 3D with the ghost, on the
-  desktop; its files wait as a draft pre-release marked an unofficial beta, about two months before
-  1.0's estimate (publishing stays Neer's); its acceptance pass and recording are in its PR
-  (ADR-282); and at least twelve emulated flyers (six personas, each played by two reviewers, going
-  on while either of the last two meets a new problem) have done its tasks with eight to ten
-  defects planted; a report gives each task's successes, the median and range of its times, the
-  problems by how many met them, and the defects caught with a 95% Clopper–Pearson interval
-  (ADR-377 §4).
+  checklist holds for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and M9.2a; it opens a design or a
+  log, flies, plots and replays it in 3D with the ghost, on the desktop; its files wait as a draft
+  pre-release marked an unofficial beta, about two months before 1.0's estimate (publishing stays
+  Neer's); its acceptance pass and recording are in its PR (ADR-282); and at least twelve emulated
+  flyers (six personas, each played by two reviewers, going on while either of the last two meets a
+  new problem) have done its tasks with eight to ten defects planted; a report gives each task's
+  successes, the median and range of its times, the problems by how many met them, and the defects
+  caught with a 95% Clopper–Pearson interval (ADR-377 §4).
 - [ ] **M10.6 Release 1.0: the app.** *Done when:* the checklist holds after M10.5, M5.6a, M8.2,
   M9.1 and M9.2a; one batched pass has fixed, or closed with its reason, every open `P-low`
   wording issue (ADR-452); and its acceptance pass and recording are in its PR (ADR-282).
