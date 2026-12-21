@@ -63,7 +63,7 @@ has each part with its pages.
   flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
   ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). So does one opened after
-  the sort: past Mach 1.2, a body shape the supersonic method has no rule for, such as a widening
+  its update: past Mach 1.2, a body shape the supersonic method has no rule for, such as a widening
   transition leading the body, may read the margin high
   ([#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 - **Tip-off,** the rocket pitching as it leaves the rail, is flown by default for a design with

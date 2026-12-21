@@ -198,7 +198,7 @@ names 2138, 1348's names 2080, 1424's names 2078, and 2137's names 2136 past Mac
 
 `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
 whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
-670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135 and 2137 too. So is it
+670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135, 2137 and 2169 too. So is it
 for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1494 it
 names the parts that reach past the aft end, and for 1236 and 2124 the mounts of the motors
 lit late. For 1813 it names the mounts of the motors whose delay fired a charge. For 1033 and 1348 it

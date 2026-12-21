@@ -1123,7 +1123,7 @@ pub struct SimIssue {
     pub max_mach: Peak,
     /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68, 913),
     /// friction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,
-    /// 172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's
+    /// 172, 672, 1019, 1198, 1290 and 2169, for a separated part's (179, 354, 666) and a pushed parting's
     /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
     /// (8) and the center of gravity's (219), for 670 and 1538, for the weather's (595, 890), for
     /// the Earth's rate (1521), for the pitch damping (2137), the launch's (2134, 2135) and a

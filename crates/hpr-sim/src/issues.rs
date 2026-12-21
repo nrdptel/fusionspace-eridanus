@@ -823,10 +823,11 @@ pub enum KnownIssue {
     /// [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): a body shape the
     /// shock-expansion method has no rule for ([`hpr_aero::SupersonicFallback::Other`], such as a
     /// widening transition leading the body or a sloped part behind the run's flare) takes the
-    /// whole body off the method too. Computed on two such shapes with fins, against the nearest
-    /// shape the method takes, from Mach 1.3 to 4, the center of pressure sits aft, by up to 1.20
-    /// calibers at 4°, so the margin reads high; without fins a leading transition's moves forward
-    /// (`hpr_aero`'s `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`).
+    /// whole body off the method too, as does the method failing on a body it took. Computed on
+    /// two such shapes with fins, against the nearest shape the method takes, past the join from
+    /// Mach 1.3 to 4, the center of pressure sits aft, by up to 1.20 calibers at 4°, so the margin
+    /// reads high; without fins a leading transition's moved forward, 1.59 calibers at Mach 3 and
+    /// 0° (`hpr_aero`'s `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`).
     /// That sizes the switch against the method, not against a tunnel.
     OtherShapeFallback,
     /// [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172): the static margin read up to
@@ -1513,7 +1514,7 @@ pub struct IssueWarning {
     /// empty for base drag ([`KnownIssue::BaseDrag`], [`KnownIssue::BaseDragRule`]), friction
     /// ([`KnownIssue::TurbulentFriction`]) and the whole drag faster than sound
     /// ([`KnownIssue::SupersonicWholeDrag`]), which every rocket has, for the issues that name no
-    /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, the descent's
+    /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, #2169, the descent's
     /// #741, #756, #1038 and #1165, and the motor's #1264 and #2073),
     /// for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's, and for a design with no
@@ -2017,11 +2018,12 @@ impl IssueWarning {
             // `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`.
             KnownIssue::OtherShapeFallback => format!(
                 "a body shape the shock-expansion method has no rule for moves the whole body \
-                 off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such a shape is a widening \
-                 transition leading the body, or a part that slopes behind a flare. HPR Sim was \
-                 run on two such shapes with fins, against the nearest shape the method takes, \
-                 from Mach 1.3 to 4. The center of pressure moved aft, by up to 1.20 calibers at \
-                 4°. So the margin may read high, the side that flatters"
+                 off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such shapes include a \
+                 widening transition leading the body and a part that slopes behind a flare, and \
+                 the method failing on the body does the same. HPR Sim was run on two such shapes, against the \
+                 nearest shape the method takes, from Mach 1.3 to 4. With fins the center of \
+                 pressure moved aft, by up to 1.20 calibers at 4°; without fins it moved forward. \
+                 So with fins the margin may read high, the side that flatters"
             ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
@@ -5744,9 +5746,12 @@ mod tests {
         for words in [
             "issue #2169: a body shape the shock-expansion method has no rule for",
             "off the method past Mach 1.2",
-            "a widening transition leading the body, or a part that slopes behind a flare",
-            "moved aft, by up to 1.20 calibers at 4°",
-            "So the margin may read high, the side that flatters",
+            "Such shapes include a widening transition leading the body and a part that slopes \
+             behind a flare",
+            "the method failing on the body does the same",
+            "With fins the center of pressure moved aft, by up to 1.20 calibers at 4°",
+            "without fins it moved forward",
+            "So with fins the margin may read high, the side that flatters",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
         }

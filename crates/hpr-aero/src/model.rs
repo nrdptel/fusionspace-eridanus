@@ -6393,18 +6393,21 @@ mod tests {
 
     /// **A shape the run has no rule for moves the center of pressure aft on a finned rocket**
     /// (issue #2169). Two such shapes take [`SupersonicFallback::Other`], each measured against the
-    /// nearest shape the run takes, so that only the switch differs: a widening conical transition
-    /// leading the body, from a point or from a 4 mm tip, against a conical nose cone of the
-    /// same length and base (the same outline, from the point); and a boattail a ten-thousandth of
-    /// its radius deep behind a conical flare of 2° or 10°, against a tube in its place. With the
-    /// tests' fins at full size or half size, at 0°, 4° and 10° and from Mach 1.3 to 4, the
-    /// center of pressure sits aft, or where both fly slender-body theory (the 10° flare at Mach
-    /// 1.3, below its join start) within 1e-3 calibers. So on these rockets the margin reads high.
-    /// At 4° the least is 0.0099 calibers (the boattail behind the 10° flare, full fins, Mach 1.5)
-    /// and the most 1.1953 (behind the 2° flare, half fins, Mach 4). Without fins the leading
-    /// transition's center of pressure moves forward instead (1.59 calibers at Mach 3 and 0°),
-    /// as the doc on [`SupersonicFallback`] says the switches do on a finless body. This sizes the
-    /// switch against the method, not against a tunnel.
+    /// nearest shape the run takes: a widening conical transition leading the body, from a point
+    /// or from a 4 mm tip, against a conical nose cone of the same length and base (from the point
+    /// the same outline, so that only the switch differs; from the 4 mm tip a cut-off cone against
+    /// a pointed one); and a boattail a ten-thousandth of its radius deep behind a conical flare
+    /// of 2° or 10°, against a tube in its place. With the tests' fins at full size or half size,
+    /// at 0°, 4° and 10° and from Mach 1.1 to 4, the center of pressure sits aft past the run's
+    /// join start. Where both fly slender-body theory (every pair at Mach 1.1, and the 10°
+    /// flare's at 1.3, below its join start) the same outlines agree within 1e-3 calibers, and
+    /// the 4 mm tip differs by its outline alone, within 0.08 calibers. So on these
+    /// rockets the margin reads high. At 4° past the join the least is 0.0099 calibers (the
+    /// boattail behind the 10° flare, full fins, Mach 1.5) and the most 1.1953 (behind the 2°
+    /// flare, half fins, Mach 4). Without fins the leading transition's center of pressure moves
+    /// forward instead (1.59 calibers at Mach 3 and 0°), as the doc on [`SupersonicFallback`]
+    /// says the switches do on a finless body. This sizes the switch against the method, not
+    /// against a tunnel.
     #[test]
     fn a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins() {
         let fins = |scale: f64| {
@@ -6499,12 +6502,18 @@ mod tests {
                 -0.3704,
             ),
         ];
-        let (mut least, mut most) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut least = (f64::INFINITY, String::new(), 0.0, 0.0);
+        let mut most = (f64::NEG_INFINITY, String::new(), 0.0, 0.0);
+        let (mut pins_read, mut below_join) = (0, Vec::new());
         for (case, scale, other, run) in &pairs {
-            assert_eq!(other.supersonic_fallback(), Some(SupersonicFallback::Other));
+            assert_eq!(
+                other.supersonic_fallback(),
+                Some(SupersonicFallback::Other),
+                "{case}"
+            );
             assert_eq!(run.supersonic_fallback(), None, "{case}: the run takes it");
             let join_start = run.supersonic_body().expect("it marches").join_start_mach;
-            for mach in [1.3, 1.5, 2.0, 3.0, 4.0] {
+            for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
                 for alpha_deg in [0.0, 4.0, 10.0] {
                     let (o, n) = (read(other, mach, alpha_deg), read(run, mach, alpha_deg));
                     let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
@@ -6512,6 +6521,7 @@ mod tests {
                         .iter()
                         .find(|p| p.0 == case && p.1 == *scale && p.2 == mach && p.3 == alpha_deg)
                     {
+                        pins_read += 1;
                         assert!(
                             (calibers - want.4).abs() < 5e-4 && (force - want.5).abs() < 5e-4,
                             "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: {calibers:.4} \
@@ -6523,7 +6533,20 @@ mod tests {
                     if *scale == 0.0 {
                         continue;
                     }
+                    if mach <= join_start && case.contains("0.004") {
+                        // A cut-off cone against a pointed one: below the join they differ by
+                        // the outline alone, up to 0.0766 calibers (Mach 1.1, half fins, 10°).
+                        assert!(
+                            calibers.abs() < 0.08,
+                            "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: the outline alone \
+                             moves it {calibers:e} calibers"
+                        );
+                        continue;
+                    }
                     if mach <= join_start {
+                        if alpha_deg == 0.0 && *scale == 1.0 {
+                            below_join.push(format!("{case} at Mach {mach}"));
+                        }
                         assert!(
                             calibers.abs() < 1e-3,
                             "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: below the join \
@@ -6536,15 +6559,37 @@ mod tests {
                         "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: the center of \
                          pressure moves {calibers:e} calibers"
                     );
-                    if alpha_deg == 4.0 {
-                        least = least.min(calibers);
-                        most = most.max(calibers);
+                    if alpha_deg == 4.0 && calibers < least.0 {
+                        least = (calibers, case.clone(), *scale, mach);
+                    }
+                    if alpha_deg == 4.0 && calibers > most.0 {
+                        most = (calibers, case.clone(), *scale, mach);
                     }
                 }
             }
         }
-        assert!((least - 0.0099).abs() < 5e-4, "least {least}");
-        assert!((most - 1.1953).abs() < 5e-4, "most {most}");
+        assert_eq!(pins_read, pinned.len(), "every pinned row is read");
+        assert_eq!(
+            below_join,
+            [
+                "leading transition from 0 m at Mach 1.1",
+                "boattail behind a 2° flare at Mach 1.1",
+                "boattail behind a 10° flare at Mach 1.1",
+                "boattail behind a 10° flare at Mach 1.3",
+            ],
+            "the cells of the same outline that both fly slender-body theory"
+        );
+        assert!(
+            (least.0 - 0.0099).abs() < 5e-4
+                && (least.1.as_str(), least.2, least.3)
+                    == ("boattail behind a 10° flare", 1.0, 1.5),
+            "least {least:?}"
+        );
+        assert!(
+            (most.0 - 1.1953).abs() < 5e-4
+                && (most.1.as_str(), most.2, most.3) == ("boattail behind a 2° flare", 0.5, 4.0),
+            "most {most:?}"
+        );
     }
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
