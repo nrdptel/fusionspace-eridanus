@@ -6,7 +6,7 @@ public type, function and constant.
 **The API reference documents FusionSpace HPR's code: every public type, function and constant,
 generated from the source by rustdoc, Rust's documentation tool.** Use it when you write a program
 with the `hpr` library, as [Getting started](getting-started.md) does. The library is released
-(0.1.0, with 0.2.0 being prepared) but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
+(0.2.0 is the latest) but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
 crate's builder ([The builder](the-builder.md)).
 
 **Where to read it.** On the site, the crate names below open the reference. On GitHub they lead
@@ -231,10 +231,8 @@ features `net`, `parquet` and `parallel` add the online data sources, Parquet ex
 Carlo on worker threads ([Install a release](getting-started.md#install-a-release)). Until version
 1.0, a new minor version, such as 0.3, may change the API.
 
-Release 0.2.0 is being prepared. Until it's out, `cargo add fusionspace-hpr` adds 0.1.0, the
-latest release, and the line naming 0.2.0 fails. This site describes the `main` branch, at 0.2.0,
-and release 0.1.0 lacks some of what the pages show ([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
-Among them are the warnings that the flight margin may read high from Mach 0.6 and past Mach 0.8.
+This site describes the `main` branch, which may hold changes made since release 0.2.0
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 To follow `main` instead of a release, a program outside this repository can depend on a crate
 straight from GitHub. Pin it to a commit, since anything can change between commits. Take its hash from

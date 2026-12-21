@@ -6,13 +6,13 @@ the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the lib
 patch release (0.1.1) carries only a fix for a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
-## 0.2.0 (being prepared)
+## 0.2.0 (2026-12-21)
 
 **The second release: the flight log analyzer beside the simulator, and a warning wherever a
 flight meets one of the 153 issues that the flattering-side sort found can, or may, make a
 number look safer than it is.** Every number it prints
 is an estimate from a model or a reading of a log, never a go/no-go verdict: a motor's printed data
-and your range safety officer decide. Until this release is out, the latest one is 0.1.0, below.
+and your range safety officer decide.
 
 ### What it holds
 

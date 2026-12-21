@@ -54,7 +54,7 @@ For now it covers only commercial off-the-shelf solid rocket motors
 ([COTS motors](glossary.md#cots-motor)), the kind you buy from a manufacturer. That stays true
 until the first app.
 
-Release 0.1.0 came out on October 8, 2026, and release 0.2.0 is being prepared. Install a
+Release 0.2.0 is the latest; release 0.1.0 came out on October 8, 2026. Install a
 release's files as [Install a release](getting-started.md#install-a-release) says, or build it from
 source. [How a release is built](releasing.md) says what a release holds and how each of its files
 is checked. [The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)
@@ -71,7 +71,7 @@ one holds and how likely each goal is:
   [the logged flights' apogees](decisions-and-roadmap.md#m2-3c1) and named fixes
   ([release 0.1](decisions-and-roadmap.md#m10-1)). It shipped with its known limits listed. Among
   them is drag that reads high above Mach 0.8, so the apogee there reads low.
-- Release 0.2, the flight analyzer, being prepared as 0.2.0: it reads the common altimeters' logs on their own, with no design
+- Release 0.2, the flight analyzer, out as 0.2.0: it reads the common altimeters' logs on their own, with no design
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
   ([Fitting a simulation to a flight](fitting-a-flight.md)). The fit's drag interval fails one
@@ -870,8 +870,8 @@ Each page but the print page (the whole guide on one page, below) ends with one 
 FusionSpace mark and the name FusionSpace HPR, *Version* and the last release's number, *Issued*
 and the date of the commit the site is built from, a chip with the site's status, and *About HPR
 Sim*, a link back to this page. The version and the date can be weeks apart. The chip reads *In
-preparation* while the pages describe work after the last release, and *Released* when they
-describe a release as it shipped. The [title block](#title-block) at the end of this page is the
+preparation* before the version is out, and *Released* once it is. Either way, the pages describe
+the `main` branch, which may hold work after the last release. The [title block](#title-block) at the end of this page is the
 site's about box: it says what each entry means, and writes the status in capitals, as a
 drawing's title block does.
 
@@ -903,9 +903,9 @@ family of tools it belongs to: Achernar, the simulator's internal name, then sof
 | Owner | FusionSpace |
 | Title | FusionSpace HPR · Sim: a flight simulator for hobby and high-power rockets, and its documentation |
 | Designation | `FS-ACHERNAR · SW · TOOL 001` |
-| Version | 0.2.0, being prepared for release; release 0.1.0 came out 2026-10-08 ([what each holds](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)); the site is built from the repository's `main` branch |
+| Version | 0.2.0, released 2026-12-21; release 0.1.0 came out 2026-10-08 ([what each holds](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)); the site is built from the repository's `main` branch |
 | Date of issue | <span id="issue-date">the date of the commit the site is built from</span> |
-| Status | IN PREPARATION: these pages describe release 0.2.0 as the `main` branch holds it, so a page may describe what 0.1.0, the latest release, lacks; how far to trust each result is in [Accuracy so far](#accuracy-so-far) |
+| Status | RELEASED: these pages describe the `main` branch, so a page may describe what was added after release 0.2.0; how far to trust each result is in [Accuracy so far](#accuracy-so-far) |
 | Units | SI (meters, kilograms, seconds) first. Every command's text adds US units in parentheses: feet after heights and distances, feet per second after speeds, miles per hour after the wind, °F after the air's temperature, g after an acceleration and inches after stations along the rocket and a motor's size; `hpr motors show` adds ounces or pounds. The plot gives a second scale in feet, feet per second and g. This site's pages, unlike the program's output, keep a motor's nominal size in millimeters alone, as motors are named (`a 54 mm motor`); every other height, distance, size and speed on them gives its US units in brackets, checked as conversions ([house style](writing.md)). JSON and exported files stay SI ([units](cli.md#units)) |
 | Data | Thrust curves: ThrustCurve.org's solid motors, catalog captured 2026-10-28. `hpr` writes that date in words in a sentence (`as of October 28, 2026`); a JSON field that holds the date and the files it exports keep `2026-10-28`. Atmosphere: U.S. Standard Atmosphere 1976, or a sounding or forecast you supply or fetch ([weather](weather.md)). Magnetic field: WMM2025. Accuracy: the committed [validation report][report]. Every source and its terms: [third-party notices][notices]. |
 | Fonts | Archivo and Cascadia Mono, SIL Open Font License 1.1, served from this site; no page asks another server for anything |

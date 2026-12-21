@@ -44,7 +44,7 @@ It's three commands of the `hpr` command line. Each runs with no network, though
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks
-it. The first release holds only part of it, and the analyzer isn't ready to rely on yet.
+it. The analyzer isn't ready to rely on yet.
 [Start here](start-here.md) lists what works today and what doesn't yet.
 
 ## Who it is for
@@ -62,10 +62,16 @@ replay a flight in three dimensions yet. For a record attempt, go by the logger'
 
 ## Install it
 
-The analyzer comes with HPR Sim, but the release out now holds only its first part. It reads a
-PerfectFlite log, with no mapping file, and has no `compare` or `fit`
-([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
-For the rest, and for the tour, build `hpr` from a copy of the repository, with Rust installed:
+The analyzer comes with HPR Sim, and the latest release holds all of it: reading a log,
+`compare`, `fit`, and `FlightLog` in Python; the first release held only its first part. Download
+the archive for your system from
+[the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or use a package
+manager; [Install a release](getting-started.md#install-a-release) lists the systems
+each file serves.
+
+To follow `main`, which may hold changes made since the release
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)),
+build `hpr` from a copy of the repository, with Rust installed:
 
 ```text
 git clone https://github.com/nrdptel/fusionspace-eridanus
@@ -73,11 +79,8 @@ cd fusionspace-eridanus
 cargo build --release -p fusionspace-hpr-cli
 ```
 
-The program is then `target/release/hpr`. To try the release instead, download the archive for
-your system from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases);
-[Install a release](getting-started.md#install-a-release) lists the systems each file serves.
-The release's Python package has no `FlightLog`, so to read logs from Python, build the package
-from the repository too ([Python](python.md#install-it)).
+The program is then `target/release/hpr`. [Python](python.md#install-it) says how to build the
+Python package from the repository.
 
 ## Next
 

@@ -61,7 +61,7 @@ how far to trust them ([weather](#hpr-weather), [stock](#motors-you-can-buy)).
 
 ## Running it
 
-Release 0.1 has downloads for Linux and Windows on x86-64 and for Macs with Apple silicon
+Release 0.2 has downloads for six systems
 ([Install a release](getting-started.md#install-a-release)). To run `hpr` from a copy of the
 repository instead, set it up as [Getting started](getting-started.md#build-it-and-fly) shows,
 then run it through Cargo:

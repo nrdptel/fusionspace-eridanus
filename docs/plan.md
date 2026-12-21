@@ -18,9 +18,9 @@ and last made again on December 4, 2026.
 
 ## In short
 
-Releases come in this order. A release is out once Neer, the project's owner, publishes it. By
-[the padded estimates](#when-each-release-may-come), release 0.2 may come by the end of December
-2026 and release 1.0 by the end of July 2028.
+Releases come in this order. A release is out once Neer, the project's owner, publishes it.
+Release 0.2 came out on December 21, 2026. By
+[the padded estimates](#when-each-release-may-come), release 1.0 may come by the end of July 2028.
 
 1. Release 0.1, the simulator.
 2. Release 0.2, the flight analyzer.
@@ -40,7 +40,7 @@ and the launch calendar. So it comes in spring 2027 at the earliest.
 | release | what it adds | also waits on |
 |---|---|---|
 | 0.1 the simulator | [Monte Carlo from the command line and Python](decisions-and-roadmap.md#m4-6) ([Monte Carlo](glossary.md#monte-carlo) flies many copies of a flight with its inputs scattered); [logged apogees from real flights](decisions-and-roadmap.md#m2-3c1); [release builds and named fixes](decisions-and-roadmap.md#m10-1) | nothing: it came out on 2026-10-08 ([How a release is built](releasing.md)) |
-| 0.2 the flight analyzer | [flight-log importers](decisions-and-roadmap.md#m7-1); [readings and smoothing](decisions-and-roadmap.md#m7-2); [a flight against its simulation](decisions-and-roadmap.md#m7-3): residuals, the log drawn beside its simulation, and drag fitted from the log on the command line and in Python, its intervals' one failing test recorded ([M7.3g ended](decisions-and-roadmap.md#m7-3g)); [a spread beside each flight's apogee](decisions-and-roadmap.md#m2-8) | its emulated flyers' pass, then Neer publishing it |
+| 0.2 the flight analyzer | [flight-log importers](decisions-and-roadmap.md#m7-1); [readings and smoothing](decisions-and-roadmap.md#m7-2); [a flight against its simulation](decisions-and-roadmap.md#m7-3): residuals, the log drawn beside its simulation, and drag fitted from the log on the command line and in Python, its intervals' one failing test recorded ([M7.3g ended](decisions-and-roadmap.md#m7-3g)); [a spread beside each flight's apogee](decisions-and-roadmap.md#m2-8) | nothing: it came out on 2026-12-21 ([How a release is built](releasing.md)) |
 | 0.3 accuracy and diagnosis | the accuracy campaign from [Mach](glossary.md#mach-number) 0 to 2.5 ([M1.14b to M1.14g and M1.14i](decisions-and-roadmap.md#m1-14)); [logged traces](decisions-and-roadmap.md#m2-3c2); [the fit's second, Bayesian interval](physics/flight-fit.md#the-bayesian-option); [fault diagnosis](decisions-and-roadmap.md#m7-4) | its emulated flyers' pass, then Neer publishing it |
 | 0.4 the competition kit | [optimizing a Monte Carlo result](decisions-and-roadmap.md#m6-2e); [challenge presets](decisions-and-roadmap.md#m6-3); [airbrakes](decisions-and-roadmap.md#m6-4); [submission packs](decisions-and-roadmap.md#m6-6); [ejection charges](decisions-and-roadmap.md#m6-7); [RASAero](decisions-and-roadmap.md#m3-5) and [RocketPy](decisions-and-roadmap.md#m3-6) files | its emulated flyers' pass, then Neer publishing it |
 | 0.5 the app preview | [C and WebAssembly bindings](decisions-and-roadmap.md#m4-4); [the user-interface choice](decisions-and-roadmap.md#m9-0); [3D replay of a real flight beside its simulated ghost](decisions-and-roadmap.md#m9-2) | its acceptance pass and its emulated flyers' study, then Neer publishing it |
@@ -53,15 +53,15 @@ an emulated flyers' pass instead: three written personas from public sources, ea
 reviewer who didn't build the release, try its tasks from its files and guide alone. Two or three
 defects planted in a copy measure how much they catch, and a pass that catches none doesn't count.
 Release 0.5 has a larger study: at least twelve emulated flyers and eight to ten planted
-defects. No pass has run yet. Emulated flyers are assumed to be more patient than people and to
-agree with each other more, so a pass shows whether a careful newcomer can finish the tasks, not
+defects. The pass for release 0.2 has run ([the flyers' pass](analyzer-flyers-pass.md)).
+Emulated flyers are assumed to be more patient than people and to agree with each other more, so a pass shows whether a careful newcomer can finish the tasks, not
 whether flyers want the tool ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 
 ### When each release may come
 
 | release | estimate |
 |---|---|
-| 0.2 the flight analyzer | by the end of December 2026 |
+| 0.2 the flight analyzer | out on December 21, 2026 |
 | 0.3 accuracy and diagnosis | by the end of July 2027 |
 | 0.4 the competition kit | by the end of October 2027 |
 | 0.5 the app preview | by the end of January 2028 |

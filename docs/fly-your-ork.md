@@ -28,10 +28,11 @@ The steps:
 
 You need `hpr` installed: the README's
 [Install and first flight](https://github.com/nrdptel/fusionspace-eridanus#install-and-first-flight)
-installs a release or builds it from the repository. The outputs below are the `main` branch's.
-Release 0.1.0 prints no apogee ranges. Nor does it warn that the flight margin may read high from
-Mach 0.6 and past Mach 0.8 ([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
-Build it from the repository to get them.
+installs a release or builds it from the repository. The outputs below are the `main` branch's,
+which may hold changes made since release 0.2.0
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
+Release 0.1.0 prints no apogee ranges, and doesn't warn that the flight margin may read high from
+Mach 0.6 and past Mach 0.8, so install 0.2.0 if you have it.
 
 The examples fly the guides' own rocket,
 [`validation/fixtures/ork/guides/level-1.ork`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/guides/level-1.ork).

@@ -19,11 +19,12 @@ speed, may read high too. On one of two models in NASA's wind
 tunnel, it read 0.12 calibers high at Mach 0.6 and 0.91 at Mach 0.8. At Mach 0.9 it read high on
 both, by 0.67 to 1.35 calibers ([accuracy of the margin](#accuracy-of-the-margin)). The outputs on
 this page are made by running each command, and CI checks that they still match what the `main`
-branch's `hpr` prints. Release 0.1.0's `hpr sim` doesn't warn that the flight margin may read
-high from Mach 0.6 and past Mach 0.8. The outputs below show those warnings, issues
+branch's `hpr` prints. The outputs below show the warnings that the flight margin may read high
+from Mach 0.6 and past Mach 0.8, issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
-[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)
-([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). Release 0.1.0's `hpr sim`
+prints neither, so install 0.2.0 if you have it
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 > **How far to trust it.** A computed margin, within 0.02 calibers of OpenRocket's on 41 of 53
 > examples. No measured rocket checks it at low speed. Both start from Barrowman's method, so
