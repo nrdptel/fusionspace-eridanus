@@ -870,8 +870,8 @@ Each page but the print page (the whole guide on one page, below) ends with one 
 FusionSpace mark and the name FusionSpace HPR, *Version* and the last release's number, *Issued*
 and the date of the commit the site is built from, a chip with the site's status, and *About HPR
 Sim*, a link back to this page. The version and the date can be weeks apart. The chip reads *In
-preparation* while the pages describe work after the last release, and *Released* when they
-describe a release as it shipped. The [title block](#title-block) at the end of this page is the
+preparation* before the version is out, and *Released* once it is. Either way, the pages describe
+the `main` branch, which may hold work after the last release. The [title block](#title-block) at the end of this page is the
 site's about box: it says what each entry means, and writes the status in capitals, as a
 drawing's title block does.
 
