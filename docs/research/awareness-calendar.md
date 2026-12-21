@@ -1,6 +1,6 @@
 # Awareness calendar: heritage, health, access, space and safety days by month
 
-Re-checked 2026-12-12: 32 claims corrected, the 8 unverified rows resolved, 2027 dates added.
+Re-checked 2026-12-12: 32 claims fixed, 8 unverified rows resolved, 2027 dates added. Sites read `theme/awareness.toml`.
 
 **Bottom line:** a twelve-month table of observances the docs site could mark with one thin banner and one footer line,
 each with its date rule, region, source and a draft line of at most 90 characters. It is evidence for a later

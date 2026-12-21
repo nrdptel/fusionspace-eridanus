@@ -69,7 +69,7 @@ mode = "fetched"
 [[git]]
 name = "fusionspace-design"
 url = "https://github.com/nrdptel/fusionspace-design.git"
-commit = "dd7552f07480b57844435212c60ae8e1d550b1c2"
+commit = "9e066997c47a86baebfbb30a23c7ca73aeb194f7"
 dest = "refs/fusionspace-design"
 license = "Apache-2.0 (code-like files); brand files all rights reserved"
 mode = "fetched"

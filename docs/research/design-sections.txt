@@ -1,4 +1,4 @@
-# The ## sections of the FusionSpace product system's 14 files under product/, at dd7552f07480b57844435212c60ae8e1d550b1c2,
+# The ## sections of the FusionSpace product system's 14 files under product/, at 9e066997c47a86baebfbb30a23c7ca73aeb194f7,
 # in reading order: the rows docs/research/design-conformance.md must have (ADR-205 §2).
 # xtask/src/conformance.rs compares this list with the pinned files where refs/ is present.
 README.md: Read in this order

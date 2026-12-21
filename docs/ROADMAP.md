@@ -119,13 +119,6 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   banner and a footer line that change through the year (heritage and awareness months, health,
   access, science and space days, rocketry safety), from a dated, sourced table
   ([calendar](research/awareness-calendar.md), [practice](research/awareness-practice.md)).
-  - [ ] **M0.13a The banner, the footer line and the help page.** *Done when:* the pattern is in
-    the product system first; the docs site and fusionspace.co show at most one banner and one
-    footer line, picked in the reader's browser by ADR-275's rule, with no location lookup and
-    nothing with scripts off; a test fails a row with no organizer's page, past its stale-after
-    date, an unparsed window or a banner over 90 characters; the page check, on a date in each
-    month, fails a clipped, overlapping or unlabeled banner at every width in both themes; a help
-    page lists checked crisis lines with their date; its acceptance pass is in its PR (ADR-282).
   - [ ] **M0.13b Beyond the banner.** *Done when:* a code of conduct with a way to reach the
     maintainer, a page on getting involved (youth programs, clubs, mentoring, each linked to its
     organizer), and an issue template for a barrier to access are in the repository and linked from

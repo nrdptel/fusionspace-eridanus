@@ -661,10 +661,13 @@ enum Kind {
     /// skipping its layout: a jump worked out over boxes standing in, off screen, at a height
     /// short of what they hold (`content-visibility: auto`).
     Landing,
+    /// The notice strip (ADR-275), drawn on a day in each month in each theme on the landing
+    /// page: not a labeled region, its text cut, past the window, or over the header or the text.
+    Notice,
 }
 
 impl Kind {
-    const ALL: [Kind; 29] = [
+    const ALL: [Kind; 30] = [
         Kind::Wide,
         Kind::Cut,
         Kind::Overlap,
@@ -694,6 +697,7 @@ impl Kind {
         Kind::Part,
         Kind::Switch,
         Kind::Landing,
+        Kind::Notice,
     ];
 
     fn describe(self) -> &'static str {
@@ -727,6 +731,7 @@ impl Kind {
             Kind::Part => "an intro or a part off the system's",
             Kind::Switch => "a theme switch off the system's",
             Kind::Landing => "a link to a heading that lands away from it",
+            Kind::Notice => "a notice strip cut, overlapping or unlabeled on a day of some month",
         }
     }
 }
@@ -748,6 +753,36 @@ macro_rules! prose {
          flight is the only way to know how close the sum comes to the real rocket, and even \
          then the wind, the motor's own spread and the altimeter's errors blur the answer, so \
          a careful flier compares several flights before trusting any one number on its own."
+    };
+}
+
+/// A stand-in for the site's notice script (`theme/awareness.js`, ADR-275) that draws a strip
+/// styled `$style`, as an `$tag` (an `aside` unless given), at the top of the page on every
+/// day, its line long enough that no window holds it on one line: for the notice canaries.
+macro_rules! notice {
+    ($style:literal) => {
+        notice!($style, "aside")
+    };
+    ($style:literal, $tag:literal) => {
+        concat!(
+            "<script>window.FSNotice = (function () { const line = 'A notice that runs on for a \
+             while, '.repeat(30); const pick = function () { return { banner: { id: 'a', row: \
+             { banner: line } }, footer: null }; }; const show = function (date) { const old = \
+             document.getElementById('fs-notice'); if (old) old.remove(); const strip = \
+             document.createElement('",
+            $tag,
+            "'); strip.id = 'fs-notice'; if (strip.tagName === 'ASIDE') \
+             strip.setAttribute('aria-label', 'Notice'); strip.style.cssText = 'display: block; \
+             margin: 0; padding: 6px 16px; background: #FFFFFF; font: 14px/20px Archivo, \
+             sans-serif; ",
+            $style,
+            "'; const p = document.createElement('p'); p.style.cssText = 'margin: 0; \
+             overflow-wrap: anywhere; ",
+            $style,
+            "'; p.textContent = line; strip.appendChild(p); document.body.insertBefore(strip, \
+             document.body.firstChild); return pick(date); }; return { pick: pick, show: show }; \
+             })();</script>"
+        )
     };
 }
 
@@ -1423,7 +1458,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 238] = [
+static CANARIES: [Canary; 242] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -2930,6 +2965,34 @@ static CANARIES: [Canary; 238] = [
         after: "",
     },
     Canary {
+        file: "canary-notice.html",
+        what: "a notice strip drawn as the system's, which must pass",
+        expect: &[],
+        inside: "",
+        after: notice!(""),
+    },
+    Canary {
+        file: "canary-notice-cut.html",
+        what: "a notice strip that cuts its line short with an ellipsis",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: notice!("white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"),
+    },
+    Canary {
+        file: "canary-notice-over.html",
+        what: "a notice strip drawn over the page's text",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: notice!("position: absolute; top: 0; left: 0; right: 0;"),
+    },
+    Canary {
+        file: "canary-notice-unlabeled.html",
+        what: "a notice strip with no label for a screen reader",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: notice!("", "div"),
+    },
+    Canary {
         file: "canary-landing-short.html",
         what: "parts that skip their layout off screen, which a link to the last one's name \
                stops short of",
@@ -4122,6 +4185,11 @@ struct Measured {
     landing: Vec<Style>,
     #[serde(default)]
     landing_count: usize,
+    /// The notice strip (ADR-275) off the system's on a day in some month, on the landing page.
+    #[serde(default)]
+    notice: Vec<Style>,
+    #[serde(default)]
+    notice_count: usize,
     /// Whether the page was read on paper at this width, as at one width of each run.
     #[serde(default)]
     printed: bool,
@@ -4163,6 +4231,7 @@ impl Measured {
             Kind::Part => self.part_count > 0,
             Kind::Switch => self.theme_switch_count > 0,
             Kind::Landing => self.landing_count > 0,
+            Kind::Notice => self.notice_count > 0,
         }
     }
 
@@ -4247,6 +4316,7 @@ impl Measured {
             Kind::Part => Style::list(&self.part),
             Kind::Switch => Style::list(&self.theme_switch),
             Kind::Landing => Style::list(&self.landing),
+            Kind::Notice => Style::list(&self.notice),
         }
     }
 }
@@ -5409,6 +5479,38 @@ mod tests {
             Kind::TitleBlock.describe(),
             "a footer or a title block off the system's or not last"
         );
+    }
+
+    #[test]
+    fn the_notice_strip_has_canaries_both_ways() {
+        // ADR-275: the page check draws the notice strip on a day in each month, in each theme,
+        // on the landing page, and fails one cut, drawn over the text, or with no label; a strip
+        // drawn as the system's passes.
+        for file in [
+            "canary-notice-cut.html",
+            "canary-notice-over.html",
+            "canary-notice-unlabeled.html",
+        ] {
+            assert!(
+                CANARIES
+                    .iter()
+                    .any(|canary| canary.file == file && canary.expect == [Kind::Notice]),
+                "{file}"
+            );
+        }
+        assert!(CANARIES.iter().any(|canary| {
+            canary.file == "canary-notice.html"
+                && canary.expect.is_empty()
+                && canary.after.contains("window.FSNotice")
+        }));
+        let script = include_str!("pages.js");
+        for part in [
+            "page === 'start-here.html' || page.indexOf('__check/') === 0",
+            "const NOTICE_THEMES = ['light', 'navy', 'rust'];",
+            "for (let month = 0; month < 12; month++) {",
+        ] {
+            assert!(script.contains(part), "pages.js lacks `{part}`");
+        }
     }
 
     #[test]

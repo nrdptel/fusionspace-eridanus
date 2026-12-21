@@ -34,10 +34,10 @@ use super::{attributes, html_files, is_web, unescape};
 const THEME: &str = "theme";
 /// The product system's repository, checked out under `refs/` by `cargo xtask refs`.
 pub(crate) const DESIGN_REFS: &str = "refs/fusionspace-design";
-/// The revision of the product system the copied files come from (the three levels, merged
-/// 2026-11-10), as ADR-164 pins it (moved by ADR-198, ADR-250, ADR-343 and each revision since).
+/// The revision of the product system the copied files come from (the notice strip, added
+/// 2026-12-21 for ADR-275), as ADR-164 pins it (moved by ADR-198, ADR-250, ADR-343 and each revision since).
 /// `refs.lock.toml`'s pin must start with it.
-pub(crate) const DESIGN_REV: &str = "dd7552f";
+pub(crate) const DESIGN_REV: &str = "9e06699";
 /// The lock file that pins the `refs/` checkouts, relative to the workspace root.
 pub(crate) const REFS_LOCK: &str = "validation/refs.lock.toml";
 /// The product system's name in [`REFS_LOCK`].
@@ -160,9 +160,14 @@ const SIDEBAR_FRAME: &str = "toc.html";
 /// hpr-sim's own stylesheets under [`THEME`].
 const OWN: [&str; 1] = ["hpr.css"];
 /// hpr-sim's own files under [`THEME`] that aren't stylesheets, each with the license line it
-/// opens with: the script mdBook adds to every page, and what it adds to every page's head.
-const OWN_OTHER: [(&str, &str); 2] = [
+/// opens with: the scripts mdBook adds to every page (the notice strip's among them, ADR-275),
+/// and what it adds to every page's head.
+const OWN_OTHER: [(&str, &str); 3] = [
     ("hpr.js", "// SPDX-License-Identifier: MIT OR Apache-2.0"),
+    (
+        "awareness.js",
+        "// SPDX-License-Identifier: MIT OR Apache-2.0",
+    ),
     (
         "head.hbs",
         "{{!-- SPDX-License-Identifier: MIT OR Apache-2.0 --}}",

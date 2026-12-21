@@ -139,6 +139,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.17b Field ([Phase 0](#phase-0-foundations))
 - M0.17b1 Field in the theme switch ([Phase 0](#phase-0-foundations))
 - M0.17b2 The restyle's acceptance pass ([Phase 0](#phase-0-foundations))
+- M0.13a The banner, the footer line and the help page ([Phase 0](#phase-0-foundations))
 - M1.1 Core math, frames, Earth ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.2 Atmosphere and wind ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.3 Solid motors ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
@@ -929,6 +930,15 @@ One line per milestone or increment, in the order it was archived within its pha
       M0.17b1.
     - [x] **M0.17b2 The restyle's acceptance pass** (#1364; ADR-345). *Done when:* ADR-344
       decision 1's for M0.17b2.
+
+- **M0.13** is open; its entry: [roadmap](ROADMAP.md#phase-0-foundations).
+  - [x] **M0.13a The banner, the footer line and the help page.** *Done when:* the pattern is in
+    the product system first; the docs site and fusionspace.co show at most one banner and one
+    footer line, picked in the reader's browser by ADR-275's rule, with no location lookup and
+    nothing with scripts off; a test fails a row with no organizer's page, past its stale-after
+    date, an unparsed window or a banner over 90 characters; the page check, on a date in each
+    month, fails a clipped, overlapping or unlabeled banner at every width in both themes; a help
+    page lists checked crisis lines with their date; its acceptance pass is in its PR (ADR-282).
 
 ## Phase 1: Physics core (the heart), with validation interleaved
 

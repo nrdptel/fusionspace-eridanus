@@ -96,6 +96,9 @@ fills the cache again the next time it fetches.
 This site, hpr.fusionspace.co, is a set of static pages that GitHub Pages hosts. It sets no
 cookies, runs no analytics or ads, and loads nothing from other sites. Your browser remembers your
 color theme and whether the sidebar is open, in its own storage, and neither choice leaves it.
+The short notice under the page's header is picked by your browser from today's date, with no
+look-up of where you are; when you close one, your browser keeps its name and the day it began
+so it stays closed, and that doesn't leave your browser either.
 GitHub serves the pages and sees what any web request carries, such as your IP address. It handles
 that under
 [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).

@@ -105,6 +105,12 @@ const ARROW_NAME: &str = "<span class=\"fs-nav-name\">";
 const FOOTER: &str = "<footer class=\"fs-titleblock\" aria-label=\"Title block\">";
 /// How the one-line footer opens, and its name, as [`draw`] writes them on every other page.
 const FOOT: &str = "<footer class=\"fs-foot\">";
+/// The notice strip's script (ADR-275), which mdBook adds at each page's end from `book.toml`'s
+/// `additional-js`: the frame moves it to right after the menu bar, so it writes the strip
+/// before the page first paints and nothing under it moves.
+const NOTICE_JS: &str = "theme/awareness.js";
+/// Where the page's content starts, under the menu bar, as mdBook 0.5 writes it.
+const CONTENT: &str = "<div id=\"mdbook-content\"";
 const FOOT_NAME: &str = "FusionSpace HPR";
 /// The page about the project, which the footer's last entry links to, and the link's words.
 const ABOUT: (&str, &str) = ("start-here.html", "About HPR Sim");
@@ -535,6 +541,11 @@ fn linked(name: &str, href: &str) -> String {
     parts.join("/")
 }
 
+/// The tag that loads [`NOTICE_JS`] on page `name`, as mdBook writes it.
+fn notice_tag(name: &str) -> String {
+    format!("<script src=\"{}{NOTICE_JS}\"></script>", to_root(name))
+}
+
 /// Page `name`'s HTML with its frame drawn, from the landing page's title block `entries`, the
 /// drawn `lockup` and `mark` and the site's status `chip`; or what the rewrite expected and
 /// didn't find.
@@ -573,6 +584,23 @@ fn rewrite(
             None => problems.push("the menu bar's title is never closed".to_string()),
         },
         None => problems.push(format!("no menu bar title (`{}`)", TITLE.0)),
+    }
+
+    // The notice strip's script, right after the menu bar.
+    let tag = notice_tag(name);
+    match (out.matches(&tag).count(), out.find("</header>")) {
+        (1, Some(_)) => {
+            out = out
+                .replacen(&format!("{tag}\n"), "", 1)
+                .replacen(&tag, "", 1);
+            if let Some(end) = out.find("</header>") {
+                out.insert_str(end + "</header>".len(), &format!("\n{tag}"));
+            }
+        }
+        (found, _) => problems.push(format!(
+            "the notice strip's script (`{tag}`) is there {found} times, not once after the \
+             menu bar"
+        )),
     }
 
     // The sidebar, shown from 720 px.
@@ -679,6 +707,19 @@ fn page_problems(name: &str, html: &str, (lockup, mark): (&str, &str), chip: &st
             "{} `header` (a page has one, the menu bar)",
             headers.len()
         )),
+    }
+    // The notice strip's script once, after the menu bar and before the page's content, where
+    // the strip it writes goes; the theme switch's own script may come between.
+    let tag = notice_tag(name);
+    let placed = match (html.find("</header>"), html.find(&tag), html.find(CONTENT)) {
+        (Some(header), Some(at), Some(content)) => header < at && at < content,
+        _ => false,
+    };
+    if html.matches(&tag).count() != 1 || !placed {
+        problems.push(format!(
+            "the notice strip's script (`{tag}`) isn't there once, between the menu bar and \
+             the page's content"
+        ));
     }
     for (mark, what) in SIDEBAR_PARTS {
         let found = html.matches(mark).count();
@@ -913,7 +954,9 @@ mod tests {
         let (lockup, mark) = drawn_logos().unwrap();
         let landing = page("Start here", &source(date));
         let entries = source_entries(&landing).unwrap();
-        rewrite(name, html, &entries, (&lockup, &mark), &chip()).unwrap()
+        // mdBook adds the notice strip's script at the page's end, with the theme's other one.
+        let html = html.replacen("</body>", &format!("{}\n</body>", notice_tag(name)), 1);
+        rewrite(name, &html, &entries, (&lockup, &mark), &chip()).unwrap()
     }
 
     fn problems(name: &str, html: &str) -> Vec<String> {
@@ -958,6 +1001,24 @@ mod tests {
         );
         assert!(html.contains(&format!("{HEADER}\n")), "{html}");
         assert!(html.contains("</div>\n</header>\n"), "{html}");
+        // The notice strip's script, moved from the page's end to right after the menu bar, once.
+        let tag = "<script src=\"../theme/awareness.js\"></script>";
+        assert!(html.contains(&format!("</header>\n{tag}\n")), "{html}");
+        assert_eq!(html.matches(tag).count(), 1, "{html}");
+        let moved = html.replacen(&format!("</header>\n{tag}"), "</header>", 1);
+        assert!(
+            problems(name, &moved)
+                .iter()
+                .any(|why| why.contains("notice strip's script")),
+            "a page without it fails"
+        );
+        let late = moved.replacen("</body>", &format!("{tag}\n</body>"), 1);
+        assert!(
+            problems(name, &late)
+                .iter()
+                .any(|why| why.contains("notice strip's script")),
+            "a page that loads it at its end fails"
+        );
         assert!(
             html.contains("<a class=\"menu-title fs-logo\" href=\"../index.html\""),
             "{html}"

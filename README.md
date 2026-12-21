@@ -357,7 +357,7 @@ HPR Sim is part of FusionSpace, my family of rocketry tools. It follows FusionSp
 [product system](https://github.com/nrdptel/fusionspace-design/blob/main/product/README.md): the
 rules for how its tools look, word things and show how far to trust a result. The product system
 is versioned apart from the brand system, which is at Rev C. HPR Sim pins the product system at
-revision E, its November 10, 2026 commit `dd7552f`. It changes how HPR Sim presents numbers, not
+revision E, its December 21, 2026 commit `9e06699`, which adds the notice strip. It changes how HPR Sim presents numbers, not
 how it computes them. [The decision record](docs/decisions/0164-the-fusionspace-product-system.md)
 says what's adopted. The product system milestone ([M0.6](docs/decisions-and-roadmap.md#m0-6))
 brought the site, the command line, the plot and the exports in line with it.

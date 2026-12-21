@@ -481,6 +481,7 @@ until someone rewrites it in plainer words.
 | [ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0][adr-450] | Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note. |  |
 | [ADR-451: M10.2b8: release 0.2.0's checklist][adr-451] | 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. A merged fix had closed 43 by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from. |  |
 | [ADR-452: The cut list for release 1.0][adr-452] | On 2026-12-20 the maintainer chose what moves after release 1.0. Release 0.3 takes release 0.4's checklist. Release 0.5 becomes a beta download of the app before release 1.0, and the app's shell is built once, for both. Airbrakes, the design assistant, the catalog's parachutes and motor hardware, and the field kit move to release 1.1. The web app, RockSim files, more makers, other tools' columns and robust optimization move later. The 3D replay ships a first part for release 1.0 and fault diagnosis one for release 0.3. Nothing that checks shipped physics is cut. The padded estimate for release 1.0 moves from the end of July 2028 to the end of February 2028. |
+| [ADR-453: M0.13a, the notice strip as built][adr-453] | The notice strip sits under the menu bar and scrolls away with it. A script the page loads right after the menu bar writes it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Four rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -658,7 +659,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-11"></a>[M0.11][done-0] | Steps to a first answer | done |
 | <a id="m0-12"></a>[M0.12][done-0] | Typeset equations | done |
 | <a id="m0-13"></a>[M0.13][phase-0] | Awareness and care on the sites | not yet done |
-| <a id="m0-13a"></a>[M0.13a][phase-0] | The banner, the footer line and the help page | not yet done |
+| <a id="m0-13a"></a>[M0.13a][done-0] | The banner, the footer line and the help page | done |
 | <a id="m0-13b"></a>[M0.13b][phase-0] | Beyond the banner | not yet done |
 | <a id="m0-14"></a>[M0.14][done-0] | The maintainer's own voice | done |
 | <a id="m0-14a"></a>[M0.14a][done-0] | The guide and the check | done |
@@ -1736,6 +1737,7 @@ is the milestone that added or will add that test.
 [adr-450]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0450-m10-2b7-the-emulated-flyers-pass-for-0-2-0.md
 [adr-451]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0451-m10-2b8-the-checklist.md
 [adr-452]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md
+[adr-453]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0453-m0-13a-the-notice-strip-as-built.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

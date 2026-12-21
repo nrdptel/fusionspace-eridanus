@@ -42,6 +42,8 @@
 
 [Privacy](privacy.md)
 
+[Help lines](help.md)
+
 [Reading a flight log](reading-a-flight-log.md)
 
 [Reading your own logger](your-own-logger.md)
