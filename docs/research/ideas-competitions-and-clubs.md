@@ -102,7 +102,7 @@ From the 2026-10-15 planning review:
 Placed by [ADR-194, the field tools][adr-194]; research in [field tools](suite-field-tools.md).
 
 - PROMOTED: a launch checklist and guide built from the design, a check of altimeter settings
-  against the simulated flight, and a ground-test log (M6.8, release 0.4); an equipment register
+  against the simulated flight, and a ground-test log (M6.8, release 1.1); an equipment register
   and a cross-vendor frequency board (M9.7, after mobile); a ground-test bench (M13.7).
 - LATER: the ground station reads other vendors' documented telemetry, such as Altus Metrum's
   configuration packet, to check settings over the air and list busy channels.

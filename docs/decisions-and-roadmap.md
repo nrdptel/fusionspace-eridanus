@@ -480,6 +480,7 @@ until someone rewrites it in plainer words.
 | [ADR-449: M10.2b6: the version, the changelog, and a README that leads with a flight][adr-449] | The workspace moves to 0.2.0 before release 0.2.0 is out. So the install pages name 0.2.0 as being prepared: a line that names no version still installs 0.1.0, and one that names 0.2.0 fails until the release is published. Those words come out in the commit the release is built from. The changelog's 0.2.0 entry lists the flattering-side sort's 117 issues in three tables, which a test holds to the sort's record. The README's top drops the banner that wore the designation and leads with four lines of a simulated flight's readout. A test holds those lines to the example the README runs further down. |  |
 | [ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0][adr-450] | Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note. |  |
 | [ADR-451: M10.2b8: release 0.2.0's checklist][adr-451] | 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. A merged fix had closed 43 by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from. |  |
+| [ADR-452: The 1.0 cut list][adr-452] | On 2026-12-20 the maintainer chose a cut list for release 1.0, made from the users' side: high-power fliers leaving OpenRocket and RockSim, university competition teams, and developers who want a library. It aims 1.0 at the start of summer 2027 with no added usage or spending. Releases 0.3 and 0.4 become one release, 0.3. Release 0.5 becomes a beta download of the app about two months before 1.0, and the app's shell is built once, in [M9.1](#m9-1). Airbrakes, the design assistant, the catalog's parachutes and motor hardware, and the field kit move to a release 1.1 just after 1.0. The web app, RockSim files, more catalog makers, the other tools' scoreboard columns and robust optimization move later. The 3D replay and fault diagnosis each ship a first version for 1.0 and the rest after it. Nothing that checks shipped physics is cut. The padded estimate for 1.0 moves from the end of July 2028 to the end of February 2028. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1081,6 +1082,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m7-3g2"></a>[M7.3g2][done-5] | A rule chosen on the calibration set | done |
 | <a id="m7-3g3"></a>[M7.3g3][phase-5] | The intervals pass again | blocked |
 | <a id="m7-4"></a>[M7.4][phase-5] | Diagnosing what went wrong in a flight | not yet done |
+| <a id="m7-4a"></a>[M7.4a][phase-5] | The common faults | not yet done |
+| <a id="m7-4b"></a>[M7.4b][phase-5] | The rarer faults | not yet done |
 | <a id="m7-5"></a>[M7.5][done-6] | The bias every simulator shares | done |
 | <a id="m7-5a"></a>[M7.5a][done-6] | The rule before the fit | done |
 | <a id="m7-5b"></a>[M7.5b][done-6] | The correction, fitted and judged | done |
@@ -1097,6 +1100,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m9-0"></a>[M9.0][phase-7] | Choosing how the app is built, with trial builds | not yet done |
 | <a id="m9-1"></a>[M9.1][phase-7] | A desktop app | not yet done |
 | <a id="m9-2"></a>[M9.2][phase-7] | 3D flight replay, the real flight beside the simulated one | not yet done |
+| <a id="m9-2a"></a>[M9.2a][phase-7] | The ghost, a time scrubber and one camera | not yet done |
+| <a id="m9-2b"></a>[M9.2b][phase-7] | Terrain, wind visualization and chase, ground and onboard cameras | not yet done |
 | <a id="m9-3"></a>[M9.3][phase-7] | A web app that works offline | not yet done |
 | <a id="m9-4"></a>[M9.4][phase-7] | Mobile apps | not yet done |
 | <a id="m9-5"></a>[M9.5][phase-7] | Optional accounts that save designs and flights and sync them across devices | not yet done |
@@ -1166,6 +1171,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
 | <a id="m10-6"></a>[M10.6][phase-8] | Release 1.0: the app | not yet done |
+| <a id="m10-7"></a>[M10.7][phase-8] | Release 1.1: the competition season | not yet done |
 | <a id="m11-1"></a>[M11.1][phase-9] | A motor of your own | not yet done |
 | <a id="m11-2"></a>[M11.2][phase-9] | Experimental solids | not yet done |
 | <a id="m11-3"></a>[M11.3][phase-9] | Certified hybrids | not yet done |
@@ -1728,6 +1734,7 @@ is the milestone that added or will add that test.
 [adr-449]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0449-m10-2b6-the-version-the-changelog-and-a-readme-that-leads-with-a-flight.md
 [adr-450]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0450-m10-2b7-the-emulated-flyers-pass-for-0-2-0.md
 [adr-451]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0451-m10-2b8-the-checklist.md
+[adr-452]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
@@ -1742,7 +1749,7 @@ is the milestone that added or will add that test.
 [phase-4]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-4-more-formats-and-embeddings
 [phase-5]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-5-flight-data-and-forensics
 [phase-6]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-6-design-experience-library-level
-[phase-7]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-7-ui-3d-web-mobile-after-release-04-adr-162
+[phase-7]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452
 [phase-8]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-8-releases-adr-162
 [phase-9]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#phase-9-the-suites-new-lines-one-at-a-time-after-10-adr-162-4-adr-163-5
 [done-0]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-0-foundations
@@ -1752,7 +1759,7 @@ is the milestone that added or will add that test.
 [done-4]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-4-more-formats-and-embeddings
 [done-5]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-5-flight-data-and-forensics
 [done-6]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-6-design-experience-library-level
-[done-7]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-7-ui-3d-web-mobile-after-release-04-adr-162
+[done-7]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452
 [done-8]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-8-releases-adr-162
 [done-9]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/roadmap-done.md#phase-9-the-suites-new-lines-one-at-a-time-after-10-adr-162-4-adr-163-5
 [roadmap]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md

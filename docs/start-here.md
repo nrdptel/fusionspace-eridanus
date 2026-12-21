@@ -78,15 +78,16 @@ one holds and how likely each goal is:
   synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)). Three written
   flyers did the analyzer guide's tasks from the release's files alone
   ([the flyers' pass](analyzer-flyers-pass.md)).
-- Release 0.3, accuracy and diagnosis: the simulator measured against logged flights and improved, and a
-  flight's likely faults ranked from its log. It adds a second,
-  [Bayesian interval](physics/flight-fit.md#the-bayesian-option) on the fitted drag.
-- Release 0.4, the competition kit: rules presets for Student Launch, IREC and others, and an optimizer.
-  It adds the numbers a submission asks for, ejection-charge sizing, and RASAero and RocketPy
-  files.
-- Release 0.5, an app preview, on the desktop and in a web browser. Open a design or a log, fly it and
-  replay it in 3D, with the simulated flight drawn as a "ghost" beside the real one.
-- Release 1.0, the app, with its design editor.
+- Release 0.3, accuracy, diagnosis and the competition kit: the simulator measured against logged
+  flights and improved, and a flight's likely faults ranked from its log. It adds a second,
+  [Bayesian interval](physics/flight-fit.md#the-bayesian-option) on the fitted drag, rules presets
+  for Student Launch, IREC and others, the numbers a submission asks for, ejection-charge sizing,
+  and RASAero and RocketPy files.
+- Release 1.0, the app on the desktop, with its design editor. Open a design or a log, fly it and
+  replay it in 3D, with the simulated flight drawn as a "ghost" beside the real one. A beta
+  download comes about two months before it.
+- Release 1.1, the competition season: airbrakes, the design assistant, the catalog's parachutes
+  and motor hardware, and the field kit.
 
 After release 1.0, new product lines come one at a time, in an order that may still change. First comes
 designing your own solid motors, then parachutes. Then a pad-day mode on your phone: the day's
