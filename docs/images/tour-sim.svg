@@ -94,17 +94,17 @@
 <text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">    apogee the deployment speed reads low</text>
 <text x="52" y="1495" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #913: below Mach 1, base drag takes Fleeman&apos;s rule, 0.12 + 0.13M². From Mach</text>
 <text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">    0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear</text>
-<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">    sting. A rear sting lowers the base drag measured. So the apogee and top speed read high, and</text>
+<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">    sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and</text>
 <text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">    where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it</text>
 <text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">    reads high on a full-scale base: 0.024 at Mach 0.71, 0.035 at 0.82. So the apogee, top speed</text>
 <text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">    and drift read low, and the flutter margin and largest dynamic pressure look better than they</text>
 <text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">    are. While a motor burns, its case&apos;s area comes off the base first. Tests with a jet near Mach</text>
-<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    0.6 to 1.0 put that 0.11 to 0.20 low on a minimum-diameter rocket (#633). So the apogee and top</text>
-<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    speed read high, and where a fixed delay fires soon after apogee the deployment speed reads</text>
-<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8</text>
-<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and</text>
-<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    the flutter margin and largest dynamic pressure look better than they are. This flight reaches</text>
-<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    Mach 0.84 at 1.7 s</text>
+<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the</text>
+<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    read low, and the flutter margin and largest dynamic pressure look better than they are. This</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #1813: a motor&apos;s ejection delay is timed from its thrust curve&apos;s last point.</text>
 <text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its</text>
 <text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    peak. On this flight&apos;s motor that point comes 0.22 s before the curve&apos;s last. On the 924</text>

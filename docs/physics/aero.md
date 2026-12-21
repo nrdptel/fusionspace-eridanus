@@ -3992,7 +3992,7 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     uncertainty ([#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706), to be scored by [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616); [ogive note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md);
     [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md)).
   - Below Mach 1 the base takes Fleeman's rule, $0.12 + 0.13M^2$. Against four tests of flat
-    bases held without a rear sting, which lowers the base drag measured, it reads 0.017 to 0.040
+    bases held without a rear sting (a rear sting lowers the base drag measured), it reads 0.017 to 0.040
     low from Mach 0.06 to 0.30. Against a full-scale base it reads 0.024 to 0.035 high from Mach
     0.71 to 0.82
     ([#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913); [low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). While a motor
@@ -4004,14 +4004,15 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     figures, reads 10.1% high at Mach 1.077 and 16.5% to 21.3% low from Mach 1.832 to 3.147, cause
     not found
     ([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513); [The Basic Finner's drag](#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
-    Past Mach 1 HPR Sim reads under RASAero II's Calisto on its 2018 fins, by 10.1% at Mach 1.05 and 5.1% to 14.9%
+    Past Mach 1 HPR Sim reads under RASAero II's Calisto on its 2018 fins, by 10.1% at Mach 1.05 (just past Mach 1 by extension) and 5.1% to 14.9%
     from Mach 1.2 to 2.0 ([#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678)), so up to Mach 1.077 the warning takes its low side.
   - From Mach 0.8 to 1.2, on Hart's measured fin-stabilized body, HPR Sim's formulas worked by hand
     read the whole drag 19% to 38% high, peaking at Mach 1.08, not 1.04 to 1.05 ([#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635);
     [transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); what that does to a real flight's apogee
-    is not yet sized ([#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709)). These figures are worked by hand, not flown, because Hart's body
-    isn't yet built as a design beside its measured curve; #635 is to build both. What the square trailing edge's supersonic base drag above
-    does to a whole rocket is not yet sized either ([#622](https://github.com/nrdptel/fusionspace-eridanus/issues/622)).
+    is not yet sized ([#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709)). What the square trailing edge's supersonic base drag above
+    does to a whole rocket is not yet sized either ([#622](https://github.com/nrdptel/fusionspace-eridanus/issues/622)). Hart's figures above are worked by
+    hand from HPR Sim's formulas, not flown: his body isn't yet built as a design to fly beside his
+    measured curve, which [#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635) will do.
 
 ## Limits and verification
 

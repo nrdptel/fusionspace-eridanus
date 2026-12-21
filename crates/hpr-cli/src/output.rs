@@ -1150,9 +1150,9 @@ pub enum IssueKind {
     Stability,
     /// The flight's path, through something other than the drag or the margin, such as a
     /// moment, the damping or the wind: the apogee and the drift. It also covers the top Mach
-    /// number (#1019) and the rail-exit speed (#1201, #1494, #2073). Other warnings start at a
-    /// Mach number, and the envelope's bands end at one, so a top Mach number that reads low can
-    /// hide them.
+    /// number (#1019) and the rail-exit speed (#1201, #1494, #2073). Some other warnings start
+    /// or turn at a Mach number, and the envelope's bands end at one, so a flight whose top Mach
+    /// number reads low may be past an edge it seems to fall short of.
     Flight,
 }
 
