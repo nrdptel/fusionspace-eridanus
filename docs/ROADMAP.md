@@ -527,7 +527,7 @@ log corpus came from Debrief.
     analyzed (if the data exists; otherwise note it).
   - [ ] **M7.4b The rarer faults:** fin flutter or fin loss and an airstart failure join the
     library. *Done when:* the same benchmark over the whole library, at least 200 faulty flights,
-    reaches top-1 accuracy ≥80% and top-3 ≥95%, reported.
+    reaches top-1 accuracy ≥80% and top-3 ≥95%, reported; M7.4a's real flights are analyzed again.
 ## Phase 6: Design experience (library level)
 
 - [ ] **M8.1 Design assistant.**
@@ -638,7 +638,7 @@ Each release is met when ADR-162 §2's checklist holds at a commit on `main` and
 are written in [`docs/releasing.md`](releasing.md); publishing and tags stay Neer's. From 0.2
 on, the checklist also needs the release's product guide, written by the release milestone in
 M0.8a's form and passed by a cold read (ADR-196, ADR-282): 0.2 the analyzer's; 0.3 updates the
-simulator's and the analyzer's and adds the competition kit's; 1.0 the app's; 1.1 the field kit's. Each
+simulator's and the analyzer's and adds the competition kit's; the beta and 1.0 the app's; 1.1 the field kit's. Each
 guide has a *Compared with* section: named tools, measured comparisons from a report, the gaps,
 and at least one capability none of them has, checked against its docs with the date (ADR-209). No release
 waits on outside users: each from 0.2 on has an emulated flyers' pass instead, three flyers with
@@ -656,8 +656,7 @@ three personas and two or three planted defects, void if it catches none (ADR-37
 - [ ] **M10.4 Release 0.4, folded into release 0.3** (ADR-452). Its checklist joined M10.3's; its
   M6.4, M6.2e and M6.8 moved after 1.0 (M10.7 and later). *Done when:* M10.3 is met.
 - [ ] **M10.5 The app's beta download** (release 0.5, folded into 1.0 by ADR-452). *Done when:* the
-  checklist's builds and smoke tests hold for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and
-  M9.2a; it opens a design or a log, flies, plots and replays it in 3D with the ghost, on the
+  checklist holds for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and M9.2a; it opens a design or a log, flies, plots and replays it in 3D with the ghost, on the
   desktop; its files wait as a draft pre-release marked an unofficial beta, about two months before
   1.0's estimate (publishing stays Neer's); its acceptance pass and recording are in its PR
   (ADR-282); and at least twelve emulated flyers (six personas, each played by two reviewers, going

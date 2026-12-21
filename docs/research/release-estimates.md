@@ -8,7 +8,7 @@ promises.
 plan](https://hpr.fusionspace.co/plan.html#when-each-release-may-come) was made again from three
 inputs: the roadmap's queue, how many increments finished milestones took, and the pace of merges
 on `main`. The cut makes two stretches of the queue where there were four: release 0.3 now holds
-the competition kit, and release 1.0 the app with its beta download. Nine milestones moved after
+the competition kit, and release 1.0 the app with its beta download. Ten milestones moved after
 1.0. At the pace alone, without the 17 small pieces of the digits check, release 0.3 would come
 about March 18, 2027 and 1.0 about April 25, 2027. Work here has run long, so each stretch is
 padded: its time tripled before 0.3, and quadrupled before 1.0, the stretch that holds the app,
@@ -38,8 +38,8 @@ estimates, not promises: a release comes out only when its checklist passes.
    ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).
    One ran long: the figures' digits and the command line's words (M0.9g), sized here at 2 to 4,
    was planned in seventeen once its check counted the figures
-   ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)); thirteen are
-   merged and the roadmap lists 4 more.
+   ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)); all
+   seventeen merged before release 0.2.
 3. **The pace.** From November 22 to December 20, 2026 (UTC), 29 days, 65 merges whose title starts
    with a milestone id landed on `main`: 15.7 a week. This command prints the count:
    `TZ=UTC git log 9d60f789 --since=2026-11-22T00:00 --until=2026-12-21T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`.
@@ -54,8 +54,9 @@ estimates, not promises: a release comes out only when its checklist passes.
 
 Low and high are the fewest and the most increments the entry might take, judged against the
 finished milestones above. The middle is halfway between them. An M-number names a milestone in
-[the roadmap](../ROADMAP.md). The sizes are those of December 4; no entry ahead of 1.0 has
-closed since, every merge after December 4 being release 0.2's. Where the cut list trims an
+[the roadmap](../ROADMAP.md). The sizes are those of December 4. Every milestone merge since
+then was the digits check's (M0.9g) or release 0.2's (M10.2), both before 0.2, so no entry after
+0.2 has closed. Where the cut list trims an
 entry, its saving comes off both ends.
 
 | place | entry | low | high | middle |
@@ -107,7 +108,9 @@ it would move 0.3 and every later release.
 
 Each stretch's middle, at 11.6 increments a week (48 over 29 days, unrounded), then padded, then
 added up from December 21, 2026, in whole days, a part of a day dropped. The last column is the
-plan's month: the padded date rounded up to the end of its month.
+plan's month: the padded date rounded up to the end of its month. A faster pace alone moves a
+month earlier only when two rechecks in a row find it earlier; a change to the queue, as the cut
+of December 21, moves it at once.
 
 | release | weeks at the pace | at the pace alone | padding | padded weeks, summed | padded date | posted |
 |---|---|---|---|---|---|---|
@@ -150,13 +153,13 @@ The December 4 estimate, on the queue before the cut, at 12.8 a week:
   for 0.4, December 3, 2027 for 0.5 and May 8, 2028 for 1.0.
 - **A milestone grew, then ran fast.** M0.9g, sized at 2 to 4 before its check counted the
   figures, was planned in seventeen ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md));
-  13 have merged; nine merged in the window's last three days (December 1 to 3, UTC), each after
+  13 had merged by December 4; nine merged in that window's last three days (December 1 to 3, UTC), each after
   the check's first (M0.9g4) a page or a group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
-  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on today's queue, the
-  padded dates are December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,
-  2028, each inside the month the plan posts. So the posted months stand until a second recheck
-  finds them earlier.
+  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on December 4's queue, the
+  padded dates were December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,
+  2028, each inside the month the plan posted. So the posted months stood until a second recheck
+  found them earlier.
 - **Some targets may not be met.** The fit's intervals (M7.3g) didn't pass their test again: M7.3g
   ended with its gap recorded, and release 0.2 goes ahead without it
   ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).

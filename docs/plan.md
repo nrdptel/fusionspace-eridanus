@@ -8,11 +8,11 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and last made again on December 4, 2026.
+and last made again on December 21, 2026, after the order was cut.
 
 > **How far to trust it.** Each goal's outlook here is a judgment, from the work done so far. It's
 > based on the roadmap and the validation results as of October 6, 2026. The release estimates are
-> guesses from December 4, 2026, padded because work has run long, and not promises. For what
+> guesses from December 21, 2026, padded because work has run long, and not promises. For what
 > comes next and in what order, rely on [the roadmap](decisions-and-roadmap.md) instead, and for
 > what's done, on a published release.
 
@@ -25,17 +25,18 @@ Release 0.2 came out on December 21, 2026. By
 1. Release 0.1, the simulator.
 2. Release 0.2, the flight analyzer.
 3. Release 0.3, accuracy, fault diagnosis and the competition kit.
-4. Release 1.0, the app. A beta download of the app comes about two months before it, once
-   [the project's own acceptance pass](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0282-the-project-tests-each-ui-milestone-itself.md)
-   is done and any changes it turns up are made. Release 1.0 is out, again, once its own
-   acceptance pass is done.
+4. Release 1.0, the app.
+   - First, a beta download of the app, about two months before release 1.0. It comes once
+     [the project's own acceptance pass](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0282-the-project-tests-each-ui-milestone-itself.md)
+     is done and any changes it turns up are made.
+   - Then release 1.0, once its own acceptance pass is done.
 5. Release 1.1, the competition season: airbrakes, the design assistant, the catalog's parachutes
    and motor hardware, and the field kit.
 6. Everything else on the roadmap that's software comes after release 1.1.
 
 The order was cut on December 21, 2026 to bring release 1.0 closer
 ([the cut](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md)).
-Release 0.3 took release 0.4's checklist, release 0.5 became the app's beta download, and nine
+Release 0.3 took release 0.4's checklist, release 0.5 became the app's beta download, and ten
 milestones moved after release 1.0.
 
 The one goal that isn't only software, an avionics board built and flown, follows Neer's build
@@ -71,6 +72,10 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 | 1.0 the app | by the end of February 2028 |
 | 1.1 the competition season | first after release 1.0 |
 
+Neer's plan aims release 1.0 at the start of summer 2027. The padded estimate is later; closing
+that gap is a matter of pace, not of what 1.0 holds
+([the cut](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md)).
+
 These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 21, 2026, and not promises. A release still comes out only
 when its checklist passes, and none is cut short to meet a date. Each estimate counts the
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
@@ -85,18 +90,11 @@ pieces. Since November 11, planning reviews have added nine milestones to the qu
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
 
-The estimates were made again on November 26, November 28, December 1 and December 4, 2026. The
+The estimates were made again on November 26, November 28, December 1, December 4 and December 21,
+2026. The
 December 1 update moved four releases later: release 0.3 to the end of July 2027, release 0.4 to
 the end of October, release 0.5 to the end of January 2028 and release 1.0, by two months, to the
 end of July 2028. Release 0.2 stayed at the end of December 2026.
-
-The December 21 update follows the cut. Release 0.3 now holds the competition kit too, so it
-moves from the end of July 2027 to the end of September 2027. Release 1.0 moves from the end of
-July 2028 to the end of February 2028. The merges went faster again, 65 in the 29 days before
-December 21, but 17 of them were the digits check's small pieces. As on December 4, the months
-posted come from the slower pace without them, 48 merges; at the faster pace, release 0.3 would
-come about July 3, 2027 and release 1.0 about October 21, 2027
-([the estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
 
 The December 4 update found every date earlier and moved none of the months:
 
@@ -114,6 +112,14 @@ The December 4 update found every date earlier and moved none of the months:
   simulator says a rocket flies past 227.7 m/s (747 ft/s). Above that speed a barometer can't
   be trusted to log the climb, and a fin's flutter margin rests on it ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md)).
   It adds about 0.8 week to release 0.3 and every release after it.
+
+The December 21 update follows the cut. Release 0.3 now holds the competition kit too, so it
+moves from the end of July 2027 to the end of September 2027. Release 1.0 moves from the end of
+July 2028 to the end of February 2028. The merges went faster again, 65 in the 29 days before
+December 21, but 17 of them were the digits check's small pieces, which the work ahead won't
+share. So the months posted come from the slower pace without them, 48 merges; at the faster
+pace, release 0.3 would come about July 3, 2027 and release 1.0 about October 21, 2027
+([the estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
 
 ## How feasible each goal is
 
@@ -152,7 +158,9 @@ None of these blocks the work before the app's beta.
 
 ## What release 1.0 includes, and what comes after
 
-Release 1.0 is the simulator, the flight analyzer, the competition kit and the desktop and web app.
+Release 1.0 is the simulator, the flight analyzer, the competition kit and the desktop app. Release
+1.1 adds airbrakes, the design assistant, the catalog's parachutes and motor hardware and the field
+kit; the web app and the rest of the cut list come after it.
 Phone apps, accounts, canards, CAD files and the Mach 2.5–3.5 band come after release 1.0. Motor, parachute
 and avionics design come after that, one at a time ([the suite decision
 record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).

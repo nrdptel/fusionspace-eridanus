@@ -480,11 +480,11 @@ until someone rewrites it in plainer words.
 | [ADR-449: M10.2b6: the version, the changelog, and a README that leads with a flight][adr-449] | The workspace moves to 0.2.0 before release 0.2.0 is out. So the install pages name 0.2.0 as being prepared: a line that names no version still installs 0.1.0, and one that names 0.2.0 fails until the release is published. Those words come out in the commit the release is built from. The changelog's 0.2.0 entry lists the flattering-side sort's 117 issues in three tables, which a test holds to the sort's record. The README's top drops the banner that wore the designation and leads with four lines of a simulated flight's readout. A test holds those lines to the example the README runs further down. |  |
 | [ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0][adr-450] | Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note. |  |
 | [ADR-451: M10.2b8: release 0.2.0's checklist][adr-451] | 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. A merged fix had closed 43 by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from. |  |
-| [ADR-452: The cut list for release 1.0][adr-452] | On 2026-12-20 the maintainer chose what moves after release 1.0. Release 0.3 takes release 0.4's checklist. Release 0.5 becomes a beta download of the app before release 1.0, and the app's shell is built once, for both. Airbrakes, the design assistant, the catalog's parachutes and motor hardware, and the field kit move to release 1.1. The web app, RockSim files, more catalog makers, the other tools' scoreboard columns and robust optimization move later. The 3D replay and fault diagnosis each ship a first part for release 1.0. Nothing that checks shipped physics is cut. The padded estimate for release 1.0 moves from the end of July 2028 to the end of February 2028. |
+| [ADR-452: The cut list for release 1.0][adr-452] | On 2026-12-20 the maintainer chose what moves after release 1.0. Release 0.3 takes release 0.4's checklist. Release 0.5 becomes a beta download of the app before release 1.0, and the app's shell is built once, for both. Airbrakes, the design assistant, the catalog's parachutes and motor hardware, and the field kit move to release 1.1. The web app, RockSim files, more makers, other tools' columns and robust optimization move later. The 3D replay ships a first part for release 1.0 and fault diagnosis one for release 0.3. Nothing that checks shipped physics is cut. The padded estimate for release 1.0 moves from the end of July 2028 to the end of February 2028. |
 
 These rows keep part of their detail here, so the table stays readable.
 
-- [ADR-209][adr-209]'s standard is completed by an open benchmark ([M2.6](#m2-6)), a correction for the bias every simulator shares ([M7.5](#m7-5)), steps-to-first-answer measurement now ([M0.11](#m0-11)) and, at release 0.5, a study by emulated flyers ([ADR-377][adr-377]).
+- [ADR-209][adr-209]'s standard is completed by an open benchmark ([M2.6](#m2-6)), a correction for the bias every simulator shares ([M7.5](#m7-5)), steps-to-first-answer measurement now ([M0.11](#m0-11)) and, at the app's beta download, a study by emulated flyers ([ADR-377][adr-377]).
 - The check for fusionspace.co ([ADR-249][adr-249]) also fails a comparative word with no committed comparison linked beside it, and a file from another site; pages built to fail prove each detector can fire.
 - [ADR-279][adr-279] queues [M2.11](#m2-11) after release 0.3 and before the IREC prediction table that prints a flutter speed ([M6.6](#m6-6)). It also has release 0.3's paired bootstrap interval reported resampled by design, with the number of designs, since resampling single flights treats repeat flights of one design as independent.
 - [ADR-281][adr-281]'s three rules: the pad is taken only as far as its samples can vouch that the rocket was still on it; a track whose heights are above the pad only by a column's word must start near its zero; and a top that isn't a coast's is withheld, either one the track fell from and climbed back to, or a spike that climbs in and falls out faster than physics allows.
@@ -529,10 +529,11 @@ suite's new product lines one at a time
   comparing a real flight with its simulation.
 - [Phase 6: Design experience][phase-6]: a design assistant for apps to build on.
 - [Phase 7: UI, 3D, web, mobile][phase-7]: a desktop app, 3D flight replay, a web app and mobile,
-  started once release 0.4 is out.
+  started once release 0.3 is out.
 - [Phase 8: Releases][phase-8]: release 0.1 the simulator (the library, the command line and Python), release 0.2
-  the flight analyzer, release 0.3 accuracy and diagnosis, release 0.4 the competition kit, release 0.5 an app preview
-  with a 3D replay that draws the simulated flight as a "ghost" beside the real one, and release 1.0 the app with its editor.
+  the flight analyzer, release 0.3 accuracy, diagnosis and the competition kit, release 1.0 the app with its editor
+  and a 3D replay that draws the simulated flight as a "ghost" beside the real one (a beta download
+  first), and release 1.1 the competition season.
 - [Phase 9: The suite's new lines][phase-9]: after release 1.0, one at a time: designing experimental solid
   motors, then custom parachutes, then avionics (a test bench for flight computers, a ground
   station, a GPS tracker), then hybrids and liquids. Pad day on a phone ([M9.4, mobile](#m9-4)) comes after the parachute designer and before
@@ -1167,9 +1168,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b32"></a>[M10.2b32][done-8] | The weather | done |
 | <a id="m10-2b33"></a>[M10.2b33][done-8] | Python and the guides | done |
 | <a id="m10-2b34"></a>[M10.2b34][done-8] | Roll damping and the Earth's rate | done |
-| <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
-| <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
-| <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
+| <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy, diagnosis and the competition kit | not yet done |
+| <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4, folded into release 0.3 | not yet done |
+| <a id="m10-5"></a>[M10.5][phase-8] | The app's beta download | not yet done |
 | <a id="m10-6"></a>[M10.6][phase-8] | Release 1.0: the app | not yet done |
 | <a id="m10-7"></a>[M10.7][phase-8] | Release 1.1: the competition season | not yet done |
 | <a id="m11-1"></a>[M11.1][phase-9] | A motor of your own | not yet done |

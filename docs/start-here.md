@@ -89,7 +89,7 @@ one holds and how likely each goal is:
 - Release 1.1, the competition season: airbrakes, the design assistant, the catalog's parachutes
   and motor hardware, and the field kit.
 
-After release 1.0, new product lines come one at a time, in an order that may still change. First comes
+After release 1.1, new product lines come one at a time, in an order that may still change. First comes
 designing your own solid motors, then parachutes. Then a pad-day mode on your phone: the day's
 forecast, the best launch hour, drift on the field and a flight card. Then flight computers and
 trackers. Hybrids and liquids come last
