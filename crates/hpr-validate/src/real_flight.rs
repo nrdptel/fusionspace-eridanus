@@ -3374,8 +3374,8 @@ impl RealFlightReport {
              which the sheet doesn't describe; its band with no autozero is twice as wide \
              ([ADR-375][adr-375] leaves this open). Against all of that, two altimeters flown \
              on one rocket differ by 0.39% at the median over 60 published flights, taking the \
-             widest pair where a flight has three. Counting one pair a flight instead, one unit \
-             is off by about 0.34%: 0.26 to 0.41% by which pair a flight with three units \
+             widest pair where a flight has three. Counting one pair a flight instead, one \
+             unit's standard deviation is about 0.34%: 0.26 to 0.41% by which pair a flight with three units \
              counts, and about 0.25 to 0.65% (95%) resampling the 60 flights \
              ([the note][two-altimeters]). The sentence under the table counts the flights whose \
              u_D is a smaller share of the apogee than 0.34%, and how that count moves across \
@@ -4137,9 +4137,10 @@ impl RealFlightReport {
     /// these flights can't settle whether u_D is too small only where at most half are under the
     /// resampled range's low end and at least half under its high end), how many have a u_D of
     /// zero (and so no ratio), and the fewest times a flight's own u_D above zero goes into its
-    /// corrected |E|, rounded down as [`Self::smallest_share`] rounds. It says the log's part can't account for the errors only where every corrected
-    /// |E| is at least [`COVERAGE_K`](crate::validation_uncertainty::COVERAGE_K) times its u_D,
-    /// the band's own factor.
+    /// corrected |E|, rounded down as [`Self::smallest_share`] rounds. It says the log's part
+    /// can't account for the errors only where every corrected |E| is at least
+    /// [`COVERAGE_K`](crate::validation_uncertainty::COVERAGE_K) times its u_D, the band's own
+    /// factor.
     pub(crate) fn smallest_data_share(
         rows: &[crate::validation_uncertainty::UncertaintyRow],
     ) -> String {

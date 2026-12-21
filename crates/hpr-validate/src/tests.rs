@@ -2461,6 +2461,37 @@ fn the_data_parts_sentences_count_round_down_and_name_the_edges() {
         "{under}"
     );
     assert!(!under.contains("can't settle"), "{under}");
+    // The resampled range's ends widen too (#1995). Of a 900 m log, a's 2.2275 m is 0.2475%:
+    // under 0.25% but not the widened 0.245%. b's 5.88 m is 0.6533%: under the widened 0.655%
+    // but not 0.65%. Widened, the range counts 0 to 2; at the ends as printed it would count 1,
+    // and the flights would seem to settle it. The pair range, widened to 0.255% and 0.415%,
+    // counts a alone at both ends.
+    let resampled_edges = say(&[
+        row("a", 100.0, Some(2.2275), 0.0),
+        row("b", 100.0, Some(5.88), 0.0),
+    ]);
+    assert!(
+        resampled_edges.contains(
+            "the count is 1 by which pair a flight with three units counts (0.26% to 0.41%) \
+             and 0 to 2 across the resampled range (0.25% to 0.65%), so these flights can't \
+             settle whether u_D is too small."
+        ),
+        "{resampled_edges}"
+    );
+    // Exactly half under the resampled range's widened low end, and exactly half under its
+    // widened high end, still can't settle it (#1995): a's 2 m (0.22%) is under 2.205 m, b's
+    // 9 m (1%) is over 5.895 m, so each end counts 1 of 2.
+    let half = say(&[
+        row("a", 100.0, Some(2.0), 0.0),
+        row("b", 100.0, Some(9.0), 0.0),
+    ]);
+    assert!(
+        half.contains(
+            "and 1 across the resampled range (0.25% to 0.65%), so these flights can't settle \
+             whether u_D is too small."
+        ),
+        "{half}"
+    );
     // 174.8/17 = 10.28 rounds down to 10; b's 24.6 doesn't count.
     assert!(text.contains("at least 10 times"), "{text}");
     assert!(text.contains("fewest times is on a"), "{text}");
