@@ -645,13 +645,14 @@ waits on outside users: each from 0.2 on has an emulated flyers' pass instead, t
 three personas and two or three planted defects, void if it catches none (ADR-377 §3).
 
 - [ ] **M10.3 Release 0.3: accuracy, diagnosis and the competition kit** (ADR-452: release 0.4's
-  checklist joins it). *Done when:* the checklist holds after M2.3c2, M7.3, M7.4a, M7.5, M6.3,
-  M6.6, M6.7, M3.5 and M3.6; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met
-  or ended by ADR-143's stop rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error
-  is below 24.12's and that of any OpenRocket release out before M2.7 is met (M2.3c3, ADR-212; a
-  paired bootstrap interval reported, resampled by flight and by design, ADR-279), its absolute bias
-  within 3%, and its 50% and 90% ranges each hold the logs within their bounds; only if M1.14 ended
-  by the stop rule short of these may an ADR record the miss instead (ADR-209 §7).
+  checklist joins it). *Done when:* the checklist holds after M2.3c2, M7.3, M7.4a, M7.5, M6.3, M6.6,
+  M6.7, M3.5 and M3.6; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended
+  by ADR-143's stop rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's
+  mean absolute error is below 24.12's and that of any OpenRocket release out before M2.7 is met
+  (M2.3c3, ADR-212; a paired bootstrap interval reported, resampled by flight and by design,
+  ADR-279), its absolute bias within 3%, and its 50% and 90% ranges each hold the logs within their
+  bounds; only if M1.14 ended by the stop rule short of these may an ADR record the miss instead
+  (ADR-209 §7).
 - [ ] **M10.4 Release 0.4, folded into release 0.3** (ADR-452). Its checklist joined M10.3's; its
   M6.4, M6.2e and M6.8 moved after 1.0 (M10.7 and later). *Done when:* M10.3 is met.
 - [ ] **M10.5 The app's beta download** (release 0.5, folded into 1.0 by ADR-452). *Done when:* the
