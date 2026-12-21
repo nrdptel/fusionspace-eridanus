@@ -584,8 +584,8 @@ log corpus came from Debrief.
   moves a label into a corner and fails; a later watch milestone takes the same check.
 
 (The M9.1–M9.4 *done when* criteria are written in M9.0; M9.1's include the shell that opens a
-design or a log, flies and plots it, built once for the beta and 1.0 (ADR-163, ADR-452); each includes the product system's
-checklists for its platform, ADR-164.)
+design or a log, flies and plots it, built once for the beta and 1.0 (ADR-163, ADR-452); each
+includes the product system's checklists for its platform, ADR-164.)
 - [ ] **M9.5 Accounts and cloud saves** (VISION V20).
   - Optional accounts that save designs and flights and sync them across devices. Everything still
     works signed out and offline; accounts only add sync and sharing.
@@ -646,8 +646,8 @@ three personas and two or three planted defects, void if it catches none (ADR-37
 
 - [ ] **M10.3 Release 0.3: accuracy, diagnosis and the competition kit** (ADR-452: release 0.4's
   checklist joins it). *Done when:* the checklist holds after M2.3c2, M7.3, M7.4a, M7.5, M6.3,
-  M6.6, M6.7, M3.5 and M3.6; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended by ADR-143's stop
-  rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error
+  M6.6, M6.7, M3.5 and M3.6; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met
+  or ended by ADR-143's stop rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error
   is below 24.12's and that of any OpenRocket release out before M2.7 is met (M2.3c3, ADR-212; a
   paired bootstrap interval reported, resampled by flight and by design, ADR-279), its absolute bias
   within 3%, and its 50% and 90% ranges each hold the logs within their bounds; only if M1.14 ended
