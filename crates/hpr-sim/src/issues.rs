@@ -2319,9 +2319,9 @@ impl IssueWarning {
                     what.push_str(&format!(
                         ". While a motor burns, its case's area comes off the base first. Tests \
                          with a jet near Mach 0.6 to 1.0 put that 0.11 to 0.20 low on a \
-                         minimum-diameter rocket (#633). So {high}. Two rockets flown under \
-                         power measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \
-                         motor burns it may read high: {low}"
+                         minimum-diameter rocket (#633). So {high}. Two rockets flown with their \
+                         motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So \
+                         while a motor burns it may read high: {low}"
                     ));
                 }
                 what

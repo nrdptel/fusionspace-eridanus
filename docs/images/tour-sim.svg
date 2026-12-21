@@ -101,10 +101,10 @@
 <text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">    are. While a motor burns, its case&apos;s area comes off the base first. Tests with a jet near Mach</text>
 <text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    0.6 to 1.0 put that 0.11 to 0.20 low on a minimum-diameter rocket (#633). So the apogee and top</text>
 <text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    speed read high, and where a fixed delay fires soon after apogee the deployment speed reads</text>
-<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    low. Two rockets flown under power measured a base thrust from Mach 0.8 to 1.8 (#667). So while</text>
-<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    a motor burns it may read high: the apogee, top speed and drift read low, and the flutter</text>
-<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at</text>
-<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    1.7 s</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    the flutter margin and largest dynamic pressure look better than they are. This flight reaches</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    Mach 0.84 at 1.7 s</text>
 <text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #1813: a motor&apos;s ejection delay is timed from its thrust curve&apos;s last point.</text>
 <text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its</text>
 <text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    peak. On this flight&apos;s motor that point comes 0.22 s before the curve&apos;s last. On the 924</text>

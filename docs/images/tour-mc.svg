@@ -106,10 +106,10 @@
 <text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">    look better than they are. While a motor burns, its case&apos;s area comes off the base first. Tests</text>
 <text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    with a jet near Mach 0.6 to 1.0 put that 0.11 to 0.20 low on a minimum-diameter rocket (#633).</text>
 <text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    So the apogee and top speed read high, and where a fixed delay fires soon after apogee the</text>
-<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    deployment speed reads low. Two rockets flown under power measured a base thrust from Mach 0.8</text>
-<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">    to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read</text>
-<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    low, and the flutter margin and largest dynamic pressure look better than they are. This flight</text>
-<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    deployment speed reads low. Two rockets flown with their motors burning measured a base thrust</text>
+<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">    from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and</text>
+<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    drift read low, and the flutter margin and largest dynamic pressure look better than they are.</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1813: a motor&apos;s ejection delay is timed from its</text>
 <text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    thrust curve&apos;s last point. NFPA 1125 §7.8.4, and the certifiers with it, start it where the</text>
 <text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    thrust falls below 5% of its peak. On this flight&apos;s motor that point comes 0.22 s before the</text>
