@@ -29,7 +29,7 @@ const BEGIN: &str = "  // The table's rows, written by `cargo xtask awareness`: 
 const END: &str = "  // The table's rows: end.";
 /// The longest banner, in characters (ADR-275 §1).
 const BANNER_MAX: usize = 90;
-/// The longest footer line, in characters: one row of the footer at 320 px wraps to two or three.
+/// The longest footer line, in characters.
 const FOOTER_MAX: usize = 120;
 /// How long a row stays true after the day it was checked (ADR-275 §5: a year).
 const STALE_AFTER_DAYS: i64 = 365;
@@ -82,8 +82,8 @@ struct Row {
     source: String,
     /// The day the row was last read on its organizer's page.
     checked: toml::value::Datetime,
-    /// How the row's date is known, when not read on the organizer's own page (`S`: a
-    /// secondary source agrees, as the calendar note marks it).
+    /// How the row's date is known, when not read on the organizer's own page (`S`: read
+    /// only on a secondary page or an archive copy, as the calendar note marks it).
     #[serde(default)]
     mark: Option<String>,
 }

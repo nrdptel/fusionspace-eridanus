@@ -117,7 +117,7 @@ warm line plus a link; ribbon colors as an accent, when a label is visible.
 
 On the banner: lead with connection and hope; link one help page, not a phone list; never a method, an "epidemic"
 framing or a single cause; "died by suicide" if death is mentioned (it never needs to be). The help page is reachable
-all year from the footer, not only in September. Each line below was read on the service's own page on 2026-12-14 (P).
+all year from the footer, not only in September. Each line below was read on its own page 2026-12-14 and 2026-12-21 (P).
 
 - **Everywhere:** [Find A Helpline][fah] (ThroughLine): verified lines in 175+ countries, domestic-violence and
   sexual-assault lines among them.

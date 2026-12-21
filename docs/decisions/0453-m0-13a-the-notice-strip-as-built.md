@@ -21,8 +21,8 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    the page's end; `cargo xtask site` takes the notice script's tag away and writes the script
    itself into the page right after the menu bar. The strip is then in place before the page first
    paints, so nothing under it moves. A tag there instead would hold the page up while it fetched
-   the file: on the page check's slow phone, the two largest pages' largest paint came 0.4 to 0.6 s
-   later, past the 2.5 s budget. The frame check fails a page without the script once, before the
+   the file: on the page check's slow phone, the two largest pages' largest paint then went past
+   the 2.5 s budget. The frame check fails a page without the script once, before the
    page's content, or one that also loads the file.
 2. **One table, checked, copied into the script.** The rows live in `theme/awareness.toml`, one an
    observance: its window, region, group, whether it is solemn, its banner (at most 90
@@ -43,11 +43,11 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    change, until the rows are read again. A stale table saying nothing is better than one stating
    dates nobody has checked for a year.
 5. **Rows read only on a secondary page ship marked.** Four rows keep the calendar note's `S` mark:
-   the two transgender days (the Day of Visibility's own site names its organizer but gives no
-   date, and GLAAD's page refuses automated reads), Fire Prevention Week and Wildfire Community
-   Preparedness Day (NFPA's pages gave only a line or a title to an automated read). Each still names its organizer's page. ADR-275 §8 asked that the transgender days' pages
-   be read before they ship: the Day of Visibility's was, on December 21, 2026, and gives no date;
-   the Day of Remembrance's own site is hijacked, so GLAAD's page stands for it.
+   the two transgender days, Fire Prevention Week and Wildfire Community Preparedness Day (nfpa.org
+   was down for maintenance, so those two rest on archive copies, as the calendar note records).
+   Each still names its organizer's page. ADR-275 §8 asked that the transgender days' pages be read
+   before they ship: the Day of Visibility's was, and gives no date; the Day of Remembrance's own
+   site is hijacked, so GLAAD's page stands for it.
 6. **fusionspace.co runs an exact copy.** Its repository has no build step, so `site/notice.js` is
    `theme/awareness.js` copied over unchanged; its tag points its links to the help page at
    `hpr.fusionspace.co`. Its own check draws the strip on a day in each month at every width in
