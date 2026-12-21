@@ -170,7 +170,7 @@ list for a flight that meets none. Each is a dictionary of:
 The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913, 1513,
 1514, 1572 and 1984. Issues 179 and 354 are a separated part's drag. The descent's, 741, 756, 1038,
 1165 and 2133, are of kind drag too. The stability issues are 64, 87, 120, 121, 172, 325,
-326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 and 2140. The flight issues
+326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139, 2140 and 2169. The flight issues
 are 8, 106, 213, 219,
 1424 and 1432, on the flight's path, whose signs depend on the case, and 1019, on the top
 Mach number. Issues 666 and 673, a dropped part's flight and a pushed piece's path, are of
@@ -198,7 +198,7 @@ names 2138, 1348's names 2080, 1424's names 2078, and 2137's names 2136 past Mac
 
 `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
 whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
-670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135 and 2137 too. So is it
+670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135, 2137 and 2169 too. So is it
 for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1494 it
 names the parts that reach past the aft end, and for 1236 and 2124 the mounts of the motors
 lit late. For 1813 it names the mounts of the motors whose delay fired a charge. For 1033 and 1348 it

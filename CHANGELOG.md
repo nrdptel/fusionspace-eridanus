@@ -62,7 +62,10 @@ has each part with its pages.
   on a flight, log, fit or comparison that meets its condition. Two closed issues warn too: the
   flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
-  ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
+  ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). So does one opened after
+  its update: past Mach 1.2, a body shape the supersonic method has no rule for, such as a widening
+  transition leading the body, may read the margin high
+  ([#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 - **Tip-off,** the rocket pitching as it leaves the rail, is flown by default for a design with
   two or more rail guides at different stations.
 - **From Python:** `FlightLog` and `log.fit`, `MonteCarlo.spread`, the `tip_off=` argument,

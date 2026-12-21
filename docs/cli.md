@@ -501,8 +501,9 @@ Mach 1.5, and #1521 on every flight where the Earth turns
 Four flight warnings concern the flight's path: #2124, a motor lit while falling with no apogee before it;
 #2134 and #2135, a built rocket's center of gravity off its axis and a tilted rail's guide play;
 and #2137, the pitch damping. Two warnings concern the descent: #1813, a charge on a motor's delay (flight),
-and #2133, a drogue still open beside a main (drag). Three stability warnings concern the margin faster than sound:
-#2127, a flare the supersonic method doesn't take; #2139, the method's center of pressure; and
+and #2133, a drogue still open beside a main (drag). Four stability warnings concern the margin faster than sound:
+#2127, a flare the supersonic method doesn't take; #2169, another body shape it has no rule for,
+such as a widening transition leading the body; #2139, the method's center of pressure; and
 #2140, a pointed tip near its sonic angle.
 A flight on a drag table of your own
 prints no drag warning except a separated part's (#179 and #354) and the descent's (#741, #756, #1038 and #1165), and keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
