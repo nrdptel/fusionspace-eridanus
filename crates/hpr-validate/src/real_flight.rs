@@ -3377,9 +3377,10 @@ impl RealFlightReport {
              widest pair where a flight has three. Counting one pair a flight instead, and \
              taking a unit's errors as normal, one unit's standard deviation is about 0.34%: \
              0.26 to 0.41% by which pair a flight with three units counts, and about 0.25 to \
-             0.65% in 95% of 4,000 redraws of the 60 flights ([the note][two-altimeters]). The sentence under the table counts the flights whose \
-             u_D is a smaller share of the apogee than 0.34%, and how that count moves across \
-             both ranges, each end taken as far out as its rounding allows.\n"
+             0.65% in 95% of 4,000 redraws of the 60 flights ([the note][two-altimeters]). \
+             The sentence under the table counts the flights whose u_D is a smaller share of \
+             the apogee than 0.34%, and how that count moves across both ranges, each end \
+             taken as far out as its rounding allows.\n"
         );
         let _ = writeln!(
             out,
