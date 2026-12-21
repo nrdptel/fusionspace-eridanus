@@ -2385,6 +2385,35 @@ fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
     }
 }
 
+/// A run that stops before liftoff has no top Mach number, which counts from liftoff on, so it
+/// meets no base rule warning (#913) at all. A flight hpr flies starts on the pad, so every #913
+/// warning it gives follows a liftoff and names the power-on base (#633, #667): the detail's
+/// false side shows only through `base_rule_issue_warnings`, whose test pins it.
+#[test]
+fn a_run_that_stops_before_liftoff_meets_no_913_so_hprs_913_always_names_the_power_on_base() {
+    let environment = environment();
+    let rocket = built();
+    let settings = FlightSettings {
+        max_time_s: 1e-4,
+        ..FlightSettings::default()
+    };
+    let flight = Flight::builder(&rocket, &environment, 1.8)
+        .settings(settings)
+        .fly()
+        .unwrap();
+    assert!(!flight.result().events.iter().any(|event| matches!(
+        event.kind,
+        EventKind::Liftoff | EventKind::Ignition(_) | EventKind::Burnout
+    )));
+    assert_eq!(flight.summary().max_mach, None);
+    assert!(
+        !flight
+            .issue_warnings()
+            .iter()
+            .any(|warning| warning.number() == 913)
+    );
+}
+
 /// The shape's stability warnings are hpr's normal force's, not its drag's (ADR-189): a second
 /// fin set at the first one's station meets #325 on hpr's drag and on a drag of the flight's own
 /// alike, where the drag warnings go.

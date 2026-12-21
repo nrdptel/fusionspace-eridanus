@@ -816,7 +816,7 @@ title = "Stop taking the motor case off the base under power; choose an exit or 
 sort = "mixed"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
-evidence = "Taking the case off the base reads 0.12-0.18 low vs cold-jet data at Mach 0.6-0.9 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
+evidence = "Taking the case off the base reads 0.11-0.21 low vs cold-jet data at Mach 0.6-1.0 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDragRule's message (#913's) names it on a flight whose motor burned, the same base (M10.2b14)"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
@@ -880,7 +880,7 @@ title = "Evidence G14: base drag with the motor burning, measured"
 sort = "unknown"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "sign unsettled"
-evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites a powered free flight with base thrust below Mach 1.8, while #633's cold-jet data put the rule low."
+evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites two powered flights with a base thrust from Mach 0.8 to 1.8, while #633's cold-jet data put the rule low."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDragRule's message (#913's) names it on a flight whose motor burned, the same base (M10.2b14)"
 
