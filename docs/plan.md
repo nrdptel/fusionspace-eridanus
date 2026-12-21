@@ -73,7 +73,7 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 | 1.1 the competition season | first after release 1.0 |
 
 Neer's plan aims release 1.0 at the start of summer 2027. The padded estimate is later; closing
-that gap is a matter of pace, not of what 1.0 holds
+that gap is a matter of pace, not of what release 1.0 holds
 ([the cut](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md)).
 
 These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 21, 2026, and not promises. A release still comes out only
