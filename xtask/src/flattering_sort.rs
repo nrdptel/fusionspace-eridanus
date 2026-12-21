@@ -413,12 +413,12 @@ const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
     (
         633,
         "crates/hpr-sim/src/issues.rs",
-        "0.11 to 0.20 low (#633). So {high}. Rockets flown with their motors \\",
+        "minimum-diameter rocket (#633). So {high}. Two rockets flown under \\",
     ),
     (
         667,
         "crates/hpr-sim/src/issues.rs",
-        "burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \\",
+        "power measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \\",
     ),
     (
         678,

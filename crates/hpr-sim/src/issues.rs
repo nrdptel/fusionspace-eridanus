@@ -25,7 +25,7 @@
 //! | [#858][i858] | a fin's edges by Niskanen's rules: square and round leading edges read high, a square trailing edge low; its warning names [#614][i614], which sizes them against real flights | a fin or tube fin set, any flight |
 //! | [#1984][i1984] | the fin-body junction left out reads low on fins thicker than about 7% of their root chord, where Hoerner's term turns unfavorable | a fin set thicker than [`THICK_FIN_JUNCTION_RATIO`] of its root chord, any flight |
 //! | [#69][i69] | the fin-body junction left out, and fin friction on the rocket's length, not the fin's chord ([#484][i484]): high below Mach 0.8, low near Mach 1 and above | a fin or tube fin set, any flight; the low side past Mach 0.8 ([`FIN_JUNCTION_HIGH_TOP_MACH`]) |
-//! | [#1514][i1514] | a square trailing edge's base drag, `0.25/M`, reads low against two-dimensional bases; its warning names [#622][i622], which sizes it on a whole rocket's drag | a square-edged fin set, past Mach 1 |
+//! | [#1514][i1514] | a square trailing edge's base drag, `0.25/M`, reads low against two-dimensional bases; its warning names [#622][i622], which would size it on a whole rocket's drag | a square-edged fin set, past Mach 1 |
 //! | [#870][i870] | a rail button's screw head has no drag, so the drag reads low | a rail button with a screw head above zero, any flight |
 //! | [#864][i864] | a drawn step in radius takes a flat face's or a base's drag, far more than a step inside the boundary layer measures | a step up between body parts, or a step down shorter than the layer ([`boundary_layer_thickness_m`]), any flight ([`layout_issue_warnings`]) |
 //! | [#1572][i1572] | below Mach 0.8 the base behind a boattail keeps `d_B/d₁` of a flat base's drag, set on one missile's flight and no hobby rocket's | a base the boattail rule relieves, on any vehicle the flight flies ([`boattail_base_issue_warnings`]) |
@@ -303,7 +303,8 @@ pub const SUPERSONIC_DRAG_MACH: f64 = 1.0;
 /// where the rule gives 0.132, 0.153, 0.186 and 0.207. So it reads 0.021 low at Mach 0.30,
 /// 0.005 low at 0.50, and 0.024 and 0.035 high at 0.71 and 0.82
 /// (`docs/research/subsonic-base-drag-low-mach.md`); with three more tests below Mach 0.3, the
-/// rule reads 0.02 to 0.04 low from Mach 0.06 to 0.30. Every flight is below Mach 0.5 for a time,
+/// four holding the body without a rear sting, which lowers the base drag measured, the rule
+/// reads 0.017 to 0.040 low from Mach 0.06 to 0.30. Every flight is below Mach 0.5 for a time,
 /// so the low side warns on every one. Past Mach 0.5, the last point that doesn't read high, the
 /// warning adds the high side; Mach 0.5 to 0.71 is unmeasured.
 pub const BASE_RULE_HIGH_MACH: f64 = 0.5;
@@ -1222,10 +1223,11 @@ pub enum IssueKind {
     Drag,
     /// The stability margin and the center of pressure.
     Stability,
-    /// The flight's path, through something other than the drag or the margin (a moment, the
-    /// damping, the wind): the apogee and the drift. Also the top Mach number, which every
-    /// warning with a Mach edge and the envelope's bands read (#1019), and the rail-exit speed
-    /// (#1201, #1494, #2073).
+    /// The flight's path, through something other than the drag or the margin, such as a
+    /// moment, the damping or the wind: the apogee and the drift. It also covers the top Mach
+    /// number (#1019) and the rail-exit speed (#1201, #1494, #2073). Other warnings start at a
+    /// Mach number, and the envelope's bands end at one, so a top Mach number that reads low can
+    /// hide them.
     Flight,
 }
 
@@ -2302,22 +2304,23 @@ impl IssueWarning {
             // flight from the pad, so this warning names them where a motor burned.
             KnownIssue::BaseDragRule => {
                 let mut what = format!(
-                    "below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². Against \
-                     measured flat bases it reads 0.02 to 0.04 low from Mach 0.06 to 0.30, so \
+                    "below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach \
+                     0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases \
+                     held without a rear sting. A rear sting lowers the base drag measured. So \
                      {high}"
                 );
                 if past(mach, BASE_RULE_HIGH_MACH) {
                     what.push_str(&format!(
-                        ". Past Mach {BASE_RULE_HIGH_MACH} it reads high on a full-scale base, \
-                         0.024 at Mach 0.71 and 0.035 at 0.82, so {low}"
+                        ". Past Mach {BASE_RULE_HIGH_MACH} it reads high on a full-scale base: \
+                         0.024 at Mach 0.71, 0.035 at 0.82. So {low}"
                     ));
                 }
                 if self.detail == Some(IssueDetail::MotorBurned) {
                     what.push_str(&format!(
-                        ". While a motor burns, its case's area comes off the base first. On a \
-                         minimum-diameter rocket, tests with a jet near Mach 0.6 to 1.0 put that \
-                         0.11 to 0.20 low (#633). So {high}. Rockets flown with their motors \
-                         burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \
+                        ". While a motor burns, its case's area comes off the base first. Tests \
+                         with a jet near Mach 0.6 to 1.0 put that 0.11 to 0.20 low on a \
+                         minimum-diameter rocket (#633). So {high}. Two rockets flown under \
+                         power measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \
                          motor burns it may read high: {low}"
                     ));
                 }
@@ -2325,7 +2328,8 @@ impl IssueWarning {
             }
             // #678 holds past Mach 1 on every rocket, this warning's own condition, and bears on
             // the same supersonic drag, so this warning names it. Its rows read HPR Sim's drag
-            // low from Mach 1.05, so up to the Basic Finner's low side it gives that side.
+            // low from Mach 1.05, and past Mach 1 by extension (no row reads low from Mach 1 to
+            // 1.05), so up to the Basic Finner's low side it gives that side.
             KnownIssue::SupersonicWholeDrag => {
                 let mut what = format!(
                     "faster than sound, HPR Sim's zero-lift drag of the Basic Finner, a measured \
@@ -2341,9 +2345,9 @@ impl IssueWarning {
                     ));
                 }
                 what.push_str(
-                    ". On RocketPy's Calisto, HPR Sim's drag read 10.1% below RASAero II's at \
-                     Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2, a code's curve that \
-                     no measurement checks (#678)",
+                    ". On RocketPy's Calisto on its 2018 fins, HPR Sim's drag read 10.1% below \
+                     RASAero II's at Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2, a \
+                     code's curve that no measurement checks (#678)",
                 );
                 if !low_side {
                     what.push_str(&format!(". So it may read low: {high}"));
@@ -2844,13 +2848,16 @@ pub fn issue_warnings<'a>(
             }
             Part::Transition(transition) => {
                 let (fore, aft) = (transition.fore_radius_m, transition.aft_radius_m);
-                // A shoulder (widening aft) drags as a nose does; a NaN radius counts.
+                // A shoulder (widening aft) drags as a nose does; a NaN radius counts. One of no
+                // length is a step and takes the step's drag, whatever its shape; a NaN length
+                // counts.
                 let widening = aft.is_nan() || fore.is_nan() || aft > fore;
-                if widening && takes_cone_formula(transition.shape) {
+                let shoulder = widening && transition.length_m != 0.0;
+                if shoulder && takes_cone_formula(transition.shape) {
                     cone_like.push(id.to_owned());
                 }
                 // An ogive shoulder takes its equivalent cone's wave drag, as an ogive nose does.
-                if widening && matches!(transition.shape, NoseShape::Ogive { .. }) {
+                if shoulder && matches!(transition.shape, NoseShape::Ogive { .. }) {
                     ogive.push(id.to_owned());
                 }
                 let angle = boattail_angle_rad(fore, aft, transition.length_m);
@@ -5488,6 +5495,41 @@ mod tests {
         }
         let shoulder = transition(NoseShape::VON_KARMAN, 0.027, 0.049);
         assert_eq!(numbers(&[von_karman, shoulder], 0.95), [68]);
+    }
+
+    #[test]
+    fn a_shoulder_of_no_length_takes_the_steps_drag_and_meets_neither_67_nor_706() {
+        let transition = |shape: NoseShape, length_m: f64| {
+            Part::Transition(Transition {
+                shape,
+                clipped: false,
+                length_m,
+                fore_radius_m: 0.027,
+                aft_radius_m: 0.049,
+                wall: Wall::Filled {},
+                fore_shoulder: None,
+                aft_shoulder: None,
+                material: wood(),
+            })
+        };
+        let von_karman = nose(NoseShape::VON_KARMAN);
+        let meets = |shape: NoseShape, length_m: f64| {
+            let found = numbers(&[von_karman.clone(), transition(shape, length_m)], 2.0);
+            (found.contains(&67), found.contains(&706))
+        };
+        // Past Mach 1.2, where #706 warns too.
+        assert_eq!(meets(NoseShape::TANGENT_OGIVE, 0.2), (true, true));
+        assert_eq!(meets(NoseShape::Conical {}, 0.2), (true, false));
+        for shape in [NoseShape::TANGENT_OGIVE, NoseShape::Conical {}] {
+            assert_eq!(meets(shape, 0.0), (false, false), "{shape:?}");
+            assert_eq!(meets(shape, -0.0), (false, false), "{shape:?}");
+        }
+        // A broken length can't hide the warnings.
+        assert_eq!(meets(NoseShape::TANGENT_OGIVE, f64::NAN), (true, true));
+        // The drag model takes the step there: no shape, fineness 0.
+        let step = hpr_aero::nose_drag::PressureDragCurve::new(NoseShape::TANGENT_OGIVE, 0.0, 0.0)
+            .expect("a fineness of 0 is a step");
+        assert_eq!(step, hpr_aero::nose_drag::PressureDragCurve::step());
     }
 
     #[test]
@@ -9293,11 +9335,12 @@ mod tests {
 
     #[test]
     fn the_base_rule_warning_adds_its_high_side_just_past_mach_0_5_and_names_633_and_667() {
-        let low_side = "it reads 0.02 to 0.04 low from Mach 0.06 to 0.30, so ";
-        let high_side = "Past Mach 0.5 it reads high on a full-scale base, 0.024 at Mach 0.71 and \
-                         0.035 at 0.82, so ";
+        let low_side = "it reads 0.017 to 0.040 low against four tests of flat bases held without a \
+                        rear sting. A rear sting lowers the base drag measured. So ";
+        let high_side = "Past Mach 0.5 it reads high on a full-scale base: 0.024 at Mach 0.71, \
+                         0.035 at 0.82. So ";
         let powered = [
-            format!("put that 0.11 to 0.20 low (#633). So {HIGH}."),
+            format!("put that 0.11 to 0.20 low on a minimum-diameter rocket (#633). So {HIGH}."),
             format!(
                 "measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it \
                  may read high: {LOW}"
@@ -9350,9 +9393,9 @@ mod tests {
                          from 9.5% low to 17.1% high. The cause is not found. Where the drag \
                          reads high, ";
         let low_side = "From Mach 1.83 to 3.15 it read 16.5% to 21.3% low, so there ";
-        let rasaero = "On RocketPy's Calisto, HPR Sim's drag read 10.1% below RASAero II's at \
-                       Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2, a code's curve that \
-                       no measurement checks (#678)";
+        let rasaero = "On RocketPy's Calisto on its 2018 fins, HPR Sim's drag read 10.1% below \
+                       RASAero II's at Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2, a \
+                       code's curve that no measurement checks (#678)";
         let message = |mach: f64| message_at(KnownIssue::SupersonicWholeDrag, mach);
         // Just past Mach 1 and at the Basic Finner's edge, #678 gives the low side.
         for mach in [above(SUPERSONIC_DRAG_MACH), FINNED_DRAG_HIGH_TOP_MACH] {

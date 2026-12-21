@@ -880,7 +880,7 @@ title = "Evidence G14: base drag with the motor burning, measured"
 sort = "unknown"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "sign unsettled"
-evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites a powered free flight with base thrust below Mach 1.8, while #633's cold-jet data put the rule low."
+evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites two powered flights with a base thrust from Mach 0.8 to 1.8, while #633's cold-jet data put the rule low."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDragRule's message (#913's) names it on a flight whose motor burned, the same base (M10.2b14)"
 

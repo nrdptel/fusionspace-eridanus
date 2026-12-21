@@ -500,7 +500,7 @@
           "const": "stability"
         },
         {
-          "description": "The flight's path, through something other than the drag or the margin (a moment, the\ndamping, the wind): the apogee and the drift. Also the top Mach number, which every\nwarning with a Mach edge and the envelope's bands read (#1019).",
+          "description": "The flight's path, through something other than the drag or the margin, such as a\nmoment, the damping or the wind: the apogee and the drift. It also covers the top Mach\nnumber (#1019) and the rail-exit speed (#1201, #1494, #2073). Other warnings start at a\nMach number, and the envelope's bands end at one, so a top Mach number that reads low can\nhide them.",
           "type": "string",
           "const": "flight"
         }
