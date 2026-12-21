@@ -4004,8 +4004,9 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     figures, reads 10.1% high at Mach 1.077 and 16.5% to 21.3% low from Mach 1.832 to 3.147, cause
     not found
     ([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513); [The Basic Finner's drag](#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
-    Past Mach 1 HPR Sim reads under RASAero II's Calisto on its 2018 fins, by 10.1% at Mach 1.05 (just past Mach 1 by extension) and 5.1% to 14.9%
-    from Mach 1.2 to 2.0 ([#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678)), so up to Mach 1.077 the warning takes its low side.
+    Past Mach 1 HPR Sim reads under RASAero II's Calisto on its 2018 fins, by 10.1% at Mach 1.05 and 5.1% to 14.9%
+    from Mach 1.2 to 2.0 ([#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678)). Its rows read low from Mach 1.05, so the warning takes its low side
+    from Mach 1, by extension, up to Mach 1.077.
   - From Mach 0.8 to 1.2, on Hart's measured fin-stabilized body, HPR Sim's formulas worked by hand
     read the whole drag 19% to 38% high, peaking at Mach 1.08, not 1.04 to 1.05 ([#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635);
     [transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); what that does to a real flight's apogee
