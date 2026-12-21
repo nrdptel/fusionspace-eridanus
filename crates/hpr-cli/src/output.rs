@@ -1093,8 +1093,8 @@ pub struct SimFlag {
 pub struct SimIssue {
     /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,
     /// 1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
-    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 or
-    /// 2140 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,
+    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139,
+    /// 2140 or 2169 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,
     /// 213, 219, 1424
     /// or 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's

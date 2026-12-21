@@ -524,6 +524,10 @@ The margin's checks, case by case:
   supersonic method, and warns of its own issue past Mach 1.2. On the test rocket the code checks,
   that puts the center of pressure aft and reads the margin high
   ([#2127, a flare that isn't conical](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
+  Any other body shape the method has no rule for, such as a widening transition leading the body
+  in place of a nose cone, does the same and warns past Mach 1.2. On two such test rockets with
+  fins, that too puts the center of pressure aft and reads the margin high
+  ([#2169, a shape the method has no rule for](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,
   [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) and [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has

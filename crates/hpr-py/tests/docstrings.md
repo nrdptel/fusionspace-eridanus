@@ -170,7 +170,7 @@ list for a flight that meets none. Each is a dictionary of:
 The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913, 1513,
 1514, 1572 and 1984. Issues 179 and 354 are a separated part's drag. The descent's, 741, 756, 1038,
 1165 and 2133, are of kind drag too. The stability issues are 64, 87, 120, 121, 172, 325,
-326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 and 2140. The flight issues
+326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139, 2140 and 2169. The flight issues
 are 8, 106, 213, 219,
 1424 and 1432, on the flight's path, whose signs depend on the case, and 1019, on the top
 Mach number. Issues 666 and 673, a dropped part's flight and a pushed piece's path, are of

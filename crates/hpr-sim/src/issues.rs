@@ -133,6 +133,12 @@
 //! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on measured cone-cylinders, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
 //! | [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140) | the cone tables overstate a tip's normal-force slope near its sonic angle | a pointed tip within [`NEAR_SONIC_CONE_RAD`] of its sonic angle past its join ([`supersonic_body_issue_warnings`]) |
 //!
+//! One more was opened after that sort, and is HPR Sim's normal force's too:
+//! [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169), a body shape the
+//! supersonic method has no rule for, such as a widening transition leading the body, which puts
+//! the whole body on slender-body theory, the margin high with fins; it warns on that switch past
+//! [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]).
+//!
 //! Three messages name another issue on their own's condition: #1033's
 //! [#2138](https://github.com/nrdptel/fusionspace-eridanus/issues/2138), the roll model's spin
 //! and damping against a lattice; #1348's
@@ -814,6 +820,15 @@ pub enum KnownIssue {
     /// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`). That
     /// sizes the switch against the method, not against a tunnel.
     FlareFallback,
+    /// [#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): a body shape the
+    /// shock-expansion method has no rule for ([`hpr_aero::SupersonicFallback::Other`], such as a
+    /// widening transition leading the body or a sloped part behind the run's flare) takes the
+    /// whole body off the method too. Computed on two such shapes with fins, against the nearest
+    /// shape the method takes, from Mach 1.3 to 4, the center of pressure sits aft, by up to 1.20
+    /// calibers at 4°, so the margin reads high; without fins a leading transition's moves forward
+    /// (`hpr_aero`'s `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`).
+    /// That sizes the switch against the method, not against a tunnel.
+    OtherShapeFallback,
     /// [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172): the static margin read up to
     /// 0.1108 calibers higher than OpenRocket's on four private designs, cause unknown.
     MarginReadsHigh,
@@ -1241,6 +1256,7 @@ impl KnownIssue {
             Self::RadiusStepFallback => 87,
             Self::LongLipFallback => 120,
             Self::FlareFallback => 2127,
+            Self::OtherShapeFallback => 2169,
             Self::SteepTipFallback => 121,
             Self::MarginReadsHigh => 172,
             Self::TransonicCenterOfPressure => 1198,
@@ -1308,8 +1324,8 @@ impl KnownIssue {
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139 and
-    /// #2140, and the margin
+    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139,
+    /// #2140 and #2169, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213, #219, #1424 and
     /// #1432, whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
     /// for #1264, whose models are a streamer's drag and a motor's thrust, for #2073, a motor's
@@ -1328,6 +1344,7 @@ impl KnownIssue {
             | Self::ConeTableNearSonic
             | Self::MarchedCenterOfPressure
             | Self::FlareFallback
+            | Self::OtherShapeFallback
             | Self::LongLipFallback
             | Self::SteepTipFallback
             | Self::MarginReadsHigh
@@ -1399,7 +1416,7 @@ impl KnownIssue {
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139, #2140) or its
+    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290, #2127, #2139, #2140, #2169) or its
     /// center of gravity
     /// (#1777) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
@@ -1995,6 +2012,16 @@ impl IssueWarning {
                  flared test rocket from Mach 1.5 to 4. A flare drawn a hair off a cone put the \
                  center of pressure aft of a true cone's, by up to 0.91 calibers at 4°. So the \
                  margin may read high, the side that flatters"
+            ),
+            // The sizes: `hpr_aero`'s
+            // `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`.
+            KnownIssue::OtherShapeFallback => format!(
+                "a body shape the shock-expansion method has no rule for moves the whole body \
+                 off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such a shape is a widening \
+                 transition leading the body, or a part that slopes behind a flare. HPR Sim was \
+                 run on two such shapes with fins, against the nearest shape the method takes, \
+                 from Mach 1.3 to 4. The center of pressure moved aft, by up to 1.20 calibers at \
+                 4°. So the margin may read high, the side that flatters"
             ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
@@ -5200,8 +5227,9 @@ pub fn fin_carryover_issue_warnings(
 /// The stability issues a flight meets ([ADR-181][adr-181]): one whose top Mach number is
 /// `max_mach`, whose aerodynamics stopped the supersonic body run for `fallback`
 /// ([`hpr_aero::AeroModel::supersonic_fallback`]), and whose smallest static margin is
-/// `min_static_margin`. Issues #87, #120, #121 and #2127 when their switch stopped the run and the
-/// flight is past [`SUPERSONIC_SWITCH_MACH`], naming the component (the flare, for #2127); #172 whenever the flight has a
+/// `min_static_margin`. Issues #87, #120, #121, #2127 and #2169 (any other rule) when their switch
+/// stopped the run and the flight is past [`SUPERSONIC_SWITCH_MACH`], naming the component (the
+/// flare, for #2127; none for #121 and #2169); #172 whenever the flight has a
 /// smallest static margin, #1290 when it also reaches [`SUBSONIC_CP_MACH`], and #1198 when it
 /// passes [`TRANSONIC_CP_MACH`]. A flight with no top Mach number meets none.
 ///
@@ -5229,6 +5257,7 @@ pub fn stability_issue_warnings(
             Some(Fallback::Flare { component }) => {
                 Some((KnownIssue::FlareFallback, vec![component.clone()]))
             }
+            Some(Fallback::Other) => Some((KnownIssue::OtherShapeFallback, Vec::new())),
             _ => None,
         };
         if let Some((issue, parts)) = switch {
@@ -5689,6 +5718,7 @@ mod tests {
             (&lip, 120, vec!["lip".to_owned()]),
             (&Fallback::SteepTip, 121, Vec::new()),
             (&flare, 2127, vec!["flare".to_owned()]),
+            (&Fallback::Other, 2169, Vec::new()),
         ] {
             assert!(numbers(fallback, SUPERSONIC_SWITCH_MACH).is_empty());
             assert_eq!(
@@ -5697,7 +5727,6 @@ mod tests {
             );
             assert_eq!(numbers(fallback, f64::NAN), vec![(number, parts)]);
         }
-        assert!(numbers(&Fallback::Other, 3.0).is_empty());
         assert!(stability_issue_warnings(None, None, at(3.0)).is_empty());
         // #2127's message: the switch, its sizes and the side.
         let message = stability_issue_warnings(Some(&flare), None, at(3.0))[0].message();
@@ -5710,6 +5739,17 @@ mod tests {
             assert!(message.contains(words), "{words:?} not in {message}");
         }
         assert!(stability_issue_warnings(Some(&step), None, None).is_empty());
+        // #2169's message: the switch, its shapes, its size and the side.
+        let message = stability_issue_warnings(Some(&Fallback::Other), None, at(3.0))[0].message();
+        for words in [
+            "issue #2169: a body shape the shock-expansion method has no rule for",
+            "off the method past Mach 1.2",
+            "a widening transition leading the body, or a part that slopes behind a flare",
+            "moved aft, by up to 1.20 calibers at 4°",
+            "So the margin may read high, the side that flatters",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
     }
 
     /// Issue #1705: the long lip's warning states no one-sided direction. Its center of
@@ -9548,7 +9588,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 71] = [
+    const EVERY_ISSUE: [KnownIssue; 72] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9620,6 +9660,7 @@ mod tests {
         KnownIssue::MarchedCenterOfPressure,
         KnownIssue::ConeTableNearSonic,
         KnownIssue::FillTimeFromLineStretch,
+        KnownIssue::OtherShapeFallback,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9697,6 +9738,7 @@ mod tests {
             KnownIssue::MarchedCenterOfPressure => 68,
             KnownIssue::ConeTableNearSonic => 69,
             KnownIssue::FillTimeFromLineStretch => 70,
+            KnownIssue::OtherShapeFallback => 71,
         }
     }
 
