@@ -33,10 +33,10 @@ Release 0.2 came out on December 21, 2026. By
    and motor hardware, and the field kit.
 6. Everything else on the roadmap that's software comes after release 1.1.
 
-The order was cut on December 21, 2026 to bring 1.0 closer
+The order was cut on December 21, 2026 to bring release 1.0 closer
 ([the cut](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md)).
-Releases 0.3 and 0.4 became one release, 0.5 became 1.0's beta download, and nine milestones
-moved after 1.0.
+Release 0.3 took release 0.4's checklist, release 0.5 became the app's beta download, and nine
+milestones moved after release 1.0.
 
 The one goal that isn't only software, an avionics board built and flown, follows Neer's build
 and the launch calendar. So it comes in spring 2027 at the earliest.
@@ -69,14 +69,14 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 | 0.2 the flight analyzer | out on December 21, 2026 |
 | 0.3 accuracy, diagnosis and the competition kit | by the end of September 2027 |
 | 1.0 the app | by the end of February 2028 |
-| 1.1 the competition season | first after 1.0 |
+| 1.1 the competition season | first after release 1.0 |
 
 These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 21, 2026, and not promises. A release still comes out only
 when its checklist passes, and none is cut short to meet a date. Each estimate counts the
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
 It sizes each by the pieces finished milestones have taken and goes at the pace of the 29 days
 before the estimate. That time is then padded by judgment, one stretch between releases at a time. The stretch
-to release 0.3 is tripled, and the stretch to 1.0, which holds the app, the newest kind of work,
+to release 0.3 is tripled, and the stretch to release 1.0, which holds the app, the newest kind of work,
 quadrupled.
 
 The padding is there because work has run long so far. [The log importers](decisions-and-roadmap.md#m7-1)
@@ -94,8 +94,8 @@ The December 21 update follows the cut. Release 0.3 now holds the competition ki
 moves from the end of July 2027 to the end of September 2027. Release 1.0 moves from the end of
 July 2028 to the end of February 2028. The merges went faster again, 65 in the 29 days before
 December 21, but 17 of them were the digits check's small pieces. As on December 4, the months
-posted come from the slower pace without them, 48 merges; at the faster pace, 0.3 would come
-about July 3, 2027 and 1.0 about October 21, 2027
+posted come from the slower pace without them, 48 merges; at the faster pace, release 0.3 would
+come about July 3, 2027 and release 1.0 about October 21, 2027
 ([the estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
 
 The December 4 update found every date earlier and moved none of the months:
@@ -125,7 +125,7 @@ The December 4 update found every date earlier and moved none of the months:
 | File interop: OpenRocket, RockSim, RASAero, RocketPy | high | OpenRocket's files fly today. The others follow known formats and earlier work. |
 | Competition design and submission packs | high | Mostly well-defined calculations from cited models. Testing that each safety number errs the safe way adds work, not risk. |
 | Flight forensics: logs, fits, diagnosis | high; medium for diagnosis | Importers and fits are well defined. Diagnosis must name the right fault first for at least 80% of 200 simulated faulty flights; real anomalous flights depend on finding logs of them. |
-| The app: editor, 3D replay; the web app after 1.1 | medium | The code can be built steadily. Whether it is good to use is judged by the project's own acceptance pass on each milestone. |
+| The app: editor, 3D replay; the web app after release 1.1 | medium | The code can be built steadily. Whether it is good to use is judged by the project's own acceptance pass on each milestone. |
 | Phone apps and accounts | medium | They need an app-store account and a hosting provider, both Neer's choices. Neither is part of release 1.0. |
 | CAD files | high for meshes and drawings; medium-low for STEP | Few permissively licensed libraries read or write STEP's exact solids. STEP import may need a licensing decision. |
 | Motor design | high for solid motors; medium for hybrids and liquids | Hybrid and liquid design waits first on a decision about US export rules for rocket propulsion. |
