@@ -116,9 +116,9 @@ Makers that state an onboard formula use the standard atmosphere; Eggtimer [E1],
   is already replaced by ERA5's air in the scored logs. **Inference:** if two units err alike, independently and
   normally, one pair's median gap is 0.954 σ. One pair a flight, drawn at random from a three-unit flight, gives
   about 0.34% per unit: 0.26–0.41% by which pair, 0.33% pooling all 94 pairs, and about 0.25–0.65% (95%) over 4,000
-  redraws of the 60 flights, one random pair each (script and third-party readings in `refs/` only). The first
-  version's 0.39% read 17 three-unit ranges (median 1.59 σ) as pairs. The real-flight report counts 7 of 8 logs'
-  uncertainties under 0.34%: 4–7 by pair, 3–8 resampled, ends widened by rounding. The tail is heavier than normal.
+  redraws of the 60 flights, a random pair each (`mine/boot.py`, kept in `refs/` with its third-party readings). The
+  first version's 0.39% read 17 three-unit ranges (median 1.59 σ) as pairs. The real-flight report counts 7 of 8
+  logs' uncertainties under 0.34%: 4–7 by pair, 3–8 resampled, each end widened. The tail is heavier than normal.
 - **That scatter has either sign.** With no family offset that survives its sample, it widens the mean absolute
   error and leaves [apogee bias](apogee-bias.md)'s mean where it was (+8.73% on 53 flights).
 

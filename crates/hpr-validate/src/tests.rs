@@ -2463,9 +2463,8 @@ fn the_data_parts_sentences_count_round_down_and_name_the_edges() {
     assert!(!under.contains("can't settle"), "{under}");
     // The resampled range's ends widen too (#1995). Of a 900 m log, a's 2.2275 m is 0.2475%:
     // under 0.25% but not the widened 0.245%. b's 5.88 m is 0.6533%: under the widened 0.655%
-    // but not 0.65%. Widened, the range counts 0 to 2; at the ends as printed it would count 1,
-    // and the flights would seem to settle it. The pair range, widened to 0.255% and 0.415%,
-    // counts a alone at both ends.
+    // but not 0.65%. Widened, the range counts 0 to 2; at the ends as printed it would count 1.
+    // The pair range, widened to 0.255% and 0.415%, counts a alone at both ends.
     let resampled_edges = say(&[
         row("a", 100.0, Some(2.2275), 0.0),
         row("b", 100.0, Some(5.88), 0.0),
