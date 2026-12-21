@@ -44,7 +44,7 @@ It's three commands of the `hpr` command line. Each runs with no network, though
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks
-it. The first release holds only part of it, and the analyzer isn't ready to rely on yet.
+it. The analyzer isn't ready to rely on yet.
 [Start here](start-here.md) lists what works today and what doesn't yet.
 
 ## Who it is for
@@ -79,8 +79,8 @@ cd fusionspace-eridanus
 cargo build --release -p fusionspace-hpr-cli
 ```
 
-The program is then `target/release/hpr`. [Python](python.md#install-it) builds the Python package
-from the repository the same way.
+The program is then `target/release/hpr`. [Python](python.md#install-it) says how to build the
+Python package from the repository.
 
 ## Next
 

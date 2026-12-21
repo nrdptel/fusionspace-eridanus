@@ -892,7 +892,9 @@ mod tests {
             let Ok(text) = fs::read_to_string(root.join(path)) else {
                 continue;
             };
-            if text.to_lowercase().contains("being prepared") {
+            // Whitespace collapsed, so a phrase wrapped across lines is found too.
+            let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            if flat.to_lowercase().contains("being prepared") {
                 saying.push(path.to_owned());
                 assert!(
                     step.contains(&format!("`{path}`")),

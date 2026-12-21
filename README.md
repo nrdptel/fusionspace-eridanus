@@ -32,8 +32,8 @@ The documentation is at
 
 ## What works today
 
-This is what `main` does, which is to become release 0.2.0, and [the changelog](CHANGELOG.md) says
-what each release holds. Every model cites its source and has tests.
+This is what `main` does, which holds release 0.2.0 and any work since, and
+[the changelog](CHANGELOG.md) says what each release holds. Every model cites its source and has tests.
 [Start here](docs/start-here.md#what-works-today) lists each part with its page.
 
 - It flies a rocket in six degrees of freedom (6-DOF), three of position and three of rotation,

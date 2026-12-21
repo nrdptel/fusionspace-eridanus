@@ -40,7 +40,7 @@ lacks the warnings that the [flight margin](glossary.md#stability-margin) may re
 Mach 0.6 ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past
 Mach 0.8 ([issue #1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). So on a
 flight past Mach 0.6, nothing says the margin may read high for that speed, the side that flatters.
-It also lacks nine of the drag warnings, the one on the top Mach number, `hpr compare` and
+It also lacks drag warnings added since, the one on the top Mach number, `hpr compare` and
 `hpr fit`, and its catalog holds 32 motors, not 1,004.
 
 To use what `main` holds that the release lacks, build from a clone of the repository. [What you
