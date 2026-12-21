@@ -52,18 +52,12 @@ A wheel downloaded from [the releases page](https://github.com/nrdptel/fusionspa
 installs by its path, such as `pip install ./fusionspace_hpr-0.2.0-cp310-abi3-macosx_11_0_arm64.whl`.
 After `from fusionspace import hpr`, `hpr.__version__` gives the version installed.
 
-Release 0.2.0 is being prepared. Until it's out, `pip install fusionspace-hpr` installs 0.1.0, the
-latest release, and the line above fails. Release 0.1.0 has wheels for Linux on x86-64, Macs with
-Apple silicon and Windows on x86-64 only. This page describes the `main` branch, at 0.2.0, and
-release 0.1.0 lacks
-`MonteCarlo.spread`, `MonteCarlo.issue_warnings`, the `tip_off=` argument, `Motor.warnings`,
-`Flight.notes`, `FlightLog` and `log.fit`. Its `Environment` takes a longitude past ±180°, and its
-`from_file` raises no `UserWarning` and runs no design checks. Its `flight.issue_warnings` lacks issues
+This page describes the `main` branch, which may hold changes made since release 0.2.0
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
+If you have release 0.1.0, install 0.2.0: 0.1.0's `flight.issue_warnings` lacks issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
-[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). They warn that the flight
-margin may read high from Mach 0.6 and past Mach 0.8
-([the full list](getting-started.md#which-version-these-pages-describe)).
-To use them, build the package from the repository, as below.
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198), which warn that the flight
+margin may read high from Mach 0.6 and past Mach 0.8, and it has no `FlightLog` or `log.fit`.
 
 You can also build it from this repository. You need the Rust toolchain
 from [Getting started](getting-started.md) and [maturin](https://www.maturin.rs/), the tool that

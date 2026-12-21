@@ -18,9 +18,9 @@ and last made again on December 4, 2026.
 
 ## In short
 
-Releases come in this order. A release is out once Neer, the project's owner, publishes it. By
-[the padded estimates](#when-each-release-may-come), release 0.2 may come by the end of December
-2026 and release 1.0 by the end of July 2028.
+Releases come in this order. A release is out once Neer, the project's owner, publishes it.
+Release 0.2 came out on December 21, 2026. By
+[the padded estimates](#when-each-release-may-come), release 1.0 may come by the end of July 2028.
 
 1. Release 0.1, the simulator.
 2. Release 0.2, the flight analyzer.
@@ -61,7 +61,7 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 
 | release | estimate |
 |---|---|
-| 0.2 the flight analyzer | by the end of December 2026 |
+| 0.2 the flight analyzer | out on December 21, 2026 |
 | 0.3 accuracy and diagnosis | by the end of July 2027 |
 | 0.4 the competition kit | by the end of October 2027 |
 | 0.5 the app preview | by the end of January 2028 |

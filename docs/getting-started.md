@@ -29,49 +29,21 @@ Install a release, or gather what you need to build HPR Sim yourself.
 
 ### Which version these pages describe
 
-These pages describe the repository's `main` branch, at version 0.2.0, which is being prepared for
-release. Until release 0.2.0 comes out, the latest release is 0.1.0, and every install line on this
-site and in the README that names no version installs it. So a page may show a command, an option
-or a line of output that 0.1.0 doesn't have. The outputs in the guides are `main`'s, and CI checks
-them against `main`'s `hpr`.
+These pages describe the repository's `main` branch. Release 0.2.0 is the latest, and `main`
+holds it with any work done since. So a page may show a command, an option or a line of output
+that release 0.2.0 doesn't have yet. The outputs in the guides are `main`'s, and CI checks them
+against `main`'s `hpr`. [The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)
+says what each release holds.
 
-The guides use these, which 0.1.0's tagged source lacks:
+If you have release 0.1.0, install 0.2.0 ([Install a release](#install-a-release)). Release 0.1.0
+lacks the warnings that the [flight margin](glossary.md#stability-margin) may read high from
+Mach 0.6 ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past
+Mach 0.8 ([issue #1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). So on a
+flight past Mach 0.6, nothing says the margin may read high for that speed, the side that flatters.
+It also lacks nine of the drag warnings, the one on the top Mach number, `hpr compare` and
+`hpr fit`, and its catalog holds 32 motors, not 1,004.
 
-- The warnings that the [flight margin](glossary.md#stability-margin) may read high from Mach 0.6
-  ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
-  ([issue #1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). On 0.1.0,
-  `hpr sim` prints the margin without these two. So on a flight past Mach 0.6, nothing says the
-  margin may read high for that speed, the side that flatters.
-  [Stability for certification](stability-for-certification.md#accuracy-of-the-margin) says by how
-  much.
-- Six more drag warnings, and #18's naming two more issues: a fin's edges, a fin's junction with the
-  body, a square trailing edge past Mach 1, a rail button's screw head, a drawn step in radius, and
-  the base behind a boattail. On 0.1.0, `hpr sim` prints none of them, so nothing names these
-  errors. Some read the drag high, which makes the apogee, top speed and drift read low and the
-  flutter margin and largest dynamic pressure look better than they are; some read it low, which
-  makes the apogee read high.
-  [The list of drag warnings](VALIDATION.md#operating-envelope) gives each one's condition.
-- Three more drag warnings and one on the top Mach number, with seven more issues named in them
-  or in older ones: an ogive's pressure drag past Mach 1, the base below Mach 1 and while a motor
-  burns, the whole drag past Mach 1, and the peak of the drag near Mach 1. On 0.1.0, `hpr sim`
-  prints none of them. The drag errors lean both ways, as above. The top Mach number read low by
-  up to 0.3% against RocketPy's, so a flight just under a Mach number where a warning starts may
-  be past it
-  ([the top Mach warning](VALIDATION.md#the-top-mach-warning)).
-- The catalog of 1,004 motors, ThrustCurve.org's as of October 28, 2026. Release 0.1.0 bundles 32,
-  so of the six Loki 38 mm H motors in [Pick a motor](pick-a-motor.md) it has one, the H125-CT.
-  Its `hpr motors fetch` gets a motor it lacks from ThrustCurve.org by name.
-- `hpr compare`, `hpr fit` and `hpr motors update`
-  ([Comparing a flight](comparing-a-flight.md), [Fitting a flight](fitting-a-flight.md)). In
-  0.1.0, `hpr compare` says it isn't available yet.
-- The `apogee, 50% range` and `apogee, 90% range` lines that `hpr sim` prints under the apogee.
-- Reading a log other than a PerfectFlite `.pf2`, with a mapping or a layout
-  ([Reading a flight log](reading-a-flight-log.md), [Your own logger](your-own-logger.md)).
-- In Python, `MonteCarlo.spread`, `tip_off=`, `Motor.warnings`, `Flight.notes`, `FlightLog`, `log.fit`,
-  the longitude's range, and `from_file`'s design checks and `UserWarning`s
-  ([Python](python.md)).
-
-To use what these pages show, build from a clone of the repository. [What you
+To use what `main` holds that the release lacks, build from a clone of the repository. [What you
 need](#what-you-need) lists the tools. For the command line:
 
 ```bash
@@ -88,12 +60,8 @@ change from one commit to the next.
 ### Install a release
 
 Each part installs without a copy of the repository, on six systems: Linux on x86-64, Linux on
-64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Release
-0.2.0 is being prepared. Until it's out, each line below that names no version installs 0.1.0, the
-latest release, and each line that names 0.2.0 fails. Release 0.1.0 has files for Linux on x86-64,
-Macs with Apple silicon and Windows on x86-64 only. On the other three, build it from the
-repository, as the rest of this page does, until 0.2.0 is out. Release 0.1.0
-also lacks some of what these pages show, the margin warnings among it
+64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. A page
+may show something added on `main` since the release
 ([which version these pages describe](#which-version-these-pages-describe)).
 
 Release 0.2.0's files, by system:
@@ -114,15 +82,13 @@ Release 0.2.0's files, by system:
   `FusionSpace HPR` and the version. [The command line](cli.md) documents its commands.
   - **Homebrew**, on a Mac or on Linux: `brew install nrdptel/tap/fusionspace-hpr`. Naming the tap
     in full adds it, so there's no separate `brew tap` step. `brew upgrade` takes each new release.
-    Release 0.1.0's formula serves only Macs with Apple silicon and Linux on x86-64.
   - **Scoop**, on Windows:
     `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
     `scoop install fusionspace/fusionspace-hpr`. `scoop update fusionspace-hpr` takes each new
-    release. Release 0.1.0's manifest serves only Windows on x86-64.
+    release.
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
     installed: `cargo binstall fusionspace-hpr-cli@0.2.0` downloads the release's archive instead
-    of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does. That
-    happens for 0.1.0, whose crate on crates.io lacks the lines that point it at the archives.
+    of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does.
   - **By hand.** Download the archive for your system, named in the table above, from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
     put `hpr` in a folder on your path. On macOS or Linux, from the unpacked folder,

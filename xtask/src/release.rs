@@ -854,7 +854,8 @@ mod tests {
     /// ADR-449 decision 1, ADR-451: the publishing dispatch builds from a commit whose pages say
     /// the version is out. `docs/releasing.md`'s step names every tracked file that still says a
     /// version is *being prepared*, but the decision records, their two indexes and the flyers'
-    /// records, which keep what was true when they were written.
+    /// records, which keep what was true when they were written. Once start-here's *Status* row
+    /// reads RELEASED, no such file may say it.
     #[test]
     fn the_release_step_names_every_file_that_says_being_prepared() {
         let root = root();
@@ -899,7 +900,27 @@ mod tests {
                 );
             }
         }
-        assert!(!saying.is_empty(), "the test found no file to hold");
+        // The step's two states: before it, start-here's *Status* row reads IN PREPARATION and
+        // some page still says so (the test has a file to hold); after it, the row reads RELEASED
+        // and no page outside the kept ones says a version is being prepared.
+        let start_here = fs::read_to_string(root.join("docs/start-here.md")).unwrap();
+        let status = start_here
+            .lines()
+            .find_map(|line| line.strip_prefix("| Status | "))
+            .expect("start-here.md has a Status row");
+        if status.starts_with("RELEASED") {
+            assert!(
+                saying.is_empty(),
+                "the Status row reads RELEASED, but these still say a version is being \
+                 prepared: {saying:?}"
+            );
+        } else {
+            assert!(
+                status.starts_with("IN PREPARATION"),
+                "the Status row is neither RELEASED nor IN PREPARATION: {status}"
+            );
+            assert!(!saying.is_empty(), "the test found no file to hold");
+        }
         assert!(step.contains("`IN PREPARATION` to `RELEASED`"));
     }
 

@@ -3,7 +3,7 @@
 See what a FusionSpace HPR release holds, which license files come with it, how each is checked, and
 how to check one yourself.
 
-**Release 0.1.0 came out on October 8, 2026. One workflow builds each release, every file of it from
+**Release 0.2.0 came out on December 21, 2026, and 0.1.0 on October 8, 2026. One workflow builds each release, every file of it from
 one commit. It tests each file as you would get it, and publishes nothing until Neer Patel, who
 owns the project, approves.** The building and checking run when the workflow is started by hand.
 They also run on every pull request that changes the workflow or its scripts (`scripts/release/`).

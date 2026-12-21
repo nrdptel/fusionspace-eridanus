@@ -24,10 +24,10 @@ included.
 
 [![vs RocketPy, same inputs: the gated metrics that pass](docs/images/census-badge.svg)](docs/accuracy.md#the-census) [![real flights: the mean apogee error against its target](docs/images/real-flights-badge.svg)](docs/accuracy.md#real-flights)
 
-**Status:** version 0.2.0 is being prepared, and HPR Sim isn't ready to rely on yet. I estimate
-0.2.0 by the end of December 2026, with room for work running long
+**Status:** version 0.2.0 is the latest release, and HPR Sim isn't ready to rely on yet. The plan
+estimates when each next release may come, with room for work running long
 ([each release's estimate](https://hpr.fusionspace.co/plan.html#when-each-release-may-come)).
-Until it's out, the latest release is 0.1.0, out since October 8, 2026. The documentation is at
+The documentation is at
 <https://hpr.fusionspace.co/>: a searchable guide, with the API reference (rustdoc) beside it.
 
 ## What works today
@@ -99,11 +99,8 @@ European Commission nor ECMWF is responsible for any use made of it.
 ## Install and first flight
 
 Release 0.2.0 has files for six systems: Linux on x86-64, Linux on 64-bit ARM, Macs with Apple
-silicon, Intel Macs, Windows on x86-64 and Windows on ARM. It's being prepared: until it's out,
-each line below that names no version installs 0.1.0, and each line that names 0.2.0 fails.
-Release 0.1.0 has no files for Linux on 64-bit ARM, Intel Macs or Windows on ARM, so there, build
-it from the repository, below. Each way gives you the `hpr` command, the Python package or the
-library:
+silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Each way gives you the `hpr` command, the Python package
+or the library:
 
 - **The command line with Homebrew,** on a Mac or on Linux:
   `brew install nrdptel/tap/fusionspace-hpr`.
@@ -123,13 +120,13 @@ library:
 system's files, and [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says
 what each release does, how far to trust it, and its known gaps.
 
-This README and the site describe the `main` branch, which is at 0.2.0. On 0.1.0, `hpr sim`
-doesn't warn that the flight margin may read high from Mach 0.6 and past Mach 0.8
+This README and the site describe the `main` branch, which may hold work done since release
+0.2.0; the build below has it all
+([which version these pages describe](https://hpr.fusionspace.co/getting-started.html#which-version-these-pages-describe)).
+If you have release 0.1.0, install 0.2.0: 0.1.0's `hpr sim` doesn't warn that the flight margin
+may read high from Mach 0.6 and past Mach 0.8
 ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
-[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). Release 0.1.0's catalog
-holds 32 motors, not 1,004, and it has no `hpr compare` or `hpr fit`.
-[Which version these pages describe](https://hpr.fusionspace.co/getting-started.html#which-version-these-pages-describe)
-lists the rest. The build below has them all.
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
 
 To build it yourself instead, clone this repository. You need [Git](https://git-scm.com) and
 [rustup](https://rustup.rs), Rust's installer. The first build fetches the pinned Rust version and
