@@ -106,9 +106,14 @@ const FOOTER: &str = "<footer class=\"fs-titleblock\" aria-label=\"Title block\"
 /// How the one-line footer opens, and its name, as [`draw`] writes them on every other page.
 const FOOT: &str = "<footer class=\"fs-foot\">";
 /// The notice strip's script (ADR-275), which mdBook adds at each page's end from `book.toml`'s
-/// `additional-js`: the frame moves it to right after the menu bar, so it writes the strip
-/// before the page first paints and nothing under it moves.
+/// `additional-js`. The frame takes that tag away and writes the script itself into the page
+/// right after the menu bar ([`notice_inline`]): it writes the strip before the page first
+/// paints, so nothing under it moves, and with nothing to fetch it holds up nothing (ADR-453).
 const NOTICE_JS: &str = "theme/awareness.js";
+/// [`NOTICE_JS`] as committed, which the frame writes into each page.
+const NOTICE_SOURCE: &str = include_str!("../../../theme/awareness.js");
+/// How the script the frame writes into a page opens, before its folder's way to the site's root.
+const NOTICE_OPEN: &str = "<script data-notice data-root=\"";
 /// Where the page's content starts, under the menu bar, as mdBook 0.5 writes it.
 const CONTENT: &str = "<div id=\"mdbook-content\"";
 const FOOT_NAME: &str = "FusionSpace HPR";
@@ -546,6 +551,20 @@ fn notice_tag(name: &str) -> String {
     format!("<script src=\"{}{NOTICE_JS}\"></script>", to_root(name))
 }
 
+/// [`NOTICE_SOURCE`] written into page `name`: without its comment lines, and with the way from
+/// the page's folder to the site's root, which the script reads to link the site's own pages.
+fn notice_inline(name: &str) -> String {
+    let code: Vec<&str> = NOTICE_SOURCE
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect();
+    format!(
+        "{NOTICE_OPEN}{}\">\n{}\n</script>",
+        to_root(name),
+        code.join("\n")
+    )
+}
+
 /// Page `name`'s HTML with its frame drawn, from the landing page's title block `entries`, the
 /// drawn `lockup` and `mark` and the site's status `chip`; or what the rewrite expected and
 /// didn't find.
@@ -586,7 +605,7 @@ fn rewrite(
         None => problems.push(format!("no menu bar title (`{}`)", TITLE.0)),
     }
 
-    // The notice strip's script, right after the menu bar.
+    // The notice strip's script, written into the page right after the menu bar.
     let tag = notice_tag(name);
     match (out.matches(&tag).count(), out.find("</header>")) {
         (1, Some(_)) => {
@@ -594,7 +613,10 @@ fn rewrite(
                 .replacen(&format!("{tag}\n"), "", 1)
                 .replacen(&tag, "", 1);
             if let Some(end) = out.find("</header>") {
-                out.insert_str(end + "</header>".len(), &format!("\n{tag}"));
+                out.insert_str(
+                    end + "</header>".len(),
+                    &format!("\n{}", notice_inline(name)),
+                );
             }
         }
         (found, _) => problems.push(format!(
@@ -710,15 +732,19 @@ fn page_problems(name: &str, html: &str, (lockup, mark): (&str, &str), chip: &st
     }
     // The notice strip's script once, after the menu bar and before the page's content, where
     // the strip it writes goes; the theme switch's own script may come between.
-    let tag = notice_tag(name);
-    let placed = match (html.find("</header>"), html.find(&tag), html.find(CONTENT)) {
+    let inline = notice_inline(name);
+    let placed = match (
+        html.find("</header>"),
+        html.find(&inline),
+        html.find(CONTENT),
+    ) {
         (Some(header), Some(at), Some(content)) => header < at && at < content,
         _ => false,
     };
-    if html.matches(&tag).count() != 1 || !placed {
+    if html.matches(NOTICE_OPEN).count() != 1 || !placed || html.contains(&notice_tag(name)) {
         problems.push(format!(
-            "the notice strip's script (`{tag}`) isn't there once, between the menu bar and \
-             the page's content"
+            "the notice strip's script (`{NOTICE_JS}`, as committed) isn't written into the page \
+             once, between the menu bar and the page's content, nor loaded from the file"
         ));
     }
     for (mark, what) in SIDEBAR_PARTS {
@@ -1001,24 +1027,35 @@ mod tests {
         );
         assert!(html.contains(&format!("{HEADER}\n")), "{html}");
         assert!(html.contains("</div>\n</header>\n"), "{html}");
-        // The notice strip's script, moved from the page's end to right after the menu bar, once.
+        // The notice strip's script, written into the page right after the menu bar in place of
+        // mdBook's tag at its end, once, with the way to the site's root and no comment lines.
         let tag = "<script src=\"../theme/awareness.js\"></script>";
-        assert!(html.contains(&format!("</header>\n{tag}\n")), "{html}");
-        assert_eq!(html.matches(tag).count(), 1, "{html}");
-        let moved = html.replacen(&format!("</header>\n{tag}"), "</header>", 1);
+        let inline = notice_inline(name);
+        assert!(!html.contains(tag), "{html}");
+        assert!(html.contains(&format!("</header>\n{inline}\n")), "{html}");
+        assert_eq!(html.matches(NOTICE_OPEN).count(), 1, "{html}");
+        assert!(inline.starts_with("<script data-notice data-root=\"../\">\n(function () {"));
+        assert!(inline.contains("var STALE_AFTER = '") && !inline.contains("\n  //"));
+        assert!(!inline[1..].contains("<script") && inline.matches("</script").count() == 1);
+        assert!(notice_inline("a.html").starts_with("<script data-notice data-root=\"\">"));
+        let moved = html.replacen(&format!("</header>\n{inline}"), "</header>", 1);
         assert!(
             problems(name, &moved)
                 .iter()
                 .any(|why| why.contains("notice strip's script")),
             "a page without it fails"
         );
-        let late = moved.replacen("</body>", &format!("{tag}\n</body>"), 1);
-        assert!(
-            problems(name, &late)
-                .iter()
-                .any(|why| why.contains("notice strip's script")),
-            "a page that loads it at its end fails"
-        );
+        for late in [
+            moved.replacen("</body>", &format!("{inline}\n</body>"), 1),
+            html.replacen("</body>", &format!("{tag}\n</body>"), 1),
+        ] {
+            assert!(
+                problems(name, &late)
+                    .iter()
+                    .any(|why| why.contains("notice strip's script")),
+                "a page that has it at its end, or loads the file too, fails"
+            );
+        }
         assert!(
             html.contains("<a class=\"menu-title fs-logo\" href=\"../index.html\""),
             "{html}"

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // The notice strip under the menu bar and the notice line at the footer's end (ADR-275; the
-// product system's web.md, Page anatomy). Each page loads this script right after its menu bar,
-// so the strip is written before the page first paints and nothing moves. It picks by today's
+// product system's web.md, Page anatomy). Each page carries this script right after its menu bar
+// (the docs site's build writes it into the page; fusionspace.co loads it with a tag there), so
+// the strip is written before the page first paints and nothing moves. It picks by today's
 // date in the reader's own browser, from the rows below: nothing looks up where the reader is,
 // and nothing is sent anywhere. With scripts off, neither shows.
 //
