@@ -22,7 +22,7 @@ Open work only; done work is [archived](roadmap-done.md) unchanged by `cargo xta
 
 ## Queue
 
-The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377): lines
+The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377, ADR-452): lines
 `N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
 
 1. M0.13 Awareness and care on the sites
@@ -42,46 +42,49 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
 15. M7.3 A flight against its simulation
 16. M2.3c3 OpenRocket's newest release
 17. M2.6 An open benchmark
-18. M7.4 Fault diagnosis
-19. M10.3 Release 0.3: accuracy and diagnosis
-20. M2.11 Fin flutter held to measurement
-21. M2.3c7 Faster than sound: published flights
-22. M6.3 Challenge specs and presets
-23. M6.4 Airbrakes
-24. M6.2e Robust mode
-25. M6.6 Submission packs
-26. M6.7 Ejection charges
-27. M3.5 RASAero `.CDX1` import/export
-28. M3.6 RocketPy interop
-29. M2.9 The other tools' cells
-30. M6.8 Field kit: checklists, the settings check and the ground-test log
-31. M0.7b Rocketry explained: recovery, wind and motors
-32. M10.4 Release 0.4: the competition kit
-33. M4.4 C ABI and WASM
-34. M9.0 UI architecture ADR plus a spike
-35. M9.2 3D flight replay with a ghost
-36. M10.5 Release 0.5: the app preview
-37. M0.7c Rocketry explained: live figures
-38. M5.6a A catalog of hpr's own: format, search and a parts list
-39. M8.2 Edit model for UIs
-40. M9.1 Desktop app shell
-41. M5.6b Parachutes and recovery hardware
-42. M8.1 Design assistant
-43. M5.6c Motor hardware and rail buttons
-44. M5.6d More makers and electronics
-45. M3.4 RockSim `.rkt` import/export
+18. M7.4a Fault diagnosis: the common faults
+19. M2.11 Fin flutter held to measurement
+20. M2.3c7 Faster than sound: published flights
+21. M6.3 Challenge specs and presets
+22. M6.6 Submission packs
+23. M6.7 Ejection charges
+24. M3.5 RASAero `.CDX1` import/export
+25. M3.6 RocketPy interop
+26. M0.7b Rocketry explained: recovery, wind and motors
+27. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
+28. M10.4 Release 0.4, folded into release 0.3
+29. M4.4 C ABI and WASM
+30. M9.0 UI architecture ADR plus a spike
+31. M5.6a A catalog of hpr's own: format, search and a parts list
+32. M8.2 Edit model for UIs
+33. M9.1 Desktop app shell
+34. M9.2a 3D replay: the ghost, a time scrubber and one camera
+35. M0.7c Rocketry explained: live figures
+36. M10.5 The app's beta download
+37. M10.6 Release 1.0: the app
+38. M6.4 Airbrakes
+39. M5.6b Parachutes and recovery hardware
+40. M8.1 Design assistant
+41. M5.6c Motor hardware and rail buttons
+42. M6.8 Field kit: checklists, the settings check and the ground-test log
+43. M10.7 Release 1.1: the competition season
+44. M9.2b 3D replay: terrain, the wind and more cameras
+45. M7.4b Fault diagnosis: the rarer faults
 46. M9.3 Web PWA
-47. M10.6 Release 1.0: the app
-48. M0.7d Rocketry explained: the rest of the hobby
-49. M11.1 A motor of your own
-50. M11.2 Experimental solids
-51. M12.1 Parachute gores
-52. M12.2 Opening loads
-53. M9.4 Mobile
-54. M9.6 The four web tools, rebuilt
-55. M6.5 Roll control: tail-fin tabs and canards
-56. M13.3 Flight computer logic
-57. M13.1 Ground station
+47. M3.4 RockSim `.rkt` import/export
+48. M5.6d More makers and electronics
+49. M2.9 The other tools' cells
+50. M6.2e Robust mode
+51. M0.7d Rocketry explained: the rest of the hobby
+52. M11.1 A motor of your own
+53. M11.2 Experimental solids
+54. M12.1 Parachute gores
+55. M12.2 Opening loads
+56. M9.4 Mobile
+57. M9.6 The four web tools, rebuilt
+58. M6.5 Roll control: tail-fin tabs and canards
+59. M13.3 Flight computer logic
+60. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -92,9 +95,9 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   output by a command CI reruns; uncertainty as a band, its flattering side marked. No verdicts;
   copyrighted and share-alike sources only cited; exam questions never answered.
   - [ ] **M0.7b Recovery, wind and motors** (recovery as one timeline, weathercocking and rail
-    exit, thrust curves and delays), after M6.8. *Done when:* as M0.7a; charges only as M6.7's
+    exit, thrust curves and delays). *Done when:* as M0.7a; charges only as M6.7's
     ranges, "ground test first" ahead of them.
-  - [ ] **M0.7c Live figures,** after release 0.5, on the app's plotting code. *Done when:* inputs
+  - [ ] **M0.7c Live figures,** after M9.1, on the app's plotting code. *Done when:* inputs
     in the text redraw each figure through `hpr-wasm`, offline, with the CLI's numbers (a test
     each); outside a model's range it grays out with the reason; scripts off keeps the static
     figure; M0.7a's two clipping checks run on the drawn figures at each input's least, default
@@ -299,7 +302,7 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   Every value carries its source, the date read and whether it was stated, measured or derived.
   Facts only: no vendor text or photos; vendors' published dimensions and masses are used with
   credit and no vendor is asked (ADR-305).
-  - [ ] **M5.6a Format, search and a parts list,** after release 0.5. *Done when:* the reader
+  - [ ] **M5.6a Format, search and a parts list,** after M9.0. *Done when:* the reader
     refuses a value with no source or date (a test each); `hpr parts search` and `show` (and
     Python) find parts in both catalogs by maker, by number and by a description's words (a test
     each); a design's parts list names each catalog part by maker, number and quantity, with a
@@ -511,18 +514,20 @@ log corpus came from Debrief.
       narrowed, widened and shifted probes still fail; an ADR amends ADR-368; the pages that state
       the caveat follow the regenerated report. If the rule splits the shares into classes, each
       class passes too.
-- [ ] **M7.4 Fault diagnosis.**
+- [ ] **M7.4 Fault diagnosis.** In two (ADR-452): the common faults for release 0.3, the rarer after 1.0.
   - A hypothesis library with simulate-able fault models: motor under/over-performance, CATO or
     early burnout, high drag or damage, weathercocking, marginal stability/coning,
     early/late/no drogue, main failure, separation → ballistic, baro-port or ejection pressure
     artifacts, Mach baro error, fin flutter or fin loss, delay mismatch, airstart failure.
   - Rank the hypotheses by evidence; explain in plain language; suggest the data that would
     disambiguate.
-
-  *Done when:*
-  - A seeded synthetic benchmark with at least 200 faulty flights reaches top-1 accuracy ≥80%
-    and top-3 ≥95%, reported.
-  - At least 2 real anomalous flights are analyzed (if the data exists; otherwise note it).
+  - [ ] **M7.4a The common faults:** the library above but fin flutter or fin loss and an airstart
+    failure. *Done when:* a seeded synthetic benchmark with at least 200 flights with these faults
+    reaches top-1 accuracy ≥80% and top-3 ≥95%, reported; at least 2 real anomalous flights are
+    analyzed (if the data exists; otherwise note it).
+  - [ ] **M7.4b The rarer faults:** fin flutter or fin loss and an airstart failure join the
+    library. *Done when:* the same benchmark over the whole library, at least 200 faulty flights,
+    reaches top-1 accuracy ≥80% and top-3 ≥95%, reported; M7.4a's real flights are analyzed again.
 ## Phase 6: Design experience (library level)
 
 - [ ] **M8.1 Design assistant.**
@@ -553,7 +558,7 @@ log corpus came from Debrief.
     cited datasheet; a fin printed upright, so that bending pulls its layers apart, warns; a
     printed fin's flutter speed takes a measured or cited shear modulus, says it is unvalidated,
     and has a test and a mutation probe pinning that it errs low.
-## Phase 7: UI, 3D, web, mobile (after release 0.4, ADR-162)
+## Phase 7: UI, 3D, web, mobile (after release 0.3, ADR-162, ADR-452)
 
 - [ ] **M9.0 UI architecture ADR plus a spike.** Compare the leading option (web UI plus WASM core,
   PWA, Tauri v2 for desktop and mobile) against all-Rust. Build a throwaway 3D trajectory spike in
@@ -568,8 +573,9 @@ log corpus came from Debrief.
   plots, file import/export. Inspired by the workflows of OpenRocket, RASAero and RockSim, but
   modern; a part picker over the catalog and a parts list to buy from (ADR-197). Its clicks and
   typed entries to a first answer fill the scoreboard's steps rows (ADR-241).
-- [ ] **M9.2 3D flight replay with a ghost.** Real vs simulated flight on terrain, wind
-  visualization, time scrubber, chase/ground/onboard cameras.
+- [ ] **M9.2 3D flight replay with a ghost.** Real vs simulated flight. In two (ADR-452):
+  - [ ] **M9.2a The ghost, a time scrubber and one camera,** for 1.0.
+  - [ ] **M9.2b Terrain, wind visualization and chase, ground and onboard cameras,** after 1.0.
 - [ ] **M9.3 Web PWA.** Fully client-side, offline, installable; the same UI.
 - [ ] **M9.4 Mobile.** Offline PWA first, then Tauri mobile iOS/Android; a touch-first "pad day"
   mode: the day's forecast, the best launch hour, drift on the field and a flight card (ADR-163).
@@ -577,9 +583,9 @@ log corpus came from Debrief.
   device's safe area, from each platform's published insets and corner radii, with a test that
   moves a label into a corner and fails; a later watch milestone takes the same check.
 
-(The M9.1–M9.4 *done when* criteria are written in M9.0; M9.2's include release 0.5's shell
-that opens a design or a log, flies and plots it, ADR-163; each includes the product system's
-checklists for its platform, ADR-164.)
+(The M9.1–M9.4 *done when* criteria are written in M9.0; M9.1's include the shell that opens a
+design or a log, flies and plots it, built once for the beta and 1.0 (ADR-163, ADR-452); each
+includes the product system's checklists for its platform, ADR-164.)
 - [ ] **M9.5 Accounts and cloud saves** (VISION V20).
   - Optional accounts that save designs and flights and sync them across devices. Everything still
     works signed out and offline; accounts only add sync and sharing.
@@ -632,31 +638,37 @@ Each release is met when ADR-162 §2's checklist holds at a commit on `main` and
 are written in [`docs/releasing.md`](releasing.md); publishing and tags stay Neer's. From 0.2
 on, the checklist also needs the release's product guide, written by the release milestone in
 M0.8a's form and passed by a cold read (ADR-196, ADR-282): 0.2 the analyzer's; 0.3 updates the
-simulator's and the analyzer's; 0.4 the competition and field kits'; 0.5 and 1.0 the app's. Each
+simulator's and the analyzer's and adds the competition kit's; the beta and 1.0 the app's; 1.1 the field kit's. Each
 guide has a *Compared with* section: named tools, measured comparisons from a report, the gaps,
 and at least one capability none of them has, checked against its docs with the date (ADR-209). No release
 waits on outside users: each from 0.2 on has an emulated flyers' pass instead, three flyers with
 three personas and two or three planted defects, void if it catches none (ADR-377 §3).
 
-- [ ] **M10.3 Release 0.3: accuracy and diagnosis.** *Done when:* the checklist holds after M2.3c2,
-  M7.3, M7.4, M7.5; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended by ADR-143's stop
-  rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error
-  is below 24.12's and that of any OpenRocket release out before M2.7 is met (M2.3c3, ADR-212; a
-  paired bootstrap interval reported, resampled by flight and by design, ADR-279), its absolute bias
-  within 3%, and its 50% and 90% ranges each hold the logs within their bounds; only if M1.14 ended
-  by the stop rule short of these may an ADR record the miss instead (ADR-209 §7).
-- [ ] **M10.4 Release 0.4: the competition kit.** *Done when:* the checklist holds after M6.3,
-  M6.4, M6.2e, M6.6, M6.7, M6.8, M3.5 and M3.6.
-- [ ] **M10.5 Release 0.5: the app preview.** *Done when:* the checklist holds after M4.4, M9.0
-  and M9.2; the app opens a design or a log, flies, plots and replays it in 3D with the ghost, on
-  the desktop and the web; its acceptance pass and recording are in its PR (ADR-282); and at least
-  twelve emulated flyers (six personas, each played by two reviewers, going on while either of the
-  last two meets a new problem) have done its tasks with eight to ten defects planted; a report
-  gives each task's successes, the median and range of its times, the problems by how many met
-  them, and the defects caught with a 95% Clopper–Pearson interval (ADR-377 §4).
+- [ ] **M10.3 Release 0.3: accuracy, diagnosis and the competition kit** (ADR-452: release 0.4's
+  checklist joins it). *Done when:* the checklist holds after M2.3c2, M7.3, M7.4a, M7.5, M6.3, M6.6,
+  M6.7, M3.5 and M3.6; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended
+  by ADR-143's stop rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's
+  mean absolute error is below 24.12's and that of any OpenRocket release out before M2.7 is met
+  (M2.3c3, ADR-212; a paired bootstrap interval reported, resampled by flight and by design,
+  ADR-279), its absolute bias within 3%, and its 50% and 90% ranges each hold the logs within their
+  bounds; only if M1.14 ended by the stop rule short of these may an ADR record the miss instead
+  (ADR-209 §7).
+- [ ] **M10.4 Release 0.4, folded into release 0.3** (ADR-452). Its checklist joined M10.3's; its
+  M6.4, M6.2e and M6.8 moved after 1.0 (M10.7 and later). *Done when:* M10.3 is met.
+- [ ] **M10.5 The app's beta download** (release 0.5, folded into 1.0 by ADR-452). *Done when:* the
+  checklist holds for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and M9.2a; it opens a design or a
+  log, flies, plots and replays it in 3D with the ghost, on the desktop; its files wait as a draft
+  pre-release marked an unofficial beta, about two months before 1.0's estimate (publishing stays
+  Neer's); its acceptance pass and recording are in its PR (ADR-282); and at least twelve emulated
+  flyers (six personas, each played by two reviewers, going on while either of the last two meets a
+  new problem) have done its tasks with eight to ten defects planted; a report gives each task's
+  successes, the median and range of its times, the problems by how many met them, and the defects
+  caught with a 95% Clopper–Pearson interval (ADR-377 §4).
 - [ ] **M10.6 Release 1.0: the app.** *Done when:* the checklist holds after M10.5, M5.6a, M8.2,
-  M9.1, M5.6b, M8.1, M5.6c, M5.6d, M3.4 and M9.3, and its acceptance pass and recording are in its
-  PR (ADR-282).
+  M9.1 and M9.2a; one batched pass has fixed, or closed with its reason, every open `P-low`
+  wording issue (ADR-452); and its acceptance pass and recording are in its PR (ADR-282).
+- [ ] **M10.7 Release 1.1: the competition season** (ADR-452). *Done when:* the checklist holds
+  after M6.4, M8.1, M5.6b, M5.6c and M6.8.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 Neer's, 2026-10-04. Research: [propulsion](research/suite-propulsion.md),

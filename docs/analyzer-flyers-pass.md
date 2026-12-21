@@ -187,7 +187,7 @@ release's checklist.
 - The guide as it will read once 0.2.0 is out: the flyers read it with its "being prepared"
   sentences.
 - A real flier's own log. Every log was one of the guide's invented ones.
-- How often the method catches a defect. Two of three caught is one pass; release 0.5's study
+- How often the method catches a defect. Two of three caught is one pass; the app's beta study
   pools the passes into a rate with its interval
   ([the decision that sets it](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 - The fixes above. They were written after the pass, and no flyer has tried them.

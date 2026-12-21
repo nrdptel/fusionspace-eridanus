@@ -190,14 +190,14 @@ Decisions Neer confirmed at kickoff:
 | V7 | Online weather, site/elevation, parts, and live motor stock from motor.fusionspace.co, all optional | M5.x |
 | V8 | Works fully offline on macOS, Windows and Linux | every milestone |
 | V9 | Competition challenges: constraint specs, optimizer, live stock and prices | M6.x |
-| V10 | Import flight data, compare it with the simulation, and infer what went wrong | M7.3 (release 0.2; its Bayesian fit 0.3), M7.4 (0.3) |
+| V10 | Import flight data, compare it with the simulation, and infer what went wrong | M7.3 (release 0.2; its Bayesian fit 0.3), M7.4a (0.3), M7.4b (after 1.0, ADR-452) |
 | V21 | A universal flight log analyzer that a user can use on its own: read any logger's file and get the flight's readings, with no design file and no simulation (ADR-046) | M7.1, M7.2 (release 0.2, ADR-163) |
-| V11 | Later: a modern UI inspired by OpenRocket, RASAero and RockSim, with 3D whole-flight simulation and the sim shown as a "ghost" beside the real flight | M9.2 (release 0.5's app preview, ADR-163), M9.1 (1.0) |
+| V11 | Later: a modern UI inspired by OpenRocket, RASAero and RockSim, with 3D whole-flight simulation and the sim shown as a "ghost" beside the real flight | M9.1 and M9.2a (1.0, its beta download first, ADR-452), M9.2b (after 1.0) |
 | V12 | Later: a client-side web version (installable PWA), then mobile (offline PWA and/or iOS/Android apps) | M9.x |
 | V13 | COTS solid motors only, until release 1.0 ([ADR-162, the suite and its releases](decisions/0162-the-suite-and-its-releases.md)) | scope rule |
 | V14 | Open source, in the style of the other FusionSpace projects | M0.1 for the engine; the motor stock API is CC BY 4.0 ([ADR-315's amendment of 2026-11-03](decisions/0315-the-2026-11-01-licensing-layers.md)); services still to come set their own terms, and M9.0 sets the app's license, possibly source-available ([ADR-315](decisions/0315-the-2026-11-01-licensing-layers.md)) |
 | V15 | Documentation that is easy to reach and easy to read: one searchable site linked from the README, plain language first, every term defined, every claim traceable to its source, test and validation, so a person can check the work without reading the code | M0.4, then every milestone |
-| V16 | Airbrakes, then canards: active drag and roll control, as competitions fly them | M6.4, M6.5 |
+| V16 | Airbrakes, then canards: active drag and roll control, as competitions fly them | M6.4 (release 1.1, ADR-452), M6.5 |
 | V17 | Ejected nose cones, body sections and payloads, each landed under its own recovery | M1.11 |
 | V18 | Payload mass that moves or is released during flight | M1.12 |
 | V19 | Multistage, transitions, clusters and side pods | M1.4 (transitions, done), M1.9, M1.13 |
@@ -205,17 +205,17 @@ Decisions Neer confirmed at kickoff:
 | V22 | Fidelity first, within reason: accuracy inside the operating envelope (ADR-143) is worth extra time | M1.14 |
 | V23 | Fly a `.ork` as saved, with its recovery, and motors fetched on demand | M4.5 |
 | V24 | Pad and range tools: flight cards, delay and waiver odds, best launch hour, landing spread against the field (`docs/research/ideas-pad-and-recovery.md`) | M9.4's pad day, after 1.0 (ADR-163) |
-| V25 | Recovery hardware: chute sizing, shock cord and shear pins, custom ejection charge sizing, always "ground test first" (`docs/research/ideas-pad-and-recovery.md`) | M6.7 (release 0.4), M12.1, M12.2 |
+| V25 | Recovery hardware: chute sizing, shock cord and shear pins, custom ejection charge sizing, always "ground test first" (`docs/research/ideas-pad-and-recovery.md`) | M6.7 (release 0.3, ADR-452), M12.1, M12.2 |
 | V26 | Avionics: simulated sensor streams, controller-in-the-loop, altimeter settings and what the altimeter will read (`docs/research/ideas-avionics.md`) | later, with M6.4 |
 | V27 | Design and build: kits, fabrication packs, as-built mode, flutter as a spread (`docs/research/ideas-design-and-physics.md`) | later, M8.x |
 | V28 | Flight data: log health, system identification of drag and stability, wind from the log (`docs/research/ideas-flight-data.md`) | M7.x |
-| V29 | Competitions and certification: report packs, ballast solvers, declared apogee with uncertainty (`docs/research/ideas-competitions-and-clubs.md`) | M6.3, M6.6 (release 0.4) |
+| V29 | Competitions and certification: report packs, ballast solvers, declared apogee with uncertainty (`docs/research/ideas-competitions-and-clubs.md`) | M6.3, M6.6 (release 0.3, ADR-452) |
 | V30 | Club operations: RSO and LCO checks, flight-line planning, day-of kits (`docs/research/ideas-competitions-and-clubs.md`) | later |
 | V31 | Developer ecosystem: MCP server, notebooks, plugins, schemas, interchange exports (`docs/research/ideas-ecosystem-and-ui.md`) | later |
 | V32 | UI and automated assistant features, with every number grounded in the engine: assistant features never write numbers or make safety calls (`docs/research/ideas-ecosystem-and-ui.md`) | M9.x |
 | V33 | CAD interop: export a part or the design to STL, STEP, drawings and a parametric FreeCAD tree; import any of those as a solid custom part (fins, nose cone, camera canister, payload bump) | M8.3 |
 | V34 | A suite of products built together and compatible by construction: the simulator, the flight analyzer, the app, a motor designer, a recovery designer and avionics, joined by the hpr format and the canonical flight record (ADR-162) | ADR-162 |
-| V35 | Releases at product boundaries, not after everything: 0.1 the simulator, 0.2 the flight analyzer, 0.3 accuracy and diagnosis, 0.4 the competition kit, 0.5 the app preview with the 3D ghost, 1.0 the app (ADR-162, ADR-163) | M10.1 to M10.6 |
+| V35 | Releases at product boundaries, not after everything: 0.1 the simulator, 0.2 the flight analyzer, 0.3 accuracy, diagnosis and the competition kit, 1.0 the app with the 3D ghost (a beta download first), 1.1 the competition season (ADR-162, ADR-163, ADR-452) | M10.1 to M10.7 |
 | V36 | Fly other propulsion: a user's own thrust curve, certified hybrids, then liquids, each motor's mass where it really sits (tanks drain) | M11.1, M11.3, M11.4 |
 | V37 | Design motors: experimental solids first (grain, burn rate, nozzle; never a propellant formulation), then hybrids and liquids; every design says "static test first" | M11.2, M11.5 |
 | V38 | Design custom parachutes: canopy shape, 1:1 gore patterns, descent rate and opening load as ranges; "drop test first" | M12.1, M12.2 |
@@ -226,13 +226,13 @@ Decisions Neer confirmed at kickoff:
 | V43 | Split the project into workspaces or repositories as it grows, each split by a measured trigger ([repo layout](research/repo-layout.md)) | ADR-191 |
 | V44 | A hardware line: printable designs, several flight computers and tracking modules, camera, drone and plane payloads, airbrake and canard hardware, ordered by what the law allows ([hardware line](research/suite-hardware-line.md)) | M8.3g, M13.5, ADR-191 |
 | V45 | Active control only as drag and roll: airbrakes that strictly add drag, canards and servo-driven fin tabs that only roll, never pitch or yaw; stable with the controls switched off ([roll and drag control](research/roll-and-drag-control.md)) | M6.4, M6.5, M13.6, ADR-193 |
-| V46 | A launch checklist and guide built from the rocket's own configuration, each rule-ordered step citing its rule ([field tools](research/suite-field-tools.md)) | M6.8 (release 0.4), M9.4, ADR-194 |
+| V46 | A launch checklist and guide built from the rocket's own configuration, each rule-ordered step citing its rule ([field tools](research/suite-field-tools.md)) | M6.8 (release 1.1, ADR-452), M9.4, ADR-194 |
 | V47 | Field equipment: a register of radios, altimeters, trackers, payloads, cameras and batteries; each altimeter's settings checked against the simulated flight; one frequency board across vendors | M6.8, M9.7, ADR-194 |
 | V48 | Ejection testing: a ground-test log that charge sizing reads, and a ground-test bench (a pressure logger and a wired firing box), always "ground test first" | M6.7, M6.8, M13.7, ADR-194 |
 | V49 | In-depth guides to all of high-power rocketry on the docs site, each figure made from hpr's own output, uncertainty drawn with its flattering side marked, nothing copied from copyrighted sources ([guides](research/guides.md)) | M0.7a, M0.7b, M0.7d, ADR-195 |
-| V50 | Live guide figures: the reader changes a number in the text and hpr itself, in the browser, redraws the figure, offline | M0.7c (after release 0.5), ADR-195 |
+| V50 | Live guide figures: the reader changes a number in the text and hpr itself, in the browser, redraws the figure, offline | M0.7c (after M9.1, ADR-452), ADR-195 |
 | V51 | An in-depth, illustrated guide for each product: a landing page and a tour ending on a public real flight, every picture made by a command CI reruns and checked for clipping, phone and watch captures against the safe area ([product guides](research/product-guides.md)) | M0.8a, the release checklist from 0.2, ADR-196 |
-| V52 | A design from purchasable parts in minutes: search the catalog, build from it, and get a parts list to buy from; a catalog of hpr's own beyond OpenRocket's, every value with its source and date, parachutes with their drag and its range, motor hardware, rail buttons and recovery hardware ([parts catalog](research/parts-catalog.md)) | M5.6a to M5.6d, M9.1, ADR-197 |
+| V52 | A design from purchasable parts in minutes: search the catalog, build from it, and get a parts list to buy from; a catalog of hpr's own beyond OpenRocket's, every value with its source and date, parachutes with their drag and its range, motor hardware, rail buttons and recovery hardware ([parts catalog](research/parts-catalog.md)) | M5.6a (1.0), M5.6b and M5.6c (1.1), M5.6d (after 1.1), M9.1, ADR-197 |
 | V53 | Awareness and care: a banner and a footer line through the year (heritage and awareness months, health, access, science and space, rocketry safety) from a dated, sourced table, regions named, solemn days alone, a checked help page; then a code of conduct, a page on getting involved and a way to report a barrier ([calendar](research/awareness-calendar.md), [practice](research/awareness-practice.md)) | M0.13a, M0.13b, ADR-275 |
 | V54 | A flyer's own altimeter or GPS tracker read from the command line and Python by a column mapping or record layout, and GPX tracks read | M7.1d1, M7.1d2, ADR-276 |
 | V55 | Everything people read (the README, the docs site, the program's messages, fusionspace.co, the design system's writing rules and the repositories' About text) sounds like the maintainer wrote it, plainly, not a template | M0.14, ADR-284 |
@@ -285,7 +285,7 @@ Decisions Neer confirmed at kickoff:
   control and active fins of his 2026-10-03 scope call (ADR-193). That call's GPS-steered gliding
   parachutes and rocket-boosted gliders stay **in scope, at low priority**: they wait in the
   ideas backlog (tier LATER) until the queued work is done, and none is promoted ahead of it.
-- Any GUI work before release 0.4's milestones are done (ADR-162 §3; see `ROADMAP.md`).
+- Any GUI work before release 0.3's milestones are done (ADR-162 §3, ADR-452; see `ROADMAP.md`).
 - Firmware or hardware that moves a control surface: held off GitHub and out of third-party cloud
   services until a ruling or a lawyer puts it outside the Munitions List
   ([the export control note](research/export-control.md), ADR-192). Simulated drag-only
