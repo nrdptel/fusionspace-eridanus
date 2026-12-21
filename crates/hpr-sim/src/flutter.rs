@@ -380,7 +380,7 @@ pub struct FlutterMargin {
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
-/// | #675 | no measured flutter of a hobby rocket's fin checks the criterion, and in published tests fins and wings of several kinds fluttered below its speed | every reading |
+/// | #675 | no measured flutter of a hobby rocket's fin checks the criterion, and in published tests fins and wings of several kinds fluttered below its speed; its message names #1807 too, a warm fin's and a thin-edged section's softer modulus | every reading |
 /// | #1769 | the figure 3 reading passes a fin that flies faster than eq. 18's flutter speed, which only happens above Mach 2, where Martin's data don't show which way it errs | a fin whose figure 3 ratio is below [`FIGURE_3_BAND`] while its [`FlutterMargin::speed_ratio`] is below 1 |
 ///
 /// A condition the readings can't show warns wherever it may hold: nothing in a fin set says
@@ -395,6 +395,19 @@ pub enum FlutterIssue {
     /// a hobby rocket's fin checks eq. 18. In published tests, plies that couple bending to twist,
     /// built-up wings, wings stiff inboard with soft edges and solid swept wings fluttered below
     /// its speed, and a fin's root mounting is left out (the [fin-flutter page][page]).
+    ///
+    /// Its message names [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807)
+    /// beside it, on the same every-reading condition, since a fin set doesn't say what its resin
+    /// is or how its edges are shaped: two things put eq. 18's flutter speed high, the flattering
+    /// side, by an amount nothing in the repository measures. The built-in shear moduli are
+    /// room-temperature values, and a fin's surface heats toward its turbulent recovery
+    /// temperature, about 345 K at Mach 1.05 near sea level and 460 K at Mach 2 at 3 km (NACA
+    /// TN 2077, eq. 1, `r = 0.89`; the page's *Moduli in a warm fin*), where a resin-dominated
+    /// modulus softens: NCAMP's carbon prepreg keeps 0.34 of its 0.70 Msi `G₁₂` hot and wet
+    /// (Table 3-3). And a section thinner toward its edges than an airfoil has
+    /// `G_E/G = 2∫τ³ dξ` below the solid fin's (TN 4197 eq. 12): 0.5 for a double wedge, so
+    /// `V_f` reads 41% high when its material's `G` is passed ([`FlutterPanel::new`] takes `G_E`
+    /// from its caller). `V_f` goes as `√G_E` (eq. 18).
     ///
     /// [page]: https://hpr.fusionspace.co/physics/flutter.html#in-short
     NoHobbyFinMeasured,
@@ -448,7 +461,11 @@ impl FlutterIssue {
                 "issue #675: no measured flutter onset of a hobby rocket's fin checks this \
                  criterion. In published tests, coupled laminates, built-up wings, soft-edged \
                  wings and solid swept wings fluttered below its speed. It leaves out how a fin \
-                 is mounted. Take its readings as a screen, not a bound"
+                 is mounted. Take its readings as a screen, not a bound. The built-in moduli are \
+                 room-temperature values, and a fin warms in flight, toward about 345 K at Mach \
+                 1.05 and 460 K at Mach 2; a section thinner toward its edges than an airfoil's, \
+                 such as a double wedge, is softer in torsion than its material's modulus gives. \
+                 Either puts the flutter speed high (#1807 names both)"
             }
             Self::BelowBandPastFlutterSpeed => {
                 "issue #1769: the figure 3 reading is below Martin's band, yet at max q the fin \
@@ -935,6 +952,37 @@ mod tests {
             let number = issue.number().to_string();
             assert!(issue.message().starts_with(&format!("issue #{number}:")));
             assert!(issue.url().ends_with(&format!("/issues/{number}")));
+        }
+    }
+
+    /// Issue #1807: every reading's warning, #675's, names a warm fin's and a thin-edged
+    /// section's softer modulus, which put the flutter speed high, with the recovery
+    /// temperatures the flutter page gives; #1769's, on its own narrower condition, doesn't
+    /// repeat it. With #1807's words dropped from #675's message, the first half fails.
+    #[test]
+    fn every_readings_warning_names_a_warm_fin_and_a_thin_edged_section() {
+        let every = FlutterIssue::NoHobbyFinMeasured.message();
+        assert!(every.contains("(#1807 names both)"), "{every}");
+        for words in [
+            "room-temperature values",
+            "345 K at Mach 1.05 and 460 K at Mach 2",
+            "double wedge",
+            "puts the flutter speed high",
+        ] {
+            assert!(every.contains(words), "{words}: {every}");
+        }
+        assert!(
+            !FlutterIssue::BelowBandPastFlutterSpeed
+                .message()
+                .contains("#1807")
+        );
+        // The condition is every reading: with a flight or without, below the band or in it.
+        for (chart, speed_ratio) in [(0.2066, Some(0.88)), (0.28, Some(1.5)), (0.5, None)] {
+            assert_eq!(
+                FlutterIssue::met(chart, speed_ratio)[0],
+                FlutterIssue::NoHobbyFinMeasured,
+                "{chart} {speed_ratio:?}"
+            );
         }
     }
 

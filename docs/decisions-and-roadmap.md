@@ -479,6 +479,7 @@ until someone rewrites it in plainer words.
 | [ADR-448: M10.2b5: Python in the analyzer's tour, and its comparison with other log tools][adr-448] | The analyzer's tour reads and fits its log from Python, its output written and checked by the docs test, and a test holds the Python's readings to the command's. A new last page of the guide compares the analyzer with six log tools, its table written from a record as the simulator's is. It says no result has been measured against another tool's yet, and names the gaps the others' documentation shows. |  |
 | [ADR-449: M10.2b6: the version, the changelog, and a README that leads with a flight][adr-449] | The workspace moves to 0.2.0 before release 0.2.0 is out. So the install pages name 0.2.0 as being prepared: a line that names no version still installs 0.1.0, and one that names 0.2.0 fails until the release is published. Those words come out in the commit the release is built from. The changelog's 0.2.0 entry lists the flattering-side sort's 117 issues in three tables, which a test holds to the sort's record. The README's top drops the banner that wore the designation and leads with four lines of a simulated flight's readout. A test holds those lines to the example the README runs further down. |  |
 | [ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0][adr-450] | Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note. |  |
+| [ADR-451: M10.2b8: release 0.2.0's checklist][adr-451] | 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. A merged fix had closed 43 by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1117,7 +1118,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-1d7"></a>[M10.1d7][done-8] | The designation and the design pin | done |
 | <a id="m10-1d8"></a>[M10.1d8][done-8] | The new name's URLs | done |
 | <a id="m10-1d9"></a>[M10.1d9][done-8] | FusionSpace HPR | done |
-| <a id="m10-2"></a>[M10.2][phase-8] | Release 0.2: the flight analyzer | not yet done |
+| <a id="m10-2"></a>[M10.2][done-8] | Release 0.2: the flight analyzer | done |
 | <a id="m10-2a"></a>[M10.2a][done-8] | The release's issues | done |
 | <a id="m10-2a1"></a>[M10.2a1][done-8] | Four hostile inputs, #1234 | done |
 | <a id="m10-2a2"></a>[M10.2a2][done-8] | Two hostile designs, #1237 | done |
@@ -1126,7 +1127,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2a5"></a>[M10.2a5][done-8] | The intervals on warm days, #1055, #1061 | done |
 | <a id="m10-2a6"></a>[M10.2a6][done-8] | The site checks on any runner, #695, #462, #504 | done |
 | <a id="m10-2a7"></a>[M10.2a7][done-8] | Intel Macs, #438 | done |
-| <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
+| <a id="m10-2b"></a>[M10.2b][done-8] | The release | done |
 | <a id="m10-2b1"></a>[M10.2b1][done-8] | Residuals' warnings; a smoke test reads a log | done |
 | <a id="m10-2b2"></a>[M10.2b2][done-8] | The flattering-side sort | done |
 | <a id="m10-2b3"></a>[M10.2b3][done-8] | The warnings the sort asks for | done |
@@ -1134,7 +1135,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b5"></a>[M10.2b5][done-8] | Python in the tour and its comparison section | done |
 | <a id="m10-2b6"></a>[M10.2b6][done-8] | Version, changelog, install pages, README's top | done |
 | <a id="m10-2b7"></a>[M10.2b7][done-8] | The emulated flyers' pass | done |
-| <a id="m10-2b8"></a>[M10.2b8][phase-8] | The checklist | not yet done |
+| <a id="m10-2b8"></a>[M10.2b8][done-8] | The checklist | done |
 | <a id="m10-2b9"></a>[M10.2b9][done-8] | The day's air given | done |
 | <a id="m10-2b10"></a>[M10.2b10][done-8] | The smoother, fit and comparison | done |
 | <a id="m10-2b11"></a>[M10.2b11][done-8] | The height track's readings | done |
@@ -1726,6 +1727,7 @@ is the milestone that added or will add that test.
 [adr-448]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0448-m10-2b5-python-in-the-analyzers-tour-and-its-comparison.md
 [adr-449]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0449-m10-2b6-the-version-the-changelog-and-a-readme-that-leads-with-a-flight.md
 [adr-450]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0450-m10-2b7-the-emulated-flyers-pass-for-0-2-0.md
+[adr-451]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0451-m10-2b8-the-checklist.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

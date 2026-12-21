@@ -24,6 +24,7 @@ use hpr::hpr_analysis::optimize::{Evaluation, Variable};
 use hpr::hpr_atmos::{Atmosphere, Ussa76};
 use hpr::hpr_io::orc;
 use hpr::hpr_sim::flutter::FIGURE_3_BAND;
+use hpr::hpr_sim::issues::rail_issue_warnings;
 use hpr::hpr_sim::{Adaptive, FlightMetrics, FlightSettings, FlutterPanel, Method};
 use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
 use hpr::{
@@ -189,6 +190,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         "margins over the ascent: flight {:.2} to {:.2} calibers, static at most {:.2}",
         again.least_flight_cal, again.most_flight_cal, again.most_static_cal
     );
+    // The warnings that bear on the rail-exit speed, as `hpr sim` prints them: these designs have
+    // no rail button or launch lug, so the speed is taken at the aft end, an upper bound, and the
+    // rail-exit limit may be met only on paper (issue #1201).
+    for line in &again.rail_warnings {
+        println!("{line}");
+    }
     let tight = FlightSettings {
         method: Method::DormandPrince54(Adaptive {
             relative_tolerance: 1e-10,
@@ -329,6 +336,8 @@ struct Flown {
     most_flight_cal: f64,
     mass_kg: f64,
     max_mach: f64,
+    /// The warnings that bear on the rail-exit speed, as `hpr sim` prints them (#1201, #1494).
+    rail_warnings: Vec<String>,
 }
 
 impl Flown {
@@ -376,6 +385,21 @@ impl Flyer {
         let mut metrics = FlightMetrics::new();
         let result = simulation.run(&mut metrics)?;
         let summary = metrics.summary(&result, environment.sim())?;
+        let rail_warnings = rail_issue_warnings(
+            &simulation.assembly().layout,
+            &simulation.guides(),
+            summary.rail_exit_speed_m_s.is_some(),
+            summary.max_mach,
+        )
+        .iter()
+        .map(|warning| {
+            format!(
+                "warning: {}, {}",
+                warning.issue.kind().name(),
+                warning.message()
+            )
+        })
+        .collect();
         let (mut most_static_cal, mut most_flight_cal) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
         for at in metrics.stability() {
             let undefined = "a margin undefined during the ascent";
@@ -390,6 +414,7 @@ impl Flyer {
             most_flight_cal,
             mass_kg: rocket.mass_properties(0.0)?.mass_kg,
             max_mach: summary.max_mach.ok_or("no top speed")?.value,
+            rail_warnings,
         })
     }
 }

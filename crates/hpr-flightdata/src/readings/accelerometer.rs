@@ -3229,4 +3229,82 @@ mod tests {
             noise(&scattered)
         );
     }
+
+    /// #1936's warning (`ReadingsIssue::CoastStart`): where liftoff is withheld and the trace
+    /// passes 2 g in one span alone, that span is taken as the burn, and may be a shock on a log
+    /// that starts in the coast. A log cut at 3.35 s, in the climb, reads its liftoff withheld
+    /// and one span: it warns on the top and burnout. The whole log, its liftoff read, doesn't,
+    /// nor a withheld liftoff with two spans, which #789 warns of in its place; with no
+    /// accelerometer, nothing.
+    #[test]
+    fn a_withheld_liftoff_with_one_span_warns_that_it_may_be_a_shock() {
+        use super::super::Part::{
+            Burnout as BurnoutPart, TopAcceleration, TopAccelerationInterval,
+        };
+        use super::super::ReadingsIssue::{BurnOrShock, CoastStart};
+        let mut cut = log(LogFormat::AltosCsv, "acceleration", 0.01, |k, t| {
+            specific_force(t) - G + jitter(k, 0.3)
+        });
+        let from = |time_s: &[f64]| time_s.partition_point(|t| *t < 3.35 - 1e-9);
+        let channel = &mut cut.channels[0];
+        let at = from(&channel.time_s);
+        channel.time_s.drain(..at);
+        channel.values.drain(..at);
+        let at = from(&cut.time_s);
+        cut.time_s.drain(..at);
+        cut.altitude_m.drain(..at);
+        let started = read_all(&cut);
+        assert!(started.liftoff.value().is_none(), "{:?}", started.liftoff);
+        assert_eq!(started.accelerometer.as_ref().map(|a| a.spans), Some(1));
+        let parts = started.parts_meeting(CoastStart);
+        assert!(parts.starts_with(&[TopAcceleration]), "{parts:?}");
+        assert!(parts.contains(&BurnoutPart), "{parts:?}");
+        assert!(started.parts_meeting(BurnOrShock).is_empty());
+        // The whole log: liftoff read, one span, no warning.
+        let whole = read_all(&log(LogFormat::AltosCsv, "acceleration", 0.01, |k, t| {
+            specific_force(t) - G + jitter(k, 0.3)
+        }));
+        assert!(whole.liftoff.value().is_some());
+        assert_eq!(whole.accelerometer.as_ref().map(|a| a.spans), Some(1));
+        assert!(!whole.issues().contains(&CoastStart));
+        // Two spans with liftoff withheld: #789's, not this one's.
+        let mut two = started.clone();
+        if let Some(accelerometer) = &mut two.accelerometer {
+            accelerometer.spans = 2;
+        }
+        assert!(two.parts_meeting(CoastStart).is_empty());
+        assert!(
+            two.meets(BurnOrShock, TopAccelerationInterval)
+                || two.meets(BurnOrShock, TopAcceleration)
+        );
+        // A record written before the count was (0 spans) warns rather than go quiet.
+        let mut old = started.clone();
+        if let Some(accelerometer) = &mut old.accelerometer {
+            accelerometer.spans = 0;
+        }
+        assert_eq!(old.parts_meeting(CoastStart), parts);
+        let mut unread = started;
+        unread.accelerometer = None;
+        assert!(unread.parts_meeting(CoastStart).is_empty());
+    }
+
+    /// #1829's warning (`ReadingsIssue::ScaleShare`) is on every top acceleration read and on
+    /// nothing else; a log with no top read gets none.
+    #[test]
+    fn every_top_acceleration_warns_of_the_scale_terms_reach() {
+        use super::super::Part::TopAcceleration;
+        use super::super::ReadingsIssue::ScaleShare;
+        let read = read_all(&log(LogFormat::AltosCsv, "acceleration", 0.01, |k, t| {
+            specific_force(t) - G + jitter(k, 0.3)
+        }));
+        assert!(read.max_acceleration.value().is_some());
+        assert_eq!(read.parts_meeting(ScaleShare), [TopAcceleration]);
+        let mut unread = read;
+        unread.max_acceleration = Reading::withheld(Reason::NoAccelerometer, "none");
+        assert!(!unread.issues().contains(&ScaleShare));
+        let message = ScaleShare.message();
+        for figure in ["0.111", "9.1% low", "441.3", "488.6", "0.35%"] {
+            assert!(message.contains(figure), "{figure}: {message}");
+        }
+    }
 }

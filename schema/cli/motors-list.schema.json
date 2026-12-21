@@ -108,7 +108,7 @@
           "format": "double"
         },
         "impulse_class": {
-          "description": "The impulse class, such as `J`.",
+          "description": "The impulse class its designation gives, such as `J`, which certification levels go by\nand `--class` takes (issue #1831).",
           "type": "string"
         },
         "length_mm": {

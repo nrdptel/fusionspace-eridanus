@@ -1751,6 +1751,32 @@ fn a_surface_finish_is_a_roughness_height() {
         "{:?}",
         imported.warnings
     );
+    // It names issue #2149, as the finish meant may be smoother or rougher. A part inside the
+    // body flies no finish, and its warning names no issue.
+    assert!(
+        imported.warnings[0].message.contains(
+            "The finish meant may be smoother or rougher, so the drag may read high or low, and \
+             with it the apogee and top speed low or high (issue #2149)"
+        ),
+        "{:?}",
+        imported.warnings
+    );
+    let inside = with_parts([0, 1, 2, 3, 4]).replace(
+        "<radialposition>0.0</radialposition><radialdirection>0.0</radialdirection>\n              </innertube>",
+        "<radialposition>0.0</radialposition><radialdirection>0.0</radialdirection>\n                <finish>anodised</finish>\n              </innertube>",
+    );
+    assert!(inside.contains("<finish>anodised</finish>"));
+    let opened = super::read(inside.as_bytes()).expect("a readable design");
+    let imported = component::rocket(&opened.value.document);
+    let messages: Vec<&str> = imported
+        .warnings
+        .iter()
+        .map(|warning| warning.message.as_str())
+        .filter(|message| message.contains("`anodised`"))
+        .collect();
+    assert_eq!(messages.len(), 1, "{:?}", imported.warnings);
+    assert!(messages[0].ends_with("the part took none"), "{messages:?}");
+    assert!(!messages[0].contains("#2149"), "{messages:?}");
 }
 
 /// An outside part whose file states no finish is read as regular paint, 60 µm, as OpenRocket

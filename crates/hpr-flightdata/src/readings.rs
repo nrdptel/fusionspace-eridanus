@@ -308,6 +308,12 @@ pub const PAD_ZERO_M: f64 =
 /// ([ADR-280] §3, the datasheet's p. 3), the widest of the parts the synthetic flights' loggers
 /// model.
 ///
+/// That ±10% is a share of the truth, `r = (1 + s) f`, so a part's error is `s/(1 + s)` of its
+/// reading: 0.091 for a part 10% high, 0.111 for one 10% low. A tenth of the reading covers a
+/// part up to 9.1% low, the flattering side for a load ([#1829], which
+/// [`ReadingsIssue::ScaleShare`] names on every top acceleration).
+///
+/// [#1829]: https://github.com/nrdptel/fusionspace-eridanus/issues/1829
 /// [ADR-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
 pub const ACCEL_SCALE_SHARE: f64 = 0.10;
 /// Its residual bias after the pad's zero, m/s²: the synthetic flights' 0.05 g, the top of the
@@ -476,7 +482,7 @@ pub use day_air::{
 pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
-    PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air,
+    PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air, standard_gravity_shortfall,
 };
 pub use sensor_temperature::{
     SENSOR_MEDIAN_S, SENSOR_MOVE_K, SENSOR_PAD_S, SENSOR_RATE_K_PER_S, SENSOR_RATE_SPAN_S,

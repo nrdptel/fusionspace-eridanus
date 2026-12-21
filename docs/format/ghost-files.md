@@ -89,6 +89,11 @@ Each track counts what it leaves out, in `fixes`, `heights_too_fast`, `heights_b
 `moments_left_out`. CZML and glTF say how many rows went. A fix goes when any of these holds:
 
 - it is empty, out of range, or within 0.01° of latitude 0° and longitude 0°, which is a receiver's way of saying no fix;
+- its receiver marks it as not measured. In an NMEA 0183 log that is a `GGA` of fix quality 0
+  (no fix) or 6 (dead reckoning), or an `RMC` of status `V` (void). The reader keeps its position
+  as a gap ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)). These have a count
+  of their own, `fixes.not_measured`, apart from the empty cells' `fixes.not_a_place`, and CZML
+  and glTF say how many went;
 - its clock didn't go forward;
 - it lies more than 200 km (124 mi) from the track's median (taken across the 180° meridian as
   [the pad's](#the-pad) is), as a longitude with its sign flipped does;
@@ -190,5 +195,12 @@ So the formats agree with each other. What ties them to the log is pinned apart 
   ([#1086](https://github.com/nrdptel/fusionspace-eridanus/issues/1086)). Each of RocketPy's split
   files gives its own ghost, as a GPS track has no liftoff.
 - Attitude: nothing here turns the marker.
+- The rocket's own position where a log holds another first
+  ([#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817)). The track takes the
+  log's first latitude and longitude. A Featherweight ground station's log writes the station's
+  own position before the tracker's. A GPX file of several track segments gives the first
+  segment's alone, which can stop short in the boost. `hpr analyze --ghost` prints a warning
+  naming the issue on any log with more than one latitude or longitude channel. An NMEA 0183
+  log is the exception, as its positions are one receiver's.
 - The Python package: `hpr analyze` only so far
   ([#1085](https://github.com/nrdptel/fusionspace-eridanus/issues/1085)).

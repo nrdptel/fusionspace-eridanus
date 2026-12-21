@@ -38,7 +38,9 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let steep_tip = compared(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
-    // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Those
+    // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Every
+    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; one whose motor's
+    // delay fires a device #1813; the supersonic one #2139 and #2140 for its marched nose. Those
     // off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
     // its join, and #1020 for the steep tip's center of pressure, which passes a tenth of its
     // fins' root chord behind their leading edge near Mach 1.2) are the same flight's.
@@ -46,28 +48,28 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
         numbers(&sharp),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 172,
-            1290, 1198, 681, 1201, 106, 1521, 1019
+            1290, 1198, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
         [
-            67, 68, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198, 1201,
-            1521, 1019
+            67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
+            1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290, 1198,
-            1201, 1521, 1019
+            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290,
+            1198, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
-            67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264, 87,
-            172, 1290, 1198, 1201, 1521, 1019
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
+            87, 172, 1290, 1198, 1201, 2134, 2137, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message. So are the four of
@@ -112,7 +114,7 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&slow),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1521, 1019
+            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     for number in [87, 120, 121, 222, 67, 70, 72, 68, 706, 1513] {

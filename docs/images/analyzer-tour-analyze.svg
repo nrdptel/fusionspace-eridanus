@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2027" viewBox="0 0 760 2027" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2123" viewBox="0 0 760 2123" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping validation/fixtures/logs/compare/level-1.mapping.json` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D, E mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="2027" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="1995" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="2123" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="2091" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping</text>
 <text x="52" y="55" xml:space="preserve" font-weight="600" fill="#0B0F1C">    validation/fixtures/logs/compare/level-1.mapping.json</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">level-1-flown.csv: read by the mapping level-1.mapping.json</text>
@@ -123,7 +123,13 @@
 <text x="52" y="1943" xml:space="preserve" fill="#0B0F1C">    descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of</text>
 <text x="52" y="1959" xml:space="preserve" fill="#0B0F1C">    either family, the intervals were judged on samples up to ten times as dense as its file&apos;s, and</text>
 <text x="52" y="1975" xml:space="preserve" fill="#0B0F1C">    how that moves them isn&apos;t measured</text>
-<text x="52" y="1991" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
+<text x="52" y="1991" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1950: the log may be a Blue Raven&apos;s, and the smoother de-weights its</text>
+<text x="52" y="2007" xml:space="preserve" fill="#0B0F1C">    barometer for 0.5 s from each charge; on a public Blue Raven log the main charge&apos;s window ran</text>
+<text x="52" y="2023" xml:space="preserve" fill="#0B0F1C">    from 47.80 to 48.30 s, and its pulse ran on past it, the barometer reading 1445.6 ft at 47.80</text>
+<text x="52" y="2039" xml:space="preserve" fill="#0B0F1C">    s, 4133.7 ft at 48.32 s and 1208.8 to 2247.3 ft from 48.84 to 49.20 s, so a charge&apos;s pressure</text>
+<text x="52" y="2055" xml:space="preserve" fill="#0B0F1C">    can reach the smoothed heights and speeds near it; how long Blue Raven pulses last, and which</text>
+<text x="52" y="2071" xml:space="preserve" fill="#0B0F1C">    way they move the track, isn&apos;t measured</text>
+<text x="52" y="2087" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="179.3" x2="40" y2="179.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="179.3" r="9" fill="#0B0F1C"/><text x="18" y="183.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
 <line x1="27" y1="531.3" x2="40" y2="531.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="531.3" r="9" fill="#0B0F1C"/><text x="18" y="535.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>

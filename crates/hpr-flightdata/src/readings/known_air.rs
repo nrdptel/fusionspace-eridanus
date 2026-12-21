@@ -28,6 +28,17 @@
 //! 1,500 m pad. A speed, the height's rate, goes as `k` times `dZ/dH` at its height, and the mean
 //! descent rate, the apogee's height over the descent's time, as the apogee's height does.
 //!
+//! **The latitude's part (#1942).** That turn takes the standard's sea-level gravity,
+//! g₀ = 9.80665 m/s², at every latitude, while the hypsometric equation holds in `g dz`. Where
+//! the real gravity at the surface, the WGS 84 normal gravity γ(φ), is lower than g₀, below
+//! about 45.5° latitude, a geopotential meter is a longer geometric one, so the corrected
+//! heights and speeds read low against their geometric truth by `1 − γ(φ)/g₀`
+//! ([`standard_gravity_shortfall`]): 0.04% at 41° N, 0.12% at 32° N and 0.17% at 25° N, the
+//! flattering side for a waiver and a fin's margin; above it they read high, about 0.03% at
+//! 49° N. The correction doesn't take the pad's latitude, and the intervals don't draw this
+//! term, so it sits on every corrected reading at a given latitude with the same sign
+//! ([`KnownAirIssue::ThermometerAndPad`] names it).
+//!
 //! **How far to trust it.** The real air's lapse is not the standard's. On afternoons above
 //! 30 °C at nine sonde stations this correction reads heights high, by +0.79 ± 0.42% at 1 km and
 //! +1.67 ± 0.50% at 3 km (`docs/research/hot-day-lapse-rate.md` §5); the flyer's thermometer errs
@@ -47,6 +58,7 @@
 
 use hpr_atmos::Ussa76;
 use hpr_atmos::ussa76::{EARTH_RADIUS_M, geometric_from_geopotential_m};
+use hpr_core::gravity::{NormalGravity, STANDARD_GRAVITY_MPS2};
 use serde::{Deserialize, Serialize};
 
 use super::interval::{self, Interval, Shares};
@@ -100,6 +112,31 @@ pub const GIVEN_PRESSURE_RANGE_PA: (f64, f64) = (22_632.06, 110_000.0);
 ///   pressure: a 700 m field passes on a 985 hPa day, and reads about 1.6% low.
 /// - A log that states no ground elevation is not checked at all.
 pub const GIVEN_PRESSURE_GROUND_REACH_M: f64 = 500.0;
+
+/// The share by which a corrected height or speed reads low against its geometric truth at a
+/// pad at geodetic latitude `latitude_deg` (#1942): `1 − γ(φ)/g₀`, negative where it reads high.
+///
+/// The correction turns geopotential height into geometric by the 1976 standard's eq. 18,
+/// `Z = r₀ H/(r₀ − H)`, whose gravity is g₀ = 9.80665 m/s² at sea level at every latitude
+/// (U.S. Standard Atmosphere, 1976, NOAA-S/T 76-1562, eqs. 17–18). The air's pressure falls as
+/// `dp = −ρ g dz` with the real gravity, so a geopotential step `dH = g dz/g₀` is a geometric
+/// step `dz = (g₀/g) dH`: where `g` is below g₀ the standard's turn makes the height, and the
+/// speed its rate, short by `1 − γ/g₀`, to first order. `γ(φ)` is the WGS 84 normal gravity on
+/// the ellipsoid, Somigliana's closed form (NIMA TR8350.2, 3rd ed., 2000, eq. 4-1;
+/// [`NormalGravity::surface_mps2`]); the height's own change of gravity is the standard's, and
+/// the turn already takes it. The values: 0.043% at 40.8° N, 0.12% at 31.9° N, 0.17% at 25° N,
+/// zero near 45.5°, and −0.03% at 49° N (`docs/research/known-air-speed-error.md`, §4, and
+/// issue #1942). The correction doesn't apply it and the intervals don't draw it; the warning on
+/// any corrected reading names it instead ([`KnownAirIssue::ThermometerAndPad`]).
+///
+/// None for a latitude past ±90° or not a number.
+#[must_use]
+pub fn standard_gravity_shortfall(latitude_deg: f64) -> Option<f64> {
+    let gamma = NormalGravity::wgs84()
+        .surface_mps2(latitude_deg.to_radians())
+        .ok()?;
+    Some(1.0 - gamma / STANDARD_GRAVITY_MPS2)
+}
 
 /// The day's air as the flyer gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -221,14 +258,14 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// | issue | what it says | where it warns |
 /// |---|---|---|
 /// | #1782 | the intervals are fitted on synthetic flights alone; no real flight has checked them | any reading corrected |
-/// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below the standard's at sea level, 1,013.25 hPa, and low where it is above | any reading corrected |
-/// | #1790 | the moisture's share is drawn from nine dry stations; on 12 humid and coastal stations' midday soundings, on days more than 10 K warmer than standard, a corrected speed 100 to 500 m above the pad reads 0.4 to 0.5% of the speed lower against the truth than on the dry stations', in the mean and at the 5th percentile, so on a humid field the true speed may lie above the interval more often than it allows | the top speed corrected |
+/// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below the standard's at sea level, 1,013.25 hPa, and low where it is above; beside it, #1942: the turn to geometric height takes the standard's gravity, so the readings read low below about 45.5° latitude and high above ([`standard_gravity_shortfall`]) | any reading corrected |
+/// | #1790 | the moisture's share is drawn from nine dry stations; on 12 humid and coastal stations' midday soundings, on days more than 10 K warmer than standard, a corrected speed 100 to 500 m above the pad reads 0.4 to 0.5% of the speed lower against the truth than on the dry stations', in the mean and at the 5th percentile, so on a humid field the true speed may lie above the interval more often than it allows; beside it, #1977: with humid midday soundings drawn on the synthetic sets, the truth lay above the interval more often than 1 time in 20 | the top speed corrected |
+/// | #1805 | the corrected heights draw their moisture from the same nine dry stations, unsized, so on a humid field they may read low past their intervals; and a temperature given more than 2 K off can hide a day colder than #1888's line | the apogee or the descent rate corrected |
 /// | #1888 | on days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still, so the truth may lie above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 ///
-/// The sign of each, from the issue's own evidence: #1790 and #1888 flattering (the reading
-/// low), #1788 mixed, #1782 not yet known. `docs/research/flattering-side-sort.toml` holds
-/// #1782's, #1788's and #1790's; #1888 was opened after that record's day and has no row there
-/// yet.
+/// The sign of each, from the issue's own evidence: #1790, #1805, #1888 and #1977 flattering
+/// (the reading or its interval low), #1788 and #1942 mixed, #1782 not yet known.
+/// `docs/research/flattering-side-sort.toml` holds each one's row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -238,7 +275,11 @@ pub enum KnownAirIssue {
     NoRealFlight,
     /// [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788): the thermometer's
     /// drawn error may be narrow for a station's temperature, and a logger that takes its pad as
-    /// sea level makes the corrected heights read high or low, by the pad's pressure.
+    /// sea level makes the corrected heights read high or low, by the pad's pressure. Its message
+    /// names [#1942](https://github.com/nrdptel/fusionspace-eridanus/issues/1942) beside it: the
+    /// turn to geometric height takes the standard's gravity at every latitude, so the corrected
+    /// readings read low below about 45.5° latitude and high above, by the issue's figures 0.04%
+    /// at 40.8° N, 0.17% at 25° N and about 0.03% high at 49° N ([`standard_gravity_shortfall`]).
     ThermometerAndPad,
     /// [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790): on a humid field the
     /// true top speed may lie above the corrected one's interval more often than it allows. On 12
@@ -246,7 +287,21 @@ pub enum KnownAirIssue {
     /// a corrected speed 100 to 500 m above the pad reads 0.4 to 0.5% of the speed lower against
     /// the truth than on the dry stations' soundings the interval's synthetic flights draw from, in
     /// the mean and at the 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5).
+    /// Its message names [#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977)
+    /// beside it: with the humid midday soundings drawn for the top speed on the synthetic sets,
+    /// the truth lay above the interval more often than 1 time in 20 on days within 10 K of
+    /// standard, the flattering side for a fin's margin. The issue's counts aren't in a committed
+    /// report, so the message gives none.
     HumidField,
+    /// [#1805](https://github.com/nrdptel/fusionspace-eridanus/issues/1805): the corrected apogee
+    /// and descent rate may read low past their intervals, the flattering side for a waiver and a
+    /// landing's speed. Their height draw takes its moisture from the same nine dry stations'
+    /// soundings as the top speed's (`docs/research/known-air-height-error.md`), and humidity's
+    /// pull on a height isn't sized. And a temperature given more than 2 K off the pad's air,
+    /// which #1788 raises, moves a day across [`COLD_DAY_ISSUE_OFFSET_K`]: a day truly colder
+    /// than the intervals' coldest may be given warmer than the line and get no [`Self::ColdDay`]
+    /// warning.
+    HumidHeights,
     /// [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888): on a day colder
     /// than any the intervals are fitted on, more than 15 K under standard, the truth may lie
     /// above the corrected height's and descent rate's intervals more often than they allow.
@@ -255,10 +310,11 @@ pub enum KnownAirIssue {
 
 impl KnownAirIssue {
     /// Every issue, in the order of their numbers.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::NoRealFlight,
         Self::ThermometerAndPad,
         Self::HumidField,
+        Self::HumidHeights,
         Self::ColdDay,
     ];
 
@@ -269,6 +325,7 @@ impl KnownAirIssue {
             Self::NoRealFlight => 1782,
             Self::ThermometerAndPad => 1788,
             Self::HumidField => 1790,
+            Self::HumidHeights => 1805,
             Self::ColdDay => 1888,
         }
     }
@@ -295,7 +352,11 @@ impl KnownAirIssue {
                 "issue #1788: the intervals take the temperature given to be within 2 K of the \
                  pad's air, which may be too narrow for a weather station's temperature; and a \
                  logger that takes its pad as sea level makes the corrected heights read high \
-                 where the pad's pressure is below 1,013.25 hPa, and low where it is above"
+                 where the pad's pressure is below 1,013.25 hPa, and low where it is above. \
+                 Beside it (#1942: the turn to geometric height takes the standard's gravity \
+                 at every latitude), the corrected readings read low below about 45.5° \
+                 latitude, by 0.04% at 40.8° N and 0.17% at 25° N, and high above, about 0.03% \
+                 at 49° N"
             }
             Self::HumidField => {
                 "issue #1790: the corrected top speed's interval takes the air's moisture from \
@@ -305,7 +366,17 @@ impl KnownAirIssue {
                  against the truth than on the nine stations', in the mean and at the 5th \
                  percentile, and more on a morning flight; higher up it isn't sized. So on a \
                  humid field the true speed may lie above the interval more often than the \
-                 interval allows"
+                 interval allows (#1977: with humid midday soundings drawn on the synthetic \
+                 flights, the truth lay above it more often than 1 time in 20 on days within \
+                 10 K of standard)"
+            }
+            Self::HumidHeights => {
+                "issue #1805: the corrected apogee and descent rate take the air's moisture from \
+                 the same nine dry stations' soundings as the top speed, and how far humidity \
+                 pulls a corrected height low isn't sized, so on a humid field they may read low \
+                 past their intervals; and a temperature given more than 2 K off the pad's air \
+                 can put a day colder than the intervals' coldest on the warm side of the \
+                 cold-day warning's line, with no cold-day warning"
             }
             Self::ColdDay => {
                 "issue #1888: on days more than 15 K colder than standard, colder than any day \
@@ -331,6 +402,7 @@ impl KnownAir {
             .filter(|issue| match issue {
                 KnownAirIssue::NoRealFlight | KnownAirIssue::ThermometerAndPad => any,
                 KnownAirIssue::HumidField => read(&self.top_speed_m_s),
+                KnownAirIssue::HumidHeights => height_or_rate,
                 KnownAirIssue::ColdDay => {
                     height_or_rate
                         && (self.offset_k.is_nan() || self.offset_k < COLD_DAY_ISSUE_OFFSET_K)
@@ -1178,49 +1250,66 @@ mod tests {
     /// Each issue warns on its own side of its condition and not on the other (ADR-414,
     /// M10.2b9): #1782 and #1788 on any reading corrected; #1888 on a corrected apogee or
     /// descent rate past [`COLD_DAY_ISSUE_OFFSET_K`], its edge exclusive, and on an offset that
-    /// isn't a number; #1790 on a corrected top speed alone. None warns with nothing corrected.
+    /// isn't a number; #1805 on a corrected apogee or descent rate on any day; #1790 on a
+    /// corrected top speed alone. None warns with nothing corrected.
     /// A day given no more than 12.9 K under standard doesn't warn of #1888, in the cold band or
     /// out of it (ADR-416).
     #[test]
     fn each_corrected_readings_issue_warns_on_its_side_of_its_condition() {
         let all = [true; 3];
-        assert_eq!(numbers(&corrected_air(0.0, all)), [1782, 1788, 1790]);
-        assert_eq!(numbers(&corrected_air(25.0, all)), [1782, 1788, 1790]);
+        assert_eq!(numbers(&corrected_air(0.0, all)), [1782, 1788, 1790, 1805]);
+        assert_eq!(numbers(&corrected_air(25.0, all)), [1782, 1788, 1790, 1805]);
         // The cold day's edge, −12.9 K: exclusive, as the envelope's edges are.
         assert!((COLD_DAY_ISSUE_OFFSET_K + 12.9).abs() < 1e-12);
         let edge = COLD_DAY_ISSUE_OFFSET_K;
         // Up to the line, on either side of the cold band's edge at −10 K: no warning of the
         // cold day.
         for fitted in [-7.95, -9.9, -10.5, -12.0] {
-            assert_eq!(numbers(&corrected_air(fitted, all)), [1782, 1788, 1790]);
+            assert_eq!(
+                numbers(&corrected_air(fitted, all)),
+                [1782, 1788, 1790, 1805]
+            );
         }
-        assert_eq!(numbers(&corrected_air(edge, all)), [1782, 1788, 1790]);
+        assert_eq!(numbers(&corrected_air(edge, all)), [1782, 1788, 1790, 1805]);
         assert_eq!(
             numbers(&corrected_air(edge + 0.05, all)),
-            [1782, 1788, 1790]
+            [1782, 1788, 1790, 1805]
         );
         assert_eq!(
             numbers(&corrected_air(edge - 0.05, all)),
-            [1782, 1788, 1790, 1888]
+            [1782, 1788, 1790, 1805, 1888]
         );
         assert_eq!(
             numbers(&corrected_air(f64::NAN, all)),
-            [1782, 1788, 1790, 1888]
+            [1782, 1788, 1790, 1805, 1888]
         );
         // The cold day bears on the height and the descent rate: either one corrected warns.
         let cold = -14.0;
         assert_eq!(
             numbers(&corrected_air(cold, [true, false, false])),
-            [1782, 1788, 1888]
+            [1782, 1788, 1805, 1888]
         );
         assert_eq!(
             numbers(&corrected_air(cold, [false, false, true])),
-            [1782, 1788, 1888]
+            [1782, 1788, 1805, 1888]
         );
-        // A top speed alone: the humid field, not the cold day.
+        // A top speed alone: the humid field, not the cold day nor the humid field's heights.
         assert_eq!(
             numbers(&corrected_air(cold, [false, true, false])),
             [1782, 1788, 1790]
+        );
+        assert_eq!(
+            numbers(&corrected_air(0.0, [false, true, false])),
+            [1782, 1788, 1790]
+        );
+        // The humid field's heights (#1805) on a warm day too, on either one corrected.
+        assert_eq!(
+            numbers(&corrected_air(12.0, [true, false, false])),
+            [1782, 1788, 1805]
+        );
+        assert_eq!(
+            numbers(&corrected_air(12.0, [false, false, true])),
+            [1782, 1788, 1805]
         );
         assert!(numbers(&corrected_air(cold, [false; 3])).is_empty());
         assert!(numbers(&corrected_air(0.0, [false; 3])).is_empty());
@@ -1252,14 +1341,14 @@ mod tests {
     }
 
     /// Through the log: a day 14 K colder than standard warns of #1888 and one 14 K warmer
-    /// doesn't, nor one 12 K colder, inside the days fitted; each warns of the other three, the
+    /// doesn't, nor one 12 K colder, inside the days fitted; each warns of the other four, the
     /// log's three readings all corrected.
     #[test]
     fn a_cold_logged_day_warns_of_its_band_and_a_warm_one_does_not() {
         for (offset, want) in [
-            (-14.0, vec![1782, 1788, 1790, 1888]),
-            (-12.0, vec![1782, 1788, 1790]),
-            (14.0, vec![1782, 1788, 1790]),
+            (-14.0, vec![1782, 1788, 1790, 1805, 1888]),
+            (-12.0, vec![1782, 1788, 1790, 1805]),
+            (14.0, vec![1782, 1788, 1790, 1805]),
         ] {
             let (log, pad_temperature) = flight_log(offset, 1_000.0, true);
             let air = known_air(
@@ -1272,5 +1361,73 @@ mod tests {
             .unwrap();
             assert_eq!(numbers(&air), want, "{offset} K");
         }
+    }
+
+    /// #1942's done-when: the latitude's part of the turn to geometric height, pinned in sign
+    /// and size at 32° and 41° N (the issue's 0.12% at 31.9° N and 0.04% at 40.8° N, the
+    /// latitudes of the soundings), and its turn of sign near 45.5°: low below, high above
+    /// (about 0.03% at 49° N). The same at the south's latitudes, normal gravity being
+    /// symmetric.
+    #[test]
+    fn the_latitudes_part_of_the_turn_to_geometric_height() {
+        let share = |deg: f64| standard_gravity_shortfall(deg).unwrap();
+        // 1 − γ(φ)/g₀ by Somigliana's formula; the reading low by that share.
+        assert!(
+            (share(32.0) - 0.001_204).abs() < 0.000_002,
+            "{}",
+            share(32.0)
+        );
+        assert!(
+            (share(41.0) - 0.000_414).abs() < 0.000_002,
+            "{}",
+            share(41.0)
+        );
+        assert!(
+            (share(31.9) * 100.0 - 0.12).abs() < 0.005,
+            "{}",
+            share(31.9)
+        );
+        assert!(
+            (share(40.8) * 100.0 - 0.04).abs() < 0.005,
+            "{}",
+            share(40.8)
+        );
+        assert!(
+            (share(25.0) * 100.0 - 0.17).abs() < 0.005,
+            "{}",
+            share(25.0)
+        );
+        assert!(
+            (share(49.0) * 100.0 + 0.03).abs() < 0.005,
+            "{}",
+            share(49.0)
+        );
+        assert!(share(45.0) > 0.0 && share(46.0) < 0.0);
+        assert_eq!(share(-32.0), share(32.0));
+        assert!(standard_gravity_shortfall(91.0).is_none());
+        assert!(standard_gravity_shortfall(f64::NAN).is_none());
+        // The warning on any corrected reading names it with the figures it quotes.
+        let message = KnownAirIssue::ThermometerAndPad.message();
+        assert!(message.contains("(#1942: "), "{message}");
+        for figure in [
+            "0.04% at 40.8° N",
+            "0.17% at 25° N",
+            "0.03% at 49° N",
+            "45.5°",
+        ] {
+            assert!(message.contains(figure), "{figure}: {message}");
+        }
+    }
+
+    /// The top speed's humid-field warning names #1977 beside #1790, on the same condition.
+    #[test]
+    fn the_humid_fields_warning_names_the_humid_draws_misses() {
+        let message = KnownAirIssue::HumidField.message();
+        assert!(message.starts_with("issue #1790: "), "{message}");
+        assert!(message.contains("(#1977: "), "{message}");
+        assert!(
+            message.contains("more often than 1 time in 20"),
+            "{message}"
+        );
     }
 }

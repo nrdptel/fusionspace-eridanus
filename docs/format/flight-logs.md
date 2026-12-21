@@ -2566,6 +2566,14 @@ the point keeps its place with its time a gap.
   - *Clock and units.* The time of day is UTC. The date comes only from an `RMC` with a valid
     fix, because before its fix the receiver writes a placeholder date. A speed in knots is read
     as 1,852/3,600 m/s a knot.
+  - *Positions not measured.* A `GGA` whose fix quality is 0 (no fix) or 6 (estimated, by dead
+    reckoning), and an `RMC` whose status is `V` (void), give no measured position. Receivers
+    write such sentences repeating the last fix's position while they report a speed, so the
+    reader keeps their latitude and longitude as gaps, with a note counting them, and a track
+    takes no fix from them ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)).
+    A channel such as `GPGGA position not measured` marks each such sentence with 1, so a [ghost
+    file](ghost-files.md#what-is-left-out) counts them apart. The rest of each sentence is read
+    as written.
 - **Missile Works' RTx**, a GPS tracker: the `.rtx` file its maker's program saves, and the CSV
   and text files it exports. They have been read since
   [M7.1c12](../decisions-and-roadmap.md#m7-1c12) ([below](#missile-works-rtx)).

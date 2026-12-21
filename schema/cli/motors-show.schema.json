@@ -328,6 +328,10 @@
           "type": "number",
           "format": "double"
         },
+        "curve_impulse_class": {
+          "description": "The impulse class the total impulse falls in, which differs from `impulse_class` on 22 of\nthe catalog's motors (issue #1831).",
+          "type": "string"
+        },
         "delays": {
           "description": "The ejection delays offered.",
           "type": "array",
@@ -341,7 +345,7 @@
           "format": "double"
         },
         "impulse_class": {
-          "description": "The impulse class the total impulse falls in, such as `J`.",
+          "description": "The impulse class, such as `J`: for a catalog motor the one its designation gives, which\ncertification levels go by (issue #1831); for a motor from a file the one its total\nimpulse falls in.",
           "type": "string"
         },
         "length_m": {
@@ -392,6 +396,7 @@
         "loaded_mass_kg",
         "total_impulse_ns",
         "impulse_class",
+        "curve_impulse_class",
         "average_thrust_n",
         "peak_thrust_n",
         "burn_time_s",

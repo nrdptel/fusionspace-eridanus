@@ -6,10 +6,12 @@
 //! and what to rely on instead. Its numbers are the committed report's:
 //! `validation/reports/fixture-flights.json`, HPR Sim's apogee against 60 logged flights of
 //! fliers' own designs, flown as drawn (M2.3c1, ADR-184; rechecked in M2.3c5, ADR-238). That is
-//! the largest comparison with real flights the project has, and the least flattering: on it the
-//! simulated apogee averages 8.0% above the logged apogee, each the height climbed in the day's
-//! air. A test holds each figure here to the report, so a regenerated report that moves one fails
-//! until the note is updated.
+//! the largest comparison with real flights the project has: on it the simulated apogee averages
+//! 8.0% above the logged apogee, each the height climbed in the day's air. It is not the least
+//! flattering on the low side, the side the note's advice is about: the public logged flights of
+//! `validation/reports/real-flights.json` read low more often and further, so the note gives their
+//! low side beside the 60's (issue #1871). A test holds each figure here to its report, so a
+//! regenerated report that moves one fails until the note is updated.
 
 use std::fmt::Write as _;
 
@@ -37,6 +39,14 @@ pub(crate) const LOW: usize = 15;
 /// How far below the logged apogee the lowest simulated apogee read, at most, percent: the lower
 /// edge of the lowest histogram bin holding a flight.
 pub(crate) const LOW_AT_MOST_PERCENT: f64 = 20.0;
+
+/// The public logged flights `validation/reports/real-flights.json` compares (issue #1871).
+pub(crate) const PUBLIC_FLIGHTS: usize = 12;
+/// Of those, the flights whose simulated apogee read below the logged one.
+pub(crate) const PUBLIC_LOW: usize = 7;
+/// How far below the logged apogee the lowest of them read, percent, rounded up to a tenth so the
+/// figure is never less than the report's (the Macie XL's second flight, 29.16% low).
+pub(crate) const PUBLIC_LOWEST_PERCENT: f64 = 29.2;
 
 /// What kind of result a command printed: the kind every figure in it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, schemars::JsonSchema)]
@@ -172,7 +182,9 @@ fn checked_and_instead(air: Air, flown: &str, reaches: &str, ranges: &str) -> St
         "Against {FLIGHTS} logged flights of fliers' own designs, the simulated apogee averaged \
          {MEAN_PERCENT:.1}% above the logged one. HPR Sim flew each in its day's air from ERA5, a \
          weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee was within 10% on \
-         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. {ranges}{standard}Plan \
+         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. On a \
+         separate set, {PUBLIC_FLIGHTS} public logged flights, it read low on {PUBLIC_LOW}, the lowest by \
+         {PUBLIC_LOWEST_PERCENT:.1}%. {ranges}{standard}Plan \
          a waiver or a field's ceiling with room above this apogee; the altimeter's reading is \
          the one to log, and the range safety officer decides.{MORE}{ACCURACY_URL}"
     )
@@ -205,8 +217,8 @@ pub(crate) fn runs(air: Air) -> String {
          inputs' scatter alone, not from the model's error. {}",
         checked_and_instead(
             air,
-            "These flights were flown",
-            "which the highest of these flights reaches",
+            "This run's flights were flown",
+            "which the highest of this run's flights reaches",
             ""
         )
     )
@@ -457,6 +469,43 @@ mod tests {
         assert_eq!(-BINS[lowest - 1], LOW_AT_MOST_PERCENT);
     }
 
+    /// The public flights' low side, issue #1871: their count, how many read low and how far the
+    /// lowest did, held to `validation/reports/real-flights.json`. The lowest is printed rounded
+    /// up, never below the report's.
+    #[test]
+    fn the_public_flights_low_side_is_the_committed_reports() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/reports/real-flights.json"
+        );
+        let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let report: serde_json::Value =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let errors: Vec<f64> = ["flights", "predicted_first"]
+            .iter()
+            .flat_map(|set| report[set].as_array().cloned().unwrap_or_default())
+            .map(|flight| flight["apogee_error_percent"].as_f64().unwrap_or(f64::NAN))
+            .collect();
+        assert_eq!(
+            report["summary"]["flights"].as_u64(),
+            Some(PUBLIC_FLIGHTS as u64)
+        );
+        assert_eq!(errors.len(), PUBLIC_FLIGHTS);
+        assert!(errors.iter().all(|e| e.is_finite()), "{errors:?}");
+        assert_eq!(errors.iter().filter(|&&e| e < 0.0).count(), PUBLIC_LOW);
+        let lowest = -errors.iter().copied().fold(f64::INFINITY, f64::min);
+        assert!(
+            (lowest..lowest + 0.1).contains(&PUBLIC_LOWEST_PERCENT),
+            "{lowest} against {PUBLIC_LOWEST_PERCENT}"
+        );
+        // The note prints them.
+        let note = flight(Air::Standard, false);
+        assert!(
+            note.contains("On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.2%. "),
+            "{note}"
+        );
+    }
+
     #[test]
     fn the_bins_are_the_reports() {
         let path = concat!(
@@ -513,7 +562,7 @@ mod tests {
         for (note, subject) in [
             (flight(Air::Standard, false), "This flight was flown "),
             (flight(Air::Standard, true), "This flight was flown "),
-            (runs(Air::Standard), "These flights were flown "),
+            (runs(Air::Standard), "This run's flights were flown "),
         ] {
             let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
             let said = note
@@ -546,7 +595,7 @@ mod tests {
             for (note, subject) in [
                 (flight(air, false), "This flight was flown "),
                 (flight(air, true), "This flight was flown "),
-                (runs(air), "These flights were flown "),
+                (runs(air), "This run's flights were flown "),
             ] {
                 let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
                 let said = note
@@ -583,8 +632,8 @@ mod tests {
             ),
             (
                 runs(high_flight),
-                "These flights were flown ",
-                "which the highest of these flights reaches",
+                "This run's flights were flown ",
+                "which the highest of this run's flights reaches",
             ),
         ] {
             let low = note.find("by at most 20%.").unwrap_or(usize::MAX);

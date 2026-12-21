@@ -91,6 +91,12 @@
           "format": "uint",
           "minimum": 0
         },
+        "not_measured": {
+          "description": "Left out: a position its receiver marks as not measured, which the log's reader holds as\na gap and marks ([`crate::nmea::NOT_MEASURED`]): an NMEA 0183 `GGA` of fix quality 0 or\n6, or an `RMC` of status `V` (#1818). Not counted in [`FixCounts::not_a_place`].",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
         "out_of_reach": {
           "description": "Left out: past [`REACH_M`] from the median.",
           "type": "integer",
@@ -108,6 +114,7 @@
         "given",
         "kept",
         "not_a_place",
+        "not_measured",
         "clock_back",
         "out_of_reach",
         "too_fast"

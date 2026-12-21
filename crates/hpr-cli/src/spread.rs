@@ -29,7 +29,9 @@ use hpr::hpr_core::interp::Side;
 use hpr::hpr_sim::{BeyondTable, Environment, ProfileTable};
 
 use crate::Out;
-use crate::output::{InputWarning, McDispersion, SimApogeeRange, SimApogeeSpread, WarningKind};
+use crate::output::{
+    InputWarning, McDispersion, SimApogeeRange, SimApogeeSpread, SimRangesIssue, WarningKind,
+};
 use crate::units::{FOOT_M, fixed};
 
 /// The logged flights the ranges were counted against: those the collection's report compares.
@@ -286,6 +288,7 @@ fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
     let runs = apogees.attempted() as u64;
     // Both ranges or neither: a 50% range alone would read as the whole answer.
     let whole = ranges.len() == LOGS_HELD.len();
+    let ranges = if whole { ranges } else { Vec::new() };
     let spread = SimApogeeSpread {
         runs,
         seed: SEED,
@@ -293,10 +296,106 @@ fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
         dispersion: dispersion(),
         // The probability is inside [0, 1], so a refusal can't come.
         median_m: apogees.quantile(0.5).ok().flatten(),
-        ranges: if whole { ranges } else { Vec::new() },
+        issues: issues(&ranges),
+        ranges,
     };
     let why = (!whole).then(|| too_many(&without_apogee.to_string(), &runs.to_string()));
     (Some(spread), why)
+}
+
+/// A known issue the apogee's ranges, or the counts of logged flights beside them, meet. Each
+/// holds wherever a range is given, since each bears on every run of the design-file spreads
+/// and on the one count of logged flights: [`issues`] gives all three beside the ranges, and
+/// none where no range is given.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum RangesIssue {
+    /// [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814): the counts of
+    /// logged flights a range held ([`LOGS_HELD`]) and the two-sided 95% Clopper–Pearson bounds
+    /// on them in `validation/reports/apogee-ranges.md` are exact only for independent flights
+    /// with one common share. Flights of one design or one owner share its errors (ADR-332), so
+    /// the share a range holds is known less closely than the count reads: the bounds are too
+    /// narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
+    /// has bounds of 71.47% to 91.71%, which widen to 65.2% to 94.4% at 30 independent flights.
+    CountsTakeFlightsAsIndependent,
+    /// [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
+    /// scattered at 9.2% (`Dispersion::design_file`), one test's spread about its motor's mean.
+    /// By ADR-376 decision 3's model a flown motor differs from its file by 9.2% (all stand
+    /// error) to 9.2 × √2 = 13.0% (all motor to motor), and the impulse's spread is taken at its
+    /// range's top, so this one is at the bottom: the ranges read narrow, the flattering side.
+    /// The issue's point-mass check (H to M motors, burns of 1 to 4 s) puts the apogee's
+    /// elasticity to burn time at a fixed impulse at about 0 to −0.19, largest for slow burns,
+    /// so the ranges would widen only a little.
+    BurnTimeSpreadAtItsLowEnd,
+    /// [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass without
+    /// motors is scattered at 10.75% (`Dispersion::design_file`), the first reading of
+    /// `docs/research/as-built-mass-growth.md` over 24 rockets. Its re-check (#1876) gives 10.4%
+    /// over 23, so on this count the ranges err a little wide, not narrow; the issue leaves which
+    /// reading to draw open, and the median growth it also moves bears on the validation's
+    /// report, not on these ranges.
+    MassSpreadFromTheFirstReading,
+}
+
+impl RangesIssue {
+    /// Every issue, in the order the readout gives them.
+    pub(crate) const ALL: [Self; 3] = [
+        Self::CountsTakeFlightsAsIndependent,
+        Self::BurnTimeSpreadAtItsLowEnd,
+        Self::MassSpreadFromTheFirstReading,
+    ];
+
+    /// The issue's number on GitHub.
+    pub(crate) const fn number(self) -> u32 {
+        match self {
+            Self::CountsTakeFlightsAsIndependent => 1814,
+            Self::BurnTimeSpreadAtItsLowEnd => 1815,
+            Self::MassSpreadFromTheFirstReading => 1878,
+        }
+    }
+
+    /// The warning's text, which names the issue first.
+    pub(crate) const fn message(self) -> &'static str {
+        match self {
+            Self::CountsTakeFlightsAsIndependent => {
+                "issue #1814: the counts of logged flights such a range held treat the 60 \
+                 flights as independent, but flights of one design or one owner share their \
+                 errors, so how often such a range holds is known less closely than the count \
+                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen \
+                 to 65.2% to 94.4% if the flights count as 30 independent ones"
+            }
+            Self::BurnTimeSpreadAtItsLowEnd => {
+                "issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \
+                 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the \
+                 ranges may read a little narrow; the apogee moves little with burn time at a \
+                 fixed impulse, so they would widen only a little"
+            }
+            Self::MassSpreadFromTheFirstReading => {
+                "issue #1878: the mass without motors is scattered by 10.75%, the first reading \
+                 of 24 rockets' design-file and as-built masses; a re-check of those pairs gives \
+                 10.4% over 23, so on this count the ranges err a little wide, not narrow"
+            }
+        }
+    }
+
+    /// The issue's address.
+    pub(crate) fn url(self) -> String {
+        format!("{}{}", crate::sim_text::ISSUES_URL, self.number())
+    }
+}
+
+/// The known issues beside `ranges`: every [`RangesIssue`] where a range is given, none where
+/// none is.
+pub(crate) fn issues(ranges: &[SimApogeeRange]) -> Vec<SimRangesIssue> {
+    if ranges.is_empty() {
+        return Vec::new();
+    }
+    RangesIssue::ALL
+        .iter()
+        .map(|issue| SimRangesIssue {
+            issue: issue.number(),
+            message: issue.message().to_owned(),
+            url: issue.url(),
+        })
+        .collect()
 }
 
 /// The percent of a level, whole: `90` for 0.9.
@@ -601,6 +700,7 @@ mod tests {
             without_apogee: 0,
             dispersion: dispersion(),
             median_m: Some(1.5),
+            issues: issues(&ranges),
             ranges,
         };
         assert_eq!(without_apogee_words(&spread), None);
@@ -693,6 +793,65 @@ mod tests {
         let empty = empty.unwrap();
         assert_eq!((empty.ranges.len(), empty.median_m), (0, None));
         assert!(why.unwrap().starts_with("1000 of the 1000 "));
+    }
+
+    /// Issues #1814, #1815 and #1878: wherever both ranges are given, the spread carries the
+    /// three known issues beside them, in order, each message naming its issue first; where too
+    /// many flights reached no apogee to give a range, or none flew, it carries none. Each
+    /// message quotes a figure the code holds, the 60 logged flights and the 90% range's 50, the
+    /// burn time's 9.2% and the mass's 10.75%, so a change to one fails here until its warning is
+    /// looked at again.
+    #[test]
+    fn the_ranges_carry_their_known_issues_and_no_range_none() {
+        let apogees = |flown: usize| {
+            // Cast: small whole numbers, exact.
+            Distribution::new((1..=flown).map(|i| i as f64).collect(), 1000).unwrap()
+        };
+        let (given, _) = of(&apogees(1000));
+        let given = given.unwrap();
+        assert_eq!(given.ranges.len(), 2);
+        let numbers: Vec<u32> = given.issues.iter().map(|issue| issue.issue).collect();
+        assert_eq!(numbers, [1814, 1815, 1878]);
+        for issue in &given.issues {
+            let number = issue.issue;
+            assert!(issue.message.starts_with(&format!("issue #{number}: ")));
+            assert_eq!(
+                issue.url,
+                format!("https://github.com/nrdptel/fusionspace-eridanus/issues/{number}")
+            );
+        }
+        let [(_, _), (most_level, most)] = LOGS_HELD;
+        assert_eq!((LOGS, most_level, most), (60, 0.9, 50));
+        assert!(
+            given.issues[0]
+                .message
+                .contains("treat the 60 flights as independent")
+        );
+        assert!(given.issues[0].message.contains("90% range's 50 of 60"));
+        let spreads = dispersion();
+        assert_eq!(spreads.burn_time_sd_fraction, 0.092);
+        assert!(
+            given.issues[1]
+                .message
+                .contains("scattered by 9.2%, the low end")
+        );
+        assert_eq!(spreads.mass_sd_fraction, 0.1075);
+        assert!(
+            given.issues[2]
+                .message
+                .contains("scattered by 10.75%, the first reading")
+        );
+        // One flight short of the 50 that leave no range: still both ranges, still warned.
+        let (edge, _) = of(&apogees(951));
+        assert_eq!(edge.unwrap().issues.len(), 3);
+        // No range given, no warning beside it.
+        for flown in [950, 0] {
+            let (none, why) = of(&apogees(flown));
+            let none = none.unwrap();
+            assert!(why.is_some(), "{flown}");
+            assert_eq!(none.ranges, Vec::new(), "{flown}");
+            assert_eq!(none.issues, Vec::new(), "{flown}");
+        }
     }
 
     /// `hpr sim` stops each scattered flight once its apogee is decided. The ranges it prints

@@ -1,10 +1,12 @@
 //! Motor mounts, configurations and the assembled rocket: the structure with its motors placed,
 //! and its mass properties through the burn.
 //!
-//! **Placement.** A motor's axis runs forward from its nozzle exit ([`hpr_motor::mass`]). In a
-//! mount whose axial extent ends at station `s_aft`, the nozzle exit sits at station
-//! `s_aft + overhang`, on the mount's axis (an inner tube's radial offset and angle, or the body
-//! axis). A motor element at `z_m` along the motor axis is then at body
+//! **Placement.** A motor's axis runs forward from its aft end, the end its stated length is
+//! counted from, which [`hpr_motor::mass`] calls its nozzle exit. On a reloadable motor that end is
+//! usually the aft closure's face or the case's thrust flange, and the nozzle can stick out past
+//! it ([issue #2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045)). In a mount
+//! whose axial extent ends at station `s_aft`, that end sits at station `s_aft + overhang`, on the
+//! mount's axis (an inner tube's radial offset and angle, or the body axis). A motor element at `z_m` along the motor axis is then at body
 //! `(x_mount, y_mount, −(s_aft + overhang) + z_m)` ([`MassProperties::from_motor_element`]).
 //!
 //! **Composition.** The rocket at time `t` is the structure ([`Layout::structure`]) combined with
@@ -33,7 +35,9 @@ use crate::tree::{Layout, Rocket, StageMasses};
 #[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MotorMount {
-    /// How far the nozzle exit sits aft of the mount's aft end, m (negative when recessed).
+    /// How far the motor's aft end sits aft of the mount's aft end, m (negative when recessed):
+    /// the end the motor's stated length is counted from. On a reloadable motor that is usually
+    /// the aft closure's face or the case's thrust flange, not the nozzle exit (issue #2045).
     #[serde(default)]
     pub overhang_m: f64,
 }

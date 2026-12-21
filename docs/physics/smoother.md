@@ -228,7 +228,7 @@ withheld, for this reason or another, and none is.
 
 ### Its warnings
 
-Eleven known issues bear on a smoothed number. Each command that prints one prints a warning naming
+Twelve known issues bear on a smoothed number. Each command that prints one prints a warning naming
 each issue that bears on what it shows and that the log meets. A warning withdraws nothing. It
 says what to trust less. `Smoothed::issues` in the library gives them.
 
@@ -245,6 +245,7 @@ says what to trust less. `Smoothed::issues` in the library gives them.
 | [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families the intervals were judged on samples up to ten times as dense as a real file's | A track that may be a Blue Raven's or an Eggtimer's (below) |
 | [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The allowance for the barometer's gain falls short of the gain's error by more the higher the track ([the gain higher up](#the-gain-higher-up)). What that costs is untested up there, so the intervals may be too narrow | A track whose air rests on its prior and that climbs past 4,800 m (15,748 ft) above its pad |
 | [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | The vertical speed at apogee leans low on the synthetic flights, cause not found. Near apogee a climb may read slower than it was and a fall faster | Every smoothed track, on its speeds |
+| [#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950) | A Blue Raven's charge can outlast the barometer's 0.5 s charge window. On a public Blue Raven log the main's window ran from 47.80 to 48.30 s, and the barometer read 440.6 m (1,445.6 ft) at 47.80 s, 1,260.0 m (4,133.7 ft) at 48.32 s and 368.4 to 685.0 m (1,208.8 to 2,247.3 ft) from 48.84 to 49.20 s, so the pulse reaches the smoothed heights and speeds near it. How long Blue Raven pulses last, and which way they move the track, isn't measured | A track that may be a Blue Raven's, or whose file can't show its logger, whose barometer was de-weighted for a charge |
 
 **When the air rests on its prior.** Only a trusted GNSS receiver's fixes measure the day's air,
 and only by the heights they span, as the receiver's own offset is free. So a receiver trusted at
@@ -297,7 +298,7 @@ residuals, so it leaves out the apogee's [#1073](https://github.com/nrdptel/fusi
 whole track, so its `issues` lists every one the track meets. Each is marked with whether it
 bears on the heights or the speeds. On the invented log
 `validation/fixtures/logs/synthetic-pnut.pf2`, a barometer alone that tops out at 390 m
-(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with five of the eleven, in the order of
+(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with five of the twelve, in the order of
 their numbers: the synthetic loggers' noise (#725), the short pad's (#876), since the Pnut writes
 from launch, the barometer's (#958), no real flight's (#981) and the day's air's (#1041). Put a
 warning's number where the last line says `<number>` for its page:

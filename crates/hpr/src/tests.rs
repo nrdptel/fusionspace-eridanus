@@ -2415,28 +2415,33 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
     // rule); a drag of the flight's own drops them, and keeps #1019, the top Mach number's, the
     // parachute's #741, #756 and #1038 and the motor's #1264, which are no part of the drag's
     // buildup, #1201, as the rocket has no rail button or launch lug, and #1521, as the Earth
-    // turns in its flight.
+    // turns in its flight. So are #1813, as its motor's delay fires the parachute, #2134, as it
+    // leaves the rail, and #2137, the pitch damping past Mach 0.4.
     assert_eq!(
         numbers(&launch.fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019
+            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&launch.clone().drag_model(HprsOwn).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
+        [
+            1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
+        ]
     );
     let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
     assert_eq!(
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
+        [
+            1813, 741, 756, 1038, 1264, 325, 172, 1201, 2134, 2137, 1521, 1019
+        ]
     );
     // The rocket as built, one fin set: its #858 and #69, #18, #913, #741, #756, #1264, #172,
     // #1201 and #1019.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1521, 1019
+            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
 }

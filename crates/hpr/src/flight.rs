@@ -432,6 +432,15 @@ impl Flight {
             &result,
             summary.max_mach,
         ));
+        // A charge on a motor's delay is timed from its curve's end, not NFPA 1125's burn end
+        // (#1813), whatever the drag.
+        issue_warnings.extend(hpr_sim::issues::delay_clock_issue_warnings(
+            simulation.assembly(),
+            simulation.recovery(),
+            simulation.ejections(),
+            &result,
+            summary.max_mach,
+        ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
         // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264,
         // #2073).
@@ -539,6 +548,13 @@ impl Flight {
             summary.rail_exit_speed_m_s.is_some(),
             summary.max_mach,
         ));
+        // A built rocket's center of gravity off its axis, and a tilted rail's guide play and
+        // launcher motion, are left out whatever the drag or normal force (#2134, #2135).
+        issue_warnings.extend(hpr_sim::issues::launch_issue_warnings(
+            &simulation.rail(),
+            summary.rail_exit_speed_m_s.is_some(),
+            summary.max_mach,
+        ));
         // A motor lit after the apogee and a sustainer unstable after the split are the flight's
         // path, whatever the drag or normal force (#1236, #670).
         issue_warnings.extend(hpr_sim::issues::late_ignition_issue_warnings(
@@ -581,6 +597,11 @@ impl Flight {
         // rotational equations leave out (#1521), whatever the drag.
         issue_warnings.extend(hpr_sim::issues::roll_issue_warnings(
             &simulation.assembly().layout,
+            summary.max_mach,
+        ));
+        // The pitch damping is HPR Sim's under a drag or a normal-force table of the flight's own
+        // too (#2137, #2136).
+        issue_warnings.extend(hpr_sim::issues::pitch_damping_issue_warnings(
             summary.max_mach,
         ));
         issue_warnings.extend(hpr_sim::issues::earth_rate_issue_warnings(

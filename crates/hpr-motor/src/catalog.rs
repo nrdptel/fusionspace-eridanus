@@ -1257,6 +1257,31 @@ pub fn bundled_curve_text(file: &str) -> Option<&'static str> {
 }
 
 impl CatalogMotor {
+    /// The impulse class its designation gives: the class that leads its common name, such as
+    /// `I` for `I218`; `None` where the name leads with none. Certification levels go by this
+    /// class, not by the impulse measured (issue
+    /// [#1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)): the NAR's Level 1
+    /// procedures (revision of January 1, 2022) say "Manufacturer's designations, not
+    /// certification test data, will be used to identify suitability for the certification level
+    /// being attempted". [`CatalogMotor::impulse_class`] is the default curve file's integrated
+    /// impulse's class instead, which lies in another class on 22 of the bundled 1,004 motors: 6
+    /// a class lower (the AeroTech I218R's curve gives 319.15 N·s, an H) and 16 higher.
+    pub fn designated_class(&self) -> Option<ImpulseClass> {
+        let name = self.common_name.trim();
+        let (label, rest) = ["1/8A", "1/4A", "1/2A"]
+            .iter()
+            .find_map(|fraction| name.strip_prefix(fraction).map(|rest| (*fraction, rest)))
+            .or_else(|| {
+                let letter = name.get(..1)?;
+                Some((letter, name.get(1..)?))
+            })?;
+        // A class letter is followed by the average thrust's digits, as in `I218` or `1/2A3`.
+        if !rest.starts_with(|c: char| c.is_ascii_digit()) {
+            return None;
+        }
+        label.parse().ok()
+    }
+
     /// The delay settings read from [`CatalogMotor::delays`]; empty when none are recorded.
     pub fn delays(&self) -> DelayList {
         DelayList::parse(self.delays.as_deref().unwrap_or(""))
@@ -1681,7 +1706,14 @@ impl DesignCurve<'_> {
     /// file's header, so only a file the digest names can draw this. The `.ork` reader's own
     /// size check, on the case a design records, warns above 1 mm rather than at it.
     ///
+    /// Neither length need be the certified one, so the warning names [issue #2109][i2109] too:
+    /// on 43 rows checked against certification figures, the catalog's length agreed on 27 and
+    /// ThrustCurve.org's record length on 34 (`docs/research/digest-file-case-lengths.md`). Where
+    /// the certified length is neither, the mass sits elsewhere again, and which way the margin
+    /// then errs isn't known.
+    ///
     /// [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
+    /// [i2109]: https://github.com/nrdptel/fusionspace-eridanus/issues/2109
     /// [adr-439]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
     pub fn length_warning(&self) -> Option<String> {
         let file_mm = self.file_length_mm()?;
@@ -1702,7 +1734,10 @@ impl DesignCurve<'_> {
              catalog as {entry_mm} mm. HPR Sim flies {entry_mm} mm, with the case's aft end at \
              the nozzle. If {file_mm} mm is right, the motor's mass sits {:.1} mm farther {side} \
              than flown, and the stability margin reads {margin}. OpenRocket 24.12 places the \
-             mass elsewhere, so its margin differs too (issue #2067)",
+             mass elsewhere, so its margin differs too (issue #2067). Neither length need be the \
+             certified one: on 43 motors checked, the catalog's agreed with the certification \
+             figure on 27 and ThrustCurve.org's record on 34, and where the certified length is \
+             neither, the margin may read high or low (issue #2109)",
             self.motor.name(),
             self.curve.simfile_id,
             0.5 * longer_mm.abs(),
@@ -1732,6 +1767,42 @@ mod tests {
     /// The bundled catalog, which these tests hold.
     fn bundled() -> &'static Catalog {
         Catalog::bundled().unwrap()
+    }
+
+    /// Issue #1831: every bundled motor's common name leads with its designated class, and on
+    /// 22 of them the curve's class differs, 6 a class lower and 16 higher, as the issue counted.
+    #[test]
+    fn the_designated_class_leads_the_common_name() {
+        let class = |name: &str| bundled().find(name).next().unwrap().designated_class();
+        let label = |name: &str| class(name).unwrap().label();
+        assert_eq!(label("I218R"), "I");
+        assert_eq!(label("BB-38-640"), "J");
+        assert_eq!(label("H155F"), "H");
+        assert_eq!(label("I600R"), "I");
+        assert_eq!(label("1266J760-19A"), "J");
+        let (mut lower, mut higher) = (0, 0);
+        for motor in &bundled().motors {
+            let designated = motor
+                .designated_class()
+                .unwrap_or_else(|| panic!("{} has no designated class", motor.common_name));
+            let curve = motor.impulse_class;
+            if curve < designated {
+                lower += 1;
+            } else if curve > designated {
+                higher += 1;
+            }
+        }
+        assert_eq!((lower, higher), (6, 16));
+        // The fractions of an A class, and a name that doesn't lead with a class.
+        let named = |common_name: &str| CatalogMotor {
+            common_name: common_name.to_owned(),
+            ..bundled().motors[0].clone()
+        };
+        assert_eq!(named("1/2A3").designated_class().unwrap().label(), "1/2A");
+        assert_eq!(named("1/8A0.3").designated_class().unwrap().label(), "1/8A");
+        assert_eq!(named("MICRO_MAXX").designated_class(), None);
+        assert_eq!(named("").designated_class(), None);
+        assert_eq!(named("J").designated_class(), None);
     }
 
     /// M5.7a's 32 files, as OpenRocket's fixture lists them, are each indexed under their motor
@@ -3767,6 +3838,9 @@ mod tests {
             "If 665 mm is right, the motor's mass sits 111.0 mm farther forward than flown",
             "the stability margin reads low, the safe side",
             "(issue #2067)",
+            "Neither length need be the certified one: on 43 motors checked, the catalog's agreed \
+             with the certification figure on 27 and ThrustCurve.org's record on 34, and where \
+             the certified length is neither, the margin may read high or low (issue #2109)",
         ] {
             assert!(warning.contains(part), "{part:?} in {warning}");
         }
@@ -3807,6 +3881,7 @@ mod tests {
             assert_eq!(no_digest.file_length_mm(), Some(443.0));
             assert_eq!(no_digest.length_warning(), None);
             assert!(no_digest.warnings().iter().all(|w| !w.contains("#2067")));
+            assert!(no_digest.warnings().iter().all(|w| !w.contains("#2109")));
         }
     }
 

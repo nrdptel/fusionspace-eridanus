@@ -181,13 +181,25 @@ fn track_names(paths: &[&str]) -> Vec<String> {
     }
 }
 
-/// Writes each `--ghost` file; the lines to tell the caller, one a file.
+/// What writing the `--ghost` files tells the caller.
+#[derive(Debug, Default)]
+pub(super) struct Written {
+    /// One note a file written.
+    pub(super) lines: Vec<String>,
+    /// The known issues the files' tracks meet ([`ghost::issues`]), one warning each, after
+    /// `ghost, ` (and `log n, ` before it where several logs are written together), in the order
+    /// of the logs.
+    pub(super) warnings: Vec<String>,
+}
+
+/// Writes each `--ghost` file; the lines to tell the caller, one a file, and the warnings of
+/// the known issues its tracks meet.
 pub(super) fn write(
     args: &AnalyzeArgs,
     logs: &[(&str, &FlightLog, &Readings)],
-) -> Result<Vec<String>, Failure> {
+) -> Result<Written, Failure> {
     if args.ghost.is_empty() {
-        return Ok(Vec::new());
+        return Ok(Written::default());
     }
     let paths: Vec<&str> = logs.iter().map(|(path, _, _)| *path).collect();
     let names = track_names(&paths);
@@ -215,7 +227,22 @@ pub(super) fn write(
             format.name()
         ));
     }
-    Ok(lines)
+    let several = logs.len() > 1;
+    let warnings = logs
+        .iter()
+        .enumerate()
+        .flat_map(|(index, (_, log, _))| {
+            ghost::issues(log).into_iter().map(move |issue| {
+                let before = if several {
+                    format!("log {}, ", index + 1)
+                } else {
+                    String::new()
+                };
+                format!("{before}ghost, {}", issue.message())
+            })
+        })
+        .collect();
+    Ok(Written { lines, warnings })
 }
 
 #[cfg(test)]

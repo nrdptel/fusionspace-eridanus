@@ -703,6 +703,16 @@ pub enum Inflation {
     /// (`t_f = n D₀/v^0.85`, `n = 4.0` for solid flat circular canopies) is dimensional, so it
     /// cannot be used in SI as printed. [`Inflation::FILL_CONSTANT_RANGE_M_S`] holds the range,
     /// and `docs/physics/recovery.md` says what using it outside costs.
+    ///
+    /// # Known issue
+    ///
+    /// The filling time is fixed once, from the airspeed at line stretch, and the drag area grows
+    /// on elapsed time, so a deployment near rest, as at apogee with a short lag in light wind,
+    /// fills over a long time and falls nearly drag-free meanwhile. Knacke's law is a filling
+    /// distance, `n D₀` ([#1811]). [`Inflation::issues`] gives the warning to print beside any
+    /// number from a flight that flies this law.
+    ///
+    /// [#1811]: https://github.com/nrdptel/fusionspace-eridanus/issues/1811
     FillConstant {
         /// The fill constant `n` (Table 5-6).
         constant: f64,
@@ -717,11 +727,27 @@ impl Inflation {
     pub const FILL_CONSTANT_RANGE_M_S: (f64, f64) = (45.72, 152.4);
 
     /// Knacke's filling time and growth exponent for `kind`, where his tables print both.
+    ///
+    /// The law given is [`Inflation::FillConstant`], which meets a known issue: a flight whose
+    /// device opens on it carries its warning ([`crate::issues::recovery_issue_warnings`]), and
+    /// [`Inflation::issues`] gives it to a caller without a flight.
     #[must_use]
     pub const fn knacke(kind: CanopyType) -> Option<Self> {
         match (kind.fill_constant(), kind.growth_exponent()) {
             (Some(constant), Some(exponent)) => Some(Self::FillConstant { constant, exponent }),
             _ => None,
+        }
+    }
+
+    /// The known issues a device filling by this law meets ([`InflationIssue`]): #1811 for
+    /// [`Self::FillConstant`], whatever the airspeed at line stretch, which only the flight
+    /// knows; none for [`Self::Instant`], which `hpr sim` and an OpenRocket file's flight fly, or
+    /// [`Self::FillingTime`], whose time is the caller's.
+    #[must_use]
+    pub fn issues(self) -> Vec<InflationIssue> {
+        match self {
+            Self::FillConstant { .. } => vec![InflationIssue::FillTimeFromLineStretch],
+            Self::Instant | Self::FillingTime { .. } => Vec::new(),
         }
     }
 
@@ -745,6 +771,63 @@ impl Inflation {
         match *self {
             Self::Instant => 1.0,
             Self::FillingTime { exponent, .. } | Self::FillConstant { exponent, .. } => exponent,
+        }
+    }
+}
+
+/// A known issue an inflation law meets, by its number on GitHub ([`Inflation::issues`]).
+///
+/// Nothing `hpr sim`, an OpenRocket file's flight or the Python package flies meets one: they
+/// open every device at once ([`Inflation::Instant`]). A library caller who flies another law
+/// prints the warning beside the descent's numbers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum InflationIssue {
+    /// [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811):
+    /// [`Inflation::FillConstant`] fixes `t_f = n D₀/v` once, from the airspeed `v` at line
+    /// stretch, and grows the drag area on elapsed time. Knacke's law is a filling distance:
+    /// "parachutes should open within a fixed distance", `s_f = n D_p` (*Parachute Recovery
+    /// Systems Design Manual*, NWC TP 6575, 1991, printed pp. 5-42 to 5-43). Near rest the time
+    /// grows without bound and the canopy falls almost drag-free while it fills. The issue's case,
+    /// an 8.3 kg rocket under a 1.5 m flat circular canopy deployed at apogee at sea level: at
+    /// 1 m/s the time law loses 216 m before full against 12 m filled over the distance, and
+    /// tops out at 29.3 against 11.7 m/s; at 20 m/s the two agree (1.6 against 1.9 m). The peak
+    /// load barely moves (116 against 110 N). The descent's time reads short, and with it the
+    /// drift, the flattering side for a field; its speeds and the fill speed read high.
+    FillTimeFromLineStretch,
+}
+
+impl InflationIssue {
+    /// The issue's number on GitHub.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        match self {
+            Self::FillTimeFromLineStretch => 1811,
+        }
+    }
+
+    /// The issue's address.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// The warning's text, which names the issue first.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::FillTimeFromLineStretch => {
+                "issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \
+                 its airspeed at line stretch, not over his filling distance of n nominal \
+                 diameters, so one deployed near rest falls almost drag-free for a long \
+                 stretch. In the issue's case, an 8.3 kg rocket's 1.5 m canopy deployed at \
+                 1 m/s lost 216 m before full against 12 m. The descent's time and drift read \
+                 short, its speeds high"
+            }
         }
     }
 }
@@ -1969,6 +2052,25 @@ mod tests {
         }
 
         assert_eq!(Inflation::knacke(CanopyType::Hemispherical), None);
+        // Issue #1811: Knacke's fill-constant law warns that it fills on time, not distance;
+        // the instant opening `hpr sim` flies, and a time the caller fixes, don't.
+        let knacke = Inflation::knacke(CanopyType::FlatCircular).unwrap();
+        assert_eq!(
+            knacke.issues(),
+            vec![InflationIssue::FillTimeFromLineStretch]
+        );
+        for law in [
+            Inflation::Instant,
+            Inflation::FillingTime {
+                time_s: 1.0,
+                exponent: 2.0,
+            },
+        ] {
+            assert!(law.issues().is_empty(), "{law:?}");
+        }
+        let issue = InflationIssue::FillTimeFromLineStretch;
+        assert!(issue.message().starts_with("issue #1811: "));
+        assert!(issue.url().ends_with("/issues/1811"));
         assert_eq!(
             Inflation::knacke(CanopyType::FlatCircular),
             Some(Inflation::FillConstant {
@@ -2340,6 +2442,92 @@ mod tests {
         let area = column(&recorder, "recovery_drag_area_m2");
         assert!(area.iter().all(|a| *a <= main_m2 + 1e-12));
         assert!(area.iter().any(|a| (*a - drogue_m2).abs() < 1e-12));
+    }
+
+    #[test]
+    fn a_charge_on_a_motor_delay_warns_of_1813_with_its_curves_tail() {
+        // #1813 on both sides: a device fired by the motor's delay meets it, quoting how far the
+        // curve's last point runs past its 5%-of-peak burn end; one fired at apogee doesn't, nor
+        // one whose delay the flight ends before; no top Mach number, none.
+        use crate::issues::{IssueDetail, KnownIssue, delay_clock_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.5,
+            time_s: 3.0,
+            height_above_ground_m: 100.0,
+        };
+        let fly = |trigger: Trigger, max_time_s: f64| {
+            let sim = Simulation::new(
+                &with_delay(design("rocketpy-valetudo"), 2.0),
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings {
+                    max_time_s,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap()
+            .with_recovery(vec![Device::new(
+                "ejection",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
+                trigger,
+            )])
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            (sim, result)
+        };
+        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 3600.0);
+        let placed = &sim.assembly().motors[0];
+        let motor = &placed.mounted.motor;
+        let gap_s = motor.burnout_time_s() - motor.curve().burn_window_s().1;
+        assert!(gap_s > 0.0, "{gap_s}");
+        let warnings =
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak));
+        let [warning] = &warnings[..] else {
+            panic!("{warnings:?}")
+        };
+        assert_eq!(warning.issue, KnownIssue::DelayFromCurveEnd);
+        assert_eq!(warning.number(), 1813);
+        assert_eq!(warning.parts, std::slice::from_ref(&placed.mount));
+        assert_eq!(warning.detail, Some(IssueDetail::DelayClock { gap_s }));
+        let message = warning.message();
+        for words in [
+            "issue #1813: a motor's ejection delay is timed from its thrust curve's last point.",
+            "NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below \
+             5% of its peak.",
+            "a median 0.067 s later, up to 3.65 s",
+            "the optimum delay reads that much short",
+            "the deployment speed reads low, the side that flatters",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
+        // The flight's own tail, to two figures rounded up.
+        let quoted: f64 = message
+            .split("On this flight's motor that point comes ")
+            .nth(1)
+            .and_then(|rest| rest.split(" s before the curve's last.").next())
+            .and_then(|figure| figure.parse().ok())
+            .unwrap_or_else(|| panic!("{message}"));
+        assert!(
+            quoted >= gap_s && quoted < gap_s * 1.1,
+            "{quoted} for {gap_s}"
+        );
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, None)
+                .is_empty()
+        );
+        let (sim, result) = fly(Trigger::Apogee, 3600.0);
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
+                .is_empty()
+        );
+        // Cut before burnout: the delay never fires.
+        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 1.0);
+        assert!(
+            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
+                .is_empty()
+        );
     }
 
     #[test]
@@ -5715,6 +5903,132 @@ mod tests {
             ),
             "{error:?}"
         );
+    }
+
+    #[test]
+    fn a_drogue_still_attached_when_the_main_opens_warns_of_2133() {
+        // #2133 on both sides: a drogue open when a later main on its body opens meets it; one
+        // the main cuts away, one released before the main opens, a pair that opens together,
+        // a tumble beside a main, and a drogue alone don't.
+        use crate::issues::{KnownIssue, recovery_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.2,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let air = UniformAir::sea_level();
+        let warns = |devices: Vec<Device>| -> bool {
+            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
+            let result = sim
+                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            let warned: Vec<KnownIssue> = recovery_issue_warnings(&devices, &result, Some(peak))
+                .into_iter()
+                .map(|warning| warning.issue)
+                .collect();
+            warned.contains(&KnownIssue::DrogueBesideMain)
+        };
+        let drogue = || open_at_start(DeviceDrag::canopy(CanopyType::FlatCircular, 0.4));
+        let main_at = |time_s: f64| {
+            Device::new(
+                "main",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+                Trigger::Time { time_s },
+            )
+        };
+        assert!(warns(vec![drogue(), main_at(START_S + 3.0)]));
+        // The main listed first opens later all the same.
+        assert!(warns(vec![main_at(START_S + 3.0), drogue()]));
+        let mut cut = drogue();
+        cut.released_by = Some(1);
+        assert!(!warns(vec![cut, main_at(START_S + 3.0)]));
+        assert!(!warns(vec![drogue(), main_at(START_S)]));
+        assert!(!warns(vec![drogue()]));
+        let assembly = design("rocketpy-valetudo").assemble("example").unwrap();
+        let tumble = open_at_start(DeviceDrag::tumbling(&assembly).unwrap());
+        assert!(!warns(vec![tumble, main_at(START_S + 3.0)]));
+        // A main whose own charge fires after the landing never opens beside the drogue.
+        assert!(!warns(vec![drogue(), main_at(5_000.0)]));
+        let message = crate::issues::IssueWarning {
+            issue: KnownIssue::DrogueBesideMain,
+            max_mach: peak,
+            parts: Vec::new(),
+            detail: None,
+        }
+        .message();
+        for words in [
+            "issue #2133: a device stays attached when a later one on its body opens",
+            "about 80% of its own drag, 50% to 90%",
+            "about 1% faster than flown, 0.5% to 2.7%",
+            "The descent rate and landing speed read low, the side that flatters.",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
+        assert!(!KnownIssue::DrogueBesideMain.has_mach_condition());
+    }
+
+    #[test]
+    fn a_canopy_opened_on_knackes_fill_constant_warns_of_1811() {
+        // #1811 on both sides: a canopy that opens on Knacke's fill constant meets it, in a
+        // flight's own warnings and not only by the law's `issues()`; one opening at once, one
+        // on a filling time, and a fill-constant canopy that never opens don't.
+        use crate::issues::{KnownIssue, recovery_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.2,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let air = UniformAir::sea_level();
+        let warns = |devices: Vec<Device>| -> bool {
+            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
+            let result = sim
+                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .unwrap();
+            recovery_issue_warnings(&devices, &result, Some(peak))
+                .iter()
+                .any(|warning| warning.issue == KnownIssue::FillTimeFromLineStretch)
+        };
+        let canopy = |inflation: Option<Inflation>, time_s: f64| {
+            let device = Device::new(
+                "main",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+                Trigger::Time { time_s },
+            );
+            match inflation {
+                Some(inflation) => device.with_inflation(inflation),
+                None => device,
+            }
+        };
+        let knacke = Inflation::knacke(CanopyType::FlatCircular);
+        assert!(knacke.is_some());
+        assert!(warns(vec![canopy(knacke, START_S)]));
+        assert!(!warns(vec![canopy(None, START_S)]));
+        assert!(!warns(vec![canopy(
+            Some(Inflation::FillingTime {
+                time_s: 0.5,
+                exponent: 2.0
+            }),
+            START_S
+        )]));
+        // Its charge fires after the landing, so it never opens.
+        assert!(!warns(vec![canopy(knacke, 5_000.0)]));
+        let message = crate::issues::IssueWarning {
+            issue: KnownIssue::FillTimeFromLineStretch,
+            max_mach: peak,
+            parts: Vec::new(),
+            detail: None,
+        }
+        .message();
+        assert!(
+            message
+                .starts_with("issue #1811: a canopy on Knacke's fill constant fills over a time"),
+            "{message}"
+        );
+        assert!(!message.contains(".."), "{message}");
+        assert!(!KnownIssue::FillTimeFromLineStretch.has_mach_condition());
     }
 
     #[test]

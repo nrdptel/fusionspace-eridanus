@@ -23,8 +23,8 @@ use crate::output::{
 };
 use crate::sim::{braked, first_opened, in_fall};
 use crate::units::{
-    FOOT_M, calibers_down, feet, feet_per_second, fixed, inches, meters, miles_per_hour,
-    rounded_down, rounded_up, speed, speed_down, speed_up, typed_bearing,
+    FOOT_M, calibers_down, feet, fixed, inches, meters, miles_per_hour, rounded_down, rounded_up,
+    speed_down, speed_up, typed_bearing,
 };
 
 /// The width of a figure's name in the summary's columns.
@@ -80,6 +80,7 @@ pub(crate) fn print(
     }
     let kinds: Vec<FlagKind> = flight.flags.iter().map(|flag| flag.flag).collect();
     flag_help(&kinds, diagnostics)?;
+    ranges_issue_lines(flight, diagnostics)?;
     issue_lines(&flight.issues, diagnostics)?;
     writeln!(out)?;
     events(&flight.events, out)?;
@@ -380,6 +381,26 @@ pub(crate) fn issue_lines_after(
     issue_lines(issues, diagnostics)
 }
 
+/// Each known issue the apogee's ranges meet (`crate::spread::RangesIssue`) as a `warning:`
+/// line, `apogee's ranges` first; then, when the flight itself meets none of its own, the
+/// `help:` line [`issue_help`] gives after those. None where no range is given.
+fn ranges_issue_lines(flight: &SimFlight, diagnostics: &mut Diagnostics<'_>) -> io::Result<()> {
+    let issues = flight
+        .apogee_spread
+        .as_ref()
+        .map_or(&[][..], |spread| &spread.issues[..]);
+    for issue in issues {
+        diagnostics.line(
+            Level::Warning,
+            &format!("apogee's ranges, {}", issue.message),
+        )?;
+    }
+    if !issues.is_empty() && flight.issues.is_empty() {
+        diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"))?;
+    }
+    Ok(())
+}
+
 /// After the known issues' warnings, one `help:` line saying where each issue's page is; none
 /// when the flight meets none.
 pub(crate) fn issue_help(issues: &[SimIssue], diagnostics: &mut Diagnostics<'_>) -> io::Result<()> {
@@ -599,9 +620,13 @@ fn delay(flight: &SimFlight) -> Option<String> {
         .held
         .as_ref()
         .filter(|held| burnouts().all(|e| e.time_s <= held.apogee_s));
+    // Burnout is the thrust curve's last point, where NFPA 1125 times a delay from the burn's
+    // end, where the thrust falls below 5% of its peak: so the coast, the delay that fires at
+    // apogee, reads short by the gap, as a real delay runs from the earlier point (#1813).
     let coast = held.map(|held| {
         format!(
-            "apogee {:.2} s after burnout, with the charges held",
+            "apogee {:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
+             1125's burn end (#1813), with the charges held",
             held.coast_s
         )
     });
@@ -648,8 +673,10 @@ fn delay(flight: &SimFlight) -> Option<String> {
     // flight with the charges held predicts it.
     let band = held.and_then(|held| Some((held, held.delay_band.as_ref()?))).map(|(held, band)| {
         let moving = |time_s: f64, speed_m_s: Option<f64>| match speed_m_s {
-            Some(v) if v >= 0.0 => format!("climbing at {}", speed(v)),
-            Some(v) => format!("falling at {}", speed(-v)),
+            // A deployment speed that reads low flatters the harness and the canopy, so each
+            // rounds up (issue #2041).
+            Some(v) if v >= 0.0 => format!("climbing at {}", speed_up(v)),
+            Some(v) => format!("falling at {}", speed_up(-v)),
             None => match &band.until_opens {
                 Some(name) if time_s > band.speeds_until_s => format!(
                     "past {:.2} s, when `{name}` opens as flown (no speed, since the flight with \
@@ -682,8 +709,14 @@ fn delay(flight: &SimFlight) -> Option<String> {
         } else {
             format!("{shortest} to {longest}")
         };
+        // The band is NFPA 1125's tolerance for a motor type's certification firings, which
+        // flown delays leave, most often early (#1830): 9 of 69 logged field flights, and 12 of
+        // 40 certified motors Tripoli Motor Testing re-fired, 11 of them early
+        // (`docs/research/delay-offset-in-flight-logs.md`, `docs/research/tmt-delay-study-2018.md`).
         format!(
-            "the delay may fire {tolerance_s:.1} s short or long (NFPA 1125){soonest}: {ends}{}",
+            "the delay may fire {tolerance_s:.1} s short or long by NFPA 1125's tolerance for \
+             certification firings (flown delays leave it, most often early, #1830){soonest}: \
+             {ends}{}",
             if unbraked {
                 " (no speed for a fall with nothing open, which HPR Sim doesn't predict)"
             } else {
@@ -812,10 +845,13 @@ fn events(events: &[SimEvent], out: &mut Text<'_>) -> io::Result<()> {
         // The flight ends a hair below the ground: its height is drawn as zero.
         let height_m = event.height_above_ground_m.max(0.0);
         // The rail exit's speed rounds down and the landing's up, as the summary's do (#1223);
-        // the rest to nearest.
+        // a charge's and a deployment's up too, since a deployment speed that reads low flatters
+        // the harness and the canopy (#2041); the rest to nearest.
         let round = |value: f64, decimals: i32| match event.kind {
             EventKind::RailExit => rounded_down(value, decimals),
-            EventKind::GroundHit => rounded_up(value, decimals),
+            EventKind::GroundHit | EventKind::Trigger | EventKind::Deployment => {
+                rounded_up(value, decimals)
+            }
             _ => value,
         };
         write!(
@@ -833,9 +869,9 @@ fn events(events: &[SimEvent], out: &mut Text<'_>) -> io::Result<()> {
         if event.kind == EventKind::Deployment {
             write!(
                 out,
-                ", airspeed {} m/s ({})",
-                fixed(event.airspeed_m_s, 1),
-                feet_per_second(event.airspeed_m_s)
+                ", airspeed {} m/s ({} ft/s)",
+                fixed(rounded_up(event.airspeed_m_s, 1), 1),
+                fixed(rounded_up(event.airspeed_m_s / FOOT_M, 0), 0)
             )?;
         }
         writeln!(out)?;
@@ -895,7 +931,9 @@ fn rest(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
             "top speed",
             &format!(
                 "{} at {:.2} s{}",
-                crate::units::speed(top.value),
+                // Rounded up: a top speed that reads low flatters a fin's flutter margin (issue
+                // #2041).
+                speed_up(top.value),
                 top.time_s,
                 in_fall(top, first_opened_s)
             ),
@@ -1004,6 +1042,88 @@ pub(crate) fn hemisphere(value: f64, positive: &str, negative: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Issue #2041: the events table rounds a charge's and a deployment's speed up, airspeed too,
+    /// as it does the ground hit's, and the rail exit's down; the rest to nearest. 15.09 m/s is
+    /// 49.51 ft/s.
+    #[test]
+    fn the_events_rows_round_their_speeds_to_the_cautious_side() {
+        let event = |kind: EventKind| SimEvent {
+            kind,
+            index: None,
+            time_s: 1.0,
+            height_above_ground_m: 100.0,
+            speed_m_s: 15.09,
+            vertical_velocity_m_s: -15.09,
+            airspeed_m_s: 15.09,
+        };
+        let kinds = [
+            EventKind::RailExit,
+            EventKind::Trigger,
+            EventKind::Deployment,
+            EventKind::GroundHit,
+            EventKind::Apogee,
+        ];
+        let events_list: Vec<SimEvent> = kinds.iter().map(|&kind| event(kind)).collect();
+        let mut bytes = Vec::new();
+        events(
+            &events_list,
+            &mut Text::new(&mut bytes, crate::console::Paint { on: false }),
+        )
+        .unwrap();
+        let printed = String::from_utf8(bytes).unwrap();
+        let row = |name: &str| {
+            printed
+                .lines()
+                .find(|line| line.starts_with(&format!("{name} ")))
+                .unwrap_or_else(|| panic!("no {name} row in {printed}"))
+                .to_owned()
+        };
+        assert!(
+            row("rail exit").contains(" 15.0 m/s    (49 ft/s)"),
+            "{printed}"
+        );
+        for up in ["charge", "deployment", "ground hit"] {
+            assert!(
+                row(up).contains(" 15.1 m/s    (50 ft/s)"),
+                "{up}: {printed}"
+            );
+        }
+        assert!(
+            row("deployment").ends_with(", airspeed 15.1 m/s (50 ft/s)"),
+            "{printed}"
+        );
+        assert!(
+            row("apogee").contains(" 15.1 m/s    (50 ft/s)"),
+            "{printed}"
+        );
+        // 15.04 m/s, 49.34 ft/s: to nearest at apogee, up at a deployment.
+        let slow = SimEvent {
+            speed_m_s: 15.04,
+            ..event(EventKind::Apogee)
+        };
+        let mut bytes = Vec::new();
+        events(
+            &[
+                slow,
+                SimEvent {
+                    kind: EventKind::Deployment,
+                    ..slow
+                },
+            ],
+            &mut Text::new(&mut bytes, crate::console::Paint { on: false }),
+        )
+        .unwrap();
+        let printed = String::from_utf8(bytes).unwrap();
+        assert!(
+            printed.contains("apogee") && printed.contains(" 15.0 m/s    (49 ft/s)"),
+            "{printed}"
+        );
+        assert!(
+            printed.contains(" 15.1 m/s    (50 ft/s), airspeed"),
+            "{printed}"
+        );
+    }
 
     /// A latitude or longitude prints to five places with its side, and one that rounds to zero
     /// is on the line, not south or west of it.

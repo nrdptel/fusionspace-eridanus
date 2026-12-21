@@ -31,6 +31,7 @@ use sha2::{Digest, Sha256};
 
 const RECORD: &str = "docs/research/flattering-side-sort.toml";
 const NOTE: &str = "docs/research/flattering-side-sort.md";
+const SINCE_NOTE: &str = "docs/research/flattering-side-sort-since.md";
 const ADR: &str =
     "docs/decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md";
 const ISSUES_RS: &str = "crates/hpr-sim/src/issues.rs";
@@ -51,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -344,6 +345,22 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
         "against 0.0028 on a tunnel model (#484). So their drag may read low: {high}\"",
     ),
     (
+        1812,
+        "crates/hpr-sim/src/issues.rs",
+        "base area from Mach 0.6 to 0.9 (#1812). So {low}\"",
+    ),
+    (
+        1826,
+        "crates/hpr-sim/src/issues.rs",
+        "1.5 to 1.75 (#1826). If these fins are sharp or beveled, {low}\"",
+    ),
+    (
+        1827,
+        "crates/hpr-sim/src/issues.rs",
+        "(#1827). Faster than sound it is +26% to +54% at 16°. So {low}\",",
+    ),
+    (1828, "crates/hpr-sim/src/issues.rs", "(#1828). So {low}\""),
+    (
         618,
         "crates/hpr-sim/src/issues.rs",
         "four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \\",
@@ -376,12 +393,12 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
     (
         635,
         "crates/hpr-sim/src/issues.rs",
-        "to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that does to \\",
+        "0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that \\",
     ),
     (
         709,
         "crates/hpr-sim/src/issues.rs",
-        "a real flight's apogee is not yet sized (#709)\",",
+        "does to a real flight's apogee is not yet sized (#709)\",",
     ),
     (
         622,
@@ -418,13 +435,140 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
         "crates/hpr-cli/src/sim.rs",
         "\"the profile keeps no time of its own, so HPR Sim can't check it against the \\",
     ),
+    (
+        1814,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1814: the counts of logged flights such a range held treat the 60 \\",
+    ),
+    (
+        1815,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \\",
+    ),
+    (
+        1878,
+        "crates/hpr-cli/src/spread.rs",
+        "\"issue #1878: the mass without motors is scattered by 10.75%, the first reading \\",
+    ),
+    (
+        1807,
+        "crates/hpr-sim/src/flutter.rs",
+        "Either puts the flutter speed high (#1807 names both)\"",
+    ),
+    (
+        1811,
+        "crates/hpr-sim/src/recovery.rs",
+        "\"issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \\",
+    ),
+    (
+        1805,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1805: the corrected apogee and descent rate take",
+    ),
+    (
+        1977,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "(#1977: with humid midday soundings drawn",
+    ),
+    (
+        1942,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "(#1942: the turn to geometric height takes",
+    ),
+    (
+        1829,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1829: the top acceleration's bound takes the accelerometer's scale \\",
+    ),
+    (
+        1936,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1936: liftoff is withheld, as on a log that starts in the climb or the \\",
+    ),
+    (
+        1950,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1950: the log may be a Blue Raven's",
+    ),
+    (
+        1817,
+        "crates/hpr-flightdata/src/ghost.rs",
+        "\"issue #1817: the log holds more than one channel",
+    ),
+    (
+        2059,
+        "crates/hpr-validate/src/known_issues.rs",
+        "(issue #2059, which the cut's rules",
+    ),
+    (
+        2149,
+        "crates/hpr-io/src/ork/attached.rs",
+        "and top speed low or high (issue #2149)",
+    ),
+    (
+        2109,
+        "crates/hpr-motor/src/catalog.rs",
+        // With the line after it, so the test's copy of the sentence can't stand in for it.
+        "neither, the margin may read high or low (issue #2109)\",\n            self.motor.name(),",
+    ),
+    (
+        1870,
+        "crates/hpr-design/src/checks.rs",
+        "may read high (issue #1870, \\",
+    ),
+    (
+        2138,
+        "crates/hpr-sim/src/issues.rs",
+        "78% high, 90% at Mach 0.8 (#2138). It shows in the body \\",
+    ),
+    (
+        2080,
+        "crates/hpr-sim/src/issues.rs",
+        "near Mach 1.5 (#2080)\"",
+    ),
+    (
+        2078,
+        "crates/hpr-sim/src/issues.rs",
+        "axis with a motor aboard (#2078). Once a motor or another stage moves the \\",
+    ),
+    (
+        2136,
+        "crates/hpr-sim/src/issues.rs",
+        "22% to 41% below DRDC's 2000 fits, cause not found (#2136)\",",
+    ),
+    (
+        1830,
+        "crates/hpr-cli/src/sim_text.rs",
+        "certification firings (flown delays leave it, most often early, #1830){soonest}: \\",
+    ),
+    (
+        2114,
+        "crates/hpr-sim/src/issues.rs",
+        "flatters (#2114). Add the guides to the design for the speed it leaves at\"",
+    ),
+    (
+        1813,
+        "crates/hpr-cli/src/sim_text.rs",
+        "1125's burn end (#1813), with the charges held\",",
+    ),
 ];
 
 #[derive(Deserialize)]
 struct Record {
     population: Population,
     audit: Audit,
+    since: Since,
     issue: Vec<Row>,
+}
+
+/// M10.2b8's part (ADR-412 decision 1, ADR-451): each issue opened, reopened or labeled
+/// `P-critical` or `env-core` after the record's day, sorted the same way, its rows marked
+/// `since`. `closed` lists those closed since: a merged fix's have no row.
+#[derive(Deserialize)]
+struct Since {
+    added: Vec<Added>,
+    closed: Vec<Closed>,
+    audit: Audit,
 }
 
 #[derive(Deserialize)]
@@ -472,6 +616,7 @@ struct Row {
     audit: Option<String>,
     before_audit: Option<String>,
     note: Option<String>,
+    since: Option<bool>,
 }
 
 fn root() -> PathBuf {
@@ -482,7 +627,15 @@ fn read(path: &str) -> String {
     fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
+/// The record as M10.2b2 sorted it: its rows only, not those M10.2b8 added (`since`).
 fn record() -> Record {
+    let mut record = full_record();
+    record.issue.retain(|r| r.since != Some(true));
+    record
+}
+
+/// The record whole, M10.2b8's rows with M10.2b2's.
+fn full_record() -> Record {
     toml::from_str(&read(RECORD)).unwrap_or_else(|e| panic!("{RECORD}: {e}"))
 }
 
@@ -917,7 +1070,11 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
 #[test]
 fn every_issue_a_warning_names_is_marked_warned_and_every_warned_row_has_one() {
     let known = known_issues();
-    let rows: BTreeMap<u32, Row> = record().issue.into_iter().map(|r| (r.number, r)).collect();
+    let rows: BTreeMap<u32, Row> = full_record()
+        .issue
+        .into_iter()
+        .map(|r| (r.number, r))
+        .collect();
     let mut named = BTreeMap::new();
     for (number, variant) in &known {
         named.insert(*number, format!("KnownIssue::{variant}"));
@@ -1326,7 +1483,7 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
 /// interval (ADR-385), which the release goes ahead without.
 #[test]
 fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
-    let record = record();
+    let record = full_record();
     let changelog = read("CHANGELOG.md");
     let entry = changelog
         .split("\n## ")
@@ -1380,5 +1537,215 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     assert!(
         gaps.contains("docs/decisions/0385-") && gaps.contains("The fit's drag interval"),
         "CHANGELOG.md: the known gaps don't give the fit's drag interval with ADR-385"
+    );
+}
+
+/// The 10 of M10.2b8's sample (ADR-451): the lowest SHA-256 of `ADR-412:<n>` over the issues
+/// since that are still open, M10.2b8's rows less those closed since.
+fn since_sample(record: &Record) -> Vec<u32> {
+    let closed: BTreeSet<u32> = record.since.closed.iter().map(|c| c.number).collect();
+    let mut digests: Vec<(String, u32)> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true) && !closed.contains(&r.number))
+        .map(|r| {
+            let digest = Sha256::digest(format!("ADR-412:{}", r.number).as_bytes());
+            (
+                digest.iter().map(|b| format!("{b:02x}")).collect(),
+                r.number,
+            )
+        })
+        .collect();
+    digests.sort();
+    let mut sample: Vec<u32> = digests.iter().take(10).map(|(_, n)| *n).collect();
+    sample.sort_unstable();
+    sample
+}
+
+/// M10.2b8 (ADR-412 decision 1, ADR-451): the rows marked `since` are the issues it adds, each
+/// once and none of M10.2b2's population, less those a merged fix closed; an issue closed any
+/// other way keeps its row.
+#[test]
+fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
+    let record = full_record();
+    let mut earlier: BTreeSet<u32> = adr_population().into_iter().collect();
+    earlier.extend(record.population.added.iter().map(|a| a.number));
+    let mut wanted = BTreeSet::new();
+    for added in &record.since.added {
+        assert!(
+            !added.why.trim().is_empty(),
+            "#{} is added with no reason",
+            added.number
+        );
+        assert!(
+            !earlier.contains(&added.number),
+            "#{} is already of M10.2b2's population",
+            added.number
+        );
+        assert!(
+            wanted.insert(added.number),
+            "#{} is added twice",
+            added.number
+        );
+    }
+    for closed in &record.since.closed {
+        let n = closed.number;
+        assert!(
+            wanted.contains(&n),
+            "closed #{n} is not of the issues since"
+        );
+        assert!(
+            !closed.by.trim().is_empty(),
+            "closed #{n} names no pull request or reason"
+        );
+        assert!(
+            closed.first_sort.is_none() && closed.audit.is_none(),
+            "closed #{n}: the issues since were sampled after it closed"
+        );
+        if closed.fixed {
+            wanted.remove(&n);
+        }
+    }
+    let have: BTreeSet<u32> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true))
+        .map(|r| r.number)
+        .collect();
+    assert_eq!(
+        have, wanted,
+        "the rows marked since are the issues M10.2b8 adds, but those a merged fix closed"
+    );
+    for row in record.issue.iter().filter(|r| r.since.is_some()) {
+        assert_eq!(
+            row.since,
+            Some(true),
+            "#{}: since is true or absent",
+            row.number
+        );
+    }
+}
+
+/// M10.2b8's blind audit (ADR-451): its 10 are the rule's, each of them and no other row since
+/// has the audit's sort, a row keeps its first sort only where the audit changed whether it
+/// needs a warning, every disagreement left the sort that needs one, and there is at most one.
+#[test]
+fn the_audits_ten_are_adr_451s_rule_and_no_disagreement_left_the_cautious_sort() {
+    let record = full_record();
+    let sample = since_sample(&record);
+    assert_eq!(
+        record.since.audit.sample, sample,
+        "the audit's 10 are the rule's"
+    );
+    let mut disagreements = Vec::new();
+    for row in record.issue.iter().filter(|r| r.since == Some(true)) {
+        let n = row.number;
+        assert_eq!(
+            row.audit.is_some(),
+            sample.contains(&n),
+            "#{n}: an audit sort only on the 10"
+        );
+        let Some(audit) = row.audit.as_deref() else {
+            continue;
+        };
+        assert!(SORTS.contains(&audit), "#{n}: audit sort {audit:?}");
+        let first = row.before_audit.as_deref().unwrap_or(&row.sort);
+        if let Some(before) = row.before_audit.as_deref() {
+            assert!(
+                before != row.sort && needs_warning(before) != needs_warning(audit),
+                "#{n}: before_audit only where the audit's rule changed the sort"
+            );
+        }
+        if needs_warning(first) != needs_warning(audit) {
+            assert!(
+                needs_warning(&row.sort),
+                "#{n}: the audit disagrees and the sort needs no warning"
+            );
+            disagreements.push(n);
+        }
+    }
+    assert!(
+        disagreements.len() <= 1,
+        "more than 1 disagreement, sort again: {disagreements:?}"
+    );
+}
+
+/// The note on the issues since (ADR-451): its table, its two lists and its audit's 10 are the
+/// record's rows marked `since`.
+#[test]
+fn the_note_on_the_issues_since_is_the_records() {
+    let record = full_record();
+    let rows: Vec<&Row> = record
+        .issue
+        .iter()
+        .filter(|r| r.since == Some(true))
+        .collect();
+    let part = read(SINCE_NOTE);
+    let mut wanted = vec![
+        "| sort | issues | warned by name | not warned |".to_owned(),
+        "|---|---|---|---|".to_owned(),
+    ];
+    let (mut warned_all, mut unwarned_all) = (0, 0);
+    for (sort, label) in SORTS.iter().zip(LABELS) {
+        let of: Vec<&&Row> = rows.iter().filter(|r| r.sort == *sort).collect();
+        if needs_warning(sort) {
+            let warned = of.iter().filter(|r| r.warned == Some(true)).count();
+            let unwarned = of.len() - warned;
+            warned_all += warned;
+            unwarned_all += unwarned;
+            wanted.push(format!(
+                "| {label} | {} | {warned} | {unwarned} |",
+                of.len()
+            ));
+        } else {
+            wanted.push(format!(
+                "| {label} | {} | not needed | not needed |",
+                of.len()
+            ));
+        }
+    }
+    wanted.push(format!(
+        "| all | {} | {warned_all} | {unwarned_all} |",
+        rows.len()
+    ));
+    assert!(
+        part.contains(&wanted.join("\n")),
+        "{SINCE_NOTE}: its table isn't the record's:\n{}",
+        wanted.join("\n")
+    );
+    let flat_part = flat(&part);
+    let listed = |label: &str, end: &str| -> BTreeSet<u32> {
+        let text = between(&flat_part, label, end, SINCE_NOTE);
+        numbers(text, label).into_iter().collect()
+    };
+    let by = |warned: bool| -> BTreeSet<u32> {
+        rows.iter()
+            .filter(|r| r.warned == Some(warned))
+            .map(|r| r.number)
+            .collect()
+    };
+    assert_eq!(
+        listed(
+            &format!("**Warned by name ({warned_all}):**"),
+            "**Not warned"
+        ),
+        by(true),
+        "{SINCE_NOTE}: its warned list"
+    );
+    assert_eq!(
+        listed(
+            &format!("**Not warned ({unwarned_all}):**"),
+            "## The blind audit"
+        ),
+        by(false),
+        "{SINCE_NOTE}: its not-warned list"
+    );
+    let sample: Vec<u32> = numbers(
+        between(&flat_part, "They are", ". It agreed", SINCE_NOTE),
+        "its 10",
+    );
+    assert_eq!(
+        sample, record.since.audit.sample,
+        "{SINCE_NOTE}: its list of the 10"
     );
 }

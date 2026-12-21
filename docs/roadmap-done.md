@@ -472,6 +472,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.1d8 The new name's URLs ([Phase 8](#phase-8-releases-adr-162))
 - M10.1d9 FusionSpace HPR ([Phase 8](#phase-8-releases-adr-162))
 - M10.1d4 The checklist ([Phase 8](#phase-8-releases-adr-162))
+- M10.2 Release 0.2: the flight analyzer ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a The release's issues ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a1 Four hostile inputs, #1234 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a2 Two hostile designs, #1237 ([Phase 8](#phase-8-releases-adr-162))
@@ -480,6 +481,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2a5 The intervals on warm days, #1055, #1061 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a6 The site checks on any runner, #695, #462, #504 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a7 Intel Macs, #438 ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b The release ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b1 Residuals' warnings; a smoke test reads a log ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b2 The flattering-side sort ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b3 The warnings the sort asks for ([Phase 8](#phase-8-releases-adr-162))
@@ -513,6 +515,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b5 Python in the tour and its comparison section ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b6 Version, changelog, install pages, README's top ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b7 The emulated flyers' pass ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b8 The checklist ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2440,7 +2443,11 @@ One line per milestone or increment, in the order it was archived within its pha
   - [x] **M10.1d4 The checklist** (ADR-189), after d5 to d9. *Done when:* ADR-162 §2's whole
     checklist holds at a commit on `main`, shown by a `Release` dispatch from that commit, and
     `CHANGELOG.md`'s known gaps list no flattering-side issue as unwarned.
-- **M10.2** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
+- [x] **M10.2 Release 0.2: the flight analyzer** (ADR-395; met when both are). *Done when:* the
+  checklist holds after M7.1, M7.2, M7.3a, M7.3b, M7.3d, M7.3e, M7.3f, M7.3g (met, or ended with its
+  gap recorded: ADR-385), M2.8 and M0.9g (M7.3c is 0.3's, ADR-377); each archive's smoke test reads
+  a log with no design file; and a fit or residual of a flight that meets a condition on ADR-163
+  §4's list carries its warning.
   - [x] **M10.2a The release's issues** (ADR-405: in seven; met when they are). *Done when:*
     ADR-395's.
     - [x] **M10.2a1 Four hostile inputs, #1234** *Done when:* ADR-405 decision 1's for M10.2a1.
@@ -2451,7 +2458,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M10.2a6 The site checks on any runner, #695, #462, #504** *Done when:* ADR-405's for
       M10.2a6.
     - [x] **M10.2a7 Intel Macs, #438** *Done when:* ADR-405's for M10.2a7.
-  - **M10.2b** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
+  - [x] **M10.2b The release** (ADR-412: in eight; met when they are). *Done when:* M10.2's, whole.
     - [x] **M10.2b1 Residuals' warnings; a smoke test reads a log** *Done when:* ADR-412's for M10.2b1.
     - [x] **M10.2b2 The flattering-side sort** *Done when:* ADR-412's for M10.2b2.
     - [x] **M10.2b3 The warnings the sort asks for** (ADR-414; its splits to -440). *Done when:* ADR-412's.
@@ -2485,6 +2492,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M10.2b5 Python in the tour and its comparison section** *Done when:* ADR-412's (met: ADR-448).
     - [x] **M10.2b6 Version, changelog, install pages, README's top** *Done when:* ADR-412's (met: ADR-449).
     - [x] **M10.2b7 The emulated flyers' pass** *Done when:* ADR-412's (met: ADR-450).
+    - [x] **M10.2b8 The checklist** *Done when:* ADR-412's: M10.2's, whole.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

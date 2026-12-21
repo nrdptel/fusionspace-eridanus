@@ -80,7 +80,8 @@ pub struct ListedMotor {
     pub manufacturer: String,
     /// The manufacturer's abbreviation, such as `CTI`.
     pub manufacturer_abbrev: String,
-    /// The impulse class, such as `J`.
+    /// The impulse class its designation gives, such as `J`, which certification levels go by
+    /// and `--class` takes (issue #1831).
     pub impulse_class: String,
     /// `single_use`, `reload` or `hybrid`.
     pub motor_type: MotorKind,
@@ -356,8 +357,13 @@ pub struct MotorFigures {
     pub loaded_mass_kg: f64,
     /// Total impulse, N·s: the thrust curve's area, joining its points with straight lines.
     pub total_impulse_ns: f64,
-    /// The impulse class the total impulse falls in, such as `J`.
+    /// The impulse class, such as `J`: for a catalog motor the one its designation gives, which
+    /// certification levels go by (issue #1831); for a motor from a file the one its total
+    /// impulse falls in.
     pub impulse_class: String,
+    /// The impulse class the total impulse falls in, which differs from `impulse_class` on 22 of
+    /// the catalog's motors (issue #1831).
+    pub curve_impulse_class: String,
     /// Average thrust, N: total impulse over the burn time.
     pub average_thrust_n: f64,
     /// Peak thrust, N: the curve's largest point.
@@ -602,6 +608,23 @@ pub struct SimApogeeSpread {
     /// The 50% range, then the 90% range; empty when too many flights reached no apogee to
     /// bound both.
     pub ranges: Vec<SimApogeeRange>,
+    /// The known issues the ranges and the counts beside them meet, each beside the ranges it
+    /// bears on; empty when no range is given.
+    pub issues: Vec<SimRangesIssue>,
+}
+
+/// A known issue the apogee's ranges, or the counts of logged flights beside them, meet: 1814
+/// for counts that treat the logged flights as independent, 1815 for the burn time's spread
+/// taken at the low end of its range, 1878 for the mass's spread from the first reading of its
+/// source.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct SimRangesIssue {
+    /// The issue's number on GitHub.
+    pub issue: u32,
+    /// What it means for the ranges, starting `issue #<number>: `.
+    pub message: String,
+    /// The issue's page.
+    pub url: String,
 }
 
 /// One range of the apogee over the scattered flights, with the count of logged flights such a
@@ -668,7 +691,9 @@ pub struct SimHeld {
 /// The span a motor's ejection delay may fire in, by NFPA 1125 (2019, §8.1.7 and §8.2.7): its
 /// label, give or take 1.5 s or 20 %, whichever is greater, but not more than 3 s. The code holds a
 /// motor type's certification firings to it; it bounds no single motor, nor a delay drilled to a
-/// time no label gives.
+/// time no label gives. Flown delays leave it, most often early
+/// ([#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830)): 9 of 69 logged field
+/// flights, and 12 of 40 certified motors re-fired by Tripoli Motor Testing, 11 of them early.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimDelayBand {
     /// The motor's set delay, s after burnout.
@@ -1067,9 +1092,10 @@ pub struct SimFlag {
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
     /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,
-    /// 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
-    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 or 1777 for
-    /// stability; 741, 756, 1038 or 1165 for the descent, of kind drag too; 8, 106, 213, 219, 1424
+    /// 1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,
+    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 or
+    /// 2140 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,
+    /// 213, 219, 1424
     /// or 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
@@ -1077,12 +1103,17 @@ pub struct SimIssue {
     /// number, 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,
     /// 1538 for a steep angle in the first second off the rail, 595 for air from a weather profile
     /// with no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted
-    /// fins spin against and 1521 for the Earth's rate the rotational equations leave out, of kind
+    /// fins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for
+    /// the pitch damping, 2134 for a built rocket's center of gravity off its axis, 2135 for a
+    /// tilted rail's guide play and launcher motion, 1813 for a charge on a motor's delay timed
+    /// from its curve's end and 2124 for a motor lit falling with no apogee before it, of kind
     /// flight. Some messages name another
-    /// issue on the same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484,
+    /// issue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709
+    /// and 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
-    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678, and
-    /// 1514's names 622.
+    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678,
+    /// 1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names
+    /// 2136 past Mach 1.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,
@@ -1095,8 +1126,11 @@ pub struct SimIssue {
     /// 172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's
     /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
     /// (8) and the center of gravity's (219), for 670 and 1538, for the weather's (595, 890), for
-    /// the Earth's rate (1521), and for a design with no rail guides (1201). For 1033 and 1348 the
-    /// canted fin sets, for 1236 the mounts of the motors lit late, for 213
+    /// the Earth's rate (1521), for the pitch damping (2137), the launch's (2134, 2135) and a
+    /// drogue beside a main (2133), and for a design with no rail guides (1201). For 1033 and 1348
+    /// the canted fin sets, for 1236 and 2124 the mounts of the motors lit late, for 1813 the
+    /// mounts of the motors whose delay fired a charge, for 2127 the flare, for 2139 and 2140 the
+    /// nose, for 213
     /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
     /// aft of each step, for 1572 the bases behind a boattail, for 1424 and 1432 the stages whose
     /// overrides meet it, and for 1494 the parts that reach past the aft end the rail's travel is

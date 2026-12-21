@@ -520,7 +520,7 @@ fn motors_list_is_the_catalog() {
         assert_eq!(listed["designation"], motor.designation.as_str());
         assert_eq!(
             listed["impulse_class"],
-            motor.impulse_class.label().as_str()
+            motor.designated_class().unwrap().label().as_str()
         );
         assert_eq!(listed["total_impulse_ns"], motor.total_impulse_ns);
         assert_eq!(listed["burn_time_s"], motor.burn_time_s);
@@ -540,7 +540,7 @@ fn motors_list_is_the_catalog() {
     let expected = catalog
         .motors
         .iter()
-        .filter(|m| m.impulse_class.label() == "J")
+        .filter(|m| m.designated_class().unwrap().label() == "J")
         .count();
     assert!(expected > 0);
     assert_eq!(class_j.len(), expected);
@@ -607,6 +607,56 @@ fn motors_list_is_the_catalog() {
     // The title line and a blank one, the head's two lines (names, then units), a row a motor,
     // and the blank line and the note.
     assert_eq!(table.lines().count(), 4 + expected + 2);
+}
+
+/// Issue #1831: `motors list` lists and filters on the class a motor's designation gives, which
+/// certification levels go by, and `motors show` says where the curve's impulse falls in another.
+#[test]
+fn a_motors_class_is_its_designations() {
+    let names = |class: &str| -> Vec<String> {
+        let listed = json(
+            &["motors", "list", "--class", class],
+            0,
+            "motors-list.schema.json",
+        );
+        listed["motors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["designation"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let class_i = names("I");
+    for designated_i in ["I218R", "I600R", "I350R", "I65W", "HP-I65W"] {
+        assert!(class_i.iter().any(|d| d == designated_i), "{designated_i}");
+    }
+    // The J440, a Level 2 motor whose curve gives an I's impulse, and the HP-H45W, an H whose
+    // curve gives an I's.
+    assert!(!class_i.iter().any(|d| d == "BB-38-640" || d == "HP-H45W"));
+    assert!(names("J").iter().any(|d| d == "BB-38-640"));
+    assert!(names("H").iter().any(|d| d == "H155F"));
+    assert!(!names("G").iter().any(|d| d == "H155F"));
+
+    // Its curve file draws warnings of its own, on standard error.
+    let shown = text(&hpr(&["motors", "show", "I218R"]).stdout);
+    assert!(
+        shown.contains("  impulse class    I (320.01–640 N·s)\n"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains(
+            "by its designation, which certification levels go by; this curve's total impulse \
+             falls in class H (160.01–320 N·s) (issue #1831)"
+        ),
+        "{shown}"
+    );
+    let document = json(&["motors", "show", "I218R"], 0, "motors-show.schema.json");
+    assert_eq!(document["motors"][0]["impulse_class"], "I");
+    assert_eq!(document["motors"][0]["curve_impulse_class"], "H");
+    // A motor whose curve agrees with its designation says nothing more.
+    let agreeing = text_ok(&["motors", "show", "1266J760-19A"]);
+    assert!(agreeing.contains("  impulse class    J ("), "{agreeing}");
+    assert!(!agreeing.contains("#1831"), "{agreeing}");
 }
 
 /// A filter that can't mean anything is refused rather than matching nothing.
@@ -1440,7 +1490,7 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
     ];
     let said_of_runs = said.replace(
         "which this flight reaches",
-        "which the highest of these flights reaches",
+        "which the highest of this run's flights reaches",
     );
     assert_ne!(said_of_runs, said);
     let document = json(&mc, 0, "mc.schema.json");
@@ -2754,9 +2804,11 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         // while the rocket climbs, measured against that apogee. The band's long end comes after
         // the payload's parachute opens at the split, which the held flight leaves shut.
         &format!(
-            "apogee {coast_s:.2} s after burnout, with the charges held; the stack comes apart \
+            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
+             1125's burn end (#1813), with the charges held; the stack comes apart \
              2.00 s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
-             {:.2} s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing \
+             {:.2} s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's \
+             tolerance for certification firings (flown delays leave it, most often early, #1830): climbing \
              at ",
             coast_s - 2.0
         ),
@@ -5948,9 +6000,11 @@ fn sim_text_reads_by_name() {
     assert!(coast_s > 3.0 && coast_s < 10.0, "{coast_s}");
     // Set 10 s, the charge fires after apogee; set 3 s, before. The sign is the check.
     let late = format!(
-        "\ndelay                 apogee {coast_s:.2} s after burnout, with the charges held; the \
+        "\ndelay                 apogee {coast_s:.2} s after burnout, timed from the thrust curve's \
+         last point, not NFPA 1125's burn end (#1813), with the charges held; the \
          motor's delay is 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
-         s short or long (NFPA 1125): ",
+         s short or long by NFPA 1125's tolerance for \
+         certification firings (flown delays leave it, most often early, #1830): ",
         10.0 - coast_s
     );
     assert!(flown.contains(&late), "{late}: {flown}");
@@ -5966,7 +6020,8 @@ fn sim_text_reads_by_name() {
     let flown = streams(&["sim", &early]).out;
     let early = format!(
         "; the motor's delay is 3 s; its charge fires {:.2} s before apogee; the delay may \
-         fire 1.5 s short or long (NFPA 1125): climbing at ",
+         fire 1.5 s short or long by NFPA 1125's tolerance for \
+         certification firings (flown delays leave it, most often early, #1830): climbing at ",
         coast_s - 3.0
     );
     assert!(flown.contains(&early), "{early}: {flown}");
@@ -6308,6 +6363,21 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         "{out}"
     );
     assert!(lines[apogee + 3].starts_with("rail exit speed"), "{out}");
+    // Issues #1814, #1815 and #1878 warn beside the ranges, once each, with the line that says
+    // where an issue's page is, once.
+    let said = text(&output.stderr);
+    for number in [1814, 1815, 1878] {
+        let warning = format!("warning: apogee's ranges, issue #{number}: ");
+        assert_eq!(said.matches(&warning).count(), 1, "{number}: {said}");
+    }
+    assert_eq!(
+        said.matches(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>"
+        )
+        .count(),
+        1,
+        "{said}"
+    );
     // No flight failed, so no line counts any.
     assert!(
         !lines.iter().any(|line| line.starts_with("apogee's ranges")),
@@ -6367,6 +6437,13 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     );
     let ranges = spread["ranges"].as_array().unwrap();
     assert_eq!(ranges.len(), 2);
+    let numbers: Vec<&Value> = spread["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| &issue["issue"])
+        .collect();
+    assert_eq!(numbers, [1814, 1815, 1878]);
     let edge = |range: &Value, name: &str| range[name].as_f64().unwrap();
     for (range, (level, held)) in ranges.iter().zip([(0.5, 18), (0.9, 50)]) {
         assert_eq!(range["level"], level);
@@ -6536,6 +6613,9 @@ fn sim_says_why_the_apogee_has_no_ranges() {
     assert!(!out.contains("% range"), "{out}");
     assert!(!out.contains("of 60 flights"), "{out}");
     assert!(!out.contains("The apogee's ranges are from"), "{out}");
+    // No range, so none of the ranges' known issues (#1814, #1815, #1878).
+    let said = text(&output.stderr);
+    assert!(!said.contains("apogee's ranges, issue #"), "{said}");
     let document = json(&args, 0, "sim.schema.json");
     assert_eq!(document["apogee_spread"], Value::Null);
     assert_eq!(
@@ -6662,6 +6742,8 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     // 99 on the machine this was written on: over 50, far under all.
     assert!((60..=400).contains(&without), "{spread:#}");
     assert_eq!(spread["ranges"], json!([]));
+    // No range, so none of the ranges' known issues (#1814, #1815, #1878).
+    assert_eq!(spread["issues"], json!([]));
     assert_eq!(spread["runs"], 1000);
     let why = format!(
         "{without} of the 1000 scattered flights reached no apogee, too many to bound both ranges"
@@ -6686,6 +6768,8 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     );
     assert!(!out.contains("% range"), "{out}");
     assert!(!out.contains("of 60 flights"), "{out}");
+    let said = text(&output.stderr);
+    assert!(!said.contains("apogee's ranges, issue #"), "{said}");
 }
 
 /// `--plot` draws the flight: three panels, a numbered marker for each instant with events, each
@@ -7382,7 +7466,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     );
     assert!(!shown.contains("less sure than 90%"), "{shown}");
     // The corrected readings' known issues (ADR-414, M10.2b9), each a warning naming it and
-    // held in the JSON as the library gives them: a warm day's three, not the cold day's #1888.
+    // held in the JSON as the library gives them: a warm day's four, not the cold day's #1888.
     let issues = |document: &serde_json::Value| -> Vec<u64> {
         document["known_air"]["issues"]
             .as_array()
@@ -7392,7 +7476,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
             .collect()
     };
     let wanted: Vec<u64> = air.issues().iter().map(|i| u64::from(i.number())).collect();
-    assert_eq!(issues(&document), [1782, 1788, 1790]);
+    assert_eq!(issues(&document), [1782, 1788, 1790, 1805]);
     assert_eq!(issues(&document), wanted);
     for issue in air.issues() {
         let entry = &document["known_air"]["issues"]
@@ -7425,7 +7509,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let cold = json(&cold_args, 0, "analyze.schema.json");
     let offset = cold["known_air"]["offset_k"].as_f64().unwrap();
     assert!((-15.0..-12.9).contains(&offset), "{offset}");
-    assert_eq!(issues(&cold), [1782, 1788, 1790, 1888]);
+    assert_eq!(issues(&cold), [1782, 1788, 1790, 1805, 1888]);
     assert!(
         streams(&cold_args)
             .err
@@ -7438,7 +7522,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let fitted = json(&fitted_args, 0, "analyze.schema.json");
     let offset = fitted["known_air"]["offset_k"].as_f64().unwrap();
     assert!((-12.9..-10.0).contains(&offset), "{offset}");
-    assert_eq!(issues(&fitted), [1782, 1788, 1790]);
+    assert_eq!(issues(&fitted), [1782, 1788, 1790, 1805]);
     assert!(!streams(&fitted_args).err.contains("#1888"), "fitted day");
     // 45 °C is past the 15 K the intervals were fitted on.
     // Past 15 K the note is on standard output, so `streams` can't take it: the exit is held here.
@@ -7780,7 +7864,7 @@ fn analyze_reads_an_axial_accelerometer() {
             readings_warnings(&["analyze", &repo_file(AXIAL_LOG)])
                 + &smoother_warnings(
                     &["analyze", &repo_file(AXIAL_LOG)],
-                    &[725, 876, 958, 981, 1041, 1299],
+                    &[725, 876, 958, 981, 1041, 1299, 1950],
                 )
         };
         assert_eq!(text(&output.stderr), warned);
@@ -8123,7 +8207,7 @@ fn analyze_gives_a_log_cut_on_the_climb_floors_with_no_interval() {
     assert_eq!(smoother["apogee_is_floor"], true, "{smoother}");
     assert!(smoother["apogee_height_interval_m"].is_null(), "{smoother}");
 
-    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299]);
+    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299, 1950]);
     for (row, said) in [
         ("top speed", "may have gone faster"),
         ("smoothed apogee", "may have gone higher"),
@@ -8498,6 +8582,36 @@ fn analyze_writes_a_ghost_file_in_each_format_and_changes_nothing_else() {
         model["animations"][0]["channels"].as_array().unwrap().len(),
         2
     );
+}
+
+/// #1817: a ghost file of a log whose first position may not be the rocket's warns so, on
+/// standard error after the readings' warnings, with the issues' help line; a log with one
+/// position doesn't, nor the same log without a ghost file. (Beside another log the warning
+/// would name its log, but a GNSS-only log like these has no liftoff to share a timeline by.)
+#[test]
+fn analyze_warns_when_a_ghosts_first_position_may_not_be_the_rockets() {
+    let folder = tempfile::tempdir().unwrap();
+    let ghost = folder.path().join("g.json").to_string_lossy().into_owned();
+    let station = repo_file("crates/hpr-flightdata/tests/samples/fwgps-ground-station-lora.csv");
+    let tracked = repo_file("validation/fixtures/logs/ghost/invented-tracked.csv");
+    let warning = "warning: ghost, issue #1817: ";
+    let run = |args: &[&str]| {
+        let output = hpr(args);
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {output:?}");
+        text(&output.stderr)
+    };
+    let warned = run(&["analyze", &station, "--ghost", &ghost]);
+    assert_eq!(warned.matches(warning).count(), 1, "{warned}");
+    assert!(
+        warned.ends_with(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
+        ),
+        "{warned}"
+    );
+    // Without a ghost file, no ghost's warning.
+    assert!(!run(&["analyze", &station]).contains("#1817"));
+    // One position: none.
+    assert!(!run(&["analyze", &tracked, "--ghost", &ghost]).contains("#1817"));
 }
 
 /// Every real flight log in RocketPy's repository with an altitude or a GNSS track
@@ -9685,8 +9799,8 @@ fn sim_flags_a_flight_past_the_validated_range() {
 #[test]
 fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // The synthetic two-stage rocket, past Mach 1: #67 (its tangent-ogive nose and its conical
-    // interstage, a shoulder, transonic), #68 (base drag, every rocket) and #222 (the nose's
-    // supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
+    // interstage, a shoulder, transonic), #68 (base drag, every rocket), #70 (its fins, of any
+    // section, which may be sharp or beveled, #1826) and #222 (the nose's supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
     // speed), #706 (the ogive nose's supersonic pressure drag), #1513 (the whole drag faster
     // than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
     // #913 (the base rule, every flight on hpr's drag), #1264 (its motors' curves flown as measured
@@ -9695,11 +9809,14 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // center of pressure, #172, which every flight with a margin raises
     // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
     // Mach 0.8, and #680, its conical interstage, a flare the supersonic method marches, past the
-    // body's join; then two of the flight's path, whose signs depend on the case (ADR-201): #219,
-    // its rail buttons putting its center of gravity off the axis, then #1777, its interstage's
-    // fore shoulder through the sustainer's aft centering ring, and #106, past the body's
-    // supersonic join's start; then #1521, the Earth's rate, which every flight where the Earth
-    // turns raises; last, #1019, the top Mach number's, which every flight raises.
+    // body's join, and #2139, the march's center of pressure past Mach 1.4, naming the nose; then
+    // two of the flight's path, whose signs depend on the case (ADR-201): #219, its rail buttons
+    // putting its center of gravity off the axis, then #1777, its interstage's fore shoulder
+    // through the sustainer's aft centering ring, #2134, a built rocket's center of gravity off
+    // its axis, which every flight off the rail raises, and #106, past the body's supersonic
+    // join's start; then #2137, the pitch damping past Mach 0.4, and #1521, the Earth's rate,
+    // which every flight where the Earth turns raises; last, #1019, the top Mach number's, which
+    // every flight raises.
     let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
     let issues = document["issues"].as_array().unwrap();
@@ -9710,8 +9827,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 219,
-            1777, 106, 1521, 1019
+            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
+            2139, 219, 1777, 2134, 106, 2137, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -9727,6 +9844,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "drag",
             "drag",
             "drag",
+            "drag",
             "flight",
             "stability",
             "stability",
@@ -9734,25 +9852,29 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "stability",
             "stability",
             "stability",
+            "stability",
             "flight",
             "stability",
+            "flight",
+            "flight",
             "flight",
             "flight",
             "flight"
         ]
     );
-    for empty in [6, 8, 9, 12, 13, 14, 16, 19, 20] {
+    for empty in [7, 9, 10, 13, 14, 15, 18, 20, 22, 23, 24] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
-    assert_eq!(issues[15]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[17]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[11]["parts"], serde_json::json!(["sustainer-fins"]));
+    assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[17]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[19]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[12]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[18]["parts"],
+        issues[21]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
-    assert_eq!(issues[5]["parts"], serde_json::json!(["nose"]));
-    for fins in [3, 4, 10] {
+    assert_eq!(issues[6]["parts"], serde_json::json!(["nose"]));
+    for fins in [2, 4, 5, 11] {
         assert_eq!(
             issues[fins]["parts"],
             serde_json::json!(["sustainer-fins", "booster-fins"])
@@ -9762,9 +9884,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         issues[0]["parts"],
         serde_json::json!(["nose", "interstage"])
     );
-    assert_eq!(issues[2]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[3]["parts"], serde_json::json!(["nose"]));
     assert_eq!(issues[1]["parts"], serde_json::json!([]));
-    assert_eq!(issues[7]["parts"], serde_json::json!([]));
+    assert_eq!(issues[8]["parts"], serde_json::json!([]));
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).err;
     for issue in issues {
         assert_eq!(issue["max_mach"], document["summary"]["max_mach"]);
@@ -9794,8 +9916,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         1,
         "{out}"
     );
-    // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's 0.6 (the next, 0.8):
-    // it raises #73 for its 18.4° boattail, which needs no speed (ADR-189), its fins' #858 and
+    // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's and #68's 0.6 (#1812;
+    // the next, 0.7, is a cone-like nose's, which it lacks): it raises #68, #73 for its 18.4°
+    // boattail, which needs no speed (ADR-189), its fins' #858 and
     // #69, #18, #913, #1572 for the base behind that boattail, #1264 for its motor's curve flown
     // as measured at every air pressure, #172, #1290 and #1019.
     let path = repo_file("validation/designs/rocketpy-calisto-tests-motor-at-minus-1.373.json");
@@ -9808,15 +9931,17 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .collect();
     assert_eq!(
         numbers,
-        [73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1521, 1019]
+        [
+            68, 73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 2134, 2137, 1521, 1019
+        ]
     );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
     let drag: Vec<&str> = out
         .lines()
         .filter(|line| line.starts_with("warning: drag, "))
         .collect();
-    assert_eq!(drag.len(), 6, "{out}");
-    for (line, number) in drag.iter().zip([73, 858, 69, 18, 913, 1572]) {
+    assert_eq!(drag.len(), 7, "{out}");
+    for (line, number) in drag.iter().zip([68, 73, 858, 69, 18, 913, 1572]) {
         assert!(
             line.starts_with(&format!("warning: drag, issue #{number}: ")),
             "{out}"
@@ -10904,10 +11029,17 @@ fn sim_gives_each_deployment_its_airspeed() {
         .lines()
         .find(|line| line.starts_with("deployment"))
         .unwrap();
+    // Rounded up, as a deployment's speeds are (#2041), a part in 10⁹ let go as
+    // `units::rounded_up` lets it go.
+    let up = |value: f64, scale: f64| {
+        let scaled = value * scale;
+        (scaled - scaled.abs() * 1e-9).ceil() / scale
+    };
     assert!(
         row.ends_with(&format!(
-            ", airspeed {air:.1} m/s ({:.0} ft/s)",
-            air / 0.3048
+            ", airspeed {:.1} m/s ({:.0} ft/s)",
+            up(air, 10.0),
+            up(air / 0.3048, 1.0)
         )),
         "{row}"
     );
@@ -12778,9 +12910,14 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
         .find(|line| line.starts_with("delay "))
         .expect("a delay line");
     for words in [
-        format!("apogee {coast_s:.2} s after burnout, with the charges held"),
+        format!(
+            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not \
+             NFPA 1125's burn end (#1813), with the charges held"
+        ),
         format!("its charge fires {:.2} s before apogee", coast_s - 6.0),
-        "the delay may fire 1.5 s short or long (NFPA 1125): climbing at ".to_owned(),
+        "the delay may fire 1.5 s short or long by NFPA 1125's tolerance for \
+         certification firings (flown delays leave it, most often early, #1830): climbing at "
+            .to_owned(),
     ] {
         assert!(line.contains(&words), "{words:?} not in {line}");
     }
@@ -12850,7 +12987,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
         .expect("a delay line")
         .to_owned();
     assert!(
-        line.contains("the delay may fire 2.0 s short or long (NFPA 1125): climbing at "),
+        line.contains("the delay may fire 2.0 s short or long by NFPA 1125's tolerance for \
+                       certification firings (flown delays leave it, most often early, #1830): climbing at "),
         "{line}"
     );
     let past = format!(
@@ -12878,7 +13016,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     let printed = streams(&args).out;
     assert!(
         printed.contains(&format!(
-            "the delay may fire 1.6 s short or long (NFPA 1125): past {:.2} s, when `Drogue \
+            "the delay may fire 1.6 s short or long by NFPA 1125's tolerance for \
+             certification firings (flown delays leave it, most often early, #1830): past {:.2} s, when `Drogue \
                  parachute` opens as flown (no speed, since the flight with the charges held leaves \
                  it shut) at either end",
             number(&drogue["opened_s"])
@@ -13477,7 +13616,7 @@ fn compare_carries_the_warnings_its_flight_meets() {
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
     assert_eq!(
         numbers(&compared),
-        [858, 69, 18, 913, 1264, 172, 1521, 1019]
+        [858, 69, 18, 913, 1264, 172, 2134, 1521, 1019]
     );
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
@@ -13586,8 +13725,9 @@ fn fit_carries_the_warnings_its_flight_meets() {
     let mut plain = met.clone();
     plain.retain(|number| *number != 1538);
     assert_eq!(plain, numbers(&flown));
-    assert!(met.contains(&172), "{met:?}");
-    for number in [70, 72, 87, 120, 121] {
+    // #70 waits for no shape: its fins, of any section, may be sharp or beveled (#1826).
+    assert!(met.contains(&172) && met.contains(&70), "{met:?}");
+    for number in [72, 87, 120, 121] {
         assert!(!met.contains(&number), "#{number} in {met:?}");
     }
 }
@@ -14211,7 +14351,12 @@ fn fit_fits_a_public_flight() {
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1538, 1521, 1019]);
+    assert_eq!(
+        met,
+        [
+            73, 858, 69, 18, 913, 1264, 172, 1538, 2134, 2137, 1521, 1019
+        ]
+    );
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
     assert!(
         out.contains(
@@ -14297,8 +14442,8 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
     for (factor, numbers) in [
-        (3.0, &[725, 958, 981, 1041, 1299][..]),
-        (3.2, &[725, 958, 981, 1041, 1299, 1752][..]),
+        (3.0, &[725, 958, 981, 1041, 1299, 1950][..]),
+        (3.2, &[725, 958, 981, 1041, 1299, 1752, 1950][..]),
     ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
@@ -14339,10 +14484,11 @@ fn analyze_warns_of_the_smoothers_known_issues() {
         "analyze-together.schema.json",
     );
     for log in together["logs"].as_array().unwrap() {
-        // Tables read by their headers, which can't show their logger (#1299).
+        // Tables read by their headers, which can't show their logger (#1299), with a charge
+        // the barometer was de-weighted for (#1950).
         assert_eq!(
             listed_issues(log, &["smoother", "issues"]),
-            [725, 958, 981, 1041, 1299]
+            [725, 958, 981, 1041, 1299, 1950]
         );
     }
     let warned = streams(&["analyze", first, second]).err;
@@ -14353,6 +14499,7 @@ fn analyze_warns_of_the_smoothers_known_issues() {
             SmootherIssue::NoRealFlight,
             SmootherIssue::DaysAirPrior,
             SmootherIssue::SyntheticRates,
+            SmootherIssue::BlueRavenCharge,
         ] {
             let line = format!("warning: {place}, smoother, {}\n", issue.message());
             assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
@@ -14409,17 +14556,18 @@ fn compare_warns_of_what_makes_it_look_closer() {
     assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
     // The speeds are the smoother's, of a barometer alone: its tuning's synthetic noise, the
     // barometer's noise shape, its intervals' issue, the day's air on its prior, the sample
-    // rates' of a table that can't show its logger, and its speed's own.
+    // rates' of a table that can't show its logger, its speed's own, and a charge's window on
+    // such a table (#1950).
     assert_eq!(
         listed_issues(&clean, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760]
+        [725, 958, 981, 1041, 1299, 1760, 1950]
     );
     // Read as a height climbed, neither part holds.
     let climbed = run(&log, &["--height-reads", "height-climbed"]);
     assert!(messages(&climbed).is_empty(), "{climbed}");
     assert_eq!(
         listed_issues(&climbed, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760]
+        [725, 958, 981, 1041, 1299, 1760, 1950]
     );
     // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
     let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
@@ -14555,6 +14703,7 @@ fn fit_warns_of_its_own_known_issues() {
         "{warned}"
     );
     assert!(!warned.contains("#1651"), "{warned}");
+    assert!(!warned.contains("#1817"), "{warned}");
     assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
 }
 

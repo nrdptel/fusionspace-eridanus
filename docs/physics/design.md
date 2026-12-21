@@ -560,8 +560,17 @@ How motors, clusters, pods and parallel stages join the rocket.
 ### Motors and configurations
 
 - A [`MotorMount`](../api/hpr_design/config/struct.MotorMount.html) on a body tube or
-  inner tube holds a motor. Its `overhang_m` is how far the nozzle exit sits aft of the mount's aft
-  end. A mount that is a cluster of tubes holds the motor in every tube ([below](#clusters)).
+  inner tube holds a motor. Its `overhang_m` is how far the motor's aft end sits aft of the
+  mount's aft end: the end the motor's stated length is counted from. On a reloadable motor that
+  is usually the aft closure's face or the case's thrust flange, not the nozzle exit, which can
+  stick out past it. AeroTech's RMS-75 and RMS-98 sheets count the length from the aft closure's
+  end, with the nozzle exit 12.5 to 49 mm (0.49 to 1.9 in) aft of it on most nozzles; Cesaroni's
+  Pro75 and Pro98 lengths end at the thrust flange
+  ([issue #2045](https://github.com/nrdptel/fusionspace-eridanus/issues/2045)). Measured from the
+  nozzle exit, such a motor sits too far aft and the margin reads low; with AeroTech's `01750`
+  nozzle, whose exit is 10 mm (0.39 in) inside the closure, it sits too far forward and the margin
+  reads high. A mount that is a cluster of
+  tubes holds the motor in every tube ([below](#clusters)).
 - A [`Configuration`](../api/hpr_design/config/struct.Configuration.html)
   puts at most one [`MountedMotor`](../api/hpr_design/config/struct.MountedMotor.html) in each
   mount. A mounted motor is a [`SolidMotor`](../api/hpr_motor/motor/struct.SolidMotor.html) with
@@ -570,8 +579,8 @@ How motors, clusters, pods and parallel stages join the rocket.
   which doesn't delay ignition. It also has its
   [`ignition`](../api/hpr_design/config/enum.Ignition.html): at launch unless told otherwise
   ([Staging](staging.md#when-a-motor-lights)).
-- The motor's axis runs forward from the nozzle exit ([Solid motors](motor.md)).
-  With $s_{\mathrm{aft}}$ the station of the mount's aft end, the nozzle exit is at station
+- The motor's axis runs forward from that aft end, which [Solid motors](motor.md) calls the
+  nozzle exit. With $s_{\mathrm{aft}}$ the station of the mount's aft end, it is at station
   $s_{\mathrm{aft}} + \text{overhang}$, on the mount's axis. For an inner tube offset $r$ from the
   body axis at angle $\theta$ (from $x_B$ toward $y_B$), that is at $(r\cos\theta, r\sin\theta)$.
   Otherwise it is on the body axis. A motor
@@ -1088,7 +1097,14 @@ moves the center of gravity forward and raises the stability margin.
   narrows. Past the tolerance of the least room, that's `internal_part_wedged_in_parent`, a
   warning. It can't slide that far in as drawn, and the simulator flies it where it is drawn. The
   usual case is a coupler (a short inner tube that joins two sections) drawn reaching into a nose
-  cone from its base.
+  cone from its base. Where the room widens aft of the part, as in a nose cone, it can sit only
+  farther aft, so the center of gravity flies forward of where it can be and the stability margin
+  may read high: the warning says so and names
+  [issue #1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870). In the worked
+  example below, the tube's forward end can come no nearer the tip than 190 mm (7.5 in), 90 mm
+  (3.5 in) aft of where it is drawn. As a 0.3 kg bay in a 2 kg rocket 66 mm (2.6 in) across, that
+  reads the margin about 0.2 calibers high. In a transition that narrows aft the part can sit only
+  farther forward, and the margin reads low instead.
 - **Packed parts** are measured against the least room, with the
   [packed-part rule](#a-packed-part-wider-than-its-bore). It's a warning while the part's center is
   in that room, and an error once it is out. A mass on the axis at a cone's tip warns, since the

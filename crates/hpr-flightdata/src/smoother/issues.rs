@@ -1,7 +1,7 @@
 //! The known issues a smoothed track meets: where a smoothed height, a smoothed speed or one of
 //! their intervals is known to lean, or isn't checked ([ADR-414][adr-414]).
 //!
-//! **What it is for.** A smoothed number is a claim, and eleven open issues bear on it. A flyer
+//! **What it is for.** A smoothed number is a claim, and twelve open issues bear on it. A flyer
 //! reading a smoothed apogee or a smoothed speed should see which of them this log meets, by
 //! number, beside the number itself: [`Smoothed::issues`] gives them, and `hpr analyze`,
 //! `hpr compare` and Python's `FlightLog.smoothed()` print them.
@@ -14,7 +14,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Sensor, Smoothed};
+use super::{Deweighted, Sensor, Smoothed};
 use crate::log::LogFormat;
 use crate::readings::{SYNTHETIC_PAD_S, TRANSONIC_SPEED_M_S};
 
@@ -50,6 +50,7 @@ pub const AIR_ON_PRIOR_SHARE: f64 = 0.5;
 /// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | a track that may be a Blue Raven's or an Eggtimer's: one, or one whose file can't show its logger |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a track whose air rests on its prior that climbs past [`GAIN_ISSUE_HEIGHT_M`] |
 /// | #1760 | the vertical speed at apogee leans low on the synthetic flights | every smoothed track, on its speeds |
+/// | #1950 | on a public Blue Raven log the main charge's pressure pulse ran on past the barometer's [`super::CHARGE_WINDOW_S`] window, so it reaches the smoothed heights | a track that may be a Blue Raven's whose barometer was de-weighted for a charge ([`super::Deweighted::Charge`]) |
 ///
 /// A track's air rests on its prior unless a trusted receiver's fixes brought its spread under
 /// [`AIR_ON_PRIOR_SHARE`] of the prior's: with no receiver, with one never trusted, and with one
@@ -97,11 +98,22 @@ pub enum SmootherIssue {
     /// [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760): the smoothed speed
     /// at apogee leans low.
     SpeedAtApogee,
+    /// [#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950): a Blue Raven's
+    /// charge can outlast the barometer's charge window. The smoother de-weights the barometer
+    /// for [`super::CHARGE_WINDOW_S`] from each charge, opened at a Blue Raven `*_fired` event's
+    /// time less 1.5 s (#1933). On the public Hyperion-II low-rate Blue Raven log the issue
+    /// measures, the main's window runs from 47.80 to 48.30 s, while the barometer reads
+    /// 1445.6 ft at 47.80 s, 4133.7 ft at 48.32 s, 2907.5 ft at 48.68 s and 1208.8 to 2247.3 ft
+    /// from 48.84 to 49.20 s: the pulse reaches the smoothed heights and speeds near it. The
+    /// issue gives no sign, and how long Blue Raven pulses last hasn't been measured. It warns,
+    /// as #1299 does, on a log that may be a Blue Raven's, once a charge de-weighted its
+    /// barometer.
+    BlueRavenCharge,
 }
 
 impl SmootherIssue {
     /// Every issue, in the order of their numbers.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::GnssLag,
         Self::SyntheticNoise,
         Self::SupersonicCoast,
@@ -113,6 +125,7 @@ impl SmootherIssue {
         Self::SyntheticRates,
         Self::GainHigherUp,
         Self::SpeedAtApogee,
+        Self::BlueRavenCharge,
     ];
 
     /// The issue's number on GitHub.
@@ -130,6 +143,7 @@ impl SmootherIssue {
             Self::SyntheticRates => 1299,
             Self::GainHigherUp => 1752,
             Self::SpeedAtApogee => 1760,
+            Self::BlueRavenCharge => 1950,
         }
     }
 
@@ -231,6 +245,15 @@ impl SmootherIssue {
                  flights, the truth above its 90% interval more often than below, cause not \
                  found; near apogee a climb may read slower than it was and a fall faster"
             }
+            Self::BlueRavenCharge => {
+                "issue #1950: the log may be a Blue Raven's, and the smoother de-weights its \
+                 barometer for 0.5 s from each charge; on a public Blue Raven log the main \
+                 charge's window ran from 47.80 to 48.30 s, and its pulse ran on past it, the \
+                 barometer reading 1445.6 ft at 47.80 s, 4133.7 ft at 48.32 s and 1208.8 to \
+                 2247.3 ft from 48.84 to 49.20 s, so a charge's pressure can reach the smoothed \
+                 heights and speeds near it; how long Blue Raven pulses last, and which way \
+                 they move the track, isn't measured"
+            }
         }
     }
 }
@@ -288,6 +311,14 @@ impl Smoothed {
                 SmootherIssue::DaysAirPrior => air_on_its_prior,
                 SmootherIssue::ApogeePastReadingBound => self.health.apogee_past_reading_bound,
                 SmootherIssue::GainHigherUp => air_on_its_prior && past_the_tested,
+                SmootherIssue::BlueRavenCharge => {
+                    blue_raven
+                        && self
+                            .health
+                            .deweighted
+                            .iter()
+                            .any(|span| span.why == Deweighted::Charge)
+                }
             })
             .collect()
     }
@@ -422,7 +453,9 @@ mod tests {
         let numbers: Vec<u32> = SmootherIssue::ALL.iter().map(|i| i.number()).collect();
         assert_eq!(
             numbers,
-            [717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752, 1760]
+            [
+                717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752, 1760, 1950
+            ]
         );
         for issue in SmootherIssue::ALL {
             let number = issue.number();
@@ -455,7 +488,7 @@ mod tests {
             .collect();
         assert_eq!(
             on_height,
-            [717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752]
+            [717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752, 1950]
         );
         let on_speed: Vec<u32> = SmootherIssue::ALL
             .into_iter()
@@ -464,7 +497,7 @@ mod tests {
             .collect();
         assert_eq!(
             on_speed,
-            [717, 725, 875, 876, 958, 981, 1041, 1299, 1752, 1760]
+            [717, 725, 875, 876, 958, 981, 1041, 1299, 1752, 1760, 1950]
         );
     }
 
@@ -571,5 +604,44 @@ mod tests {
                 "{format:?}"
             );
         }
+    }
+
+    /// #1950 on a track that may be a Blue Raven's whose barometer was de-weighted for a charge:
+    /// not on another logger's with a charge, nor on a Blue Raven's with none, nor for a
+    /// transonic span alone. A format that can't show its logger warns as a Blue Raven's.
+    #[test]
+    fn a_blue_ravens_charge_warns_that_its_pulse_may_outlast_the_window() {
+        use super::super::Span;
+        let with = |format: Option<LogFormat>, why: Option<Deweighted>| {
+            let mut smoothed = track(1_500.0, 1.0, false);
+            smoothed.log_format = format;
+            smoothed.health.deweighted = why
+                .map(|why| Span {
+                    start_s: 9.5,
+                    end_s: 10.0,
+                    why,
+                })
+                .into_iter()
+                .collect();
+            warns(&smoothed, SmootherIssue::BlueRavenCharge)
+        };
+        let charge = Some(Deweighted::Charge);
+        assert!(with(Some(LogFormat::BlueRavenCsv), charge));
+        assert!(with(Some(LogFormat::BlueRavenUsb), charge));
+        assert!(with(Some(LogFormat::GenericTable), charge));
+        assert!(with(None, charge));
+        assert!(!with(Some(LogFormat::BlueRavenCsv), None));
+        assert!(!with(
+            Some(LogFormat::BlueRavenCsv),
+            Some(Deweighted::Transonic)
+        ));
+        assert!(!with(Some(LogFormat::AltosCsv), charge));
+        assert!(!with(Some(LogFormat::PerfectFlitePf2), charge));
+        let message = SmootherIssue::BlueRavenCharge.message();
+        for figure in ["0.5 s", "47.80 to 48.30 s", "4133.7 ft at 48.32 s"] {
+            assert!(message.contains(figure), "{figure}: {message}");
+        }
+        assert!(SmootherIssue::BlueRavenCharge.bears_on_height());
+        assert!(SmootherIssue::BlueRavenCharge.bears_on_speed());
     }
 }

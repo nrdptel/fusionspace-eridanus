@@ -16,7 +16,7 @@ use crate::output::{
 };
 use crate::units::{
     acceleration_bound, acceleration_interval, gravities, meters, meters_bound, seconds_bound,
-    speed, speed_bound,
+    speed, speed_bound, speed_down, speed_up,
 };
 use crate::{Failure, Out};
 
@@ -76,6 +76,7 @@ pub(super) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             }
         }
         ghosts
+            .lines
             .iter()
             .try_for_each(|line| diagnostics.line(Level::Note, line))?;
         // Each log's smoothed apogee has a cell in the rows above: its known issues, by log.
@@ -83,6 +84,11 @@ pub(super) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         for (index, log) in together.logs.iter().enumerate() {
             // A comma after the log, so each warning keeps the one colon after its issue.
             warned |= super::issue_lines(log, &format!("log {}, ", index + 1), diagnostics)?;
+        }
+        // The ghost file's tracks' known issues (#1817), by log.
+        for line in &ghosts.warnings {
+            diagnostics.line(Level::Warning, line)?;
+            warned = true;
         }
         super::issues_help_line(warned, diagnostics)
     })
@@ -171,7 +177,33 @@ fn row_name(what: TimelineWhat) -> &'static str {
 }
 
 /// A value of a row, in its unit.
+///
+/// A log's speeds round to their cautious side, as `hpr analyze` on one log rounds them (decision
+/// record ADR-429, issue #2041): the top speed down, the descent rates up, since a descent rate
+/// that reads low flatters a landing.
 pub(crate) fn value_text(what: TimelineWhat, value: f64) -> String {
+    match what {
+        TimelineWhat::TopSpeed => speed_down(value),
+        TimelineWhat::DrogueRate | TimelineWhat::MainRate => speed_up(value),
+        _ => nearest_text(what, value),
+    }
+}
+
+/// A simulation's value of a row, in its unit, for `hpr compare`: its speeds round to their
+/// cautious side as `hpr sim`'s do (issue #2041): the top speed up, since a top speed that reads
+/// low flatters a fin's flutter margin, and the descent rates up.
+pub(crate) fn simulated_value_text(what: TimelineWhat, value: f64) -> String {
+    match what {
+        TimelineWhat::TopSpeed | TimelineWhat::DrogueRate | TimelineWhat::MainRate => {
+            speed_up(value)
+        }
+        _ => nearest_text(what, value),
+    }
+}
+
+/// A value of a row, in its unit, rounded to nearest: a difference or a spread, which no rule's
+/// round number is read against.
+fn nearest_text(what: TimelineWhat, value: f64) -> String {
     match what {
         TimelineWhat::ApogeeHeight | TimelineWhat::SmoothedApogee | TimelineWhat::MainOpening => {
             meters(value)
@@ -223,7 +255,7 @@ fn interval_text(what: TimelineWhat, interval: Option<ReadingInterval>) -> Strin
 /// A difference of a row, in its unit, with its sign.
 pub(crate) fn signed_text(what: TimelineWhat, value: f64) -> String {
     let sign = if value < 0.0 { "" } else { "+" };
-    format!("{sign}{}", value_text(what, value))
+    format!("{sign}{}", nearest_text(what, value))
 }
 
 /// A log's cell, its value with its bound, its interval and whether it is a floor, but not what it
@@ -399,8 +431,40 @@ fn text_lines(together: &AnalyzeTogether, side: &SideBySide) -> Vec<String> {
             lines.push(format!("  log {}  {text}", index + 1));
         }
         if let Some(spread) = row.spread {
-            lines.push(format!("  spread {}", value_text(row.what, spread)));
+            lines.push(format!("  spread {}", nearest_text(row.what, spread)));
         }
     }
     lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Issue #2041: a log's top speed rounds down and its descent rates up, as `hpr analyze` on one
+    /// log rounds them; a simulation's top speed and descent rates round up, as `hpr sim`'s do; a
+    /// difference and a spread round to nearest. 15.09 m/s is 49.51 ft/s.
+    #[test]
+    fn each_speed_rounds_to_its_cautious_side() {
+        let (top, drogue, main) = (
+            TimelineWhat::TopSpeed,
+            TimelineWhat::DrogueRate,
+            TimelineWhat::MainRate,
+        );
+        assert_eq!(value_text(top, 15.09), "15.0 m/s (49 ft/s)");
+        for rate in [drogue, main] {
+            assert_eq!(value_text(rate, 15.04), "15.1 m/s (50 ft/s)");
+            assert_eq!(simulated_value_text(rate, 15.04), "15.1 m/s (50 ft/s)");
+        }
+        assert_eq!(simulated_value_text(top, 15.04), "15.1 m/s (50 ft/s)");
+        assert_eq!(signed_text(top, 15.04), "+15.0 m/s (49 ft/s)");
+        assert_eq!(nearest_text(main, 15.04), "15.0 m/s (49 ft/s)");
+        // Heights keep to nearest everywhere.
+        let apogee = TimelineWhat::ApogeeHeight;
+        assert_eq!(
+            value_text(apogee, 100.04),
+            simulated_value_text(apogee, 100.04)
+        );
+        assert_eq!(value_text(apogee, 100.04), meters(100.04));
+    }
 }

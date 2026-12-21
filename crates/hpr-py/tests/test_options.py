@@ -3,6 +3,7 @@ builder writes (`Rocket.design_json`), and each parachute trigger fires in fligh
 
 import json
 import math
+import warnings
 
 import pytest
 
@@ -211,3 +212,57 @@ def test_notes_from_reading_a_design(repo):
     )
     assert any("the stages fly as one stack" in note for note in staged.notes)
 
+
+
+def test_a_hot_pad_climbs_higher_than_standard_air():
+    # Issue #1881: the pad's air, as `hpr sim --temperature --pressure` takes it. From a 1,400 m
+    # field a 35 °C day's thinner air lets the rocket climb higher than the standard atmosphere.
+    standard = hpr.Environment(32.99, -106.97, 1400.0)
+    hot = hpr.Environment(32.99, -106.97, 1400.0, temperature_c=35.0)
+    low, high = (hpr.Flight(small_rocket(), site, 1.8).apogee_m for site in (standard, hot))
+    assert high > 1.03 * low
+    # A pad pressure alone, below the standard's, thins the air too.
+    thin = hpr.Environment(32.99, -106.97, 1400.0, pressure_hpa=830.0)
+    assert hpr.Flight(small_rocket(), thin, 1.8).apogee_m > low
+    # A Monte Carlo run flies the same air.
+    runs = [hpr.MonteCarlo(small_rocket(), site, 1.8, runs=1) for site in (standard, hot)]
+    assert runs[1]["apogee_m"][0] > 1.03 * runs[0]["apogee_m"][0]
+
+
+@pytest.mark.parametrize(
+    ("air", "refused"),
+    [
+        ({"temperature_c": 61.0}, "between -90 and 60 °C"),
+        ({"temperature_c": -91.0}, "between -90 and 60 °C"),
+        ({"temperature_c": float("nan")}, "between -90 and 60 °C"),
+        # A pressure reduced to sea level, as a weather report gives it, at a 1,400 m field.
+        ({"pressure_hpa": 1013.0}, "not one reduced to sea level"),
+        ({"pressure_hpa": float("nan")}, "not one reduced to sea level"),
+    ],
+)
+def test_air_no_pad_has_is_refused(air, refused):
+    with pytest.raises(hpr.HprError, match=refused):
+        hpr.Environment(32.99, -106.97, 1400.0, **air)
+
+
+def test_a_warm_pad_flight_past_the_soundings_says_so():
+    # Above 11 km above sea level no sounding backs the standard shifted to a warm pad's air, and
+    # the flight says so, as `hpr sim` does. A pad 10.5 km up puts the small rocket's apogee past
+    # that height.
+    def notes(**air):
+        site = hpr.Environment(32.99, -106.97, 10_500.0, **air)
+        with warnings.catch_warnings(record=True) as raised:
+            warnings.simplefilter("always")
+            flight = hpr.Flight(small_rocket(), site, 1.8)
+        assert [str(warning.message) for warning in raised] == flight.notes
+        return flight.notes
+
+    (note,) = notes(temperature_c=-40.0)
+    assert note.startswith("the air is the standard atmosphere shifted to the pad's. Above 11000 m")
+    assert "the rocket can then climb higher than this apogee" in note
+    # A pad no warmer than the standard's, or the standard itself, gets no such note.
+    assert notes(temperature_c=-60.0) == []
+    assert notes() == []
+    # Nor does a warm pad's flight that stays below that height.
+    hot = hpr.Environment(32.99, -106.97, 1400.0, temperature_c=35.0)
+    assert hpr.Flight(small_rocket(), hot, 1.8).notes == []

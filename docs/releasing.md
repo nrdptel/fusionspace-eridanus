@@ -150,6 +150,29 @@ suite and the validation cases do that, on every change ([Accuracy](accuracy.md)
 
 ## Publishing
 
+**First, the commit the release is built from says it's out.** Until a version is published, the
+pages call it *being prepared*: an install command that names no version still installs the
+last release, and one that names the new version fails. Those words must come out in the commit the publishing
+dispatch builds from, or the published files say their own release hasn't happened. Every page's
+footer reads *In preparation* for the same reason. All three emulated flyers of 0.2.0's
+[flyers' pass](analyzer-flyers-pass.md) read the two together as a contradiction while they held
+the release's files. So, in one pull request merged just before the
+dispatch:
+
+- `CHANGELOG.md`: head the entry with the version and the day, in place of *being prepared*.
+- `README.md`, `crates/hpr-py/README.md`, `docs/api.md`, `docs/getting-started.md`,
+  `docs/python.md` and `docs/start-here.md`: say the version is out, and drop the sentences that
+  say what a line installs until it is.
+- `docs/start-here.md`'s *Status* row: from `IN PREPARATION` to `RELEASED`. The footer of every page
+  reads it, so the footer changes with it.
+- `docs/the-analyzer.md`'s *Install it*: say the release holds the whole analyzer, in place of
+  its first part alone.
+
+`git grep -n -i "being prepared"` lists what is left. It must find nothing but the decision
+records and their two indexes, the flyers' records, this page and the test that names the words.
+A test holds this list to the files that say it
+(`the_release_step_names_every_file_that_says_being_prepared` in `xtask/src/release.rs`).
+
 **Neer publishes in two steps.** He starts the workflow with *publish* ticked, then approves its
 `release` [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments),
 a GitHub setting whose required reviewer is him. The workflow is started with *publish* ticked only

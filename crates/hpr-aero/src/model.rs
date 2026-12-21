@@ -109,9 +109,10 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 
 /// Why the shock-expansion method doesn't fly a body faster than sound, so that slender-body
 /// theory flies it whole: the first switch along the body that stopped the run
-/// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the three named switches has
+/// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the four named switches has
 /// its issue. On the tests' rockets with full-size fins, a span of 1.11 calibers, each moves the
-/// center of pressure aft or leaves it, which overstates the margin. With fins of half that size
+/// center of pressure aft or leaves it, which overstates the margin (the flare's in
+/// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`). With fins of half that size
 /// or less the long lip's moves it either way, and without fins the other two turn forward at
 /// an angle of attack of 0° (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
 ///
@@ -135,6 +136,16 @@ pub enum SupersonicFallback {
     /// [Issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip cone steeper
     /// than the cone tables' 30° ([`crate::blunt_tip::CONE_TABLE_CAP_RAD`]).
     SteepTip,
+    /// [Issue #2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the run
+    /// doesn't take, the first part past the run that carries a slope and widens aft: one that
+    /// isn't conical (a curved flare, or one drawn a hair off a cone), one behind a boattail, or
+    /// one ahead of another part that carries lift, such as a second flare. The run takes a flare
+    /// only when it is conical, flush with the part ahead, behind no boattail and last among the
+    /// parts that carry lift.
+    Flare {
+        /// The flare's id.
+        component: String,
+    },
     /// Any other rule: a shape the run doesn't take, or the method failing past its tables.
     Other,
 }
@@ -1784,6 +1795,16 @@ impl AeroModel {
                         component: body.id.clone(),
                     }
                 }
+                // A part that widens aft is a flare the run didn't take (#2127), once the run
+                // has marched: with nothing marched the part is the body's first, a transition
+                // used as a nose, and no flare. Not `>=`, so a NaN area reads as another rule.
+                Some((_, body))
+                    if marched > 0 && body.geometry.aft_area_m2 > body.geometry.fore_area_m2 =>
+                {
+                    SupersonicFallback::Flare {
+                        component: body.id.clone(),
+                    }
+                }
                 _ => SupersonicFallback::Other,
             })
         };
@@ -2273,6 +2294,16 @@ impl AeroModel {
             ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE)
                 .is_ok_and(|body| body.has_blunt_tip())
         })
+    }
+
+    /// The half-angle of the body's pointed nose tip, rad, whose cone the shock-expansion method
+    /// reads from its cone tables to start its march ([`ShockExpansionBody::vertex_angle_rad`]).
+    /// `None` for a blunt or vertical tip, which flies a Newtonian cap instead, and for a body the
+    /// method can't lay out at all. It doesn't build the method's table.
+    pub fn pointed_tip_half_angle_rad(&self) -> Option<f64> {
+        let run = self.supersonic_run.as_ref()?;
+        let body = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).ok()?;
+        (!body.has_blunt_tip()).then(|| body.vertex_angle_rad())
     }
 
     /// Why the shock-expansion method doesn't fly this body faster than sound, or `None` when it
@@ -6210,8 +6241,8 @@ mod tests {
     /// **A flare that isn't conical loses the method for the whole body.** The run takes a conical
     /// flare only, so a flare drawn as a power series with an exponent of 0.9999, a hair off a
     /// cone, ends the run without joining it: something past the run carries a slope, and the
-    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Other`], which
-    /// no warning names; issue #2127). On [`flared_rocket`], against the same flare drawn as a
+    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Flare`], which
+    /// issue #2127's warning names). On [`flared_rocket`], against the same flare drawn as a
     /// cone, at 0° and at 4°, from Mach 1.5 to 4 and flares of 2° to 18.5°, its center of pressure
     /// sits aft, or where both fly slender-body theory (18.5° at Mach 1.5, below that flare's
     /// join start of about Mach 1.56) within 1e-4 calibers. So on this rocket the margin reads
@@ -6256,7 +6287,12 @@ mod tests {
                 bent.supersonic_body().is_none(),
                 "a {deg}° power series doesn't"
             );
-            assert_eq!(bent.supersonic_fallback(), Some(SupersonicFallback::Other));
+            assert_eq!(
+                bent.supersonic_fallback(),
+                Some(SupersonicFallback::Flare {
+                    component: drawn.stages[0].components[2].id.clone()
+                })
+            );
             for mach in [1.5, 2.0, 3.0, 4.0] {
                 for alpha_deg in [0.0, 4.0] {
                     let (cone, other) = (
@@ -6307,6 +6343,46 @@ mod tests {
             (most_calibers - 0.9058).abs() < 5e-4,
             "most {most_calibers}"
         );
+    }
+
+    /// **A widening transition used as the nose is no flare.** With nothing marched, the first
+    /// sloped part is the body's first: a transition from a tip of 4 mm radius to the body, ahead of a tube
+    /// and fins, leaves the method as [`SupersonicFallback::Other`], as it did before the flare
+    /// had its own switch, so #2127's warning doesn't name the nose. A flare behind a nose, the
+    /// 10° one drawn a hair off a cone, still takes the flare's switch.
+    #[test]
+    fn a_transition_leading_the_body_is_no_flare() {
+        let fore_r = 0.027;
+        let mut tail = component("tail", body_part(0.7, fore_r, fore_r), None);
+        tail.children = vec![component(
+            "fins",
+            fin_set(
+                4,
+                FinPlanform::Trapezoidal {
+                    root_chord_m: 0.12,
+                    tip_chord_m: 0.05,
+                    span_m: 0.06,
+                    sweep_m: 0.07,
+                },
+            ),
+            Some(Position::Bottom { aft_offset_m: 0.0 }),
+        )];
+        let lead = component("lead", body_part(0.25, 0.004, fore_r), None);
+        let leading = one_stage(vec![lead, tail], ReferenceDiameter::Maximum {});
+        assert_eq!(
+            model(&leading).supersonic_fallback(),
+            Some(SupersonicFallback::Other)
+        );
+        let flared = flared_rocket(10.0);
+        let mut drawn = flared.clone();
+        let Part::Transition(transition) = &mut drawn.stages[0].components[2].part else {
+            panic!("the flared rocket's third part is its flare")
+        };
+        transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
+        assert!(matches!(
+            model(&drawn).supersonic_fallback(),
+            Some(SupersonicFallback::Flare { .. })
+        ));
     }
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape

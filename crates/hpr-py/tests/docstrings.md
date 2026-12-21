@@ -54,10 +54,11 @@ The diameter the coefficients are on, m; `None` for the rocket's own.
 Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wind.
 
 `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
-wind_from_deg=0.0, gravity="ellipsoidal", wind=None)`: a launch site at `latitude_deg` and
-`longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
-the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
-would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
+wind_from_deg=0.0, gravity="ellipsoidal", wind=None, temperature_c=None, pressure_hpa=None)`:
+a launch site at `latitude_deg` and `longitude_deg`, `elevation_m` above sea level. Longitude
+is positive east, so negative in the Americas. A longitude outside -180 to 180 is refused, as
+`hpr sim` refuses it. The library would wrap it, so a slip such as `-1069.7` for `-106.97`
+would put the site somewhere else.
 
 By default there's no wind. `wind_speed_m_s` makes one blowing **from** `wind_from_deg`,
 clockwise from true north, the same at every height. Or give a wind of your own, as a Python
@@ -72,6 +73,17 @@ It returns the air's velocity `(east_m_s, north_m_s)`, the way the air moves: a 
   height, along the launch site's vertical.
 - `"vertical_taylor"`: RocketPy's formula, a Taylor series in height along the vertical, for
   like-for-like comparisons with RocketPy.
+
+The air is the 1976 standard atmosphere at the site unless `temperature_c` or `pressure_hpa`
+gives the pad's, as `hpr sim`'s `--temperature` and `--pressure` do. The standard is then
+shifted to pass through them, either one the standard's where it isn't given. On a day warmer
+than the standard at the site, the rocket can climb higher than the standard air's apogee.
+From a 1,400 m field `hpr sim`'s 54 mm example climbs about 6.5% higher on a 35 °C day. A
+temperature outside -90 to 60 °C is refused. So is a pressure more than 15% from the
+standard's at the site. Such a pressure may be one reduced to sea level, as a weather report
+gives it: give the station's own. The shift holds all the way up, which a real day's warmth
+does not. Past 10 km above a warm pad, or 11 km above sea level, the air flown may be denser
+than the day's. A flight that climbs there says so in `Flight.notes`.
 
 ## `Flight`
 
@@ -156,9 +168,10 @@ list for a flight that meets none. Each is a dictionary of:
 - `message`, saying which way its numbers lean.
 
 The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913, 1513,
-1514 and 1572. Issues 179 and 354 are a separated part's drag. The descent's, 741, 756, 1038
-and 1165, are of kind drag too. The stability issues are 64, 87, 120, 121, 172, 325, 326,
-672, 679, 680, 681, 730, 1020, 1198, 1290 and 1777. The flight issues are 8, 106, 213, 219,
+1514, 1572 and 1984. Issues 179 and 354 are a separated part's drag. The descent's, 741, 756, 1038,
+1165 and 2133, are of kind drag too. The stability issues are 64, 87, 120, 121, 172, 325,
+326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139 and 2140. The flight issues
+are 8, 106, 213, 219,
 1424 and 1432, on the flight's path, whose signs depend on the case, and 1019, on the top
 Mach number. Issues 666 and 673, a dropped part's flight and a pushed piece's path, are of
 kind flight too. So are 1264, a streamer past its fit or a motor's curve flown as measured,
@@ -172,17 +185,24 @@ weather's, are of kind flight too: air from a profile with no humidity, and a wi
 table. A flight flown here meets neither: it flies no weather profile or wind table, and a
 wind given as a function is no table. Issues 1033 and 1348 are of kind flight too: the roll
 damping that canted fins spin against. So is 1521, the Earth's rate left out of the turning.
-Some messages name another issue on the same condition. Issue 18's names 585 and 782, 68's names 635 and 709,
-and 69's names 484. Issue 228's names 767, and 679's names 228, 234 and 767. Issue 706's
+So are 2137, the pitch damping, and 2134 and 2135, a built rocket's center of gravity off
+its axis and a tilted rail's guide play. So are 1813, a charge on a motor's delay timed from
+its curve's end, and 2124, a motor lit falling with no apogee before it.
+
+Some messages name another issue on the same condition. Issue 18's names 585 and 782, 68's
+names 635, 709 and 1812, and 69's names 484. Issue 67's names 1828, 70's names 1826, 72's
+names 1827, and 1201's names 2114. Issue 228's names 767, and 679's names 228, 234 and 767. Issue 706's
 names 616, 858's names 614, and 913's names 633 and 667. Issue 1198's names 618, 619, 710
-and 1346. Issue 219's names 668, 1513's names 678, and 1514's names 622.
+and 1346. Issue 219's names 668, 1513's names 678, and 1514's names 622. Issue 1033's
+names 2138, 1348's names 2080, 1424's names 2078, and 2137's names 2136 past Mach 1.
 
 `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
 whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
-670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521 and 1538 too. So is it for the descent's and the motor's:
-741, 756, 1038, 1165, 1264 and 2073. For 1494 it names the parts that reach past the aft
-end, and for 1236 the mounts of the motors lit after the apogee. For 1033 and 1348 it names
-the canted fin sets.
+670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135 and 2137 too. So is it
+for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1494 it
+names the parts that reach past the aft end, and for 1236 and 2124 the mounts of the motors
+lit late. For 1813 it names the mounts of the motors whose delay fired a charge. For 1033 and 1348 it
+names the canted fin sets, for 2127 the flare, and for 2139 and 2140 the nose.
 
 ### `Flight.keys`
 
@@ -718,7 +738,9 @@ the default, `"middle"`, `"bottom"` or `"after"`) and `offset_m` aft of there.
 
 Adds a motor tube `length_m` long, with an `inner_diameter_m` bore and a wall `wall_m`
 thick, in the tube before it. It sits flush with that tube's aft end unless `position` and
-`offset_m` place it. The motor's nozzle sticks out `overhang_m` past its aft end.
+`offset_m` place it. The motor's aft end, the end its stated length is counted from, sits
+`overhang_m` past the tube's aft end. On a reloadable motor that is usually the aft
+closure's face or the thrust flange, not the nozzle exit.
 
 ### `Rocket.add_nose`
 
@@ -807,7 +829,8 @@ note is raised as a `UserWarning` too.
 
 The stability margin `time_s` after ignition at `mach` and what it comes from, as a
 dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
-meters aft of the nose tip) and the slopes they come from.
+meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
+`static_margin_cal`'s is.
 
 ### `Rocket.mass_properties`
 
@@ -841,7 +864,9 @@ motors are its motor configuration's.
 The static stability margin, calibers, `time_s` after ignition at `mach`, with the air
 along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
 makes some planes weaker than others. `None` where the rocket has no normal force to find a
-center of pressure from.
+center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
+their static margin. Below Mach 0.8 the fins' lift grows with the Mach number, so the margin
+at Mach 0.3 reads a few hundredths of a caliber higher.
 
 ## `materials`
 

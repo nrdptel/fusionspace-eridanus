@@ -1686,6 +1686,88 @@ mod tests {
     }
 
     #[test]
+    fn a_motor_lit_falling_with_no_apogee_before_it_warns_of_2124() {
+        // #2124 on both sides. The flight lit past its apogee meets #1236 alone: its apogee came
+        // first. The same flight as if begun in the air on its way down, its apogee event gone
+        // and no late ignition listed, as `FlightMetrics` leaves one, meets #2124 alone, naming
+        // the sustainer's mount. Lit on the way up with no apogee yet, it meets neither.
+        use crate::issues::{KnownIssue, late_ignition_issue_warnings};
+        let (never, _, _) = flown_whole(Ignition::Never);
+        let lit_s = never.apogee.unwrap().time_s + 0.5;
+        let (late, result, assembly) = flown_whole(Ignition::Time { time_s: lit_s });
+        let issues = |result: &FlightResult, summary: &crate::metrics::FlightSummary| {
+            late_ignition_issue_warnings(&assembly, result, summary)
+                .into_iter()
+                .map(|warning| (warning.issue, warning.parts))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            issues(&result, &late),
+            [(
+                KnownIssue::MotorLitAfterApogee,
+                vec![SUSTAINER_MOUNT.to_owned()]
+            )]
+        );
+        let ignition = result
+            .events
+            .iter()
+            .find(|event| matches!(event.kind, EventKind::Ignition(_)))
+            .unwrap();
+        assert!(ignition.sample.vertical_speed_m_s < 0.0, "{ignition:?}");
+        let mut from_the_air = result.clone();
+        from_the_air
+            .events
+            .retain(|event| event.kind != EventKind::Apogee);
+        let mut unlisted = late.clone();
+        unlisted.late_ignitions.clear();
+        unlisted.max_height_after_late_ignition_m = None;
+        assert_eq!(
+            issues(&from_the_air, &unlisted),
+            [(
+                KnownIssue::LitWithoutApogee,
+                vec![SUSTAINER_MOUNT.to_owned()]
+            )]
+        );
+        // An apogee after the ignition, the late climb's own top, leaves it unseen still.
+        let mut climbed = from_the_air.clone();
+        let mut top = *ignition;
+        top.kind = EventKind::Apogee;
+        top.sample.time_s = lit_s + 10.0;
+        climbed.events.push(top);
+        assert_eq!(
+            issues(&climbed, &unlisted),
+            [(
+                KnownIssue::LitWithoutApogee,
+                vec![SUSTAINER_MOUNT.to_owned()]
+            )]
+        );
+        // Climbing when lit: on the way up, not a late ignition.
+        let mut rising = from_the_air.clone();
+        for event in &mut rising.events {
+            if matches!(event.kind, EventKind::Ignition(_)) {
+                event.sample.vertical_speed_m_s = 5.0;
+            }
+        }
+        assert_eq!(issues(&rising, &unlisted), []);
+        let mut no_mach = unlisted.clone();
+        no_mach.max_mach = None;
+        assert_eq!(issues(&from_the_air, &no_mach), []);
+        let [warning] = &late_ignition_issue_warnings(&assembly, &from_the_air, &unlisted)[..]
+        else {
+            panic!("one warning");
+        };
+        assert!(!warning.issue.has_mach_condition());
+        let message = warning.message();
+        for words in [
+            "issue #2124: a motor lit as the flight, begun in the air on its way down, fell",
+            "#1236's warning doesn't fire",
+            "both read low, the side that flatters a ceiling",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
+    }
+
+    #[test]
     fn a_sustainer_unstable_after_the_split_warns() {
         // #670: the serial plan's sustainer keeps its margin, least at the split, so it meets
         // none; its fins taken off, the stack still flies on the booster's fins, but the

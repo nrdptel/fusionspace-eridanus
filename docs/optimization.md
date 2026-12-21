@@ -526,6 +526,7 @@ Found: the K400C with the PNC26K-W nose (3:1 ogive, plastic), 0.35 kg of ballast
 (stopped: Target, after 360 flights)
 Flown again: apogee 3048.0 m, top speed Mach 1.23, rail exit 33.8 m/s, liftoff mass 2.60 kg;
 margins over the ascent: flight 3.04 to 4.83 calibers, static at most 3.88
+warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 Flown again, tolerances 100 times tighter: apogee 3048.0 m, rail exit 33.8 m/s
 Both flights within 0.1 m of 3,048 m and within the margin and rail-exit limits: yes
 The limits leave out flutter. Below Martin's band at the site, these fins need a shear modulus above 15.1 GPa; HPR Sim has none for G10.
@@ -541,7 +542,11 @@ centimeter of the target.
 
 The winner was flown again, with the integrator's tolerances as set and then 100 times tighter.
 Both flights are within a tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft), and
-keep every limit over the whole ascent.
+keep every limit over the whole ascent. The designs have no rail button or launch lug, so the
+warning under the first says their rail-exit speed is taken where the aft end passes the rail's
+top: an upper bound. On a real rail the winner leaves slower than 33.8 m/s (111 ft/s), and may
+miss the 30 m/s (98 ft/s) limit. Give a design its guides before trusting a rail-exit limit it
+keeps.
 
 The limits the example checks are the margins and the rail-exit speed listed above, and none of them
 is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no shear modulus for G10,
