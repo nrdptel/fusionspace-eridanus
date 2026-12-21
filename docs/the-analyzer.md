@@ -62,10 +62,11 @@ replay a flight in three dimensions yet. For a record attempt, go by the logger'
 
 ## Install it
 
-The analyzer comes with HPR Sim, and release 0.2.0 holds all of it: reading a log, `compare`,
-`fit`, and `FlightLog` in Python. Release 0.1.0 held only its first part. Download the archive for
-your system from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or
-use a package manager; [Install a release](getting-started.md#install-a-release) lists the systems
+The analyzer comes with HPR Sim, and the latest release holds all of it: reading a log,
+`compare`, `fit`, and `FlightLog` in Python; the first release held only its first part. Download
+the archive for your system from
+[the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or use a package
+manager; [Install a release](getting-started.md#install-a-release) lists the systems
 each file serves.
 
 To follow `main`, which may hold changes made since the release
