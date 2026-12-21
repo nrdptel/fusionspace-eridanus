@@ -527,7 +527,8 @@ The margin's checks, case by case:
   Any other body shape the method has no rule for, such as a widening transition leading the body
   in place of a nose cone, does the same and warns past Mach 1.2. Measured against the method
   itself, not a tunnel or a flight, on two such shapes on test rockets with fins, that too puts
-  the center of pressure aft and reads the margin high; without fins it went forward
+  the center of pressure aft and reads the margin high; without fins a leading transition's went
+  forward
   ([#2169, a shape the method has no rule for](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)).
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,

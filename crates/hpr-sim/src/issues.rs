@@ -2020,10 +2020,11 @@ impl IssueWarning {
                 "a body shape the shock-expansion method has no rule for moves the whole body \
                  off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such shapes include a \
                  widening transition leading the body and a part that slopes behind a flare, and \
-                 the method failing on the body does the same. HPR Sim was run on two such shapes, against the \
-                 nearest shape the method takes, from Mach 1.3 to 4. With fins the center of \
-                 pressure moved aft, by up to 1.20 calibers at 4°; without fins it moved forward. \
-                 So with fins the margin may read high, the side that flatters"
+                 the method failing on the body does the same. HPR Sim was run on two such \
+                 shapes, against the nearest shape the method takes, past its join to Mach 4. \
+                 With fins the center of pressure moved aft, by up to 1.20 calibers at 4°; \
+                 without fins a leading transition's moved forward. So with fins the margin may \
+                 read high, the side that flatters"
             ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
@@ -5750,7 +5751,8 @@ mod tests {
              behind a flare",
             "the method failing on the body does the same",
             "With fins the center of pressure moved aft, by up to 1.20 calibers at 4°",
-            "without fins it moved forward",
+            "past its join to Mach 4",
+            "without fins a leading transition's moved forward",
             "So with fins the margin may read high, the side that flatters",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
