@@ -287,8 +287,8 @@
 //! screen-only rule that leaves a color off the roles on paper, navigation and a control drawn
 //! on paper, a page arrow fixed inside a `nav` with no height, a link printed without its
 //! address in `main` and one outside it, links with theirs, which must pass, a row that can
-//! split, a rule fixed to the window's top on paper, a print page whose chapters aren't placed as
-//! it prints and one whose chapters stay after, with one that places and removes them, which must
+//! split, a rule fixed to the window's top on paper, a print page whose chapters never load,
+//! one whose chapters aren't placed as it prints and one whose chapters stay after, with one that places and removes them, which must
 //! pass, and a title block hidden on paper, printed without its date and able to split; an
 //! intro and parts drawn as the system's, which must pass, a part under a 1 px rule or a rule in
 //! a rule's color, a part's name in Cascadia Mono or above its rule, a lead in body type, in the

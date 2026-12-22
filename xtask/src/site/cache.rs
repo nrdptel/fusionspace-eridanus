@@ -1630,7 +1630,7 @@ mod tests {
         let plan = figure.plan(Some(&cached));
         assert_eq!(plan.check, ["guides/drag.html", "print.html"]);
         assert!(!plan.canaries);
-        // Moved between the page and its script, or gone, it is checked again too.
+        // With its script gone, it is checked again too.
         let gone = showing(&[page]).plan(Some(&cached));
         assert_eq!(gone.check, ["print.html"]);
     }

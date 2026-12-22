@@ -235,6 +235,7 @@ document.addEventListener('click', function (event) {
     const cover = document.getElementById('hpr-print-cover');
     if (!cover) return;
     const button = document.getElementById('hpr-print');
+    const name = button ? button.textContent : '';
     let loading = false;
     let asked = false;
     const load = function () {
@@ -242,15 +243,19 @@ document.addEventListener('click', function (event) {
         loading = true;
         const script = document.createElement('script');
         script.src = 'print-book.js';
-        script.addEventListener('load', function () {
+        const done = function (words) {
             loading = false;
-            if (asked) window.print();
+            const print = asked;
             asked = false;
+            if (button) button.textContent = print && !window.hprBook ? words : name;
+            return print;
+        };
+        script.addEventListener('load', function () {
+            if (done(name) && window.hprBook) window.print();
         });
         script.addEventListener('error', function () {
-            loading = false;
-            asked = false;
             script.remove();
+            done('Chapters didn’t load. Try again');
         });
         document.body.appendChild(script);
     };
@@ -261,12 +266,18 @@ document.addEventListener('click', function (event) {
             window.print();
         } else {
             asked = true;
+            button.textContent = 'Loading the chapters';
             load();
         }
     });
     let placed = [];
     window.addEventListener('beforeprint', function () {
-        if (placed.length || !window.hprBook) return;
+        if (placed.length) return;
+        if (!window.hprBook) {
+            // Still loading, or a load that failed, which this tries again.
+            load();
+            return;
+        }
         const book = document.createElement('template');
         book.innerHTML = window.hprBook;
         const code = Array.from(book.content.querySelectorAll('code')).filter(function (block) {
