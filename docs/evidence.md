@@ -59,7 +59,7 @@ which is never committed. The register lists its SHA-256 hash. `cargo xtask evid
 checks that the file is there with that hash, and that its test reads it without skipping.
 
 That check runs in the maintainer's gate, not in CI. The gate, `scripts/gate.sh`, runs on the
-maintainer's machine. It repeats most of CI's commands and adds the checks that read `refs/`
+maintainer's machine. It repeats the quicker of CI's commands and adds the checks that read `refs/`
 ([how a change ships](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CONTRIBUTING.md#how-a-change-ships)).
 CI doesn't fill `refs/`, so it doesn't run the check.
 

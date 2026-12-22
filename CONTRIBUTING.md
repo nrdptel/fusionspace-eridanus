@@ -61,9 +61,9 @@ Changes reach `main` through pull requests that pass every CI check on every pla
 - Author and commit each change from the GitHub account that opens the pull request, with no co-author or other
   trailers; the `commit-metadata` check holds every pull request to this.
 - Run `scripts/gate.sh`: it runs the quicker of CI's own commands locally, on one machine, and leaves the documentation
-  site, the examples, the Python package, the reports' checks and the slowest tests to CI
+  site, the examples, the Python package, the reports' checks and 33 slow tests to CI
   ([why](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0455-the-gates-default-run-keeps-what-ci-cant-check.md));
-  naming one, as `scripts/gate.sh site` does, runs it. CI runs them all; its tests,
+  naming one, as `scripts/gate.sh site` does, runs it. CI runs each of those left out; its tests,
   examples and Python package run on Linux and Windows (x86-64 and ARM) and on macOS (Apple silicon on every pull
   request; Intel Macs each night). For a change to prose alone,
   [the writing guide](https://hpr.fusionspace.co/writing.html#the-check) names quicker commands for its voice check.

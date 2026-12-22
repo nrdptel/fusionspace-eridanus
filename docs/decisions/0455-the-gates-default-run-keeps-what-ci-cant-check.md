@@ -1,7 +1,7 @@
 # ADR-455: The gate's default run keeps the quick checks and what CI can't check (2026-12-21)
 
 - **Status:** accepted; amends [ADR-324][adr-324] decision 1 (what a full gate and a fix's gate run) and replaces its decision 3 (the site step on prose); amends [ADR-149][adr-149] §4 (the gate's test step); keeps the 30-minute budget and every CI job; rests on [ADR-222][adr-222]'s platforms, which it leaves as they are
-- **Summary:** The gate (`scripts/gate.sh`) is the maintainer's local run of most of CI's checks. Its default run now leaves the site, the Python suite and 33 slow tests to CI, which main requires to pass. It keeps the quick steps, the page checks, the other tests, and everything that reads the private reference data CI doesn't have. The checks that most often fail on a stale page or record run before the other tests and stop the run. Past gates, worked out again, fall from a median of 22 to 14 minutes with the reference checks and from 9 to 4 without. The wait for CI ends at the first failed check.
+- **Summary:** The gate (`scripts/gate.sh`) is the maintainer's local run of the quicker of CI's checks. Its default run now leaves the site, the Python suite and 33 slow tests to CI, which main requires to pass. It keeps the quick steps, the page checks, the other tests, and everything that reads the private reference data CI doesn't have. The tests that most often catch a stale page or record run before the other tests, which are skipped if they fail. Past gates, worked out again, fall from a median of 22 to 14 minutes with the reference checks and from 9 to 4 without. The wait for CI ends at the first failed check.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-222]: 0222-six-platforms-tested-on-every-pull-request.md
@@ -70,11 +70,11 @@ times, 77.4 hours in all. The `refs/` checks, which stay, took 20.1 of them.
    passing layout check: `scripts/gate.sh site`, or the site CI built and checked
    ([ADR-324][adr-324], decision 4).
 
-**What holds it.** Tests in `xtask/src/gate.rs` fail when CI stops running a step left to it, when
-its test runs name a profile or a filter, when the list names no test, or when a listed test reaches
+**What holds it.** Tests in xtask fail when CI stops running a step left to it, when
+its test runs name a profile or a filter, when the list names a test that doesn't exist, or when a listed test reaches
 `refs/` through its own file's functions and constants. They fail when a Python test that skips
 without a file under `refs/` isn't one the gate runs. They run the gate itself on stand-in commands,
-to hold which steps each kind of change brings in. That CI's parts run every test once on each
+to hold which steps the kinds of change tried bring in. That CI's parts run every test once on each
 platform was tested already.
 
 **What it saves.** These are worked out, not measured. The 20 full gates that passed from 2026-12-19
@@ -96,7 +96,7 @@ stay.
 - A site, Python or slow-test failure now shows in CI, after the pull request opens. In the week
   above those were 8, 3 and, of the 39 failed test steps whose tests are known, 1.
 - The Python suite had joined the gate on 2026-10-28 because CI's Python job failed in 7 of the 71
-  failed CI runs of the two weeks before (issue 919). Here it now fails 3 runs in 191.
+  failed CI runs of the two weeks before (issue 919). In the week above, the gate's `python` step failed 3 times in 191 runs.
 - CI lays the site out with Chrome on Linux. Chrome on macOS now does so only when `site` is named.
 - The list goes stale as tests are added. The gate lists, without failing, a test that took 30 s
   and that the profile doesn't name.
@@ -118,5 +118,5 @@ stay.
   had one on each side, and cost the other 47 about a minute and a half each.
 
 **How it's judged.** The next review of how the work runs compares the gate's hours a week with the
-71 that the figures above come to, and counts the CI runs that failed on a check this record moved.
+71 hours that the figures above come to, and counts the CI runs that failed on a check this record moved.
 If those cost more time than the gate saves, the check goes back.

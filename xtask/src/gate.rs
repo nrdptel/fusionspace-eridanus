@@ -3,9 +3,9 @@
 //!
 //! The gate's default run leaves some checks to CI: the site, the Python suite, the examples, the
 //! reports' checks and the slow tests. What could go wrong is a check that then runs nowhere, so
-//! these tests hold both halves: CI runs each of them, whole, and the gate still runs what CI
-//! can't. The scripts themselves run here in a scratch repository, with stand-ins for `cargo`
-//! and `gh` that write down what they were asked.
+//! these tests hold both halves: CI runs each of them (the fit's slice is `fit`'s own test), and
+//! the gate still runs what CI can't. The gate runs here in a scratch repository and the wait from
+//! the checkout, with stand-ins for `cargo` and `gh`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -285,7 +285,7 @@ fn ci_runs_every_test_the_gate_leaves_out() {
     assert!(ci.contains("- run: cargo test --workspace --all-features --locked --doc\n"));
 }
 
-/// CI runs each step the gate's default run leaves out, on every pull request (but one that
+/// CI runs each step the gate's default run leaves out (the fit's slice is `fit`'s test), on every pull request (but one that
 /// changes research notes alone, for all but the site), and what it runs can fail it.
 #[test]
 fn ci_runs_every_step_the_gate_leaves_out() {

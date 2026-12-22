@@ -2,12 +2,12 @@
 # The local gate every change passes before it is pushed. It prints one line per step, and for a
 # failing step only the lines that say why; just above the verdict it repeats each failed step's
 # last line, which for the pages names what to fix and how to list it (or, with several page checks failing, names the checks). Every step runs even after a failure, so one run
-# reports everything, with three exceptions. A failing fmt stops the run, since `cargo fmt --all`
+# reports everything, with these exceptions. A failing fmt stops the run, since `cargo fmt --all`
 # changes the code every later step would check (six full runs of 5.5 to 8 min each, 38 min in
 # all, failed on fmt alone over two weeks of work to 2026-10-08). A failing pages step stops it
 # too (see that step), and a failing quick step skips the rest of the tests. And once an early step
 # fails (deny, evidence, clippy, doc, wasm, quick, test or site), the slow steps after it (validate,
-# examples, refs, ego, python, slow, and after a code step the site) are skipped: the run already
+# examples, refs, python-refs, ego, python, slow, and after a code step the site) are skipped: the run already
 # fails, a merge needs a full run that passes, and the gate runs again after the fix. From 2026-10-25
 # to 11-01, 16.6 of the gate's 94.8 hours were slow steps run after a code step had already failed, in
 # 82 runs. Full logs stay in target/gate/<step>.log for
@@ -21,16 +21,15 @@
 # Steps: fmt deny evidence clippy doc wasm quick test, and pages, refs, python-refs and ego when they
 # apply. What the default run leaves to CI (ADR-455): site, python, validate, examples and the slow
 # tests. CI runs each on every pull request (but one that changes research notes alone, which site and
-# the tests still check) and main requires them; naming a step runs it here. `cargo test -p xtask
-# gate::` holds both halves: which steps a change brings in, and that CI still runs what's left out.
+# the tests still check) and main requires them; naming a step runs it here. xtask's
+# tests hold both halves: which steps a change brings in, and that CI still runs what's left out.
 # `validate` runs only when named or with GATE_VALIDATE=1 (see that step below). `examples`
 # (every example program run, its output held to the committed `<name>.output.txt`) runs only
 # when named, `scripts/gate.sh examples`: CI runs it on five platforms (not when only research notes
 # change), and main requires those jobs (ADR-406). Here it ran 522 times from 2026-10-20 to 12-06,
 # 18.7 hours in all, and failed three times, none in its last 133 runs, while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
 # Steps quick and test share the tests. Both run them on the nextest profile `gate`
-# (.config/nextest.toml), which leaves out the slow ones: a test of 15 s or more here, unless it
-# reads refs/ (CI has none, so there it skips) or the profile says why it stays. CI runs every test
+# (.config/nextest.toml), which leaves out the 33 slow tests it lists. CI runs every test
 # on five platforms. `scripts/gate.sh slow` runs only the ones left out. A test over 30 s that
 # nextest's settings don't name is listed under the step's line, so the list keeps up.
 # Step quick runs first: xtask's own tests, which hold the records, budgets, names, pages and
@@ -255,8 +254,10 @@ touches_ego() {
 # The refs/ checks join any run that tests, the default one or one naming `test` (a fix's gate,
 # `scripts/gate.sh clippy test`), when a physics crate or the evidence register changed. When they
 # should and can't, say why.
-DEFAULT=""; [ -n "${*:-}" ] || DEFAULT=1
-STEPS=" ${*:-$ALL} "
+# By the count of arguments: for one empty argument, as an unset variable gives, bash 5 reads
+# "${*:-$ALL}" as every step, where bash 3.2 names none.
+DEFAULT=""; [ "$#" -gt 0 ] || DEFAULT=1
+if [ -n "$DEFAULT" ]; then STEPS=" $ALL "; else STEPS=" $* "; fi
 # `docs` is quick's older name. The tests are two steps, so naming `test` runs both, quick first
 # wherever it was named.
 STEPS="${STEPS// docs / quick }"

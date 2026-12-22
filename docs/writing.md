@@ -326,7 +326,7 @@ A change to prose alone can run `cargo voice` in place of `cargo xtask voice`. I
 paths and `--long`, and with no path prints the same report. Nothing is committed: the site's
 build writes the report onto its page. It builds only the check
 and its Markdown reader. `cargo xtask` builds the simulator's crates first. Then
-`scripts/gate.sh voice` runs the check's tests, without the simulator either. The gate runs most of CI's commands locally, as
+`scripts/gate.sh voice` runs the check's tests, without the simulator either. The gate runs the quicker of CI's commands locally, as
 [CONTRIBUTING.md](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CONTRIBUTING.md#how-a-change-ships)
 describes. This covers the voice check only. `scripts/gate.sh quick pages` runs the site's other
 checks on a page, and those build the simulator.

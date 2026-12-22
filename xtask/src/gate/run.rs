@@ -127,12 +127,10 @@ fn gate(changed: &[&str], refs: &[&str], args: &[&str], env: &[(&str, &str)]) ->
         code: out.status.code(),
         said: String::from_utf8(out.stdout).unwrap(),
         asked: fs::read_to_string(asked).unwrap_or_default(),
+        // A run that named no step writes none.
         history: fs::read_to_string(history)
-            .unwrap()
-            .trim_end()
-            .split('\t')
-            .map(str::to_owned)
-            .collect(),
+            .map(|row| row.trim_end().split('\t').map(str::to_owned).collect())
+            .unwrap_or_default(),
     }
 }
 
@@ -230,12 +228,11 @@ fn the_test_steps_share_every_test() {
     assert_eq!(ran.steps(), "quick pages");
     let ran = gate(&[], &[], &["test", "docs"], &[]);
     assert_eq!(ran.steps(), "quick test");
-    let dir = tempfile::tempdir().unwrap();
-    let none = bash(&root().join("scripts/gate.sh"), dir.path())
-        .arg("")
-        .output()
-        .unwrap();
-    assert_eq!(none.status.code(), Some(64), "a run of no step passes");
+    // An empty argument, as an unset variable gives, is no step: bash 5 once read it as them all.
+    let ran = gate(&[], &[], &[""], &[]);
+    assert_eq!(ran.code, Some(64), "a run of no step passes: {}", ran.said);
+    assert_eq!(ran.asked, "");
+    assert!(ran.history.is_empty(), "{:?}", ran.history);
     let ran = gate(&[], &[], &["slow"], &[]);
     assert_eq!(
         ran.asked.trim_end(),
