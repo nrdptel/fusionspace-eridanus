@@ -166,8 +166,8 @@ speed too, as `tip_off_speed_m_s`, and `hpr sim` prints it as `with one guide le
 with the guides' spacing, since on the rail the speed grows about as the square root of the
 distance traveled.
 
-The lower speed is the one two competitions' minimums count. The Spaceport America Cup's guide
-(IREC's) ends its "effective" rail length at "the instant when only one rail button is connected to
+The lower speed is the one two competitions' minimums count. The International
+Rocket Engineering Competition's guide (IREC's) ends its "effective" rail length at "the instant when only one rail button is connected to
 the rail" (*Design, Test, & Evaluation Guide* 2027 REV P1, §5.3.2, p. 19). EuRoC's rules take the
 instant the rocket is first free to turn, generally as the last guide ahead of the center of gravity
 separates (*System Requirements Document* v1.1, EuRoC-LV-RQT-1100, p. 62). With two guides that is

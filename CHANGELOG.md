@@ -6,6 +6,60 @@ the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the lib
 patch release (0.1.1) carries only a fix for a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
+## 0.2.1 (2026-12-22)
+
+**Release 0.2.0 with one fix, to a number a flyer may hold to a safety minimum.** `hpr sim` printed
+one speed off the rail, as the last rail guide leaves. IREC's minimum speed counts an earlier, slower
+instant, with one guide left on the rail, and so does EuRoC's for a rocket with two guides. So a
+rocket could look over a minimum it was under. If you hold a design to one, install 0.2.1 and read the
+new line. Every number it prints is still an estimate from a model or a reading of a log, never a
+go/no-go verdict: a motor's printed data and your range safety officer decide.
+
+### What it holds
+
+The same parts as 0.2.0, below, for the same six systems.
+[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
+system's files and says how to install each.
+
+### What works
+
+Everything 0.2.0 did, below, and:
+
+- **`hpr sim` prints the speed with one rail guide left,** under the rail exit speed as `with one
+  guide left`, for a design with two or more guides at different stations. On *Getting started*'s
+  rocket off a 3 m (9.8 ft) rail it is 12.5 m/s (41 ft/s), under the 16.2 m/s (53 ft/s) that 0.2.0
+  printed alone. The rail exit speed itself is unchanged
+  ([Flight metrics](https://hpr.fusionspace.co/physics/metrics.html#heights)).
+- **The library, Python and `hpr sim --json` give it** as `tip_off_speed_m_s`. The library's
+  `FlightSummary` gains that field, so code that builds one by hand has to add it.
+
+### How far to trust it
+
+As 0.2.0, below. No model changed, so no figure 0.2.0 printed has moved. A test holds the new speed
+to a calculation by hand and to RocketPy's flight of the same rocket.
+
+### Known gaps
+
+Those of 0.2.0, below, and four on the speed off the rail:
+
+- The rail has no friction, so both speeds off it read high by what a real rail rubs off.
+- With three guides, two of them behind the center of gravity, EuRoC counts an instant earlier than
+  the one with one guide left, so the new line reads high for its rule.
+- IREC holds a cluster to its minimum on any single motor lit on the ground. `hpr sim` flies all the
+  motors lit at launch together, so for a cluster both speeds read high beside that minimum.
+- The table `hpr mc --export` writes has only the last guide's speed.
+
+Two more turned up after 0.2.0 was built. Both are in it too:
+
+- **`hpr compare` can show a smaller height error over the climb than there was, with no warning,**
+  when the logger slowed down after apogee
+  ([#2187](https://github.com/nrdptel/fusionspace-eridanus/issues/2187)). A simulation that flies high
+  then looks closer to the log than it is. The issue sizes it on one invented log.
+- **The warning about a center of gravity off the axis gives too small a drift**
+  ([#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134)). Its 14 to 76 m (46 to
+  249 ft) is for a typical build. With every tolerance at its limit it is 56 to 262 m (184 to
+  860 ft) at apogee, on two example rockets in calm air.
+
 ## 0.2.0 (2026-12-21)
 
 **The second release: the flight log analyzer beside the simulator, and a warning wherever a

@@ -190,7 +190,7 @@ Round-trip stable: a file the simulator writes reads back to exactly the values 
   accepts one is unverified).
 - **Policy:** the first line is an XML comment naming the program that wrote the file, its version
   and its designation in the FusionSpace product system. Every file the simulator writes has this
-  line: `<!-- FusionSpace HPR 0.2.0 · FS-ACHERNAR · SW · TOOL 001 -->`. XML readers skip comments,
+  line: `<!-- FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001 -->`. XML readers skip comments,
   the simulator's too, so the file reads back to the same values and writing it again gives the
   same bytes. Whether RockSim and OpenRocket accept a comment before `<engine-database>` has not
   been checked.
