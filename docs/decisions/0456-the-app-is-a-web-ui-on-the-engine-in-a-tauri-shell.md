@@ -159,26 +159,28 @@ Read plainly:
 pass ([ADR-282][adr-282]), its guide (ADR-196) and its platform's checklist in the product system.
 
 - **[M9.1][m9-1], the desktop app.** The twelve tasks below pass by a script in CI's test build on
-  macOS, Windows and Linux, and each system's own file passes the self-test. Its clicks and typed
-  entries fill the scoreboard's steps rows ([ADR-241][adr-241]): an apogee in at most OpenRocket
-  24.12's 7 clicks and no typing, and then the landing spread that 24.12 can't give. Each public
-  `.ork` in the repository, and one saved by OpenRocket's 26.11 series, is edited in one field and
-  saved. It still opens in whichever of 24.12 and 26.11 opened it before, with only that field
-  changed. A capture test fails when a label is moved past an edge. Two budgets, checked in CI: one
-  flight's apogee within 2 s of launch, or 10 s for the first launch after an install, and no
-  download over 30 MB, or 100 MB for a Linux AppImage, which carries its own libraries. CI also
-  checks the npm packages' licenses, as decision 4 says.
+  macOS, Windows and Linux, and each system's own file passes the self-test, with decision 9's
+  capture from outside and its blanked build. Its clicks and typed entries fill the scoreboard's
+  steps rows ([ADR-241][adr-241]): an apogee in at most OpenRocket 24.12's 7 clicks and no typing,
+  and then the landing spread that 24.12 can't give. Each public `.ork` in the repository, and one
+  saved by OpenRocket's 26.11 series, is edited in one field and saved. It still opens in whichever
+  of 24.12 and 26.11 opened it before, with only that field changed. A capture test fails when a
+  label is moved past an edge. Two budgets, checked in CI: one flight's apogee within 2 s of launch,
+  or 10 s for the first launch after an install, and no download over 30 MB, or 100 MB for a Linux
+  AppImage, which carries its own libraries. CI also checks the npm packages' licenses, as decision
+  4 says.
 - **[M9.2a][m9-2], the ghost.** It plays the five public flights that HPR Sim flies today and whose
   log has a position track ([the flights](../../validation/reports/real-flights.md): Prometheus,
-  Astra, Genesis, Juno III and Cavour). Hyperion-II and Itzamna have tracks too, but HPR Sim doesn't
-  fly them yet ([the wind report](../../validation/reports/descent-wind.md)). It also plays one
-  logged by a barometer alone. A path that was modeled is drawn apart from one that was measured.
-  Every synthetic log whose liftoff the reader finds is lined up by itself, 90% of them within 0.1 s
-  of the offset put in; the user can line up the rest by hand, and the app says which was done. On
-  two simulated loggers of one flight, 90% of the line-ups by liftoff are within 0.084 s today, and
-  the worst is 0.205 s off ([report][two-logs]). On the phone-class profile above, whose script the
-  milestone adds to the repository, 95% of frames take under 33 ms. The self-test gains the replay.
-  The flat view passes the same tasks with WebGL2 turned off.
+  Astra, Genesis, Juno III and Cavour). Other public flights have tracks too, among them Hyperion-II
+  and Itzamna, but HPR Sim doesn't fly them yet ([the wind
+  report](../../validation/reports/descent-wind.md)). It also plays one logged by a barometer alone.
+  A path that was modeled is drawn apart from one that was measured. Every synthetic log whose
+  liftoff the reader finds is lined up by itself, 90% of them within 0.1 s of the offset put in; the
+  user can line up the rest by hand, and the app says which was done. On two simulated loggers of
+  one flight, 90% of the line-ups by liftoff are within 0.084 s today, and the worst is 0.205 s off
+  ([report][two-logs]). On the phone-class profile above, whose script the milestone adds to the
+  repository, 95% of frames take under 33 ms. The self-test gains the replay. The flat view passes
+  the same tasks with WebGL2 turned off.
 - **M9.2b, terrain, wind and more cameras.** Terrain comes from a cached, licensed elevation set and
   works offline once fetched; each camera and the wind view is reached in the pass; the frame budget
   still holds.

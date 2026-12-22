@@ -138,9 +138,9 @@ Aims, each with the number that will show it. [ADR-456][adr-456] sets them.
 2. **The log explained, in the same window.** Phases compared, then drag, impulse, wind and mass fitted, with
    intervals. No tool in [the analyzer's survey](analyzer-survey.md) fits wind or mass. Measured by: that survey's
    rows, and steps from a log to an explanation.
-3. **An error beside every number.** Each predicted number shows its range and how many real flights such a range held.
-   Two rivals publish coverage, so this is an axis to win on results, not on being alone. Today the 50% range holds far
-   too few. Measured by: coverage against its stated level.
+3. **An error beside every number.** Each predicted number shows its range and how many real flights such a range
+   held. Two rivals publish coverage, so this is an axis to win on results, not on being alone. Today the 50% range
+   holds far too few real flights. Measured by: coverage against its stated level.
 
 **Required, not winning:** `.ork` files that come back with nothing lost (ADR-209 §12), the Mac, and no network. Ten
 of the tools here read `.ork`, OpenRocket included, and eight write it. OpenRocket's 26.11 beta writes a newer schema,
