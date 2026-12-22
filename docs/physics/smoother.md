@@ -226,6 +226,10 @@ again. It does so on 6 of set B's 186 and on 1 of the tuning set's 33
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
 withheld, for this reason or another, and none is.
 
+**A gap across the top.** Where the readings withhold the apogee for
+[a gap in the heights](log-readings.md#a-gap-in-the-heights), the track is withheld too, as
+`track_gap`. With no height across the top, the smoothed one would be the motion model's.
+
 ### Its warnings
 
 Twelve known issues bear on a smoothed number. Each command that prints one prints a warning naming
@@ -315,7 +319,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the
-[1,058 records of the sample logs][survey], 546 are smoothed: 372 on an assumed pad and 174 on their
+[1,058 records of the sample logs][survey], 543 are smoothed: 372 on an assumed pad and 171 on their
 own. A log with no zero to stand on, such as a track of pressures alone with no pad, gives no
 liftoff and is still withheld. With fewer than five barometer samples on the pad, the smoother
 assumes it:
@@ -337,8 +341,8 @@ To test this, each synthetic flight's log is cut at liftoff and smoothed again. 
 logger's true zero, so the test holds no error in that zero. On the [report][launch]'s sets A and B, every cell
 holds, overall and per logger (the command fails otherwise): 95.6% to 99.8% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
-smoothed apogee falls outside the reading's bound on 11 of the 372 on an assumed pad and 19 of the
-174 on their own. A log's own pad doesn't prevent it
+smoothed apogee falls outside the reading's bound on 11 of the 372 on an assumed pad and 18 of the
+171 on their own. A log's own pad doesn't prevent it
 ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says
 so, and the reading is the one to go by.
 

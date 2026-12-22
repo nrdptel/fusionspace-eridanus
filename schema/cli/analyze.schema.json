@@ -2453,6 +2453,11 @@
           "const": "no_liftoff"
         },
         {
+          "description": "The heights hold a gap beside the track's top ([`readings::Reason::TrackGap`]), across which\nthe smoother has only its motion model: its top would be the model's.",
+          "type": "string",
+          "const": "track_gap"
+        },
+        {
           "description": "More than [`MAX_STEPS`] samples.",
           "type": "string",
           "const": "too_long"
@@ -2972,6 +2977,16 @@
           "description": "A leg of the descent loses too little height, under 3 m or a tenth of its top's height,\nfor its rate to be read.",
           "type": "string",
           "const": "short_leg"
+        },
+        {
+          "description": "The track holds no height across a gap that could have moved the reading by more than its\nbound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's\ntop or the speed's peak, holds liftoff or landing, or moves a descent rate or the flight\ntime.",
+          "type": "string",
+          "const": "track_gap"
+        },
+        {
+          "description": "The track comes back within the pad's allowance long after it stopped falling: the rocket\ncame down on ground above the pad, and when can't be told.",
+          "type": "string",
+          "const": "down_above_the_pad"
         },
         {
           "description": "A reason this build of `hpr` doesn't name.",

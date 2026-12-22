@@ -596,6 +596,9 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
 - Tell a charge's spike from the top when the spike climbs into the top no faster than a coast
   can. Such a spike is read as the apogee, however high it stands
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
+- Fill a gap in the heights, such as a radio's lost packets. A short gap across the top widens the
+  apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed
+  ([A gap in the heights](physics/log-readings.md#a-gap-in-the-heights)).
 - Give the top speed when the height drops at ignition, then climbs
   ([`disturbed_pad`](physics/log-readings.md#the-pad-and-the-climb)).
 - Tell every disturbed top from the rocket's own. Some tops withheld as `disturbed_top` are the

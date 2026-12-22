@@ -3149,6 +3149,14 @@ pub enum WithheldReason {
     /// A leg of the descent loses too little height, under 3 m or a tenth of its top's height,
     /// for its rate to be read.
     ShortLeg,
+    /// The track holds no height across a gap that could have moved the reading by more than its
+    /// bound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's
+    /// top or the speed's peak, holds liftoff or landing, or moves a descent rate or the flight
+    /// time.
+    TrackGap,
+    /// The track comes back within the pad's allowance long after it stopped falling: the rocket
+    /// came down on ground above the pad, and when can't be told.
+    DownAboveThePad,
     /// A reason this build of `hpr` doesn't name.
     Other,
 }

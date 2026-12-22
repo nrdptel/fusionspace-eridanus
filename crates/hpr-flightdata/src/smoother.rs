@@ -358,6 +358,9 @@ pub enum Reason {
     NoBarometer,
     /// The readings found no liftoff.
     NoLiftoff,
+    /// The heights hold a gap beside the track's top ([`readings::Reason::TrackGap`]), across which
+    /// the smoother has only its motion model: its top would be the model's.
+    TrackGap,
     /// More than [`MAX_STEPS`] samples.
     TooLong,
     /// The estimate left the finite numbers somewhere in the log, or its vertical speed passed
@@ -778,6 +781,14 @@ pub fn smooth_with(
     readings: &Readings,
     options: Options,
 ) -> Result<Smoothed, Withheld> {
+    if let Reading::Withheld(withheld) = &readings.apogee
+        && withheld.reason == readings::Reason::TrackGap
+    {
+        return Err(Withheld {
+            reason: Reason::TrackGap,
+            detail: withheld.detail.clone(),
+        });
+    }
     let inputs = Inputs::gather(log, readings)?;
     // The barometer's row is linear in the coefficient, so one side's step is the other's.
     let (mut smoothed, choices) = run(&inputs, options, PORT_PRIOR_MEAN, None, true);

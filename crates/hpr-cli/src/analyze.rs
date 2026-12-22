@@ -850,6 +850,8 @@ fn reading<A, B>(reading: &Reading<A>, value: impl FnOnce(&A) -> B) -> LogReadin
                 Reason::DirectionUnstated => WithheldReason::DirectionUnstated,
                 Reason::OneCanopy => WithheldReason::OneCanopy,
                 Reason::ShortLeg => WithheldReason::ShortLeg,
+                Reason::TrackGap => WithheldReason::TrackGap,
+                Reason::DownAboveThePad => WithheldReason::DownAboveThePad,
                 _ => WithheldReason::Other,
             },
             detail: withheld.detail.clone(),
@@ -1047,8 +1049,8 @@ fn text_lines(document: &Analyze) -> Vec<String> {
                         .to_owned(),
                     (Some(_), _) => "; clipped, so the top may have been higher".to_owned(),
                     (None, _) if top.is_floor => "; the accelerometer holds the thrust only \
-                                                  in part, with no start or no end to it, so \
-                                                  the top may have been higher"
+                                                  in part, with no start to it, no end or a gap \
+                                                  in it, so the top may have been higher"
                         .to_owned(),
                     (None, _) => String::new(),
                 });
