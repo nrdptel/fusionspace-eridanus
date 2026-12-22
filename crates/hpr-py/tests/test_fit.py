@@ -29,7 +29,8 @@ def ndrt_log(repo):
     the name RocketPy gives it; else RocketPy's checkout under `refs/`, or a skip where it
     isn't fetched. CI's Linux jobs fetch it with `scripts/fetch-rocketpy-logs.py` and name it
     in the variable, so on one of GitHub's Linux runners a run without the variable fails
-    (issue #1648)."""
+    (issue #1648). `scripts/python-tests.sh --refs` sets `HPR_NEEDS_REFS`, and there it fails
+    too."""
     named = os.environ.get("HPR_NDRT_2020_LOG")
     if named is not None:
         assert pathlib.Path(named).is_file(), f"HPR_NDRT_2020_LOG names {named}, which isn't a file"
@@ -40,6 +41,7 @@ def ndrt_log(repo):
         "with scripts/fetch-rocketpy-logs.py and name it there"
     )
     if not (repo / NDRT_LOG).is_file():
+        assert os.environ.get("HPR_NEEDS_REFS") != "1", f"no {NDRT_LOG} to check"
         pytest.skip(f"{NDRT_LOG} isn't fetched")
     return repo / NDRT_LOG
 

@@ -237,8 +237,8 @@ struct GateRow<'a> {
 
 /// A line of the gate's history: UTC time, head, whether the tree had changes, whether every
 /// default step ran (`1`), `PASS` or `FAIL`, the seconds, and each step's `name=seconds`
-/// (`:FAIL` after a failed one), then `validate-left` and `site-left` when the prose rules left
-/// validate or the site's layout check out.
+/// (`:FAIL` after a failed one), then, in rows from before ADR-455, `validate-left` and `site-left`
+/// when the prose rules left validate or the site's layout check out.
 fn gate_row(n: usize, line: &str) -> Result<GateRow<'_>, String> {
     let fields: Vec<&str> = line.split('\t').collect();
     if fields.len() < 6 {
@@ -794,6 +794,15 @@ fn git_in(dir: Option<&Path>, args: &[&str]) -> Result<String, String> {
     let mut command = Command::new("git");
     if let Some(dir) = dir {
         command.current_dir(dir);
+        // A git hook sets these to its own repository, and they would win over `dir`.
+        for set in [
+            "GIT_COMMON_DIR",
+            "GIT_DIR",
+            "GIT_INDEX_FILE",
+            "GIT_WORK_TREE",
+        ] {
+            command.env_remove(set);
+        }
     }
     let output = command
         .args(args)
@@ -927,7 +936,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// Pages of `sizes` jobs, each saying the run has `total`; the pages asked for are counted.
@@ -1877,7 +1886,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     }
 
     /// `git <args>` in `dir`, as a committer with a name.
-    fn scratch_git(dir: &Path, args: &[&str]) -> String {
+    pub(crate) fn scratch_git(dir: &Path, args: &[&str]) -> String {
         let mut all = vec!["-c", "user.name=test", "-c", "user.email=test@example.com"];
         all.extend_from_slice(args);
         git_in(Some(dir), &all).unwrap()

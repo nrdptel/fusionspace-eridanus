@@ -3,6 +3,7 @@ the same record as `hpr analyze --record` prints, channel by channel (M7.1d2).""
 
 import json
 import math
+import os
 import shutil
 import subprocess
 
@@ -435,8 +436,10 @@ def test_refs_mapped_tables_and_layout_files_read_the_same_on_every_surface(repo
     """Each sample under refs/ that a committed mapping or layout reads: the library's record, as
     `cargo xtask logs --surfaces` writes it once `hpr_flightdata::custom` reads it as the stated
     reading does, is the command's and Python's, channel by channel. The samples are other
-    people's data, so CI has none and this skips there."""
+    people's data, so CI has none and this skips there. `scripts/python-tests.sh --refs`, which the local
+    gate runs, sets `HPR_NEEDS_REFS`: there a skip would pass for a check that never ran."""
     if not (repo / "refs" / "hpr-sim-fixtures").is_dir():
+        assert os.environ.get("HPR_NEEDS_REFS") != "1", "no refs/hpr-sim-fixtures to check"
         pytest.skip("no refs/hpr-sim-fixtures: the private samples aren't here")
     cargo = shutil.which("cargo")
     assert cargo, "cargo writes the library's records (`cargo xtask logs --surfaces`)"

@@ -112,7 +112,7 @@ learn something the next person needs. Each bullet is one topic; keep the file u
 - `Http` drops a failed answer's body. HTTPS was checked once by hand, not in CI. Python (ADR-114 to
   116): `crates/hpr-py` wraps the builder; `models.rs` holds Python drag and wind (a call
   re-attaches the GIL; a raised exception is kept in `Raised` and `Flight` raises it).
-- `gate.sh python` builds the wheel and runs pytest, `docs/python.md`'s blocks and
+- `gate.sh python` (CI's by default) builds the wheel and runs pytest, `docs/python.md`'s blocks and
   `examples/calisto.py` (its table is in the page) included. Format (ADR-111 to 113):
   `hpr_format::DesignFile` over `hpr_io::ork::Design`; a type change needs `cargo xtask format`
   (schema, TS, Python;

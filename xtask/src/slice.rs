@@ -1,6 +1,6 @@
 //! A flight census's slice (M0.16a1, ADR-149 amended): a fixed part of its flights, each written
-//! down whole, so that a pull request and `scripts/gate.sh` can check that part exactly while the
-//! whole census runs each night.
+//! down whole, so that a pull request and `scripts/gate.sh validate` can check that part exactly
+//! while the whole census runs each night.
 //!
 //! A census's slice is every flight of each of its sets whose index is a multiple of the census's
 //! `every`: flights 0, `every`, 2·`every` and on. The command that writes the census writes the
@@ -172,7 +172,7 @@ const FLIGHTS_SHOWN: usize = 20;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Held {
     /// Byte for byte: on the build that writes the reports, the Mac's everyday build, which
-    /// `scripts/gate.sh` runs before each merge.
+    /// `scripts/gate.sh validate` runs.
     Exact,
     /// Every word of every line, its numbers aside: on any other platform or build. A flight's
     /// numbers can move there: set A's flight 399, whose simulated apogee moves 1.2e-6 of itself

@@ -22,12 +22,23 @@
 # Usage:
 #   scripts/python-tests.sh              # 3.10 and 3.13
 #   scripts/python-tests.sh 3.12         # just these Pythons
+#   scripts/python-tests.sh --refs       # only the tests that read files under refs/, failing where
+#                                        # they aren't: CI skips one everywhere, one off Linux
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 MATURIN="1.15.0"
 PYTEST="9.1.1"
+TESTS=(crates/hpr-py/tests)
+if [ "${1:-}" = --refs ]; then
+  shift
+  TESTS=(
+    crates/hpr-py/tests/test_logs.py::test_refs_mapped_tables_and_layout_files_read_the_same_on_every_surface
+    crates/hpr-py/tests/test_fit.py::test_a_public_flight_fits_as_hpr_fit_prints_it
+  )
+  export HPR_NEEDS_REFS=1
+fi
 PYTHONS="${*:-3.10 3.13}"
 OUT="target/wheels"
 ENVS="target/python-envs"
@@ -66,5 +77,5 @@ for python in $PYTHONS; do
     -r crates/hpr-py/pyproject.toml "pytest==$PYTEST"
   # The wheel itself: new each run, so it stays out of uv's cache.
   uv pip install --quiet --no-cache --no-deps --python "$base" --target "$site" "${wheels[0]}"
-  "$env_python" -m pytest -q crates/hpr-py/tests
+  "$env_python" -m pytest -q "${TESTS[@]}"
 done
