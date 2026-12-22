@@ -66,10 +66,10 @@ first time. That program is 11.1 MB, 4.9 MB to download.
 Read plainly:
 
 - **Frame rate doesn't choose.** Both are far under the 16.7 ms a frame has. Against Rust on WebGPU
-  the order changes from round to round; Rust on WebGL2 was slower in all four, but one later run
-  reversed it. With four times the pixels, Rust on WebGPU led both rounds by up to 1.4 ms a frame,
-  which goes against this choice. It also starts about 0.1 s sooner, less its first drawing, which
-  the trial's clock left out.
+  the order changes from round to round; Rust on WebGL2 was slower in all four, but a later run of a
+  lighter scene reversed it. With four times the pixels, Rust on WebGPU led both rounds by up to 1.4
+  ms a frame, which goes against this choice. It also starts about 0.1 s sooner, less its first
+  drawing, which the trial's clock left out.
 - **Size leans to the web page,** by a third, as long as the app has to run without WebGPU. It does:
   Linux's web view has none, and an iPhone's only from iOS 26.
 - **Effort chooses.** The Rust page took nearly twice the code, for a renderer three.js already is,
@@ -148,12 +148,12 @@ Read plainly:
    ([ADR-196][adr-196] §3) and runs axe's accessibility rules. It can't reach a packaged Mac or
    Linux window. WebdriverIO's Tauri service can, on all three systems, through a small server that
    only the test build holds; it runs the tasks below. It may stand in for the system's file
-   dialogs, which a script can't reach, so the acceptance pass opens and saves through the real ones
-   on each system. The file that ships has a hidden self-test instead, which opens a design, flies
-   it, draws it in 3D and prints what it saw; CI runs it on each system. What it prints can't show
-   that the window had anything in it, so CI also captures the window from outside, and fails when
-   the 3D area is one flat color; a build whose 3D view is blanked on purpose proves that the check
-   fails. On a Mac the trial's window opened, flew and held its frame rate in six launches.
+   dialogs, which WebDriver can't reach, so the acceptance pass opens and saves through the real
+   ones on each system. The file that ships has a hidden self-test instead, which opens a design,
+   flies it, draws it in 3D and prints what it saw; CI runs it on each system. What it prints can't
+   show that the window had anything in it, so CI also captures the window from outside, and fails
+   when the 3D area is one flat color; a build whose 3D view is blanked on purpose proves that the
+   check fails. On a Mac the trial's window opened, flew and held its frame rate in six launches.
 
 **What M9.1 to M9.4 must show.** The roadmap's entries carry these; each also needs its acceptance
 pass ([ADR-282][adr-282]), its guide (ADR-196) and its platform's checklist in the product system.
@@ -217,9 +217,9 @@ All twelve are done once by the keyboard alone, and once by the names a screen r
 
 - **All Rust in a browser page** (Leptos and wgpu), the second trial. Rejected on the figures above:
   a speed that needs no help, half as much again to download, and nearly twice the code. What it had
-  going for it, one language, a start about 0.1 s sooner and more room at high pixel counts, doesn't
-  pay for owning a renderer. On the desktop it would still need the same web-view shell, or give up
-  some of the page's text and screen-reader support.
+  going for it, one language, a start about 0.1 s sooner on WebGPU and more room at high pixel
+  counts, doesn't pay for owning a renderer. On the desktop it would still need the same web-view
+  shell, or give up some of the page's text and screen-reader support.
 - **All Rust in its own window** (egui, Bevy, Slint, iced). Not built. From their documents: egui
   and Bevy leave screen readers off or experimental on some of the app's platforms, iced has none,
   and Slint's open license is the GPL. Each would likely need its own text scaling and contrast

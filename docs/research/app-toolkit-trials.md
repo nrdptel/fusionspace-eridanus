@@ -82,8 +82,8 @@ seconds on each page in turn; four rounds, on a machine that was also building s
 | All Rust, WebGL2 | 390, 406, 747, 668 | 2.0, 1.9, 0.8, 0.9 | 3.4, 3.3, 2.1, 2.4 |
 
 Against Rust on WebGPU the order changes with the round, though Rust spends less main-thread time in all four, by 0.1
-to 0.5 ms, about 3% of a frame at most. Rust on WebGL2 was slower than the web page in all four. One later run
-reversed that, so it isn't settled.
+to 0.5 ms, about 3% of a frame at most. Rust on WebGL2 was slower than the web page in all four. A later run of the
+scene with one extra flight reversed that, so it isn't settled.
 
 **Harder and other cases.**
 
@@ -178,7 +178,7 @@ systems and Linux.
   and slow WebGL that reports no error. M9.1 starts with the window's self-test on both systems for that reason, and
   CI looks at the window from outside, since a blank one could still report a good frame rate.
 - **Memory and battery.** Neither was measured.
-- **A whole app.** One screen says little about a design editor's forms, or about 50 screens' upkeep.
+- **A whole app.** One screen says little about a design editor's forms.
 - **Other Rust toolkits.** egui, Bevy, Slint, iced and Dioxus were judged from their documents, not built (ADR-456).
 
 [adr-456]: ../decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md
