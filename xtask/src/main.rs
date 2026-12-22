@@ -63,6 +63,8 @@ mod format;
 mod format_types;
 mod from_boost;
 mod gap_split;
+#[cfg(test)]
+mod gate;
 mod ghost;
 mod grib2;
 mod guides;

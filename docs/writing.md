@@ -326,9 +326,9 @@ A change to prose alone can run `cargo voice` in place of `cargo xtask voice`. I
 paths and `--long`, and with no path prints the same report. Nothing is committed: the site's
 build writes the report onto its page. It builds only the check
 and its Markdown reader. `cargo xtask` builds the simulator's crates first. Then
-`scripts/gate.sh voice` runs the check's tests, without the simulator either. The gate runs most of CI's commands locally, as
+`scripts/gate.sh voice` runs the check's tests, without the simulator either. The gate runs the quicker of CI's commands locally, as
 [CONTRIBUTING.md](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CONTRIBUTING.md#how-a-change-ships)
-describes. This covers the voice check only. `scripts/gate.sh docs pages` runs the site's other
+describes. This covers the voice check only. `scripts/gate.sh quick pages` runs the site's other
 checks on a page, and those build the simulator.
 
 On any page, the stock-phrase list fails a build. It holds 41 entries in 9 groups. Each
@@ -1013,7 +1013,8 @@ has the rules in full):
   that table for the widest one, and shorten it or move it into the text.
 
 CI runs the figure check in the tests on every system, and `cargo xtask site` in its `site` job.
-`scripts/gate.sh test site` runs both locally. The gate's site step adds `--cache`. It keeps the
+`scripts/gate.sh test site` runs both locally. The gate runs its site step only when it's named, and
+adds `--cache`. It keeps the
 layout and vitals results of each passing run in the checkout's git folder (`.git/site-check-cache`,
 where `cargo clean` doesn't delete them; `target/site-check-cache` where git can't name that folder)
 and checks again only the pages that changed since its last passing run: those with new HTML or a

@@ -505,7 +505,7 @@ jobs:
       # The flight censuses' slices (M0.16a1, ADR-149 amended): every 21st flight of each set of the
       # synthetic flights and of two logs, flown again, held to the census's rules for one flight and
       # to its committed slice in every word, its numbers aside: a flight's numbers can move
-      # off the Mac, where `scripts/gate.sh` holds them byte for byte (the synthetic flights' in
+      # off the Mac, where `scripts/gate.sh validate` holds them byte for byte (the synthetic flights' in
       # `report-check`, two logs' in the everyday build). The whole
       # censuses run each night (`census`).
       - if: env.RUN == 'true'
@@ -551,7 +551,7 @@ jobs:
   # The fit's slice (M0.16a2, ADR-149 amended): every 21st fit of each run of the fit's intervals,
   # the calibration set's among them, made again, held to the report's rules for one fit and to its
   # committed slice in every word, its numbers aside: a fit's numbers move off the Mac, where
-  # `scripts/gate.sh` holds them byte for byte. A job of its own, beside `validate`, so neither
+  # `scripts/gate.sh validate` holds them byte for byte. A job of its own, beside `validate`, so neither
   # passes the 20 minutes a job may take. The whole fit runs each night (`fit-part`). The slice is
   # fitted in parts, each every Nth fit of the slice's from the Kth (`--part K/N`): by least squares
   # alone its job took up to 1,203 s on windows-latest from a cold cache (M0.16a3), and the Bayesian
@@ -747,7 +747,7 @@ jobs:
   # depend on what its thread or machine fitted before it (`fit::tests`), so the parts together are
   # the fits one job would make. The calibration set's 2,654 fits are among the parts' 9,192, so
   # the night holds the shares in force too, within the few percent another platform may stand
-  # off. `scripts/gate.sh` holds the slice exactly and refits no shares; the whole report is held
+  # off. `scripts/gate.sh validate` holds the slice exactly and refits no shares; the whole report is held
   # exactly only by `fit --check`, run by hand on the Mac, and the shares by it and by the run that
   # writes the report.
   fit-part:

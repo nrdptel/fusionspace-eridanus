@@ -649,7 +649,7 @@ by one unit there passes. Only the Mac's byte-for-byte check catches it, in the 
 A test fails if a set of synthetic flights is left out, or if its job runs on any
 condition but a full run's, nightly or started by hand ([the synthetic flights' tests](physics/synthetic-flights.md)). A
 nightly failure opens an issue that is fixed before other work. Pull requests, on all five
-platforms, and `scripts/gate.sh` check a slice of each instead: every 21st flight of each set,
+platforms, and `scripts/gate.sh validate` check a slice of each instead: every 21st flight of each set,
 202 flights each, and every 21st fit of each of the fit's runs, 444 fits (below). The command that writes a
 census writes its slice beside the report (`synthetic-flights.slice.json`, `two-logs.slice.json`,
 `fit-intervals.slice.json`): a line for each thing the census makes of each of those flights, to
@@ -659,12 +659,13 @@ reports; elsewhere in its words, each number masked and every other word compare
 numbers can move there but what the census counts, such as the side a truth falls on, must not) or if a flight breaks a rule the census
 holds every flight to, such as a reading past its bound. So a pull request's pass covers one flight
 in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
-wait for the night. `scripts/gate.sh` (the gate: the checks a change passes on the maintainer's Mac
-before it merges) runs the slices in the build that writes each report: the optimized one for
-the synthetic flights and the fit, the everyday one for two logs. The gate's default run leaves these checks out only when a change is prose they don't read,
-such as most pages under `docs/`, and a run that names its steps runs them only when `validate` is
-named. So two logs' report has to reproduce from both builds, its slice in words; the synthetic
-census and the fit are written in the optimized build alone. If the optimized build ever came out
+wait for the night. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
+optimized one for the synthetic flights and the fit, the everyday one for two logs. So two logs'
+report has to reproduce from both builds, its slice in words; the synthetic census and the fit are
+written in the optimized build alone. `validate` is one step of the gate, `scripts/gate.sh`: the
+checks a change passes on the maintainer's Mac before it merges. The gate's default run leaves that
+step to CI, so a change that regenerates a report names it. No automatic run compares the fit's slice
+digit for digit. If the optimized build ever came out
 differently for two logs, the nightly run would fail and regenerating wouldn't fix it: that would need a
 decision record, not a looser check.
 
@@ -676,9 +677,8 @@ a limit of 20 minutes for each job of a pull request's CI, from the moment a Git
 again before it merges, and anyone signed in to GitHub's `gh` tool can run it. It needs the network, and
 fails, saying why, when it can't read GitHub's runs. It fails when:
 
-- the branch's newest *full gate*, a `scripts/gate.sh` run of every default step (a branch that
-  changed only prose may leave `validate` out, and one that changed only the words of pages may
-  leave out `site`, the docs site's build and checks, which CI runs at every width), took over 30
+- the branch's newest *full gate*, a `scripts/gate.sh` run of every default step (those leave the
+  docs site, the examples, the Python suite, the reports' checks and 33 slow tests to CI), took over 30
   minutes. A step run again after it on
   the branch, alone or with others, counts at its newest passing time, and a step the full gate
   lacked is added. A branch with no full gate yet gets a note, not a failure.
@@ -738,7 +738,7 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 | Where | Command | What it holds |
 |---|---|---|
 | A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 5 on Linux, 3 on Linux on ARM, 4 on Windows on ARM, 6 on macos-latest and 10 on windows-latest | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
-| The gate, before each merge | `fit --slice` | The same, each line byte for byte |
+| The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
 | Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,192 fits: the report and the shares within the allowances above, the slice in its words |
 | By hand, on the Mac that writes the report | `fit --check` | The whole report to the last digit, and the shares to the code's three figures |
 

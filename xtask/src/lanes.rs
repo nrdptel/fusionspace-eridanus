@@ -1,9 +1,9 @@
 //! Tests of `scripts/lanes.sh`, which runs the gate's `refs` checks side by side, and of the
 //! step's line in `scripts/gate.sh` that hands them to it.
 //!
-//! The checks under `refs/` read their own files, and the three that write anything (`ghost`,
-//! `ork-cli`, and the tests `evidence --samples` builds) write folders no other check touches. So
-//! side by side the step takes as long as its longest check, not their sum: 207 s against 474
+//! The checks under `refs/` read their own files, and the four that write anything (`ghost`,
+//! `ork-cli`, the Python tests, and the tests `evidence --samples` builds) write folders no other
+//! check touches. So side by side the step takes as long as its longest check, not their sum: 207 s against 474
 //! to 489 s on the machine the gate runs on (2026-11-14, issue 700). What these tests hold is
 //! what running them at once could lose: a failed check must still fail the step, every check
 //! must still be run, the step's log must read the same from run to run, and a run must never
@@ -21,7 +21,7 @@ fn root() -> PathBuf {
 }
 
 /// The checks the `refs` step runs, each as the lane the step's line must name.
-const REFS_CHECKS: [&str; 21] = [
+const REFS_CHECKS: [&str; 22] = [
     "'$XTASK ork-flights --check'",
     "'$XTASK roll-drev --check'",
     "'$XTASK check-cases --check'",
@@ -43,6 +43,7 @@ const REFS_CHECKS: [&str; 21] = [
     "'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail'",
     "'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check'",
     "'$XTASK motor-catalog --check'",
+    "'scripts/python-tests.sh --refs'",
 ];
 
 #[test]

@@ -414,7 +414,7 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   A test reads `ci.yml` and fails if a set isn't on exactly one line of a job that runs on all five
   platforms, or if that job runs on any condition but a full run's, nightly or started by hand.
 - `cargo xtask synthetic --slice`, on pull requests on all five platforms and in
-  `scripts/gate.sh`: every 21st flight of each set (202 of 4,200) flown again, held to the
+  `scripts/gate.sh validate`: every 21st flight of each set (202 of 4,200) flown again, held to the
   census's rules for one flight and to the `synthetic-flights.slice.json` the whole run writes, by
   the byte on the Mac, in the optimized build that writes it, and by the word elsewhere (a flight's
   numbers can move between platforms). A test changes one flight's truth, then its log, and checks that its lines change.

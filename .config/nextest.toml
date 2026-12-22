@@ -25,3 +25,65 @@ filter = """
   | test(/(^|::)a_server_that_never_answers_times_out$/)
 """
 threads-required = 4
+
+# The local gate's profile: `scripts/gate.sh`'s steps quick and test run on it. CI names no profile,
+# so it runs every test, on five platforms, on every pull request (ADR-455).
+#
+# `default-filter` leaves out the tests that took 15 s or more in one full run of the gate on 2026-12-21
+# on the maintainer's Mac: 33 of 5,120 tests and 46% of their time. `scripts/gate.sh slow` runs them,
+# and `cargo nextest run` on its own runs everything. Two kinds of slow test stay in the gate:
+#
+# - Four read files under refs/, which CI doesn't have, so there they skip:
+#   aero::tests::fixture_matches_the_curves_when_the_checkout_is_present,
+#   a_whole_gfs_file_writes_the_profile_of_its_cut, the_whole_test_set_where_fetched and
+#   whole_usgs_tile_reads_as_rasterio_reads_it.
+# - Five check the committed pages, guides or printed outputs, and each failed here in three or more
+#   pieces of work from 2026-12-01 to 12-21, so a change is likely to need them before CI:
+#   site::digits::tests::one_more_digit_on_any_held_figure_of_the_committed_pages_fails,
+#   cli::tests::the_cli_outputs_are_current,
+#   cli::tests::every_table_hpr_prints_and_draws_is_read_and_passes,
+#   guides::tests::every_number_a_guide_quotes_fails_when_its_report_moves and
+#   spelling::tests::the_scope_has_no_findings.
+#
+# The gate lists a test over 30 s that this file doesn't name. Add it below, by its whole name, unless
+# it reads refs/: `cargo test -p xtask gate::` fails on a name that is no test's, and on a test
+# whose own file reaches refs/. A test left out here must be one CI really runs.
+[profile.gate]
+slow-timeout = "15s"
+default-filter = """
+not (
+    test(=model::tests::a_near_flat_flare_reads_through_and_leaves_only_the_corners_crossing)
+  | test(=model::tests::the_cap_makes_a_kink_in_the_slope_even_though_the_reading_holds)
+  | test(=model::tests::what_the_potential_flow_bound_reaches)
+  | test(=spread::tests::the_ranges_are_those_of_the_flights_flown_to_the_ground)
+  | test(=fit_and_compare_give_the_setups_warnings)
+  | test(=fit_carries_the_warnings_its_flight_meets)
+  | test(=fit_finds_the_wind_a_track_was_flown_in_from_calm_air)
+  | test(=fit_of_a_log_with_a_track_states_the_wind_within_100_columns)
+  | test(=fit_refuses_a_log_it_cant_fit)
+  | test(=fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach)
+  | test(=mc_bounds_its_flags_and_shares)
+  | test(=rrc3::tests::a_velocity_smoothed_around_each_sample_keeps_its_unit_on_this_grid)
+  | test(=smoother::tests::bad_first_samples_hold_the_apogee_at_four_rates)
+  | test(=boost::tests::a_dip_in_the_boost_is_not_burnout)
+  | test(=boost::tests::a_low_run_on_the_pad_is_moved_back_to_it_on_any_noise_draw)
+  | test(=boost::tests::a_moved_cut_moves_the_predicted_apogee_little_and_the_bad_readings_more)
+  | test(=boost::tests::the_cut_falls_just_after_the_true_burnout)
+  | test(=boost::tests::the_prediction_from_the_boost_reads_nothing_past_its_cut)
+  | test(=fit::tests::on_heights_alone_the_wind_shear_is_drawn_as_stated)
+  | test(=synthetic::intervals::tests::a_corrected_top_speed_takes_the_draw_at_its_own_height)
+  | test(=synthetic::intervals::tests::the_lapse_is_drawn_for_the_band_of_the_days_offset_at_the_pad)
+  | test(=one_bad_row_costs_few_others)
+  | test(=aero_blunt::tests::committed_fixture_is_current)
+  | test(=aero_flare::tests::committed_fixture_is_current)
+  | test(=fit::halves::tests::the_chance_tops_out_near_a_quarter_where_the_test_passes_a_true_rule)
+  | test(=fit::tests::a_fit_is_the_same_whatever_its_thread_fitted_before)
+  | test(=fit::tests::a_flight_comes_back_within_its_errors_and_a_track_speaks_to_the_wind)
+  | test(=fit::tests::a_flight_of_another_model_has_a_truth_from_its_noise_free_fit)
+  | test(=fit::tests::noise_tells_a_fit_nothing)
+  | test(=fit::tests::the_pages_worked_example_is_a_real_flights)
+  | test(=fit::tests::the_wind_is_counted_on_a_track_alone)
+  | test(=format_types::tests::both_readers_agree_with_the_schema_on_mutations)
+  | test(=nose_line::tests::a_flight_of_the_line_is_swapped_or_skipped_under_its_reason)
+)
+"""

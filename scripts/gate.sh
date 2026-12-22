@@ -2,36 +2,47 @@
 # The local gate every change passes before it is pushed. It prints one line per step, and for a
 # failing step only the lines that say why; just above the verdict it repeats each failed step's
 # last line, which for the pages names what to fix and how to list it (or, with several page checks failing, names the checks). Every step runs even after a failure, so one run
-# reports everything, with three exceptions. A failing fmt stops the run, since `cargo fmt --all`
+# reports everything, with these exceptions. A failing fmt stops the run, since `cargo fmt --all`
 # changes the code every later step would check (six full runs of 5.5 to 8 min each, 38 min in
 # all, failed on fmt alone over two weeks of work to 2026-10-08). A failing pages step stops it
-# too (see that step). And once an early step fails (clippy, test, doc, wasm, docs, deny,
-# evidence or site), the slow steps after it (validate, examples, refs, ego, python, and after a
-# code step the site) are skipped: the run already fails, a merge needs a full run that passes,
-# and the gate runs again after the fix. From 2026-10-25 to 11-01, 16.6 of the gate's
-# 94.8 hours were slow steps run after a code step had already failed, in 82 runs. Deny, evidence
-# and site ran after validate until 2026-11-02. From 10-25 to 11-02, site failed 30 of the 149
-# full runs that reached it and validate 1, and validate, examples, refs and python ran 10.1 hours
-# in full runs that site, evidence or deny failed. Full logs stay in target/gate/<step>.log for
+# too (see that step), and a failing quick step skips the rest of the tests. And once an early step
+# fails (deny, evidence, clippy, doc, wasm, quick, test or site), the slow steps after it (validate,
+# examples, refs, python-refs, ego, python, slow, and after a code step the site) are skipped: the run already
+# fails, a merge needs a full run that passes, and the gate runs again after the fix. From 2026-10-25
+# to 11-01, 16.6 of the gate's 94.8 hours were slow steps run after a code step had already failed, in
+# 82 runs. Full logs stay in target/gate/<step>.log for
 # when the summary is not enough.
 #
 # Usage:
-#   scripts/gate.sh                 # every step
+#   scripts/gate.sh                 # the default run: what CI can't check, and the quick checks
 #   scripts/gate.sh clippy test     # just these steps
 #   GATE_TAIL=80 scripts/gate.sh    # show more of each failure (default 40 lines)
 #
-# Steps: fmt clippy test doc wasm deny evidence site, and pages, refs, ego and python when they
-# apply. `validate` runs only when named or with GATE_VALIDATE=1 (see that step below). `examples`
+# Steps: fmt deny evidence clippy doc wasm quick test, and pages, refs, python-refs and ego when they
+# apply. What the default run leaves to CI (ADR-455): site, python, validate, examples and the slow
+# tests. CI runs each on every pull request (but one that changes research notes alone, which site and
+# the tests still check) and main requires them; naming a step runs it here. xtask's
+# tests hold both halves: which steps a change brings in, and that CI still runs what's left out.
+# `validate` runs only when named or with GATE_VALIDATE=1 (see that step below). `examples`
 # (every example program run, its output held to the committed `<name>.output.txt`) runs only
-# when named, `scripts/gate.sh examples`: CI runs it on five
-# platforms on every pull request, and main requires those jobs (ADR-406). Here it ran 522 times
-# from 2026-10-20 to 12-06, 18.7 hours in all, and failed three times, none in its last 133 runs,
-# while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
+# when named, `scripts/gate.sh examples`: CI runs it on five platforms (not when only research notes
+# change), and main requires those jobs (ADR-406). Here it ran 522 times from 2026-10-20 to 12-06,
+# 18.7 hours in all, and failed three times, none in its last 133 runs, while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
+# Steps quick and test share the tests. Both run them on the nextest profile `gate`
+# (.config/nextest.toml), which leaves out the 33 slow tests it lists. CI runs every test
+# on five platforms. `scripts/gate.sh slow` runs only the ones left out. A test over 30 s that
+# nextest's settings don't name is listed under the step's line, so the list keeps up.
+# Step quick runs first: xtask's own tests, which hold the records, budgets, names, pages and
+# committed outputs to the code, about a quarter of the tests. When it fails, the rest of the tests
+# are skipped: from 2026-12-01 to 12-21, 47 of the 53 failed test steps known to have an xtask test
+# among the failures had no other. Naming `test` runs quick before it. `docs` is quick's older name.
 # The test step runs the tests with cargo-nextest, each test its own process, in parallel, then the
 # doctests with `cargo test --doc` (nextest doesn't run doctests); together they run what
 # `cargo test` runs in about half the time (146 s against 296 to 309 s, single runs on 2026-10-04,
 # ADR-149). Without
-# nextest installed it falls back to `cargo test`.
+# nextest installed both steps fall back to `cargo test`, every test included.
+# A step named after a full run adds its time to that run's, or replaces it, in the 30 minutes that
+# `cargo xtask ci-budget` holds a branch's gate to.
 # Step refs (M0.5g, ADR-144 §1g): the checks that need the private reference data under refs/, which
 # CI can't run: `ork-flights --check`, `ork-flights --library --check`, `real-flights --check`,
 # `public-predictions --check` (M2.3d3, ADR-334: the predicted flights reproduce, on the converted
@@ -67,9 +78,10 @@
 # flies the three public designs again and its committed flights reproduce), and `motor-catalog
 # --check` (with the raw snapshot under refs/; see step validate).
 # The checks run side by side, each a lane of `scripts/lanes.sh` (#700). Each reads its own files,
-# and the three that write anything write what no other lane touches: `ghost --check` its
-# target/ghost-files/, `ork-cli --check` its target/ork-cli/, and `evidence --samples` the tests it
-# builds through cargo, whose lock only makes another cargo run wait. So the step takes as long as
+# and the four that write anything write what no other lane touches: `ghost --check` its
+# target/ghost-files/, `ork-cli --check` its target/ork-cli/, `python-tests.sh --refs` the release
+# build, target/wheels/, target/python-envs/ and refs/surfaces/, and `evidence --samples` the tests
+# it builds through cargo, whose lock only makes another cargo run wait. So the step takes as long as
 # its longest check (`logs --check`), 207 s against 474 to 489 s one after another (2026-11-14).
 # xtask is built once first. A failed lane fails the step, and the step's log holds each lane's
 # output whole, in this order, with the failed lanes named last (`cargo test -p xtask lanes`). Each
@@ -111,8 +123,9 @@
 # its schema and its report, and each row short of its wanted evidence to an open `needs-sample`
 # issue, which it reads with `gh` (CI's `evidence` job runs the same).
 # Step pages: the site's page checks alone (`xtask site --no-build`, about 80 s, single runs on
-# 2026-10-13). It joins any run that includes `site` when the branch changes the pages (docs/, a
-# Markdown file, or xtask's site checks) against origin/main, and runs right after fmt. A failing
+# 2026-10-13). It joins the default run, one naming all its steps, and one naming `site`, when the
+# branch changes what it reads (docs/, a Markdown file or xtask's site checks) against origin/main,
+# and runs right after fmt. A failing
 # pages step stops the run as fmt does: the site step would fail the same way after the code
 # steps had run (the site step failed in 21 of its 54 runs from 2026-10-12 to 10-13, about 9
 # of them on page checks this step runs). One run reports every page check that fails, each with
@@ -126,55 +139,48 @@
 # the pages naming it show, the search index, api/ and the data files (.toml, .txt) nothing loads
 # (the cache is in the checkout's git folder,
 # `$(git rev-parse --git-dir)/site-check-cache`, so `cargo clean` keeps it).
-# CI's site job runs without --cache and checks every page. On 2026-11-02 (UTC) the whole step
+# CI's site jobs run without --cache and check every page. On 2026-11-02 (UTC) the whole step
 # took 801 s with no cache, 51 s with no page changed, and 92 to 96 s with one page edited (2 of
 # the 81 pages checked again).
-# The default run leaves site out when the branch changes only the words of pages: Markdown files
-# under docs/ or at the top, but not docs/SUMMARY.md (the sidebar), nor a deleted or renamed file
-# (links to it), nor anything else (the site's theme/ and book.toml, xtask's site checks, the
-# rustdoc under api/ and the reports the pages show). CI's site jobs build the site, check its
-# links and check every page's layout across its grid of widths on every pull request, and branch
-# protection requires them, so no clipping check is lost: only the local run of the same checks
-# goes. From 2026-10-25 to 11-05 the site step took 52 of the gate's hours and failed 58 times; a
-# study classed all 58 as self-made or flaky and found no layout defect CI missed (ADR-324). The
-# page checks (step pages) still run on such a branch. A run that leaves site out this way still counts as a
-# full run. Name it to run it anyway (`scripts/gate.sh site`), or set GATE_SITE=1.
+# The default run leaves site out (ADR-455; from 2026-11-06 it did so only on a branch that changed
+# the words of pages alone, ADR-324). CI's site jobs build the site, check its links and check every
+# page's layout across its grid of widths on every pull request, and main requires them, so no
+# clipping check is lost: only the local run of the same checks goes. Name it to run it
+# (`scripts/gate.sh site`), as before taking captures of a change to theme/, or set GATE_SITE=1.
 # Step ego (M6.2d2, ADR-152): EGO's 20 runs on Hartmann's six-variable function, each held within
 # 1% of the minimum in 250 evaluations (`cargo bench -p fusionspace-hpr-analysis --bench ego_hartmann6`, a
 # release build; about 3 minutes on 10 cores, hours in the debug build CI tests with, so CI doesn't
 # run it). It joins any run that includes `test` when the branch changes EGO or what it calls
 # (crates/hpr-analysis/src/optimize/{ego,cmaes,normal,benchmark}.rs, or the bench) against
 # origin/main. Name it to run it anyway (`scripts/gate.sh ego`), or set GATE_EGO=0 to leave it out.
-# Extra step, not in the default set: docs (only xtask's and xtask-voice's tests, which guard
-# ROADMAP, the lessons, the pages and the voice limits), for a change to prose alone.
 # Extra step, not in the default set: voice (the xtask-voice crate's tests, which build no
 # simulator crate), for a change to prose alone: `cargo voice` checks the pages, then this (#1459).
 # The report isn't committed; the site's build writes it (#1495).
 # Extra step, not in the default set: types (CI's `types` job: the design format's generated
 # TypeScript and Python types checked with tsc and mypy, fetched by npx and uvx; about 2 s once
 # fetched), for a change to the schema or the generator in xtask/src/format_types.rs.
-# Extra step: python (CI's `python` job: the Python package's wheel built by maturin and its pytest
-# suite run on CPython 3.10 and 3.13, fetched by uv; about 20 s once fetched, more for a fresh
-# release build). It joins any run with `test` or `docs` when the branch changes what the suite
-# reads: a crate (crates/, the wrapped library's messages included), Cargo.lock, the toolchain,
-# anything under validation/ (cases and reports: test_calisto.py holds each Calisto metric to its
-# case's bound; designs, .ork fixtures and logs the tests load), scripts/python-tests.sh, or a page
-# under docs/ whose Python examples or shown outputs test_docs.py runs (docs/python.md and every
-# page with a `<!-- python: example -->` block). Before it joined, CI's python job failed in 7
-# of the 71 failed CI runs from 2026-10-14 to 10-28, the gate never having run it (#919).
-# GATE_PYTHON=0 leaves it out.
+# Extra step, not in the default set: python (CI's `python` jobs: the Python package's wheel built by
+# maturin and its pytest suite run on CPython 3.10 and 3.13, fetched by uv). CI runs it on five
+# platforms (not when only research notes change), and main requires those jobs. It joined the runs
+# that test from 2026-10-28 (#919) to ADR-455. Name it, or set GATE_PYTHON=1, to run it here.
+# Step python-refs: the two tests of that suite that skip on CI's Mac for want of a file under refs/
+# (`scripts/python-tests.sh --refs`), on the same two Pythons: each private sample a stated mapping
+# or layout reads is the same record from the library, the command and Python, which CI skips on
+# every platform, and a public flight's fit, which CI runs on Linux. It is one of refs' lanes, and
+# joins a run that tests by itself when the branch changes what they read (any crate, validation/,
+# the pins, xtask's log records or that script) and refs isn't running. GATE_PYTHON_REFS=0 leaves
+# it out.
 # The commands are CI's own (.github/workflows/ci.yml), `--locked` included, so a Cargo.lock that
 # needs updating fails here rather than on every CI job. `validate` is `--check`: every case,
 # compared with the committed report. Regenerating the report is a separate, deliberate step
 # (`cargo xtask validate`, debug build). CI's test job also sets RUSTFLAGS=-D warnings; clippy
 # with -D warnings covers that here without rebuilding everything under a second set of flags.
 #
-# It took 435 s once on a warm build with nextest (2026-10-04), a few seconds more with refs.
 
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
-ALL="fmt clippy test doc wasm deny evidence site"
+ALL="fmt deny evidence clippy doc wasm quick test"
 PHYSICS_CRATES="hpr-aero hpr-sim hpr-motor hpr-design hpr-atmos hpr-io hpr-flightdata hpr-forensics hpr-cli"
 
 # Whether this branch changes a physics crate or the evidence register, committed or not, against
@@ -207,24 +213,6 @@ touches_physics() {
   return 1
 }
 
-# Whether this branch changes more than the words of pages, so the default run keeps its site
-# step (see the header): exit 0 to keep it, 1 when only page prose changed, 2 when there is no
-# origin/main to compare with. No change at all keeps it (a run on main checks main).
-SITE_PROSE='^(docs/.+|[^/]+)\.md$'
-touches_layout() {
-  local base changed status
-  base=$(git merge-base HEAD origin/main 2>/dev/null) || return 2
-  changed=$( { git diff --name-only "$base"; git diff --name-only; git diff --name-only --cached
-    git ls-files --others --exclude-standard; } 2>/dev/null)
-  [ -n "$changed" ] || return 0
-  status=$( { git diff --name-status --no-renames "$base"
-    git diff --name-status --no-renames --cached; } 2>/dev/null)
-  grep -q '^D' <<<"$status" && return 0
-  grep -vqE "$SITE_PROSE" <<<"$changed" && return 0
-  grep -qx 'docs/SUMMARY.md' <<<"$changed" && return 0
-  return 1
-}
-
 # Whether this branch changes the site's pages, as touches_physics tells for the physics crates.
 touches_pages() {
   local base changed
@@ -236,20 +224,15 @@ touches_pages() {
   return 1
 }
 
-# Whether this branch changes what the Python suite reads, as touches_physics tells for the
-# physics crates.
-touches_python() {
+# Whether this branch changes what step python-refs reads: any crate, the committed cases, mappings
+# and layouts, xtask's writer of the library's records, the pins, or the script that runs the suite.
+touches_python_refs() {
   local base changed
   base=$(git merge-base HEAD origin/main 2>/dev/null) || return 2
   changed=$( { git diff --name-only "$base"; git diff --name-only; git diff --name-only --cached
     git ls-files --others --exclude-standard; } 2>/dev/null)
-  grep -qE '^crates/|^Cargo\.lock$|^rust-toolchain\.toml$|^validation/|^scripts/python-tests\.sh$|^docs/python\.md$' \
+  grep -qE '^crates/|^Cargo\.lock$|^rust-toolchain\.toml$|^validation/|^xtask/src/logs(\.rs|/)|^scripts/python-tests\.sh$' \
     <<<"$changed" && return 0
-  # A page under docs/ with a marked Python example, which test_docs.py runs.
-  local page
-  while IFS= read -r page; do
-    [ -f "$page" ] && grep -qF '<!-- python: example -->' "$page" && return 0
-  done < <(grep -E '^docs/.*\.md$' <<<"$changed")
   return 1
 }
 
@@ -271,7 +254,25 @@ touches_ego() {
 # The refs/ checks join any run that tests, the default one or one naming `test` (a fix's gate,
 # `scripts/gate.sh clippy test`), when a physics crate or the evidence register changed. When they
 # should and can't, say why.
-STEPS="${*:-$ALL}"
+# By the count of arguments: for one empty argument, as an unset variable gives, bash 5 reads
+# "${*:-$ALL}" as every step, where bash 3.2 names none.
+DEFAULT=""; [ "$#" -gt 0 ] || DEFAULT=1
+if [ -n "$DEFAULT" ]; then STEPS=" $ALL "; else STEPS=" $* "; fi
+# `docs` is quick's older name. The tests are two steps, so naming `test` runs both, quick first
+# wherever it was named.
+STEPS="${STEPS// docs / quick }"
+case "$STEPS" in *" test "*) STEPS="${STEPS// quick / }"; STEPS="${STEPS/ test / quick test }" ;; esac
+STEPS="${STEPS# }"; STEPS="${STEPS% }"
+[ -n "${STEPS// /}" ] || { echo "no step named" >&2; exit 64; }
+# Whether every default step runs: the default run, or one that names them all. Either counts as a
+# full run, so either takes the page checks a change needs.
+full=1
+for s in $ALL; do
+  case " $STEPS " in
+    *" $s "*) ;;
+    *) full=0 ;;
+  esac
+done
 REFS_WHY=""
 case " $STEPS " in
   *" refs "*) REFS_WHY="named" ;;
@@ -289,10 +290,11 @@ case " $STEPS " in
       echo "SKIP refs: no origin/main to tell whether a physics crate changed (git fetch origin)"
     fi ;;
 esac
-# The page checks join any run that builds the site, when the pages changed, right after fmt.
-case " $STEPS " in
+# The page checks join a full run and any that builds the site, when what they read changed, right
+# after fmt.
+case "$full $STEPS " in
   *" pages "*) ;;
-  *" site "*)
+  1*|*" site "*)
     touches_pages; pages=$?
     if [ "$pages" -eq 0 ]; then
       if [ "${GATE_PAGES:-1}" = 0 ]; then
@@ -322,61 +324,59 @@ case " $STEPS " in
       echo "SKIP ego: no origin/main to tell whether EGO changed (git fetch origin)"
     fi ;;
 esac
-# The Python suite joins any run that tests or checks the docs, when what it reads changed.
+# The Python suite's tests that CI skips join any run that tests, when what they read changed and
+# the refs step, which has them as a lane, isn't running.
 case " $STEPS " in
-  *" python "*) ;;
-  *" test "*|*" docs "*)
-    touches_python; python=$?
+  *" python-refs "*|*" refs "*) ;;
+  *" test "*)
+    touches_python_refs; python=$?
     if [ "$python" -eq 0 ]; then
-      if [ "${GATE_PYTHON:-1}" = 0 ]; then
-        echo "SKIP python: what the Python suite reads changed, but GATE_PYTHON=0"
-      elif ! command -v uv >/dev/null 2>&1; then
-        echo "SKIP python: what the Python suite reads changed, but uv isn't installed (CI runs it)"
+      if [ "${GATE_PYTHON_REFS:-1}" = 0 ]; then
+        echo "SKIP python-refs: what these Python tests read changed, but GATE_PYTHON_REFS=0"
+      elif [ ! -d refs/hpr-sim-fixtures ]; then
+        echo "SKIP python-refs: what these Python tests read changed, but there is no refs/hpr-sim-fixtures here (CI can't run them all either)"
       else
-        STEPS="$STEPS python"
+        STEPS="$STEPS python-refs"
       fi
     elif [ "$python" -eq 2 ]; then
-      echo "SKIP python: no origin/main to tell whether what it reads changed (git fetch origin)"
+      echo "SKIP python-refs: no origin/main to tell whether what these Python tests read changed (git fetch origin)"
     fi ;;
 esac
-# Step validate joins the default run only with GATE_VALIDATE=1 (see the header).
-if [ -z "${*:-}" ]; then
-  if [ "${GATE_VALIDATE:-0}" = 1 ]; then
-    STEPS="$STEPS validate"
-  else
-    echo "SKIP validate: CI runs it on every pull request (\`scripts/gate.sh validate\` or GATE_VALIDATE=1 runs it here)"
-  fi
-fi
-# Step site leaves the default run when the branch changes only the words of pages (see the
-# header); the page checks, added above, stay, and site stays in when they don't run.
-SITE_LEFT=""
-if [ -z "${*:-}" ] && [ "${GATE_SITE:-0}" != 1 ]; then
-  touches_layout; layout=$?
-  if [ "$layout" -eq 1 ] && [[ " $STEPS " != *" pages "* ]]; then
-    echo "site stays in: the branch changes only the words of pages, but the page checks aren't running (GATE_PAGES=0), and site holds them too"
-  elif [ "$layout" -eq 1 ]; then
-    STEPS=" $STEPS "; STEPS="${STEPS/ site / }"; STEPS="${STEPS# }"; STEPS="${STEPS% }"
-    SITE_LEFT=1
-    echo "SKIP site: the branch changes only the words of pages (CI checks the built site at every width; GATE_SITE=1 runs it here)"
-  elif [ "$layout" -eq 2 ]; then
-    echo "site stays in: no origin/main to tell whether only page prose changed (git fetch origin)"
-  fi
+# What the default run leaves to CI, unless its variable asks for it here (see the header).
+if [ -n "$DEFAULT" ]; then
+  left=""
+  if [ "${GATE_SITE:-0}" = 1 ]; then STEPS="$STEPS site"; else left="$left site"; fi
+  if [ "${GATE_VALIDATE:-0}" = 1 ]; then STEPS="$STEPS validate"; else left="$left validate"; fi
+  if [ "${GATE_PYTHON:-0}" = 1 ]; then STEPS="$STEPS python"; else left="$left python"; fi
+  echo "LEFT TO CI:$left examples slow (name one to run it here)"
 fi
 TAIL="${GATE_TAIL:-40}"
 LOGDIR="target/gate"
 XTASK="cargo run --locked --quiet --package xtask --"
+NEXTEST="cargo nextest run --workspace --all-features --locked --no-fail-fast --profile gate"
+XTASK_TESTS="package(=xtask) | package(=xtask-voice)"
 
 cmd_for() {
   case "$1" in
     fmt) echo "cargo fmt --all --check" ;;
     clippy) echo "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings" ;;
-    # nextest, then the doctests it doesn't run; cargo test if nextest isn't installed.
+    # xtask's tests, then the rest and the doctests, which nextest doesn't run. All three build the
+    # whole workspace with the same features, so one build serves them. Without nextest, cargo test
+    # runs every test, the slow ones too.
+    quick)
+      if cargo nextest --version >/dev/null 2>&1; then
+        echo "$NEXTEST -E '$XTASK_TESTS'"
+      else
+        echo "cargo test --all-features --locked -p xtask -p xtask-voice"
+      fi ;;
     test)
       if cargo nextest --version >/dev/null 2>&1; then
-        echo "cargo nextest run --workspace --all-features --locked --no-fail-fast && cargo test --workspace --all-features --locked --doc"
+        echo "$NEXTEST -E 'not ($XTASK_TESTS)' && cargo test --workspace --all-features --locked --doc"
       else
-        echo "cargo test --workspace --all-features --locked"
+        echo "cargo test --workspace --all-features --locked --exclude xtask --exclude xtask-voice"
       fi ;;
+    # The tests the profile leaves out, and only those.
+    slow) echo "$NEXTEST --ignore-default-filter -E 'not default()'" ;;
     doc) echo "env RUSTDOCFLAGS=-D\\ warnings cargo doc --workspace --no-deps --all-features --locked" ;;
     wasm) echo "$XTASK wasm-check --locked" ;;
     validate) echo "$XTASK validate --check && $XTASK tip-off-model --check && $XTASK synthetic --slice && $XTASK two-logs --slice && cargo run --locked --quiet --package xtask --profile report-check -- fit --slice && $XTASK motor-catalog --check && $XTASK scoreboard --check --against origin/main" ;;
@@ -384,21 +384,21 @@ cmd_for() {
     site) echo "$XTASK site --locked --cache" ;;
     pages) echo "$XTASK site --no-build" ;;
     examples) echo "$XTASK examples --check --locked" ;;
-    docs) echo "cargo test --locked -p xtask -p xtask-voice" ;;
     # The voice crate's tests, which build no simulator crate: a prose-only change runs
     # `cargo voice` to check the pages, then this (#1459).
     voice) echo "cargo test --locked -p xtask-voice" ;;
     evidence) echo "$XTASK evidence" ;;
     types) echo "$XTASK format --typecheck" ;;
     python) echo "scripts/python-tests.sh" ;;
+    python-refs) echo "scripts/python-tests.sh --refs" ;;
     ego) echo "cargo bench --locked -p fusionspace-hpr-analysis --bench ego_hartmann6" ;;
-    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check'" ;;
+    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check' 'scripts/python-tests.sh --refs'" ;;
     *) return 1 ;;
   esac
 }
 
 for step in $STEPS; do
-  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL validate examples pages refs ego docs voice types python)" >&2; exit 64; }
+  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL pages site validate examples slow refs python-refs python ego voice types docs)" >&2; exit 64; }
 done
 mkdir -p "$LOGDIR"
 
@@ -421,15 +421,27 @@ why() {
   tail -n 12 "$log" | sed 's/^/    | /'
 }
 
+# The tests that took 30 s or more (two of the profile's slow-timeouts, so that one near 15 s doesn't
+# come and go) and that the nextest settings don't name, neither to leave them out nor to say why
+# they stay: a note, never a failure, since a loaded machine slows any test.
+new_slow() {
+  local name
+  grep -oE 'SLOW \[> *30\.0+s\].*' "$1" | awk '{print $NF}' | sort -u | while IFS= read -r name; do
+    grep -qF -- "$name" .config/nextest.toml && continue
+    echo "    over 30 s here, and not named in .config/nextest.toml: $name"
+  done
+}
+
 failed=""
 times=""
 # The steps whose failure skips the slow steps after it (see the header): the code steps, whose
 # failure skips the site too, and the quick checks.
-CODE_STEPS=" clippy test doc wasm docs "
+CODE_STEPS=" clippy doc wasm quick test "
 EARLY_STEPS="$CODE_STEPS deny evidence site "
-SLOW_STEPS=" validate examples refs ego python "
+SLOW_STEPS=" validate examples slow refs python-refs ego python "
 code_failed=""
 early_failed=""
+quick_failed=""
 skipped=""
 # The tree as the run found it, for the history line below: HEAD, and whether anything differed
 # from it, untracked files included.
@@ -440,6 +452,7 @@ for step in $STEPS; do
   why_skip=""
   [ -n "$early_failed" ] && [[ "$SLOW_STEPS" == *" $step "* ]] && why_skip=$early_failed
   [ -n "$code_failed" ] && [ "$step" = site ] && why_skip=$code_failed
+  [ -n "$quick_failed" ] && [ "$step" = test ] && why_skip=quick
   if [ -n "$why_skip" ]; then
     echo "SKIP $step: $why_skip failed; fix it, then run the gate again"
     skipped="$skipped $step"
@@ -454,19 +467,23 @@ for step in $STEPS; do
   times="$times $step=${dt}$([ "$rc" -eq 0 ] || echo :FAIL)"
   if [ "$rc" -eq 0 ]; then
     extra=""
-    if [ "$step" = test ]; then
+    if [[ " quick test slow " == *" $step "* ]]; then
       nextest=$(grep -oE '[0-9]+ tests run: [0-9]+ passed' "$log" | tail -1)
-      extra=": ${nextest:+$nextest, }$(grep -cE '^test result: ok' "$log") suites ok"
+      suites=$(grep -cE '^test result: ok' "$log")
+      extra=": ${nextest:-no nextest}"
+      [ "$suites" -gt 0 ] && extra="$extra, $suites suites ok"
     fi
     if [ "$step" = refs ]; then
       [ "$REFS_WHY" = physics ] && extra=": a physics crate or the evidence register changed, so the refs/ checks ran"
       [ "$REFS_WHY" = named ] && extra=": the refs/ checks"
     fi
     echo "PASS $step (${dt}s)$extra"
+    [[ " quick test " == *" $step "* ]] && new_slow "$log"
   else
     echo "FAIL $step (${dt}s, exit $rc): $cmd"
     why "$log"
     failed="$failed $step"
+    [ "$step" = quick ] && quick_failed=1
     [[ "$CODE_STEPS" == *" $step "* ]] && [ -z "$code_failed" ] && code_failed=$step
     [[ "$EARLY_STEPS" == *" $step "* ]] && [ -z "$early_failed" ] && early_failed=$step
     if [ "$step" = fmt ] && [ "$STEPS" != fmt ]; then
@@ -483,21 +500,12 @@ total=$(( $(date +%s) - start_all ))
 # One line a run in the git directory, where `cargo clean` can't reach it, so gate times and failed
 # runs can be compared across weeks: UTC time, HEAD, whether the tree had changes, whether every
 # default step ran, the result, the seconds, and each step's seconds (`:FAIL` marks a failed one),
-# then `site-left` when the prose rule left site out, so a check of the history can tell such a
-# full run from one that ran it (rows before 2026-12-19 may carry `validate-left`, the same for
-# validate's old prose rule).
+# (rows from before ADR-455 may end in `site-left`, or before 2026-12-19 in `validate-left`: a prose
+# rule had left that step out of a run that otherwise ran it).
 history="${HPR_GATE_HISTORY:-}"
 if [ -z "$history" ] && gitdir=$(git rev-parse --git-common-dir 2>/dev/null); then
   history="$gitdir/gate-history.tsv"
 fi
-[ -n "$SITE_LEFT" ] && times="$times site-left"
-full=1
-for s in $ALL; do
-  case " $STEPS " in
-    *" $s "*) ;;
-    *) { [ "$s" = site ] && [ -n "$SITE_LEFT" ]; } || full=0 ;;
-  esac
-done
 if [ -n "$history" ]; then
   { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$head" "$dirty" "$full" \
       "$([ -n "$failed" ] && echo FAIL || echo PASS)" "$total" "${times# }" >> "$history"; } 2>/dev/null || true
