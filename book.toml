@@ -31,7 +31,7 @@ additional-css = ["theme/fusionspace-mdbook.css", "theme/hpr.css"]
 # `theme/head.hbs` adds the color scheme and the browser bar's colors to every page's head.
 # `theme/awareness.js` writes the notice strip and the footer's notice line (ADR-275); the site's
 # build drops its tag and writes the script into each page but the print page, right after the
-# menu bar (ADR-453).
+# menu bar (ADR-454).
 additional-js = ["theme/hpr.js", "theme/awareness.js"]
 hash-files = false
 

@@ -1255,7 +1255,11 @@ mod tests {
         if !section("\n### What the pass doesn't show\n").contains("\n- ") {
             problems.push("the record doesn't say what the pass doesn't show".to_owned());
         }
-        let entry = changelog.split("\n## ").nth(1).unwrap_or_default();
+        // The pass was release 0.2.0's, so its entry says it, whatever release came since.
+        let entry = changelog
+            .split("\n## ")
+            .find(|entry| entry.starts_with("0.2.0 ("))
+            .unwrap_or_default();
         if !(entry.contains("analyzer-flyers-pass.html")
             && entry.contains("aren't counted as people"))
         {

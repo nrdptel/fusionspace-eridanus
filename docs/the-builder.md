@@ -6,7 +6,7 @@ rail.
 This page shows the shortest way to fly a rocket of your own with HPR Sim. The `hpr`
 [crate](glossary.md#crate) has four types for it: `Environment`, `Motor`, `Rocket` and `Flight`.
 Add it with `cargo add fusionspace-hpr`. Your code then says `use hpr::…`. That adds release
-0.2.0, the latest, and this page describes the `main` branch, which may hold changes made since
+0.2.1, the latest, and this page describes the `main` branch, which may hold changes made since
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 You describe the rocket part by part from the nose back, put a motor in it, and fly it from a
@@ -184,7 +184,10 @@ OpenRocket measures its launch rod angle from the vertical instead, so its 5° i
 comes from, so a rail leaning into a west wind has both at 270.
 
 `fly()` flies the rocket to the ground. The flight's `apogee_m`, `max_speed_m_s`,
-`rail_exit_speed_m_s` and `landing` are the numbers most asked for. `summary()` has every metric
+`rail_exit_speed_m_s` and `landing` are the numbers most asked for. A competition's least speed off
+the rail may count an earlier moment, with one rail guide left: that is `tip_off_speed_m_s`
+([which one to use](stability-for-certification.md#rail-exit-speed)). It is `None`
+without two guides at different stations. `summary()` has every metric
 the [metrics page](physics/metrics.md) describes.
 
 ## Motors, fins and parts

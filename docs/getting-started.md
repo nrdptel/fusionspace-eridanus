@@ -29,13 +29,16 @@ Install a release, or gather what you need to build HPR Sim yourself.
 
 ### Which version these pages describe
 
-These pages describe the repository's `main` branch. Release 0.2.0 is the latest, and `main`
+These pages describe the repository's `main` branch. Release 0.2.1 is the latest, and `main`
 holds it with any work done since. So a page may show a command, an option or a line of output
-that release 0.2.0 doesn't have yet. The outputs in the guides are `main`'s, and CI checks them
+that release 0.2.1 doesn't have yet. The outputs in the guides are `main`'s, and CI checks them
 against `main`'s `hpr`. [The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)
 says what each release holds.
 
-If you have release 0.1.0, install 0.2.0 ([Install a release](#install-a-release)). Release 0.1.0
+If you have an older release, install 0.2.1 ([Install a release](#install-a-release)). Release 0.2.0
+prints only the speed as the last rail guide leaves. With two or more guides, that reads above the
+speed some competitions' minimums count
+([rail exit speed](stability-for-certification.md#rail-exit-speed)). Release 0.1.0 does the same, and
 lacks the warnings that the [flight margin](glossary.md#stability-margin) may read high from
 Mach 0.6 ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past
 Mach 0.8 ([issue #1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). So on a
@@ -64,16 +67,16 @@ Each part installs without a copy of the repository, on six systems: Linux on x8
 may show something added on `main` since the release
 ([which version these pages describe](#which-version-these-pages-describe)).
 
-Release 0.2.0's files, by system:
+Release 0.2.1's files, by system:
 
 | system | the command line's archive | its package manager | the Python wheel |
 |---|---|---|---|
-| Linux on x86-64 | `fusionspace-hpr-0.2.0-x86_64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
-| Linux on 64-bit ARM | `fusionspace-hpr-0.2.0-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
-| Macs with Apple silicon | `fusionspace-hpr-0.2.0-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
-| Intel Macs | `fusionspace-hpr-0.2.0-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
-| Windows on x86-64 | `fusionspace-hpr-0.2.0-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
-| Windows on ARM | `fusionspace-hpr-0.2.0-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
+| Linux on x86-64 | `fusionspace-hpr-0.2.1-x86_64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Linux on 64-bit ARM | `fusionspace-hpr-0.2.1-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Macs with Apple silicon | `fusionspace-hpr-0.2.1-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Intel Macs | `fusionspace-hpr-0.2.1-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Windows on x86-64 | `fusionspace-hpr-0.2.1-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
+| Windows on ARM | `fusionspace-hpr-0.2.1-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
@@ -87,7 +90,7 @@ Release 0.2.0's files, by system:
     `scoop install fusionspace/fusionspace-hpr`. `scoop update fusionspace-hpr` takes each new
     release.
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
-    installed: `cargo binstall fusionspace-hpr-cli@0.2.0` downloads the release's archive instead
+    installed: `cargo binstall fusionspace-hpr-cli@0.2.1` downloads the release's archive instead
     of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does.
   - **By hand.** Download the archive for your system, named in the table above, from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
@@ -96,12 +99,12 @@ Release 0.2.0's files, by system:
     Windows, add the unpacked folder to `Path`, or use Scoop. The package managers install the
     same files.
   - **From source,** anywhere else, or with Rust installed:
-    `cargo install fusionspace-hpr-cli --version 0.2.0 --locked` builds it.
-- The Python package installs with `pip install fusionspace-hpr==0.2.0`, and it imports as
+    `cargo install fusionspace-hpr-cli --version 0.2.1 --locked` builds it.
+- The Python package installs with `pip install fusionspace-hpr==0.2.1`, and it imports as
   `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves each system in the table, for
   the CPython versions it names. Elsewhere pip builds it from source, which needs Rust
   ([Python](python.md#install-it)).
-- For your own Rust program, `cargo add fusionspace-hpr@0.2.0` adds the library's front-door
+- For your own Rust program, `cargo add fusionspace-hpr@0.2.1` adds the library's front-door
   crate, on any of the six systems. A program uses it as `hpr`
   (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API
   reference](api.md#using-it-from-your-own-program)).
@@ -276,11 +279,12 @@ Below the table:
   thrust no longer beats the drag and the weight.
 - Rail exit is the speed as the last rail button leaves the rail, 16.2 m/s (53 ft/s) here. The
   rocket starts to pivot on that button earlier, as the forward one leaves
-  ([tip-off](glossary.md#tip-off)), and it is slower then: 12.6 m/s (41 ft/s), a figure the
-  program doesn't print ([Flight metrics](physics/metrics.md#heights)). So the printed speed is
-  the higher of the two. The slower the exit is in a crosswind, the
-  larger the [angle of attack](glossary.md#angle-of-attack) just after it. That's where the
-  simulator's models are least trustworthy (see
+  ([tip-off](glossary.md#tip-off)), and it is slower then: 12.5 m/s (41 ft/s). This example
+  doesn't print that speed; `hpr sim` does, as `with one guide left`
+  ([Flight metrics](physics/metrics.md#heights)). So the printed speed is the higher of the two.
+  The slower the exit is in a crosswind, the larger the
+  [angle of attack](glossary.md#angle-of-attack) just after it. That's where the simulator's models
+  are least trustworthy (see
   [what is left out](how-a-flight-is-simulated.md#what-is-left-out)). The simulator sets no minimum
   rail-exit speed and doesn't judge whether this one is enough. That call is your range safety
   officer's.

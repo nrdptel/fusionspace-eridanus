@@ -4179,6 +4179,7 @@ fn summary(summary: &FlightSummary) -> Summary {
         },
         launch_height_m: summary.launch_height_m,
         rail_exit_speed_m_s: summary.rail_exit_speed_m_s.map(mark),
+        tip_off_speed_m_s: summary.tip_off_speed_m_s.map(mark),
         apogee: summary.apogee.map(|apogee| Apogee {
             time_s: apogee.time_s,
             height_above_ground_m: apogee.height_above_ground_m,

@@ -251,9 +251,10 @@ predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
 
 **The `fusionspace.hpr` package reads the same log and fits it.** `FlightLog.read` takes the log
 and its mapping, and `readings()` gives what `hpr analyze` printed as a dict. `fit` runs the fit
-`hpr fit` runs ([Fitting a simulation to a flight](fitting-a-flight.md#run-it)). The release's package has no `FlightLog`, so build it from your copy of the
-repository ([Python](python.md#install-it)). Run this from the repository's root. It prints the
-apogee and why the top speed was withheld. Then it fits the guide rocket's flight to the log. The
+`hpr fit` runs ([Fitting a simulation to a flight](fitting-a-flight.md#run-it)). Install the
+package from the latest release, or build it from your copy of the repository
+([Python](python.md#install-it)). Run this from the repository's root. It prints the apogee and
+why the top speed was withheld. Then it fits the guide rocket's flight to the log. The
 `Environment` is a latitude, a longitude and an elevation: sea level, in standard air with no
 wind given. The rail is the commands' default:
 

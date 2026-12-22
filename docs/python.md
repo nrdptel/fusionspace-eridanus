@@ -41,7 +41,7 @@ Install the package, fly a first rocket, and read its recording.
 
 ### Install it
 
-`pip install fusionspace-hpr==0.2.0` installs release 0.2.0 from PyPI, with NumPy. One wheel
+`pip install fusionspace-hpr==0.2.1` installs release 0.2.1 from PyPI, with NumPy. One wheel
 serves CPython 3.10 and later on each of six systems: Linux on x86-64, Linux on 64-bit ARM, Macs
 with Apple silicon, Intel Macs and Windows on x86-64, and CPython 3.11 and later on Windows on ARM.
 The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with an older glibc,
@@ -49,12 +49,15 @@ pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
 A wheel downloaded from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases)
-installs by its path, such as `pip install ./fusionspace_hpr-0.2.0-cp310-abi3-macosx_11_0_arm64.whl`.
+installs by its path, such as `pip install ./fusionspace_hpr-0.2.1-cp310-abi3-macosx_11_0_arm64.whl`.
 After `from fusionspace import hpr`, `hpr.__version__` gives the version installed.
 
-This page describes the `main` branch, which may hold changes made since release 0.2.0
+This page describes the `main` branch, which may hold changes made since release 0.2.1
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
-If you have release 0.1.0, install 0.2.0: 0.1.0's `flight.issue_warnings` lacks issues
+If you have an older release, install 0.2.1: 0.2.0's flights have no `tip_off_speed_m_s`, the speed
+that some competitions' minimums count
+([rail exit speed](stability-for-certification.md#rail-exit-speed)). In 0.1.0,
+`flight.issue_warnings` also lacks issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198), which warn that the flight
 margin may read high from Mach 0.6 and past Mach 0.8, and it has no `FlightLog` or `log.fit`.
@@ -743,7 +746,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 | `add_mass(mass_kg, position=, offset_m=, packed_length_m=, packed_diameter_m=, name=)` | a mass, at a point or packed in a cylinder |
 | `set_motor(motor)`, `add_parachute(name, ..., released_by=)` | the motor, and a parachute, cut away once parachute `released_by` is fully open |
 | `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin, at Mach 0 unless `mach` is given; the design as JSON |
-| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
+| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `tip_off_speed_m_s` (with one rail guide left), `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
 | `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `dispersion`, `columns`, `run[name]`, `spread(name)` and `to_csv()` |
 | `FlightLog.read(path, mapping=, layout=, sheet=, recording=, fip_header=)`, `FlightLog.header_mapping(path, sheet=)` | a flight log, read by its format's own reader, by a column mapping, by a record layout or, for a Raven FIP export below no header, by a FIP header, each a dict or a JSON file's path ([Reading your own logger](your-own-logger.md#from-python)); `sheet=` picks a workbook's sheet, `recording=` a raw dump's recording, each from 0 ([A file of several records](cli.md#a-file-of-several-records)); its `format`, `logger`, `serial_number`, `firmware`, `flight_number`, `time_s`, `altitude_m`, `channels`, `events`, `stated`, `notes`, `to_dict()`, `smoothed()`, [the smoother](physics/smoother.md)'s track, card and [`issues`](physics/smoother.md#its-warnings), and `readings()`, a dict of the readings `hpr analyze` takes, each within its bound, some with a 90% interval, or withheld ([Flight-log readings](physics/log-readings.md#the-90-intervals)), their known [`issues`](physics/log-readings.md#warnings-that-name-an-issue) and the [`sensor_temperature`](physics/log-readings.md#the-altimeters-own-temperature); and what a table's header states, as a mapping to edit |
 | `log.fit(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=)` | a least-squares fit of the rocket's simulation to a `FlightLog`, as `hpr fit` runs it: a dict of the `parameters`, each with its `value`, `interval_90` or `no_interval`, what the fit was told (`stated`) and a `caveat` on an interval that fails its test; the `readings` taken from the log, each with its `source` and `provenance`; the `reading_issues` of the log's liftoff and apogee, the fit's own `fit_issues` ([its warnings](physics/flight-fit.md#its-warnings)) and the fitted flight's `issue_warnings`; and `text`, the result as lines to print ([Fitting a simulation to a flight](fitting-a-flight.md#from-python)) |

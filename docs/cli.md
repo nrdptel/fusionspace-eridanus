@@ -478,6 +478,7 @@ What each part says:
 | `apogee` | the [apogee](glossary.md#apogee): the height of the center of gravity above the site, and when |
 | `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
 | `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity), rounded down in both units, so 49.51 ft/s prints as 49, never as meeting a 50 ft/s guideline. The events table's `rail exit` row rounds it the same way |
+| `with one guide left` | the speed as the guide ahead of the last one leaves the rail, rounded down as the line above is. It is an earlier instant than the line above's, so a rocket still speeding up is slower there, and it is the one the International Rocket Engineering Competition's minimum counts ([rail exit speed](stability-for-certification.md#rail-exit-speed)). It prints for a design with two or more guides at different stations, unless `--no-tip-off` is given |
 | `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed at either end where the simulator predicts it, rounded up in both units, since a deployment speed that reads low flatters the harness and the canopy ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
 | `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift, rounded up in both units, as are the landing's speed and the events table's `ground hit`, `charge` and `deployment` rows, the deployments' airspeeds and the `top speed` line: a top speed that reads low flatters a fin's flutter margin ([issue #2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041)). It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
 | `motor: ...` | the motor, how many of it fly (a [cluster](glossary.md#cluster)'s tubes and a [pod](glossary.md#pod) set's pods each carry one), and the motor mount it sits in, by name |
@@ -1426,7 +1427,7 @@ value:
 | TITLE | The design's name, cut at 80 characters |
 | TYPE | `Simulated flight` |
 | DESIGNATION | The program's designation, `FS-ACHERNAR · SW · TOOL 001` |
-| PROGRAM | The program and its version, `FusionSpace HPR 0.2.0` |
+| PROGRAM | The program and its version, `FusionSpace HPR 0.2.1` |
 | UNITS | The figure's units, SI with the US scales in brackets |
 | DATA | The figure's CSV file ([below](#the-figures-data)) |
 | MOTOR CATALOG | The day the bundled motor catalog was downloaded, as the [exports](exporting-a-flight.md#which-program-wrote-a-file) carry it, whether or not the flight's motor came from the catalog |
@@ -3573,7 +3574,7 @@ describes its fields and units:
 | any failure | [`error.schema.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/cli/error.schema.json) |
 
 Every document opens with the same `tool` object, the program that wrote it:
-`{"name": "FusionSpace HPR", "version": "0.2.0", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
+`{"name": "FusionSpace HPR", "version": "0.2.1", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
 The text is ASCII, so the designation's middle dot `·` is written as its escape `\u00b7`. Every
 JSON reader reads that back as the dot
 ([Exporting a flight](exporting-a-flight.md#which-program-wrote-a-file)). An error document's
@@ -3613,7 +3614,7 @@ $ hpr motors show B4-4 --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "kind": "copied",
@@ -3703,7 +3704,7 @@ $ hpr sim validation/fixtures/ork/guides/no-curve.ork --offline --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "error": {

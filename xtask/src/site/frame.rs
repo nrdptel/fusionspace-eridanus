@@ -108,7 +108,7 @@ const FOOT: &str = "<footer class=\"fs-foot\">";
 /// The notice strip's script (ADR-275), which mdBook adds at each page's end from `book.toml`'s
 /// `additional-js`. The frame takes that tag away and writes the script itself into the page
 /// right after the menu bar ([`notice_inline`]): it writes the strip before the page first
-/// paints, so nothing under it moves, and with nothing to fetch it holds up nothing (ADR-453).
+/// paints, so nothing under it moves, and with nothing to fetch it holds up nothing (ADR-454).
 /// The print page, a cover for printing the guide, loses the tag and gets no script.
 const NOTICE_JS: &str = "theme/awareness.js";
 /// [`NOTICE_JS`] as committed, which the frame writes into each page.

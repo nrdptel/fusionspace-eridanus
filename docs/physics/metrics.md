@@ -161,18 +161,33 @@ aft-most rail button or lug passes the rail's top, or the rocket's aft end does 
 ([Flight](flight.md#phases)). That is the last guide leaving, not the moment the rocket is first
 free to turn. With two or more guides at different stations, the rail stops holding it straight
 when the guide ahead of the last one leaves. From there the rocket pivots on its last guide
-([tip-off](flight.md#tip-off), on by default). The rocket is slower there, so the printed speed
-is the higher of the two. The gap grows with the guides' spacing, since on the rail the speed
-grows about as the square root of the distance traveled.
+([tip-off](flight.md#tip-off), on by default). The rocket is slower there. The summary keeps that
+speed too, as `tip_off_speed_m_s`, and `hpr sim` prints it as `with one guide left`. The gap grows
+with the guides' spacing, since on the rail the speed grows about as the square root of the
+distance traveled.
+
+The lower speed is the one two competitions' minimums count. The International
+Rocket Engineering Competition's guide (IREC's) ends its "effective" rail length at "the instant when only one rail button is connected to
+the rail" (*Design, Test, & Evaluation Guide* 2027 REV P1, §5.3.2, p. 19). EuRoC's rules take the
+instant the rocket is first free to turn, generally as the last guide ahead of the center of gravity
+separates (*System Requirements Document* v1.1, EuRoC-LV-RQT-1100, p. 62). With two guides that is
+the same instant.
+With three, two of them behind the center of gravity, EuRoC's comes earlier, as the first leaves,
+and the printed speed reads high for it.
+
+The speed is missing for a rocket with fewer than two guides at different stations, with tip-off
+turned off, and for a rocket that never got that far.
 
 **A worked example.** In the example above, Valetudo's two buttons are 1.154 m (3.786 ft) apart
 on a 3 m (9.8 ft) rail. It prints 16.2 m/s (53 ft/s) at 0.37 s, as the aft button leaves after
 2.91 m (9.55 ft) of travel. The forward button leaves at 0.29 s, after 1.76 m (5.77 ft), at
-12.6 m/s (41 ft/s). The simulator doesn't print that figure. It comes from a calculation along the
-rail, of the thrust curve against the weight as the propellant burns, which isn't committed and
-which no test pins. The same calculation gives the printed speed at the aft button. In the
-example's 5 m/s (16 ft/s) crosswind, the air meets the rocket about 22° off its axis where tip-off
-begins, against the 17.1° printed at rail exit.
+12.5 m/s (41 ft/s), about 22% slower. The example doesn't print that; `hpr sim` does, `with one
+guide left`. A calculation by hand along the rail, of the thrust curve against the weight as the
+propellant burns, gives both speeds, and a test holds the simulator to it
+(`the_speed_with_one_guide_left_is_kept_beside_the_rail_exits`). On the rocket's own 5.7 m
+(18.7 ft) rail the same test holds it to RocketPy, which stops guiding a rocket at that button:
+20.07 m/s (65.8 ft/s). In the example's 5 m/s (16 ft/s) crosswind, the air meets the rocket about
+22° off its axis where tip-off begins, against the 17.1° printed at rail exit.
 
 Until tip-off the rocket doesn't turn on the rail, so every point of it moves alike. But the
 center of mass also slides forward as the propellant burns, so the printed speed also reads a

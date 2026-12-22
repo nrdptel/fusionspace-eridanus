@@ -1,4 +1,4 @@
-# ADR-453: M0.13a, the notice strip as built (2026-12-21)
+# ADR-454: M0.13a, the notice strip as built (2026-12-21)
 
 - **Status:** accepted; carries out [ADR-275][adr-275] §1 to §6 for [M0.13a][m0-13a]; settles what that record left open
 - **Summary:** The notice strip sits under the menu bar and scrolls away with it. A script written into each page but the print page, right after the menu bar, draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Five rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script.

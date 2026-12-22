@@ -3397,7 +3397,7 @@
     }
     return out;
   }
-  // Days worked out by hand from the table, ADR-275's rule and ADR-453's tie-breaks: the banner's
+  // Days worked out by hand from the table, ADR-275's rule and ADR-454's tie-breaks: the banner's
   // row, and a solemn one's empty footer (null; undefined isn't checked).
   const NOTICE_PICKS = [
     [2027, 1, 28, 'nasa-day-of-remembrance', null],
