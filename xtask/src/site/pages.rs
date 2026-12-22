@@ -182,7 +182,7 @@
 //!   - a footer line or a title block not drawn, or without its version and date of issue drawn;
 //!   - anything fixed to the window, element or `::before` or `::after`, which a browser draws
 //!     on every sheet over what stands there;
-//!   - on the print page, whose chapters wait in a template (`print.rs`), the chapters not all
+//!   - on the print page, whose chapters load after it (`print.rs`), the chapters not loaded, not all
 //!     placed in the page when it is about to print (`beforeprint`), or not all gone once
 //!     printing ends (`afterprint`).
 //! - What a keyboard, forced colors and a sticky bar need (#383; `web.md`, *Theme* and
@@ -287,8 +287,8 @@
 //! screen-only rule that leaves a color off the roles on paper, navigation and a control drawn
 //! on paper, a page arrow fixed inside a `nav` with no height, a link printed without its
 //! address in `main` and one outside it, links with theirs, which must pass, a row that can
-//! split, a rule fixed to the window's top on paper, a print page whose chapters aren't placed as
-//! it prints and one whose chapters stay after, with one that places and removes them, which must
+//! split, a rule fixed to the window's top on paper, a print page whose chapters never load,
+//! one whose chapters aren't placed as it prints and one whose chapters stay after, with one that places and removes them, which must
 //! pass, and a title block hidden on paper, printed without its date and able to split; an
 //! intro and parts drawn as the system's, which must pass, a part under a 1 px rule or a rule in
 //! a rule's color, a part's name in Cascadia Mono or above its rule, a lead in body type, in the
@@ -1423,7 +1423,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 238] = [
+static CANARIES: [Canary; 239] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -3672,25 +3672,32 @@ static CANARIES: [Canary; 238] = [
         file: "canary-print-unplaced.html",
         what: "a print page whose chapters aren't placed in the page as it prints",
         expect: &[Kind::Print],
-        inside: "<template id=\"hpr-book\"><h1 id=\"chapter\">A chapter</h1><p>Its text.</p></template>",
+        inside: "<div id=\"hpr-print-cover\"><p>The cover.</p></div><script>window.hprBook = '<h1 id=\"chapter\">A chapter</h1><p>Its text.</p>';</script>",
+        after: "",
+    },
+    Canary {
+        file: "canary-print-unloaded.html",
+        what: "a print page whose chapters never load",
+        expect: &[Kind::Print],
+        inside: "<div id=\"hpr-print-cover\"><p>The cover.</p></div>",
         after: "",
     },
     Canary {
         file: "canary-print-kept.html",
         what: "a print page whose chapters stay in the page once printing ends",
         expect: &[Kind::Print],
-        inside: "<template id=\"hpr-book\"><h1 id=\"chapter\">A chapter</h1><p>Its text.</p></template><script>(function () { const b = document.getElementById('hpr-book'); let p = []; \
-                 addEventListener('beforeprint', function () { const c = b.content.cloneNode(true); \
-                 p = Array.from(c.childNodes); b.parentNode.insertBefore(c, b); }); })();</script>",
+        inside: "<div id=\"hpr-print-cover\"><p>The cover.</p></div><script>window.hprBook = '<h1 id=\"chapter\">A chapter</h1><p>Its text.</p>';</script><script>(function () { const b = document.getElementById('hpr-print-cover'); let p = []; \
+                 addEventListener('beforeprint', function () { const t = document.createElement('template'); \
+                 t.innerHTML = window.hprBook; p = Array.from(t.content.childNodes); b.after(t.content); }); })();</script>",
         after: "",
     },
     Canary {
         file: "canary-print-placed.html",
         what: "a print page whose chapters are placed as it prints and gone after, which must pass",
         expect: &[],
-        inside: "<template id=\"hpr-book\"><h1 id=\"chapter\">A chapter</h1><p>Its text.</p></template><script>(function () { const b = document.getElementById('hpr-book'); let p = []; \
-                 addEventListener('beforeprint', function () { const c = b.content.cloneNode(true); \
-                 p = Array.from(c.childNodes); b.parentNode.insertBefore(c, b); }); \
+        inside: "<div id=\"hpr-print-cover\"><p>The cover.</p></div><script>window.hprBook = '<h1 id=\"chapter\">A chapter</h1><p>Its text.</p>';</script><script>(function () { const b = document.getElementById('hpr-print-cover'); let p = []; \
+                 addEventListener('beforeprint', function () { const t = document.createElement('template'); \
+                 t.innerHTML = window.hprBook; p = Array.from(t.content.childNodes); b.after(t.content); }); \
                  addEventListener('afterprint', function () { p.forEach(function (n) { \
                  n.remove(); }); p = []; }); })();</script>",
         after: "",

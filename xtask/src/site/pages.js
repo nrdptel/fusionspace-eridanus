@@ -1050,6 +1050,8 @@
     return out;
   }
 
+  // How long the print page's chapters may take to load, from the check's own server.
+  const BOOK_MOST_MS = 10000;
   // The page on paper (#383; `web.md`, *Print*), read with its print rules applied
   // ([`applyPrint`]) in the theme it is in, and on mdBook's pages that switch, in the other too:
   // - the light theme's values whatever the theme: every color one of the light theme's roles,
@@ -1063,9 +1065,9 @@
   // - table rows, notes and title blocks each kept on one sheet (`break-inside: avoid`);
   // - each title block drawn, with its version and its date of issue;
   // - nothing fixed to the window, which would be drawn over the top of every sheet.
-  // The print page holds its chapters in a template behind a cover (`print.rs`), and the site's
-  // script places them in the page when the browser is about to print: they are placed so here,
-  // and must all arrive, and all leave again when printing ends.
+  // The print page shows a cover (`print.rs`), and the site's script loads its chapters after the
+  // page, as `hprBook`, and places them in it when the browser is about to print: they are
+  // waited for and placed so here, and must all arrive, and all leave again when printing ends.
   async function probePrint(win, doc, found) {
     const note = function (el, pseudo, property, value, as) {
       found.print_count++;
@@ -1075,13 +1077,18 @@
         });
       }
     };
-    const book = doc.getElementById('hpr-book');
+    const book = doc.getElementById('hpr-print-cover');
     const main = doc.querySelector('main');
     const titles = function () { return main ? main.querySelectorAll('h1').length : 0; };
     const shown = titles();
     if (book) {
+      const until = Date.now() + BOOK_MOST_MS;
+      while (!win.hprBook && Date.now() < until) {
+        await new Promise(function (resolve) { setTimeout(resolve, 50); });
+      }
       win.dispatchEvent(new win.Event('beforeprint'));
-      const chapters = book.content.querySelectorAll('h1').length;
+      const chapters = (String(win.hprBook || '').match(/<h1[ >]/g) || []).length;
+      if (!chapters) note(book, null, 'content', 'its chapters never loaded', 'print');
       if (titles() !== shown + chapters) {
         note(book, null, 'content', (titles() - shown) + ' of the ' + chapters
           + ' chapters placed as the page prints', 'print');

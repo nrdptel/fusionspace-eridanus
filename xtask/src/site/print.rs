@@ -11,12 +11,19 @@
 //! chapters' open, the title "Print the guide", what the page prints as its lead, and a button
 //! that prints it. The page ends with the title block (`frame.rs`), on screen and on paper, as
 //! the guide printed is a record (ADR-343). When the
-//! browser is about to print (`beforeprint`), `theme/hpr.js` places a copy of the chapters in
+//! browser is about to print (`beforeprint`), `theme/hpr.js` places the chapters in
 //! the page, highlighting their code as mdBook's script highlights a page's as it loads, and
-//! takes the copy away once printing ends (`afterprint`). `theme/hpr.css` hides the cover on
-//! paper. On paper the page is the whole book, as before. On screen it is the cover, a layout
+//! takes them away once printing ends (`afterprint`). While they are placed, `theme/hpr.css`
+//! hides the cover on paper, and the page printed is the whole book. On screen it is the cover, a layout
 //! made for printing rather than the screen printed, as `web.md` asks. A reader without scripts
 //! gets the cover, with a note to print each chapter from its own page.
+//!
+//! The checks of the built site's text read the chapters there, in the page. Then [`split`] moves
+//! them out of the template to a script, `print-book.js`, which sets them as one string, and
+//! `theme/hpr.js` loads it once the page has loaded (#2182). Left in the page, 1.8 MB compressed,
+//! they came in the response the cover is drawn from, and on CI's slower runners its largest
+//! paint passed the 2.5 s bound. A script, as the search index is, loads in a copy of the site
+//! opened from disk too, where a `fetch` doesn't.
 //!
 //! [`draw`] also takes out mdBook's script that prints as the page loads. A browser without a
 //! print window, as a headless one is, starts to print (`beforeprint`) and never ends
@@ -34,14 +41,18 @@ use std::path::Path;
 
 /// The page, as mdBook names it.
 pub(super) const PAGE: &str = "print.html";
+/// The script [`split`] moves the chapters to, beside the page, which `theme/hpr.js` loads.
+pub(super) const BOOK_FILE: &str = "print-book.js";
+/// How that script opens and closes, round the chapters' HTML as one JSON string.
+const BOOK_SCRIPT: (&str, &str) = ("window.hprBook = ", ";\n");
 /// How mdBook 0.5 opens and closes a page's text.
 const MAIN: (&str, &str) = ("<main>", "</main>");
-/// The template the chapters wait in, and its end; `theme/hpr.js` finds it by its id.
+/// The template the chapters wait in until [`split`] moves them, and its end.
 const BOOK: &str = "<template id=\"hpr-book\">";
 const BOOK_END: &str = "</template>";
 /// How `parts.rs` opens each chapter's intro, which the cover's opens as.
 const INTRO: &str = "<div class=\"fs-intro\">";
-/// The cover's box, which `theme/hpr.css` hides on paper.
+/// The cover's box, which `theme/hpr.css` hides on paper while the chapters are placed.
 const COVER: &str = "<div id=\"hpr-print-cover\">";
 /// mdBook 0.5's script that prints the page once it loads, as its template writes it.
 const AUTO_PRINT: &str = "<script>
@@ -72,7 +83,8 @@ fn cover(chapters: usize, opening: &str) -> String {
          <p>The browser’s own Print command prints it as well: Ctrl+P, or Command+P on a Mac; on \
          many phones, Share and then Print. On screen this page shows only the cover, because \
          every chapter at once would load slowly and answer a tap slowly on a phone. Each chapter \
-         is also a page of its own, listed in the sidebar.</p>\n\
+         is also a page of its own, listed in the sidebar. If only this cover prints, the \
+         chapters hadn’t loaded: wait a moment and print again, or reload the page first.</p>\n\
          <noscript><p>Printing the whole guide needs the page’s script, which is off here: print \
          each chapter from its own page.</p></noscript></div></div>\n"
     )
@@ -119,8 +131,8 @@ pub(super) fn draw(output: &Path) -> Result<usize, String> {
 fn rewrite(html: &str) -> Result<(String, usize), String> {
     let (open, close) = main_text(html)?;
     let text = &html[open..close];
-    // A template can't hold another: the inner one's end would close the outer. A script copied
-    // out of a template runs when it is placed, so one there would run at every print.
+    // A template can't hold another: the inner one's end would close the outer. A script the
+    // site places from a string doesn't run, so one there would do nothing in print.
     for (tag, what) in [("<template", "a template"), ("<script", "a script")] {
         if text.contains(tag) {
             return Err(format!("the chapters hold {what} (`{tag}`)"));
@@ -212,6 +224,59 @@ fn page_problems(html: &str) -> Vec<String> {
         ));
     }
     problems
+}
+
+/// Moves the chapters of the checked print page under `output` from its template to
+/// [`BOOK_FILE`], and reads both back: the page and the chapters put back together must be the
+/// page as it was.
+pub(super) fn split(output: &Path) -> Result<(), String> {
+    let (page, book) = (output.join(PAGE), output.join(BOOK_FILE));
+    let read = |path: &Path| {
+        fs::read_to_string(path).map_err(|err| format!("could not read {}: {err}", path.display()))
+    };
+    let write = |path: &Path, text: &str| {
+        fs::write(path, text).map_err(|err| format!("could not write {}: {err}", path.display()))
+    };
+    let html = read(&page)?;
+    let (cover, script) = parted(&html).map_err(|why| format!("{PAGE}: {why}"))?;
+    write(&book, &script)?;
+    write(&page, &cover)?;
+    let (cover, script) = (read(&page)?, read(&book)?);
+    let whole = chapters(&script)
+        .map(|text| cover.replacen(MAIN.1, &format!("{BOOK}{text}{BOOK_END}\n{}", MAIN.1), 1));
+    if whole.as_deref() != Some(html.as_str()) || cover.contains(BOOK) {
+        return Err(format!(
+            "{PAGE} and {BOOK_FILE} don't hold what the page did before its chapters moved"
+        ));
+    }
+    Ok(())
+}
+
+/// The print page without its template, and the script that holds the chapters.
+fn parted(html: &str) -> Result<(String, String), String> {
+    let end = format!("{BOOK_END}\n{}", MAIN.1);
+    match (html.split_once(BOOK), html.matches(BOOK).count()) {
+        (Some((before, rest)), 1) => {
+            let (text, after) = rest.split_once(&end).ok_or_else(|| {
+                format!("the template's end (`{BOOK_END}`) doesn't close its text")
+            })?;
+            let text = serde_json::to_string(text).map_err(|err| err.to_string())?;
+            Ok((
+                format!("{before}{}{after}", MAIN.1),
+                format!("{}{text}{}", BOOK_SCRIPT.0, BOOK_SCRIPT.1),
+            ))
+        }
+        (_, found) => Err(format!("`{BOOK}` is there {found} times, not once")),
+    }
+}
+
+/// The chapters' HTML that `script`, [`BOOK_FILE`]'s text, holds; none when it isn't in
+/// the form [`split`] writes.
+pub(super) fn chapters(script: &str) -> Option<String> {
+    let text = script
+        .strip_prefix(BOOK_SCRIPT.0)?
+        .strip_suffix(BOOK_SCRIPT.1)?;
+    serde_json::from_str(text).ok()
 }
 
 #[cfg(test)]
@@ -328,5 +393,50 @@ mod tests {
             &drawn[close..]
         );
         assert!(page_problems(&empty)[0].contains("no chapter"));
+    }
+
+    #[test]
+    fn the_chapters_move_to_a_script_and_nothing_is_lost() {
+        let dir = tempfile::tempdir().unwrap();
+        // Quotes, a backslash, a line separator and an escaped tag in the text, each as it was.
+        // mdBook's own templates, outside the text, stay.
+        let odd = PRINTED
+            .replace("<p>b</p>", "<p title=\"q\">b\\ \u{2028} &lt;/script></p>")
+            .replace("<nav></nav>", "<nav></nav><template id=\"t\"></template>");
+        let (drawn, _) = rewrite(&odd).unwrap();
+        assert!(page_problems(&drawn).is_empty());
+        let (page, book) = (dir.path().join(PAGE), dir.path().join(BOOK_FILE));
+        fs::write(&page, &drawn).unwrap();
+        split(dir.path()).unwrap();
+        let (cover, script) = (
+            fs::read_to_string(&page).unwrap(),
+            fs::read_to_string(&book).unwrap(),
+        );
+        assert!(!cover.contains(BOOK) && cover.contains(COVER));
+        assert!(cover.contains("<template id=\"t\"></template>"));
+        assert_eq!(titles(&cover), 1, "the cover's title alone");
+        let text = chapters(&script).unwrap();
+        assert_eq!(titles(&text), 2);
+        assert!(drawn.contains(&format!("{BOOK}{text}{BOOK_END}")));
+        // A page already split, or one whose text doesn't end with the template, is refused.
+        assert!(split(dir.path()).unwrap_err().contains("0 times"));
+        let after = drawn.replace("</template>\n", "</template>\n<p>left</p>");
+        assert!(parted(&after).unwrap_err().contains("doesn't close"));
+        // A script not in the form `split` writes holds no chapters.
+        assert_eq!(chapters("window.hprBook = 3;\n"), None);
+        assert_eq!(chapters("window.other = \"a\";\n"), None);
+    }
+
+    /// The site's script names the file, and it and the page check the string and the cover.
+    #[test]
+    fn the_sites_script_loads_the_chapters() {
+        let hpr = include_str!("../../../theme/hpr.js");
+        assert!(hpr.contains(&format!("script.src = '{BOOK_FILE}';")));
+        for text in [hpr, include_str!("pages.js")] {
+            assert!(text.contains("getElementById('hpr-print-cover')"));
+            assert!(text.contains(".hprBook"));
+        }
+        assert!(COVER.contains("id=\"hpr-print-cover\""));
+        assert!(BOOK_SCRIPT.0.contains("window.hprBook"));
     }
 }
