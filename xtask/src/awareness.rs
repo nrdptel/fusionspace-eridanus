@@ -78,9 +78,9 @@ struct Row {
     footer: String,
     /// What the line links to: the organizer's page, or a page of the site (`help.html`).
     link: String,
-    /// The organizer's page the row was read on.
+    /// The page the row was read on: the organizer's own, unless `mark` says otherwise.
     source: String,
-    /// The day the row was last read on its organizer's page.
+    /// The day the row was last read there.
     checked: toml::value::Datetime,
     /// How the row's date is known, when not read on the organizer's own page (`S`: read
     /// only on a secondary page or an archive copy, as the calendar note marks it).

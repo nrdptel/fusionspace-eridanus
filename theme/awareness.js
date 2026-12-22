@@ -121,8 +121,8 @@
   // The table's rows: end.
 
   // The table's rows, and the day after which the oldest row is a year past the day it was read
-  // on its organizer's page (ADR-275 §5): from then on, nothing shows until the table is read
-  // again, on either site that copies this script.
+  // (ADR-275 §5): from then on, nothing shows until the table is read again, on either site that
+  // copies this script.
   var GROUPS = ['safety', 'space', 'access', 'health', 'environment', 'heritage'];
   var KEY = 'fs-notice-hidden';
   var DAY_MS = 86400000;
