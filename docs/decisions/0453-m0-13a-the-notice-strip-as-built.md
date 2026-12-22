@@ -54,12 +54,14 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    `hpr.fusionspace.co`. Its own check draws the strip on a day in each month at every width in
    every theme, and a test there fails once the copy's stale-after day has passed.
 7. **The page check draws each month.** On the landing page, at every width, the page check draws
-   the strip on the day of each month whose banner is longest, in the light, dark and field
-   themes, and fails one that isn't a labeled region, has text cut, runs past the window, or lies
-   over the header or the text. It also fails a page whose script doesn't run, picks no banner in
-   a month, or picks another row than the one worked out by hand on four days of 2027. Its canaries
-   prove it fails a strip cut, unlabeled or over the header or the text, a script that doesn't run
-   and one that picks nothing; a strip drawn as the system's passes.
+   the strip on a day in each of the twelve months up to the stale-after day, the one whose banner
+   is longest, in the light, dark and field themes. It fails a strip that isn't a labeled region,
+   has text cut, runs past the window, or lies over the header or the text. It also fails a page
+   whose script doesn't run, hasn't drawn today's notice once the page has loaded, picks no banner
+   in a month, or picks another row than the one worked out by hand on four days of 2027. Its
+   canaries prove it fails a strip cut, unlabeled or over the header or the text, a script that
+   doesn't run, one that draws nothing at load and one that picks nothing; a strip drawn as the
+   system's passes.
 
 **Consequences.** The table needs a reading once a year: the test and the blank strip make a missed
 one visible. A change to the table is a change to `theme/awareness.toml`, then `cargo xtask

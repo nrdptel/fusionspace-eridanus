@@ -1465,7 +1465,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 246] = [
+static CANARIES: [Canary; 247] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -3013,6 +3013,13 @@ static CANARIES: [Canary; 246] = [
         expect: &[Kind::Notice],
         inside: "",
         after: "<script data-notice>void 0;</script>",
+    },
+    Canary {
+        file: "canary-notice-late.html",
+        what: "a page whose notice script draws a notice when asked, but not as the page loads",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: concat!(notice!(""), "<script data-notice>void 0;</script>"),
     },
     Canary {
         file: "canary-notice-none.html",
@@ -5530,13 +5537,14 @@ mod tests {
     fn the_notice_strip_has_canaries_both_ways() {
         // ADR-275: the page check draws the notice strip on a day in each month, in each theme,
         // on the landing page, and fails one cut, drawn over the text or the header, or with no
-        // label, and a script that doesn't run or picks nothing; a strip drawn as the system's
+        // label, and a script that doesn't run, draws nothing at load or picks nothing; a strip drawn as the system's
         // passes.
         for file in [
             "canary-notice-cut.html",
             "canary-notice-over.html",
             "canary-notice-header.html",
             "canary-notice-dead.html",
+            "canary-notice-late.html",
             "canary-notice-none.html",
             "canary-notice-unlabeled.html",
         ] {

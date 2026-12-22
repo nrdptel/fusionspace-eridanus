@@ -3313,14 +3313,18 @@
   }
 
   // The notice strip (ADR-275; the system's web.md, Page anatomy), on the landing page: drawn
-  // as the site's `FSNotice.show` draws it on a day in each month of this year (the day whose
-  // banner is longest), in each theme, it must be a labeled region with a named close button,
+  // as the site's `FSNotice.show` draws it on a day in each of the twelve months up to the table's
+  // stale-after day (the day whose banner is longest), in each theme, it must be a labeled region with a named close button,
   // inside the window with no text cut, and clear of the header and of the text under it; the
   // footer's notice line must fit the window too. What the page showed at load is put back.
   const NOTICE_THEMES = ['light', 'navy', 'rust'];
-  function noticeDays(api, year) {
+  function noticeDays(api) {
+    // Past the stale-after day nothing shows, so the months start from the year before it: the ones
+    // whole before its own month in its year, the rest in the year before.
+    const end = api.staleAfter ? api.staleAfter.split('-').map(Number) : null;
     const days = [];
     for (let month = 0; month < 12; month++) {
+      const year = !end ? new Date().getFullYear() : month < end[1] - 1 ? end[0] : end[0] - 1;
       let best = null;
       for (let day = 1; day <= 31; day++) {
         const date = new Date(year, month, day, 12);
@@ -3393,8 +3397,8 @@
     }
     return out;
   }
-  // Days worked out by hand from the table, ADR-275's rule and ADR-453's tie-breaks: the banner's row, and a solemn
-  // one's empty footer (null; undefined isn't checked).
+  // Days worked out by hand from the table, ADR-275's rule and ADR-453's tie-breaks: the banner's
+  // row, and a solemn one's empty footer (null; undefined isn't checked).
   const NOTICE_PICKS = [
     [2027, 1, 28, 'nasa-day-of-remembrance', null],
     [2027, 3, 14, 'international-day-of-mathematics'],
@@ -3429,13 +3433,24 @@
         }
       }
     }
+    // What a reader sees: the script itself must have drawn today's notice as the page loaded.
+    if (due) {
+      const today = api.pick(new Date());
+      for (const [id, row] of [['fs-notice', today.banner], ['fs-foot-notice', today.footer]]) {
+        const drawn = doc.getElementById(id);
+        const got = drawn ? drawn.getAttribute('data-row') : null;
+        if (got !== (row ? row.id : null)) {
+          say(id + ' at load', 'drew ' + got + ' where today\'s row is ' + (row ? row.id : null));
+        }
+      }
+    }
     const had = !!doc.getElementById('fs-notice') || !!doc.getElementById('fs-foot-notice');
     const first = themeOf(win, doc);
     const scrolled = win.scrollY;
     win.scrollTo(0, 0);
     for (const theme of NOTICE_THEMES) {
       switchTheme(doc, theme);
-      for (const date of noticeDays(api, new Date().getFullYear())) {
+      for (const date of noticeDays(api)) {
         const chosen = api.show(date);
         await nextFrames(win);
         const on = theme + ', ' + date.toDateString();
