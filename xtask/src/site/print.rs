@@ -244,7 +244,7 @@ pub(super) fn split(output: &Path) -> Result<(), String> {
     let (cover, script) = (read(&page)?, read(&book)?);
     let whole = chapters(&script)
         .map(|text| cover.replacen(MAIN.1, &format!("{BOOK}{text}{BOOK_END}\n{}", MAIN.1), 1));
-    if whole.as_deref() != Some(html.as_str()) || cover.contains("<template") {
+    if whole.as_deref() != Some(html.as_str()) || cover.contains(BOOK) {
         return Err(format!(
             "{PAGE} and {BOOK_FILE} don't hold what the page did before its chapters moved"
         ));
@@ -399,7 +399,10 @@ mod tests {
     fn the_chapters_move_to_a_script_and_nothing_is_lost() {
         let dir = tempfile::tempdir().unwrap();
         // Quotes, a backslash, a line separator and a script's end in the text, each as it was.
-        let odd = PRINTED.replace("<p>b</p>", "<p title=\"q\">b\\ \u{2028} &lt;/script></p>");
+        // mdBook's own templates, outside the text, stay.
+        let odd = PRINTED
+            .replace("<p>b</p>", "<p title=\"q\">b\\ \u{2028} &lt;/script></p>")
+            .replace("<nav></nav>", "<nav></nav><template id=\"t\"></template>");
         let (drawn, _) = rewrite(&odd).unwrap();
         assert!(page_problems(&drawn).is_empty());
         let (page, book) = (dir.path().join(PAGE), dir.path().join(BOOK_FILE));
@@ -409,7 +412,8 @@ mod tests {
             fs::read_to_string(&page).unwrap(),
             fs::read_to_string(&book).unwrap(),
         );
-        assert!(!cover.contains("<template") && cover.contains(COVER));
+        assert!(!cover.contains(BOOK) && cover.contains(COVER));
+        assert!(cover.contains("<template id=\"t\"></template>"));
         assert_eq!(titles(&cover), 1, "the cover's title alone");
         let text = chapters(&script).unwrap();
         assert_eq!(titles(&text), 2);
