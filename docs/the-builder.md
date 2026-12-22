@@ -184,7 +184,10 @@ OpenRocket measures its launch rod angle from the vertical instead, so its 5° i
 comes from, so a rail leaning into a west wind has both at 270.
 
 `fly()` flies the rocket to the ground. The flight's `apogee_m`, `max_speed_m_s`,
-`rail_exit_speed_m_s` and `landing` are the numbers most asked for. `summary()` has every metric
+`rail_exit_speed_m_s` and `landing` are the numbers most asked for. A competition's least speed off
+the rail may count an earlier moment, with one rail guide left: that is `tip_off_speed_m_s`
+([which one to use](stability-for-certification.md#rail-exit-speed)). It is `None`
+without two guides at different stations. `summary()` has every metric
 the [metrics page](physics/metrics.md) describes.
 
 ## Motors, fins and parts

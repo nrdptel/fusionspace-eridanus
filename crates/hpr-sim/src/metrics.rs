@@ -376,6 +376,23 @@ pub struct FlightSummary {
     pub launch_height_m: Option<f64>,
     /// The speed as the last rail guide left the rail, m/s, with its time and height.
     pub rail_exit_speed_m_s: Option<Peak>,
+    /// The speed as the guide next ahead of the last one left the rail, m/s, with its time and
+    /// height: where the last guide holds the rocket alone and it is first free to turn
+    /// ([`crate::Guides::tip_off_travel_m`]). While the rocket still speeds up along the rail,
+    /// this is below [`Self::rail_exit_speed_m_s`], and two competitions' minimums count it: IREC's
+    /// "effective" rail length ends at "the instant when only one rail button is connected to the
+    /// rail" (Design, Test, & Evaluation Guide 2026 v1.1, §5.3.2, p. 12), and EuRoC's departure is
+    /// generally as the last guide ahead of the center of gravity separates (System Requirements
+    /// Document v1.1, EuRoC-LV-RQT-1100, p. 62), the same instant with two guides. With three, two of them behind the center
+    /// of gravity, EuRoC's comes earlier, as the first leaves, and this speed reads high for it.
+    ///
+    /// Where that guide starts above a short rail's top, it is liftoff's, a few millimeters a
+    /// second: the center of mass slides forward in the rocket as propellant burns. It is `None`
+    /// with fewer than two guides at different stations, with tip-off turned off
+    /// ([`Simulation::without_tip_off`]), for a rocket that never reached that point, and in a
+    /// summary written before this field was.
+    #[serde(default)]
+    pub tip_off_speed_m_s: Option<Peak>,
     /// The apogee of the center of mass. A stack that comes apart at a separation before its
     /// apogee ([`Termination::Separated`]) has the apogee of the part that keeps the nose, body 0,
     /// when that part reaches it whole. There is none when an ejection ([`crate::Ejection`]) parts
@@ -615,6 +632,8 @@ pub struct FlightMetrics {
     vehicle_max_mach: Vec<Option<Peak>>,
     /// The stability at the first step's start, for a flight begun on the pad.
     pad: Option<Stability>,
+    /// The speed at the first tip-off step's start: one guide left on the rail.
+    tip_off_speed: Option<Peak>,
     rail_exit: Option<Stability>,
     stability: Vec<Stability>,
     min_static_margin: Option<Peak>,
@@ -887,6 +906,7 @@ impl FlightMetrics {
                 time_s: s.time_s,
                 height_above_ground_m: s.height_above_ground_m,
             }),
+            tip_off_speed_m_s: self.tip_off_speed,
             apogee,
             max_speed_m_s: self.max_speed,
             max_mach: self.max_mach,
@@ -939,6 +959,14 @@ impl Observer for FlightMetrics {
                 _ if start.vertical_speed_m_s <= 0.0 => self.past_apogee = true,
                 _ => {}
             }
+        }
+        // The guide ahead of the last one has just left: the phase's first step starts there.
+        if phase == Phase::TipOff {
+            self.tip_off_speed.get_or_insert(Peak {
+                value: start.cg_velocity_enu_m_s.length(),
+                time_s: start.time_s,
+                height_above_ground_m: start.height_above_ground_m,
+            });
         }
         self.steps += 1;
         self.last_end_s = Some(b);

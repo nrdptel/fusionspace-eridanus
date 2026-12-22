@@ -145,7 +145,9 @@ with feet or feet per second in parentheses:
 - `rail exit speed` is the speed as the rocket leaves the rail. The slower it is, the more a
   crosswind tips the rocket just after. The guide rocket's file draws no rail buttons or lugs, so
   its speed is taken as its aft end leaves the rail: an upper bound, as the warning on issue
-  [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201) says.
+  [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201) says. A design with two or
+  more guides gets a second line, `with one guide left`: the slower speed some competitions'
+  minimums count ([which to use](stability-for-certification.md#rail-exit-speed)).
 - `delay` gives the coast from burnout to apogee, with the charges held, beside the delay the
   file sets. Here the H170M's 10 s charge fires about half a second after apogee. The line ends
   with how far the delay may fire short or long, and the speed at either end where the simulator

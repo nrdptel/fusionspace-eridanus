@@ -359,6 +359,11 @@ def test_a_flight_tips_off_by_default_and_tip_off_false_holds_it_straight(repo, 
     # The default is the phase: asking for it changes nothing, and turning it off does.
     assert height(hpr.Flight(rocket, site, **RAIL, tip_off=True).summary) == height(default.summary)
     assert height(held.summary) != height(default.summary)
+    # The speed with one guide left is the summary's own, below the rail exit's, and only there
+    # with the phase (#2184).
+    assert default.tip_off_speed_m_s == default.summary["tip_off_speed_m_s"]["value"]
+    assert 0.0 < default.tip_off_speed_m_s < default.rail_exit_speed_m_s
+    assert held.tip_off_speed_m_s is None
     for options, flight, flag in [
         ({}, default, ()),
         ({"tip_off": False}, held, ("--no-tip-off",)),

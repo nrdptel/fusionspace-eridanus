@@ -305,7 +305,8 @@ Between the two flights above:
 - The I377 climbs higher. If your field has a ceiling, its waiver sets it, not the simulator.
 - The I377 leaves the rail much faster. The safety codes ask for a speed that ensures a stable
   flight but give no number. Competitions set their own, such as 25 m/s (82 ft/s) for the
-  Spaceport America Cup
+  Spaceport America Cup, which counts the speed `with one guide left`, printed under this one for a
+  design with two or more guides
   ([Rail exit speed](stability-for-certification.md#rail-exit-speed) quotes them).
 - The stability margin changes with the motor. A motor's mass sits behind the center of gravity.
   So a heavier motor moves the center of gravity aft, toward the center of pressure, and shrinks
