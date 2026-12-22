@@ -1357,13 +1357,13 @@ fails:
 - anything fixed to the window, which a browser draws on every sheet over what stands there.
 
 The print page, every chapter on one page, shows on screen only a cover. The cover says what it
-prints, holds a button that prints it, and says how to print from the browser. Its chapters wait
-in a template, which a browser reads but doesn't draw. The site's script places them in the page
-when the browser is about to print, and takes them away after.
+prints, holds a button that prints it, and says how to print from the browser. Its chapters are
+in a file of their own, `print-book.js`, which the site's script loads once the cover is drawn.
+It places them in the page when the browser is about to print, and takes them away after.
 
 Drawn on screen, all of them were too slow for a phone (below). The check places them as printing
-does before it reads the page on paper. It fails a page where they don't all arrive, or don't all
-leave again.
+does before it reads the page on paper. It fails a page where they don't load, don't all arrive,
+or don't all leave again.
 
 `mdbook serve` still shows mdBook's icons, menu bar, theme menu and two `h1`, with no parts and
 no footer line. Only `cargo xtask site` builds the pages as

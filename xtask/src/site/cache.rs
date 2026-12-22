@@ -19,7 +19,8 @@
 //!   figures kept with them, such as the stylesheets, scripts, fonts, icons and the sidebar's
 //!   `toc.js`, which lists every page, so adding or renaming a page changes it. An image that no
 //!   page names as a source, or that a stylesheet, a script or another image names, stays here.
-//!   Three kinds are left out: `searchindex.js`, which a page loads only when a reader opens the
+//!   The print page's chapters (`print-book.js`) count as that page's HTML. Three kinds are left
+//!   out: `searchindex.js`, which a page loads only when a reader opens the
 //!   search, as the checks never do; the API reference under `api/`, which neither check reads;
 //!   and the data files ([`DATA`]) a page links to but doesn't load, such as the flattering-side
 //!   sort's record, which most pull requests of release 0.2's warnings edited, and the fonts'
@@ -174,7 +175,10 @@ enum Role {
 
 /// What `path`, a file of the built site relative to it, is to the checks.
 fn role(path: &str) -> Role {
-    if path == SEARCH_INDEX || path.starts_with(&format!("{}/", super::API)) {
+    if path == super::print::BOOK_FILE {
+        // The print page's chapters, read as that page's own HTML ([`snapshot`]).
+        Role::Page
+    } else if path == SEARCH_INDEX || path.starts_with(&format!("{}/", super::API)) {
         Role::Unread
     } else if path.ends_with(".html") {
         Role::Page
@@ -775,6 +779,14 @@ impl Run {
 fn snapshot(output: &Path) -> Result<Site, String> {
     let mut read = Read::default();
     walk(output, "", &mut read)?;
+    // The print page's chapters, which load after it, are that page's own: put back in its HTML.
+    let (page, book) = (super::print::PAGE, super::print::BOOK_FILE);
+    if let (Some(text), Some(html)) = (read.pages.remove(book), read.pages.get_mut(page)) {
+        html.push_str(&text);
+        let digest = crate::ork_supply::sha256(&undated(html.as_bytes()));
+        read.files.insert(page.to_string(), digest);
+        read.files.remove(book);
+    }
     if !read.loaded {
         read.files.retain(|path, _| role(path) != Role::Data);
         read.others.retain(|path, _| role(path) != Role::Data);
@@ -819,6 +831,11 @@ fn walk(dir: &Path, prefix: &str, read: &mut Read) -> Result<(), String> {
                 .map_err(|err| format!("could not read {}: {err}", path.display()))?;
             let text = String::from_utf8_lossy(&bytes).into_owned();
             let digest = if role(&name) == Role::Page {
+                let text = Some(&name)
+                    .filter(|name| *name == super::print::BOOK_FILE)
+                    .and_then(|_| super::print::chapters(&text))
+                    .unwrap_or(text);
+                let bytes = text.clone().into_bytes();
                 read.loaded |= loads_data(&bytes);
                 read.pages.insert(name.clone(), text);
                 crate::ork_supply::sha256(&undated(&bytes))
@@ -1587,6 +1604,35 @@ mod tests {
         let back = showing(&[]).plan(Some(&left));
         assert_eq!(back.check, ["guides/drag.html", "print.html"]);
         assert!(!back.canaries);
+    }
+
+    /// The print page's chapters load from a script of their own (#2182): a change there checks
+    /// that page again and no other, and a figure only it and one page name stays with the two.
+    #[test]
+    fn the_print_pages_chapters_are_its_own() {
+        let page = ("print.html", "<main>the cover</main>");
+        let book = |text: &str| {
+            format!(
+                "window.hprBook = {};\n",
+                serde_json::to_string(text).unwrap()
+            )
+        };
+        let (old, new) = (
+            book(r#"<img src="images/drag.svg"><p>one</p>"#),
+            book(r#"<img src="images/drag.svg"><p>two</p>"#),
+        );
+        let cached = showing(&[page, ("print-book.js", &old)]).first();
+        let edited = showing(&[page, ("print-book.js", &new)]).plan(Some(&cached));
+        assert_eq!(edited.check, ["print.html"]);
+        assert!(!edited.canaries);
+        let drawn = "<svg><path d=\"M9 9\"/></svg>";
+        let figure = showing(&[page, ("print-book.js", &old), ("images/drag.svg", drawn)]);
+        let plan = figure.plan(Some(&cached));
+        assert_eq!(plan.check, ["guides/drag.html", "print.html"]);
+        assert!(!plan.canaries);
+        // Moved between the page and its script, or gone, it is checked again too.
+        let gone = showing(&[page]).plan(Some(&cached));
+        assert_eq!(gone.check, ["print.html"]);
     }
 
     /// The twin of [`a_changed_figure_checks_only_the_pages_naming_it`]: no page whose figure
