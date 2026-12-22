@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // The notice strip under the menu bar and the notice line at the footer's end (ADR-275; the
 // product system's web.md, Page anatomy). Each page carries this script right after its menu bar
-// (the docs site's build writes it into the page; fusionspace.co loads it with a tag there), so
-// the strip is written before the page first paints and nothing moves. It picks by today's
-// date in the reader's own browser, from the rows below: nothing looks up where the reader is,
-// and nothing is sent anywhere. With scripts off, neither shows.
+// (the docs site's build writes it into every page but the print page; fusionspace.co loads it
+// with a tag there), so the strip is written before the page first paints and nothing moves. It
+// picks by today's date in the reader's own browser, from the rows below: nothing looks up where
+// the reader is, and nothing is sent anywhere. With scripts off, neither shows.
 //
 // The rule (ADR-275 §1 and §2): a row shows through its window, a single day from two days
 // before it through the day. A solemn row comes first; then the narrowest window (a day beats a
@@ -212,7 +212,10 @@
   }
 
   function hidden() {
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+    try {
+      var kept = JSON.parse(localStorage.getItem(KEY));
+      return Array.isArray(kept) ? kept : [];
+    } catch (e) { return []; }
   }
   function hide(mark) {
     try {

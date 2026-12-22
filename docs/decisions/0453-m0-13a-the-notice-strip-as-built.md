@@ -1,7 +1,7 @@
 # ADR-453: M0.13a, the notice strip as built (2026-12-21)
 
 - **Status:** accepted; carries out [ADR-275][adr-275] §1 to §6 for [M0.13a][m0-13a]; settles what that record left open
-- **Summary:** The notice strip sits under the menu bar and scrolls away with it. A script written into each page right after the menu bar draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Four rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script.
+- **Summary:** The notice strip sits under the menu bar and scrolls away with it. A script written into each page but the print page, right after the menu bar, draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Four rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script.
 
 [adr-275]: 0275-the-2026-10-14-awareness-and-care.md
 [adr-282]: 0282-the-project-tests-each-ui-milestone-itself.md
@@ -22,8 +22,9 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    itself into the page right after the menu bar. The strip is then in place before the page first
    paints, so nothing under it moves. A tag there instead would hold the page up while it fetched
    the file: on the page check's slow phone, the two largest pages' largest paint then went past
-   the 2.5 s budget. The frame check fails a page without the script once, before the
-   page's content, or one that also loads the file.
+   the 2.5 s budget. The print page, a cover for printing the whole guide, carries no
+   notice. The frame check fails any other page without the script once, before the page's
+   content, or one that also loads the file, and a print page that has it.
 2. **One table, checked, copied into the script.** The rows live in `theme/awareness.toml`, one an
    observance: its window, region, group, whether it is solemn, its banner (at most 90
    characters) and footer line (at most 120), its link, the organizer's page it was read on and

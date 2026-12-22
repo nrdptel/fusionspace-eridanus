@@ -109,6 +109,7 @@ const FOOT: &str = "<footer class=\"fs-foot\">";
 /// `additional-js`. The frame takes that tag away and writes the script itself into the page
 /// right after the menu bar ([`notice_inline`]): it writes the strip before the page first
 /// paints, so nothing under it moves, and with nothing to fetch it holds up nothing (ADR-453).
+/// The print page, a cover for printing the guide, loses the tag and gets no script.
 const NOTICE_JS: &str = "theme/awareness.js";
 /// [`NOTICE_JS`] as committed, which the frame writes into each page.
 const NOTICE_SOURCE: &str = include_str!("../../../theme/awareness.js");
@@ -605,14 +606,15 @@ fn rewrite(
         None => problems.push(format!("no menu bar title (`{}`)", TITLE.0)),
     }
 
-    // The notice strip's script, written into the page right after the menu bar.
+    // The notice strip's script, written into the page right after the menu bar; the print page
+    // carries no notice.
     let tag = notice_tag(name);
     match (out.matches(&tag).count(), out.find("</header>")) {
         (1, Some(_)) => {
             out = out
                 .replacen(&format!("{tag}\n"), "", 1)
                 .replacen(&tag, "", 1);
-            if let Some(end) = out.find("</header>") {
+            if let Some(end) = out.find("</header>").filter(|_| name != PRINT_PAGE) {
                 out.insert_str(
                     end + "</header>".len(),
                     &format!("\n{}", notice_inline(name)),
@@ -731,7 +733,8 @@ fn page_problems(name: &str, html: &str, (lockup, mark): (&str, &str), chip: &st
         )),
     }
     // The notice strip's script once, after the menu bar and before the page's content, where
-    // the strip it writes goes; the theme switch's own script may come between.
+    // the strip it writes goes; the theme switch's own script may come between. The print page
+    // has neither the script nor its tag.
     let inline = notice_inline(name);
     let placed = match (
         html.find("</header>"),
@@ -741,7 +744,15 @@ fn page_problems(name: &str, html: &str, (lockup, mark): (&str, &str), chip: &st
         (Some(header), Some(at), Some(content)) => header < at && at < content,
         _ => false,
     };
-    if html.matches(NOTICE_OPEN).count() != 1 || !placed || html.contains(&notice_tag(name)) {
+    let written = html.matches(NOTICE_OPEN).count();
+    let loaded = html.contains(&notice_tag(name));
+    if name == PRINT_PAGE {
+        if written > 0 || loaded {
+            problems.push(format!(
+                "the print page carries the notice strip's script (`{NOTICE_JS}`)"
+            ));
+        }
+    } else if written != 1 || !placed || loaded {
         problems.push(format!(
             "the notice strip's script (`{NOTICE_JS}`, as committed) isn't written into the page \
              once, between the menu bar and the page's content, nor loaded from the file"
@@ -1121,6 +1132,21 @@ mod tests {
             problems(PRINT_PAGE, &html)
         );
         assert!(!html.contains(FOOT), "{html}");
+        // No notice: mdBook's tag is gone, and the script written in or loaded fails.
+        let tag = notice_tag(PRINT_PAGE);
+        assert!(
+            !html.contains(NOTICE_OPEN) && !html.contains(&tag),
+            "{html}"
+        );
+        for script in [notice_inline(PRINT_PAGE), tag] {
+            let noticed = html.replacen("</header>", &format!("</header>\n{script}"), 1);
+            assert!(
+                problems(PRINT_PAGE, &noticed)
+                    .iter()
+                    .any(|why| why.contains("the print page carries the notice")),
+                "a print page with `{NOTICE_JS}` fails"
+            );
+        }
         assert!(html.contains("<span class=\"v\">The book</span>"), "{html}");
         assert!(html.find("</main>").unwrap() < html.find(FOOTER).unwrap());
         // Its entries, links pointed from the site's root.
