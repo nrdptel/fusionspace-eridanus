@@ -231,7 +231,7 @@ above the apogee, which opened at the apogee. `Flight` raises each as a `UserWar
 
 ### `Flight.rail_exit_speed_m_s`
 
-The speed leaving the rail, m/s.
+The speed as the last rail guide left the rail, m/s.
 
 ### `Flight.series`
 
@@ -241,6 +241,12 @@ The recording, one NumPy array per column, by name.
 
 Every metric of the flight, as a dictionary: apogee, peaks, stability margins and
 landings, as `hpr_sim::metrics::FlightSummary` writes them in JSON.
+
+### `Flight.tip_off_speed_m_s`
+
+The speed as the guide ahead of the last one left the rail, m/s: with one guide left the
+rocket is first free to turn, and IREC's and EuRoC's minimum speeds count that instant.
+`None` with fewer than two guides at different stations, and with tip-off turned off.
 
 ### `Flight.to_json`
 

@@ -482,6 +482,10 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
     }
     if let Some(rail_exit) = &summary.rail_exit_speed_m_s {
         figure(out, "rail exit speed", &speed_down(rail_exit.value))?;
+        // The earlier, slower instant IREC's and EuRoC's minimums count, rounded down as well.
+        if let Some(tip_off) = &summary.tip_off_speed_m_s {
+            figure(out, "with one guide left", &speed_down(tip_off.value))?;
+        }
     }
     if let Some(delay) = delay(flight) {
         figure(out, "delay", &delay)?;

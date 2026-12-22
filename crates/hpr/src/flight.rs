@@ -707,10 +707,19 @@ impl Flight {
         self.summary.max_mach.map(|peak| peak.value)
     }
 
-    /// The speed as the rocket left the rail, m/s.
+    /// The speed as the rocket's last rail guide left the rail, m/s.
     #[must_use]
     pub fn rail_exit_speed_m_s(&self) -> Option<f64> {
         self.summary.rail_exit_speed_m_s.map(|peak| peak.value)
+    }
+
+    /// The speed as the guide ahead of the last one left the rail, m/s: with one guide left the
+    /// rocket is first free to turn, and IREC's and EuRoC's minimum speeds count that instant
+    /// ([`hpr_sim::metrics::FlightSummary::tip_off_speed_m_s`]). `None` with fewer than two
+    /// guides at different stations, and with tip-off turned off.
+    #[must_use]
+    pub fn tip_off_speed_m_s(&self) -> Option<f64> {
+        self.summary.tip_off_speed_m_s.map(|peak| peak.value)
     }
 
     /// Where and how fast the rocket landed; `None` if it never reached the ground.

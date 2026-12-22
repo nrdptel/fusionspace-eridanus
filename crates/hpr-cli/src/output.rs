@@ -1473,8 +1473,12 @@ pub struct Summary {
     /// The center of gravity's height above the launch site at launch, m: not zero, as the rocket
     /// stands on the rail.
     pub launch_height_m: Option<f64>,
-    /// The speed as the rocket left the rail, m/s.
+    /// The speed as the last rail guide left the rail, m/s.
     pub rail_exit_speed_m_s: Option<Peak>,
+    /// The speed as the guide ahead of the last one left the rail, m/s: with one guide left the
+    /// rocket is first free to turn, and IREC's and EuRoC's minimum speeds count that instant.
+    /// `null` with fewer than two guides at different stations, and with `--no-tip-off`.
+    pub tip_off_speed_m_s: Option<Peak>,
     /// The highest point.
     pub apogee: Option<Apogee>,
     /// The top speed, m/s.

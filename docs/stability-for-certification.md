@@ -336,8 +336,19 @@ stable flight".
 Competitions set numbers. In its section 5.3.1, the Spaceport America Cup's guide
 asks for at least 25 m/s (82 ft/s). NASA's Student Launch handbook asks for 15.8 m/s (52 ft/s).
 
-The reason is the wind. Just off the rail, a crosswind meets the rocket at an angle whose tangent
-is the wind speed over the rocket's speed. That's about 8.6° at the guide rocket's 26.3 m/s
+**Hold a design with two or more guides to `with one guide left`, not to `rail exit speed`, for the
+Cup.** Its section 5.3.2 counts the rail only to "the instant when only one rail button is
+connected to the rail". `hpr sim` prints the speed there under the rail exit speed, and it is the
+lower of the two: by about 10% on two buttons 0.9 m (3 ft) apart and a 5.2 m (17 ft) rail. EuRoC's
+rules count that instant too, for a rocket with two guides. With three, two of them behind its
+center of gravity, they count an earlier one, and this speed reads high.
+
+NASA's handbook asks for its speed "at rail exit" and says no more about the instant. For a launch
+tower, the Cup counts the travel until the center of pressure has cleared it (section 5.3.4). HPR
+Sim takes it to the aft end, so there its speed reads high.
+
+The wind is why the speed matters. Just off the rail, a crosswind meets the rocket at an angle whose
+tangent is the wind speed over the rocket's speed. That's about 8.6° at the guide rocket's 26.3 m/s
 (86 ft/s) in a 4 m/s (8.9 mph) crosswind. The tangent is 4 / 26.3 = 0.152, and the angle whose
 tangent is 0.152 is 8.6°.
 
@@ -354,10 +365,9 @@ makes the angle above read small. Each of these leans it high:
 - HPR Sim's rail has no friction, and no option of `hpr sim` adds any.
 - HPR Sim takes the speed as the aft-most [guide](glossary.md#rail-button-launch-lug-and-guide)
   passes the rail's top. On two guides, the rocket starts to pivot earlier, as the forward one
-  leaves, at a lower speed ([tip-off](glossary.md#tip-off), on by default;
-  [#1808](https://github.com/nrdptel/fusionspace-eridanus/issues/1808)). The guide rocket's file
-  draws no rail buttons or lugs. So its speed is taken as its aft end passes the top, the longest
-  travel, and `hpr sim` warns of it
+  leaves, at the lower speed printed `with one guide left` ([tip-off](glossary.md#tip-off), on by
+  default). The guide rocket's file draws no rail buttons or lugs. So its speed is taken as its aft
+  end passes the top, the longest travel, and `hpr sim` warns of it
   ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)).
 - With guides, the rail's travel runs from the aft end of the body, its outside parts and its
   nozzles. A motor mount, an aft shoulder or a fin's tab past that end is what the rocket truly

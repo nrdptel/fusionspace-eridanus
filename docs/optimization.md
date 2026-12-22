@@ -358,8 +358,10 @@ with its own error ([Accuracy](accuracy.md)). So write each limit with an allowa
 you must meet. Then fly the winner through a dispersion: in code ([Monte Carlo
 dispersion](monte-carlo.md)), or with [`hpr mc`](cli.md#hpr-mc) on the winner saved as a design
 file. Check that every dispersed flight keeps the limits too. The `--export` table gives each
-flight's rail-exit speed and least margins, so those limits can be checked there. It has no largest
-margin and no flutter figure: work those out for the dispersed designs yourself.
+flight's rail-exit speed and least margins, so those limits can be checked there. That speed is the
+last guide's. With two or more guides it reads above the speed with one guide left, which the table
+doesn't give, so it can't show that a competition's minimum is kept. It has no largest margin and
+no flutter figure either: work those out for the dispersed designs yourself.
 
 The [`Optimum`]'s `at_bound` says which variables ended on one of their bounds, low or high. A run
 never moves a continuous variable onto a bound: its draws close on the bound from inside. So a
@@ -546,7 +548,8 @@ keep every limit over the whole ascent. The designs have no rail button or launc
 warning under the first says their rail-exit speed is taken where the aft end passes the rail's
 top: an upper bound. On a real rail the winner leaves slower than 33.8 m/s (111 ft/s), and may
 miss the 30 m/s (98 ft/s) limit. Give a design its guides before trusting a rail-exit limit it
-keeps.
+keeps. With two or more guides, hold the limit to `tip_off_speed_m_s`, the speed with one guide
+left on the rail: the competition's §10.2.3 counts the rail only to that instant.
 
 The limits the example checks are the margins and the rail-exit speed listed above, and none of them
 is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no shear modulus for G10,

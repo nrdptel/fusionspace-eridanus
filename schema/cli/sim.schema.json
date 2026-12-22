@@ -2107,7 +2107,7 @@
           ]
         },
         "rail_exit_speed_m_s": {
-          "description": "The speed as the rocket left the rail, m/s.",
+          "description": "The speed as the last rail guide left the rail, m/s.",
           "anyOf": [
             {
               "$ref": "#/$defs/Peak"
@@ -2131,6 +2131,17 @@
         "termination": {
           "description": "Why the flight ended.",
           "$ref": "#/$defs/Termination"
+        },
+        "tip_off_speed_m_s": {
+          "description": "The speed as the guide ahead of the last one left the rail, m/s: with one guide left the\nrocket is first free to turn, and IREC's and EuRoC's minimum speeds count that instant.\n`null` with fewer than two guides at different stations, and with `--no-tip-off`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

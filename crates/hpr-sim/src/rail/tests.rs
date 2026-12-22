@@ -860,3 +860,108 @@ fn without_tip_off_a_landing_point_errs_farther_from_the_pad_on_a_vertical_rail_
         "guided lands {farther_m:.2} m farther from the pad than the flight with the phase"
     );
 }
+
+/// IREC's own example of the travel its minimum counts (Design, Test, & Evaluation Guide 2026
+/// v1.1, §5.3.2 and its footnote 5, p. 12): two buttons 1 ft and 4 ft from the bottom of the
+/// rocket on a 17 ft rail leave "17 - 4 = 13 feet". The last button leaves at 16 ft, so the speed
+/// there is higher by about the square root of 16/13, 11%.
+#[test]
+fn one_guide_is_left_at_irecs_effective_rail_length() {
+    const FOOT_M: f64 = 0.3048;
+    let length_m = 8.0 * FOOT_M;
+    let guides = Guides {
+        aft_station_m: length_m,
+        first_guide_station_m: Some(length_m - 4.0 * FOOT_M),
+        last_guide_station_m: Some(length_m - FOOT_M),
+        next_guide_station_m: Some(length_m - 4.0 * FOOT_M),
+        pivot_station_m: Some(length_m - FOOT_M),
+    };
+    let rail_m = 17.0 * FOOT_M;
+    assert!((guides.tip_off_travel_m(rail_m).unwrap() - 13.0 * FOOT_M).abs() < 1e-12);
+    assert!((guides.exit_travel_m(rail_m) - 16.0 * FOOT_M).abs() < 1e-12);
+}
+
+/// The speed with one guide left, which IREC's and EuRoC's minimums count, is kept beside the rail
+/// exit's and is the lower of the two. Its sizes come from outside this crate:
+///
+/// - RocketPy 1.13.0 flies the Valetudo off its 5.7 m rail leaning 84.7° at 20.0658 m/s, at
+///   0.4557 s, as the forward button leaves (its `out_of_rail_velocity`, the reference of the
+///   validation case `flight-valetudo`).
+/// - Off a vertical 3 m rail, a hand integration of the K400C's thrust curve against the weight
+///   (9.667 kg at liftoff, 1.409 kg of propellant spent with the impulse, no drag) gives 12.56 m/s
+///   after 1.758 m of travel and 16.20 m/s after 2.912 m.
+#[test]
+fn the_speed_with_one_guide_left_is_kept_beside_the_rail_exits() {
+    let rocket = design("rocketpy-valetudo");
+    let speeds = |sim: &Simulation| {
+        let mut metrics = crate::metrics::FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        (
+            summary.tip_off_speed_m_s,
+            summary.rail_exit_speed_m_s.unwrap(),
+        )
+    };
+    let (one_left, exit) = speeds(&first_second(&rocket, valetudo_rail(0.0)));
+    let one_left = one_left.unwrap();
+    assert!(
+        (one_left.value / 20.0658 - 1.0).abs() < 0.005,
+        "{one_left:?}"
+    );
+    assert!((one_left.time_s - 0.4557).abs() < 0.005, "{one_left:?}");
+    assert!(one_left.value < exit.value && one_left.time_s < exit.time_s);
+
+    let short = Rail {
+        length_m: 3.0,
+        ..Rail::vertical(3.0)
+    };
+    let (one_left, exit) = speeds(&first_second(&rocket, short));
+    let one_left = one_left.unwrap();
+    assert!((one_left.value / 12.56 - 1.0).abs() < 0.005, "{one_left:?}");
+    assert!((exit.value / 16.20 - 1.0).abs() < 0.005, "{exit:?}");
+    // The printed rail-exit speed alone would read 29% above what the rule counts.
+    assert!((exit.value / one_left.value - 1.290).abs() < 0.01);
+
+    // Three buttons: the rocket is held until one is left, so the middle one's exit counts, not
+    // the forward one's.
+    let guides = first_second(&rocket, short).guides();
+    let (first, last) = (
+        guides.first_guide_station_m.unwrap(),
+        guides.last_guide_station_m.unwrap(),
+    );
+    let middle = Guides {
+        next_guide_station_m: Some(0.5 * (first + last)),
+        ..guides
+    };
+    let (three, _) = speeds(&first_second(&rocket, short).with_guides(middle));
+    assert!(three.unwrap().value > one_left.value);
+
+    // A forward guide above the top of a short rail: one guide holds the rocket from the start, so
+    // the speed is liftoff's. The airframe is at rest, and only the center of mass slides forward
+    // in it as propellant burns. By hand, 1.56 ms into the burn: the curve's 73.4 N of its
+    // 1307.3 N·s burns 0.0790 kg/s of the 1.409 kg of propellant, which sits 0.516 m behind the
+    // center of mass of a 9.667 kg rocket, so it slides at 0.0790 * 0.516 / 9.667 = 0.00422 m/s.
+    let above = Rail::vertical(1.0);
+    let sim = first_second(&rocket, above);
+    assert!(sim.guides().tip_off_travel_m(above.length_m).unwrap() < 0.0);
+    let (held, exit) = speeds(&sim);
+    let held = held.unwrap();
+    assert!((held.time_s - 0.00156).abs() < 1e-5, "{held:?}");
+    assert!((held.value - 0.00422).abs() < 1e-5, "{held:?}");
+    assert!(exit.value > 1.0, "{exit:?}");
+
+    // One guide alone, or the rocket held straight to its last one, has no such instant.
+    let single = Guides {
+        first_guide_station_m: guides.last_guide_station_m,
+        next_guide_station_m: None,
+        ..guides
+    };
+    assert_eq!(
+        speeds(&first_second(&rocket, short).with_guides(single)).0,
+        None
+    );
+    assert_eq!(
+        speeds(&first_second(&rocket, short).without_tip_off()).0,
+        None
+    );
+}

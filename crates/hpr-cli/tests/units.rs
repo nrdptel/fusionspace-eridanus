@@ -127,6 +127,24 @@ fn sim_gives_us_units_in_brackets() {
     );
 }
 
+/// A design with two rail guides prints the speed with one of them left under the rail exit's,
+/// each rounded down: the earlier, slower instant is the one IREC's and EuRoC's minimums count.
+/// With tip-off off, the flight doesn't stop there, and the line is left out.
+#[test]
+fn sim_gives_the_speed_with_one_guide_left() {
+    let design = repo_file("validation/designs/rocketpy-valetudo.json");
+    let flown = ["sim", design.as_str(), "--rail-length", "3"];
+    holds_lines(
+        &out(&flown),
+        &[
+            "rail exit speed       16.2 m/s (53 ft/s)",
+            "with one guide left   12.5 m/s (41 ft/s)",
+        ],
+    );
+    let held = out(&[&flown[..], &["--no-tip-off"]].concat());
+    assert!(!held.contains("with one guide left"), "{held}");
+}
+
 /// The static margin comes with the CG and CP stations it was taken from, in meters and inches,
 /// the stations `--json` gives.
 #[test]
