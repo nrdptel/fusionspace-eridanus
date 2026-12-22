@@ -662,7 +662,8 @@ enum Kind {
     /// short of what they hold (`content-visibility: auto`).
     Landing,
     /// The notice strip (ADR-275), drawn on a day in each month in each theme on the landing
-    /// page: not a labeled region, its text cut, past the window, or over the header or the text.
+    /// page: not a labeled region, its text cut, past the window, over the header or the text, or
+    /// not there.
     Notice,
 }
 
@@ -731,7 +732,9 @@ impl Kind {
             Kind::Part => "an intro or a part off the system's",
             Kind::Switch => "a theme switch off the system's",
             Kind::Landing => "a link to a heading that lands away from it",
-            Kind::Notice => "a notice strip cut, overlapping or unlabeled on a day of some month",
+            Kind::Notice => {
+                "a notice strip cut, overlapping, unlabeled or missing on a day of some month"
+            }
         }
     }
 }
@@ -761,9 +764,13 @@ macro_rules! prose {
 /// day, its line long enough that no window holds it on one line: for the notice canaries.
 macro_rules! notice {
     ($style:literal) => {
-        notice!($style, "aside")
+        notice!($style, "aside", $style)
     };
     ($style:literal, $tag:literal) => {
+        notice!($style, $tag, $style)
+    };
+    // The strip's style, its tag and its line's style.
+    ($style:literal, $tag:literal, $line:literal) => {
         concat!(
             "<script>window.FSNotice = (function () { const line = 'A notice that runs on for a \
              while, '.repeat(30); const pick = function () { return { banner: { id: 'a', row: \
@@ -778,7 +785,7 @@ macro_rules! notice {
             $style,
             "'; const p = document.createElement('p'); p.style.cssText = 'margin: 0; \
              overflow-wrap: anywhere; ",
-            $style,
+            $line,
             "'; p.textContent = line; strip.appendChild(p); document.body.insertBefore(strip, \
              document.body.firstChild); return pick(date); }; return { pick: pick, show: show }; \
              })();</script>"
@@ -1458,7 +1465,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 242] = [
+static CANARIES: [Canary; 245] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -2983,7 +2990,38 @@ static CANARIES: [Canary; 242] = [
         what: "a notice strip drawn over the page's text",
         expect: &[Kind::Notice],
         inside: "",
-        after: notice!("position: absolute; top: 0; left: 0; right: 0;"),
+        after: notice!(
+            "position: absolute; top: 0; left: 0; right: 0;",
+            "aside",
+            ""
+        ),
+    },
+    Canary {
+        file: "canary-notice-header.html",
+        what: "a notice strip drawn over the page's header",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: concat!(
+            "<header style=\"position: absolute; top: 0; left: 0; width: 4px; height: 4px\">\
+             </header>",
+            notice!("")
+        ),
+    },
+    Canary {
+        file: "canary-notice-dead.html",
+        what: "a page whose notice script stops before it draws",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: "<script data-notice>void 0;</script>",
+    },
+    Canary {
+        file: "canary-notice-none.html",
+        what: "a page whose notice script picks no banner in any month",
+        expect: &[Kind::Notice],
+        inside: "",
+        after: "<script data-notice>window.FSNotice = { pick: function () { return { banner: null, \
+                footer: null }; }, show: function () { return { banner: null, footer: null }; } }; \
+                </script>",
     },
     Canary {
         file: "canary-notice-unlabeled.html",
@@ -5484,11 +5522,15 @@ mod tests {
     #[test]
     fn the_notice_strip_has_canaries_both_ways() {
         // ADR-275: the page check draws the notice strip on a day in each month, in each theme,
-        // on the landing page, and fails one cut, drawn over the text, or with no label; a strip
-        // drawn as the system's passes.
+        // on the landing page, and fails one cut, drawn over the text or the header, or with no
+        // label, and a script that doesn't run or picks nothing; a strip drawn as the system's
+        // passes.
         for file in [
             "canary-notice-cut.html",
             "canary-notice-over.html",
+            "canary-notice-header.html",
+            "canary-notice-dead.html",
+            "canary-notice-none.html",
             "canary-notice-unlabeled.html",
         ] {
             assert!(

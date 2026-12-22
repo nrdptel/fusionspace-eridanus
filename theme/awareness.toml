@@ -923,6 +923,7 @@ footer = "October is Black History Month in the UK."
 link = "https://www.blackhistorymonth.org.uk/"
 source = "https://www.blackhistorymonth.org.uk/black-history-month-2026/"
 checked = 2026-12-21
+mark = "S"
 
 [[row]]
 id = "lgbt-history-month-us"

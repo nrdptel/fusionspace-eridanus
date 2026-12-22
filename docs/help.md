@@ -34,8 +34,8 @@ This site shows a short notice that changes through the year: heritage and aware
 science and space days, and rocketry safety reminders. A notice about mental health links this
 page instead of putting a phone number in the notice. The World Health Organization's
 [guidance for media on suicide](https://www.who.int/publications/i/item/9789240076846) (2023)
-says to name only a few services and to check their contact details regularly. This page does
-both, and gives the day it last checked them. The notice is picked in your own
+says to name only a few services and to check their contact details regularly. This page names
+four, and gives the day they were last checked. The notice is picked in your own
 browser and sends nothing anywhere; [Privacy](privacy.md) says what it keeps. The project's
 [decision record ADR-275](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0275-the-2026-10-14-awareness-and-care.md)
 gives the rules the notices follow.

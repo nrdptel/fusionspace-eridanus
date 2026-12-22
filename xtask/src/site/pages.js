@@ -3386,11 +3386,42 @@
     }
     return out;
   }
-  async function probeNotice(win, doc, result) {
+  // Days worked out by hand from the table and ADR-275's rule: the banner's row, and a solemn
+  // one's empty footer (null; undefined isn't checked).
+  const NOTICE_PICKS = [
+    [2027, 1, 28, 'nasa-day-of-remembrance', null],
+    [2027, 3, 14, 'international-day-of-mathematics'],
+    [2027, 10, 10, 'world-mental-health-day'],
+    [2027, 11, 11, 'remembrance-armistice-veterans-day', null],
+  ];
+  async function probeNotice(win, doc, result, landing) {
     result.notice = [];
     result.notice_count = 0;
     const api = win.FSNotice;
-    if (!api || typeof api.show !== 'function' || typeof api.pick !== 'function') return;
+    const say = function (what, why) {
+      result.notice_count++;
+      if (result.notice.length < EXAMPLES) {
+        result.notice.push({
+          selector: '#fs-notice', property: what, value: why, theme: win.innerWidth + ' px',
+        });
+      }
+    };
+    // The landing page must have the script and a notice in every month; so must a canary that
+    // carries the script's mark.
+    const due = landing || !!doc.querySelector('script[data-notice]');
+    if (!api || typeof api.show !== 'function' || typeof api.pick !== 'function') {
+      if (due) say('script', 'the notice script didn\'t run');
+      return;
+    }
+    if (landing) {
+      for (const [y, m, d, banner, footer] of NOTICE_PICKS) {
+        const got = api.pick(new Date(y, m - 1, d, 12));
+        const ids = [got.banner, got.footer].map(function (row) { return row ? row.id : null; });
+        if (ids[0] !== banner || (footer === null && ids[1] !== null)) {
+          say('pick on ' + [y, m, d].join('-'), 'banner ' + ids[0] + ', footer ' + ids[1]);
+        }
+      }
+    }
     const had = !!doc.getElementById('fs-notice') || !!doc.getElementById('fs-foot-notice');
     const first = themeOf(win, doc);
     const scrolled = win.scrollY;
@@ -3400,15 +3431,9 @@
       for (const date of noticeDays(api, new Date().getFullYear())) {
         const chosen = api.show(date);
         await nextFrames(win);
-        for (const why of noticeProblems(win, doc, chosen)) {
-          result.notice_count++;
-          if (result.notice.length < EXAMPLES) {
-            result.notice.push({
-              selector: '#fs-notice', property: theme + ', ' + date.toDateString(), value: why,
-              theme: win.innerWidth + ' px',
-            });
-          }
-        }
+        const on = theme + ', ' + date.toDateString();
+        if (due && !(chosen && chosen.banner)) say(on, 'no banner on any day of the month');
+        for (const why of noticeProblems(win, doc, chosen)) say(on, why);
       }
     }
     switchTheme(doc, first);
@@ -3494,7 +3519,7 @@
           if (printed) await probePrint(win, doc, found);
           Object.assign(result, found);
           if (page === 'start-here.html' || page.indexOf('__check/') === 0) {
-            await probeNotice(win, doc, result);
+            await probeNotice(win, doc, result, page === 'start-here.html');
           }
           if (printed) await probeSwitchPress(win, doc, result);
           if (printed) await probeSwitchRetired(win, doc, result);

@@ -1,7 +1,7 @@
 # ADR-453: M0.13a, the notice strip as built (2026-12-21)
 
 - **Status:** accepted; carries out [ADR-275][adr-275] §1 to §6 for [M0.13a][m0-13a]; settles what that record left open
-- **Summary:** The notice strip sits under the menu bar and scrolls away with it. A script written into each page but the print page, right after the menu bar, draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Four rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script.
+- **Summary:** The notice strip sits under the menu bar and scrolls away with it. A script written into each page but the print page, right after the menu bar, draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Five rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script.
 
 [adr-275]: 0275-the-2026-10-14-awareness-and-care.md
 [adr-282]: 0282-the-project-tests-each-ui-milestone-itself.md
@@ -27,8 +27,8 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    content, or one that also loads the file, and a print page that has it.
 2. **One table, checked, copied into the script.** The rows live in `theme/awareness.toml`, one an
    observance: its window, region, group, whether it is solemn, its banner (at most 90
-   characters) and footer line (at most 120), its link, the organizer's page it was read on and
-   the day. `cargo xtask awareness` checks the table (ADR-275 §5) and writes the rows into
+   characters) and footer line (at most 120), its link, the page it was read on and the
+   day. `cargo xtask awareness` checks the table (ADR-275 §5) and writes the rows into
    `theme/awareness.js` with each window already parsed, so the browser parses no dates of its
    own. A test fails a script whose rows aren't the table's, and a row whose link names a page of
    the site that doesn't exist.
@@ -43,10 +43,10 @@ fusionspace.co, a separate repository with no build step, gets the same table.
    read. From the day after it shows neither strip nor line, and the table's test fails on every
    change, until the rows are read again. A stale table saying nothing is better than one stating
    dates nobody has checked for a year.
-5. **Rows read only on a secondary page ship marked.** Four rows keep the calendar note's `S` mark:
-   the two transgender days, Fire Prevention Week and Wildfire Community Preparedness Day (nfpa.org
+5. **Rows read only on a secondary page ship marked.** Five rows keep the calendar note's `S` mark:
+   the two transgender days, the UK's Black History Month (its site is a publisher's), Fire Prevention Week and Wildfire Community Preparedness Day (nfpa.org
    was down for maintenance, so those two rest on archive copies, as the calendar note records).
-   Each still names its organizer's page. ADR-275 §8 asked that the transgender days' pages be read
+   ADR-275 §8 asked that the transgender days' pages be read
    before they ship: the Day of Visibility's was, and gives no date; the Day of Remembrance's own
    site is hijacked, so GLAAD's page stands for it.
 6. **fusionspace.co runs an exact copy.** Its repository has no build step, so `site/notice.js` is
@@ -56,8 +56,10 @@ fusionspace.co, a separate repository with no build step, gets the same table.
 7. **The page check draws each month.** On the landing page, at every width, the page check draws
    the strip on the day of each month whose banner is longest, in the light, dark and field
    themes, and fails one that isn't a labeled region, has text cut, runs past the window, or lies
-   over the header or the text. Its canaries prove each failure, and a strip drawn as the system's
-   passes.
+   over the header or the text. It also fails a page whose script doesn't run, picks no banner in
+   a month, or picks another row than the one worked out by hand on four days of 2027. Its canaries
+   prove it fails a strip cut, unlabeled or over the header or the text, a script that doesn't run
+   and one that picks nothing; a strip drawn as the system's passes.
 
 **Consequences.** The table needs a reading once a year: the test and the blank strip make a missed
 one visible. A change to the table is a change to `theme/awareness.toml`, then `cargo xtask

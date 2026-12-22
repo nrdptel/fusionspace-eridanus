@@ -2,7 +2,7 @@
 
 mdBook reads this folder, `theme/` beside `book.toml`, for the site's look (ADR-164,
 `docs/decisions/0164-the-fusionspace-product-system.md`). `cargo xtask site` checks every file
-listed here.
+listed here but `awareness.toml`, which `cargo xtask awareness` checks.
 
 | File | What it is | Terms |
 |---|---|---|
