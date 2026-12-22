@@ -30,14 +30,16 @@
 // to see the theme follow, and loads the page with Coal saved to see it forgotten and with Field
 // saved to see it kept.
 //
-// The print page (#443): `cargo xtask site` puts its chapters, every chapter of the guide, in a
-// template behind a cover, as a phone drawing them all on one screen page was slow to load and
-// to answer a tap, and takes out mdBook's call to print as the page loads. The cover's button
-// prints. When the browser is about to print, from the button or its own Print command, a copy
-// of the chapters is placed here after the cover, which hides on paper, and their code
-// highlighted as mdBook's script highlights a page's as it loads: each `code` but a heading's,
-// then marked `hljs` for its colors. The copy goes when printing ends. The page check places
-// them so before it reads the page on paper.
+// The print page (#443): `cargo xtask site` puts a cover in place of its chapters, every chapter
+// of the guide, as a phone drawing them all on one screen page was slow to load and to answer a
+// tap, and takes out mdBook's call to print as the page loads. The chapters are in a script of
+// their own, `print-book.js`, which this one loads once the page has loaded, so the cover needn't
+// share its download with them (#2182). The cover's button prints, waiting for them if it must.
+// When the browser is about to print, from the button or its own Print command, the chapters are
+// placed here after the cover, which then hides on paper, and their code highlighted as mdBook's
+// script highlights a page's as it loads: each `code` but a heading's, then marked `hljs` for its
+// colors. They go when printing ends. Before they have loaded, the cover prints, and says to
+// print again. The page check places them so before it reads the page on paper.
 //
 // A jump to a heading: each part off screen skips its layout until it nears the window, and one
 // never drawn stands in at 1,200 px (`hpr.css`), far short of a part on a phone, which at
@@ -230,27 +232,69 @@ document.addEventListener('click', function (event) {
 })();
 
 (function () {
-    const book = document.getElementById('hpr-book');
-    if (!book || !book.content) return;
+    const cover = document.getElementById('hpr-print-cover');
+    if (!cover) return;
     const button = document.getElementById('hpr-print');
-    if (button) button.addEventListener('click', function () { window.print(); });
+    const name = button ? button.textContent : '';
+    let loading = false;
+    let asked = false;
+    const load = function () {
+        if (loading || window.hprBook) return;
+        loading = true;
+        const script = document.createElement('script');
+        script.src = 'print-book.js';
+        const done = function (words) {
+            loading = false;
+            const print = asked;
+            asked = false;
+            if (button) button.textContent = print && !window.hprBook ? words : name;
+            return print;
+        };
+        script.addEventListener('load', function () {
+            if (done(name) && window.hprBook) window.print();
+        });
+        script.addEventListener('error', function () {
+            script.remove();
+            done('Chapters didn’t load. Try again');
+        });
+        document.body.appendChild(script);
+    };
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load);
+    if (button) button.addEventListener('click', function () {
+        if (window.hprBook) {
+            window.print();
+        } else {
+            asked = true;
+            button.textContent = 'Loading the chapters';
+            load();
+        }
+    });
     let placed = [];
     window.addEventListener('beforeprint', function () {
         if (placed.length) return;
-        const copy = book.content.cloneNode(true);
-        const code = Array.from(copy.querySelectorAll('code')).filter(function (block) {
+        if (!window.hprBook) {
+            // Still loading, or a load that failed, which this tries again.
+            load();
+            return;
+        }
+        const book = document.createElement('template');
+        book.innerHTML = window.hprBook;
+        const code = Array.from(book.content.querySelectorAll('code')).filter(function (block) {
             return !block.parentElement.classList.contains('header');
         });
         code.forEach(function (block) {
             if (window.hljs) window.hljs.highlightBlock(block);
             block.classList.add('hljs');
         });
-        placed = Array.from(copy.childNodes);
-        book.parentNode.insertBefore(copy, book);
+        placed = Array.from(book.content.childNodes);
+        cover.parentNode.insertBefore(book.content, cover.nextSibling);
+        document.documentElement.classList.add('hpr-printing');
     });
     window.addEventListener('afterprint', function () {
         placed.forEach(function (node) { node.remove(); });
         placed = [];
+        document.documentElement.classList.remove('hpr-printing');
     });
 })();
 

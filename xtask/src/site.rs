@@ -336,6 +336,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !built.problems.is_empty() {
         return Err(failure("the built site", &built.problems));
     }
+    // After every check that reads the chapters in the print page; the browser's checks read the
+    // site as it is published.
+    print::split(&output)?;
     println!(
         "built theme: every page links the theme and its fonts and names the link preview's \
          card, which the site serves, and nothing a page or stylesheet loads comes from another \
@@ -359,9 +362,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         bundle::parts().count()
     );
     println!(
-        "built print page: {} shows a cover on screen, its {chapters} chapters in a template \
-         the site's script places in the page when it is printed",
-        print::PAGE
+        "built print page: {} shows a cover on screen, its {chapters} chapters in {}, \
+         which the site's script loads after the page and places in it when it is printed",
+        print::PAGE,
+        print::BOOK_FILE
     );
     println!(
         "built units: {} figures joined to their units and {} spaces between a figure's groups \
