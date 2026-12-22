@@ -75,11 +75,11 @@ also carries the motor catalog's date and how far to trust it, which come furthe
 is named this way:
 
 - In JSON and GeoJSON, it's a `tool` object at the top,
-  `{"name": "FusionSpace HPR", "version": "0.2.0", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
+  `{"name": "FusionSpace HPR", "version": "0.2.1", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
   The text is ASCII, so the designation's middle dot `·` is written as its escape `\u00b7`. Every
   JSON reader reads that back as the dot. In GeoJSON the object is a *foreign member*, a key the
   standard doesn't define. RFC 7946 (section 6.1) allows it, and map programs pass over it.
-- In KML, it's a comment on the second line, `<!-- FusionSpace HPR 0.2.0 · FS-ACHERNAR · SW · TOOL 001 -->`.
+- In KML, it's a comment on the second line, `<!-- FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001 -->`.
 - In Parquet, it's the first three entries of the file's key-value metadata: `tool`
   (`FusionSpace HPR`), `tool_version` and `designation`. pyarrow shows them with
   `pyarrow.parquet.read_metadata(path).metadata`.

@@ -21,7 +21,7 @@ use serde::Serialize;
 pub struct Tool {
     /// The program: `FusionSpace HPR`.
     pub name: &'static str,
-    /// Its version, such as `0.2.0`.
+    /// Its version, such as `0.2.1`.
     pub version: &'static str,
     /// Its designation in the FusionSpace product system: `FS-ACHERNAR · SW · TOOL 001`.
     pub designation: &'static str,

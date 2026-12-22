@@ -17,7 +17,7 @@ there. [#1808][i1808] had pages say that speed is lower. But the
 certification page set the printed speed beside a minimum of 25 m/s (82 ft/s), and named no rule for
 the instant. The rules do:
 
-- **IREC**, the Spaceport America Cup's guide, bases its minimum on an "effective" rail length, which
+- **IREC** bases its minimum on an "effective" rail length, which
   ends at "the instant when only one rail button is connected to the rail" (*Design, Test, &
   Evaluation Guide* 2026 v1.1, §5.3.1 and §5.3.2, p. 12; the same words in 2027 REV P1, p. 19).
 - **EuRoC** takes the instant the rocket is first free to turn, in general as the last guide ahead of
@@ -42,7 +42,7 @@ a rocket can look over a minimum it is under.
    moves.
 4. **The pages say which rule counts which instant.** [Flight metrics][metrics] gives both rules,
    and [the certification page][certification] tells a flyer with two or more guides to hold the
-   design to the new line. It also says the Cup holds a cluster to its minimum on any single motor
+   design to the new line. It also says IREC holds a cluster to its minimum on any single motor
    (2027 REV P1, §5.3.5), where both speeds, flown on all of them, read high.
 
 **Rejected.**

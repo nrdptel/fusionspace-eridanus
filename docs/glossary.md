@@ -1115,7 +1115,7 @@ velocity is its speed then. HPR Sim holds the rocket to the rail until the aft e
 button or launch lug passes the top of the rail, and prints its speed then. RocketPy stops guiding it at the forward button. A rocket
 with two or more guides at different stations leaves turning slightly, since it pivots on its last guide once the other has left
 ([tip-off](#tip-off)). The rocket is slower where tip-off begins, so `hpr sim` prints that speed
-too, as `with one guide left`: the instant the Spaceport America Cup's minimum speed counts. On
+too, as `with one guide left`: the instant that the International Rocket Engineering Competition's minimum speed counts. On
 [Getting started](getting-started.md)'s rocket and rail it prints 16.2 m/s (53 ft/s) as the last
 button leaves, and 12.5 m/s (41 ft/s) as the forward one does
 ([Flight metrics](physics/metrics.md#heights)). With one guide, or with tip-off turned off, it

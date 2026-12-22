@@ -23,7 +23,7 @@ page = "docs/stability-for-certification.md"
 figure = "10%"
 near = "the lower of the two"
 is = "worked"
-why = "Worked out from the example in the Cup's own guide: its two buttons leave the rail after 13 ft and 16 ft (one_guide_is_left_at_irecs_effective_rail_length pins both), and at a steady acceleration the speeds go as the square roots, so the first is 1 - sqrt(13/16) = 9.9% lower. No flight was flown for it."
+why = "Worked out from the example in IREC's own guide: its two buttons leave the rail after 13 ft and 16 ft (one_guide_is_left_at_irecs_effective_rail_length pins both), and at a steady acceleration the speeds go as the square roots, so the first is 1 - sqrt(13/16) = 9.9% lower. No flight was flown for it."
 
 [[figure]]
 page = "docs/physics/flutter.md"

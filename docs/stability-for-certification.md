@@ -23,7 +23,7 @@ branch's `hpr` prints. The outputs below show the warnings that the flight margi
 from Mach 0.6 and past Mach 0.8, issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). Release 0.1.0's `hpr sim`
-prints neither, so install 0.2.0 if you have it
+prints neither, so install 0.2.1 if you have it
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 > **How far to trust it.** A computed margin, within 0.02 calibers of OpenRocket's on 41 of 53
@@ -304,7 +304,7 @@ the sources' guidance, not the simulator's judgment.**
   for 2027 asks for "a minimum static stability margin of 2.0 while sitting on the pad". That is
   the first margin `hpr sim` prints, on the pad. On the guide rocket above it is 0.07 calibers
   below the margin off the rail, 0.06 between the printed figures.
-- The Spaceport America Cup's [design guide](https://www.esrarocket.org/s/2027-IREC-DTEG-REV-P1.pdf)
+- The International Rocket Engineering Competition's (IREC's) [design guide](https://www.esrarocket.org/s/2027-IREC-DTEG-REV-P1.pdf)
   (2027 REV P1, effective October 15, 2026) states its limits as a share of the rocket's length
   instead. Its section 10.2.1 (page 43) asks for a margin of at least 7.5% on a subsonic flight.
   The minimum rises to 10% if the flight is supersonic at any point. Both hold from launch through
@@ -335,30 +335,30 @@ stable flight".
 
 Competitions set numbers:
 
-- The Spaceport America Cup's guide (2027 REV P1) asks for at least 25 m/s (82 ft/s) in its
-  section 5.3.1.
+- IREC's guide (2027 REV P1) asks for at least 25 m/s (82 ft/s) in its section 5.3.1.
 - EuRoC asks for more than 30 m/s (98.4 ft/s), in requirement EuRoC-LV-RQT-1100 of its
   [*System Requirements Document*](https://euroc.pt/wp-content/uploads/2026/05/PTS_EDU_EuRoC_ST_001928_SRD_v1.1.pdf)
   v1.1 (page 62).
 - NASA's 2027 Student Launch handbook asks for 15.8 m/s (52 ft/s): requirement 2.14 for colleges
   and universities, 2.16 for middle and high schools.
 
-**Hold a design with two or more guides to `with one guide left`, not to `rail exit speed`, for the
-Cup.** Its section 5.3.2 counts the rail only to "the instant when only one rail button is
+**Hold a design with two or more guides to `with one guide left`, not to `rail exit speed`, for
+IREC.** Its guide's section 5.3.2 counts the rail only to "the instant when only one rail button is
 connected to the rail". `hpr sim` prints the speed there under the rail exit speed, and it is the
 lower of the two: by about 10%, at a steady acceleration, on two buttons 0.9 m (3 ft) apart, the aft
-one 0.3 m (1 ft) from the bottom, and a 5.2 m (17 ft) rail. Release 0.2.0 doesn't print this line. If your
-file draws no buttons, add them where the rocket has them, or the line is missing.
+one 0.3 m (1 ft) from the bottom, and a 5.2 m (17 ft) rail. Releases before 0.2.1 print only the higher
+speed, `rail exit speed`. If your file draws no buttons, add them where the rocket has them, or the line
+is missing.
 
 EuRoC's RQT-1100 counts that instant too, for a rocket with two guides. With three, two of them
 behind its center of gravity, it counts an earlier one, and this speed reads high.
 
-**For a cluster, both printed speeds read high beside the Cup's minimum.** Its section 5.3.5 holds a
+**For a cluster, both printed speeds read high beside IREC's minimum.** Its section 5.3.5 holds a
 cluster to the minimum on any single motor lit on the ground. `hpr sim` flies all the motors lit at
 launch together.
 
 NASA's handbook asks for its speed "at rail exit" and says no more about the instant. For a launch
-tower, the Cup counts the travel until the center of pressure has cleared it (section 5.3.4). HPR
+tower, IREC counts the travel until the center of pressure has cleared it (section 5.3.4). HPR
 Sim takes a design with no guides to its aft end, so there its speed reads high.
 
 The wind is why the speed matters. Just off the rail, a crosswind meets the rocket at an angle whose

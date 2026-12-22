@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="2020" viewBox="0 0 960 2020" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">Loft Demo 54mm — dual deploy: altitude, speed and acceleration against time</title>
 <desc id="desc">Apogee 324.0 m (1,063 ft) above the launch site at 9.12 s; top speed 65.9 m/s (216 ft/s) at 2.73 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 239.1 to 441.9 m (784 to 1,450 ft), is their 90% range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 285.4 to 370.3 m (936 to 1,215 ft), is their 50% range, which held it on 18 of 60.</desc>
-<metadata>FusionSpace HPR 0.2.0 · FS-ACHERNAR · SW · TOOL 001</metadata>
+<metadata>FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001</metadata>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="3" y1="0" x2="3" y2="6" stroke="#98A1B8" stroke-width="1"/></pattern></defs>
 <rect width="960" height="2020" fill="#F3F4F7"/>
 <text x="76" y="32" font-size="20" font-weight="600" fill="#0B0F1C">Loft Demo 54mm — dual deploy</text>
@@ -156,7 +156,7 @@
 <line x1="172.0" y1="1908.0" x2="172.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="180.0" y="1924.0" fill="#566079">TITLE</text><text x="180.0" y="1940.0" fill="#0B0F1C">Loft Demo 54mm — dual deploy</text>
 <line x1="392.0" y1="1908.0" x2="392.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="400.0" y="1924.0" fill="#566079">TYPE</text><text x="400.0" y="1940.0" fill="#0B0F1C">Simulated flight</text>
 <line x1="524.0" y1="1908.0" x2="524.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="532.0" y="1924.0" fill="#566079">DESIGNATION</text><text x="532.0" y="1940.0" fill="#0B0F1C">FS-ACHERNAR · SW · TOOL 001</text>
-<line x1="736.0" y1="1908.0" x2="736.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="744.0" y="1924.0" fill="#566079">PROGRAM</text><text x="744.0" y="1940.0" fill="#0B0F1C">FusionSpace HPR 0.2.0</text>
+<line x1="736.0" y1="1908.0" x2="736.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="744.0" y="1924.0" fill="#566079">PROGRAM</text><text x="744.0" y="1940.0" fill="#0B0F1C">FusionSpace HPR 0.2.1</text>
 <line x1="76" y1="1952.0" x2="936" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="84.0" y="1968.0" fill="#566079">UNITS</text><text x="84.0" y="1984.0" fill="#0B0F1C">m, m/s, m/s², s [ft, ft/s, g]</text>
 <line x1="304.0" y1="1952.0" x2="304.0" y2="1996.0" stroke="#566079" stroke-width="1"/><text x="312.0" y="1968.0" fill="#566079">DATA</text><text x="312.0" y="1984.0" fill="#0B0F1C">sim-plot.plot.csv</text>
 <line x1="444.0" y1="1952.0" x2="444.0" y2="1996.0" stroke="#566079" stroke-width="1"/><text x="452.0" y="1968.0" fill="#566079">MOTOR CATALOG</text><text x="452.0" y="1984.0" fill="#0B0F1C">as of 2026-10-28</text>
