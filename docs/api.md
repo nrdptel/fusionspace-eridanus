@@ -229,7 +229,8 @@ it. It builds on each of the six systems the release has files for, Linux on x86
 64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Its
 features `net`, `parquet` and `parallel` add the online data sources, Parquet export and Monte
 Carlo on worker threads ([Install a release](getting-started.md#install-a-release)). Until version
-1.0, a new minor version, such as 0.3, may change the API.
+1.0, a new minor version, such as 0.3, may change the API. Release 0.2.1 adds a public field to
+`FlightSummary`, `tip_off_speed_m_s`, so code that builds one field by field has to set it.
 
 This site describes the `main` branch, which may hold changes made since release 0.2.1
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).

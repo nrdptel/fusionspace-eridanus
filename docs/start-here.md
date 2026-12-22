@@ -55,7 +55,8 @@ For now it covers only commercial off-the-shelf solid rocket motors
 until the first app.
 
 Release 0.2.1 is the latest: release 0.2.0, which came out on December 21, 2026, with
-[one fix](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md). Install a
+[one fix](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md): `hpr sim` also prints
+the slower speed [with one rail guide left](stability-for-certification.md#rail-exit-speed). Install a
 release's files as [Install a release](getting-started.md#install-a-release) says, or build it from
 source. [How a release is built](releasing.md) says what a release holds and how each of its files
 is checked. [The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)

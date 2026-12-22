@@ -4015,7 +4015,7 @@ attribute names the program that wrote it, its version and its designation in th
 product system. Every file HPR Sim writes does this:
 `creator="FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001"` (`hpr-sim` before release 0.1's
 rename; a file with that `creator` still reads).
-The measurements above were remade on December 20, 2026 with files written in this form: OpenRocket
+The measurements above were remade with files written in this form: OpenRocket
 opens and flies them within the same bar.
 
 **How it is written.** Each part of the design is written as the tags HPR Sim reads it from. What

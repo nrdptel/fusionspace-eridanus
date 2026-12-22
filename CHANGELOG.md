@@ -9,8 +9,9 @@ patch release (0.1.1) carries only a fix for a critical issue
 ## 0.2.1 (2026-12-22)
 
 **Release 0.2.0 with one fix, to a number a flyer may hold to a safety minimum.** `hpr sim` printed
-one speed off the rail, as the last rail guide leaves. IREC's minimum speed counts an earlier, slower
-instant, with one guide left on the rail, and so does EuRoC's for a rocket with two guides. So a
+one speed off the rail, as the last rail guide leaves. The International Rocket Engineering
+Competition's (IREC's) minimum speed counts an earlier, slower instant, with one guide left on the
+rail. So does the European Rocketry Challenge's (EuRoC's), for a rocket with two guides. So a
 rocket could look over a minimum it was under. If you hold a design to one, install 0.2.1 and read the
 new line. Every number it prints is still an estimate from a model or a reading of a log, never a
 go/no-go verdict: a motor's printed data and your range safety officer decide.
@@ -40,8 +41,10 @@ to a calculation by hand and to RocketPy's flight of the same rocket.
 
 ### Known gaps
 
-Those of 0.2.0, below, and four on the speed off the rail:
+Those of 0.2.0, below, and five on the speed off the rail:
 
+- A design file that draws fewer than two guides gets no new line. Add the guides where the rocket has
+  them.
 - The rail has no friction, so both speeds off it read high by what a real rail rubs off.
 - With three guides, two of them behind the center of gravity, EuRoC counts an instant earlier than
   the one with one guide left, so the new line reads high for its rule.
@@ -49,7 +52,7 @@ Those of 0.2.0, below, and four on the speed off the rail:
   motors lit at launch together, so for a cluster both speeds read high beside that minimum.
 - The table `hpr mc --export` writes has only the last guide's speed.
 
-Two more turned up after 0.2.0 was built. Both are in it too:
+Two more are in 0.2.0 too. The first was found after it was built, and the second is in its list below:
 
 - **`hpr compare` can show a smaller height error over the climb than there was, with no warning,**
   when the logger slowed down after apogee
@@ -57,8 +60,8 @@ Two more turned up after 0.2.0 was built. Both are in it too:
   then looks closer to the log than it is. The issue sizes it on one invented log.
 - **The warning about a center of gravity off the axis gives too small a drift**
   ([#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134)). Its 14 to 76 m (46 to
-  249 ft) is for a typical build. With every tolerance at its limit it is 56 to 262 m (184 to
-  860 ft) at apogee, on two example rockets in calm air.
+  249 ft) is for a typical build. A research note works out 56 to 262 m (184 to 860 ft) at apogee
+  with every tolerance it assumes at its limit, on two invented rockets in calm air. That is no bound.
 
 ## 0.2.0 (2026-12-21)
 
