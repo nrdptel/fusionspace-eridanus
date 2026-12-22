@@ -2,7 +2,7 @@
 
 **Bottom line:** hpr stays one repository. Its parts that need another toolchain (firmware, the
 desktop and mobile shells, the web app) each become their own Cargo workspace or build directory
-inside it. Only one kind of part must have a repository of its own: a service that runs on a server.
+inside it. One kind of part always has a repository of its own: a service that runs on a server.
 A part under another license gets one unless it can stand apart in its own workspace, as [the app
 does][adr-456]. No git submodules. This note backs [ADR-191, the 2026-10-06 ideas][adr-191], which
 amends the "one workspace" line of [ADR-162, the suite and its releases][adr-162]. Researched

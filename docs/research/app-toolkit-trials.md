@@ -9,8 +9,8 @@ here.
 
 > **How far to trust it.** One Mac took every figure. No real phone, Windows or Linux machine ran either trial, and
 > the phone-class profile slows only the page's main thread: workers, the browser's graphics process and the graphics
-> chip run at a Mac's full speed. The sizes repeat exactly. The frame rates move by up to a factor of two between
-> rounds, so only a gap that shows in every round counts here.
+> chip run at a Mac's full speed. The frame rates move by up to a factor of two between rounds, so only a gap that
+> shows in every round counts here.
 
 **In short.**
 
@@ -20,7 +20,8 @@ here.
   without WebGPU, and 1.51 MB if it isn't.
 - **Effort chooses.** The Rust page took nearly twice the code, because its 3D renderer had to be written by hand.
 - **The desktop window works, on the one Mac tried.** The web page in a Tauri 2 window is an 11.1 MB program in a 4.9
-  MB download, held 60 frames a second, and would have its first flight ready about half a second after launch.
+  MB download, held 60 frames a second, and would have its first flight ready about half a second after launch, or 3.5
+  s the first time.
 
 ## What was built
 
@@ -105,9 +106,8 @@ These rates say the scene is light for either toolkit. They don't say what a pho
 | All Rust, WebGPU only | 505, 514, 541 |
 
 These runs drew one extra flight in place of 200. The web page's time includes its first drawing; the Rust page's
-stops just before it, which took 16 to 17 ms more on WebGPU and 45 to 46 on WebGL2 in two later runs. The lead on
-WebGPU stays about 0.1 s. The files came from the same machine, which leaves out the download. One flight takes 123 to
-136 ms of it.
+stops just before it, so Rust's lead on WebGPU, about 0.1 s by the middle runs, is a little smaller than the table
+shows. The files came from the same machine, which leaves out the download. One flight takes 123 to 134 ms of it.
 
 **The spread is the slow part.** All 200 flights take 2.1 to 2.2 s in WASM at full speed, and 8.1 to 8.9 s slowed four
 times, on the page's main thread, in both trials. So the web app must show the first flight and draw the spread as it
@@ -164,8 +164,10 @@ Nothing in the repository checks npm licenses yet.
 
 The Tauri shell's five are `cssparser`, `cssparser-macros`, `dtoa-short`, `option-ext` and `selectors`, all under that
 license too. It covers changes to those files only, not the program that uses them, but `deny.toml` doesn't list it.
-Four of them come with an HTML reader: Tauri's build step uses it on every system, and `wry`, the crate that shows the
-web view, uses it on Android. `option-ext` finds the user's folders, for Tauri everywhere and for `wry` on Apple's
+Of the shell's packages, 235 have names that this repository's root lock file doesn't hold; that file lists 304.
+
+Four of the five come with an HTML reader: Tauri's build step uses it on every system, and `wry`, the crate that shows
+the web view, uses it on Android. `option-ext` finds the user's folders, for Tauri everywhere and for `wry` on Apple's
 systems and Linux.
 
 ## What this can't show
@@ -173,7 +175,8 @@ systems and Linux.
 - **A real phone.** The profile has a Mac's graphics chip and memory. [M9.2a][m9-2] keeps the frame budget on this
   profile, and [M9.4][m9-4] asks for a real phone of each platform.
 - **Linux and Windows.** Linux's web view is the known risk: [Tauri's page on it][tauri-linux] tells of blank windows
-  and slow WebGL that reports no error. M9.1 starts with the window's self-test on both systems for that reason.
+  and slow WebGL that reports no error. M9.1 starts with the window's self-test on both systems for that reason, and
+  CI looks at the window from outside, since a blank one could still report a good frame rate.
 - **Memory and battery.** Neither was measured.
 - **A whole app.** One screen says little about a design editor's forms, or about 50 screens' upkeep.
 - **Other Rust toolkits.** egui, Bevy, Slint, iced and Dioxus were judged from their documents, not built (ADR-456).

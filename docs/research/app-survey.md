@@ -12,14 +12,15 @@ reasoning.
 
 - **A 3D replay of a real flight beside its simulation exists already**, in two tools: RockSim-Pro, at $30 a month
   [RP2], and ZenRockets, a web service whose free plan compares two flights [Z2]. No page read here shows one
-  that works offline, lines up the two clocks by itself, or takes a high-power flight free: ZenRockets' free simulations
-  stop at one stage and 3 kg.
+  that works offline, lines up the two clocks by itself, or takes every high-power flight free: ZenRockets' free
+  simulations stop at one stage and 3 kg.
 - **Landing spreads and apogee ranges are no longer rare.** OpenRocket's 26.11 beta has both [OR2][OR9]. Astraea and
   bowshock also publish how often their ranges held real flights [A7][B6].
 - **Reading and writing `.ork`, the web and offline use are crowded.** None wins anything by existing.
 - **The app's three axes:** the replay against the log, free, offline and honest about which part was measured; the log
   explained by its simulation in the same window; and an error beside every number.
-- **Where it won't win yet:** the design editor, phones, terrain and cameras, and being out at all.
+- **Where it won't win yet:** the design editor, phones, terrain and cameras, apogee accuracy (OpenRocket 24.12 is
+  still ahead), and being out at all.
 
 ## How it was taken
 
@@ -102,7 +103,7 @@ left out: its pages show none of these but a 3D view [SC1].
 
 Part: ZenRockets' free plan limits the rocket and the flights compared. Astraea opens a summary on a phone and asks
 for a larger screen to edit [A5]. MMRocket works offline but for an icon added to an iPad's home screen [M2].
-Trajectory's pages don't say which parts need a network [J1].
+Trajectory's maps and weather need a network [J1].
 
 | Tool | Landing spread | Apogee range | Its range checked on real flights | Reads `.ork` | Writes `.ork` |
 |---|---|---|---|---|---|
@@ -138,8 +139,8 @@ Aims, each with the number that will show it. [ADR-456][adr-456] sets them.
    intervals. No tool in [the analyzer's survey](analyzer-survey.md) fits wind or mass. Measured by: that survey's
    rows, and steps from a log to an explanation.
 3. **An error beside every number.** Each predicted number shows its range and how many real flights such a range held.
-   Two rivals publish coverage, so this is an axis to win on results, not on being alone. Today the 50% range is far too
-   narrow, and the app says so. Measured by: coverage against its stated level.
+   Two rivals publish coverage, so this is an axis to win on results, not on being alone. Today the 50% range holds far
+   too few. Measured by: coverage against its stated level.
 
 **Required, not winning:** `.ork` files that come back with nothing lost (ADR-209 §12), the Mac, and no network. Ten
 of the tools here read `.ork`, OpenRocket included, and eight write it. OpenRocket's 26.11 beta writes a newer schema,

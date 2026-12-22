@@ -1,7 +1,7 @@
 # ADR-456: M9.0: the app is a web interface on the engine, in a Tauri 2 shell (2026-12-21)
 
 - **Status:** accepted; meets [M9.0][m9-0]; keeps [ADR-164][adr-164] §5's default, Tauri 2; answers [ADR-191][adr-191] on the watch link and amends its §2 on where another license lives (trigger T4 of [the repo layout note][layout]); answers [ADR-209][adr-209] §11 and replaces its §12's list of axes; answers [ADR-315][adr-315] §3 on the app's license; uses [ADR-001][adr-001]'s clause for the Mozilla license; writes the *done when*s of M9.1 to M9.4; adds no model and changes no tolerance or reference
-- **Summary:** The same 3D flight replay was built twice as a trial: as a web page on the engine compiled to WebAssembly, and as an all-Rust page. Frame rate didn't separate them, but the web page's first download was 1.49 MB against 2.30 MB, and it took about half the code. The app is therefore a web interface, in a Tauri 2 window on the desktop and later on phones, with the engine as native code, and an installable web page after that. The app's own code, in `apps/`, is under `FSL-1.1-ALv2`; the engine stays `MIT OR Apache-2.0`. It aims to win on a free, offline replay of a log against its simulation, on that log explained, and on an error beside every number.
+- **Summary:** The same 3D flight replay was built twice as a trial: as a web page on the engine compiled to WebAssembly, and as an all-Rust page. On the one Mac that ran both, frame rate didn't separate them, but the web page's first download was 1.49 MB against 2.30 MB with WebGL2 in both, and it took about half the code. The app is therefore a web interface, in a Tauri 2 window on the desktop, then as an installable web page, and later in Tauri 2 on phones. The app's own code, in `apps/`, is under `FSL-1.1-ALv2`; the engine stays `MIT OR Apache-2.0`. It aims to win on a free, offline replay of a log against its simulation, on that log explained, and on an error beside every number.
 
 [adr-001]: 0001-license-and-workspace-layout.md
 [adr-164]: 0164-the-fusionspace-product-system.md
@@ -36,8 +36,8 @@ axes, its license, the watch link's owner, and the *done when*s of M9.1 to M9.4.
 Three findings shaped it:
 
 - **The rivals moved.** [The survey][survey] found that a 3D replay of a log beside its simulation
-  exists in two tools, one at $30 a month and one a web service whose free flights stop at one stage
-  and 3 kg. Landing spreads, apogee ranges, the web and the Mac no longer set an app apart.
+  exists in two tools, one at $30 a month and one a web service whose free simulations stop at one
+  stage and 3 kg. Landing spreads, apogee ranges, the web and the Mac no longer set an app apart.
 - **The maintainer's two earlier apps are web apps.** Loft and Debrief are React and TypeScript,
   MIT-licensed and his own, with 19,611 and 16,585 lines of interface components and Playwright
   tests in both.
@@ -68,7 +68,8 @@ Read plainly:
 - **Frame rate doesn't choose.** Both are far under the 16.7 ms a frame has. Against Rust on WebGPU
   the order changes from round to round; Rust on WebGL2 was slower in all four, but one later run
   reversed it. With four times the pixels, Rust on WebGPU led both rounds by up to 1.4 ms a frame,
-  which goes against this choice. It also starts about 0.1 s sooner.
+  which goes against this choice. It also starts about 0.1 s sooner, less its first drawing, which
+  the trial's clock left out.
 - **Size leans to the web page,** by a third, as long as the app has to run without WebGPU. It does:
   Linux's web view has none, and an iPhone's only from iOS 26.
 - **Effort chooses.** The Rust page took nearly twice the code, for a renderer three.js already is,
@@ -84,10 +85,10 @@ Read plainly:
 2. **three.js on WebGL2 for 3D, with a flat view behind it.** The app asks for macOS 12, iOS 15 or
    later, whose web views have WebGL2, as do those of Windows, Linux and Android; WebGPU is missing
    from Linux's and from older macOS and iOS, so nothing needs it. Tauri's documents warn that on
-   some Linux machines the 3D view opens blank or runs slowly with no error. So the replay also has
-   a side view and a map drawn as SVG. The app switches to them when WebGL2 is missing or the first
-   second's median frame takes over 50 ms, says so, and lets the user switch back. A program can't
-   tell that its own view came up blank, so the switch is always in sight.
+   some Linux machines the window opens blank, or WebGL runs slowly with no error. So the replay
+   also has a side view and a map drawn as SVG. The app switches to them when WebGL2 is missing or
+   the first second's median frame takes over 50 ms, says so, and lets the user switch back. The
+   switch is always in sight.
 3. **One engine behind one interface.** On the desktop and on phones the engine runs as native code
    in the shell, where it can use every core, and hands results over as raw bytes. On the web it is
    [M4.4's][m4-4] WASM package in a worker. The interface code sees one TypeScript type with two
@@ -149,8 +150,10 @@ Read plainly:
    only the test build holds; it runs the tasks below. It may stand in for the system's file
    dialogs, which a script can't reach, so the acceptance pass opens and saves through the real ones
    on each system. The file that ships has a hidden self-test instead, which opens a design, flies
-   it, draws it in 3D and prints what it saw; CI runs it on each system. The trial's window passed
-   one like it in six runs out of six, on a Mac.
+   it, draws it in 3D and prints what it saw; CI runs it on each system. What it prints can't show
+   that the window had anything in it, so CI also captures the window from outside, and fails when
+   the 3D area is one flat color; a build whose 3D view is blanked on purpose proves that the check
+   fails. On a Mac the trial's window opened, flew and held its frame rate in six launches.
 
 **What M9.1 to M9.4 must show.** The roadmap's entries carry these; each also needs its acceptance
 pass ([ADR-282][adr-282]), its guide (ADR-196) and its platform's checklist in the product system.
@@ -165,15 +168,17 @@ pass ([ADR-282][adr-282]), its guide (ADR-196) and its platform's checklist in t
   flight's apogee within 2 s of launch, or 10 s for the first launch after an install, and no
   download over 30 MB, or 100 MB for a Linux AppImage, which carries its own libraries. CI also
   checks the npm packages' licenses, as decision 4 says.
-- **[M9.2a][m9-2], the ghost.** It plays the five public flights whose log has a position track and
-  whose motor HPR Sim flies (Prometheus, Astra, Genesis, Juno III and Cavour), and one logged by a
-  barometer alone. A path that was modeled is drawn apart from one that was measured. Every
-  synthetic log whose liftoff the reader finds is lined up by itself, 90% of them within 0.1 s of
-  the offset put in; the user can line up the rest by hand, and the app says which was done. Two
-  logs of one flight, lined up by their liftoffs, reach 0.084 s today ([report][two-logs]). On the
-  phone-class profile above, whose script the milestone adds to the repository, 95% of frames take
-  under 33 ms. The self-test gains the replay. The flat view passes the same tasks with WebGL2
-  turned off.
+- **[M9.2a][m9-2], the ghost.** It plays the five public flights that HPR Sim flies today and whose
+  log has a position track ([the flights](../../validation/reports/real-flights.md): Prometheus,
+  Astra, Genesis, Juno III and Cavour). Hyperion-II and Itzamna have tracks too, but HPR Sim doesn't
+  fly them yet ([the wind report](../../validation/reports/descent-wind.md)). It also plays one
+  logged by a barometer alone. A path that was modeled is drawn apart from one that was measured.
+  Every synthetic log whose liftoff the reader finds is lined up by itself, 90% of them within 0.1 s
+  of the offset put in; the user can line up the rest by hand, and the app says which was done. On
+  two simulated loggers of one flight, 90% of the line-ups by liftoff are within 0.084 s today, and
+  the worst is 0.205 s off ([report][two-logs]). On the phone-class profile above, whose script the
+  milestone adds to the repository, 95% of frames take under 33 ms. The self-test gains the replay.
+  The flat view passes the same tasks with WebGL2 turned off.
 - **M9.2b, terrain, wind and more cameras.** Terrain comes from a cached, licensed elevation set and
   works offline once fetched; each camera and the wind view is reached in the pass; the frame budget
   still holds.
@@ -210,13 +215,13 @@ All twelve are done once by the keyboard alone, and once by the names a screen r
 
 - **All Rust in a browser page** (Leptos and wgpu), the second trial. Rejected on the figures above:
   a speed that needs no help, half as much again to download, and nearly twice the code. What it had
-  going for it, one language, a start 0.1 s sooner and more room at high pixel counts, doesn't pay
-  for owning a renderer. On the desktop it would still need the same web-view shell, or give up some
-  of the page's text and screen-reader support.
+  going for it, one language, a start about 0.1 s sooner and more room at high pixel counts, doesn't
+  pay for owning a renderer. On the desktop it would still need the same web-view shell, or give up
+  some of the page's text and screen-reader support.
 - **All Rust in its own window** (egui, Bevy, Slint, iced). Not built. From their documents: egui
   and Bevy leave screen readers off or experimental on some of the app's platforms, iced has none,
-  Slint's open license is the GPL, and each needs its own text scaling and contrast themes. The
-  product system keeps egui to internal tools for the same reason.
+  and Slint's open license is the GPL. Each would likely need its own text scaling and contrast
+  themes. The product system keeps egui to internal tools for the same reason.
 - **Dioxus.** Its desktop and phone apps are web views too, so it shares Tauri's limits without its
   plugins' reach.
 - **Electron.** One browser on every system would remove the Linux risk. It ships that browser with

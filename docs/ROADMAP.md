@@ -571,11 +571,12 @@ log corpus came from Debrief.
     read, 90% within 0.1 s, and the rest by hand; 95% of its frames take under 33 ms on ADR-456's
     phone-class profile; its tasks pass with WebGL2 off.
   - [ ] **M9.2b Terrain, wind visualization and chase, ground and onboard cameras,** after 1.0.
-    *Done when:* its tasks reach each, offline once the terrain is fetched, from openly licensed
-    data, inside M9.2a's frame time.
+    *Done when:* its tasks reach each, offline once the terrain is fetched, from licensed data,
+    inside M9.2a's frame time.
 - [ ] **M9.3 Web PWA.** Fully client-side, offline, installable; the same UI. *Done when:* M9.1's
   tasks pass in Chromium, Firefox and WebKit, offline after one visit; its numbers match the
-  desktop's; the first flight shows before the spread is done; a first visit is under 3 MB.
+  desktop's; the first flight shows before the spread is done; a first visit is under 3 MB
+  compressed.
 - [ ] **M9.4 Mobile.** Offline PWA first, then Tauri mobile iOS/Android; a touch-first "pad day"
   mode: the day's forecast, the best launch hour, drift on the field and a flight card (ADR-163).
   Its done-when includes its guide (ADR-196): a capture fails when an element's box leaves the
@@ -584,8 +585,8 @@ log corpus came from Debrief.
   hold, and pad day's tasks pass in each platform's simulator, offline once the forecast is in. No
   store release before a real phone of each has played the replay.
 
-(M9.1 to M9.4 also meet their platform's checklist, ADR-164, signing by M10.5; M9.1's shell is built
-once, ADR-452.)
+(M9.1 to M9.4 also meet ADR-456's list for each in full, and their platform's checklist, ADR-164,
+signing by M10.5; M9.1's shell is built once, ADR-452.)
 - [ ] **M9.5 Accounts and cloud saves** (VISION V20).
   - Optional accounts that save designs and flights and sync them across devices. Everything still
     works signed out and offline; accounts only add sync and sharing.
@@ -657,13 +658,13 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   M6.4, M6.2e and M6.8 moved after 1.0 (M10.7 and later). *Done when:* M10.3 is met.
 - [ ] **M10.5 The app's beta download** (release 0.5, folded into 1.0 by ADR-452). *Done when:* the
   checklist holds for the app after M4.4, M9.0, M5.6a, M8.2, M9.1 and M9.2a; it opens a design or a
-  log, flies, plots and replays it in 3D with the ghost, on the desktop; its files wait as a draft
-  pre-release marked an unofficial beta, about two months before 1.0's estimate (publishing stays
-  Neer's); its acceptance pass and recording are in its PR (ADR-282); and at least twelve emulated
-  flyers (six personas, each played by two reviewers, going on while either of the last two meets a
-  new problem) have done its tasks with eight to ten defects planted; a report gives each task's
-  successes, the median and range of its times, the problems by how many met them, and the defects
-  caught with a 95% Clopper–Pearson interval (ADR-377 §4).
+  log, flies, plots and replays it in 3D with the ghost, on the desktop; its files, signed
+  (ADR-456), wait as a draft pre-release marked an unofficial beta, about two months before 1.0's
+  estimate (publishing stays Neer's); its acceptance pass and recording are in its PR (ADR-282); and
+  at least twelve emulated flyers (six personas, each played by two reviewers, going on while either
+  of the last two meets a new problem) have done its tasks with eight to ten defects planted; a
+  report gives each task's successes, the median and range of its times, the problems by how many
+  met them, and the defects caught with a 95% Clopper–Pearson interval (ADR-377 §4).
 - [ ] **M10.6 Release 1.0: the app.** *Done when:* the checklist holds after M10.5, M5.6a, M8.2,
   M9.1 and M9.2a; one batched pass has fixed, or closed with its reason, every open `P-low`
   wording issue (ADR-452); and its acceptance pass and recording are in its PR (ADR-282).

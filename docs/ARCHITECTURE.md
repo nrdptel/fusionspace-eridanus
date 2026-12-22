@@ -178,7 +178,7 @@ trial of each option; no app code exists yet.
   `hpr-wasm` in a worker.
 - **The interface computes nothing.** Every number on a screen comes from the engine; the interface
   converts its units and rounds it.
-- **`apps/` is its own workspace,** with its own lock file, `deny.toml` and license
+- **`apps/` holds its own workspaces,** each with its own lock file, `deny.toml` and license
   (`FSL-1.1-ALv2`). No crate of the root workspace depends on it.
 - **A phone's native shell owns the watch link,** through a Swift and a Kotlin plugin.
 

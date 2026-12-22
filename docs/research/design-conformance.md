@@ -126,7 +126,7 @@ text as at `dd7552f`, so its row carries over, a review at `dd7552f` restated at
 | `desktop.md` | Documents | none | later | M9.1, the desktop app |
 | `desktop.md` | Hardware: serial, USB and radios | none | later | M9.1, the desktop app |
 | `desktop.md` | Icons and packaging | none | later | M9.1, the desktop app |
-| `desktop.md` | Updates and signing | none | later | M9.1, the desktop app |
+| `desktop.md` | Updates and signing | none | later | M10.5, the app's beta download |
 | `desktop.md` | Accessibility | none | later | M9.1, the desktop app |
 | `desktop.md` | Checklist | none | later | M9.1, the desktop app |
 | `mobile.md` | What the platform owns | none | later | M9.4, the mobile app |
