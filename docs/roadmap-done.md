@@ -460,6 +460,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M9.8 fusionspace.co, rebuilt ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M9.8a The page and its checks ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M9.8b The maintainer's use ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
+- M9.0 UI architecture ADR plus a spike ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M10.1 Release 0.1: the simulator ([Phase 8](#phase-8-releases-adr-162))
 - M10.1a The flight and design fixes ([Phase 8](#phase-8-releases-adr-162))
 - M10.1b The data, network and Python fixes ([Phase 8](#phase-8-releases-adr-162))
@@ -2394,6 +2395,15 @@ One line per milestone or increment, in the order it was archived within its pha
     Neer's use hold.
   - [x] **M9.8b The maintainer's use** (ADR-249). *Done when:* Neer has used the page. Met
     2026-10-13: Neer used it on desktop and phone after the domain moved to the new repository's site.
+- [x] **M9.0 UI architecture ADR plus a spike.** Compare the leading option (web UI plus WASM core,
+  PWA, Tauri v2 for desktop and mobile) against all-Rust. Build a throwaway 3D trajectory spike in
+  each and measure bundle size, frame rate on a phone-class device profile, and development effort.
+  `desktop.md`'s default, Tauri 2, is replaced only for a measured reason (ADR-164 §5). The ADR
+  also names which part of the mobile app would own a watch link (ADR-191), and the app's winning
+  axes from its survey, with `.ork` round trips that lose nothing (ADR-209 §11–12). It also sets the
+  app's license, with its reasons; the leading option is `FSL-1.1-ALv2` (ADR-315).
+  - Loft lessons: P15 (read the UI notes in Loft's maintainer notes before the spike).
+  *Done when:* the ADR is merged with measurements.
 ## Phase 8: Releases (ADR-162)
 
 - [x] **M10.1 Release 0.1: the simulator.** The library crates, the CLI and the Python package,

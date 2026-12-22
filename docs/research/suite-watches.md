@@ -39,9 +39,9 @@ watch app was found.
 
 ## What today's work must keep possible
 
-- **The phone is the hub.** The UI architecture decision ([M9.0][m9-0]) names which part of the
-  mobile app owns the watch link. A PWA can't host a watch extension, so the link needs the native
-  shell.
+- **The phone is the hub.** The UI architecture decision ([M9.0][m9-0]) gives the watch link to the
+  phone app's native shell: a Swift plugin holds the iPhone's session, a Kotlin one Android's
+  listener ([ADR-456][adr-456], decision 6). A PWA can't host a watch extension.
 - **A compact event and position message** in the planned telemetry crate
   ([M13.1, ground station][m13-1]): fixed layout, versioned, a few dozen bytes, simple enough to
   decode by hand on Connect IQ, and mapping to the canonical flight record
@@ -52,6 +52,7 @@ watch app was found.
 - **The flight card as a small summary file,** so the watch never reads a design.
 
 [adr-191]: ../decisions/0191-the-2026-10-06-ideas-web-tools-watches-repo-layout-hardware.md
+[adr-456]: ../decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md
 [m7-1]: ../decisions-and-roadmap.md#m7-1
 [m9-0]: ../decisions-and-roadmap.md#m9-0
 [m9-4]: ../decisions-and-roadmap.md#m9-4

@@ -54,37 +54,36 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
 27. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
 28. M10.4 Release 0.4, folded into release 0.3
 29. M4.4 C ABI and WASM
-30. M9.0 UI architecture ADR plus a spike
-31. M5.6a A catalog of hpr's own: format, search and a parts list
-32. M8.2 Edit model for UIs
-33. M9.1 Desktop app shell
-34. M9.2a 3D replay: the ghost, a time scrubber and one camera
-35. M0.7c Rocketry explained: live figures
-36. M10.5 The app's beta download
-37. M10.6 Release 1.0: the app
-38. M6.4 Airbrakes
-39. M5.6b Parachutes and recovery hardware
-40. M8.1 Design assistant
-41. M5.6c Motor hardware and rail buttons
-42. M6.8 Field kit: checklists, the settings check and the ground-test log
-43. M10.7 Release 1.1: the competition season
-44. M9.2b 3D replay: terrain, the wind and more cameras
-45. M7.4b Fault diagnosis: the rarer faults
-46. M9.3 Web PWA
-47. M3.4 RockSim `.rkt` import/export
-48. M5.6d More makers and electronics
-49. M2.9 The other tools' cells
-50. M6.2e Robust mode
-51. M0.7d Rocketry explained: the rest of the hobby
-52. M11.1 A motor of your own
-53. M11.2 Experimental solids
-54. M12.1 Parachute gores
-55. M12.2 Opening loads
-56. M9.4 Mobile
-57. M9.6 The four web tools, rebuilt
-58. M6.5 Roll control: tail-fin tabs and canards
-59. M13.3 Flight computer logic
-60. M13.1 Ground station
+30. M5.6a A catalog of hpr's own: format, search and a parts list
+31. M8.2 Edit model for UIs
+32. M9.1 Desktop app shell
+33. M9.2a 3D replay: the ghost, a time scrubber and one camera
+34. M0.7c Rocketry explained: live figures
+35. M10.5 The app's beta download
+36. M10.6 Release 1.0: the app
+37. M6.4 Airbrakes
+38. M5.6b Parachutes and recovery hardware
+39. M8.1 Design assistant
+40. M5.6c Motor hardware and rail buttons
+41. M6.8 Field kit: checklists, the settings check and the ground-test log
+42. M10.7 Release 1.1: the competition season
+43. M9.2b 3D replay: terrain, the wind and more cameras
+44. M7.4b Fault diagnosis: the rarer faults
+45. M9.3 Web PWA
+46. M3.4 RockSim `.rkt` import/export
+47. M5.6d More makers and electronics
+48. M2.9 The other tools' cells
+49. M6.2e Robust mode
+50. M0.7d Rocketry explained: the rest of the hobby
+51. M11.1 A motor of your own
+52. M11.2 Experimental solids
+53. M12.1 Parachute gores
+54. M12.2 Opening loads
+55. M9.4 Mobile
+56. M9.6 The four web tools, rebuilt
+57. M6.5 Roll control: tail-fin tabs and canards
+58. M13.3 Flight computer logic
+59. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -553,32 +552,40 @@ log corpus came from Debrief.
     and has a test and a mutation probe pinning that it errs low.
 ## Phase 7: UI, 3D, web, mobile (after release 0.3, ADR-162, ADR-452)
 
-- [ ] **M9.0 UI architecture ADR plus a spike.** Compare the leading option (web UI plus WASM core,
-  PWA, Tauri v2 for desktop and mobile) against all-Rust. Build a throwaway 3D trajectory spike in
-  each and measure bundle size, frame rate on a phone-class device profile, and development effort.
-  `desktop.md`'s default, Tauri 2, is replaced only for a measured reason (ADR-164 §5). The ADR
-  also names which part of the mobile app would own a watch link (ADR-191), and the app's winning
-  axes from its survey, with `.ork` round trips that lose nothing (ADR-209 §11–12). It also sets the
-  app's license, with its reasons; the leading option is `FSL-1.1-ALv2` (ADR-315).
-  - Loft lessons: P15 (read the UI notes in Loft's maintainer notes before the spike).
-  *Done when:* the ADR is merged with measurements.
 - [ ] **M9.1 Desktop app shell.** Design editor (2D profile plus 3D model), simulation runner,
   plots, file import/export. Inspired by the workflows of OpenRocket, RASAero and RockSim, but
-  modern; a part picker over the catalog and a parts list to buy from (ADR-197). Its clicks and
-  typed entries to a first answer fill the scoreboard's steps rows (ADR-241).
+  modern; a part picker over the catalog and a parts list to buy from (ADR-197). *Done when*
+  (ADR-456, with twelve tasks):
+  - the tasks pass by script on macOS, Windows and Linux, once by keyboard alone and once by
+    screen-reader names, and each system's own file passes the self-test;
+  - its clicks and typed entries fill the scoreboard's steps rows (ADR-241), with an apogee in at
+    most 7 clicks and no typing;
+  - each public `.ork`, and one from 26.11, edited in one field, still opens in the OpenRockets
+    (24.12, 26.11) that opened it, with only that changed;
+  - each capture fails on clipping, and a test forces one;
+  - ADR-456's launch-time and download budgets hold.
 - [ ] **M9.2 3D flight replay with a ghost.** Real vs simulated flight. In two (ADR-452):
-  - [ ] **M9.2a The ghost, a time scrubber and one camera,** for 1.0.
+  - [ ] **M9.2a The ghost, a time scrubber and one camera,** for 1.0. *Done when:* it replays the
+    five public flights with a position track that HPR Sim flies, and one logged by barometer alone,
+    a modeled path drawn apart from a measured one; it lines up each synthetic log whose liftoff is
+    read, 90% within 0.1 s, and the rest by hand; 95% of its frames take under 33 ms on ADR-456's
+    phone-class profile; its tasks pass with WebGL2 off.
   - [ ] **M9.2b Terrain, wind visualization and chase, ground and onboard cameras,** after 1.0.
-- [ ] **M9.3 Web PWA.** Fully client-side, offline, installable; the same UI.
+    *Done when:* its tasks reach each, offline once the terrain is fetched, from openly licensed
+    data, inside M9.2a's frame time.
+- [ ] **M9.3 Web PWA.** Fully client-side, offline, installable; the same UI. *Done when:* M9.1's
+  tasks pass in Chromium, Firefox and WebKit, offline after one visit; its numbers match the
+  desktop's; the first flight shows before the spread is done; a first visit is under 3 MB.
 - [ ] **M9.4 Mobile.** Offline PWA first, then Tauri mobile iOS/Android; a touch-first "pad day"
   mode: the day's forecast, the best launch hour, drift on the field and a flight card (ADR-163).
   Its done-when includes its guide (ADR-196): a capture fails when an element's box leaves the
-  device's safe area, from each platform's published insets and corner radii, with a test that
-  moves a label into a corner and fails; a later watch milestone takes the same check.
+  device's safe area, from each platform's published insets and corner radii, with a test that moves
+  a label into a corner and fails; a later watch milestone takes the same check. *Done when:* those
+  hold, and pad day's tasks pass in each platform's simulator, offline once the forecast is in. No
+  store release before a real phone of each has played the replay.
 
-(The M9.1–M9.4 *done when* criteria are written in M9.0; M9.1's include the shell that opens a
-design or a log, flies and plots it, built once for the beta and 1.0 (ADR-163, ADR-452); each
-includes the product system's checklists for its platform, ADR-164.)
+(M9.1 to M9.4 also meet their platform's checklist, ADR-164, signing by M10.5; M9.1's shell is built
+once, ADR-452.)
 - [ ] **M9.5 Accounts and cloud saves** (VISION V20).
   - Optional accounts that save designs and flights and sync them across devices. Everything still
     works signed out and offline; accounts only add sync and sharing.
