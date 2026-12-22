@@ -1,8 +1,9 @@
 # ADR-315: The 2026-11-01 licensing layers: the engine stays open, hosted services carry their own terms, and M9.0 sets the app's license (2026-11-01)
 
-- **Status:** accepted; keeps [ADR-001][adr-001]'s license for the engine; adds the app's license to what [M9.0, the UI architecture decision][m9-0] settles; no done-when changes; amended 2026-11-03 (§2: the motor stock API is open again, its data CC BY 4.0 for any site)
+- **Status:** accepted; keeps [ADR-001][adr-001]'s license for the engine; adds the app's license to what [M9.0, the UI architecture decision][m9-0] settles; no done-when changes; §3's question on the app's license is answered by [ADR-456][adr-456]; amended 2026-11-03 (§2: the motor stock API is open again, its data CC BY 4.0 for any site)
 - **Summary:** The code that computes and checks FusionSpace HPR's numbers stays `MIT OR Apache-2.0`. Hosted services, starting with the motor stock API at motor.fusionspace.co, carry their own terms: free for personal use and for FusionSpace's own tools, with written permission needed for any other site, app or service and for any commercial use. The app's license is chosen in M9.0's decision record, before any app code is public; the leading option is the Functional Source License 1.1 with Apache-2.0 as its future license. Registering a FUSIONSPACE trademark stays deferred. Amended 2026-11-03: the motor stock API is open again, its data under CC BY 4.0 for any site, as before 2026-11-01; §1, §3 and §4 stand.
 
+[adr-456]: 0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md
 [adr-001]: 0001-license-and-workspace-layout.md
 [adr-287]: 0287-thrustcurve-orgs-motor-records-used-as-published-facts.md
 [adr-288]: 0288-every-solid-motor-ships-in-the-package.md

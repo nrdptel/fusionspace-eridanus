@@ -484,6 +484,7 @@ until someone rewrites it in plainer words.
 | [ADR-453: The speed with one rail guide left][adr-453] | `hpr sim` printed one speed off the rail, as the last rail guide leaves. Two competitions' minimums count an earlier, slower instant: with two guides, when one is left and the rocket is first free to turn. On *Getting started*'s rocket the printed 16.2 m/s (53 ft/s) was 29% above that speed, with no warning. The summary now keeps both, and `hpr sim` prints the second as `with one guide left`. | [Flight metrics](physics/metrics.md#heights), [Stability for certification](stability-for-certification.md#rail-exit-speed) |
 | [ADR-454: M0.13a, the notice strip as built][adr-454] | The notice strip sits under the menu bar and scrolls away with it. A script written into each page but the print page, right after the menu bar, draws it before the first paint. Its table lives in `theme/awareness.toml`, which `cargo xtask awareness` checks and copies into the script. A tie between windows of one width goes to the one that ends first, so a day's own notice beats one for a day still to come. A year after its oldest row was read the script shows nothing. Five rows whose dates rest on a secondary page ship marked so. fusionspace.co runs an exact copy of the script. |  |
 | [ADR-455: The gate's default run keeps the quick checks and what CI can't check][adr-455] | The gate (`scripts/gate.sh`) is the maintainer's local run of the quicker of CI's checks. Its default run now leaves the site, the Python suite and 33 slow tests to CI, which main requires to pass. It keeps the quick steps, the page checks, the other tests, and everything that reads the private reference data CI doesn't have. The tests that most often catch a stale page or record run before the other tests, which are skipped if they fail. By past runs, worked out again, a gate falls from a median of 22 to 14 minutes with the reference checks and from 9 to 4 without. The wait for CI ends at the first failed check. |
+| [ADR-456: M9.0: the app is a web interface on the engine, in a Tauri 2 shell][adr-456] | The same 3D flight replay was built twice as a trial, as a web page and as an all-Rust page. On the one Mac that ran both, frame rate didn't separate them. The web page's first download was 1.49 MB against 2.30 MB with WebGL2 in both, and it took about half the code. So the app is a web interface, in a Tauri 2 window on the desktop, then an installable web page, and later in Tauri 2 on phones. Its own code is under `FSL-1.1-ALv2`; the engine stays `MIT OR Apache-2.0`. It aims to win on a free, offline replay of a log against its simulation, on that log explained, and on an error beside every number. |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1101,7 +1102,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m8-3e"></a>[M8.3e][phase-6] | A mesh read in as a custom part: its mass properties computed exactly from the closed mesh and a material, its aerodynamics recognized as a body profile, a fin or a protuberance, or else marked as not modeled | not yet done |
 | <a id="m8-3f"></a>[M8.3f][phase-6] | STEP solids read in as custom parts, once a reader with a suitable license is found | not yet done |
 | <a id="m8-3g"></a>[M8.3g][phase-6] | Warnings for parts printed on a 3D printer: heat limits, layer direction, unvalidated flutter | not yet done |
-| <a id="m9-0"></a>[M9.0][phase-7] | Choosing how the app is built, with trial builds | not yet done |
+| <a id="m9-0"></a>[M9.0][done-7] | Choosing how the app is built, with trial builds | done |
 | <a id="m9-1"></a>[M9.1][phase-7] | A desktop app | not yet done |
 | <a id="m9-2"></a>[M9.2][phase-7] | 3D flight replay, the real flight beside the simulated one | not yet done |
 | <a id="m9-2a"></a>[M9.2a][phase-7] | The ghost, a time scrubber and one camera | not yet done |
@@ -1742,6 +1743,7 @@ is the milestone that added or will add that test.
 [adr-453]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0453-the-speed-with-one-rail-guide-left.md
 [adr-454]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0454-m0-13a-the-notice-strip-as-built.md
 [adr-455]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0455-the-gates-default-run-keeps-what-ci-cant-check.md
+[adr-456]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

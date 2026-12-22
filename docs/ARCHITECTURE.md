@@ -165,19 +165,24 @@ Check each one on crates.io before adding it, and record any change in an ADR.
 | WASM | an npm-style package for the future web UI and third-party pages |
 | Files | the published JSON Schema for designs, simulation cases and results |
 
-## Future UI stack (decide by ADR in M9.0, not before)
+## The app's stack
 
-The leading option is one web UI codebase (TypeScript with a modern framework, plus three.js or
-Babylon.js for 3D) that runs on the WASM core:
+Decided by [ADR-456](decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md), from a
+trial of each option; no app code exists yet.
 
-- As a static, client-side PWA for web and install (it matches Loft's hosting on Cloudflare
-  Pages).
-- Wrapped by **Tauri v2** for desktop and iOS/Android, where the native Rust core is used for
-  heavy Monte Carlo and optimization.
+- **One interface,** in TypeScript with React, and three.js on WebGL2 for 3D, with a flat side view
+  and map for a machine whose 3D is missing or slow.
+- **The desktop and the phones** wrap it in **Tauri 2**. The engine runs there as native code, and
+  its results cross to the interface as raw bytes.
+- **The web** gets the same interface as a static page that installs and works offline, on
+  `hpr-wasm` in a worker.
+- **The interface computes nothing.** Every number on a screen comes from the engine; the interface
+  converts its units and rounds it.
+- **`apps/` holds its own workspaces,** each with its own lock file, `deny.toml` and license
+  (`FSL-1.1-ALv2`). No crate of the root workspace depends on it.
+- **A phone's native shell owns the watch link,** through a Swift and a Kotlin plugin.
 
-The alternative to evaluate is all-Rust (Leptos/Dioxus + wgpu/Bevy). Decide on 3D quality, bundle
-size, mobile performance and development speed. The 3D "ghost" replay consumes the M7.2 data
-product.
+The 3D "ghost" replay consumes the M7.2 data product.
 
 ## The suite's planned crates (ADR-162; none exists yet)
 
@@ -192,7 +197,7 @@ rather than converting between them. Names are provisional until each line start
 | `hpr-telemetry` | the radio packet codec and ground-station decoding (M13.1, M13.2) | flightdata | packets decode to the canonical flight record (M7.1) |
 | `firmware/` | tracker and flight-computer binaries (M13.2, M13.3, M13.5); its own workspace | embedded, telemetry | logs in the canonical flight record |
 | `hardware/` | KiCad sources and printable CAD, ERC and DRC in CI (M13.4); license Neer's call | none | none |
-| `apps/` | the web app, the desktop shell and the mobile apps (M9.x), each its own workspace or build; the rebuilt web tools as screens (M9.6) | wasm, ffi | the same library crates |
+| `apps/` | the web app, the desktop shell and the mobile apps (M9.x), its own workspaces and license (ADR-456); the rebuilt web tools as screens (M9.6) | the library crates on the desktop and phones, wasm on the web | the same library crates |
 
 The repository stays one repository with several workspaces
 ([ADR-191, the 2026-10-06 ideas](decisions/0191-the-2026-10-06-ideas-web-tools-watches-repo-layout-hardware.md),
