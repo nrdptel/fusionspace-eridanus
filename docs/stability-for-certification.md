@@ -333,19 +333,32 @@ NAR's code asks for "rigid guidance until the rocket has attained a speed that e
 flight". Tripoli's, in 7-3, asks for guidance "until it has reached the velocity necessary for
 stable flight".
 
-Competitions set numbers. In its section 5.3.1, the Spaceport America Cup's guide
-asks for at least 25 m/s (82 ft/s). NASA's Student Launch handbook asks for 15.8 m/s (52 ft/s).
+Competitions set numbers:
+
+- The Spaceport America Cup's guide (2027 REV P1) asks for at least 25 m/s (82 ft/s) in its
+  section 5.3.1.
+- EuRoC asks for more than 30 m/s (98.4 ft/s), in requirement EuRoC-LV-RQT-1100 of its
+  [*System Requirements Document*](https://euroc.pt/wp-content/uploads/2026/05/PTS_EDU_EuRoC_ST_001928_SRD_v1.1.pdf)
+  v1.1 (page 62).
+- NASA's Student Launch handbook asks for 15.8 m/s (52 ft/s), in its requirement 2.14.
 
 **Hold a design with two or more guides to `with one guide left`, not to `rail exit speed`, for the
 Cup.** Its section 5.3.2 counts the rail only to "the instant when only one rail button is
 connected to the rail". `hpr sim` prints the speed there under the rail exit speed, and it is the
-lower of the two: by about 10% on two buttons 0.9 m (3 ft) apart and a 5.2 m (17 ft) rail. EuRoC's
-rules count that instant too, for a rocket with two guides. With three, two of them behind its
-center of gravity, they count an earlier one, and this speed reads high.
+lower of the two: by about 10%, at a steady acceleration, on two buttons 0.9 m (3 ft) apart, the aft
+one 0.3 m (1 ft) from the bottom, and a 5.2 m (17 ft) rail. Release 0.2.0 doesn't print this line. If your
+file draws no buttons, add them where the rocket has them, or the line is missing.
+
+EuRoC's RQT-1100 counts that instant too, for a rocket with two guides. With three, two of them
+behind its center of gravity, it counts an earlier one, and this speed reads high.
+
+**For a cluster, both printed speeds read high beside the Cup's minimum.** Its section 5.3.5 holds a
+cluster to the minimum on any single motor lit on the ground. `hpr sim` flies all the motors lit at
+launch together.
 
 NASA's handbook asks for its speed "at rail exit" and says no more about the instant. For a launch
 tower, the Cup counts the travel until the center of pressure has cleared it (section 5.3.4). HPR
-Sim takes it to the aft end, so there its speed reads high.
+Sim takes a design with no guides to its aft end, so there its speed reads high.
 
 The wind is why the speed matters. Just off the rail, a crosswind meets the rocket at an angle whose
 tangent is the wind speed over the rocket's speed. That's about 8.6° at the guide rocket's 26.3 m/s

@@ -378,12 +378,12 @@ pub struct FlightSummary {
     pub rail_exit_speed_m_s: Option<Peak>,
     /// The speed as the guide next ahead of the last one left the rail, m/s, with its time and
     /// height: where the last guide holds the rocket alone and it is first free to turn
-    /// ([`crate::Guides::tip_off_travel_m`]). The rocket still speeds up along the rail, so this
-    /// is below [`Self::rail_exit_speed_m_s`], and two competitions' minimums count it: IREC's
+    /// ([`crate::Guides::tip_off_travel_m`]). While the rocket still speeds up along the rail,
+    /// this is below [`Self::rail_exit_speed_m_s`], and two competitions' minimums count it: IREC's
     /// "effective" rail length ends at "the instant when only one rail button is connected to the
     /// rail" (Design, Test, & Evaluation Guide 2026 v1.1, §5.3.2, p. 12), and EuRoC's departure is
-    /// as the last guide ahead of the center of gravity separates (System Requirements Document
-    /// v1.1, p. 62), the same instant with two guides. With three, two of them behind the center
+    /// generally as the last guide ahead of the center of gravity separates (System Requirements
+    /// Document v1.1, EuRoC-LV-RQT-1100, p. 62), the same instant with two guides. With three, two of them behind the center
     /// of gravity, EuRoC's comes earlier, as the first leaves, and this speed reads high for it.
     ///
     /// Where that guide starts above a short rail's top, it is liftoff's, a few millimeters a

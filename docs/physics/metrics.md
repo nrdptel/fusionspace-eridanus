@@ -168,19 +168,20 @@ distance traveled.
 
 The lower speed is the one two competitions' minimums count. The Spaceport America Cup's guide
 (IREC's) ends its "effective" rail length at "the instant when only one rail button is connected to
-the rail" (*Design, Test, & Evaluation Guide* 2026 v1.1, §5.3.2, p. 12). EuRoC's rules take the
-instant the rocket is first free to turn, as the last guide ahead of the center of gravity
-separates (*System Requirements Document* v1.1, p. 62). With two guides that is the same instant.
+the rail" (*Design, Test, & Evaluation Guide* 2027 REV P1, §5.3.2, p. 19). EuRoC's rules take the
+instant the rocket is first free to turn, generally as the last guide ahead of the center of gravity
+separates (*System Requirements Document* v1.1, EuRoC-LV-RQT-1100, p. 62). With two guides that is
+the same instant.
 With three, two of them behind the center of gravity, EuRoC's comes earlier, as the first leaves,
 and the printed speed reads high for it.
 
-The speed is missing for a rocket with fewer than two guides at different stations, and with
-tip-off turned off.
+The speed is missing for a rocket with fewer than two guides at different stations, with tip-off
+turned off, and for a rocket that never got that far.
 
 **A worked example.** In the example above, Valetudo's two buttons are 1.154 m (3.786 ft) apart
 on a 3 m (9.8 ft) rail. It prints 16.2 m/s (53 ft/s) at 0.37 s, as the aft button leaves after
 2.91 m (9.55 ft) of travel. The forward button leaves at 0.29 s, after 1.76 m (5.77 ft), at
-12.5 m/s (41 ft/s), about 23% slower. The example doesn't print that; `hpr sim` does, `with one
+12.5 m/s (41 ft/s), about 22% slower. The example doesn't print that; `hpr sim` does, `with one
 guide left`. A calculation by hand along the rail, of the thrust curve against the weight as the
 propellant burns, gives both speeds, and a test holds the simulator to it
 (`the_speed_with_one_guide_left_is_kept_beside_the_rail_exits`). On the rocket's own 5.7 m

@@ -128,7 +128,7 @@ fn sim_gives_us_units_in_brackets() {
 }
 
 /// A design with two rail guides prints the speed with one of them left under the rail exit's,
-/// each rounded down: the earlier, slower instant is the one IREC's and EuRoC's minimums count.
+/// each rounded down: the earlier, slower instant is the one IREC's minimum counts.
 /// With tip-off off, the flight doesn't stop there, and the line is left out.
 #[test]
 fn sim_gives_the_speed_with_one_guide_left() {

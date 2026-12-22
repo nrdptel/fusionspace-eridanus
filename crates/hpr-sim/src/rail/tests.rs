@@ -863,8 +863,8 @@ fn without_tip_off_a_landing_point_errs_farther_from_the_pad_on_a_vertical_rail_
 
 /// IREC's own example of the travel its minimum counts (Design, Test, & Evaluation Guide 2026
 /// v1.1, §5.3.2 and its footnote 5, p. 12): two buttons 1 ft and 4 ft from the bottom of the
-/// rocket on a 17 ft rail leave "17 - 4 = 13 feet". The last button leaves at 16 ft, so the speed
-/// there is higher by about the square root of 16/13, 11%.
+/// rocket on a 17 ft rail leave "17 - 4 = 13 feet". The last button leaves at 16 ft, so at a steady
+/// acceleration the speed there is higher by the square root of 16/13, 11%.
 #[test]
 fn one_guide_is_left_at_irecs_effective_rail_length() {
     const FOOT_M: f64 = 0.3048;
@@ -889,7 +889,8 @@ fn one_guide_is_left_at_irecs_effective_rail_length() {
 ///   validation case `flight-valetudo`).
 /// - Off a vertical 3 m rail, a hand integration of the K400C's thrust curve against the weight
 ///   (9.667 kg at liftoff, 1.409 kg of propellant spent with the impulse, no drag) gives 12.56 m/s
-///   after 1.758 m of travel and 16.20 m/s after 2.912 m.
+///   after 1.758 m of travel and 16.20 m/s after 2.912 m. It leaves out the center of mass's slide
+///   forward as propellant burns, about 0.03 m/s, which the 0.5% allows for.
 #[test]
 fn the_speed_with_one_guide_left_is_kept_beside_the_rail_exits() {
     let rocket = design("rocketpy-valetudo");

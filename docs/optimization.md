@@ -549,7 +549,7 @@ warning under the first says their rail-exit speed is taken where the aft end pa
 top: an upper bound. On a real rail the winner leaves slower than 33.8 m/s (111 ft/s), and may
 miss the 30 m/s (98 ft/s) limit. Give a design its guides before trusting a rail-exit limit it
 keeps. With two or more guides, hold the limit to `tip_off_speed_m_s`, the speed with one guide
-left on the rail: the competition's §10.2.3 counts the rail only to that instant.
+left on the rail: §10.2.3 of the competition's 2025 guide counts the rail only to that instant.
 
 The limits the example checks are the margins and the rail-exit speed listed above, and none of them
 is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no shear modulus for G10,

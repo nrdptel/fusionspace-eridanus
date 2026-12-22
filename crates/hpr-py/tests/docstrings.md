@@ -231,7 +231,7 @@ above the apogee, which opened at the apogee. `Flight` raises each as a `UserWar
 
 ### `Flight.rail_exit_speed_m_s`
 
-The speed as the last rail guide left the rail, m/s.
+The speed as the last rail guide left the rail, m/s, or the aft end with no guides.
 
 ### `Flight.series`
 
@@ -245,8 +245,10 @@ landings, as `hpr_sim::metrics::FlightSummary` writes them in JSON.
 ### `Flight.tip_off_speed_m_s`
 
 The speed as the guide ahead of the last one left the rail, m/s: with one guide left the
-rocket is first free to turn, and IREC's and EuRoC's minimum speeds count that instant.
-`None` with fewer than two guides at different stations, and with tip-off turned off.
+rocket is first free to turn. IREC's minimum speed counts that instant, and so does EuRoC's with
+two guides; with more, EuRoC's can come earlier, and this speed then reads high for it.
+`None` with fewer than two guides at different stations, with tip-off turned off, and for a
+rocket that never got that far.
 
 ### `Flight.to_json`
 
