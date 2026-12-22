@@ -1,0 +1,1211 @@
+# The awareness calendar: one row per observance the docs site may mark with a banner and a footer line.
+# Built from docs/research/awareness-calendar.md (re-read 2026-12-12) under ADR-275 decisions 1-3 and 8,
+# worded by docs/research/awareness-practice.md. Rows in calendar order; `mark = "S"` flags a row whose
+# date or name rests on a secondary page or an archive copy. Edit this file, then run `cargo xtask awareness`,
+# which checks it and writes its rows into theme/awareness.js (ADR-454).
+
+# January
+
+[[row]]
+id = "new-year-safety-codes"
+name = "Start of the year: re-read the safety codes"
+window = "01"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "New year: re-read the NAR and Tripoli safety codes before your next launch."
+footer = "New year, same codes: fly within the NAR and Tripoli safety codes."
+link = "https://www.tripoli.org/safety"
+source = "https://www.tripoli.org/safety"
+checked = 2026-12-12
+
+[[row]]
+id = "world-braille-day"
+name = "World Braille Day"
+window = "01-04"
+region = ["INTL"]
+group = "access"
+solemn = false
+banner = "Jan 4 is World Braille Day. These docs aim to work with screen readers and braille."
+footer = "Jan 4 is World Braille Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "martin-luther-king-jr-birthday"
+name = "Birthday of Martin Luther King, Jr."
+window = "3 mon 01"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "In the US, the third Monday of January honors Dr. Martin Luther King, Jr."
+footer = "In the US, the third Monday of January honors Dr. King."
+link = "https://www.nps.gov/subjects/npscelebrates/mlk-day.htm"
+source = "https://www.law.cornell.edu/uscode/text/5/6103"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-education"
+name = "International Day of Education"
+window = "01-24"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "International Day of Education: every flight is a physics lesson. Start with the guide."
+footer = "Jan 24 is the International Day of Education."
+link = "start-here.html"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "nasa-day-of-remembrance"
+name = "NASA's Day of Remembrance"
+window = "4 thu 01"
+region = ["US"]
+group = "space"
+solemn = true
+banner = "In the US, NASA's Day of Remembrance honors the Apollo 1, Challenger and Columbia crews."
+footer = "NASA's Day of Remembrance, in the US. We remember the crews of Apollo 1, Challenger and Columbia."
+link = "https://www.nasa.gov/dor/"
+source = "https://www.nasa.gov/dor/"
+checked = 2026-12-12
+
+# February
+
+[[row]]
+id = "black-history-month-us-ca"
+name = "Black History Month"
+window = "02"
+region = ["US", "CA"]
+group = "heritage"
+solemn = false
+banner = "February is Black History Month in the US and Canada. Read the stories."
+footer = "February is Black History Month in the US and Canada."
+link = "https://www.blackhistorymonth.gov/"
+source = "https://www.blackhistorymonth.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-wetlands-day"
+name = "World Wetlands Day"
+window = "02-02"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "Feb 2 is World Wetlands Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-cancer-day"
+name = "World Cancer Day"
+window = "02-04"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "Feb 4 is World Cancer Day."
+link = "https://www.worldcancerday.org/about"
+source = "https://www.worldcancerday.org/about"
+checked = 2026-12-12
+
+[[row]]
+id = "women-and-girls-in-science-day"
+name = "International Day of Women and Girls in Science"
+window = "02-11"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "Feb 11 is the International Day of Women and Girls in Science."
+footer = "Feb 11 is the International Day of Women and Girls in Science."
+link = "https://www.un.org/en/observances/women-and-girls-in-science-day"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "engineers-week"
+name = "Engineers Week"
+window = "2027-02-21..2027-02-27"
+region = ["US"]
+group = "space"
+solemn = false
+banner = "It's Engineers Week in the US. Thank an engineer, or show a student how a rocket flies."
+footer = "It's Engineers Week in the US. Thank an engineer."
+link = "https://discovere.org/programs/engineers-week/"
+source = "https://discovere.org/programs/engineers-week/"
+checked = 2026-12-12
+
+[[row]]
+id = "girl-day"
+name = "Introduce a Girl to Engineering Day (Girl Day)"
+window = "2027-02-25"
+region = ["US"]
+group = "space"
+solemn = false
+footer = "In the US, Feb 25 is Introduce a Girl to Engineering Day."
+link = "https://discovere.org/programs/girl-day/"
+source = "https://discovere.org/programs/girl-day/"
+checked = 2026-12-12
+
+[[row]]
+id = "time-to-talk-day"
+name = "Time to Talk Day"
+window = "2027-02-25"
+region = ["UK"]
+group = "health"
+solemn = false
+footer = "In the UK, Feb 25 is Time to Talk Day. A conversation can help: see Help lines."
+link = "help.html"
+source = "https://www.mind.org.uk/get-involved/time-to-talk-day/"
+checked = 2026-12-12
+
+# March
+
+[[row]]
+id = "womens-history-month-us"
+name = "Women's History Month"
+window = "03"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "March is Women's History Month in the US. Read the history."
+footer = "March is Women's History Month in the US. Here's to the women who build and fly."
+link = "https://www.womenshistorymonth.gov/"
+source = "https://www.womenshistorymonth.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-hearing-day"
+name = "World Hearing Day"
+window = "03-03"
+region = ["INTL"]
+group = "health"
+solemn = false
+banner = "World Hearing Day: rocket motors are loud. Bring ear protection to the range."
+footer = "Mar 3 is World Hearing Day. Bring ear protection to the range."
+link = "https://www.who.int/campaigns/world-hearing-day/2027"
+source = "https://www.who.int/campaigns/world-hearing-day/2027"
+checked = 2026-12-12
+
+[[row]]
+id = "international-womens-day"
+name = "International Women's Day"
+window = "03-08"
+region = ["INTL"]
+group = "heritage"
+solemn = false
+banner = "March 8 is International Women's Day. Here's to the women who build and fly."
+footer = "March 8 is International Women's Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-mathematics"
+name = "International Day of Mathematics (Pi Day)"
+window = "03-14"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "March 14 is the International Day of Mathematics. Every trajectory here is math."
+footer = "March 14 is the International Day of Mathematics."
+link = "https://idm314.org/"
+source = "https://idm314.org/"
+checked = 2026-12-12
+
+[[row]]
+id = "goddard-first-liquid-fuel-rocket"
+name = "Goddard's first liquid-fuel rocket"
+window = "03-16"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "Mar 16, 1926: Robert Goddard flew the first liquid-fuel rocket, in Auburn, Massachusetts."
+footer = "Mar 16, 1926: Robert Goddard flew the first liquid-fuel rocket."
+link = "https://www.nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer/"
+source = "https://www.nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-down-syndrome-day"
+name = "World Down Syndrome Day"
+window = "03-21"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "March 21 is World Down Syndrome Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-forests"
+name = "International Day of Forests"
+window = "03-21"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "March 21 is the International Day of Forests."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-water-day"
+name = "World Water Day"
+window = "03-22"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "March 22 is World Water Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "transgender-day-of-visibility"
+name = "International Transgender Day of Visibility"
+window = "03-31"
+region = ["INTL"]
+group = "heritage"
+solemn = false
+banner = "March 31 is Transgender Day of Visibility. Everyone is welcome here."
+footer = "March 31 is Transgender Day of Visibility."
+link = "https://www.tgvisibilityday.org/"
+source = "https://www.tgvisibilityday.org/"
+checked = 2026-12-12
+mark = "S"
+
+# April
+
+[[row]]
+id = "autism-acceptance-month"
+name = "Autism Acceptance Month"
+window = "04"
+region = ["US"]
+group = "access"
+solemn = false
+banner = "April is Autism Acceptance Month in the US. Clear, predictable docs help everyone."
+footer = "April is Autism Acceptance Month in the US."
+link = "https://autismacceptance.com/"
+source = "https://autismacceptance.com/"
+checked = 2026-12-12
+
+[[row]]
+id = "global-astronomy-month"
+name = "Global Astronomy Month"
+window = "04"
+region = ["INTL"]
+group = "space"
+solemn = false
+footer = "April is Global Astronomy Month."
+link = "https://astronomerswithoutborders.org/global-astronomy-month/"
+source = "https://astronomerswithoutborders.org/global-astronomy-month/"
+checked = 2026-12-12
+
+[[row]]
+id = "spring-fire-danger"
+name = "Spring fire danger"
+window = "04"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "Dry grass where you fly? Clear it around the pad, and check local fire danger first."
+footer = "Clear dry grass around the pad, and check local fire danger."
+link = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669234"
+source = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669234"
+checked = 2026-12-12
+
+[[row]]
+id = "world-autism-awareness-day"
+name = "World Autism Awareness Day"
+window = "04-02"
+region = ["INTL"]
+group = "access"
+solemn = false
+footer = "April 2 is World Autism Awareness Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "international-dark-sky-week"
+name = "International Dark Sky Week"
+window = "2027-04-05..2027-04-11"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "It's International Dark Sky Week. After the last launch, look up."
+footer = "It's International Dark Sky Week."
+link = "https://darksky.org/what-we-do/events/dark-sky-week/"
+source = "https://darksky.org/what-we-do/events/dark-sky-week/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-health-day"
+name = "World Health Day"
+window = "04-07"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "April 7 is World Health Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "human-space-flight-day"
+name = "International Day of Human Space Flight"
+window = "04-12"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "April 12, 1961: the first human spaceflight. April 12 is the Day of Human Space Flight."
+footer = "April 12 is the International Day of Human Space Flight."
+link = "https://www.un.org/en/observances/human-spaceflight-day"
+source = "https://www.un.org/en/observances/human-spaceflight-day"
+checked = 2026-12-12
+
+[[row]]
+id = "yuris-night"
+name = "Yuri's Night"
+window = "04-12"
+region = ["INTL"]
+group = "space"
+solemn = false
+footer = "April 12 is Yuri's Night, marking the first human spaceflight."
+link = "https://yurisnight.net/"
+source = "https://yurisnight.net/"
+checked = 2026-12-12
+
+[[row]]
+id = "earth-day"
+name = "Earth Day"
+window = "04-22"
+region = ["INTL"]
+group = "environment"
+solemn = false
+banner = "Happy Earth Day. Leave the field cleaner than you found it: pick up every bit of debris."
+footer = "April 22 is Earth Day. Leave the field cleaner than you found it."
+link = "https://www.earthday.org/history/"
+source = "https://www.earthday.org/history/"
+checked = 2026-12-12
+
+[[row]]
+id = "international-mother-earth-day"
+name = "International Mother Earth Day"
+window = "04-22"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "April 22 is International Mother Earth Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+# May
+
+[[row]]
+id = "mental-health-month-us"
+name = "Mental Health Month"
+window = "05"
+region = ["US"]
+group = "health"
+solemn = false
+banner = "May is Mental Health Month in the US. It's okay to ask for help."
+footer = "May is Mental Health Month in the US. Help is a click away: see Help lines."
+link = "help.html"
+source = "https://mhanational.org/mental-health-month/"
+checked = 2026-12-12
+
+[[row]]
+id = "asian-heritage-month-us-ca"
+name = "Asian/Pacific American Heritage Month; Asian Heritage Month"
+window = "05"
+region = ["US", "CA"]
+group = "heritage"
+solemn = false
+banner = "May is Asian/Pacific American Heritage Month in the US and Asian Heritage Month in Canada."
+footer = "May: Asian/Pacific American Heritage Month in the US, Asian Heritage Month in Canada."
+link = "https://asianpacificheritage.gov/"
+source = "https://asianpacificheritage.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "jewish-american-heritage-month"
+name = "Jewish American Heritage Month"
+window = "05"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "May is Jewish American Heritage Month in the US."
+footer = "May is Jewish American Heritage Month in the US."
+link = "https://www.jewishheritagemonth.gov/"
+source = "https://www.jewishheritagemonth.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "wildfire-community-preparedness-day"
+name = "Wildfire Community Preparedness Day"
+window = "1 sat 05"
+region = ["US"]
+group = "safety"
+solemn = false
+banner = "In the US, it's Wildfire Community Preparedness Day. Check fire danger before you fly."
+footer = "Wildfire Community Preparedness Day in the US: check fire danger and burn bans."
+link = "https://www.weather.gov/safety/wildfire-ww"
+source = "https://www.nfpa.org/events/wildfire-community-preparedness-day"
+checked = 2026-12-12
+mark = "S"
+
+[[row]]
+id = "mental-health-awareness-week-uk"
+name = "Mental Health Awareness Week"
+window = "2027-05-10..2027-05-16"
+region = ["UK"]
+group = "health"
+solemn = false
+banner = "It's Mental Health Awareness Week in the UK. Look after yourself, and each other."
+footer = "It's Mental Health Awareness Week in the UK."
+link = "help.html"
+source = "https://www.mentalhealth.org.uk/our-work/public-engagement/mental-health-awareness-week"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-light"
+name = "International Day of Light"
+window = "05-16"
+region = ["INTL"]
+group = "space"
+solemn = false
+footer = "May 16 is the International Day of Light."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-bee-day"
+name = "World Bee Day"
+window = "05-20"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "May 20 is World Bee Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "global-accessibility-awareness-day"
+name = "Global Accessibility Awareness Day"
+window = "3 thu 05"
+region = ["INTL"]
+group = "access"
+solemn = false
+banner = "Global Accessibility Awareness Day: tell us where these docs get in your way."
+footer = "Global Accessibility Awareness Day: tell us where the docs get in your way."
+link = "https://github.com/nrdptel/fusionspace-eridanus/issues/new/choose"
+source = "https://accessibility.day/"
+checked = 2026-12-12
+
+# June
+
+[[row]]
+id = "pride-month"
+name = "LGBTQ Pride Month"
+window = "06"
+region = ["INTL"]
+group = "heritage"
+solemn = false
+banner = "Happy Pride Month. Everyone is welcome on this range."
+footer = "June is Pride Month. Everyone is welcome here."
+link = "https://www.loc.gov/lgbt-pride-month/about/"
+source = "https://www.loc.gov/lgbt-pride-month/about/"
+checked = 2026-12-12
+
+[[row]]
+id = "national-indigenous-history-month"
+name = "National Indigenous History Month"
+window = "06"
+region = ["CA"]
+group = "heritage"
+solemn = false
+footer = "June is National Indigenous History Month in Canada."
+link = "https://www.rcaanc-cirnac.gc.ca/eng/1466616436543/1534874922512"
+source = "https://www.rcaanc-cirnac.gc.ca/eng/1466616436543/1534874922512"
+checked = 2026-12-12
+
+[[row]]
+id = "mens-health-month"
+name = "Men's Health Month"
+window = "06"
+region = ["US"]
+group = "health"
+solemn = false
+banner = "June is Men's Health Month in the US. Book the checkup, and talk to someone if it's heavy."
+footer = "June is Men's Health Month in the US. Book the checkup."
+link = "help.html"
+source = "https://menshealthmonth.org/"
+checked = 2026-12-12
+
+[[row]]
+id = "ptsd-awareness-month"
+name = "PTSD Awareness Month"
+window = "06"
+region = ["US"]
+group = "health"
+solemn = false
+footer = "June is PTSD Awareness Month in the US. Help is there: see Help lines."
+link = "help.html"
+source = "https://www.ptsd.va.gov/understand/awareness/"
+checked = 2026-12-12
+
+[[row]]
+id = "heat"
+name = "Heat"
+window = "06..07"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "Hot launch day? Water, rest and shade. Know the signs of heat illness."
+footer = "Hot launch day? Water, rest and shade."
+link = "https://www.weather.gov/safety/heat-during"
+source = "https://www.weather.gov/safety/heat-during"
+checked = 2026-12-12
+
+[[row]]
+id = "thunderstorms"
+name = "Thunderstorms"
+window = "06"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "Thunder in the area? Tripoli stops all flying for storms within 10 miles (16 km)."
+footer = "Storms within 10 miles (16 km)? Tripoli's code stops all flying."
+link = "https://www.tripoli.org/safety"
+source = "https://www.tripoli.org/safety"
+checked = 2026-12-12
+
+[[row]]
+id = "world-environment-day"
+name = "World Environment Day"
+window = "06-05"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "June 5 is World Environment Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-oceans-day"
+name = "World Oceans Day"
+window = "06-08"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "June 8 is World Oceans Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "mens-health-week"
+name = "Men's Health Week"
+window = "2027-06-14..2027-06-20"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "It's Men's Health Week: book the checkup, and talk to someone if it's heavy."
+link = "help.html"
+source = "https://menshealthmonth.org/?page_id=180"
+checked = 2026-12-12
+
+[[row]]
+id = "juneteenth"
+name = "Juneteenth National Independence Day"
+window = "06-19"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "June 19 is Juneteenth, a US holiday marking the end of slavery."
+footer = "June 19 is Juneteenth, a US holiday."
+link = "https://nmaahc.si.edu/explore/moments/juneteenth"
+source = "https://www.law.cornell.edu/uscode/text/5/6103"
+checked = 2026-12-12
+
+[[row]]
+id = "international-women-in-engineering-day"
+name = "International Women in Engineering Day"
+window = "06-23"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "June 23 is International Women in Engineering Day. Thank you to every one of you."
+footer = "June 23 is International Women in Engineering Day."
+link = "https://www.inwed.org.uk/"
+source = "https://www.inwed.org.uk/"
+checked = 2026-12-12
+
+[[row]]
+id = "international-asteroid-day"
+name = "International Asteroid Day"
+window = "06-30"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "June 30 is International Asteroid Day, marking Tunguska, 1908. Some rocks fly back."
+footer = "June 30 is International Asteroid Day."
+link = "https://www.un.org/en/observances/asteroid-day"
+source = "https://www.un.org/en/observances/asteroid-day"
+checked = 2026-12-12
+
+# July
+
+[[row]]
+id = "disability-pride-month"
+name = "Disability Pride Month"
+window = "07"
+region = ["INTL"]
+group = "heritage"
+solemn = false
+banner = "July is Disability Pride Month. Tell us what would make these docs easier to use."
+footer = "July is Disability Pride Month. Tell us where the docs fall short."
+link = "https://github.com/nrdptel/fusionspace-eridanus/issues/new/choose"
+source = "https://www.aapd.com/history-of-disability-pride-month/"
+checked = 2026-12-12
+
+[[row]]
+id = "peak-fire-season"
+name = "Peak fire season"
+window = "07"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "Fire season where you fly? Clear the pad area and use a blast deflector, as the codes say."
+footer = "Fire season where you fly? Clear the pad and use a blast deflector."
+link = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669238"
+source = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669238"
+checked = 2026-12-12
+
+[[row]]
+id = "international-moon-day"
+name = "International Moon Day"
+window = "07-20"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "July 20 is International Moon Day: Apollo 11 landed in 1969. Look up tonight."
+footer = "July 20 is International Moon Day."
+link = "https://www.un.org/en/observances/moon-day"
+source = "https://www.un.org/en/observances/moon-day"
+checked = 2026-12-12
+
+# August
+
+[[row]]
+id = "red-flag-warnings"
+name = "Red Flag Warnings"
+window = "08"
+region = ["US"]
+group = "safety"
+solemn = false
+banner = "Red Flag Warning where you fly in the US? Check burn bans and ask your RSO before launch."
+footer = "In the US, check for Red Flag Warnings and burn bans before you launch."
+link = "https://www.weather.gov/safety/wildfire-ww"
+source = "https://www.weather.gov/safety/wildfire-ww"
+checked = 2026-12-12
+
+[[row]]
+id = "world-indigenous-peoples-day"
+name = "International Day of the World's Indigenous Peoples"
+window = "08-09"
+region = ["INTL"]
+group = "heritage"
+solemn = false
+footer = "Aug 9 is the International Day of the World's Indigenous Peoples."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "smokey-bear-birthday"
+name = "Smokey Bear's birthday"
+window = "08-09"
+region = ["US"]
+group = "safety"
+solemn = false
+banner = "In the US, Aug 9 is Smokey Bear's birthday (1944). Keep sparks off dry grass at the pad."
+footer = "Aug 9 is Smokey Bear's birthday in the US."
+link = "https://www.fs.usda.gov/fs-tags/smokeys-birthday"
+source = "https://www.fs.usda.gov/fs-tags/smokeys-birthday"
+checked = 2026-12-12
+
+[[row]]
+id = "perseids"
+name = "Perseid meteor shower peak"
+window = "2027-08-12..2027-08-13"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "The Perseids peak this week. Stay after the last flight and look northeast."
+footer = "The Perseids peak this week."
+link = "https://www.amsmeteors.org/calendar/"
+source = "https://www.amsmeteors.org/calendar/"
+checked = 2026-12-12
+
+[[row]]
+id = "international-overdose-awareness-day"
+name = "International Overdose Awareness Day"
+window = "08-31"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "Aug 31 is International Overdose Awareness Day."
+link = "https://www.overdoseday.com/"
+source = "https://www.overdoseday.com/"
+checked = 2026-12-12
+
+# September
+
+[[row]]
+id = "suicide-prevention-awareness-month"
+name = "Suicide Prevention Awareness Month"
+window = "09"
+region = ["US"]
+group = "health"
+solemn = true
+footer = "September is Suicide Prevention Awareness Month in the US. You matter. See Help lines."
+link = "help.html"
+source = "https://www.samhsa.gov/about/digital-toolkits/suicide-prevention-month"
+checked = 2026-12-12
+
+[[row]]
+id = "national-preparedness-month"
+name = "National Preparedness Month"
+window = "09"
+region = ["US"]
+group = "safety"
+solemn = false
+footer = "September is National Preparedness Month in the US."
+link = "https://www.ready.gov/september"
+source = "https://www.ready.gov/september"
+checked = 2026-12-12
+
+[[row]]
+id = "world-suicide-prevention-day"
+name = "World Suicide Prevention Day"
+window = "09-10"
+region = ["INTL"]
+group = "health"
+solemn = true
+banner = "Sept 10 is World Suicide Prevention Day. If you're struggling, you can talk to someone."
+footer = "Sept 10 is World Suicide Prevention Day. You can talk to someone."
+link = "help.html"
+source = "https://www.iasp.info/wspd/"
+checked = 2026-12-12
+
+[[row]]
+id = "observe-the-moon-night"
+name = "International Observe the Moon Night"
+window = "2027-09-10"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "Friday, Sept 10, is International Observe the Moon Night. Find an event near you."
+footer = "Sept 10 is International Observe the Moon Night."
+link = "https://science.nasa.gov/moon/observe-the-moon-night/"
+source = "https://science.nasa.gov/moon/observe-the-moon-night/"
+checked = 2026-12-12
+
+[[row]]
+id = "hispanic-heritage-month"
+name = "National Hispanic Heritage Month"
+window = "09-15..10-15"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "Sept 15 to Oct 15 is National Hispanic Heritage Month in the US."
+footer = "National Hispanic Heritage Month in the US runs Sept 15 to Oct 15."
+link = "https://www.hispanicheritagemonth.gov/"
+source = "https://www.hispanicheritagemonth.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-cleanup-day"
+name = "World Cleanup Day"
+window = "09-20"
+region = ["INTL"]
+group = "environment"
+solemn = false
+banner = "Sept 20 is World Cleanup Day: a good day to sweep your launch field for debris."
+footer = "Sept 20 is World Cleanup Day."
+link = "https://www.un.org/en/observances/cleanup-day"
+source = "https://www.un.org/en/observances/cleanup-day"
+checked = 2026-12-12
+
+[[row]]
+id = "international-week-of-deaf-people"
+name = "International Week of Deaf People"
+window = "2027-09-20..2027-09-26"
+region = ["INTL"]
+group = "access"
+solemn = false
+footer = "It's the International Week of Deaf People."
+link = "https://wfdeaf.org/international-week-of-deaf-people-2020/"
+source = "https://wfdeaf.org/international-week-of-deaf-people-2020/"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-sign-languages"
+name = "International Day of Sign Languages"
+window = "09-23"
+region = ["INTL"]
+group = "access"
+solemn = false
+banner = "Sept 23 is the International Day of Sign Languages."
+footer = "Sept 23 is the International Day of Sign Languages."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-heart-day"
+name = "World Heart Day"
+window = "09-29"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "Sept 29 is World Heart Day."
+link = "https://world-heart-federation.org/world-heart-day/"
+source = "https://world-heart-federation.org/world-heart-day/"
+checked = 2026-12-12
+
+[[row]]
+id = "truth-and-reconciliation-day"
+name = "National Day for Truth and Reconciliation"
+window = "09-30"
+region = ["CA"]
+group = "heritage"
+solemn = false
+banner = "In Canada, Sept 30 is the National Day for Truth and Reconciliation. Every Child Matters."
+footer = "In Canada, Sept 30 is the National Day for Truth and Reconciliation."
+link = "https://www.canada.ca/en/canadian-heritage/campaigns/national-day-truth-reconciliation.html"
+source = "https://www.canada.ca/en/canadian-heritage/campaigns/national-day-truth-reconciliation.html"
+checked = 2026-12-12
+
+# October
+
+[[row]]
+id = "womens-history-month-ca"
+name = "Women's History Month"
+window = "10"
+region = ["CA"]
+group = "heritage"
+solemn = false
+banner = "October is Women's History Month in Canada."
+footer = "October is Women's History Month in Canada."
+link = "https://www.canada.ca/en/women-gender-equality/commemorations-celebrations/womens-history-month.html"
+source = "https://www.canada.ca/en/women-gender-equality/commemorations-celebrations/womens-history-month.html"
+checked = 2026-12-12
+
+[[row]]
+id = "black-history-month-uk"
+name = "Black History Month"
+window = "10"
+region = ["UK"]
+group = "heritage"
+solemn = false
+banner = "October is Black History Month in the UK."
+footer = "October is Black History Month in the UK."
+link = "https://www.blackhistorymonth.org.uk/"
+source = "https://www.blackhistorymonth.org.uk/black-history-month-2026/"
+checked = 2026-12-21
+mark = "S"
+
+[[row]]
+id = "lgbt-history-month-us"
+name = "LGBT History Month"
+window = "10"
+region = ["US"]
+group = "heritage"
+solemn = false
+footer = "October is LGBT History Month in the US."
+link = "https://www.loc.gov/lgbt-pride-month/about/"
+source = "https://www.loc.gov/lgbt-pride-month/about/"
+checked = 2026-12-12
+
+[[row]]
+id = "national-disability-employment-awareness-month"
+name = "National Disability Employment Awareness Month"
+window = "10"
+region = ["US"]
+group = "access"
+solemn = false
+footer = "October is National Disability Employment Awareness Month in the US."
+link = "https://www.dol.gov/agencies/odep/initiatives/ndeam"
+source = "https://www.dol.gov/agencies/odep/initiatives/ndeam"
+checked = 2026-12-12
+
+[[row]]
+id = "fire-prevention-week"
+name = "Fire Prevention Week"
+window = "2027-10-03..2027-10-09"
+region = ["US"]
+group = "safety"
+solemn = false
+banner = "It's Fire Prevention Week in the US. Bring a fire extinguisher to every launch."
+footer = "Fire Prevention Week in the US: bring an extinguisher to every launch."
+link = "https://www.nfpa.org/events/fire-prevention-week"
+source = "https://www.nfpa.org/events/fire-prevention-week"
+checked = 2026-12-12
+mark = "S"
+
+[[row]]
+id = "world-space-week"
+name = "World Space Week"
+window = "10-04..10-10"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "It's World Space Week, Oct 4–10: Sputnik flew on Oct 4, 1957."
+footer = "World Space Week runs Oct 4–10."
+link = "https://www.un.org/en/observances/world-space-week"
+source = "https://www.un.org/en/observances/world-space-week"
+checked = 2026-12-12
+
+[[row]]
+id = "world-mental-health-day"
+name = "World Mental Health Day"
+window = "10-10"
+region = ["INTL"]
+group = "health"
+solemn = false
+banner = "Oct 10 is World Mental Health Day. Take care of yourself, and check on a friend."
+footer = "Oct 10 is World Mental Health Day. Check on a friend."
+link = "help.html"
+source = "https://www.who.int/campaigns/world-mental-health-day"
+checked = 2026-12-12
+
+[[row]]
+id = "ada-lovelace-day"
+name = "Ada Lovelace Day"
+window = "2 tue 10"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "Ada Lovelace Day: celebrating women in science, technology, engineering and math."
+footer = "Ada Lovelace Day celebrates women in science, technology, engineering and math."
+link = "https://findingada.com/about/when-is-ald/"
+source = "https://findingada.com/about/when-is-ald/"
+checked = 2026-12-12
+
+[[row]]
+id = "world-sight-day"
+name = "World Sight Day"
+window = "2 thu 10"
+region = ["INTL"]
+group = "health"
+solemn = false
+banner = "World Sight Day: wear eye protection at the pad, and cap launch rods at eye level."
+footer = "World Sight Day: wear eye protection at the pad."
+link = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669234"
+source = "https://www.iapb.world/world_sight_day/"
+checked = 2026-12-12
+
+# November
+
+[[row]]
+id = "native-american-heritage-month"
+name = "Native American Heritage Month"
+window = "11"
+region = ["US"]
+group = "heritage"
+solemn = false
+banner = "November is Native American Heritage Month in the US."
+footer = "November is Native American Heritage Month in the US."
+link = "https://www.nativeamericanheritagemonth.gov/"
+source = "https://www.nativeamericanheritagemonth.gov/"
+checked = 2026-12-12
+
+[[row]]
+id = "movember"
+name = "Movember"
+window = "11"
+region = ["INTL"]
+group = "health"
+solemn = false
+banner = "Movember: men's health, from mental health to prostate and testicular cancer."
+footer = "Movember: men's health, all month."
+link = "https://us.movember.com/faq"
+source = "https://us.movember.com/faq"
+checked = 2026-12-12
+
+[[row]]
+id = "world-science-day-for-peace-and-development"
+name = "World Science Day for Peace and Development"
+window = "11-10"
+region = ["INTL"]
+group = "space"
+solemn = false
+footer = "Nov 10 is World Science Day for Peace and Development."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "remembrance-armistice-veterans-day"
+name = "Remembrance Day; Armistice Day; Veterans Day"
+window = "11-11"
+region = ["US", "CA", "UK", "AU"]
+group = "heritage"
+solemn = true
+banner = "Nov 11: Remembrance Day, Armistice Day and, in the US, Veterans Day. We remember."
+footer = "Nov 11: Remembrance Day, Armistice Day and, in the US, Veterans Day."
+link = "https://www.veterans.gc.ca/en/remembrance/get-involved/remembrance-day-veterans-week"
+source = "https://www.veterans.gc.ca/en/remembrance/get-involved/remembrance-day-veterans-week"
+checked = 2026-12-12
+
+[[row]]
+id = "world-diabetes-day"
+name = "World Diabetes Day"
+window = "11-14"
+region = ["INTL"]
+group = "health"
+solemn = false
+footer = "Nov 14 is World Diabetes Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "remembrance-sunday"
+name = "Remembrance Sunday"
+window = "2 sun 11"
+region = ["UK"]
+group = "heritage"
+solemn = true
+banner = "This Sunday is Remembrance Sunday in the UK. We remember."
+footer = "Remembrance Sunday, in the UK. We remember."
+link = "https://www.britishlegion.org.uk/get-involved/remembrance/armistice-day"
+source = "https://www.britishlegion.org.uk/get-involved/remembrance/armistice-day"
+checked = 2026-12-12
+
+[[row]]
+id = "transgender-day-of-remembrance"
+name = "Transgender Day of Remembrance"
+window = "11-20"
+region = ["INTL"]
+group = "heritage"
+solemn = true
+banner = "Nov 20 is Transgender Day of Remembrance. We remember."
+footer = "Nov 20 is Transgender Day of Remembrance. We remember."
+link = "help.html"
+source = "https://glaad.org/tdor/"
+checked = 2026-12-12
+mark = "S"
+
+# December
+
+[[row]]
+id = "gift-season-first-rockets"
+name = "Gift season: first rockets"
+window = "12"
+region = ["INTL"]
+group = "safety"
+solemn = false
+banner = "New rocket for the holidays? Start with the model rocket safety code."
+footer = "New rocket? Start with the model rocket safety code."
+link = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669234"
+source = "https://www.nar.org/content.aspx?page_id=22&club_id=114127&module_id=669234"
+checked = 2026-12-12
+
+[[row]]
+id = "world-aids-day"
+name = "World AIDS Day"
+window = "12-01"
+region = ["INTL"]
+group = "health"
+solemn = true
+banner = "Dec 1 is World AIDS Day. Remember, and know where to get tested."
+footer = "Dec 1 is World AIDS Day. We remember."
+link = "https://www.who.int/campaigns/world-aids-day"
+source = "https://www.unaids.org/en/World_AIDS_Day"
+checked = 2026-12-12
+
+[[row]]
+id = "international-day-of-persons-with-disabilities"
+name = "International Day of Persons with Disabilities"
+window = "12-03"
+region = ["INTL"]
+group = "access"
+solemn = false
+banner = "Dec 3 is the International Day of Persons with Disabilities. Access is for everyone."
+footer = "Dec 3 is the International Day of Persons with Disabilities."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "world-soil-day"
+name = "World Soil Day"
+window = "12-05"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "Dec 5 is World Soil Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "international-civil-aviation-day"
+name = "International Civil Aviation Day"
+window = "12-07"
+region = ["INTL"]
+group = "space"
+solemn = false
+footer = "Dec 7 is International Civil Aviation Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "international-mountain-day"
+name = "International Mountain Day"
+window = "12-11"
+region = ["INTL"]
+group = "environment"
+solemn = false
+footer = "Dec 11 is International Mountain Day."
+link = "https://www.un.org/en/observances/list-days-weeks"
+source = "https://www.un.org/en/observances/list-days-weeks"
+checked = 2026-12-12
+
+[[row]]
+id = "geminids"
+name = "Geminid meteor shower peak"
+window = "2027-12-14"
+region = ["INTL"]
+group = "space"
+solemn = false
+banner = "The Geminids peak this week. Clear skies tonight? Look up."
+footer = "The Geminids peak this week."
+link = "https://www.amsmeteors.org/calendar/"
+source = "https://www.amsmeteors.org/calendar/"
+checked = 2026-12-12
+
+[[row]]
+id = "wright-brothers-day"
+name = "Wright Brothers Day"
+window = "12-17"
+region = ["US"]
+group = "space"
+solemn = false
+banner = "Dec 17 is Wright Brothers Day in the US: the first powered flights, Kitty Hawk, 1903."
+footer = "Dec 17 is Wright Brothers Day in the US."
+link = "https://www.nps.gov/wrbr/index.htm"
+source = "https://www.law.cornell.edu/uscode/text/36/143"
+checked = 2026-12-12

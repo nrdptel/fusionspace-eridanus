@@ -445,3 +445,6 @@ pre > code, pre > code.hljs { white-space: pre-wrap; overflow-wrap: anywhere; }
   .fs-stacked .fs-head code { font-size: inherit; line-height: inherit; }
   .fs-stacked .fs-head math { font-size: calc(var(--fs-text) * 1.1); }
 }
+
+/* The notice's close button stood 2 px under the menu bar, which covered the top of its focus outline, 4 px out. */
+aside.fs-notice > .fs-notice-in { padding-block: 5px; }

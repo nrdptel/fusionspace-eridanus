@@ -3312,6 +3312,165 @@
     }
   }
 
+  // The notice strip (ADR-275; the system's web.md, Page anatomy), on the landing page: drawn
+  // as the site's `FSNotice.show` draws it on a day in each of the twelve months up to the table's
+  // stale-after day (the day whose banner is longest), in each theme, it must be a labeled region with a named close button,
+  // inside the window with no text cut, and clear of the header and of the text under it; the
+  // footer's notice line must fit the window too. What the page showed at load is put back.
+  const NOTICE_THEMES = ['light', 'navy', 'rust'];
+  function noticeDays(api) {
+    // Past the stale-after day nothing shows, so the months start from the year before it: the ones
+    // whole before its own month in its year, the rest in the year before.
+    const end = api.staleAfter ? api.staleAfter.split('-').map(Number) : null;
+    const days = [];
+    for (let month = 0; month < 12; month++) {
+      const year = !end ? new Date().getFullYear() : month < end[1] - 1 ? end[0] : end[0] - 1;
+      let best = null;
+      for (let day = 1; day <= 31; day++) {
+        const date = new Date(year, month, day, 12);
+        if (date.getMonth() !== month) break;
+        const banner = api.pick(date).banner;
+        const length = banner ? banner.row.banner.length : -1;
+        if (!best || length > best.length) best = { date: date, length: length };
+      }
+      days.push(best.date);
+    }
+    return days;
+  }
+  function meets(a, b) {
+    return a.left < b.right - 0.5 && b.left < a.right - 0.5
+      && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  }
+  function noticeProblems(win, doc, chosen) {
+    const out = [];
+    const strip = doc.getElementById('fs-notice');
+    if (!chosen || !chosen.banner) return strip ? ['a strip drawn with no banner chosen'] : [];
+    if (!strip) return ['no strip drawn for the day\'s banner'];
+    const region = strip.tagName === 'ASIDE' || strip.getAttribute('role') === 'region';
+    const label = (strip.getAttribute('aria-label') || '').trim();
+    if (!region || !label) out.push('the strip isn\'t a labeled region (an `aside` with a label)');
+    for (const button of strip.querySelectorAll('button')) {
+      if (!(button.getAttribute('aria-label') || button.textContent).trim()) {
+        out.push('its close button has no name');
+      }
+    }
+    const right = doc.documentElement.clientWidth;
+    const box = strip.getBoundingClientRect();
+    if (box.left < -0.5 || box.right > right + 0.5) out.push('the strip runs past the window');
+    for (const el of [strip].concat(Array.from(strip.querySelectorAll('*')))) {
+      const style = win.getComputedStyle(el);
+      const hides = function (axis) { return !/visible/.test(style['overflow' + axis]); };
+      if ((hides('X') && el.scrollWidth > el.clientWidth + 1)
+          || (hides('Y') && el.scrollHeight > el.clientHeight + 1)) {
+        out.push('its text is cut by ' + selector(el));
+      }
+      if (el === strip) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue;
+      if (r.left < Math.max(box.left, 0) - 0.5 || r.right > Math.min(box.right, right) + 0.5
+          || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) {
+        out.push(selector(el) + ' runs past the strip or the window');
+      }
+    }
+    const header = doc.querySelector('header');
+    if (header && header !== strip && meets(box, header.getBoundingClientRect())) {
+      out.push('the strip overlaps the header');
+    }
+    const main = doc.querySelector('main');
+    if (main) {
+      const text = Array.from(main.querySelectorAll('h1, h2, p, li, pre, table'))
+        .find(function (el) { return el.getBoundingClientRect().height > 0; });
+      if (text && meets(box, text.getBoundingClientRect())) {
+        out.push('the strip overlaps the text under it (' + selector(text) + ')');
+      }
+    }
+    const textBox = strip.querySelector('p, a') || strip;
+    const at = textBox.getBoundingClientRect();
+    const hit = doc.elementFromPoint(at.left + Math.min(4, at.width / 2), at.top + at.height / 2);
+    if (hit && !strip.contains(hit)) out.push(selector(hit) + ' is drawn over the strip\'s text');
+    const line = doc.getElementById('fs-foot-notice');
+    if (line) {
+      const l = line.getBoundingClientRect();
+      if (l.left < -0.5 || l.right > right + 0.5 || line.scrollWidth > line.clientWidth + 1) {
+        out.push('the footer\'s notice line runs past the window or is cut');
+      }
+    }
+    return out;
+  }
+  // Days worked out by hand from the table, ADR-275's rule and ADR-454's tie-breaks: the banner's
+  // row, and a solemn one's empty footer (null; undefined isn't checked).
+  const NOTICE_PICKS = [
+    [2027, 1, 28, 'nasa-day-of-remembrance', null],
+    [2027, 3, 14, 'international-day-of-mathematics'],
+    [2027, 10, 10, 'world-mental-health-day'],
+    [2027, 11, 11, 'remembrance-armistice-veterans-day', null],
+  ];
+  async function probeNotice(win, doc, result, landing) {
+    result.notice = [];
+    result.notice_count = 0;
+    const api = win.FSNotice;
+    const say = function (what, why) {
+      result.notice_count++;
+      if (result.notice.length < EXAMPLES) {
+        result.notice.push({
+          selector: '#fs-notice', property: what, value: why, theme: win.innerWidth + ' px',
+        });
+      }
+    };
+    // The landing page must have the script and a notice in every month; so must a canary that
+    // carries the script's mark.
+    const due = landing || !!doc.querySelector('script[data-notice]');
+    if (!api || typeof api.show !== 'function' || typeof api.pick !== 'function') {
+      if (due) say('script', 'the notice script didn\'t run');
+      return;
+    }
+    if (landing) {
+      for (const [y, m, d, banner, footer] of NOTICE_PICKS) {
+        const got = api.pick(new Date(y, m - 1, d, 12));
+        const ids = [got.banner, got.footer].map(function (row) { return row ? row.id : null; });
+        if (ids[0] !== banner || (footer === null && ids[1] !== null)) {
+          say('pick on ' + [y, m, d].join('-'), 'banner ' + ids[0] + ', footer ' + ids[1]);
+        }
+      }
+    }
+    // What a reader sees: the script itself must have drawn today's notice as the page loaded.
+    if (due) {
+      const today = api.pick(new Date());
+      for (const [id, row] of [['fs-notice', today.banner], ['fs-foot-notice', today.footer]]) {
+        const drawn = doc.getElementById(id);
+        const got = drawn ? drawn.getAttribute('data-row') : null;
+        if (got !== (row ? row.id : null)) {
+          say(id + ' at load', 'drew ' + got + ' where today\'s row is ' + (row ? row.id : null));
+        }
+      }
+    }
+    const had = !!doc.getElementById('fs-notice') || !!doc.getElementById('fs-foot-notice');
+    const first = themeOf(win, doc);
+    const scrolled = win.scrollY;
+    win.scrollTo(0, 0);
+    for (const theme of NOTICE_THEMES) {
+      switchTheme(doc, theme);
+      for (const date of noticeDays(api)) {
+        const chosen = api.show(date);
+        await nextFrames(win);
+        const on = theme + ', ' + date.toDateString();
+        if (due && !(chosen && chosen.banner)) say(on, 'no banner on any day of the month');
+        for (const why of noticeProblems(win, doc, chosen)) say(on, why);
+      }
+    }
+    switchTheme(doc, first);
+    if (had) {
+      api.show(new Date());
+    } else {
+      for (const id of ['fs-notice', 'fs-foot-notice']) {
+        const el = doc.getElementById(id);
+        if (el) el.remove();
+      }
+    }
+    win.scrollTo(0, scrolled);
+    await nextFrames(win);
+  }
+
   // `printed`: whether this width reads the page on paper too; `landed`: whether it follows
   // links to the page's headings.
   function check(page, width, height, printed, landed) {
@@ -3381,6 +3540,9 @@
           await probeDefaults(win, doc, found);
           if (printed) await probePrint(win, doc, found);
           Object.assign(result, found);
+          if (page === 'start-here.html' || page.indexOf('__check/') === 0) {
+            await probeNotice(win, doc, result, page === 'start-here.html');
+          }
           if (printed) await probeSwitchPress(win, doc, result);
           if (printed) await probeSwitchRetired(win, doc, result);
           result.printed = printed;

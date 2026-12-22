@@ -31,6 +31,7 @@ mod aero_mach;
 mod aero_override;
 mod aero_roll;
 mod apogee_ranges;
+mod awareness;
 mod bias_sensitivity;
 mod census;
 mod check_cases;
@@ -166,6 +167,7 @@ Commands:
 {PUBLIC_PREDICTIONS}
 {MAPLEAF_FLIGHTS}
 {RECORDS}
+{AWARENESS}
 {ROADMAP_CURRENT}
 {MOTOR_CATALOG}
 {NAMES}
@@ -214,6 +216,7 @@ fn usage() -> String {
         .replace("{PUBLIC_PREDICTIONS}", public_predictions::USAGE)
         .replace("{MAPLEAF_FLIGHTS}", mapleaf_flights::USAGE)
         .replace("{RECORDS}", records::USAGE)
+        .replace("{AWARENESS}", awareness::USAGE)
         .replace("{ROADMAP_CURRENT}", roadmap::CURRENT_USAGE)
         .replace("{MOTOR_CATALOG}", motor_catalog::USAGE)
         .replace("{NAMES}", names::USAGE)
@@ -264,6 +267,7 @@ fn main() -> ExitCode {
         Some("two-logs") => two_logs::run(&args.collect::<Vec<_>>()),
         Some("ghost") => ghost::run(&args.collect::<Vec<_>>()),
         Some("records") => records::run(&args.collect::<Vec<_>>()),
+        Some("awareness") => awareness::run(&args.collect::<Vec<_>>()),
         Some("roadmap-current") => roadmap::run_current(&args.collect::<Vec<_>>()),
         Some("motor-catalog") => motor_catalog::run(&args.collect::<Vec<_>>()),
         Some("names") => names::run(&args.collect::<Vec<_>>()),

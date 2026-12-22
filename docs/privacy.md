@@ -96,6 +96,11 @@ fills the cache again the next time it fetches.
 This site, hpr.fusionspace.co, is a set of static pages that GitHub Pages hosts. It sets no
 cookies, runs no analytics or ads, and loads nothing from other sites. Your browser remembers your
 color theme and whether the sidebar is open, in its own storage, and neither choice leaves it.
+The short notice under the page's header is picked by your browser from today's date, with no
+look-up of where you are. To hide a notice, press the × at its end. It stays hidden in this
+browser until its dates next come round, and other notices still show. For that your browser
+keeps the notice's name and the day it began, and neither leaves it. If you clear this site's
+data, or your browser blocks storage, the notice can show again sooner.
 GitHub serves the pages and sees what any web request carries, such as your IP address. It handles
 that under
 [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
@@ -113,7 +118,7 @@ policy. They tell FusionSpace how many times a release was downloaded, never who
 A release that changes what HPR Sim sends or keeps changes this page in the same release. The
 page's history is its
 [source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
-It last changed on December 13, 2026.
+It last changed on December 22, 2026.
 
 Questions about privacy go in an
 [issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).
