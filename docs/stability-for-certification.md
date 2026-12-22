@@ -340,7 +340,8 @@ Competitions set numbers:
 - EuRoC asks for more than 30 m/s (98.4 ft/s), in requirement EuRoC-LV-RQT-1100 of its
   [*System Requirements Document*](https://euroc.pt/wp-content/uploads/2026/05/PTS_EDU_EuRoC_ST_001928_SRD_v1.1.pdf)
   v1.1 (page 62).
-- NASA's Student Launch handbook asks for 15.8 m/s (52 ft/s), in its requirement 2.14.
+- NASA's 2027 Student Launch handbook asks for 15.8 m/s (52 ft/s): requirement 2.14 for colleges
+  and universities, 2.16 for middle and high schools.
 
 **Hold a design with two or more guides to `with one guide left`, not to `rail exit speed`, for the
 Cup.** Its section 5.3.2 counts the rail only to "the instant when only one rail button is
