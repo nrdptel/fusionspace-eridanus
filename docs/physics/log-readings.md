@@ -1843,7 +1843,7 @@ withheld, and so are the landing and the flight time. The main's leg holds no ga
 **What it leaves out.** A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
 slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can go unseen, mostly near the top.
-The flight time and the time from liftoff to apogee can then be off by about as much as the jump, or somewhat more, and the mean descent can be well off, past their bounds. A second
+The flight time and the time from liftoff to apogee can then be off by about as much as the jump, or more, and the mean descent can be well off, past their bounds. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
 fall. The top speed is then the first motor's, and the apogee may read low. Where the heights start only a
 moment before a gap that holds liftoff and the first of two burns, the top speed can be the second motor's. A clock
@@ -1860,9 +1860,9 @@ and the landing is when the rocket falls back to where the log began.
 ### When a reading is withheld
 
 A withheld reading has a code and a sentence with the log's own numbers. Only the readings that
-need what is missing go. A log that starts in the air on the logger's own altitude loses its
-liftoff, and with it the flight time. It usually keeps its apogee, top speed and landing, unless its first
-heights pass for the pad ([what the rules leave out](#a-gap-in-the-heights)). There are 30
+need what is missing go. Take a log that starts in the air on the logger's own altitude. Unless its
+first heights pass for the pad ([what the rules leave out](#a-gap-in-the-heights)), it loses its liftoff, and with it
+the flight time. It usually keeps its apogee, top speed and landing. There are 30
 reasons:
 
 | code | when | readings withheld |

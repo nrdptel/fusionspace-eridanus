@@ -94,7 +94,7 @@ Those of 0.2.1, below, and these on reading a log:
 - A clock that jumps while samples are lost too can hide in the speeds either side of the gap. The mean
   descent can then read slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can
   go unseen, mostly near the top. The flight time and the time from liftoff to apogee can then be off by about
-  as much as the jump, or somewhat more, and the mean descent can be well off, past their bounds.
+  as much as the jump, or more, and the mean descent can be well off, past their bounds.
 - Where a gap may hide the main's opening, the height given can itself read high: a few meters, or tens of
   meters under a drogue not much faster than the main. The main may have opened lower than it, as well as higher
   ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)).
