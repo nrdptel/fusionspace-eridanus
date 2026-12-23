@@ -3151,11 +3151,13 @@ pub enum WithheldReason {
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
     /// bound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's
-    /// top or the speed's peak, holds liftoff or landing, or moves a descent rate or the flight
-    /// time.
+    /// top or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold
+    /// liftoff, landing or the main's opening, or moves a descent rate or the flight time. For
+    /// burnout and the top acceleration, it may be a gap in the accelerometer's own samples that the
+    /// motor may have burned in.
     TrackGap,
     /// The track comes back within the pad's allowance long after it stopped falling: the rocket
-    /// came down on ground above the pad, and when can't be told.
+    /// came down on ground above the pad, or the barometer drifted, and when can't be told.
     DownAboveThePad,
     /// A reason this build of `hpr` doesn't name.
     Other,
@@ -3285,7 +3287,8 @@ pub struct LiftoffReading {
 pub struct ApogeeReading {
     /// When, s.
     pub time_s: f64,
-    /// When, s after liftoff; `null` when liftoff is withheld.
+    /// When, s after liftoff; `null` when liftoff is withheld, or when the log's clock may have
+    /// jumped in a gap between them.
     pub time_after_liftoff_s: Option<f64>,
     /// The bound on the time's error, s.
     pub time_bound_s: f64,
@@ -3402,7 +3405,8 @@ pub struct BurnoutReading {
     /// A floor's lower end, s: the time burnout came after in about 19 of 20 synthetic flights.
     /// `null` where it isn't a floor.
     pub lower_end_s: Option<f64>,
-    /// When, s after liftoff: the burn's length; `null` when liftoff is withheld.
+    /// When, s after liftoff: the burn's length; `null` when liftoff is withheld, or when the log's
+    /// clock may have jumped in a gap between them.
     pub time_after_liftoff_s: Option<f64>,
     /// Whether the time is a floor: burnout came no sooner than it, less its bound, and may
     /// have come later by any amount. A burnout from the speed's peak is.

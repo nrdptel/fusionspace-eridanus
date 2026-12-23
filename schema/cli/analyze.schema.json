@@ -488,7 +488,7 @@
           "$ref": "#/$defs/ReadingSource"
         },
         "time_after_liftoff_s": {
-          "description": "When, s after liftoff; `null` when liftoff is withheld.",
+          "description": "When, s after liftoff; `null` when liftoff is withheld, or when the log's clock may have\njumped in a gap between them.",
           "type": [
             "number",
             "null"
@@ -575,7 +575,7 @@
           "$ref": "#/$defs/ReadingSource"
         },
         "time_after_liftoff_s": {
-          "description": "When, s after liftoff: the burn's length; `null` when liftoff is withheld.",
+          "description": "When, s after liftoff: the burn's length; `null` when liftoff is withheld, or when the log's\nclock may have jumped in a gap between them.",
           "type": [
             "number",
             "null"
@@ -2979,12 +2979,12 @@
           "const": "short_leg"
         },
         {
-          "description": "The track holds no height across a gap that could have moved the reading by more than its\nbound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's\ntop or the speed's peak, holds liftoff or landing, or moves a descent rate or the flight\ntime.",
+          "description": "The track holds no height across a gap that could have moved the reading by more than its\nbound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's\ntop or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold\nliftoff, landing or the main's opening, or moves a descent rate or the flight time. For\nburnout and the top acceleration, it may be a gap in the accelerometer's own samples that the\nmotor may have burned in.",
           "type": "string",
           "const": "track_gap"
         },
         {
-          "description": "The track comes back within the pad's allowance long after it stopped falling: the rocket\ncame down on ground above the pad, and when can't be told.",
+          "description": "The track comes back within the pad's allowance long after it stopped falling: the rocket\ncame down on ground above the pad, or the barometer drifted, and when can't be told.",
           "type": "string",
           "const": "down_above_the_pad"
         },

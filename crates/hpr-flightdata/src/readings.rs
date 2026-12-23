@@ -110,7 +110,7 @@ mod canopies;
 mod gaps;
 pub mod interval;
 
-use gaps::Gap;
+use gaps::{Clock, Gap};
 
 pub use accelerometer::{SYNTHETIC_COLUMN, SYNTHETIC_LOWER_RANGE_COLUMN};
 pub use interval::Interval;
@@ -393,6 +393,9 @@ pub const DESCENT_WINDOW_MAX_S: f64 = 10.0;
 /// The main's rate is the median over this long before landing, or the fit's span if that is
 /// longer, s: Debrief's.
 pub const DESCENT_TAIL_S: f64 = 2.0;
+/// Its last half is left out, s; and a main opening sooner than this after apogee is none:
+/// Debrief's.
+pub const DESCENT_GUARD_S: f64 = 0.5;
 /// The descent's rate near the ground, which sets the landing's bound, is taken over at least this
 /// long before it, s: HPR Sim's choice.
 const LAST_FALL_S: f64 = 5.0;
@@ -400,9 +403,6 @@ const LAST_FALL_S: f64 = 5.0;
 /// [`LAST_FALL_S`] it passes the margin of a track with a fine step, 6.25 m. The slowest canopies fall at
 /// about 3 m/s.
 const SLOWEST_FALL_M_S: f64 = 1.25;
-/// Its last half is left out, s; and a main opening sooner than this after apogee is none:
-/// Debrief's.
-pub const DESCENT_GUARD_S: f64 = 0.5;
 /// The run back from landing stays within this share of the main's rate: Debrief's.
 pub const MAIN_TOLERANCE_SHARE: f64 = 1.6;
 /// Or within this much more, m/s, if that is more: Debrief's.
@@ -620,14 +620,19 @@ pub enum Reason {
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
     /// bound: samples lost, blank cells, or a clock that jumped on. A gap beside the track's top
-    /// may hide the apogee, one over [`SPEED_WINDOW_S`] beside the speed's peak a higher speed, and
-    /// one over [`MAX_INTERVAL_S`] at liftoff or landing the moment itself. A canopy's rate, the
+    /// may hide the apogee; one over [`SPEED_WINDOW_S`] beside the speed's peak, or elsewhere in the
+    /// climb with a motor burning in it, a higher speed; one over [`MAX_INTERVAL_S`] at liftoff or
+    /// landing the moment itself; and one the rocket falls into faster than a main lets it down, or a
+    /// run of them, the main's opening. A canopy's rate, the
     /// mean descent rate and the flight time are withheld where a gap within them, or a clock the
-    /// speeds either side of it don't bear out, moves them by more than their bounds.
+    /// speeds either side of it don't bear out, moves them by more than their bounds. A burnout and a
+    /// top acceleration read from the accelerometer are withheld for a gap in its own samples that the
+    /// motor may have burned in.
     TrackGap,
     /// The track comes back within the pad's allowance long after it stopped falling, or after a
-    /// gap it stopped falling in: the rocket came down on ground above the pad, and the pad's
-    /// level says nothing of when. Landing is withheld, and all that needs it.
+    /// gap it stopped falling in: the rocket came down on ground above the pad, or the barometer
+    /// has drifted, and the pad's level says nothing of when. Landing is withheld, and all that
+    /// needs it.
     DownAboveThePad,
 }
 }
@@ -740,8 +745,8 @@ pub struct Apogee {
     /// When, s on the track's clock: the middle of the run of samples at the filtered track's
     /// highest value.
     pub time_s: f64,
-    /// When, s after liftoff; `None` when liftoff is withheld, or when the log's clock isn't
-    /// borne out across a gap between them ([`Reason::TrackGap`]).
+    /// When, s after liftoff; `None` when liftoff is withheld, or when the track's speeds don't
+    /// bear out the log's clock across a gap between them.
     pub time_after_liftoff_s: Option<f64>,
     /// The bound on the time's error, s: the time the top of a coast takes to fall by the
     /// height's noise and step there, `√(2 (noise + step)/g)`, and the longest interval either
@@ -891,7 +896,8 @@ pub struct Burnout {
     /// A floor's lower end, s on the same clock ([`interval::BURNOUT_FLOOR_SHARES`]); `None` where
     /// it isn't a floor.
     pub lower_end_s: Option<f64>,
-    /// When, s after liftoff: the burn's length; `None` when liftoff is withheld.
+    /// When, s after liftoff: the burn's length; `None` when liftoff is withheld, or when the
+    /// track's speeds don't bear out the log's clock across a gap in the heights between them.
     pub time_after_liftoff_s: Option<f64>,
     /// Whether the time is a floor: burnout came no sooner than it, less its bound, and may have
     /// come later by any amount, as a motor whose thrust tails off below the drag and the weight
@@ -1189,6 +1195,23 @@ pub(crate) struct Track {
 }
 
 impl Track {
+    /// The track's samples, the rows that hold a height: a gap of blank cells reads as one of lost
+    /// samples, and no interval, window or rate counts a row with nothing in it.
+    fn samples(self) -> Self {
+        let (time_s, height_m) = self
+            .time_s
+            .iter()
+            .zip(&self.height_m)
+            .filter(|(_, height_m)| height_m.is_finite())
+            .map(|(time_s, height_m)| (*time_s, *height_m))
+            .unzip();
+        Self {
+            time_s,
+            height_m,
+            ..self
+        }
+    }
+
     /// The step at a height of the track, m: a pressure track's step in height grows as the air
     /// thins, `Δh = Δp/(ρ g)`, the density from the standard atmosphere at that height.
     fn step_at(&self, height_m: f64) -> f64 {
@@ -1209,7 +1232,8 @@ fn standard_density(height_m: f64) -> f64 {
 
 /// Takes the readings from a flight log.
 pub fn read(log: &FlightLog) -> Readings {
-    let mut readings = heights(log);
+    let mut clock = Clock::default();
+    let mut readings = heights(log, &mut clock);
     // A canopy's descent and the flight time are read once a landing sample is found; with none,
     // they are withheld as landing is.
     if let Reading::Withheld(withheld) = &readings.landing {
@@ -1220,7 +1244,7 @@ pub fn read(log: &FlightLog) -> Readings {
         }
     }
     if readings.flight_time.is_unread() {
-        readings.flight_time = flight_time(&readings, 0.0);
+        readings.flight_time = flight_time(&readings, 0.0, [Beside::default(); 2]);
     }
     // An apogee that is only a floor may lie below the top: the share stays at the coldest
     // standard air's, the larger, rather than taken at a height the rocket may have passed.
@@ -1233,14 +1257,63 @@ pub fn read(log: &FlightLog) -> Readings {
     readings.accelerometer = accelerometer;
     readings.max_acceleration = max_acceleration;
     readings.burnout = burnout;
+    if let Reading::Read(burnout) = &mut readings.burnout
+        && !clock.holds(burnout.time_s)
+    {
+        burnout.time_after_liftoff_s = None;
+    }
     readings
+}
+
+/// What the 90% interval on a time read beside a gap is made of: its shares were fitted on logs
+/// with none, so they are taken of the bound such a log would have, and the gaps stretch it from there.
+#[derive(Debug, Clone, Copy, Default)]
+struct Beside {
+    /// The bound with no gap, s.
+    own_bound_s: f64,
+    /// How much earlier than that interval's lower end the gaps let the truth lie, s.
+    early_s: f64,
+    /// And how much later than its upper end.
+    late_s: f64,
+}
+
+impl Beside {
+    /// The interval of a time read at `time_s`, and what the flight time takes from it. The clock may
+    /// have jumped in one of the `gaps` between the reading and the truth, so each one met on the way
+    /// there is passed over whole ([`gaps::met_s`]); and the truth may lie anywhere in the one `opening` by
+    /// the reading ([`gaps::opening`]).
+    fn interval(
+        shares: interval::Shares,
+        time_s: f64,
+        own_bound_s: f64,
+        (gaps, opening): (&[Gap], Option<&Gap>),
+    ) -> (Self, Option<Interval>) {
+        let Some(own) = shares.interval(time_s, own_bound_s) else {
+            return (Self::default(), None);
+        };
+        let early_s = gaps::met_s(gaps, time_s, (own.low - time_s).min(0.0));
+        let opens_s = opening.map_or(0.0, |gap| gap.to_s - own.high);
+        let late_s = gaps::met_s(gaps, time_s, (own.high - time_s).max(0.0)).max(opens_s);
+        (
+            Self {
+                own_bound_s,
+                early_s,
+                late_s,
+            },
+            Some(Interval {
+                low: own.low - early_s,
+                high: own.high + late_s,
+            }),
+        )
+    }
 }
 
 /// The flight time, from liftoff and landing; withheld as the first of them withheld is. `jump_s`
 /// is the time of the gaps between them the log's clock isn't borne out over: a clock that jumps
 /// only makes the flight read long, so the bound and the interval's lower end take it, and a flight
-/// time it could move by more than its bound is withheld.
-fn flight_time(readings: &Readings, jump_s: f64) -> Reading<FlightTime> {
+/// time it could move by more than its bound is withheld. Its interval takes what the gaps beside
+/// liftoff and beside landing add to theirs.
+fn flight_time(readings: &Readings, jump_s: f64, [up, down]: [Beside; 2]) -> Reading<FlightTime> {
     match (&readings.liftoff, &readings.landing) {
         (Reading::Read(liftoff), Reading::Read(landing)) => {
             let (time_s, bound_s) = (
@@ -1262,10 +1335,10 @@ fn flight_time(readings: &Readings, jump_s: f64) -> Reading<FlightTime> {
                 time_s,
                 bound_s: bound_s + jump_s,
                 interval_s: interval::FLIGHT_TIME_SHARES
-                    .interval(time_s, bound_s)
-                    .map(|stated| Interval {
-                        low: stated.low - jump_s,
-                        ..stated
+                    .interval(time_s, up.own_bound_s + down.own_bound_s)
+                    .map(|own| Interval {
+                        low: own.low - jump_s - up.late_s - down.early_s,
+                        high: own.high + up.early_s + down.late_s,
                     }),
                 source: landing.source,
                 provenance: Provenance::Measured,
@@ -1290,8 +1363,9 @@ fn flight_time(readings: &Readings, jump_s: f64) -> Reading<FlightTime> {
 }
 
 /// The readings of the height track: liftoff, apogee, the top speed, landing and the descent
-/// under each canopy. The top acceleration, burnout and the flight time are left for [`read`].
-fn heights(log: &FlightLog) -> Readings {
+/// under each canopy. The top acceleration, burnout and the flight time are left for [`read`], with
+/// the log's clock from liftoff to apogee in `clock`.
+fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
     let every = |source: Option<Source>, reason: Reason, detail: &str| Readings {
         source,
         sample_interval_s: None,
@@ -1347,6 +1421,7 @@ fn heights(log: &FlightLog) -> Readings {
         );
         return readings;
     }
+    let track = track.samples();
     let time = &track.time_s;
     let n = time.len();
     let mut steps: Vec<f64> = time.windows(2).map(|pair| pair[1] - pair[0]).collect();
@@ -1424,11 +1499,14 @@ fn heights(log: &FlightLog) -> Readings {
     let kept = without_bad_start(&track.height_m, time, half, rise);
     let heights = kept.as_deref().unwrap_or(&track.height_m);
     let head = heights.iter().take_while(|h| !h.is_finite()).count();
-    // The gaps in the heights: samples lost, blank cells or a clock that jumped. The median
-    // doesn't reach across a long one, which would mix the heights either side of it.
+    // The gaps in the heights: samples lost, blank cells or a clock that jumped. The holes are those
+    // and where the log goes from a slow rate to a fast one, or back. The median doesn't reach across
+    // a long one of either, which would mix the heights either side of it.
     let gaps = gaps::gaps(time, heights, SPEED_WINDOW_S);
+    let holes = gaps::holes(time, heights, SPEED_WINDOW_S);
     let long: Vec<Gap> = gaps.iter().copied().filter(Gap::is_long).collect();
-    let filtered = gaps::median_between(time, heights, half, &long);
+    let cuts: Vec<Gap> = holes.iter().copied().filter(Gap::is_long).collect();
+    let filtered = gaps::median_between(time, heights, (half, interval), &cuts);
     let start = filtered[head..]
         .iter()
         .copied()
@@ -1444,7 +1522,7 @@ fn heights(log: &FlightLog) -> Readings {
     else {
         return no_climb(readings, rise);
     };
-    let before_climb = before_climb(&filtered, time, (head, climb), start, rise);
+    let before_climb = before_climb(&filtered, time, (head, climb), start, rise, &gaps);
     // After a fall to a level the track rests at: the medians of the stay at the start and of the
     // last rest. Within the rise of each other they are one level, the start's pad: a noisy pad's
     // lowest filtered heights can stand the rise below its first. Further apart, the last rest is
@@ -1689,7 +1767,7 @@ fn heights(log: &FlightLog) -> Readings {
     let top_place = held.partition_point(|(k, ..)| *k < apogee_index);
     let beside: Vec<Gap> = gaps::beside_top(&held, top_place, top, least, SPEED_WINDOW_S)
         .into_iter()
-        .filter(|gap| gap.is_long() || gaps::at(&gaps, gap.before).is_some())
+        .filter(|gap| gap.is_long() || gaps::at(&holes, gap.before).is_some())
         .collect();
     // Over a long gap before the top the loss says nothing: it is looked for before the gap.
     let climbed = beside
@@ -1799,30 +1877,45 @@ fn heights(log: &FlightLog) -> Readings {
     // Before a fall into the climb, the rocket may have left the pad at any time from the last
     // sample within the pad's allowance before the fall, read so, to the climb's: the bound
     // reaches back over the fall. A log with no such sample may have started off the pad.
-    // The interval after it runs to the next sample that holds a height, as the rocket may have
+    // The interval after it runs to the end of a gap that opens by it, as the rocket may have
     // left anywhere in it; beside a long gap, liftoff isn't read.
-    let gap_at = |index: usize| gaps::at(&gaps, index).copied();
     let lifted = on_the_pad.and_then(|liftoff| {
-        let after_s = gap_at(liftoff).map_or(0.0, |gap| gap.to_s - time[liftoff]);
-        let bound_s = (4.0 * (allowance + pad_error_m) / LIFTOFF_ACCELERATION_M_S2).sqrt()
-            + 2.0 * local_interval(time, liftoff).max(after_s);
+        let climbs_out_s = (4.0 * (allowance + pad_error_m) / LIFTOFF_ACCELERATION_M_S2).sqrt();
+        let after_s =
+            gaps::opening(&gaps, liftoff, half).map_or(0.0, |gap| gap.to_s - time[liftoff]);
+        let bound_s = climbs_out_s + 2.0 * local_interval(time, liftoff).max(after_s);
         // A shorter gap in that time before it counts whole: the clock may have jumped by it.
-        let bound_s = bound_s + gaps::short_within(&gaps, (time[liftoff] - bound_s, time[liftoff]));
+        let bound_s = bound_s + gaps::met_s(&gaps, time[liftoff], -bound_s);
+        // The bound of a log with no gap there, which the intervals' shares are taken of.
+        let own_s = climbs_out_s + 2.0 * gaps::interval_beside(time, &gaps, liftoff, interval);
         match &pad_fall {
-            None => Some((liftoff, bound_s)),
+            None => Some((liftoff, bound_s, own_s)),
             Some(fall) => filtered[head..fall.begin]
                 .iter()
                 .rposition(|h| (h - pad).abs() <= allowance)
-                .map(|rested| (liftoff, bound_s + time[liftoff] - time[head + rested])),
+                .map(|rested| {
+                    let back = |bound_s: f64| bound_s + time[liftoff] - time[head + rested];
+                    (liftoff, back(bound_s), back(own_s))
+                }),
         }
     });
     // A long gap within the bound of it may hold it: lost samples hide it, and a clock that jumped
     // on leaves the truth on the gap's far side.
-    let left_in_gap = lifted.and_then(|(liftoff, bound_s)| {
+    let left_in_gap = lifted.and_then(|(liftoff, bound_s, _)| {
         long.iter()
             .find(|gap| gap.from_s < time[liftoff] + bound_s && gap.to_s > time[liftoff] - bound_s)
     });
     let lifted = lifted.filter(|_| left_in_gap.is_none());
+    let (beside_liftoff, lifted_within_s) =
+        lifted.map_or_else(Default::default, |(index, _, own_s)| {
+            let opening = gaps::opening(&gaps, index, half);
+            Beside::interval(
+                interval::LIFTOFF_SHARES,
+                time[index],
+                own_s,
+                (&gaps, opening),
+            )
+        });
     readings.liftoff = match lifted {
         None if left_in_gap.is_some() => Reading::withheld(
             Reason::TrackGap,
@@ -1841,19 +1934,12 @@ fn heights(log: &FlightLog) -> Readings {
                 fall_detail.clone().unwrap_or_default()
             ),
         ),
-        Some((liftoff, bound_s)) => Reading::Read(Liftoff {
+        Some((liftoff, bound_s, _)) => Reading::Read(Liftoff {
             time_s: time[liftoff],
             bound_s,
             // The shares were fitted on liftoffs off a resting pad, not on a bound reaching back
             // over a fall, where the truth can lie at its far end.
-            interval_s: pad_fall
-                .is_none()
-                .then(|| interval::LIFTOFF_SHARES.interval(time[liftoff], bound_s))
-                .flatten()
-                .map(|stated| match gap_at(liftoff) {
-                    Some(gap) => stated.reaching(gap.from_s, gap.to_s),
-                    None => stated,
-                }),
+            interval_s: lifted_within_s.filter(|_| pad_fall.is_none()),
             source: track.source,
             provenance: Provenance::Measured,
             method: Method::LastOnThePad,
@@ -1884,7 +1970,8 @@ fn heights(log: &FlightLog) -> Readings {
         interval,
         track.source,
         is_floor,
-        (&gaps, beside.iter().find(|gap| gap.before >= apogee_index)),
+        (&gaps, &holes),
+        beside.iter().find(|gap| gap.before >= apogee_index),
     );
     // A log that starts after liftoff may have missed a faster climb before its first samples.
     if let (None, Some(speed)) = (on_the_pad, readings.max_speed.value())
@@ -1948,20 +2035,29 @@ fn heights(log: &FlightLog) -> Readings {
     let stated = |shares: interval::Shares, value: f64, bound: f64| {
         (!is_floor).then(|| shares.interval(value, bound)).flatten()
     };
-    // The clock over the climb and over the descent: the time of each long gap that the speeds
-    // either side of it don't bear out.
-    let unexplained_s = |from: usize, to: usize| -> f64 {
-        (0..long.len())
-            .filter(|&at| from <= long[at].before && long[at].after <= to)
-            .map(|at| gaps::unexplained_s(time, &filtered, &long, at, from))
-            .sum()
-    };
-    let climb_jump_s = lifted.map_or(0.0, |(index, _)| unexplained_s(index, apogee_index));
+    // The gaps beside the top, as one: the apogee may lie anywhere in it, and its time's bound holds it.
+    let within_s = beside
+        .iter()
+        .fold((apogee_s, apogee_s), |(low, high), gap| {
+            (low.min(gap.from_s), high.max(gap.to_s))
+        });
+    // The clock from liftoff on. Where it may have jumped by more than the two times' bounds leave room
+    // for, the time between them isn't given.
+    if let Some((index, ..)) = lifted {
+        *clock = Clock::between(
+            time,
+            &filtered,
+            &gaps,
+            (index, apogee_index),
+            index,
+            interval,
+        );
+    }
     readings.apogee = Reading::Read(Apogee {
         time_s: apogee_s,
         time_after_liftoff_s: lifted
-            .filter(|(_, bound_s)| climb_jump_s <= bound_s + time_bound)
-            .map(|(index, _)| apogee_s - time[index]),
+            .filter(|_| clock.holds(within_s.0))
+            .map(|(index, ..)| apogee_s - time[index]),
         time_bound_s: time_bound,
         time_interval_s: stated(interval::APOGEE_TIME_SHARES, apogee_s, time_bound).map(|stated| {
             beside
@@ -1992,11 +2088,7 @@ fn heights(log: &FlightLog) -> Readings {
         time_s: apogee_s,
         height_bound_m: height_bound,
         time_bound_s: time_bound,
-        within_s: beside
-            .iter()
-            .fold((apogee_s, apogee_s), |(low, high), gap| {
-                (low.min(gap.from_s), high.max(gap.to_s))
-            }),
+        within_s,
         gap_m,
     };
     let landed;
@@ -2007,9 +2099,15 @@ fn heights(log: &FlightLog) -> Readings {
         &apex,
         (allowance, pad_error_m),
         &gaps,
-        unexplained_s,
+        (half, interval),
     );
-    if let Some((index, falling_to)) = landed {
+    if let Some(Landed {
+        index,
+        falling_to,
+        jump_s,
+        beside,
+    }) = landed
+    {
         // Where the rocket came down in a gap, a short one, the legs are timed to the last height
         // before it: to the first after it they would take in time on the ground.
         let last = gaps
@@ -2029,8 +2127,11 @@ fn heights(log: &FlightLog) -> Readings {
             }
         }
         (readings.drogue_descent, readings.main_descent) = legs;
-        readings.flight_time =
-            flight_time(&readings, climb_jump_s + unexplained_s(apogee_index, index));
+        readings.flight_time = flight_time(
+            &readings,
+            clock.unexplained_s() + jump_s,
+            [beside_liftoff, beside],
+        );
     }
     readings
 }
@@ -2337,8 +2438,9 @@ fn slope_indices(times: &[f64], center: usize, window_s: f64) -> StepBy<Range<us
 }
 
 /// The least-squares slope of `heights` against `times` over the samples within half of
-/// `window_s` of `times[center]`, skipping gaps; `None` with fewer than [`SPEED_MIN_SAMPLES`].
-/// The window is read at [`slope_indices`].
+/// `window_s` of `times[center]`, skipping gaps; `None` with fewer than [`SPEED_MIN_SAMPLES`], or
+/// where they and the interval after them take up less than half the window, as gaps close together
+/// leave them: the noise takes over so short a slope. The window is read at [`slope_indices`].
 fn slope_over(times: &[f64], heights: &[f64], center: usize, window_s: f64) -> Option<f64> {
     let t0 = times[center];
     let indices = slope_indices(times, center, window_s);
@@ -2360,6 +2462,11 @@ fn slope_over(times: &[f64], heights: &[f64], center: usize, window_s: f64) -> O
         reason = "a window of at most a few thousand samples converts exactly"
     )]
     let count_f = count as f64;
+    // A window with samples on one side of its center alone still passes.
+    let span_s = window().next_back()?.0 - window().next()?.0;
+    if span_s * count_f / (count_f - 1.0) < 0.5 * window_s * (1.0 - 1e-9) {
+        return None;
+    }
     let (mean_t, mean_h) = (sum_t / count_f, sum_h / count_f);
     let (num, den) = window().fold((0.0, 0.0), |(num, den), (t, h)| {
         (
@@ -2370,8 +2477,8 @@ fn slope_over(times: &[f64], heights: &[f64], center: usize, window_s: f64) -> O
     (den > 0.0).then(|| num / den)
 }
 
-/// The top vertical speed from liftoff to apogee, or why it is withheld, given the log's gaps and
-/// the one the climb may run on into past the track's top.
+/// The top vertical speed from liftoff to apogee, or why it is withheld, given the log's gaps, its holes and
+/// the gap the climb may run on into past the track's top.
 #[expect(
     clippy::too_many_arguments,
     reason = "the track, the climb's ends and what is known of its top, each used once"
@@ -2384,7 +2491,8 @@ fn max_speed(
     interval: f64,
     source: Source,
     is_floor: bool,
-    (gaps, after_top): (&[Gap], Option<&Gap>),
+    (gaps, holes): (&[Gap], &[Gap]),
+    after_top: Option<&Gap>,
 ) -> Reading<MaxSpeed> {
     #[expect(
         clippy::cast_precision_loss,
@@ -2444,13 +2552,24 @@ fn max_speed(
     }
     // A stretch longer than a fit with no fit in it, beside the peak, may hide a higher speed: the
     // peak is seen on a side once the speed falls from it by the noise of two fits.
-    // A fit whose window, or its medians' windows, reach a gap may read low, so it shows no fall.
+    // A fit whose window, or its medians' windows, reach a hole may read low, so it shows no fall.
     let reach_s = 0.5 * (SPEED_WINDOW_S + MEDIAN_WINDOW_S);
     let mut fits: Vec<(usize, f64, f64)> = speeds
         .iter()
         .map(|(k, v)| (*k, time[*k], *v))
-        .filter(|(k, t, _)| *k == index || !gaps::within(gaps, *t, reach_s))
+        .filter(|(k, t, _)| *k == index || !gaps::within(holes, *t, reach_s))
         .collect();
+    // The gaps in the climb, with the one it may run on into. The speed may peak in one, before the top or
+    // past it, where a motor still burned as the gap opened.
+    let climb: Vec<Gap> = gaps
+        .iter()
+        .copied()
+        .filter(|gap| liftoff <= gap.before && gap.before < apogee)
+        .chain(after_top.copied())
+        .collect();
+    let peaked = climb
+        .iter()
+        .find(|gap| gaps::peaks_in(time, heights, &fits, gap));
     // The climb starts slow, so a gap between its start and the first clear fit may hide the peak.
     if fits.first().is_some_and(|(k, ..)| *k > liftoff) {
         fits.insert(0, (liftoff, time[liftoff], f64::NEG_INFINITY));
@@ -2477,13 +2596,18 @@ fn max_speed(
             ),
         );
     }
-    // One further on, or before it, may hold another motor's burn, with a speed no fit saw.
-    let climb: Vec<Gap> = gaps
-        .iter()
-        .copied()
-        .filter(|gap| liftoff <= gap.before && gap.before < apogee)
-        .chain(after_top.copied())
-        .collect();
+    if let Some(gap) = peaked {
+        return Reading::withheld(
+            Reason::TrackGap,
+            format!(
+                "{}, and the climb still gathers speed as that gap opens but not as it ends. A motor burned \
+                 out in it, and the rocket may have climbed faster than the fastest the heights show, \
+                 {top:.1} m/s",
+                gap.words()
+            ),
+        );
+    }
+    // Another motor's burn may lie in one whole, with a speed no fit saw.
     if let Some(gap) = gaps::first_pushed(time, heights, filtered, &climb) {
         return Reading::withheld(
             Reason::TrackGap,
@@ -2602,9 +2726,8 @@ fn last_rest_samples(
 /// drift ([`DRIFT_M_PER_S`]) below its start before the climb, then goes into the climb without
 /// resting anywhere on the way down or up, isn't the pad: by its look it is a pressure pulse at
 /// the barometer at ignition. Resting is staying within half the rise of one height for as long
-/// as a rocket leaving the pad at [`LIFTOFF_ACCELERATION_M_S2`] takes to cross the rise, with no
-/// sample that isn't a number among them,
-/// `√(2 rise/A)`, so a fall to a level the track then holds, as a logger carried down to the pad
+/// as a rocket leaving the pad at [`LIFTOFF_ACCELERATION_M_S2`] takes to cross the rise,
+/// `√(2 rise/A)`, with no gap in the heights nor a sample that isn't a number among them, so a fall to a level the track then holds, as a logger carried down to the pad
 /// or the weather moving the pressure, is no disturbance. The pad is then the level the track
 /// rests at last before the climb: a logger switched on above the pad and carried down to it
 /// reads from the pad. The caller widens the pad's error by the gap to the start's level, as
@@ -2620,6 +2743,7 @@ fn before_climb(
     (head, climb): (usize, usize),
     start: f64,
     rise: f64,
+    gaps: &[Gap],
 ) -> BeforeClimb {
     let Some(low) = (head..climb)
         .filter(|index| filtered[*index].is_finite())
@@ -2648,9 +2772,13 @@ fn before_climb(
     let mut last_rest: Option<(usize, f64, usize)> = None;
     for index in begin..climb {
         let h = filtered[index];
-        if !h.is_finite() {
+        // What the track did in a gap isn't known, so no rest runs across one.
+        if !h.is_finite() || gaps.binary_search_by_key(&index, |gap| gap.after).is_ok() {
             lows.clear();
             highs.clear();
+            from = index;
+        }
+        if !h.is_finite() {
             from = index + 1;
             continue;
         }
@@ -2820,9 +2948,21 @@ struct Apex {
     gap_m: f64,
 }
 
-/// Landing and the descent, or why they are withheld; and, where a landing is found and the
-/// canopies' legs can be read back from it, its sample and the last one the track still falls at. `unexplained_s` gives the time of the gaps
-/// between two samples that the log's clock isn't borne out over ([`gaps::unexplained_s`]).
+/// A landing the canopies' legs can be read back from.
+struct Landed {
+    /// Its sample.
+    index: usize,
+    /// The last one the track surely still falls at.
+    falling_to: usize,
+    /// The time of the gaps from apogee to it that the log's clock isn't borne out over, s, but for one
+    /// that ends at it, which is in its bound.
+    jump_s: f64,
+    /// What its interval is made of.
+    beside: Beside,
+}
+
+/// Landing and the descent, or why they are withheld, in a log that samples every `interval_s`; and
+/// the landing itself, where one is found, for what is read back from it.
 fn landing(
     track: &Track,
     filtered: &[f64],
@@ -2830,8 +2970,8 @@ fn landing(
     apex: &Apex,
     (allowance, pad_error_m): (f64, f64),
     gaps: &[Gap],
-    unexplained_s: impl Fn(usize, usize) -> f64,
-) -> (Option<(usize, usize)>, Reading<Landing>) {
+    (half, interval_s): (usize, f64),
+) -> (Option<Landed>, Reading<Landing>) {
     let time = &track.time_s;
     let last = filtered
         .iter()
@@ -2884,10 +3024,12 @@ fn landing(
             ),
         );
     }
-    // The rocket came down somewhere in a gap that ends at the landing's sample.
-    let down_in = gaps
-        .iter()
-        .find(|gap| gap.before < index && index <= gap.after);
+    // The rocket came down somewhere in a gap that ends at the landing's sample, or within the median's
+    // window before it where the median reaches across the gap.
+    let down_in = gaps.iter().find(|gap| {
+        let window = if gap.is_long() { 0 } else { half };
+        gap.before < index && index <= gap.after + window
+    });
     if let Some(gap) = down_in.filter(|gap| gap.is_long()) {
         return (
             None,
@@ -2939,7 +3081,7 @@ fn landing(
     let beside_s = 2.0 * local_interval(time, index).max(before_s);
     let bound_s = early_m / rate + beside_s;
     // A short gap in that time after it counts whole: the clock may have jumped by it.
-    let bound_s = bound_s + gaps::short_within(gaps, (time[index], time[index] + bound_s));
+    let bound_s = bound_s + gaps::met_s(gaps, time[index], bound_s);
     // The track was last above the landing's ceiling here, so the rocket came down after it, on
     // ground as high as the ceiling or lower. At the rate it fell at up to here, the rest takes no
     // longer than the bound. A track that takes longer had stopped falling: it rests on ground
@@ -3017,10 +3159,25 @@ fn landing(
     };
     // A clock that jumped in the descent makes it read long and slow: by up to the time of its
     // gaps the speeds either side of them don't bear out.
-    let jump_s = unexplained_s(apex.index, index);
+    let clock = Clock::between(time, filtered, gaps, (apex.index, index), index, interval_s);
+    let jump_s = clock.unexplained_s();
+    let own_s = early_m / rate + 2.0 * gaps::interval_beside(time, gaps, index, interval_s);
+    let opening = gaps::opening(gaps, index, half);
+    let (beside, within_s) = Beside::interval(
+        interval::LANDING_SHARES,
+        time[index],
+        own_s,
+        (gaps, opening),
+    );
+    let landed = Some(Landed {
+        index,
+        falling_to,
+        jump_s,
+        beside,
+    });
     if jump_s > bound_s + apex.time_bound_s || jump_s >= descent_time_s {
         return (
-            Some((index, falling_to)),
+            landed,
             Reading::withheld(
                 Reason::TrackGap,
                 format!(
@@ -3038,12 +3195,7 @@ fn landing(
     let landing = Reading::Read(Landing {
         time_s: time[index],
         bound_s,
-        interval_s: interval::LANDING_SHARES
-            .interval(time[index], bound_s)
-            .map(|stated| match down_in {
-                Some(gap) => stated.reaching(gap.from_s, gap.to_s),
-                None => stated,
-            }),
+        interval_s: within_s,
         descent_time_s,
         mean_descent_rate_m_s: mean_rate,
         mean_descent_rate_bound_m_s: rate_bound + faster,
@@ -3057,7 +3209,7 @@ fn landing(
         provenance: Provenance::Measured,
         method: Method::BackOnThePad,
     });
-    (Some((index, falling_to)), landing)
+    (landed, landing)
 }
 
 #[cfg(test)]
@@ -3803,12 +3955,44 @@ mod tests {
                 "{spread_m}"
             );
         }
-        // A gap in the samples during the fall isn't a rest: the fall is still found.
-        let mut gapped = log(33.0, pulsed(3.0, 300.0));
-        for h in &mut gapped.altitude_m[63..76] {
-            *h = f64::NAN;
+        // A gap in the samples during the fall isn't a rest, though the track is as low after it as
+        // before: the fall is still found. Here the pulse is 2 s long, and its middle 1.2 s are lost or
+        // blank. Two samples of a fall are bad ones to the median, and then the gap withholds the speed.
+        let slow = |t: f64| climb(t - 2.0) - 100.0 * (1.0 - (t - 4.0).abs()).max(0.0);
+        let whole = [log(33.0, slow), log(33.0, pulsed(3.0, 300.0))];
+        for (log, (from_s, to_s), seen) in [
+            (&whole[0], (3.41, 4.59), Reason::DisturbedPad),
+            (&whole[1], (3.12, 3.78), Reason::TrackGap),
+        ] {
+            let lost = |t: &f64| (from_s..to_s).contains(t);
+            let (mut blank, mut gone) = (log.clone(), log.clone());
+            for (t, h) in blank.time_s.iter().zip(&mut blank.altitude_m) {
+                if lost(t) {
+                    *h = f64::NAN;
+                }
+            }
+            gone.time_s.retain(|t| !lost(t));
+            gone.altitude_m = (0..)
+                .zip(&log.altitude_m)
+                .filter(|(k, _)| !lost(&log.time_s[*k]))
+                .map(|(_, h)| *h)
+                .collect();
+            for read in [read(&blank), read(&gone)] {
+                assert_eq!(read.max_speed.reason(), Some(seen), "{from_s}");
+                let apogee = read.apogee.value().unwrap();
+                assert!(
+                    (apogee.height_m - truth_m).abs() <= apogee.bound_m,
+                    "{from_s}: {} m, bound {} m",
+                    apogee.height_m,
+                    apogee.bound_m
+                );
+                let liftoff = read.liftoff.value();
+                assert!(
+                    liftoff.is_none_or(|lift| (lift.time_s - 3.0).abs() <= lift.bound_s),
+                    "{from_s}: {liftoff:?}"
+                );
+            }
         }
-        assert_eq!(read(&gapped).max_speed.reason(), Some(Reason::DisturbedPad));
     }
 
     /// A log that rests at a higher level, then on the pad before the climb (#1158). The median of
@@ -4763,7 +4947,7 @@ mod tests {
         };
         let began = std::time::Instant::now();
         let height_m = &track.height_m;
-        let (_, landed) = landing(&track, height_m, 0.0, &apex, (1.0, 0.5), &[], |_, _| 0.0);
+        let (_, landed) = landing(&track, height_m, 0.0, &apex, (1.0, 0.5), &[], (3, 0.05));
         let elapsed = began.elapsed();
         let landed_s = landed.value().map(|l| l.time_s);
         assert!(landed_s.is_some_and(|t| t > 9.5 && t < 10.5), "{landed:?}");

@@ -8,9 +8,11 @@
 //! - a **top**, the apogee's or the top speed's, is seen on a side once the track falls from it by
 //!   more than its noise ([`beside_top`]). A flight climbs to one apogee, and its speed to one
 //!   peak, so a gap past that fall can't hide a higher one. One before it can: the apogee by what
-//!   a coast through the gap's ends allows ([`top_in_m`]), the speed by any amount;
+//!   a coast through the gap's ends allows ([`top_in_m`]), the speed by any amount. A second motor
+//!   gives the speed another peak, which a gap hides if the speed still rises into it ([`peaks_in`]) or
+//!   the climb gains more in it than a coast would ([`first_pushed`]);
 //! - a **time** read beside a gap, liftoff's or landing's, may lie anywhere in it;
-//! - a **clock** is borne out across a gap by the speeds either side of it ([`unexplained_s`]);
+//! - a **clock** is borne out across a gap by the speeds either side of it ([`Clock`]);
 //! - a **rate** is taken with its gaps and without them ([`apart`]).
 //!
 //! [page]: https://hpr.fusionspace.co/physics/log-readings.html
@@ -25,9 +27,9 @@ use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 const GAP_RATIO: f64 = 2.0;
 /// The share of an interval a logger's rounding of its clock may add, HPR Sim's choice.
 const CLOCK_SHARE: f64 = 1e-3;
-/// The intervals either side of a gap whose median is the rate the log samples at there: a second
-/// gap nearby doesn't move it. HPR Sim's choice.
-const RATE_INTERVALS: usize = 5;
+/// The intervals either side of a gap whose median is the rate the log samples at there: a dozen more
+/// gaps nearby don't move it, nor does a slow stretch as short. HPR Sim's choice.
+const RATE_INTERVALS: usize = 25;
 /// The most samples the line beside a gap is drawn through ([`at_the_edge`]): two bad ones of nine
 /// leave most of the slopes as they were.
 const EDGE_SAMPLES: usize = 9;
@@ -98,24 +100,40 @@ pub(super) fn held(time: &[f64], heights: &[f64], values: &[f64]) -> Vec<(usize,
 /// longer than `over_s` and than [`GAP_RATIO`] times the interval the log samples at on either side,
 /// the slower. A steady slow rate is no gap: the bounds hold its interval.
 pub(super) fn gaps(time: &[f64], values: &[f64], over_s: f64) -> Vec<Gap> {
+    longer(time, values, over_s, f64::max)
+}
+
+/// The holes of a trace: its [`gaps`], and the intervals as long for the faster side alone. A log that
+/// samples its pad every few seconds and its flight fast has one between the two. That is its rate, and
+/// a time read there has the interval in its bound. But whatever the fast samples would have shown is as
+/// unseen in it as in a gap: a boost, a top, or the start of a climb a median mixes with the pad.
+pub(super) fn holes(time: &[f64], values: &[f64], over_s: f64) -> Vec<Gap> {
+    longer(time, values, over_s, f64::min)
+}
+
+/// The intervals between neighboring samples of `values` that hold a number longer than `over_s` and than
+/// [`GAP_RATIO`] times what `of` makes of the intervals the log samples at before and after it.
+fn longer(time: &[f64], values: &[f64], over_s: f64, of: impl Fn(f64, f64) -> f64) -> Vec<Gap> {
     let held: Vec<usize> = (0..time.len()).filter(|&k| values[k].is_finite()).collect();
     let interval = |j: usize| time[held[j + 1]] - time[held[j]];
     let usual = |range: std::ops::Range<usize>| {
         let mut beside: Vec<f64> = range.map(interval).collect();
-        median(&mut beside).unwrap_or(0.0)
+        median(&mut beside)
     };
     let last = held.len().saturating_sub(1);
     (0..last)
         .filter(|&j| interval(j) > over_s)
         .filter(|&j| {
-            // Nothing comes before the log's first interval, so the next one stands for it.
+            // Nothing comes before the log's first interval, so the next one stands for it; and after
+            // its last, those before.
             let before = if j == 0 && last > 1 {
-                interval(1)
+                Some(interval(1))
             } else {
                 usual(j.saturating_sub(RATE_INTERVALS)..j)
             };
-            let after = usual(j + 1..(j + 1 + RATE_INTERVALS).min(last));
-            interval(j) > GAP_RATIO * (1.0 + CLOCK_SHARE) * before.max(after)
+            let after = usual(j + 1..(j + 1 + RATE_INTERVALS).min(last)).or(before);
+            let (before, after) = (before.unwrap_or(0.0), after.unwrap_or(0.0));
+            interval(j) > GAP_RATIO * (1.0 + CLOCK_SHARE) * of(before, after)
         })
         .map(|j| Gap {
             before: held[j],
@@ -129,8 +147,15 @@ pub(super) fn gaps(time: &[f64], values: &[f64], over_s: f64) -> Vec<Gap> {
 /// The first of `gaps`, in time order, that ends after sample `index`, if it starts at or before it:
 /// the gap `index` lies in or opens. A log may hold as many gaps as samples, so this searches.
 pub(super) fn at(gaps: &[Gap], index: usize) -> Option<&Gap> {
+    opening(gaps, index, 0)
+}
+
+/// The first of `gaps` that ends after sample `index`, if it starts no more than `half` samples past it.
+/// The running median of `half` samples either side reaches across it there, so a time read off the
+/// median at `index` may lie anywhere in it.
+pub(super) fn opening(gaps: &[Gap], index: usize, half: usize) -> Option<&Gap> {
     gaps.get(gaps.partition_point(|gap| gap.after <= index))
-        .filter(|gap| gap.before <= index)
+        .filter(|gap| gap.before <= index + half)
 }
 
 /// The gaps, of `gaps` in time order, that start by sample `index` and end after sample `since` or
@@ -171,24 +196,117 @@ pub(super) fn within(gaps: &[Gap], t: f64, reach_s: f64) -> bool {
         .is_some_and(|gap| gap.from_s - reach_s < t)
 }
 
-/// The time in the gaps of `gaps` that aren't long and lie, in part or whole, between two times, s.
-pub(super) fn short_within(gaps: &[Gap], (from_s, to_s): (f64, f64)) -> f64 {
-    gaps[gaps.partition_point(|gap| gap.to_s <= from_s)..]
-        .iter()
-        .take_while(|gap| gap.from_s < to_s)
-        .filter(|gap| !gap.is_long())
-        .map(Gap::length_s)
-        .sum()
+/// The longer of the two intervals either side of sample `index` that are no gap, s, or `usual_s` where
+/// both are: how fast the log samples there, as the logs the intervals' shares were fitted on do.
+pub(super) fn interval_beside(time: &[f64], gaps: &[Gap], index: usize, usual_s: f64) -> f64 {
+    let is_gap = |before: usize| gaps.binary_search_by_key(&before, |gap| gap.before).is_ok();
+    [index.checked_sub(1), Some(index)]
+        .into_iter()
+        .flatten()
+        .filter(|&before| !is_gap(before))
+        .filter_map(|before| Some(time.get(before + 1)? - time[before]))
+        .reduce(f64::max)
+        .unwrap_or(usual_s)
 }
 
-/// The running median of `heights`, its windows cut at each of `gaps`: a median across a long gap
-/// mixes heights from either side of whatever happened in it. Next to a gap there is only one side
-/// to take a median of, which would lag a climb, so the line through that side's samples is read
-/// at the sample instead ([`at_the_edge`]). The rows in a gap hold no height.
-pub(super) fn median_between(time: &[f64], heights: &[f64], half: usize, gaps: &[Gap]) -> Vec<f64> {
-    if gaps.is_empty() {
-        return running_median(heights, half);
+/// The time of the gaps met over `span_s` of the log's samples from time `t`, s: on from it, or back
+/// where the span is negative. Each is passed over whole, as the clock may have jumped by it, so
+/// one past it may be met too.
+pub(super) fn met_s(gaps: &[Gap], t: f64, span_s: f64) -> f64 {
+    let mut met_s = 0.0;
+    if span_s < 0.0 {
+        for gap in gaps[..gaps.partition_point(|gap| gap.from_s < t)]
+            .iter()
+            .rev()
+        {
+            if gap.to_s <= t + span_s - met_s {
+                break;
+            }
+            met_s += gap.length_s();
+        }
+    } else {
+        for gap in &gaps[gaps.partition_point(|gap| gap.to_s <= t)..] {
+            if gap.from_s >= t + span_s + met_s {
+                break;
+            }
+            met_s += gap.length_s();
+        }
     }
+    met_s
+}
+
+/// The log's clock over a part of the flight: each gap in it, and what of the gap's time the track's
+/// speeds don't bear out ([`unexplained_s`]).
+#[derive(Debug, Default)]
+pub(super) struct Clock {
+    /// When each gap starts and its unexplained time, s, in time order.
+    gaps: Vec<(f64, f64)>,
+    /// The interval the log samples at, s.
+    interval_s: f64,
+}
+
+impl Clock {
+    /// The clock from sample `first` to sample `last` of a log that samples every `interval_s`, but for
+    /// a gap that starts or ends at sample `but`, whose own bound holds it.
+    pub(super) fn between(
+        time: &[f64],
+        filtered: &[f64],
+        gaps: &[Gap],
+        (first, last): (usize, usize),
+        but: usize,
+        interval_s: f64,
+    ) -> Self {
+        Self {
+            gaps: (gaps.partition_point(|gap| gap.before < first)..gaps.len())
+                .take_while(|&at| gaps[at].after <= last)
+                .filter(|&at| gaps[at].before != but && gaps[at].after != but)
+                .map(|at| {
+                    let unexplained = unexplained_s(time, filtered, gaps, at, (first, last));
+                    (gaps[at].from_s, unexplained)
+                })
+                .collect(),
+            interval_s,
+        }
+    }
+
+    /// The time its gaps leave unexplained, s.
+    pub(super) fn unexplained_s(&self) -> f64 {
+        self.gaps
+            .iter()
+            .map(|(_, unexplained_s)| unexplained_s)
+            .sum()
+    }
+
+    /// Whether the speeds bear it out up to `to_s`, to within the interval the log samples at. The bounds
+    /// on two times leave room for that much between them.
+    pub(super) fn holds(&self, to_s: f64) -> bool {
+        let unexplained_s: f64 = self
+            .gaps
+            .iter()
+            .take_while(|(from_s, _)| *from_s < to_s)
+            .map(|(_, unexplained_s)| unexplained_s)
+            .sum();
+        unexplained_s <= self.interval_s
+    }
+}
+
+/// The running median of `heights`, `half` samples either side of a log that samples every
+/// `interval_s`, its windows cut at each of `gaps`: a median across a long gap mixes heights from
+/// either side of whatever happened in it. Next to a gap there is only one side to take a median of,
+/// which would lag a climb, so the line through that side's samples is read at the sample instead
+/// ([`at_the_edge`]). The rows in a gap hold no height.
+///
+/// Next to an end, a gap's or the log's own, is as far as the window reaches there in time ([`next_to`]).
+/// Where the log samples slower than on the whole, that is fewer samples than `half`. One further off,
+/// but not by `half`, takes the median of as many either side as it has: a window of `half` samples,
+/// cut at a landing's end, reads the descent seconds before it.
+pub(super) fn median_between(
+    time: &[f64],
+    heights: &[f64],
+    (half, interval_s): (usize, f64),
+    gaps: &[Gap],
+) -> Vec<f64> {
+    let reach_s = (number_of_samples(half) + 0.5) * interval_s;
     let mut filtered = vec![f64::NAN; heights.len()];
     let mut from = 0;
     let last = heights.len().saturating_sub(1);
@@ -198,17 +316,37 @@ pub(super) fn median_between(time: &[f64], heights: &[f64], half: usize, gaps: &
         .chain([(last, last)]);
     for (n, (to, next)) in ends.enumerate() {
         let whole = running_median(&heights[from..=to], half);
+        let piece = &time[from..=to];
+        let after_start = piece.partition_point(|t| *t <= time[from] + reach_s);
+        let before_end = piece.len() - piece.partition_point(|t| *t < time[to] - reach_s);
+        let near = [after_start, before_end].map(|within| next_to(within, piece.len(), half));
+        let at_a_gap = [n > 0, n < gaps.len()];
         for (k, value) in (from..=to).zip(whole) {
-            // The places to the nearer gap; the log's own ends cut a window on one side alone.
-            let room = (if n > 0 { k - from } else { half }).min(if n < gaps.len() {
-                to - k
-            } else {
-                half
-            });
-            filtered[k] = if room < half {
-                at_the_edge(time, heights, k, (from, to), half)
-            } else {
+            let rooms = [k - from, to - k];
+            let side = usize::from(at_a_gap[1] && (!at_a_gap[0] || rooms[1] < rooms[0]));
+            if at_a_gap[side] && rooms[side] < near[side] {
+                filtered[k] = at_the_edge(time, heights, k, (from, to), near[side]);
+                continue;
+            }
+            // As many as there are to a gap; to the log's own end, or as many as are next to it if more.
+            let room = |side: usize| {
+                if at_a_gap[side] {
+                    rooms[side]
+                } else {
+                    rooms[side].max(near[side])
+                }
+            };
+            let either_side = half.min(room(0)).min(room(1));
+            filtered[k] = if either_side == half {
                 value
+            } else {
+                let window = k.saturating_sub(either_side).max(from)..=(k + either_side).min(to);
+                let mut window: Vec<f64> = heights[window]
+                    .iter()
+                    .copied()
+                    .filter(|h| h.is_finite())
+                    .collect();
+                median(&mut window).unwrap_or(f64::NAN)
             };
         }
         from = next;
@@ -216,12 +354,25 @@ pub(super) fn median_between(time: &[f64], heights: &[f64], half: usize, gaps: &
     filtered
 }
 
+/// How many samples past an end of a piece of `samples` are next to it, given the `within` of them, the
+/// end's own with them, that lie as near it as the median's window of `half` either side reaches: those
+/// past it, and at least one. It is `half` where the log samples there at no less than its usual rate over
+/// [`GAP_RATIO`], or where they are all of the piece.
+fn next_to(within: usize, samples: usize, half: usize) -> usize {
+    let past = within.saturating_sub(1);
+    if within == samples || GAP_RATIO * number_of_samples(past) >= number_of_samples(half) {
+        half
+    } else {
+        past.max(1)
+    }
+}
+
 /// The height at sample `k`, near the end of the piece `from..=to` of the log: Theil and Sen's line
 /// through the window of the piece nearest it, read at `k`. Its slope is the median of the slopes
 /// between the window's samples, and its level the median of what they leave. A steady climb reads
 /// as it is, and one bad sample beside the gap, such as a sensor's first after a restart, moves it
-/// no more than it moves a median. The window is the median's own, `2 half + 1` places, or 5: of
-/// fewer, one bad sample takes half the slopes with it. A longer one is read at up to
+/// no more than it moves a median. The window is `2 half + 1` places, `half` being how many there are
+/// next to the gap, or 5: of fewer, one bad sample takes half the slopes with it. A longer one is read at up to
 /// [`EDGE_SAMPLES`] places spread over it, as the slopes grow with their square. It reaches no
 /// further in time than [`GAP_RATIO`] times what its samples span at their usual interval: a pad
 /// sampled every 5 s and a climb every 0.05 s share a piece of the log, and the climb's line says nothing
@@ -372,6 +523,42 @@ pub(super) fn first_pushed<'a>(
     })
 }
 
+/// Whether the climb's speed peaks in `gap`: it still rises as the gap opens, and doesn't as it ends. A
+/// motor burned out there, and how fast it took the rocket no sample shows. The speed at either end is the
+/// samples' chord over [`HALF_CHORD_S`] or just more, as the median reaches across a short gap, and `fits` are
+/// the climb's fits clear of any, each its sample, its time and its speed. Going away from the gap, the speed
+/// rises to it once a fit is slower than that chord by more than the noise of two, and falls to it once one is
+/// as much faster.
+pub(super) fn peaks_in(
+    time: &[f64],
+    heights: &[f64],
+    fits: &[(usize, f64, f64)],
+    gap: &Gap,
+) -> bool {
+    let chord = |from: usize, to: usize| (heights[to] - heights[from]) / (time[to] - time[from]);
+    let first_change = |speed: f64, (_, _, fit): &(usize, f64, f64)| {
+        Some(fit - speed).filter(|change| change.abs() > 2.0 * SPEED_NOISE_M_S)
+    };
+    let rises_in = time
+        .partition_point(|t| *t <= gap.from_s - HALF_CHORD_S + 1e-9)
+        .checked_sub(1)
+        .and_then(|from| {
+            let speed = chord(from, gap.before);
+            let before = &fits[..fits.partition_point(|(k, ..)| *k < gap.before)];
+            before.iter().rev().find_map(|fit| first_change(speed, fit))
+        })
+        .is_some_and(|change| change < 0.0);
+    let to = time.partition_point(|t| *t < gap.to_s + HALF_CHORD_S - 1e-9);
+    let rises_out = (to < time.len())
+        .then(|| chord(gap.after, to))
+        .and_then(|speed| {
+            let after = &fits[fits.partition_point(|(k, ..)| *k <= gap.after)..];
+            after.iter().find_map(|fit| first_change(speed, fit))
+        })
+        .is_some_and(|change| change > 0.0);
+    rises_in && !rises_out
+}
+
 /// The highest the rocket could have been in `gap`, m on the filtered track.
 ///
 /// With no drag it is [`Gap::coast_top_m`] through the heights at the gap's ends. Drag bends the
@@ -428,25 +615,23 @@ fn climbed_and_fell_m((h1, h2): (f64, f64), speed: f64, length_s: f64) -> f64 {
 /// before and after it. A flight's speed between two moments mostly lies between its speeds at
 /// them, or passes both as a motor burns, so samples lost on a clock that ran on leave nothing. A
 /// clock that jumped leaves the jump, as the height it passes over is nil. The speeds are chords
-/// over up to [`DESCENT_TAIL_S`] either side, no further than the next of `gaps` nor back past sample
-/// `first`: the top, for a gap in the descent, as a chord across it is near level. With no such chord,
-/// or the two of opposite signs, the whole gap is unexplained.
-pub(super) fn unexplained_s(
+/// over up to [`DESCENT_TAIL_S`] either side, no further than the next of `gaps`, and between samples
+/// `first` and `last`: the climb's ends or the descent's, as a chord across the top is near level.
+/// With no such chord, or the two of opposite signs, the whole gap is unexplained.
+fn unexplained_s(
     time: &[f64],
     filtered: &[f64],
     gaps: &[Gap],
     at: usize,
-    first: usize,
+    (first, last): (usize, usize),
 ) -> f64 {
     let gap = &gaps[at];
     let start = at
         .checked_sub(1)
-        .and_then(|k| gaps.get(k))
-        .map_or(0, |other| other.after)
-        .max(first);
+        .map_or(first, |before| gaps[before].after.max(first));
     let end = gaps
         .get(at + 1)
-        .map_or(time.len() - 1, |other| other.before);
+        .map_or(last, |after| after.before.min(last));
     let chord = |from: usize, to: usize| (filtered[to] - filtered[from]) / (time[to] - time[from]);
     let from = time
         .partition_point(|t| *t < gap.from_s - DESCENT_TAIL_S)
@@ -577,7 +762,7 @@ mod tests {
                     let gaps = gaps(&time, &heights, 0.5);
                     assert_eq!(gaps.len(), 1, "{n} {from} {to}");
                     for half in [1, 3, 40] {
-                        let filtered = median_between(&time, &heights, half, &gaps);
+                        let filtered = median_between(&time, &heights, (half, 1.0), &gaps);
                         assert_eq!(filtered.len(), n);
                         for (k, value) in filtered.iter().enumerate() {
                             assert_eq!(value.is_nan(), (from..to).contains(&k), "{n} {from} {to}");
@@ -634,7 +819,7 @@ mod tests {
         };
         for gaps in [vec![found[0]], vec![cut, found[0]]] {
             for half in [1, 2, 7, 40] {
-                let filtered = median_between(&time, &heights, half, &gaps);
+                let filtered = median_between(&time, &heights, (half, 0.05), &gaps);
                 for (k, height) in filtered.iter().enumerate().take(4) {
                     assert!(height.abs() < 3.0, "{half}, {k}: {height}");
                 }
@@ -653,7 +838,7 @@ mod tests {
                     let truth = heights[bad];
                     heights[bad] += off_m;
                     let gaps = gaps(&time, &heights, 0.5);
-                    let filtered = median_between(&time, &heights, half, &gaps);
+                    let filtered = median_between(&time, &heights, (half, 1.0), &gaps);
                     assert!(
                         (filtered[bad] - truth).abs() < 1e-6,
                         "{half}, {bad}: {} of {truth}",

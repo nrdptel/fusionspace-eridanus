@@ -604,8 +604,7 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   can. Such a spike is read as the apogee, however high it stands
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
 - Fill a gap in the heights, such as a radio's lost packets. A short gap across the top widens the
-  apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed. A clock
-  that jumps in flight by a time of 2 s or less isn't told, so the flight time can be off by that
+  apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed.
   ([A gap in the heights](physics/log-readings.md#a-gap-in-the-heights)).
 - Give the top speed when the height drops at ignition, then climbs
   ([`disturbed_pad`](physics/log-readings.md#the-pad-and-the-climb)).

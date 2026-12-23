@@ -24,6 +24,11 @@
 //! - **What changes for a reader.** A section is found by the same words. Its body and
 //!   breadcrumbs no longer count its heading's and body's words twice or three times, so ranking
 //!   follows the weights mdBook gives each field (title 2, body 1, breadcrumbs 1).
+//! - **Its weights are shortened.** elasticlunr files each word under a section with a weight, the
+//!   square root of how often the section uses it, and writes every digit of it:
+//!   `1.4142135623730951`, or `1.0`. [`shorten_weights`] keeps [`WEIGHT_DIGITS`] of them, and `1`.
+//!   That is why this module stays once mdBook ships elasticlunr-rs 3.1.0. ADR-354's amendment has
+//!   what it saves and how little it moves a search's results.
 //! - **Its size** is checked against [`LIMIT_BYTES`], the size at which mdBook itself warns that
 //!   an index is very large (ADR-354). Until 2026-11-17 the limit was what main's file at
 //!   b7313b32 weighed compressed with gzip before the rebuild, 1,675,059 bytes. The index stores
@@ -56,6 +61,10 @@ pub(super) const MDBOOK_SIZE_WARNING: &str = "search index is very large (";
 /// less than the file (9,999,756 against 10,020,860 bytes for main's at b7313b32), so this
 /// check trips first.
 pub(super) const LIMIT_BYTES: usize = 10_000_000;
+
+/// The significant digits a word's weight keeps in the file. At six, a weight is off by at most
+/// 5 parts in a million, and no two counts up to 10,000 share one.
+const WEIGHT_DIGITS: usize = 6;
 
 /// mdBook leaves out words longer than this, in bytes.
 const MAX_WORD_BYTES: usize = 80;
@@ -178,7 +187,7 @@ fn reindex(old: &Value, sections: usize) -> Result<Value, String> {
         }
         index.add_doc(&reference, texts);
     }
-    let fresh = serde_json::to_value(&index)
+    let mut fresh = serde_json::to_value(&index)
         .map_err(|err| format!("could not turn the rebuilt search index into JSON: {err}"))?;
     // Everything but the postings must be mdBook's: the document store holds each section's text
     // and its word count in each field, so a section missed or counted differently shows here.
@@ -195,7 +204,47 @@ fn reindex(old: &Value, sections: usize) -> Result<Value, String> {
             ));
         }
     }
+    for field in FIELDS {
+        let root = fresh
+            .pointer_mut(&format!("/index/{field}/root"))
+            .ok_or_else(|| format!("the rebuilt search index has no `{field}` postings"))?;
+        shorten_weights(root);
+    }
     Ok(fresh)
+}
+
+/// Cuts every weight (`tf`) under a postings node to [`WEIGHT_DIGITS`] significant digits. The
+/// site's script reads each as a number, so a shorter one needs nothing from it.
+fn shorten_weights(node: &mut Value) {
+    let Some(map) = node.as_object_mut() else {
+        return;
+    };
+    for (key, child) in map {
+        match key.as_str() {
+            "docs" => {
+                for posting in child
+                    .as_object_mut()
+                    .into_iter()
+                    .flat_map(|m| m.values_mut())
+                {
+                    if let Some(weight) = posting.get("tf").and_then(Value::as_f64) {
+                        posting["tf"] = shortened(weight);
+                    }
+                }
+            }
+            "df" => {}
+            _ => shorten_weights(child),
+        }
+    }
+}
+
+/// `weight` to [`WEIGHT_DIGITS`] significant digits, a whole number with no `.0`.
+fn shortened(weight: f64) -> Value {
+    let digits = WEIGHT_DIGITS - 1;
+    let short = format!("{weight:.digits$e}").parse().unwrap_or(weight);
+    // `f64` prints 3 for 3.0, and JSON reads that back as a whole number.
+    let as_json = short.to_string().parse();
+    as_json.unwrap_or_else(|_| Value::from(weight))
 }
 
 /// Splits a field's text into words as mdBook 0.5 does before elasticlunr's pipeline:
@@ -381,6 +430,46 @@ mod tests {
         assert_eq!(before, after);
         // Rebuilding the rebuilt file changes nothing.
         assert_eq!(rebuild_text(&rebuilt).unwrap().0, rebuilt);
+    }
+
+    #[test]
+    fn a_words_weight_keeps_six_digits() {
+        // Section 0's breadcrumbs name its page twice ("Alpha", "Alpha page"), a weight of √2,
+        // which mdBook writes in full.
+        assert!(FIXTURE.contains(r#""tf":1.4142135623730951"#));
+        let (rebuilt, _) = rebuild_text(FIXTURE).unwrap();
+        assert!(rebuilt.contains(r#""tf":1.41421}"#));
+        assert!(rebuilt.contains(r#""tf":1}"#));
+        assert!(!rebuilt.contains(r#""tf":1.414213"#) && !rebuilt.contains(r#""tf":1.0"#));
+        // Every weight in the file is one, in all three fields.
+        let weights: Vec<&str> = rebuilt
+            .split(r#""tf":"#)
+            .skip(1)
+            .filter_map(|rest| rest.split('}').next())
+            .collect();
+        assert_eq!(weights.len(), 21);
+        assert!(weights.iter().all(|w| w.len() <= 7), "{weights:?}");
+    }
+
+    #[test]
+    fn a_shortened_weight_is_close_and_keeps_its_place() {
+        // A weight is the square root of a word's count in a section.
+        let mut last = 0.0;
+        for count in 1..=10_000_u32 {
+            let weight = f64::from(count).sqrt();
+            let short = shortened(weight).as_f64().unwrap();
+            assert!((short / weight - 1.0).abs() <= 5e-6, "{count}: {short}");
+            assert!(short > last, "{count} shares a weight with {}", count - 1);
+            last = short;
+        }
+        for (count, written) in [
+            (1.0_f64, "1"),
+            (2.0, "1.41421"),
+            (9.0, "3"),
+            (12.0, "3.4641"),
+        ] {
+            assert_eq!(shortened(count.sqrt()).to_string(), written);
+        }
     }
 
     #[test]

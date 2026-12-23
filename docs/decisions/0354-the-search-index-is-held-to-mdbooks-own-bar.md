@@ -76,3 +76,20 @@ stand. The rule beside the limit stands: shorten the words a page added first, a
 the limit only with a decision record that measures the new one.
 
 **Amended 2026-11-17.** Withdrawn by [ADR-355](0355-withdraw-nasas-check-cases-1-and-2-to-land-them-again-in-order.md) and landed again unchanged.
+
+**Amended 2026-12-22: the words' weights are written to six digits.** The room lasted the five weeks
+that point 4 reckoned. Main's file at 52c1ecc4 was 9,995,381 bytes, 4,619 under the limit, and the
+pages of [ADR-457](0457-a-gap-in-a-flight-log-goes-in-the-bound.md) took it past. [#1522][i-1522] has no answer yet.
+
+- **What changes.** The index files each word under a section with a weight, the square root of how
+  often the section uses it, and writes every digit of it: `1.4142135623730951`, or `1.0`. The
+  rebuild now writes six digits, and `1`. Main's file comes to 9,204,662 bytes that way, 790,719
+  fewer, and to 2,072,309 compressed, from 2,106,053.
+- **What it does to a search.** The site's own search code was run on both files with 9,744
+  searches, drawn from the guide's words and headings. 9,262 gave the same list. The other 482
+  gave another order, each between sections whose scores differ by at most 1.3 parts in a
+  million. Four digits would save 111,239 bytes more, and move sections 230 parts in a million
+  apart.
+- **What doesn't.** The limit stays at mdBook's bar. The file grew by about 56,000 bytes a day over
+  those five weeks, so the new room is about two weeks' worth, and #1522 still decides what
+  follows.

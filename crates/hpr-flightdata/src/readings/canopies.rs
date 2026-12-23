@@ -269,6 +269,20 @@ pub(super) fn read(
         .collect();
     let mut tail_rates: Vec<f64> = tail.iter().filter_map(|&k| rate(k)).collect();
     let Some(main_rate) = median(&mut tail_rates) else {
+        // The rate went with the samples a gap took, and a canopy may have opened in it.
+        if let Some(gap) = gaps
+            .iter()
+            .rfind(|gap| gap.from_s < landing_s && gap.to_s > landing_s - tail_s)
+        {
+            return both(
+                Reason::TrackGap,
+                format!(
+                    "{}, and what is left of the {tail_s:.1} s before landing holds no {window_s:.1} s \
+                     fit of the descent's rate. A canopy may have opened in that gap",
+                    gap.words()
+                ),
+            );
+        }
         return both(
             Reason::SampledTooSlowly,
             format!(
@@ -343,19 +357,27 @@ pub(super) fn read(
     let opening_gap = gap_at(start);
     let up_to = |end_s: f64| before(end_s - 0.5 * window_s - tail_s, end_s - 0.5 * window_s);
     let unopened_s = opening_gap.map_or(opened_s, |gap| gap.from_s.min(opened_s));
+    // Beside gaps a stretch may hold no rate: the drogue is then looked for before the next gap back.
     let just_before = up_to(unopened_s).or_else(|| {
-        // The stretch before the opening may hold no height: the drogue is looked for before the
-        // gap that takes it up.
-        let gap = gaps
+        gaps[..gaps.partition_point(|gap| gap.to_s <= opened_s)]
             .iter()
-            .rfind(|gap| gap.to_s <= opened_s && gap.to_s > opened_s - window_s - tail_s)?;
-        up_to(gap.from_s)
+            .rev()
+            .find_map(|gap| up_to(gap.from_s))
     });
+    // Before a gap soon after apogee the drogue still gathers speed. A descent that is fast right up to
+    // the opening had a drogue, whatever it did before the gap.
+    let drogue_seen = [just_before, up_to(opened_s)]
+        .into_iter()
+        .flatten()
+        .any(|v| v > mark);
     let two = start < landing.saturating_sub(1)
         && opened_s > apex.time_s + DESCENT_GUARD_S
         && drogue_median.is_some_and(|v| v > DROGUE_RATIO * main_rate)
-        && just_before.is_some_and(|v| v > mark);
+        && drogue_seen;
     let leg = |leg: Leg| descent(track, filtered, pad, apex, &leg, peak_bound_m, gaps);
+    if !two && let Some(detail) = drogue_unseen(time, (first, start), mark, window_s, &rate, gaps) {
+        return both(Reason::TrackGap, detail);
+    }
     if !two {
         let detail = format!(
             "the descent shows no drogue's leg, which at the ground's density falls faster than \
@@ -412,20 +434,31 @@ pub(super) fn read(
     let between_s = (walked_s - opened_s).max(0.0);
     // The 90% interval's shares were fitted on the bound about one place, which puts it wholly
     // before that place's reading. So it is taken about the split and about the walk's start,
-    // and runs from the first's lower end to the second's upper end.
+    // and runs from the first's lower end to the second's upper end. They were fitted on logs with no
+    // gap, so the bound they are taken of holds none; one met on the way back from the split
+    // counts whole, as the clock may have jumped by it. The opening may lie anywhere in one it may
+    // lie in, or past it: a fit with the samples on one side of its center lost is centered up to a
+    // quarter of its span further on, so the reading comes up to that much sooner.
     let shares = interval::MAIN_OPENING_SHARES;
+    let own_sampling_s = [start, walked]
+        .iter()
+        .map(|&k| gaps::interval_beside(time, gaps, k, interval))
+        .fold(0.0, f64::max);
+    let own_s = slowing_s + 0.5 * window_s + 2.0 * own_sampling_s;
     let interval_s = shares
-        .interval(opened_s, about_one_s)
-        .zip(shares.interval(walked_s, about_one_s))
+        .interval(opened_s, own_s)
+        .zip(shares.interval(walked_s, own_s))
         .map(|(at_split, at_walk)| Interval {
-            low: at_split.low,
+            low: at_split.low - gaps::met_s(gaps, opened_s, at_split.low - opened_s),
             high: at_walk.high,
         })
         .map(|stated| {
             [start, walked]
                 .into_iter()
-                .filter_map(gap_at)
-                .fold(stated, |stated, gap| stated.reaching(gap.from_s, gap.to_s))
+                .filter_map(|k| Some((gap_at(k)?, time[k])))
+                .fold(stated, |stated, (gap, read_s)| {
+                    stated.reaching(gap.from_s, gap.to_s.max(read_s + 0.25 * window_s))
+                })
         });
     let opening = Opening {
         time_s: opened_s,
@@ -451,6 +484,57 @@ pub(super) fn read(
             shares: interval::MAIN_RATE_SHARES,
         }),
     )
+}
+
+/// Why a descent that shows no drogue's leg may have had one all the same: before the `start` of its slow
+/// stretch it falls into a gap faster than the main's `mark`, or its rates went with the samples for
+/// as long as a canopy's leg is told by. `None` where neither is so. A gap past the start hides no opening
+/// before it.
+fn drogue_unseen(
+    time: &[f64],
+    (first, start): (usize, usize),
+    mark: f64,
+    window_s: f64,
+    rate: &impl Fn(usize) -> Option<f64>,
+    gaps: &[Gap],
+) -> Option<String> {
+    let before = &gaps[..gaps.partition_point(|gap| gap.before < start)];
+    let before = &before[before.partition_point(|gap| gap.after < first)..];
+    let falling = before.iter().find_map(|gap| {
+        let speed = (first..=gap.before)
+            .rev()
+            .take_while(|&k| time[k] > gap.from_s - window_s)
+            .find_map(rate)?;
+        (speed > mark).then_some((gap, speed))
+    });
+    if let Some((gap, speed)) = falling {
+        return Some(format!(
+            "{}, and the rocket falls into that gap at {speed:.1} m/s, faster than the {mark:.1} m/s \
+             that tells a drogue from the main. The main may have opened in it, so the descent can't be \
+             said to show one canopy",
+            gap.words()
+        ));
+    }
+    // The longest stretch before the start with no rate in it, from the last sample that has one.
+    let mut known_s = time[first];
+    let mut unseen_s = 0.0_f64;
+    for k in first..start {
+        if rate(k).is_some() {
+            known_s = time[k];
+        }
+        unseen_s = unseen_s.max(time[k] - known_s);
+    }
+    let longest = before
+        .iter()
+        .max_by(|a, b| a.length_s().total_cmp(&b.length_s()))?;
+    (unseen_s > DESCENT_TAIL_S.max(2.0 * window_s)).then(|| {
+        format!(
+            "{}, and the gaps leave no {window_s:.1} s fit of the descent's rate for {unseen_s:.1} s before \
+             it slows to {mark:.1} m/s. A drogue may have let the rocket down there, so the descent can't be \
+             said to show one canopy",
+            longest.words()
+        )
+    })
 }
 
 /// Whether two readings of the canopies, the drogue's and the main's, are one within the first's

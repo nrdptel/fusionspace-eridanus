@@ -26,7 +26,9 @@ Each error flatters: a lower apogee, a slower descent.
 1. **A gap goes in the bound of what it could have moved, or withholds it.** Each reading is worked
    out for every place the gap could have hidden it. Within the bound it already had, the difference
    is added. Past it, the reading is withheld as `track_gap`, and the reason names the gap
-   ([the rules][gap]). The accelerometer's own samples are asked the same. A gap in the thrust makes
+   ([the rules][gap]). A row with a blank height counts as a row that
+   is gone. Where a log samples its flight faster than its pad, the interval between the two is asked too, as a boost
+   can hide in it. The accelerometer's own samples are asked the same. A gap in the thrust makes
    the top acceleration a floor. One the thrust ends in leaves burnout to the top speed.
 2. **How high a flight could have been in a gap comes from physics, not from a guess at the
    rocket.** The climb out of the gap's start slows by at least gravity, and the fall to its end
@@ -39,7 +41,8 @@ Each error flatters: a lower apogee, a slower descent.
 5. **An ejection charge's jolt by the top is neither burnout nor a burn.** On a slow rocket the jolt
    back can pass the drag at burnout, so the accelerometer's burnout read seconds late, at the
    jolt. One whose bound reaches past apogee's earliest time now leaves burnout to the top speed. A
-   jolt forward in the last second before the top isn't taken for a burn a gap cut short. A motor
+   jolt forward in the last second before the top's latest time isn't taken for a burn a gap cut short, and
+   an earlier brief one beside a gap never sets the top acceleration. A motor
    that reads past 2 g for half a second gains at least 4.9 m/s (16 ft/s) and coasts on for about as
    long, so it starts at least a second before the top.
 
@@ -54,7 +57,7 @@ Each error flatters: a lower apogee, a slower descent.
 
 **Consequences.** `hpr analyze` and its JSON gain the two reasons, and so do the library's `Reason`
 and the smoothed apogee's. Both enumerations are open to additions. Readings some logs gave before
-are now withheld. A jump of 2 s or less isn't looked for in the flight time or the mean descent
-rate. A clock that jumps in a gap that also lost samples can hide in the
+are now withheld. A clock that jumps in a gap that also lost samples can hide in the
 speeds either side of it. A log that slows to one sample in over 2 s by design is read as one with gaps. A second
 motor's burn lost whole in a gap in the accelerometer's coast isn't told: the top acceleration and burnout are then the first motor's.
+Nor is a motor lit in a gap in the heights that also hides the top and part of the fall.
