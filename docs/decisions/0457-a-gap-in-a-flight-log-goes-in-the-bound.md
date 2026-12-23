@@ -1,7 +1,7 @@
 # ADR-457: A gap in a flight log goes in the bound, or withholds the reading (2026-12-22)
 
-- **Status:** accepted; adds two reasons a reading is withheld for; changes no reading of a log with no gap, but in three cases: a landing on ground above the pad, a log that slows to one sample in over 2 s, and a charge's jolt by the top
-- **Summary:** `hpr analyze` read a log with lost samples as if it held them all. With 20 s lost across the top, an apogee read 146 m (480 ft) low within a bound of 98 m (323 ft), and nothing said so. What a gap could have moved a reading by now goes in its bound, and withholds it where that is more than the bound. A landing on ground above the pad, which read up to minutes late, is withheld too.
+- **Status:** accepted; adds two reasons a reading is withheld for; changes no reading of a log with no gap, but in four cases: a landing on ground well above the pad, a canopy's rate that took in time at rest on such ground, a log that slows to one sample in over 2 s, and a charge's jolt by the top
+- **Summary:** `hpr analyze` read a log with lost samples as if it held them all. With 20 s lost across the top, an apogee read 146 m (480 ft) low within a bound of 98 m (323 ft), and nothing said so. What a gap could have moved a reading by now goes in its bound, and withholds it where that is more than the bound. A landing on ground well above the pad, which read late, is withheld too.
 
 [gap]: ../physics/log-readings.md#a-gap-in-the-heights
 [method]: ../physics/log-readings.md#the-method
@@ -34,8 +34,8 @@ Each error flatters: a lower apogee, a slower descent.
 3. **A motor that burned in a gap is told by an end higher than a coast could reach.** One that
    leaves no such trace isn't told, and the page says so.
 4. **A landing on ground above the pad isn't timed by the pad's level.** Such a track is back at
-   the pad's level only when noise or the day's drift takes it there, up to minutes late, so the
-   descent read slow. The landing is withheld as `down_above_the_pad` ([the rule][method]).
+   the pad's level only when noise or the day's drift takes it there, so the landing read late and the
+   descent slow. The landing is withheld as `down_above_the_pad` ([the rule][method]).
 5. **An ejection charge's jolt by the top is neither burnout nor a burn.** On a slow rocket the jolt
    back can pass the drag at burnout, so the accelerometer's burnout read seconds late, at the
    jolt. One whose bound reaches past apogee's earliest time now leaves burnout to the top speed. A

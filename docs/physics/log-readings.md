@@ -334,8 +334,7 @@ under a main at 6 m/s (20 ft/s) on a PerfectFlite's log. A barometer drifts duri
 can read a little above or below the pad.
 
 Ground 2.3 m (7.5 ft) or more above the pad is past the allowance. A track that rests there never
-lands by that rule, unless noise or the day's drift takes it under the allowance later. On one invented log that came a minute
-later. So the landing is withheld (`down_above_the_pad`) where the track took
+lands by that rule, unless noise or the day's drift takes it under the allowance later. So the landing is withheld (`down_above_the_pad`) where the track took
 too long over its last few meters. Those run from the last sample above the second test's height, 5.6 m
 (18 ft) on a PerfectFlite. The rocket's rate is taken over the 5 s before that sample, or more on a track
 with a coarse step. If the last meters took longer than that rate and the landing's bound allow, the
@@ -347,7 +346,7 @@ in both or in neither, and its two rates within half its bound. Otherwise they a
 
 Ground below the pad does the reverse. The track passes the pad's level while the rocket still falls, so
 the landing reads early by the time the rest of the fall takes. The bound takes in a few meters of that and no
-more. On one invented log, down on ground 26 m (85 ft) below the pad, the landing read 4.6 s early within 2.2 s.
+more.
 
 The mean descent rate covers the drogue and the main
 together. Each canopy's own rate is read from the shape of the descent
@@ -1702,14 +1701,16 @@ unit withheld by name, the same flight in its right unit read.
 ### A gap in the heights
 
 What a gap in the heights could move a reading by goes in its bound. A gap that could move it by
-more than the bound withholds it, as `track_gap`. A radio loses packets, a card stalls, a sensor's
+more than the bound withholds it, as `track_gap`. These rules were checked on invented flights, whose truth is known,
+not on real logs with a gap. A radio loses packets, a card stalls, a sensor's
 cells go blank. A clock that jumps on looks the same. The rate check above sees only the median
 interval, so a fast log with a hole in it passes.
 
 A gap is an interval between two neighboring samples that hold a height. It is longer than 0.5 s,
 the top speed's fit, and more than twice the interval the log samples at beside it. That interval
 is the median of the five on either side, the slower side's. So a logger that samples its pad every
-5 s has no gap at liftoff. The log's first interval has none before it, so its second stands in. A gap is *long* past 2 s, the slowest rate the bounds were checked at.
+5 s has no gap at liftoff. The log's first interval has none before it, so its second stands in. A gap is *long* past 2 s, the longest
+sample interval the bounds were checked at.
 The running median doesn't reach across a long gap. Within half a window of one it has samples on
 one side only, and would lag a climb. There the height is read off the line through that side's
 samples, by [Theil and Sen's median slope](https://doi.org/10.1080/01621459.1968.10480934). So one bad
@@ -1750,7 +1751,8 @@ out any sample much further off than the rest, so a climb isn't carried back to 
 - **Flight time and the mean rate.** These need the clock to have run on through each gap longer than 2 s. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
   left over is time the log doesn't bear out. It goes in the bound, and withholds the reading if it
-  is more than the bound. The apogee's time after liftoff is left out by the same rule.
+  is more than the bound. The apogee's time after liftoff is left out by the same rule. A jump longer than the landing's
+  and apogee's time bounds together also withholds the landing itself, and its time and the mean rate with it.
 - **A log whose heights stop.** Rows with blank cells to the end of the log hold no more than rows
   that are gone. The log ends at its last height, and an apogee there is a floor.
 
@@ -1792,21 +1794,20 @@ $v^2/(2g)$ above the gap's start.
 
 **A worked example.** Take an invented flight to 1,465 m (4,806 ft), logged 20 times a second,
 that falls at 20 m/s (66 ft/s) under a drogue. Lose its samples from 23 s to 43 s, across the top at
-28.3 s. The highest height left is 1,327 m (4,352 ft). Smoothed to 1,319 m (4,326 ft) and read as the
+28.3 s. The highest height left is 1,327 m (4,353 ft). Smoothed to 1,319 m (4,326 ft) and read as the
 apogee, it was given within 98 m (323 ft). The truth lay 146 m (480 ft) above it. A coast through the ends could have been over
 400 m (1,312 ft) higher, so it is now withheld. Next, keep every sample and let the clock jump on by
 30 s in the drogue's descent. The height over the log's time gives 13.7 m/s (45 ft/s). Without the
 gap it gives 20 m/s (66 ft/s), further off than the bound's 1.1 m/s (3.6 ft/s), so the drogue's rate is
-withheld. The main's leg holds no gap and still reads.
+withheld, and so are the landing and the flight time. The main's leg holds no gap and still reads.
 
 **What it leaves out.** A clock that jumps by 2 s or less in flight isn't looked for in the flight time or
 the mean descent rate. The time can be off by that much past its bound, and the rate by the jump's share
 of the descent. A jump in
-a gap that also lost samples can hide in the difference between the speeds either side. On one invented log, where
-the main opened in such a gap, the mean descent then read 12.1 m/s (40 ft/s) within 1.5 m/s (5 ft/s) of a true 14.3 m/s (47 ft/s). A second
+a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
+slow, past its bound. A second
 motor that burns wholly in a gap leaves no trace where the gap ends no higher than the first motor's
-coast could reach. The top speed is then the first motor's, and the apogee may read low. One gap over both
-the liftoff and the first motor's burnout, on a rocket whose second motor lights later, isn't told either. The top speed is then the second motor's, though the first may have been faster. A clock
+coast could reach. The top speed is then the first motor's, and the apogee may read low. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
 or none. The track then climbs or falls faster than it did, and no reading can say so. A log that slows to
 one sample in over 2 s as it comes down, by design, is read as one with gaps. A gap in the

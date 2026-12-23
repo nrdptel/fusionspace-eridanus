@@ -379,6 +379,13 @@ Among them are those that came with the accelerometer and the canopies:
 - `one_canopy` (no drogue's leg in the descent)
 - `short_leg` (a leg too short to read)
 
+Two more can take a reading from a log that looks whole:
+
+- `track_gap`: samples are missing, or the clock jumped, where the reading could have been. The reason names the gap's
+  times. Look for the same seconds in the logger's own file: a second altimeter's log of the flight may hold them.
+- `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
+  landed on higher ground, or the barometer drifted. The apogee and top speed still read.
+
 ### A hot or cold day
 
 Each bound allows for air up to 15 K from the standard atmosphere. That is 30 °C (86 °F) at a
@@ -597,12 +604,14 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   can. Such a spike is read as the apogee, however high it stands
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
 - Fill a gap in the heights, such as a radio's lost packets. A short gap across the top widens the
-  apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed
+  apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed. A clock
+  that jumps in flight by a time of 2 s or less isn't told, so the flight time can be off by that
   ([A gap in the heights](physics/log-readings.md#a-gap-in-the-heights)).
 - Give the top speed when the height drops at ignition, then climbs
   ([`disturbed_pad`](physics/log-readings.md#the-pad-and-the-climb)).
 - Tell every disturbed top from the rocket's own. Some tops withheld as `disturbed_top` are the
   rocket's own ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)).
+- Time a landing on ground well above the pad, which is withheld, or well below it, which can read seconds early.
 - Correct a barometric altitude for the day's air. The altitude is the altimeter's own
   conversion, which assumes a standard atmosphere
   ([Barometric altimeter](glossary.md#barometric-altimeter)). The bound allows for air up to 15 K
