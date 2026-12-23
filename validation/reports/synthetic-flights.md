@@ -122,23 +122,23 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 
 | Log | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|
-| imu-500hz | 38, 0.282 | 38, 0.0861 | 16, 0.648 | 16, 0.588 | 37, 0.617 |
+| imu-500hz | 38, 0.282 | 38, 0.0861 | 16, 0.648 | 16, 0.588 | 38, 0.617 |
 | 500 Hz, altitude, no step | 0 | 54, 0.0424 | 87, 0.672 | 87, 0.621 | 170, 0.683 |
-| 500 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0471 | 88, 0.669 | 87, 0.622 | 170, 0.682 |
+| 500 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0471 | 87, 0.669 | 87, 0.622 | 171, 0.682 |
 | 500 Hz, altitude in 10 m steps | 0 | 54, 0.0566 | 87, 0.604 | 87, 0.57 | 171, 0.673 |
-| 500 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0424 | 87, 0.672 | 87, 0.621 | 170, 0.683 |
+| 500 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0424 | 87, 0.672 | 87, 0.621 | 171, 0.683 |
 | 500 Hz, pressure alone in 10 Pa steps | 0 | 54, 0.044 | 87, 0.661 | 87, 0.628 | 171, 0.677 |
 | 500 Hz, pressure alone in 100 Pa steps | 0 | 54, 0.0989 | 87, 0.617 | 87, 0.56 | 171, 0.625 |
-| 100 Hz, altitude, no step | 0 | 54, 0.0115 | 87, 0.673 | 87, 0.627 | 170, 0.679 |
-| 100 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0115 | 87, 0.671 | 87, 0.626 | 170, 0.675 |
+| 100 Hz, altitude, no step | 0 | 54, 0.0115 | 87, 0.673 | 87, 0.627 | 171, 0.679 |
+| 100 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0115 | 87, 0.671 | 87, 0.626 | 171, 0.675 |
 | 100 Hz, altitude in 10 m steps | 0 | 54, 0.035 | 87, 0.604 | 87, 0.563 | 171, 0.635 |
-| 100 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0115 | 87, 0.672 | 87, 0.639 | 170, 0.676 |
+| 100 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0115 | 87, 0.672 | 87, 0.639 | 171, 0.676 |
 | 100 Hz, pressure alone in 10 Pa steps | 0 | 54, 0.0115 | 87, 0.666 | 87, 0.626 | 171, 0.672 |
 | 100 Hz, pressure alone in 100 Pa steps | 0 | 53, 0.125 | 87, 0.616 | 87, 0.569 | 171, 0.625 |
 | 20 Hz, altitude, no step | 0 | 54, 0.0677 | 87, 0.681 | 87, 0.627 | 170, 0.678 |
-| 20 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0677 | 88, 0.678 | 87, 0.631 | 170, 0.677 |
+| 20 Hz, altitude in 0.3048 m steps | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
 | 20 Hz, altitude in 10 m steps | 0 | 52, 0.366 | 87, 0.607 | 87, 0.566 | 171, 0.635 |
-| 20 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0677 | 88, 0.68 | 87, 0.627 | 170, 0.678 |
+| 20 Hz, pressure alone in 1 Pa steps | 0 | 54, 0.0677 | 87, 0.68 | 87, 0.627 | 171, 0.678 |
 | 20 Hz, pressure alone in 10 Pa steps | 0 | 54, 0.0677 | 87, 0.674 | 87, 0.636 | 171, 0.674 |
 | 20 Hz, pressure alone in 100 Pa steps | 0 | 53, 0.544 | 87, 0.615 | 87, 0.565 | 171, 0.625 |
 | 5 Hz, altitude, no step | 0 | 0 | 87, 0.688 | 87, 0.565 | 170, 0.681 |
@@ -159,13 +159,13 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 0.5 Hz, pressure alone in 1 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, pressure alone in 10 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, pressure alone in 100 Pa steps | 0 | 0 | 0 | 0 | 0 |
-| its accelerometer at 500 Hz | 71, 0.58 | 71, 0.0861 | 36, 0.648 | 36, 0.621 | 70, 0.662 |
-| its accelerometer at 100 Hz | 71, 0.69 | 69, 0.172 | 36, 0.648 | 36, 0.621 | 70, 0.662 |
-| its accelerometer at 20 Hz | 71, 0.737 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 70, 0.662 |
-| its accelerometer set to ±8 g | 38, 0.283 | 38, 0.186 | 16, 0.648 | 16, 0.588 | 37, 0.617 |
+| its accelerometer at 500 Hz | 71, 0.58 | 71, 0.0861 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
+| its accelerometer at 100 Hz | 71, 0.69 | 69, 0.172 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
+| its accelerometer at 20 Hz | 71, 0.737 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
+| its accelerometer set to ±8 g | 38, 0.283 | 38, 0.186 | 16, 0.648 | 16, 0.588 | 38, 0.617 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.633 | 171, 0.677 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 0 | 54, 0.0677 | 88, 0.678 | 87, 0.631 | 170, 0.677 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | 0 | 54, 0.0677 | 88, 0.678 | 87, 0.631 | 170, 0.677 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 86, 0.674 | 86, 0.636 | 168, 0.674 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 0 | 0 | 0 | 0 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 0 |
@@ -182,11 +182,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | Log | Reading | Reason | Flights |
 |---|---|---|---:|
 | imu-500hz | top speed | `transonic` | 24 |
-| imu-500hz | drogue rate | `short_leg` | 1 |
-| imu-500hz | drogue rate | none to read | 21 |
-| imu-500hz | main opening | `short_leg` | 1 |
-| imu-500hz | main opening | none to read | 21 |
-| imu-500hz | main rate | `short_leg` | 1 |
+| imu-500hz | drogue rate | none to read | 22 |
+| imu-500hz | main opening | none to read | 22 |
 | 500 Hz, altitude, no step | top speed | `transonic` | 117 |
 | 500 Hz, altitude, no step | landing | `ends_before_landing` | 1 |
 | 500 Hz, altitude, no step | flight time | `ends_before_landing` | 1 |
@@ -201,10 +198,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 500 Hz, altitude in 0.3048 m steps | top speed | `transonic` | 117 |
 | 500 Hz, altitude in 0.3048 m steps | top acceleration | `no_accelerometer` | 171 |
 | 500 Hz, altitude in 0.3048 m steps | burnout | `transonic` | 117 |
-| 500 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 83 |
-| 500 Hz, altitude in 0.3048 m steps | main opening | `short_leg` | 1 |
-| 500 Hz, altitude in 0.3048 m steps | main opening | none to read | 83 |
-| 500 Hz, altitude in 0.3048 m steps | main rate | `short_leg` | 1 |
+| 500 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 84 |
+| 500 Hz, altitude in 0.3048 m steps | main opening | none to read | 84 |
 | 500 Hz, altitude in 10 m steps | top speed | `transonic` | 117 |
 | 500 Hz, altitude in 10 m steps | top acceleration | `no_accelerometer` | 171 |
 | 500 Hz, altitude in 10 m steps | burnout | `transonic` | 117 |
@@ -213,11 +208,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 500 Hz, pressure alone in 1 Pa steps | top speed | `transonic` | 117 |
 | 500 Hz, pressure alone in 1 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 500 Hz, pressure alone in 1 Pa steps | burnout | `transonic` | 117 |
-| 500 Hz, pressure alone in 1 Pa steps | drogue rate | `short_leg` | 1 |
-| 500 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 83 |
-| 500 Hz, pressure alone in 1 Pa steps | main opening | `short_leg` | 1 |
-| 500 Hz, pressure alone in 1 Pa steps | main opening | none to read | 83 |
-| 500 Hz, pressure alone in 1 Pa steps | main rate | `short_leg` | 1 |
+| 500 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 84 |
+| 500 Hz, pressure alone in 1 Pa steps | main opening | none to read | 84 |
 | 500 Hz, pressure alone in 10 Pa steps | top speed | `transonic` | 117 |
 | 500 Hz, pressure alone in 10 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 500 Hz, pressure alone in 10 Pa steps | burnout | `transonic` | 117 |
@@ -231,19 +223,13 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 100 Hz, altitude, no step | top speed | `transonic` | 117 |
 | 100 Hz, altitude, no step | top acceleration | `no_accelerometer` | 171 |
 | 100 Hz, altitude, no step | burnout | `transonic` | 117 |
-| 100 Hz, altitude, no step | drogue rate | `short_leg` | 1 |
-| 100 Hz, altitude, no step | drogue rate | none to read | 83 |
-| 100 Hz, altitude, no step | main opening | `short_leg` | 1 |
-| 100 Hz, altitude, no step | main opening | none to read | 83 |
-| 100 Hz, altitude, no step | main rate | `short_leg` | 1 |
+| 100 Hz, altitude, no step | drogue rate | none to read | 84 |
+| 100 Hz, altitude, no step | main opening | none to read | 84 |
 | 100 Hz, altitude in 0.3048 m steps | top speed | `transonic` | 117 |
 | 100 Hz, altitude in 0.3048 m steps | top acceleration | `no_accelerometer` | 171 |
 | 100 Hz, altitude in 0.3048 m steps | burnout | `transonic` | 117 |
-| 100 Hz, altitude in 0.3048 m steps | drogue rate | `short_leg` | 1 |
-| 100 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 83 |
-| 100 Hz, altitude in 0.3048 m steps | main opening | `short_leg` | 1 |
-| 100 Hz, altitude in 0.3048 m steps | main opening | none to read | 83 |
-| 100 Hz, altitude in 0.3048 m steps | main rate | `short_leg` | 1 |
+| 100 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 84 |
+| 100 Hz, altitude in 0.3048 m steps | main opening | none to read | 84 |
 | 100 Hz, altitude in 10 m steps | top speed | `transonic` | 117 |
 | 100 Hz, altitude in 10 m steps | top acceleration | `no_accelerometer` | 171 |
 | 100 Hz, altitude in 10 m steps | burnout | `transonic` | 117 |
@@ -252,11 +238,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 100 Hz, pressure alone in 1 Pa steps | top speed | `transonic` | 117 |
 | 100 Hz, pressure alone in 1 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 100 Hz, pressure alone in 1 Pa steps | burnout | `transonic` | 117 |
-| 100 Hz, pressure alone in 1 Pa steps | drogue rate | `short_leg` | 1 |
-| 100 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 83 |
-| 100 Hz, pressure alone in 1 Pa steps | main opening | `short_leg` | 1 |
-| 100 Hz, pressure alone in 1 Pa steps | main opening | none to read | 83 |
-| 100 Hz, pressure alone in 1 Pa steps | main rate | `short_leg` | 1 |
+| 100 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 84 |
+| 100 Hz, pressure alone in 1 Pa steps | main opening | none to read | 84 |
 | 100 Hz, pressure alone in 10 Pa steps | top speed | `transonic` | 117 |
 | 100 Hz, pressure alone in 10 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 100 Hz, pressure alone in 10 Pa steps | burnout | `transonic` | 117 |
@@ -281,10 +264,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 20 Hz, altitude in 0.3048 m steps | top speed | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 0.3048 m steps | burnout | `transonic` | 117 |
-| 20 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps | main opening | `short_leg` | 1 |
-| 20 Hz, altitude in 0.3048 m steps | main opening | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps | main rate | `short_leg` | 1 |
+| 20 Hz, altitude in 0.3048 m steps | drogue rate | none to read | 84 |
+| 20 Hz, altitude in 0.3048 m steps | main opening | none to read | 84 |
 | 20 Hz, altitude in 10 m steps | top speed | `transonic` | 119 |
 | 20 Hz, altitude in 10 m steps | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 10 m steps | burnout | `transonic` | 119 |
@@ -293,10 +274,8 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 20 Hz, pressure alone in 1 Pa steps | top speed | `transonic` | 117 |
 | 20 Hz, pressure alone in 1 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, pressure alone in 1 Pa steps | burnout | `transonic` | 117 |
-| 20 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 83 |
-| 20 Hz, pressure alone in 1 Pa steps | main opening | `short_leg` | 1 |
-| 20 Hz, pressure alone in 1 Pa steps | main opening | none to read | 83 |
-| 20 Hz, pressure alone in 1 Pa steps | main rate | `short_leg` | 1 |
+| 20 Hz, pressure alone in 1 Pa steps | drogue rate | none to read | 84 |
+| 20 Hz, pressure alone in 1 Pa steps | main opening | none to read | 84 |
 | 20 Hz, pressure alone in 10 Pa steps | top speed | `transonic` | 117 |
 | 20 Hz, pressure alone in 10 Pa steps | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, pressure alone in 10 Pa steps | burnout | `transonic` | 117 |
@@ -490,31 +469,19 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 0.5 Hz, pressure alone in 100 Pa steps | main rate | `sampled_too_slowly` | 167 |
 | 0.5 Hz, pressure alone in 100 Pa steps | main rate | `step_too_coarse` | 1 |
 | its accelerometer at 500 Hz | top speed | `transonic` | 48 |
-| its accelerometer at 500 Hz | drogue rate | `short_leg` | 1 |
-| its accelerometer at 500 Hz | drogue rate | none to read | 34 |
-| its accelerometer at 500 Hz | main opening | `short_leg` | 1 |
-| its accelerometer at 500 Hz | main opening | none to read | 34 |
-| its accelerometer at 500 Hz | main rate | `short_leg` | 1 |
+| its accelerometer at 500 Hz | drogue rate | none to read | 35 |
+| its accelerometer at 500 Hz | main opening | none to read | 35 |
 | its accelerometer at 100 Hz | top speed | `transonic` | 48 |
 | its accelerometer at 100 Hz | burnout | `transonic` | 2 |
-| its accelerometer at 100 Hz | drogue rate | `short_leg` | 1 |
-| its accelerometer at 100 Hz | drogue rate | none to read | 34 |
-| its accelerometer at 100 Hz | main opening | `short_leg` | 1 |
-| its accelerometer at 100 Hz | main opening | none to read | 34 |
-| its accelerometer at 100 Hz | main rate | `short_leg` | 1 |
+| its accelerometer at 100 Hz | drogue rate | none to read | 35 |
+| its accelerometer at 100 Hz | main opening | none to read | 35 |
 | its accelerometer at 20 Hz | top speed | `transonic` | 48 |
 | its accelerometer at 20 Hz | burnout | `transonic` | 1 |
-| its accelerometer at 20 Hz | drogue rate | `short_leg` | 1 |
-| its accelerometer at 20 Hz | drogue rate | none to read | 34 |
-| its accelerometer at 20 Hz | main opening | `short_leg` | 1 |
-| its accelerometer at 20 Hz | main opening | none to read | 34 |
-| its accelerometer at 20 Hz | main rate | `short_leg` | 1 |
+| its accelerometer at 20 Hz | drogue rate | none to read | 35 |
+| its accelerometer at 20 Hz | main opening | none to read | 35 |
 | its accelerometer set to ±8 g | top speed | `transonic` | 24 |
-| its accelerometer set to ±8 g | drogue rate | `short_leg` | 1 |
-| its accelerometer set to ±8 g | drogue rate | none to read | 21 |
-| its accelerometer set to ±8 g | main opening | `short_leg` | 1 |
-| its accelerometer set to ±8 g | main opening | none to read | 21 |
-| its accelerometer set to ±8 g | main rate | `short_leg` | 1 |
+| its accelerometer set to ±8 g | drogue rate | none to read | 22 |
+| its accelerometer set to ±8 g | main opening | none to read | 22 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | top speed | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | burnout | `transonic` | 117 |
@@ -525,19 +492,15 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | flight time | `short_pad` | 36 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | burnout | `transonic` | 117 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | drogue rate | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | main opening | `short_leg` | 1 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | main opening | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | main rate | `short_leg` | 1 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | drogue rate | none to read | 84 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | main opening | none to read | 84 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | liftoff | `short_pad` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | top speed | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | flight time | `short_pad` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | burnout | `transonic` | 117 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | drogue rate | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | main opening | `short_leg` | 1 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | main opening | none to read | 83 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | main rate | `short_leg` | 1 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | drogue rate | none to read | 84 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | main opening | none to read | 84 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | liftoff | `short_pad` | 3 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | apogee height | `short_pad` | 3 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | apogee time | `short_pad` | 3 |
@@ -627,9 +590,9 @@ Each reading's errors, the reading less the truth, over every tuning flight and 
 | top acceleration, a floor | 32 | -48.1 m/s² | -75.9 m/s² | -1.59 m/s² | 12.9 m/s² |
 | burnout | 296 | -0.0103 s | -0.0943 s | 0.0476 s | 0.551 s |
 | burnout, a floor | 1236 | -0.24 s | -1.33 s | 0.718 s | 1.3 s |
-| drogue rate | 2848 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
+| drogue rate | 2843 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
 | main opening | 2843 | 0.73 s | -0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5425 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.74 m/s |
+| main rate | 5439 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.73 m/s |
 
 No tuning flight's true top acceleration reaches the range its own part clips at: the nearest, flight 57's on its imu-500hz logger, comes to 0.492 of it. With its accelerometer set to ±8 g, 28 of the 38 flights logged so have a true top that reaches that range, and 10 don't. Tops read as floors: 32; clipped at the part's range, 28; held flat at the top, 4; where the accelerometer holds the thrust only in part, with no start or no end to it, 0.
 
