@@ -611,22 +611,26 @@ pub(super) fn read(
     });
     // Whether the thrust is whole: no such gap, and none that meets a burn. The top may lie in either.
     let whole = hidden.is_none() && !burns.iter().any(meets);
-    // The top is searched over the burns that hold, and the first where the rocket left the pad under
-    // it: the samples run on to it from liftoff's earliest time or, with none that holds, it starts by
-    // the time of the top speed. Another that a gap cuts short may be a charge's jolt, of many g, so
-    // it only says that the top may have been higher.
-    let mut tops: Vec<Span> = burns
+    // The top is searched over the parts of the burns between their long gaps that hold, and the first where
+    // the rocket left the pad under it: the samples run on to it from liftoff's earliest time or, with
+    // none that holds, it starts by the time of the top speed. Another that a gap cuts short may be a
+    // charge's jolt, of many g, so it only says that the top may have been higher.
+    let parts: Vec<Span> = burns
+        .iter()
+        .flat_map(|burn| parts(burn, &f_clean, &holes, interval))
+        .collect();
+    let mut tops: Vec<Span> = parts
         .iter()
         .enumerate()
-        .filter(|(k, burn)| burn.held_s >= BURN_LEAST_S || (*k == 0 && hidden.is_none()))
-        .map(|(_, burn)| *burn)
+        .filter(|(k, part)| part.held_s >= BURN_LEAST_S || (*k == 0 && hidden.is_none()))
+        .map(|(_, part)| *part)
         .collect();
     if tops.is_empty() {
         let fastest_s = heights.max_speed.value().map(|speed| speed.time_s);
         tops.extend(
-            burns
+            parts
                 .first()
-                .filter(|burn| fastest_s.is_some_and(|fastest_s| time[burn.rise] <= fastest_s)),
+                .filter(|part| fastest_s.is_some_and(|fastest_s| time[part.rise] <= fastest_s)),
         );
     }
     if let (Some(gap), Some(burn), true) = (hidden, burns.first(), tops.is_empty()) {
@@ -889,19 +893,11 @@ fn spans(values: &[f64], mean: &[f64], from: usize, end: usize, interval: f64) -
     while let Some(rise) = (next..=end).find(|&k| values[k] >= LIFTOFF_ACCELERATION_M_S2) {
         let fall = (rise + 1..=end).find(|&k| mean[k] <= 0.0);
         let to = fall.unwrap_or(end);
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "a count of samples converts exactly"
-        )]
-        let held_s = (rise..=to)
-            .filter(|&k| values[k] >= LIFTOFF_ACCELERATION_M_S2)
-            .count() as f64
-            * interval;
         spans.push(Span {
             rise,
             fall: to,
             falls: fall.is_some(),
-            held_s,
+            held_s: held_s(values, (rise, to), interval),
         });
         match fall {
             Some(fall) => next = fall + 1,
@@ -909,6 +905,45 @@ fn spans(values: &[f64], mean: &[f64], from: usize, end: usize, interval: f64) -
         }
     }
     spans
+}
+
+/// How long `values` hold past [`LIFTOFF_ACCELERATION_M_S2`] from sample `from` to `to`, s: the samples
+/// there that do, an `interval` each.
+fn held_s(values: &[f64], (from, to): (usize, usize), interval: f64) -> f64 {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of samples converts exactly"
+    )]
+    let held = values[from..=to]
+        .iter()
+        .filter(|v| **v >= LIFTOFF_ACCELERATION_M_S2)
+        .count() as f64;
+    held * interval
+}
+
+/// The parts of `span` between the `holes` in it of [`BURN_LEAST_S`] or more, each with how long it holds on
+/// its own. The trace's mean can't fall through zero in a hole, so what follows so long a one may be no part
+/// of the burn before it.
+fn parts(span: &Span, values: &[f64], holes: &[Gap], interval: f64) -> Vec<Span> {
+    let part = |(rise, fall): (usize, usize)| Span {
+        rise,
+        fall,
+        held_s: held_s(values, (rise, fall), interval),
+        ..*span
+    };
+    let mut from = span.rise;
+    let mut parts = Vec::new();
+    for hole in &holes[holes.partition_point(|hole| hole.before < span.rise)..] {
+        if hole.after > span.fall {
+            break;
+        }
+        if hole.length_s() >= BURN_LEAST_S {
+            parts.push(part((from, hole.before)));
+            from = hole.after;
+        }
+    }
+    parts.push(part((from, span.fall)));
+    parts
 }
 
 /// Which way up an accelerometer reads: nose up, as the rocket's axis points in the climb, or
@@ -3465,6 +3500,48 @@ mod tests {
             assert_eq!(top.is_floor, !by_the_top, "{case}");
             assert!(
                 (top.acceleration_m_s2 - 5.0 * G).abs() <= top.bound_m_s2,
+                "{case}"
+            );
+        }
+    }
+
+    /// Samples lost from the burn on, until a charge's jolt of 40 g for 0.1 s: the trace's mean can't fall
+    /// through zero in the gap, so the jolt followed on from the burn, and set its top. What comes after a gap of
+    /// half a second or more must hold on its own to set it. Over a shorter one the burn runs on: here
+    /// its 7 g, after 3.8 s, is the top.
+    #[test]
+    fn a_jolt_across_a_gap_from_the_burn_doesnt_set_its_top() {
+        let read = |(from_s, to_s): (f64, f64), jolt_s: f64| {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                let value = if (jolt_s..jolt_s + 0.1).contains(&t) {
+                    40.0 * G
+                } else if (3.0..3.8).contains(&t) {
+                    5.0 * G
+                } else if (3.8..4.0).contains(&t) {
+                    7.0 * G
+                } else if (4.0..8.0).contains(&t) {
+                    -0.2 * G * ((8.0 - t) / 4.0).powi(2)
+                } else {
+                    G
+                };
+                value + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], from_s, to_s);
+            read_all(&log).max_acceleration
+        };
+        for (lost, jolt_s, top_g) in [
+            ((3.6, 4.4), 4.4, 5.0),
+            ((3.6, 5.0), 5.0, 5.0),
+            ((3.6, 5.0), 5.2, 5.0),
+            ((3.6, 6.5), 6.5, 5.0),
+            ((3.3, 3.6), f64::INFINITY, 7.0),
+        ] {
+            let read = read(lost, jolt_s);
+            let case = format!("lost {lost:?}, a jolt at {jolt_s} s: {read:?}");
+            let top = read.value().unwrap_or_else(|| panic!("{case}"));
+            assert!(top.is_floor, "{case}");
+            assert!(
+                (top.acceleration_m_s2 - top_g * G).abs() <= top.bound_m_s2,
                 "{case}"
             );
         }

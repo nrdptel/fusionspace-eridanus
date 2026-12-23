@@ -1886,6 +1886,12 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
         let bound_s = climbs_out_s + 2.0 * local_interval(time, liftoff).max(after_s);
         // A shorter gap in that time before it counts whole: the clock may have jumped by it.
         let bound_s = bound_s + gaps::met_s(&gaps, time[liftoff], -bound_s);
+        // On a pad sampled slowly, a longer interval that starts in that time after it may hold it.
+        let bound_s = holes
+            .iter()
+            .filter(|hole| (0.0..bound_s).contains(&(hole.from_s - time[liftoff])))
+            .map(|hole| hole.to_s - time[liftoff])
+            .fold(bound_s, f64::max);
         // The bound of a log with no gap there, which the intervals' shares are taken of.
         let own_s = climbs_out_s + 2.0 * gaps::interval_beside(time, &gaps, liftoff, interval);
         match &pad_fall {
@@ -1955,6 +1961,25 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
     };
     if let Reading::Read(liftoff) = &readings.liftoff {
         readings.pad_s = Some(liftoff.time_s - liftoff.bound_s - time[head]);
+    }
+    // The gaps beside the top, as one: the apogee may lie anywhere in it, and its time's bound holds it.
+    let within_s = beside
+        .iter()
+        .fold((apogee_s, apogee_s), |(low, high), gap| {
+            (low.min(gap.from_s), high.max(gap.to_s))
+        });
+    // The clock from liftoff on. Where it may have jumped by more than the two times' bounds leave room
+    // for, the time between them isn't given. That holds for burnout's too, which may be read where the
+    // apogee is withheld below.
+    if let Some((index, ..)) = lifted {
+        *clock = Clock::between(
+            time,
+            &filtered,
+            &gaps,
+            (index, apogee_index),
+            (index, within_s),
+            interval,
+        );
     }
     if let Some(detail) = disturbed {
         readings.apogee = Reading::withheld(Reason::DisturbedTop, detail.clone());
@@ -2035,24 +2060,6 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
     let stated = |shares: interval::Shares, value: f64, bound: f64| {
         (!is_floor).then(|| shares.interval(value, bound)).flatten()
     };
-    // The gaps beside the top, as one: the apogee may lie anywhere in it, and its time's bound holds it.
-    let within_s = beside
-        .iter()
-        .fold((apogee_s, apogee_s), |(low, high), gap| {
-            (low.min(gap.from_s), high.max(gap.to_s))
-        });
-    // The clock from liftoff on. Where it may have jumped by more than the two times' bounds leave room
-    // for, the time between them isn't given.
-    if let Some((index, ..)) = lifted {
-        *clock = Clock::between(
-            time,
-            &filtered,
-            &gaps,
-            (index, apogee_index),
-            index,
-            interval,
-        );
-    }
     readings.apogee = Reading::Read(Apogee {
         time_s: apogee_s,
         time_after_liftoff_s: lifted
@@ -2108,6 +2115,12 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
         beside,
     }) = landed
     {
+        // A log that slows as the rocket lands may hold its last sample in the air a long interval before
+        // the landing's. The time it rested in there is no canopy's either, so the legs end before it.
+        let before = holes
+            .iter()
+            .find(|hole| hole.after == before)
+            .map_or(before, |hole| hole.before);
         let last = before.max(apogee_index + 1);
         let falling_to = falling_to.min(last).max(apogee_index + 1);
         let legs_to = |end| canopies::read(&track, &filtered, pad, &apex, end, bound, &gaps);
@@ -3154,7 +3167,14 @@ fn landing(
     };
     // A clock that jumped in the descent makes it read long and slow: by up to the time of its
     // gaps the speeds either side of them don't bear out.
-    let clock = Clock::between(time, filtered, gaps, (apex.index, index), index, interval_s);
+    let clock = Clock::between(
+        time,
+        filtered,
+        gaps,
+        (apex.index, index),
+        (index, apex.within_s),
+        interval_s,
+    );
     let jump_s = clock.unexplained_s();
     let own_s = early_m / rate + 2.0 * gaps::interval_beside(time, gaps, index, interval_s);
     let opening = gaps::opening(gaps, index, half);

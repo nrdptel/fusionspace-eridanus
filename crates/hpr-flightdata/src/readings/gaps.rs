@@ -247,21 +247,28 @@ pub(super) struct Clock {
 
 impl Clock {
     /// The clock from sample `first` to sample `last` of a log that samples every `interval_s`, but for
-    /// a gap that starts or ends at sample `but`, whose own bound holds it.
+    /// a gap that starts or ends at sample `but`, whose own bound holds it. A gap beside the top, within
+    /// `top_s`, is unexplained whole: a flight's speed passes through zero there, and at next to no speed
+    /// the least height between the gap's ends takes any time.
     pub(super) fn between(
         time: &[f64],
         filtered: &[f64],
         gaps: &[Gap],
         (first, last): (usize, usize),
-        but: usize,
+        (but, top_s): (usize, (f64, f64)),
         interval_s: f64,
     ) -> Self {
+        let by_the_top = |gap: &Gap| gap.from_s >= top_s.0 && gap.to_s <= top_s.1;
         Self {
             gaps: (gaps.partition_point(|gap| gap.before < first)..gaps.len())
                 .take_while(|&at| gaps[at].after <= last)
                 .filter(|&at| gaps[at].before != but && gaps[at].after != but)
                 .map(|at| {
-                    let unexplained = unexplained_s(time, filtered, gaps, at, (first, last));
+                    let unexplained = if by_the_top(&gaps[at]) {
+                        gaps[at].length_s()
+                    } else {
+                        unexplained_s(time, filtered, gaps, at, (first, last))
+                    };
                     (gaps[at].from_s, unexplained)
                 })
                 .collect(),
@@ -689,14 +696,14 @@ pub(super) fn apart(
 
 /// The fastest mean rate, m/s, positive down, a canopy's leg from sample `from` at `from_s` could
 /// have if it ran on into `gap`, in which the next canopy opened: `None` where the track isn't
-/// falling into the gap. The leg goes on through the gap at the speed it had over the last
-/// [`DESCENT_TAIL_S`] before it, until it has lost the gap's height or used its time. A leg that
-/// starts from rest at apogee averages less than that speed, so to stop it at the gap, or to take
-/// in the next canopy's part of it, reads slow.
+/// falling into the gap. The leg goes on through the gap at the speed the fall over the last
+/// [`DESCENT_TAIL_S`] before it settles to ([`settles_at`]), until it has lost the gap's height or used
+/// its time. A leg that starts from rest at apogee averages less than that speed, so to stop it at the
+/// gap, or to take in the next canopy's part of it, reads slow.
 ///
 /// Infinite where it still gathers speed into the gap, as how fast it went on can't be told: with
-/// less than [`SETTLING_S`] from the top to the gap, or where that fall's second half is faster
-/// than its first by more than `margin_m` of noise.
+/// less than [`SETTLING_S`] from the top to the gap, where that fall's second half is faster than its
+/// first by more than `margin_m` of noise, or where it falls as fast as a free one.
 pub(super) fn let_down_through(
     time: &[f64],
     filtered: &[f64],
@@ -727,11 +734,33 @@ pub(super) fn let_down_through(
         let second = (filtered[half] - filtered[gap.before]) / (gap.from_s - time[half]);
         second - first > margin_m / (0.5 * (gap.from_s - time[start]))
     });
-    if gathers {
+    let speed = settles_at(speed, 0.5 * (time[start] + gap.from_s) - from_s);
+    if gathers || speed.is_infinite() {
         return Some(f64::INFINITY);
     }
     let on_s = gap.length_s().min(lost_m / speed);
     Some((filtered[from] - filtered[gap.before] + speed * on_s) / (gap.from_s + on_s - from_s))
+}
+
+/// The steady speed, m/s, that a fall from rest under drag settles to, if it falls at `speed` after
+/// `fallen_s`: the `v` of `speed = v tanh(g t/v)`, found by halving. Infinite where that is no slower
+/// than a free fall.
+fn settles_at(speed: f64, fallen_s: f64) -> f64 {
+    let free = STANDARD_GRAVITY_MPS2 * fallen_s;
+    if speed.is_nan() || speed >= free {
+        return f64::INFINITY;
+    }
+    let (mut below, mut above) = (0.0, 1.0);
+    // Halved in `speed / v`, which lies between 0, a free fall, and 1, a steady one.
+    for _ in 0..40 {
+        let middle = 0.5 * (below + above);
+        if (middle * free / speed).tanh() / middle > 1.0 {
+            below = middle;
+        } else {
+            above = middle;
+        }
+    }
+    speed / above
 }
 
 #[cfg(test)]
@@ -740,6 +769,46 @@ mod tests {
 
     fn number(k: usize) -> f64 {
         f64::from(u32::try_from(k).unwrap())
+    }
+
+    /// `v tanh(g t/v)` solved for `v`: what a fall from rest falls at gives back what it settles to, to a part in a
+    /// million, and a fall as fast as a free one settles to nothing.
+    #[test]
+    fn a_fall_settles_to_its_steady_speed() {
+        let g = STANDARD_GRAVITY_MPS2;
+        for steady in [5.0_f64, 20.0, 36.0, 60.0] {
+            for fallen_s in [1.0, 2.0, 4.0, 10.0] {
+                let speed = steady * (g * fallen_s / steady).tanh();
+                let settled = settles_at(speed, fallen_s);
+                assert!((settled / steady - 1.0).abs() < 1e-6, "{steady}: {settled}");
+            }
+        }
+        assert_eq!(settles_at(g * 2.0, 2.0), f64::INFINITY);
+        assert_eq!(settles_at(f64::NAN, 2.0), f64::INFINITY);
+    }
+
+    /// A drogue of 36 m/s let go at the top, its samples lost from 4.25 s on: it falls at 29 m/s into the gap and
+    /// settles in it. A leg that held it all the way averages no more than the one followed through the gap.
+    #[test]
+    fn a_drogue_followed_into_a_gap_goes_on_to_its_steady_speed() {
+        let (g, steady) = (STANDARD_GRAVITY_MPS2, 36.0_f64);
+        let fallen = |t: f64| steady * steady / g * (g * t / steady).cosh().ln();
+        for to in [60, 80, 120] {
+            let time: Vec<f64> = (0..=200).map(|k| 0.1 * number(k)).collect();
+            let heights: Vec<f64> = time.iter().map(|t| 500.0 - fallen(*t)).collect();
+            let gap = Gap {
+                before: 42,
+                after: to,
+                from_s: time[42],
+                to_s: time[to],
+            };
+            let held = (heights[0] - heights[to]) / time[to];
+            let read = let_down_through(&time, &heights, &gap, (0, 0.0), 6.3).unwrap();
+            assert!(
+                read > 0.995 * held && read < 1.03 * held,
+                "{read} for {held}"
+            );
+        }
     }
 
     /// A log of `heights` at one a second, those in `rows` lost.

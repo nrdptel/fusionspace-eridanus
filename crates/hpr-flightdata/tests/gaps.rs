@@ -1058,6 +1058,36 @@ fn a_small_jump_goes_in_the_flight_times_interval() {
     assert!(read.bound_s > whole.bound_s + 2.0, "{read:?}");
     assert!(now.low < was.low + 0.5, "{was:?}, {now:?}");
 }
+/// A clock that jumps on just before or after the top, nothing lost. A rocket hangs there: at next to no speed
+/// the least height between two samples takes any time, and a jump of 3 s passed for the climb's: a flight time of
+/// 30.3 s within 1.7 for a true 27.6.
+#[test]
+fn a_clock_that_jumps_by_the_top_gives_no_flight_time_past_its_bound() {
+    for descent_m_s in [12.0, 24.0] {
+        for late_s in [0.0, 0.03, 0.05, 0.07] {
+            // The low flight twice as long and four times as high: 392 m up, 10 s off the pad.
+            let low = low_flight(0.5 * descent_m_s);
+            let flight = |t: f64| 4.0 * low(5.0 + 0.5 * (t - 5.0 - late_s));
+            let whole = lost_at(0.1, flight, (0.0, 0.0), false);
+            let flown_s = 10.0 + 40.0 * G / descent_m_s + 0.5 * descent_m_s / G;
+            let read = readings::read(&whole);
+            let time = |read: &Readings| read.flight_time.value().map(|f| (f.time_s, f.bound_s));
+            assert!(holds("whole", time(&read), false, flown_s));
+            for jump_s in [3.0, 4.0, 8.0] {
+                for place in 0..31 {
+                    let at_s = 15.0 + late_s - 0.75 + 0.05 * f64::from(place);
+                    let on = |t: &f64| if *t < at_s { *t } else { t + jump_s };
+                    let read = readings::read(&FlightLog {
+                        time_s: whole.time_s.iter().map(on).collect(),
+                        ..whole.clone()
+                    });
+                    let what = format!("{jump_s} s on at {at_s:.2} s, {descent_m_s} m/s");
+                    holds(&what, time(&read), for_a_gap(&read.flight_time), flown_s);
+                }
+            }
+        }
+    }
+}
 
 /// Noise of up to 0.6 m either way, the same on every run.
 fn noise_m(k: u32) -> f64 {
@@ -1534,6 +1564,244 @@ fn gaps_in_a_row_over_a_drogues_leg_arent_one_canopy() {
     }
     println!("{given} of 120 legs of a row of gaps given");
 }
+/// Samples lost in bursts from before the main opens until landing, as a radio loses them. The stretches between are
+/// too short for a rate until some seconds after it opens, and the running median carries the main's rate back over
+/// them, so the main may have opened in any gap after the start found for it. Rated from that start, its leg took
+/// in the drogue's fall: 9.0 m/s within 1.6 for a true 6.8. It is rated from the first sample known to be under it.
+#[test]
+fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
+    let mut given = 0;
+    for (drogue_m_s, main_m_s) in [(22.0, 6.5), (30.0, 5.0)] {
+        let rocket = Rocket {
+            burns: &[(0.0, 1.2, 90.0)],
+            terminal_m_s: 100.0,
+            drogue_m_s,
+            main_m_s,
+            main_m: 80.0,
+            ground_m: 0.0,
+        };
+        let flown = rocket.flown();
+        let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+        let main = rocket.main_m / (flown.landing_s - opened_s);
+        let whole = flown.log(0.05, 130.0, (0.0, 0.0), 1.0, |k, _| noise(k, 0.2));
+        whole_main_holds(&whole, main);
+        for place in 0..20 {
+            for (length_s, after_s) in [(1.4, 0.7), (1.0, 0.7), (1.0, 1.0)] {
+                let mut holes = Vec::new();
+                let mut from_s = opened_s - 6.0 + 0.1 * f64::from(place);
+                while from_s < flown.landing_s - 2.0 {
+                    let to_s = from_s + length_s;
+                    holes.push((from_s, to_s));
+                    from_s = to_s + if to_s < opened_s + 0.7 { 0.45 } else { after_s };
+                }
+                let read = readings::read(&without(&whole, &holes));
+                let what = format!("{length_s} s lost at a time, {holes:?}");
+                for (leg, truth) in [(&read.drogue_descent, drogue), (&read.main_descent, main)] {
+                    let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                    let hidden =
+                        rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
+                    let what = format!("{what}: {leg:?}");
+                    given += usize::from(holds(&what, rate, hidden, truth));
+                }
+                let opening = read.main_descent.value().and_then(|leg| leg.opening);
+                let time = opening.map(|opening| (opening.time_s, opening.bound_s));
+                holds(
+                    &format!("{what}: {opening:?}"),
+                    time,
+                    time.is_none(),
+                    opened_s,
+                );
+            }
+        }
+    }
+    println!("{given} of 240 legs with bursts about the opening given");
+    assert!(given > 180, "{given}");
+}
+
+/// A logger that drops from 50 samples a second to 5 a few seconds after the top: as many samples as the rates'
+/// running median takes in at first then span twenty seconds. It carried the drogue's rate and the main's
+/// into one another, and the descent read as one canopy at 19 m/s for a true 6.
+#[test]
+fn a_log_that_slows_in_the_descent_still_shows_two_canopies() {
+    let rocket = Rocket {
+        burns: &[(0.0, 2.0, 70.0)],
+        terminal_m_s: 150.0,
+        drogue_m_s: 30.0,
+        main_m_s: 5.6,
+        main_m: 62.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+    let main = rocket.main_m / (flown.landing_s - opened_s);
+    for after_s in [3.0, 4.0, 5.0, 6.0, 7.0] {
+        let slows_s = flown.apogee_s + after_s;
+        let kept = |(k, t): &(u32, f64)| *t < slows_s || k % 10 == 0;
+        let every = (0..).map(|k| (k, f64::from(k) * 0.02));
+        let whole = log(every
+            .take_while(|(_, t)| *t < 130.0)
+            .filter(kept)
+            .map(|(k, t)| (t, flown.at(t) + noise(k, 0.1))));
+        for hole in [None, Some((-0.9, 0.4)), Some((-0.5, 0.8))] {
+            let what = format!("slows {after_s} s after the top, lost {hole:?}");
+            let read = readings::read(&match hole {
+                None => whole.clone(),
+                Some((from, to)) => {
+                    without(&whole, &[(flown.landing_s + from, flown.landing_s + to)])
+                }
+            });
+            for (leg, truth) in [(&read.drogue_descent, drogue), (&read.main_descent, main)] {
+                let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                assert!(
+                    holds(&format!("{what}: {leg:?}"), rate, false, truth),
+                    "{what}"
+                );
+            }
+        }
+    }
+}
+
+/// A logger that drops to a sample every 1.5 to 3 s as the rocket comes down: its last sample in the air is that
+/// long before the first on the ground, and the rocket may have rested most of the time between. Timed to the one
+/// on the ground, the main read 6.4 m/s within 1.0 for a true 7.8. Its leg ends at the last in the air.
+#[test]
+fn a_log_that_slows_as_the_rocket_lands_reads_the_main_no_slower() {
+    let rocket = Rocket {
+        burns: &[(0.0, 2.36, 73.0)],
+        terminal_m_s: 56.0,
+        drogue_m_s: 36.0,
+        main_m_s: 7.3,
+        main_m: 86.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let main = rocket.main_m / (flown.landing_s - flown.opened_s.unwrap());
+    for every_s in [1.5, 2.0, 3.0] {
+        for before in 0..15 {
+            let slows_s = flown.landing_s - 0.2 * f64::from(before);
+            let fast = (0..)
+                .map(|k| 0.05 * f64::from(k))
+                .take_while(|t| *t < slows_s);
+            let slow = (0..).map(|k| slows_s + every_s * f64::from(k));
+            let times = (0..).zip(fast.chain(slow).take_while(|t| *t < 130.0));
+            let read = readings::read(&log(times.map(|(k, t)| (t, flown.at(t) + noise(k, 0.1)))));
+            let rate = read.main_descent.value();
+            let what = format!("every {every_s} s from {slows_s:.2} s: {rate:?}");
+            let rate = rate.map(|leg| (leg.rate_m_s, leg.bound_m_s));
+            assert!(holds(&what, rate, false, main));
+        }
+    }
+}
+
+/// The main opens in the last of three gaps, six to eight seconds after the top, as the drogue still gathers speed.
+/// Its leg ended at the first and was followed through that one alone, as far as it could have run: 20.9 m/s within
+/// 4.8 for a true 25.9. It could have run through all three.
+#[test]
+fn a_drogue_is_followed_through_every_gap_the_main_may_open_in() {
+    for (drogue_m_s, (last_s, between_s, middle_s, before_s, first_s)) in [
+        (32.0, (1.34, 0.35, 1.34, 0.43, 1.03)),
+        (36.0, (1.18, 0.36, 1.08, 0.48, 0.96)),
+    ] {
+        let rocket = Rocket {
+            burns: &[(0.0, 1.4, 75.0)],
+            terminal_m_s: 75.0,
+            drogue_m_s,
+            main_m_s: 6.0,
+            main_m: 70.0,
+            ground_m: 0.0,
+        };
+        let flown = rocket.flown();
+        let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+        let main = rocket.main_m / (flown.landing_s - opened_s);
+        let whole = flown.log(0.05, 130.0, (0.0, 0.0), 1.0, |k, _| noise(k, 0.2));
+        for late in 1..17 {
+            let to_s = opened_s + 0.05 * f64::from(late);
+            let last = (to_s - last_s - 1.0, to_s);
+            let middle = (last.0 - between_s - middle_s, last.0 - between_s);
+            let first = (middle.0 - before_s - first_s, middle.0 - before_s);
+            let read = readings::read(&without(&whole, &[first, middle, last]));
+            for (leg, truth) in [(&read.drogue_descent, drogue), (&read.main_descent, main)] {
+                let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                holds(
+                    &format!("to {to_s:.2} s: {leg:?}"),
+                    rate,
+                    for_a_gap(leg),
+                    truth,
+                );
+            }
+        }
+    }
+}
+
+/// A drogue 1.8 times as fast as the main, near the mark that tells the two apart, on a noisy log. One rate before the
+/// gap passed for the main's by noise alone, so the gap was taken to hide no opening, and it was timed before it:
+/// at 49.3 s within 1.2 for a true 52.1. The main's rates must be slow by their median too.
+#[test]
+fn a_noisy_drogues_one_slow_rate_isnt_the_main() {
+    let (mut given, mut flights) = (0, 0);
+    for (drogue_m_s, main_m_s) in [(11.0, 6.0), (14.5, 8.0)] {
+        let rocket = Rocket {
+            burns: &[(0.0, 1.4, 90.0)],
+            terminal_m_s: 100.0,
+            drogue_m_s,
+            main_m_s,
+            main_m: 120.0,
+            ground_m: 0.0,
+        };
+        let flown = rocket.flown();
+        let opened_s = flown.opened_s.unwrap();
+        let track: Vec<(f64, f64)> = (0..1_300)
+            .map(|k| 0.1 * f64::from(k))
+            .map(|t| (t, flown.at(t)))
+            .collect();
+        for before_s in [1.0, 1.5, 2.0, 2.5, 3.0, 4.0] {
+            for after_s in [0.5, 1.5, 3.0, 4.5] {
+                for _ in 0..8 {
+                    flights += 1;
+                    let hole = (opened_s - before_s, opened_s + after_s);
+                    let rows = (97 * flights..).zip(&track);
+                    let noisy = log(rows.map(|(k, (t, h))| (*t, h + noise(k, 1.0))));
+                    let read = readings::read(&without(&noisy, &[hole]));
+                    let opening = read.main_descent.value().and_then(|leg| leg.opening);
+                    let time = opening.map(|opening| (opening.time_s, opening.bound_s));
+                    let what = format!("{hole:?}: {opening:?}");
+                    given += u32::from(holds(&what, time, time.is_none(), opened_s));
+                }
+            }
+        }
+    }
+    println!("{given} of {flights} openings in a noisy log's gap given");
+    assert!(given > 40, "{given}");
+}
+
+/// A pad sampled every 3 s by a noisy barometer, its last slow sample and the first fast ones lost: 6 s with none, no
+/// gap on that pad. Liftoff read a sample before by noise, at 1.6 s within 8.1 for a true 10.
+#[test]
+fn a_liftoff_read_early_on_a_slow_pad_reaches_across_a_lost_sample() {
+    let rocket = Rocket {
+        burns: &[(0.0, 1.4, 90.0)],
+        terminal_m_s: 75.0,
+        drogue_m_s: 20.0,
+        main_m_s: 6.0,
+        main_m: 100.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let pad = (0..2).map(|k| 1.63 + 3.0 * f64::from(k));
+    let climb = (0..2_400).map(|k| 10.48 + 0.05 * f64::from(k));
+    let track: Vec<(f64, f64)> = pad.chain(climb).map(|t| (t, flown.at(t))).collect();
+    let mut early = 0;
+    for turn in 0..60 {
+        let rows = (97 * turn..).zip(&track);
+        let read = readings::read(&log(rows.map(|(k, (t, h))| (*t, h + noise(k, 2.5)))));
+        let liftoff = read.liftoff.value().map(|read| (read.time_s, read.bound_s));
+        let what = format!("turn {turn}: {:?}", read.liftoff);
+        assert!(holds(&what, liftoff, false, LIFTOFF_S));
+        early += usize::from(liftoff.is_some_and(|(time_s, _)| time_s < 4.0));
+    }
+    println!("{early} of 60 liftoffs read a slow sample early");
+    assert!(early > 0, "{early}");
+}
 
 /// Gaps close together just before touchdown leave stretches under half a second between them, over which
 /// a noisy barometer's slope is mostly noise. No rate near the ground is read off them.
@@ -1649,6 +1917,49 @@ fn a_second_motor_burning_into_a_gap_withholds_the_top_speed() {
         }
     }
     println!("{given} of 100 given");
+}
+/// The same with the heights over the top lost, or a spike by it as a charge's: the apogee is withheld, and burnout's
+/// time after liftoff, off the top speed or the accelerometer, still holds no jump. It read 21.8 s for a true 2.
+#[test]
+fn a_clock_that_jumps_below_a_withheld_top_gives_no_time_after_liftoff_past_its_bounds() {
+    let (mut given, mut refused) = (0, 0);
+    for jump_s in [0.0, 1.2, 1.9, 3.0, 20.0] {
+        for at_s in [10.62, 11.02, 11.52, 13.42, 16.02] {
+            let on = |t: f64| if t < at_s { t } else { t + jump_s };
+            for (lost, with_one) in [(true, false), (true, true), (false, false), (false, true)] {
+                let near = |t: f64| t - apogee_s();
+                let heights = log(rows(130.0, flight)
+                    .filter(|(t, _)| !lost || near(*t).abs() > 6.0)
+                    .map(|(t, h)| {
+                        let charge = !lost && (0.4..0.8).contains(&near(t));
+                        (on(t), if charge { h + 400.0 } else { h })
+                    }));
+                let read = readings::read(&if with_one {
+                    with_accelerometer(heights, 0.02, (at_s, jump_s))
+                } else {
+                    heights
+                });
+                let what = format!("{jump_s} s on at {at_s:.2} s, lost {lost}, {with_one}");
+                assert!(read.apogee.value().is_none(), "{what}: {:?}", read.apogee);
+                let Some((liftoff, burnout)) = read.liftoff.value().zip(read.burnout.value())
+                else {
+                    continue;
+                };
+                let Some(after_s) = burnout.time_after_liftoff_s else {
+                    refused += 1;
+                    continue;
+                };
+                given += 1;
+                let bound_s = burnout.bound_s + liftoff.bound_s;
+                let true_s = BURNOUT_S - LIFTOFF_S;
+                // A floor says only that the thrust ended no sooner.
+                let soon = burnout.is_floor || after_s + bound_s >= true_s;
+                assert!(after_s - bound_s <= true_s && soon, "{what}: {burnout:?}");
+            }
+        }
+    }
+    println!("{given} burnouts below a withheld top given, {refused} refused");
+    assert!(given > 10 && refused > 5, "{given}, {refused}");
 }
 
 /// `log` with an accelerometer on its clock, gravity taken out as its format says: the thrust and then a
