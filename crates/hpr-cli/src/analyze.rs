@@ -1916,7 +1916,7 @@ mod tests {
     }
 
     /// The main opened at 21.14 s, 150 m up. With the heights from 21.6 s to 26 s blank, the first one known to be
-    /// under it is some 25 m lower, and the row and the JSON say it is the least the main can have opened at.
+    /// under it is some 30 m lower, and the row and the JSON say the main may have opened higher.
     #[test]
     fn an_opening_a_gap_may_hide_says_the_main_may_have_opened_higher() {
         let higher = "; a gap may hide the opening, so the main may have opened higher";

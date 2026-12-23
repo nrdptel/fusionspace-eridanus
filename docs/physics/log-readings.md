@@ -889,8 +889,9 @@ is the day's air.
   time between them ([The canopies](#the-canopies)). Where gaps may have hidden it, the opening is read past them.
   The time added is then the larger of the time back to the split and the time on to the walk's start.
   The opening's height has no bound. Where a gap may have hidden the opening, the main may have opened any amount
-  higher, and the reading says so. A fit beside a gap leans on the samples after it, so that height can itself
-  read a few meters high.
+  higher, and the reading says so. That height can itself read a few meters high, as a
+  fit beside a gap leans on the samples after it. Under a drogue not much faster than the main, noise can pass for the
+  main ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)). The height can then read tens of meters high.
 
 <a id="the-gain-higher-up"></a>**The gain higher up.** A barometer's gain error is a share of the
 pressure that has fallen since the pad. Higher up, air is thinner, so the same pressure spans more
@@ -1768,15 +1769,15 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   a running median, which can place the opening up to about 1.5 s after the gap's end. In a log
   that samples too slowly to hold a rate that soon, it can come later. So a gap that ends
   within that time before the opening counts too, and so do two gaps with less than that between them. Gaps may lie between the start found and the main's first known sample. Each may then hold the opening. So the main is rated
-  from the first sample known to be under it, and the drogue runs on through them all. That sample's height is the
-  least the main can have opened at, and is given as a [floor](../glossary.md#floor). A sample is known to be under it when
+  from the first sample known to be under it, and the drogue runs on through them all. That sample's height is given
+  as a [floor](../glossary.md#floor), which can read high ([bounds](#what-each-bound-holds)). A sample is known to be under it when
   its rate is slow. The median of the rates about it, on its own side of the gaps, must be slow too. It must also come after a fall
   from the top has had twice the time to pass the mark. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
   last height before it. So they do where a logger slows so far that its last sample in the air comes a hole
   before the next. The rocket may have rested in between. Beside a gap the drogue is looked for
-  before the gap too. A descent may show no drogue's leg although a gap has hidden one. Both rates are then
-  withheld as `track_gap`, rather than read as one canopy. This happens in three cases. One is a fall into a gap,
+  before the gap too. In three cases a gap may have hidden a drogue's leg. Both rates are then
+  withheld as `track_gap`, rather than read as one canopy. One is a fall into a gap,
   before the rocket is seen to slow, faster than the main's mark. Another is gaps that leave no rate for over 2 s
   before then, or for over twice the descent's fit where that is longer. The third is a gap that moves the one
   canopy's rate past its bound. [The reasons](#when-a-reading-is-withheld) give the mark, under `one_canopy`.
@@ -1841,7 +1842,8 @@ withheld, and so are the landing and the flight time. The main's leg holds no ga
 
 **What it leaves out.** A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
-slow, past its bound. A second
+slow, past its bound. In a log at one sample a second, a jump of 5 s or more, 2 to 4 s from the top, can go unseen.
+The flight time, the time from liftoff to apogee and the mean descent can then be seconds or more off, past their bounds. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
 fall. The top speed is then the first motor's, and the apogee may read low. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
@@ -2383,7 +2385,7 @@ The sign each issue's evidence gives is in
   blank rows. Blank cells read bit for bit as lost rows, and a boost lost after a slow pad. Several gaps in a row
   about the main's opening, and 90% intervals beside a gap holding the truth. A noisy drogue near the main's mark. A clock that jumps
   by the top, or below one that is withheld. A logger that slows for a stretch of the descent, or as the rocket lands. An opening
-  a gap may hide, its height a floor no more than 5 m (16 ft) above the true one. A liftoff read early on a
+  a gap may hide under a fast drogue, its height a floor no more than 5 m (16 ft) above the true one. A liftoff read early on a
   slow pad with a sample lost.
 - `hpr_flightdata::readings::gaps`: the parabola's top, and 3,600 gaps about a top with drag by its
   closed form, none higher than the gap allows. One bad sample beside a gap passed over. The speed a fall from rest settles to.

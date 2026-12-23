@@ -1659,8 +1659,8 @@ fn a_log_that_slows_for_a_stretch_still_shows_two_canopies() {
 }
 
 /// A gap that starts from three seconds before the main opens to three after. Where the main may have opened in it, the
-/// first height known to be under the main is the least it can have opened at, and is said to be. That height was
-/// given as the opening's: 141 m for a main that opened at 200 m, half a second before eight seconds were lost.
+/// first height known to be under the main is given as a floor. That height was
+/// given as the opening's.
 #[test]
 fn the_height_of_an_opening_a_gap_may_hide_is_a_floor() {
     let rocket = Rocket {

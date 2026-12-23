@@ -684,8 +684,8 @@ mod tests {
         assert!(detail.contains("clock may have jumped"), "{detail}");
     }
 
-    /// Samples lost from just after the main opens, on one log of two: that log gives the least height the
-    /// main can have opened at, so its cell is a floor and the two have no spread.
+    /// Samples lost from just after the main opens, on one log of two: that log gives the height as
+    /// a floor, so its cell is one and the two have no spread.
     #[test]
     fn an_opening_a_gap_may_hide_is_a_floor_with_no_spread() {
         let mut whole = flown(3.0, 500.0);

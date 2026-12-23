@@ -62,8 +62,8 @@
 //! start found for the main may come before gaps that each may hold its opening. The main is then rated
 //! from the first sample known to be under it, whose rate is slow and so is the median of the rates on
 //! its own side of the gaps, once a fall from the top has had twice the time to pass the mark. The drogue
-//! is followed through them all, as far as it could have run. The height there is the least the main can
-//! have opened at ([`Opening::height_is_floor`]). Where the last sample in the air comes a long interval
+//! is followed through them all, as far as it could have run. The height there is given as a
+//! floor ([`Opening::height_is_floor`]). Where the last sample in the air comes a long interval
 //! before the landing's, the legs end at it: the rocket may have rested in between.
 //!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
