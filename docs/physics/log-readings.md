@@ -1843,7 +1843,7 @@ withheld, and so are the landing and the flight time. The main's leg holds no ga
 **What it leaves out.** A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
 slow, past its bound. In a log at one sample a second, a jump of 5 s or more, 2 to 4 s from the top, can go unseen.
-The flight time, the time from liftoff to apogee and the mean descent can then be seconds or more off, past their bounds. A second
+The flight time and the time from liftoff to apogee can then be several seconds off, and the mean descent several meters per second, past their bounds. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
 fall. The top speed is then the first motor's, and the apogee may read low. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
