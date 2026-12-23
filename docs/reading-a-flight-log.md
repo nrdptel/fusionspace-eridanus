@@ -365,7 +365,8 @@ What the file states about itself, such as the altimeter's own apogee of 1,281 f
 The codes, such as `no_accelerometer` and `barometer`, are the ones the JSON output of
 `hpr analyze` uses. The top speed is `max_speed` in both, the top acceleration `max_acceleration`,
 and the canopies' legs `drogue_descent` and `main_descent`. A reading that is a floor carries
-`is_floor`, and a clipped top acceleration says why in `clip`, `range` or `flat`. Python's
+`is_floor`, and a clipped top acceleration says why in `clip`, `range` or `flat`. The main's opening
+has `height_is_floor`, for a height that a gap in the log makes the least it can have been. Python's
 `FlightLog.readings()` returns the same readings, bounds included, as a dict
 ([From Python](your-own-logger.md#from-python)).
 

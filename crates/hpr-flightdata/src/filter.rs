@@ -13,54 +13,31 @@
 /// ([`crate::readings::peak_bound_m`] gives the bound for a peak bent by gravity). With noise, the
 /// highest of the medians can read above the peak.
 pub fn running_median(values: &[f64], half: usize) -> Vec<f64> {
-    sliding_median(values, half, |_, _| true)
-}
-
-/// [`running_median`] of `values` on the clock `times`, each window holding only the samples within
-/// `reach_s` of its middle one. Over a stretch sampled more slowly than `half` was counted for, as many
-/// samples span longer, and the median would carry a value that far.
-pub(crate) fn running_median_within(
-    values: &[f64],
-    half: usize,
-    times: &[f64],
-    reach_s: f64,
-) -> Vec<f64> {
-    sliding_median(values, half, |middle, k| {
-        (times[k] - times[middle]).abs() <= reach_s
-    })
-}
-
-/// The median over the samples within `half` places of each that are `near` it, given its index and
-/// theirs. Those near one sample must run on without a break from it, and start and end no sooner than
-/// those near the sample before.
-fn sliding_median(values: &[f64], half: usize, near: impl Fn(usize, usize) -> bool) -> Vec<f64> {
-    // The window is kept sorted as it slides, samples in at one end and out at the other, so the cost is
-    // the record's length times the window's, not times a sort of it.
+    // The window is kept sorted as it slides, one sample in and one out, so the cost is the
+    // record's length times the window's, not times a sort of it.
     let mut window: Vec<f64> = Vec::with_capacity(window_len(half, values.len()));
     let place =
         |window: &[f64], value: f64| window.partition_point(|w| w.total_cmp(&value).is_lt());
-    let (mut from, mut to) = (0, 0);
+    for value in values.iter().take(half).copied().filter(|v| v.is_finite()) {
+        window.insert(place(&window, value), value);
+    }
     (0..values.len())
         .map(|index| {
-            let end = index
-                .saturating_add(half)
-                .saturating_add(1)
-                .min(values.len());
-            while to < end && (to <= index || near(index, to)) {
-                if values[to].is_finite() {
-                    window.insert(place(&window, values[to]), values[to]);
-                }
-                to += 1;
+            if let Some(&value) = index.checked_add(half).and_then(|i| values.get(i))
+                && value.is_finite()
+            {
+                window.insert(place(&window, value), value);
             }
-            while from < index && (from < index.saturating_sub(half) || !near(index, from)) {
-                let at = place(&window, values[from]);
-                if window
-                    .get(at)
-                    .is_some_and(|w| w.total_cmp(&values[from]).is_eq())
-                {
+            if let Some(&value) = index
+                .checked_sub(half)
+                .and_then(|i| i.checked_sub(1))
+                .and_then(|i| values.get(i))
+                && value.is_finite()
+            {
+                let at = place(&window, value);
+                if window.get(at).is_some_and(|w| w.total_cmp(&value).is_eq()) {
                     window.remove(at);
                 }
-                from += 1;
             }
             sorted_median(&window).unwrap_or(f64::NAN)
         })
@@ -213,37 +190,6 @@ mod tests {
                 let mut window: Vec<f64> = values[index.saturating_sub(half)..end]
                     .iter()
                     .copied()
-                    .filter(|v| v.is_finite())
-                    .collect();
-                let expected = median(&mut window).unwrap_or(f64::NAN);
-                proptest::prop_assert_eq!(out.to_bits(), expected.to_bits());
-            }
-        }
-
-        /// Held to a reach on a clock of its own, each window holds the samples of it that near alone.
-        #[test]
-        fn a_median_within_a_reach_takes_no_sample_past_it(
-            rows in proptest::collection::vec(
-                (proptest::prop_oneof![-5.0..5.0_f64, proptest::strategy::Just(f64::NAN)], 0.0..3.0_f64),
-                0..60,
-            ),
-            half in 0_usize..8,
-            reach_s in 0.0..6.0_f64,
-        ) {
-            let values: Vec<f64> = rows.iter().map(|(value, _)| *value).collect();
-            let times: Vec<f64> = rows
-                .iter()
-                .scan(0.0, |t, (_, step)| {
-                    *t += step;
-                    Some(*t)
-                })
-                .collect();
-            let slid = running_median_within(&values, half, &times, reach_s);
-            for (index, out) in slid.iter().enumerate() {
-                let end = (index + half + 1).min(values.len());
-                let mut window: Vec<f64> = (index.saturating_sub(half)..end)
-                    .filter(|&k| (times[k] - times[index]).abs() <= reach_s)
-                    .map(|k| values[k])
                     .filter(|v| v.is_finite())
                     .collect();
                 let expected = median(&mut window).unwrap_or(f64::NAN);

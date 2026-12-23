@@ -983,6 +983,10 @@ pub struct Opening {
     pub interval_s: Option<Interval>,
     /// The filtered track's height then, m above the pad.
     pub height_m: f64,
+    /// Whether that height is a floor: a gap in the heights may hide the opening, so the main may have
+    /// opened any amount higher. `false` in a record written before the field was.
+    #[serde(default)]
+    pub height_is_floor: bool,
 }
 
 /// The axial accelerometer the top acceleration and burnout came from, and how its readings were

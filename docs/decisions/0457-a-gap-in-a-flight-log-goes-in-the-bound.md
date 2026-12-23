@@ -29,7 +29,8 @@ Each error flatters: a lower apogee, a slower descent.
    ([the rules][gap]). A row with a blank height counts as a row that
    is gone. Where a log samples its flight faster than its pad, the interval between the two is asked too, as a boost
    can hide in it. The accelerometer's own samples are asked the same. A gap in the thrust makes
-   the top acceleration a floor, or withholds it. One the thrust ends in leaves burnout to the top speed.
+   the top acceleration a floor, or withholds it. One the thrust ends in leaves burnout to the top speed. One the
+   main may have opened in makes the opening's height a floor.
 2. **How high a flight could have been in a gap comes from physics, not from a guess at the
    rocket.** The climb out of the gap's start slows by at least gravity, and the fall to its end
    gathers no more than gravity. The highest point both allow holds for any drag and any canopy.

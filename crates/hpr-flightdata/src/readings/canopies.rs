@@ -58,14 +58,13 @@
 //! top's height, as Debrief asks. Its bound is the error two heights of the same track can hold
 //! between them, over the leg's time.
 //!
-//! **Gaps and changes of rate** ([ADR-457][adr-457]). The rates' running median reaches across a
-//! gap by samples, so the start found for the main may come before gaps that each may hold its
-//! opening. The main is then rated from the first sample known to be under it, whose rate is slow
-//! and so is the median of the rates on its own side of the gaps, once a fall from the top has had
-//! twice the time to pass the mark. The drogue is followed through them all, as far as it could have run. Where the log samples more slowly than most of its descent,
-//! the median takes in no more than [`MEDIAN_REACH`] times half its window of sampled time. Where the last
-//! sample in the air comes a long interval before the landing's, the legs end at it: the rocket may
-//! have rested in between.
+//! **Gaps** ([ADR-457][adr-457]). The rates' running median reaches across a gap by samples, so the
+//! start found for the main may come before gaps that each may hold its opening. The main is then rated
+//! from the first sample known to be under it, whose rate is slow and so is the median of the rates on
+//! its own side of the gaps, once a fall from the top has had twice the time to pass the mark. The drogue
+//! is followed through them all, as far as it could have run. The height there is the least the main can
+//! have opened at ([`Opening::height_is_floor`]). Where the last sample in the air comes a long interval
+//! before the landing's, the legs end at it: the rocket may have rested in between.
 //!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 //! [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
@@ -81,7 +80,7 @@ use super::{
     Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
     barometer_gain_slope, local_interval, median, slope_over,
 };
-use crate::filter::running_median_within;
+use crate::filter::running_median;
 
 /// Where the main's descent starts among a descent's rates, `slow`, in the order of time: each
 /// is whether the rate there is no faster than the main's mark. It is the likeliest place for
@@ -206,12 +205,6 @@ fn median_half(interval: f64, window_s: f64, samples: usize) -> usize {
     half.max(1)
 }
 
-/// The most the descent rates' median reaches either side of a rate, times the half window it is meant
-/// to span or the descent's median interval where that is longer. On an even clock [`median_half`]'s
-/// samples span no more than 4/3 of that, two intervals of two thirds, so only a stretch sampled more
-/// slowly than the rest is cut.
-const MEDIAN_REACH: f64 = 1.5;
-
 /// The leg from sample `from`, at `from_s`, to sample `to`, or why it is too short to read.
 struct Leg {
     from: usize,
@@ -328,25 +321,7 @@ pub(super) fn read(
     let mut intervals: Vec<f64> = (first..landing).map(|k| time[k + 1] - time[k]).collect();
     let interval = median(&mut intervals).unwrap_or(0.0);
     let half = median_half(interval, window_s, rates.len());
-    // As many samples span longer where the log samples more slowly than most of the descent, as one that
-    // drops its rate some seconds after the top does: a rate is carried no further there. A gap's own time
-    // doesn't count, as the median reaches across one.
-    let sampled = |across_s: f64| {
-        let mut sampled_s = 0.0;
-        let at = (first..landing).map(|k| {
-            let at_s = sampled_s;
-            let lost = gaps.binary_search_by_key(&k, |gap| gap.before).is_ok();
-            sampled_s += if lost {
-                across_s
-            } else {
-                time[k + 1] - time[k]
-            };
-            at_s
-        });
-        at.collect::<Vec<f64>>()
-    };
-    let carried_s = MEDIAN_REACH * (0.5 * DESCENT_TAIL_S.max(2.0 * window_s)).max(interval);
-    let smoothed = running_median_within(&rates, half, &sampled(interval), carried_s);
+    let smoothed = running_median(&rates, half);
     let steady = |k: usize| {
         smoothed
             .get(k - first)
@@ -414,7 +389,14 @@ pub(super) fn read(
     // side of the gaps bears out, as one alone may be noise. Soon after the top any fall is slow: a rate
     // tells what holds it once a fall from rest has had twice the time to pass the mark.
     let from_rest_s = apex.within_s.1 + 2.0 * mark / STANDARD_GRAVITY_MPS2;
-    let parted = running_median_within(&rates, half, &sampled(2.0 * carried_s), carried_s);
+    let mut parted = Vec::with_capacity(rates.len());
+    let ends = gaps
+        .iter()
+        .map(|gap| gap.before + 1)
+        .filter(|end| (first + 1..landing).contains(end));
+    for end in ends.chain([landing]) {
+        parted.extend(running_median(&rates[parted.len()..end - first], half));
+    }
     let slows = (start..landing)
         .find(|&k| time[k] >= from_rest_s && rates[k - first] <= mark && parted[k - first] <= mark)
         .unwrap_or(landing);
@@ -530,6 +512,7 @@ pub(super) fn read(
         bound_s: about_one_s + between_s,
         interval_s,
         height_m: (filtered[seen] - pad).max(0.0),
+        height_is_floor: opening_gap.is_some_and(|gap| gap.before < seen),
     };
     (
         leg(Leg {

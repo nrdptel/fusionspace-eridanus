@@ -2715,6 +2715,10 @@ the line says that.
 The JSON marks each `is_floor`, and gives the clip's cause in `clip`, `range` or `flat`. `clip` is
 `null` for a top that didn't clip and for a thrust with no end.
 
+A gap in the heights may hide the main's opening. The height given is then the least it can have opened at.
+Its row ends "a gap may hide the opening, so the main may have opened higher", and the JSON has
+`main_descent.opening.height_is_floor`.
+
 A log that ends on the climb says so on its top speed and smoothed apogee as well as its apogee: "so
 the rocket may have gone faster", "gone higher". None of the three states an interval or a lower end. The JSON has
 `max_speed.is_floor` and `smoother.apogee_is_floor`.

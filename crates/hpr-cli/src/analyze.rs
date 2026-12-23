@@ -810,6 +810,7 @@ fn descent(descent: &Descent) -> DescentReading {
             bound_s: opening.bound_s,
             interval_s: opening.interval_s.map(interval),
             height_m: opening.height_m,
+            height_is_floor: opening.height_is_floor,
         }),
         source: source(descent.source),
         provenance: provenance(descent.provenance),
@@ -1379,14 +1380,18 @@ fn descent_row(leg: &DescentReading, to: &str) -> String {
         ),
         None => format!("apogee at {:.2} s", leg.from_s),
     };
-    let mean = if leg.opening.is_none() {
-        "; the mean rate from apogee: height lost over time taken, so the fall from rest there is \
-         included"
-    } else {
-        ""
+    let note = match &leg.opening {
+        None => {
+            "; the mean rate from apogee: height lost over time taken, so the fall from rest there \
+             is included"
+        }
+        Some(opening) if opening.height_is_floor => {
+            "; a gap may hide the opening, so the main may have opened higher"
+        }
+        Some(_) => "",
     };
     format!(
-        "{}, within {}{}, from {from} to {to} at {:.2} s, {} to {} up{mean}",
+        "{}, within {}{}, from {from} to {to} at {:.2} s, {} to {} up{note}",
         speed_up(leg.rate_m_s),
         speed_bound(leg.bound_m_s),
         rate_interval(leg.interval_m_s),
@@ -1669,17 +1674,24 @@ mod tests {
 
     /// [`pnut_at`], the channel `drop_k` less from 5 s on: 0 for one value throughout.
     fn pnut_with(temperature_k: Option<f64>, drop_k: f64) -> (Analyze, Vec<String>) {
-        let text = include_str!("../../../validation/fixtures/logs/synthetic-pnut.pf2");
-        let mut log = hpr::hpr_flightdata::perfectflite::read(text).unwrap();
-        if let Some(temperature_k) = temperature_k {
+        pnut_as(|log| {
             for channel in &mut log.channels {
-                if channel.quantity == Quantity::Temperature {
+                if let Some(temperature_k) = temperature_k
+                    && channel.quantity == Quantity::Temperature
+                {
                     for (value, t) in channel.values.iter_mut().zip(&channel.time_s) {
                         *value = temperature_k - if *t >= 5.0 { drop_k } else { 0.0 };
                     }
                 }
             }
-        }
+        })
+    }
+
+    /// The synthetic Pnut log, changed by `change`, and its text.
+    fn pnut_as(change: impl FnOnce(&mut FlightLog)) -> (Analyze, Vec<String>) {
+        let text = include_str!("../../../validation/fixtures/logs/synthetic-pnut.pf2");
+        let mut log = hpr::hpr_flightdata::perfectflite::read(text).unwrap();
+        change(&mut log);
         let args = AnalyzeArgs {
             log: "synthetic-pnut.pf2".to_owned(),
             with: Vec::new(),
@@ -1901,6 +1913,30 @@ mod tests {
         let line = |name: &str| lines.iter().find(|line| line.starts_with(name)).unwrap();
         assert!(line("drogue descent ").ends_with(mean), "{lines:#?}");
         assert!(!line("main descent ").contains(mean), "{lines:#?}");
+    }
+
+    /// The main opened at 21.14 s, 150 m up. With the heights from 21.6 s to 26 s blank, the first one known to be
+    /// under it is some 25 m lower, and the row and the JSON say it is the least the main can have opened at.
+    #[test]
+    fn an_opening_a_gap_may_hide_says_the_main_may_have_opened_higher() {
+        let higher = "; a gap may hide the opening, so the main may have opened higher";
+        for (lost, floor) in [(0.0..0.0, false), (21.6..26.0, true)] {
+            let (document, lines) = pnut_as(|log| {
+                for (t, height) in log.time_s.iter().zip(&mut log.altitude_m) {
+                    if lost.contains(t) {
+                        *height = f64::NAN;
+                    }
+                }
+            });
+            let row = lines.iter().find(|line| line.starts_with("main descent "));
+            assert_eq!(row.unwrap().ends_with(higher), floor, "{lines:#?}");
+            let LogReading::Read(main) = &document.main_descent else {
+                panic!("{:?}", document.main_descent);
+            };
+            let opening = main.opening.unwrap();
+            assert_eq!(opening.height_is_floor, floor, "{opening:?}");
+            assert_eq!(opening.height_m < 140.0, floor, "{opening:?}");
+        }
     }
 
     /// Every reason, source, provenance and method the library has maps to the command's own, of

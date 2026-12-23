@@ -888,6 +888,9 @@ is the day's air.
   1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
   time between them ([The canopies](#the-canopies)). Where gaps may have hidden it, the opening is read past them.
   The time added is then the larger of the time back to the split and the time on to the walk's start.
+  The opening's height has no bound. Where a gap may have hidden the opening, the main may have opened any amount
+  higher, and the reading says so. A fit beside a gap leans on the samples after it, so that height can itself
+  read a few meters high.
 
 <a id="the-gain-higher-up"></a>**The gain higher up.** A barometer's gain error is a share of the
 pressure that has fallen since the pad. Higher up, air is thinner, so the same pressure spans more
@@ -1765,7 +1768,8 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   a running median, which can place the opening up to about 1.5 s after the gap's end. In a log
   that samples too slowly to hold a rate that soon, it can come later. So a gap that ends
   within that time before the opening counts too, and so do two gaps with less than that between them. Gaps may lie between the start found and the main's first known sample. Each may then hold the opening. So the main is rated
-  from the first sample known to be under it, and the drogue runs on through them all. A sample is known to be under it when
+  from the first sample known to be under it, and the drogue runs on through them all. That sample's height is the
+  least the main can have opened at, and is given as a [floor](../glossary.md#floor). A sample is known to be under it when
   its rate is slow. The median of the rates about it, on its own side of the gaps, must be slow too. It must also come after a fall
   from the top has had twice the time to pass the mark. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
@@ -2378,7 +2382,8 @@ The sign each issue's evidence gives is in
   sampled every 5 s, leaving the readings as they were. A fall faster than gravity refused across
   blank rows. Blank cells read bit for bit as lost rows, and a boost lost after a slow pad. Several gaps in a row
   about the main's opening, and 90% intervals beside a gap holding the truth. A noisy drogue near the main's mark. A clock that jumps
-  by the top, or below one that is withheld. A logger that slows in the descent, or as the rocket lands. A liftoff read early on a
+  by the top, or below one that is withheld. A logger that slows for a stretch of the descent, or as the rocket lands. An opening
+  a gap may hide, its height a floor no more than 5 m (16 ft) above the true one. A liftoff read early on a
   slow pad with a sample lost.
 - `hpr_flightdata::readings::gaps`: the parabola's top, and 3,600 gaps about a top with drag by its
   closed form, none higher than the gap allows. One bad sample beside a gap passed over. The speed a fall from rest settles to.

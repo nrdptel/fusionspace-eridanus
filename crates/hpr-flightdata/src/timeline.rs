@@ -186,7 +186,8 @@ pub struct Given {
     /// Its 90% interval, on the same scale; `None` for a time moved onto the timeline, whose
     /// interval on the log's own clock is the log's.
     pub interval: Option<Interval>,
-    /// Whether the true value may lie any amount above it (a clipped sensor, a log ending early).
+    /// Whether the true value may lie any amount above it (a clipped sensor, a log ending early, a gap that
+    /// may hide the main's opening).
     pub is_floor: bool,
     /// The track it came from; `None` for the smoother's fused apogee.
     pub source: Option<Source>,
@@ -345,7 +346,7 @@ pub fn side_by_side_read(logs: &[(&FlightLog, &Readings)], flew: Flew) -> SideBy
                     value: opening.height_m,
                     bound: None,
                     interval: None,
-                    is_floor: false,
+                    is_floor: opening.height_is_floor,
                     source: Some(main.source),
                     provenance: Some(main.provenance),
                 }),
@@ -681,6 +682,39 @@ mod tests {
         };
         assert!(!detail.contains("liftoff is withheld"), "{detail}");
         assert!(detail.contains("clock may have jumped"), "{detail}");
+    }
+
+    /// Samples lost from just after the main opens, on one log of two: that log gives the least height the
+    /// main can have opened at, so its cell is a floor and the two have no spread.
+    #[test]
+    fn an_opening_a_gap_may_hide_is_a_floor_with_no_spread() {
+        let mut whole = flown(3.0, 500.0);
+        // A drogue at 20 m/s from the top, 10 s after liftoff, and a main at 6 m/s from 150 m, 17.5 s later.
+        for (t, height) in whole.time_s.iter().zip(&mut whole.altitude_m) {
+            let since = t - 13.0;
+            if since > 0.0 {
+                let drogue_m = 500.0 - 20.0 * since;
+                *height = drogue_m.max(150.0 - 6.0 * (since - 17.5)).max(0.0);
+            }
+        }
+        let mut lossy = whole.clone();
+        let lost = |t: f64| 31.0 < t && t < 39.0;
+        let mut rows = whole.time_s.iter();
+        lossy
+            .altitude_m
+            .retain(|_| !rows.next().is_some_and(|t| lost(*t)));
+        lossy.time_s.retain(|t| !lost(*t));
+        for (logs, floor) in [([&whole, &whole], false), ([&whole, &lossy], true)] {
+            let side = side_by_side(&logs, Flew::OneAirframe);
+            let row = side.rows.iter().find(|row| row.what == What::MainOpening);
+            let row = row.unwrap();
+            let Cell::Read(given) = &row.cells[1] else {
+                panic!("{row:?}");
+            };
+            assert_eq!(given.is_floor, floor, "{given:?}");
+            assert_eq!(row.spread.is_none(), floor, "{row:?}");
+            assert!(given.value < 151.0, "{given:?}");
+        }
     }
 
     /// Samples lost as the rocket left the pad, on one log of two: liftoff lies anywhere in the gap,

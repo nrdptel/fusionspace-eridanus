@@ -1617,47 +1617,88 @@ fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
     assert!(given > 180, "{given}");
 }
 
-/// A logger that drops from 50 samples a second to 5 a few seconds after the top: as many samples as the rates'
-/// running median takes in at first then span twenty seconds. It carried the drogue's rate and the main's
-/// into one another, and the descent read as one canopy.
+/// A logger that slows from 50 samples a second to 2 for 13 s, from soon after the main opens, and speeds up again,
+/// with nothing lost. The rates' running median spans longer there, and still tells two canopies.
 #[test]
-fn a_log_that_slows_in_the_descent_still_shows_two_canopies() {
-    let rocket = Rocket {
-        burns: &[(0.0, 2.0, 70.0)],
-        terminal_m_s: 150.0,
-        drogue_m_s: 30.0,
-        main_m_s: 5.6,
-        main_m: 62.0,
-        ground_m: 0.0,
-    };
-    let flown = rocket.flown();
-    let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
-    let main = rocket.main_m / (flown.landing_s - opened_s);
-    for after_s in [3.0, 4.0, 5.0, 6.0, 7.0] {
-        let slows_s = flown.apogee_s + after_s;
-        let kept = |(k, t): &(u32, f64)| *t < slows_s || k % 10 == 0;
-        let every = (0..).map(|k| (k, f64::from(k) * 0.02));
-        let whole = log(every
-            .take_while(|(_, t)| *t < 130.0)
-            .filter(kept)
-            .map(|(k, t)| (t, flown.at(t) + noise(k, 0.1))));
-        for hole in [None, Some((-0.9, 0.4)), Some((-0.5, 0.8))] {
-            let what = format!("slows {after_s} s after the top, lost {hole:?}");
-            let read = readings::read(&match hole {
-                None => whole.clone(),
-                Some((from, to)) => {
-                    without(&whole, &[(flown.landing_s + from, flown.landing_s + to)])
-                }
-            });
+fn a_log_that_slows_for_a_stretch_still_shows_two_canopies() {
+    for burns in [
+        &[(0.0, 1.1, 85.0)],
+        &[(0.0, 1.6, 60.0)],
+        &[(0.0, 2.2, 45.0)],
+    ] {
+        let rocket = Rocket {
+            burns,
+            terminal_m_s: 100.0,
+            drogue_m_s: 16.1,
+            main_m_s: 5.7,
+            main_m: 219.0,
+            ground_m: 0.0,
+        };
+        let flown = rocket.flown();
+        let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+        let main = rocket.main_m / (flown.landing_s - opened_s);
+        for after_s in [0.7, 0.8, 0.9, 1.0, 1.2] {
+            let slow = opened_s + after_s..opened_s + after_s + 13.1;
+            let mut times = vec![0.0];
+            while let Some(t) = times
+                .last()
+                .copied()
+                .filter(|t| *t < flown.landing_s + 15.0)
+            {
+                times.push(t + if slow.contains(&t) { 0.5 } else { 0.02 });
+            }
+            let rows = (0..).zip(times);
+            let read = readings::read(&log(rows.map(|(k, t)| (t, flown.at(t) + noise(k, 0.3)))));
             for (leg, truth) in [(&read.drogue_descent, drogue), (&read.main_descent, main)] {
+                let what = format!("slow from {after_s} s after the opening: {leg:?}");
                 let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
-                assert!(
-                    holds(&format!("{what}: {leg:?}"), rate, false, truth),
-                    "{what}"
-                );
+                assert!(holds(&what, rate, false, truth), "{what}");
             }
         }
     }
+}
+
+/// A gap that starts from three seconds before the main opens to three after. Where the main may have opened in it, the
+/// first height known to be under the main is the least it can have opened at, and is said to be. That height was
+/// given as the opening's: 141 m for a main that opened at 200 m, half a second before eight seconds were lost.
+#[test]
+fn the_height_of_an_opening_a_gap_may_hide_is_a_floor() {
+    let rocket = Rocket {
+        burns: &[(0.0, 1.6, 78.5)],
+        terminal_m_s: 100.0,
+        drogue_m_s: 22.0,
+        main_m_s: 6.5,
+        main_m: 200.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let opened_s = flown.opened_s.unwrap();
+    let whole = flown.log(0.05, 80.0, (0.0, 0.0), 1.0, |k, _| noise(k, 0.2));
+    let opening = |log: &FlightLog| readings::read(log).main_descent.value()?.opening;
+    assert!(!opening(&whole).unwrap().height_is_floor);
+    let (mut floors, mut given) = (0, 0);
+    for start in -30..=30 {
+        for length_s in [1.0, 3.0, 8.0] {
+            let from_s = opened_s + 0.1 * f64::from(start);
+            let what = format!("{length_s} s lost from {from_s:.1} s, open at {opened_s:.1} s");
+            let Some(opening) = opening(&without(&whole, &[(from_s, from_s + length_s)])) else {
+                continue;
+            };
+            let past_m = opening.height_m - rocket.main_m;
+            if opening.height_is_floor {
+                assert!(past_m < 5.0, "{what}: {opening:?}");
+                floors += 1;
+            } else {
+                assert!(past_m.abs() < 15.0, "{what}: {opening:?}");
+            }
+            if start >= 15 {
+                assert!(!opening.height_is_floor, "{what}: {opening:?}");
+            }
+            given += 1;
+        }
+    }
+    println!("{given} of 183 openings given, {floors} as a floor");
+    assert!(given > 150 && floors > 80, "{given}, {floors}");
 }
 
 /// A logger that drops to a sample every 1.5 to 3 s as the rocket comes down: its last sample in the air is that
