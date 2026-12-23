@@ -8022,8 +8022,8 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
         (
             &cut,
             "",
-            "; the accelerometer holds the thrust only in part, with no start or no end to it, \
-             so the top may have been higher",
+            "; the accelerometer holds the thrust only in part, with no start to it, no end or a \
+             gap in it, so the top may have been higher",
         ),
     ] {
         let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041]);

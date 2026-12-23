@@ -40,7 +40,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::log::FlightLog;
-use crate::readings::interval::{Interval, Shares};
+use crate::readings::interval::{self, Interval, Shares};
 use crate::readings::{self, Part, Provenance, Reading, Readings, Source, Withheld};
 use crate::smoother::{self, INTERVAL_Z, Options};
 
@@ -84,7 +84,8 @@ pub struct Offset {
     pub offset_s: f64,
     /// The bound on its error, s: the sum of the two liftoffs' bounds.
     pub bound_s: f64,
-    /// Its 90% interval, s ([`OFFSET_SHARES`]).
+    /// Its 90% interval, s ([`OFFSET_SHARES`]); beside a gap in a log's heights at liftoff, wide enough
+    /// for every pair of times the two logs' own intervals hold.
     pub interval_s: Option<Interval>,
 }
 
@@ -92,10 +93,25 @@ pub struct Offset {
 pub fn offset(first: &Placed, other: &Placed) -> Offset {
     let offset_s = other.zero_s - first.zero_s;
     let bound_s = first.bound_s + other.bound_s;
+    let interval_s = OFFSET_SHARES.interval(offset_s, bound_s);
+    // A gap beside liftoff lets the truth lie further off than the share, so the interval there takes in
+    // every pair of times the two logs' own hold.
+    let shared = |place: &Placed| {
+        place.interval_s == interval::LIFTOFF_SHARES.interval(place.zero_s, place.bound_s)
+    };
+    let interval_s = match (first.interval_s, other.interval_s) {
+        (Some(first_s), Some(other_s)) if !(shared(first) && shared(other)) => {
+            interval_s.map(|own| Interval {
+                low: own.low.min(other_s.low - first_s.high),
+                high: own.high.max(other_s.high - first_s.low),
+            })
+        }
+        _ => interval_s,
+    };
     Offset {
         offset_s,
         bound_s,
-        interval_s: OFFSET_SHARES.interval(offset_s, bound_s),
+        interval_s,
     }
 }
 
@@ -170,7 +186,8 @@ pub struct Given {
     /// Its 90% interval, on the same scale; `None` for a time moved onto the timeline, whose
     /// interval on the log's own clock is the log's.
     pub interval: Option<Interval>,
-    /// Whether the true value may lie any amount above it (a clipped sensor, a log ending early).
+    /// Whether the true value may lie any amount above it (a clipped sensor, a log ending early, a gap that
+    /// may hide the main's opening).
     pub is_floor: bool,
     /// The track it came from; `None` for the smoother's fused apogee.
     pub source: Option<Source>,
@@ -329,7 +346,7 @@ pub fn side_by_side_read(logs: &[(&FlightLog, &Readings)], flew: Flew) -> SideBy
                     value: opening.height_m,
                     bound: None,
                     interval: None,
-                    is_floor: false,
+                    is_floor: opening.height_is_floor,
                     source: Some(main.source),
                     provenance: Some(main.provenance),
                 }),
@@ -374,7 +391,8 @@ fn cell<T>(reading: &Reading<T>, given: impl FnOnce(&T) -> Given) -> Cell {
 }
 
 /// `reading`'s cell as a time after liftoff, withheld when liftoff is: a time on the log's clock
-/// sits on no timeline without it.
+/// sits on no timeline without it. Nor does one past a gap that clock may have jumped in, for which
+/// the readings give no time after liftoff.
 fn after_liftoff<T>(
     read: &Readings,
     reading: &Reading<T>,
@@ -395,7 +413,10 @@ fn after_liftoff<T>(
         Reading::Read(value) => match given(value, liftoff.bound_s) {
             Some(given) => Cell::Read(given),
             None => Cell::Withheld {
-                detail: "liftoff is withheld".to_owned(),
+                detail:
+                    "the log's clock may have jumped in a gap in the heights since liftoff: the \
+                         speeds either side of it don't bear out its length"
+                        .to_owned(),
             },
         },
     }
@@ -639,6 +660,92 @@ mod tests {
             .unwrap();
         assert!(matches!(apogee_time.cells[1], Cell::Withheld { .. }));
         assert_eq!(apogee_time.spread, None);
+    }
+
+    /// A clock that jumped in the climb: the apogee stands on the log's clock, and its time after liftoff
+    /// doesn't. The cell says so, and not that liftoff is withheld, which it isn't.
+    #[test]
+    fn a_time_past_a_clocks_jump_says_the_clock_is_why_it_is_withheld() {
+        let whole = flown(3.0, 500.0);
+        let mut jumped = whole.clone();
+        for t in jumped.time_s.iter_mut().filter(|t| **t > 8.0) {
+            *t += 10.0;
+        }
+        let side = side_by_side(&[&whole, &jumped], Flew::OneAirframe);
+        assert!(side.placed[1].value().is_some());
+        let row = |what| side.rows.iter().find(|row| row.what == what).unwrap();
+        assert!(matches!(row(What::ApogeeHeight).cells[1], Cell::Read(_)));
+        // Burnout came before the jump, so its time stands.
+        assert!(matches!(row(What::Burnout).cells[1], Cell::Read(_)));
+        let Cell::Withheld { detail } = &row(What::ApogeeTime).cells[1] else {
+            panic!("{:?}", row(What::ApogeeTime).cells[1]);
+        };
+        assert!(!detail.contains("liftoff is withheld"), "{detail}");
+        assert!(detail.contains("clock may have jumped"), "{detail}");
+    }
+
+    /// Samples lost from just after the main opens, on one log of two: that log gives the height as
+    /// a floor, so its cell is one and the two have no spread.
+    #[test]
+    fn an_opening_a_gap_may_hide_is_a_floor_with_no_spread() {
+        let mut whole = flown(3.0, 500.0);
+        // A drogue at 20 m/s from the top, 10 s after liftoff, and a main at 6 m/s from 150 m, 17.5 s later.
+        for (t, height) in whole.time_s.iter().zip(&mut whole.altitude_m) {
+            let since = t - 13.0;
+            if since > 0.0 {
+                let drogue_m = 500.0 - 20.0 * since;
+                *height = drogue_m.max(150.0 - 6.0 * (since - 17.5)).max(0.0);
+            }
+        }
+        let mut lossy = whole.clone();
+        let lost = |t: f64| 31.0 < t && t < 39.0;
+        let mut rows = whole.time_s.iter();
+        lossy
+            .altitude_m
+            .retain(|_| !rows.next().is_some_and(|t| lost(*t)));
+        lossy.time_s.retain(|t| !lost(*t));
+        for (logs, floor) in [([&whole, &whole], false), ([&whole, &lossy], true)] {
+            let side = side_by_side(&logs, Flew::OneAirframe);
+            let row = side.rows.iter().find(|row| row.what == What::MainOpening);
+            let row = row.unwrap();
+            let Cell::Read(given) = &row.cells[1] else {
+                panic!("{row:?}");
+            };
+            assert_eq!(given.is_floor, floor, "{given:?}");
+            assert_eq!(row.spread.is_none(), floor, "{row:?}");
+            assert!(given.value < 151.0, "{given:?}");
+        }
+    }
+
+    /// Samples lost as the rocket left the pad, on one log of two: liftoff lies anywhere in the gap,
+    /// so the offset between the clocks does too. Its share of the bound alone, 0.05, missed it.
+    #[test]
+    fn a_gap_at_liftoff_on_one_log_stretches_the_offsets_interval() {
+        let (whole, mut lossy) = (flown(3.0, 500.0), flown(103.0, 500.0));
+        let kept: Vec<bool> = lossy
+            .time_s
+            .iter()
+            .map(|t| !(102.5..104.2).contains(t))
+            .collect();
+        let mut keep = kept.iter();
+        lossy.time_s.retain(|_| *keep.next().unwrap());
+        let mut keep = kept.iter();
+        lossy.altitude_m.retain(|_| *keep.next().unwrap());
+        let side = side_by_side(&[&whole, &lossy], Flew::OneAirframe);
+        let offset = side.offsets[0].value().unwrap();
+        assert!(
+            (offset.offset_s - 100.0).abs() <= offset.bound_s,
+            "{offset:?}"
+        );
+        let interval = offset.interval_s.unwrap();
+        assert!(
+            interval.low <= 100.0 && 100.0 <= interval.high,
+            "{offset:?}"
+        );
+        let alone = OFFSET_SHARES
+            .interval(offset.offset_s, offset.bound_s)
+            .unwrap();
+        assert!(alone.low > 100.0 || alone.high < 100.0, "{offset:?}");
     }
 
     #[test]

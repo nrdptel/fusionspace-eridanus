@@ -1465,9 +1465,12 @@ compression, and nearly doubled its postings, a posting being one word filed und
 one field. Release 3.1.0 fixed it, but no mdBook release uses 3.1.0 yet. So `cargo xtask site`
 builds the three fields again from the text mdBook stores, each with its own words. It fails if the
 number of sections, or the words it counts in any field of any section, differs from mdBook's; a
-word only cut to a different root (its stem), with the same count, would pass. Once an mdBook
-release ships elasticlunr-rs 3.1.0, the rebuild should change nothing, and
-`xtask/src/site/search.rs` can go.
+word only cut to a different root (its stem), with the same count, would pass.
+
+The rebuild also shortens each word's weight. The library files a word under a section with a
+weight, the square root of how often the section uses it, and writes every digit of it, as in
+`1.4142135623730951`. The rebuild keeps six digits. That took 790,719 bytes off the file. So `xtask/src/site/search.rs` stays when an mdBook release ships elasticlunr-rs 3.1.0,
+and only its fix for the copied words can go.
 
 The build then holds the file to a limit, `LIMIT_BYTES` in `xtask/src/site/search.rs`:
 

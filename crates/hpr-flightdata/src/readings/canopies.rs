@@ -58,10 +58,20 @@
 //! top's height, as Debrief asks. Its bound is the error two heights of the same track can hold
 //! between them, over the leg's time.
 //!
+//! **Gaps** ([ADR-457][adr-457]). The rates' running median reaches across a gap by samples, so the
+//! start found for the main may come before gaps that each may hold its opening. The main is then rated
+//! from the first sample known to be under it, whose rate is slow and so is the median of the rates on
+//! its own side of the gaps, once a fall from the top has had twice the time to pass the mark. The drogue
+//! is followed through them all, as far as it could have run. The height there is given as a
+//! floor ([`Opening::height_is_floor`]). Where the last sample in the air comes a long interval
+//! before the landing's, the legs end at it: the rocket may have rested in between.
+//!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 //! [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
 //! [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
+//! [adr-457]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0457-a-gap-in-a-flight-log-goes-in-the-bound.md
 
+use super::gaps::{self, Gap};
 use super::interval::{self, Interval, Shares};
 use super::{
     Apex, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S, DESCENT_TAIL_S,
@@ -201,6 +211,8 @@ struct Leg {
     from_s: f64,
     to: usize,
     opening: Option<Opening>,
+    /// The long gap the leg's end lies in, as the main opened somewhere in it.
+    opening_gap: Option<Gap>,
     shares: Shares,
 }
 
@@ -212,6 +224,7 @@ pub(super) fn read(
     apex: &Apex,
     landing: usize,
     peak_bound_m: f64,
+    gaps: &[Gap],
 ) -> (Reading<Descent>, Reading<Descent>) {
     let time = &track.time_s;
     let landing_s = time[landing];
@@ -265,6 +278,20 @@ pub(super) fn read(
         .collect();
     let mut tail_rates: Vec<f64> = tail.iter().filter_map(|&k| rate(k)).collect();
     let Some(main_rate) = median(&mut tail_rates) else {
+        // The rate went with the samples a gap took, and a canopy may have opened in it.
+        if let Some(gap) = gaps
+            .iter()
+            .rfind(|gap| gap.from_s < landing_s && gap.to_s > landing_s - tail_s)
+        {
+            return both(
+                Reason::TrackGap,
+                format!(
+                    "{}, and what is left of the {tail_s:.1} s before landing holds no {window_s:.1} s \
+                     fit of the descent's rate. A canopy may have opened in that gap",
+                    gap.words()
+                ),
+            );
+        }
         return both(
             Reason::SampledTooSlowly,
             format!(
@@ -293,7 +320,8 @@ pub(super) fn read(
         .collect();
     let mut intervals: Vec<f64> = (first..landing).map(|k| time[k + 1] - time[k]).collect();
     let interval = median(&mut intervals).unwrap_or(0.0);
-    let smoothed = running_median(&rates, median_half(interval, window_s, rates.len()));
+    let half = median_half(interval, window_s, rates.len());
+    let smoothed = running_median(&rates, half);
     let steady = |k: usize| {
         smoothed
             .get(k - first)
@@ -301,11 +329,17 @@ pub(super) fn read(
     };
     let last = tail.last().copied().unwrap_or(landing - 1);
     let slow: Vec<bool> = (first..=last).map(steady).collect();
-    let start = first + likeliest_split(&slow);
+    // A row with no height starts no leg: the next that holds one does.
+    let held_from = |k: usize| {
+        (k..landing)
+            .find(|&k| filtered[k].is_finite())
+            .unwrap_or(landing)
+    };
+    let start = held_from(first + likeliest_split(&slow));
     // Debrief's walk starts the main no sooner than the split. Where it starts it later, either
     // may be the opening (#1593): a swing under the main makes the walk's start late, a drogue
     // slow for a while near the main's mark makes the split early.
-    let walked = (first + walk_start(&slow)).min(landing);
+    let walked = held_from((first + walk_start(&slow)).min(landing));
     let walked_s = time[walked];
     let before = |from: f64, to: f64| {
         let mut rates: Vec<f64> = (apex.index + 1..start)
@@ -316,15 +350,59 @@ pub(super) fn read(
     };
     let opened_s = time[start.min(landing)];
     let drogue_median = before(f64::NEG_INFINITY, f64::INFINITY);
-    let just_before = before(
-        opened_s - 0.5 * window_s - tail_s,
-        opened_s - 0.5 * window_s,
-    );
+    // Where the opening may lie in a gap in the heights, anywhere in it, the drogue is looked for
+    // before the gap. The main opened since the last rate known to pass the mark: a coarse log may
+    // hold none for a while after a gap. And the rates are seen through the fit and the running
+    // median, so that one may come after the opening by up to half the fit and half the median's
+    // samples.
+    let reach_s = 0.5 * window_s + 0.5 * DESCENT_TAIL_S.max(2.0 * window_s);
+    let gap_at = |index: usize| {
+        let fast = (first..index)
+            .rev()
+            .find(|k| smoothed.get(k - first).is_some_and(|v| *v > mark))
+            .unwrap_or(first);
+        gaps::up_to(gaps, time, (fast, index), (reach_s, half + 1))
+    };
+    let opening_gap = gap_at(start);
+    let up_to = |end_s: f64| before(end_s - 0.5 * window_s - tail_s, end_s - 0.5 * window_s);
+    let unopened_s = opening_gap.map_or(opened_s, |gap| gap.from_s.min(opened_s));
+    // Beside gaps a stretch may hold no rate: the drogue is then looked for before the next gap back.
+    let just_before = up_to(unopened_s).or_else(|| {
+        gaps[..gaps.partition_point(|gap| gap.to_s <= opened_s)]
+            .iter()
+            .rev()
+            .find_map(|gap| up_to(gap.from_s))
+    });
+    // Before a gap soon after apogee the drogue still gathers speed. A descent that is fast right up to
+    // the opening had a drogue, whatever it did before the gap.
+    let drogue_seen = [just_before, up_to(opened_s)]
+        .into_iter()
+        .flatten()
+        .any(|v| v > mark);
     let two = start < landing.saturating_sub(1)
         && opened_s > apex.time_s + DESCENT_GUARD_S
         && drogue_median.is_some_and(|v| v > DROGUE_RATIO * main_rate)
-        && just_before.is_some_and(|v| v > mark);
-    let leg = |leg: Leg| descent(track, filtered, pad, apex, &leg, peak_bound_m);
+        && drogue_seen;
+    let leg = |leg: Leg| descent(track, filtered, pad, apex, &leg, peak_bound_m, gaps);
+    // The running median reaches across gaps, so the start may come well before the first rate known to
+    // be slow, and what the descent did up to that one isn't seen. That rate is one the median of its own
+    // side of the gaps bears out, as one alone may be noise. Soon after the top any fall is slow: a rate
+    // tells what holds it once a fall from rest has had twice the time to pass the mark.
+    let from_rest_s = apex.within_s.1 + 2.0 * mark / STANDARD_GRAVITY_MPS2;
+    let mut parted = Vec::with_capacity(rates.len());
+    let ends = gaps
+        .iter()
+        .map(|gap| gap.before + 1)
+        .filter(|end| (first + 1..landing).contains(end));
+    for end in ends.chain([landing]) {
+        parted.extend(running_median(&rates[parted.len()..end - first], half));
+    }
+    let slows = (start..landing)
+        .find(|&k| time[k] >= from_rest_s && rates[k - first] <= mark && parted[k - first] <= mark)
+        .unwrap_or(landing);
+    if !two && let Some(detail) = drogue_unseen(time, (first, slows), mark, window_s, &rate, gaps) {
+        return both(Reason::TrackGap, detail);
+    }
     if !two {
         let detail = format!(
             "the descent shows no drogue's leg, which at the ground's density falls faster than \
@@ -335,17 +413,39 @@ pub(super) fn read(
              than the mark, which reads as one. The main's descent is then the whole descent's, \
              from apogee"
         );
-        return (
-            Reading::withheld(Reason::OneCanopy, detail),
-            leg(Leg {
-                from: apex.index,
-                from_s: apex.time_s,
-                to: landing,
-                opening: None,
-                shares: interval::MAIN_RATE_SHARES,
-            }),
-        );
+        let whole = leg(Leg {
+            from: apex.index,
+            from_s: apex.time_s,
+            to: landing,
+            opening: None,
+            opening_gap: None,
+            shares: interval::MAIN_RATE_SHARES,
+        });
+        // A gap that moves the one leg's rate may hide the main's opening, so the descent can't
+        // be said to show one canopy.
+        let drogue = match &whole {
+            Reading::Withheld(withheld) if withheld.reason == Reason::TrackGap => {
+                Reading::Withheld(withheld.clone())
+            }
+            _ => Reading::withheld(Reason::OneCanopy, detail),
+        };
+        return (drogue, whole);
     }
+    // After a drogue, the main may have opened in any gap between the start and that rate. So it is read
+    // from there, the first sample known to be under it, and the opening's bound reaches back to the start.
+    let hidden = gaps
+        .get(gaps.partition_point(|gap| gap.before < start))
+        .is_some_and(|gap| gap.after <= slows);
+    let seen = if hidden { slows } else { start };
+    let seen_s = time[seen];
+    // And the drogue may have held it through all of them.
+    let through = opening_gap.map_or(start, |gap| gap.before);
+    let opening_gap = opening_gap.filter(|_| !hidden).or(hidden.then(|| Gap {
+        before: through,
+        after: seen,
+        from_s: time[through],
+        to_s: seen_s,
+    }));
     // The main's rate at the opening's height, and the time it takes to slow the descent to the
     // mark; past twice the scale height's log of the mark's ratio no time is bounded, and the
     // opening is placed no closer than after apogee.
@@ -359,29 +459,60 @@ pub(super) fn read(
     };
     // The bound about one place: the slowing time is the split's, the higher and so the longer
     // (or the time since apogee, which holds the walk's start too); the sampling margin is the
-    // coarser of the two places'. Where the walk starts later, the time between them is added, so
-    // the bound holds an opening at either. The walk is never earlier than the split, as
-    // `likeliest_split` proves; the floor at zero keeps a later rule from shrinking the bound.
+    // coarser of the two places'. Where the walk starts later, or gaps put the reading later than the
+    // split, the time between them is added, so the bound holds an opening at either. The walk is
+    // never earlier than the split, as `likeliest_split` proves.
     debug_assert!(walked >= start, "the walk starts before the split");
-    let sampling_s = local_interval(time, start).max(local_interval(time, walked));
+    let sampling_s = [start, walked]
+        .iter()
+        .map(|&k| {
+            let gap_s = gap_at(k).map_or(0.0, |gap| gap.length_s().max(time[k] - gap.from_s));
+            local_interval(time, k).max(gap_s)
+        })
+        .fold(0.0, f64::max);
     let about_one_s = slowing_s + 0.5 * window_s + 2.0 * sampling_s;
-    let between_s = (walked_s - opened_s).max(0.0);
+    let between_s = (walked_s - seen_s).max(seen_s - opened_s);
     // The 90% interval's shares were fitted on the bound about one place, which puts it wholly
     // before that place's reading. So it is taken about the split and about the walk's start,
-    // and runs from the first's lower end to the second's upper end.
+    // and runs from the first's lower end to the second's upper end. They were fitted on logs with no
+    // gap, so the bound they are taken of holds none; one met on the way back from the split
+    // counts whole, as the clock may have jumped by it. The opening may lie anywhere in one it may
+    // lie in, or past it: a fit with the samples on one side of its center lost is centered up to a
+    // quarter of its span further on, so the reading comes up to that much sooner.
     let shares = interval::MAIN_OPENING_SHARES;
+    let own_sampling_s = [start, walked]
+        .iter()
+        .map(|&k| gaps::interval_beside(time, gaps, k, interval))
+        .fold(0.0, f64::max);
+    let own_s = slowing_s + 0.5 * window_s + 2.0 * own_sampling_s;
     let interval_s = shares
-        .interval(opened_s, about_one_s)
-        .zip(shares.interval(walked_s, about_one_s))
+        .interval(opened_s, own_s)
+        .zip(shares.interval(walked_s, own_s))
         .map(|(at_split, at_walk)| Interval {
-            low: at_split.low,
+            low: at_split.low - gaps::met_s(gaps, opened_s, at_split.low - opened_s),
             high: at_walk.high,
+        })
+        .map(|stated| {
+            [start, walked]
+                .into_iter()
+                .filter_map(|k| Some((gap_at(k)?, time[k])))
+                .fold(stated, |stated, (gap, read_s)| {
+                    stated.reaching(gap.from_s, gap.to_s.max(read_s + 0.25 * window_s))
+                })
+        })
+        .map(|stated| {
+            if hidden {
+                stated.reaching(opened_s, seen_s)
+            } else {
+                stated
+            }
         });
     let opening = Opening {
-        time_s: opened_s,
+        time_s: seen_s,
         bound_s: about_one_s + between_s,
         interval_s,
-        height_m: height,
+        height_m: (filtered[seen] - pad).max(0.0),
+        height_is_floor: opening_gap.is_some_and(|gap| gap.before < seen),
     };
     (
         leg(Leg {
@@ -389,19 +520,87 @@ pub(super) fn read(
             from_s: apex.time_s,
             to: start,
             opening: None,
+            opening_gap,
             shares: interval::DROGUE_RATE_SHARES,
         }),
         leg(Leg {
-            from: start,
-            from_s: opened_s,
+            from: seen,
+            from_s: seen_s,
             to: landing,
             opening: Some(opening),
+            opening_gap: None,
             shares: interval::MAIN_RATE_SHARES,
         }),
     )
 }
 
-/// One leg's rate, or why it is too short to read.
+/// Why a descent that shows no drogue's leg may have had one all the same: before sample `slows`, the
+/// first with a rate of its slow stretch, it falls into a gap faster than the main's `mark`, or its rates
+/// went with the samples for as long as a canopy's leg is told by. `None` where neither is so. A gap past
+/// that sample hides no opening before it.
+fn drogue_unseen(
+    time: &[f64],
+    (first, slows): (usize, usize),
+    mark: f64,
+    window_s: f64,
+    rate: &impl Fn(usize) -> Option<f64>,
+    gaps: &[Gap],
+) -> Option<String> {
+    let before = &gaps[..gaps.partition_point(|gap| gap.before < slows)];
+    let before = &before[before.partition_point(|gap| gap.after < first)..];
+    let falling = before.iter().find_map(|gap| {
+        let speed = (first..=gap.before)
+            .rev()
+            .take_while(|&k| time[k] > gap.from_s - window_s)
+            .find_map(rate)?;
+        (speed > mark).then_some((gap, speed))
+    });
+    if let Some((gap, speed)) = falling {
+        return Some(format!(
+            "{}, and the rocket falls into that gap at {speed:.1} m/s, faster than the {mark:.1} m/s \
+             that tells a drogue from the main. The main may have opened in it, so the descent can't be \
+             said to show one canopy",
+            gap.words()
+        ));
+    }
+    // The longest stretch before it with no rate, from the last sample that has one.
+    let (mut known_s, mut unseen_s) = (time[first], 0.0_f64);
+    for (k, t) in time.iter().enumerate().take(slows + 1).skip(first) {
+        unseen_s = unseen_s.max(t - known_s);
+        if rate(k).is_some() {
+            known_s = *t;
+        }
+    }
+    let longest = before
+        .iter()
+        .max_by(|a, b| a.length_s().total_cmp(&b.length_s()))?;
+    (unseen_s > DESCENT_TAIL_S.max(2.0 * window_s)).then(|| {
+        format!(
+            "{}, and the gaps leave no {window_s:.1} s fit of the descent's rate for {unseen_s:.1} s before \
+             it slows to {mark:.1} m/s. A drogue may have let the rocket down there, so the descent can't be \
+             said to show one canopy",
+            longest.words()
+        )
+    })
+}
+
+/// Whether two readings of the canopies, the drogue's and the main's, are one within the first's
+/// bounds: each leg read in both or in neither, its two rates no further apart than half the first's
+/// bound.
+pub(super) fn agree(
+    first: &(Reading<Descent>, Reading<Descent>),
+    second: &(Reading<Descent>, Reading<Descent>),
+) -> bool {
+    [(&first.0, &second.0), (&first.1, &second.1)]
+        .into_iter()
+        .all(|(a, b)| match (a.value(), b.value()) {
+            (Some(a), Some(b)) => (a.rate_m_s - b.rate_m_s).abs() <= 0.5 * a.bound_m_s,
+            (None, None) => true,
+            _ => false,
+        })
+}
+
+/// One leg's rate, or why it is too short to read or a gap in it moves its rate too far.
 fn descent(
     track: &Track,
     filtered: &[f64],
@@ -409,6 +608,7 @@ fn descent(
     apex: &Apex,
     leg: &Leg,
     peak_bound_m: f64,
+    gaps: &[Gap],
 ) -> Reading<Descent> {
     let time = &track.time_s;
     let to_s = time[leg.to];
@@ -438,10 +638,70 @@ fn descent(
         + track.step_at(filtered[leg.to])
         + from_apogee;
     let (rate_m_s, bound_m_s) = (drop / span, bound_m / span);
+    // What the leg's gaps could have moved its rate by goes in the bound, and withholds the rate
+    // where it is more than the bound itself. Its rate is worked out again:
+    // - without its gaps: a clock's jump in one, or the main's opening, moves it;
+    // - with the drogue let down as far through the gap its leg ends in as it could have been;
+    // - from either end of the gaps beside the top, where the leg starts at apogee.
+    let from_top = |at_s: f64| {
+        if at_s < to_s {
+            (drop + apex.gap_m) / (to_s - at_s)
+        } else {
+            f64::INFINITY
+        }
+    };
+    let starts_in_a_gap = leg.from == apex.index && apex.within_s.0 < apex.within_s.1;
+    let others = [
+        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to).map(|rate| -rate),
+        leg.opening_gap.and_then(|gap| {
+            let margin_m = track.step_m + 2.0 * NOISE_M;
+            gaps::let_down_through(time, filtered, &gap, (leg.from, leg.from_s), margin_m)
+        }),
+        starts_in_a_gap.then(|| from_top(apex.within_s.0)),
+        starts_in_a_gap.then(|| from_top(apex.within_s.1)),
+    ];
+    // Written to fail closed: another rate that isn't a number withholds.
+    let (mut slower, mut faster) = (0.0_f64, 0.0_f64);
+    for moved in others.into_iter().flatten().map(|other| other - rate_m_s) {
+        let moved = if moved.is_nan() { f64::INFINITY } else { moved };
+        (slower, faster) = (slower.min(moved), faster.max(moved));
+    }
+    let moved = if -slower > faster { slower } else { faster };
+    if moved.abs() > bound_m_s {
+        let reach = |gap: &&Gap| gap.before < leg.to && leg.from < gap.after;
+        let longest = gaps
+            .iter()
+            .filter(reach)
+            .chain(gaps.iter().filter(|gap| {
+                starts_in_a_gap && gap.from_s < apex.within_s.1 && apex.within_s.0 < gap.to_s
+            }))
+            .max_by(|a, b| a.length_s().total_cmp(&b.length_s()));
+        let other = if moved.is_finite() {
+            format!("could have been {:.1} m/s", rate_m_s + moved)
+        } else {
+            "could have been any rate".to_owned()
+        };
+        return Reading::withheld(
+            Reason::TrackGap,
+            format!(
+                "{}, in the leg from {:.2} s to {to_s:.2} s. The leg's rate is {rate_m_s:.1} m/s as \
+                 the log has it and {other}, further off than its {bound_m_s:.1} m/s bound. The \
+                 clock may have jumped in that gap, a canopy opened or the rocket topped out",
+                longest.map_or_else(String::new, |gap| gap.words()),
+                leg.from_s,
+            ),
+        );
+    }
     Reading::Read(Descent {
         rate_m_s,
-        bound_m_s,
-        interval_m_s: leg.shares.interval(rate_m_s, bound_m_s),
+        bound_m_s: bound_m_s + moved.abs(),
+        interval_m_s: leg
+            .shares
+            .interval(rate_m_s, bound_m_s)
+            .map(|stated| Interval {
+                low: stated.low + slower,
+                high: stated.high + faster,
+            }),
         from_s: leg.from_s,
         to_s,
         from_height_m: top,

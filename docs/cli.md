@@ -2709,11 +2709,15 @@ burnout comes no earlier and may come later by any amount
 A top acceleration can be a floor too. Where the part clipped and the top reached the range the
 logger's family states, its line says "clipped at the part's range of …". Where it held flat below
 that range, or none is stated, the line says "held flat at its top, so it may have been clipped".
-Where the accelerometer holds the thrust only in part, with no start or no end to it, the line
-says that.
+Where the accelerometer holds the thrust only in part, with no start to it, no end or a gap in it,
+the line says that.
 
 The JSON marks each `is_floor`, and gives the clip's cause in `clip`, `range` or `flat`. `clip` is
 `null` for a top that didn't clip and for a thrust with no end.
+
+A gap in the heights may hide the main's opening. The height given is then a floor, which can itself read high.
+The `main descent` row ends "a gap may hide the opening, so the main may have opened higher", and the JSON has
+`main_descent.opening.height_is_floor`.
 
 A log that ends on the climb says so on its top speed and smoothed apogee as well as its apogee: "so
 the rocket may have gone faster", "gone higher". None of the three states an interval or a lower end. The JSON has

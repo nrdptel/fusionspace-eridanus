@@ -100,6 +100,7 @@
 //!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 
+use super::gaps::{self, Gap};
 use super::interval;
 use super::{
     ACCEL_BIAS_M_S2, ACCEL_NOISE_SIGMAS, ACCEL_SCALE_SHARE, Accelerometer, Apogee, BURN_LEAST_S,
@@ -345,6 +346,11 @@ pub(super) fn read(
     let from = earliest_s.map_or(0, |earliest_s| {
         time[..=end].partition_point(|t| *t < earliest_s).min(end)
     });
+    // Apogee's earliest time. An ejection charge may fire from about there on.
+    let top_from_s = heights
+        .apogee
+        .value()
+        .map(|apogee| apogee.time_s - apogee.time_bound_s);
     let half_mean = half_window(BURNOUT_MEAN_S, interval);
     // Which way up the part reads, by three witnesses on the trace as written, before it is
     // turned: the pad, the coast to apogee and the thrust ([`direction`]). The pad ends where
@@ -557,10 +563,30 @@ pub(super) fn read(
             ),
         );
     }
+    let gaps = gaps::gaps(&time, &raw, GAP_S);
+    let holes = gaps::holes(&time, &raw, GAP_S);
+    // A gap in the accelerometer's own samples that meets the thrust, from the sample before its rise
+    // to its fall.
+    let meets = |span: &Span| {
+        holes
+            .get(holes.partition_point(|gap| gap.after < span.rise))
+            .is_some_and(|gap| gap.before < span.fall)
+    };
+    // How long a span that meets a gap held isn't known, so it stays. One just before the top is a
+    // charge's jolt: a burn that holds past 2 g for [`BURN_LEAST_S`] leaves the rocket climbing at
+    // `g` or more times that, so with a coast at least that long before its top. That is counted from
+    // the top's latest time, which a log that ends by its top doesn't show.
+    let last_start_s = heights
+        .apogee
+        .value()
+        .and_then(|apogee| apogee.time_interval_s)
+        .map_or(f64::INFINITY, |within| within.high - 2.0 * BURN_LEAST_S);
     let mut burns: Vec<Span> = spans
         .iter()
         .copied()
-        .filter(|span| span.held_s >= BURN_LEAST_S)
+        .filter(|span| {
+            time[span.rise] < last_start_s && (span.held_s >= BURN_LEAST_S || meets(span))
+        })
         .collect();
     // A motor that holds past there for less, a short burn's, is the first such span.
     if burns.is_empty() {
@@ -577,10 +603,54 @@ pub(super) fn read(
     let began = burns
         .first()
         .is_none_or(|burn| burn.rise > 0 && f_clean[burn.rise - 1] < LIFTOFF_ACCELERATION_M_S2);
-    let thrust: Vec<usize> = burns
+    // A gap between liftoff's earliest time and the first burn. A rocket leaves the pad under thrust,
+    // so it hides some, as a first motor's whole burn.
+    let hidden = burns.first().and_then(|burn| {
+        gaps.get(gaps.partition_point(|gap| gap.after < from))
+            .filter(|gap| gap.before < burn.rise)
+    });
+    // Whether the thrust is whole: no such gap, and none that meets a burn. The top may lie in either.
+    let whole = hidden.is_none() && !burns.iter().any(meets);
+    // The top is searched over the parts of the burns between their long gaps that hold, and the first where
+    // the rocket left the pad under it: the samples run on to it from liftoff's earliest time or, with
+    // none that holds, it starts by the time of the top speed. Another that a gap cuts short may be a
+    // charge's jolt, of many g, so it only says that the top may have been higher.
+    let parts: Vec<Span> = burns
         .iter()
-        .flat_map(|burn| burn.rise..=burn.fall)
+        .flat_map(|burn| parts(burn, &f_clean, &holes, interval))
         .collect();
+    let mut tops: Vec<Span> = parts
+        .iter()
+        .enumerate()
+        .filter(|(k, part)| part.held_s >= BURN_LEAST_S || (*k == 0 && hidden.is_none()))
+        .map(|(_, part)| *part)
+        .collect();
+    if tops.is_empty() {
+        let fastest_s = heights.max_speed.value().map(|speed| speed.time_s);
+        tops.extend(
+            parts
+                .first()
+                .filter(|part| fastest_s.is_some_and(|fastest_s| time[part.rise] <= fastest_s)),
+        );
+    }
+    if let (Some(gap), Some(burn), true) = (hidden, burns.first(), tops.is_empty()) {
+        return withheld(
+            Reason::TrackGap,
+            format!(
+                "the accelerometer `{}` holds no sample for {:.2} s, from {:.2} s to {:.2} s, and the \
+                 motor may have burned in that gap. After it the trace is past {:.0} g for only \
+                 {:.2} s, from {:.2} s, as a charge's jolt would be",
+                channel.column,
+                gap.length_s(),
+                gap.from_s,
+                gap.to_s,
+                LIFTOFF_ACCELERATION_M_S2 / g,
+                burn.held_s,
+                time[burn.rise],
+            ),
+        );
+    }
+    let thrust: Vec<usize> = tops.iter().flat_map(|burn| burn.rise..=burn.fall).collect();
     let top_index = thrust
         .iter()
         .copied()
@@ -628,7 +698,7 @@ pub(super) fn read(
     } else {
         None
     };
-    let is_floor = clip.is_some() || !ended || !began;
+    let is_floor = clip.is_some() || !ended || !began || !whole;
     let max_acceleration = Reading::Read(MaxAcceleration {
         acceleration_m_s2: top,
         bound_m_s2,
@@ -676,12 +746,21 @@ pub(super) fn read(
                 "apogee"
             }
         )),
-        _ => burnout(&time, &f, &mean, end, top_index, step, interval).and_then(
+        _ => burnout(&time, &f, &mean, end, top_index, step, interval, &gaps).and_then(
             |(time_s, bound_s)| match earliest_s {
                 Some(earliest_s) if time_s < earliest_s => Err(format!(
                     "the accelerometer's burnout, {time_s:.2} s, would come before liftoff's \
                      earliest time by the heights, {earliest_s:.2} s"
                 )),
+                // A charge that fires by the top jolts the part backward by more than a slow
+                // rocket's drag, and the least reading is then the jolt's.
+                _ if top_from_s.is_some_and(|top_from_s| time_s + bound_s > top_from_s) => {
+                    Err(format!(
+                        "the accelerometer reads least by the top, at {time_s:.2} s within \
+                         {bound_s:.2} s, as a charge that fires there makes it. So the least can't be \
+                         told for burnout's"
+                    ))
+                }
                 _ => Ok((time_s, bound_s)),
             },
         ),
@@ -756,6 +835,10 @@ fn flat_top(
 /// and would round 0.5 to 0, not 1.
 const TIE_SHARE: f64 = 1e-9;
 
+/// The longest stretch with no sample that is still the accelerometer's rate and not a gap in it, s,
+/// HPR Sim's choice: an ignition spike lasts about a tenth of a second.
+const GAP_S: f64 = 0.1;
+
 /// The samples either side of a window `span_s` long holds, at `interval`: half the span in
 /// intervals, rounded, a tie up, at an interval no shorter than [`MIN_INTERVAL_S`].
 fn half_window(span_s: f64, interval: f64) -> usize {
@@ -810,19 +893,11 @@ fn spans(values: &[f64], mean: &[f64], from: usize, end: usize, interval: f64) -
     while let Some(rise) = (next..=end).find(|&k| values[k] >= LIFTOFF_ACCELERATION_M_S2) {
         let fall = (rise + 1..=end).find(|&k| mean[k] <= 0.0);
         let to = fall.unwrap_or(end);
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "a count of samples converts exactly"
-        )]
-        let held_s = (rise..=to)
-            .filter(|&k| values[k] >= LIFTOFF_ACCELERATION_M_S2)
-            .count() as f64
-            * interval;
         spans.push(Span {
             rise,
             fall: to,
             falls: fall.is_some(),
-            held_s,
+            held_s: held_s(values, (rise, to), interval),
         });
         match fall {
             Some(fall) => next = fall + 1,
@@ -830,6 +905,45 @@ fn spans(values: &[f64], mean: &[f64], from: usize, end: usize, interval: f64) -
         }
     }
     spans
+}
+
+/// How long `values` hold past [`LIFTOFF_ACCELERATION_M_S2`] from sample `from` to `to`, s: the samples
+/// there that do, an `interval` each.
+fn held_s(values: &[f64], (from, to): (usize, usize), interval: f64) -> f64 {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of samples converts exactly"
+    )]
+    let held = values[from..=to]
+        .iter()
+        .filter(|v| **v >= LIFTOFF_ACCELERATION_M_S2)
+        .count() as f64;
+    held * interval
+}
+
+/// The parts of `span` between the `holes` in it of [`BURN_LEAST_S`] or more, each with how long it holds on
+/// its own. The trace's mean can't fall through zero in a hole, so what follows so long a one may be no part
+/// of the burn before it.
+fn parts(span: &Span, values: &[f64], holes: &[Gap], interval: f64) -> Vec<Span> {
+    let part = |(rise, fall): (usize, usize)| Span {
+        rise,
+        fall,
+        held_s: held_s(values, (rise, fall), interval),
+        ..*span
+    };
+    let mut from = span.rise;
+    let mut parts = Vec::new();
+    for hole in &holes[holes.partition_point(|hole| hole.before < span.rise)..] {
+        if hole.after > span.fall {
+            break;
+        }
+        if hole.length_s() >= BURN_LEAST_S {
+            parts.push(part((from, hole.before)));
+            from = hole.after;
+        }
+    }
+    parts.push(part((from, span.fall)));
+    parts
 }
 
 /// Which way up an accelerometer reads: nose up, as the rocket's axis points in the climb, or
@@ -1191,7 +1305,12 @@ fn direction(
 
 /// Burnout from the accelerometer: its time and bound, or why the accelerometer gives none. `f`
 /// is the trace, `mean` its cleaned twin averaged over [`BURNOUT_MEAN_S`] at `interval`, `end` the
-/// last sample before apogee and `top_index` the top acceleration's.
+/// last sample before apogee, `top_index` the top acceleration's and `holes` the gaps in the
+/// trace's samples.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the trace, its marks and its gaps, each read once"
+)]
 fn burnout(
     time: &[f64],
     f: &[f64],
@@ -1200,6 +1319,7 @@ fn burnout(
     top_index: usize,
     step: f64,
     interval: f64,
+    holes: &[Gap],
 ) -> Result<(f64, f64), String> {
     // The trace averaged over [`BURNOUT_MEAN_S`], `2h + 1` samples, which cuts its noise by
     // √(2h + 1) and spreads burnout over the window.
@@ -1256,6 +1376,20 @@ fn burnout(
             "the accelerometer's least reading after the thrust can't be placed".to_owned(),
         );
     };
+    // The thrust ends between the last average that shows it and the first by the least. Where the
+    // samples of those averages and of the ones between hold a gap, it may have ended anywhere in it.
+    let hole = holes
+        .iter()
+        .find(|gap| gap.after + h + 1 > crossing && gap.before < first + h);
+    if let Some(gap) = hole {
+        return Err(format!(
+            "the accelerometer holds no sample for {:.2} s, from {:.2} s to {:.2} s, where its \
+             thrust ends. Burnout may lie anywhere in that gap",
+            gap.length_s(),
+            gap.from_s,
+            gap.to_s
+        ));
+    }
     // The averaged trace's least lies from two intervals before the first such sample, one for
     // the sample next to it and one for the part's filter, which spreads a thrust cut off at once
     // over about a sample, to an interval after the last; burnout lies within half the average's
@@ -1726,7 +1860,7 @@ mod tests {
         let log = log(LogFormat::Marsa, "acceleration", 0.01, |k, t| {
             specific_force(t) - G + jitter(k, 0.3)
         });
-        let mut heights = super::super::heights(&log);
+        let mut heights = super::super::heights(&log, &mut Default::default());
         let Reading::Read(apogee) = &mut heights.apogee else {
             panic!("{:?}", heights.apogee);
         };
@@ -2289,7 +2423,7 @@ mod tests {
                 .collect();
             let mean = running_mean(&f, half_window(BURNOUT_MEAN_S, dt));
             let top = (0..f.len()).max_by(|a, b| f[*a].total_cmp(&f[*b])).unwrap();
-            burnout(&time, &f, &mean, time.len() - 1, top, 0.0, dt)
+            burnout(&time, &f, &mean, time.len() - 1, top, 0.0, dt, &[])
         };
         // A steady drag to the log's end: no climb back.
         let error = try_burnout(0.6, false).unwrap_err();
@@ -3163,6 +3297,298 @@ mod tests {
                 readings.burnout
             );
         }
+    }
+
+    /// Leaves out `channel`'s samples between `from_s` and `to_s`.
+    fn leave_out(channel: &mut Channel, from_s: f64, to_s: f64) {
+        (channel.time_s, channel.values) = channel
+            .time_s
+            .iter()
+            .zip(&channel.values)
+            .filter(|(t, _)| **t <= from_s + 1e-9 || **t >= to_s - 1e-9)
+            .unzip();
+    }
+
+    /// A gap in the accelerometer's samples over the thrust makes the top a floor, as the top may
+    /// lie in it: here a 20 g ignition spike, 0.1 s wide. Without the gap the spike is read. A
+    /// gap in the coast, or one no longer than [`GAP_S`], leaves the top whole.
+    #[test]
+    fn a_gap_in_the_accelerometers_thrust_makes_the_top_a_floor() {
+        let spiked = |t: f64| {
+            if (3.2..3.3).contains(&t) {
+                20.0 * G
+            } else {
+                specific_force(t)
+            }
+        };
+        let read = |from_s: f64, to_s: f64| {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                spiked(t) + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], from_s, to_s);
+            read_all(&log).max_acceleration.value().cloned().unwrap()
+        };
+        let whole = read(0.0, 0.0);
+        assert!(!whole.is_floor, "{whole:?}");
+        assert!(
+            (whole.acceleration_m_s2 - 20.0 * G).abs() <= whole.bound_m_s2,
+            "{whole:?}"
+        );
+        for (from_s, to_s) in [(3.1, 3.4), (3.19, 3.31), (2.5, 3.5)] {
+            let top = read(from_s, to_s);
+            let case = format!("none from {from_s} s to {to_s} s: {top:?}");
+            assert!(top.acceleration_m_s2 + top.bound_m_s2 < 20.0 * G, "{case}");
+            assert!(top.is_floor, "{case}");
+            assert_eq!(top.interval_m_s2, None, "{case}");
+            assert_eq!(top.clip, None, "{case}");
+            assert_eq!(top.provenance, Provenance::Measured, "{case}");
+        }
+        for (from_s, to_s) in [(5.0, 6.0), (3.5, 3.59), (1.0, 2.0)] {
+            assert!(!read(from_s, to_s).is_floor, "{from_s} s to {to_s} s");
+        }
+    }
+
+    /// Burnout, at 4.1 s here, isn't read off a trace whose thrust ends in a gap: it may lie
+    /// anywhere in it, and reading it at the gap's far end would come late. A gap with thrust
+    /// after it, or one after the thrust has ended, leaves burnout to the accelerometer.
+    #[test]
+    fn a_thrust_that_ends_in_a_gap_shows_no_burnout() {
+        for (from_s, to_s, shown) in [
+            (0.0, 0.0, true),
+            (3.4, 3.7, true),
+            (5.0, 6.0, true),
+            (3.9, 6.0, false),
+            (4.03, 4.2, false),
+            (4.09, 5.5, false),
+            (4.12, 5.5, false),
+        ] {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                specific_force(t) + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], from_s, to_s);
+            let read = read_all(&log).burnout;
+            let case = format!("none from {from_s} s to {to_s} s: {read:?}");
+            let burnout = read.value().unwrap_or_else(|| panic!("{case}"));
+            assert_eq!(burnout.method == Method::LeastAfterThrust, shown, "{case}");
+            assert_eq!(burnout.is_floor, !shown, "{case}");
+            if shown {
+                assert!((burnout.time_s - 4.1).abs() <= burnout.bound_s, "{case}");
+            } else {
+                assert!(burnout.time_s - burnout.bound_s <= 4.1, "{case}");
+            }
+        }
+    }
+
+    /// Two motors, a 20 g spike on the first, with the accelerometer's samples from `from_s` to `to_s`
+    /// lost: burning from 3 s to 3.8 s and from 5 s to 6 s, its apogee at 8 s as the heights'.
+    fn two_motors_without(from_s: f64, to_s: f64) -> Readings {
+        let burns = |t: f64| {
+            if (3.0..3.1).contains(&t) {
+                20.0 * G
+            } else if (3.0..3.8).contains(&t) || (5.0..6.0).contains(&t) {
+                8.0 * G
+            } else if (3.8..5.0).contains(&t) {
+                -1.5 * G + 0.5 * G * (t - 4.0)
+            } else if (6.0..8.0).contains(&t) {
+                -0.4 * G * ((8.0 - t) / 2.0).powi(2)
+            } else {
+                G
+            }
+        };
+        let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+            burns(t) + jitter(k, 0.3)
+        });
+        leave_out(&mut log.channels[0], from_s, to_s);
+        read_all(&log)
+    }
+
+    /// A burn a gap cuts to less than [`BURN_LEAST_S`] is still a burn: how long it held isn't
+    /// known. So the top is a floor, and burnout, at 6 s, isn't read off the other burn.
+    #[test]
+    fn a_burn_a_gap_cuts_short_is_still_a_burn() {
+        for (from_s, to_s) in [(3.2, 3.75), (5.4, 6.5), (4.8, 5.8), (3.05, 3.7)] {
+            let read = two_motors_without(from_s, to_s);
+            let case = format!("none from {from_s} s to {to_s} s: {read:?}");
+            let top = read.max_acceleration.value();
+            let top = top.unwrap_or_else(|| panic!("{case}"));
+            assert!(top.is_floor, "{case}");
+            assert!(
+                (top.acceleration_m_s2 - 20.0 * G).abs() <= top.bound_m_s2,
+                "{case}"
+            );
+            let burnout = read.burnout.value();
+            assert!(burnout.is_none_or(|burnout| burnout.is_floor), "{case}");
+        }
+    }
+
+    /// The first motor's burn lost whole, its second seen: the top read off the second is a floor, as
+    /// a rocket leaves the pad under thrust. A gap over by liftoff's earliest time hides none.
+    #[test]
+    fn a_first_burn_lost_in_a_gap_makes_the_top_a_floor() {
+        for (from_s, to_s, hidden) in [(2.9, 3.81, true), (0.5, 1.0, false), (0.0, 0.0, false)] {
+            let read = two_motors_without(from_s, to_s);
+            let case = format!("none from {from_s} s to {to_s} s: {read:?}");
+            let top = read.max_acceleration.value();
+            let top = top.unwrap_or_else(|| panic!("{case}"));
+            assert_eq!(top.is_floor, hidden, "{case}");
+            let seen = (top.acceleration_m_s2 - 20.0 * G).abs() <= top.bound_m_s2;
+            assert_eq!(seen, !hidden, "{case}");
+        }
+    }
+
+    /// A charge that fires just before the top jolts the part back by more than a slow rocket's
+    /// drag: here -9 g for 0.1 s against 0.2 g. The jolt isn't read as burnout, at 4 s, which
+    /// comes from the top speed instead. With no jolt it is read from the accelerometer.
+    #[test]
+    fn a_charges_jolt_by_the_top_isnt_burnout() {
+        for (jolt_s, noise_g, by_the_top) in [
+            (7.5, 0.1, true),
+            (7.7, 0.1, true),
+            (7.3, 0.3, true),
+            (0.0, 0.02, false),
+        ] {
+            let log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                let value = if (jolt_s..jolt_s + 0.1).contains(&t) && by_the_top {
+                    -9.0 * G
+                } else if (3.0..4.0).contains(&t) {
+                    5.0 * G
+                } else if (4.0..8.0).contains(&t) {
+                    -0.2 * G * ((8.0 - t) / 4.0).powi(2)
+                } else {
+                    G
+                };
+                value + jitter(k, 2.0 * noise_g * G)
+            });
+            let read = read_all(&log).burnout;
+            let case = format!("a jolt at {jolt_s} s, noise {noise_g} g: {read:?}");
+            let burnout = read.value().unwrap_or_else(|| panic!("{case}"));
+            assert_eq!(burnout.is_floor, by_the_top, "{case}");
+            assert!(burnout.time_s - burnout.bound_s <= 4.0, "{case}");
+        }
+    }
+
+    /// A charge just before the top jolts the part forward at 40 g for 0.1 s, and the samples after it
+    /// are lost: how long it held isn't known, but no burn starts that near a top. So the top is
+    /// the motor's 5 g, whole. The same jolt from 1 s to 3 s before the top may be a second motor's,
+    /// so the top is a floor, but still the motor's that held and not the jolt's.
+    #[test]
+    fn a_charges_jolt_by_a_gap_doesnt_set_the_top() {
+        for (jolt_s, by_the_top) in [
+            (7.5, true),
+            (6.9, false),
+            (6.5, false),
+            (6.0, false),
+            (5.0, false),
+        ] {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                let value = if (jolt_s..jolt_s + 0.1).contains(&t) {
+                    40.0 * G
+                } else if (3.0..4.0).contains(&t) {
+                    5.0 * G
+                } else if (4.0..8.0).contains(&t) {
+                    -0.2 * G * ((8.0 - t) / 4.0).powi(2)
+                } else {
+                    G
+                };
+                value + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], jolt_s + 0.1, jolt_s + 0.4);
+            let read = read_all(&log);
+            let case = format!("a jolt at {jolt_s} s: {read:?}");
+            let top = read.max_acceleration.value();
+            let top = top.unwrap_or_else(|| panic!("{case}"));
+            assert_eq!(top.is_floor, !by_the_top, "{case}");
+            assert!(
+                (top.acceleration_m_s2 - 5.0 * G).abs() <= top.bound_m_s2,
+                "{case}"
+            );
+        }
+    }
+
+    /// Samples lost from the burn on, until a charge's jolt of 40 g for 0.1 s: the trace's mean can't fall
+    /// through zero in the gap, so the jolt followed on from the burn, and set its top. What comes after a gap of
+    /// half a second or more must hold on its own to set it. Over a shorter one the burn runs on: here
+    /// its 7 g, after 3.8 s, is the top.
+    #[test]
+    fn a_jolt_across_a_gap_from_the_burn_doesnt_set_its_top() {
+        let read = |(from_s, to_s): (f64, f64), jolt_s: f64| {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                let value = if (jolt_s..jolt_s + 0.1).contains(&t) {
+                    40.0 * G
+                } else if (3.0..3.8).contains(&t) {
+                    5.0 * G
+                } else if (3.8..4.0).contains(&t) {
+                    7.0 * G
+                } else if (4.0..8.0).contains(&t) {
+                    -0.2 * G * ((8.0 - t) / 4.0).powi(2)
+                } else {
+                    G
+                };
+                value + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], from_s, to_s);
+            read_all(&log).max_acceleration
+        };
+        for (lost, jolt_s, top_g) in [
+            ((3.6, 4.4), 4.4, 5.0),
+            ((3.6, 5.0), 5.0, 5.0),
+            ((3.6, 5.0), 5.2, 5.0),
+            ((3.6, 6.5), 6.5, 5.0),
+            ((3.3, 3.6), f64::INFINITY, 7.0),
+        ] {
+            let read = read(lost, jolt_s);
+            let case = format!("lost {lost:?}, a jolt at {jolt_s} s: {read:?}");
+            let top = read.value().unwrap_or_else(|| panic!("{case}"));
+            assert!(top.is_floor, "{case}");
+            assert!(
+                (top.acceleration_m_s2 - top_g * G).abs() <= top.bound_m_s2,
+                "{case}"
+            );
+        }
+    }
+
+    /// The motor's whole burn lost, and a charge's jolt after it, 40 g for 0.1 s, on a MARSA, whose
+    /// format says its gravity is out: nothing the trace shows is the motor's, so there is no top to
+    /// give. A burn that shows its last 0.35 s, and starts by the top speed's time, is the motor's, and
+    /// a floor.
+    #[test]
+    fn a_jolt_with_the_burn_lost_is_no_top() {
+        let read = |(from_s, to_s): (f64, f64), jolt_s: f64| {
+            let mut log = log(LogFormat::Marsa, "acceleration", 0.01, |k, t| {
+                let value = if (jolt_s..jolt_s + 0.1).contains(&t) {
+                    40.0 * G
+                } else {
+                    specific_force(t) - G
+                };
+                value + jitter(k, 0.3)
+            });
+            leave_out(&mut log.channels[0], from_s, to_s);
+            read_all(&log).max_acceleration
+        };
+        for jolt_s in [4.6, 5.0, 5.5] {
+            let lost = read((2.5, 4.5), jolt_s);
+            assert_eq!(
+                lost.reason(),
+                Some(Reason::TrackGap),
+                "{jolt_s} s: {lost:?}"
+            );
+            let whole = read((0.0, 0.0), jolt_s);
+            let top = whole
+                .value()
+                .unwrap_or_else(|| panic!("{jolt_s} s: {whole:?}"));
+            assert!(!top.is_floor, "{jolt_s} s: {top:?}");
+            assert!(
+                (top.acceleration_m_s2 - 6.0 * G).abs() <= top.bound_m_s2,
+                "{jolt_s} s: {top:?}"
+            );
+        }
+        let cut = read((2.5, 3.7), f64::INFINITY);
+        let top = cut.value().unwrap_or_else(|| panic!("{cut:?}"));
+        assert!(top.is_floor, "{top:?}");
+        assert!(
+            (top.acceleration_m_s2 - 6.0 * G).abs() <= top.bound_m_s2,
+            "{top:?}"
+        );
     }
 
     /// The top's bound holds the jump to the next sample either side: a peak of 10 g, 0.1 s wide,

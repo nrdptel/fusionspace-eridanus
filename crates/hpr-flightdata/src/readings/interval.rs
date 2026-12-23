@@ -65,6 +65,17 @@ pub struct Interval {
     pub high: f64,
 }
 
+impl Interval {
+    /// The interval stretched, where it falls short, to hold `low` and `high`: the ends of a gap in
+    /// the log the truth may lie anywhere in, which the synthetic flights' logs don't have.
+    pub(super) fn reaching(self, low: f64, high: f64) -> Self {
+        Self {
+            low: self.low.min(low),
+            high: self.high.max(high),
+        }
+    }
+}
+
 /// A reading's error, `(reading − truth)/bound`, at its 5% and 95% points on the calibration set.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Shares {

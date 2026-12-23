@@ -1055,7 +1055,7 @@
       ],
       "log_rows": 404,
       "height_read_as": "barometric",
-      "clock_bound_s": 3.200380607376409,
+      "clock_bound_s": 3.43865991356212,
       "reaches_landing": false,
       "descent_flown": false,
       "past_simulation": 0,
@@ -1113,13 +1113,8 @@
         {
           "what": "apogee_time",
           "logged": {
-            "status": "read",
-            "value": 23.5,
-            "bound": 3.4649222053178668,
-            "interval": null,
-            "is_floor": false,
-            "source": "barometer",
-            "provenance": "measured"
+            "status": "withheld",
+            "detail": "the log's clock may have jumped in a gap in the heights since liftoff: the speeds either side of it don't bear out its length"
           },
           "simulated": {
             "status": "read",
@@ -1130,7 +1125,7 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 0.1999999999996689
+          "logged_minus_simulated": null
         },
         {
           "what": "top_speed",
