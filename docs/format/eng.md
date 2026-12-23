@@ -201,7 +201,7 @@ Round-trip stable: a file the simulator writes reads back to exactly the values 
 
 - **Policy:** the first line is a comment naming the program that wrote the file, its version and
   its designation in the FusionSpace product system. Every file the simulator writes has this line:
-  `; FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001`. The `·` is a middle dot, the file's
+  `; FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001`. The `·` is a middle dot, the file's
   only non-ASCII character unless its comments hold others; the file is UTF-8. A comment carried
   over from the source that is itself such a line, from any version, is left out. So is the
   line written under the earlier name by builds from before release 0.1's rename. It is left out with

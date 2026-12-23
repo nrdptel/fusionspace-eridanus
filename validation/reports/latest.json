@@ -1,5 +1,5 @@
 {
-  "harness_version": "0.2.1",
+  "harness_version": "0.2.2",
   "fast": false,
   "cases": [
     "descent-calisto-tests-motor-at-minus-1.373",

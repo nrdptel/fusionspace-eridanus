@@ -82,7 +82,7 @@ before FusionSpace HPR, as a document:
   "version": "0.2",
   "provenance": {
     "tool": "FusionSpace HPR",
-    "tool_version": "0.2.1",
+    "tool_version": "0.2.2",
     "designation": "FS-ACHERNAR · SW · TOOL 001",
     "source": {
       "format": "ork",
