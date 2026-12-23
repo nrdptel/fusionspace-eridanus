@@ -381,8 +381,8 @@ Among them are those that came with the accelerometer and the canopies:
 
 Two more can take a reading from a log that looks whole:
 
-- `track_gap`: samples are missing, or the clock jumped, where the reading could have been. The reason names the gap's
-  times. Look for the same seconds in the logger's own file: a second altimeter's log of the flight may hold them.
+- `track_gap`: samples are missing, or the clock jumped, where the reading could have been. A second
+  altimeter's log of the flight may hold them.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The apogee and top speed still read.
 

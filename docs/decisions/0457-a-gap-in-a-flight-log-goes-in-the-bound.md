@@ -1,6 +1,6 @@
 # ADR-457: A gap in a flight log goes in the bound, or withholds the reading (2026-12-22)
 
-- **Status:** accepted; adds two reasons a reading is withheld for; changes no reading of a log with no gap, but in four cases: a landing on ground well above the pad, a canopy's rate that took in time at rest on such ground, a log that slows to one sample in over 2 s, and a charge's jolt by the top
+- **Status:** accepted; adds two reasons a reading is withheld for; changes no reading of a log with no gap, but in four cases: a landing on ground well above the pad, a canopy's rate that took in time at rest on such ground, a log whose sample rate changes, and a charge's jolt by the top
 - **Summary:** `hpr analyze` read a log with lost samples as if it held them all. With 20 s lost across the top, an apogee read 146 m (480 ft) low within a bound of 98 m (323 ft), and nothing said so. What a gap could have moved a reading by now goes in its bound, and withholds it where that is more than the bound. A landing on ground well above the pad, which read late, is withheld too.
 
 [gap]: ../physics/log-readings.md#a-gap-in-the-heights
@@ -25,11 +25,11 @@ Each error flatters: a lower apogee, a slower descent.
 
 1. **A gap goes in the bound of what it could have moved, or withholds it.** Each reading is worked
    out for every place the gap could have hidden it. Within the bound it already had, the difference
-   is added. Past it, the reading is withheld as `track_gap`, and the reason names the gap
+   is added. Past it, the reading is withheld as `track_gap`
    ([the rules][gap]). A row with a blank height counts as a row that
    is gone. Where a log samples its flight faster than its pad, the interval between the two is asked too, as a boost
    can hide in it. The accelerometer's own samples are asked the same. A gap in the thrust makes
-   the top acceleration a floor. One the thrust ends in leaves burnout to the top speed.
+   the top acceleration a floor, or withholds it. One the thrust ends in leaves burnout to the top speed.
 2. **How high a flight could have been in a gap comes from physics, not from a guess at the
    rocket.** The climb out of the gap's start slows by at least gravity, and the fall to its end
    gathers no more than gravity. The highest point both allow holds for any drag and any canopy.

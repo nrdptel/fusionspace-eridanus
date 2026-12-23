@@ -319,7 +319,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the
-[1,058 records of the sample logs][survey], 543 are smoothed: 372 on an assumed pad and 171 on their
+[1,058 records of the sample logs][survey], 544 are smoothed: 374 on an assumed pad and 170 on their
 own. A log with no zero to stand on, such as a track of pressures alone with no pad, gives no
 liftoff and is still withheld. With fewer than five barometer samples on the pad, the smoother
 assumes it:
@@ -341,8 +341,8 @@ To test this, each synthetic flight's log is cut at liftoff and smoothed again. 
 logger's true zero, so the test holds no error in that zero. On the [report][launch]'s sets A and B, every cell
 holds, overall and per logger (the command fails otherwise): 95.6% to 99.8% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
-smoothed apogee falls outside the reading's bound on 11 of the 372 on an assumed pad and 18 of the
-171 on their own. A log's own pad doesn't prevent it
+smoothed apogee falls outside the reading's bound on 11 of the 374 on an assumed pad and 18 of the
+170 on their own. A log's own pad doesn't prevent it
 ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says
 so, and the reading is the one to go by.
 

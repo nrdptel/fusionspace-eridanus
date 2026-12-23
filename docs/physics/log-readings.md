@@ -39,7 +39,7 @@ withholds one instead of guessing.
   every reading lands within its bound. Each but burnout's floor also lands within the tighter
   one its test works out ([evidence row G10](../evidence.md#g10)). A real log has no truth beside
   it. The 1,058 records of the project's sample logs show which readings each logger gives (an
-  apogee from 589 of them), not how right they are. All twelve readings' 90% intervals pass the
+  apogee from 590 of them), not how right they are. All twelve readings' 90% intervals pass the
   two-sided test of [ADR-257, calibrated intervals][adr-257] on the synthetic sets A and B, after
   their points were fitted on 2,000 flights of their own, and a floor's lower end passes that
   test's lower tail, a clipped top's on tops written near an imposed clip
@@ -548,7 +548,8 @@ top's latest time. That is an ejection charge's jolt: a motor that reads past 2 
 (16 ft/s). It then coasts on for about as long, so it starts at least a second before the top. A jolt can come
 earlier too. So a brief one beside a gap makes the top a floor, but its own acceleration is never the top. Only a burn held
 for half a second, or the first, sets that. If a gap lies between liftoff's earliest time and the first burn, and no
-burn was held that long, the top acceleration is withheld (`track_gap`). Each way a floor is
+burn was held that long, the top acceleration is withheld (`track_gap`) where the first one shown starts after the top
+speed's time. Each way a floor is
 `measured`, its `clip` `null`, and `hpr analyze` says the accelerometer holds the thrust only in part. The synthetic report counts this cause apart, as
 `thrust_in_part`; no tuning-set top reads so, as every tuning log starts on the pad.
 
@@ -855,7 +856,7 @@ is the day's air.
   time to the far end of a gap beside it.
 - **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
-  either side of the sample, twice. The one after it runs to the next sample that holds a height.
+  either side of the sample, twice. A gap that opens just after the sample counts as the one after it.
 - **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's share is its
   slope, $G \exp(h/H_p)$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
   below). The port's error (the
@@ -1762,7 +1763,7 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   within that time before the opening counts too, and so do two gaps with less than that between them. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
   last height before it. Beside a gap the drogue is looked for
-  before the gap too. Where the gaps leave no rate to tell it by, both rates are withheld as `track_gap`: the descent isn't
+  before the gap too. Where the rocket falls into a gap faster than the main's mark, or the gaps leave no rate to tell it by, both rates are withheld as `track_gap`: the descent isn't
   said to show one canopy.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
@@ -2080,10 +2081,10 @@ flew on the same flight, and Debrief reports it agreeing at about 1,009 ft.
 logs hold. Those are other flyers' files kept outside the repository. The command counts each reading given or
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
-Of the 1,058 records, summed over the report's families, an apogee is given from 589, liftoff from
+Of the 1,058 records, summed over the report's families, an apogee is given from 590, liftoff from
 549 and the top speed from 353. Landing is given from 468, the flight time from 401 and burnout
-from 424. The top acceleration is given from 158, the drogue's descent from 275 and the main's
-from 458. Each of the 30
+from 423. The top acceleration is given from 158, the drogue's descent from 275 and the main's
+from 459. Each of the 30
 reasons has a case. For 26, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the four that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `starts_off_the_pad` and
@@ -2093,8 +2094,8 @@ A test reads it to its reason. The invented fall, for one, drops at 15 m/s (49 f
 after apogee, then at 300 m/s (984 ft/s) to the ground. These counts show what each logger can give. They don't show how
 right a reading is: none of the sample logs has a truth beside it.
 
-Four reasons stand out. The top speed is withheld as `transonic` on 197 records: many of these
-flights are fast. Liftoff is withheld as `short_pad` on 157, 71 of them from loggers whose files
+Four reasons stand out. The top speed is withheld as `transonic` on 198 records: many of these
+flights are fast. Liftoff is withheld as `short_pad` on 156, 71 of them from loggers whose files
 start close to liftoff. Those are 37 of 51 RRC3 CSV records and 34 of 44 Eggtimer CSV records. And the
 apogee, top speed and landing are withheld as `disturbed_top` on 75. The top speed is withheld as
 `disturbed_pad` on 10, liftoff on 5. A gap withholds the apogee of 3, and landing on ground above the pad withholds
@@ -2107,7 +2108,7 @@ It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 5. On
 AltOS CSV records, gravity taken out, the pad says nothing and a short burn comes before a heavy
 drag. So the thrust says nothing either. On one, the accelerometer's thrust rises after liftoff's
 latest time by the heights, its clock running late against theirs. The drogue's descent is withheld
-as `short_leg` on 10, and as `one_canopy` on 175, where the descent showed no drogue's leg. With no
+as `short_leg` on 10, and as `one_canopy` on 176, where the descent showed no drogue's leg. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
 ### What it leaves out
