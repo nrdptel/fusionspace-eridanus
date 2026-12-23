@@ -59,7 +59,7 @@ Release 0.2.2 is the latest. It is release 0.2.0, which came out on December 21,
 prints the slower speed [with one rail guide left](stability-for-certification.md#rail-exit-speed).
 `hpr analyze` no longer reads across
 [a gap in a log's heights](physics/log-readings.md#a-gap-in-the-heights) as if nothing were missing.
-Nor does it take a charge's jolt just before the top for burnout, though it still can an earlier one. And
+Nor does it take a charge's jolt just before the top for burnout, though an earlier one can still be read so. And
 neither a landing well above the pad nor a logger that slows as it lands now makes the descent read slow. Install a
 release's files as [Install a release](getting-started.md#install-a-release) says, or build it from
 source. [How a release is built](releasing.md) says what a release holds and how each of its files

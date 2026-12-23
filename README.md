@@ -127,8 +127,8 @@ If you have an older release, install 0.2.2. Before it, `hpr analyze` could read
 speed, burnout or a descent rate wrong, with no warning, from a log that misses part of the flight, as
 when a radio loses packets
 ([a gap in the heights](https://hpr.fusionspace.co/physics/log-readings.html#a-gap-in-the-heights)).
-With no gap, it could read a descent too slow after a landing above the pad or from a logger that slows
-as it lands, and burnout seconds late from a charge's jolt near the top.
+With no gap, 0.2.0 and 0.2.1 could read a descent too slow after a landing above the pad or from a logger
+that slows as it lands, and burnout seconds late from a charge's jolt near the top.
 Before 0.2.1, `hpr sim` prints only the speed as the last rail guide leaves. With two or more guides,
 that reads above the speed some competitions' minimums count
 ([rail exit speed](https://hpr.fusionspace.co/stability-for-certification.html#rail-exit-speed)).

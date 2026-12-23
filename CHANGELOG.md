@@ -20,7 +20,8 @@ wrong, with no warning:
 - **One from a rocket that landed on ground above the pad, or a logger that slows as it lands.** The
   descent could read too slow, with no gap in the log.
 
-If any of these may fit a log you have read, or you aren't sure, install 0.2.2 and read the log again.
+If any of these may fit a log you have read, compared or fitted, or you aren't sure, install 0.2.2 and run
+it again.
 Every number it prints is still an estimate from a model or a reading of a log, never a go/no-go
 verdict: a motor's printed data and your range safety officer decide.
 
@@ -84,24 +85,27 @@ Those of 0.2.1, below, and these on reading a log:
 
 - A clock that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
   or none. The track then climbs or falls faster than it did, and no reading can say so.
-- A second motor that lights in a gap, or just before it, isn't told where the gap also hides the top and
+- A second motor that lights in a gap, or just before it, goes unnoticed if the gap also hides the top and
   part of the fall. The top speed is then the first motor's, and the apogee may read low.
 - Where the heights start only a moment before a gap that holds liftoff and the first of two burns, the top
   speed can be the second motor's.
 - A second motor's whole burn can be lost in a gap in the accelerometer's coast. The top acceleration and
   burnout are then the first motor's, and nothing says so.
 - A clock that jumps while samples are lost too can hide in the speeds either side of the gap. The mean
-  descent can then read slow, past its bound. In a log at about two samples a second or fewer, a jump alone
-  can go unseen, mostly within about ten seconds of the top. The flight time and the time from liftoff to
-  apogee can then be off by about as much as the jump, and the mean descent by several meters per second, past
-  their bounds.
+  descent can then read slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can
+  go unseen, mostly near the top. The flight time and the time from liftoff to apogee can then be off by about
+  as much as the jump, or somewhat more, and the mean descent can be well off, past their bounds.
+- Where a gap may hide the main's opening, the height given can itself read high: a few meters, or tens of
+  meters under a drogue not much faster than the main. The main may have opened lower than it, as well as higher
+  ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)).
 - A logger that drops its sample rate in the descent can read as one canopy, with the main's rate too fast,
   as in 0.2.1.
 - On ground well below the pad, the landing reads seconds early, past its bound.
 - A charge that fires before the earliest time the apogee's bound allows can still be read as burnout.
-- A log of pressures alone that starts in the air, seconds before the top, can take its first heights for the
-  pad. Every reading is then of the flight above that height. The apogee is about the climb since the log
-  began, or less, and the landing is when the rocket falls back to where the log began.
+- A log that starts in the air, seconds before the top, can take its first heights for the pad, whether it
+  holds pressures, altitudes above sea level or heights above the logger's own zero. Every reading is then of
+  the flight above that height. The apogee is about the climb since the log began, or less, and the landing is
+  when the rocket falls back to where the log began.
 
 ## 0.2.1 (2026-12-22)
 
