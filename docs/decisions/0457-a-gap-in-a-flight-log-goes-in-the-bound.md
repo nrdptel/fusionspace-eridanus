@@ -42,7 +42,8 @@ Each error flatters: a lower apogee, a slower descent.
    back can pass the drag at burnout, so the accelerometer's burnout read seconds late, at the
    jolt. One whose bound reaches past apogee's earliest time now leaves burnout to the top speed. A
    jolt forward in the last second before the top's latest time isn't taken for a burn a gap cut short, and
-   an earlier brief one beside a gap never sets the top acceleration. A motor
+   an earlier brief one beside a gap never sets the top acceleration. Nor does one past a gap of half a second in the
+   burn. A motor
    that reads past 2 g for half a second gains at least 4.9 m/s (16 ft/s) and coasts on for about as
    long, so it starts at least a second before the top.
 

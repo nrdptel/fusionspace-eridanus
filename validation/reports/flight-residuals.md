@@ -152,7 +152,7 @@ Readings, the simulation read as the log is:
 
 ## Cavour, Politecnico di Torino, EuRoC 2023 (L995)
 
-Altimeter: barometric, assumed, read as a barometer. 404 log samples; clocks lined up within 3.21 s; the example gives no parachutes, so only the ascent is compared.
+Altimeter: barometric, assumed, read as a barometer. 404 log samples; clocks lined up within 3.44 s; the example gives no parachutes, so only the ascent is compared.
 
 Height:
 

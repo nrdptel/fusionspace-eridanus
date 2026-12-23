@@ -547,7 +547,8 @@ short. So a brief one that meets a gap counts as a burn, unless it starts in the
 top's latest time. That is an ejection charge's jolt: a motor that reads past 2 g for half a second gains at least 4.9 m/s
 (16 ft/s). It then coasts on for about as long, so it starts at least a second before the top. A jolt can come
 earlier too. So a brief one beside a gap makes the top a floor, but its own acceleration is never the top. Only a burn held
-for half a second, or the first, sets that. If a gap lies between liftoff's earliest time and the first burn, and no
+for half a second, or the first, sets that. A gap of half a second or more cuts a burn in two here, so what comes after it
+must be held that long on its own. If a gap lies between liftoff's earliest time and the first burn, and no
 burn was held that long, the top acceleration is withheld (`track_gap`) where the first one shown starts after the top
 speed's time, or the top speed is withheld. Each way a floor is
 `measured`, its `clip` `null`, and `hpr analyze` says the accelerometer holds the thrust only in part. The synthetic report counts this cause apart, as
@@ -739,7 +740,9 @@ the readings as they stand.
 
 The rates it splits are their running median over 2 s, or twice the fit where that is longer. So a
 spike of the fit's noise on a long leg is taken out, while a step, the opening, stays where
-it is. The raw rate was tried when the rule was chosen. On 2 of the 87
+it is. A logger may sample part of the descent more slowly than most of it, as one that drops its rate after the top. There
+the median takes in no rate more than 1.5 s away, or one and a half times the fit or the usual interval where either is over
+1 s. The raw rate was tried when the rule was chosen. On 2 of the 87
 tuning flights whose main's opening their own logs give, the walk missed the drogue. A noise spike on a 125 s main leg stopped it 125 s
 after the opening.
 
@@ -857,6 +860,7 @@ is the day's air.
 - **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
   either side of the sample, twice. A gap that opens just after the sample counts as the one after it.
+  On a pad sampled slowly, a longer interval that starts within the bound stretches it to that interval's end.
 - **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's share is its
   slope, $G \exp(h/H_p)$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
   below). The port's error (the
@@ -884,7 +888,8 @@ is the day's air.
   gaps move its rate by.
 - **The main's opening.** The time the main takes to slow the fall to the run's mark, half the
   1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
-  time between them ([The canopies](#the-canopies)).
+  time between them ([The canopies](#the-canopies)). Where gaps may have hidden it, the opening is read past them,
+  and the time back to the split is added.
 
 <a id="the-gain-higher-up"></a>**The gain higher up.** A barometer's gain error is a share of the
 pressure that has fallen since the pad. Higher up, air is thinner, so the same pressure spans more
@@ -1755,15 +1760,18 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
 - **Each canopy's rate.** The rate is worked out again in up to four ways, and what the furthest
   moves it by goes in the bound. If that is more than the bound, the rate is withheld. The first
   is the leg without its gaps: the clock may have jumped in one. The second, where the
-  main opened in a gap, lets the drogue run on into it at the speed it had, until the gap's height
+  main opened in a gap, lets the drogue run on into it at the speed it was settling to, until the gap's height
   or time is used up. If the rocket still gathered speed over the 2 s before that gap, or had fallen for
   less than 4 s, how fast it went on isn't known. The drogue's rate is then withheld. The main's opening may
   lie anywhere in the gap, so the gap goes in the opening's bound. The rates are seen through a fit and
   a running median, which can place the opening up to about 1.5 s after the gap's end. In a log
   that samples too slowly to hold a rate that soon, it can come later. So a gap that ends
-  within that time before the opening counts too, and so do two gaps with less than that between them. The last two, where a gap holds the apogee, start the leg at either end of
+  within that time before the opening counts too, and so do two gaps with less than that between them. In a row of gaps each may hold the opening. Then the main is rated
+  from the first sample known to be under it, and the drogue runs on through them all. A sample is known to be under it when
+  its rate is slow, and so is the median of the rates about it on its own side of the gaps. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
-  last height before it. Beside a gap the drogue is looked for
+  last height before it. So they do where a logger slows as the rocket lands, and its last sample in the air comes a hole
+  before the next: the rocket may have rested in between. Beside a gap the drogue is looked for
   before the gap too. Where the descent shows no drogue's leg, a gap may have hidden one. Both rates are then
   withheld as `track_gap`, rather than read as one canopy, in two cases. In the first, before the rocket is seen to
   slow, it falls into a gap faster than a drogue must to be told from the main (`one_canopy` in
@@ -1771,9 +1779,10 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   for over twice the descent's fit where that is longer.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
-  left over is time the log doesn't bear out. It goes in the bound, and withholds the reading if it
+  left over is time the log doesn't bear out. A gap beside the top counts whole, as a rocket hangs there: next to no
+  height can take any time. What is left over goes in the bound, and withholds the reading if it
   is more than the bound. The apogee's and burnout's times after liftoff are
-  left out where that time is more than one interval between samples. A jump in the descent, under either
+  left out where that time is more than one interval between samples, whether or not the apogee itself is given. A jump in the descent, under either
   canopy, that is longer than the landing's and apogee's time bounds together also withholds the landing: its
   time and the mean rate. The flight time needs the landing, so it goes too.
 - **A log whose heights stop.** Rows with blank cells to the end of the log hold no more than rows
@@ -1836,7 +1845,9 @@ that stops while samples are lost, or a time column that only counts the rows, l
 or none. The track then climbs or falls faster than it did, and no reading can say so. A gap in the
 accelerometer's own samples makes the top acceleration a floor, and withholds its burnout, only where it meets
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
-whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. An accelerometer that samples a few times a second can miss a spike with no gap at all.
+whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that slows within
+3 s of the top can still read as one canopy, with the main's rate too fast, mostly where it drops to a tenth of its rate or
+less. An accelerometer that samples a few times a second can miss a spike with no gap at all.
 
 ### When a reading is withheld
 
@@ -2368,9 +2379,11 @@ The sign each issue's evidence gives is in
   the pad. A gap that moves nothing, and a pad
   sampled every 5 s, leaving the readings as they were. A fall faster than gravity refused across
   blank rows. Blank cells read bit for bit as lost rows, and a boost lost after a slow pad. Several gaps in a row
-  about the main's opening, and 90% intervals beside a gap holding the truth.
+  about the main's opening, and 90% intervals beside a gap holding the truth. A noisy drogue near the main's mark. A clock that jumps
+  by the top, or below one that is withheld. A logger that slows in the descent, or as the rocket lands. A liftoff read early on a
+  slow pad with a sample lost.
 - `hpr_flightdata::readings::gaps`: the parabola's top, and 3,600 gaps about a top with drag by its
-  closed form, none higher than the gap allows. One bad sample beside a gap passed over.
+  closed form, none higher than the gap allows. One bad sample beside a gap passed over. The speed a fall from rest settles to.
 - `hpr_flightdata::readings::accelerometer`: a noisy axial trace's top and burnout read within
   their bounds, burnout within a sample of the thrust's end. A part mounted nose down, with
   gravity taken out, read alike. A dip, and a knock with its rebound first, on the pad not
