@@ -1793,7 +1793,7 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   that are gone. The log ends at its last height, and an apogee there is a floor.
 
 **How high the apogee in a gap can be.** With no drag, a coast is a parabola that curves down at
-$g$. Through heights $h_1$ and $h_2$, $G$ seconds apart, it tops out at
+$g$. Through heights $h_1$ and $h_2$ taken $G$ seconds apart, it tops out at
 
 $$
 h_{\mathrm{top}} = \frac{h_1 + h_2}{2} + \frac{g G^2}{8} + \frac{(h_1 - h_2)^2}{2 g G^2},
