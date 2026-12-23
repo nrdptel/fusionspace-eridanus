@@ -58,6 +58,6 @@ Each error flatters: a lower apogee, a slower descent.
 **Consequences.** `hpr analyze` and its JSON gain the two reasons, and so do the library's `Reason`
 and the smoothed apogee's. Both enumerations are open to additions. Readings some logs gave before
 are now withheld. A clock that jumps in a gap that also lost samples can hide in the
-speeds either side of it. A log that slows to one sample in over 2 s by design is read as one with gaps. A second
+speeds either side of it. A second
 motor's burn lost whole in a gap in the accelerometer's coast isn't told: the top acceleration and burnout are then the first motor's.
 Nor is a motor lit in a gap in the heights that also hides the top and part of the fall.

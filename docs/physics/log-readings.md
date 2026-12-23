@@ -1724,7 +1724,8 @@ apogee's height and the accelerometer's top treat it as one.
 
 The running median doesn't reach across a long gap. Within half a window of one it has samples on
 one side only, and would lag a climb. There the height is read off the line through that side's
-samples within half a window's time, at least five, by [Theil and Sen's median slope](https://doi.org/10.1080/01621459.1968.10480934). So one bad
+samples within half a window's time, at least five, by [Theil and Sen's median slope](https://doi.org/10.1080/01621459.1968.10480934).
+Where the log slows just past the gap, the line keeps to the samples near it. So one bad
 sample beside a gap, such as a sensor's first after a restart, isn't read as the top. The line leaves
 out any sample much further off than the rest, so a climb isn't carried back to the pad before it. A speed or
 a canopy's rate needs samples over at least half its fit, and the pad's rest never runs across a gap.
@@ -1763,7 +1764,8 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   within that time before the opening counts too, and so do two gaps with less than that between them. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
   last height before it. Beside a gap the drogue is looked for
-  before the gap too. Where the rocket falls into a gap faster than the main's mark, or the gaps leave no rate to tell it by, both rates are withheld as `track_gap`: the descent isn't
+  before the gap too. Where the rocket falls into a gap faster than the main's mark, or the gaps leave no rate for over 2 s
+  before the first known to be slow, both rates are withheld as `track_gap`: the descent isn't
   said to show one canopy.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
@@ -1825,8 +1827,7 @@ slow, past its bound. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
 fall. The top speed is then the first motor's, and the apogee may read low. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
-or none. The track then climbs or falls faster than it did, and no reading can say so. A log that slows to
-one sample in over 2 s as it comes down, by design, is read as one with gaps. A gap in the
+or none. The track then climbs or falls faster than it did, and no reading can say so. A gap in the
 accelerometer's own samples makes the top acceleration a floor, and withholds its burnout, only where it meets
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
 whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. An accelerometer that samples a few times a second can miss a spike with no gap at all.

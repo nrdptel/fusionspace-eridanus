@@ -317,9 +317,13 @@ pub(super) fn median_between(
     for (n, (to, next)) in ends.enumerate() {
         let whole = running_median(&heights[from..=to], half);
         let piece = &time[from..=to];
-        let after_start = piece.partition_point(|t| *t <= time[from] + reach_s);
-        let before_end = piece.len() - piece.partition_point(|t| *t < time[to] - reach_s);
-        let near = [after_start, before_end].map(|within| next_to(within, piece.len(), half));
+        let within = |reach_s: f64| {
+            let after_start = piece.partition_point(|t| *t <= time[from] + reach_s);
+            let before_end = piece.len() - piece.partition_point(|t| *t < time[to] - reach_s);
+            [after_start, before_end]
+        };
+        let (once, further) = (within(reach_s), within(GAP_RATIO * reach_s));
+        let near = [0, 1].map(|side| next_to((once[side], further[side]), piece.len(), half));
         let at_a_gap = [n > 0, n < gaps.len()];
         for (k, value) in (from..=to).zip(whole) {
             let rooms = [k - from, to - k];
@@ -356,11 +360,14 @@ pub(super) fn median_between(
 
 /// How many samples past an end of a piece of `samples` are next to it, given the `within` of them, the
 /// end's own with them, that lie as near it as the median's window of `half` either side reaches: those
-/// past it, and at least one. It is `half` where the log samples there at no less than its usual rate over
-/// [`GAP_RATIO`], or where they are all of the piece.
-fn next_to(within: usize, samples: usize, half: usize) -> usize {
+/// past it, and at least one. It is `half` where they are all of the piece, or where the log samples there at
+/// no less than its usual rate over [`GAP_RATIO`] for as many: `further`, those that lie up to that many times
+/// as far, then hold them. A log that slows a few samples past a gap holds fewer, and a window of `half`
+/// would be mostly the slow ones, seconds away.
+fn next_to((within, further): (usize, usize), samples: usize, half: usize) -> usize {
     let past = within.saturating_sub(1);
-    if within == samples || GAP_RATIO * number_of_samples(past) >= number_of_samples(half) {
+    let as_usual = GAP_RATIO * number_of_samples(past) >= number_of_samples(half) && further > half;
+    if within == samples || as_usual {
         half
     } else {
         past.max(1)
@@ -790,6 +797,34 @@ mod tests {
                 let last = holes(&time, &heights, 0.1).last().map(|hole| hole.after);
                 assert_eq!(last, ends_at, "{pad_s} {from_s}");
                 assert_eq!(gaps(&time, &heights, 0.1).len(), 0, "{pad_s} {from_s}");
+            }
+        }
+    }
+
+    /// A log that slows from 50 samples a second to 1 a few samples past a gap at a flight's top: the line
+    /// next to the gap is the fast samples', and not the later fall's carried back over the top.
+    #[test]
+    fn a_log_that_slows_past_a_gap_reads_no_higher_top() {
+        // A coast to its top at 0 s, then a fall that a drogue holds from 3 s on.
+        let height = |t: f64| {
+            let held_s = (t - 3.0).max(0.0);
+            1_000.0 - 0.5 * STANDARD_GRAVITY_MPS2 * (t * t - held_s * held_s)
+        };
+        for fast in 2..12 {
+            let coast = (0..200).map(|k| 0.02 * number(k) - 6.0);
+            let past = (0..fast).map(|k| 1.0 + 0.02 * number(k));
+            let slow = (1..20).map(|k| 0.98 + 0.02 * number(fast) + number(k));
+            let time: Vec<f64> = coast.chain(past).chain(slow).collect();
+            let heights: Vec<f64> = time.iter().map(|t| height(*t)).collect();
+            let gaps = gaps(&time, &heights, 0.5);
+            let after = gaps.first().map(|gap| gap.after);
+            assert_eq!(after, Some(200), "{fast}: {gaps:?}");
+            for half in [3, 6, 12] {
+                let filtered = median_between(&time, &heights, (half, 0.02), &gaps);
+                for k in 200..200 + fast {
+                    let past_m = filtered[k] - heights[k];
+                    assert!(past_m.abs() < 3.0, "{fast} {half} {k}: {past_m}");
+                }
             }
         }
     }

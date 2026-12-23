@@ -375,7 +375,14 @@ pub(super) fn read(
         && drogue_median.is_some_and(|v| v > DROGUE_RATIO * main_rate)
         && drogue_seen;
     let leg = |leg: Leg| descent(track, filtered, pad, apex, &leg, peak_bound_m, gaps);
-    if !two && let Some(detail) = drogue_unseen(time, (first, start), mark, window_s, &rate, gaps) {
+    // The running median reaches across gaps, so the start may come well before the first rate known to
+    // be slow, and what the descent did up to that one isn't seen. Soon after the top any fall is slow:
+    // a rate tells what holds it once a fall from rest has had twice the time to pass the mark.
+    let from_rest_s = apex.within_s.1 + 2.0 * mark / STANDARD_GRAVITY_MPS2;
+    let slows = (start..landing)
+        .find(|&k| time[k] >= from_rest_s && rate(k).is_some_and(|v| v <= mark))
+        .unwrap_or(landing);
+    if !two && let Some(detail) = drogue_unseen(time, (first, slows), mark, window_s, &rate, gaps) {
         return both(Reason::TrackGap, detail);
     }
     if !two {
@@ -486,19 +493,19 @@ pub(super) fn read(
     )
 }
 
-/// Why a descent that shows no drogue's leg may have had one all the same: before the `start` of its slow
-/// stretch it falls into a gap faster than the main's `mark`, or its rates went with the samples for
-/// as long as a canopy's leg is told by. `None` where neither is so. A gap past the start hides no opening
-/// before it.
+/// Why a descent that shows no drogue's leg may have had one all the same: before sample `slows`, the
+/// first with a rate of its slow stretch, it falls into a gap faster than the main's `mark`, or its rates
+/// went with the samples for as long as a canopy's leg is told by. `None` where neither is so. A gap past
+/// that sample hides no opening before it.
 fn drogue_unseen(
     time: &[f64],
-    (first, start): (usize, usize),
+    (first, slows): (usize, usize),
     mark: f64,
     window_s: f64,
     rate: &impl Fn(usize) -> Option<f64>,
     gaps: &[Gap],
 ) -> Option<String> {
-    let before = &gaps[..gaps.partition_point(|gap| gap.before < start)];
+    let before = &gaps[..gaps.partition_point(|gap| gap.before < slows)];
     let before = &before[before.partition_point(|gap| gap.after < first)..];
     let falling = before.iter().find_map(|gap| {
         let speed = (first..=gap.before)
@@ -515,13 +522,13 @@ fn drogue_unseen(
             gap.words()
         ));
     }
-    // The longest stretch before the start with no rate in it, from the last sample that has one.
+    // The longest stretch before it with no rate, from the last sample that has one.
     let (mut known_s, mut unseen_s) = (time[first], 0.0_f64);
-    for (k, t) in time.iter().enumerate().take(start).skip(first) {
+    for (k, t) in time.iter().enumerate().take(slows + 1).skip(first) {
+        unseen_s = unseen_s.max(t - known_s);
         if rate(k).is_some() {
             known_s = *t;
         }
-        unseen_s = unseen_s.max(t - known_s);
     }
     let longest = before
         .iter()

@@ -463,7 +463,7 @@ fn a_slowly_sampled_pad_is_not_a_gap() {
 }
 
 /// A clock that jumps on in the drogue's descent, no height lost: height over the log's time read
-/// slow, and the flight time long by the jump. The main's
+/// 18.5 down to 1.9 m/s of a true 20, and the flight time long by the jump. The main's
 /// leg, whose clock is whole, still reads.
 #[test]
 fn a_clock_that_jumps_in_the_descent_never_reads_it_slow() {
@@ -697,7 +697,7 @@ fn a_landing_on_ground_above_the_pad_isnt_read_late() {
 }
 
 /// Up to 2 s of cells lost about touchdown, blank or gone, end no canopy's leg late: with rows
-/// that hold no height counted as time on the ground, a drogue read slow. Nor do gaps
+/// that hold no height counted as time on the ground, a drogue read 12.0 m/s of 21.9. Nor do gaps
 /// that hold the main's opening, or end as it opens, read a leg slow or mix the two.
 #[test]
 fn gaps_about_the_canopies_ends_read_neither_slow() {
@@ -899,7 +899,8 @@ fn a_motor_lit_in_a_gap_withholds_the_top_speed() {
 }
 
 /// The apogee with a second motor lit in the gap beside it, on a warm day: the coast into the gap
-/// says nothing of the top after it.
+/// says nothing of the top after it. A gap that began before the second motor read 1,022 m within 96 of
+/// 1,153.
 #[test]
 fn a_motor_lit_in_a_gap_beside_the_top_hides_no_higher_one() {
     let rocket = Rocket {
@@ -1145,7 +1146,7 @@ fn a_landing_a_little_above_the_pad_reads_no_canopy_slow() {
 
 /// Down on ground 2.1 to 2.5 m up, in a log to the foot, then a gap that starts while the rocket rests there,
 /// so the landing is read a few samples after the gap: the legs run to the last height before it. Run
-/// to the landing, they took the rest for the main's leg, and the drogue's read slow.
+/// to the landing, they took the rest for the main's leg, and the drogue's read 13.0 m/s within 1.4 of 16.
 #[test]
 fn a_gap_just_after_touchdown_leaves_the_legs_right() {
     let mut given = 0;
@@ -1498,6 +1499,45 @@ fn a_fast_fall_into_a_gap_isnt_one_canopy() {
     println!("{given} of 56 legs given");
 }
 
+/// Gaps in a row from the top to past the main's opening, with 0.3 s of samples between them, too few for a
+/// rate: the first rate known to be slow comes seconds after the top, so the descent isn't said to show one
+/// canopy. The running median carried that rate back to the top.
+#[test]
+fn gaps_in_a_row_over_a_drogues_leg_arent_one_canopy() {
+    let rocket = Rocket {
+        burns: &[(0.0, 1.0, 75.0)],
+        terminal_m_s: 60.0,
+        drogue_m_s: 17.0,
+        main_m_s: 7.5,
+        main_m: 100.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+    let main = rocket.main_m / (flown.landing_s - opened_s);
+    let whole = flown.log(0.05, 130.0, (0.0, 0.0), 1.0, |_, _| 0.0);
+    whole_main_holds(&whole, main);
+    let mut given = 0;
+    for from in 0..20 {
+        for length_s in [1.0, 1.6, 2.4] {
+            let from_s = flown.apogee_s - 1.0 + 0.1 * f64::from(from);
+            let holes: Vec<(f64, f64)> = (0..)
+                .map(|k| from_s + (length_s + 0.3) * f64::from(k))
+                .take_while(|from_s| *from_s < opened_s + 3.0)
+                .map(|from_s| (from_s, from_s + length_s))
+                .collect();
+            let read = readings::read(&without(&whole, &holes));
+            for (leg, truth) in [(&read.drogue_descent, drogue), (&read.main_descent, main)] {
+                let what = format!("{length_s} s from {from_s:.1} s: {leg:?}");
+                let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                let hidden = rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
+                given += usize::from(holds(&what, rate, hidden, truth));
+            }
+        }
+    }
+    println!("{given} of 120 legs of a row of gaps given");
+}
+
 /// Gaps close together just before touchdown leave stretches under half a second between them, over which
 /// a noisy barometer's slope is mostly noise. No rate near the ground is read off them.
 #[test]
@@ -1641,7 +1681,8 @@ fn with_accelerometer(mut log: FlightLog, every_s: f64, (at_s, jump_s): (f64, f6
 }
 
 /// A clock that jumps on in the climb, by 0.6 s or by 10, at 50 samples a second or at 2: a time after
-/// liftoff stands within the two times' bounds, or isn't given.
+/// liftoff stands within the two times' bounds, or isn't given. Burnout read 11.70 s after liftoff for a
+/// true 2.00, and an apogee 21.75 s within 3.19 for a true 18.32.
 #[test]
 fn a_clock_that_jumps_in_the_climb_gives_no_time_after_liftoff_past_its_bounds() {
     let mut refused = [0, 0];
@@ -1697,7 +1738,8 @@ fn a_clock_that_jumps_in_the_climb_gives_no_time_after_liftoff_past_its_bounds()
 
 /// Samples lost, or a clock that jumps, about liftoff and about landing: the 90% intervals on liftoff,
 /// landing and the flight time hold the truth wherever they are given. Their shares are of a bound with no
-/// gap, and taken of one with a gap in it they moved whole past the truth.
+/// gap, and taken of one with a gap in it they moved whole past the truth: with 2 s lost to 0.05 s
+/// before liftoff, 8.87 to 9.65 s for a true 10.
 #[test]
 fn an_interval_beside_a_gap_holds_the_truth() {
     let descent_m_s = 10.0;
