@@ -122,7 +122,7 @@ fn longer(time: &[f64], values: &[f64], over_s: f64, of: impl Fn(f64, f64) -> f6
     };
     let last = held.len().saturating_sub(1);
     (0..last)
-        .filter(|&j| interval(j) > over_s)
+        .filter(|&j| interval(j) > over_s * (1.0 + CLOCK_SHARE))
         .filter(|&j| {
             // Nothing comes before the log's first interval, so the next one stands for it; and after
             // its last, those before.
@@ -771,6 +771,25 @@ mod tests {
                         assert_eq!(beside, (heights[from - 1], heights[to]), "{n} {from} {to}");
                     }
                 }
+            }
+        }
+    }
+
+    /// A log that samples its pad every 0.1 s and its flight every 0.01 s holds no interval longer than
+    /// 0.1 s, whatever the rounding of its clock. With a pad every 0.12 s the pad's last intervals are
+    /// holes, up to the flight's first sample, and none is a gap.
+    #[test]
+    fn a_pad_sampled_at_the_threshold_opens_no_hole() {
+        for (pad_s, ends_at) in [(0.1, None), (0.12, Some(40))] {
+            for from_s in [-7.3, 0.0, 0.7, 1338.0] {
+                let slow_s = |k: usize| pad_s * number(k);
+                let time: Vec<f64> = (0..200)
+                    .map(|k| from_s + slow_s(k.min(40)) + 0.01 * number(k.max(40) - 40))
+                    .collect();
+                let heights = vec![0.0; 200];
+                let last = holes(&time, &heights, 0.1).last().map(|hole| hole.after);
+                assert_eq!(last, ends_at, "{pad_s} {from_s}");
+                assert_eq!(gaps(&time, &heights, 0.1).len(), 0, "{pad_s} {from_s}");
             }
         }
     }

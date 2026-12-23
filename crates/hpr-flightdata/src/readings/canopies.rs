@@ -516,13 +516,12 @@ fn drogue_unseen(
         ));
     }
     // The longest stretch before the start with no rate in it, from the last sample that has one.
-    let mut known_s = time[first];
-    let mut unseen_s = 0.0_f64;
-    for (k, &at_s) in time.iter().enumerate().take(start).skip(first) {
+    let (mut known_s, mut unseen_s) = (time[first], 0.0_f64);
+    for (k, t) in time.iter().enumerate().take(start).skip(first) {
         if rate(k).is_some() {
-            known_s = at_s;
+            known_s = *t;
         }
-        unseen_s = unseen_s.max(at_s - known_s);
+        unseen_s = unseen_s.max(t - known_s);
     }
     let longest = before
         .iter()

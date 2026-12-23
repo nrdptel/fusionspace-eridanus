@@ -2102,19 +2102,13 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
         (half, interval),
     );
     if let Some(Landed {
-        index,
+        before,
         falling_to,
         jump_s,
         beside,
     }) = landed
     {
-        // Where the rocket came down in a gap, a short one, the legs are timed to the last height
-        // before it: to the first after it they would take in time on the ground.
-        let last = gaps
-            .iter()
-            .find(|gap| gap.before < index && index <= gap.after)
-            .map_or(index, |gap| gap.before)
-            .max(apogee_index + 1);
+        let last = before.max(apogee_index + 1);
         let falling_to = falling_to.min(last).max(apogee_index + 1);
         let legs_to = |end| canopies::read(&track, &filtered, pad, &apex, end, bound, &gaps);
         let mut legs = legs_to(last);
@@ -2950,8 +2944,9 @@ struct Apex {
 
 /// A landing the canopies' legs can be read back from.
 struct Landed {
-    /// Its sample.
-    index: usize,
+    /// The sample the legs are timed to: its own, or where the rocket came down in a gap, a short one,
+    /// the last height before that. To the first after it they would take in time on the ground.
+    before: usize,
     /// The last one the track surely still falls at.
     falling_to: usize,
     /// The time of the gaps from apogee to it that the log's clock isn't borne out over, s, but for one
@@ -3170,7 +3165,7 @@ fn landing(
         (gaps, opening),
     );
     let landed = Some(Landed {
-        index,
+        before: down_in.map_or(index, |gap| gap.before),
         falling_to,
         jump_s,
         beside,

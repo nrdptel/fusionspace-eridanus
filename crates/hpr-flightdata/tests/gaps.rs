@@ -1144,6 +1144,50 @@ fn a_landing_a_little_above_the_pad_reads_no_canopy_slow() {
     assert!(given > 100, "{given}");
 }
 
+/// Down on ground 2.1 to 2.5 m up, in a log to the foot, then a gap that starts while the rocket rests there,
+/// so the landing is read a few samples after the gap: the legs run to the last height before it. Run
+/// to the landing, they took the rest for the main's leg, and the drogue's read 13.0 m/s within 1.4 of 16.
+#[test]
+fn a_gap_just_after_touchdown_leaves_the_legs_right() {
+    let mut given = 0;
+    for ground in 0..5 {
+        let rocket = Rocket {
+            burns: &[(0.0, 0.9, 117.6)],
+            terminal_m_s: 127.0,
+            drogue_m_s: 18.0,
+            main_m_s: 6.0,
+            main_m: 60.0,
+            ground_m: 2.1 + 0.1 * f64::from(ground),
+        };
+        let flown = rocket.flown();
+        let truth = flown.drogue_m_s.unwrap();
+        let main = (rocket.main_m - rocket.ground_m) / (flown.landing_s - flown.opened_s.unwrap());
+        for shift in 0..4 {
+            let whole = flown.log(0.1, flown.landing_s + 60.0, (0.0, 0.0), 1.0, |k, _| {
+                0.4 * noise_m(k + 1_000 * shift)
+            });
+            let feet = |h: &f64| (h / 0.3048).round() * 0.3048;
+            let whole = log(whole
+                .time_s
+                .iter()
+                .copied()
+                .zip(whole.altitude_m.iter().map(feet)));
+            for (from, length_s) in (0..4).flat_map(|from| [0.7, 1.5].map(|long| (from, long))) {
+                let from_s = flown.landing_s + 0.1 + 0.2 * f64::from(from);
+                let hole = (from_s, from_s + length_s);
+                let read = readings::read(&without(&whole, &[hole]));
+                let what = format!("{} m up, {hole:?}, noise {shift}", rocket.ground_m);
+                for (leg, truth) in [(&read.drogue_descent, truth), (&read.main_descent, main)] {
+                    let leg = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                    given += usize::from(holds(&what, leg, leg.is_none(), truth));
+                }
+            }
+        }
+    }
+    println!("{given} of 320 legs by a gap after touchdown given");
+    assert!(given > 100, "{given}");
+}
+
 /// Blank cells read as lost rows do, to the last bit, wherever they lie. Counted in the median's
 /// window and in a rate's span, 1 s of them in the coast withheld the top speed for a motor lit there,
 /// and 2.6 s of them before touchdown said the rocket had stopped falling.
@@ -1322,8 +1366,10 @@ fn without(whole: &FlightLog, holes: &[(f64, f64)]) -> FlightLog {
 /// The main's leg of a log with nothing lost, held to its truth: what a gap then withholds was there.
 fn whole_main_holds(whole: &FlightLog, main_m_s: f64) {
     let read = readings::read(whole).main_descent;
-    let holds = |leg: &readings::Descent| (leg.rate_m_s - main_m_s).abs() <= leg.bound_m_s;
-    assert!(read.value().is_some_and(holds), "{read:?}");
+    let holds = read
+        .value()
+        .map(|leg| (leg.rate_m_s - main_m_s).abs() <= leg.bound_m_s);
+    assert_eq!(holds, Some(true), "{read:?}");
 }
 
 /// Noise of up to `most_m` either way, the same for the same sample.

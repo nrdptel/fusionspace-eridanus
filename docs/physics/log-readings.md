@@ -1760,7 +1760,8 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   a running median, which can place the opening up to about 1.5 s after the gap's end. In a log
   that samples too slowly to hold a rate that soon, it can come later. So a gap that ends
   within that time before the opening counts too, and so do two gaps with less than that between them. The last two, where a gap holds the apogee, start the leg at either end of
-  the gap. Where the rocket came down in a gap, the legs end at the last height before it. Beside a gap the drogue is looked for
+  the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
+  last height before it. Beside a gap the drogue is looked for
   before the gap too. Where the gaps leave no rate to tell it by, both rates are withheld as `track_gap`: the descent isn't
   said to show one canopy.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height

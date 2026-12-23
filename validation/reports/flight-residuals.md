@@ -171,7 +171,7 @@ Readings, the simulation read as the log is:
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
 | apogee (m) | 2785.00 | 2641.34 to 2927.07 | measured | 2945.42 | -160.42 |
-| time to apogee (s) | 23.50 | none stated | measured | 23.30 | +0.20 |
+| time to apogee (s) | withheld |  |  | 23.30 |  |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | withheld |  |  | withheld |  |
