@@ -2508,8 +2508,8 @@ pub struct Compare {
     /// How well the two clocks are lined up, s.
     pub clock_bound_s: f64,
     /// The sample interval the simulation was read at, s: the log's median from its liftoff to its
-    /// apogee, or its highest sample where no apogee is read, held between 0.01 s and the
-    /// reader's coarsest.
+    /// apogee, or its highest sample where no apogee is read, or over its whole track where that
+    /// holds no step; held between 0.01 s and the reader's coarsest.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
     pub reaches_landing: bool,

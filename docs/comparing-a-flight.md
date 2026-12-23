@@ -273,8 +273,9 @@ evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspac
 A logged height and a simulated one aren't the same quantity, so the simulation is read the way the log is.
 HPR Sim writes the simulated flight as a noise-free log and hands it to the same reader. It samples it as
 often as the real log did between liftoff and apogee, every 0.01 to 2 s. The descent is left out of that
-count, as some loggers record less often after apogee. A logger that slows well before apogee still has the
-simulation read at the slow rate. Its climb can then look closer to the log than it is, and no warning says so.
+count, as some loggers record less often after apogee. Where most of the climb's own samples come at a slow rate,
+the simulation is read at that rate too. Its climb can then look closer to the log than it is, and no warning
+names that cause.
 
 Reading both the same way has three effects.
 
@@ -317,7 +318,8 @@ A warning withdraws nothing. It says what to trust less.
   samples at liftoff can time it early, which does the same for an under-predicted climb. That part
   prints when the pad's noise or steps, or a gap nearby, make the log's liftoff less certain than
   the simulation's. It also prints when the next height after the log's liftoff comes more than two
-  and a half sample intervals later. One lost sample makes it two, and prints nothing.
+  and a half of the climb's usual sample intervals later. One lost sample makes it two, and doesn't
+  set that off.
 - **The smoother's**, on the speeds. No real flight has checked its intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). Its
   speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
   spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights

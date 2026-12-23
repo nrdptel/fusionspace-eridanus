@@ -43,5 +43,6 @@ The committed residual reports were generated again. Of the public flights, NDRT
 speed moved from 180.06 to 180.24 m/s (590.8 to 591.3 ft/s), and no height residual moved by a millimeter. The other
 printed changes are in the last digit.
 
-**Left.** A logger that slows well before apogee still has a slow median over its climb. The simulated liftoff
-then comes up to one slow step early, as before, and nothing warns. [The guide][guide] says so.
+**Left.** Where most of the climb's own samples come at a slow rate, the median is that rate. The simulated
+liftoff can then come up to one slow step early, as before, and no warning names that cause.
+[The guide][guide] says so.

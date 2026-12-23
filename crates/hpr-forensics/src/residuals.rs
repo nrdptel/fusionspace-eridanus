@@ -516,7 +516,7 @@ fn measured_s(log: &FlightLog) -> Vec<f64> {
 }
 
 /// `log`'s median sample interval from its liftoff to its apogee, s, or to its highest sample where
-/// no apogee is read. A logger that slows after apogee writes most of its samples there, and a
+/// no apogee is read. A logger that slows after apogee can write most of its samples there, and a
 /// climb read at that rate has its liftoff read up to a slow sample early. The whole track's where
 /// the climb holds no step.
 fn climb_interval_s(log: &FlightLog, read: &Readings, liftoff_s: f64) -> Option<f64> {
@@ -653,8 +653,8 @@ pub struct Row {
 /// How much more of a liftoff's bound the log's pad may make than the simulation's, s, and the two
 /// still count as read alike ([`Comparison::log_liftoff_reads_looser`]): the shortest sample
 /// interval the reader takes, about 1 cm of a step. The reader's step is the smallest gap between
-/// two heights, which a noise-free track has too, and it differs a little from one sampling to
-/// another. A logger's 1 ft step makes 47 ms.
+/// two heights, which a noise-free track has too, by where its samples fall. A logger's 1 ft step
+/// makes 47 ms.
 const LIFTOFFS_ALIKE_S: f64 = readings::MIN_INTERVAL_S;
 
 /// How many of the simulation's sample intervals the log's samples around its liftoff may stand
@@ -744,15 +744,14 @@ pub struct Comparison {
     pub clock: Offset,
     /// Whether the log's liftoff is read more loosely than the simulation's, by either part of its
     /// bound ([`hpr_flightdata::readings::Liftoff::bound_s`]), or a bound isn't a number
-    /// ([`ComparisonIssue::Liftoffs`]). The part its pad makes is the larger by more than
-    /// [`readings::MIN_INTERVAL_S`]: the simulated track has no noise and no steps, so a log's read
-    /// its liftoff later. Or its samples stand more than two and a half times as far apart there,
-    /// which can read it earlier. `false` in a record saved before it was kept.
+    /// ([`ComparisonIssue::Liftoffs`]). The part its pad and any gap near it make is the larger by more than
+    /// [`readings::MIN_INTERVAL_S`]: the simulated track has no noise and no gaps. Or its next height
+    /// after liftoff comes more than two and a half of the simulation's intervals later. `false` in a record saved before it was kept.
     #[serde(default)]
     pub log_liftoff_reads_looser: bool,
     /// The sample interval the simulation was read at, s: the log's median from its liftoff to its
-    /// apogee, or its highest sample where no apogee is read, held between 0.01 s and the coarsest
-    /// the reader takes.
+    /// apogee, or its highest sample where no apogee is read, or over its whole track where that holds no
+    /// step; held between 0.01 s and the coarsest the reader takes.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
     pub reaches_landing: bool,
