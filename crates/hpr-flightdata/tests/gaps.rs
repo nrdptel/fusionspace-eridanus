@@ -1322,8 +1322,8 @@ fn without(whole: &FlightLog, holes: &[(f64, f64)]) -> FlightLog {
 /// The main's leg of a log with nothing lost, held to its truth: what a gap then withholds was there.
 fn whole_main_holds(whole: &FlightLog, main_m_s: f64) {
     let read = readings::read(whole).main_descent;
-    let leg = read.value().unwrap_or_else(|| panic!("{read:?}"));
-    assert!((leg.rate_m_s - main_m_s).abs() <= leg.bound_m_s, "{leg:?}");
+    let holds = |leg: &readings::Descent| (leg.rate_m_s - main_m_s).abs() <= leg.bound_m_s;
+    assert!(read.value().is_some_and(holds), "{read:?}");
 }
 
 /// Noise of up to `most_m` either way, the same for the same sample.

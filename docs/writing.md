@@ -1470,7 +1470,7 @@ word only cut to a different root (its stem), with the same count, would pass.
 The rebuild also shortens each word's weight. The library files a word under a section with a
 weight, the square root of how often the section uses it, and writes every digit of it, as in
 `1.4142135623730951`. The rebuild keeps six digits. That took 790,719 bytes (8%) off the file, and a
-section changes places in the results only with one whose score is within 1.3 parts in a million
+section changes places in the results only with one whose score is within 2 parts in a million
 of its own. So `xtask/src/site/search.rs` stays when an mdBook release ships elasticlunr-rs 3.1.0,
 and only its fix for the copied words can go.
 
