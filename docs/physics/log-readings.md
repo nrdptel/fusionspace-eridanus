@@ -1842,19 +1842,20 @@ withheld, and so are the landing and the flight time. The main's leg holds no ga
 
 **What it leaves out.** A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
-slow, past its bound. In a log at one sample a second, a jump of 5 s or more, 2 to 4 s from the top, can go unseen.
-The flight time and the time from liftoff to apogee can then be several seconds off, and the mean descent several meters per second, past their bounds. A second
+slow, past its bound. In a log at about two samples a second or fewer, a jump alone can go unseen, mostly within about 10 s of the top.
+The flight time and the time from liftoff to apogee can then be off by about as much as the jump, and the mean descent by several meters per second, past their bounds. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
-fall. The top speed is then the first motor's, and the apogee may read low. Where the heights start under a quarter
-of a second before a gap that holds liftoff and the first of two burns, the top speed can be the second motor's. A clock
+fall. The top speed is then the first motor's, and the apogee may read low. Where the heights start only a
+moment before a gap that holds liftoff and the first of two burns, the top speed can be the second motor's. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
 or none. The track then climbs or falls faster than it did, and no reading can say so. A gap in the
 accelerometer's own samples makes the top acceleration a floor, and withholds its burnout, only where it meets
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
 whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that drops its sample rate in the descent, with no gap,
 can read as one canopy, with the main's rate too fast. An accelerometer that samples a few times a second can miss a spike with no gap at all.
-A log of pressures alone, at 3 samples a second or fewer, that starts within about 4 s of the top can take its first heights for the pad.
-Its apogee then reads as a few tens of meters or less.
+A log of pressures alone that starts in the air, seconds before the top, can take its first heights for the pad.
+Every reading is then of the flight above that height. The apogee is about the climb since the log began, or less,
+and the landing is when the rocket falls back to where the log began.
 
 ### When a reading is withheld
 

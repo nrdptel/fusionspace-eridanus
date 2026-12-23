@@ -86,20 +86,22 @@ Those of 0.2.1, below, and these on reading a log:
   or none. The track then climbs or falls faster than it did, and no reading can say so.
 - A second motor that lights in a gap, or just before it, isn't told where the gap also hides the top and
   part of the fall. The top speed is then the first motor's, and the apogee may read low.
-- Where the heights start under a quarter of a second before a gap that holds liftoff and the first of two
-  burns, the top speed can be the second motor's.
+- Where the heights start only a moment before a gap that holds liftoff and the first of two burns, the top
+  speed can be the second motor's.
 - A second motor's whole burn can be lost in a gap in the accelerometer's coast. The top acceleration and
   burnout are then the first motor's, and nothing says so.
 - A clock that jumps while samples are lost too can hide in the speeds either side of the gap. The mean
-  descent can then read slow, past its bound. In a log at one sample a second, a jump of 5 seconds or more, 2
-  to 4 seconds from the top, can go unseen. The flight time and the time from liftoff to apogee can then be
-  several seconds off, and the mean descent several meters per second, past their bounds.
+  descent can then read slow, past its bound. In a log at about two samples a second or fewer, a jump alone
+  can go unseen, mostly within about ten seconds of the top. The flight time and the time from liftoff to
+  apogee can then be off by about as much as the jump, and the mean descent by several meters per second, past
+  their bounds.
 - A logger that drops its sample rate in the descent can read as one canopy, with the main's rate too fast,
   as in 0.2.1.
 - On ground well below the pad, the landing reads seconds early, past its bound.
 - A charge that fires before the earliest time the apogee's bound allows can still be read as burnout.
-- A log of pressures alone, at 3 samples a second or fewer, that starts within about 4 seconds of the top can
-  take its first heights for the pad. Its apogee then reads as a few tens of meters or less.
+- A log of pressures alone that starts in the air, seconds before the top, can take its first heights for the
+  pad. Every reading is then of the flight above that height. The apogee is about the climb since the log
+  began, or less, and the landing is when the rocket falls back to where the log began.
 
 ## 0.2.1 (2026-12-22)
 
