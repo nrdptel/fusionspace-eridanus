@@ -101,7 +101,7 @@
       }
     },
     "simulated_interval_s": {
-      "description": "The sample interval the simulation was read at, s: the log's, up to the reader's coarsest.",
+      "description": "The sample interval the simulation was read at, s: the log's median from its liftoff to its\napogee, or its highest sample where no apogee is read, or over its whole track where that\nholds no step; held between 0.01 s and the reader's coarsest.",
       "type": "number",
       "format": "double"
     },

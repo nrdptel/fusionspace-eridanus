@@ -280,7 +280,7 @@
       ],
       "log_rows": 1819,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.6584491177423268,
+      "clock_bound_s": 1.6582242615056173,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -290,9 +290,9 @@
           "start_s": 0.0,
           "end_s": 16.749999999999996,
           "samples": 335,
-          "mean": -83.74658206190199,
-          "rms": 92.57882580466959,
-          "largest": -134.8945785808114,
+          "mean": -83.74658206192176,
+          "rms": 92.5788258046848,
+          "largest": -134.894578580813,
           "largest_at_s": 16.7
         },
         {
@@ -300,9 +300,9 @@
           "start_s": 16.749999999999996,
           "end_s": 84.3,
           "samples": 1352,
-          "mean": -69.42116384678926,
-          "rms": 83.41345321980018,
-          "largest": -155.8686733366908,
+          "mean": -69.42116384678444,
+          "rms": 83.41345321979598,
+          "largest": -155.86867333668715,
           "largest_at_s": 19.55
         }
       ],
@@ -312,9 +312,9 @@
           "start_s": 0.0,
           "end_s": 16.749999999999996,
           "samples": 335,
-          "mean": -8.119655512105567,
-          "rms": 11.210217146531036,
-          "largest": -42.532915002657234,
+          "mean": -8.119655512105506,
+          "rms": 11.21021714653304,
+          "largest": -42.53291500265297,
           "largest_at_s": 4.25
         },
         {
@@ -322,8 +322,8 @@
           "start_s": 16.749999999999996,
           "end_s": 84.3,
           "samples": 1352,
-          "mean": 1.3163998527831813,
-          "rms": 5.062043613396027,
+          "mean": 1.3163998527831984,
+          "rms": 5.062043613396049,
           "largest": -16.308203902241083,
           "largest_at_s": 67.19999999999999
         }
@@ -346,14 +346,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 1457.4622779141043,
-            "bound": 108.5006675674262,
+            "value": 1457.4622779141048,
+            "bound": 108.497850471002,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -137.78456167410422
+          "logged_minus_simulated": -137.78456167410468
         },
         {
           "what": "apogee_time",
@@ -368,14 +368,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 17.474999999999625,
-            "bound": 1.571263828616542,
+            "value": 17.475000000000016,
+            "bound": 1.5708553672607186,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.7249999999996284
+          "logged_minus_simulated": -0.7250000000000192
         },
         {
           "what": "top_speed",
@@ -393,14 +393,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 180.06267902548308,
-            "bound": 36.83544433437332,
+            "value": 180.23635519739142,
+            "bound": 36.55753723342323,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -11.584201934573997
+          "logged_minus_simulated": -11.757878106482337
         },
         {
           "what": "top_acceleration",
@@ -418,14 +418,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 77.41300143212061,
-            "bound": 22.67175712657832,
+            "value": 77.41300143218173,
+            "bound": 22.671757126590524,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 28.498818567879397
+          "logged_minus_simulated": 28.498818567818276
         },
         {
           "what": "burnout",
@@ -440,8 +440,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 3.199999999999932,
-            "bound": 0.8888847697988251,
+            "value": 3.200000000000003,
+            "bound": 0.888659913562121,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -465,14 +465,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 94.34999999999799,
-            "bound": 3.5730517434615123,
+            "value": 94.35000000000008,
+            "bound": 3.5718086605237755,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -10.049999999997993
+          "logged_minus_simulated": -10.050000000000082
         },
         {
           "what": "drogue_rate",
@@ -490,14 +490,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 27.53979957825668,
-            "bound": 2.1352400234993967,
+            "value": 27.539799578256275,
+            "bound": 2.135181242144659,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -5.126344923265435
+          "logged_minus_simulated": -5.12634492326503
         },
         {
           "what": "main_opening",
@@ -512,14 +512,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 137.61738312618135,
+            "value": 137.61738312617175,
             "bound": null,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -97.74792768618136
+          "logged_minus_simulated": -97.74792768617175
         },
         {
           "what": "main_rate",
@@ -537,14 +537,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 4.686289330036883,
-            "bound": 0.5587843096614068,
+            "value": 4.6862893300368205,
+            "bound": 0.5586870006311991,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -1.0680015298454966
+          "logged_minus_simulated": -1.0680015298454344
         }
       ]
     },
@@ -572,7 +572,7 @@
       ],
       "log_rows": 5712,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.363481703791933,
+      "clock_bound_s": 1.363483095617967,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 273,
@@ -582,9 +582,9 @@
           "start_s": 0.0,
           "end_s": 4.669999999999997,
           "samples": 467,
-          "mean": -126.80573532227736,
-          "rms": 165.1407140730133,
-          "largest": -309.2465502474131,
+          "mean": -126.80573532199465,
+          "rms": 165.14071407270768,
+          "largest": -309.2465502469332,
           "largest_at_s": 4.539999999999999
         },
         {
@@ -592,9 +592,9 @@
           "start_s": 4.669999999999997,
           "end_s": 28.69,
           "samples": 2402,
-          "mean": 108.6051854044304,
-          "rms": 214.21886513336042,
-          "largest": 366.12533223647415,
+          "mean": 108.60518540461105,
+          "rms": 214.2188651333373,
+          "largest": 366.1253322364564,
           "largest_at_s": 28.64
         },
         {
@@ -602,9 +602,9 @@
           "start_s": 28.69,
           "end_s": 223.01000000000002,
           "samples": 2319,
-          "mean": 301.46631761737797,
-          "rms": 322.1825114766225,
-          "largest": 418.5572939267058,
+          "mean": 301.466317617346,
+          "rms": 322.18251147658765,
+          "largest": 418.557293926659,
           "largest_at_s": 37.870000000000005
         }
       ],
@@ -614,9 +614,9 @@
           "start_s": 0.0,
           "end_s": 4.669999999999997,
           "samples": 467,
-          "mean": -78.87338192070543,
-          "rms": 87.80440696582778,
-          "largest": -118.96146552645567,
+          "mean": -78.87338192060905,
+          "rms": 87.80440696574762,
+          "largest": -118.9614655263754,
           "largest_at_s": 4.14
         },
         {
@@ -624,9 +624,9 @@
           "start_s": 4.669999999999997,
           "end_s": 28.69,
           "samples": 2402,
-          "mean": 30.541924826722273,
-          "rms": 42.8287673357304,
-          "largest": 100.51781537616904,
+          "mean": 30.541924826701717,
+          "rms": 42.82876733571552,
+          "largest": 100.51781537614067,
           "largest_at_s": 8.35
         },
         {
@@ -634,9 +634,9 @@
           "start_s": 28.69,
           "end_s": 223.01000000000002,
           "samples": 2319,
-          "mean": -0.79071322734882,
-          "rms": 6.269929631214529,
-          "largest": -21.502845383150603,
+          "mean": -0.7907132273491747,
+          "rms": 6.269929631213426,
+          "largest": -21.5028453831506,
           "largest_at_s": 157.51000000000002
         }
       ],
@@ -658,14 +658,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 3536.602356814621,
-            "bound": 260.29500405892065,
+            "value": 3536.6023568146175,
+            "bound": 260.29502149327027,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 355.48764318537906
+          "logged_minus_simulated": 355.4876431853827
         },
         {
           "what": "apogee_time",
@@ -680,14 +680,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 27.20500000000425,
-            "bound": 1.4508553672607252,
+            "value": 27.205000000000002,
+            "bound": 1.4508578955083729,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 1.4849999999957504
+          "logged_minus_simulated": 1.4849999999999994
         },
         {
           "what": "top_speed",
@@ -697,7 +697,7 @@
           },
           "simulated": {
             "status": "withheld",
-            "detail": "the climb's speed reaches 298.6 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "the climb's speed reaches 298.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
           },
           "logged_minus_simulated": null
         },
@@ -717,14 +717,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 92.98710483009621,
-            "bound": 10.025497359404664,
+            "value": 92.98710483009944,
+            "bound": 10.02549735942119,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 6.409545169903794
+          "logged_minus_simulated": 6.409545169900568
         },
         {
           "what": "burnout",
@@ -739,14 +739,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 4.630000000000724,
-            "bound": 0.7286599135621318,
+            "value": 4.630000000000001,
+            "bound": 0.7286613053881534,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 0.039999999999273506
+          "logged_minus_simulated": 0.03999999999999648
         },
         {
           "what": "flight_time",
@@ -764,14 +764,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 202.30000000003162,
-            "bound": 2.565624179295591,
+            "value": 202.29999999999998,
+            "bound": 2.5648601036456267,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 20.709999999968403
+          "logged_minus_simulated": 20.710000000000036
         },
         {
           "what": "drogue_rate",
@@ -789,14 +789,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 26.70110643603441,
-            "bound": 2.0319605725807337,
+            "value": 26.70110643603642,
+            "bound": 2.031960721892326,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.19653744425859543
+          "logged_minus_simulated": -0.1965374442606027
         },
         {
           "what": "main_opening",
@@ -811,14 +811,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 418.8476638105752,
+            "value": 418.84766381082454,
             "bound": null,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -7.337663810575236
+          "logged_minus_simulated": -7.3376638108245515
         },
         {
           "what": "main_rate",
@@ -836,14 +836,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 7.147492380440568,
-            "bound": 0.6318162438484881,
+            "value": 7.147492380441901,
+            "bound": 0.6318165427402511,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.6427304756786629
+          "logged_minus_simulated": -0.6427304756799961
         }
       ]
     },
