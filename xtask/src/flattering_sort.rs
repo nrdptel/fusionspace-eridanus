@@ -137,7 +137,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
     (
         1262,
         "crates/hpr-forensics/src/residuals.rs",
-        "\"issue #1262: the log's liftoff is read more loosely than",
+        "\"issue #1262: the log's liftoff is read less closely than",
     ),
     (
         1262,

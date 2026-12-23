@@ -99,7 +99,7 @@ warning: readings, issue #1062: the 90% intervals of liftoff, landing and the fl
 warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
-warning: comparison, issue #1262: the log's liftoff is read more loosely than the simulation's, which is a noise-free track's. By its pad's noise or steps the log's clock can read late, and a climb the simulation over-predicts then shows smaller height residuals than it has. By a gap in its samples at liftoff the clock can read early, and an under-predicted climb shows them smaller
+warning: comparison, issue #1262: the log's liftoff is read less closely than the simulation's, whose track has no noise and no gaps. Noise or height steps on the pad can time the log's liftoff late, and a climb the simulation over-predicts then shows smaller height residuals than it has. A gap in the log's samples at liftoff can time it early, and a climb the simulation under-predicts then shows smaller ones too
 warning: comparison, issue #1262: a barometric reading's interval is mostly the day's air; a simulation flown in the standard atmosphere leaves the day's air in the residuals, and one flown in the day's air has already taken it, so a simulated reading inside the log's interval agrees less closely than it looks
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
 warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals isn't measured
@@ -272,8 +272,11 @@ evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspac
 
 A logged height and a simulated one aren't the same quantity, so the simulation is read the way the log is.
 HPR Sim writes the simulated flight as a noise-free log and hands it to the same reader. It samples it as
-often as the real log did between liftoff and apogee, held between 0.01 and 2 s. The descent's rate would
-be too coarse, as many loggers slow down after apogee. Three things follow.
+often as the real log did between liftoff and apogee, every 0.01 to 2 s. The descent is left out of that
+count, as some loggers record less often after apogee. A logger that slows well before apogee still has the
+simulation read at the slow rate. Its climb can then look closer to the log than it is, and no warning says so.
+
+Reading both the same way has three effects.
 
 - **The height.** A barometric logger reads the [standard atmosphere](glossary.md)'s altitude of the pressure
   around it, so on a warm day it reads low. The simulated height is turned into what that barometer would read
@@ -308,12 +311,13 @@ A warning withdraws nothing. It says what to trust less.
   barometer's carries an interval that is mostly the day's air. A simulation flown in the standard
   atmosphere leaves the day's air in the residuals. One flown in the day's air has already taken
   it. Either way, a simulated reading inside the log's interval agrees less closely than it looks.
-  The second part is about the clocks. The simulation's liftoff is read on a track with no noise,
-  steps or gaps. A log's pad noise or steps can make its clock read late. A climb the simulation
-  over-predicts then shows smaller height residuals than it has. A gap in its samples at liftoff
-  can make it read early, which does the same for an under-predicted climb. That part prints when
-  the log's pad widens its liftoff's bound more than the simulation's does. It also prints when
-  the log's samples there stand more than two and a half times as far apart.
+  The second part is about the clocks. The simulation's liftoff is read on a track with no noise
+  and no gaps. Noise or height steps on the log's pad can time its liftoff late. A climb the
+  simulation over-predicts then shows smaller height residuals than it has. A gap in the log's
+  samples at liftoff can time it early, which does the same for an under-predicted climb. That part
+  prints when the pad's noise or steps, or a gap nearby, make the log's liftoff less certain than
+  the simulation's. It also prints when the next height after the log's liftoff comes more than two
+  and a half sample intervals later. One lost sample makes it two, and prints nothing.
 - **The smoother's**, on the speeds. No real flight has checked its intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). Its
   speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
   spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights
@@ -324,8 +328,8 @@ A warning withdraws nothing. It says what to trust less.
   sample rates ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), a supersonic Blue Raven's coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) and a GNSS
   receiver's lag ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)), each where the log shows it
   ([the smoother's warnings](physics/smoother.md#its-warnings)). One more is for a log that may be a Blue
-  Raven's. A charge's pressure can outlast the half second the smoother sets aside for it, so the speeds
-  near it may hold the charge ([#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950)).
+  Raven's. A charge's pressure pulse can outlast the half second in which the smoother gives the barometer less weight,
+  so the speeds near it may be off ([#1950](https://github.com/nrdptel/fusionspace-eridanus/issues/1950)).
 - **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
   the flight path is known to read wrong on a flight like this one.
 

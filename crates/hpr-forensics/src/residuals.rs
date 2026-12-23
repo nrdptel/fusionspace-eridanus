@@ -503,6 +503,18 @@ fn median_interval_s(times: &[f64]) -> Option<f64> {
     steps.get(steps.len() / 2).copied()
 }
 
+/// The times of `log`'s samples that hold a height, s: the reader drops the other rows before it
+/// takes an interval.
+fn measured_s(log: &FlightLog) -> Vec<f64> {
+    let (track_s, track_m) = readings::height_track(log).unwrap_or_default();
+    track_s
+        .into_iter()
+        .zip(track_m)
+        .filter(|(_, height)| height.is_finite())
+        .map(|(t, _)| t)
+        .collect()
+}
+
 /// `log`'s median sample interval from its liftoff to its apogee, s, or to its highest sample where
 /// no apogee is read. A logger that slows after apogee writes most of its samples there, and a
 /// climb read at that rate has its liftoff read up to a slow sample early. The whole track's where
@@ -521,13 +533,7 @@ fn climb_interval_s(log: &FlightLog, read: &Readings, liftoff_s: f64) -> Option<
         .apogee
         .value()
         .map_or_else(highest_s, |apogee| apogee.time_s);
-    // A row with no height is no sample of the track.
-    let measured: Vec<f64> = track_s
-        .iter()
-        .zip(&track_m)
-        .filter(|(_, height)| height.is_finite())
-        .map(|(&t, _)| t)
-        .collect();
+    let measured = measured_s(log);
     let climb: Vec<f64> = measured
         .iter()
         .copied()
@@ -543,20 +549,15 @@ fn climb_interval_s(log: &FlightLog, read: &Readings, liftoff_s: f64) -> Option<
 /// What the bound adds for a gap near liftoff, or for a pad that falls before it, stays in the pad's
 /// part: a noise-free log has neither, so the log's liftoff is the looser by it.
 fn liftoff_parts_s(log: &FlightLog, liftoff: &readings::Liftoff) -> (f64, f64) {
-    let (track_s, track_m) = readings::height_track(log).unwrap_or_default();
-    let at = track_s.partition_point(|&t| t < liftoff.time_s);
-    let gap = |from: usize, to: usize| match (track_s.get(from), track_s.get(to)) {
+    let measured = measured_s(log);
+    let at = measured.partition_point(|&t| t < liftoff.time_s);
+    let gap = |from: usize, to: usize| match (measured.get(from), measured.get(to)) {
         (Some(from), Some(to)) => to - from,
         _ => 0.0,
     };
     let before = at.checked_sub(1).map_or(0.0, |previous| gap(previous, at));
-    let pad_s = liftoff.bound_s - 2.0 * before.max(gap(at, at + 1));
-    let next = track_s
-        .iter()
-        .zip(&track_m)
-        .skip(at + 1)
-        .find(|(_, height)| height.is_finite());
-    (pad_s, next.map_or(0.0, |(t, _)| t - liftoff.time_s))
+    let after = gap(at, at + 1);
+    (liftoff.bound_s - 2.0 * before.max(after), after)
 }
 
 /// A part of the flight, on the log's readings.
@@ -652,8 +653,8 @@ pub struct Row {
 /// How much more of a liftoff's bound the log's pad may make than the simulation's, s, and the two
 /// still count as read alike ([`Comparison::log_liftoff_reads_looser`]): the shortest sample
 /// interval the reader takes, about 1 cm of a step. The reader's step is the smallest gap between
-/// two heights, so a noise-free track sampled at two rates can show one of up to that. A logger's
-/// 1 ft step makes 47 ms.
+/// two heights, which a noise-free track has too, and it differs a little from one sampling to
+/// another. A logger's 1 ft step makes 47 ms.
 const LIFTOFFS_ALIKE_S: f64 = readings::MIN_INTERVAL_S;
 
 /// How many of the simulation's sample intervals the log's samples around its liftoff may stand
@@ -711,11 +712,11 @@ impl ComparisonIssue {
     pub const fn message(self) -> &'static str {
         match self {
             Self::Liftoffs => {
-                "issue #1262: the log's liftoff is read more loosely than the simulation's, which \
-                 is a noise-free track's. By its pad's noise or steps the log's clock can read \
-                 late, and a climb the simulation over-predicts then shows smaller height \
-                 residuals than it has. By a gap in its samples at liftoff the clock can read \
-                 early, and an under-predicted climb shows them smaller"
+                "issue #1262: the log's liftoff is read less closely than the simulation's, whose \
+                 track has no noise and no gaps. Noise or height steps on the pad can time the \
+                 log's liftoff late, and a climb the simulation over-predicts then shows smaller \
+                 height residuals than it has. A gap in the log's samples at liftoff can time it \
+                 early, and a climb the simulation under-predicts then shows smaller ones too"
             }
             Self::DaysAir => {
                 "issue #1262: a barometric reading's interval is mostly the day's air; a \
@@ -750,7 +751,8 @@ pub struct Comparison {
     #[serde(default)]
     pub log_liftoff_reads_looser: bool,
     /// The sample interval the simulation was read at, s: the log's median from its liftoff to its
-    /// apogee, held between 0.01 s and the coarsest the reader takes.
+    /// apogee, or its highest sample where no apogee is read, held between 0.01 s and the coarsest
+    /// the reader takes.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
     pub reaches_landing: bool,
@@ -828,8 +830,8 @@ pub fn compare(
         }
     };
     let simulated_liftoff_s = simulated_liftoff.time_s - PAD_S;
-    // The bounds' two parts are compared apart: a coarse spacing would hide a pad's noise, and the
-    // noise a gap. A bound that isn't a number can't be shown alike, so it counts as looser.
+    // The bounds' two parts are compared apart: one lost sample widens the whole bound, and says
+    // little of the pad. A bound that isn't a number can't be shown alike, so it counts as looser.
     let (pad_s, spacing_s) = liftoff_parts_s(log, liftoff);
     let (simulated_pad_s, simulated_spacing_s) = liftoff_parts_s(&simulated_log, simulated_liftoff);
     let alike = pad_s <= simulated_pad_s + LIFTOFFS_ALIKE_S
@@ -1398,13 +1400,35 @@ mod tests {
                 *height = f64::NAN;
             }
         }
-        let read = readings::read(&blank);
-        let warned = compare(&blank, &read, &simulation, Some(HeightKind::Geometric)).unwrap();
-        assert_eq!(warned.issues(), [ComparisonIssue::Liftoffs]);
+        let read_blank = |blank: &FlightLog| {
+            let read = readings::read(blank);
+            compare(blank, &read, &simulation, Some(HeightKind::Geometric)).unwrap()
+        };
+        assert_eq!(read_blank(&blank).issues(), [ComparisonIssue::Liftoffs]);
+        let read_s = |log: &FlightLog| readings::read(log).liftoff.value().unwrap().time_s;
+        // One blank height beside the liftoff read, before it or after, is one lost sample.
+        let fine = logged(3.0, |t| (flown(t).0 / 0.01).round() * 0.01);
+        let on_time = read_s(&fine);
+        let at = fine.time_s.partition_point(|&t| t < on_time - 1e-9);
+        for row in at - 2..=at + 2 {
+            let mut one = fine.clone();
+            one.altitude_m[row] = f64::NAN;
+            assert_eq!(read_blank(&one).issues(), [], "row {row}, liftoff's {at}");
+        }
+        // Nor do rows with no height between every two that hold one, as a table of sensors read at
+        // several rates has: the same samples, read as closely.
+        let mut mixed = fine.clone();
+        (mixed.time_s, mixed.altitude_m) = fine
+            .time_s
+            .iter()
+            .zip(&fine.altitude_m)
+            .flat_map(|(&t, &height)| [(t, height), (t + 0.01, f64::NAN), (t + 0.02, f64::NAN)])
+            .unzip();
+        let compared = read_blank(&mixed);
+        assert_eq!(compared.issues(), []);
+        assert!((compared.simulated_interval_s - 0.05).abs() < 1e-9);
         // So does one over half a second that opens a sample past the liftoff read: the reader's
         // median reaches across it, and the bound holds it.
-        let read_s = |log: &FlightLog| readings::read(log).liftoff.value().unwrap().time_s;
-        let on_time = read_s(&logged(3.0, |t| (flown(t).0 / 0.01).round() * 0.01));
         let later = |t: f64| !(on_time + 0.06..=on_time + 0.61).contains(&t);
         assert_eq!(against(&later).issues(), [ComparisonIssue::Liftoffs]);
         let lost = |t: f64| (t - 3.25).abs() > 1e-6;
