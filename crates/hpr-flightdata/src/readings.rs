@@ -964,8 +964,9 @@ pub struct Descent {
 /// The main's opening, found back from landing.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Opening {
-    /// Where the main's descent starts, s on the track's clock: the likeliest single change in how
-    /// often the descent's rate is near the main's ([ADR-366]).
+    /// Where the main's descent starts, s on the track's clock: where no gap in the heights may
+    /// hide it, the likeliest single change in how often the descent's rate is near the main's
+    /// ([ADR-366]).
     ///
     /// [ADR-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
     pub time_s: f64,
@@ -1886,7 +1887,7 @@ fn heights(log: &FlightLog, clock: &mut Clock) -> Readings {
         let bound_s = climbs_out_s + 2.0 * local_interval(time, liftoff).max(after_s);
         // A shorter gap in that time before it counts whole: the clock may have jumped by it.
         let bound_s = bound_s + gaps::met_s(&gaps, time[liftoff], -bound_s);
-        // On a pad sampled slowly, a longer interval that starts in that time after it may hold it.
+        // A longer interval that starts in that time after it may hold it.
         let bound_s = holes
             .iter()
             .filter(|hole| (0.0..bound_s).contains(&(hole.from_s - time[liftoff])))

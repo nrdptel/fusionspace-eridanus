@@ -1059,8 +1059,7 @@ fn a_small_jump_goes_in_the_flight_times_interval() {
     assert!(now.low < was.low + 0.5, "{was:?}, {now:?}");
 }
 /// A clock that jumps on just before or after the top, nothing lost. A rocket hangs there: at next to no speed
-/// the least height between two samples takes any time, and a jump of 3 s passed for the climb's: a flight time of
-/// 30.3 s within 1.7 for a true 27.6.
+/// the least height between two samples takes any time, and a jump of 3 s passed for the climb's.
 #[test]
 fn a_clock_that_jumps_by_the_top_gives_no_flight_time_past_its_bound() {
     for descent_m_s in [12.0, 24.0] {
@@ -1567,7 +1566,7 @@ fn gaps_in_a_row_over_a_drogues_leg_arent_one_canopy() {
 /// Samples lost in bursts from before the main opens until landing, as a radio loses them. The stretches between are
 /// too short for a rate until some seconds after it opens, and the running median carries the main's rate back over
 /// them, so the main may have opened in any gap after the start found for it. Rated from that start, its leg took
-/// in the drogue's fall: 9.0 m/s within 1.6 for a true 6.8. It is rated from the first sample known to be under it.
+/// in the drogue's fall. It is rated from the first sample known to be under it.
 #[test]
 fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
     let mut given = 0;
@@ -1620,7 +1619,7 @@ fn gaps_in_a_row_about_the_mains_opening_read_it_no_faster() {
 
 /// A logger that drops from 50 samples a second to 5 a few seconds after the top: as many samples as the rates'
 /// running median takes in at first then span twenty seconds. It carried the drogue's rate and the main's
-/// into one another, and the descent read as one canopy at 19 m/s for a true 6.
+/// into one another, and the descent read as one canopy.
 #[test]
 fn a_log_that_slows_in_the_descent_still_shows_two_canopies() {
     let rocket = Rocket {
@@ -1663,7 +1662,7 @@ fn a_log_that_slows_in_the_descent_still_shows_two_canopies() {
 
 /// A logger that drops to a sample every 1.5 to 3 s as the rocket comes down: its last sample in the air is that
 /// long before the first on the ground, and the rocket may have rested most of the time between. Timed to the one
-/// on the ground, the main read 6.4 m/s within 1.0 for a true 7.8. Its leg ends at the last in the air.
+/// on the ground, the main read slow. Its leg ends at the last in the air.
 #[test]
 fn a_log_that_slows_as_the_rocket_lands_reads_the_main_no_slower() {
     let rocket = Rocket {
@@ -1693,9 +1692,9 @@ fn a_log_that_slows_as_the_rocket_lands_reads_the_main_no_slower() {
     }
 }
 
-/// The main opens in the last of three gaps, six to eight seconds after the top, as the drogue still gathers speed.
-/// Its leg ended at the first and was followed through that one alone, as far as it could have run: 20.9 m/s within
-/// 4.8 for a true 25.9. It could have run through all three.
+/// The main opens in the last of three gaps, about nine seconds after the top.
+/// Its leg ended at the first and was followed through that one alone, as far as it could have run,
+/// which read slow. It could have run through all three.
 #[test]
 fn a_drogue_is_followed_through_every_gap_the_main_may_open_in() {
     for (drogue_m_s, (last_s, between_s, middle_s, before_s, first_s)) in [
@@ -1734,8 +1733,8 @@ fn a_drogue_is_followed_through_every_gap_the_main_may_open_in() {
 }
 
 /// A drogue 1.8 times as fast as the main, near the mark that tells the two apart, on a noisy log. One rate before the
-/// gap passed for the main's by noise alone, so the gap was taken to hide no opening, and it was timed before it:
-/// at 49.3 s within 1.2 for a true 52.1. The main's rates must be slow by their median too.
+/// gap passed for the main's by noise alone, so the gap was taken to hide no opening, and it was timed before it.
+/// The main's rates must be slow by their median too.
 #[test]
 fn a_noisy_drogues_one_slow_rate_isnt_the_main() {
     let (mut given, mut flights) = (0, 0);
@@ -1775,7 +1774,7 @@ fn a_noisy_drogues_one_slow_rate_isnt_the_main() {
 }
 
 /// A pad sampled every 3 s by a noisy barometer, its last slow sample and the first fast ones lost: 6 s with none, no
-/// gap on that pad. Liftoff read a sample before by noise, at 1.6 s within 8.1 for a true 10.
+/// gap on that pad. Liftoff read a sample before by noise, and its bound stopped short.
 #[test]
 fn a_liftoff_read_early_on_a_slow_pad_reaches_across_a_lost_sample() {
     let rocket = Rocket {
@@ -1919,7 +1918,7 @@ fn a_second_motor_burning_into_a_gap_withholds_the_top_speed() {
     println!("{given} of 100 given");
 }
 /// The same with the heights over the top lost, or a spike by it as a charge's: the apogee is withheld, and burnout's
-/// time after liftoff, off the top speed or the accelerometer, still holds no jump. It read 21.8 s for a true 2.
+/// time after liftoff, off the top speed or the accelerometer, still holds no jump.
 #[test]
 fn a_clock_that_jumps_below_a_withheld_top_gives_no_time_after_liftoff_past_its_bounds() {
     let (mut given, mut refused) = (0, 0);

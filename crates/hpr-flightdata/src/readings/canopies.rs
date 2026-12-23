@@ -61,8 +61,8 @@
 //! **Gaps and changes of rate** ([ADR-457][adr-457]). The rates' running median reaches across a
 //! gap by samples, so the start found for the main may come before gaps that each may hold its
 //! opening. The main is then rated from the first sample known to be under it, whose rate is slow
-//! and so is the median of the rates on its own side of the gaps, and the drogue is followed through
-//! them all, as far as it could have run. Where the log samples more slowly than most of its descent,
+//! and so is the median of the rates on its own side of the gaps, once a fall from the top has had
+//! twice the time to pass the mark. The drogue is followed through them all, as far as it could have run. Where the log samples more slowly than most of its descent,
 //! the median takes in no more than [`MEDIAN_REACH`] times half its window of sampled time. Where the last
 //! sample in the air comes a long interval before the landing's, the legs end at it: the rocket may
 //! have rested in between.
