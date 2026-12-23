@@ -56,8 +56,9 @@ This page describes the `main` branch, which may hold changes made since release
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 If you have an older release, install 0.2.2: the `FlightLog` of 0.2.0 and 0.2.1 can read a log that
 misses part of the flight wrong, with no warning
-([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)), and a descent too slow after a
-landing above the pad. 0.2.0's flights have no
+([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, it
+can read a descent too slow after a landing above the pad or from a logger that slows as it lands,
+and burnout seconds late from a charge's jolt near the top. 0.2.0's flights have no
 `tip_off_speed_m_s`, the speed that some competitions' minimums count
 ([rail exit speed](stability-for-certification.md#rail-exit-speed)). In 0.1.0,
 `flight.issue_warnings` also lacks issues

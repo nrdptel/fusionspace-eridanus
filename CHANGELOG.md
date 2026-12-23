@@ -83,7 +83,7 @@ higher ground, and 2 had burnout read at a jolt near the top.
 Those of 0.2.1, below, and these on reading a log:
 
 - A clock that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
-  or none. No reading can say so.
+  or none. The track then climbs or falls faster than it did, and no reading can say so.
 - A second motor that lights in a gap, or just before it, isn't told where the gap also hides the top and
   part of the fall. The top speed is then the first motor's, and the apogee may read low.
 - Where the heights start under a quarter of a second before a gap that holds liftoff and the first of two
@@ -98,8 +98,8 @@ Those of 0.2.1, below, and these on reading a log:
   as in 0.2.1.
 - On ground well below the pad, the landing reads seconds early, past its bound.
 - A charge that fires before the earliest time the apogee's bound allows can still be read as burnout.
-- A log of pressures alone, at under 3 samples a second, that starts 1 to 2 seconds before the top can take
-  its first heights for the pad. Its apogee then reads as a few meters.
+- A log of pressures alone, at 3 samples a second or fewer, that starts within about 4 seconds of the top can
+  take its first heights for the pad. Its apogee then reads as a few tens of meters or less.
 
 ## 0.2.1 (2026-12-22)
 

@@ -37,8 +37,9 @@ says what each release holds.
 
 If you have an older release, install 0.2.2 ([Install a release](#install-a-release)). Releases
 before it can read a log that misses part of the flight wrong, with no warning
-([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)), and a descent too slow after a
-landing above the pad. Release 0.2.0
+([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, it
+can read a descent too slow after a landing above the pad or from a logger that slows as it lands,
+and burnout seconds late from a charge's jolt near the top. Release 0.2.0
 prints only the speed as the last rail guide leaves. With two or more guides, that reads above the
 speed some competitions' minimums count
 ([rail exit speed](stability-for-certification.md#rail-exit-speed)). Release 0.1.0 does the same, and
