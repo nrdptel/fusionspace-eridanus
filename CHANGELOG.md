@@ -98,7 +98,7 @@ Those of 0.2.1, below, and these on reading a log:
   as in 0.2.1.
 - On ground well below the pad, the landing reads seconds early, past its bound.
 - A charge that fires before the earliest time the apogee's bound allows can still be read as burnout.
-- A log of pressures alone, at 2 or 2.5 samples a second, that starts 1 to 2 seconds before the top can take
+- A log of pressures alone, at under 3 samples a second, that starts 1 to 2 seconds before the top can take
   its first heights for the pad. Its apogee then reads as a few meters.
 
 ## 0.2.1 (2026-12-22)

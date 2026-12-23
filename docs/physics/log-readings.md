@@ -1853,7 +1853,7 @@ accelerometer's own samples makes the top acceleration a floor, and withholds it
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
 whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that drops its sample rate in the descent, with no gap,
 can read as one canopy, with the main's rate too fast. An accelerometer that samples a few times a second can miss a spike with no gap at all.
-A log of pressures alone, at 2 or 2.5 samples a second, that starts 1 to 2 s before the top can take its first heights for the pad.
+A log of pressures alone, at under 3 samples a second, that starts 1 to 2 s before the top can take its first heights for the pad.
 Its apogee then reads as a few meters.
 
 ### When a reading is withheld
