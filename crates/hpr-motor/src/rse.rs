@@ -215,7 +215,7 @@ impl Lines {
 
 /// Writes a `.rse` file in RockSim's layout and attribute order, after an XML comment naming the
 /// program that wrote it, its version and its designation
-/// (`<!-- FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001 -->`, [`hpr_core::tool::stamp`]). RockSim's files
+/// (`<!-- FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001 -->`, [`hpr_core::tool::stamp`]). RockSim's files
 /// start at `<engine-database>` with no XML declaration, so the comment is the first line. The
 /// reader, as any XML reader, skips comments, so the file reads back the same.
 ///

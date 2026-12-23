@@ -24,7 +24,7 @@ included.
 
 [![vs RocketPy, same inputs: the gated metrics that pass](docs/images/census-badge.svg)](docs/accuracy.md#the-census) [![real flights: the mean apogee error against its target](docs/images/real-flights-badge.svg)](docs/accuracy.md#real-flights)
 
-**Status:** version 0.2.1 is the latest release, and HPR Sim isn't ready to rely on yet. The plan
+**Status:** version 0.2.2 is the latest release, and HPR Sim isn't ready to rely on yet. The plan
 estimates when each next release may come, with room for work running long
 ([each release's estimate](https://hpr.fusionspace.co/plan.html#when-each-release-may-come)).
 The documentation is at
@@ -32,7 +32,7 @@ The documentation is at
 
 ## What works today
 
-This is what `main` does, which holds release 0.2.1 and any work since, and
+This is what `main` does, which holds release 0.2.2 and any work since, and
 [the changelog](CHANGELOG.md) says what each release holds. Every model cites its source and has tests.
 [Start here](docs/start-here.md#what-works-today) lists each part with its page.
 
@@ -98,7 +98,7 @@ European Commission nor ECMWF is responsible for any use made of it.
 
 ## Install and first flight
 
-Release 0.2.1 has files for six systems: Linux on x86-64, Linux on 64-bit ARM, Macs with Apple
+Release 0.2.2 has files for six systems: Linux on x86-64, Linux on 64-bit ARM, Macs with Apple
 silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Each way gives you the `hpr` command, the Python package
 or the library:
 
@@ -108,24 +108,30 @@ or the library:
   `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
   `scoop install fusionspace/fusionspace-hpr`.
 - **The command line by hand,** on any of the six: download your system's archive, such as
-  `fusionspace-hpr-0.2.1-x86_64-unknown-linux-gnu.tar.gz`, from
+  `fusionspace-hpr-0.2.2-x86_64-unknown-linux-gnu.tar.gz`, from
   [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or, with Rust,
-  run `cargo binstall fusionspace-hpr-cli@0.2.1` or
-  `cargo install fusionspace-hpr-cli --version 0.2.1 --locked`.
-- **Python,** on any of the six: `pip install fusionspace-hpr==0.2.1`, then
+  run `cargo binstall fusionspace-hpr-cli@0.2.2` or
+  `cargo install fusionspace-hpr-cli --version 0.2.2 --locked`.
+- **Python,** on any of the six: `pip install fusionspace-hpr==0.2.2`, then
   `from fusionspace import hpr`.
-- **A Rust program,** on any of the six: `cargo add fusionspace-hpr@0.2.1`, then `use hpr::…`.
+- **A Rust program,** on any of the six: `cargo add fusionspace-hpr@0.2.2`, then `use hpr::…`.
 
 [Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
 system's files, and [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says
 what each release does, how far to trust it, and its known gaps.
 
 This README and the site describe the `main` branch, which may hold work done since release
-0.2.1; the build below has it all
+0.2.2; the build below has it all
 ([which version these pages describe](https://hpr.fusionspace.co/getting-started.html#which-version-these-pages-describe)).
-If you have an older release, install 0.2.1. Before it, `hpr sim` prints only the speed as the last
-rail guide leaves. With two or more guides, that reads above the speed some competitions' minimums
-count ([rail exit speed](https://hpr.fusionspace.co/stability-for-certification.html#rail-exit-speed)).
+If you have an older release, install 0.2.2. Before it, `hpr analyze` could read the apogee, the top
+speed, burnout or a descent rate wrong, with no warning, from a log that misses part of the flight, as
+when a radio loses packets
+([a gap in the heights](https://hpr.fusionspace.co/physics/log-readings.html#a-gap-in-the-heights)).
+With no gap, 0.2.0 and 0.2.1 could read a descent too slow after a landing above the pad or from a logger
+that slows as it lands, and burnout seconds late from a charge's jolt near the top.
+Before 0.2.1, `hpr sim` prints only the speed as the last rail guide leaves. With two or more guides,
+that reads above the speed some competitions' minimums count
+([rail exit speed](https://hpr.fusionspace.co/stability-for-certification.html#rail-exit-speed)).
 Release 0.1.0 also doesn't warn that the flight margin may read high from Mach 0.6 and past Mach 0.8
 ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
@@ -386,7 +392,7 @@ brought the site, the command line, the plot and the exports in line with it.
 
 ## License
 
-`FS-ACHERNAR · SW · TOOL 001` · version 0.2.1 · part of [FusionSpace](https://fusionspace.co).
+`FS-ACHERNAR · SW · TOOL 001` · version 0.2.2 · part of [FusionSpace](https://fusionspace.co).
 Licensed under either of
 
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))

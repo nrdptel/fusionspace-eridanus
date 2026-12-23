@@ -1,6 +1,6 @@
 # Validation report
 
-hpr-validate 0.2.1, 20 case(s), 285 metric(s): 172 scored, all within tolerance.
+hpr-validate 0.2.2, 20 case(s), 285 metric(s): 172 scored, all within tolerance.
 
 The largest scored difference is descent-ndrt-2020-nose-to-tail's drift_north_m at +2.865%, against a 3.000% gate.
 

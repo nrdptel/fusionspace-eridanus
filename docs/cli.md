@@ -1427,7 +1427,7 @@ value:
 | TITLE | The design's name, cut at 80 characters |
 | TYPE | `Simulated flight` |
 | DESIGNATION | The program's designation, `FS-ACHERNAR · SW · TOOL 001` |
-| PROGRAM | The program and its version, `FusionSpace HPR 0.2.1` |
+| PROGRAM | The program and its version, `FusionSpace HPR 0.2.2` |
 | UNITS | The figure's units, SI with the US scales in brackets |
 | DATA | The figure's CSV file ([below](#the-figures-data)) |
 | MOTOR CATALOG | The day the bundled motor catalog was downloaded, as the [exports](exporting-a-flight.md#which-program-wrote-a-file) carry it, whether or not the flight's motor came from the catalog |
@@ -3578,7 +3578,7 @@ describes its fields and units:
 | any failure | [`error.schema.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/cli/error.schema.json) |
 
 Every document opens with the same `tool` object, the program that wrote it:
-`{"name": "FusionSpace HPR", "version": "0.2.1", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
+`{"name": "FusionSpace HPR", "version": "0.2.2", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
 The text is ASCII, so the designation's middle dot `·` is written as its escape `\u00b7`. Every
 JSON reader reads that back as the dot
 ([Exporting a flight](exporting-a-flight.md#which-program-wrote-a-file)). An error document's
@@ -3618,7 +3618,7 @@ $ hpr motors show B4-4 --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "kind": "copied",
@@ -3708,7 +3708,7 @@ $ hpr sim validation/fixtures/ork/guides/no-curve.ork --offline --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "error": {

@@ -23,7 +23,7 @@ branch's `hpr` prints. The outputs below show the warnings that the flight margi
 from Mach 0.6 and past Mach 0.8, issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). Release 0.1.0's `hpr sim`
-prints neither, so install 0.2.1 if you have it
+prints neither, so install 0.2.2 if you have it
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 > **How far to trust it.** A computed margin, within 0.02 calibers of OpenRocket's on 41 of 53

@@ -330,10 +330,8 @@
       "log": "imu-500hz",
       "quantity": "drogue_rate",
       "given": 16,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 21,
+      "withheld": {},
+      "absent": 22,
       "worst": {
         "flight": 73,
         "error": 0.901,
@@ -345,10 +343,8 @@
       "log": "imu-500hz",
       "quantity": "main_opening",
       "given": 16,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 21,
+      "withheld": {},
+      "absent": 22,
       "worst": {
         "flight": 3,
         "error": 0.621,
@@ -359,10 +355,8 @@
     {
       "log": "imu-500hz",
       "quantity": "main_rate",
-      "given": 37,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 38,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 127,
@@ -661,9 +655,9 @@
     {
       "log": "500 Hz, altitude in 0.3048 m steps",
       "quantity": "drogue_rate",
-      "given": 88,
+      "given": 87,
       "withheld": {},
-      "absent": 83,
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.921,
@@ -675,10 +669,8 @@
       "log": "500 Hz, altitude in 0.3048 m steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.646,
@@ -689,10 +681,8 @@
     {
       "log": "500 Hz, altitude in 0.3048 m steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -980,10 +970,8 @@
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.923,
@@ -995,10 +983,8 @@
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 158,
         "error": 0.512,
@@ -1009,10 +995,8 @@
     {
       "log": "500 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -1457,10 +1441,8 @@
       "log": "100 Hz, altitude, no step",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.923,
@@ -1472,10 +1454,8 @@
       "log": "100 Hz, altitude, no step",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 160,
         "error": 0.529,
@@ -1486,10 +1466,8 @@
     {
       "log": "100 Hz, altitude, no step",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -1620,10 +1598,8 @@
       "log": "100 Hz, altitude in 0.3048 m steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.923,
@@ -1635,10 +1611,8 @@
       "log": "100 Hz, altitude in 0.3048 m steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 160,
         "error": 0.529,
@@ -1649,10 +1623,8 @@
     {
       "log": "100 Hz, altitude in 0.3048 m steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -1940,10 +1912,8 @@
       "log": "100 Hz, pressure alone in 1 Pa steps",
       "quantity": "drogue_rate",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.922,
@@ -1955,10 +1925,8 @@
       "log": "100 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 160,
         "error": 0.539,
@@ -1969,10 +1937,8 @@
     {
       "log": "100 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -2585,9 +2551,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "drogue_rate",
-      "given": 88,
+      "given": 87,
       "withheld": {},
-      "absent": 83,
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.934,
@@ -2599,10 +2565,8 @@
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.702,
@@ -2613,10 +2577,8 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -2903,9 +2865,9 @@
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "drogue_rate",
-      "given": 88,
+      "given": 87,
       "withheld": {},
-      "absent": 83,
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.934,
@@ -2917,10 +2879,8 @@
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.702,
@@ -2931,10 +2891,8 @@
     {
       "log": "20 Hz, pressure alone in 1 Pa steps",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -6081,10 +6039,8 @@
       "log": "its accelerometer at 500 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 73,
         "error": 0.901,
@@ -6096,10 +6052,8 @@
       "log": "its accelerometer at 500 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 158,
         "error": 0.664,
@@ -6110,10 +6064,8 @@
     {
       "log": "its accelerometer at 500 Hz",
       "quantity": "main_rate",
-      "given": 70,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 71,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6247,10 +6199,8 @@
       "log": "its accelerometer at 100 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 73,
         "error": 0.901,
@@ -6262,10 +6212,8 @@
       "log": "its accelerometer at 100 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 158,
         "error": 0.664,
@@ -6276,10 +6224,8 @@
     {
       "log": "its accelerometer at 100 Hz",
       "quantity": "main_rate",
-      "given": 70,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 71,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6413,10 +6359,8 @@
       "log": "its accelerometer at 20 Hz",
       "quantity": "drogue_rate",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 73,
         "error": 0.901,
@@ -6428,10 +6372,8 @@
       "log": "its accelerometer at 20 Hz",
       "quantity": "main_opening",
       "given": 36,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 34,
+      "withheld": {},
+      "absent": 35,
       "worst": {
         "flight": 158,
         "error": 0.664,
@@ -6442,10 +6384,8 @@
     {
       "log": "its accelerometer at 20 Hz",
       "quantity": "main_rate",
-      "given": 70,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 71,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 171,
@@ -6577,10 +6517,8 @@
       "log": "its accelerometer set to ±8 g",
       "quantity": "drogue_rate",
       "given": 16,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 21,
+      "withheld": {},
+      "absent": 22,
       "worst": {
         "flight": 73,
         "error": 0.901,
@@ -6592,10 +6530,8 @@
       "log": "its accelerometer set to ±8 g",
       "quantity": "main_opening",
       "given": 16,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 21,
+      "withheld": {},
+      "absent": 22,
       "worst": {
         "flight": 3,
         "error": 0.621,
@@ -6606,10 +6542,8 @@
     {
       "log": "its accelerometer set to ±8 g",
       "quantity": "main_rate",
-      "given": 37,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 38,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 127,
@@ -6900,9 +6834,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "drogue_rate",
-      "given": 88,
+      "given": 87,
       "withheld": {},
-      "absent": 83,
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.934,
@@ -6914,10 +6848,8 @@
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.702,
@@ -6928,10 +6860,8 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -7055,9 +6985,9 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "drogue_rate",
-      "given": 88,
+      "given": 87,
       "withheld": {},
-      "absent": 83,
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.934,
@@ -7069,10 +6999,8 @@
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "main_opening",
       "given": 87,
-      "withheld": {
-        "short_leg": 1
-      },
-      "absent": 83,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.702,
@@ -7083,10 +7011,8 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first",
       "quantity": "main_rate",
-      "given": 170,
-      "withheld": {
-        "short_leg": 1
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -8389,7 +8315,7 @@
     {
       "quantity": "drogue_rate",
       "floor": false,
-      "given": 2848,
+      "given": 2843,
       "spread": {
         "mean_error": 0.04,
         "least_error": -1.6,
@@ -8411,12 +8337,12 @@
     {
       "quantity": "main_rate",
       "floor": false,
-      "given": 5425,
+      "given": 5439,
       "spread": {
         "mean_error": 0.04,
         "least_error": -5.77,
         "most_error": 5.06,
-        "mean_bound": 1.74
+        "mean_bound": 1.73
       }
     }
   ],

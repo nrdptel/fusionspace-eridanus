@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-analysis",
@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-aero"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "fusionspace-hpr-atmos",
@@ -654,7 +654,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-analysis"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-atmos",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-atmos"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "fusionspace-hpr-core",
@@ -684,7 +684,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-cli"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "anstream",
  "anstyle",
@@ -704,7 +704,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "geographiclib-rs",
@@ -719,7 +719,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-design"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "fusionspace-hpr-core",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-flightdata"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -755,7 +755,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-forensics"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-analysis",
@@ -772,7 +772,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-format"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "fusionspace-hpr-core",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-io"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "flate2",
  "fusionspace-hpr-atmos",
@@ -814,7 +814,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-motor"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "fusionspace-hpr-core",
@@ -830,7 +830,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-net"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -847,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-sim"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "bytes",
  "criterion",
@@ -981,14 +981,14 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hpr-ffi"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr",
 ]
 
 [[package]]
 name = "hpr-py"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr",
  "numpy",
@@ -999,7 +999,7 @@ dependencies = [
 
 [[package]]
 name = "hpr-validate"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-analysis",
@@ -1020,7 +1020,7 @@ dependencies = [
 
 [[package]]
 name = "hpr-wasm"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "fusionspace-hpr",
 ]
@@ -2827,7 +2827,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "xtask"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
  "ciborium",
@@ -2865,7 +2865,7 @@ dependencies = [
 
 [[package]]
 name = "xtask-voice"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "pulldown-cmark",
 ]

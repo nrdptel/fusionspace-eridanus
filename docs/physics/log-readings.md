@@ -1842,22 +1842,27 @@ withheld, and so are the landing and the flight time. The main's leg holds no ga
 
 **What it leaves out.** A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
-slow, past its bound. In a log at one sample a second, a jump of 5 s or more, 2 to 4 s from the top, can go unseen.
-The flight time and the time from liftoff to apogee can then be several seconds off, and the mean descent several meters per second, past their bounds. A second
+slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can go unseen, mostly near the top.
+The flight time and the time from liftoff to apogee can then be off by about as much as the jump, or more, and the mean descent can be well off, past their bounds. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
-fall. The top speed is then the first motor's, and the apogee may read low. A clock
+fall. The top speed is then the first motor's, and the apogee may read low. Where the heights start only a
+moment before a gap that holds liftoff and the first of two burns, the top speed can be the second motor's. A clock
 that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
 or none. The track then climbs or falls faster than it did, and no reading can say so. A gap in the
 accelerometer's own samples makes the top acceleration a floor, and withholds its burnout, only where it meets
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
 whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that drops its sample rate in the descent, with no gap,
 can read as one canopy, with the main's rate too fast. An accelerometer that samples a few times a second can miss a spike with no gap at all.
+A log that starts in the air, seconds before the top, can take its first heights for the pad, whether it holds
+pressures, altitudes above sea level or heights above the logger's own zero. Every reading is then of the flight above that height. The apogee is about the climb since the log began, or less,
+and the landing is when the rocket falls back to where the log began.
 
 ### When a reading is withheld
 
 A withheld reading has a code and a sentence with the log's own numbers. Only the readings that
-need what is missing go. A log that starts in the air on the logger's own altitude loses its
-liftoff, and with it the flight time. It keeps its apogee, top speed and landing. There are 30
+need what is missing go. Take a log that starts in the air on the logger's own altitude. Unless its
+first heights pass for the pad ([what the rules leave out](#a-gap-in-the-heights)), it loses its liftoff, and with it
+the flight time. It usually keeps its apogee, top speed and landing. There are 30
 reasons:
 
 | code | when | readings withheld |
@@ -2002,9 +2007,9 @@ error's third figure, the digits every platform shares:
 | top acceleration, a floor | 32 | −48.1 m/s² | −75.9 m/s² | −1.59 m/s² | 12.9 m/s² |
 | burnout, from the accelerometer | 296 | −0.0103 s | −0.0943 s | 0.0476 s | 0.551 s |
 | burnout, a floor | 1,236 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
-| drogue rate | 2,848 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
+| drogue rate | 2,843 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
 | main opening | 2,843 | 0.73 s | −0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5,425 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.74 m/s (5.71 ft/s) |
+| main rate | 5,439 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.73 m/s (5.68 ft/s) |
 
 Burnout from the accelerometer lands within 0.0943 s of the truth, to three figures, against a mean
 bound of 0.551 s. Without it, the top speed's time comes 0.24 s before burnout on average, as a

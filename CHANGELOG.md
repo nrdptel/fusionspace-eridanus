@@ -6,6 +6,107 @@ the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the lib
 patch release (0.1.1) carries only a fix for a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
+## 0.2.2 (2026-12-23)
+
+**Release 0.2.1 with fixes to what `hpr analyze` reads from a flight log.** It could read these logs
+wrong, with no warning:
+
+- **One that misses part of the flight.** A radio loses packets, a card stalls, or a clock jumps, and
+  the log holds nothing for a while. The analyzer read such a log as if it held every sample. On one
+  invented flight to 1,465 m (4,806 ft) with 20 seconds lost around the top, it read 1,319 m within 98 m
+  (4,326 ft within 323 ft).
+- **One where a charge jolts the logger just before the top.** The jolt could be read as burnout,
+  seconds late.
+- **One from a rocket that landed on ground above the pad, or a logger that slows as it lands.** The
+  descent could read too slow, with no gap in the log.
+
+If any of these may fit a log you have read, compared or fitted, or you aren't sure, install 0.2.2 and run
+it again.
+Every number it prints is still an estimate from a model or a reading of a log, never a go/no-go
+verdict: a motor's printed data and your range safety officer decide.
+
+### What it holds
+
+The same parts as 0.2.0, below, for the same six systems.
+[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
+system's files and says how to install each.
+
+### What works
+
+Everything 0.2.1 did, below, and:
+
+- **A gap in the heights goes in a reading's bound, or withholds the reading.** The bound is how far
+  off a reading may be. The analyzer works out what each gap could have hidden from the apogee, the top
+  speed, the descent rates and the times. If that is within the reading's bound, it is added to it. If it is
+  more, the reading is withheld, and the reason says why
+  ([A gap in the heights](https://hpr.fusionspace.co/physics/log-readings.html#a-gap-in-the-heights)).
+  Rows with a blank height count as lost. The time the main opened takes the gap into its bound, however
+  long. Where a gap may hide the opening, the row says that the main may have opened higher than the height
+  given.
+- **A gap in the accelerometer's samples counts too.** One in the thrust, or between liftoff and the
+  first burn the log shows, makes the top acceleration a floor: the peak may lie in the gap, and be
+  higher. Where all the log shows after such a gap is a jolt, the top acceleration is withheld. A gap over
+  the thrust's end leaves burnout to the top speed's time. Before, burnout could read seconds late, and so
+  the time from burnout to apogee short. A burn that a gap cuts short still counts as one.
+- **A charge's jolt just before the top isn't read as burnout.** Burnout is then the top speed's time,
+  given as a floor. Before, on an invented flight whose motor stopped at 6.60 s, a jolt half a second
+  before the top read as burnout at 15.19 s, within 0.10 s
+  ([#2192](https://github.com/nrdptel/fusionspace-eridanus/issues/2192)). Nor is a jolt in the last second
+  before the top, or one beside a gap, read as the top acceleration.
+- **A logger that slows as the rocket lands no longer reads the main slow.** The main's rate now ends at the
+  last sample in the air, so it counts no time on the ground.
+- **`hpr compare` and `hpr fit` take the same readings,** so neither uses an apogee that is withheld for
+  a gap.
+- **A landing on ground well above the pad is withheld,** and with it the descent read from it. Before, it
+  could read minutes late, and so the descent slower than it was. On ground only a little higher, time
+  at rest no longer counts in a canopy's rate where it would move it by much.
+- **`hpr analyze --json`, the library and Python name the two new reasons,** `track_gap` and
+  `down_above_the_pad`. The library's lists of reasons are open to additions, so code that matches on
+  them still builds. The main's opening gains one field, `height_is_floor`. Code that reads an opening's
+  fields still builds; code that makes its own, or takes one apart without `..`, must name the field.
+
+### How far to trust it
+
+The gap rules were checked on invented flights, whose truth is known, not on real logs with a gap. The rest
+is as in 0.2.1, below. No simulated number moved. A log that samples at one rate and has no gap reads as it
+did in 0.2.1, but in two cases: the heights settle above the pad's after the landing, on higher ground or as
+the day's pressure drifts; or a charge jolts the logger near the top.
+
+These counts say what changed, not that it is right
+([#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193)). Of 1,347 real log files that both
+versions read, 63 read differently and none is newly refused. Of those, 50 have a gap, blank rows or a
+change in how often they sample: 7 lose a reading, and in the rest a bound or a floor changes, or a
+value moves within its new bound. In 7 others a canopy's rate had taken in time at rest. Another 4 landed on
+higher ground, and 2 had burnout read at a jolt near the top.
+
+### Known gaps
+
+Those of 0.2.1, below, and these on reading a log:
+
+- A clock that stops while samples are lost, or a time column that only counts the rows, leaves a short gap
+  or none. The track then climbs or falls faster than it did, and no reading can say so.
+- A second motor that lights in a gap, or just before it, goes unnoticed if the gap also hides the top and
+  part of the fall. The top speed is then the first motor's, and the apogee may read low.
+- Where the heights start only a moment before a gap that holds liftoff and the first of two burns, the top
+  speed can be the second motor's.
+- A second motor's whole burn can be lost in a gap in the accelerometer's coast. The top acceleration and
+  burnout are then the first motor's, and nothing says so.
+- A clock that jumps while samples are lost too can hide in the speeds either side of the gap. The mean
+  descent can then read slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can
+  go unseen, mostly near the top. The flight time and the time from liftoff to apogee can then be off by about
+  as much as the jump, or more, and the mean descent can be well off, past their bounds.
+- Where a gap may hide the main's opening, the height given can itself read high: a few meters, or tens of
+  meters under a drogue not much faster than the main. The main may have opened lower than it, as well as higher
+  ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)).
+- A logger that drops its sample rate in the descent can read as one canopy, with the main's rate too fast,
+  as in 0.2.1.
+- On ground well below the pad, the landing reads seconds early, past its bound.
+- A charge that fires before the earliest time the apogee's bound allows can still be read as burnout.
+- A log that starts in the air, seconds before the top, can take its first heights for the pad, whether it
+  holds pressures, altitudes above sea level or heights above the logger's own zero. Every reading is then of
+  the flight above that height. The apogee is about the climb since the log began, or less, and the landing is
+  when the rocket falls back to where the log began.
+
 ## 0.2.1 (2026-12-22)
 
 **Release 0.2.0 with one fix, to a number a flyer may hold to a safety minimum.** `hpr sim` printed

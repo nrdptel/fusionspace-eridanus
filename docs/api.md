@@ -6,7 +6,7 @@ public type, function and constant.
 **The API reference documents FusionSpace HPR's code: every public type, function and constant,
 generated from the source by rustdoc, Rust's documentation tool.** Use it when you write a program
 with the `hpr` library, as [Getting started](getting-started.md) does. The library is released
-(0.2.1 is the latest) but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
+(0.2.2 is the latest) but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
 crate's builder ([The builder](the-builder.md)).
 
 **Where to read it.** On the site, the crate names below open the reference. On GitHub they lead
@@ -223,16 +223,17 @@ and the recovery settings, into the flight:
 
 ## Using it from your own program
 
-The crates are on crates.io, Rust's public package registry. `cargo add fusionspace-hpr@0.2.1`
-adds release 0.2.1's front door, which your code calls `hpr` and which re-exports the crates under
+The crates are on crates.io, Rust's public package registry. `cargo add fusionspace-hpr@0.2.2`
+adds release 0.2.2's front door, which your code calls `hpr` and which re-exports the crates under
 it. It builds on each of the six systems the release has files for, Linux on x86-64, Linux on
 64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Its
 features `net`, `parquet` and `parallel` add the online data sources, Parquet export and Monte
 Carlo on worker threads ([Install a release](getting-started.md#install-a-release)). Until version
 1.0, a new minor version, such as 0.3, may change the API. Release 0.2.1 adds a public field to
 `FlightSummary`, `tip_off_speed_m_s`, so code that builds one field by field has to set it.
+Release 0.2.2 adds one in the same way to the `Opening` of a flight log's readings, `height_is_floor`.
 
-This site describes the `main` branch, which may hold changes made since release 0.2.1
+This site describes the `main` branch, which may hold changes made since release 0.2.2
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 To follow `main` instead of a release, a program outside this repository can depend on a crate

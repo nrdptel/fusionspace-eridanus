@@ -22,7 +22,7 @@ pub const NAME: &str = "FusionSpace HPR";
 /// [adr-199]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0199-the-2026-10-07-fusionspace-hpr.md
 pub const EARLIER_NAME: &str = "hpr-sim";
 
-/// Its version, the workspace's, such as `0.2.1`: one number for every crate, the command line and the Python package.
+/// Its version, the workspace's, such as `0.2.2`: one number for every crate, the command line and the Python package.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Its designation in the FusionSpace product system, `<code> · <tag> · <kind> <number>` in the
@@ -39,7 +39,7 @@ pub const DESIGNATION: &str = "FS-ACHERNAR · SW · TOOL 001";
 /// [adr-198]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0198-the-2026-10-07-project-eridanus.md
 pub const EARLIER_DESIGNATIONS: [&str; 1] = ["FS · SW · TOOL 005"];
 
-/// The three on one line, `FusionSpace HPR 0.2.1 · FS-ACHERNAR · SW · TOOL 001`, for a format that
+/// The three on one line, `FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001`, for a format that
 /// keeps one line of text for it: the external name first, as the system's naming rule asks.
 pub fn stamp() -> String {
     format!("{NAME} {VERSION} · {DESIGNATION}")
