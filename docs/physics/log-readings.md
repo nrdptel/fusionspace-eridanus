@@ -1792,11 +1792,14 @@ does. Its speed $v$ there is read over the last quarter second, from the track a
 themselves, and the faster is taken. At a few samples a second the running median is seconds wide,
 and can take the start of the boost for a bad sample. Say the top comes $\tau$
 into the gap. Gravity alone slows the climb by $g$, and drag slows it more, so the top is no higher
-than the left side below. Nothing falls faster than from rest at $g$, so it is no higher than the
-right side either:
+than the first line below. Nothing falls faster than from rest at $g$, so it is no higher than the
+second either:
 
 $$
-h_1 + v \tau - \tfrac{1}{2} g \tau^2 \qquad \text{and} \qquad h_2 + \tfrac{1}{2} g (G - \tau)^2 .
+\begin{aligned}
+&h_1 + v \tau - \tfrac{1}{2} g \tau^2, \\
+&h_2 + \tfrac{1}{2} g (G - \tau)^2 .
+\end{aligned}
 $$
 
 The first grows with $\tau$ up to $v/g$ and the second shrinks, so the most both allow is where they
