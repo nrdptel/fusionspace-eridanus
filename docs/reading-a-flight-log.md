@@ -381,10 +381,12 @@ Among them are those that came with the accelerometer and the canopies:
 
 Two more can take a reading from a log that looks whole:
 
-- `track_gap`: samples are missing, or the clock jumped, where the reading could have been. A second
-  altimeter's log of the flight may hold them.
+- `track_gap`: samples are missing, or the clock jumped, where it could have changed the reading: at the
+  moment itself, or in the stretch it is timed or averaged over. A jump under the main can take the main's
+  rate, the landing and the flight time. A second altimeter's log of the flight may hold what is missing.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
-  landed on higher ground, or the barometer drifted. The apogee and top speed still read.
+  landed on higher ground, or the barometer drifted. The landing, the flight time and the
+  canopies' rates are withheld. The apogee and top speed still read.
 
 ### A hot or cold day
 

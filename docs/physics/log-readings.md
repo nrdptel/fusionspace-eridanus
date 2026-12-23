@@ -549,7 +549,7 @@ top's latest time. That is an ejection charge's jolt: a motor that reads past 2 
 earlier too. So a brief one beside a gap makes the top a floor, but its own acceleration is never the top. Only a burn held
 for half a second, or the first, sets that. If a gap lies between liftoff's earliest time and the first burn, and no
 burn was held that long, the top acceleration is withheld (`track_gap`) where the first one shown starts after the top
-speed's time. Each way a floor is
+speed's time, or the top speed is withheld. Each way a floor is
 `measured`, its `clip` `null`, and `hpr analyze` says the accelerometer holds the thrust only in part. The synthetic report counts this cause apart, as
 `thrust_in_part`; no tuning-set top reads so, as every tuning log starts on the pad.
 
@@ -1764,15 +1764,18 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   within that time before the opening counts too, and so do two gaps with less than that between them. The last two, where a gap holds the apogee, start the leg at either end of
   the gap. Where the rocket came down in a gap, or landing is read within half a median's window after one, the legs end at the
   last height before it. Beside a gap the drogue is looked for
-  before the gap too. Where the rocket falls into a gap faster than the main's mark, or the gaps leave no rate for over 2 s,
-  or twice the descent's fit where that is longer, before the first known to be slow, both rates are withheld as `track_gap`: the descent isn't
-  said to show one canopy.
+  before the gap too. Where the descent shows no drogue's leg, a gap may have hidden one. Both rates are then
+  withheld as `track_gap`, rather than read as one canopy, in two cases. In the first, before the rocket is seen to
+  slow, it falls into a gap faster than a drogue must to be told from the main (`one_canopy` in
+  [the reasons](#when-a-reading-is-withheld)). In the second, the gaps leave no rate for over 2 s before then, or
+  for over twice the descent's fit where that is longer.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
   left over is time the log doesn't bear out. It goes in the bound, and withholds the reading if it
   is more than the bound. The apogee's and burnout's times after liftoff are
-  left out where that time is more than one interval between samples. A jump longer than the landing's
-  and apogee's time bounds together also withholds the landing itself, and its time and the mean rate with it.
+  left out where that time is more than one interval between samples. A jump in the descent, under either
+  canopy, that is longer than the landing's and apogee's time bounds together also withholds the landing: its
+  time and the mean rate. The flight time needs the landing, so it goes too.
 - **A log whose heights stop.** Rows with blank cells to the end of the log hold no more than rows
   that are gone. The log ends at its last height, and an apogee there is a floor.
 
