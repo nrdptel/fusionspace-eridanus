@@ -75,9 +75,9 @@ use super::gaps::{self, Gap};
 use super::interval::{self, Interval, Shares};
 use super::{
     Apex, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S, DESCENT_TAIL_S,
-    DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, LEG_LEAST_M,
-    LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method, NOISE_M,
-    Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
+    DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, Hidden,
+    LEG_LEAST_M, LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method,
+    NOISE_M, Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
     barometer_gain_slope, local_interval, median, slope_over,
 };
 use crate::filter::running_median;
@@ -650,68 +650,80 @@ fn descent(
             f64::INFINITY
         }
     };
-    let starts_in_a_gap = leg.from == apex.index && apex.within_s.0 < apex.within_s.1;
+    let from_apex = leg.from == apex.index && apex.within_s.0 < apex.within_s.1;
+    // Each with what moves it, for the reason to name: a gap in the samples, or a sensor's stay. Either end
+    // of the time the descent may have begun in is the end of one of the gaps beside the top; where it is
+    // apogee itself, the longest is what the drop past the track's top comes from.
+    let whole = |gap: Gap| Hidden { gap, stay: false };
+    let longest = |a: &Hidden, b: &Hidden| a.gap.length_s().total_cmp(&b.gap.length_s());
+    let ending = |at_s: f64, end: fn(&Gap) -> f64| {
+        let ends = apex.beside.iter().filter(|hidden| end(&hidden.gap) == at_s);
+        ends.max_by(|a, b| longest(a, b))
+            .or_else(|| apex.beside.iter().max_by(|a, b| longest(a, b)))
+            .copied()
+    };
     let others = [
-        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to).map(|rate| -rate),
+        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to).map(|rate| {
+            let within = gaps
+                .iter()
+                .filter(|gap| gap.before < leg.to && leg.from < gap.after)
+                .map(|gap| whole(*gap));
+            (-rate, within.max_by(longest))
+        }),
         leg.opening_gap.and_then(|gap| {
             let margin_m = track.step_m + 2.0 * NOISE_M;
             gaps::let_down_through(time, filtered, &gap, (leg.from, leg.from_s), margin_m)
+                .map(|rate| (rate, Some(whole(gap))))
         }),
-        starts_in_a_gap.then(|| from_top(apex.within_s.0)),
-        starts_in_a_gap.then(|| from_top(apex.within_s.1)),
+        from_apex.then(|| {
+            let from_s = apex.within_s.0;
+            (from_top(from_s), ending(from_s, |gap| gap.from_s))
+        }),
+        from_apex.then(|| {
+            let by_s = apex.within_s.1;
+            (from_top(by_s), ending(by_s, |gap| gap.to_s))
+        }),
     ];
     // Written to fail closed: another rate that isn't a number withholds.
     let (mut slower, mut faster) = (0.0_f64, 0.0_f64);
-    for moved in others.into_iter().flatten().map(|other| other - rate_m_s) {
-        let moved = if moved.is_nan() { f64::INFINITY } else { moved };
-        (slower, faster) = (slower.min(moved), faster.max(moved));
+    let (mut moved, mut cause) = (0.0_f64, None);
+    for (other, hidden) in others.into_iter().flatten() {
+        let by = other - rate_m_s;
+        let by = if by.is_nan() { f64::INFINITY } else { by };
+        (slower, faster) = (slower.min(by), faster.max(by));
+        if by.abs() > moved.abs() {
+            (moved, cause) = (by, hidden);
+        }
     }
-    let moved = if -slower > faster { slower } else { faster };
     if moved.abs() > bound_m_s {
-        let reach = |gap: &&Gap| gap.before < leg.to && leg.from < gap.after;
-        let longest = gaps
-            .iter()
-            .filter(reach)
-            .chain(gaps.iter().filter(|gap| {
-                starts_in_a_gap && gap.from_s < apex.within_s.1 && apex.within_s.0 < gap.to_s
-            }))
-            .max_by(|a, b| a.length_s().total_cmp(&b.length_s()));
         let other = if moved.is_finite() {
             format!("could have been {:.1} m/s", rate_m_s + moved)
         } else {
             "could have been any rate".to_owned()
         };
-        // Where lost samples make up less than half of the time the descent may have begun in, and that
-        // time moved the rate, it is a sensor that stayed at one height, at the top or on the climb.
-        let (from_s, by_s) = apex.within_s;
-        let lost_s: f64 = gaps
-            .iter()
-            .map(|gap| (gap.to_s.min(by_s) - gap.from_s.max(from_s)).max(0.0))
-            .sum();
-        let by_a_stay = starts_in_a_gap
-            && lost_s < 0.5 * (by_s - from_s)
-            && [from_s, by_s]
-                .into_iter()
-                .any(|at_s| (from_top(at_s) - rate_m_s).abs() >= moved.abs());
-        if by_a_stay || longest.is_none() {
-            return Reading::withheld(
-                Reason::TrackGap,
+        let (what, so) = match cause {
+            Some(Hidden { gap, stay: true }) => (
                 format!(
-                    "the track stays at one height for a time between {from_s:.2} s and {by_s:.2} s, as a \
-                     sensor that stops does, and the descent may have begun at any moment there. The rate \
-                     from {:.2} s to {to_s:.2} s is {rate_m_s:.1} m/s as the log has it and {other}, \
-                     further off than its {bound_m_s:.1} m/s bound",
-                    leg.from_s,
+                    "the track stays at about one height from {:.2} s to {:.2} s, as a sensor that \
+                     stops does",
+                    gap.from_s, gap.to_s
                 ),
-            );
-        }
+                "When the descent began can't be told from it",
+            ),
+            Some(Hidden { gap, .. }) => (
+                gap.words(),
+                "The clock may have jumped in that gap, a canopy opened or the rocket topped out",
+            ),
+            None => (
+                "the track doesn't show all of this leg".to_owned(),
+                "The rest can't be told from it",
+            ),
+        };
         return Reading::withheld(
             Reason::TrackGap,
             format!(
-                "{}, in the leg from {:.2} s to {to_s:.2} s. The leg's rate is {rate_m_s:.1} m/s as \
-                 the log has it and {other}, further off than its {bound_m_s:.1} m/s bound. The \
-                 clock may have jumped in that gap, a canopy opened or the rocket topped out",
-                longest.map_or_else(String::new, Gap::words),
+                "{what}. The rate from {:.2} s to {to_s:.2} s is {rate_m_s:.1} m/s as the log has it \
+                 and {other}, further off than its {bound_m_s:.1} m/s bound. {so}",
                 leg.from_s,
             ),
         );

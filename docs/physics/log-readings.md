@@ -1924,8 +1924,8 @@ sooner than for a gap, because [the smoother](smoother.md) takes the level heigh
 that stays at one height to the log's end gives a floor instead: the rocket went at least that high.
 
 A sensor held at the top's own height hides little of the climb, but it hides when the descent began. So a canopy's
-rate from apogee is worked out again from either end of the stay, as for a gap. The difference is added to the rate's
-bound. Where it is larger than the bound was, the rate is withheld as `track_gap`.
+rate from apogee is worked out again from either end of the stay, as for a gap. How far that moves it is added to its
+bound. Where that is more than the bound was, the rate is withheld as `track_gap`.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top

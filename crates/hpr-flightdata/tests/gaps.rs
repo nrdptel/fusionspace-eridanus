@@ -2410,7 +2410,7 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
             } else {
                 withheld += 1;
                 let said = format!("{:?}", read.drogue_descent);
-                assert!(said.contains("stays at one height"), "{what}: {said}");
+                assert!(said.contains("stays at about one height"), "{what}: {said}");
             }
             let main = read.main_descent.value();
             holds(
@@ -2431,9 +2431,56 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
     for hole in [None, Some((50.0, 51.0))] {
         let log = without(&stepped(0.05, 0.0, held), hole.as_slice());
         let said = format!("{:?}", readings::read(&log).drogue_descent);
-        assert!(said.contains("stays at one height"), "{hole:?}: {said}");
+        assert!(
+            said.contains("stays at about one height"),
+            "{hole:?}: {said}"
+        );
         assert!(!said.contains("holds no height"), "{hole:?}: {said}");
     }
+}
+
+/// Where lost or slow samples move a canopy's rate, the reason names them, not a sensor that stopped: beside
+/// the top, just past the drogue's leg, or in a stretch logged once a second. No height is held in any.
+#[test]
+fn a_gap_that_moves_a_rate_is_not_called_a_stay() {
+    // Off the pad at 10 s, a burn and a coast without drag, then a drogue and a main.
+    let flown = |t: f64, (accel, burn_s, main_after_s): (f64, f64, f64)| {
+        let (climb, v, burnt) = (t - 10.0, accel * burn_s, 0.5 * accel * burn_s * burn_s);
+        let (coast, top) = (climb - burn_s, burnt + v * v / (2.0 * G));
+        let fall = coast - v / G;
+        let h = if climb < 0.0 {
+            0.0
+        } else if coast < 0.0 {
+            0.5 * accel * climb * climb
+        } else if fall < 0.0 {
+            burnt + v * coast - 0.5 * G * coast * coast
+        } else {
+            top - fallen(fall.min(main_after_s), DROGUE_M_S)
+                - MAIN_M_S * (fall - main_after_s).max(0.0)
+        };
+        h.max(0.0)
+    };
+    let every = |k: u32| f64::from(k) * 0.05;
+    // Each flight, and the samples its log keeps.
+    type Keep = fn(f64) -> bool;
+    let cases: [((f64, f64, f64), Keep); 4] = [
+        ((80.0, 0.8, 9.2), |t| !(18.23..18.83).contains(&t)),
+        ((80.0, 0.875, 10.0), |t| !(16.3..17.05).contains(&t)),
+        ((15.0, 2.0, 2.5), |t| !(18.06..19.06).contains(&t)),
+        ((80.0, 2.0, 24.0), |t| {
+            !(28.27..43.0).contains(&t) || (t - 28.3 + 0.01).rem_euclid(1.0) < 0.05
+        }),
+    ];
+    let mut withheld = 0;
+    for (case, (shape, keep)) in cases.into_iter().enumerate() {
+        let times = (0..5000).map(every).filter(|t| keep(*t));
+        let read = readings::read(&log(times.map(|t| (t, flown(t, shape)))));
+        let said = format!("{:?}", read.drogue_descent);
+        println!("{case}: {said}");
+        assert!(!said.contains("stays at"), "{case}: {said}");
+        withheld += usize::from(said.contains("holds no height"));
+    }
+    assert_eq!(withheld, 4, "each withholds the drogue's rate for its gap");
 }
 
 /// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the

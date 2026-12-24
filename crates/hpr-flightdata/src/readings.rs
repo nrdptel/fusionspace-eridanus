@@ -2399,18 +2399,19 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         return readings;
     }
     let gap_m = gap_m.max(stuck_m);
-    let beside: Vec<Gap> = stuck
+    let beside: Vec<Hidden> = stuck
         .iter()
         .filter(|(stay, past_m)| {
             *past_m > 0.0 || (stay.gap.before < apogee_index && stay.gap.after > run_end)
         })
-        .map(|(stay, _)| stay.gap)
-        .chain(beside.iter().copied())
+        .map(|(stay, _)| (stay.gap, true))
+        .chain(beside.iter().map(|gap| (*gap, false)))
+        .map(|(gap, stay)| Hidden { gap, stay })
         .collect();
     let height_bound = own_bound + gap_m;
     let gap_s = beside
         .iter()
-        .map(|gap| (gap.to_s - apogee_s).max(apogee_s - gap.from_s))
+        .map(|hidden| (hidden.gap.to_s - apogee_s).max(apogee_s - hidden.gap.from_s))
         .fold(0.0, f64::max);
     let own_time_bound = (2.0 * (NOISE_M + top_step) / STANDARD_GRAVITY_MPS2).sqrt()
         + local_interval(time, apogee_index)
@@ -2430,9 +2431,9 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         time_interval_s: stated(interval::APOGEE_TIME_SHARES, apogee_s, own_time_bound).map(
             |stated| {
                 let stated = stated.reaching(apogee_s - lost_s, apogee_s + lost_s);
-                beside
-                    .iter()
-                    .fold(stated, |stated, gap| stated.reaching(gap.from_s, gap.to_s))
+                beside.iter().fold(stated, |stated, hidden| {
+                    stated.reaching(hidden.gap.from_s, hidden.gap.to_s)
+                })
             },
         ),
         height_m: height,
@@ -2455,8 +2456,8 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     });
     readings.sensor_temperature = sensor_temperature::read(log, pad_span_s, apogee_s);
     // The descent began somewhere in the stays of a stuck sensor too.
-    let within_s = beside.iter().fold(within_s, |(low, high), gap| {
-        (low.min(gap.from_s), high.max(gap.to_s))
+    let within_s = beside.iter().fold(within_s, |(low, high), hidden| {
+        (low.min(hidden.gap.from_s), high.max(hidden.gap.to_s))
     });
     let apex = Apex {
         index: apogee_index,
@@ -2464,6 +2465,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         height_bound_m: height_bound,
         time_bound_s: time_bound,
         within_s,
+        beside,
         gap_m,
     };
     let landed;
@@ -3409,6 +3411,13 @@ fn first_settled(
     })
 }
 
+/// A time the track doesn't tell of: samples lost, or a sensor that stayed at one height.
+#[derive(Clone, Copy)]
+struct Hidden {
+    gap: Gap,
+    stay: bool,
+}
+
 /// Apogee, as landing and the canopies need it.
 struct Apex {
     index: usize,
@@ -3418,6 +3427,8 @@ struct Apex {
     /// Where the gaps beside the top, taken together, start and end, s: the apogee may lie
     /// anywhere from the first to the second. Both are its time where there is none.
     within_s: (f64, f64),
+    /// Those gaps, each lost samples or a sensor's stay.
+    beside: Vec<Hidden>,
     /// How much higher than the track's top it may lie in them, m.
     gap_m: f64,
 }
@@ -5579,6 +5590,7 @@ mod tests {
             height_bound_m: 1.0,
             time_bound_s: 0.1,
             within_s: (0.0, 0.0),
+            beside: Vec::new(),
             gap_m: 0.0,
         };
         let began = std::time::Instant::now();
