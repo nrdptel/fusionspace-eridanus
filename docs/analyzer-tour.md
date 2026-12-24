@@ -322,7 +322,7 @@ That's Genesis, EuRoC 2023, the report's case *genesis*. EuRoC is the European R
 the middle, the tour moves to the new one.
 
 Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
-bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,050 m (10,007 ft).
+bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,049 m (10,003 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
 That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
 wider than the gap between them. A barometer's port or vent can also read the climb's heights off by
