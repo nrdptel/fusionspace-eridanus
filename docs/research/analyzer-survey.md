@@ -99,7 +99,7 @@ RocketPy and OpenRocket's beta [PR2][AS2][RP2][OR3]. **Inference:** a waiver or 
 `hpr compare` sets a log beside its simulation, read as the log's altimeter would read it.
 [`flight-residuals.json`](../../validation/reports/flight-residuals.json) at `flights` holds 7 public flights, each
 with height and speed residuals by phase and each reading beside its simulated value. On one, the logged apogee is
-458.96 m (90% interval 431.48 to 486.13 m) against 464.01 m simulated. `hpr fit` fits drag, impulse, wind and mass. In
+458.96 m (90% interval 431.48 to 486.08 m) against 464.01 m simulated. `hpr fit` fits drag, impulse, wind and mass. In
 [`fit-intervals.json`](../../validation/reports/fit-intervals.json) at `sets[].checks`, the least-squares intervals pass
 on all five on set A and on four of five on set B. In
 [`from-boost.json`](../../validation/reports/from-boost.json) at `summary`, apogee predicted from a log cut after
