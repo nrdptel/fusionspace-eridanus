@@ -35,13 +35,34 @@ jobs:
           system_profiler SPDisplaysDataType | grep -i resolution || true
           p=target/release/fusionspace-hpr
           t() { echo "== $1"; node ui/scripts/self-test.mjs $p 2>&1 | grep -E 'launch|  began' || true; }
-          t warm-up
-          for n in 1 2; do
-            echo "== sampled launch $n"
-            sudo sample fusionspace-hpr 3 5 -wait -mayDie -file /tmp/s$n.txt > /dev/null 2>&1 &
-            t sampled
-            wait || true
-            sed -n '/Call graph/,/Total number/p' /tmp/s$n.txt | cut -c1-170 | head -260
-          done
-          echo "== system log of the last launch"
-          log show --last 1m --info --debug --style compact --predicate 'process == "fusionspace-hpr" OR process BEGINSWITH "com.apple.WebKit" OR (process == "runningboardd" AND eventMessage CONTAINS "WebKit")' 2>/dev/null | cut -c1-230 | tail -900 | head -700
+          cat > /tmp/blank.swift <<'SWIFT'
+          import AppKit
+          import WebKit
+          let args = CommandLine.arguments
+          let began = Double(args[1])!
+          func ms() -> Int { Int(Date().timeIntervalSince1970 * 1000 - began) }
+          class H: NSObject, WKScriptMessageHandler, NSApplicationDelegate {
+            var window: NSWindow!
+            var shown = 0
+            func applicationDidFinishLaunching(_ n: Notification) {
+              let c = WKWebViewConfiguration()
+              if args[2] == "memory" { c.websiteDataStore = .nonPersistent() }
+              c.userContentController.add(self, name: "done")
+              window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+              let v = WKWebView(frame: window.contentView!.bounds, configuration: c)
+              window.contentView = v
+              window.makeKeyAndOrderFront(nil)
+              shown = ms()
+              v.loadHTMLString("<p>hello<script>requestAnimationFrame(() => webkit.messageHandlers.done.postMessage(performance.timeOrigin))</script>", baseURL: nil)
+            }
+            func userContentController(_ u: WKUserContentController, didReceive m: WKScriptMessage) {
+              print("blank \(args[2]): window \(shown), page \(Int((m.body as! Double) - began)), first frame \(ms()) ms")
+              exit(0)
+            }
+          }
+          let h = H(); let app = NSApplication.shared
+          app.setActivationPolicy(.regular); app.delegate = h; app.run()
+          SWIFT
+          swiftc -O /tmp/blank.swift -o /tmp/blank 2>&1 | grep error || true
+          b() { for i in 1 2 3 4 5; do perl -e 'alarm 60; exec @ARGV' /tmp/blank "$(python3 -c 'import time; print(time.time()*1000)')" $1; done; }
+          b disk; t one; b disk; b memory; t two; b disk; b memory
