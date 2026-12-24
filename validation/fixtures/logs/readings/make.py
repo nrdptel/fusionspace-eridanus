@@ -9,6 +9,7 @@ itself as JSON:
 - bad-record.record.json: a record whose primary clock repeats a time.
 - faster-than-free-fall.csv: a track that falls at 15 m/s for 3 s after apogee, then at 300 m/s to
   the ground, sooner than a fall from rest at apogee could.
+- implausible-speed.csv: a climb at 500 m/s² for 8.6 s, so to 4,300 m/s, past the 4,000 m/s refused.
 - starts-off-the-pad.csv: an altitude above sea level in a column that says it is above the ground.
 - step-too-coarse.csv: an altitude written in 20 m steps, coarser than the 10 m checked.
 
@@ -57,6 +58,26 @@ def plunge(t):
     return max(height(slow_s) - 300.0 * (t - slow_s), 0.0)
 
 
+def absurd(t):
+    """The height, m: 500 m/s² for 8.6 s, 600 m/s² back to 1,000 m/s, a coast, then 300 m/s down."""
+    s = t - LIFTOFF_S
+    if s <= 0:
+        return 0.0
+    boost, burn_s, slowing, slow_m_s = 500.0, 8.6, 600.0, 1000.0
+    if s <= burn_s:
+        return 0.5 * boost * s * s
+    top_m_s = boost * burn_s
+    h, s = 0.5 * boost * burn_s * burn_s, s - burn_s
+    slowing_s = (top_m_s - slow_m_s) / slowing
+    if s <= slowing_s:
+        return h + top_m_s * s - 0.5 * slowing * s * s
+    h, s = h + 0.5 * (top_m_s + slow_m_s) * slowing_s, s - slowing_s
+    coast_s = slow_m_s / G
+    if s <= coast_s:
+        return h + slow_m_s * s - 0.5 * G * s * s
+    return max(h + 0.5 * slow_m_s * coast_s - 300.0 * (s - coast_s), 0.0)
+
+
 def table(name, rows):
     lines = ["Time (s),Baro Alt AGL (m)"] + [f"{t:.4f},{h:.2f}" for t, h in rows]
     (HERE / name).write_text("\n".join(lines) + "\n")
@@ -67,6 +88,7 @@ def times(dt, end_s):
 
 
 table("faster-than-free-fall.csv", [(t, plunge(t)) for t in times(0.1, 30.0)])
+table("implausible-speed.csv", [(t, absurd(t)) for t in times(0.1, 420.0)])
 table("starts-off-the-pad.csv", [(t, PAD_MSL_M + height(t)) for t in times(0.1, 60.0)])
 table(
     "step-too-coarse.csv",

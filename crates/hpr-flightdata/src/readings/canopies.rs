@@ -681,13 +681,20 @@ fn descent(
         } else {
             "could have been any rate".to_owned()
         };
+        // With no gap in the log's samples there, it is a sensor that stayed at one height.
+        let stuck = || {
+            format!(
+                "the track stays at its top's height from {:.2} s to {:.2} s",
+                apex.within_s.0, apex.within_s.1
+            )
+        };
         return Reading::withheld(
             Reason::TrackGap,
             format!(
                 "{}, in the leg from {:.2} s to {to_s:.2} s. The leg's rate is {rate_m_s:.1} m/s as \
                  the log has it and {other}, further off than its {bound_m_s:.1} m/s bound. The \
                  clock may have jumped in that gap, a canopy opened or the rocket topped out",
-                longest.map_or_else(String::new, |gap| gap.words()),
+                longest.map_or_else(stuck, |gap| gap.words()),
                 leg.from_s,
             ),
         );
