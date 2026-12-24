@@ -927,7 +927,7 @@ impl DragTableInput {
                 format!(
                     "a drag table starts at Mach {start}, and the flight flew its first row's \
                      coefficient below that. Where drag is lower at low speed, the apogee reads \
-                     low. Give the table a row at Mach 0"
+                     low, and where it is higher, high. Give the table a row at Mach 0"
                 ),
             )
         })

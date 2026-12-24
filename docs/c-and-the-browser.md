@@ -335,10 +335,12 @@ hold it, works too.
 | `drag_table` | a drag coefficient against Mach number, in place of HPR Sim's own drag | HPR Sim's drag |
 | `record` | seconds between the recording's rows | a row at every step the simulator takes |
 
-A parachute's `trigger` has a `kind`: `apogee`, `altitude`, `time` or `motor_delay`, which is the
-motor's own ejection charge. `lag_s` adds seconds before it opens. `released_by` counts the list from 0,
-so `1` above names the main: when it opens, it cuts the drogue away. In place of `cd_s_m2`, you can give
-`diameter_m`, with a `canopy` kind or a `drag_coefficient` if you know one:
+A parachute's `trigger` has a `kind`: `apogee`, `altitude`, `time` (with `time_s`, seconds after
+launch) or `motor_delay`, which is the motor's own ejection charge. For that one, the motor in the
+design needs a delay in seconds. Calisto's has none, so a request that asks for it there is refused.
+`lag_s` adds seconds before it opens. `released_by` counts the list from 0, so `1` above names the
+main: when it opens, it cuts the drogue away. In place of `cd_s_m2`, you can give `diameter_m`, with
+a `canopy` kind or a `drag_coefficient` if you know one:
 
 ```json
 { "name": "main", "diameter_m": 0.9, "trigger": { "kind": "motor_delay" } }
@@ -348,7 +350,10 @@ A drag table is rows of Mach number and drag coefficient, with a second list, `p
 the motor burns. Start it at Mach 0, because below its first row that row's drag is flown:
 
 ```json
-{ "power_off": [[0, 0.5], [0.8, 0.52], [1.1, 0.7]], "power_on": [[0, 0.45], [0.8, 0.47], [1.1, 0.65]] }
+{
+  "power_off": [[0, 0.5], [0.8, 0.52], [1.1, 0.7]],
+  "power_on": [[0, 0.45], [0.8, 0.47], [1.1, 0.65]]
+}
 ```
 
 A key the request doesn't know is refused, by name. If it weren't, a misspelled `inclination_deg`
@@ -392,9 +397,8 @@ A request leaves these out. The first four can make a flight look safer than it 
 
 - The pad's own temperature and pressure. A flight uses the 1976 standard atmosphere at your site's
   height. On a day warmer than that the air is thinner, so a rocket can go higher than the report
-  says. That's the side that matters for a waiver. `hpr sim` can shift the air to the pad's temperature
-  with `--temperature`, or fly the day's own air with `--weather`
-  ([Launch-day weather](weather.md)).
+  says. That's the side that matters for a waiver. `hpr sim` can shift the air to the pad's
+  temperature, or fly the day's own air ([Launch-day weather](weather.md)).
 - Wind that changes with height, and forecasts or soundings. By day the wind usually blows harder
   aloft than at the field. So with a ground reading flown at every height the drift reads short, and
   the rocket can land farther away than the report says.

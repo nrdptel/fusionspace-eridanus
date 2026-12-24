@@ -519,12 +519,16 @@ fn the_report_carries_every_warning_of_its_flight() {
             "power_on": [[power_on, 0.5], [3.0, 0.5]],
         });
         warnings(&with("/drag_table", table), WarningKind::Envelope)
-            .iter()
-            .any(|m| m.contains("a drag table starts at Mach 0.8"))
+            .into_iter()
+            .find_map(|m| {
+                let rest = m.strip_prefix("a drag table starts at Mach ")?;
+                Some(rest.split(',').next()?.to_owned())
+            })
     };
-    assert!(starts(0.8, 0.0));
-    assert!(starts(0.0, 0.8));
-    assert!(!starts(0.01, 0.3));
+    assert_eq!(starts(0.8, 0.0).as_deref(), Some("0.8"));
+    assert_eq!(starts(0.0, 0.8).as_deref(), Some("0.8"));
+    assert_eq!(starts(0.31, 0.0).as_deref(), Some("0.31"));
+    assert_eq!(starts(0.01, 0.3), None);
     // A parachute set above the apogee opens at it: the descent is not the one asked for.
     let high = with(
         "/parachutes/0/trigger",

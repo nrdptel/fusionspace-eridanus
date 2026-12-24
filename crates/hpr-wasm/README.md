@@ -40,7 +40,7 @@ await init();
 ```
 
 The package carries its own TypeScript types for the request, the report and each function.
-The same page covers the request, what the package can't fly yet, and how a flight can run in a worker
+[C and the browser](https://hpr.fusionspace.co/c-and-the-browser.html) covers the request, what the package can't fly yet, and how a flight can run in a worker
 so the page stays responsive.
 
 The project's own code is MIT OR Apache-2.0. The simulator it is built from also carries OpenRocket's
