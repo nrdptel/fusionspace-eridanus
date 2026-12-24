@@ -25,9 +25,9 @@ Written by `cargo xtask fixture-flights`; do not edit. It is the third of four s
 | … refused: the transonic limit before a cut | 36 |
 | chosen and cut | 25 |
 | … cut less than the motor's burn after liftoff | 0 |
-| … cut, the motor's burn or the log's liftoff not known | 6 |
+| … cut, the motor's burn or the log's liftoff not known | 7 |
 
-Of the flights not left out, 241 files were tried, 199 read on their own and 116 gave an apogee on a barometer's track. Of the chosen logs, 1 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
+Of the flights not left out, 241 files were tried, 199 read on their own and 114 gave an apogee on a barometer's track. Of the chosen logs, 1 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
 
 **The refusals.** The finder refuses a log whose fitted climb speed reaches 227.7 m/s (747 ft/s), Mach 0.8 in the coldest air, before its cut: nearer the [speed of sound](../../docs/glossary.md#transonic-and-supersonic) a barometer's reading may follow the airflow, not the height. A log in which no half second holds 5 samples (under 8 a second) is too sparse to follow the climb.
 
@@ -55,19 +55,19 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 | predicted | 12 | 9 |
 | … with a deployment before apogee | 4 | 6 |
 | … cut less than the motor's burn after liftoff | 0 | 0 |
-| … cut, the burn or the liftoff not known | 2 | 1 |
-| … with another log of the flight on a barometer's track | 6 | 7 |
+| … cut, the burn or the liftoff not known | 3 | 1 |
+| … with another log of the flight on a barometer's track | 5 | 7 |
 | … … the logs' apogees more than 2% apart | 0 | 0 |
 | **every flight predicted** | **12** | **9** |
-| prediction from the boost: mean absolute error | 3.19% | 3.53% |
-| … mean error with its sign | -0.01% | +1.41% |
+| prediction from the boost: mean absolute error | 3.15% | 3.53% |
+| … mean error with its sign | +0.05% | +1.41% |
 | forward simulation, same flights: mean absolute error | 9.37% | 16.76% |
 | … mean error with its sign | +8.92% | +15.73% |
-| forward error made up to the cut, forward less prediction (points) | +8.93 | +14.32 |
+| forward error made up to the cut, forward less prediction (points) | +8.87 | +14.32 |
 | … flights where it is the larger share | 10 | 9 |
-| absolute errors' difference, prediction less forward (points) | -6.18 | -13.23 |
-| … paired bootstrap 95% interval | -10.12 to -2.78 | -18.87 to -7.98 |
-| … exact sign-flip 95% interval | -10.63 to -2.19 | -20.37 to -6.52 |
+| absolute errors' difference, prediction less forward (points) | -6.22 | -13.23 |
+| … paired bootstrap 95% interval | -10.12 to -2.84 | -18.87 to -7.98 |
+| … exact sign-flip 95% interval | -10.65 to -2.22 | -20.37 to -6.52 |
 | **without a deployment before apogee** | **8** | **3** |
 | prediction from the boost: mean absolute error | 3.00% | 3.04% |
 | … mean error with its sign | -1.05% | -1.50% |
@@ -83,11 +83,11 @@ Both methods fly nothing deployed, and the fit reads the log only up to its cut,
 
 **Up to the cut and after it.** The cut is where the fitted part of a log ends, after burnout. One row of each set gives the share of the forward error made up to the cut, in percentage points of the logged apogee; above zero, the forward simulation had climbed too high by then. The row under it counts the flights whose share up to the cut is the larger of the two in size. The prediction follows the log up to the cut and the model from there, so its error, in the rows above, is the share made after the cut, in the coast. The forward error less the prediction's is the share made up to the cut, where the motor's thrust, the rocket's mass and the boost's own drag set the climb: taking the boost from the log removes it. A flight's two shares add up to its forward error. The fit also moves the drag, the mass and the wind within what it was told of them, and those carry into the coast, so the split is of these two simulations' errors, not a measurement of the motor or the drag alone.
 
-**The calibration half's fits.** 12 fits of the logs up to the cut, 12 of them converged; their residuals' RMS averages 2.72 m. Over those fits:
+**The calibration half's fits.** 12 fits of the logs up to the cut, 12 of them converged; their residuals' RMS averages 2.69 m. Over those fits:
 
 | | mean | standard deviation |
 |---|---:|---:|
-| drag scale | 1.019 | 0.048 |
+| drag scale | 1.018 | 0.048 |
 | impulse scale | 0.957 | 0.033 |
 | structure mass scale | 1.004 | 0.002 |
 
@@ -106,8 +106,8 @@ Both methods fly nothing deployed, and the fit reads the log only up to its cut,
 | impulse scale, the log alone: mean | 0.936 |
 | … the mean's standard error | 0.014 |
 | … standard deviation | 0.048 |
-| … its standard error in a fit, averaged | 0.034 |
-| the drag scale's standard error in those fits, averaged | 0.108 |
+| … its standard error in a fit, averaged | 0.035 |
+| the drag scale's standard error in those fits, averaged | 0.109 |
 | fits with the scale below 1 | 12 |
 | flights flagged: the log and the files disagree | 1 |
 
