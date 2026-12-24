@@ -5394,6 +5394,89 @@ fn a_fetched_file_whose_masses_are_off_its_records_warns() {
     }
 }
 
+/// A fetched file is flown with what its reader found odd in it, and with its gap to
+/// ThrustCurve.org's record, by `hpr motors fetch` and by `hpr sim --motor`. The invented Z25's file
+/// lost its last point, no thrust at 2.0 s: it ends at 40 N and holds 104.0 N·s, where the record
+/// says 114.0 (-8.77%).
+#[test]
+fn a_fetched_file_whose_curve_is_cut_short_warns() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z25-INVENTED"));
+    let probe = repo_file(PROBE);
+    let expected = [
+        "curve file f000000000000000000000c6, line 3: Z25: the curve ends at 40 N, not zero",
+        "Invented Motors Z25-INVENTED's curve file f000000000000000000000c6 is more than 1% from \
+         ThrustCurve.org's figures for it: total impulse -8.77%",
+    ];
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z25-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z25-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let said: Vec<&str> = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .map(|warning| warning["message"].as_str().unwrap())
+            .collect();
+        assert_eq!(said, expected, "{args:?}");
+        let printed = streams_cached(args, cache.path());
+        for said in expected {
+            assert!(
+                printed
+                    .err
+                    .contains(&format!("warning: ThrustCurve.org, {said}")),
+                "{args:?}: {}",
+                printed.err
+            );
+        }
+    }
+}
+
+/// A fetched file that holds a second motor which can't be read is passed over for the motor's next
+/// file, by both commands that take one: the motor that does read may be the wrong one. The
+/// invented Z26's certification file, ranked first, has lost its curve and holds the Z99's whole.
+#[test]
+fn a_fetched_file_holding_a_damaged_motor_is_passed_over() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z26-INVENTED"));
+    let probe = repo_file(PROBE);
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z26-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z26-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let text = document.to_string();
+        assert!(
+            text.contains("f000000000000000000000d2"),
+            "{args:?}: {text}"
+        );
+        assert!(
+            !text.contains("f000000000000000000000d1"),
+            "{args:?}: {text}"
+        );
+        assert!(!text.contains("Z99"), "{args:?}: {text}");
+        let of_the_file = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .count();
+        assert_eq!(of_the_file, 0, "{args:?}: {text}");
+    }
+}
+
 /// `--file` takes the file named ahead of the usual order: the user's RASP file, ranked last, and
 /// a RockSim file once the cache holds the motor's RockSim answer. With a cache holding only the
 /// RASP answer, the RockSim file asked for is given up for the usual order's, and the output says

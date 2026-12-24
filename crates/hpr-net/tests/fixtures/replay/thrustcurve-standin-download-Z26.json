@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "motorId": "e000000000000000000000fa",
+      "simfileId": "f000000000000000000000d1",
+      "format": "RASP",
+      "source": "cert",
+      "license": "PD",
+      "infoUrl": "/simfiles/f000000000000000000000d1/",
+      "dataUrl": "/simfiles/f000000000000000000000d1/download/data.eng",
+      "data": "OyBJbnZlbnRlZCBzdGFuZC1pbiBjdXJ2ZXMgKEFEUi00NTgpLCBubyByZWFsIG1vdG9ycyc6IHRoZSBmaXJzdCBoYXMgbG9zdCBpdHMgcG9pbnRzLAo7IHNvIG9ubHkgdGhlIHNlY29uZCwgYW5vdGhlciBtb3RvciwgY2FuIGJlIHJlYWQuCloyNiAyOSAxMjQgUCAwLjEwMCAwLjIwMCBJbnZlbnRlZAo7Clo5OSAyOSAxMjQgUCAwLjEwMCAwLjIwMCBJbnZlbnRlZAowLjA1IDUwLjAKMS41IDUwLjAKMi4wIDAuMAo="
+    },
+    {
+      "motorId": "e000000000000000000000fa",
+      "simfileId": "f000000000000000000000d2",
+      "format": "RASP",
+      "source": "user",
+      "license": "PD",
+      "infoUrl": "/simfiles/f000000000000000000000d2/",
+      "dataUrl": "/simfiles/f000000000000000000000d2/download/data.eng",
+      "data": "OyBJbnZlbnRlZCBzdGFuZC1pbiBjdXJ2ZSAoQURSLTQ1OCksIG5vIHJlYWwgbW90b3InczogdGhlIHdob2xlIFoyNi4KWjI2IDI5IDEyNCBQIDAuMTAwIDAuMjAwIEludmVudGVkCjAuMDUgMTAwLjAKMS41IDgwLjAKMi4wIDAuMAo="
+    }
+  ]
+}

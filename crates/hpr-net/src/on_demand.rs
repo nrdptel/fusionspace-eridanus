@@ -38,8 +38,10 @@
 //! [m5-7]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m5-7
 
 use hpr_motor::catalog::{
-    FlownMasses, MotorWarning, MotorWarningKind, RecordMasses, file_mass_warnings,
+    CheckedFigure, FigureGap, FlownMasses, MotorWarning, MotorWarningKind, RecordMasses,
+    file_mass_warnings,
 };
+use hpr_motor::text::WarningKind;
 use serde::{Deserialize, Serialize};
 
 use crate::thrustcurve::{
@@ -162,6 +164,52 @@ impl Found {
             .collect()
     }
 
+    /// The warning for flying the taken file when its total impulse, average thrust or burn time is
+    /// more than 1% from the record's, by the check a bundled motor's file is held to
+    /// ([`hpr_motor::catalog::CurveCheck`]), naming each and its signed gap; `None` when all it can
+    /// compare pass. A figure the record doesn't state isn't compared.
+    #[must_use]
+    pub fn check_warning(&self) -> Option<String> {
+        let thrust = self.file.read().ok()?.thrust_curve().ok()?;
+        let gaps: Vec<String> = [
+            (
+                CheckedFigure::TotalImpulse,
+                thrust.total_impulse_ns(),
+                self.record.total_impulse_ns,
+            ),
+            (
+                CheckedFigure::AverageThrust,
+                thrust.average_thrust_n(),
+                self.record.avg_thrust_n,
+            ),
+            (
+                CheckedFigure::BurnTime,
+                thrust.burn_time_s(),
+                self.record.burn_time_s,
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(figure, file, stated)| {
+            let stated = stated.filter(|stated| *stated > 0.0)?;
+            Some(FigureGap {
+                figure,
+                file,
+                stated,
+            })
+        })
+        .filter(|gap| !gap.within_bound())
+        .map(|gap| format!("{} {}", gap.figure.name(), gap.percent_text()))
+        .collect();
+        (!gaps.is_empty()).then(|| {
+            format!(
+                "{}'s curve file {} is more than 1% from ThrustCurve.org's figures for it: {}",
+                maker_and_designation(&self.record),
+                self.file.simfile_id,
+                gaps.join(", ")
+            )
+        })
+    }
+
     /// [`Found::mass_warnings`], each with its kind.
     fn mass_warning_kinds(&self) -> Vec<MotorWarning> {
         let Ok(curve) = self.file.read() else {
@@ -258,12 +306,18 @@ pub fn rank(file: &DataFile) -> u8 {
 /// `hpr_motor`'s rules.
 pub fn reads_as_one_motor(file: &DataFile) -> Result<(), String> {
     let curve = file.read().map_err(|error| error.to_string())?;
-    let motors = match &curve {
-        thrustcurve::Curve::Rasp(parsed) => parsed.value.entries.len(),
-        thrustcurve::Curve::RockSim(parsed) => parsed.value.engines.len(),
+    let (motors, warnings) = match &curve {
+        thrustcurve::Curve::Rasp(parsed) => (parsed.value.entries.len(), &parsed.warnings),
+        thrustcurve::Curve::RockSim(parsed) => (parsed.value.engines.len(), &parsed.warnings),
     };
     if motors != 1 {
         return Err(format!("the file holds {motors} motors, not one"));
+    }
+    if let Some(left_out) = warnings.iter().find(|w| w.kind == WarningKind::Skipped) {
+        return Err(format!(
+            "the file holds a motor that can't be read beside the one that can: line {}, {}",
+            left_out.line, left_out.message
+        ));
     }
     curve
         .thrust_curve()
@@ -436,6 +490,28 @@ mod tests {
             "data": "",
         }))
         .unwrap()
+    }
+
+    /// A file is taken for one motor only if it holds no other, one it can't read among them: here
+    /// a comment in the middle of the points ends the entry, and the rest of the curve is an entry
+    /// with no header, so what reads is a motor cut short.
+    #[test]
+    fn a_file_with_a_motor_that_cant_be_read_is_refused() {
+        use base64::Engine as _;
+
+        let with = |text: &str| {
+            let mut file = file(None);
+            file.data = base64::engine::general_purpose::STANDARD.encode(text);
+            file
+        };
+        let first = "X175 29 200 6-10 0.140 0.280 Acme\n 0.02 180\n 0.8 80\n";
+        let rest = " 0.9 75\n 1.6 0\n";
+        reads_as_one_motor(&with(&format!("{first}{rest}"))).unwrap();
+        let refused = reads_as_one_motor(&with(&format!("{first}; page 2\n{rest}"))).unwrap_err();
+        assert!(
+            refused.contains("a motor that can't be read") && refused.contains("line 5"),
+            "{refused}"
+        );
     }
 
     /// A certification test's file ranks first, then the manufacturer's, a user's, and one with

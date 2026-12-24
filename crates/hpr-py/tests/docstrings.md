@@ -680,15 +680,17 @@ used. The command `hpr motors list` lists the catalog's motors.
 
 ### `Motor.from_eng`
 
-The one motor in a RASP `.eng` file's text.
+The one motor in a RASP `.eng` file's text. What the reader warned of, such as a curve that
+doesn't end at zero thrust, is raised as a `UserWarning` and kept in `warnings`.
 
 ### `Motor.from_file`
 
-The one motor in a `.eng` or `.rse` file, by its extension.
+The one motor in a `.eng` or `.rse` file, by its extension, its warnings raised as
+`from_eng`'s are.
 
 ### `Motor.from_rse`
 
-The one motor in a RockSim `.rse` file's text.
+The one motor in a RockSim `.rse` file's text, its warnings raised as `from_eng`'s are.
 
 ### `Motor.length_m`
 
@@ -712,8 +714,8 @@ The total impulse, N·s.
 What building the motor warned of: for a catalog motor, its default curve file more than
 1% from ThrustCurve.org's figures, a propellant mass more than 5% below the record's, a
 loaded mass more than 5% from the record's, a burnout mass more than 5% from the record's
-burnout mass, or a propellant share outside the records' span. Empty for a motor from a
-file.
+burnout mass, or a propellant share outside the records' span. For a motor from a file, what
+its reader warned of, each naming its line.
 
 ## `Rocket`
 
