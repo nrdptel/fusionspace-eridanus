@@ -1,7 +1,7 @@
 //! Each command's `--help`, pinned: the text `hpr` prints is compared with the snapshot in
 //! `tests/help/`, one file a command, named by its path (`hpr-motors-show.help`). A change to a
 //! command's help fails here until its snapshot is written again:
-//! `HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test help`. `cargo xtask voice` reads the
+//! `HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test integration help::`. `cargo xtask voice` reads the
 //! snapshots and holds each one to the writing guide's voice limits (M0.14d1), and `cargo xtask
 //! cli --check` holds each to the rules for what `hpr` says (`xtask/src/said.rs`, #1682).
 
@@ -15,12 +15,11 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+use crate::bin;
 
 /// Where the snapshots are.
 fn snapshots() -> PathBuf {
@@ -106,7 +105,7 @@ fn each_help_matches_its_snapshot() {
     assert!(
         stale.is_empty(),
         "help that differs from its snapshot; if the change is meant, write the snapshots again \
-         with `HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test help` and review the diff:\n{}",
+         with `HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test integration help::` and review the diff:\n{}",
         stale.join("\n")
     );
 }

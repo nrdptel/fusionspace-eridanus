@@ -82,4 +82,6 @@ Changes reach `main` through pull requests that pass every CI check on every pla
 - The same inputs and seed give bit-identical results on one platform.
 - Unit tests sit next to the code; `proptest` covers invariants, `insta` snapshots parsers and exporters, analytic
   solutions test the integrator, `criterion` benches the hot paths, and validation cases live under `validation/`.
+- A crate's integration tests are one program: a new file in `tests/` needs a `mod` line in `tests/main.rs`, where
+  there is one. Run one file's tests with `cargo test -p <crate> --test integration <file>::`.
 - Dependencies are mature crates; each new one gets a line of justification in its pull request.

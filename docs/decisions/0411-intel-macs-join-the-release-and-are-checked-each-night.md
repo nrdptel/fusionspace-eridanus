@@ -29,7 +29,7 @@ release 0.2. This work's first run there found a third.
 
   Which seeds miss differs from one platform to the next. The test now prints its count and the seeds that end in
   the local minimum
-  (`cargo test -p fusionspace-hpr-analysis --test optimize rosenbrock -- --nocapture`). On Apple
+  (`cargo test -p fusionspace-hpr-analysis --test integration rosenbrock -- --nocapture`). On Apple
   silicon it gives 17 of the first 20 and 290 of 300, missing from seeds 9, 11, 15, 31, 134, 148,
   155, 167, 174 and 194. The Intel build run on Apple silicon under Rosetta, Apple's translator
   for Intel programs (the same command with `--target x86_64-apple-darwin`), gives 20 of the

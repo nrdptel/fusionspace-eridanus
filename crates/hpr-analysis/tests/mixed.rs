@@ -177,7 +177,7 @@ fn check(name: &str) {
     }
     let ours = median(runs.iter().map(|o| o.evaluations).collect());
     let theirs = reference.summary.median;
-    // `cargo test --test mixed -- --nocapture` shows the comparison the guide quotes.
+    // `cargo test --test integration mixed:: -- --nocapture` shows the comparison the guide quotes.
     println!("{name}: median evaluations {ours}, cmaes.CMAwM's {theirs}");
     assert!(
         (ours - theirs).abs() <= 0.25 * theirs,

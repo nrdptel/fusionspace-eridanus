@@ -11,11 +11,6 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-#[path = "support/dates.rs"]
-mod dates;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -27,6 +22,8 @@ use hpr::hpr_motor::catalog::{CurveLicense, CurveSource};
 use hpr_cli::motors::MotorFile;
 use hpr_cli::registry::{self, Availability, PLANNED};
 use serde_json::{Value, json};
+
+use crate::{bin, dates};
 
 /// The repository's root.
 fn root() -> PathBuf {

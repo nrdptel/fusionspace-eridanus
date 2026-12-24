@@ -4348,9 +4348,10 @@ mod tests {
 
     /// The checks split out of `validate` when its macOS job went over the 20-minute budget for a
     /// job (issues #1427, #1558) still run where they ran: the reports' check and the tip-off
-    /// model on every platform, the scoreboard on ubuntu-latest, and the iPhone build on macOS;
-    /// each skipped only for a change to research notes alone, step by step, so a skipped job still
-    /// reports by its name; and none of them is left in `validate`.
+    /// model on every platform, the scoreboard on ubuntu-latest, and the iPhone build on macOS, the
+    /// last step of its `reports` job (ADR-459), whose pass `phone (ios)` waits for; each skipped
+    /// only for a change to research notes alone, step by step, so a skipped job still reports by
+    /// its name; and none of them is left in `validate`.
     #[test]
     fn the_checks_split_from_validate_run_where_they_ran() {
         let root = crate::designs::root().unwrap();
@@ -4374,7 +4375,8 @@ mod tests {
                 .map_or(lines.len(), |at| at + 1);
             lines[..end].join("\n") + "\n"
         };
-        let (reports, validate, phone) = (job("reports"), job("validate"), job("phone"));
+        let (reports, validate) = (job("reports"), job("validate-ubuntu"));
+        let (phone, iphone) = (job("phone"), job("phone-ios"));
         // Every step runs unless the change is research notes alone; nothing else turns a job or
         // a step off, and nothing lets one fail.
         let run_only = |text: &str, also: &[&str]| {
@@ -4395,7 +4397,8 @@ mod tests {
             }
         };
         let linux = "env.RUN == 'true' && matrix.os == 'ubuntu-latest'";
-        run_only(&reports, &[linux]);
+        let mac = "env.RUN == 'true' && matrix.os == 'macos-latest'";
+        run_only(&reports, &[linux, mac]);
         run_only(&phone, &[]);
         assert!(reports.contains(&format!("        os: {PLATFORMS}\n")));
         assert!(reports.contains("    runs-on: ${{ matrix.os }}\n"));
@@ -4416,43 +4419,37 @@ mod tests {
             2,
             "the fetch and the scoreboard alone"
         );
-        assert!(validate.contains("--profile report-check -- motor-catalog --check\n"));
+        assert!(reports.contains(&format!(
+            "\n      - if: {mac}\n        run: scripts/phone-build.sh aarch64-apple-ios \
+             aarch64-apple-ios-sim\n        shell: bash\n"
+        )));
+        assert_eq!(reports.matches(mac).count(), 1, "the iPhone build alone");
+        assert!(validate.contains(" motor-catalog --check'\n"));
         for moved in ["validate --check", "tip-off", "scoreboard", "phone-build"] {
             assert!(!validate.contains(moved), "{moved}");
         }
-        assert!(phone.contains(
-            "      matrix:\n        include:\n          - phone: android\n            os: \
-             ubuntu-latest\n            targets: aarch64-linux-android\n          - phone: ios\n  \
-             \x20         os: macos-latest\n            targets: aarch64-apple-ios \
-             aarch64-apple-ios-sim\n    runs-on: ${{ matrix.os }}\n"
-        ));
         assert!(phone.contains("    name: phone (${{ matrix.phone }})\n"));
+        assert!(phone.contains(
+            "        include:\n          - phone: android\n            os: ubuntu-latest\n            \
+             targets: aarch64-linux-android\n    runs-on: ${{ matrix.os }}\n"
+        ));
         assert!(phone.contains("        run: scripts/phone-build.sh ${{ matrix.targets }}\n"));
+        // The iPhone's check passes only when every platform's `reports` did, macOS's among them.
+        assert!(iphone.contains(
+            "    name: phone (ios)\n    needs: reports\n    if: always()\n    runs-on: \
+             ubuntu-latest\n"
+        ));
+        assert!(iphone.contains("        run: test \"${{ needs.reports.result }}\" = success\n"));
+        assert!(!iphone.contains("continue-on-error"));
+        assert_eq!(ci.matches("scripts/phone-build.sh").count(), 2);
     }
 
-    /// The slices of the synthetic flights and of two logs (M0.16a1, ADR-149 amended): checked
-    /// on every platform on every pull request, unconditioned but for a change to research notes
-    /// alone, and in the gate's validate step in place of the whole censuses.
+    /// The slices of the synthetic flights and of two logs (M0.16a1, ADR-149 amended): checked in
+    /// the gate's validate step in place of the whole censuses. A pull request checks them on
+    /// every platform: `ci_layout`'s tests hold that.
     #[test]
-    fn every_pull_request_and_the_gate_check_the_slices() {
+    fn the_gate_checks_the_slices() {
         let root = crate::designs::root().unwrap();
-        let ci = fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
-        let ci = ci.replace("\r\n", "\n");
-        let validate = &ci[ci.find("\n  validate:\n").unwrap()..];
-        let validate = &validate[..=validate[1..].find("\n  # ").unwrap()];
-        assert!(validate.contains(&format!("        os: {PLATFORMS}\n")));
-        assert!(validate.contains("    runs-on: ${{ matrix.os }}\n"));
-        assert!(validate.contains("      RUN: ${{ needs.scope.outputs.notes != 'true' }}\n"));
-        assert!(!validate.contains("continue-on-error"));
-        assert!(!validate.contains("exclude:"));
-        for census in ["synthetic", "two-logs"] {
-            let line = format!(
-                "\n      - if: env.RUN == 'true'\n        run: cargo run --locked --quiet --package \
-                 xtask --profile report-check -- {census} --slice --other-platform\n"
-            );
-            assert!(validate.contains(&line), "{census}");
-            assert_eq!(ci.matches(&format!("-- {census} --slice")).count(), 1);
-        }
         let gate = fs::read_to_string(root.join("scripts/gate.sh")).unwrap();
         let step = gate
             .lines()
@@ -4582,7 +4579,6 @@ mod tests {
         let ci = fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
         let ci = ci.replace("\r\n", "\n");
         assert_eq!(ci_problems(&ci), Vec::<String>::new());
-        assert!(ci.contains("--profile report-check -- motor-catalog --check"));
         // The nightly run is the one that sets `full`, so the censuses run each night.
         assert!(ci.contains("\n  schedule:\n    # "));
         assert!(ci.contains("\n    - cron: \"17 8 * * *\"\n"));

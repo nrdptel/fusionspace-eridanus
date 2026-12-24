@@ -6,6 +6,7 @@
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-365]: 0365-a-smoothed-track-past-earths-escape-speed-is-withheld-as-diverged.md
 [adr-400]: 0400-the-tests-are-built-once-a-platform.md
+[adr-459]: 0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md
 [i1658]: https://github.com/nrdptel/fusionspace-eridanus/issues/1658
 [i1646]: https://github.com/nrdptel/fusionspace-eridanus/issues/1646
 
@@ -60,5 +61,5 @@ none.
   that isn't a slow job; the branch's own run is held to the budget all the same.
 - `xtask/src/ci_budget.rs`: `repaired_jobs_verdict` and its test,
   `a_branchs_own_run_on_its_head_stands_in_for_main_s_jobs`; the split's test,
-  `every_platforms_test_parts_cover_its_tests_once`, beside the fit's
-  `every_pull_request_and_the_gate_check_the_fits_slice`.
+  `every_platforms_test_parts_cover_its_tests_once`. The fit's is in `xtask/src/ci_layout.rs` since
+  [ADR-459][adr-459].

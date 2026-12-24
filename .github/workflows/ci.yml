@@ -29,11 +29,6 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
-  # Line tables only: panics and backtraces keep their file and line, and the link step has less to
-  # write. Optimization, debug assertions and overflow checks are untouched, so every number a test
-  # compares comes out the same.
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
-  CARGO_PROFILE_TEST_DEBUG: line-tables-only
 
 jobs:
   # Which checks this run needs (ADR-149, amended). `full` is true on the nightly run and on a run
@@ -42,11 +37,11 @@ jobs:
   # the synthetic flights and two logs (`validate`) and fits the fit's slice (`fit-slice`), and
   # leaves the whole to that night's run, as `scripts/gate.sh` does on the Mac. `notes` is true
   # when every file a pull request or push changes, renamed from or to, is a research note under
-  # docs/research/: `validate`, `reports`, `fit-slice`, `examples`, `python` and `phone` then run
-  # no step and pass, and `types` and `wasm-check` skip, each still reporting by name for branch
-  # protection. `test` and `site`, which read the notes, run, and so do the quick Linux checks. A
-  # list GitHub can't give, an empty one, or one of 300 files or more (the compare API's cap)
-  # counts as code.
+  # docs/research/: `optimized`, `validate`, `reports`, `fit-slice`, `examples`, `python` and
+  # `phone` then run no step and pass, and `types` and `wasm-check` skip, each still reporting by
+  # name for branch protection. `test` and `site`, which read the notes, run, and so do the quick
+  # Linux checks. A list GitHub can't give, an empty one, or one of 300 files or more (the compare
+  # API's cap) counts as code.
   scope:
     name: scope
     runs-on: ubuntu-latest
@@ -131,8 +126,10 @@ jobs:
   # (ADR-400), so another part trimmed only its share of the tests and the parts stayed
   # near the 20 minutes a job may take. An OS's parts wait for that OS's build alone, so each OS
   # has a build job and a parts job of its own; the steps are written once and shared by YAML
-  # anchors. Three parts on ubuntu-latest, macos-latest and windows-11-arm, two on
-  # ubuntu-24.04-arm and five on windows-latest; six on macos-15-intel, each night (further down).
+  # anchors. Three parts on ubuntu-latest and windows-11-arm, two on ubuntu-24.04-arm, five on
+  # windows-latest and four on macos-latest, whose parts are the last jobs of a run to get one of
+  # its five Macs, so the longest of them ends the run (ADR-459); six on macos-15-intel, each
+  # night (further down).
   test-build-ubuntu:
     name: test (ubuntu-latest, build)
     runs-on: ubuntu-latest
@@ -242,7 +239,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1/3, 2/3, 3/3]
+        part: [1/4, 2/4, 3/4, 4/4]
     runs-on: macos-latest
     steps: *test-part-steps
 
@@ -421,8 +418,9 @@ jobs:
   # are regenerated only by hand, by the `Regenerate references` workflow. Then the tip-off model
   # and the scoreboard (on ubuntu-latest). All three build xtask's dev profile; they ran in
   # `validate` until its macOS job went over the 20-minute budget for a job (issues #1427,
-  # #1558), and `validate` keeps the steps that build the `report-check` profile, so neither job
-  # builds both.
+  # #1558). On macos-latest the iPhone build comes last: it and the reports are the two shortest
+  # jobs a Mac had, and a job less is a wait less for one of a run's five Macs (ADR-459). `phone
+  # (ios)`, further down, reports it by the name branch protection requires.
   reports:
     name: reports (${{ matrix.os }})
     needs: scope
@@ -467,22 +465,27 @@ jobs:
         run: git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
       - if: env.RUN == 'true' && matrix.os == 'ubuntu-latest'
         run: cargo run --locked --quiet --package xtask -- scoreboard --check --against HEAD^1
+      # The workspace builds for the iPhone and its simulator (ADR-227; `phone` below says more).
+      - if: env.RUN == 'true' && matrix.os == 'macos-latest'
+        run: scripts/phone-build.sh aarch64-apple-ios aarch64-apple-ios-sim
+        shell: bash
 
-  # The checks that build xtask's optimized `report-check` profile, which keeps the dev profile's
-  # assertions and overflow checks: the bundled motor catalog, and the slices of the synthetic
-  # flights and of two logs. The committed reports' own check runs in `reports`.
-  validate:
-    name: validate (${{ matrix.os }})
+  # `validate` and `fit slice` run xtask optimized, in the `report-check` profile, which keeps the dev
+  # profile's assertions and overflow checks. Each platform builds that program once, here, and hands
+  # it on as an artifact to that platform's jobs of the two, which build nothing (ADR-459). Before,
+  # each of those jobs built it for itself: on macos-latest seven times a run, about 5 minutes each,
+  # and only five Macs work at once. As for the tests, each platform has jobs of its own, so none
+  # waits for another's build, and the steps are written once and shared by YAML anchors. The jobs
+  # that take the program read the checkout at the path this one had it, as the tests' parts do.
+  optimized-ubuntu:
+    name: optimized build (ubuntu-latest)
     needs: scope
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
-    runs-on: ${{ matrix.os }}
-    env: &validate-env
-      # No step runs for a change to research notes alone (`scope`).
+    runs-on: ubuntu-latest
+    env: &optimized-env
+      # No step runs for a change to research notes alone (`scope`), here or in the jobs that take
+      # the program.
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps: &validate-steps
+    steps: &optimized-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -494,14 +497,77 @@ jobs:
       - if: env.RUN == 'true'
         uses: Swatinem/rust-cache@v2
         with:
+          # One cache a platform for this build, whichever job makes it.
+          shared-key: optimized
           # Only main saves: pull requests restore main's cache, and the repository stays under
           # GitHub's 10 GB cache limit instead of evicting main's entries.
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - if: env.RUN == 'true'
+        run: cargo build --locked --package xtask --profile report-check
+      # Only this run's jobs read it, so it lasts a day. To run a job of an older run again, run all
+      # its jobs again: "failed jobs" alone wouldn't build the program, and there'd be none to take.
+      - if: env.RUN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: xtask-${{ runner.os }}-${{ runner.arch }}
+          path: target/report-check/xtask${{ runner.os == 'Windows' && '.exe' || '' }}
+          if-no-files-found: error
+          retention-days: 1
+
+  optimized-ubuntu-arm:
+    name: optimized build (ubuntu-24.04-arm)
+    needs: scope
+    runs-on: ubuntu-24.04-arm
+    env: *optimized-env
+    steps: *optimized-steps
+
+  optimized-macos:
+    name: optimized build (macos-latest)
+    needs: scope
+    runs-on: macos-latest
+    env: *optimized-env
+    steps: *optimized-steps
+
+  optimized-windows:
+    name: optimized build (windows-latest)
+    needs: scope
+    runs-on: windows-latest
+    env: *optimized-env
+    steps: *optimized-steps
+
+  optimized-windows-arm:
+    name: optimized build (windows-11-arm)
+    needs: scope
+    runs-on: windows-11-arm
+    env: *optimized-env
+    steps: *optimized-steps
+
+  # The bundled motor catalog, and the slices of the synthetic flights and of two logs, on each
+  # platform's optimized build. The committed reports' own check runs in `reports`.
+  validate-ubuntu:
+    name: validate (ubuntu-latest, checks)
+    needs: [scope, optimized-ubuntu]
+    runs-on: ubuntu-latest
+    env: *optimized-env
+    steps: &validate-steps
+      - if: env.RUN == 'true'
+        uses: actions/checkout@v7
+      - &optimized-program
+        if: env.RUN == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: xtask-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}
+      # An artifact doesn't keep a program's permission to run.
+      - &optimized-may-run
+        if: env.RUN == 'true' && runner.os != 'Windows'
+        run: chmod +x "$RUNNER_TEMP/xtask"
       # The motor catalog (M5.7c, ADR-304): the index is what the snapshot's committed files
       # write, every file stored as passing is within 1% of its record, worked out again from its
       # bytes, and none stored as failing is, and every motor flies by name offline.
       - if: env.RUN == 'true'
-        run: cargo run --locked --quiet --package xtask --profile report-check -- motor-catalog --check
+        run: '"$RUNNER_TEMP/xtask" motor-catalog --check'
+        shell: bash
       # The flight censuses' slices (M0.16a1, ADR-149 amended): every 21st flight of each set of the
       # synthetic flights and of two logs, flown again, held to the census's rules for one flight and
       # to its committed slice in every word, its numbers aside: a flight's numbers can move
@@ -509,9 +575,64 @@ jobs:
       # `report-check`, two logs' in the everyday build). The whole
       # censuses run each night (`census`).
       - if: env.RUN == 'true'
-        run: cargo run --locked --quiet --package xtask --profile report-check -- synthetic --slice --other-platform
+        run: '"$RUNNER_TEMP/xtask" synthetic --slice --other-platform'
+        shell: bash
       - if: env.RUN == 'true'
-        run: cargo run --locked --quiet --package xtask --profile report-check -- two-logs --slice --other-platform
+        run: '"$RUNNER_TEMP/xtask" two-logs --slice --other-platform'
+        shell: bash
+
+  validate-ubuntu-arm:
+    name: validate (ubuntu-24.04-arm, checks)
+    needs: [scope, optimized-ubuntu-arm]
+    runs-on: ubuntu-24.04-arm
+    env: *optimized-env
+    steps: *validate-steps
+
+  validate-macos:
+    name: validate (macos-latest, checks)
+    needs: [scope, optimized-macos]
+    runs-on: macos-latest
+    env: *optimized-env
+    steps: *validate-steps
+
+  validate-windows:
+    name: validate (windows-latest, checks)
+    needs: [scope, optimized-windows]
+    runs-on: windows-latest
+    env: *optimized-env
+    steps: *validate-steps
+
+  validate-windows-arm:
+    name: validate (windows-11-arm, checks)
+    needs: [scope, optimized-windows-arm]
+    runs-on: windows-11-arm
+    env: *optimized-env
+    steps: *validate-steps
+
+  # The checks branch protection requires are `validate (<os>)`: each passes only when every
+  # platform's build and checks passed, as `test (<os>)` does for the tests. Checks whose build
+  # failed are skipped, which is no pass here.
+  validate:
+    name: validate (${{ matrix.os }})
+    needs:
+      - optimized-ubuntu
+      - validate-ubuntu
+      - optimized-ubuntu-arm
+      - validate-ubuntu-arm
+      - optimized-macos
+      - validate-macos
+      - optimized-windows
+      - validate-windows
+      - optimized-windows-arm
+      - validate-windows-arm
+    if: always()
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every build and every platform's checks passed
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success"
 
   # The flight censuses, whole, on every platform, each night (ADR-149, amended). The synthetic
   # flights' census (M7.2a, ADR-280): every flight flown again, held to the committed census byte
@@ -551,88 +672,99 @@ jobs:
   # The fit's slice (M0.16a2, ADR-149 amended): every 21st fit of each run of the fit's intervals,
   # the calibration set's among them, made again, held to the report's rules for one fit and to its
   # committed slice in every word, its numbers aside: a fit's numbers move off the Mac, where
-  # `scripts/gate.sh validate` holds them byte for byte. A job of its own, beside `validate`, so neither
+  # `scripts/gate.sh validate` holds them byte for byte. Jobs of its own, beside `validate`, so neither
   # passes the 20 minutes a job may take. The whole fit runs each night (`fit-part`). The slice is
-  # fitted in parts, each every Nth fit of the slice's from the Kth (`--part K/N`): by least squares
-  # alone its job took up to 1,203 s on windows-latest from a cold cache (M0.16a3), and the Bayesian
-  # option's posteriors (M7.3c3, ADR-320) took the slice from 79 s to 335 s on a 10-core Mac. So
-  # six parts on macos-latest, ten on windows-latest, five on ubuntu-latest, four on
-  # windows-11-arm and three on ubuntu-24.04-arm: by least squares the slowest's jobs took up to
-  # 943 s on macos-latest and 904 s a half on windows-latest. In four parts a macos-latest job took
-  # 356 to 1,251 s on main's four runs to 2026-11-23, the longest past the 20 minutes, so it runs
-  # in six. Each part builds xtask and the crates under it first, so a part's job is a build and
-  # its share of the fits (issue #1658): on main's runs at 2b685c71 and 2243398f, windows-latest's
-  # six parts took 340 to 607 s besides their fits and 371 to 611 s fitting, up to 1,183 s a job,
-  # past the 17 minutes (1,020 s) issue #1658 asks of a job; windows-11-arm's three up to 989 s
-  # (547 to 608 s fitting); ubuntu-latest's four up to 1,029 s (750 s fitting).
-  fit-slice-part:
-    name: fit slice (${{ matrix.os }}, ${{ matrix.part }})
-    needs: scope
+  # fitted in parts, each every Nth fit of the slice's from the Kth (`--part K/N`), on the
+  # platform's optimized build, so a part should be its fits and about 20 s more, and parts can be few:
+  # four on ubuntu-latest, macos-latest and windows-11-arm, three on ubuntu-24.04-arm and six on
+  # windows-latest: 370 to 480 s of fits a part, were the fits of main's run at 1e799825 shared
+  # evenly (ADR-459). When each part built the program too there were 28, on macos-latest six of
+  # 440 to 811 s.
+  fit-slice-part-ubuntu:
+    name: fit slice (ubuntu-latest, ${{ matrix.part }})
+    needs: [scope, optimized-ubuntu]
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, part: 1/5 }
-          - { os: ubuntu-latest, part: 2/5 }
-          - { os: ubuntu-latest, part: 3/5 }
-          - { os: ubuntu-latest, part: 4/5 }
-          - { os: ubuntu-latest, part: 5/5 }
-          - { os: ubuntu-24.04-arm, part: 1/3 }
-          - { os: ubuntu-24.04-arm, part: 2/3 }
-          - { os: ubuntu-24.04-arm, part: 3/3 }
-          - { os: macos-latest, part: 1/6 }
-          - { os: macos-latest, part: 2/6 }
-          - { os: macos-latest, part: 3/6 }
-          - { os: macos-latest, part: 4/6 }
-          - { os: macos-latest, part: 5/6 }
-          - { os: macos-latest, part: 6/6 }
-          - { os: windows-latest, part: 1/10 }
-          - { os: windows-latest, part: 2/10 }
-          - { os: windows-latest, part: 3/10 }
-          - { os: windows-latest, part: 4/10 }
-          - { os: windows-latest, part: 5/10 }
-          - { os: windows-latest, part: 6/10 }
-          - { os: windows-latest, part: 7/10 }
-          - { os: windows-latest, part: 8/10 }
-          - { os: windows-latest, part: 9/10 }
-          - { os: windows-latest, part: 10/10 }
-          - { os: windows-11-arm, part: 1/4 }
-          - { os: windows-11-arm, part: 2/4 }
-          - { os: windows-11-arm, part: 3/4 }
-          - { os: windows-11-arm, part: 4/4 }
-    runs-on: ${{ matrix.os }}
-    env: &fit-slice-env
-      # No step runs for a change to research notes alone (`scope`).
-      RUN: ${{ needs.scope.outputs.notes != 'true' }}
+        part: [1/4, 2/4, 3/4, 4/4]
+    runs-on: ubuntu-latest
+    env: *optimized-env
     steps: &fit-slice-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
+      - *optimized-program
+      - *optimized-may-run
       - if: env.RUN == 'true'
-        run: scripts/rustup-install.sh
+        run: '"$RUNNER_TEMP/xtask" fit --slice --other-platform --part ${{ matrix.part }}'
         shell: bash
-      - if: env.RUN == 'true'
-        run: scripts/native-toolchain.sh
-        shell: bash
-      - if: env.RUN == 'true'
-        uses: Swatinem/rust-cache@v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - if: env.RUN == 'true'
-        run: cargo run --locked --quiet --package xtask --profile report-check -- fit --slice --other-platform --part ${{ matrix.part }}
 
-  # The checks branch protection requires are `fit slice (<os>)`: each passes only when every part
-  # passed on every OS, as `test (<os>)` does for the tests' parts.
+  fit-slice-part-ubuntu-arm:
+    name: fit slice (ubuntu-24.04-arm, ${{ matrix.part }})
+    needs: [scope, optimized-ubuntu-arm]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    runs-on: ubuntu-24.04-arm
+    env: *optimized-env
+    steps: *fit-slice-steps
+
+  fit-slice-part-macos:
+    name: fit slice (macos-latest, ${{ matrix.part }})
+    needs: [scope, optimized-macos]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    runs-on: macos-latest
+    env: *optimized-env
+    steps: *fit-slice-steps
+
+  fit-slice-part-windows:
+    name: fit slice (windows-latest, ${{ matrix.part }})
+    needs: [scope, optimized-windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+    runs-on: windows-latest
+    env: *optimized-env
+    steps: *fit-slice-steps
+
+  fit-slice-part-windows-arm:
+    name: fit slice (windows-11-arm, ${{ matrix.part }})
+    needs: [scope, optimized-windows-arm]
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    runs-on: windows-11-arm
+    env: *optimized-env
+    steps: *fit-slice-steps
+
+  # The checks branch protection requires are `fit slice (<os>)`: each passes only when every
+  # platform's build and every part passed, as `test (<os>)` does for the tests' parts.
   fit-slice:
     name: fit slice (${{ matrix.os }})
-    needs: fit-slice-part
+    needs:
+      - optimized-ubuntu
+      - fit-slice-part-ubuntu
+      - optimized-ubuntu-arm
+      - fit-slice-part-ubuntu-arm
+      - optimized-macos
+      - fit-slice-part-macos
+      - optimized-windows
+      - fit-slice-part-windows
+      - optimized-windows-arm
+      - fit-slice-part-windows-arm
     if: always()
     strategy:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ubuntu-latest
     steps:
-      - name: Every part passed
-        run: test "${{ needs.fit-slice-part.result }}" = success
+      - name: Every build and every part passed
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success"
 
   # Intel Macs, the sixth platform (ADR-222), are checked each night and on a run started by hand
   # with `full`, not on every pull request (ADR-411). GitHub runs at most five macOS jobs at once
@@ -695,29 +827,32 @@ jobs:
     env: *reports-env
     steps: *reports-steps
 
-  validate-macos-intel:
-    name: validate (${{ matrix.os }})
+  optimized-macos-intel:
+    name: optimized build (macos-15-intel)
     needs: scope
     if: needs.scope.outputs.full == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    env: *validate-env
+    runs-on: macos-15-intel
+    env: *optimized-env
+    steps: *optimized-steps
+
+  validate-macos-intel:
+    name: validate (macos-15-intel, checks)
+    needs: [scope, optimized-macos-intel]
+    if: needs.scope.outputs.full == 'true'
+    runs-on: macos-15-intel
+    env: *optimized-env
     steps: *validate-steps
 
   fit-slice-part-macos-intel:
-    name: fit slice (${{ matrix.os }}, ${{ matrix.part }})
-    needs: scope
+    name: fit slice (macos-15-intel, ${{ matrix.part }})
+    needs: [scope, optimized-macos-intel]
     if: needs.scope.outputs.full == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel]
         part: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
-    runs-on: ${{ matrix.os }}
-    env: *fit-slice-env
+    runs-on: macos-15-intel
+    env: *optimized-env
     steps: *fit-slice-steps
 
   macos-intel:
@@ -729,13 +864,14 @@ jobs:
       - examples-macos-intel
       - python-macos-intel
       - reports-macos-intel
+      - optimized-macos-intel
       - validate-macos-intel
       - fit-slice-part-macos-intel
     if: ${{ !cancelled() && needs.scope.outputs.full == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Every Intel Mac job passed
-        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success"
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success"
 
   # The fit's 90% intervals (M7.3b, ADR-316; M7.3c3, ADR-320): 6,538 fits of flights of sets A and
   # B and of noise, each parameter held to ADR-257's counts and probes, and the Bayesian option's
@@ -863,9 +999,10 @@ jobs:
       # `cargo xtask` without its alias, so the xtask build itself is --locked too.
       - run: cargo run --locked --quiet --package xtask -- wasm-check --locked
 
-  # The workspace builds for Android and the iPhone (ADR-227), each in a job of its own. The
-  # iPhone build ran in `validate (macos-latest)` until that job went over its budget (#1427).
-  # Build only: the tests run on phones when the mobile apps (M9.4) do.
+  # The workspace builds for Android and the iPhone (ADR-227). Android's build has a job of its own;
+  # the iPhone's needs a Mac, so it is the last step of `reports (macos-latest)`, and `phone (ios)`
+  # passes only when `reports` did. Build only: the tests run on phones when the mobile apps (M9.4)
+  # do.
   phone:
     name: phone (${{ matrix.phone }})
     needs: scope
@@ -876,9 +1013,6 @@ jobs:
           - phone: android
             os: ubuntu-latest
             targets: aarch64-linux-android
-          - phone: ios
-            os: macos-latest
-            targets: aarch64-apple-ios aarch64-apple-ios-sim
     runs-on: ${{ matrix.os }}
     env:
       # No step runs for a change to research notes alone (`scope`). A matrix job skipped whole
@@ -899,6 +1033,15 @@ jobs:
       - if: env.RUN == 'true'
         run: scripts/phone-build.sh ${{ matrix.targets }}
         shell: bash
+
+  phone-ios:
+    name: phone (ios)
+    needs: reports
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every platform's reports passed, the iPhone build among macOS's
+        run: test "${{ needs.reports.result }}" = success
 
   deny:
     name: deny
@@ -993,7 +1136,7 @@ jobs:
   # nightly run.
   deploy:
     name: deploy
-    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, deny, site, scope]
+    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, phone-ios, deny, site, scope]
     if: >-
       ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
       && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -1014,7 +1157,7 @@ jobs:
   # amended; ADR-144 §4). A run started by hand reports to whoever started it.
   nightly-alert:
     name: nightly alert
-    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, deny, site, macos-intel]
+    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, phone-ios, deny, site, macos-intel]
     if: >-
       ${{ always() && github.event_name == 'schedule'
       && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

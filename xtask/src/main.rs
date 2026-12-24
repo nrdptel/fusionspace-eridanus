@@ -36,6 +36,8 @@ mod bias_sensitivity;
 mod census;
 mod check_cases;
 mod ci_budget;
+#[cfg(test)]
+mod ci_layout;
 mod cli;
 mod collection_boost;
 mod collection_correction;
@@ -111,6 +113,8 @@ mod slice;
 mod spelling;
 mod steps;
 mod synthetic;
+#[cfg(test)]
+mod test_programs;
 mod tip_off;
 mod tip_off_flights;
 mod tip_off_model;

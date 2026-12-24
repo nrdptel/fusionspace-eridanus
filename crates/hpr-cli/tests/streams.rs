@@ -15,12 +15,11 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
+use crate::bin;
 
 /// The level 1 guide's rocket, which flies offline and prints `warning:`, `note:` and `help:`
 /// lines.

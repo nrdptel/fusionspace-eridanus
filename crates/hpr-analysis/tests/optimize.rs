@@ -197,7 +197,7 @@ fn ellipsoid_and_its_rotation_reach_their_minimum_alike() {
 /// anywhere in [−5, 5]ⁿ and these start at 0, so 85% is a bar borrowed from the paper, not a rate
 /// published for this start. Every run, on every platform, must still end at one minimum or the
 /// other. The test prints its count and the seeds that end in the local minimum
-/// (`cargo test -p fusionspace-hpr-analysis --test optimize rosenbrock -- --nocapture`).
+/// (`cargo test -p fusionspace-hpr-analysis --test integration rosenbrock -- --nocapture`).
 #[test]
 fn rosenbrock_reaches_its_global_minimum_from_most_seeds() {
     let cmaes = cmaes(0.0);
