@@ -67,6 +67,17 @@ pub(super) fn rocket(
     (rocket, kept)
 }
 
+/// What is kept on one part, each in the order kept ([`Writer::held`]).
+#[derive(Default)]
+struct Held<'a> {
+    /// The parts kept among its own.
+    parts: Vec<&'a Kept>,
+    /// The tags kept, in it or in a tag of it.
+    tags: Vec<&'a Kept>,
+    /// The attributes kept, on it or on a tag in it.
+    attributes: Vec<&'a KeptAttribute>,
+}
+
 /// Where a part something kept lies on was written ([`Writer::placed`]).
 enum Placed {
     /// At this path, as the tag it was read from.
@@ -98,6 +109,13 @@ struct Writer<'a> {
     owner_ids: BTreeMap<&'a str, &'a str>,
     /// Where each of those parts was written, by the path it was read at, once it has been.
     placed: BTreeMap<&'a str, Placed>,
+    /// The path each part of [`Self::placed`] was read at, by the one it was written at as the tag
+    /// it was read from.
+    read_at: BTreeMap<String, &'a str>,
+    /// What is kept, by the path, as read, of the part it lies on: a kept part under the part that
+    /// held it, a tag or an attribute under the part its path's first tag step is in. Every part
+    /// written looks up its own, so the time doesn't grow with the parts times what is kept.
+    held: BTreeMap<&'a str, Held<'a>>,
     /// The parallel stages hung on each component, by its id, with their indices.
     hung: BTreeMap<&'a str, Vec<(usize, &'a Stage)>>,
     /// The paths of the kept tags that what the design states now replaces: a stage's center kept
@@ -139,6 +157,23 @@ impl<'a> Writer<'a> {
                 known.insert(path.clone());
             }
         }
+        // The part a tag's or an attribute's path lies on is what comes before its first tag step.
+        let part = |at: &'a str| at.split_once("/@").map_or(at, |(part, _)| part);
+        let mut held: BTreeMap<&str, Held<'_>> = BTreeMap::new();
+        for kept in &kept.parts {
+            if let Some((above, _)) = kept.at.rsplit_once('/') {
+                held.entry(above).or_default().parts.push(kept);
+            }
+        }
+        for kept in &kept.tags {
+            held.entry(part(&kept.at)).or_default().tags.push(kept);
+        }
+        for kept in &kept.attributes {
+            held.entry(part(&kept.at))
+                .or_default()
+                .attributes
+                .push(kept);
+        }
         let mut hung: BTreeMap<&str, Vec<(usize, &Stage)>> = BTreeMap::new();
         for (index, stage) in design.rocket.stages.iter().enumerate() {
             if let Some(parallel) = &stage.parallel {
@@ -154,6 +189,8 @@ impl<'a> Writer<'a> {
             owners,
             owner_ids,
             placed: BTreeMap::new(),
+            read_at: BTreeMap::new(),
+            held,
             hung,
             superseded: BTreeSet::new(),
             warnings,
@@ -173,7 +210,11 @@ impl<'a> Writer<'a> {
         if self.owner_ids.get(read).copied() != Some(id) {
             return;
         }
+        if self.placed.contains_key(read) {
+            return;
+        }
         let placed = if read_tag(read) == Some(name) {
+            self.read_at.insert(at.to_owned(), read);
             Placed::At(at.to_owned())
         } else {
             Placed::Other {
@@ -181,7 +222,30 @@ impl<'a> Writer<'a> {
                 name: name.to_owned(),
             }
         };
-        self.placed.entry(read).or_insert(placed);
+        self.placed.insert(read, placed);
+    }
+
+    /// What is kept on the part written at `at` ([`Self::written_at`]), each with the path of that
+    /// part as it was read: at `at` itself, or at what `at` was before the part, or one it lies
+    /// in, was moved there.
+    fn held_at(&self, at: &str) -> Vec<(&'a str, &Held<'a>)> {
+        let ends = at.match_indices('/').map(|(end, _)| end);
+        let moved = ends.chain(std::iter::once(at.len())).filter_map(|end| {
+            let read = self.read_at.get(&at[..end])?;
+            Some(format!("{read}{}", &at[end..]))
+        });
+        let mut found: Vec<(&str, &Held<'_>)> = Vec::new();
+        for read in moved.chain(std::iter::once(at.to_owned())) {
+            let Some((&read, held)) = self.held.get_key_value(read.as_str()) else {
+                continue;
+            };
+            if self.written_at(read).as_deref() == Some(at)
+                && found.iter().all(|(other, _)| *other != read)
+            {
+                found.push((read, held));
+            }
+        }
+        found
     }
 
     /// The path of the part a kept thing at `at` lies on, as it was read: the deepest part its
@@ -266,12 +330,12 @@ impl<'a> Writer<'a> {
         for (read, what) in left {
             let id = self.owner_ids.get(read).copied().unwrap_or_default();
             let was = read_tag(read).unwrap_or_default();
-            let mut named: Vec<&str> = Vec::new();
-            for item in &what {
-                if !named.contains(&item.as_str()) {
-                    named.push(item);
-                }
-            }
+            let mut seen = BTreeSet::new();
+            let named: Vec<&str> = what
+                .iter()
+                .map(String::as_str)
+                .filter(|item| seen.insert(*item))
+                .collect();
             let list = list_of(&named);
             let (at, why, instead) = match self.placed.get(read) {
                 Some(Placed::Other { at, name }) => (
@@ -318,15 +382,11 @@ impl<'a> Writer<'a> {
     /// take, in order: every place but the kept parts' ([`Self::written_at`]).
     fn places(&self, parent: &str, count: usize) -> Vec<usize> {
         let taken: BTreeSet<usize> = self
-            .kept
-            .parts
-            .iter()
+            .held_at(parent)
+            .into_iter()
+            .flat_map(|(_, held)| &held.parts)
             .filter_map(|part| {
-                let at = self.written_at(&part.at)?;
-                let (above, last) = at.rsplit_once('/')?;
-                if above != parent {
-                    return None;
-                }
+                let (_, last) = part.at.rsplit_once('/')?;
                 let (_, rest) = last.split_once('[')?;
                 rest.strip_suffix(']')?.parse().ok()
             })
@@ -367,15 +427,20 @@ impl<'a> Writer<'a> {
 
     /// The `<name>` tags of the element written at `at` itself that the design keeps, found
     /// where they go back ([`Self::written_at`]).
-    fn kept_tags<'b>(&'b self, at: &str, name: &str) -> impl Iterator<Item = &'b Kept> + use<'b> {
-        let prefix = format!("{at}/@{name}[");
-        self.kept.tags.iter().filter(move |kept| {
-            self.written_at(&kept.at).is_some_and(|written| {
-                written
-                    .strip_prefix(&prefix)
+    fn kept_tags(&self, at: &str, name: &str) -> impl Iterator<Item = &'a Kept> + use<'a> {
+        let step = format!("/@{name}[");
+        let found: Vec<&Kept> = self
+            .held_at(at)
+            .into_iter()
+            .flat_map(|(read, held)| held.tags.iter().map(move |kept| (read, *kept)))
+            .filter(|(read, kept)| {
+                kept.at[read.len()..]
+                    .strip_prefix(&step)
                     .is_some_and(|rest| !rest.contains('/'))
             })
-        })
+            .map(|(_, kept)| kept)
+            .collect();
+        found.into_iter()
     }
 
     /// Whether what the design keeps, naming no part by its id, says the part at `place` in
@@ -1077,15 +1142,14 @@ impl<'a> Writer<'a> {
             // a rounding error, far under a micrometer; measured from the leading edge, the place
             // itself always does. The reader takes the end from the last copy's `relativeto`
             // alone, and so does this: a file that wrote three keeps the third's word.
-            let copy = format!("{at}/@tabposition[");
             let from = self
-                .kept
-                .attributes
-                .iter()
-                .filter(|kept| kept.name == "relativeto")
-                .filter_map(|kept| {
-                    let written = self.written_at(&kept.at)?;
-                    let index = written.strip_prefix(&copy)?.strip_suffix(']')?;
+                .held_at(at)
+                .into_iter()
+                .flat_map(|(read, held)| held.attributes.iter().map(move |kept| (read, *kept)))
+                .filter(|(_, kept)| kept.name == "relativeto")
+                .filter_map(|(read, kept)| {
+                    let copy = kept.at[read.len()..].strip_prefix("/@tabposition[")?;
+                    let index = copy.strip_suffix(']')?;
                     Some((index.parse::<usize>().ok()?, kept.value.as_str()))
                 })
                 .max_by_key(|(index, _)| *index)
@@ -1572,16 +1636,17 @@ impl<'a> Writer<'a> {
     /// by hand could say `@length[2000000]`; what is kept there then has no place, and the splice
     /// warns of it, rather than two million copies being written.
     fn copies(&self, element: &mut Element, at: &str) {
-        let prefix = format!("{at}/@");
-        let paths: Vec<String> = self
-            .kept
-            .tags
+        let on = self.held_at(at);
+        let tags = on
             .iter()
-            .map(|kept| kept.at.as_str())
-            .chain(self.kept.attributes.iter().map(|kept| kept.at.as_str()))
-            .filter(|path| !self.superseded.contains(*path))
-            .filter_map(|path| self.written_at(path))
-            .filter_map(|path| path.strip_prefix(&prefix).map(str::to_owned))
+            .flat_map(|(read, held)| held.tags.iter().map(move |kept| (*read, &kept.at)));
+        let attributes = on
+            .iter()
+            .flat_map(|(read, held)| held.attributes.iter().map(move |kept| (*read, &kept.at)));
+        let paths: Vec<&str> = tags
+            .chain(attributes)
+            .filter(|(_, path)| !self.superseded.contains(*path))
+            .filter_map(|(read, path)| path[read.len()..].strip_prefix("/@"))
             .collect();
         let most = element.elements().count().saturating_add(paths.len());
         let steps: Vec<(String, usize)> = paths
@@ -1593,14 +1658,21 @@ impl<'a> Writer<'a> {
             })
             .filter(|(name, index)| !name.contains('(') && *index < most)
             .collect();
+        // How many of each tag are written, and what the first says.
+        let mut written: BTreeMap<String, (usize, String)> = BTreeMap::new();
+        for child in element.elements() {
+            written
+                .entry(tag_key(child))
+                .or_insert_with(|| (0, child.text()))
+                .0 += 1;
+        }
         for (name, index) in steps {
-            let plain = |child: &&Element| tag_key(child) == name;
-            let have = element.elements().filter(plain).count();
-            let Some(text) = element.elements().find(plain).map(Element::text) else {
+            let Some((have, text)) = written.get_mut(&name) else {
                 continue;
             };
-            for _ in have..=index {
+            while *have <= index {
                 element.leaf(&name, text.clone());
+                *have += 1;
             }
         }
     }

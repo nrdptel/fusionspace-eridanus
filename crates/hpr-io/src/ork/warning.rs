@@ -36,8 +36,22 @@ pub enum WarningKind {
     Unusual,
 }
 
+/// The most characters a warning's message runs to; a longer one is cut there and ends in `…`.
+///
+/// A message quotes what the file wrote, which can be megabytes of text, and the reason a design
+/// isn't flown repeats one in every configuration. The longest a design at hand raises is 657.
+pub const MAX_MESSAGE_CHARS: usize = 2_000;
+
+/// `text`, or its first `most` characters and a `…` when it has more.
+pub(crate) fn shortened(text: String, most: usize) -> String {
+    match text.char_indices().nth(most) {
+        Some((cut, _)) => format!("{}…", &text[..cut]),
+        None => text,
+    }
+}
+
 impl Warning {
-    /// Records a warning at `at`.
+    /// Records a warning at `at`, its message at most [`MAX_MESSAGE_CHARS`] long.
     pub(crate) fn new(
         at: impl Into<String>,
         kind: WarningKind,
@@ -46,7 +60,7 @@ impl Warning {
         Self {
             at: at.into(),
             kind,
-            message: message.into(),
+            message: shortened(message.into(), MAX_MESSAGE_CHARS),
         }
     }
 }

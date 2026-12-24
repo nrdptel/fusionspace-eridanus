@@ -54,6 +54,7 @@ mod tests;
 
 pub use bundled::{BUNDLED_FILES, bundled};
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use serde::{Deserialize, Serialize};
 
 use crate::ork::{NOTHING_DEPENDS, nothing_depends};
@@ -73,6 +74,13 @@ pub enum OrcError {
         limit: usize,
         /// The nesting found, or more.
         depth: usize,
+    },
+    /// The tags hold too many attributes or namespaces to check in reasonable time
+    /// ([`hpr_core::xml::crowded_tag`]).
+    #[error("the tag on line {line} {CROWDED}")]
+    CrowdedTag {
+        /// The line of the tag that passes the bound, from 1.
+        line: usize,
     },
     /// The text is not well-formed XML.
     #[error("not well-formed XML: {reason}")]
@@ -492,7 +500,7 @@ impl Catalog {
 ///
 /// # Errors
 ///
-/// [`OrcError::TooDeep`], [`OrcError::Xml`] and [`OrcError::NotACatalog`].
+/// [`OrcError::TooDeep`], [`OrcError::CrowdedTag`], [`OrcError::Xml`] and [`OrcError::NotACatalog`].
 pub fn read(text: &str, file: &str) -> Result<CatalogFile, OrcError> {
     let depth = crate::ork::document::deepest_nesting(text);
     if depth > MAX_DEPTH {
@@ -500,6 +508,9 @@ pub fn read(text: &str, file: &str) -> Result<CatalogFile, OrcError> {
             limit: MAX_DEPTH,
             depth,
         });
+    }
+    if let Some(line) = crowded_tag(text) {
+        return Err(OrcError::CrowdedTag { line });
     }
     let document = roxmltree::Document::parse(text).map_err(|error| OrcError::Xml {
         reason: error.to_string(),

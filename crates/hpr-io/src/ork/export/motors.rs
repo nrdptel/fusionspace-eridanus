@@ -56,6 +56,7 @@ use super::xml::{self, Build as _};
 /// configuration it declared.
 pub(super) fn rocket(design: &Design) -> Vec<Element> {
     let mut seen = Counter::default();
+    let kept = kept_in_configurations(design);
     design
         .motors
         .configurations
@@ -66,7 +67,8 @@ pub(super) fn rocket(design: &Design) -> Vec<Element> {
             let key = configuration_key("motorconfiguration", &configuration.id);
             let index = seen.next(&key);
             let at = format!("openrocket/rocket/@{key}[{index}]");
-            let flying = flying_flags(design, &at, configuration.inactive_stages.len());
+            let inside = kept.get(at.as_str());
+            let flying = flying_flags(design, inside, configuration.inactive_stages.len());
             motor_configuration(configuration, &flying)
         })
         .collect()
@@ -110,41 +112,65 @@ enum Flag {
     On,
 }
 
-/// The places among the `<stage>` flags of the `<motorconfiguration>` at path `at`, which switches
-/// off `inactive` stages, where the file had a flag whose number the design keeps: a stage that
+/// What the design keeps inside one of the rocket's tags.
+#[derive(Default)]
+struct KeptInside {
+    /// How many tags and attributes.
+    count: usize,
+    /// The places of the `<stage>`s in it whose number is kept.
+    stages: Vec<usize>,
+}
+
+/// What the design keeps inside each of the rocket's own tags, by the tag's path: looked up by
+/// each `<motorconfiguration>`, so that the time doesn't grow with the configurations times what
+/// is kept.
+fn kept_in_configurations(design: &Design) -> BTreeMap<&str, KeptInside> {
+    let kept = &design.extensions.x_openrocket;
+    let mut inside: BTreeMap<&str, KeptInside> = BTreeMap::new();
+    let tags = kept.tags.iter().map(|kept| (kept.at.as_str(), false));
+    let attributes = kept
+        .attributes
+        .iter()
+        .map(|kept| (kept.at.as_str(), kept.name == "number"));
+    for (at, number) in tags.chain(attributes) {
+        let Some((_, rest)) = at
+            .strip_prefix("openrocket/rocket/@")
+            .and_then(|step| step.split_once('/'))
+        else {
+            continue;
+        };
+        let on = inside.entry(&at[..at.len() - rest.len() - 1]).or_default();
+        on.count += 1;
+        let stage = rest
+            .strip_prefix("@stage[")
+            .and_then(|rest| rest.strip_suffix(']')?.parse::<usize>().ok())
+            .filter(|_| number);
+        on.stages.extend(stage);
+    }
+    inside
+}
+
+/// The places among the `<stage>` flags of a `<motorconfiguration>`, which switches off `inactive`
+/// stages, where the file had a flag whose number the design keeps, in `inside`: a stage that
 /// flies.
 ///
 /// A place is only believed as far as there could be flags to fill it: one for each stage
 /// switched off, each thing kept in the configuration, and each stage the rocket has or keeps.
 /// A design edited or built by hand could say `@stage[2000000]`; the number kept there then has
 /// no place, and the splice warns of it, rather than two million flags being written.
-fn flying_flags(design: &Design, at: &str, inactive: usize) -> BTreeSet<usize> {
-    let kept = &design.extensions.x_openrocket;
-    let inside = format!("{at}/");
-    let within = kept
-        .tags
-        .iter()
-        .map(|kept| kept.at.as_str())
-        .chain(kept.attributes.iter().map(|kept| kept.at.as_str()))
-        .filter(|path| path.starts_with(&inside))
-        .count();
+fn flying_flags(design: &Design, inside: Option<&KeptInside>, inactive: usize) -> BTreeSet<usize> {
+    let Some(inside) = inside else {
+        return BTreeSet::new();
+    };
     let most = inactive
-        .saturating_add(within)
+        .saturating_add(inside.count)
         .saturating_add(design.rocket.stages.len())
-        .saturating_add(kept.parts.len());
-    let prefix = format!("{inside}@stage[");
-    kept.attributes
+        .saturating_add(design.extensions.x_openrocket.parts.len());
+    inside
+        .stages
         .iter()
-        .filter(|attribute| attribute.name == "number")
-        .filter_map(|attribute| {
-            attribute
-                .at
-                .strip_prefix(&prefix)?
-                .strip_suffix(']')?
-                .parse()
-                .ok()
-        })
-        .filter(|&place: &usize| place < most)
+        .copied()
+        .filter(|&place| place < most)
         .collect()
 }
 

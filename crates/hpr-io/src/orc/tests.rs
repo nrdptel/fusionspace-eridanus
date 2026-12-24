@@ -671,6 +671,16 @@ fn parts_are_found_by_maker_and_number() {
 }
 
 #[test]
+fn a_tag_of_too_many_attributes_is_refused_before_it_is_parsed() {
+    let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+    let text = format!("<OpenRocketComponent>\n<Components{many}/></OpenRocketComponent>");
+    assert_eq!(
+        read(&text, "crowded.orc"),
+        Err(OrcError::CrowdedTag { line: 2 })
+    );
+}
+
+#[test]
 fn text_nested_too_deep_is_refused_before_it_is_parsed() {
     // Deep enough to exhaust the parser's stack if it were handed the text.
     let depth = 100_000;

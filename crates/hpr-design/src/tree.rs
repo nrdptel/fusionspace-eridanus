@@ -45,7 +45,9 @@ use serde::{Deserialize, Serialize};
 use crate::config::{Configuration, MotorMount};
 use crate::error::DesignError;
 use crate::finish::Finish;
-use crate::fins::{FinSet, TubeFinSet};
+use crate::fins::{
+    FinPlanform, FinSet, MAX_DESIGN_FREEFORM_POINTS, MAX_FREEFORM_POINTS, TubeFinSet,
+};
 use crate::mass::{MassProperties, Placement};
 use crate::parts::{
     BodyTube, CenteringRing, InnerTube, LaunchLug, MassComponent, NoseCone, Packing, Parachute,
@@ -1319,8 +1321,9 @@ impl Rocket {
     ///   motor mount on anything but a body tube or inner tube.
     /// - [`DesignError::Domain`] for a pod set of no pods or more than [`PodSet::MAX_COUNT`], a
     ///   radial offset or angle out of range, or a body component of no length in a stage.
-    /// - [`DesignError::Tree`] for a design of more than [`MAX_COMPONENTS`] components, or whose
-    ///   components would have more than [`MAX_DESIGN_COPIES`] copies together.
+    /// - [`DesignError::Tree`] for a design of more than [`MAX_COMPONENTS`] components, whose
+    ///   components would have more than [`MAX_DESIGN_COPIES`] copies together, or whose freeform
+    ///   fins have more than [`MAX_DESIGN_FREEFORM_POINTS`] points together.
     /// - Any part's geometry, material or numerical error, a custom finish's negative or
     ///   non-finite roughness, and override errors.
     pub fn layout(&self) -> Result<Layout, DesignError> {
@@ -1689,13 +1692,14 @@ pub const MAX_COMPONENTS: usize = 4096;
 /// of 64 tubes in each could have 4,096, and every copy's placement is kept (#1759).
 pub const MAX_DESIGN_COPIES: usize = 16 * MAX_COPIES;
 
-/// What [`check_node`] has seen of a design so far: its ids, and how many components and copies
-/// of them.
+/// What [`check_node`] has seen of a design so far: its ids, and how many components, copies of
+/// them and freeform fin points.
 #[derive(Default)]
 struct Seen {
     ids: BTreeSet<String>,
     components: usize,
     copies: usize,
+    freeform_points: usize,
 }
 
 fn tree(id: &str, message: impl Into<String>) -> DesignError {
@@ -1715,8 +1719,8 @@ fn unique(ids: &mut BTreeSet<String>, id: &str) -> Result<(), DesignError> {
 /// Checks a node's id, role, position, automatic dimensions and motor mount against where it sits,
 /// and then its children. `parent` is `None` for a body component; `copies` is how many places the
 /// node sits in, as [`PlacedComponent::copies`] will hold them. Past [`MAX_COMPONENTS`]
-/// components, or [`MAX_DESIGN_COPIES`] copies, the design is refused at the node that passes
-/// it, before anything is placed.
+/// components, [`MAX_DESIGN_COPIES`] copies, or [`MAX_DESIGN_FREEFORM_POINTS`] freeform fin points,
+/// the design is refused at the node that passes it, before anything is placed.
 fn check_node(
     seen: &mut Seen,
     node: &Component,
@@ -1744,6 +1748,23 @@ fn check_node(
                     "the design's components would sit in more than the {MAX_DESIGN_COPIES} \
                      places a design's components may take together, counting each copy across \
                      clusters and pods"
+                ),
+            ));
+        }
+    }
+    // A set of more than its own limit is refused where its outline is checked
+    // ([`FinPlanform::validate`]), with its own reason.
+    if let Part::FinSet(fins) = &node.part
+        && let FinPlanform::Freeform { points_m, root_m } = &fins.planform
+        && points_m.len().saturating_add(root_m.len()) <= MAX_FREEFORM_POINTS
+    {
+        seen.freeform_points += points_m.len() + root_m.len();
+        if seen.freeform_points > MAX_DESIGN_FREEFORM_POINTS {
+            return Err(tree(
+                &node.id,
+                format!(
+                    "the design's freeform fins have more than the {MAX_DESIGN_FREEFORM_POINTS} \
+                     points a design's outlines may have together"
                 ),
             ));
         }
@@ -5109,6 +5130,87 @@ mod tests {
                 assert!(message.contains("more than the 65536 places"), "{message}");
             }
             other => panic!("{other:?}"),
+        }
+    }
+
+    /// The freeform fins of a design may have [`MAX_DESIGN_FREEFORM_POINTS`] points together, each
+    /// set within its own limit, and the design is refused at the set that passes it, before an
+    /// outline is checked. The sets are counted together wherever they are: on one tube, or one on
+    /// each of a stage, a pod and the next stage, behind the first or beside it.
+    #[test]
+    fn a_design_holds_at_most_the_freeform_point_limit() {
+        let set = |k: usize, n: usize| {
+            // A hump from [0, 0] to [0.1, 0]: convex, so it never crosses itself.
+            let points_m = (0..n)
+                .map(|i| {
+                    let t = i as f64 / (n - 1) as f64;
+                    let h = if i + 1 == n {
+                        0.0
+                    } else {
+                        0.05 * (std::f64::consts::PI * t).sin()
+                    };
+                    [0.1 * t, h]
+                })
+                .collect();
+            let mut part = fins(0.1, 0.05);
+            if let Part::FinSet(set) = &mut part {
+                set.planform = FinPlanform::Freeform {
+                    points_m,
+                    root_m: Vec::new(),
+                };
+            }
+            attached(&format!("fins{k}"), part, bottom(0.0))
+        };
+        let on_one_tube = |sets: &[usize]| {
+            let mut airframe = body("airframe", tube(1.0, 0.05, 0.001));
+            airframe.children = sets.iter().enumerate().map(|(k, &n)| set(k, n)).collect();
+            rocket(vec![stage("s", vec![airframe])])
+        };
+        let spread = |sets: [usize; 3]| {
+            let mut upper = body("upper", tube(1.0, 0.05, 0.001));
+            let mut pod_tube = body("pod-tube", tube(0.3, 0.012, 0.001));
+            pod_tube.children = vec![set(1, sets[1])];
+            let mut pods = attached(
+                "pods",
+                Part::PodSet(PodSet {
+                    count: 2,
+                    radial_offset_m: 0.2,
+                    angle_rad: 0.0,
+                }),
+                top(0.1),
+            );
+            pods.children = vec![pod_tube];
+            upper.children = vec![set(0, sets[0]), pods];
+            let mut lower = body("lower", tube(1.0, 0.05, 0.001));
+            lower.children = vec![set(2, sets[2])];
+            rocket(vec![stage("a", vec![upper]), stage("b", vec![lower])])
+        };
+        // Two sets at a set's own limit are the most.
+        on_one_tube(&[4096, 4096]).layout().unwrap();
+        spread([4096, 4093, 3]).layout().unwrap();
+        // The second stage beside the first, not behind it.
+        let mut beside = spread([4096, 4096, 3]);
+        beside.stages[1].parallel = Some(ParallelStage {
+            on: "upper".to_owned(),
+            position: top(0.0),
+            pods: PodSet {
+                count: 2,
+                radial_offset_m: 0.4,
+                angle_rad: 1.0,
+            },
+        });
+        for past in [
+            on_one_tube(&[4096, 4096, 3]),
+            spread([4096, 4096, 3]),
+            beside,
+        ] {
+            match past.layout() {
+                Err(DesignError::Tree { id, message }) => {
+                    assert_eq!(id, "fins2");
+                    assert!(message.contains("more than the 8192 points"), "{message}");
+                }
+                other => panic!("{:?}", other.map(|layout| layout.components.len())),
+            }
         }
     }
 

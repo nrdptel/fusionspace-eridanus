@@ -109,6 +109,7 @@
 
 use std::io::Cursor;
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use serde::{Deserialize, Serialize};
 use tiff::decoder::{ChunkType, Decoder, DecodingResult};
 use tiff::tags::{CompressionMethod, PhotometricInterpretation, SampleFormat, Tag};
@@ -1449,6 +1450,9 @@ fn gdal_metadata<R: std::io::Read + std::io::Seek>(
         return Err(malformed(format!(
             "nested {depth} deep, past {MAX_METADATA_DEPTH}"
         )));
+    }
+    if let Some(line) = crowded_tag(text) {
+        return Err(malformed(format!("the tag on its line {line} {CROWDED}")));
     }
     let document = roxmltree::Document::parse(text).map_err(|e| malformed(e.to_string()))?;
     let mut metadata = Metadata::default();

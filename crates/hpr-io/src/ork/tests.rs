@@ -310,6 +310,13 @@ fn components_past_the_limit_are_refused_when_read() {
 }
 
 #[test]
+fn a_tag_of_too_many_attributes_is_refused_before_the_document_is_parsed() {
+    let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+    let xml = format!("<openrocket version=\"1.10\" creator=\"x\">\n<a{many}/></openrocket>");
+    assert_eq!(read(xml.as_bytes()), Err(OrkError::CrowdedTag { line: 2 }));
+}
+
+#[test]
 fn nesting_is_counted_before_the_document_is_parsed() {
     let nested = |depth: usize, tag: &str| {
         let mut xml = String::from(r#"<openrocket version="1.10" creator="x">"#);
@@ -6479,4 +6486,292 @@ fn a_digest_named_file_with_its_own_case_length_warns() {
     // The motor's other digest names its default file, whose header gives the entry's 443 mm.
     let default = warned(l1500t("ff0e50eaf612307c954a80f393ac2570"));
     assert!(default.iter().all(|m| !m.contains("#2067")), "{default:?}");
+}
+
+/// What reading `bytes` says when it is refused, or `Ok` when it isn't.
+fn refusal(bytes: &[u8]) -> Result<(), String> {
+    read(bytes).map(|_| ()).map_err(|error| error.to_string())
+}
+
+/// A design's comments are named one by one up to 1,000, then counted: a packed file of a few
+/// kilobytes can hold millions of them.
+#[test]
+fn comments_past_the_limit_are_counted_not_listed() {
+    let xml = format!(
+        r#"<openrocket version="1.10" creator="x"><rocket/>{}</openrocket>"#,
+        "<!---->".repeat(1_500)
+    );
+    let read = read(xml.as_bytes()).expect("read the design");
+    assert_eq!(read.warnings.len(), 1_001);
+    assert_eq!(read.count(WarningKind::Dropped), 1_001);
+    let last = &read.warnings[1_000];
+    assert_eq!(last.at, "openrocket");
+    assert!(
+        last.message
+            .starts_with("500 more XML comments and processing instructions were left out"),
+        "{}",
+        last.message
+    );
+}
+
+/// A design document of more than 2,000,000 elements and pieces of text is refused while it is
+/// parsed: every one takes a couple of hundred bytes, and a packed file can hold tens of millions.
+#[test]
+fn a_document_of_too_many_elements_is_refused() {
+    let xml = format!(
+        r#"<openrocket version="1.10" creator="x">{}</openrocket>"#,
+        "<a/>".repeat(2_000_000)
+    );
+    assert_eq!(
+        refusal(xml.as_bytes()),
+        Err(
+            "the design document holds more than 2000000 elements and pieces of text, and most of \
+             a large design's are its stored flights: delete simulations, or their stored data, in \
+             OpenRocket and save it again"
+                .to_owned()
+        )
+    );
+}
+
+/// The tag names, ids and event words a design repeats, in every warning, motor or configuration, are
+/// refused past a length no file at hand comes near: a design of a few kilobytes, packed, whose one
+/// id was 100,000 bytes long took over a gigabyte to read. What a person types isn't: a part,
+/// a configuration and a design of long names read, and lay out.
+#[test]
+fn a_name_or_a_word_past_its_limit_is_refused() {
+    let past = |what: &str, bytes: usize, limit: usize| {
+        Err(format!(
+            "the design document has {bytes} bytes in one {what}, past the limit of {limit}"
+        ))
+    };
+    // `openrocket/` and the name.
+    let named = |n: usize| {
+        let name = "n".repeat(n - "openrocket/".len());
+        format!(r#"<openrocket version="1.10" creator="x"><{name}/></openrocket>"#)
+    };
+    assert_eq!(refusal(named(1_024).as_bytes()), Ok(()));
+    assert_eq!(
+        refusal(named(1_025).as_bytes()),
+        past("path of element names", 1_025, 1_024)
+    );
+    let word = |n: usize| "w".repeat(n);
+    let declared = |n: usize| {
+        let configuration = format!("<motorconfiguration configid='{}'/>", word(n));
+        motor_design(&configuration, "", "")
+    };
+    assert_eq!(refusal(declared(256).as_bytes()), Ok(()));
+    assert_eq!(
+        refusal(declared(257).as_bytes()),
+        past("configid", 257, 256)
+    );
+    for tag in ["id", "ignitionevent", "deployevent", "separationevent"] {
+        // Blank text around the word isn't counted, as no reader keeps it.
+        let inside = |n: usize| {
+            one_tube_holding(&format!(
+                "<parachute><{tag}> {} </{tag}></parachute>",
+                word(n)
+            ))
+        };
+        assert_eq!(refusal(inside(256).as_bytes()), Ok(()), "{tag}");
+        assert_eq!(refusal(inside(257).as_bytes()), past(tag, 257, 256));
+    }
+    // Names are a person's own words: 5,000 letters of one read whole.
+    let name = "é".repeat(5_000);
+    let xml =
+        with_parts([0, 1, 2, 3, 4]).replace("<name>Tube</name>", &format!("<name>{name}</name>"));
+    assert_eq!(spine(&xml).stages[0].components[1].name, name);
+}
+
+/// A warning that quotes the file is cut at 2,000 characters: the text can be megabytes long, and
+/// the reason a design isn't flown repeats one in every configuration.
+#[test]
+fn a_warning_quotes_no_more_than_its_limit() {
+    let finish = format!("<finish>{}</finish>", "é".repeat(100_000));
+    let xml = with_parts([0, 1, 2, 3, 4]).replace("<finish>normal</finish>", &finish);
+    let read = read(xml.as_bytes()).expect("a readable design");
+    let imported = component::rocket(&read.value.document);
+    let [warning] = &imported.warnings[..] else {
+        panic!("one warning: {}", imported.warnings.len());
+    };
+    assert_eq!(warning.message.chars().count(), 2_001);
+    assert!(warning.message.ends_with("éé…"));
+}
+
+/// The Estes F15 a `<motormount>` of [`motor_design`] holds for `config`.
+fn an_f15(config: &str) -> String {
+    format!(
+        "<motor configid='{config}'><type>single</type><manufacturer>Estes</manufacturer>\
+         <designation>F15</designation><diameter>0.029</diameter><length>0.114</length>\
+         <delay>4.0</delay></motor>"
+    )
+}
+
+/// The reason a configuration isn't flown is cut at 400 characters, since a design's
+/// configurations each keep it: 50,000 of them and a quote of 3,000 letters took 666 MB to
+/// convert, from a file of 258 kB. The warning and the airframe's own reason keep the whole.
+#[test]
+fn a_configurations_reason_is_cut_short() {
+    let finish = format!("<finish>{}</finish>", "é".repeat(1_500));
+    let xml = motor_design("", &format!("{}{}", an_f15("a"), an_f15("b")), "")
+        .replace("<name>Body</name>", &format!("<name>Body</name>{finish}"));
+    let file = read(xml.as_bytes()).expect("a readable design").value;
+    let whole = airframe_not_as_written(&file).expect("a finish it doesn't know");
+    assert!(whole.chars().count() > 1_500, "{whole}");
+    let read = design(&file);
+    assert!(read.warnings.iter().any(|warning| warning.message == whole));
+    let configurations = &read.value.motors.configurations;
+    assert_eq!(configurations.len(), 2);
+    let expected: String = format!("the airframe was not read exactly as written: {whole}")
+        .chars()
+        .take(400)
+        .chain(['…'])
+        .collect();
+    for configuration in configurations {
+        let out = configuration.left_out.as_ref().expect("not flown");
+        assert_eq!(out.why, NotFlown::AirframeNotAsWritten);
+        assert_eq!(out.message, expected);
+    }
+}
+
+/// The motors of one design hold at most 250,000 thrust-curve samples together. A curve is read
+/// from the file once, with its own warnings once, and each motor that names it holds a copy: a
+/// file of 14 kB with 1,000 configurations took 450 MB. The configurations past the limit say why
+/// they aren't flown.
+#[test]
+fn an_embedded_curve_is_read_once_and_its_copies_are_limited() {
+    const MOTORS: usize = 252;
+    // 1,001 samples: 249 motors hold 249,249 of them, and a 250th would pass the limit.
+    let samples: String = (0..=1_000)
+        .map(|i| {
+            let thrust_n = if i == 0 || i == 1_000 { 0 } else { 100 };
+            let mass_g = 0.06 * f64::from(1_000 - i);
+            format!(
+                "<eng-data t='{:.3}' f='{thrust_n}.' m='{mass_g:.3}'/>",
+                f64::from(i) * 0.001
+            )
+        })
+        .collect();
+    let start = SYNTHETIC_RSE.find("<eng-data").expect("its samples");
+    let end = SYNTHETIC_RSE.find("</data>").expect("their end");
+    let rse = format!(
+        "{}{samples}{}",
+        &SYNTHETIC_RSE[..start],
+        &SYNTHETIC_RSE[end..]
+    )
+    .replace("<engine mfg", "<engine tint='red' mfg");
+    let motors: String = (0..MOTORS)
+        .map(|i| {
+            format!(
+                "<motor configid='c{i}'><type>single</type><manufacturer>Nobody</manufacturer>\
+                 <digest>d1935f00</digest><designation>G100T</designation>\
+                 <diameter>0.029</diameter><length>0.124</length><delay>6.0</delay></motor>"
+            )
+        })
+        .collect();
+    let declared: String = (0..MOTORS)
+        .map(|i| format!("<motorconfiguration configid='c{i}'/>"))
+        .collect();
+    let xml = motor_design(&declared, &format!("<overhang>0.0</overhang>{motors}"), "");
+    let archive = zip_of(&[
+        ("rocket.ork", xml.as_bytes()),
+        ("thrustcurves/d1935f00.rse", rse.as_bytes()),
+    ]);
+    let file = read(&archive).expect("a readable archive").value;
+    let design = design(&file);
+    let of_the_curve = design
+        .warnings
+        .iter()
+        .filter(|warning| {
+            warning
+                .message
+                .contains("unknown <engine> attribute `tint`")
+        })
+        .count();
+    assert_eq!(of_the_curve, 1, "once, not once a motor");
+    let configurations = &design.value.motors.configurations;
+    assert_eq!(configurations.len(), MOTORS);
+    for (i, configuration) in configurations.iter().enumerate() {
+        match &configuration.motors[0].curve {
+            Curve::Embedded { .. } => assert!(i < 249, "motor {i} holds a curve"),
+            Curve::Unresolved {
+                why: NoCurve::Unusable,
+                reason,
+            } => {
+                assert!(i >= 249, "motor {i}: {reason}");
+                assert!(
+                    reason.contains("more than the 250000 thrust-curve samples"),
+                    "{reason}"
+                );
+                assert!(configuration.left_out.is_some(), "motor {i}");
+            }
+            other => panic!("motor {i}: {other:?}"),
+        }
+    }
+    // Those within the limit fly.
+    assert_eq!(design.value.rocket.configurations.len(), 249);
+}
+
+/// Holds the least time of three that `run` takes at `n` to what it takes at a quarter of it: four
+/// times that where the work grows with the size, sixteen where it grows with the square. Five
+/// seconds more are allowed, for a busy machine, so `n` is taken where the square takes far longer. Work on the clock alone would say more of the machine.
+#[allow(
+    clippy::disallowed_types,
+    reason = "the clock times this alone, and nothing it reads reaches a result"
+)]
+pub(super) fn assert_grows_with_its_size(what: &str, n: usize, run: impl Fn(usize)) {
+    let least = |n: usize| {
+        (0..3)
+            .map(|_| {
+                let start = std::time::Instant::now();
+                run(n);
+                start.elapsed().as_secs_f64()
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    let (quarter, whole) = (least(n / 4), least(n));
+    assert!(
+        whole < 8.0 * quarter + 5.0,
+        "{what}: {whole:.2} s at {n}, {quarter:.2} s at a quarter of it"
+    );
+}
+
+/// The time a design takes to read grows with what it holds and not with its square: 100,000
+/// `<motor>`s in one mount, a file of 100 kB packed, took over 40 s, and 4,000 parts of one id
+/// 3 s. The parts keep the names they had.
+#[test]
+fn many_motors_and_repeated_ids_read_in_linear_time() {
+    let motors = |n: usize| {
+        let motors: String = (0..n)
+            .map(|i| format!("<motor configid='c{i}'/>"))
+            .collect();
+        motor_design("", &motors, "")
+    };
+    let configurations = read_design(motors(1_000).as_bytes()).motors.configurations;
+    assert_eq!(configurations.len(), 1_000);
+    assert!(
+        configurations
+            .iter()
+            .enumerate()
+            .all(|(i, c)| c.id == format!("c{i}") && c.motors.len() == 1)
+    );
+    assert_grows_with_its_size("motors", 20_000, |n| {
+        read_design(motors(n).as_bytes());
+    });
+
+    let bulkheads = |n: usize| {
+        one_tube_holding(
+            &"<bulkhead><name>Same</name><id>same</id><length>0.001</length>\
+              <outerradius>0.01</outerradius></bulkhead>"
+                .repeat(n),
+        )
+    };
+    let read = read(bulkheads(1_000).as_bytes()).expect("a readable design");
+    let rocket = component::rocket(&read.value.document).value;
+    let parts = &rocket.stages[0].components[1].children;
+    assert_eq!(parts.len(), 1_000);
+    assert_eq!(parts[0].id, "same");
+    assert!((1..1_000).all(|i| parts[i].id == format!("same-{}", i + 1)));
+    assert_grows_with_its_size("parts of one id", 4_000, |n| {
+        super::read(bulkheads(n).as_bytes()).expect("a readable design");
+    });
 }

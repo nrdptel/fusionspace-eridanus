@@ -8,10 +8,11 @@
 
 use std::fmt;
 
+use hpr_core::xml::crowded_tag;
 use serde::{Deserialize, Serialize};
 
 use super::error::OrkError;
-use super::left_out::NOTHING_DEPENDS;
+use super::left_out::{NOTHING_DEPENDS, nothing_depends};
 use super::warning::{Imported, Warning, WarningKind};
 
 /// The `.ork` schema versions this reader knows, as `1.0` up to and including `1.MAX_KNOWN_MINOR`.
@@ -33,6 +34,41 @@ pub const MAX_KNOWN_MINOR: u32 = 11;
 ///
 /// [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 pub const MAX_DEPTH: usize = 64;
+
+/// The most elements and pieces of text a design document may hold, the blank text between
+/// elements counted.
+///
+/// Every one of them takes a couple of hundred bytes of memory once read, and a few kilobytes of a
+/// packed file can ask for tens of millions. The largest of over 430 `.ork` designs at hand holds
+/// 331,812, nearly all of them the rows of its stored flights. A row is some 400 bytes and three
+/// of these, so a design whose stored flights fill the
+/// [256 MiB it may unpack to](super::container::MAX_UNPACKED_BYTES) holds about this many.
+pub const MAX_NODES: u32 = 2_000_000;
+
+/// The most bytes the names of an element and of those around it may run to, joined by `/`, as a
+/// warning gives the place it is about.
+///
+/// Every warning carries that path, so one long name costs its length again for each. These are the
+/// names of the tags, which the programs that write designs choose: nothing a person types into a
+/// design is in one, so a longer one is refused and not shortened. The longest path in over 430
+/// `.ork` designs at hand is 185 bytes, and [`MAX_DEPTH`] levels of the names OpenRocket writes for
+/// parts fit.
+pub const MAX_PATH_BYTES: usize = 1_024;
+
+/// The most bytes an id or an event word may run to: a `configid`, and the text of an `<id>`,
+/// `<ignitionevent>`, `<deployevent>` or `<separationevent>`.
+///
+/// These are what a design repeats: a mount's id and ignition in every configuration, a
+/// configuration's id at every motor. One of 5 MB, a few kilobytes packed, in 200 configurations
+/// would ask for gigabytes. The longest at hand is OpenRocket's own id, 36 bytes.
+pub const MAX_WORD_BYTES: usize = 256;
+
+/// The elements whose text is held to [`MAX_WORD_BYTES`].
+const WORDS: [&str; 4] = ["id", "ignitionevent", "deployevent", "separationevent"];
+
+/// The most comments and processing instructions a document's warnings name one by one; past it,
+/// one warning counts the rest. No `.ork` design at hand holds more than one.
+pub const MAX_LISTED_COMMENTS: usize = 1_000;
 
 /// A `.ork` schema version, as written in the root element's `version` attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -169,9 +205,11 @@ impl Element {
 impl Document {
     /// Reads a design document from XML text.
     ///
-    /// Fails when the text is not well-formed XML, when its root is not `<openrocket>`, or when
-    /// the root carries no readable `version`. Everything else is a warning: a schema version
-    /// newer than [`MAX_KNOWN_MINOR`], a missing `creator`, or a comment (which is dropped).
+    /// Fails when the text is not well-formed XML, when its root is not `<openrocket>`, when
+    /// the root carries no readable `version`, or when the document passes [`MAX_DEPTH`],
+    /// [`MAX_NODES`], [`MAX_PATH_BYTES`] or [`MAX_WORD_BYTES`]. Everything else is a warning: a
+    /// schema version newer than [`MAX_KNOWN_MINOR`], a missing `creator`, or a comment (which is
+    /// dropped).
     ///
     /// Blank text between child elements (the indentation OpenRocket writes) is not kept, so
     /// that writing the document back out is free to lay it out again. Text an element holds
@@ -184,9 +222,22 @@ impl Document {
                 depth: deepest,
             });
         }
-        let parsed = roxmltree::Document::parse(text).map_err(|error| OrkError::Xml {
-            reason: error.to_string(),
-        })?;
+        if let Some(line) = crowded_tag(text) {
+            return Err(OrkError::CrowdedTag { line });
+        }
+        let limits = roxmltree::ParsingOptions {
+            nodes_limit: MAX_NODES,
+            ..roxmltree::ParsingOptions::default()
+        };
+        let parsed =
+            roxmltree::Document::parse_with_options(text, limits).map_err(|error| match error {
+                roxmltree::Error::NodesLimitReached => OrkError::TooManyNodes {
+                    limit: MAX_NODES as usize,
+                },
+                error => OrkError::Xml {
+                    reason: error.to_string(),
+                },
+            })?;
         let root = parsed.root_element();
         if root.tag_name().name() != "openrocket" {
             return Err(OrkError::NotOpenRocket {
@@ -235,7 +286,19 @@ impl Document {
                  OpenRocket writes uses them",
             ));
         }
-        let root = read_element(root, "", &mut warnings);
+        let mut comments = 0;
+        let root = read_element(root, "", &mut comments, &mut warnings)?;
+        if comments > MAX_LISTED_COMMENTS {
+            let more = comments - MAX_LISTED_COMMENTS;
+            warnings.push(Warning::new(
+                "openrocket",
+                WarningKind::Dropped,
+                format!(
+                    "{more} more XML comments and processing instructions were left out, and {}",
+                    nothing_depends(more)
+                ),
+            ));
+        }
         Ok(Imported {
             value: Self {
                 version,
@@ -270,28 +333,63 @@ impl Document {
     }
 }
 
-/// Reads one element and its children, recording `at` as the path for any warning.
+/// Holds the ids and event words of `element`, and of every element inside it, to
+/// [`MAX_WORD_BYTES`], as [`Document::parse`] does: what a `.ork` is written with, it has to read
+/// back.
+///
+/// # Errors
+///
+/// [`OrkError::TooLong`] for the first that is longer.
+pub(super) fn check_words(element: &Element) -> Result<(), OrkError> {
+    for (_, id) in element
+        .attributes
+        .iter()
+        .filter(|(key, _)| key == "configid")
+    {
+        held_to("configid", id.len(), MAX_WORD_BYTES)?;
+    }
+    if let Some(&word) = WORDS.iter().find(|word| **word == element.name) {
+        held_to(word, element.text().trim().len(), MAX_WORD_BYTES)?;
+    }
+    element.elements().try_for_each(check_words)
+}
+
+/// `bytes` of a `what` in the document, held to `limit`.
+fn held_to(what: &'static str, bytes: usize, limit: usize) -> Result<(), OrkError> {
+    if bytes > limit {
+        return Err(OrkError::TooLong { what, limit, bytes });
+    }
+    Ok(())
+}
+
+/// Reads one element and its children, its path that of `parent` and its own name, for any
+/// warning. `comments` counts the comments and processing instructions left out so far.
 fn read_element(
     node: roxmltree::Node<'_, '_>,
     parent: &str,
+    comments: &mut usize,
     warnings: &mut Vec<Warning>,
-) -> Element {
+) -> Result<Element, OrkError> {
     let name = node.tag_name().name().to_owned();
     let at = if parent.is_empty() {
         name.clone()
     } else {
         format!("{parent}/{name}")
     };
-    let attributes = node
+    held_to("path of element names", at.len(), MAX_PATH_BYTES)?;
+    let attributes: Vec<(String, String)> = node
         .attributes()
         .map(|attribute| (attribute.name().to_owned(), attribute.value().to_owned()))
         .collect();
+    for (_, id) in attributes.iter().filter(|(key, _)| key == "configid") {
+        held_to("configid", id.len(), MAX_WORD_BYTES)?;
+    }
 
     let keeps_blank_text = !node.children().any(|child| child.is_element());
     let mut children = Vec::new();
     for child in node.children() {
         if child.is_element() {
-            children.push(Node::Element(read_element(child, &at, warnings)));
+            children.push(Node::Element(read_element(child, &at, comments, warnings)?));
         } else if child.is_text() {
             let text = child.text().unwrap_or_default();
             // A comment, a processing instruction or a CDATA section splits a run of text in two.
@@ -315,25 +413,31 @@ fn read_element(
                     text: text.to_owned(),
                 });
             }
-        } else if child.is_comment() {
-            warnings.push(Warning::new(
-                at.clone(),
-                WarningKind::Dropped,
-                format!("an XML comment was left out, and {NOTHING_DEPENDS}"),
-            ));
-        } else if child.is_pi() {
-            warnings.push(Warning::new(
-                at.clone(),
-                WarningKind::Dropped,
-                format!("an XML processing instruction was left out, and {NOTHING_DEPENDS}"),
-            ));
+        } else if child.is_comment() || child.is_pi() {
+            *comments += 1;
+            if *comments <= MAX_LISTED_COMMENTS {
+                let what = if child.is_comment() {
+                    "comment"
+                } else {
+                    "processing instruction"
+                };
+                warnings.push(Warning::new(
+                    at.clone(),
+                    WarningKind::Dropped,
+                    format!("an XML {what} was left out, and {NOTHING_DEPENDS}"),
+                ));
+            }
         }
     }
-    Element {
+    let element = Element {
         name,
         attributes,
         children,
+    };
+    if let Some(&word) = WORDS.iter().find(|word| **word == element.name) {
+        held_to(word, element.text().trim().len(), MAX_WORD_BYTES)?;
     }
+    Ok(element)
 }
 
 /// Counts how deeply elements nest in `text`, without building a tree.
