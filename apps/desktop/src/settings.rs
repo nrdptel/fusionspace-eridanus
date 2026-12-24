@@ -106,8 +106,12 @@ impl Settings {
             .and_then(|()| std::fs::rename(&written, &file));
     }
 
-    /// Puts `file` first in the recent list, once.
+    /// Puts `file` first in the recent list, once. A path that isn't Unicode can't be written as
+    /// JSON, and would keep every other choice from being saved, so it isn't remembered.
     pub fn opened(&mut self, file: &Path) {
+        if file.to_str().is_none() {
+            return;
+        }
         self.recent.retain(|recent| recent != file);
         self.recent.insert(0, file.to_owned());
         self.recent.truncate(RECENT);
@@ -164,6 +168,17 @@ mod tests {
                 .iter()
                 .all(|file| file.folder == "rockets")
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_name_that_isnt_unicode_costs_no_other_setting() {
+        use std::os::unix::ffi::OsStrExt;
+        let mut settings = Settings::default();
+        settings.opened(Path::new("/rockets/one.ork"));
+        settings.opened(Path::new(std::ffi::OsStr::from_bytes(b"/rockets/\xff.ork")));
+        assert_eq!(settings.recent, [Path::new("/rockets/one.ork")]);
+        assert!(serde_json::to_vec(&settings).is_ok());
     }
 
     #[test]

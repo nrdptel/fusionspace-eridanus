@@ -54,7 +54,7 @@ cargo fmt --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --release -p fusionspace-hpr-app
-node ui/scripts/self-test.mjs target/release/fusionspace-hpr
+node ui/scripts/self-test.mjs target/release/fusionspace-hpr   # on Linux with no desktop: dbus-run-session -- xvfb-run
 ```
 
 `npm run ui` needs Playwright's browsers once: `npx playwright install chromium-headless-shell webkit`.

@@ -20,7 +20,7 @@ use crate::settings::{Preferences, RecentFile, Settings};
 const EXAMPLE: &[u8] = include_bytes!("../../../validation/fixtures/ork/guides/level-1.ork");
 const EXAMPLE_NAME: &str = "level-1.ork";
 
-/// The largest design file read. A real one is well under a megabyte, and its photos a few.
+/// The largest design file read. It bounds the memory a wrong file can ask for.
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// The open design, and what is on its way.
@@ -55,6 +55,15 @@ impl Session {
     /// The number a file asked for now is known by, until it is kept.
     fn ask(&self) -> u64 {
         self.asked.fetch_add(1, Ordering::Relaxed) + 1
+    }
+
+    /// `problem` with the file asked for as `mine`, if that is still the file wanted.
+    fn or_stopped(&self, mine: u64, problem: Problem) -> Problem {
+        if self.asked.load(Ordering::Relaxed) == mine {
+            problem
+        } else {
+            stopped()
+        }
     }
 
     /// Takes `design`, asked for as `mine`, as the open one, and gives its number. It is refused,
@@ -171,10 +180,12 @@ pub async fn open(app: AppHandle, source: Source) -> Result<Option<Document>, Pr
         };
         // Counted once the file is known, so that a dialog left standing holds up nothing.
         let mine = app.state::<Session>().ask();
-        let design = match &path {
-            Some(path) => read(path)?,
-            None => Design::open(EXAMPLE_NAME, EXAMPLE)?,
+        let read = match &path {
+            Some(path) => read(path),
+            None => Design::open(EXAMPLE_NAME, EXAMPLE),
         };
+        // What is wrong with a file nobody waits for any more is nobody's news.
+        let design = read.map_err(|problem| app.state::<Session>().or_stopped(mine, problem))?;
         let opened = design.opened().clone();
         let id = app.state::<Session>().keep(mine, design)?;
         let state = app.state::<Mutex<Settings>>();
@@ -182,7 +193,9 @@ pub async fn open(app: AppHandle, source: Source) -> Result<Option<Document>, Pr
             let mut settings = held(&state);
             if let Some(path) = &path {
                 settings.opened(path);
-                settings.save(&app);
+                if app.state::<Option<SelfTest>>().is_none() {
+                    settings.save(&app);
+                }
             }
             settings.clone()
         };
@@ -374,19 +387,35 @@ pub fn self_test_done(app: AppHandle, self_test: State<'_, Option<SelfTest>>, se
     }
 }
 
+/// Drops the self-test's next file on the window, and says whether there was one. It goes the way a
+/// user's does: the shell holds the path, and the page is told only that something was dropped.
+#[tauri::command]
+pub fn self_test_drop(app: AppHandle, self_test: State<'_, Option<SelfTest>>) -> bool {
+    let Some(file) = self_test.inner().as_ref().and_then(SelfTest::next_file) else {
+        return false;
+    };
+    dropped(&app, Some(file));
+    true
+}
+
+/// Holds `file` for the page and tells it so.
+fn dropped(app: &AppHandle, file: Option<PathBuf>) {
+    *held(&app.state::<Session>().waiting) = file;
+    // A page that isn't listening yet asks for a waiting file when it starts.
+    let _ = app.emit("drag", "dropped");
+}
+
 /// A file dragged over the window: the page shows where to drop it, and opens it once dropped.
 pub fn dragged(app: &AppHandle, event: &DragDropEvent) {
     let over = match event {
         DragDropEvent::Enter { .. } => "over",
         DragDropEvent::Drop { paths, .. } => {
             // One at a time: the first, as the system orders them.
-            *held(&app.state::<Session>().waiting) = paths.first().cloned();
-            "dropped"
+            return dropped(app, paths.first().cloned());
         }
         DragDropEvent::Leave => "left",
         _ => return,
     };
-    // A page that isn't listening yet asks for a waiting file when it starts.
     let _ = app.emit("drag", over);
 }
 
@@ -429,6 +458,10 @@ mod tests {
         let run = || session.run.load(Ordering::Relaxed);
         assert_eq!(run(), 2);
         assert_eq!(session.keep(slow, example()?), Err(stopped()));
+        // Nor is anything said of a file that was given up and then didn't open.
+        let damaged = || Problem::new("Can’t open it", "It is cut short", "Save it again.");
+        assert_eq!(session.or_stopped(slow, damaged()), stopped());
+        assert_eq!(session.or_stopped(last, damaged()), damaged());
         assert_eq!(run(), 2);
         assert!(session.design(second).is_ok());
         assert_eq!(session.design(kept).err(), Some(stopped()));

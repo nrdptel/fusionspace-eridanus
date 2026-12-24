@@ -9,11 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
-        n: [1, 2, 3, 4, 5, 6]
-        include:
-          - os: ubuntu-latest
-            n: 0
+        os: [macos-latest]
+        n: [1, 2]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -34,10 +31,10 @@ jobs:
       - run: npm ci --ignore-scripts && npm run engine && npm run build
         working-directory: apps/ui
       - run: cargo build --locked --release -p fusionspace-hpr-app
-      - if: runner.os == 'Linux'
-        run: |
-          which dbus-run-session; dpkg -S "$(which dbus-run-session)"
-          for i in 1 2 3; do dbus-run-session -- xvfb-run --auto-servernum node ui/scripts/self-test.mjs target/release/fusionspace-hpr 2>&1 | grep -E 'launch: |  began'; done
-      - if: runner.os == 'Windows'
-        run: |
-          for i in 1 2 3; do node ui/scripts/self-test.mjs target/release/fusionspace-hpr 2>&1 | grep -E 'launch: |  began' || true; done
+      - run: |
+          system_profiler SPDisplaysDataType | grep -i resolution || true
+          p=target/release/fusionspace-hpr
+          t() { echo "== $1"; node ui/scripts/self-test.mjs $p 2>&1 | grep -E 'launch|  began' || true; }
+          t back-to-back; t again
+          sed -i '' "s|  const started = Date.now();|  spawnSync('sleep', ['4']); const started = Date.now();|" ui/scripts/self-test.mjs
+          t four-seconds-between; t four-seconds-again

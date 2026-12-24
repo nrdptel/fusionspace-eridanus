@@ -55,8 +55,10 @@ test('task 1: a design opens, and its apogee and range are there to read', async
   await page.evaluate(() => addEventListener('click', () => (window as never as { clicked(): void }).clicked(), true));
   await open(page, LEVEL_1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1 guide rocket');
-  await expect(apogee(page)).toContainText('m AGL');
-  await expect(ranged(page)).toContainText(/90% range [\d,]+–[\d,]+\sm/);
+  // `hpr sim`'s own figures for this file: 1065.1 m, 915.9 to 1281.4 m and 988.3 to 1139.4 m.
+  await expect(apogee(page)).toHaveText(/^1,065\sm AGL$/);
+  await expect(ranged(page)).toContainText(/90% range 915–1,282\sm/);
+  await expect(ranged(page)).toContainText(/50% range 988–1,140\sm/);
   // No range without the count of real flights such a range held.
   await expect(ranged(page)).toContainText('Of 60 logged flights, 50 fell inside such a 90% range');
   await expect(ranged(page)).toContainText('18 fell inside such a 50% range');
@@ -67,16 +69,19 @@ test('task 1: a design opens, and its apogee and range are there to read', async
 test('task 6: the margin, the CG and the CP, in numbers and on the drawing', async ({ page }) => {
   await page.getByRole('button', { name: 'Open the example rocket' }).click();
   const margin = page.locator('.readout', { hasText: 'Static margin' });
-  await expect(margin).toContainText(/\d\.\d\d\s*cal/);
+  // `hpr sim`'s own figures for it: 1.63 on the pad, 1.69 off the rail, 0.811 m and 0.923 m, 26.3 m/s.
+  await expect(margin).toContainText(/1\.63\s*cal/);
   // The pad's figure is the large one, with the other two under it.
   await expect(margin.getByRole('heading')).toHaveText('Static margin, on the pad');
-  await expect(margin).toContainText(/\d\.\d\d\scal off the rail/);
-  await expect(margin).toContainText(/Least in flight \d\.\d\d\scal, at \d+\.\d\ss/);
+  await expect(margin).toContainText(/1\.69\scal off the rail/);
+  await expect(margin).toContainText(/Least in flight 1\.69\scal, at 0\.1\ss/);
   // The pad's figure likely reads high with a motor known by its catalog data, and says so in the open.
   await expect(margin.locator('b')).toHaveText(/^May read high: on 54 to 98 mm motors .* 0\.01 to 0\.30 cal high/);
   // The rail speed reads high without rail buttons, and says so where it stands.
   await expect(page.locator('.readout', { hasText: 'Speed off the rail' })).toContainText('At most: no rail button');
+  await expect(page.locator('.readout', { hasText: 'Speed off the rail' })).toContainText(/26\.3\sm\/s/);
   const [, cg, cp] = /CG ([\d,]+)\smm, CP ([\d,]+)\smm/.exec(await margin.innerText()) ?? [];
+  expect([cg, cp]).toEqual(['811', '923']);
   const picture = page.getByRole('img', { name: /Side view/ });
   await expect(picture).toContainText(`CG ${cg}`);
   await expect(picture).toContainText(`CP ${cp}`);
@@ -183,6 +188,35 @@ test('with rail buttons, the speed with one guide left stands under the speed of
   await whole(page);
   if (process.env.CAPTURES) await page.screenshot({ path: join(process.env.CAPTURES, 'one-guide-left.png') });
 });
+
+for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 600 }, { width: 390, height: 844 }]) {
+  test(`a name and a size far past any rocket’s push nothing out of place at ${size.width} by ${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const level1 = readFileSync(LEVEL_1, 'utf8');
+    const mine = async (name: string, text: string) => {
+      expect(text).not.toBe(level1);
+      await open(page, { name, mimeType: '', buffer: Buffer.from(text) });
+    };
+    await mine('named.ork', level1.replaceAll('Level 1 guide rocket', 'A long name '.repeat(400)));
+    await flown(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^A long name .*…$/);
+    await whole(page);
+    // The name leaves the drawing and the result their room.
+    expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThan(200);
+
+    await mine('long.ork', level1.replace(/(<bodytube>[^]*?<length>)[^<]*</, '$11e300<'));
+    await expect(page.locator('.result .problem')).toContainText('didn’t fly');
+    await expect(page.locator('[data-side-view]')).toContainText('e+303');
+    await whole(page);
+
+    // Too heavy for its motor: why there is no apogee, and what to do about it.
+    await mine('heavy.ork', level1.replace(/(<parachute>[^]*?)<\/parachute>/, '$1<overridemass>1e6</overridemass></parachute>'));
+    const none = page.locator('[data-apogee=none]');
+    await expect(none).toContainText('its motor doesn’t lift it');
+    await expect(none).toContainText('Check the masses and sizes');
+    await whole(page);
+  });
+}
 
 test('a file set to fly another launch says so above the figures it changes', async ({ page }) => {
   const leaning = readFileSync(join(fixtures, 'rod-flights/rod-20-east.ork'), 'utf8');

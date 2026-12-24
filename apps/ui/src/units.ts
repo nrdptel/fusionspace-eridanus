@@ -20,8 +20,12 @@ const POUND_KG = 0.45359237;
 const MILE_PER_HOUR_M_S = 0.44704;
 const NO_BREAK = '\u00a0';
 
-/** `value` to `decimals` places, thousands apart, and never `-0`. */
+/**
+ * `value` to `decimals` places, thousands apart, and never `-0`. From a billion up, which only a
+ * file's mistake reaches, it is a power of ten, `1.00e+300`, so that it has room.
+ */
 export function fixed(value: number, decimals: number): string {
+  if (Math.abs(value) >= 1e9) return value.toExponential(2);
   const text = value.toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,

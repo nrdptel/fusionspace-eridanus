@@ -137,6 +137,8 @@ export type FinDrawing = {
   cant_rad: number;
   /** One fin's outline as `[station, distance from the body's axis]`, from the root's leading edge around to its trailing edge, m. It closes along the root. */
   outline_m: ([number, number])[];
+  /** Where that turn's axis stands, the middle of the root chord, as a station, m. */
+  root_middle_m: number;
   /** Their thickness, m. */
   thickness_m: number;
 };

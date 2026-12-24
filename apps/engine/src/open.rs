@@ -6,7 +6,7 @@ use hpr::hpr_motor::Delay;
 use schemars::JsonSchema;
 use serde::Serialize;
 
-use crate::{Problem, printable};
+use crate::{Problem, named, printable};
 
 /// An open design. It is never half there: a file that doesn't read gives a [`Problem`] and no
 /// design, and the one open before stays as it was.
@@ -89,10 +89,11 @@ impl Design {
     /// A [`Problem`] for a file of another kind, a damaged one, or one from a newer version.
     pub fn open(file_name: &str, bytes: &[u8]) -> Result<Self, Problem> {
         // Shown by its own name alone, whichever way the system writes a folder.
-        let file_name = printable(file_name.rsplit(['/', '\\']).next().unwrap_or(file_name));
+        let file_name = file_name.rsplit(['/', '\\']).next().unwrap_or(file_name);
         let extension = file_name
             .rsplit_once('.')
-            .map(|(_, extension)| extension.to_ascii_lowercase());
+            .map(|(_, extension)| extension.trim().to_ascii_lowercase());
+        let file_name = named(file_name);
         let cant = |why: String, fix: &str| {
             Problem::new(format!("Can’t open {file_name}"), sentence(&why), fix)
         };
@@ -153,7 +154,7 @@ impl Design {
                 let flies = choices.iter().find(|choice| choice.refused.is_none());
                 flies.or(choices.first()).map(|choice| choice.id.clone())
             });
-        let name = match printable(&file.rocket.name) {
+        let name = match named(&file.rocket.name) {
             name if name.is_empty() => file_name.clone(),
             name => name,
         };
@@ -215,7 +216,8 @@ fn choice(configuration: &MotorConfiguration) -> Choice {
         Some(sentence(&left_out.message))
     } else {
         configuration.staging.is_some().then(|| {
-            "The app doesn’t fly a rocket that comes apart in flight yet. `hpr sim` does".to_owned()
+            "The app doesn’t fly a rocket that comes apart in flight yet. Try it in `hpr sim`"
+                .to_owned()
         })
     };
     Choice {
@@ -227,14 +229,14 @@ fn choice(configuration: &MotorConfiguration) -> Choice {
 
 /// A configuration's name, or its motors with their delays where the file gives it none.
 fn label(configuration: &MotorConfiguration) -> String {
-    let name = printable(&configuration.name);
+    let name = named(&configuration.name);
     // OpenRocket's own default name is a template that stands for the motors.
     if !name.is_empty() && name != "[{motors}]" {
         return name;
     }
     let mut motors: Vec<(String, usize)> = Vec::new();
     for motor in &configuration.motors {
-        let designation = printable(&motor.designation);
+        let designation = named(&motor.designation);
         let written = match motor.delay {
             _ if designation.contains('-') => designation,
             Some(Delay::Seconds(s)) => format!("{designation}-{s}"),

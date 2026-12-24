@@ -34,6 +34,7 @@ const fins = (angles_rad: number[], more: Partial<DrawnPart> = {}) =>
       angles_rad,
       thickness_m: 0.003,
       cant_rad: 0,
+      root_middle_m: 0.9,
       outline_m: [[0.8, 0.05], [0.9, 0.15], [1, 0.05]],
     },
     more,

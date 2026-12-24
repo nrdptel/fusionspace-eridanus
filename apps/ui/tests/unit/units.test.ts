@@ -32,6 +32,10 @@ test('heights and winds go to the nearest', () => {
   expect(line(wind(4.2, 'us'))).toBe('9.4\u00a0mph');
   expect(line(wind(4.2, 'metric'))).toBe('4.2\u00a0m/s');
   expect(fixed(-0.004, 2)).toBe('0.00');
+  // A file's mistake still has room.
+  expect(fixed(999_999_999, 0)).toBe('999,999,999');
+  expect(fixed(1e303, 2)).toBe('1.00e+303');
+  expect(fixed(-1e9, 0)).toBe('-1.00e+9');
 });
 
 test('small things keep their figures', () => {

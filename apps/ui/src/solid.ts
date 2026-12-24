@@ -224,8 +224,7 @@ function geometries(part: DrawnPart): BufferGeometry[] {
         if (shape.cant_rad !== 0) {
           // About the span, through the root's middle: a positive cant turns fin 0's leading edge
           // toward the body's −y, which is +z here (docs/physics/frames.md).
-          const stations = shape.outline_m.map(([s]) => s!);
-          const middle = (Math.min(...stations) + Math.max(...stations)) / 2;
+          const middle = shape.root_middle_m;
           fin.translate(0, middle, 0).rotateX(shape.cant_rad).translate(0, -middle, 0);
         }
         return fin.rotateY(angle);

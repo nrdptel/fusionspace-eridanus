@@ -1,8 +1,9 @@
 //! `--self-test`: the shipped program checks itself in its own window. The page opens the example,
 //! waits for its drawing and its apogee, and reports; this side adds the time and writes the file.
 
+use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
@@ -17,6 +18,8 @@ const PATIENCE: Duration = Duration::from_secs(90);
 #[derive(Debug)]
 pub struct SelfTest {
     report: PathBuf,
+    /// The files it drops on its window, in order, after the example.
+    files: Mutex<VecDeque<PathBuf>>,
     /// When the program's own code began, and when its window was made, ms since 1970.
     began_at_ms: u128,
     window_at_ms: OnceLock<u128>,
@@ -48,10 +51,24 @@ pub struct Seen {
     pub side_view_px: [f64; 2],
     /// The share of the 3D view's pixels that aren't its background, read back from WebGL 2.
     pub solid_share: Option<f64>,
+    /// What each dropped file brought to the screen: its design's name and apogee, or the refusal.
+    pub dropped: Vec<Dropped>,
     /// The graphics card's name for itself.
     pub graphics: String,
     /// The web view's own name for itself.
     pub web_view: String,
+}
+
+/// What stood on screen once a dropped file was answered.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Dropped {
+    /// The open design's name.
+    pub design: String,
+    /// Its apogee, as its label reads.
+    pub apogee_shown: String,
+    /// The refusal in words: empty for a file that opened.
+    pub refused: String,
 }
 
 /// The file the test writes.
@@ -70,13 +87,20 @@ struct Report<'a> {
 }
 
 impl SelfTest {
-    /// A test that writes to `report`.
-    pub fn new(report: PathBuf) -> Self {
+    /// A test that writes to `report` and drops `files` on its window.
+    pub fn new(report: PathBuf, files: VecDeque<PathBuf>) -> Self {
         Self {
             report,
+            files: Mutex::new(files),
             began_at_ms: now_ms(),
             window_at_ms: OnceLock::new(),
         }
+    }
+
+    /// The next file to drop, once each.
+    pub fn next_file(&self) -> Option<PathBuf> {
+        let mut files = self.files.lock().unwrap_or_else(PoisonError::into_inner);
+        files.pop_front()
     }
 
     /// Fails the test if the page never reports.

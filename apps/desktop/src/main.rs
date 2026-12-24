@@ -5,8 +5,8 @@
 //! recent list or the command line, each of which this side holds as a path, so a page that went
 //! wrong could still read nothing the user hadn't picked.
 //!
-//! `--self-test REPORT.json` opens the built-in example in the real window, checks that it drew
-//! and flew, writes what it saw and exits 0 or 1. CI runs it on the built program on each system.
+//! `--self-test REPORT.json [FILE...]` opens the built-in example in the real window, checks that it
+//! drew and flew, drops each file on the window in turn, writes what it saw and exits 0 or 1. CI runs it on the built program on each system.
 
 // No console window beside the app on Windows, in what ships.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -37,11 +37,12 @@ fn main() {
         .as_ref()
         .filter(|arg| *arg == "--self-test")
         .and_then(|_| args.next())
-        .map(|report| SelfTest::new(PathBuf::from(report)));
+        .map(|report| SelfTest::new(PathBuf::from(report), args.map(PathBuf::from).collect()));
     // A design named on the command line, as a system hands over one opened with the app.
     let named = first
         .filter(|arg| !arg.to_string_lossy().starts_with('-'))
-        .map(PathBuf::from);
+        // Whole, since the recent list outlives the folder the program was started in.
+        .map(|arg| std::path::absolute(&arg).unwrap_or_else(|_| PathBuf::from(arg)));
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -56,6 +57,7 @@ fn main() {
             commands::ranges,
             commands::stop_ranges,
             commands::save_preferences,
+            commands::self_test_drop,
             commands::self_test_done,
         ])
         .on_menu_event(|app, event| {
@@ -79,19 +81,19 @@ fn main() {
             let theme = settings.preferences.theme;
             // Before the window: its page asks for them as soon as it runs.
             app.manage(Mutex::new(settings));
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+            // A screen smaller than the size asked for gets a window that fits it. Asked before the
+            // window is made: one shrunk afterwards costs a slow machine part of its launch.
+            let small = app.primary_monitor()?.is_some_and(|screen| {
+                let room = screen.size().to_logical::<f64>(screen.scale_factor());
+                room.width < 1440.0 || room.height < 900.0
+            });
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("FusionSpace HPR")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(640.0, 480.0)
+                .maximized(small)
                 .theme(theme.window())
                 .build()?;
-            // A screen smaller than the size asked for gets a window that fits it.
-            if let Some(screen) = window.current_monitor()? {
-                let room = screen.size().to_logical::<f64>(screen.scale_factor());
-                if room.width < 1440.0 || room.height < 900.0 {
-                    window.maximize()?;
-                }
-            }
             if let Some(test) = app.state::<Option<SelfTest>>().inner() {
                 test.watch(handle.clone());
             }

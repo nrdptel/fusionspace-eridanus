@@ -2,7 +2,7 @@
 // that scrolls, or of its own box.
 import { expect, type Page } from '@playwright/test';
 
-/** The window's own rounded corners, px: macOS's, the roundest of the three systems', taken as 26. */
+/** The window's own rounded corners, px: taken as 26, with room to spare. */
 const CORNER = 26;
 
 /** The least room between what is read or pressed and the side of the window or of its pane, px. */

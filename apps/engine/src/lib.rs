@@ -56,10 +56,23 @@ impl std::fmt::Display for Problem {
 impl std::error::Error for Problem {}
 
 /// `text` with every control character shown as `?`, as `hpr` prints a name from a file: a name
-/// can't break a line or hide part of itself.
+/// can't break a line or hide part of itself. One past 1,000 characters ends in `…`.
 fn printable(text: &str) -> String {
-    text.trim()
-        .chars()
-        .map(|c| if c.is_control() { '?' } else { c })
-        .collect()
+    within(text, 1_000)
+}
+
+/// A name from a file, as [`printable`], and no longer than the window has room for: one of
+/// thousands of characters would push everything else out of it.
+fn named(text: &str) -> String {
+    within(text, 120)
+}
+
+fn within(text: &str, most: usize) -> String {
+    let text = text.trim();
+    let shown = text.chars().map(|c| if c.is_control() { '?' } else { c });
+    if text.chars().nth(most).is_none() {
+        shown.collect()
+    } else {
+        shown.take(most - 1).chain(['…']).collect()
+    }
 }
