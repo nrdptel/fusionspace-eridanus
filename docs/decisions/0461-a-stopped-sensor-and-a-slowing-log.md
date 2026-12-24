@@ -48,4 +48,4 @@ was from 353. The logs have no truth beside them, so how many of those readings 
 wrote its own apogee, it lay outside the reading's bound on 4 of 181 distinct logs before, and does on 1 of 173 now. Five of the 90%
 intervals' ends were fitted again, as the bounds moved: by 0.003 of a bound or less. A log that holds its rate,
 with a sensor that follows the air, reads as it did. Some stays still pass: short ones, ones hidden in noise, and ones in slow
-logs. The page gives how often and by how much ([what it leaves out][stuck]). No JSON field or reason is added.
+logs. The page names them ([what it leaves out][stuck]). No JSON field or reason is added.

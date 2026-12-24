@@ -133,9 +133,9 @@ the largest that every one of them lies on, in whole steps from the lowest. What
 one, and the wider bound stands. Where the two give two top speeds, neither is given: one of them may be the jump
 that ends such a stay. The shared step is the
 gap, or a half of it, a third and so on, down to a hundredth. A height may be off by 0.05 of a step, as loggers round what they write.
-Heights of 0, 9, 20, 37, 65, 94, 111, 122 and 143 m have a smallest gap of 9 m (30 ft), and share a step of 1 m (3.3 ft).
-Heights worked out from a coarse pressure share no even step. But where a log holds most of its levels, the smallest gap is the
-logger's step, and is the only one asked: 20 gaps or more, their mean no more than 1.5 of the smallest.
+Take nine heights, in meters: 0, 9, 20, 37, 65, 94, 111, 122 and 143. Their smallest gap is 9 m (30 ft), and they share a step of 1 m (3.3 ft).
+Heights worked out from a coarse pressure share no even step. A log that holds most of its levels is read once, as the smallest gap is then the logger's step. Such a log has 20 gaps or
+more, their mean no more than 1.5 of the smallest.
 
 ### The running median
 
@@ -170,8 +170,8 @@ Two properties make it the right tool here:
 
 <a id="a-log-that-slows-before-its-top"></a>**A log that slows before its top.** Some loggers write fewer samples as the rocket coasts. $K$ counts
 samples, not seconds. At 100 samples a second it is 15, a window of 31 samples and 0.3 s. At 2 a second those 31
-samples span 15 s, and their median is a height seconds away from the top. So about the top HPR Sim sets $K$ again,
-at each sample, from the longer of the two intervals beside it
+samples span 15 s, and their median is a height seconds away from the top. So about the top HPR Sim sets $K$ again at each sample.
+It takes the longer of the two intervals beside it
 ([ADR-461, a stopped sensor and a slowing log][adr-461]).
 
 The new windows are used only where a coast falls more than the noise's 3 m (9.8 ft) within the log's own
@@ -180,20 +180,20 @@ which the log's own window can pass late. An apogee whose old window reaches the
 
 Where the log slows but keeps its own windows, the median's peak bound is $g r^2/2$. Here $r$ is how far the $K$
 samples nearest the top reach, and half an interval more. Any sample there no lower than the median's top may be the
-true top's, so $r$ is the longest of theirs. A log that slows so little that its longest windows would lose a
-coast no more than 3 m (9.8 ft) keeps the steady log's bound. That can be about 1.1 m (3.6 ft) too small at most, which the
-noise's 3 m covers. With new windows the bound is $g s^2/8$. Here $s$
+true top's, so $r$ is the longest of theirs. Some logs slow so little that their longest windows would lose a
+coast no more than 3 m (9.8 ft). They keep the steady log's bound. That can be about 1.1 m (3.6 ft) too small at most, which the
+noise's 3 m (9.8 ft) covers. With new windows the bound is $g s^2/8$. Here $s$
 is the longest time that $K + 2$ samples in a row span at the top. A log at fewer than 10 samples a second has the
 smallest window already, $K = 1$. Its peak bound is also $g s^2/8$ where that is the larger.
 
 The top's time can be off by as much as those samples reach, as any of them may hold the highest median. So the
 time's 90% interval goes at least $r$, or $s/2$, either side of the reading. Take an invented flight with its top at
-28.32 s, logged 100 times a second until 0.3 s before it and 10 times after, with up to 0.5 m (1.6 ft) of noise. Its
+28.32 s, logged 100 times a second until 0.3 s before it and 10 times after. Its
 top reads 27.96 s. The interval ended at 28.24 s, short of the top. It now ends at 28.63 s.
 
-Take an invented flight to 213.5 m (700 ft), logged 50 times a second until 6 s before its top and once a second after.
-With $K$ from the whole log it read 135.1 m (443 ft) within 13.0 m (43 ft), 78.4 m (257 ft) low. It
-now reads 208.6 m (684 ft) within 23.2 m (76 ft).
+The flight in [the report of the fault](https://github.com/nrdptel/fusionspace-eridanus/issues/2204) tops out at 131.9 m (433 ft). It is
+logged 50 times a second at first, and once a second about its top. With $K$ from the whole log its apogee read 109.4 m (359 ft) within
+11.7 m (39 ft). It now reads 131.5 m (431 ft) within 14.4 m (47 ft).
 
 Debrief uses the Hampel filter at $t = 4$ over the same window. FusionSpace HPR doesn't, because of
 what the public Pnut log shows. Around its ejection pulse the trace dips below itself just before
@@ -1894,7 +1894,7 @@ read with the heights' smallest gap for it and with the step they share ([the st
 
 A longer stay is told as a sensor's. In steps of 0.3048 m (1 ft) that is one past 1.4 s. It is 2.1 s in
 steps of 1 m (3.3 ft), and 9.4 s in steps of 10 m (33 ft). A log with fewer than 7 samples a second needs longer, as its
-window is wider: 3.1 s at one a second in steps of 0.3048 m (1 ft). Time with no
+window is wider. At one a second in steps of 0.3048 m (1 ft) that is 3.1 s. Time with no
 samples isn't counted. A dip of less than twice the noise and a step doesn't end the stay, but only the time at the
 top's height counts. So the noise of a sound log is seldom taken for a stay. The noise of a stuck sensor can hide one,
 as few samples are then near the highest. So the time within twice the noise and a step of the top is asked the same,
@@ -1924,9 +1924,9 @@ sooner than for a gap, because [the smoother](smoother.md) takes the level heigh
 that stays at one height to the log's end gives a floor instead: the rocket went at least that high.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
-out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it, and the top
-speed is withheld. Take a sensor that stopped at 150 m (492 ft), in a burn at 40 m/s² (131 ft/s²)
-that reached 160 m/s (525 ft/s). It had read 98.9 m/s (324 ft/s) within 37.1 m/s (122 ft/s).
+out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
+speed is then withheld. Take a sensor that stopped at a height of 150 m (492 ft), in a burn to a top speed of 160 m/s (525 ft/s).
+The top speed had read 98.9 m/s (324 ft/s), with a bound of 37.1 m/s (122 ft/s).
 
 A logger that repeats the pad's own height as the rocket climbs shows no stay but the pad's. But its log then holds
 none of the climb. From the pad's level, its next sample is within twice the noise and a step of the track's top. That
@@ -1935,7 +1935,7 @@ withholds the apogee as `track_gap` too, with the top speed and liftoff.
 The same can happen from a height in the burn, or with samples lost as the sensor lets go. So the last interval before the
 track's top is held to what a coast can do. Without drag a rocket is $d$ under its top for $\sqrt{2d/g}$ before it. With
 drag it is $(v^2/g) \ln \sec(g t/v)$ under it $t$ before, where $v$ is its steady fall nose first. Let the track climb
-$D$ in that interval. Its last sample may stand up to $s$ under the top, twice the noise and a step, and the two heights'
+$D$ in that interval. Its last sample may stand up to $s$ under the top, twice the noise and a step. The two heights'
 noise and steps may have added as much to $D$. HPR Sim asks for at least
 
 $$
@@ -1943,72 +1943,44 @@ $$
 $$
 
 between the two, where $D$ is more than half the apogee's bound. A charge at the top can make a smaller jump. A larger one
-costs a sound log its apogee: 8 m (26 ft) for 0.4 s does, on a flight to 99 m (325 ft) logged 20 times a second. The 0.6 is its
-own choice. It leaves out every rocket whose $v$ is 30 m/s (98 ft/s) or more, at any step the
-readings take and up to 2 s between samples. A motor still burning would only have made the climb there slower. A track that
-jumps to its top
-sooner has its apogee and top speed withheld, and its liftoff too if it jumps from the pad's level. Neither
+costs a sound log its apogee. The factor of 0.6 is HPR Sim's choice, for the drag of a rocket whose $v$ is 30 m/s (98 ft/s) or more. A motor still burning would only have made the climb there slower. A track that
+jumps to its top sooner has its apogee and top speed withheld. Its liftoff is too, if it jumps from the pad's level. Neither
 question is asked of a log that ends on the climb, as its apogee is a floor already.
 
 A logger that holds the pad's height for part of the climb alone still shows the top. But its track then leaves the pad in
 one jump, faster than a rocket at 100 g could. The apogee still reads, and liftoff and the top speed are withheld. Take a height
-held until 1.5 s after a true liftoff at 10 s. It had read liftoff at 11.45 s within 0.79 s. It had read a flight at
-58.4 m/s (192 ft/s) as 197.9 m/s (649 ft/s). Air that speeds up over the altimeter's port can hide the climb too, on a fast flight. One public
-AltOS log falls to 39 m (129 ft) under its own zero in the boost, then jumps 52 m (170 ft) up in 0.1 s. It had read liftoff at 1.5 s
-within 0.86 s, where its own integrated speed starts at 0 s.
+held until 1.5 s after a true liftoff. It had read a top speed of
+58.4 m/s (192 ft/s) as 197.9 m/s (649 ft/s). Air that speeds up over the altimeter's port can hide the climb too, on a fast flight. The climb there reads as if the pad's height were held.
 
 From a slower jump liftoff still reads. Its bound then reaches back by the longest a rocket takes to climb that far. That is
 $\sqrt{3 D/g}$, for a boost at 2 g and a coast that just reaches $D$. It does so where the boost alone would take longer than
 the usual bound. Take a boost at 30 m/s² (98 ft/s²), logged 10 times a second, with its first 1.2 s held at 0. It reads liftoff
 1.1 s late within 2.5 s.
 
-At 2.5 samples a second or fewer, a pad's height held for more than 1.6 s can still read liftoff late past its bound. It was tried
-on 10,000 invented flights at each rate, with a hold of any length. At a sample every 0.5 s, about 2 in 1,000 did, by up to
-0.4 s. At one a second 6 did, by up to 1.2 s. At one every 2 s 16 did, by up to 2.6 s. A hold too short to widen the bound stays
-within it, but can lie outside the 90% interval.
+At 2.5 samples a second or fewer, a pad's height held for more than 1.6 s can still read liftoff late past its bound.
 
-A sound log can look like these too. A canopy that opens while the rocket still climbs at 40 m/s (131 ft/s) can stop it that fast.
-So can a log that samples too slowly for a low flight. It was tried on 2,500 invented flights with no drag at each rate, in
-steps of 0.3048 m (1 ft). One sample a second loses over half the flights to 30 m (98 ft). It loses about 1 in 500 of those from 36 to 60 m
-(118 to 197 ft). One every 2 s loses over half of those to 60 m (197 ft), and 3 in 100 of
-those from 90 to 125 m (295 to 410 ft). From there to 330 m (1,083 ft), the highest tried, it loses none to these rules. About 1 in 700 is
-withheld there as `step_too_coarse`: its few heights lie over 10 m (33 ft) apart.
+A sound log can look like these too. A canopy that opens while the rocket still climbs fast can stop it that soon.
+So can a log that samples too slowly for a low flight. Those logs lose their apogee.
 
-On the flight above, let the sensor's range end at 1,280 m (4,200 ft). The track stays there for 16.4 s. It read 1,280 m (4,200 ft)
-within 96 m (316 ft), and the true top was 185 m (607 ft) higher. It is now withheld. Where the range ends only
-20 m (66 ft) short, the apogee still reads, and its bound grows by 29 m (95 ft).
+On the flight above, let the sensor's range end at 1,280 m (4,200 ft). The apogee read as that height, and the true top was 185 m (607 ft) higher.
+It is now withheld.
 
-**On the sample logs**, which are real flights with no truth beside them, the rules on this page for a sensor and for
-[a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574, and those with a liftoff from 549 to 533.
+**On the sample logs**, which are real flights, no truth stands beside the readings. The rules here and for
+[a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574. Those with a liftoff went from 549 to 533.
 Some of those are likely sound flights: a light rocket near its top, or a barometer jolted at ignition. Some altimeters also
 write their own apogee in the file. It lay outside the reading's bound on 4 of 181 logs before these rules, and does on 1 of 173 now.
 That was measured once, when the rules were chosen. The altimeter's own is no truth either: it can be one raw peak.
 
-**What it leaves out.** A sensor that stays at one height for less than the time above isn't told from a top. In steps of 1 m (3.3 ft) or
-finer, at 7 samples a second or more, that hides less than 6 m (20 ft). Fewer samples hide more. That was tried on
-10,000 invented flights at each rate, with one height held for a time from the climb on. At a sample every 0.5 s or every 2 s none
-read low past the bound. At one a second 2 did, by up to 2.3 m (7.5 ft). In steps of 10 m (33 ft) it hides up to about 100 m (330 ft), more than a low
-flight's bound. A sensor whose value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either.
+**What it leaves out.** A sensor that stays at one height for less than the time above isn't told from a top. Coarser steps and fewer samples make that
+time longer, so they hide more. On a low flight that can be more than the bound. A sensor whose value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either.
 
-Noise can still hide a stay. It was tried on 9,000 invented flights to 30 to 900 m (98 to 2,953 ft) at each of four
-noises, up to 2 m (6.6 ft) rms. The sensor held the pad's height, or one from the burn, until after the top, or its range
-ended on the way up. With no noise, 5 of the 9,000 read low past the bound, by up to 7.5 m (25 ft). At 0.5 m (1.6 ft) rms about 2 in
-1,000 did, by up to 8.4 m (28 ft). At 1 m (3.3 ft) rms 5 in 1,000 did, by up to 29 m (95 ft). At 2 m (6.6 ft) rms 19 in 1,000
-did, by up to 458 m (1,503 ft).
+Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
+noise, the more often. A sensor stuck within a few meters of the pad can't be told from the pad and its noise. The top speed can then
+read far low, though the apogee is withheld.
 
-Samples lost make it worse. A quarter of them were lost at random, but never over 2 s in a row. At
-0.5 m (1.6 ft) rms or less about 6 in 1,000 then read low past the bound, by up to 164 m (538 ft). At 1 m (3.3 ft) rms 12 in 1,000 did, and at 2 m
-(6.6 ft) rms 28 did, by up to 323 m (1,060 ft). These counts leave out up to 6 more in 1,000 that read as a flight under 15 m (49 ft). A sensor stuck that
-near the pad can't be told from the pad and its noise. In steps of 10 m (33 ft) that is up to 26 m (85 ft). The top speed can then
-read far low, though the apogee is withheld. One sensor stopped at 7.4 m (24 ft), in up to 1 m (3.3 ft) of noise, on a flight that
-reached 150 m/s (492 ft/s). It read 16.0 m/s (52 ft/s) within 10.8 m/s (35 ft/s).
-
-A short stay in the coast can read the top speed high. A fit takes the jump that ends it for a fast climb. It was tried on 1,465
-invented flights, with one height held for 0.5 to 4 s in the coast. The top speed was withheld on 955, and read over 20% high on
-75. None lay past its bound, which grows with such a jump. One flight reached 99.8 m/s (327 ft/s) and read 227.5 m/s (746 ft/s)
-within 326.7 m/s (1,072 ft/s). A bound wider than the speed itself can be a sign of it. Burnout is told
-from the top speed's time, so it came late past its bound on 80 of the 510 that gave a speed, by over 3 s for half of them and 15 s at
-worst. In coarser steps, of 1 to 9.6 m (3 to 31 ft), it did on 252 of 511.
+A short stay in the coast can read the top speed high, as a fit takes the jump that ends it for a fast climb. Its bound grows with such a
+jump. A bound wider than the speed itself can be a sign of it. Burnout is told
+from the top speed's time, so it can come late past its bound.
 
 A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
@@ -2067,7 +2039,7 @@ reasons:
 | `direction_unstated` | which way up the axial accelerometer reads isn't settled: of its pad (about 1 g nose up, about −1 g nose down), its coast to apogee (below 0 by at least 0.75 g nose up, above it by at least 0.75 g nose down) and its thrust (the first span past the 2 g threshold to hold there for 0.5 s, unless a span the other way comes first), none says or two disagree; or, turned as they settle and gravity put back, the trace never passes the 2 g threshold from liftoff's earliest time to apogee, so shows no thrust | the top acceleration and burnout from the accelerometer; burnout comes from the top speed's time |
 | `one_canopy` | the descent shows no drogue's leg: at the ground's density, its rate in the 2 s before the main's leg never passes the main's mark, 1.6 times the rate near the ground or 3 m/s (9.8 ft/s) more if that is more, or the descent before that leg doesn't fall, on median, faster than 1.4 times that rate. A drogue no faster than the mark reads as one canopy, whatever its ratio to the main, and so does a rocket under one canopy or none | the drogue's descent; the main's is read from apogee, the whole descent's |
 | `down_above_the_pad` | the track comes back within the pad's allowance later than its fall would have brought it there: it rested on ground above the pad first, or the barometer drifted ([landing](#the-method)) | landing, the flight time and each canopy's descent |
-| `track_gap` | the heights hold a gap that could have moved the reading past its bound: beside the track's top or the speed's peak, at or beside liftoff or landing, or within the time a rate or the flight time is taken over; or [the sensor stays at one height](#a-sensor-that-stays-at-one-height) through the top or in the climb, or the log holds none of the climb; or the log, [read twice](#the-height-track) for such a sensor, gives two top speeds; or a motor may have burned in one elsewhere in the climb, or the main may have opened in one, or a drogue's leg be hidden in one; or the accelerometer's own samples hold a gap the motor may have burned in ([A gap in the heights](#a-gap-in-the-heights)) | the apogee and all that needs it; or the top speed, and burnout from its time; or liftoff or landing, and what needs them; or a canopy's descent, the flight time; or the top acceleration |
+| `track_gap` | the heights hold a gap that could have moved the reading past its bound: beside the track's top or the speed's peak, at or beside liftoff or landing, or within the time a rate or the flight time is taken over; or [the sensor stays at one height](#a-sensor-that-stays-at-one-height), or the log holds none of the climb; or [read twice](#the-height-track) it gives two top speeds; or a motor may have burned in one elsewhere in the climb, or the main may have opened in one, or a drogue's leg be hidden in one; or the accelerometer's own samples hold a gap the motor may have burned in ([A gap in the heights](#a-gap-in-the-heights)) | the apogee and all that needs it; or the top speed, and burnout from its time; or liftoff or landing, and what needs them; or a canopy's descent, the flight time; or the top acceleration |
 | `short_leg` | a leg of the descent loses no more than 3 m (9.8 ft) or a tenth of its top's height; or the whole descent loses too little, or falls too slowly near the ground, to time a leg by | that leg's descent; or both |
 
 "All" means liftoff, apogee, the top speed and landing, with the flight time, burnout and each
