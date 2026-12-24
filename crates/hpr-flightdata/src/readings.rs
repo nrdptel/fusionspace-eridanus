@@ -1391,7 +1391,8 @@ fn flight_time(readings: &Readings, jump_s: f64, [up, down]: [Beside; 2]) -> Rea
 
 impl Readings {
     /// Of two takes of one track's heights, by two steps for the logger's, what both bear out. A reading either withholds
-    /// is withheld, and a floor in either is one. Else it has the wider bound and an interval that holds both.
+    /// is withheld, and a floor in either is one. Else it has the wider bound. The apogee's and the top
+    /// speed's intervals hold both takes'; another reading's is that of the take with the wider bound.
     /// Two tops of the speed can't both be the fastest climb: the one leaves out, for a sensor that stopped, the fit the
     /// other reads. That fit may span the jump off a height the sensor held, so neither stands.
     fn and(self, other: Self) -> Self {
@@ -1933,7 +1934,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         time,
         &gaps::as_sampled(&held, heights, &cuts, half),
         (in_flight, top_place),
-        &holes,
+        &gaps,
         (stay_step, stirs_m),
     );
     let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);

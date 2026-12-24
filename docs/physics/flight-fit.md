@@ -526,7 +526,7 @@ rocket's mass and the boost's own drag set the climb. On the calibration half th
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
 the larger share on 10 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
 that deployed something before apogee it is +10.5 and +11.9 points. The prediction's own mean error is near zero,
-−0.0% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
++0.05% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 

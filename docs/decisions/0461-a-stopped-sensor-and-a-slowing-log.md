@@ -35,17 +35,15 @@ apogee low, the flattering side for a waiver: a sensor that stops
 
 **Rejected.**
 
-- **Withholding every log that slows.** It holds the bounds too, but it loses flights whose tops read well at the rate there. One
-  invented flight to 147.1 m (483 ft) reads 145.9 m (479 ft).
-- **Asking a log with samples lost at the pad whether it holds none of its climb,** by the one-sample rule. It lost more sound
-  logs, for few low readings that the coast's time doesn't already catch.
+- **Withholding every log that slows.** It holds the bounds too, but it loses flights whose tops read well at the rate there.
+- **Asking a log with samples lost at the pad whether it holds none of its climb,** by the one-sample rule. The coast's time is asked instead.
 - **Telling a stuck sensor from a rocket held up by rising air.** The track can't.
 
 **Consequences.** A light rocket that hangs in rising air, or comes down slower than 3 m/s (9.8 ft/s), can lose a sound
 apogee, or get a wider bound. So can a low flight sampled once a second or slower. That is the safe side. Of the sample
 logs' 1,058 records, 574 now give an apogee, where 590 did. Liftoff is given from 533, where it was from 549, and a top speed from 346, where it
-was from 353. The logs have no truth beside them, so how many of those readings were sound isn't known. Where the altimeter
-wrote its own apogee, it lay outside the reading's bound on 4 of 181 distinct logs before, and does on 1 of 173 now. Five of the 90%
-intervals' ends were fitted again, as the bounds moved: by 0.003 of a bound or less. A log that holds its rate,
-with a sensor that follows the air, reads as it did. Some stays still pass: short ones, ones hidden in noise, and ones in slow
-logs. The page names them ([what it leaves out][stuck]). No JSON field or reason is added.
+was from 353. The logs have no truth beside them, so how many of those readings were sound isn't known. Five of the 90%
+intervals' ends were fitted again, as the bounds moved: by 0.003 of a bound or less. Some stays still pass: short ones, ones hidden in noise, and ones in slow
+logs. The page names them ([what it leaves out][stuck]). No JSON field or reason is
+added. The fit's report, `validation/reports/fit-intervals.md`, was written before these rules, and its full run follows on its own
+([#2216](https://github.com/nrdptel/fusionspace-eridanus/issues/2216)).

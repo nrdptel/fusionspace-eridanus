@@ -510,7 +510,7 @@ pub(super) fn stays(
     time: &[f64],
     points: &[(usize, f64, f64)],
     (from, at): (usize, usize),
-    holes: &[Gap],
+    lost: &[Gap],
     (step_m, fall_m): (f64, f64),
 ) -> Vec<Stay> {
     let mut found = Vec::new();
@@ -522,7 +522,7 @@ pub(super) fn stays(
                 time,
                 &points[..=j],
                 (from, highest),
-                holes,
+                lost,
                 (step_m, fall_m),
             ));
         }
@@ -530,13 +530,13 @@ pub(super) fn stays(
             highest = j;
         }
     }
-    found.extend(stay(time, points, (from, at), holes, (step_m, fall_m)));
+    found.extend(stay(time, points, (from, at), lost, (step_m, fall_m)));
     found
 }
 
 /// `points`, but beside one of `cuts` none is higher than the highest sample within `half` places of it. There the
-/// track is read off a line ([`at_the_edge`]), which carries a climb on past a sensor that has stopped: 5.5 m
-/// over one that stuck half a second before 3 s of its log were lost.
+/// track is read off a line ([`at_the_edge`]), which carries a climb on past a sensor that has stopped, such as one
+/// that stuck half a second before 3 s of its log were lost.
 pub(super) fn as_sampled(
     points: &[(usize, f64, f64)],
     heights: &[f64],
@@ -562,8 +562,8 @@ pub(super) fn as_sampled(
 /// Within a height `d` of its top a coast climbs for no more than `√(2d/g)`, as drag only slows it sooner, and
 /// a canopy then lets the rocket down through `d` in `d/v`, `v` no less than [`SLOWEST_CANOPY_M_S`]. The heights
 /// here lie within a step and [`STUCK_WITHIN_M`] of the top as written, so the true ones lie within a step
-/// more. The median's window adds what it flattens. Time in `holes`, with no sample, isn't counted, and says
-/// nothing of the window.
+/// more. The median's window adds what it flattens. Time in `lost`, the log's [`gaps`], isn't counted, and
+/// says nothing of the window. A slow rate that lasts is no gap, and its time counts, from its first interval.
 ///
 /// No canopy holds a rocket at a height that its track then jumps up from, and what rises through it isn't flattened. There
 /// the rocket climbed through `d`, or a charge's jolt at its top made the jump and it had fallen through `d` too: `2√(2d/g)` at
@@ -578,7 +578,7 @@ fn stay(
     time: &[f64],
     points: &[(usize, f64, f64)],
     (from, at): (usize, usize),
-    holes: &[Gap],
+    lost: &[Gap],
     (step_m, fall_m): (f64, f64),
 ) -> Option<Stay> {
     let (index, _, altitude_m) = *points.get(at)?;
@@ -594,7 +594,7 @@ fn stay(
     let last = (at..=outer_last).rev().find(at_level).unwrap_or(at);
     let parted = |j: usize| {
         let before = points[j].0;
-        self::at(holes, before).is_some_and(|hole| hole.before == before)
+        self::at(lost, before).is_some_and(|gap| gap.before == before)
     };
     let lasts_s = |j: usize| points[j + 1].1 - points[j].1;
     let half_at_level = |j: usize| if at_level(&j) { 0.5 } else { 0.0 };
@@ -606,7 +606,7 @@ fn stay(
         .filter(|&j| !parted(j))
         .map(lasts_s)
         .sum();
-    let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, holes, index, 0.0));
+    let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, index, 0.0));
     let coasts_s = |within_m: f64| (2.0 * within_m / STANDARD_GRAVITY_MPS2).sqrt();
     let flown_s = |within_m: f64| coasts_s(within_m) + within_m / SLOWEST_CANOPY_M_S + window_s;
     let level_m = 2.0 * step_m + STUCK_WITHIN_M;

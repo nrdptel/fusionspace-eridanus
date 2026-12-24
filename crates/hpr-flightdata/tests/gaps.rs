@@ -2442,6 +2442,52 @@ fn a_stuck_sensor_is_told_across_lost_samples_and_noise() {
     }
 }
 
+/// A sensor stuck as the logger slows down. The first dozen slow samples follow fast ones, and time between them had
+/// been taken for samples lost, so a stay of 12 s went uncounted: the first case here read 199.9 m within 39.1 for a
+/// flight to 307.5. A slow rate that lasts is time at the height.
+#[test]
+fn a_sensor_stuck_as_the_logger_slows_never_reads_a_low_apogee() {
+    let mut given = 0;
+    for (accel, burn_s, descent, stop_m) in [
+        (60.0, 1.2, 15.0, 200.0),
+        (60.0, 2.0, 25.0, 650.0),
+        (100.0, 0.5, 15.0, 56.0),
+    ] {
+        let (flight, top_m, top_s) = boosted(accel, burn_s, descent);
+        let sticks_s = (0..)
+            .map(|k| 10.0 + 0.01 * f64::from(k))
+            .find(|t| flight(*t) >= stop_m)
+            .unwrap();
+        for step_m in [0.0, 0.3048] {
+            for slow_s in [0.6, 1.0, 1.5] {
+                for tenth in -2..=12 {
+                    let slows_s = sticks_s + 0.1 * f64::from(tenth) * (top_s - sticks_s);
+                    let what = format!(
+                        "stuck at {stop_m} m of {top_m:.1}, every {slow_s} s from {slows_s:.2} s, to {step_m} m"
+                    );
+                    let next = |t: &f64| Some(t + if *t < slows_s { 0.05 } else { slow_s });
+                    let slowing = log(std::iter::successors(Some(0.0), next)
+                        .take_while(|t| *t < 130.0)
+                        .map(|t| {
+                            let h = flight(t).min(stop_m);
+                            (
+                                t,
+                                if step_m > 0.0 {
+                                    (h / step_m).round() * step_m
+                                } else {
+                                    h
+                                },
+                            )
+                        }));
+                    given += u32::from(never_low(&what, &slowing, top_m));
+                }
+            }
+        }
+    }
+    // Each stop is more than the reading's bound below the top.
+    assert_eq!(given, 0);
+}
+
 /// A sensor that never comes back: the log ends at the height it stuck at. With its value flickering by a tenth of
 /// a meter that read as a whole apogee, 1,280.3 m within 96 with an interval up to 1,340, for a top at 1,465 m.
 /// It is a floor: the rocket went at least that high.
@@ -2764,7 +2810,7 @@ fn liftoffs_bound_takes_in_a_pad_height_held_a_while() {
 /// A logger that takes a sample every 0.5 to 2 s and holds one height on the way up, then reads right again near the
 /// top. The median's window is two samples wide there, and the limit on a stay had grown with it: the first case read
 /// 27.4 m within 16.8 for a flight to 60.9 m. A stay that ends in a jump of less than twice the noise and a step
-/// keeps the longer limit. The truth is then within the bound, but can be above the 90% interval: 2.5 s at 50 m
+/// may keep the longer limit. The truth is then within the bound, but can be above the 90% interval: 2.5 s at 50 m
 /// gives 57.2 m at most for 60.9. So the sweep holds each reading to its bound, and the interval to the one flight in
 /// ten it may miss.
 #[test]

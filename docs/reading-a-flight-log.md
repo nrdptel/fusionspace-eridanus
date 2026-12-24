@@ -70,7 +70,8 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 > The bounds were tuned on those same flights, and no real log has a truth beside it to test
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
 > on rockets leaving the pad at 2 g or more. A noisier logger or a slower rocket can be read
-> outside them.
+> outside them. A sensor that stops can go unnoticed, and the apogee then reads low past its bound
+> ([how it is told](physics/log-readings.md#a-sensor-that-stays-at-one-height)).
 
 One real flight's log is public, but it isn't committed here, so it isn't checked in CI. On it,
 the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states it. Those are
@@ -385,8 +386,9 @@ Two more can take a reading from a log that looks whole:
 - `track_gap`: samples are missing, or the clock jumped, where it could have changed the reading: at the
   moment itself, or in the stretch it is timed or averaged over. A jump under the main can take the main's
   rate, the landing and the flight time. A second altimeter's log of the flight may hold what is missing.
-  Or the sensor stayed at one height through the top or in the climb, or the logger repeated one. The sensor may have
-  reached the end of its range, so check the highest altitude its maker states. Or the log holds none of the climb, as
+  Or [the sensor stayed at one height](physics/log-readings.md#a-sensor-that-stays-at-one-height)
+  through the top or in the climb, or the logger repeated one. The sensor may have reached the end of its range, so check
+  the highest altitude its maker states. The altimeter's own apogee comes from the same sensor, so it may be as low. Or the log holds none of the climb, as
   when it samples too slowly for a low flight.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
