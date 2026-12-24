@@ -49,8 +49,8 @@ withholds one instead of guessing.
   ([#1071](https://github.com/nrdptel/fusionspace-eridanus/issues/1071)).
   Loggers noisier than the tuning set's [six simulated logger
   profiles](synthetic-flights.md#the-loggers) and rockets slower off the pad than 2 g can be read
-  outside their bound. A [sensor that stops](#a-sensor-that-stays-at-one-height) can go unnoticed in a noisy or
-  slow log. The apogee then reads low past its bound, with no note. Air more than 15 K from standard is out too, and so is any correction for
+  outside their bound. A [sensor that stops](#a-sensor-that-stays-at-one-height) can go unnoticed if the stay is
+  short, or the log is noisy, coarse or slow. The apogee can then read low past its bound, with no note. Air more than 15 K from standard is out too, and so is any correction for
   the day's air, which sits in the bound instead. Where the log records the pad's temperature and
   its height above sea level (from its pressure, an altitude above sea level, or a stated ground
   elevation), a day past 15 K is noted with its size ([A day past 15 K](#a-day-past-15-k)). A
@@ -1923,10 +1923,14 @@ If it is more than half the bound, the apogee is withheld as `track_gap`, with a
 sooner than for a gap, because [the smoother](smoother.md) takes the level heights for the rocket's own. A sensor
 that stays at one height to the log's end gives a floor instead: the rocket went at least that high.
 
+A sensor held at the top's own height hides little of the climb, but it hides when the descent began. So a rate of
+descent from apogee is worked out again from either end of the stay, as for a gap. What that moves it by goes in its
+bound, and withholds it where it is more than the bound.
+
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
 speed is then withheld. Take a sensor that stopped at a height of 150 m (492 ft), in a burn to a top speed of 160 m/s (525 ft/s).
-The top speed had read 98.9 m/s (324 ft/s), with a bound of 37.1 m/s (122 ft/s).
+Without this rule, the top speed read 98.9 m/s (324 ft/s), with a bound of 37.1 m/s (122 ft/s).
 
 A logger that repeats the pad's own height as the rocket climbs shows no stay but the pad's. But its log then holds
 none of the climb. From the pad's level, its next sample is within twice the noise and a step of the track's top. That
@@ -1949,7 +1953,7 @@ question is asked of a log that ends on the climb, as its apogee is a floor alre
 
 A logger that holds the pad's height for part of the climb alone still shows the top. But its track then leaves the pad in
 one jump, faster than a rocket at 100 g could. The apogee still reads, and liftoff and the top speed are withheld. Take a height
-held until 1.5 s after a true liftoff. It had read a top speed of
+held until 1.5 s after a true liftoff. Without this rule, it read a top speed of
 58.4 m/s (192 ft/s) as 197.9 m/s (649 ft/s). Air that speeds up over the altimeter's port can hide the climb too, on a fast flight. The climb there reads as if the pad's height were held.
 
 From a slower jump liftoff still reads. Its bound then reaches back by the longest a rocket takes to climb that far. That is
@@ -1966,9 +1970,9 @@ So can a log that samples too slowly for a low flight. Those logs lose their apo
 Take the flight to 1,465 m (4,806 ft) that the gaps above were cut from, and let the sensor's range end at 1,280 m (4,200 ft). The apogee read as that height, and the true top was 185 m (607 ft) higher.
 It is now withheld.
 
-**On the sample logs**, which are real flights, no truth stands beside the readings. The rules here and for
+**On the sample logs**, no truth stands beside the readings. The rules here and for
 [a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574. Those with a liftoff went from 549 to 533.
-Some of those are likely sound flights: a light rocket near its top, or a barometer jolted at ignition. 
+Some of those may be sound flights: a light rocket near its top, or a barometer jolted at ignition. 
 
 **What it leaves out.** A sensor that stays at one height for less than the time above isn't told from a top. Coarser steps and fewer samples make that
 time longer, so they hide more. On a low flight that can be more than the bound. A sensor whose value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either.
@@ -2252,8 +2256,8 @@ withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
 Of the 1,058 records, summed over the report's families, an apogee is given from 574, liftoff from
 533 and the top speed from 346. Landing is given from 460, the flight time from 391 and burnout
-from 415. The top acceleration is given from 154, the drogue's descent from 275 and the main's
-from 451. Each of the 30
+from 415. The top acceleration is given from 154, the drogue's descent from 270 and the main's
+from 450. Each of the 30
 reasons has a case. For 25, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `implausible_speed`, `starts_off_the_pad` and
@@ -2276,7 +2280,7 @@ on 682 records, 17 of them the AltOS files above. It is withheld as
 `axis_unstated` on 136, whose boards or tables don't say which accelerometer lies along the rocket.
 It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 7. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
 the others the pad says nothing. Their thrust says nothing either, or speaks alone in a log whose liftoff is withheld. The drogue's descent is withheld
-as `short_leg` on 10, and as `one_canopy` on 168, where the descent showed no drogue's leg. With no
+as `short_leg` on 10, and as `one_canopy` on 167, where the descent showed no drogue's leg. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
 ### What it leaves out

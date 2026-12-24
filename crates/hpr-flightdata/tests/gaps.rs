@@ -2386,6 +2386,44 @@ fn a_sensor_stuck_through_the_top_never_reads_a_low_apogee() {
     println!("{given} of 100 apogees given");
 }
 
+/// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held
+/// 30 s, the middle of the stay read the drogue at 25.4 m/s within 2.0, of a true 20. Each rate from apogee
+/// holds the truth, or is withheld for the stay, and the reason says so.
+#[test]
+fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
+    let (mut given, mut withheld) = (0, 0);
+    for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048)] {
+        for held_s in [1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 45.0] {
+            let what = format!("held {held_s} s, every {every_s} s, to {step_m} m");
+            let log = stepped(every_s, step_m, |t| {
+                let held = (apogee_s()..apogee_s() + held_s).contains(&t);
+                if held { apogee_m() } else { flight(t) }
+            });
+            let read = readings::read(&log);
+            apogee_in_bounds(&what, &read, apogee_m(), apogee_s());
+            // The mean over the drogue's own leg, which starts from rest.
+            let truth = (apogee_m() - MAIN_M) / main_after_s();
+            let drogue = read.drogue_descent.value();
+            let rate = drogue.map(|d| (d.rate_m_s, d.bound_m_s));
+            if holds(&what, rate, for_a_gap(&read.drogue_descent), truth) {
+                given += 1;
+            } else {
+                withheld += 1;
+                let said = format!("{:?}", read.drogue_descent);
+                assert!(said.contains("stays at its top's height"), "{what}: {said}");
+            }
+            let main = read.main_descent.value();
+            holds(
+                &what,
+                main.map(|d| (d.rate_m_s, d.bound_m_s)),
+                for_a_gap(&read.main_descent),
+                MAIN_M_S,
+            );
+        }
+    }
+    assert!(given >= 9 && withheld >= 9, "{given} given, {withheld} withheld");
+}
+
 /// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the
 /// stay in two, neither long enough alone, and it read 1,280 m within 96 again. So did noise of 0.5 m rms
 /// on 6 logs of 24.

@@ -20,6 +20,7 @@ apogee low, the flattering side for a waiver: a sensor that stops
    ([the rule][stuck]). At a height the track then jumps up from, it stays no longer than it climbs and falls there.
    What the rocket could have climbed in a longer stay goes in the bound. Past half the bound, the apogee is
    withheld as `track_gap`, as the smoother takes those heights for the rocket's own.
+   A rate of descent from apogee takes the stay in its bound too, or is withheld.
 2. **A stay to the log's end makes the apogee a floor.** The rocket went at least that high.
 3. **A log that doesn't state its step is read twice.** The rule needs the step. One reading takes the smallest gap
    between two heights for it, the other the largest step that all the heights lie on. What either withholds is withheld, the

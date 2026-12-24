@@ -2454,6 +2454,10 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         method: Method::HighestFiltered,
     });
     readings.sensor_temperature = sensor_temperature::read(log, pad_span_s, apogee_s);
+    // The descent began somewhere in the stays of a stuck sensor too.
+    let within_s = beside.iter().fold(within_s, |(low, high), gap| {
+        (low.min(gap.from_s), high.max(gap.to_s))
+    });
     let apex = Apex {
         index: apogee_index,
         time_s: apogee_s,

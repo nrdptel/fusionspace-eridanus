@@ -4118,7 +4118,7 @@
             }
           },
           "drogue_descent": {
-            "given": 22,
+            "given": 19,
             "withheld": {
               "disturbed_top": 6,
               "ends_before_landing": 13,
@@ -4126,7 +4126,7 @@
               "one_canopy": 4,
               "sampled_too_slowly": 1,
               "short_leg": 2,
-              "track_gap": 1
+              "track_gap": 4
             }
           },
           "flight_time": {
@@ -6595,13 +6595,13 @@
             }
           },
           "drogue_descent": {
-            "given": 96,
+            "given": 95,
             "withheld": {
               "disturbed_top": 15,
               "ends_before_landing": 9,
               "one_canopy": 51,
               "short_leg": 2,
-              "track_gap": 2
+              "track_gap": 3
             }
           },
           "flight_time": {
@@ -6690,10 +6690,10 @@
           "drogue_descent": {
             "given": 1,
             "withheld": {
-              "one_canopy": 14,
+              "one_canopy": 13,
               "short_leg": 2,
               "slower_than_free_coast": 1,
-              "track_gap": 7
+              "track_gap": 8
             }
           },
           "flight_time": {
@@ -6719,10 +6719,10 @@
             }
           },
           "main_descent": {
-            "given": 17,
+            "given": 16,
             "withheld": {
               "slower_than_free_coast": 1,
-              "track_gap": 7
+              "track_gap": 8
             }
           },
           "max_acceleration": {
@@ -7923,12 +7923,13 @@
             }
           },
           "drogue_descent": {
-            "given": 3,
+            "given": 2,
             "withheld": {
               "disturbed_top": 1,
               "needs": 2,
               "no_height_track": 9,
               "one_canopy": 1,
+              "track_gap": 1,
               "unstated_sensor": 5
             }
           },
@@ -8158,7 +8159,7 @@
       },
       {
         "reason": "one_canopy",
-        "records": 168,
+        "records": 167,
         "first": "0040ac8c3e5af57b",
         "invented": null
       },
@@ -8170,7 +8171,7 @@
       },
       {
         "reason": "track_gap",
-        "records": 35,
+        "records": 39,
         "first": "091416562386c8ca",
         "invented": null
       },

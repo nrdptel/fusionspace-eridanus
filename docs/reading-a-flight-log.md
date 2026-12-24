@@ -71,7 +71,7 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
 > on rockets leaving the pad at 2 g or more. A noisier logger or a slower rocket can be read
 > outside them. [A sensor that stops](physics/log-readings.md#a-sensor-that-stays-at-one-height)
-> unnoticed reads the apogee low, past its bound.
+> unnoticed can read the apogee low, past its bound.
 
 One real flight's log is public, but it isn't committed here, so it isn't checked in CI. On it,
 the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states it. Those are
