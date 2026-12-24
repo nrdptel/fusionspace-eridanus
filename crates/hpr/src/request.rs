@@ -3,7 +3,7 @@
 //! This is the call the C interface (`hpr-ffi`) and the WebAssembly package (`hpr-wasm`) make, so
 //! a program in any language that writes JSON flies the flight a Rust program would build with
 //! [`Flight::builder`]. It adds no physics: [`FlightRequest::fly`] makes an [`Environment`], a
-//! [`Rocket`] and a [`FlightBuilder`](crate::FlightBuilder) from the request, and flies them. A
+//! [`Rocket`] and a [`FlightBuilder`] from the request, and flies them. A
 //! test holds the two to the same numbers, bit for bit.
 //!
 //! Three rules keep a request from flying something its writer didn't mean:
