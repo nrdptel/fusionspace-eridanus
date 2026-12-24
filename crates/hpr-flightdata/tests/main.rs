@@ -1,5 +1,5 @@
-//! The flight-log readers, a module a format, on invented samples, and on a few real logs where
-//! `refs/` holds them.
+//! The flight-log readers and the readings made from a log, on invented samples, and on a few real
+//! logs where `refs/` holds them.
 //!
 //! The crate's one integration-test program: every file beside this one is a module of it, so cargo
 //! links one program here, not one a file. A new test file needs its `mod` line below; without one it

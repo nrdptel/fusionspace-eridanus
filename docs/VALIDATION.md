@@ -620,7 +620,7 @@ Two builds run these checks in CI. `validate --check` runs from the everyday (de
 `reports` job. The checks that fly many flights run from `report-check`, a Cargo build setting
 with release's speed plus the assertions and overflow checks of the everyday build, in the
 `validate` job: `cargo xtask motor-catalog --check` and the censuses' slices, on the same pull
-requests. Each platform makes that build once, and its jobs share it
+requests. On a pull request each platform makes that build once, and its `validate` and fit-slice jobs share it
 ([the shared build](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md)). Optimizing keeps their words; the synthetic census, whose counts it can move, is
 written in `report-check` alone (below). The flight censuses, `cargo xtask synthetic --check`, `cargo xtask two-logs --check`
 and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them whole each night on
@@ -738,7 +738,7 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 
 | Where | Command | What it holds |
 |---|---|---|
-| A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 3 on Linux on ARM, 6 on windows-latest and 4 on the other three | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
+| A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
 | The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
 | Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,192 fits: the report and the shares within the allowances above, the slice in its words |
 | By hand, on the Mac that writes the report | `fit --check` | The whole report to the last digit, and the shares to the code's three figures |

@@ -675,11 +675,9 @@ jobs:
   # `scripts/gate.sh validate` holds them byte for byte. Jobs of its own, beside `validate`, so neither
   # passes the 20 minutes a job may take. The whole fit runs each night (`fit-part`). The slice is
   # fitted in parts, each every Nth fit of the slice's from the Kth (`--part K/N`), on the
-  # platform's optimized build, so a part should be its fits and about 20 s more, and parts can be few:
-  # four on ubuntu-latest, macos-latest and windows-11-arm, three on ubuntu-24.04-arm and six on
-  # windows-latest: 370 to 480 s of fits a part, were the fits of main's run at 1e799825 shared
-  # evenly (ADR-459). When each part built the program too there were 28, on macos-latest six of
-  # 440 to 811 s.
+  # platform's optimized build, so a part is little more than its fits, and parts can be few: four on
+  # ubuntu-latest, macos-latest and windows-11-arm, three on ubuntu-24.04-arm and six on
+  # windows-latest (ADR-459). When each part built the program too there were 28.
   fit-slice-part-ubuntu:
     name: fit slice (ubuntu-latest, ${{ matrix.part }})
     needs: [scope, optimized-ubuntu]

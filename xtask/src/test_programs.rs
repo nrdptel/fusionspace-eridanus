@@ -14,7 +14,9 @@ use std::path::Path;
 /// `main` its `tests/main.rs` if it has one, and `files` the names of its other files there, less
 /// `.rs`, and of any `main.rs` a folder of `tests/` has, as `folder/main`.
 fn problems(manifest: &str, main: Option<&str>, files: &BTreeSet<String>) -> Vec<String> {
-    let own_programs = !manifest.lines().any(|l| l.trim() == "autotests = false");
+    let manifest: toml::Table = manifest.parse().unwrap();
+    let own_programs = (manifest.get("package").and_then(|p| p.get("autotests")))
+        != Some(&toml::Value::Boolean(false));
     let Some(main) = main else {
         // One file is one program already.
         return match (files.len(), own_programs) {
@@ -29,10 +31,11 @@ fn problems(manifest: &str, main: Option<&str>, files: &BTreeSet<String>) -> Vec
     if own_programs {
         found.push("no `autotests = false`, so each file is a program as well".to_owned());
     }
-    let targets: Vec<&str> = manifest.split("[[test]]\n").skip(1).collect();
-    if targets.len() != 1
-        || !targets[0].starts_with("name = \"integration\"\npath = \"tests/main.rs\"\n\n")
-    {
+    // Its two keys and no other: `test = false` or a feature it needs would leave every test out.
+    let only: toml::Table = "test = [{ name = 'integration', path = 'tests/main.rs' }]"
+        .parse()
+        .unwrap();
+    if manifest.get("test") != only.get("test") {
         found.push(
             "its one [[test]] isn't `integration`, tests/main.rs, on no condition".to_owned(),
         );
@@ -67,6 +70,15 @@ fn problems(manifest: &str, main: Option<&str>, files: &BTreeSet<String>) -> Vec
     found
 }
 
+/// The line that puts a condition on a whole test file, if one does.
+fn condition(text: &str) -> Option<&str> {
+    text.lines().find(|l| {
+        l.split_whitespace()
+            .collect::<String>()
+            .starts_with("#![cfg")
+    })
+}
+
 /// The problems of each crate of the workspace, and how many crates have a `tests/main.rs`.
 fn workspace_problems(root: &Path) -> (Vec<String>, usize) {
     let mut found = Vec::new();
@@ -91,8 +103,14 @@ fn workspace_problems(root: &Path) -> (Vec<String>, usize) {
             .then(|| fs::read_to_string(folder.join("tests/main.rs")).unwrap());
         programs += usize::from(main.is_some());
         let name = folder.file_name().unwrap().to_string_lossy().into_owned();
-        let manifest = manifest.replace("\r\n", "\n");
         let main = main.map(|m| m.replace("\r\n", "\n"));
+        for file in &files {
+            // An attribute of a whole file (`#![cfg(windows)]`) could leave its tests out unseen.
+            let text = fs::read_to_string(folder.join(format!("tests/{file}.rs"))).unwrap();
+            if let Some(line) = condition(&text) {
+                found.push(format!("{name}: tests/{file}.rs has `{line}`"));
+            }
+        }
         for problem in problems(&manifest, main.as_deref(), &files) {
             found.push(format!("{name}: {problem}"));
         }
@@ -211,6 +229,30 @@ fn a_test_file_left_out_is_found() {
         held(&conditioned, Some(main), &["a", "b"]),
         "on no condition",
     );
+    // A blank line or a comment ends no table, so a key after one still counts.
+    for key in [
+        "test = false",
+        "required-features = [\"x\"]",
+        "harness = false",
+    ] {
+        for gap in ["\n", "\n# Why.\n", ""] {
+            let more = manifest.replace("main.rs\"\n\n", &format!("main.rs\"\n{gap}{key}\n\n"));
+            assert_ne!(more, manifest);
+            finds(held(&more, Some(main), &["a", "b"]), "on no condition");
+        }
+    }
+    let second = format!("{manifest}[[ test ]] # Another.\nname = \"a\"\n");
+    finds(held(&second, Some(main), &["a", "b"]), "on no condition");
+    assert_eq!(
+        condition("//! Tests.\n\nuse a::b;\n#[cfg(windows)]\nfn c() {}\n"),
+        None
+    );
+    for line in ["#![cfg(windows)]", "  #! [cfg_attr(unix, cfg(x))]"] {
+        assert_eq!(
+            condition(&format!("//! Tests.\n{line}\nuse a::b;\n")),
+            Some(line)
+        );
+    }
     finds(held("[package]\n", None, &["a", "b"]), "no tests/main.rs");
     finds(
         held("[package]\nautotests = false\n", None, &[]),

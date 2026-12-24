@@ -26,13 +26,13 @@ the command, so a later run can be compared like for like.
   | rebuild, CPU time | 201 s and 175 s | 117 s and 145 s |
 
 - **How far to trust the times.** Other work was running on the Mac, and these builds moved
-  between its fast and slow cores. So read the times as roughly a third less, not to the second. The
+  between its fast and slow cores. So read the times as rough, not to the second. The
   sizes and the counts don't depend on that.
 - **What CI saves is less.** CI already built with line tables alone, by an environment variable. That
   build writes 830 MB here, so its share of the saving is from 830 to 440 MB. Its time wasn't
   measured on equal terms, nor was a Linux or Windows machine's.
 - **What doesn't change.** The five crates changed have the same 2,200 tests before and after, by
-  `cargo nextest list`, in 74 programs before and 11 after, and all of them pass after. Debug information isn't
+  `cargo nextest list` at that commit, in 74 programs before and 11 after, and all of them pass after. Debug information isn't
   part of the code a build makes, so no number moves.
 
 ## `hpr sim`'s scattered flights stopped at their apogee (2026-11-30, #1678)
@@ -464,7 +464,7 @@ otherwise runs one thread per core), so the second row caps `RUST_TEST_THREADS` 
   2.53 and 2.37 GB, overlapping ranges, so the 0.18 GB gap in the table above cannot be told
   apart from run-to-run spread. It does cut what is written to `target/` by 14%, consistently.
   That is a disk saving rather than a memory one, so no profile was changed at the time. The
-  development and test builds carry less of it since 2026-12-22, for the disk's sake
+  development and test builds carry less of it now, for the disk's sake
   ([its section](#one-test-program-a-crate-and-less-debug-information-2026-12-22-1190)).
 - **Not measured here:** `cargo doc`, `cargo xtask site` (which builds rustdoc into a second
   target directory) and `cargo xtask validate`.

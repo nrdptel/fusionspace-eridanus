@@ -106,7 +106,8 @@ fits' parts are as uneven as the logs show. Over 600 draws it gives:
 | after | 21.9 min | 20.2 to 23.8 | 5% |
 | after, with ten macOS jobs at once | 19.5 min | 18.3 to 21.1 | 57% |
 
-- **Its error.** The model reads 1.3 minutes under the measured 30.0. About half a minute of that is
+- **Its error.** The model's script isn't in the repository, so these figures can't be rerun from a
+  clone. The model reads 1.3 minutes under the measured 30.0. About half a minute of that is
   the summary jobs after the last Mac, which it leaves out. Four of the 13 runs also overlapped
   another run that uses Macs. So expect 22.5 minutes or a little more. It counts nothing for the
   smaller debug information or the fewer test programs.
@@ -121,19 +122,20 @@ So the median isn't held to 20 minutes; the 20 minutes a job may take ([ADR-149]
 
 **Not chosen.**
 
-- **The slice on fewer platforms.** It would save the most, and a platform whose fits differ would
-  only be found at night.
+- **The slice on fewer platforms.** No pull request would then show that a dropped platform's fits
+  differ.
 - **One job for all four short macOS checks.** The model puts the run's end nearly 2 minutes later
   than with the one merge, and the job at 1,062 to 1,132 s, near its limit of 1,200 s.
 - **Other splits on macOS.** Five or six parts for the slice end the run no sooner than four. Three
   test parts instead of four end it about a minute later.
 
 **Measured on the maintainer's Mac.** For `hpr-flightdata`'s tests, which went from 39 programs to one
-when this was measured (a fortieth file came since), an Apple M5 needed 148 s of CPU time for a cold build where it had needed 218 s, and wrote 440 MB
-where it had written 1,040 MB (830 MB with the line tables CI already used). After a change to the
-crate, a rebuild took 117 and 145 s of CPU time, from 201 and 175 s. The Mac was busy, so the times
-are rough. The five crates list the same 2,200 tests before and after, their new names' prefixes
-aside, and all of them pass after. [The performance page](../perf.md) has the command and the rest. Linux and
+when this was measured, on main at 8be5e643 (a fortieth file came since), an Apple M5 needed 148 s of
+CPU time for a cold build where it had needed 218 s, and wrote 440 MB where it had written 1,040 MB
+(830 MB with the line tables CI already used). After a change to the crate, a rebuild took 117 and
+145 s of CPU time, from 201 and 175 s. The Mac was busy, so the times are rough. At that commit the
+five crates list the same 2,200 tests before and after, their new names' prefixes aside, and all of
+them pass after. [The performance page](../perf.md) has the command and the rest. Linux and
 Windows weren't measured.
 
 **Consequences.**
@@ -143,7 +145,6 @@ Windows weren't measured.
   `validate` job took over 693 s, inside [#1018][i1018]'s 15 minutes. Each is to be read on main's
   runs after the merge. #1427 also suggested keeping to five macOS jobs. A run has 14, so that
   isn't followed.
-- The first run after the merge starts from empty caches: the profile and the jobs' names changed.
 - A test that relies on being alone in its program could now meet another's state under `cargo test`.
   nextest, which CI and the gate use, still runs each test in a process of its own.
 - A new file in `tests/` needs a line in `tests/main.rs`. The test above says so when it's missing.
