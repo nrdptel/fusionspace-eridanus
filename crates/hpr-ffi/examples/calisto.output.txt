@@ -1,0 +1,13 @@
+Climbed past 1000 m at 5.55 s.
+
+metric                     HPR Sim  RocketPy  difference  allowed
+apogee_agl_m                2613.6    2612.2      +0.05%    0.35%
+apogee_time_s               22.878    22.855      +0.10%    1.00%
+max_mach                   0.73207   0.73294      -0.12%    1.00%
+max_acceleration_m_s2       112.35    112.24      +0.10%    1.00%
+burnout_altitude_agl_m      684.23    684.10      +0.02%    0.20%
+burnout_speed_m_s           235.65    235.60      +0.02%    0.20%
+flight_time_s               260.86    260.53      +0.12%    3.00%
+impact_speed_m_s            5.4549    5.4560      -0.02%    0.10%
+
+Every difference is within its bound: yes

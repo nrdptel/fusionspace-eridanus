@@ -32,7 +32,7 @@ site` builds this whole site, with the reference beside the guide.
 
 The code is split into [crates](glossary.md#crate), Rust's packages, so that a program takes only
 what it needs. The split also lets the models, which don't read or write files or use the network,
-build for the web. Eleven crates hold most of the code today. The names below are the ones a
+build for the web. Thirteen crates hold most of the code today. The names below are the ones a
 program writes in its code (`use hpr_core::…`). A published crate's package, the name crates.io
 and `Cargo.toml` know it by, adds FusionSpace's prefix
 ([the public name](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0199-the-2026-10-07-fusionspace-hpr.md)).
@@ -52,9 +52,10 @@ So `hpr` is the package `fusionspace-hpr`, `hpr_core` is `fusionspace-hpr-core`,
 | [`hpr_flightdata`](api/hpr_flightdata/index.html) | Reading a flight log on its own, with no design and no simulation, and the readings taken from it ([below](#flight-logs)) | Not yet: formats no sample holds ([listed as needing samples](format/flight-logs.md#formats-that-need-samples), [evidence row G9](evidence.md#g9)); readings from a GPS track; the top acceleration from a board's three axes ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781)); the Mach number; a lower end on an apogee or top speed [floor](glossary.md#floor), or on a top acceleration whose burn the log ends in ([#1071](https://github.com/nrdptel/fusionspace-eridanus/issues/1071)) | [Reading a flight log](reading-a-flight-log.md), [Flight-log readings](physics/log-readings.md), [`.pf2` files](format/pf2.md), [Flight logs](format/flight-logs.md) |
 | [`hpr_validate`](api/hpr_validate/index.html) | The validation harness: cases, [whole flights against RocketPy](decisions-and-roadmap.md#m2-1b2) among them, reference data, metrics and reports | None | [Accuracy](accuracy.md), [Checking a claim](checking-a-claim.md) |
 | [`hpr_py`](api/hpr_py/index.html) | The `fusionspace-hpr` Python package (`fusionspace.hpr`): the builder's environment, motor, rocket and flight from Python ([more below](#the-python-package)) | | [Python](python.md) |
+| [`hpr_ffi`](api/hpr_ffi/index.html) | A C interface: one flight as a JSON request in, its report and its recording out | No staging, no weather but the standard atmosphere and a constant wind ([what is not here yet](c-and-the-browser.md#what-is-not-here-yet)) | [C and the browser](c-and-the-browser.md#from-c) |
+| [`hpr_wasm`](api/hpr_wasm/index.html) | The same request and report from JavaScript, as a WebAssembly package for web pages and Node.js | As `hpr_ffi`; CI runs it in Node.js, not in a browser | [C and the browser](c-and-the-browser.md#from-javascript) |
 
-Six more crates are partly built or not yet begun, and each front page says what it will hold.
-`hpr_ffi` and `hpr_wasm` hold no code yet; the other four already hold some:
+Four more crates are partly built, and each front page says what it will hold:
 
 | crate | what it holds or will hold | done and planned |
 |---|---|---|
@@ -62,8 +63,6 @@ Six more crates are partly built or not yet begun, and each front page says what
 | [`hpr_net`](api/hpr_net/index.html) | Optional online data, cached for offline use: weather, soundings, elevation and motor data ([below](#online-data)) | Done: [the cache](decisions-and-roadmap.md#m5-1), [Open-Meteo's weather](decisions-and-roadmap.md#m5-2a), [soundings](decisions-and-roadmap.md#m5-2b), [GFS and RAP](decisions-and-roadmap.md#m5-2c), [`hpr weather`](decisions-and-roadmap.md#m5-2d1), whole GRIB2 files in [complex packing](decisions-and-roadmap.md#m5-2d2) and [JPEG 2000](decisions-and-roadmap.md#m5-2d3), [elevation](decisions-and-roadmap.md#m5-3b), [motor stock](decisions-and-roadmap.md#m5-4a), [ThrustCurve.org's motor records and curves](decisions-and-roadmap.md#m5-4b) and [a missing motor fetched from it by name](decisions-and-roadmap.md#m4-5b) |
 | [`hpr_analysis`](api/hpr_analysis/index.html) | Monte Carlo dispersion, sensitivity analysis and optimization ([below](#analysis)) | [Monte Carlo](decisions-and-roadmap.md#m6-1) done; [optimization](decisions-and-roadmap.md#m6-2) done, [EGO on six variables](decisions-and-roadmap.md#m6-2d2) too, but for [robust designs](decisions-and-roadmap.md#m6-2e); [competition rules](decisions-and-roadmap.md#m6-3) not yet |
 | [`hpr_forensics`](api/hpr_forensics/index.html) | A flown flight against a simulation of it: what will differ, what that says about drag, mass, impulse and wind, and what went wrong | Done: [residuals](decisions-and-roadmap.md#m7-3a), [the least-squares fit](decisions-and-roadmap.md#m7-3b), its intervals [tested on synthetic flights only](physics/flight-fit.md#how-well-it-holds), and [apogee predicted from a log cut after burnout](decisions-and-roadmap.md#m7-3d). Outside the crate, [`hpr compare`](cli.md#hpr-compare) sets a log beside its simulation, and [`hpr fit`](cli.md#hpr-fit) fits one to the other, in Python too. A [Bayesian fit](physics/flight-fit.md#the-bayesian-option) is in the crate, but [its intervals don't all pass yet](decisions-and-roadmap.md#m7-3c). Planned: [diagnosis](decisions-and-roadmap.md#m7-4) |
-| [`hpr_ffi`](api/hpr_ffi/index.html) | A C interface, for other languages | Planned: [use from C and in the browser](decisions-and-roadmap.md#m4-4) |
-| [`hpr_wasm`](api/hpr_wasm/index.html) | WebAssembly bindings, for the browser | Planned: [use from C and in the browser](decisions-and-roadmap.md#m4-4) |
 
 The command-line tool, the package `fusionspace-hpr-cli`, is a program rather than a library, so it has no reference here.
 [The command line](cli.md) documents its commands, output and exit codes.

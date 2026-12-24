@@ -125,18 +125,7 @@ pub fn typescript(schema: &Value) -> Result<String, String> {
     for (name, node) in
         std::iter::once((ROOT, root)).chain(defs.iter().map(|(k, v)| (k.as_str(), v)))
     {
-        out.push('\n');
-        out.push_str(&ts_doc(node, 0));
-        if is_plain_object(node) {
-            out.push_str(&format!(
-                "export interface {name} {}\n",
-                ts_object(node, 0)?
-            ));
-        } else {
-            let body = ts_type(node, 0)?;
-            let gap = if body.starts_with('\n') { "" } else { " " };
-            out.push_str(&format!("export type {name} ={gap}{body};\n"));
-        }
+        out.push_str(&ts_declaration(name, node)?);
     }
     out.push_str(&format!(
         "\n// The schema the reader checks a document against: the committed schema without its prose.\n\
@@ -145,6 +134,58 @@ pub fn typescript(schema: &Value) -> Result<String, String> {
     ));
     out.push('\n');
     out.push_str(TYPESCRIPT_READER);
+    Ok(out)
+}
+
+/// The exported TypeScript type called `name`, for `node`.
+fn ts_declaration(name: &str, node: &Value) -> Result<String, String> {
+    let mut out = "\n".to_owned();
+    out.push_str(&ts_doc(node, 0));
+    if is_plain_object(node) {
+        out.push_str(&format!(
+            "export interface {name} {}\n",
+            ts_object(node, 0)?
+        ));
+    } else {
+        let body = ts_type(node, 0)?;
+        let gap = if body.starts_with('\n') { "" } else { " " };
+        out.push_str(&format!("export type {name} ={gap}{body};\n"));
+    }
+    Ok(out)
+}
+
+/// TypeScript declarations for `schemas`, each root under the name given and then every
+/// definition of any of them, once: the types of a flight request and its report (M4.4), which
+/// need no reader, as the library reads the one and writes the other.
+///
+/// # Errors
+///
+/// A schema uses something the generator doesn't understand, or two of them define one name
+/// differently.
+pub fn typescript_types(schemas: &[(&str, &Value)]) -> Result<String, String> {
+    let mut out = "// The types of a flight request and its report, as FusionSpace HPR reads and writes them.\n\
+                   // SPDX-License-Identifier: MIT OR Apache-2.0\n\
+                   // From https://github.com/nrdptel/fusionspace-eridanus\n\
+                   // Generated from schema/bindings/ by `cargo xtask bindings`.\n\
+                   // Don't edit by hand: the next run overwrites it, and CI fails while it is stale.\n"
+        .to_owned();
+    let mut all: Map<String, Value> = Map::new();
+    for (name, schema) in schemas {
+        let (root, defs) = parts(schema)?;
+        out.push_str(&ts_declaration(name, root)?);
+        for (name, node) in defs {
+            if all.get(name).is_some_and(|other| other != node) {
+                return Err(format!("two schemas define `{name}` differently"));
+            }
+            all.insert(name.clone(), node.clone());
+        }
+    }
+    if let Some((name, _)) = schemas.iter().find(|(name, _)| all.contains_key(*name)) {
+        return Err(format!("the definition {name} takes a root's name"));
+    }
+    for (name, node) in &all {
+        out.push_str(&ts_declaration(name, node)?);
+    }
     Ok(out)
 }
 
@@ -1014,28 +1055,10 @@ pub fn typecheck(root: &std::path::Path) -> Result<(), String> {
     py.push("read_design.py".to_owned());
 
     let tsc = |sub: &str, files: &[String]| {
-        let mut args: Vec<String> = [
-            "--yes",
-            "--package",
-            TYPESCRIPT_PACKAGE,
-            "tsc",
-            "--strict",
-            "--noEmit",
-            "--target",
-            "es2020",
-            "--module",
-            "nodenext",
-            "--allowImportingTsExtensions",
-            "hpr-design.ts",
-        ]
-        .map(str::to_owned)
-        .to_vec();
-        args.extend_from_slice(files);
-        run(
-            if cfg!(windows) { "npx.cmd" } else { "npx" },
-            &args,
-            &dir.join(sub),
-        )
+        let files: Vec<&str> = std::iter::once("hpr-design.ts")
+            .chain(files.iter().map(String::as_str))
+            .collect();
+        run_tsc(&files, &dir.join(sub))
     };
     let mypy = |sub: &str, files: &[String]| {
         let mut args: Vec<String> = [
@@ -1075,6 +1098,37 @@ pub fn typecheck(root: &std::path::Path) -> Result<(), String> {
         documents.len()
     );
     Ok(())
+}
+
+/// Runs the pinned TypeScript compiler's strict check on `files`, with any options before them, in
+/// `dir`: whether it took them, and what it printed.
+fn run_tsc(files: &[&str], dir: &std::path::Path) -> Result<(bool, String), String> {
+    let args: Vec<String> = [
+        "--yes",
+        "--package",
+        TYPESCRIPT_PACKAGE,
+        "tsc",
+        "--strict",
+        "--noEmit",
+        "--target",
+        "es2020",
+        "--module",
+        "nodenext",
+        "--allowImportingTsExtensions",
+    ]
+    .iter()
+    .chain(files)
+    .map(|&arg| arg.to_owned())
+    .collect();
+    run(if cfg!(windows) { "npx.cmd" } else { "npx" }, &args, dir)
+}
+
+/// As [`run_tsc`], failing with what the compiler printed when it refuses.
+pub fn tsc(files: &[&str], dir: &std::path::Path) -> Result<(), String> {
+    match run_tsc(files, dir)? {
+        (true, _) => Ok(()),
+        (false, printed) => Err(format!("tsc refused {}:\n{printed}", files.join(" "))),
+    }
 }
 
 /// What the TypeScript example uses of Node.js, declared for the compiler.

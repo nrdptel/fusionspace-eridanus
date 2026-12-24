@@ -33,7 +33,7 @@ const MAX_CANOPY_DRAG_COEFFICIENT: f64 = 2.0;
 ///
 /// Solid textile canopies come from Table 5-1 (printed page 5-3), slotted ones from Table 5-2
 /// (5-4).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum CanopyType {

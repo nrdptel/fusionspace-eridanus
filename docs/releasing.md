@@ -66,9 +66,10 @@ calls a newer function is refused by maturin. The versions are pinned in
 `scripts/release/linux.sh`: cargo-zigbuild 0.23.4 and Zig 0.16.0, both fetched from PyPI by uv.
 
 Four crates and the repository's own tool stay unpublished. `hpr-py` reaches Python users as the
-wheels. `hpr-ffi` and `hpr-wasm` wait for their milestone. `hpr-validate`, the validation harness,
-needs a copy of the repository, its cases and their references. To re-run its check, clone the
-repository and run `cargo xtask validate --check` ([Accuracy](accuracy.md#the-census)).
+wheels. `hpr-ffi` and `hpr-wasm`, the C interface and the WebAssembly package, are built from the
+repository for now ([C and the browser](c-and-the-browser.md)). `hpr-validate`, the validation
+harness, needs a copy of the repository, its cases and their references. To re-run its check, clone
+the repository and run `cargo xtask validate --check` ([Accuracy](accuracy.md#the-census)).
 
 ## The license files
 

@@ -53,37 +53,36 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
 26. M0.7b Rocketry explained: recovery, wind and motors
 27. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
 28. M10.4 Release 0.4, folded into release 0.3
-29. M4.4 C ABI and WASM
-30. M5.6a A catalog of hpr's own: format, search and a parts list
-31. M8.2 Edit model for UIs
-32. M9.1 Desktop app shell
-33. M9.2a 3D replay: the ghost, a time scrubber and one camera
-34. M0.7c Rocketry explained: live figures
-35. M10.5 The app's beta download
-36. M10.6 Release 1.0: the app
-37. M6.4 Airbrakes
-38. M5.6b Parachutes and recovery hardware
-39. M8.1 Design assistant
-40. M5.6c Motor hardware and rail buttons
-41. M6.8 Field kit: checklists, the settings check and the ground-test log
-42. M10.7 Release 1.1: the competition season
-43. M9.2b 3D replay: terrain, the wind and more cameras
-44. M7.4b Fault diagnosis: the rarer faults
-45. M9.3 Web PWA
-46. M3.4 RockSim `.rkt` import/export
-47. M5.6d More makers and electronics
-48. M2.9 The other tools' cells
-49. M6.2e Robust mode
-50. M0.7d Rocketry explained: the rest of the hobby
-51. M11.1 A motor of your own
-52. M11.2 Experimental solids
-53. M12.1 Parachute gores
-54. M12.2 Opening loads
-55. M9.4 Mobile
-56. M9.6 The four web tools, rebuilt
-57. M6.5 Roll control: tail-fin tabs and canards
-58. M13.3 Flight computer logic
-59. M13.1 Ground station
+29. M5.6a A catalog of hpr's own: format, search and a parts list
+30. M8.2 Edit model for UIs
+31. M9.1 Desktop app shell
+32. M9.2a 3D replay: the ghost, a time scrubber and one camera
+33. M0.7c Rocketry explained: live figures
+34. M10.5 The app's beta download
+35. M10.6 Release 1.0: the app
+36. M6.4 Airbrakes
+37. M5.6b Parachutes and recovery hardware
+38. M8.1 Design assistant
+39. M5.6c Motor hardware and rail buttons
+40. M6.8 Field kit: checklists, the settings check and the ground-test log
+41. M10.7 Release 1.1: the competition season
+42. M9.2b 3D replay: terrain, the wind and more cameras
+43. M7.4b Fault diagnosis: the rarer faults
+44. M9.3 Web PWA
+45. M3.4 RockSim `.rkt` import/export
+46. M5.6d More makers and electronics
+47. M2.9 The other tools' cells
+48. M6.2e Robust mode
+49. M0.7d Rocketry explained: the rest of the hobby
+50. M11.1 A motor of your own
+51. M11.2 Experimental solids
+52. M12.1 Parachute gores
+53. M12.2 Opening loads
+54. M9.4 Mobile
+55. M9.6 The four web tools, rebuilt
+56. M6.5 Roll control: tail-fin tabs and canards
+57. M13.3 Flight computer logic
+58. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -453,10 +452,6 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
 
   *Done when:* exported corpus designs run in RocketPy (oracle venv) and agree with hpr within the
   M2.1 tolerances.
-- [ ] **M4.4 C ABI and WASM.** `hpr-ffi` with a cbindgen header and a C example built in CI;
-  `hpr-wasm` package with generated TS types and a Node test.
-
-  *Done when:* the C example and the Node test run in CI and reproduce a reference flight.
 ## Phase 5: Flight data and forensics
 
 Log readings need no design file or simulator (ADR-046): `hpr-flightdata` may not depend on

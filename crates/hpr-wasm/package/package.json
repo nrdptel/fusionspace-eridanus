@@ -1,0 +1,33 @@
+{
+  "name": "@fusionspace/hpr",
+  "version": "0.0.0",
+  "description": "A flight simulator for hobby and high-power rockets, in the browser and in Node.js.",
+  "license": "(MIT OR Apache-2.0) AND Apache-2.0",
+  "homepage": "https://hpr.fusionspace.co/c-and-the-browser.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nrdptel/fusionspace-eridanus.git",
+    "directory": "crates/hpr-wasm"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./node.d.ts",
+        "default": "./node.js"
+      },
+      "default": {
+        "types": "./hpr.d.ts",
+        "default": "./hpr.js"
+      }
+    },
+    "./hpr_bg.wasm": "./hpr_bg.wasm"
+  },
+  "types": "./hpr.d.ts",
+  "sideEffects": [
+    "./node.js"
+  ],
+  "engines": {
+    "node": ">=24"
+  }
+}

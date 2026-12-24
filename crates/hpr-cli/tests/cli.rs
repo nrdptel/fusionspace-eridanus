@@ -2469,7 +2469,7 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
         };
         let note = format!(
             "note: `H170M`'s ejection charge fires {delay_s} s after its burnout, at {fires_s:.2} \
-             s, {against}, and nothing in the design is set to fire with it, so this flight \
+             s, {against}, and nothing in the design fires with it, so this flight \
              leaves it out. A real one fires then unless it is taken out{climb} (issue #1274)\n"
         );
         assert!(notes.contains(&note), "{note}\n{notes}");
@@ -2514,7 +2514,7 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
     let apogee_s = document["summary"]["apogee"]["time_s"].as_f64().unwrap();
     let note = format!(
         "note: `F15`'s ejection charge fires 2 s after its burnout, at {fires_s:.2} s, {:.2} s \
-         before apogee, and nothing in the design is set to fire with it, so this flight leaves it \
+         before apogee, and nothing in the design fires with it, so this flight leaves it \
          out. A real one fires then unless it is taken out, and can part the rocket while it \
          climbs (issue #1274)\n",
         apogee_s - fires_s
@@ -2540,7 +2540,7 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
     let fires_s = separation_s + 6.0;
     let note = format!(
         "note: `F15`'s ejection charge fires 6 s after its burnout, at {fires_s:.2} s, after its \
-         stage was dropped at {separation_s:.2} s, and nothing in the design is set to fire with \
+         stage was dropped at {separation_s:.2} s, and nothing in the design fires with \
          it, so this flight leaves it out. A real one fires then unless it is taken out (issue \
          #1274)\n"
     );

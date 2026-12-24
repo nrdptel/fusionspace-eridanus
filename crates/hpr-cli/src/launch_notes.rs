@@ -10,30 +10,19 @@
 //!   rod or wind differs from what is flown, a note names both ([`stored_launch`]).
 
 use hpr::hpr_io::ork::LaunchConditions;
+use hpr::notes::ONE_HEIGHT_WIND;
 
 use crate::sim::FlightArgs;
 use crate::units::{FOOT_M, bearing, feet, fixed, mph_figure, typed_bearing};
 
-/// The note on a wind `--wind` gives. Medians of one dual-deploy descent's drift from a reading
-/// flown at every height, against the drift in the measured profile, by site group, at open-land
-/// sites; hours are local daylight time, each named by its start:
-///
-/// - a 2 m reading: 34–51% short from 12 to 16 h and 49–59% at 9 h
-///   (`docs/research/launch-hour-wind-profiles-by-hour.md` §4);
-/// - a 10 m reading: 22–37% short from 12 to 16 h, 1 − 1/R for the drift ratio R = 1.28–1.58
-///   (the same note's summary).
-///
-/// Each is for April to September with 3 m/s or more at 10 m (the note's method). Desert shrub
-/// falls inside the first range (`docs/research/playa-wind-step.md` §6). A clay
-/// playa's figure, 15–40%, is lower and not quoted: said of other fields, it understates the
-/// shortfall.
-pub(crate) const ONE_HEIGHT_WIND: &str = "the wind is flown at one speed at every height, but by \
-     day it blows harder aloft than at the field. Measured over open land, a handheld reading near \
-     2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. \
-     From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it \
-     22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, \
-     with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds \
-     by height, as hpr weather writes them";
+/// The note on a wind `--wind` gives: [`hpr::notes::ONE_HEIGHT_WIND`], and the option that flies a
+/// wind by height.
+fn one_height_wind() -> String {
+    format!(
+        "{ONE_HEIGHT_WIND}. --weather flies a forecast's or a sounding's winds by height, as hpr \
+         weather writes them"
+    )
+}
 
 /// The notes on the launch: [`ONE_HEIGHT_WIND`] where `--wind` gives a wind, and
 /// [`stored_launch`] where the design's stored simulations set a launch other than the one flown.
@@ -44,7 +33,7 @@ pub(crate) fn notes(
 ) -> Vec<String> {
     let mut notes = Vec::new();
     if flight.wind.is_some_and(|speed| speed > 0.0) {
-        notes.push(ONE_HEIGHT_WIND.to_owned());
+        notes.push(one_height_wind());
     }
     notes.extend(stored_launch(stored, configuration, flight));
     notes
@@ -471,13 +460,14 @@ mod tests {
     #[test]
     fn a_given_wind_is_said_to_be_the_same_at_every_height() {
         let windy = notes(&[], "c1", &flight(&["--wind", "5", "--wind-from", "270"]));
-        assert_eq!(windy, vec![ONE_HEIGHT_WIND.to_owned()]);
+        let said = one_height_wind();
+        assert_eq!(windy, vec![said.clone()]);
         // The figures are the notes' medians, and the note points to the profile option.
         assert!(ONE_HEIGHT_WIND.contains("34% to 51% short from noon to 5 p.m."));
         assert!(ONE_HEIGHT_WIND.contains("From 9 to 10 a.m. it is 49% to 59% short."));
         assert!(ONE_HEIGHT_WIND.contains("22% to 37% short from noon to 5 p.m."));
-        assert!(ONE_HEIGHT_WIND.contains("--weather"));
-        assert_eq!(long_sentences(ONE_HEIGHT_WIND), Vec::<String>::new());
+        assert!(said.contains("--weather"));
+        assert_eq!(long_sentences(&said), Vec::<String>::new());
         // Calm air, given or not, blows at no height: no note.
         assert!(notes(&[], "c1", &flight(&[])).is_empty());
         assert!(notes(&[], "c1", &flight(&["--wind", "0"])).is_empty());

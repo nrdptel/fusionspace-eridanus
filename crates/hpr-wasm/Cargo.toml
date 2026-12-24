@@ -8,6 +8,10 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+# `cdylib` is the WebAssembly module; `lib` is for the reference pages and the lint runs.
+[lib]
+crate-type = ["cdylib", "lib"]
+
 [lints]
 workspace = true
 
@@ -17,3 +21,5 @@ wasm = true
 
 [dependencies]
 hpr.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true

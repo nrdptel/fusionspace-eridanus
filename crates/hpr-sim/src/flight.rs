@@ -187,7 +187,7 @@ pub struct FlightEvent {
 /// Why a flight ended ([Loft lesson L25][l25]: every way of stopping is named).
 ///
 /// [l25]: https://hpr.fusionspace.co/decisions-and-roadmap.html#l25
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum Termination {

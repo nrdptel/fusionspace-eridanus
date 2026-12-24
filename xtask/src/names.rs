@@ -228,6 +228,12 @@ pub const ALLOW: &[Allow] = &[
         why: "an old stamp that must still read: files written before the rename carry it (ADR-199 §4); generated from `hpr-format`",
     },
     Allow {
+        file: "schema/bindings/flight-request.schema.json",
+        scope: Scope::Text("(`hpr-sim` in a document an earlier build wrote)"),
+        count: 1,
+        why: "an old stamp that must still read: files written before the rename carry it (ADR-199 §4); generated from `hpr-format`",
+    },
+    Allow {
         file: "schema/format/python/hpr_design.py",
         scope: Scope::Text("(`hpr-sim` in a document an earlier build wrote)"),
         count: 1,

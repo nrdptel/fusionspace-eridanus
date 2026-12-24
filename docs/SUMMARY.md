@@ -18,6 +18,8 @@
 
 [Python](python.md)
 
+[C and the browser](c-and-the-browser.md)
+
 [Models of your own](custom-models.md)
 
 [Monte Carlo dispersion](monte-carlo.md)

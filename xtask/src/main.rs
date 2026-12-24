@@ -33,6 +33,7 @@ mod aero_roll;
 mod apogee_ranges;
 mod awareness;
 mod bias_sensitivity;
+mod bindings;
 mod census;
 mod check_cases;
 mod ci_budget;
@@ -155,6 +156,7 @@ Commands:
 {GUIDES}
 {EVIDENCE}
 {FORMAT}
+{BINDINGS}
 {GRIB2}
 {ORK}
 {ORK_FLIGHTS}
@@ -204,6 +206,7 @@ fn usage() -> String {
         .replace("{GUIDES}", guides::USAGE)
         .replace("{EVIDENCE}", evidence::USAGE)
         .replace("{FORMAT}", format::USAGE)
+        .replace("{BINDINGS}", bindings::USAGE)
         .replace("{GRIB2}", grib2::USAGE)
         .replace("{ORK}", ork::USAGE)
         .replace("{ORK_FLIGHTS}", ork_flights::USAGE)
@@ -255,6 +258,7 @@ fn main() -> ExitCode {
         Some("guides") => guides::run(&args.collect::<Vec<_>>()),
         Some("evidence") => evidence::run(&args.collect::<Vec<_>>()),
         Some("format") => format::run(&args.collect::<Vec<_>>()),
+        Some("bindings") => bindings::run(&args.collect::<Vec<_>>()),
         Some("grib2-values") => grib2::run(&args.collect::<Vec<_>>()),
         Some("ork") => ork::run(&args.collect::<Vec<_>>()),
         Some("ork-flights") => ork_flights::run(&args.collect::<Vec<_>>()),

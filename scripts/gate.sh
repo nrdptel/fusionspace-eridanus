@@ -383,7 +383,7 @@ cmd_for() {
     deny) echo "cargo deny check" ;;
     site) echo "$XTASK site --locked --cache" ;;
     pages) echo "$XTASK site --no-build" ;;
-    examples) echo "$XTASK examples --check --locked" ;;
+    examples) echo "$XTASK examples --check --locked && $XTASK bindings --c" ;;
     # The voice crate's tests, which build no simulator crate: a prose-only change runs
     # `cargo voice` to check the pages, then this (#1459).
     voice) echo "cargo test --locked -p xtask-voice" ;;

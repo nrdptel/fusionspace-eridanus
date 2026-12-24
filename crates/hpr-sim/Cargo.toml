@@ -25,6 +25,8 @@ hpr-atmos.workspace = true
 hpr-motor.workspace = true
 hpr-design.workspace = true
 hpr-aero.workspace = true
+# A flight's summary in the published schema of a flight report (`hpr::request`).
+schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
