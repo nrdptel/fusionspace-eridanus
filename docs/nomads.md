@@ -139,6 +139,11 @@ stepped at its lowest level). Open-Meteo's page does the same.
 beneath high ground. A level is kept only when its pressure is below the ground's and its height is
 above the ground. A level with a value missing at any of the four grid points is left out too.
 
+**A file that would take minutes to read is refused.** Some 90 kB can claim a thousand fields
+of millions of points each. A file may hold 300 million points in the fields read, counted before
+any is decoded. A whole GFS file holds 219 million: 211 fields, each
+of 1,038,240 grid points.
+
 At Spaceport America, a site about 1,400 m (4,593 ft) above sea level, six levels are underground
 in each model. They're the pressure levels from 1,000 to 850 hPa in GFS and 1,000 to 875 hPa in
 RAP. GFS keeps 22 of its 28 levels and RAP 31 of its 37. The profile lists every level it left

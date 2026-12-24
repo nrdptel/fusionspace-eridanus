@@ -328,13 +328,17 @@ stored, so a clock a logger wrote in seconds stays a number.
 [archive bound](#zip-archives). At most 256 MiB of text is kept from one workbook. That text is
 its list of shared strings (the text cells share, stored once) and the text written. Each byte is
 counted before it is kept. So a small file of one long string repeated in every cell is refused,
-not written out. The sheets are read as a stream: the largest sample sheet is 60 MB of XML. A
-workbook is refused, with its reason, when:
+not written out. The sheets are read as a stream: the largest sample sheet is 60 MB of XML. The
+cells a sheet leaves out are written as empty ones, at most 16,777,216 in all. That is a full sheet
+of the old `.xls` format, 65,536 rows of 256 columns. A workbook is refused, with its reason, when:
 
 - a part it names is missing or isn't well-formed XML;
 - a part read whole (the relationships, the workbook's list of sheets, the styles) nests its
   elements more than 64 deep (the KML and GPX readers refuse the same depth), which would exhaust
   the XML parser's stack: the nesting is counted before the part is parsed;
+- a tag in such a part holds so many attributes or namespaces that checking their names against each
+  other would take minutes (the KML and GPX readers refuse the same). The limit is 100 million
+  comparisons, and no real file seen asks for 200,000;
 - a part declares a document type or names an entity of its own (a way to make a small file
   expand);
 - cells or rows come out of order, past Excel's last cell, `XFD1048576`, or a cell holds two

@@ -330,7 +330,17 @@ so a document can pass the schema and still be refused by the simulator:
 - a source file's base64 must decode;
 - no two source files share a name;
 - a name can't be `rocket.ork` or a folder's;
-- every embedded thrust curve must be among the source files.
+- every embedded thrust curve must be among the source files;
+- `extensions` keeps at most 50,000 elements, attributes and pieces of text of the source file, those
+  inside a kept element counted. The most in 312 `.ork` designs at hand is 1,894. A `.ork`
+  that keeps more can still be read and flown, but isn't converted to `.hpr`;
+- the whole text holds at most 12,000,000 JSON values, and a version 0.1 document 2,000,000. A value
+  is an object, a list, a string, a number, `true`, `false` or `null`. A packed file of 20 kB can hold
+  ten million zeros, so they're counted before any is kept. The most any of 312 `.ork` designs makes
+  is 6,135,922, about half the limit, nearly all of them the rows of its stored flights. A larger
+  design isn't converted to `.hpr`: delete simulations, or their stored data, in OpenRocket first.
+  Version 0.1's limit is lower because its documents are migrated whole in memory. The one at hand
+  holds 281.
 
 Version 0.1's schema stays beside this one,
 [`hpr-design-0.1.schema.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/format/hpr-design-0.1.schema.json).

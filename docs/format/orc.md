@@ -261,10 +261,12 @@ square inch or foot, pounds per square foot, and ounces per foot. No built-in fi
 
 ## Warnings, not failures
 
-Only three things make HPR Sim refuse a whole file. They are text that isn't XML, a top element
-that isn't `<OpenRocketComponent>`, and elements nested more than 16 deep. No catalog needs that
-depth, and a file that deep is refused before the XML is read. Anything else that can't be read is
-left out with a warning, and reading goes on:
+Only four things make HPR Sim refuse a whole file. They are text that isn't XML, a top element
+that isn't `<OpenRocketComponent>`, elements nested more than 16 deep, and a tag with so many
+attributes or XML namespaces, 15,000 say, that checking their names against each other would take
+far too long. No catalog needs that depth or that many, and such a file is refused before the XML is
+read. Anything else that can't be read is left out with a warning, and reading
+goes on:
 
 - A part is left out for a missing, unreadable or negative size, or for a unit or shape the format
   doesn't have. It is also left out for a material of the wrong kind or a value with an element

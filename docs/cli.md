@@ -655,6 +655,16 @@ sets it out.
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
   on such a flight and has no value. Neither range is given, and the line gives the count.
+  A scattered flight still climbing after 50,000 integrator steps is stopped and counted with
+  them.
+- If your own flight takes more than 50,000 integrator steps to its apogee, the 1,000 aren't flown,
+  as they would hold the command for minutes and give no range. Of 252 designs flown on up to three
+  of their motor configurations, all but one took under 5,000, and that one 18,377. Look for a wrong
+  number in the design or the weather profile, or a thrust curve of thousands of points.
+- A design of more than 20 parts and motors gets fewer steps, 1,000,000 divided by their number, as
+  each step works out every part and every motor.
+- A design that flies more than 256 parts and motors gets no ranges. The largest of 301 real designs
+  holds 71 parts.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
 
 A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.
@@ -2257,8 +2267,9 @@ motor it can fly, not that its curve is right.
 - **Which curve.** A motor can have several curve files. The simulator takes the first RASP
   (`.eng`) file that makes a motor it flies, ranked by who measured it. A certification test
   comes first, then the manufacturer, then a user, then a file that names no source. With none,
-  it takes a RockSim (`.rse`) file the same way. A file whose masses are too far from
-  ThrustCurve's record of the motor draws a `warning:`
+  it takes a RockSim (`.rse`) file the same way. A file that holds a second motor, even one that
+  can't be read, is passed over, as the motor that reads may not be yours. A file whose masses are
+  too far from ThrustCurve's record of the motor draws a `warning:`
   ([what is checked](physics/motor.md#a-motor-from-a-file)).
 
   `--file ID` takes the file with that id, from `hpr motors fetch`'s `curve file` line, first,
@@ -2344,8 +2355,9 @@ commands that find it there are printed:
 - A newer file of a bundled motor is only cached: `hpr sim --motor` keeps flying the bundled
   file, and `hpr motors fetch --file ID` shows the new one.
 - A fetched curve is a contributor's upload, as in [fetching a motor](#motors-from-thrustcurveorg).
-  The simulator checks that it makes a motor it can fly, but neither the 1% tolerance check nor the
-  comparison with ThrustCurve.org's statistics code covers it.
+  The simulator checks that it makes a motor it can fly, and `hpr sim` warns when it flies a curve
+  more than 1% from the record. The comparison with ThrustCurve.org's statistics code doesn't
+  cover it.
 
 A file swapped for another under the same motor, with the file count and date unchanged, isn't
 found. `--json` prints the same as one document. Online with the network down, it reads the
