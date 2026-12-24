@@ -1010,3 +1010,65 @@ fn an_unknown_time_unit_is_refused() {
         Err(NomadsError::TimeUnit { code: 99 })
     ));
 }
+
+/// Where section `number` of a message starts.
+fn section(m: &[u8], number: u8) -> usize {
+    let mut at = 16;
+    while m[at + 4] != number {
+        at += usize::try_from(u32::from_be_bytes(m[at..at + 4].try_into().unwrap())).unwrap();
+    }
+    at
+}
+
+/// A small file can state fields of millions of points packed in no bits, and unpacking them all
+/// took minutes. A cut whose fields hold more points than a whole GFS file's is refused first: here
+/// the recorded one, each message made a 4,096 by 4,096 grid with nothing packed.
+#[test]
+fn a_cut_of_too_many_points_is_refused() {
+    const SIDE: u32 = 4_096;
+    let body: Vec<u8> = split(&fixture("replay/nomads-gfs.grib2"))
+        .into_iter()
+        .flat_map(|m| {
+            let (grid, product, packing) = (section(&m, 3), section(&m, 4), section(&m, 5));
+            let mut out = m[..packing].to_vec();
+            out[grid + 6..grid + 10].copy_from_slice(&(SIDE * SIDE).to_be_bytes());
+            for at in [30, 34] {
+                out[grid + at..grid + at + 4].copy_from_slice(&SIDE.to_be_bytes());
+            }
+            // In millionths of a degree: from 0° N, 250° E in steps of 0.01° to the last point.
+            let last = 10_000 * (SIDE - 1);
+            for (at, microdegrees) in [
+                (46, 0),
+                (50, 250_000_000),
+                (55, last),
+                (59, 250_000_000 + last),
+                (63, 10_000),
+                (67, 10_000),
+            ] {
+                out[grid + at..grid + at + 4].copy_from_slice(&u32::to_be_bytes(microdegrees));
+            }
+            assert!(product > grid);
+            // Template 5.0 with 0 bits a value, no bitmap, and an empty section 7.
+            let mut simple = m[packing..packing + 21].to_vec();
+            simple[..4].copy_from_slice(&21_u32.to_be_bytes());
+            simple[5..9].copy_from_slice(&(SIDE * SIDE).to_be_bytes());
+            simple[9..11].copy_from_slice(&[0, 0]);
+            simple[19] = 0;
+            out.extend_from_slice(&simple);
+            out.extend_from_slice(&[0, 0, 0, 6, 6, 255, 0, 0, 0, 5, 7]);
+            out.extend_from_slice(b"7777");
+            let length = u64::try_from(out.len()).unwrap();
+            out[8..16].copy_from_slice(&length.to_be_bytes());
+            out
+        })
+        .collect();
+    let error = NomadsProfile::parse(&body, 20.005, -100.005).unwrap_err();
+    // The 28 levels' five fields and the ground's six.
+    let expected = 146 * u64::from(SIDE) * u64::from(SIDE);
+    assert!(
+        matches!(error, NomadsError::TooManyPoints { points } if points == expected),
+        "{error:?}"
+    );
+    // A whole GFS file's 41 levels are within the limit.
+    const { assert!(211 * 1_440 * 721 < nomads::MAX_POINTS_READ) };
+}
