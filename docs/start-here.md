@@ -32,8 +32,8 @@ and inertia (how hard it is to turn) change.
 I made it a Rust library first, meant to be built into other programs, as
 [RocketPy](glossary.md#rocketpy) is. RocketPy is an open-source rocket flight simulator, written in
 Python and used as a Python library. HPR Sim has a Python package too ([Python](python.md)), a C
-interface and a WebAssembly package ([C and the browser](c-and-the-browser.md)), and the first piece
-of [an app](app.md), which you build yourself. It reads OpenRocket `.ork` design files today.
+interface and a WebAssembly package ([C and the browser](c-and-the-browser.md)). The first piece of
+[an app](app.md) is here too, and you build it yourself. It reads OpenRocket `.ork` design files today.
 
 The command-line tool, `hpr`, flies a `.ork` or a rocket's JSON. It looks up and converts motor
 files, and searches vendors' motor stock and prices. It also reads an altimeter's flight log and
@@ -510,8 +510,8 @@ These are left out of a flight, or approximated:
   [balloons, banking, title block and data](decisions-and-roadmap.md#m0-9c12)).
 - **The app opens a design in a window.** It draws the rocket from the side, with its CG and CP, and
   in 3D, and flies it on the same engine as `hpr sim`: the apogee with its two ranges, the static
-  margin, the rail exit speed and the cautions. It is a first piece, built from this repository:
-  it doesn't edit, plot or save yet, and every flight starts from one simple launch
+  margin, the rail exit speed and the cautions. It is a first piece, built from this repository.
+  It doesn't edit, plot or save yet, and every flight starts from one simple launch
   ([The app](app.md); [the first window](decisions-and-roadmap.md#m9-1a)).
 - **`hpr sim` reads by name.** Its readout leads with the static margin, and the center of
   gravity and center of pressure it came from. Then come the apogee with its two ranges, the

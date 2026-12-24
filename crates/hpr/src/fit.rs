@@ -330,7 +330,7 @@ impl FitIssue {
                  that moves them isn't measured"
             }
             Self::Unsettled => {
-                "issue #1597: the fit stopped before it settled; a fit can stop so on one \
+                "issue #1597: the fit stopped before it settled. A fit can stop so on one \
                  platform and settle on another, so its answer may not be the one another \
                  computer gives"
             }
@@ -345,8 +345,8 @@ impl FitIssue {
             }
             Self::NoiseFromAnother => {
                 "issue #1654: the fit kept another answer than the one its noise and height bins \
-                 were taken from, so its standard errors and intervals rest on an answer it didn't \
-                 keep; how far that moves them isn't measured"
+                 were taken from. Its standard errors and intervals rest on that other answer's \
+                 noise and bins. How far that moves them isn't measured"
             }
             Self::GainHigherUp => {
                 "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \

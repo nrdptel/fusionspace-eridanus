@@ -86,12 +86,12 @@ is for reading a screen in full sun.
   two or more rail guides, the slower speed *with one guide left* stands under it. That is the moment
   the rocket is first free to turn, and some competitions count it
   ([the command line](cli.md) gives both too).
-- **This file was set to fly another launch** appears when the file's own OpenRocket simulations have
+- *This file was set to fly another launch* appears when the file's own OpenRocket simulations have
   another rod, lean, site or wind. The app flies its own launch and not that one. A shorter rod, for
   one, means less speed off the rail than the app shows.
 - **Top speed** is rounded up, since a fin is judged by it. If it came in a fall from apogee with no
   parachute open, the app says it is no prediction.
-- **Cautions** name what makes a number less sure. The app shows each warning in the
+- *Cautions* name what makes a number less sure. The app shows each warning in the
   flight's report ([C and the browser](c-and-the-browser.md) says which those are).
 - A rocket that is unstable under power gets the words *Not a prediction* in place of an apogee.
 
@@ -102,12 +102,12 @@ part is missing.
 
 ## What is not here yet
 
-- **Your launch.** The rail, the wind and the site's height can't be changed yet. In the command
+- The rail, the wind and the site's height can't be changed yet. In the command
   line they can ([the command line](cli.md)).
-- **Editing and saving**, plots, a landing spread, motor and part pickers, and flight logs. They
-  come in [M9.1's next increments](decisions-and-roadmap.md#m9-1).
-- **Rockets that come apart in flight**, such as two-stage ones. The app draws them and says it
-  doesn't fly them. `hpr sim` does.
-- **An installer.** The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
-- **A person's check on each system.** So far only automated runs on macOS, Windows and Linux open,
+- Editing and saving, plots, a landing spread, motor and part pickers, and flight logs aren't here.
+  They come in [M9.1's next increments](decisions-and-roadmap.md#m9-1).
+- Rockets that come apart in flight, such as two-stage ones, are drawn and not flown, and the app
+  says so. `hpr sim` flies them.
+- There is no installer. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
+- No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open,
   fly and draw one rocket. On Linux the 3D view has been tried only on a software renderer.
