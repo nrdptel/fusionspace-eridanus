@@ -6,6 +6,8 @@
 [run-1]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51525168487
 [run-2]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51528357613
 [run-3]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51531812081
+[run-4]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51536838072
+[run-5]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51544955863
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -115,6 +117,11 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    about the machine than about the app, so the check runs five and takes their median. The first
    launch keeps its 10 s, on the one launch there is. So a check can still fail on a slow machine,
    and a user on a new Windows system may wait longer than 2 s for the first few launches.
+
+   CI's Mac is near the limit too. Its median was [2.2 s][run-4] while the window was made large and
+   then shrunk to the screen. Made at its size, it was [1.2 to 1.9 s][run-5] over four sets of five on
+   one machine. About a second of a slow launch there passes between the window and the start of its
+   page, and the cause isn't found.
 
 12. **On Linux the self-test runs in a login session of its own.** On CI's machine the user's message
    bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the
