@@ -1915,7 +1915,7 @@ holds 50 m (164 ft) for 2.5 s near the top. The interval then ends at 57.2 m (18
 
 Such a stay counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
 It ends at the first such after, or at the higher sample the track jumps to. The two curves above say how
-high the rocket could have been. The speed it climbs in at is used but in two cases. In one a
+high the rocket could have been. The speed it climbs in at is used, except in two cases. In one a
 motor still burned: the track still speeds up into the stay, or ends it higher than a coast could. In the other the speed is taken from
 a sample still at the pad's level, as the motor may have lit since. How far that is above the track's top is added to the bound.
 
@@ -1955,7 +1955,8 @@ held until 1.5 s after a true liftoff. It had read a top speed of
 From a slower jump liftoff still reads. Its bound then reaches back by the longest a rocket takes to climb that far. That is
 $\sqrt{3 D/g}$, for a boost at 2 g and a coast that just reaches $D$. It does so where the boost alone would take longer than
 the usual bound. Take a boost at 30 m/s² (98 ft/s²), logged 10 times a second, with its first 1.2 s held at 0. It reads liftoff
-1.1 s late, within its bound.
+1.1 s late, within its bound. In a log of a sample a second or so, a pad's height held for seconds can still read liftoff late
+past its bound.
 
 
 
