@@ -1092,12 +1092,12 @@ count rules in. The test fails unless both sides' bands hold 5% and the inside c
 | B | descent rate | 845 | 39 | 757 | 49 |
 | A | top acceleration | 356 | 12 | 322 | 22 |
 | A | burnout | 307 | 10 | 286 | 11 |
-| A | drogue rate | 428 | 31 | 380 | 17 |
+| A | drogue rate | 428 | 30 | 381 | 17 |
 | A | main opening | 428 | 24 | 375 | 29 |
 | A | main rate | 820 | 42 | 739 | 39 |
 | B | top acceleration | 368 | 18 | 330 | 20 |
 | B | burnout | 325 | 25 | 281 | 19 |
-| B | drogue rate | 436 | 23 | 391 | 22 |
+| B | drogue rate | 436 | 23 | 392 | 21 |
 | B | main opening | 436 | 16 | 397 | 23 |
 | B | main rate | 845 | 38 | 761 | 46 |
 
@@ -1133,7 +1133,7 @@ height and no rate of descent missed, and 3 of 362 top speeds did. On days warme
 about 25 °C (77 °F) at a sea-level field, a warm day reads low, so the truth lay above the interval:
 for the height, 45 of 137 on A and 47 of 156 on B
 ([#1055](https://github.com/nrdptel/fusionspace-eridanus/issues/1055)); for the descent rate, 43 of
-137 and 49 of 156; for the main's rate, 39 of 137 and 46 of 156; for the drogue's, 17 of 69 and 22
+137 and 49 of 156; for the main's rate, 39 of 137 and 46 of 156; for the drogue's, 17 of 69 and 21
 of 80; for the top speed, 15 of 57 and 17 of 69
 ([#1061](https://github.com/nrdptel/fusionspace-eridanus/issues/1061)). On a hot day, then, expect
 each of them above its interval's top far more often than 1 time in 20. So for a waiver, take
@@ -2155,7 +2155,7 @@ error's third figure, the digits every platform shares:
 | burnout, a floor | 1,236 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
 | drogue rate | 2,843 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
 | main opening | 2,843 | 0.73 s | −0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5,439 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.73 m/s (5.68 ft/s) |
+| main rate | 5,439 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.75 m/s (5.74 ft/s) |
 
 Burnout from the accelerometer lands within 0.0943 s of the truth, to three figures, against a mean
 bound of 0.551 s. Without it, the top speed's time comes 0.24 s before burnout on average, as a

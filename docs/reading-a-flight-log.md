@@ -63,7 +63,7 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 ([the evidence row on these formats](evidence.md#g9)).
 
 > **How far to trust it.** Readings of the altimeter's own log, measured, not simulated. Each
-> states a bound on its error, held on HPR Sim's synthetic flights. They're 171 flights,
+> states a bound on its error, held on HPR Sim's 171 synthetic flights,
 > 71 with an accelerometer, each logged at every rate from 500 to half a sample a second.
 > Every reading stayed within its bound, and the largest error took 0.737 of it.
 >

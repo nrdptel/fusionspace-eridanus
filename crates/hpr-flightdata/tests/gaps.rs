@@ -2421,7 +2421,10 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
             );
         }
     }
-    assert!(given >= 9 && withheld >= 9, "{given} given, {withheld} withheld");
+    assert!(
+        given >= 9 && withheld >= 9,
+        "{given} given, {withheld} withheld"
+    );
 }
 
 /// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the
