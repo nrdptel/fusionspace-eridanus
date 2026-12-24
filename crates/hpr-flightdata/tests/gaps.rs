@@ -2387,7 +2387,7 @@ fn a_sensor_stuck_through_the_top_never_reads_a_low_apogee() {
 }
 
 /// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held
-/// 30 s, the middle of the stay read the drogue at 25.4 m/s within 2.0, of a true 20. Each rate from apogee
+/// 30 s, the middle of the stay read the drogue at 25.3 m/s within 2.0, of a true 20. Each rate from apogee
 /// holds the truth, or is withheld for the stay, and the reason says so.
 #[test]
 fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
@@ -2410,7 +2410,7 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
             } else {
                 withheld += 1;
                 let said = format!("{:?}", read.drogue_descent);
-                assert!(said.contains("stays at its top's height"), "{what}: {said}");
+                assert!(said.contains("stays at one height"), "{what}: {said}");
             }
             let main = read.main_descent.value();
             holds(
@@ -2425,6 +2425,15 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
         given >= 9 && withheld >= 9,
         "{given} given, {withheld} withheld"
     );
+    // Held partway up the climb, for 10 s from 17 s, with a sample or two lost under the drogue: the
+    // stay is what withholds the rate, not the short gap.
+    let held = |t: f64| flight(if (17.0..27.0).contains(&t) { 17.0 } else { t });
+    for hole in [None, Some((50.0, 51.0))] {
+        let log = without(&stepped(0.05, 0.0, held), hole.as_slice());
+        let said = format!("{:?}", readings::read(&log).drogue_descent);
+        assert!(said.contains("stays at one height"), "{hole:?}: {said}");
+        assert!(!said.contains("holds no height"), "{hole:?}: {said}");
+    }
 }
 
 /// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the

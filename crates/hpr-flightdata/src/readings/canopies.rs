@@ -681,20 +681,37 @@ fn descent(
         } else {
             "could have been any rate".to_owned()
         };
-        // With no gap in the log's samples there, it is a sensor that stayed at one height.
-        let stuck = || {
-            format!(
-                "the track stays at its top's height from {:.2} s to {:.2} s",
-                apex.within_s.0, apex.within_s.1
-            )
-        };
+        // Where lost samples make up less than half of the time the descent may have begun in, and that
+        // time moved the rate, it is a sensor that stayed at one height, at the top or on the climb.
+        let (from_s, by_s) = apex.within_s;
+        let lost_s: f64 = gaps
+            .iter()
+            .map(|gap| (gap.to_s.min(by_s) - gap.from_s.max(from_s)).max(0.0))
+            .sum();
+        let by_a_stay = starts_in_a_gap
+            && lost_s < 0.5 * (by_s - from_s)
+            && [from_s, by_s]
+                .into_iter()
+                .any(|at_s| (from_top(at_s) - rate_m_s).abs() >= moved.abs());
+        if by_a_stay || longest.is_none() {
+            return Reading::withheld(
+                Reason::TrackGap,
+                format!(
+                    "the track stays at one height for a time between {from_s:.2} s and {by_s:.2} s, as a \
+                     sensor that stops does, and the descent may have begun at any moment there. The rate \
+                     from {:.2} s to {to_s:.2} s is {rate_m_s:.1} m/s as the log has it and {other}, \
+                     further off than its {bound_m_s:.1} m/s bound",
+                    leg.from_s,
+                ),
+            );
+        }
         return Reading::withheld(
             Reason::TrackGap,
             format!(
                 "{}, in the leg from {:.2} s to {to_s:.2} s. The leg's rate is {rate_m_s:.1} m/s as \
                  the log has it and {other}, further off than its {bound_m_s:.1} m/s bound. The \
                  clock may have jumped in that gap, a canopy opened or the rocket topped out",
-                longest.map_or_else(stuck, |gap| gap.words()),
+                longest.map_or_else(String::new, Gap::words),
                 leg.from_s,
             ),
         );
