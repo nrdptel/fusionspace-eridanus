@@ -28,6 +28,8 @@ for (const [launch, budgetMs] of [['first', 10_000], ['second', 2_000]]) {
   const { seen } = report;
   const apogeeMs = seen ? Math.round(seen.apogeeAtMs - started) : null;
   console.log(`${launch} launch: apogee after ${apogeeMs} ms, everything after ${report.ready_ms} ms`);
+  const steps = [['began', report.began_at_ms], ['window', report.window_at_ms], ...(seen?.steps ?? [])];
+  console.log(`  ${steps.map(([step, at]) => `${step} ${Math.round(at - started)}`).join(', ')} ms`);
   if (launch === 'first') console.log(JSON.stringify(report, null, 2));
   if (!report.passed || status !== 0) failures.push(...report.failures, `exit ${status}`);
   if (apogeeMs === null || apogeeMs > budgetMs) {

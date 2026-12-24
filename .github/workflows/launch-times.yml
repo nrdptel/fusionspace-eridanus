@@ -1,0 +1,69 @@
+name: launch times
+on:
+  push:
+    branches: [m9.1a-launch-times]
+permissions:
+  contents: read
+jobs:
+  times:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev xvfb gdb strace dbus-x11 > /dev/null
+      - run: npm ci --ignore-scripts && npm run engine && npm run build
+        working-directory: apps/ui
+      - run: cargo build --locked --release -p fusionspace-hpr-app
+      - if: runner.os == 'Linux'
+        run: |
+          p=target/release/fusionspace-hpr
+          env | grep -iE 'dbus|xdg|display|wayland' || true
+          t() { echo "== $1"; shift; "$@" 2>&1 | grep -E 'launch: |  began' || true; }
+          s="node ui/scripts/self-test.mjs $p"
+          x="xvfb-run --auto-servernum"
+          t plain $x $s
+          t no-portal env GTK_USE_PORTAL=0 $x $s
+          t no-a11y env NO_AT_BRIDGE=1 GTK_A11Y=none $x $s
+          t session $x dbus-run-session -- $s
+          t no-bus env DBUS_SESSION_BUS_ADDRESS=disabled: $x $s
+          t no-dmabuf env WEBKIT_DISABLE_DMABUF_RENDERER=1 $x $s
+          t no-compositing env WEBKIT_DISABLE_COMPOSITING_MODE=1 $x $s
+          t gsettings env GSETTINGS_BACKEND=memory $x $s
+          echo "== stacks at 10 s"
+          $x $p --self-test /tmp/r.json > /tmp/app.err 2>&1 &
+          sleep 10
+          for n in fusionspace-hpr WebKitWebProces WebKitNetworkPr; do for q in $(pgrep -f "$n"); do
+            tr '\0' ' ' < /proc/$q/cmdline; echo; sudo gdb -p $q -batch -ex bt 2>/dev/null | grep '^#' | head -40; done; done
+          wait || true; cat /tmp/app.err
+          echo "== bus"
+          (timeout 40 dbus-monitor --session > /tmp/bus.txt 2>&1 || true) &
+          sleep 1
+          $x $p --self-test /tmp/r.json || true
+          grep -E '^(method call|error)' /tmp/bus.txt | cut -c1-260 | head -80
+      - if: runner.os == 'Windows'
+        run: |
+          p=target/release/fusionspace-hpr
+          t() { echo "== $1"; node ui/scripts/self-test.mjs $p 2>&1 | grep -E 'launch: |  began' || true; }
+          t one; t two; t three
+          export WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--disable-gpu"
+          t no-gpu; t no-gpu
+          unset WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+          powershell -c "Get-MpComputerStatus | Select RealTimeProtectionEnabled; Set-MpPreference -DisableRealtimeMonitoring \$true" || true
+          t no-defender; t no-defender
+          nproc

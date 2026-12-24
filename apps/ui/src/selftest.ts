@@ -15,6 +15,12 @@ export async function selfTest(engine: Engine) {
     apogeeM: null as number | null,
     apogeeShown: '',
     apogeeAtMs: 0,
+    steps: [
+      ['page', performance.timeOrigin],
+      ...performance
+        .getEntriesByType('mark')
+        .map(({ name, startTime }) => [name, performance.timeOrigin + startTime]),
+    ] as [string, number][],
     rangeShown: '',
     sideViewPx: [0, 0] as [number, number],
     solidShare: null as number | null,
@@ -23,6 +29,9 @@ export async function selfTest(engine: Engine) {
   };
   try {
     press('Open the example rocket');
+    seen.steps.push(['pressed', Date.now()]);
+    await until('the drawing', () => document.querySelector('[data-side-view]'));
+    seen.steps.push(['drawn', Date.now()]);
     const apogee = await until('the apogee', () =>
       document.querySelector<HTMLElement>('.readout[data-large] .number'),
     );
