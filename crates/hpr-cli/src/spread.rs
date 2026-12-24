@@ -49,6 +49,27 @@ pub(crate) const SCATTERED: &str = "the mass without motors, the drag, the motor
 /// deviations flies the same flights, on to the ground.
 pub(crate) const SEED: u64 = 0;
 
+/// The most integrator steps, tried or taken, a scattered flight may use before it stops, counted
+/// as one that reached no apogee: 10,000. Over 52 configurations, the committed designs and the
+/// sample `.ork` files at hand, a flight took at most 1,174 steps to its apogee in a 12 m/s wind
+/// and 469 in calm air. A flight alone may use [`hpr::hpr_sim::FlightSettings`]'s million, and a
+/// weather profile whose numbers no air has can make it: 1,000 such flights would hold `hpr sim`
+/// for minutes. Where the flight itself needs more, none is flown ([`past_step_limit`]).
+const STEP_LIMIT: u64 = 10_000;
+
+/// The most a scattered flight's steps, times its parts and motors, may come to, as each step works
+/// out every part's drag and lift and every motor's thrust and mass: 200,000. It holds a design to
+/// fewer steps than [`STEP_LIMIT`] from 21 parts and motors on. The largest of 967 `.ork` designs at
+/// hand holds 71 parts, which with one motor leaves it 2,777 steps, over twice the most measured;
+/// 1,000 parts leave 200, fewer than a climb takes.
+const PART_STEP_LIMIT: u64 = 200_000;
+
+/// The steps a scattered flight of a design of `parts` parts and motors may use.
+fn step_limit(parts: usize) -> u64 {
+    // Cast: a design holds at most 4,096 parts and flies at most as many motors.
+    STEP_LIMIT.min(PART_STEP_LIMIT / (parts as u64).max(1))
+}
+
 /// Why a flight is given no ranges without a run being flown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Skipped {
@@ -113,6 +134,9 @@ pub(crate) fn fly(
         Ok(monte_carlo) => monte_carlo,
         Err(why) => return (None, Some(why), Vec::new()),
     };
+    if let Some(why) = past_step_limit(&monte_carlo) {
+        return (None, Some(why), Vec::new());
+    }
     let heights_m = crate::mc::each_flight(DESIGN_FILE_SAMPLES, to, |index| {
         monte_carlo.sample_apogee_m(SEED, index)
     });
@@ -222,10 +246,48 @@ pub(crate) fn past_the_top(
 /// why it can't be set up.
 fn scattered(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
     // The nominal flight flew, so its inputs build; a refusal here is said, not hidden.
-    let inputs = builder
+    let mut inputs = builder
         .inputs()
         .map_err(|error| format!("the scattered flights couldn't be set up ({error})"))?;
+    let not_laid_out = |error| format!("the scattered flights couldn't be set up ({error})");
+    let layout = inputs.rocket.layout().map_err(not_laid_out)?;
+    let configurations = &inputs.rocket.configurations;
+    let flown = configurations
+        .iter()
+        .find(|configuration| configuration.id == inputs.configuration_id);
+    let motors = match flown {
+        Some(configuration) => layout
+            .place_motors(configuration)
+            .map_err(not_laid_out)?
+            .len(),
+        None => 0,
+    };
+    let limit = step_limit(layout.components.len() + motors);
+    inputs.settings.step_limit = inputs.settings.step_limit.min(limit);
     MonteCarlo::new(inputs, Dispersion::design_file()).map_err(|error| not_set_up(&error))
+}
+
+/// Why the scattered flights aren't flown, when the flight they scatter, which reached its apogee
+/// with a million steps to use, doesn't reach it within theirs ([`step_limit`]): they wouldn't
+/// either, and 1,000 flights stopped there would give no range after all their steps.
+fn past_step_limit(monte_carlo: &MonteCarlo) -> Option<String> {
+    let nominal = monte_carlo.nominal();
+    if !matches!(nominal.apogee_height_m(), Ok(None)) {
+        return None;
+    }
+    let steps = nominal.settings.step_limit;
+    Some(if steps < STEP_LIMIT {
+        format!(
+            "the design holds so many parts and motors that 1,000 scattered flights, each of over \
+             {steps} integrator steps, would take minutes, so they weren't flown"
+        )
+    } else {
+        format!(
+            "the flight takes over {steps} integrator steps to its apogee, several times what any \
+             design measured takes, so 1,000 scattered ones weren't flown; look for a wrong \
+             number in the design or the weather profile, or a thrust curve of thousands of points"
+        )
+    })
 }
 
 /// Why a run of scattered flights wasn't set up, as the readout and the JSON document give it.
@@ -985,6 +1047,136 @@ mod tests {
         // apogee.
         assert!((1..50).contains(&failed.len()), "{failed:?}");
         assert_eq!(spread.without_apogee, failed.len() as u64);
+    }
+
+    /// A scattered flight that needs far more integrator steps than any rocket's climb does is
+    /// stopped, and counts as one with no apogee, never as a low one. Here the profile's lowest
+    /// pressure is 2.1 GPa, a file's damaged number: the air at the pad is some 20,000 times as
+    /// dense as it should be, and one flight through it takes far over 10,000 steps. In the air as
+    /// it should be, the same flight's apogee is that of the flight free to take a million steps,
+    /// bit for bit.
+    #[test]
+    fn a_scattered_flight_past_its_step_limit_counts_as_one_with_no_apogee() {
+        use clap::Parser;
+        use hpr::hpr_analysis::montecarlo::Outcome;
+        use hpr::hpr_sim::Termination;
+
+        let folder = tempfile::tempdir().unwrap();
+        let design = format!(
+            "{}/../../validation/designs/synthetic-54mm-three-fin.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let run_of = |design: &str, pad_pressure_pa: f64| {
+            let level = |height_msl_m: f64, temperature_k: f64, pressure_pa: f64| {
+                serde_json::json!({
+                    "height_msl_m": height_msl_m,
+                    "temperature_k": temperature_k,
+                    "pressure_pa": pressure_pa,
+                    "relative_humidity": 0.2,
+                    "wind_speed_m_s": 4.0,
+                    "wind_direction_from_rad": 3.5
+                })
+            };
+            let profile = serde_json::json!({
+                "levels": [
+                    level(0.0, 300.0, pad_pressure_pa),
+                    level(200.0, 298.0, 99_000.0),
+                    level(1500.0, 290.0, 85_000.0),
+                    level(6000.0, 262.0, 47_500.0)
+                ],
+                "latitude_rad": 0.576,
+                "wind_interpolation": "speed_direction"
+            });
+            let path = folder.path().join("profile.json");
+            std::fs::write(&path, profile.to_string()).unwrap();
+            let path = path.to_string_lossy().into_owned();
+            // The cluster below doesn't fit its tube, which only stops a flight from being flown.
+            let accept = "--accept-design-errors";
+            let line = [
+                "hpr",
+                "sim",
+                "--offline",
+                design,
+                accept,
+                "--weather",
+                &path,
+            ];
+            let crate::Command::Sim(args) = crate::Cli::parse_from(line).command else {
+                unreachable!("a sim command line")
+            };
+            let setup = crate::sim::Setup::read(&args.flight).unwrap();
+            scattered(&setup.builder(&args.flight)).unwrap()
+        };
+        let run = |pad_pressure_pa: f64| run_of(&design, pad_pressure_pa);
+
+        let stuck = run(2_147_483_647.0);
+        // The most a design of 20 parts or fewer may use, as this one is.
+        assert_eq!(stuck.nominal().settings.step_limit, STEP_LIMIT);
+        assert_eq!(
+            [1, 20, 21, 71, 1_000].map(step_limit),
+            [10_000, 10_000, 9_523, 2_816, 200]
+        );
+        assert_eq!(stuck.sample_apogee_m(SEED, 0), None);
+        let sample = stuck.sample(SEED, 0);
+        let Outcome::Flown { summary } = &sample.outcome else {
+            panic!("the flight failed: {sample:?}")
+        };
+        assert_eq!(summary.termination, Termination::StepLimit);
+        // The flight itself needs as many, so none of the 1,000 is flown, and the line says why.
+        let why = past_step_limit(&stuck).expect("a reason");
+        assert!(why.contains("over 10000 integrator steps"), "{why}");
+
+        let whole = run(101_300.0);
+        assert_eq!(past_step_limit(&whole), None);
+        let mut free = whole.nominal().clone();
+        free.settings.step_limit = hpr::hpr_sim::FlightSettings::default().step_limit;
+        let free = MonteCarlo::new(free, *whole.dispersion()).unwrap();
+        for index in 0..20 {
+            let height_m = whole.sample_apogee_m(SEED, index).unwrap();
+            let free_m = free.sample_apogee_m(SEED, index).unwrap();
+            assert_eq!(height_m.to_bits(), free_m.to_bits(), "{index}");
+        }
+
+        // The same rocket with 1,000 more rings, of no size: 198 steps, fewer than its climb takes.
+        let mut crowded: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&design).unwrap()).unwrap();
+        let inside = crowded["stages"][0]["components"][1]["children"]
+            .as_array_mut()
+            .unwrap();
+        let ring = inside
+            .iter()
+            .find(|part| part["id"] == "sustainer-ring-aft")
+            .unwrap()
+            .clone();
+        for index in 0..1_000 {
+            let mut ring = ring.clone();
+            ring["id"] = format!("ring-{index}").into();
+            ring["part"]["centering_ring"]["length_m"] = 1e-9.into();
+            inside.push(ring);
+        }
+        let path = folder.path().join("crowded.json");
+        std::fs::write(&path, crowded.to_string()).unwrap();
+        let crowded = run_of(&path.to_string_lossy(), 101_300.0);
+        assert!((190..200).contains(&crowded.nominal().settings.step_limit));
+        let why = past_step_limit(&crowded).expect("a reason");
+        assert!(why.contains("holds so many parts and motors"), "{why}");
+
+        // Every motor flown counts too: the mount as a cluster of 64 tubes flies 64 of them, in a
+        // design of ten parts.
+        let mut cluster: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&design).unwrap()).unwrap();
+        let mount = &mut cluster["stages"][0]["components"][1]["children"][0];
+        assert_eq!(mount["id"], "sustainer-motor-mount");
+        let tubes: Vec<[f64; 2]> = (0..64)
+            .map(|k| [0.05 * f64::from(k % 8), 0.05 * f64::from(k / 8)])
+            .collect();
+        mount["part"]["inner_tube"]["cluster_m"] = serde_json::json!(tubes);
+        let path = folder.path().join("cluster.json");
+        std::fs::write(&path, cluster.to_string()).unwrap();
+        let cluster = run_of(&path.to_string_lossy(), 101_300.0);
+        let nominal = cluster.nominal();
+        assert_eq!(nominal.rocket.layout().unwrap().components.len(), 10);
+        assert_eq!(nominal.settings.step_limit, 200_000 / 74);
     }
 
     /// The reason given when a motor's impulse can't be scaled is one sentence, with single
