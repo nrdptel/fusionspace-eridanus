@@ -63,15 +63,15 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 ([the evidence row on these formats](evidence.md#g9)).
 
 > **How far to trust it.** Readings of the altimeter's own log, measured, not simulated. Each
-> states a bound on its error, held on HPR Sim's synthetic flights. They're 171 simulated flights,
-> 71 with an accelerometer too, each logged at every rate from 500 to half a sample a second. On
-> them, every reading stayed within its bound, and the largest error took 0.737 of it.
+> states a bound on its error, held on HPR Sim's synthetic flights. They're 171 flights,
+> 71 with an accelerometer too, each logged at every rate from 500 to half a sample a second.
+> There, every reading stayed within its bound, and the largest error took 0.737 of it.
 >
-> The bounds were tuned on those same flights, and no real log has a truth beside it to test
+> The bounds were tuned on those flights, and no real log has a truth to test
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
 > on rockets leaving the pad at 2 g or more. A noisier logger or a slower rocket can be read
-> outside them. A sensor that stops can go unnoticed, and the apogee then reads low past its bound
-> ([how it is told](physics/log-readings.md#a-sensor-that-stays-at-one-height)).
+> outside them. [A sensor that stops](physics/log-readings.md#a-sensor-that-stays-at-one-height)
+> unnoticed reads the apogee too low.
 
 One real flight's log is public, but it isn't committed here, so it isn't checked in CI. On it,
 the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states it. Those are
