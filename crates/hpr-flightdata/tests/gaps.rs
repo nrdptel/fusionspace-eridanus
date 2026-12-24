@@ -2387,7 +2387,7 @@ fn a_sensor_stuck_through_the_top_never_reads_a_low_apogee() {
 }
 
 /// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held
-/// 30 s, the middle of the stay read the drogue at 25.3 m/s within 2.0, of a true 20. Each rate from apogee
+/// 30 s, the middle of the stay read the drogue at 25.3 m/s within 2.0, of a true 20. Each canopy's rate
 /// holds the truth, or is withheld for the stay, and the reason says so.
 #[test]
 fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
@@ -2425,7 +2425,7 @@ fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
         given >= 9 && withheld >= 9,
         "{given} given, {withheld} withheld"
     );
-    // Held partway up the climb, for 10 s from 17 s, with a sample or two lost under the drogue: the
+    // Held partway up the climb, for 10 s from 17 s, with and without 1 s of samples lost under the drogue: the
     // stay is what withholds the rate, not the short gap.
     let held = |t: f64| flight(if (17.0..27.0).contains(&t) { 17.0 } else { t });
     for hole in [None, Some((50.0, 51.0))] {
