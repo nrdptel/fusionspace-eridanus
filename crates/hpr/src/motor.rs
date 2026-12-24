@@ -143,8 +143,9 @@ impl Motor {
     /// curve ([`SolidMotor::from_envelope`]). What the reader warned of, such as a curve that
     /// doesn't end at zero thrust or another entry that can't be read, is in [`Motor::warnings`].
     /// The file's list of delays is dropped (read the file with [`hpr_motor::eng::parse`] to see
-    /// it): set the delay with [`Motor::with_delay_s`]. A `.eng` file doesn't say what kind of motor it holds, so a
-    /// hybrid's file is read as a solid motor; HPR Sim models solid motors only.
+    /// it): set the delay with [`Motor::with_delay_s`]. A `.eng` file doesn't say what kind of
+    /// motor it holds, so a hybrid's file is read as a solid motor; HPR Sim models solid motors
+    /// only.
     ///
     /// # Errors
     ///

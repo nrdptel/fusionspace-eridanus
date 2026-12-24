@@ -6713,7 +6713,7 @@ fn an_embedded_curve_is_read_once_and_its_copies_are_limited() {
 
 /// Holds the least time of three that `run` takes at `n` to what it takes at a quarter of it: four
 /// times that where the work grows with the size, sixteen where it grows with the square. Five
-/// seconds more are allowed, for a busy machine, so `n` is taken where the square takes far longer. Work on the clock alone would say more of the machine.
+/// seconds more are allowed, for a busy machine, so `n` is taken where the square takes far longer.
 #[allow(
     clippy::disallowed_types,
     reason = "the clock times this alone, and nothing it reads reaches a result"
@@ -6754,7 +6754,7 @@ fn many_motors_and_repeated_ids_read_in_linear_time() {
             .enumerate()
             .all(|(i, c)| c.id == format!("c{i}") && c.motors.len() == 1)
     );
-    assert_grows_with_its_size("motors", 20_000, |n| {
+    assert_grows_with_its_size("motors", 60_000, |n| {
         read_design(motors(n).as_bytes());
     });
 
@@ -6771,7 +6771,13 @@ fn many_motors_and_repeated_ids_read_in_linear_time() {
     assert_eq!(parts.len(), 1_000);
     assert_eq!(parts[0].id, "same");
     assert!((1..1_000).all(|i| parts[i].id == format!("same-{}", i + 1)));
+    let [quarter, whole] =
+        [1_000, 4_000].map(|n| super::read(bulkheads(n).as_bytes()).expect("a readable design"));
+    // Ten times over, as a design holds too few parts for one read's time to show the square.
     assert_grows_with_its_size("parts of one id", 4_000, |n| {
-        super::read(bulkheads(n).as_bytes()).expect("a readable design");
+        let file = if n == 4_000 { &whole } else { &quarter };
+        for _ in 0..10 {
+            component::rocket(&file.value.document);
+        }
     });
 }
