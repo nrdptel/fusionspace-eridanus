@@ -385,6 +385,9 @@ Two more can take a reading from a log that looks whole:
 - `track_gap`: samples are missing, or the clock jumped, where it could have changed the reading: at the
   moment itself, or in the stretch it is timed or averaged over. A jump under the main can take the main's
   rate, the landing and the flight time. A second altimeter's log of the flight may hold what is missing.
+  Or the sensor stayed at one height through the top or in the climb, or the logger repeated one. The sensor may have
+  reached the end of its range, so check the highest altitude its maker states. Or the log holds none of the climb, as
+  when it samples too slowly for a low flight.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.
