@@ -98,8 +98,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
 
 9. **What the first increment leaves out, and says so.** It flies from `hpr sim`'s own launch, a
    vertical 1.5 m rail in no wind at sea level, and writes that under the drawing; the flight screen
-   changes it. Where the file's own simulations were set to another rod, lean, site or wind, it names
-   them above the figures they would change. It changes nothing in a file. A configuration that comes apart in flight is listed, drawn
+   changes it. Where the file's own simulations were set to another rod, lean, site height or
+   wind, it names them above the figures they would change. It changes nothing in a file. A configuration that comes apart in flight is listed, drawn
    and marked *not flown*. An unstable rocket gets no apogee at all, in place of a number with a warning.
 
 10. **Two of the three windows run when the app changes, and every night.** A pull request's checks get
@@ -119,9 +119,9 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    and a user on a new Windows system may wait longer than 2 s for the first few launches.
 
    CI's Mac is near the limit too. Its median was [2.2 s][run-4] while the window was made large and
-   then shrunk to the screen. Made at its size, it was [1.2 to 1.9 s][run-5] over four sets of five on
-   one machine. About a second of a slow launch there passes between the window and the start of its
-   page, and the cause isn't found.
+   then shrunk to the screen. Made at its size, its medians over four sets of five on each of two
+   machines were [1.2 to 2.2 s][run-5], three of the eight over 2 s. About a second of a slow launch
+   there passes between the window and the start of its page, and the cause isn't found.
 
 12. **On Linux the self-test runs in a login session of its own.** On CI's machine the user's message
    bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the

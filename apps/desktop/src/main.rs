@@ -82,7 +82,7 @@ fn main() {
             // Before the window: its page asks for them as soon as it runs.
             app.manage(Mutex::new(settings));
             // A screen smaller than the size asked for gets a window that fits it. Asked before the
-            // window is made: one shrunk afterwards costs a slow machine part of its launch.
+            // window is made.
             let small = app.primary_monitor()?.is_some_and(|screen| {
                 let room = screen.size().to_logical::<f64>(screen.scale_factor());
                 room.width < 1440.0 || room.height < 900.0

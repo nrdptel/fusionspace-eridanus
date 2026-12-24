@@ -105,14 +105,12 @@ export function Result(props: { flown: Flown; ranges: Ranges; units: Units }) {
   );
 }
 
-const STOPPED = 'The flight was stopped on its way up: it took longer than the simulator follows a flight.';
-
 /** Why a flight has no highest point, by how it ended. */
 const NO_APOGEE: Record<Termination, string> = {
   no_liftoff: 'The rocket never left the foot of the rail: its motor doesn’t lift it.',
   stalled_on_rail: 'The rocket stopped on the rail: its motor doesn’t carry it off the end.',
-  time_cap: STOPPED,
-  step_limit: STOPPED,
+  time_cap: 'The flight was stopped on its way up: it took longer than the simulator follows a flight.',
+  step_limit: 'The flight was stopped on its way up: it took more steps than the simulator allows a flight.',
   ground_hit: 'The flight came down without a highest point.',
   separated: 'The rocket came apart on its way up.',
 };
