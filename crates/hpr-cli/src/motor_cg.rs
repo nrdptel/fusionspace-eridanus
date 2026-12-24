@@ -2,47 +2,21 @@
 //! mid-length (#2132).
 //!
 //! A motor known only by its catalog data takes the *envelope default*
-//! ([`SolidMotor::from_envelope`]): its propellant and its dry mass are each centered at half its
+//! (`SolidMotor::from_envelope`): its propellant and its dry mass are each centered at half its
 //! length, so its center of mass stays there, full or spent. No maker or certifier publishes a
 //! measured motor center of mass. A parts model of commercial motors puts it aft of mid-length on
 //! most families, so the static margin printed on the pad reads high, the flattering side; on a
 //! full Cesaroni 75 or 98 mm case it sits forward, and the margin on the pad reads low
 //! ([where a COTS motor's center of mass sits][loaded-spent] §5, [the 75 and 98 mm
 //! hardware][hardware] §4). Every figure is that model's (an inference), not a measurement. The
-//! note says which way and how far; it changes no number.
+//! note says which way and how far; it changes no number. Its words are [`hpr::notes`]'s, which a
+//! flight request's report gives too.
 //!
 //! [loaded-spent]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-cg-loaded-and-spent.md
 //! [hardware]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-hardware-masses-75-98.md
 
 use hpr::hpr_design::MountedMotor;
-use hpr::hpr_motor::{Propellant, SolidMotor};
-
-/// What the note says. Its ranges are the two research notes' tables of the pad margin's error,
-/// by motor family, rounded to a hundredth of a caliber; a test reads them from the tables.
-pub(crate) const MID_LENGTH_NOTE: &str = "the static margin takes the motor's center of mass at \
-     its mid-length, full or spent, as only its catalog data are known. A parts model of \
-     commercial motors puts it aft on most (no measured center of mass turned up), so the margin \
-     on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to \
-     98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its \
-     enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A \
-     full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 \
-     one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low \
-     through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
-
-/// Whether `motor` holds its center of mass at mid-length, as the envelope default lays it out:
-/// a solid propellant column centered on its own length, and the dry mass centered at the same
-/// station. Any other layout, a design's grains or a dry mass placed elsewhere, is the design's
-/// own statement and gets no note.
-pub(crate) fn at_mid_length(motor: &SolidMotor) -> bool {
-    match motor.propellant() {
-        Propellant::Column(column) => {
-            column.inner_radius_m == 0.0
-                && column.center_m == 0.5 * column.length_m
-                && motor.dry().cg_m == column.center_m
-        }
-        _ => false,
-    }
-}
+use hpr::notes::{MID_LENGTH_NOTE, at_mid_length};
 
 /// The note, when any motor flown holds its center of mass at mid-length.
 pub(crate) fn note(motors: &[MountedMotor]) -> Option<String> {
@@ -54,7 +28,7 @@ pub(crate) fn note(motors: &[MountedMotor]) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use hpr::hpr_motor::{MassElement, PropellantColumn, ThrustCurve};
+    use hpr::hpr_motor::{MassElement, Propellant, PropellantColumn, SolidMotor, ThrustCurve};
 
     use super::*;
 

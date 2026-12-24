@@ -8,8 +8,16 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+# A C program links the shared library (`cdylib`: libhpr_ffi.so, libhpr_ffi.dylib or hpr_ffi.dll) or
+# the static one (`staticlib`: libhpr_ffi.a or hpr_ffi.lib). `lib` is for this crate's own tests and
+# its reference pages.
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+
 [lints]
 workspace = true
 
 [dependencies]
 hpr.workspace = true
+# The report kept as JSON, read by JSON Pointer.
+serde_json.workspace = true

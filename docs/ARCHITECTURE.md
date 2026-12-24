@@ -40,8 +40,8 @@ or a public trait gets an entry in `DECISIONS.md` first.
 | `hpr` (facade) | re-exports plus a RocketPy-like builder API (`Environment`, `Motor`, `Rocket`, `Flight`) | the crates above |
 | `hpr-cli` | `hpr` binary: `sim`, `convert`, `motors`, `weather`, `mc`, `optimize`, `compare`, `analyze`, `diagnose`, `completions` (ADR-105; `validate` left it for `cargo xtask validate --check`, ADR-187) | facade with `net` (ADR-122); not validate (ADR-187) |
 | `hpr-py` | PyO3/maturin bindings (abi3 wheels), with numpy outputs | facade |
-| `hpr-ffi` | stable C ABI plus a cbindgen header | facade |
-| `hpr-wasm` | wasm-bindgen package with generated TS types (`tsify`) | facade (no net) |
+| `hpr-ffi` | the C interface over `hpr::request`, its header written by `cargo xtask bindings` (ADR-460) | facade |
+| `hpr-wasm` | wasm-bindgen package over `hpr::request`, its TypeScript types from the JSON Schemas (ADR-460) | facade (no net) |
 | `hpr-validate` | validation harness: cases, oracle references, metrics, reports | facade, flightdata |
 | `xtask` | dev automation: `wasm-check`, `refs`, `validate`, `site` (the documentation site, ADR-016), `schema`, `bench`, `notices` | none |
 
@@ -81,8 +81,9 @@ Check each one on crates.io before adding it, and record any change in an ADR.
   `roxmltree` (XML), `zip`, `csv`; Parquet is written in-house, with Apache's `parquet` crate as
   its test reader (ADR-080).
 - **Errors, logging, CLI:** `thiserror`, `anyhow` (binaries only), `tracing`, `clap`.
-- **Parallelism and bindings:** `rayon`; `pyo3` + `maturin` + `numpy`; `wasm-bindgen` + `tsify`;
-  `cbindgen`; later `uniffi` for native mobile bindings.
+- **Parallelism and bindings:** `rayon`; `pyo3` + `maturin` + `numpy`; `wasm-bindgen`;
+  the C header by `cargo xtask bindings`, since `cbindgen` is MPL-2.0 (ADR-460); later `uniffi`
+  for native mobile bindings.
 - **Networking:** `ureq` 3 with `rustls` only, behind `hpr-net`'s `http` feature (ADR-118). GRIB2
   is decoded in-house in `hpr-io` (ADR-121): the `grib` crate decodes to `f32`.
 - **Cache and platform:** plain files for the cache (ADR-117); platform paths written by hand,

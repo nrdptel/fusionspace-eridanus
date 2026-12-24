@@ -469,6 +469,31 @@ mod tests {
         assert_eq!(-BINS[lowest - 1], LOW_AT_MOST_PERCENT);
     }
 
+    /// A flight request's report ([`hpr::request::TRUST`]) quotes these figures too, in the standard
+    /// atmosphere every request flies, so a report that moves one moves both.
+    #[test]
+    fn a_flight_requests_trust_quotes_the_same_figures() {
+        let trust = hpr::request::TRUST;
+        for said in [
+            format!(
+                "Against {FLIGHTS} logged flights of fliers' own designs, each flown in its day's \
+                 air"
+            ),
+            format!("averaged {MEAN_PERCENT:.1}% above the logged one"),
+            format!("read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%"),
+            format!(
+                "{PUBLIC_FLIGHTS} public logged flights, it read low on {PUBLIC_LOW}, the lowest \
+                 by {PUBLIC_LOWEST_PERCENT:.1}%"
+            ),
+            "On a day warmer than it at the site, the rocket can climb higher than this apogee"
+                .to_owned(),
+            "Plan a waiver or a field's ceiling with room above this apogee".to_owned(),
+            format!("{MORE}{ACCURACY_URL}"),
+        ] {
+            assert!(trust.contains(&said), "{said}\n{trust}");
+        }
+    }
+
     /// The public flights' low side, issue #1871: their count, how many read low and how far the
     /// lowest did, held to `validation/reports/real-flights.json`. The lowest is printed rounded
     /// up, never below the report's.

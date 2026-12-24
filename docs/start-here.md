@@ -30,8 +30,9 @@ and inertia (how hard it is to turn) change.
 
 I made it a Rust library first, meant to be built into other programs, as
 [RocketPy](glossary.md#rocketpy) is. RocketPy is an open-source rocket flight simulator, written in
-Python and used as a Python library. HPR Sim has a Python package too ([Python](python.md)), and a
-graphical app is planned. It reads OpenRocket `.ork` design files today.
+Python and used as a Python library. HPR Sim has a Python package too ([Python](python.md)), a C
+interface and a WebAssembly package ([C and the browser](c-and-the-browser.md)), and a graphical
+app is planned. It reads OpenRocket `.ork` design files today.
 
 The command-line tool, `hpr`, flies a `.ork` or a rocket's JSON. It looks up and converts motor
 files, and searches vendors' motor stock and prices. It also reads an altimeter's flight log and
@@ -341,6 +342,16 @@ Install it with `pip install fusionspace-hpr` from PyPI, or build it from source
 staging. A design read from a file flies its stored parachutes with `recovery=True`, but most `.ork`
 configurations are refused, as they don't fly as written ([Python](python.md)). Reading a file
 raises every entry of `rocket.notes`, the design checks' warnings among them, as a `UserWarning`.
+
+### C and JavaScript
+
+A C interface and a WebAssembly package fly one flight from a JSON request, and give back its
+report and its recording ([C and the browser](c-and-the-browser.md)). On every change, both fly
+RocketPy's Calisto in CI, from C on Linux, macOS and Windows and from JavaScript in Node.js. Eight
+of the sixteen numbers the suite scores on it are held to RocketPy's, each inside the suite's bound. Both
+simulators fly the same drag there, so that says nothing of HPR Sim's own. They fly the standard
+atmosphere and a constant wind, with no staging. Neither is published, so you build them from this
+repository, and CI doesn't run the package in a browser.
 
 ### Evidence
 

@@ -32,7 +32,11 @@ hpr-forensics.workspace = true
 hpr-format.workspace = true
 hpr-io.workspace = true
 hpr-net = { workspace = true, optional = true }
+# `request`: a flight as a JSON document, its schema, and errors that name the key they are about.
+schemars.workspace = true
 serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
 thiserror.workspace = true
 
 [features]
@@ -45,9 +49,10 @@ parquet = ["hpr-sim/parquet"]
 parallel = ["hpr-analysis/parallel"]
 
 [dev-dependencies]
+# A request and its report held to their published schemas.
+jsonschema.workspace = true
 # The ten_thousand bench prints the threads of rayon's pool.
 rayon.workspace = true
-serde_json.workspace = true
 
 [[example]]
 name = "nomads_forecast"

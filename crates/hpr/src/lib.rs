@@ -88,7 +88,8 @@
 //! - `hpr_net::thrustcurve`: motor records and thrust curves from ThrustCurve.org.
 //!
 //! The `parquet` feature turns on `hpr_sim`'s Parquet export (`hpr_sim::export::parquet`).
-//! [`ork`] flies the stage separation an OpenRocket `.ork` file describes.
+//! [`ork`] flies the stage separation an OpenRocket `.ork` file describes. [`request`] flies a
+//! flight given as one JSON document, as the C interface and the WebAssembly package do.
 
 pub mod compare;
 pub mod environment;
@@ -97,7 +98,9 @@ pub mod fit;
 pub mod flight;
 pub mod guide;
 pub mod motor;
+pub mod notes;
 pub mod ork;
+pub mod request;
 pub mod rocket;
 
 pub use environment::Environment;

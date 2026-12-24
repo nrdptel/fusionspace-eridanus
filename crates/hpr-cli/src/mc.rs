@@ -228,7 +228,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     read.notes.extend(
         sim::flight_notes(&recovery, &nominal)
             .into_iter()
-            .chain(sim::unheard_charges(
+            .chain(hpr::notes::unheard_charges(
                 &setup.placed,
                 &setup.devices,
                 &setup.separations,

@@ -40,11 +40,15 @@ math-core.workspace = true
 roxmltree.workspace = true
 # Each curve file's bytes compared with the raw snapshot's base64 (M5.7b1).
 base64.workspace = true
+# The C example's compiler, found as a build script finds one: MSVC's isn't on the PATH (M4.4).
+cc.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 # The site's search index rebuilt with each field's words in that field alone (#414).
 elasticlunr-rs.workspace = true
 sha2.workspace = true
+# The C header, written from the C interface's Rust source (M4.4).
+syn.workspace = true
 toml.workspace = true
 # The pages' Core Web Vitals, measured through Chrome's DevTools protocol (M0.9d10).
 tungstenite.workspace = true

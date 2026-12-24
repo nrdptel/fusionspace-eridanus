@@ -395,6 +395,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M6.2d EGO ([Phase 3](#phase-3-uncertainty-optimization-challenges))
 - M6.2d1 Branin and Hartmann 3 ([Phase 3](#phase-3-uncertainty-optimization-challenges))
 - M6.2d2 Hartmann 6 ([Phase 3](#phase-3-uncertainty-optimization-challenges))
+- M4.4 C ABI and WASM ([Phase 4](#phase-4-more-formats-and-embeddings))
 - M7.1 Flight log importers ([Phase 5](#phase-5-flight-data-and-forensics))
 - M7.1a The record, a survey, three families ([Phase 5](#phase-5-flight-data-and-forensics))
 - M7.1b RRC3, Eggtimer and Blue Raven CSV ([Phase 5](#phase-5-flight-data-and-forensics))
@@ -2010,6 +2011,10 @@ One line per milestone or increment, in the order it was archived within its pha
       Met (ADR-152): with `−ln(−y)`, 20 of 20 within 1% in 250 evaluations, worst 0.29%.
 ## Phase 4: More formats and embeddings
 
+- [x] **M4.4 C ABI and WASM.** `hpr-ffi` with a cbindgen header and a C example built in CI;
+  `hpr-wasm` package with generated TS types and a Node test.
+
+  *Done when:* the C example and the Node test run in CI and reproduce a reference flight.
 ## Phase 5: Flight data and forensics
 
 - [x] **M7.1 Flight log importers** (ADR-251): one canonical flight record every importer maps

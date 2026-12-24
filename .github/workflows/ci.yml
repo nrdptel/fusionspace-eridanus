@@ -332,6 +332,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - if: env.RUN == 'true'
         run: cargo run --locked --quiet --package xtask -- examples --check --locked
+      # The C interface (M4.4): compiles its header as C++ and its example as C99 with this system's
+      # compiler, warnings as errors, and holds the reference flight it prints to the text committed.
+      - if: env.RUN == 'true'
+        run: cargo run --locked --quiet --package xtask -- bindings --c
 
   # Checks every public design's document, written as a literal of the generated `DesignFile`
   # type, with `tsc --strict` and `mypy --strict` at pinned versions (M3.3c, ADR-113). The
@@ -361,6 +365,13 @@ jobs:
       # ADR-313), pinned by validation/oracles/ghost/package-lock.json. The invented flight only:
       # the gate's refs step holds RocketPy's 22 logs.
       - run: cargo run --locked --quiet --package xtask -- ghost --invented
+      # The WebAssembly package (M4.4): built, its test type-checked with tsc and run in Node.js,
+      # where it flies the reference flight the C example does. A test holds the program's version to
+      # Cargo.lock's `wasm-bindgen`, whose output only that version reads.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.129
+      - run: cargo run --locked --quiet --package xtask -- bindings --node
 
   # Builds the Python package's abi3 wheel with maturin on each OS and runs its pytest suite on the
   # installed wheel, on CPython 3.10 and 3.13 (M4.3a, scripts/python-tests.sh). The wheels are not

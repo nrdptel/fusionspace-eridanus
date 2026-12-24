@@ -1,0 +1,819 @@
+{
+  "$defs": {
+    "Apogee": {
+      "description": "The apogee of the flight's center of mass.",
+      "properties": {
+        "gain_m": {
+          "description": "The rise of the center of mass from where it stood at launch, m: the height above the site\nless [`FlightSummary::launch_height_m`], as OpenRocket's altitude counts. `None` for a\nflight started in the air ([`Simulation::run_free`]).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "height_above_ground_m": {
+          "description": "The center of mass's ellipsoidal height above the launch site, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_s",
+        "height_above_ground_m",
+        "gain_m"
+      ],
+      "type": "object"
+    },
+    "BodyPeak": {
+      "description": "A peak over one separated body's own flight, with where and when it came.",
+      "properties": {
+        "body": {
+          "description": "Which body, numbered as [`crate::BodyFlight::body`] is: 0 keeps the nose.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "height_above_ground_m": {
+          "description": "That body's height above the launch site then, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "time_s": {
+          "description": "When it came, s after launch.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "The peak value, in the quantity's own unit.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "body",
+        "value",
+        "time_s",
+        "height_above_ground_m"
+      ],
+      "type": "object"
+    },
+    "FlightSummary": {
+      "description": "The metrics of one flight. Every field that may not have happened is an `Option`.",
+      "properties": {
+        "apogee": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Apogee"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The apogee of the center of mass. A stack that comes apart at a separation before its\napogee ([`Termination::Separated`]) has the apogee of the part that keeps the nose, body 0,\nwhen that part reaches it whole. There is none when an ejection ([`crate::Ejection`]) parts\nthe stack before its apogee, or parts body 0 after the split and before body 0's apogee:\nfrom the charge on, body 0 is only what the charge leaves at the nose (the piece ahead of\nthe parted joint, often the nose cone alone, or the airframe without a payload it let out),\nand its apogee is not the rocket's. An ejection at an apogee or after it keeps that apogee."
+        },
+        "body_landings": {
+          "description": "Where each separated body landed, in body order; a body that didn't land is left out.",
+          "items": {
+            "$ref": "#/$defs/Landing"
+          },
+          "type": "array"
+        },
+        "body_max_descent_acceleration_m_s2": {
+          "default": [],
+          "description": "Each separated body's own opening shock, m/s², in body order: the largest specific force\nunder that body's own devices over its whole flight as a point mass. That is the drag of\nits open devices over its mass, `½ ρ v² (C_D S) / m` (`ρ` the air's density, `v` the\nbody's airspeed, `C_D S` its open devices' drag area, `m` its mass;\n[`BodyStep::specific_force_enu_m_s2`]), found inside its steps as the flight's is.\n\nThe mass is the body's at that instant. A body that lets a piece go at an ejection keeps\nits number ([`crate::BodyFlight::body`]), so its figure is the largest from before the\npiece left or after, each over the mass it then had. Body 0's can therefore be larger\nthan the flight's ([`Self::max_descent_acceleration_m_s2`]), which stops counting body 0\nat such an ejection.\n\nA tumble ([`crate::DeviceDrag::tumbling_stages`]) is a device like any other. A part that\ntumbles from a fast split has the tumble's drag there, which can be above its canopy's\nopening later; that drag is far outside the tumble's fit, so it is no bound either way.\nA canopy that opens after such a tumble likely reads low: the tumble slows the part more\nthan a real booster slows (`docs/physics/recovery.md`).\n\nA body that never had a device of its own open has no entry, and what a body's devices\ndid while it was still part of the stack is the flight's, not here. Empty when nothing\ncame apart, and in a summary written before this field was.",
+          "items": {
+            "$ref": "#/$defs/BodyPeak"
+          },
+          "type": "array"
+        },
+        "landing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Landing"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Where the flight itself landed: the stack, or after a powered separation the sustainer."
+        },
+        "late_ignitions": {
+          "default": [],
+          "description": "The motors lit after the flight's apogee, in the order they lit\n([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)). Empty when none\ndid, and in a summary written before this field was.",
+          "items": {
+            "$ref": "#/$defs/LateIgnition"
+          },
+          "type": "array"
+        },
+        "launch_height_m": {
+          "description": "The center of mass's height above the launch site as the rocket stood at launch, m. `None`\nfor a flight started in the air ([`Simulation::run_free`]).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_acceleration_m_s2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest acceleration of the nose tip (the body origin) relative to the launch frame\nfrom liftoff until a recovery device opens, m/s²: the boost and the coast, from the\nequations of motion."
+        },
+        "max_angle_of_attack_off_rail_rad": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The largest angle of attack from the rail exit to [`HIGH_ANGLE_GRACE_S`] after it, before\napogee, rad: the window [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind\nturns a rocket just off the rail\n([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant\ncounts, whatever the normal force. Taken at each step's start, middle and end, not searched\nbetween. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never\nleft a rail (one begun in the air), and in a summary written before this field was."
+        },
+        "max_angle_of_attack_rad": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The largest angle of attack more than [`HIGH_ANGLE_GRACE_S`] after the rail exit (or the\nstart of a flight begun in the air), until apogee or the first deployment, rad. Only\ninstants where a 15° angle would give a normal force of at least\n[`HIGH_ANGLE_MIN_FORCE_SHARE`](envelope::HIGH_ANGLE_MIN_FORCE_SHARE) of the rocket's weight count: as the path turns over near\napogee the angle swings past 15° on an ordinary flight, with too little air to move it ([the envelope flags' decision\nrecord][adr-179]). Taken at each step's start, middle and end, not searched between.\n`None` when no instant counted, and in a summary written before this field was.\n\n[adr-179]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0179-the-envelope-flags.md"
+        },
+        "max_deployment_airspeed_m_s": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest airspeed at which a recovery device opened, m/s, with when and where: the\nspeed the opening load follows, as `q = ½ρv²`. When the stack comes apart with nothing\nleft to burn, the devices the part that keeps the nose opens in its own flight count too.\nOver the ground the speed can be more or less by the wind's."
+        },
+        "max_descent_acceleration_m_s2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest specific force under the recovery devices, m/s²: the opening shock, the\nopening load over the mass, `(drag + thrust)/m` ([`Sample::specific_force_enu_m_s2`]),\nwhich follows the inflation model, kept apart from the boost's. Gravity is not in it: with\nno motor burning, the mass times this is the opening force. Once a canopy reaches its\nsteady fall it reads about 1 g, so it is at least that unless the flight reaches the\nground first or comes apart at an ejection ([`crate::Ejection`]). When the stack comes\napart at a separation with nothing left to burn ([`Termination::Separated`]), the part\nthat keeps the nose, body 0, flies on as a point mass, and the drag of its own devices\nover its mass counts too ([`BodyStep::specific_force_enu_m_s2`]), whether they open\nbefore the split or after, until an ejection parts it. No other body's load counts:\nnever the part dropped aft at a separation, and no piece from an ejection of the stack\nor of body 0 on, where body 0 is the ejection's lead piece (a nose cone pushed off is\nthe nose cone alone). Each of those has its own in\n[`Self::body_max_descent_acceleration_m_s2`]."
+        },
+        "max_dynamic_pressure_pa": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest dynamic pressure after liftoff (\"max q\"), Pa."
+        },
+        "max_height_after_late_ignition_m": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The highest the center of mass reached from the first motor lit after the apogee to the\nflight's end, m, found inside steps as a peak is\n([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)). The apogee stays\nthe first peak, where recovery set for apogee fires; a second climb above it shows here.\nA NaN height is kept, and then nothing replaces it. `None` when no motor lit after the\napogee, and in a summary written before this field was."
+        },
+        "max_mach": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest Mach number after liftoff."
+        },
+        "max_powered_moment_slope_per_rad": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The largest static pitch-moment slope `C_mα` per radian\n([`Margin::pitch_moment_slope_per_rad`], `C_mα = −(Σ C_Nα,i x_i − C_Nα x_cg) / d`) over the\nsame span while a motor burns, taken only at instants where the static margin is\nundefined: above zero, the air turns the rocket away from its path, so it is unstable under\npower although HPR Sim can give no margin ([`EnvelopeFlag::UnstableWithoutMargin`]). The\nmargin is undefined where the net normal-force slope is not positive, or is too small\nagainst `Σ |C_Nα,i|` for the quotient to mean anything ([`MARGIN_CONDITION_LIMIT`]); the\nmoment slope stays finite there and still says which way the air turns the rocket.\nTaken at the start, middle and end of each step where a motor burns, counted as for\n[`min_powered_static_margin_cal`](Self::min_powered_static_margin_cal), not searched\nbetween. A NaN slope is kept, and then nothing replaces it. `None` when the margin is\ndefined at every such instant, no motor burns in the span, and in a summary written\nbefore this field was."
+        },
+        "max_speed_m_s": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The largest speed of the center of mass relative to the ground after liftoff, m/s."
+        },
+        "max_sustainer_moment_slope_per_rad": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The largest static pitch-moment slope `C_mα` per radian over the same span, taken only at\ninstants where the sustainer's static margin is undefined, as\n[`Self::max_powered_moment_slope_per_rad`] is under power: above zero, the air turns the\nsustainer away from its path although HPR Sim can give no margin\n([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). A NaN slope is\nkept, and then nothing replaces it. `None` when the margin is defined at every such\ninstant, no sustainer flies, and in a summary written before this field was."
+        },
+        "min_flight_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The smallest flight margin over the same span, calibers, found the same way. RocketPy's\n`min_stability_margin` takes its least over the whole flight, so it can differ."
+        },
+        "min_powered_static_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The smallest static margin over the same span while a motor burns, calibers, found the\nsame way: below zero, the rocket is unstable under power\n([`EnvelopeFlag::UnstableUnderPower`]; [#335][i335]). A step counts when the thrust at its\nmiddle is positive. Every ignition, thrust-curve knot and burnout ends a step, so a motor's\nthrust then holds through the step, and a step that ends at a burnout counts up to that\ninstant. A NaN margin at a step's start, middle or end while a motor burns is kept, and\nthen nothing replaces it, so it can't hide the flag; a NaN thrust counts as burning. `None`\nwhen no motor burns in the span, the margin is nowhere defined while one does, and in a\nsummary written before this field was.\n\n[i335]: https://github.com/nrdptel/fusionspace-eridanus/issues/335"
+        },
+        "min_static_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The smallest static margin from the rail exit to apogee or the first deployment,\ncalibers, where it is defined, found inside steps as a peak is. After a powered separation\nthe sustainer's margins count its own diameter."
+        },
+        "min_sustainer_static_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The least static margin from the first separation to apogee or the first deployment,\ncalibers: the sustainer's, on its own diameter, found inside steps as\n[`Self::min_static_margin_cal`] is. Below zero, the sustainer is unstable after the split\n([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` when no\npowered separation left a sustainer flying before apogee, the margin is nowhere defined\nthen, and in a summary written before this field was. A NaN among a step's start, middle\nand end is kept, and then nothing replaces it."
+        },
+        "pad_stability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The stability on the pad, at the flight's first instant, with every motor loaded and none\nyet burned: the margin a rule for the pad asks for. As the motors burn, the center of\nmass moves forward on most rockets, so this margin is below the rail exit's\n([#1249](https://github.com/nrdptel/fusionspace-eridanus/issues/1249)). `None` for a\nflight begun in the air ([`Simulation::run_free`]), and in a summary written before\nthis field was."
+        },
+        "rail_exit_speed_m_s": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The speed as the last rail guide left the rail, m/s, with its time and height."
+        },
+        "rail_exit_stability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The stability as the last rail guide left the rail."
+        },
+        "termination": {
+          "$ref": "#/$defs/Termination",
+          "description": "Why the flight ended."
+        },
+        "tip_off_speed_m_s": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The speed as the guide next ahead of the last one left the rail, m/s, with its time and\nheight: where the last guide holds the rocket alone and it is first free to turn\n([`crate::Guides::tip_off_travel_m`]). While the rocket still speeds up along the rail,\nthis is below [`Self::rail_exit_speed_m_s`], and two competitions' minimums count it: IREC's\n\"effective\" rail length ends at \"the instant when only one rail button is connected to the\nrail\" (Design, Test, & Evaluation Guide 2026 v1.1, §5.3.2, p. 12), and EuRoC's departure is\ngenerally as the last guide ahead of the center of gravity separates (System Requirements\nDocument v1.1, EuRoC-LV-RQT-1100, p. 62), the same instant with two guides. With three, two of them behind the center\nof gravity, EuRoC's comes earlier, as the first leaves, and this speed reads high for it.\n\nWhere that guide starts above a short rail's top, it is liftoff's, a few millimeters a\nsecond: the center of mass slides forward in the rocket as propellant burns. It is `None`\nwith fewer than two guides at different stations, with tip-off turned off\n([`Simulation::without_tip_off`]), for a rocket that never reached that point, and in a\nsummary written before this field was."
+        }
+      },
+      "required": [
+        "termination",
+        "launch_height_m",
+        "rail_exit_speed_m_s",
+        "tip_off_speed_m_s",
+        "apogee",
+        "max_speed_m_s",
+        "max_mach",
+        "max_dynamic_pressure_pa",
+        "max_acceleration_m_s2",
+        "max_descent_acceleration_m_s2",
+        "body_max_descent_acceleration_m_s2",
+        "max_deployment_airspeed_m_s",
+        "min_static_margin_cal",
+        "min_flight_margin_cal",
+        "min_powered_static_margin_cal",
+        "max_powered_moment_slope_per_rad",
+        "pad_stability",
+        "rail_exit_stability",
+        "max_angle_of_attack_rad",
+        "max_angle_of_attack_off_rail_rad",
+        "min_sustainer_static_margin_cal",
+        "max_sustainer_moment_slope_per_rad",
+        "late_ignitions",
+        "max_height_after_late_ignition_m",
+        "landing",
+        "body_landings"
+      ],
+      "type": "object"
+    },
+    "Landing": {
+      "description": "Where something landed: the center of mass as it reached the launch site's ellipsoidal\nheight.",
+      "properties": {
+        "body": {
+          "description": "Which separated body ([`crate::BodyFlight::body`]), or `None` for the flight itself: the\nstack, or after a powered separation the sustainer.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "descent_rate_m_s": {
+          "description": "Its downward speed then, m/s.",
+          "format": "double",
+          "type": "number"
+        },
+        "distance_m": {
+          "description": "The horizontal distance from the launch site, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "east_m": {
+          "description": "East of the launch site in its local frame, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "ground_hit_speed_m_s": {
+          "description": "The speed of the center of mass at the ground hit, relative to the ground, m/s.",
+          "format": "double",
+          "type": "number"
+        },
+        "latitude_deg": {
+          "description": "Geodetic latitude, degrees north (WGS 84).",
+          "format": "double",
+          "type": "number"
+        },
+        "longitude_deg": {
+          "description": "Longitude, degrees east (WGS 84).",
+          "format": "double",
+          "type": "number"
+        },
+        "north_m": {
+          "description": "North of the launch site, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "body",
+        "time_s",
+        "latitude_deg",
+        "longitude_deg",
+        "east_m",
+        "north_m",
+        "distance_m",
+        "ground_hit_speed_m_s",
+        "descent_rate_m_s"
+      ],
+      "type": "object"
+    },
+    "LateIgnition": {
+      "description": "A motor lit after the flight's apogee\n([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)): by a sustainer's delay\nthat runs past it, an ignition time set after it, or a stage set to light late.",
+      "properties": {
+        "after_apogee_s": {
+          "description": "How long after the apogee it lit, s.",
+          "format": "double",
+          "type": "number"
+        },
+        "motor": {
+          "description": "Which motor, numbered as [`EventKind::Ignition`] numbers it.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "time_s": {
+          "description": "When it lit, s after launch.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "motor",
+        "time_s",
+        "after_apogee_s"
+      ],
+      "type": "object"
+    },
+    "Margin": {
+      "description": "The stability margin of one flow.",
+      "properties": {
+        "angle_of_attack_rad": {
+          "description": "The total angle of attack, rad.",
+          "format": "double",
+          "type": "number"
+        },
+        "cp_station_m": {
+          "description": "The center of pressure, m aft of the nose tip; `None` when the margin is.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mach": {
+          "description": "The Mach number.",
+          "format": "double",
+          "type": "number"
+        },
+        "margin_cal": {
+          "description": "The margin `(x_cp − x_cg) / d`, calibers: positive with the center of pressure aft of the\ncenter of mass. `None` when the net slope is not positive or is below\n`Σ |C_Nα,i| / MARGIN_CONDITION_LIMIT`, where the quotient would be noise.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "normal_force_slope_per_rad": {
+          "description": "The rocket's normal-force slope `C_Nα` on the reference area, per radian (at an angle of\nattack, the secant `C_N/α`, [`hpr_aero::NormalForce::slope_per_rad`]).",
+          "format": "double",
+          "type": "number"
+        },
+        "pitch_moment_slope_per_rad": {
+          "description": "The pitch-moment slope about the center of mass on the reference area and diameter, per\nradian: `C_mα = −(Σ C_Nα,i x_i − C_Nα x_cg) / d`, stations `x` aft of the nose tip, from\n[`hpr_aero::NormalForce::moment_slope_m`]. Negative restores. It is finite when the margin\nis not, and with a margin it is `−C_Nα · margin`.",
+          "format": "double",
+          "type": "number"
+        },
+        "roll_rad": {
+          "default": 0.0,
+          "description": "The direction the air crosses the rocket, rad from `x_B` toward `y_B`\n([`hpr_aero::Flow::roll_rad`]): for [`weakest_margin`], its weakest plane's.",
+          "format": "double",
+          "type": "number"
+        },
+        "slope_magnitude_sum_per_rad": {
+          "description": "`Σ |C_Nα,i|` over the components, per radian: the scale against which the net slope is\njudged ([`MARGIN_CONDITION_LIMIT`]). With a normal-force table it is the table's own slope's\nmagnitude.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mach",
+        "angle_of_attack_rad",
+        "roll_rad",
+        "normal_force_slope_per_rad",
+        "slope_magnitude_sum_per_rad",
+        "pitch_moment_slope_per_rad",
+        "cp_station_m",
+        "margin_cal"
+      ],
+      "type": "object"
+    },
+    "Peak": {
+      "description": "A peak over the flight, with where and when it came.",
+      "properties": {
+        "height_above_ground_m": {
+          "description": "The center of mass's height above the launch site then, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "time_s": {
+          "description": "When it came, s after launch.",
+          "format": "double",
+          "type": "number"
+        },
+        "value": {
+          "description": "The peak value, in the quantity's own unit.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "time_s",
+        "height_above_ground_m"
+      ],
+      "type": "object"
+    },
+    "ReportEvent": {
+      "description": "One event of a flight.",
+      "properties": {
+        "cg_enu_m": {
+          "description": "The center of gravity's position east, north and up of the site, m.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "cg_velocity_enu_m_s": {
+          "description": "The center of gravity's velocity east, north and up, m/s.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "height_above_ground_m": {
+          "description": "The center of gravity's height above the launch site, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "index": {
+          "description": "The parachute it is about, by its place in the list, from 0, or the motor. Motors are\ncounted as they fly, each tube of a cluster one, as `summary.late_ignitions` counts them.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What happened: `liftoff`, `rail_exit`, `burnout`, `apogee`, `trigger`, `deployment`,\n`release`, `ignition`, `ground_hit` and others.",
+          "type": "string"
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "index",
+        "time_s",
+        "height_above_ground_m",
+        "cg_enu_m",
+        "cg_velocity_enu_m_s"
+      ],
+      "type": "object"
+    },
+    "ReportWarning": {
+      "description": "One reason a flight's figures deserve less trust.",
+      "properties": {
+        "issue": {
+          "description": "The number of the known issue on GitHub, for an `issue`.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/WarningKind",
+          "description": "Where it comes from."
+        },
+        "message": {
+          "description": "What it says, a sentence or more.",
+          "type": "string"
+        },
+        "parts": {
+          "description": "The ids of the design's parts it is about, where it is about some.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "message"
+      ],
+      "type": "object"
+    },
+    "Stability": {
+      "description": "The rocket's stability at one instant.",
+      "properties": {
+        "cg_station_m": {
+          "description": "The center of mass, m aft of the nose tip.",
+          "format": "double",
+          "type": "number"
+        },
+        "dynamic_pressure_pa": {
+          "description": "The dynamic pressure then, Pa: how hard the air presses on the margin's moment.",
+          "format": "double",
+          "type": "number"
+        },
+        "flight_margin": {
+          "$ref": "#/$defs/Margin",
+          "description": "The flight margin: the air along the axis at the flight's Mach number, with the center of\nmass of this instant (RocketPy's `stability_margin`), in the rocket's weakest plane\n([`weakest_margin`]). The angle of attack is left out: near\napogee it swings toward 90° as the rocket slows and tips over, and a least margin that\nfollowed it would land wherever large angles stopped being counted."
+        },
+        "height_above_ground_m": {
+          "description": "The center of mass's height above the launch site then, m.",
+          "format": "double",
+          "type": "number"
+        },
+        "reference_diameter_m": {
+          "description": "The reference diameter `d` the margins are counted in, m (the sustainer's after a powered\nseparation).",
+          "format": "double",
+          "type": "number"
+        },
+        "static_margin": {
+          "$ref": "#/$defs/Margin",
+          "description": "The static margin: the air along the axis at [`STATIC_MARGIN_MACH`], with the center of\nmass of this instant (RocketPy's `static_margin`), in the rocket's weakest plane\n([`weakest_margin`])."
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_s",
+        "height_above_ground_m",
+        "dynamic_pressure_pa",
+        "cg_station_m",
+        "reference_diameter_m",
+        "static_margin",
+        "flight_margin"
+      ],
+      "type": "object"
+    },
+    "Termination": {
+      "description": "Why a flight ended ([Loft lesson L25][l25]: every way of stopping is named).\n\n[l25]: https://hpr.fusionspace.co/decisions-and-roadmap.html#l25",
+      "oneOf": [
+        {
+          "const": "ground_hit",
+          "description": "The center of mass reached the ground.",
+          "type": "string"
+        },
+        {
+          "const": "no_liftoff",
+          "description": "Every motor burned out before the rocket lifted off.",
+          "type": "string"
+        },
+        {
+          "const": "stalled_on_rail",
+          "description": "The rocket lifted off but stopped on the rail and every motor has burned out.",
+          "type": "string"
+        },
+        {
+          "const": "time_cap",
+          "description": "The time cap was reached.",
+          "type": "string"
+        },
+        {
+          "const": "step_limit",
+          "description": "The integrator's step limit was reached.",
+          "type": "string"
+        },
+        {
+          "const": "separated",
+          "description": "The stack separated, and each body flew on as its own descent\n([`FlightResult::bodies`]).",
+          "type": "string"
+        }
+      ]
+    },
+    "WarningKind": {
+      "description": "Where a warning comes from.",
+      "oneOf": [
+        {
+          "const": "envelope",
+          "description": "The flight is unstable under power, or goes past what HPR Sim's numbers have been checked\nfor.",
+          "type": "string"
+        },
+        {
+          "const": "issue",
+          "description": "The flight meets a known issue in a model it flies.",
+          "type": "string"
+        },
+        {
+          "const": "design",
+          "description": "The design's own checks found something, or the design isn't flown as its file wrote it.",
+          "type": "string"
+        },
+        {
+          "const": "recovery",
+          "description": "A recovery device doesn't do what it was set to, or the rocket falls with none open.",
+          "type": "string"
+        },
+        {
+          "const": "launch",
+          "description": "What the launch as given leaves out moves a figure.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a flight did, and where its figures deserve less trust.\n\nHeights are the center of gravity's, above the launch site: the rocket stands on the rail at\nthe start, so the first height isn't zero. Speeds are relative to the ground.",
+  "properties": {
+    "configuration": {
+      "description": "The motor configuration flown, by its id.",
+      "type": "string"
+    },
+    "events": {
+      "description": "What happened, in order.",
+      "items": {
+        "$ref": "#/$defs/ReportEvent"
+      },
+      "type": "array"
+    },
+    "recording": {
+      "additionalProperties": {
+        "items": {
+          "format": "double",
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "description": "The recording, each column's values by its name, where the request asked for one and the\nreport is the whole answer. A flight kept in memory gives its columns itself instead.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "summary": {
+      "$ref": "#/$defs/FlightSummary",
+      "description": "Every metric of the flight."
+    },
+    "trust": {
+      "description": "How far to trust the figures, in words to show beside them.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of FusionSpace HPR that flew it.",
+      "type": "string"
+    },
+    "warnings": {
+      "description": "Where the figures deserve less trust, in words, one for each reason. Show them with the\nfigures.",
+      "items": {
+        "$ref": "#/$defs/ReportWarning"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "trust",
+    "version",
+    "configuration",
+    "warnings",
+    "summary",
+    "events"
+  ],
+  "title": "FlightReport",
+  "type": "object"
+}

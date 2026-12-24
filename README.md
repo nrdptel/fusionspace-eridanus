@@ -63,7 +63,8 @@ This is what `main` does, which holds release 0.2.2 and any work since, and
   liftoff, apogee, top speed and landing. Each one comes within a bound held on synthetic flights, or it's withheld
   with the reason.
 - It exports flights as `.csv`, `.json`, `.parquet`, `.geojson` or `.kml`, and there's a Python
-  package.
+  package. A C interface and a WebAssembly package, not published yet, fly a rocket from C or
+  JavaScript ([C and the browser](https://hpr.fusionspace.co/c-and-the-browser.html)).
 
 **How far to trust it:** every figure is an estimate from a model, not a measurement, and never a
 go/no-go verdict. Against 60 logged flights of fliers' own designs, the simulated apogee missed by
@@ -81,8 +82,7 @@ European Commission nor ECMWF is responsible for any use made of it.
 
 - Diagnosing what went wrong in a flight (`hpr diagnose`) refuses for now. Searching a design
   from the command line (`hpr optimize`) refuses too.
-- RockSim, RASAero and RocketPy files; C and WebAssembly interfaces; a desktop, web or mobile app
-  with 3D flight replay.
+- RockSim, RASAero and RocketPy files; a desktop, web or mobile app with 3D flight replay.
 - Motors other than commercial solid ones: no hybrids, liquids or research motors before
   release 1.0.
 - Effects a flight leaves out: gusts, a motor's thrust off its axis, and a parachute's opening

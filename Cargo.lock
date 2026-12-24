@@ -632,9 +632,12 @@ dependencies = [
  "fusionspace-hpr-motor",
  "fusionspace-hpr-net",
  "fusionspace-hpr-sim",
+ "jsonschema",
  "rayon",
+ "schemars",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "thiserror",
 ]
 
@@ -860,6 +863,7 @@ dependencies = [
  "parquet",
  "proptest",
  "roxmltree",
+ "schemars",
  "serde",
  "serde_json",
  "thiserror",
@@ -984,6 +988,7 @@ name = "hpr-ffi"
 version = "0.2.2"
 dependencies = [
  "fusionspace-hpr",
+ "serde_json",
 ]
 
 [[package]]
@@ -1023,6 +1028,8 @@ name = "hpr-wasm"
 version = "0.2.2"
 dependencies = [
  "fusionspace-hpr",
+ "js-sys",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -2830,6 +2837,7 @@ name = "xtask"
 version = "0.2.2"
 dependencies = [
  "base64 0.22.1",
+ "cc",
  "ciborium",
  "elasticlunr-rs",
  "flate2",
@@ -2856,6 +2864,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "syn 2.0.119",
  "tempfile",
  "toml",
  "tungstenite",

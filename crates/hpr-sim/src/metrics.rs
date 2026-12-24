@@ -61,7 +61,7 @@ pub const MARGIN_CONDITION_LIMIT: f64 = 3.162_277_660_168_379_5;
 pub const STATIC_MARGIN_MACH: f64 = 0.0;
 
 /// A peak over the flight, with where and when it came.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Peak {
     /// The peak value, in the quantity's own unit.
     pub value: f64,
@@ -74,7 +74,7 @@ pub struct Peak {
 /// A motor lit after the flight's apogee
 /// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)): by a sustainer's delay
 /// that runs past it, an ignition time set after it, or a stage set to light late.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct LateIgnition {
     /// Which motor, numbered as [`EventKind::Ignition`] numbers it.
     pub motor: usize,
@@ -85,7 +85,7 @@ pub struct LateIgnition {
 }
 
 /// A peak over one separated body's own flight, with where and when it came.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct BodyPeak {
     /// Which body, numbered as [`crate::BodyFlight::body`] is: 0 keeps the nose.
     pub body: usize,
@@ -98,7 +98,7 @@ pub struct BodyPeak {
 }
 
 /// The stability margin of one flow.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Margin {
     /// The Mach number.
     pub mach: f64,
@@ -129,7 +129,7 @@ pub struct Margin {
 }
 
 /// The rocket's stability at one instant.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Stability {
     /// When, s after launch.
     pub time_s: f64,
@@ -299,7 +299,7 @@ pub fn stability(
 }
 
 /// The apogee of the flight's center of mass.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Apogee {
     /// When, s after launch.
     pub time_s: f64,
@@ -313,7 +313,7 @@ pub struct Apogee {
 
 /// Where something landed: the center of mass as it reached the launch site's ellipsoidal
 /// height.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Landing {
     /// Which separated body ([`crate::BodyFlight::body`]), or `None` for the flight itself: the
     /// stack, or after a powered separation the sustainer.
@@ -367,7 +367,7 @@ impl Landing {
 }
 
 /// The metrics of one flight. Every field that may not have happened is an `Option`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct FlightSummary {
     /// Why the flight ended.
     pub termination: Termination,

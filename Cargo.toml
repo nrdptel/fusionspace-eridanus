@@ -42,6 +42,9 @@ anstyle = "1.0.14"
 assert_cmd = "2.2.2"
 # Tests only: the byte buffer Apache's Parquet reader (`parquet-reader`) reads a file from.
 bytes = "1.12.1"
+# xtask only: finds this system's C compiler for the C interface's example, Visual Studio's too. In
+# the tree already, through `ring`.
+cc = "1.4"
 # The `hpr` command line: parsing, help and usage errors, from derived argument types.
 clap = { version = "4.6.7", features = ["derive"] }
 # `hpr completions`: shell completion scripts generated from the same argument types.
@@ -70,6 +73,9 @@ flate2 = { version = "1.1.10", default-features = false, features = ["rust_backe
 # GRIB2 fields packed in JPEG 2000 (template 5.40). Pure Rust, no unsafe without `simd`; no
 # default features, so no image or colour-management crates and nothing that stops wasm32.
 hayro-jpeg2000 = { version = "0.4.0", default-features = false, features = ["std"] }
+# `hpr-wasm`: JavaScript's own types (`Float64Array`, `JSON`, `Error`) from Rust. In the tree
+# already, through `time` and `getrandom`.
+js-sys = "0.3.106"
 insta = { version = "1.48.0", default-features = false, features = ["json"] }
 # Tests only: checks exported GeoJSON against the published GeoJSON schema. No default features:
 # they fetch remote `$ref`s over HTTP and read files.
@@ -117,6 +123,9 @@ memchr = "2"
 # `float_roundtrip` parses every float back to the exact f64 it was written from.
 serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
 sha2 = "0.11.0"
+# xtask only: reads the C interface's Rust source to write its header (M4.4). In the tree already,
+# through every derive macro.
+syn = { version = "2.0.119", default-features = false, features = ["full", "parsing"] }
 tempfile = "3.27.0"
 # A user's GeoTIFF elevation file (M5.3c2): image-rs's TIFF decoder, pure Rust. Only the LZW and
 # Deflate codecs, the two a DEM is written with; the others pull in JPEG, fax and zstd (C) code.
@@ -130,6 +139,10 @@ tungstenite = { version = "0.30.0", default-features = false, features = ["hands
 # The `.hprz` container compares attachment names in canonical decomposition (NFD), as macOS
 # does, so two spellings of one accented letter are refused as one name. Pure Rust, no I/O.
 unicode-normalization = { version = "0.1.25", default-features = false }
+# `hpr-wasm`: the functions a web page calls. In the tree already, through `js-sys`. The
+# `wasm-bindgen` program that writes the package's JavaScript must be this exact version, which
+# `cargo xtask bindings --package` checks.
+wasm-bindgen = "0.2.129"
 # `hpr-net`'s HTTP transport, behind its `http` feature: blocking HTTP/1.1 over rustls with the
 # ring provider and Mozilla's roots (webpki-roots), so no OpenSSL or platform TLS library.
 ureq = { version = "3.4.2", default-features = false, features = ["rustls", "gzip"] }
