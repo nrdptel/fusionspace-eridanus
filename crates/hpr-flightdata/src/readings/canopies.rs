@@ -654,7 +654,6 @@ fn descent(
     // Each with what moves it, for the reason to name: a gap in the samples, or a sensor's stay. Either end
     // of the time the descent may have begun in is the end of one of the gaps beside the top; where it is
     // apogee itself, the longest is named.
-    let whole = |gap: Gap| Hidden { gap, stay: false };
     let longest = |a: &Hidden, b: &Hidden| a.gap.length_s().total_cmp(&b.gap.length_s());
     let ending = |at_s: f64, end: fn(&Gap) -> f64| {
         let ends = apex.beside.iter().filter(|hidden| end(&hidden.gap) == at_s);
@@ -662,18 +661,23 @@ fn descent(
             .or_else(|| apex.beside.iter().max_by(|a, b| longest(a, b)))
             .copied()
     };
+    // The opening's gap can be a span with samples in it: the longest gap in it is named, not the span.
+    let lost_in = |from: usize, to: usize| {
+        gaps.iter()
+            .filter(|gap| gap.before < to && from < gap.after)
+            .map(|gap| Hidden {
+                gap: *gap,
+                stay: false,
+            })
+            .max_by(longest)
+    };
     let others = [
-        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to).map(|rate| {
-            let within = gaps
-                .iter()
-                .filter(|gap| gap.before < leg.to && leg.from < gap.after)
-                .map(|gap| whole(*gap));
-            (-rate, within.max_by(longest))
-        }),
+        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to)
+            .map(|rate| (-rate, lost_in(leg.from, leg.to))),
         leg.opening_gap.and_then(|gap| {
             let margin_m = track.step_m + 2.0 * NOISE_M;
             gaps::let_down_through(time, filtered, &gap, (leg.from, leg.from_s), margin_m)
-                .map(|rate| (rate, Some(whole(gap))))
+                .map(|rate| (rate, lost_in(gap.before, gap.after)))
         }),
         from_apex.then(|| {
             let from_s = apex.within_s.0;
@@ -704,8 +708,8 @@ fn descent(
         let (what, so) = match cause {
             Some(Hidden { gap, stay: true }) => (
                 format!(
-                    "the track stays at about one height from {:.2} s to {:.2} s, as a sensor that \
-                     stops does",
+                    "the track stays at about one height for a time between {:.2} s and {:.2} s, \
+                     as a sensor that stops does",
                     gap.from_s, gap.to_s
                 ),
                 "When the descent began can't be told from it",
@@ -716,7 +720,7 @@ fn descent(
             ),
             None => (
                 "the track doesn't show all of this leg".to_owned(),
-                "The rest can't be told from it",
+                "So its rate can't be told",
             ),
         };
         return Reading::withheld(

@@ -2463,24 +2463,33 @@ fn a_gap_that_moves_a_rate_is_not_called_a_stay() {
     let every = |k: u32| f64::from(k) * 0.05;
     // Each flight, and the samples its log keeps.
     type Keep = fn(f64) -> bool;
-    let cases: [((f64, f64, f64), Keep); 4] = [
+    let cases: [((f64, f64, f64), Keep); 5] = [
         ((80.0, 0.8, 9.2), |t| !(18.23..18.83).contains(&t)),
         ((80.0, 0.875, 10.0), |t| !(16.3..17.05).contains(&t)),
         ((15.0, 2.0, 2.5), |t| !(18.06..19.06).contains(&t)),
+        ((30.0, 2.0, 5.0), |t| {
+            !(20.4..21.21).contains(&t) && !(22.68..23.56).contains(&t)
+        }),
         ((80.0, 2.0, 24.0), |t| {
             !(28.27..43.0).contains(&t) || (t - 28.3 + 0.01).rem_euclid(1.0) < 0.05
         }),
     ];
-    let mut withheld = 0;
     for (case, (shape, keep)) in cases.into_iter().enumerate() {
         let times = (0..5000).map(every).filter(|t| keep(*t));
         let read = readings::read(&log(times.map(|t| (t, flown(t, shape)))));
         let said = format!("{:?}", read.drogue_descent);
         println!("{case}: {said}");
         assert!(!said.contains("stays at"), "{case}: {said}");
-        withheld += usize::from(said.contains("holds no height"));
+        // The gap it names holds no sample.
+        let named = said.split_once("holds no height for ").unwrap().1;
+        let named = named.split_once(" s. ").unwrap().0;
+        let mut ends = named.split(" from ").nth(1).unwrap().split(" s to ");
+        let mut end = || ends.next().unwrap().parse::<f64>().unwrap();
+        let (from_s, to_s) = (end() + 0.01, end() - 0.01);
+        let inside = |t: &f64| keep(*t) && (from_s..to_s).contains(t);
+        let sample = (0..5000).map(every).find(inside);
+        assert_eq!(sample, None, "{case}: a sample in the gap, {said}");
     }
-    assert_eq!(withheld, 4, "each withholds the drogue's rate for its gap");
 }
 
 /// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the
