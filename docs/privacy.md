@@ -72,8 +72,8 @@ Each service keeps and uses what it receives under its own terms:
 
 HPR Sim saves each answer in a cache folder on your computer, with the address it came from. So
 the cache shows which sites, times and motors you looked up to anyone who can read your files.
-The commands and libraries keep no other data: no settings, history or logs. It writes other files only
-where you tell it to, such as a recording or an export.
+The commands and libraries keep no other data: no settings, history or logs. They write other files
+only where you tell them to, such as a recording or an export.
 
 [The app](app.md) keeps one small settings file: your units, your theme and where the last eight
 files you opened are. It sends nothing. The file is `settings.json`, in the folder
@@ -106,8 +106,10 @@ motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stal
 Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
 until you delete it.
 
-To delete what the commands and the installed app keep, delete the cache folder. If you use the app, delete its folders above
-too. HPR Sim fills the cache again the next time it fetches.
+To delete what the commands and the libraries keep, delete the simulator's cache folder. HPR Sim
+fills it again the next time it fetches. If you use the app, also delete the folders listed for it
+above: the one that holds `settings.json` and the web view's. If you ran the app in a browser, clear
+that site's data there.
 
 ## This website
 
@@ -136,7 +138,7 @@ policy. They tell FusionSpace how many times a release was downloaded, never who
 A release that changes what HPR Sim sends or keeps changes this page in the same release. The
 page's history is its
 [source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
-It last changed on December 22, 2026.
+It last changed on December 24, 2026.
 
 Questions about privacy go in an
 [issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).

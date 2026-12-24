@@ -268,39 +268,47 @@ fn each_part_of_a_files_own_launch_is_the_one_hpr_sim_names() -> Result<(), Fail
     Ok(())
 }
 
+/// Every configuration that flies in one of the public designs, not only a file's first: the ranges
+/// and what goes with them, or no ranges in either.
 #[test]
 fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Failure> {
-    let file = root().join("validation/fixtures/ork/guides/level-1.ork");
-    let design = Design::open("level-1.ork", &std::fs::read(&file)?)?;
-    let first = design.opened().first.clone().ok_or("no configuration")?;
-    let flown = flown(&design, &first)?;
-    assert_eq!(flown.no_ranges, None);
-    assert!(flown.predicts);
-
-    let run = design.range_run(&first, Launch::default())?;
-    // Backwards, as a pool of threads might: the order must not matter.
-    let mut apogees: Vec<Option<f64>> = (0..RangeRun::FLIGHTS)
-        .rev()
-        .map(|i| run.apogee_m(i))
-        .collect();
-    apogees.reverse();
-    let app = RangeRun::ranges(&apogees);
-    assert_eq!(app.ranges.len(), 2);
-
-    let sim = command_line(&file, &first, true)?;
     let mut wrong = Vec::new();
-    let spread = sim.get("apogee_spread").ok_or("no spread")?;
-    let app = serde_json::to_value(&app)?;
-    for key in ["runs", "without_apogee", "median_m", "ranges", "issues"] {
-        let app = app.get(key).ok_or(key)?;
-        same(
-            key,
-            app,
-            spread.get(key).unwrap_or(&Value::Null),
-            &mut wrong,
-        );
+    let mut compared = 0;
+    for file in public_designs()? {
+        let design = Design::open("design.ork", &std::fs::read(&file)?)?;
+        for choice in &design.opened().choices {
+            let Ok(flown) = flown(&design, &choice.id) else {
+                continue;
+            };
+            let name = format!("{} {}", file.display(), choice.id);
+            let sim = command_line(&file, &choice.id, true)?;
+            let spread = sim.get("apogee_spread").unwrap_or(&Value::Null);
+            if flown.no_ranges.is_some() {
+                let ranges = spread.get("ranges").and_then(Value::as_array);
+                assert!(ranges.is_none_or(Vec::is_empty), "{name}: {spread}");
+                continue;
+            }
+            let run = design.range_run(&choice.id, Launch::default())?;
+            // Backwards, as a pool of threads might: the order must not matter.
+            let mut apogees: Vec<Option<f64>> = (0..RangeRun::FLIGHTS)
+                .rev()
+                .map(|i| run.apogee_m(i))
+                .collect();
+            apogees.reverse();
+            let app = serde_json::to_value(RangeRun::ranges(&apogees))?;
+            for key in ["runs", "without_apogee", "median_m", "ranges", "issues"] {
+                same(
+                    &format!("{name}: {key}"),
+                    app.get(key).ok_or(key)?,
+                    spread.get(key).unwrap_or(&Value::Null),
+                    &mut wrong,
+                );
+            }
+            compared += 1;
+        }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert_eq!(compared, FLOWN_AND_REFUSED.0);
     Ok(())
 }
 

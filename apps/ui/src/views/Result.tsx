@@ -135,10 +135,12 @@ function Apogee({ flown, ranges, units }: { flown: Flown; ranges: Ranges; units:
         <h3>Apogee</h3>
         <p className="refused">None</p>
         <p>{NO_APOGEE[flown.report.summary.termination]}</p>
-        <p>
-          Check the masses and sizes in the file: one that is far from the real rocket’s does this.
-          Another motor may fly it.
-        </p>
+        {['no_liftoff', 'stalled_on_rail'].includes(flown.report.summary.termination) && (
+          <p>
+            Check the masses and sizes in the file: one that is far from the real rocket’s does this.
+            Another motor may fly it.
+          </p>
+        )}
       </section>
     );
   }
