@@ -35,6 +35,13 @@ jobs:
           system_profiler SPDisplaysDataType | grep -i resolution || true
           p=target/release/fusionspace-hpr
           t() { echo "== $1"; node ui/scripts/self-test.mjs $p 2>&1 | grep -E 'launch|  began' || true; }
-          t back-to-back; t again
-          sed -i '' "s|  const started = Date.now();|  spawnSync('sleep', ['4']); const started = Date.now();|" ui/scripts/self-test.mjs
-          t four-seconds-between; t four-seconds-again
+          t warm-up
+          for n in 1 2; do
+            echo "== sampled launch $n"
+            sudo sample fusionspace-hpr 3 5 -wait -mayDie -file /tmp/s$n.txt > /dev/null 2>&1 &
+            t sampled
+            wait || true
+            sed -n '/Call graph/,/Total number/p' /tmp/s$n.txt | cut -c1-170 | head -260
+          done
+          echo "== system log of the last launch"
+          log show --last 1m --info --debug --style compact --predicate 'process == "fusionspace-hpr" OR process BEGINSWITH "com.apple.WebKit" OR (process == "runningboardd" AND eventMessage CONTAINS "WebKit")' 2>/dev/null | cut -c1-230 | tail -900 | head -700
