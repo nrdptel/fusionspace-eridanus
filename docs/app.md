@@ -27,7 +27,8 @@ simulator inside it stays under MIT or Apache-2.0.
 You need macOS 14 or later, Windows or Linux. You also need the Rust toolchain
 ([what you need](getting-started.md#what-you-need)) and [Node.js](https://nodejs.org/) 24 or later.
 Linux needs the system's web view too: `libwebkit2gtk-4.1-dev` and `librsvg2-dev` on Debian and
-Ubuntu.
+Ubuntu. On Windows, run the commands below in Git Bash, which comes with
+[Git for Windows](https://gitforwindows.org/): one of them is a shell script.
 
 Get the repository ([getting started](getting-started.md)). The app's screen is a web page inside
 the program. From the repository's root, install that page's packages, then build it:
@@ -106,8 +107,14 @@ part is missing.
   line they can ([the command line](cli.md)).
 - Editing and saving, plots, a landing spread, motor and part pickers, and flight logs aren't here.
   They come in [M9.1's next increments](decisions-and-roadmap.md#m9-1).
+- A motor outside the app's built-in catalog isn't flown, even one `hpr sim` has fetched
+  ([how `hpr sim` gets one](fly-your-ork.md#fetch-a-motor-the-simulator-doesnt-have)). The design is
+  still drawn.
 - Rockets that come apart in flight, such as two-stage ones, are drawn and not flown, and the app
   says so. `hpr sim` flies them.
 - There is no installer. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
+- It can be slow to open on a Windows computer whose web view has never run. On eight new machines
+  the first launch took 7 to 10 seconds to show a result, and the second up to 4.6. Most of the
+  later ones took under 2.
 - No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open,
-  fly and draw one rocket. On Linux the 3D view has been tried only on a software renderer.
+  fly and draw two rockets, and refuse a damaged file. On Linux the 3D view has been tried only on a software renderer.

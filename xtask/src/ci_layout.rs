@@ -126,7 +126,15 @@ fn app(ci: &str) {
     assert!(window.contains(&format!(
         "      RUN: >-\n        ${{{{ {run}\n        && {when} }}}}\n"
     )));
-    assert!(window.contains("          run=(node ui/scripts/self-test.mjs "));
+    for line in [
+        "          test ${#downloads[@]} -gt 0\n",
+        "          run=(node ui/scripts/self-test.mjs target/release/fusionspace-hpr \
+         \"${downloads[@]}\")\n",
+        "            dbus-run-session -- xvfb-run --auto-servernum \"${run[@]}\"\n          else\n            \
+         \"${run[@]}\"\n",
+    ] {
+        assert!(window.contains(line), "{line}");
+    }
     let page = workflow_job(ci, "app-page");
     assert!(page.contains(&format!("    if: {run}\n    runs-on: ubuntu-latest\n")));
     for step in [
@@ -134,6 +142,15 @@ fn app(ci: &str) {
         "cargo test --locked --workspace",
     ] {
         assert!(page.contains(&format!("      - run: {step}\n")), "{step}");
+    }
+    for step in [
+        "npm ci --ignore-scripts && npm run licenses",
+        "npm run engine && npm run build && npm test",
+        "npm run types -- \"$RUNNER_TEMP/schema.json\" --check",
+        "npx playwright install --with-deps chromium-headless-shell webkit && npm run ui",
+    ] {
+        let step = format!("      - run: {step}\n        working-directory: apps/ui\n");
+        assert!(page.contains(&step), "{step}");
     }
 }
 

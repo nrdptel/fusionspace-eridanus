@@ -15,14 +15,25 @@ export async function selfTest(engine: Engine) {
     apogeeM: null as number | null,
     apogeeShown: '',
     apogeeAtMs: 0,
+    steps: [
+      ['page', performance.timeOrigin],
+      ...performance
+        .getEntriesByType('mark')
+        .map(({ name, startTime }) => [name, performance.timeOrigin + startTime]),
+    ] as [string, number][],
     rangeShown: '',
     sideViewPx: [0, 0] as [number, number],
     solidShare: null as number | null,
+    dropped: [] as Dropped[],
     graphics: '',
     webView: navigator.userAgent,
   };
   try {
-    press('Open the example rocket');
+    // The page may not have drawn its first screen yet.
+    (await until('the example’s button', () => button('Open the example rocket'))).click();
+    seen.steps.push(['pressed', Date.now()]);
+    await until('the drawing', () => document.querySelector('[data-side-view]'));
+    seen.steps.push(['drawn', Date.now()]);
     const apogee = await until('the apogee', () =>
       document.querySelector<HTMLElement>('.readout[data-large] .number'),
     );
@@ -37,7 +48,7 @@ export async function selfTest(engine: Engine) {
     );
     seen.rangeShown = range.innerText;
 
-    press('3D');
+    (await until('the 3D button', () => button('3D'))).click();
     const { solid } = await until('the 3D view', () => (onScreen.solid ? onScreen : null));
     if (solid) {
       seen.graphics = solid.graphics;
@@ -60,16 +71,39 @@ export async function selfTest(engine: Engine) {
         failures.push(`the window shows ${seen.apogeeShown} for ${seen.apogeeM} m`);
       }
     }
+
+    // The files named on its command line, dropped one by one on the window as a user's would be.
+    while (await invoke<boolean>('self_test_drop')) seen.dropped.push(await answered());
   } catch (thrown) {
     failures.push(thrown instanceof Error ? thrown.message : JSON.stringify(thrown));
   }
   await invoke('self_test_done', { seen });
 }
 
-function press(name: string) {
-  const button = [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === name);
-  if (!button) throw new Error(`no button says ${name}`);
-  button.click();
+interface Dropped {
+  design: string;
+  apogeeShown: string;
+  refused: string;
+}
+
+/** What the window shows once it has answered a dropped file: another design flown, or a refusal. */
+async function answered(): Promise<Dropped> {
+  const text = (selector: string) => document.querySelector<HTMLElement>(selector)?.innerText ?? '';
+  const now = () => ({
+    design: text('h1'),
+    apogeeShown: text('.readout[data-large] .number'),
+    refused: text('[role=alert]'),
+  });
+  const before = now();
+  return until('an answer to the dropped file', () => {
+    const { design, apogeeShown, refused } = now();
+    const flown = design !== before.design && apogeeShown !== '';
+    return refused !== '' || flown ? { design, apogeeShown, refused } : null;
+  });
+}
+
+function button(name: string) {
+  return [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === name) ?? null;
 }
 
 async function until<T>(what: string, look: () => T | null): Promise<T> {

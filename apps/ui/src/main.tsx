@@ -7,6 +7,8 @@ import './tokens.css';
 import './fonts.css';
 import './app.css';
 
+// For the self-test's account of where a launch's time goes.
+performance.mark('script');
 const root = createRoot(document.getElementById('app')!);
 
 /** The native engine in the app's window, the web one in a browser. */
@@ -18,6 +20,7 @@ async function chosen(): Promise<Engine> {
 try {
   const engine = await chosen();
   const started = await engine.start();
+  performance.mark('answered');
   if (started.preferences.theme !== 'system') {
     document.documentElement.dataset.theme = started.preferences.theme;
   }

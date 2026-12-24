@@ -1145,7 +1145,7 @@ jobs:
         with:
           node-version: "24"
       - if: env.RUN == 'true' && runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev xvfb
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev xvfb dbus-daemon
       - if: env.RUN == 'true'
         run: npm ci --ignore-scripts && npm run engine && npm run build
         working-directory: apps/ui
@@ -1157,11 +1157,17 @@ jobs:
           # Their names hold a space, and macOS's bash has no mapfile.
           downloads=()
           while IFS= read -r file; do downloads+=("$file"); done < <(
-            find target/release/bundle -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.AppImage' \)
+            find target/release/bundle -mindepth 2 -maxdepth 2 -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.AppImage' \)
           )
           test ${#downloads[@]} -gt 0
           run=(node ui/scripts/self-test.mjs target/release/fusionspace-hpr "${downloads[@]}")
-          if [[ $RUNNER_OS == Linux ]]; then xvfb-run --auto-servernum "${run[@]}"; else "${run[@]}"; fi
+          # The runner's own user bus names desktop services that never start there, and GTK waits
+          # 25 s for one. A bus and a screen of its own are what a desktop login has.
+          if [[ $RUNNER_OS == Linux ]]; then
+            dbus-run-session -- xvfb-run --auto-servernum "${run[@]}"
+          else
+            "${run[@]}"
+          fi
 
   deny:
     name: deny

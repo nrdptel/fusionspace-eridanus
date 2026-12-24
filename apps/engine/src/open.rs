@@ -215,7 +215,8 @@ fn choice(configuration: &MotorConfiguration) -> Choice {
         Some(sentence(&left_out.message))
     } else {
         configuration.staging.is_some().then(|| {
-            "The app doesn’t fly a rocket that comes apart in flight yet. `hpr sim` does".to_owned()
+            "The app doesn’t fly a rocket that comes apart in flight yet. Try it in `hpr sim`"
+                .to_owned()
         })
     };
     Choice {

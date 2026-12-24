@@ -345,8 +345,8 @@ impl FitIssue {
             }
             Self::NoiseFromAnother => {
                 "issue #1654: the fit kept another answer than the one its noise and height bins \
-                 were taken from. Its standard errors and intervals rest on that other answer's \
-                 noise and bins. How far that moves them isn't measured"
+                 were taken from. Its standard errors and intervals rest on the noise and bins \
+                 of the answer it didn't keep. How far that moves them isn't measured"
             }
             Self::GainHigherUp => {
                 "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \

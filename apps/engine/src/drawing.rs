@@ -20,6 +20,10 @@ const CURVE_POINTS: u32 = 48;
 /// rocket's. A file can ask for millions in a few lines, and the window would hang on them.
 const MAX_PLACES: usize = 20_000;
 
+/// The most outline points a drawing holds, counting each fin and each copy: an outline of a few
+/// kilobytes, in a few copies of copies, comes to millions.
+const MAX_POINTS: usize = 100_000;
+
 /// A design in one of its motor configurations, ready to draw.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct Drawing {
@@ -115,6 +119,8 @@ pub struct FinDrawing {
     pub thickness_m: f64,
     /// Their turn about the span, rad: positive cant.
     pub cant_rad: f64,
+    /// Where that turn's axis stands, the middle of the root chord, as a station, m.
+    pub root_middle_m: f64,
     /// One fin's outline as `[station, distance from the body's axis]`, from the root's leading
     /// edge around to its trailing edge, m. It closes along the root.
     pub outline_m: Vec<[f64; 2]>,
@@ -234,6 +240,14 @@ fn add(
             "it has more than {MAX_PLACES} parts and copies of them, more than the app draws"
         ));
     }
+    // Counted before the outline is built, from the part alone.
+    let before: usize = parts.iter().map(points).sum();
+    let own = points_in(&component.part).saturating_mul(places.len());
+    if before.saturating_add(own) > MAX_POINTS {
+        return Err(format!(
+            "its outlines come to more than {MAX_POINTS} points, more than the app draws"
+        ));
+    }
     parts.push(DrawnPart {
         id: component.id.clone(),
         name: match printable(&component.name) {
@@ -260,6 +274,32 @@ fn add(
         add(child, depth + 1, assembly, parts)?;
     }
     Ok(())
+}
+
+/// How many outline points one copy of `part` is drawn with.
+fn points_in(part: &Part) -> usize {
+    match part {
+        Part::NoseCone(_) | Part::Transition(_) => CURVE_POINTS as usize + 1,
+        Part::FinSet(part) => {
+            let outline = match &part.planform {
+                FinPlanform::Freeform { points_m, root_m } => points_m.len() + root_m.len(),
+                _ => CURVE_POINTS as usize + 1,
+            };
+            outline.saturating_mul(part.count as usize)
+        }
+        _ => 2,
+    }
+}
+
+/// How many outline points `part` is drawn with, over its copies.
+fn points(part: &DrawnPart) -> usize {
+    let one = match &part.shape {
+        Shape::Nothing => 0,
+        Shape::Turned(turned) => turned.profile_m.len(),
+        Shape::Fins(fins) => fins.outline_m.len() * fins.angles_rad.len(),
+        Shape::Post(_) => 2,
+    };
+    one * part.places.len()
 }
 
 /// The motors of one mount: one drawing, in every tube.
@@ -441,6 +481,7 @@ fn shape(placed: &PlacedComponent) -> Result<Shape, String> {
                     .collect(),
                 thickness_m: part.thickness_m,
                 cant_rad: part.cant_rad,
+                root_middle_m: fore + placed.length_m / 2.0,
                 outline_m: outline(&part.planform)
                     .into_iter()
                     .map(|[along, out]| [fore + along, root + out])

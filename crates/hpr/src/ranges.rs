@@ -1,5 +1,5 @@
 //! The apogee's 50% and 90% ranges: the flight flown a thousand times more with its inputs
-//! scattered, and how many real flights such ranges held (decision records ADR-386 and ADR-387).
+//! scattered, and how many real flights such ranges held ([how they were counted][adr-386], [where they show][adr-387]).
 //!
 //! `hpr sim` prints them under the apogee and the app shows them beside it, from here, so the two
 //! can't disagree. Each scattered flight goes only as far as its apogee
@@ -15,6 +15,9 @@
 //! A scattered flight that reaches no apogee widens a range and never narrows it: it counts beyond
 //! both ends of each. Where an edge would fall on such a flight, neither range is given. A range a
 //! flier plans by must not look tighter than the flights allow.
+//!
+//! [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
+//! [adr-387]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0387-the-apogees-ranges-on-the-readout-and-the-plot.md
 
 use hpr_analysis::AnalysisError;
 use hpr_analysis::montecarlo::{DESIGN_FILE_SAMPLES, Dispersion, MonteCarlo};
@@ -250,19 +253,23 @@ pub enum RangesIssue {
     /// [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814): the counts of
     /// logged flights a range held ([`LOGS_HELD`]) and the two-sided 95% Clopper–Pearson bounds
     /// on them in `validation/reports/apogee-ranges.md` are exact only for independent flights
-    /// with one common share. Flights of one design or one owner share its errors (ADR-332), so
-    /// the share a range holds is known less closely than the count reads: the bounds are too
-    /// narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
+    /// with one common share. Flights of one design or one owner share its errors
+    /// ([the held-out flights' record][adr-332] says the same), so the share a range holds is known less
+    /// closely than the count reads: the bounds are too narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
     /// has bounds of 71.47% to 91.71%, which widen to 65.2% to 94.4% at 30 independent flights.
+    ///
+    /// [adr-332]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0332-m2-7-in-two-the-halves-and-the-fits-guard-then-predictions-first.md
     CountsTakeFlightsAsIndependent,
     /// [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
     /// scattered at 9.2% (`Dispersion::design_file`), one test's spread about its motor's mean.
-    /// By ADR-376 decision 3's model a flown motor differs from its file by 9.2% (all stand
+    /// By [the burn time's model][adr-376] a flown motor differs from its file by 9.2% (all stand
     /// error) to 9.2 × √2 = 13.0% (all motor to motor), and the impulse's spread is taken at its
     /// range's top, so this one is at the bottom: the ranges read narrow, the flattering side.
     /// The issue's point-mass check (H to M motors, burns of 1 to 4 s) puts the apogee's
     /// elasticity to burn time at a fixed impulse at about 0 to −0.19, largest for slow burns,
     /// so the ranges would widen only a little.
+    ///
+    /// [adr-376]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0376-m1-14b18-the-inputs-part-and-the-band.md
     BurnTimeSpreadAtItsLowEnd,
     /// [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass without
     /// motors is scattered at 10.75% (`Dispersion::design_file`), the first reading of

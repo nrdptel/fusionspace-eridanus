@@ -157,6 +157,43 @@ fn a_file_with_no_end_of_parts_is_refused_and_not_drawn() -> Result<(), Failure>
     Ok(())
 }
 
+/// Few places, and too many points: a finely drawn fin, six of them on each of many pods.
+#[test]
+fn an_outline_with_no_end_of_points_is_refused_and_not_drawn() -> Result<(), Failure> {
+    let with = |pods: usize, points: usize| {
+        let outline: String = (0..=points)
+            .map(|index| {
+                let along = index as f64 / points as f64;
+                let out = 0.02 * (std::f64::consts::PI * along).sin();
+                format!("<point x=\"{:.6}\" y=\"{out:.6}\"/>", 0.05 * along)
+            })
+            .collect();
+        LEVEL_1.replacen(
+            "<trapezoidfinset>",
+            &format!(
+                "<podset><name>Pods</name><id>pods</id><instancecount>{pods}</instancecount>\
+                 <radiusmethod>relative</radiusmethod><radiusoffset>0.0</radiusoffset>\
+                 <angleoffset>0.0</angleoffset><axialoffset method=\"bottom\">0.0</axialoffset>\
+                 <subcomponents><bodytube><name>Pod</name><id>pod</id>\
+                 <material type=\"bulk\" density=\"950.0\">Kraft</material><length>0.1</length>\
+                 <thickness>0.001</thickness><radius>0.01</radius><subcomponents>\
+                 <freeformfinset><name>Fins</name><id>fine</id><instancecount>6</instancecount>\
+                 <fincount>6</fincount><axialoffset method=\"bottom\">0.0</axialoffset>\
+                 <material type=\"bulk\" density=\"630.0\">Birch</material>\
+                 <thickness>0.001</thickness><crosssection>square</crosssection><cant>0.0</cant>\
+                 <finpoints>{outline}</finpoints></freeformfinset></subcomponents></bodytube>\
+                 </subcomponents></podset><trapezoidfinset>"
+            ),
+            1,
+        )
+    };
+    // 2 pods of 6 fins at 101 points draw; 40 pods at 501 points are 120,240 points.
+    assert!(drawn(&with(2, 100))?.parts.iter().any(|p| p.id == "fine"));
+    let refused = drawn(&with(40, 500)).err().ok_or("drawn")?.to_string();
+    assert!(refused.contains("100000 points"), "{refused}");
+    Ok(())
+}
+
 #[test]
 fn every_public_design_draws_whole_and_inside_its_own_length() -> Result<(), Failure> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../validation/fixtures/ork");

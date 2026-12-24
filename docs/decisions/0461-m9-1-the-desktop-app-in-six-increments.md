@@ -3,6 +3,9 @@
 - **Status:** accepted; carries out [M9.1][m9-1] on [ADR-456][adr-456], and amends its §2 on the oldest macOS
 - **Summary:** M9.1 ships in six increments, and each one is a window that does something whole: open a file and read its first result (M9.1a), edit and save (b), the flight screen (c), motors and parts (d), logs (e), and the whole app by keyboard and by name (f). Every line of M9.1's *done when* and each of ADR-456's twelve tasks has one increment that must show it. The first increment's engine is a small crate over `hpr::request`, the same one in the window and in a browser, with one suite of checks that runs on both.
 
+[run-1]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51525168487
+[run-2]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51528357613
+[run-3]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51531812081
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -102,6 +105,23 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    touches `apps/` or CI's own file, and in each night's full run. Linux's window and the job that holds
    the app's numbers to `hpr sim`'s stay on every code change. A change elsewhere that breaks only the
    Mac's or Windows's window therefore shows that night, not on its own pull request.
+
+11. **The 2 s budget is held on the median of the five launches after the first.** ADR-456 gives a
+   launch 2 s, and the first one after an install 10 s. CI's Windows machines are new each time, so
+   the system's web view has never run on them. On eight of them the first launch showed its apogee
+   after 6.9 to 10.2 s, one of them over its 10 s. The second launch took 1.0 to 4.6 s, over 2 s on
+   four of the eight. Most of the later ones took 0.6 to 1.7 s, and one 3.6 s. Nearly all of the
+   slow launches' time went before the page began to load, in making the window ([one][run-1], [one][run-2] and [six][run-3] machines). One launch says more
+   about the machine than about the app, so the check runs five and takes their median. The first
+   launch keeps its 10 s, on the one launch there is. So a check can still fail on a slow machine,
+   and a user on a new Windows system may wait longer than 2 s for the first few launches.
+
+12. **On Linux the self-test runs in a login session of its own.** On CI's machine the user's message
+   bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the
+   toolkit that makes the window, asks for one as the program starts and waits 25 s for an answer. In
+   a session of its own (`dbus-run-session`) the same program [showed its apogee][run-3] in 3.3 s the
+   first time and in 0.4 s after that. A desktop
+   whose services are broken in the same way would make the app wait too.
 
 **Alternatives considered.**
 

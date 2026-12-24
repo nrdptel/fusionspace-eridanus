@@ -5,8 +5,8 @@
 //! recent list or the command line, each of which this side holds as a path, so a page that went
 //! wrong could still read nothing the user hadn't picked.
 //!
-//! `--self-test REPORT.json` opens the built-in example in the real window, checks that it drew
-//! and flew, writes what it saw and exits 0 or 1. CI runs it on the built program on each system.
+//! `--self-test REPORT.json [FILE...]` opens the built-in example in the real window, checks that it
+//! drew and flew, drops each file on the window in turn, writes what it saw and exits 0 or 1. CI runs it on the built program on each system.
 
 // No console window beside the app on Windows, in what ships.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -37,7 +37,7 @@ fn main() {
         .as_ref()
         .filter(|arg| *arg == "--self-test")
         .and_then(|_| args.next())
-        .map(|report| SelfTest::new(PathBuf::from(report)));
+        .map(|report| SelfTest::new(PathBuf::from(report), args.map(PathBuf::from).collect()));
     // A design named on the command line, as a system hands over one opened with the app.
     let named = first
         .filter(|arg| !arg.to_string_lossy().starts_with('-'))
@@ -56,6 +56,7 @@ fn main() {
             commands::ranges,
             commands::stop_ranges,
             commands::save_preferences,
+            commands::self_test_drop,
             commands::self_test_done,
         ])
         .on_menu_event(|app, event| {
