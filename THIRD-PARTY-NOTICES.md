@@ -57,6 +57,18 @@ adds a source.
   project removes them or draws its own (ADR-164): it replaces the files and their entries in
   `COPIED` (`xtask/src/site/theme.rs`) and `ICONS` (`xtask/src/site/chrome.rs`).
 
+- **The app's FusionSpace icons** (`apps/ui/src/icons/*.svg` except `tube.svg`, which this project
+  drew; built into the app's page): `product/icons/` of
+  [fusionspace-design](https://github.com/nrdptel/fusionspace-design) at `9e06699` (product system
+  Rev E), unchanged. A test in `apps/ui/tests/unit/scripts.test.ts` compares them with that revision
+  when `refs/fusionspace-design` is checked out. They are the project owner's, Neer Patel's, under
+  fusionspace-design's `LICENSE`: all rights reserved, and **not** covered by the app's license. A
+  fork that isn't a FusionSpace project draws its own (ADR-164).
+
+- **The app's FusionSpace tokens** (`apps/ui/src/tokens.css`, built into the app's page):
+  `product/tokens/fusionspace-ui.css` at `9e06699`, unchanged, held by the same test. Copyright 2026
+  Neer Patel, Apache-2.0.
+
 - **The FusionSpace lockup and mark** (`theme/logo/fusion-space-horizontal-void.svg` and
   `theme/logo/fusion-space-mark-void.svg`, whose paths the documentation site draws inline, in the
   text's color, in every page's header, in the footer line of every page but the print page, and in the print page's title block): `kit/logo/svg/` of
@@ -92,7 +104,8 @@ adds a source.
   license grants no rights to the FusionSpace name or logo. A test in `crates/hpr-cli/tests/style.rs`
   compares it with the pinned revision when `refs/fusionspace-design` is checked out (ADR-174).
 
-- **Archivo and Cascadia Mono** (`theme/fonts/*.woff2`, served by the documentation site): the
+- **Archivo and Cascadia Mono** (`theme/fonts/*.woff2`, served by the documentation site and built
+  into the app's page): the
   product system's WOFF2 subsets, Archivo's wide semibold cut among them, from `product/web/fonts/` at `9e06699`, unchanged, under the SIL
   Open Font License 1.1, whose texts sit beside them (`OFL-Archivo.txt`: The Archivo Project
   Authors; `OFL-CascadiaMono.txt`: Microsoft Corporation, Reserved Font Name Cascadia Code). The
@@ -610,6 +623,26 @@ crates that use them named by folder (`hpr-core` is the package `fusionspace-hpr
 | `tempfile` | MIT OR Apache-2.0 | `xtask`, `hpr-cli` (tests only) | temporary directories for the `refs` tests and `hpr motors show`'s files |
 | `unicode-normalization` | MIT OR Apache-2.0 | `hpr-format` | compares a `.hprz` container's attachment names in canonical decomposition (NFD), as macOS does, so two spellings of one accented letter are refused as one name; pure Rust, no I/O, builds for wasm32 (its one dependency, `tinyvec`, is Zlib OR Apache-2.0 OR MIT) |
 | `zip` | MIT | `hpr-io`, `hpr-format`, `hpr-flightdata`, `xtask` | reads the zip archive a `.ork` design is packed in, and the example designs inside the OpenRocket jar; writes and reads the `.hprz` design container; unpacks zip archives of a flight's logs, in memory. Stored and deflated files only, the methods OpenRocket and the sample logs' archives use: the default features would pull bzip2, lzma, zstd and AES |
+
+## The app's dependencies
+
+The app's workspace has its own lock files: `apps/Cargo.lock` for its crates, held to
+`apps/deny.toml` by `cargo deny`, and `apps/ui/package-lock.json` for its page's packages, held to
+the same list by `apps/ui/scripts/licenses.mjs` (ADR-456, ADR-461). Both refuse a copyleft license.
+Five crates under the Mozilla Public License 2.0, which Tauri needs, are let through by name.
+
+| package | license | mode | notes |
+|---|---|---|---|
+| `tauri` 2.13.1, `tauri-build` 2.8.1, `tauri-plugin-dialog` 2.9.0 | MIT OR Apache-2.0 | bundled in the desktop app | the window on the system's own web view, its menus, and the system's file dialog |
+| `option-ext` | MPL-2.0 | bundled in the desktop app | finds the user's folders, reached through Tauri; used unchanged, with its source on crates.io |
+| `cssparser`, `cssparser-macros`, `dtoa-short`, `selectors` | MPL-2.0 | run-only | an HTML reader that Tauri's build step uses; not in the desktop app |
+| `wasm-bindgen` 0.2.129, `wasm-bindgen-cli-support` 0.2.129 | MIT OR Apache-2.0 | bundled in the web build; run-only | the engine's JavaScript side, and the library that writes it at build time |
+| `react`, `react-dom` 19.3.1 | MIT | bundled in the page | draws the interface |
+| `three` 0.188.0 | MIT | bundled in the page | the 3D view |
+| `@tauri-apps/api` 2.13.0 | Apache-2.0 OR MIT | bundled in the page | the page's side of the shell |
+| `vite` 8.4.5, `@vitejs/plugin-react` 6.3.1, `typescript` 7.1.2 | MIT; MIT; Apache-2.0 | run-only | check and build the page |
+| `vitest` 5.1.2, `@playwright/test` 1.64.0, `@axe-core/playwright` 4.14.1 | MIT; Apache-2.0; MPL-2.0 | run-only | the page's tests |
+| `axe-core`, `lightningcss` | MPL-2.0 | run-only | reached through the accessibility check and Vite, and let through by name; neither ships |
 
 ## Documentation site tools
 

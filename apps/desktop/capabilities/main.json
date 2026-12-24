@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "What the page may ask of the shell besides the app's own commands: to hear its events. It reaches no file and no network.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

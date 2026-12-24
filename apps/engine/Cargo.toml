@@ -1,0 +1,25 @@
+[package]
+name = "fusionspace-app-engine"
+description = "What the FusionSpace HPR app asks of the engine: open a design, draw it, fly it, and say how far to trust the answer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "app_engine"
+
+[lints]
+workspace = true
+
+[dependencies]
+hpr.workspace = true
+schemars.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+# The app's numbers are held to the ones `hpr sim` prints, run in the same process.
+hpr-cli.workspace = true
+serde_json.workspace = true

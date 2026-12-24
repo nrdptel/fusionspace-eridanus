@@ -1,0 +1,113 @@
+# The app
+
+Open a rocket design in a window, look at it from the side and in 3D, and read what its flight
+would be.
+
+The app is the simulator behind `hpr sim` with a window in front. It opens OpenRocket's `.ork`
+files and HPR's own `.hpr` and `.hprz` files on macOS, Windows and Linux. It works with no network,
+and it changes nothing in the file you open. This is its first piece: it doesn't edit, plot or save
+yet ([what is not here yet](#what-is-not-here-yet)).
+
+> **How far to trust it.** The app adds no physics. On every change, a test opens the repository's
+> 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of them, each to
+> `hpr sim`'s own numbers, and says why it doesn't fly the other nine. So a number here is worth what
+> `hpr sim`'s is: [Accuracy](accuracy.md#real-flights) says how far its apogees were from real
+> flights'. On a day warmer than the standard atmosphere, a rocket can climb higher than it shows.
+> Every flight starts from the same simple launch, a vertical 1.5 m (4.9 ft) rail in no wind at sea
+> level, which isn't your field. The motor's own instructions and your range safety officer decide.
+
+It isn't published yet, so you build it from this repository. The app's own code is
+source-available, not open source: anyone may read, run and change it, but not sell a competing
+product made from it, and each version becomes Apache-2.0 two years after it ships
+([its license](https://github.com/nrdptel/fusionspace-eridanus/blob/main/apps/LICENSE.md)). The
+simulator inside it stays under MIT or Apache-2.0.
+
+## Build it
+
+You need macOS 14 or later, Windows or Linux. You also need the Rust toolchain
+([what you need](getting-started.md#what-you-need)) and [Node.js](https://nodejs.org/) 24 or later.
+Linux needs the system's web view too: `libwebkit2gtk-4.1-dev` and `librsvg2-dev` on Debian and
+Ubuntu.
+
+Get the repository ([getting started](getting-started.md)). The app's screen is a web page inside
+the program. From the repository's root, install that page's packages, then build it:
+
+```bash
+cd apps/ui
+npm ci --ignore-scripts
+npm run engine
+npm run build
+```
+
+Then build the program and open it:
+
+```bash
+cd ../desktop
+cargo run --release
+```
+
+The same page also runs in a browser, on the engine built as
+[WebAssembly](c-and-the-browser.md): `npm run dev` in `apps/ui` prints its address.
+
+## Read a first flight
+
+1. Choose **Open the example rocket**. It is the rocket of [Fly your .ork](fly-your-ork.md). To
+   open your own, choose **Open…**, or drop the file on the window.
+2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
+   Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
+   [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
+3. The result is on the right. The apogee comes first. Its range takes a few seconds more, or
+   longer on a slow computer: it comes from a thousand flights with the inputs varied a little.
+4. Click a part, in the list or in the drawing, to read its sizes and its mass. Escape puts them
+   away.
+5. The **Motor** list holds the file's motor configurations. Choose another to fly it.
+
+Units and theme are in the **View** menu, and in a browser at the window's foot. The *field* theme
+is for reading a screen in full sun.
+
+## What the numbers say
+
+- **Apogee** is the height of the rocket's center of gravity above the launch site, or above ground
+  level (*AGL*) on a flat field. Under it are two ranges, with how many logged flights such ranges
+  held. A "90% range" held 50 of 60 logged flights, not 90% of them ([the apogee's
+  ranges](cli.md#the-apogees-ranges)).
+- **Static margin** is how far the CP is behind the CG, in body diameters, called calibers (*cal*;
+  [stability margin](glossary.md#stability-margin)). It is given on the pad, off the rail and at its
+  least before apogee, each rounded down. The drawing's CG and CP are the ones off the rail. The
+  margin on the pad may read high, because the app takes the motor's center of mass at its middle.
+  For most 54 to 98 mm (2.1 to 3.9 in) motors, a model finds that this adds 0.01 to 0.30 calibers of
+  margin that isn't there. No smaller motor has been sized
+  ([which way that errs](physics/motor.md#which-way-the-mid-length-center-errs)). The app says so
+  under the number, and also where a motor is drawn further forward than a real case would sit. A
+  file can count its margins in less than the widest body's diameter, which makes each one read
+  larger. The app then gives both diameters beside the margin.
+- **Speed off the rail** is rounded down too, so rounding never lifts it over a limit. It can still
+  read high, as for a design with no rail buttons. Then it says *At most*, and why. For a design with
+  two or more rail guides, the slower speed *with one guide left* stands under it. That is the moment
+  the rocket is first free to turn, and some competitions count it
+  ([the command line](cli.md) gives both too).
+- **This file was set to fly another launch** appears when the file's own OpenRocket simulations have
+  another rod, lean, site or wind. The app flies its own launch and not that one. A shorter rod, for
+  one, means less speed off the rail than the app shows.
+- **Top speed** is rounded up, since a fin is judged by it. If it came in a fall from apogee with no
+  parachute open, the app says it is no prediction.
+- **Cautions** name what makes a number less sure. The app shows each warning in the
+  flight's report ([C and the browser](c-and-the-browser.md) says which those are).
+- A rocket that is unstable under power gets the words *Not a prediction* in place of an apogee.
+
+If a file doesn't open, the app says what happened, why, and what to do. The design you had open
+stays open. If the app left something out of a file, the count is under the parts, and it opens into
+the list. A file whose airframe wasn't read whole is drawn and not flown, and the app says which
+part is missing.
+
+## What is not here yet
+
+- **Your launch.** The rail, the wind and the site's height can't be changed yet. In the command
+  line they can ([the command line](cli.md)).
+- **Editing and saving**, plots, a landing spread, motor and part pickers, and flight logs. They
+  come in [M9.1's next increments](decisions-and-roadmap.md#m9-1).
+- **Rockets that come apart in flight**, such as two-stage ones. The app draws them and says it
+  doesn't fly them. `hpr sim` does.
+- **An installer.** The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
+- **A person's check on each system.** So far only automated runs on macOS, Windows and Linux open,
+  fly and draw one rocket. On Linux the 3D view has been tried only on a software renderer.

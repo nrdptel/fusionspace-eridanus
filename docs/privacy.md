@@ -75,6 +75,15 @@ the cache shows which sites, times and motors you looked up to anyone who can re
 HPR Sim keeps no other data of its own: no settings, history or logs. It writes other files only
 where you tell it to, such as a recording or an export.
 
+[The app](app.md) keeps one small settings file: your units, your theme and where the last eight
+files you opened are. It sends nothing. The system's web view may also make an empty cache folder for
+it. The file is `settings.json`, in the folder
+`co.fusionspace.hpr`:
+
+- on macOS, under `~/Library/Application Support`;
+- on Windows, under `%APPDATA%`;
+- on Linux, under `$XDG_CONFIG_HOME`, or `~/.config` when that variable isn't set.
+
 The cache folder is:
 
 - on macOS, `~/Library/Caches/co.fusionspace.hpr`;
@@ -88,8 +97,8 @@ motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stal
 Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
 until you delete it.
 
-To delete what HPR Sim keeps, delete the cache folder. Nothing else needs deleting, and HPR Sim
-fills the cache again the next time it fetches.
+To delete what HPR Sim keeps, delete the cache folder, and the app's settings file if you use the
+app. Nothing else needs deleting, and HPR Sim fills the cache again the next time it fetches.
 
 ## This website
 

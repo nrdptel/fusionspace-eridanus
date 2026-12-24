@@ -197,4 +197,4 @@ learn something the next person needs. Each bullet is one topic; keep the file u
   It may serve M2.3c (tier A pairs), M1.14 (real flights, some supersonic) and M4.5; none started.
 - **Process notes:** `cargo test -p xtask` guards ROADMAP, notices, lessons and the lock;
   oracles run from the repo root with `refs/venv/bin/python` (Java 17 for the OpenRocket ones);
-  `xtask designs`, `examples` and `ork` rewrite their outputs.
+  `xtask designs`, `examples` and `ork` rewrite their outputs. The app's code map: `apps/README.md`.

@@ -2874,7 +2874,7 @@ bears_on = "Clopper-Pearson bounds on how often the apogee ranges hold the 60 lo
 side = "coverage intervals too narrow"
 evidence = "Flights of one design share its bias, so the two-sided 95% bounds read narrower than the data support: 71.48% to 91.71% for the 90% range at 60 flights becomes 65.3% to 94.4% at 30 effective flights."
 warned = true
-warned_by = "crates/hpr-cli/src/spread.rs RangesIssue::CountsTakeFlightsAsIndependent (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
+warned_by = "crates/hpr/src/ranges.rs RangesIssue::CountsTakeFlightsAsIndependent (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
 since = true
 
 [[issue]]
@@ -2885,7 +2885,7 @@ bears_on = "burn-time scatter: hpr mc and validation apogee ranges, rail-exit sp
 side = "burn-time spread too narrow"
 evidence = "Burn time scatters at 9.2%, the bottom of the flown-against-file range 9.2% to 13.0% (9.2 x sqrt 2), where impulse takes its top; rail-exit speed and peak acceleration get spreads about 1.4 times too narrow in hpr mc's default."
 warned = true
-warned_by = "crates/hpr-cli/src/spread.rs RangesIssue::BurnTimeSpreadAtItsLowEnd (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
+warned_by = "crates/hpr/src/ranges.rs RangesIssue::BurnTimeSpreadAtItsLowEnd (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
 since = true
 
 [[issue]]
@@ -3168,7 +3168,7 @@ bears_on = "design-file mass spread (apogee ranges), as-built growth in the real
 side = "spread wide; growth's effect unsigned"
 evidence = "The re-checked note moves the spread from 10.75% to 10.4% (ranges 'err a little wide, not narrow') and the median growth from +7.4% to +6.8%, which shifts the report's growth-adjusted count with no sign given."
 warned = true
-warned_by = "crates/hpr-cli/src/spread.rs RangesIssue::MassSpreadFromTheFirstReading (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
+warned_by = "crates/hpr/src/ranges.rs RangesIssue::MassSpreadFromTheFirstReading (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
 since = true
 
 [[issue]]

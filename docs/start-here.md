@@ -5,8 +5,9 @@ this site.
 
 **FusionSpace HPR is a suite of open-source tools I'm building for hobby and high-power rockets.
 Its first product, FusionSpace HPR · Sim (HPR Sim for short), is a flight simulator. The first
-release is out, but HPR Sim isn't ready to rely on yet.** A flight analyzer, a competition kit and an app are planned
-([Decisions and the roadmap](decisions-and-roadmap.md)). This site explains what the simulator
+release is out, but HPR Sim isn't ready to rely on yet.** A flight analyzer and a competition kit are planned
+([Decisions and the roadmap](decisions-and-roadmap.md)). The first piece of an app is here to build
+([The app](app.md)); its own code is source-available, not open source. This site explains what the simulator
 models, where each model comes from, and how well each one has been checked. I wrote it for a
 rocketeer who knows some physics and some code, but not this project.
 
@@ -31,8 +32,8 @@ and inertia (how hard it is to turn) change.
 I made it a Rust library first, meant to be built into other programs, as
 [RocketPy](glossary.md#rocketpy) is. RocketPy is an open-source rocket flight simulator, written in
 Python and used as a Python library. HPR Sim has a Python package too ([Python](python.md)), a C
-interface and a WebAssembly package ([C and the browser](c-and-the-browser.md)), and a graphical
-app is planned. It reads OpenRocket `.ork` design files today.
+interface and a WebAssembly package ([C and the browser](c-and-the-browser.md)), and the first piece
+of [an app](app.md), which you build yourself. It reads OpenRocket `.ork` design files today.
 
 The command-line tool, `hpr`, flies a `.ork` or a rocket's JSON. It looks up and converts motor
 files, and searches vendors' motor stock and prices. It also reads an altimeter's flight log and
@@ -507,6 +508,11 @@ These are left out of a flight, or approximated:
   ([Plotting the flight](cli.md#plotting-the-flight); [plots](decisions-and-roadmap.md#m4-5e);
   [their style](decisions-and-roadmap.md#m0-6c);
   [balloons, banking, title block and data](decisions-and-roadmap.md#m0-9c12)).
+- **The app opens a design in a window.** It draws the rocket from the side, with its CG and CP, and
+  in 3D, and flies it on the same engine as `hpr sim`: the apogee with its two ranges, the static
+  margin, the rail exit speed and the cautions. It is a first piece, built from this repository:
+  it doesn't edit, plot or save yet, and every flight starts from one simple launch
+  ([The app](app.md); [the first window](decisions-and-roadmap.md#m9-1a)).
 - **`hpr sim` reads by name.** Its readout leads with the static margin, and the center of
   gravity and center of pressure it came from. Then come the apogee with its two ranges, the
   rail exit speed, the ejection delay and the descent speed under open parachutes. Each height and speed is in SI, with
@@ -562,7 +568,7 @@ These are left out of a flight, or approximated:
   3,048 m (10,000 ft) with a chosen margin. CMA-ES also chooses a motor and a nose cone within a competition's
   limits, and NSGA-II weighs apogee against stability ([Optimization](optimization.md)). Their
   answers are only as good as HPR Sim's flight models. Competition rule files aren't built yet.
-  There's no app yet: it's on the [roadmap][roadmap].
+  The [app](app.md) opens and flies a design; it doesn't plot, edit or optimize one yet.
 - **A damaged file gets an error, or a value from what was left, on the damage the tests try.** Each
   reader is tried on cut, changed and arbitrary bytes, for a crash or a hang ([Damaged files](format/damaged-files.md)).
 - **The flight-log analyzer gives readings within bounds; twelve state intervals, and the smoother gives a health card.** `hpr analyze` and

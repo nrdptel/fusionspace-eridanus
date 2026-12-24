@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 · Copyright 2026 Neer Patel */
+/* The app's fonts, from its own files: the documentation site's copies of the product system's WOFF2
+   subsets (`theme/fonts/`, fusionspace-design at 9e06699). Archivo and Cascadia Mono are under the SIL
+   Open Font License 1.1, whose texts sit beside them. */
+@font-face { font-family: 'Archivo'; font-weight: 400; src: url('../../../theme/fonts/Archivo-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Archivo'; font-weight: 600; src: url('../../../theme/fonts/Archivo-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Cascadia Mono'; font-weight: 400; src: url('../../../theme/fonts/CascadiaMono-Regular.woff2') format('woff2'); }

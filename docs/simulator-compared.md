@@ -74,7 +74,7 @@ design. Check a tool's own pages before you switch.
   - RocketPy (no): nothing in its guide or reference writes a design file for another program.
   - RASAero II (no): it saves its own format only.
 - Draws and edits a design in a window:
-  - HPR Sim (no): no window yet; it flies a design drawn in OpenRocket.
+  - HPR Sim (no): the app draws a design in a window, and doesn't edit one yet.
   - RocketPy (no): it is a Python library, with no window.
 - Flies in six degrees of freedom:
   - RASAero II (no): it flies two degrees of freedom in calm air and three with weathercocking when a wind is entered.

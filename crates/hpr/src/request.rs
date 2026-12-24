@@ -64,8 +64,9 @@ use thiserror::Error;
 
 use crate::environment::Environment;
 use crate::error::Error;
-use crate::flight::Flight;
+use crate::flight::{Flight, FlightBuilder};
 use crate::notes;
+use crate::ranges::ScatteredFlights;
 use crate::rocket::Rocket;
 
 /// What every report says of its own figures ([`FlightReport::trust`]): what kind they are, how the
@@ -373,6 +374,8 @@ pub struct Flown {
     pub report: FlightReport,
     /// The flight's rows.
     pub recording: Recording,
+    /// Why the apogee gets no ranges, in words, where it gets none ([`crate::ranges::not_for`]).
+    pub no_ranges: Option<&'static str>,
 }
 
 /// A flight's recording, by column.
@@ -620,13 +623,7 @@ impl FlightRequest {
         let mut warnings = Vec::new();
         let (rocket, configuration, file_devices) = self.rocket(&mut warnings)?;
         let environment = self.environment()?;
-        let mut builder = Flight::builder(&rocket, &environment, self.rail.length_m)
-            .inclination_deg(self.rail.inclination_deg)
-            .heading_deg(self.rail.heading_deg)
-            .tip_off(self.rail.tip_off);
-        if let Some(table) = &self.drag_table {
-            builder = builder.drag_table(table.table()?);
-        }
+        let builder = self.builder(&rocket, &environment)?;
         let mut watcher = Watcher {
             recorder: Recorder::new(Channel::ALL.to_vec(), interval_s).map_err(Error::from)?,
             seen: 0,
@@ -673,6 +670,37 @@ impl FlightRequest {
                 recording: None,
             },
             recording: Recording::of(&watcher.recorder),
+            no_ranges: crate::ranges::not_for(&flight),
+        })
+    }
+
+    /// The request's flight with its inputs scattered, for the apogee's ranges
+    /// ([`crate::ranges`]). Fly the request first: a flight that reaches no apogee, or whose rocket
+    /// is unstable under power, gets none ([`Flown::no_ranges`]).
+    ///
+    /// # Errors
+    ///
+    /// As [`FlightRequest::fly`], and [`RequestError::Refused`] where the inputs can't be
+    /// scattered, with why.
+    pub fn scattered(&self) -> Result<ScatteredFlights, RequestError> {
+        let (rocket, _, _) = self.rocket(&mut Vec::new())?;
+        let environment = self.environment()?;
+        ScatteredFlights::of(&self.builder(&rocket, &environment)?).map_err(RequestError::Refused)
+    }
+
+    /// The flight of `rocket` in `environment` that the request asks for.
+    fn builder<'a>(
+        &self,
+        rocket: &'a Rocket,
+        environment: &'a Environment,
+    ) -> Result<FlightBuilder<'a>, RequestError> {
+        let builder = Flight::builder(rocket, environment, self.rail.length_m)
+            .inclination_deg(self.rail.inclination_deg)
+            .heading_deg(self.rail.heading_deg)
+            .tip_off(self.rail.tip_off);
+        Ok(match &self.drag_table {
+            Some(table) => builder.drag_table(table.table()?),
+            None => builder,
         })
     }
 

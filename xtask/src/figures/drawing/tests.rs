@@ -416,8 +416,8 @@ fn freshly_written_badges_pass_in_every_state() {
     assert!(badges[1].1.contains("none compared"), "{}", badges[1].1);
 }
 
-/// Every SVG the repository tracks sits under a folder `cargo xtask figures` reads, so none ships
-/// unchecked.
+/// Every SVG the repository tracks sits under a folder `cargo xtask figures` reads, or is one of the
+/// app's icons, which the app's tests read, so none ships unchecked.
 #[test]
 fn every_tracked_svg_is_checked() {
     let output = std::process::Command::new("git")
@@ -437,6 +437,7 @@ fn every_tracked_svg_is_checked() {
         assert!(
             super::super::FOLDERS
                 .iter()
+                .chain([&super::super::APP_ICONS])
                 .any(|folder| path.starts_with(&format!("{folder}/"))),
             "{path} is outside {:?}",
             super::super::FOLDERS

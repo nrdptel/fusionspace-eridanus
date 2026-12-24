@@ -1,0 +1,72 @@
+# The app's own workspace (ADR-456 decision 4): the engine glue, the desktop shell and the web
+# build. The root workspace never sees it, so its lock file, its license rules and its longer list
+# of packages stay out of the libraries'. Build it from this directory.
+[workspace]
+resolver = "3"
+members = ["bindgen", "desktop", "engine", "engine-web"]
+
+[workspace.package]
+# The suite's version; a test holds it to the root's.
+version = "0.2.2"
+edition = "2024"
+rust-version = "1.98.1"
+license = "FSL-1.1-ALv2"
+repository = "https://github.com/nrdptel/fusionspace-eridanus"
+publish = false
+
+[workspace.dependencies]
+app-engine = { path = "engine", package = "fusionspace-app-engine" }
+hpr = { path = "../crates/hpr", package = "fusionspace-hpr" }
+hpr-cli = { path = "../crates/hpr-cli", package = "fusionspace-hpr-cli" }
+
+# The scattered flights on every core, as `hpr sim` flies them. Already the root's.
+rayon = "1.11"
+schemars = "1.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
+
+# The desktop window, its menus and its file dialogs (ADR-456 decision 1). Pinned: the shell, its
+# build step and the interface's `@tauri-apps/api` move together.
+tauri = { version = "=2.13.1", default-features = false, features = ["common-controls-v6", "compression", "wry", "x11"] }
+tauri-build = { version = "=2.8.1", default-features = false, features = ["config-json"] }
+# The system's own open and save dialogs, from the Tauri project.
+tauri-plugin-dialog = "=2.9.0"
+
+# The engine as WebAssembly for the web build, bound by the release `crates/hpr-wasm` uses.
+wasm-bindgen = "=0.2.129"
+# What writes its JavaScript, at the same version: `bindgen`, a build tool that never ships.
+wasm-bindgen-cli-support = "=0.2.129"
+
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+allow_attributes_without_reason = "warn"
+dbg_macro = "warn"
+expect_used = "warn"
+panic = "warn"
+panic_in_result_fn = "warn"
+print_stderr = "warn"
+print_stdout = "warn"
+todo = "warn"
+unimplemented = "warn"
+unwrap_used = "warn"
+
+# The tests fly whole flights: the crates outside this workspace optimized, this one's own not.
+[profile.dev.package."*"]
+opt-level = 2
+
+# What ships. A panic unwinds, so one in the engine is an error on screen and not the end of the
+# window with a design in it.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# The web build: size first.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+panic = "abort"

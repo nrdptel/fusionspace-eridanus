@@ -1,0 +1,20 @@
+{
+  "productName": "FusionSpace HPR",
+  "identifier": "co.fusionspace.hpr",
+  "build": { "frontendDist": "../ui/dist" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; form-action 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["dmg", "nsis", "appimage"],
+    "category": "Education",
+    "copyright": "Copyright 2026 Neer Patel",
+    "licenseFile": "../LICENSE.md",
+    "macOS": { "minimumSystemVersion": "14.0" },
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

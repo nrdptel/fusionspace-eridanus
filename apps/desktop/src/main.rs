@@ -1,0 +1,108 @@
+//! The FusionSpace HPR desktop app: one window, its native menus and dialogs, and the engine behind
+//! a few commands (ADR-456).
+//!
+//! The page never names a file. A design comes from the system's dialog, a drop on the window, the
+//! recent list or the command line, each of which this side holds as a path, so a page that went
+//! wrong could still read nothing the user hadn't picked.
+//!
+//! `--self-test REPORT.json` opens the built-in example in the real window, checks that it drew
+//! and flew, writes what it saw and exits 0 or 1. CI runs it on the built program on each system.
+
+// No console window beside the app on Windows, in what ships.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod commands;
+mod menu;
+mod selftest;
+mod settings;
+
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::time::Instant;
+
+use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+
+use commands::Session;
+use selftest::SelfTest;
+use settings::Settings;
+
+/// When the program started, for the self-test's report.
+struct Started(Instant);
+
+fn main() {
+    let started = Started(Instant::now());
+    let mut args = std::env::args_os().skip(1);
+    let first = args.next();
+    let self_test = first
+        .as_ref()
+        .filter(|arg| *arg == "--self-test")
+        .and_then(|_| args.next())
+        .map(|report| SelfTest::new(PathBuf::from(report)));
+    // A design named on the command line, as a system hands over one opened with the app.
+    let named = first
+        .filter(|arg| !arg.to_string_lossy().starts_with('-'))
+        .map(PathBuf::from);
+
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .manage(started)
+        .manage(Session::waiting_for(named))
+        .manage(self_test)
+        .invoke_handler(tauri::generate_handler![
+            commands::start,
+            commands::open,
+            commands::drawing,
+            commands::fly,
+            commands::ranges,
+            commands::stop_ranges,
+            commands::save_preferences,
+            commands::self_test_done,
+        ])
+        .on_menu_event(|app, event| {
+            // The page does what the menu says, so a menu item and a button are one action. A page
+            // that isn't listening yet has nothing to act on.
+            let _ = app.emit("menu", event.id().as_ref());
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::DragDrop(drag) = event {
+                commands::dragged(window.app_handle(), drag);
+            }
+        })
+        .setup(|app| {
+            let handle = app.handle();
+            let settings = match app.state::<Option<SelfTest>>().inner() {
+                // The self-test starts as a first launch does, and leaves nothing behind.
+                Some(_) => Settings::default(),
+                None => Settings::load(handle),
+            };
+            menu::set(handle, &settings)?;
+            let theme = settings.preferences.theme;
+            // Before the window: its page asks for them as soon as it runs.
+            app.manage(Mutex::new(settings));
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+                .title("FusionSpace HPR")
+                .inner_size(1440.0, 900.0)
+                .min_inner_size(640.0, 480.0)
+                .theme(theme.window())
+                .build()?;
+            // A screen smaller than the size asked for gets a window that fits it.
+            if let Some(screen) = window.current_monitor()? {
+                let room = screen.size().to_logical::<f64>(screen.scale_factor());
+                if room.width < 1440.0 || room.height < 900.0 {
+                    window.maximize()?;
+                }
+            }
+            if let Some(test) = app.state::<Option<SelfTest>>().inner() {
+                test.watch(handle.clone());
+            }
+            Ok(())
+        })
+        .run(tauri::generate_context!());
+    if let Err(error) = app {
+        #[allow(clippy::print_stderr, reason = "there is no window to say it in")]
+        {
+            eprintln!("FusionSpace HPR couldn't open its window: {error}");
+        }
+        std::process::exit(1);
+    }
+}

@@ -462,6 +462,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M9.8a The page and its checks ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M9.8b The maintainer's use ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M9.0 UI architecture ADR plus a spike ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
+- M9.1a The first window ([Phase 7](#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452))
 - M10.1 Release 0.1: the simulator ([Phase 8](#phase-8-releases-adr-162))
 - M10.1a The flight and design fixes ([Phase 8](#phase-8-releases-adr-162))
 - M10.1b The data, network and Python fixes ([Phase 8](#phase-8-releases-adr-162))
@@ -2411,6 +2412,9 @@ One line per milestone or increment, in the order it was archived within its pha
   app's license, with its reasons; the leading option is `FSL-1.1-ALv2` (ADR-315).
   - Loft lessons: P15 (read the UI notes in Loft's maintainer notes before the spike).
   *Done when:* the ADR is merged with measurements.
+- **M9.1** is open; its entry: [roadmap](ROADMAP.md#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452).
+  - [x] **M9.1a The first window** (ADR-461). *Done when:* tasks 1 (not its landing), 6 and 12 pass by script,
+    the self-test on three systems, with `hpr sim`'s numbers and the budgets.
 ## Phase 8: Releases (ADR-162)
 
 - [x] **M10.1 Release 0.1: the simulator.** The library crates, the CLI and the Python package,

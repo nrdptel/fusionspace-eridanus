@@ -1,0 +1,236 @@
+/* The app's layout, on the product tokens. Square corners, no shadows, one accent. Sizes are in rem,
+   so text the user has made larger takes the room it needs: panes grow and wrap, nothing is cut. */
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+/* Its width in the page's own text size decides the layout: a media query would miss larger text, and
+   so would `rem` here when that size changes later. */
+#app { container: app / inline-size; font-size: 1rem; }
+#app > * { font-size: 0.875rem; }
+body {
+  background: var(--fs-canvas);
+  color: var(--fs-ink);
+  font: var(--fs-type-small);
+  font-variant-numeric: tabular-nums;
+  /* A notch or a rounded screen corner never covers anything. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font: 600 1rem/1.5rem var(--fs-font-text); }
+h2 { font: 600 1rem/1.5rem var(--fs-font-text); }
+h3 { font: 600 0.8125rem/1.125rem var(--fs-font-text); color: var(--fs-ink-muted); }
+p, li, dd, dt, summary, h1, h2 { overflow-wrap: anywhere; }
+code { font-family: var(--fs-font-mono); }
+.icon { flex: none; display: inline-block; width: 1rem; height: 1rem; }
+.icon svg { display: block; width: 100%; height: 100%; }
+
+/* Controls */
+button, select {
+  font: 400 0.875rem/1.25rem system-ui, sans-serif;
+  color: var(--fs-ink);
+  background: var(--fs-surface);
+  border: 1px solid var(--fs-rule-strong);
+  border-radius: 0;
+  min-height: 1.75rem;
+  padding: 0.1875rem 0.75rem;
+}
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--fs-ink) 8%, var(--fs-surface)); }
+button:disabled { color: var(--fs-ink-muted); border-style: dashed; }
+button.main { background: var(--fs-ink); color: var(--fs-canvas); border-color: var(--fs-ink); }
+button.main:hover { background: color-mix(in srgb, var(--fs-ink) 85%, var(--fs-canvas)); }
+button.bare { border-color: transparent; background: none; }
+button.bare:has(.icon) { padding: 0.25rem; display: grid; place-items: center; min-width: 1.75rem; }
+select { max-width: 100%; text-overflow: ellipsis; }
+label { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+:focus-visible { outline: 2px solid var(--fs-focus); outline-offset: 2px; }
+
+/* What scrolls, and the strips that stand where its edge would cut a line (views/Scroll.tsx) */
+.frame { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.scroll { flex: 1; min-height: 0; overflow: auto; scroll-padding-block: 3rem; }
+.more {
+  position: absolute; inset-inline-start: 0; z-index: 1; min-height: 0; padding: 0 1rem; overflow: hidden;
+  display: flex; align-items: flex-end; text-align: start; border: 0; background: var(--fs-canvas);
+  font: 600 0.8125rem/1.75rem var(--fs-font-text); color: var(--fs-ink-muted);
+}
+.more[hidden] { display: none; }
+.more.above { top: 0; align-items: flex-start; border-bottom: 1px solid var(--fs-rule-strong); }
+.more.below { bottom: 0; border-top: 1px solid var(--fs-rule-strong); }
+.more::after { content: '↓'; margin-inline-start: 0.5rem; }
+.more.above::after { content: '↑'; }
+
+/* The window: a toolbar, three panes, a line of status */
+.window { height: 100%; }
+.window > .scroll { display: flex; flex-direction: column; }
+.window > .scroll > * { flex: none; }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem; background: var(--fs-surface); border-bottom: 1px solid var(--fs-rule);
+}
+.toolbar h1 { flex: 1 1 12rem; min-width: 0; }
+.window > .scroll > .panes, .window > .scroll > .start { flex: 1 0 auto; }
+.panes { display: grid; grid-template: 'drawing' 'result' 'parts' / minmax(0, 1fr); }
+.pane > .scroll { padding: 1rem; }
+.pane > .scroll > h2, .heading { border-top: 2px solid var(--fs-ink); padding-top: 0.5rem; margin-bottom: 0.75rem; }
+.drawing { grid-area: drawing; border-bottom: 1px solid var(--fs-rule); }
+.result { grid-area: result; }
+.parts { grid-area: parts; border-top: 1px solid var(--fs-rule); }
+.result > .scroll > :not(h2), .parts > .scroll > :not(h2) { max-width: 44rem; }
+.result > .scroll { display: flex; flex-direction: column; gap: 1rem; }
+.result > .scroll > *, .drawing > .scroll > * { flex: none; }
+.result > .scroll > h2 { margin-bottom: 0; }
+.drawing > .scroll { display: flex; flex-direction: column; }
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem;
+  padding: 0.375rem 1rem; border-top: 1px solid var(--fs-rule);
+  font: 400 0.8125rem/1.125rem var(--fs-font-text); color: var(--fs-ink-muted);
+}
+.status button, .status select { min-height: 1.5rem; padding-block: 0; }
+.status button { margin-inline-start: auto; color: inherit; }
+
+/* Three panes side by side keep the page still, and a pane scrolls alone where it must. Anything
+   narrower, shorter or with larger text is one column that scrolls as one page: the lines of two
+   would stand at different heights, and the window's edge could then cut one wherever it falls. */
+@container app (width >= 60em) {
+  @media (min-height: 30rem) {
+    .panes {
+      grid-template: 'parts drawing result' minmax(0, 1fr) / minmax(13rem, 16rem) minmax(20rem, 1fr) minmax(17rem, 21rem);
+    }
+    .window:not(.empty) > .scroll > .panes { flex: 1 1 0; min-height: 0; }
+    .drawing { border: 0; }
+    .parts { border: 0; border-inline-end: 1px solid var(--fs-rule); }
+    .result { border-inline-start: 1px solid var(--fs-rule); }
+  }
+}
+@container app (width < 35em) { .status { gap: 0.25rem 1rem; } }
+
+/* Parts */
+.tree li {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 2rem; padding-block: 0.25rem;
+  padding-inline-end: 0.25rem; border-bottom: 1px solid var(--fs-rule); cursor: default;
+}
+.tree span { min-width: 0; }
+.tree li[aria-selected='true'] {
+  background: color-mix(in srgb, var(--fs-action) 14%, transparent);
+  outline: 2px solid var(--fs-action); outline-offset: -2px;
+}
+.tree li:focus-visible { outline: 2px solid var(--fs-focus); outline-offset: -2px; }
+
+/* Drawing */
+.heading .aside { flex: 1; min-width: 12rem; font-size: 0.8125rem; line-height: 1.125rem; }
+.switch { display: flex; margin-inline-start: auto; }
+.switch button + button { border-inline-start: 0; }
+.switch button[aria-pressed='true'] { background: var(--fs-ink); color: var(--fs-canvas); border-color: var(--fs-ink); }
+.drawing > .scroll > .picture { flex: 1 1 auto; }
+.picture { flex-basis: 18rem; min-height: 18rem; position: relative; }
+.picture > svg, .picture > canvas { position: absolute; inset: 0; display: block; }
+.turning canvas { touch-action: none; cursor: grab; }
+.turning canvas:focus-visible { outline-offset: -2px; }
+.turns { flex: none; margin-top: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.paper { fill: transparent; }
+.outline { fill: var(--fs-surface); stroke: var(--fs-ink); stroke-width: 2; stroke-linejoin: round; }
+.outline.inside { fill: transparent; stroke: var(--fs-ink-muted); stroke-width: 1; stroke-dasharray: 8 4; }
+.outline.selected { fill: color-mix(in srgb, var(--fs-action) 18%, var(--fs-surface)); stroke: var(--fs-action); }
+.outline.inside.selected { fill: color-mix(in srgb, var(--fs-action) 18%, transparent); stroke-width: 2; }
+.over { pointer-events: none; }
+.over text { font: 400 0.8125rem var(--fs-font-text); fill: var(--fs-ink); dominant-baseline: middle; }
+.over .on-line, .over text { paint-order: stroke; stroke: var(--fs-canvas); stroke-width: 6px; stroke-linejoin: round; }
+.axis { fill: none; stroke: var(--fs-ink-muted); stroke-dasharray: 24 3 1 3; }
+.leader, .dimension { fill: none; stroke: var(--fs-ink-muted); }
+.mark circle { fill: var(--fs-canvas); stroke: var(--fs-ink); stroke-width: 1.5; }
+.mark .solid { fill: var(--fs-ink); stroke: none; }
+.panel { border: 2px solid var(--fs-ink); background: var(--fs-canvas); padding: 0.75rem; margin-top: 1rem; flex: none; }
+.panel header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.panel dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem 1rem; }
+.panel dt { font: 600 0.8125rem/1.125rem var(--fs-font-text); color: var(--fs-ink-muted); }
+.panel dd { font: var(--fs-type-code); }
+
+/* Result */
+.readout p, .readout .under { color: var(--fs-ink-muted); }
+/* What bounds a number that reads high stands out from what only explains it. */
+.readout .under b { color: var(--fs-ink); font-weight: 600; }
+.readout .number { color: var(--fs-ink); font: 400 1.75rem/2.125rem var(--fs-font-mono); }
+.readout[data-large] .number { font-size: 2.5rem; line-height: 2.875rem; }
+/* Predicted, by its line type: the dashes a drawing gives what isn't measured. */
+.readout .value {
+  padding-bottom: 0.25rem;
+  background: repeating-linear-gradient(90deg, var(--fs-predicted) 0 8px, transparent 8px 12px) bottom / 100% 2px no-repeat;
+}
+.readout .unit { font-size: 1rem; color: var(--fs-ink-muted); }
+.readout .refused { font: 600 1.25rem/1.75rem var(--fs-font-text); color: var(--fs-caution); }
+.range { display: block; color: var(--fs-ink); font-weight: 600; }
+.under > [data-range] { display: block; margin-top: 0.25rem; }
+.held { display: block; margin-block: 0.125rem; }
+.own { color: var(--fs-ink-muted); }
+.own b { color: var(--fs-ink); font-weight: 600; }
+.notes summary { cursor: default; font-weight: 600; min-height: 1.5rem; }
+.notes summary .icon { vertical-align: -0.1875rem; color: var(--fs-caution); }
+/* The library's notes start in lower case, as they follow a label where `hpr` prints them. */
+.notes li::first-letter { text-transform: uppercase; }
+.notes li { padding-block: 0.5rem; border-bottom: 1px solid var(--fs-rule); }
+.parts .notes { margin-top: 1rem; }
+.where, .aside, .folder { color: var(--fs-ink-muted); }
+.trust { border: 1px solid var(--fs-rule-strong); background: var(--fs-surface); }
+.trust h3 { padding: 0.375rem 0.625rem; border-bottom: 1px solid var(--fs-rule-strong); color: var(--fs-ink); }
+.trust p { padding: 0.5rem 0.625rem; }
+.problem { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; border: 2px solid var(--fs-caution); background: var(--fs-surface); padding: 0.75rem; }
+.problem > .icon { color: var(--fs-caution); width: 1.5rem; height: 1.5rem; }
+.problem > div { flex: 1 1 12rem; min-width: 0; display: grid; gap: 0.25rem; }
+.window > .scroll > .problem { margin: 1rem; }
+
+/* The empty window, and what covers it */
+.start { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 3rem 1.5rem; display: grid; align-content: start; gap: 1rem; }
+.start h1 { font: var(--fs-type-title); font-family: var(--fs-font-text); }
+.start p { font: var(--fs-type-body); }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.buttons button { min-height: 2.25rem; }
+.start section { margin-top: 1rem; }
+.recent button { width: 100%; display: flex; flex-wrap: wrap; gap: 0 0.75rem; justify-content: space-between; text-align: start; border-width: 0 0 1px; border-color: var(--fs-rule); background: none; padding-block: 0.5rem; }
+.recent span { overflow-wrap: anywhere; min-width: 0; }
+.about { border: 2px solid var(--fs-ink); background: var(--fs-canvas); color: var(--fs-ink); width: min(32rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: hidden; padding: 0; }
+.about[open] { display: flex; }
+.about .box { flex: 1; }
+.about .box > .scroll { padding: 1rem; }
+/* The page behind fades toward its own paper, in every theme. */
+.about::backdrop { background: color-mix(in srgb, var(--fs-canvas) 75%, transparent); }
+.about dl { margin-block: 0.75rem; border: 1px solid var(--fs-rule-strong); }
+.about dl div { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; border-bottom: 1px solid var(--fs-rule); }
+.about dl div:last-child { border: 0; }
+.about dt, .about dd { padding: 0.375rem 0.625rem; }
+.about dt { color: var(--fs-ink-muted); border-inline-end: 1px solid var(--fs-rule); }
+.about form { margin-top: 0.75rem; }
+.drop { position: fixed; inset: 0.5rem; display: grid; place-items: center; text-align: center; border: 2px dashed var(--fs-action); background: color-mix(in srgb, var(--fs-canvas) 90%, transparent); font: var(--fs-type-lead); pointer-events: none; }
+
+/* A window no taller than a laptop's: the smaller numbers stand beside their names, so that the
+   whole trust note is in view with them.
+   Last, so it wins over the rules it changes. */
+@container app (width >= 60em) {
+  @media (max-height: 62rem) {
+    .pane > .scroll { padding-block: 0.625rem 0.75rem; }
+    .result > .scroll { gap: 0.375rem; }
+    .drawing > .scroll > .picture { min-height: 12.5rem; }
+    .panel { margin-top: 0.5rem; }
+    .panel dl { grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 0.375rem 0.75rem; }
+    .readout[data-large] .number { font-size: 2.125rem; line-height: 2.25rem; }
+    .readout:not([data-large], [data-apogee]) { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+    .readout:not([data-large]) .number { font-size: 1.125rem; line-height: 1.5rem; }
+    .readout:not([data-large]) .under { grid-column: 1 / -1; }
+    .readout:not([data-large]) .value { padding-bottom: 0.125rem; }
+    /* The line under the window says it too. */
+    .rail-length { display: none; }
+    .trust h3 { padding: 0.25rem 0.625rem 0; border: 0; }
+    .trust p { padding: 0 0.625rem 0.25rem; font-size: 0.8125rem; line-height: 1.125rem; }
+  }
+  /* Shorter still, the note runs on below: a rule over it, and no frame for the pane's foot to cut. */
+  @media (max-height: 48rem) {
+    .pane > .scroll { padding-block-end: 0.25rem; }
+    .trust { border-width: 1px 0 0; background: none; }
+    .trust h3, .trust p { padding-inline: 0; }
+  }
+}
+
+@media (forced-colors: active) {
+  .tree li[aria-selected='true'], .switch button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: Highlight; }
+  .outline.selected { stroke: Highlight; }
+  .readout .value { text-decoration: underline dashed; }
+}
