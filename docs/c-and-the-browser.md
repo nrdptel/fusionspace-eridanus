@@ -17,7 +17,7 @@ that can call C, such as C++, C#, Swift or Julia, can use the C interface.
 > `warnings` beside its figures.
 
 Your rocket flies HPR Sim's own drag, unless you give a table of your own. With HPR Sim on its own drag
-and RocketPy on its examples', six apogees run from 7.28% below RocketPy's to 10.30% above
+and RocketPy on its examples', six apogees run from more than 7% below RocketPy's to more than 10% above
 ([Accuracy](accuracy.md)).
 
 Neither is published yet, so you build them from this repository. Clone it, and install the Rust
@@ -170,7 +170,7 @@ prints other numbers.
   number there. A flight that never climbs has no apogee, so check for it.
 - Threads can each fly their own flights at the same time.
 - A flight always ends: the simulator stops at an hour of flight or a million steps. A request that
-  takes it that far, such as a huge parachute, can use a gigabyte of memory. To stop one sooner,
+  takes it that far, such as a huge parachute, can use a lot of memory. To stop one sooner,
   return a nonzero value from the function `hpr_fly` calls with each row.
 
 | function | what it does |
@@ -399,8 +399,8 @@ A request leaves these out. The first four can make a flight look safer than it 
   aloft than at the field. So with a ground reading flown at every height the drift reads short, and
   the rocket can land farther away than the report says.
 - The slower fall with the airframe's own drag. `hpr sim` adds how much longer a fall under a small
-  parachute could take, and how much farther the rocket could then drift. A report gives only the
-  shorter one.
+  parachute could take, and where the rocket would then land. A report gives only the
+  shorter fall.
 - Stages that separate. A `.hpr` file whose stages separate is refused, and `hpr sim` flies most of
   them. A rocket alone with several stages flies as one stack. A real one usually climbs higher, and
   the report warns of it.
