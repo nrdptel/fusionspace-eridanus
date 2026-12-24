@@ -180,7 +180,7 @@ pub fn unheard_charges(
         };
         let note = format!(
             "`{}`'s ejection charge fires {after}, at {fires_s:.2} s{against}, and nothing in \
-             the design is set to fire with it, so this flight leaves it out. A real one fires \
+             the design fires with it, so this flight leaves it out. A real one fires \
              then unless it is taken out{climb} (issue #1274)",
             motor.mounted.designation
         );

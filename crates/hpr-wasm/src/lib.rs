@@ -10,9 +10,9 @@
 //!
 //! > **How far to trust it.** The bindings add no physics: [`simulate`] hands its request to
 //! > [`hpr::request`], as the C interface does. WebAssembly brings its own `sin`, `exp` and the
-//! > rest, so a flight's last digits can differ from the same flight's in the command line, by far
-//! > less than any figure's own uncertainty; a test holds RocketPy's Calisto to the digits a native
-//! > build prints. The guide's [Accuracy][guide-accuracy] page says how good the models are.
+//! > rest, so a flight's last digits can differ from the same flight's in the command line. That is
+//! > far less than any figure's own uncertainty. A test holds RocketPy's Calisto to the digits a
+//! > native build prints. The guide's [Accuracy][guide-accuracy] page says how good the models are.
 //!
 //! [guide-accuracy]: https://hpr.fusionspace.co/accuracy.html
 //!

@@ -74,12 +74,12 @@ use crate::rocket::Rocket;
 /// in `hpr-cli` holds them to that note's.
 pub const TRUST: &str = "Simulated, not measured, and never a go/no-go verdict. Against 60 logged \
                          flights of fliers' own designs, each flown in its day's air, the \
-                         simulated apogee averaged 8.0% above the logged one and read low on 15, \
+                         simulated apogee averaged 8.0% above the logged one. It read low on 15, \
                          by at most 20%. On a separate set, 12 \
                          public logged flights, it read low on 7, the lowest by 29.2%. This flight \
                          is in the standard atmosphere. On a day warmer than it at the site, the \
                          rocket can climb higher than this apogee. Plan a waiver or a field's \
-                         ceiling with room above this apogee; the altimeter's reading is the one \
+                         ceiling with room above this apogee. The altimeter's reading is the one \
                          to log, and the range safety officer decides. More: \
                          https://hpr.fusionspace.co/accuracy.html";
 

@@ -345,10 +345,10 @@ raises every entry of `rocket.notes`, the design checks' warnings among them, as
 
 ### C and JavaScript
 
-A C interface and a WebAssembly package fly one flight from a JSON request, and give back its
-report and its recording ([C and the browser](c-and-the-browser.md)). On every change, both fly
-RocketPy's Calisto in CI, from C on Linux, macOS and Windows and from JavaScript in Node.js. Eight
-of the sixteen numbers the suite scores on it are held to RocketPy's, each inside the suite's bound. Both
+A C interface and a WebAssembly package fly one flight from a JSON request. They give back its
+report and its recording ([C and the browser](c-and-the-browser.md)). On every change, CI flies
+RocketPy's Calisto with both, from C on Linux, macOS and Windows and from JavaScript with Node.
+Eight of the sixteen numbers the suite scores on it are held to RocketPy's, each inside the suite's bound. Both
 simulators fly the same drag there, so that says nothing of HPR Sim's own. They fly the standard
 atmosphere and a constant wind, with no staging. Neither is published, so you build them from this
 repository, and CI doesn't run the package in a browser.
