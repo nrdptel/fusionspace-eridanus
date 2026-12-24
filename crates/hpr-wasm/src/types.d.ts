@@ -557,10 +557,14 @@ export interface DragOverride {
 export interface DragTableInput {
   /**
    * `[Mach number, C_D0]` rows, the Mach numbers increasing, flown while no motor thrusts.
-   * Between rows the coefficient is interpolated linearly; past the ends it is held.
+   * Between rows the coefficient is interpolated linearly; past the ends it is held, so start at
+   * Mach 0.
    */
   power_off: number[][];
-  /** The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way. */
+  /**
+   * The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way. Drag is
+   * usually lower under thrust, so leaving them out can read the apogee low.
+   */
   power_on?: number[][] | null;
   /**
    * The diameter of the circle the coefficients are on, m. Left out, the rocket's own

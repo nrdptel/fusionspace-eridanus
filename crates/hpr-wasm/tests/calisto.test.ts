@@ -159,6 +159,13 @@ test("a request that can't be flown is refused, and says why", () => {
     () => simulate({ ...rest, rail: { ...rail, length_m: -1 } }),
     thrown("flight", "rail"),
   );
+  const boxed = { ...rail, length_m: new Number(NaN) as number };
+  assert.throws(
+    () => simulate({ ...rest, rail: boxed }),
+    thrown("request", "`length_m` is NaN"),
+  );
+  const big = { ...rail, length_m: 5n as unknown as number };
+  assert.throws(() => simulate({ ...rest, rail: big }), thrown("request", "isn't JSON"));
   assert.throws(() => simulate("{}" as unknown as FlightRequest), thrown("request", "object"));
 });
 

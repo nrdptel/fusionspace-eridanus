@@ -3453,8 +3453,8 @@ const MDBOOK_404: &str = "404.html";
 /// - A root-absolute link, and a link by the site's address, [`SITE_URL`], are read under the
 ///   path Pages serves the site at, [`SITE_PATH`]; a `<base href>` moves where relative links and
 ///   fragments start, as in a browser.
-/// - The API reference under [`API`] is held to the same, with three exceptions for what rustdoc
-///   writes and a browser forgives ([`rustdoc_may_miss`]). Each library of `crates` (rustdoc's
+/// - The API reference under [`API`] is held to the same, with four exceptions for what rustdoc
+///   writes and a browser forgives ([`rustdoc_may_miss`], [`names_itself`]). Each library of `crates` (rustdoc's
 ///   names, `hpr_core`) has a front page there, which a page of the site links and which links
 ///   the guide by [`SITE_URL`]. No page leaves a link to another crate as text, which rustdoc
 ///   does without a warning when that crate's pages aren't built yet. And no page but a source
@@ -3511,7 +3511,9 @@ fn check_html(root: &Path, dir: &Path, crates: &[String]) -> Result<Built, Strin
             .chain(attributes(&text, "src").map(|raw| ("src", raw)));
         for (attribute, raw) in links {
             let value = unescape(raw);
-            if in_api && rustdoc_may_miss(attribute, &value) {
+            if in_api
+                && (rustdoc_may_miss(attribute, &value) || names_itself(&text, attribute, &value))
+            {
                 continue;
             }
             let link = format!("`{attribute}=\"{value}\"`");
@@ -3606,6 +3608,16 @@ fn rustdoc_may_miss(attribute: &str, value: &str) -> bool {
         && value.ends_with(".js");
     let copied_path = is_path(value) && value.contains("::");
     optional_script || copied_path
+}
+
+/// Whether a link on `page` is a method's own name, pointed by rustdoc at the method its trait
+/// declares, on a page that has only the implementation. That is what it writes for a trait whose
+/// methods are hidden from the documentation, as `wasm-bindgen`'s are: the reader is already there.
+fn names_itself(page: &str, attribute: &str, value: &str) -> bool {
+    attribute == "href"
+        && value.strip_prefix("#tymethod.").is_some_and(|method| {
+            is_path(method) && page.contains(&format!("id=\"method.{method}\""))
+        })
 }
 
 /// Whether `text` is a name or a path of names (`hpr_design::Layout`).
@@ -5873,6 +5885,20 @@ mod tests {
                  has no `id=\"method.run\"`",
                 "api/b/index.html: `src=\"../static.files/gone.js\"`: no `api/static.files/gone.js` \
                  in the site",
+            ]
+        );
+        // A method's own name, where its trait's page isn't built; not another's.
+        assert_eq!(
+            api_problems(
+                guide,
+                &front(
+                    "<section id=\"method.describe\"><a href=\"#tymethod.describe\">x</a></section>\n\
+                     <a href=\"#tymethod.gone\">x</a>"
+                )
+            ),
+            [
+                "api/b/index.html: `href=\"#tymethod.gone\"`: `api/b/index.html` has no \
+                 `id=\"tymethod.gone\"`",
             ]
         );
         // A link to another crate's item that rustdoc could only leave as text; a list of code

@@ -2948,11 +2948,7 @@ impl Read {
             notes.push(ORK_WHOLE_STACK.to_owned());
         }
         if design.is_reduced() {
-            notes.push(
-                "the file has parts HPR Sim keeps aside instead of flying, such as a parallel \
-                 stage: the rocket flown is the rest of it"
-                    .to_owned(),
-            );
+            notes.push(hpr::notes::KEPT_ASIDE.to_owned());
         }
         let tables = ork::aerodynamic_tables(&design.simulations);
         Self {

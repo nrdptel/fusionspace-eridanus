@@ -2,8 +2,7 @@
 //! report ([`crate::request`]) carries: one wording, whichever way the flight is flown.
 //!
 //! They change no number. Each names what a flight leaves out or takes for granted, and which way
-//! that moves a figure where it is known. The figures in them are the research notes' and the
-//! reports', held to them by tests in `hpr-cli`.
+//! that moves a figure where it is known. The figures in them are the research notes'.
 //!
 //! The flight's own issue warnings and envelope flags are elsewhere
 //! ([`Flight::issue_warnings`], [`Flight::envelope_flags`]).
@@ -39,6 +38,10 @@ pub const ONE_HEIGHT_WIND: &str = "the wind is flown at one speed at every heigh
      From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it \
      22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, \
      with 3 m/s (7 mph) or more at 10 m (33 ft)";
+
+/// What a design flies without: the parts its file holds that HPR Sim keeps aside.
+pub const KEPT_ASIDE: &str = "the file has parts HPR Sim keeps aside instead of flying, such as a \
+     parallel stage: the rocket flown is the rest of it";
 
 /// What the note says. Its ranges are the two research notes' tables of the pad margin's error,
 /// by motor family, rounded to a hundredth of a caliber; a test in `hpr-cli` reads them from the

@@ -332,8 +332,8 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - if: env.RUN == 'true'
         run: cargo run --locked --quiet --package xtask -- examples --check --locked
-      # The C interface (M4.4): compiles its header as C++ and its example as C99 with this system's
-      # compiler, warnings as errors, and holds the reference flight it prints to the text committed.
+      # The C interface (M4.4): compiles its header as C++ and its example as C with this
+      # system's compiler, warnings as errors, and holds the reference flight it prints to the text committed.
       - if: env.RUN == 'true'
         run: cargo run --locked --quiet --package xtask -- bindings --c
 

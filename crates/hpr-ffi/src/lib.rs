@@ -20,8 +20,8 @@
 //!
 //! - Text is UTF-8 and ends in a zero byte. A string a function returns through a `char **` is
 //!   the caller's to free with [`hpr_string_free`]; one returned as `const char *` isn't.
-//! - Errors come back as a status, [`HPR_OK`] or another `HPR_` code, with a message through
-//!   the `error` argument, which may be null. [`hpr_flight_column`] and [`hpr_column_name`] return
+//! - Errors come back as a status, [`HPR_OK`] or another `HPR_` code. A call that flies also
+//!   gives a message, through its `error` argument, which may be null. [`hpr_flight_column`] and [`hpr_column_name`] return
 //!   null instead, for a name or a place no column has.
 //! - Threads may each fly their own flights at once. A flight that is made can be read from any
 //!   thread, and is freed once.

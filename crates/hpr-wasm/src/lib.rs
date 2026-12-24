@@ -22,7 +22,7 @@
 use std::ops::ControlFlow;
 
 use hpr::request::{FlightRequest, Recording, RequestError};
-use js_sys::{Error, Float64Array, Function, JSON, Reflect};
+use js_sys::{Error, Float64Array, Function, JSON, Number, Reflect};
 use wasm_bindgen::prelude::*;
 
 /// The request's and the report's types, in the package's `hpr.d.ts`.
@@ -101,7 +101,7 @@ pub fn simulate(
     let mut not_finite = None;
     let text = JSON::stringify_with_replacer_func(
         request,
-        &mut |key, value| match value.as_f64() {
+        &mut |key, value| match number(&value) {
             Some(number) if !number.is_finite() => {
                 let why = format!("`{}` is {number}, not a finite number", String::from(key));
                 not_finite = Some(why.clone());
@@ -114,7 +114,15 @@ pub fn simulate(
     if let Some(why) = not_finite {
         return Err(thrown("request", &why));
     }
-    let text = String::from(text?);
+    // What JavaScript can't write as JSON: a BigInt, or an object that holds itself.
+    let text = text.map_err(|error| {
+        let why = Reflect::get(&error, &"message".into())
+            .ok()
+            .and_then(|message| message.as_string())
+            .unwrap_or_default();
+        thrown("request", &format!("the request isn't JSON: {why}"))
+    })?;
+    let text = String::from(text);
     let request = FlightRequest::from_json(&text).map_err(|error| refused(&error))?;
     let mut threw = None;
     let flown = request.fly_watching(&mut |row| {
@@ -138,6 +146,15 @@ pub fn simulate(
     Ok(Flight {
         report: JSON::parse(&report)?,
         recording: flown.recording,
+    })
+}
+
+/// The number `value` is, a `Number` object's too, which JSON writes as the number it holds.
+fn number(value: &JsValue) -> Option<f64> {
+    value.as_f64().or_else(|| {
+        value
+            .is_instance_of::<Number>()
+            .then(|| value.unchecked_ref::<Number>().value_of())
     })
 }
 

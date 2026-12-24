@@ -135,7 +135,7 @@ const char *hpr_flight_report(const hpr_flight *flight, size_t *length);
 
 /*
  * Reads one number of the flight's report, by its JSON Pointer (RFC 6901), so a C program needs no
- * JSON reader: `/summary/apogee/height_above_ground_m`, or `/events/0/time_s`.
+ * JSON reader: `/summary/apogee/gain_m`, or `/events/0/time_s`.
  *
  * `HPR_OK` with the number in `*value`; `HPR_NOT_FOUND` when the report has no number there, such
  * as the apogee of a flight that has none, and `*value` isn't touched.

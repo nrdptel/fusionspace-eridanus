@@ -2015,6 +2015,8 @@ One line per milestone or increment, in the order it was archived within its pha
   `hpr-wasm` package with generated TS types and a Node test.
 
   *Done when:* the C example and the Node test run in CI and reproduce a reference flight.
+  Met (ADR-460): RocketPy's Calisto, eight metrics inside the suite's bounds from C and from Node.js. The header
+  is the repository's own generator's, as `cbindgen` is MPL-2.0.
 ## Phase 5: Flight data and forensics
 
 - [x] **M7.1 Flight log importers** (ADR-251): one canonical flight record every importer maps

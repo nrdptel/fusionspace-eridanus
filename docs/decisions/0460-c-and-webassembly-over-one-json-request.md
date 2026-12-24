@@ -7,7 +7,6 @@
 [adr-1]: 0001-license-and-workspace-layout.md
 [adr-16]: 0016-the-documentation-site-mdbook-over-docs-and.md
 [adr-113]: 0113-m3-3c-typescript-and-python-types-generated-from.md
-[adr-227]: 0227-phones-built-on-every-pull-request.md
 
 **Context.** [M4.4][m4-4] asks for `hpr-ffi` "with a cbindgen header and a C example built in CI" and
 an `hpr-wasm` package "with generated TS types and a Node test". It is done when the example and the
@@ -29,7 +28,9 @@ languages build on these two.
    wind flown at one speed at every height (the drift reads short), an ejection charge nothing is set
    to, a parachute that never opens, and a fall from apogee with nothing open. Where a motor's case
    would stop further aft than it is drawn, the report says the real margin is lower, without the two
-   margins `hpr sim` works out. The wording that both give moves from `hpr-cli` to `hpr::notes`, so there is one of each. Its `trust` text quotes the
+   margins `hpr sim` works out. Four of
+   the notes both give moved from `hpr-cli` to `hpr::notes`: the wind's, the motor's center of mass's, the
+   unheard charge's and the one on parts kept aside. Its `trust` text quotes the
    figures `hpr sim`'s note does, held to them by a test, and says which way the standard atmosphere errs.
 4. **JSON in and out, and plain arrays for the recording.** A design is a deep tree that changes with
    each version of the format. A C struct for each part would break a built program at every change. A
@@ -39,8 +40,8 @@ languages build on these two.
    `cbindgen` 0.29.4 is under the MPL-2.0, and `deny.toml` takes no copyleft dependency. The interface
    has thirteen functions, two types and eight constants. The generator reads them with `syn`, knows
    only the types they use, and refuses any other, so a signature C would read another way than Rust
-   doesn't reach the header. The compiler is the second check: CI compiles the header as C99 and C++11
-   with warnings as errors.
+   doesn't reach the header. The compiler is the second check: CI compiles the header as C99 and C++11,
+   or Visual Studio's default C and C++, with warnings as errors.
 6. **The TypeScript types come from the JSON Schemas** the request's and the report's Rust types
    give, by the generator that writes the design format's ([ADR-113][adr-113]). `tsify` would put
    `wasm-bindgen` under `hpr-design` and `hpr-sim`, which build with no web dependency today.
@@ -60,7 +61,8 @@ languages build on these two.
     the C library to a release are the maintainer's to decide. Either would first need the license
     texts of the Rust crates compiled in (`THIRD-PARTY-LICENSES.txt`), as each archive and wheel has.
 
-**Not covered.** The apogee's 50% and 90% ranges, the pad's temperature and pressure, wind that changes
+**Not covered.** The apogee's 50% and 90% ranges, the longer fall `hpr sim` works out with the
+airframe's drag, the pad's temperature and pressure, wind that changes
 with height, a weather profile, stage separation, `.ork` bytes and Monte Carlo. Without the pad's
 temperature, a flight on a warm day reads low in apogee, the flattering side for a waiver, and the
 guide's page says so.
@@ -72,5 +74,5 @@ guide's page says so.
   declarations. It can replace the generator later without changing the interface.
 - **A C struct for the summary.** It would be easier to read from C, but every new metric would change
   its size and break built programs.
-- **`uniffi`.** It writes Swift and Kotlin, not C or JavaScript. It stays the plan for the phones
-  ([ADR-227][adr-227]).
+- **`uniffi`.** It writes Swift and Kotlin, not C or JavaScript. It stays the plan for the phones, in
+  [the architecture](../ARCHITECTURE.md).

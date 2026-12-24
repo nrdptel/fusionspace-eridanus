@@ -56,7 +56,7 @@ use hpr_io::ork::{Motors, Recovery};
 use hpr_sim::metrics::FlightSummary;
 use hpr_sim::{
     CanopyType, Channel, Device, DeviceDrag, EventKind, FlightEvent, FlightStep, Observer,
-    Recorder, SimError, Trigger,
+    Recorder, SimError, Termination, Trigger,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -89,6 +89,12 @@ const MAX_LONGITUDE_DEG: f64 = 180.0;
 /// The shortest recording interval, s, as `hpr sim`'s: a shorter one fills memory with rows long
 /// before it adds anything.
 const MIN_INTERVAL_S: f64 = 0.001;
+
+/// The highest Mach number a drag table may start at without a warning. Up to about Mach 0.3 the
+/// air's density changes along a streamline by under 5% (`M²/2`), so a drag coefficient hardly
+/// feels the Mach number. Drag that has already risen toward Mach 1, held down to Mach 0, is what
+/// the warning is for.
+const FLAT_DRAG_MACH: f64 = 0.3;
 
 /// One flight to simulate: a design, the place, the rail and the parachutes.
 ///
@@ -337,9 +343,11 @@ impl TriggerInput {
 #[serde(deny_unknown_fields)]
 pub struct DragTableInput {
     /// `[Mach number, C_D0]` rows, the Mach numbers increasing, flown while no motor thrusts.
-    /// Between rows the coefficient is interpolated linearly; past the ends it is held.
+    /// Between rows the coefficient is interpolated linearly; past the ends it is held, so start at
+    /// Mach 0.
     pub power_off: Vec<[f64; 2]>,
-    /// The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way.
+    /// The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way. Drag is
+    /// usually lower under thrust, so leaving them out can read the apogee low.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power_on: Option<Vec<[f64; 2]>>,
     /// The diameter of the circle the coefficients are on, m. Left out, the rocket's own
@@ -632,11 +640,11 @@ impl FlightRequest {
         }
         let flight = flown?;
         warnings.extend(flight_warnings(&flight));
-        warnings.extend(
-            self.drag_table
-                .as_ref()
-                .and_then(|t| t.past_the_end(&flight)),
-        );
+        if let Some(table) = &self.drag_table {
+            warnings.extend(table.before_the_start());
+            warnings.extend(table.past_the_end(&flight));
+        }
+        warnings.extend(ended_early(flight.summary().termination));
         if self.wind.is_some_and(|wind| wind.speed_m_s > 0.0) {
             warnings.push(warning(
                 WarningKind::Launch,
@@ -688,6 +696,9 @@ impl FlightRequest {
                     )));
                 }
                 let design = document.design();
+                if design.is_reduced() {
+                    warnings.push(warning(WarningKind::Design, notes::KEPT_ASIDE.to_owned()));
+                }
                 if let Some(why) = hpr_io::ork::aerodynamic_tables(&design.simulations) {
                     return Err(refused(format!("the design isn't flown: {why}")));
                 }
@@ -901,6 +912,27 @@ impl ParachuteInput {
 }
 
 impl DragTableInput {
+    /// A warning for a table that starts above [`FLAT_DRAG_MACH`], as every flight starts at Mach 0
+    /// and flies the first row's coefficient until it is past it.
+    fn before_the_start(&self) -> Option<ReportWarning> {
+        let first = |rows: &[[f64; 2]]| rows.first().map(|[mach, _]| *mach);
+        let starts = [
+            first(&self.power_off),
+            self.power_on.as_deref().and_then(first),
+        ];
+        let start = starts.into_iter().flatten().max_by(f64::total_cmp)?;
+        (start > FLAT_DRAG_MACH).then(|| {
+            warning(
+                WarningKind::Envelope,
+                format!(
+                    "a drag table starts at Mach {start}, and the flight flew its first row's \
+                     coefficient below that. Where drag is lower at low speed, the apogee reads \
+                     low. Give the table a row at Mach 0"
+                ),
+            )
+        })
+    }
+
     /// A warning for a flight that went faster than the table reaches, where its last row holds.
     fn past_the_end(&self, flight: &Flight) -> Option<ReportWarning> {
         let last = |rows: &[[f64; 2]]| rows.last().map(|[mach, _]| *mach);
@@ -1062,8 +1094,20 @@ fn rocket_configuration(
     design: &hpr_design::Rocket,
     wanted: Option<&str>,
 ) -> Result<String, RequestError> {
+    let ids = || {
+        design
+            .configurations
+            .iter()
+            .map(|c| c.id.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
     match (wanted, design.configurations.as_slice()) {
-        (Some(id), _) => Ok(id.to_owned()),
+        (Some(id), all) if all.iter().any(|c| c.id == id) => Ok(id.to_owned()),
+        (Some(id), _) => Err(refused(format!(
+            "the design has no motor configuration `{id}`; its configurations are {}",
+            ids()
+        ))),
         (None, [only]) => Ok(only.id.clone()),
         (None, []) => Err(refused(
             "the design has no motor configuration, so nothing to fly".to_owned(),
@@ -1071,10 +1115,7 @@ fn rocket_configuration(
         (None, many) => Err(refused(format!(
             "the design has {} configurations, so name one as `configuration`: {}",
             many.len(),
-            many.iter()
-                .map(|c| c.id.as_str())
-                .collect::<Vec<_>>()
-                .join(", ")
+            ids()
         ))),
     }
 }
@@ -1276,6 +1317,22 @@ fn flight_warnings(flight: &Flight) -> Vec<ReportWarning> {
         .into_iter()
         .map(|message| warning(WarningKind::Envelope, message));
     envelope.chain(issues).chain(tables).collect()
+}
+
+/// A warning for a flight that didn't end by coming down, which has no landing.
+fn ended_early(termination: Termination) -> Option<ReportWarning> {
+    let why = match termination {
+        Termination::GroundHit => return None,
+        Termination::NoLiftoff => "the rocket never lifted off",
+        Termination::StalledOnRail => "the rocket stopped on the rail",
+        Termination::TimeCap => "the flight reached the simulator's time limit before landing",
+        Termination::StepLimit => "the flight reached the simulator's step limit before landing",
+        _ => "the flight ended before landing",
+    };
+    Some(warning(
+        WarningKind::Launch,
+        format!("{why}, so the report has no landing"),
+    ))
 }
 
 /// What a fall from apogee with nothing open is worth, after the reason for it.

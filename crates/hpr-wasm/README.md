@@ -6,8 +6,12 @@ WebAssembly.
 
 > **How far to trust it.** Every figure is an estimate from a model, not a measurement. The
 > [Accuracy](https://hpr.fusionspace.co/accuracy.html) page says how close the simulator comes to
-> logged flights and to other simulators. Show a report's `trust` and `warnings` with its figures,
+> logged flights and to other simulators. A request flies the standard atmosphere and one wind at every
+> height, so on a warm day the apogee can read low, and in any wind the drift can read short. Show a report's `trust` and `warnings` with its figures,
 > and let your range safety officer decide whether to fly.
+
+The package isn't on npm yet. You build it from the repository, as
+[C and the browser](https://hpr.fusionspace.co/c-and-the-browser.html) shows.
 
 ```js
 import { simulate } from "@fusionspace/hpr";
@@ -36,7 +40,9 @@ await init();
 ```
 
 The package carries its own TypeScript types for the request, the report and each function.
-[C and the browser](https://hpr.fusionspace.co/c-and-the-browser.html) covers every option, what
-the package can't fly yet, and how a flight can run in a worker so the page stays responsive.
+The same page covers the request, what the package can't fly yet, and how a flight can run in a worker
+so the page stays responsive.
 
-Licensed under MIT or Apache-2.0, at your choice.
+The project's own code is MIT OR Apache-2.0. The simulator it is built from also carries OpenRocket's
+parts files, which are Apache-2.0, so the package's declared license is `(MIT OR Apache-2.0) AND
+Apache-2.0`.

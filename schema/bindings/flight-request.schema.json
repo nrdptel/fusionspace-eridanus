@@ -902,7 +902,7 @@
       "description": "A drag coefficient `C_D0` against Mach number.",
       "properties": {
         "power_off": {
-          "description": "`[Mach number, C_D0]` rows, the Mach numbers increasing, flown while no motor thrusts.\nBetween rows the coefficient is interpolated linearly; past the ends it is held.",
+          "description": "`[Mach number, C_D0]` rows, the Mach numbers increasing, flown while no motor thrusts.\nBetween rows the coefficient is interpolated linearly; past the ends it is held, so start at\nMach 0.",
           "items": {
             "items": {
               "format": "double",
@@ -915,7 +915,7 @@
           "type": "array"
         },
         "power_on": {
-          "description": "The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way.",
+          "description": "The rows flown while a motor thrusts. Left out, `power_off`'s fly the whole way. Drag is\nusually lower under thrust, so leaving them out can read the apogee low.",
           "items": {
             "items": {
               "format": "double",

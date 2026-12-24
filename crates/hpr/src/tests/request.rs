@@ -367,6 +367,14 @@ fn what_cannot_be_flown_as_written_is_refused() {
         let why = refusal(&request);
         assert!(why.contains(says), "{says}: {why}");
     }
+    // An unknown configuration's id is the request's fault, in either form of design.
+    for design in [plain()["design"].clone(), parsed(OLD_DOCUMENT)] {
+        let mut request = with("/design", design);
+        request["configuration"] = json!("none");
+        let error = fly(&request).unwrap_err();
+        assert!(matches!(error, RequestError::Refused(_)), "{error:?}");
+        assert!(error.to_string().contains("no motor configuration `none`"));
+    }
     // Two configurations and no default: neither is guessed at.
     let mut two = plain();
     let mut other = two["design"]["configurations"][0].clone();
@@ -379,6 +387,22 @@ fn what_cannot_be_flown_as_written_is_refused() {
     assert!(why.contains("example, other"), "{why}");
     two["configuration"] = json!("other");
     assert_eq!(fly(&two).unwrap().report.configuration, "other");
+}
+
+/// A document that keeps parts of its file aside flies the rest, and says so, as `hpr sim` does.
+#[test]
+fn a_document_with_parts_kept_aside_says_so() {
+    let mut document = parsed(OLD_DOCUMENT);
+    let aside = |document: &Value| {
+        warnings(&with("/design", document.clone()), WarningKind::Design)
+            .iter()
+            .any(|said| said == crate::notes::KEPT_ASIDE)
+    };
+    assert!(!aside(&document));
+    document["extensions"]["x-openrocket"]["parts"] = json!([
+        {"at": "/openrocket[0]/rocket[0]/subcomponents[0]/parallelstage[0]", "element": {"name": "parallelstage", "attributes": [], "children": []}}
+    ]);
+    assert!(aside(&document));
 }
 
 /// The flown stack's warnings of `kind`.
@@ -488,6 +512,19 @@ fn the_report_carries_every_warning_of_its_flight() {
     };
     assert!(past(&with("/drag_table", rows(0.2))));
     assert!(!past(&with("/drag_table", rows(3.0))));
+    // And one that starts above low speed, whose first row is flown from the pad.
+    let starts = |power_off: f64, power_on: f64| {
+        let table = json!({
+            "power_off": [[power_off, 0.5], [3.0, 0.5]],
+            "power_on": [[power_on, 0.5], [3.0, 0.5]],
+        });
+        warnings(&with("/drag_table", table), WarningKind::Envelope)
+            .iter()
+            .any(|m| m.contains("a drag table starts at Mach 0.8"))
+    };
+    assert!(starts(0.8, 0.0));
+    assert!(starts(0.0, 0.8));
+    assert!(!starts(0.01, 0.3));
     // A parachute set above the apogee opens at it: the descent is not the one asked for.
     let high = with(
         "/parachutes/0/trigger",
@@ -539,6 +576,10 @@ fn a_parachute_that_never_opens_or_opens_late_is_said() {
         let report = fly(request).unwrap().report;
         assert_eq!(report.summary.termination, hpr_sim::Termination::NoLiftoff);
         assert!(report.summary.apogee.is_none());
+        assert_eq!(
+            warnings(request, WarningKind::Launch),
+            ["the rocket never lifted off, so the report has no landing"]
+        );
         assert_eq!(
             warnings(request, WarningKind::Recovery),
             Vec::<String>::new()

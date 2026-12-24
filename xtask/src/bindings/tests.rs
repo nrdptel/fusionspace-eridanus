@@ -92,7 +92,7 @@ fn the_page_s_request_flies() {
         .iter()
         .filter(|e| e.kind == "deployment");
     assert_eq!(opened.count(), 2);
-    // The page's table names every key a request has.
+    // The page names every key a request has.
     let schema = hpr::request::request_schema();
     for key in schema["properties"].as_object().unwrap().keys() {
         assert!(
@@ -173,6 +173,7 @@ fn a_header_refuses_what_c_would_not_read_alike() {
         ("pub extern \"C\" fn f() {}", "no_mangle"),
         ("pub const F: f64 = 1.0;", "whole number"),
         ("pub enum E { A }", "the header can't"),
+        ("pub use elsewhere::hpr_more;", "the header can't"),
         ("pub type T = Option<fn(row: *const f64)>;", "extern"),
     ] {
         let why = header(source).unwrap_err();

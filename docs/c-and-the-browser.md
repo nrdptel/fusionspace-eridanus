@@ -9,15 +9,15 @@ that can call C, such as C++, C#, Swift or Julia, can use the C interface.
 
 > **How far to trust it.** Neither adds any physics: a test holds a request's flight to
 > [the builder's](the-builder.md), bit for bit. On every change, both fly RocketPy's example rocket
-> Calisto. The apogee comes out 0.05% above RocketPy's, and eight of the sixteen numbers
-> [the validation suite](accuracy.md) scores are held inside its bounds. Both simulators fly the same
-> drag there, so that doesn't test HPR Sim's own, and neither is a real flight. For those, rely on
-> [Accuracy](accuracy.md#real-flights). On a warm day the apogee can read low, and in any wind the drift
+> Calisto. The apogee comes out 0.05% above RocketPy's. All sixteen numbers
+> [the validation suite](accuracy.md) scores on that flight are inside its bounds. Both simulators fly
+> the same drag there, so that doesn't test HPR Sim's own, and neither is a real flight. For those, rely
+> on [Accuracy](accuracy.md#real-flights). On a warm day the apogee can read low, and in any wind the drift
 > can read short ([what is not here yet](#what-is-not-here-yet)). Show a report's `trust` and
 > `warnings` beside its figures.
 
 Your rocket flies HPR Sim's own drag, unless you give a table of your own. With HPR Sim on its own drag
-and RocketPy on its examples', six apogees run from 7.3% below RocketPy's to 10.3% above
+and RocketPy on its examples', six apogees run from 7.28% below RocketPy's to 10.30% above
 ([Accuracy](accuracy.md)).
 
 Neither is published yet, so you build them from this repository. Clone it, and install the Rust
@@ -132,6 +132,7 @@ compile from Visual Studio's developer command line:
 
 ```text
 cl /I crates\hpr-ffi\include crates\hpr-ffi\examples\fly.c target\release\hpr_ffi.dll.lib
+fly.exe crates\hpr-ffi\examples\calisto.json
 ```
 
 It prints:
@@ -145,26 +146,32 @@ Landing:   1279 m from the pad at 7.7 m/s
 
 After them come Calisto's warnings and the report's `trust` text. Some warnings name known issues the
 flight meets. One says the wind is flown at one speed at every height. Another says the drogue opens
-1.5 s after apogee, so the landing isn't a prediction. CI compares only the numbers, because the
+1.5 s after apogee, so the landing isn't a prediction. The project's automatic checks (CI) compare only the numbers, because the
 warnings' text changes as the known issues do. In your own program, show the warnings where the
 numbers are.
 
-CI compiles this program on Linux, macOS and Windows, on x86-64 and ARM, and fails if it prints
-other numbers.
+A longer program, `calisto.c`, checks eight of the suite's sixteen numbers against RocketPy's, but
+not the two drifts.
+
+CI compiles both programs on Linux, macOS and Windows, on x86-64 and ARM, and fails if either
+prints other numbers.
 
 ### The rules of the interface
 
 - Text is UTF-8 and ends in a zero byte. A string you get through a `char **` is yours to free, with
   `hpr_string_free` and nothing else. A string returned as `const char *` isn't yours to free.
 - `hpr_fly`, `hpr_simulate_json`, `hpr_flight_number` and `hpr_flight_text` return a status. It's
-  `HPR_OK`, or a code for the kind of failure. A flight's message comes through the `error` argument,
-  which may be null.
+  `HPR_OK`, or a code for the kind of failure. The first two also say why a call failed, through the
+  `error` argument, which may be null.
 - `hpr_flight_column` returns null for a name that is no column's, and `hpr_column_name` for a place
   past the last one, so check. A column belongs to its flight, and freeing the flight frees it.
 - You name a place in the report by its [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901), such
   as `/summary/apogee/gain_m`, so you need no JSON reader. `HPR_NOT_FOUND` means the report has no
   number there. A flight that never climbs has no apogee, so check for it.
 - Threads can each fly their own flights at the same time.
+- A flight always ends: the simulator stops at an hour of flight or a million steps. A request that
+  takes it that far, such as a huge parachute, can use a gigabyte of memory. To stop one sooner,
+  return a nonzero value from the function `hpr_fly` calls with each row.
 
 | function | what it does |
 |---|---|
@@ -271,12 +278,11 @@ it from a [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Work
 page responsive. Give it a function as its second argument to see each row as it's made, and return
 `true` from that function to stop the flight.
 
-A flight holds memory that JavaScript can't collect, so call `free()` when you're done with it. A
-request that can't be flown throws an `HprError`. Its `code` is `"request"`, `"flight"` or
+A flight holds memory outside JavaScript's own, which a browser may free late, so call `free()` when
+you're done with it. A request that can't be flown throws an `HprError`. Its `code` is `"request"`, `"flight"` or
 `"stopped"`, and its message says why.
 
-The module is about 3 MB, and 1 MB compressed. CI runs the package in Node.js, not in a browser. It has
-been flown by hand in Chrome 159, on a page and in a worker. The last digits can differ from the C library's,
+The module is about 3 MB. CI runs the package in Node.js, not in a browser. The last digits can differ from the C library's,
 since WebAssembly brings its own `sin`, `exp` and the like. CI holds Calisto's numbers to within
 0.001% of the suite's.
 
@@ -287,7 +293,7 @@ A request is one JSON object, in SI units, with its angles in degrees. Only `des
 
 ```json
 {
-  "design": "…",
+  "design": { "format": "hpr-design", "…": "…" },
   "site": { "latitude_deg": 32.99, "longitude_deg": -106.97, "elevation_m": 1400 },
   "wind": { "speed_m_s": 4, "from_deg": 270 },
   "rail": { "length_m": 5, "inclination_deg": 85, "heading_deg": 270 },
@@ -300,8 +306,8 @@ A request is one JSON object, in SI units, with its angles in degrees. Only `des
 }
 ```
 
-`design` is the content of a `.hpr` file in [the HPR design format](format/hpr.md), not a path or
-a string. Inside it, a key that ends in `_rad` is an angle in radians. To fly an OpenRocket `.ork`
+`design` is the whole content of a `.hpr` file in [the HPR design format](format/hpr.md), not its
+path. Inside it, a key that ends in `_rad` is an angle in radians. To fly an OpenRocket `.ork`
 file, convert it with [`hpr convert`](cli.md#hpr-convert)
 ([install `hpr`](getting-started.md#install-a-release)) and put the result in a request. The
 command [`jq`](https://jqlang.org/) can do that from a shell:
@@ -323,11 +329,27 @@ hold it, works too.
 |---|---|---|
 | `configuration` | the motor configuration to fly, by its id | the design's default, or its only one |
 | `site` | latitude (north positive), longitude (east positive, so negative in the Americas) and height above sea level | required |
-| `wind` | a wind that is the same at every height, by the direction it blows from | no wind, so only the rail's lean carries the rocket away |
-| `rail` | its length, its angle above the horizon and the direction it leans toward | the length is required; the rail is vertical, and one that leans leans north |
+| `wind` | a wind that is the same at every height, by the direction it blows from | no wind |
+| `rail` | its length, its angle above the horizon and the direction it leans toward | the length is required; the rail is vertical, and a tilted one with no heading leans north |
 | `parachutes` | each one's drag area or diameter, when it opens, and which one's opening cuts it away | a `.hpr` file's own fly, and a rocket alone has none; an empty list flies none |
 | `drag_table` | a drag coefficient against Mach number, in place of HPR Sim's own drag | HPR Sim's drag |
 | `record` | seconds between the recording's rows | a row at every step the simulator takes |
+
+A parachute's `trigger` has a `kind`: `apogee`, `altitude`, `time` or `motor_delay`, which is the
+motor's own ejection charge. `lag_s` adds seconds before it opens. `released_by` counts the list from 0,
+so `1` above names the main: when it opens, it cuts the drogue away. In place of `cd_s_m2`, you can give
+`diameter_m`, with a `canopy` kind or a `drag_coefficient` if you know one:
+
+```json
+{ "name": "main", "diameter_m": 0.9, "trigger": { "kind": "motor_delay" } }
+```
+
+A drag table is rows of Mach number and drag coefficient, with a second list, `power_on`, for while
+the motor burns. Start it at Mach 0, because below its first row that row's drag is flown:
+
+```json
+{ "power_off": [[0, 0.5], [0.8, 0.52], [1.1, 0.7]], "power_on": [[0, 0.45], [0.8, 0.47], [1.1, 0.65]] }
+```
 
 A key the request doesn't know is refused, by name. If it weren't, a misspelled `inclination_deg`
 would fly a vertical rail and say nothing. A key given twice is refused too. So is a JavaScript `NaN`,
@@ -349,8 +371,8 @@ The report holds the flight's numbers, what happened and when, and where to trus
 - `trust` says what kind of figures these are, how simulated apogees compare with logged ones and
   what to rely on instead. Show it with any of them.
 
-`summary.termination` says how the flight ended: `ground_hit`, unless the rocket never lifted off or
-the simulator ran out of time.
+`summary.termination` says how the flight ended. It's `ground_hit` for one that came down. For any
+other ending, such as a rocket that never lifted off, a warning says why there is no landing.
 
 Two heights are easy to mix up. `height_above_ground_m` is where the rocket's center of gravity is
 above the launch site, so it isn't zero on the rail. `gain_m` is how far that point has risen since
@@ -366,7 +388,7 @@ and a later version may add keys to it.
 
 ## What is not here yet
 
-A request leaves these out. The first three can make a flight look safer than it is.
+A request leaves these out. The first four can make a flight look safer than it is.
 
 - The pad's own temperature and pressure. A flight uses the 1976 standard atmosphere at your site's
   height. On a day warmer than that the air is thinner, so a rocket can go higher than the report
@@ -376,12 +398,17 @@ A request leaves these out. The first three can make a flight look safer than it
 - Wind that changes with height, and forecasts or soundings. By day the wind usually blows harder
   aloft than at the field. So with a ground reading flown at every height the drift reads short, and
   the rocket can land farther away than the report says.
+- The slower fall with the airframe's own drag. `hpr sim` adds how much longer a fall under a small
+  parachute could take, and how much farther the rocket could then drift. A report gives only the
+  shorter one.
 - Stages that separate. A `.hpr` file whose stages separate is refused, and `hpr sim` flies most of
   them. A rocket alone with several stages flies as one stack. A real one usually climbs higher, and
   the report warns of it.
 - The ranges that [`hpr sim` prints](cli.md#the-apogees-ranges) around its apogee.
 - Reading a `.ork` file. Convert it with `hpr convert` first.
-- Monte Carlo runs, optimization and flight logs. The [command line](cli.md) and
+- Flying a design past an error its checks find, or one whose file wasn't read as written. It is
+  refused. `hpr sim` can fly some of these, with `--accept-design-errors`.
+- Monte Carlo runs and flight logs. The [command line](cli.md) and
   [Python](python.md) have them.
 - A published package. Neither the C library nor `@fusionspace/hpr` is on a package index or in a
   release.

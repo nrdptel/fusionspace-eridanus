@@ -65,7 +65,8 @@ pub fn header(source: &str) -> Result<String, String> {
                 ));
             }
             // What the module keeps to itself.
-            Item::Use(_) | Item::Impl(_) => {}
+            Item::Impl(_) => {}
+            Item::Use(item) if !public(&item.vis) => {}
             Item::Const(_) | Item::Struct(_) | Item::Type(_) | Item::Fn(_) => {}
             Item::Mod(item) if !public(&item.vis) => {}
             _ => return Err("the abi module holds an item the header can't".to_owned()),
