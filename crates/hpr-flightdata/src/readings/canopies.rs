@@ -653,7 +653,7 @@ fn descent(
     let from_apex = leg.from == apex.index && apex.within_s.0 < apex.within_s.1;
     // Each with what moves it, for the reason to name: a gap in the samples, or a sensor's stay. Either end
     // of the time the descent may have begun in is the end of one of the gaps beside the top; where it is
-    // apogee itself, the longest is what the drop past the track's top comes from.
+    // apogee itself, the longest is named.
     let whole = |gap: Gap| Hidden { gap, stay: false };
     let longest = |a: &Hidden, b: &Hidden| a.gap.length_s().total_cmp(&b.gap.length_s());
     let ending = |at_s: f64, end: fn(&Gap) -> f64| {
