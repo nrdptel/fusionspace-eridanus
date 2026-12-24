@@ -1061,7 +1061,7 @@ impl<'a> CatalogWhenNeeded<'a> {
 /// every configuration it flies in.
 ///
 /// Each of them holds its own copy of its curve, so a file of a few kilobytes that names one long
-/// embedded curve in a thousand configurations would ask for gigabytes. Of over 430 `.ork` designs at
+/// embedded curve in a thousand configurations would ask for gigabytes. Of 312 `.ork` designs at
 /// hand, the one with the most samples holds 2,587. A motor whose curve would pass the limit gets
 /// none ([`NoCurve::Unusable`]), and its configuration says why it isn't flown.
 pub const MAX_CURVE_SAMPLES: usize = 250_000;

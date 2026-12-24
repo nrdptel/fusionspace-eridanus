@@ -70,7 +70,7 @@ use super::reads::{self, Reads};
 /// HPR design format.
 ///
 /// Each takes from a few hundred bytes to a few kilobytes of memory while a file is written or read,
-/// and a packed `.ork` of a few kilobytes can hold a million. Of over 430 `.ork` designs at hand, the
+/// and a packed `.ork` of a few kilobytes can hold a million. Of 312 `.ork` designs at hand, the
 /// one that keeps the most keeps 1,894.
 pub const MAX_KEPT: usize = 50_000;
 

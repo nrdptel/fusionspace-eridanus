@@ -39,7 +39,7 @@ pub const MAX_DEPTH: usize = 64;
 /// elements counted.
 ///
 /// Every one of them takes a couple of hundred bytes of memory once read, and a few kilobytes of a
-/// packed file can ask for tens of millions. The largest of over 430 `.ork` designs at hand holds
+/// packed file can ask for tens of millions. The largest of 312 `.ork` designs at hand holds
 /// 331,812, nearly all of them the rows of its stored flights. A row is some 400 bytes and three
 /// of these, so a design whose stored flights fill the
 /// [256 MiB it may unpack to](super::container::MAX_UNPACKED_BYTES) holds about this many.
@@ -50,7 +50,7 @@ pub const MAX_NODES: u32 = 2_000_000;
 ///
 /// Every warning carries that path, so one long name costs its length again for each. These are the
 /// names of the tags, which the programs that write designs choose: nothing a person types into a
-/// design is in one, so a longer one is refused and not shortened. The longest path in over 430
+/// design is in one, so a longer one is refused and not shortened. The longest path in 312
 /// `.ork` designs at hand is 185 bytes, and [`MAX_DEPTH`] levels of the names OpenRocket writes for
 /// parts fit.
 pub const MAX_PATH_BYTES: usize = 1_024;

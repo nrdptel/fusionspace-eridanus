@@ -459,7 +459,7 @@ pub const MAX_FREEFORM_POINTS: usize = 4096;
 /// The most points the freeform fins of one design may have together: two fin sets at
 /// [`MAX_FREEFORM_POINTS`]. The limit on one set bounds one check, but a design may hold thousands
 /// of sets, and each is checked several times over: 20 of 4,001 points took 8 to 19 s to lay out.
-/// Of over 430 `.ork` designs at hand, the one with the most freeform points holds 63.
+/// Of 312 `.ork` designs at hand, the one with the most freeform points holds 63.
 pub const MAX_DESIGN_FREEFORM_POINTS: usize = 2 * MAX_FREEFORM_POINTS;
 
 /// Checks a freeform outline and its root points: at most [`MAX_FREEFORM_POINTS`] in all, finite

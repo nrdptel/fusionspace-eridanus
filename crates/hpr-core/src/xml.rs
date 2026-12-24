@@ -10,8 +10,8 @@
 //! that work up from the text alone, so that a reader can refuse the file first.
 
 /// The most comparisons of names [`crowded_tag`] lets a file ask for: 100 million of up to 64 bytes
-/// each, under a second's work. Of the 3,113 XML files and parts at hand (`.ork`, `.orc`, `.rse`,
-/// KML, GPX and workbooks), the most crowded tag holds 30 attributes, no tag has over 11 namespaces
+/// each, under a second's work. Of the 2,038 XML files and parts at hand (`.ork`, `.orc`, `.rse`,
+/// KML, GPX and workbooks), the most crowded tag holds 30 attributes, no tag has over 10 namespaces
 /// in scope, and no file asks for 200,000 comparisons.
 pub const MAX_COMPARISONS: u64 = 100_000_000;
 

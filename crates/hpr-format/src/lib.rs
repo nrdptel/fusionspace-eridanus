@@ -96,7 +96,7 @@ pub use hpr_io::ork::MAX_KEPT;
 /// `false` and `null` in it, at any depth.
 ///
 /// A packed file of a few kilobytes can hold tens of millions. Nearly all of a large design's are the
-/// rows of its stored flights. Of the 434 `.ork` designs at hand that convert, the one that makes the
+/// rows of its stored flights. Of the 312 `.ork` designs at hand that convert, the one that makes the
 /// most makes 6,135,922, and at its 24 bytes a value a document that fills the
 /// [256 MiB a `.hprz` holds](container::MAX_UNPACKED_BYTES) has about 11 million.
 pub const MAX_VALUES: usize = 12_000_000;
