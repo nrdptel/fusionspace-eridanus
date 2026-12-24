@@ -2443,7 +2443,7 @@ fn a_stuck_sensor_is_told_across_lost_samples_and_noise() {
 }
 
 /// A sensor stuck as the logger slows down. The first dozen slow samples follow fast ones, and time between them had
-/// been taken for samples lost, so a stay of 12 s went uncounted: the first case here read 199.9 m within 39.1 for a
+/// been taken for samples lost, so a stay of 12 s went uncounted: one case here read 199.9 m within 39.1 for a
 /// flight to 307.5. A slow rate that lasts is time at the height.
 #[test]
 fn a_sensor_stuck_as_the_logger_slows_never_reads_a_low_apogee() {
