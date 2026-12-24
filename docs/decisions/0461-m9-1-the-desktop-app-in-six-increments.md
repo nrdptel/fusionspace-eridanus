@@ -108,10 +108,10 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
 
 11. **The 2 s budget is held on the median of the five launches after the first.** ADR-456 gives a
    launch 2 s, and the first one after an install 10 s. CI's Windows machines are new each time, so
-   the system's web view has never run on them. On eight of them the first launch showed its apogee
+   the system's web view has never run on them. On eight of them ([one][run-1], [one][run-2], [six][run-3]) the first launch showed its apogee
    after 6.9 to 10.2 s, one of them over its 10 s. The second launch took 1.0 to 4.6 s, over 2 s on
-   four of the eight. Most of the later ones took 0.6 to 1.7 s, and one 3.6 s. Nearly all of the
-   slow launches' time went before the page began to load, in making the window ([one][run-1], [one][run-2] and [six][run-3] machines). One launch says more
+   four of the eight. Most of the later ones took 0.6 to 1.7 s; the two slowest took 2.2 and 3.6 s. Nearly all of the
+   slow launches' time went before the page began to load, in making the window ([one][run-2] and [six][run-3] machines). One launch says more
    about the machine than about the app, so the check runs five and takes their median. The first
    launch keeps its 10 s, on the one launch there is. So a check can still fail on a slow machine,
    and a user on a new Windows system may wait longer than 2 s for the first few launches.
@@ -120,7 +120,7 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the
    toolkit that makes the window, asks for one as the program starts and waits 25 s for an answer. In
    a session of its own (`dbus-run-session`) the same program [showed its apogee][run-3] in 3.3 s the
-   first time and in 0.4 s after that. A desktop
+   first time and in 0.4 s on the two later launches that gave a time. A desktop
    whose services are broken in the same way would make the app wait too.
 
 **Alternatives considered.**

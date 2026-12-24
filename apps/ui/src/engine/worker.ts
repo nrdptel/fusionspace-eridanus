@@ -5,7 +5,7 @@ import { STOPPED } from './engine';
 import type { Answer, Question } from './messages';
 import type { Problem } from './types';
 
-/** Scattered flights flown between looks at the messages: a tenth of a second or so. */
+/** Scattered flights flown between looks at the messages. */
 const FLIGHTS_AT_A_TIME = 10;
 
 const ready = init({ module_or_path: module });

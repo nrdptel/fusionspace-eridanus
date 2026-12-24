@@ -189,6 +189,35 @@ test('with rail buttons, the speed with one guide left stands under the speed of
   if (process.env.CAPTURES) await page.screenshot({ path: join(process.env.CAPTURES, 'one-guide-left.png') });
 });
 
+for (const size of [{ width: 1440, height: 900 }, { width: 1024, height: 600 }, { width: 390, height: 844 }]) {
+  test(`a name and a size far past any rocket’s push nothing out of place at ${size.width} by ${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const level1 = readFileSync(LEVEL_1, 'utf8');
+    const mine = async (name: string, text: string) => {
+      expect(text).not.toBe(level1);
+      await open(page, { name, mimeType: '', buffer: Buffer.from(text) });
+    };
+    await mine('named.ork', level1.replaceAll('Level 1 guide rocket', 'A long name '.repeat(400)));
+    await flown(page);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^A long name .*…$/);
+    await whole(page);
+    // The name leaves the drawing and the result their room.
+    expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThan(200);
+
+    await mine('long.ork', level1.replace(/(<bodytube>[^]*?<length>)[^<]*</, '$11e300<'));
+    await expect(page.locator('.result .problem')).toContainText('didn’t fly');
+    await expect(page.locator('[data-side-view]')).toContainText('e+303');
+    await whole(page);
+
+    // Too heavy for its motor: why there is no apogee, and what to do about it.
+    await mine('heavy.ork', level1.replace(/(<parachute>[^]*?)<\/parachute>/, '$1<overridemass>1e6</overridemass></parachute>'));
+    const none = page.locator('[data-apogee=none]');
+    await expect(none).toContainText('its motor doesn’t lift it');
+    await expect(none).toContainText('Check the masses and sizes');
+    await whole(page);
+  });
+}
+
 test('a file set to fly another launch says so above the figures it changes', async ({ page }) => {
   const leaning = readFileSync(join(fixtures, 'rod-flights/rod-20-east.ork'), 'utf8');
   const windy = leaning.replace('<windaverage>0.0<', '<windaverage>4.2<').replace('<launchaltitude>0.0<', '<launchaltitude>1401.0<');

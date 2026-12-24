@@ -41,7 +41,8 @@ fn main() {
     // A design named on the command line, as a system hands over one opened with the app.
     let named = first
         .filter(|arg| !arg.to_string_lossy().starts_with('-'))
-        .map(PathBuf::from);
+        // Whole, since the recent list outlives the folder the program was started in.
+        .map(|arg| std::path::absolute(&arg).unwrap_or_else(|_| PathBuf::from(arg)));
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -80,19 +81,19 @@ fn main() {
             let theme = settings.preferences.theme;
             // Before the window: its page asks for them as soon as it runs.
             app.manage(Mutex::new(settings));
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+            // A screen smaller than the size asked for gets a window that fits it. Asked before the
+            // window is made: one shrunk afterwards costs a slow machine part of its launch.
+            let small = app.primary_monitor()?.is_some_and(|screen| {
+                let room = screen.size().to_logical::<f64>(screen.scale_factor());
+                room.width < 1440.0 || room.height < 900.0
+            });
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("FusionSpace HPR")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(640.0, 480.0)
+                .maximized(small)
                 .theme(theme.window())
                 .build()?;
-            // A screen smaller than the size asked for gets a window that fits it.
-            if let Some(screen) = window.current_monitor()? {
-                let room = screen.size().to_logical::<f64>(screen.scale_factor());
-                if room.width < 1440.0 || room.height < 900.0 {
-                    window.maximize()?;
-                }
-            }
             if let Some(test) = app.state::<Option<SelfTest>>().inner() {
                 test.watch(handle.clone());
             }

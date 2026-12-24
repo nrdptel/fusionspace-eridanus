@@ -11,7 +11,7 @@ use hpr::hpr_design::{
 use schemars::JsonSchema;
 use serde::Serialize;
 
-use crate::{Design, Problem, printable};
+use crate::{Design, Problem, named, printable};
 
 /// How many points a curved outline is drawn with.
 const CURVE_POINTS: u32 = 48;
@@ -188,7 +188,7 @@ impl Design {
             let placed = assembly.layout.stages.get(index);
             parts.push(DrawnPart {
                 id: stage.id.clone(),
-                name: match printable(&stage.name) {
+                name: match named(&stage.name) {
                     name if name.is_empty() => format!("Stage {}", index + 1),
                     name => name,
                 },
@@ -250,7 +250,7 @@ fn add(
     }
     parts.push(DrawnPart {
         id: component.id.clone(),
-        name: match printable(&component.name) {
+        name: match named(&component.name) {
             name if name.is_empty() => kind_words(&component.part).to_owned(),
             name => name,
         },
@@ -276,7 +276,7 @@ fn add(
     Ok(())
 }
 
-/// How many outline points one copy of `part` is drawn with.
+/// At most how many outline points one copy of `part` is drawn with.
 fn points_in(part: &Part) -> usize {
     match part {
         Part::NoseCone(_) | Part::Transition(_) => CURVE_POINTS as usize + 1,
@@ -319,7 +319,7 @@ fn motor(first: &PlacedMotor, all: &[&PlacedMotor], depth: usize) -> DrawnPart {
     }
     DrawnPart {
         id: format!("{}/motor", first.mount),
-        name: printable(&mounted.designation),
+        name: named(&mounted.designation),
         kind: "motor".to_owned(),
         depth,
         fore_station_m: fore,
@@ -585,10 +585,7 @@ fn facts(placed: &PlacedComponent) -> Vec<Fact> {
             if part.cant_rad != 0.0 {
                 facts.push(fact("Cant", Quantity::Angle(part.cant_rad)));
             } else {
-                facts.push(fact(
-                    "Material",
-                    Quantity::Text(printable(&part.material.name)),
-                ));
+                facts.push(fact("Material", Quantity::Text(named(&part.material.name))));
             }
         }
         Part::TubeFinSet(part) => {
@@ -631,7 +628,7 @@ fn facts(placed: &PlacedComponent) -> Vec<Fact> {
 
 fn material(material: &hpr::hpr_design::Material) -> [Fact; 2] {
     [
-        fact("Material", Quantity::Text(printable(&material.name))),
+        fact("Material", Quantity::Text(named(&material.name))),
         fact(
             "Density",
             match material.density {

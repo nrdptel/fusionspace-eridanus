@@ -262,7 +262,7 @@ pub enum RangesIssue {
     CountsTakeFlightsAsIndependent,
     /// [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
     /// scattered at 9.2% (`Dispersion::design_file`), one test's spread about its motor's mean.
-    /// By [the burn time's model][adr-376] a flown motor differs from its file by 9.2% (all stand
+    /// By [the model of a flown motor against its file][adr-376] a flown motor differs from its file by 9.2% (all stand
     /// error) to 9.2 × √2 = 13.0% (all motor to motor), and the impulse's spread is taken at its
     /// range's top, so this one is at the bottom: the ranges read narrow, the flattering side.
     /// The issue's point-mass check (H to M motors, burns of 1 to 4 s) puts the apogee's

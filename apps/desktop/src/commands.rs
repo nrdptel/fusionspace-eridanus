@@ -20,7 +20,7 @@ use crate::settings::{Preferences, RecentFile, Settings};
 const EXAMPLE: &[u8] = include_bytes!("../../../validation/fixtures/ork/guides/level-1.ork");
 const EXAMPLE_NAME: &str = "level-1.ork";
 
-/// The largest design file read. A real one is well under a megabyte, and its photos a few.
+/// The largest design file read. It bounds the memory a wrong file can ask for.
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 
 /// The open design, and what is on its way.

@@ -106,7 +106,7 @@ motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stal
 Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
 until you delete it.
 
-To delete what HPR Sim keeps, delete the cache folder. If you use the app, delete its folders above
+To delete what the commands and the installed app keep, delete the cache folder. If you use the app, delete its folders above
 too. HPR Sim fills the cache again the next time it fetches.
 
 ## This website

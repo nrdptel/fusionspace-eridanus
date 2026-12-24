@@ -88,7 +88,7 @@ is for reading a screen in full sun.
   the rocket is first free to turn, and some competitions count it
   ([the command line](cli.md) gives both too).
 - *This file was set to fly another launch* appears when the file's own OpenRocket simulations have
-  another rod, lean, site or wind. The app flies its own launch and not that one. A shorter rod, for
+  another rod, lean, site height or wind. The app flies its own launch and not that one. A shorter rod, for
   one, means less speed off the rail than the app shows.
 - **Top speed** is rounded up, since a fin is judged by it. If it came in a fall from apogee with no
   parachute open, the app says it is no prediction.
@@ -107,14 +107,14 @@ part is missing.
   line they can ([the command line](cli.md)).
 - Editing and saving, plots, a landing spread, motor and part pickers, and flight logs aren't here.
   They come in [M9.1's next increments](decisions-and-roadmap.md#m9-1).
-- A motor outside the app's built-in catalog isn't flown, even one `hpr sim` has fetched
+- A motor that is neither in the app's built-in catalog nor carried in the file isn't flown, even one `hpr sim` has fetched
   ([how `hpr sim` gets one](fly-your-ork.md#fetch-a-motor-the-simulator-doesnt-have)). The design is
   still drawn.
 - Rockets that come apart in flight, such as two-stage ones, are drawn and not flown, and the app
   says so. `hpr sim` flies them.
-- There is no installer. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
+- No installer is published. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
 - It can be slow to open on a Windows computer whose web view has never run. On eight new machines
-  the first launch took 7 to 10 seconds to show a result, and the second up to 4.6. Most of the
+  the first launch took 6.9 to 10.2 seconds to show a result, and the second up to 4.6. Most of the
   later ones took under 2.
-- No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open,
-  fly and draw two rockets, and refuse a damaged file. On Linux the 3D view has been tried only on a software renderer.
+- No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open
+  and fly two rockets, draw one of them, and refuse a damaged file. On Linux the 3D view has been tried only on a software renderer.

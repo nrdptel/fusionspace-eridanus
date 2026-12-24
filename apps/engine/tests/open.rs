@@ -82,6 +82,24 @@ fn a_file_is_shown_by_its_own_name_and_never_by_its_folder() -> Result<(), Failu
 }
 
 #[test]
+fn a_name_of_thousands_of_characters_is_cut_short_and_says_so() -> Result<(), Failure> {
+    let name = "é".repeat(5_000);
+    let level_1 = std::str::from_utf8(LEVEL_1)?;
+    let text = level_1.replacen("Level 1 guide rocket", &name, 1);
+    let opened = Design::open("level-1.ork", text.as_bytes())?;
+    assert_eq!(opened.opened().name, format!("{}…", "é".repeat(119)));
+    // One that fits is given whole, and a file's kind is read from all of its name.
+    let text = level_1.replacen("Level 1 guide rocket", &"é".repeat(120), 1);
+    let opened = Design::open("level-1.ork", text.as_bytes())?;
+    assert_eq!(opened.opened().name, "é".repeat(120));
+    let long = format!("{}.ork", "x".repeat(300));
+    assert!(Design::open(&long, LEVEL_1).is_ok());
+    let refused = Design::open(&long, b"nothing").err().ok_or("opened")?;
+    assert!(refused.what.chars().count() < 150, "{}", refused.what);
+    Ok(())
+}
+
+#[test]
 fn an_hpr_file_from_a_newer_version_asks_for_an_update() -> Result<(), Failure> {
     let written = hpr::hpr_format::to_json(Design::open("level-1.ork", LEVEL_1)?.file())?;
     // The same design comes back from the app's own format.
