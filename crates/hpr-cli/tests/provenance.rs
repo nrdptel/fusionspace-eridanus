@@ -14,16 +14,13 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-#[path = "support/dates.rs"]
-mod dates;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use hpr::hpr_motor::Catalog;
 use serde_json::Value;
+
+use crate::{bin, dates};
 
 /// A design that flies offline with `--motor H54`.
 const PROBE: &str = "validation/fixtures/ork/pod-flights/pods-none.ork";

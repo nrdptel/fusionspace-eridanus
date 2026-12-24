@@ -819,7 +819,7 @@ front, a known hazard on a front in pieces. The per-run bound on ZDT3's IGD is l
 reason, set by pymoo's one such run. The median rule is what holds ZDT3's coverage.
 
 The table's numbers come from
-`cargo test -p fusionspace-hpr-analysis --test nsga2 -- --nocapture`
+`cargo test -p fusionspace-hpr-analysis --test integration nsga2:: -- --nocapture`
 ([`tests/nsga2.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/nsga2.rs)).
 The same test checks HPR Sim's [`generational_distance`] against pymoo's own, on pymoo's fronts
 and 500 reference points, to $10^{-12}$.
@@ -966,7 +966,7 @@ Hartmann's has local minima above its least. The rule is Jones and co-authors' m
 the best value within a tolerance of 1% of the minimum's size. The budget was set from a probe on
 seeds 1 to 10 at 40 evaluations, where Branin's worst run missed by 1.03%. At 50, the 20 seeds gave
 the gaps below (macOS debug build; print them with
-`cargo test -p fusionspace-hpr-analysis --test ego -- --nocapture`).
+`cargo test -p fusionspace-hpr-analysis --test integration ego:: -- --nocapture`).
 
 | Function | Variables | Minimum (no unit) | Budget | Worst of 20 runs |
 |---|--:|--:|---|---|

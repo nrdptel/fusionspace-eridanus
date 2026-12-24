@@ -173,11 +173,11 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "target": {
-          "description": "The test's target: `lib` for the package's library, or the name of an integration test,\nthe `name` of `tests/<name>.rs`.",
+          "description": "The test's target: `lib` for the package's library, or the name of its integration tests'\nprogram: `integration`, or `<name>` where `tests/<name>.rs` is the only file there.",
           "type": "string"
         },
         "test": {
-          "description": "The test's full path, as `cargo test -- --exact` takes it, such as\n`gpx::tests::reads_a_real_track`.",
+          "description": "The test's full path, as `cargo test -- --exact` takes it, such as\n`gpx::tests::reads_a_real_track`, or `<file>::<test>` for one in `integration`.",
           "type": "string"
         }
       },

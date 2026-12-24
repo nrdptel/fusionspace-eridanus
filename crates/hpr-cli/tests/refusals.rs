@@ -13,13 +13,12 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use serde_json::Value;
+
+use crate::bin;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

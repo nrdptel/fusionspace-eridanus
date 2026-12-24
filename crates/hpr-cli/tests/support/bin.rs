@@ -9,16 +9,16 @@ use std::path::PathBuf;
 /// and a test run from an archive (`cargo nextest run --archive-file`, as CI's test parts run)
 /// has the program only where the archive was unpacked: the path from compile time names the
 /// build directory of the job that built it, which the job running the test doesn't have.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "the tests ask where the built `hpr` is; not the pure core"
+)]
 pub fn hpr_path() -> PathBuf {
     std::env::var_os("CARGO_BIN_EXE_hpr")
         .map_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_hpr")), PathBuf::from)
 }
 
 /// A command that runs the `hpr` program under test ([`hpr_path`]), with no arguments yet.
-#[allow(
-    dead_code,
-    reason = "each test file compiles this module for itself, and one of them takes only the path"
-)]
 pub fn hpr_command() -> assert_cmd::Command {
     assert_cmd::Command::new(hpr_path())
 }

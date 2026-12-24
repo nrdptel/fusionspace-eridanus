@@ -3,6 +3,38 @@
 Measured numbers only, newest first within each section. Record the machine, the toolchain, and
 the command, so a later run can be compared like for like.
 
+## One test program a crate, and less debug information (2026-12-22, #1190)
+
+- **What this is.** Cargo makes a program of each file in a crate's `tests/`, and each one links
+  the crate and all it depends on again. The flight-log crate, `fusionspace-hpr-flightdata`, had 39
+  such programs. The crates with several test files now build one each, and the development and
+  test builds keep less debug information: line tables for the project's crates, none for the crates
+  they depend on.
+  [The decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md)
+  has the reasoning.
+- **Measured** on an Apple M5 (10 cores), rustc 1.98.1, 2026-12-22, main at 8be5e643 against this
+  change. The command is `cargo test --locked -p fusionspace-hpr-flightdata --all-features --no-run`,
+  two jobs at a time. *Cold* builds into an empty target folder, once each. *Rebuild* follows a touch
+  of the crate's `src/lib.rs`, twice each.
+
+  | measurement | before | after |
+  |---|---:|---:|
+  | programs built, the crate's own unit tests included | 40 | 2 |
+  | cold, CPU time | 218 s | 148 s |
+  | cold, wall time | 120 s | 84 s |
+  | cold, written to the target folder | 1,040 MB | 440 MB |
+  | rebuild, CPU time | 201 s and 175 s | 117 s and 145 s |
+
+- **How far to trust the times.** Other work was running on the Mac, and these builds moved
+  between its fast and slow cores. So read the times as rough, not to the second. The
+  sizes and the counts don't depend on that.
+- **What CI saves is less.** CI already built with line tables alone, by an environment variable. That
+  build writes 830 MB here, so its share of the saving is from 830 to 440 MB. Its time wasn't
+  measured on equal terms, nor was a Linux or Windows machine's.
+- **What doesn't change.** The five crates changed have the same 2,200 tests before and after, by
+  `cargo nextest list` at that commit, in 74 programs before and 11 after, and all of them pass after. Debug information isn't
+  part of the code a build makes, so no number moves.
+
 ## `hpr sim`'s scattered flights stopped at their apogee (2026-11-30, #1678)
 
 - **What this is.** After its own flight, `hpr sim` flies the same flight 1,000 times more with
@@ -431,7 +463,9 @@ otherwise runs one thread per core), so the second row caps `RUST_TEST_THREADS` 
   sittings the default came in at 2.42, 2.47 and 2.55 GB and `line-tables-only` at
   2.53 and 2.37 GB, overlapping ranges, so the 0.18 GB gap in the table above cannot be told
   apart from run-to-run spread. It does cut what is written to `target/` by 14%, consistently.
-  That is a disk saving rather than a memory one, so no profile was changed.
+  That is a disk saving rather than a memory one, so no profile was changed at the time. The
+  development and test builds carry less of it now, for the disk's sake
+  ([its section](#one-test-program-a-crate-and-less-debug-information-2026-12-22-1190)).
 - **Not measured here:** `cargo doc`, `cargo xtask site` (which builds rustdoc into a second
   target directory) and `cargo xtask validate`.
 - Numbers taken with those variables set inherit that six-job cap. Measure from a plain shell,

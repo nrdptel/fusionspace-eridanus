@@ -82,4 +82,8 @@ Changes reach `main` through pull requests that pass every CI check on every pla
 - The same inputs and seed give bit-identical results on one platform.
 - Unit tests sit next to the code; `proptest` covers invariants, `insta` snapshots parsers and exporters, analytic
   solutions test the integrator, `criterion` benches the hot paths, and validation cases live under `validation/`.
+- A crate with more than one file in `tests/` builds them as one program: a new file there needs a `mod` line in
+  `tests/main.rs`. Run one file's tests with, for example,
+  `cargo test -p fusionspace-hpr-flightdata --test integration altos_csv::`.
+- To step through a build in a debugger, set `CARGO_PROFILE_DEV_DEBUG=full`.
 - Dependencies are mature crates; each new one gets a line of justification in its pull request.

@@ -11,7 +11,7 @@
 #   scripts/build-memory.sh                                          # one repetition, defaults
 #   scripts/build-memory.sh 3                                        # three repetitions
 #   CARGO_BUILD_JOBS=6 scripts/build-memory.sh 3                     # a job cap
-#   CARGO_PROFILE_DEV_DEBUG=line-tables-only scripts/build-memory.sh 3
+#   CARGO_PROFILE_DEV_DEBUG=full scripts/build-memory.sh 3           # more debug information
 #   HPR_MEASURE_RUN=1 scripts/build-memory.sh 3                    # build and run the tests
 #
 # Run it on an otherwise quiet machine: anything else building at the same time lands in the
@@ -39,7 +39,7 @@ group_rss_kb() { ps -eo pgid=,rss= 2>/dev/null | awk -v g="$1" '$1 == g { s += $
 printf 'command: %s\n' "${BUILD_CMD[*]}"
 printf 'jobs: %s   test threads: %s   dev debug: %s   repetitions: %s\n\n' \
   "${CARGO_BUILD_JOBS:-one per core}" "${RUST_TEST_THREADS:-one per core}" \
-  "${CARGO_PROFILE_DEV_DEBUG:-2 (default)}" "$REPS"
+  "${CARGO_PROFILE_DEV_DEBUG:-as in Cargo.toml}" "$REPS"
 
 total_peak=0; total_wall=0; rc_all=0
 for rep in $(seq 1 "$REPS"); do

@@ -13,15 +13,14 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
 use hpr::hpr_net::motor_finder::{self, Endpoint};
 use hpr::hpr_net::{Cache, Client, Mode, Replay, thrustcurve};
 use serde_json::Value;
+
+use crate::bin;
 
 /// The example the milestone names.
 const EXAMPLE: [&str; 5] = ["--in-stock", "--class", "L", "--max-price", "150"];

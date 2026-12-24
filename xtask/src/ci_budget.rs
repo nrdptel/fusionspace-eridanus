@@ -1471,7 +1471,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
 
     /// The platforms every pull request is checked on, in `ci.yml`'s order (ADR-222). Intel Macs,
     /// the sixth, are checked each night (ADR-411).
-    const CI_PLATFORMS: [&str; 5] = [
+    pub(crate) const CI_PLATFORMS: [&str; 5] = [
         "ubuntu-latest",
         "ubuntu-24.04-arm",
         "macos-latest",
@@ -1480,12 +1480,13 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     ];
 
     /// The job ids' endings for [`CI_PLATFORMS`], in its order: a job id takes no dot.
-    const TEST_JOB_IDS: [&str; 5] = ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
+    pub(crate) const PLATFORM_IDS: [&str; 5] =
+        ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
 
     /// The job `id` of `ci.yml`: from its own line to the next line indented two spaces or less
     /// (the next job, the comment over it, or a key of the file's own), blank lines and all, so
     /// a key after a blank line is still read as the job's.
-    fn workflow_job<'a>(ci: &'a str, id: &str) -> &'a str {
+    pub(crate) fn workflow_job<'a>(ci: &'a str, id: &str) -> &'a str {
         let job = &ci[ci.find(&format!("\n  {id}:\n")).unwrap() + 1..];
         let mut at = job.find('\n').map_or(job.len(), |end| end + 1);
         while at < job.len() {
@@ -1522,7 +1523,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
         let ci = ci.replace("\r\n", "\n");
         let mut needs = String::new();
-        for (at, (os, id)) in CI_PLATFORMS.iter().zip(TEST_JOB_IDS).enumerate() {
+        for (at, (os, id)) in CI_PLATFORMS.iter().zip(PLATFORM_IDS).enumerate() {
             let build = workflow_job(&ci, &format!("test-build-{id}"));
             let part = workflow_job(&ci, &format!("test-part-{id}"));
             assert!(build.contains(&format!("    name: test ({os}, build)\n")));
@@ -1606,15 +1607,10 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         )));
     }
 
-    /// The jobs the other five platforms' per-platform checks run in: the Intel Mac's jobs take
-    /// their env and steps, and the tests' steps from the first platform's.
-    const SHARED_WITH_INTEL_MACS: [(&str, &str); 5] = [
-        ("examples", "examples"),
-        ("python", "python"),
-        ("reports", "reports"),
-        ("validate", "validate"),
-        ("fit-slice-part", "fit-slice"),
-    ];
+    /// The jobs whose matrix has the other five platforms: each has an Intel Mac job of its name,
+    /// which takes its env and steps. The rest of the Intel Mac's jobs take theirs from the first
+    /// platform's.
+    const SHARED_WITH_INTEL_MACS: [&str; 3] = ["examples", "python", "reports"];
 
     /// Panics unless `ci`, the text of `ci.yml`, checks Intel Macs each night as the other
     /// platforms are checked (ADR-411): each Intel Mac job takes its namesake's steps whole, so
@@ -1647,31 +1643,50 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             "    needs:\n      - scope\n      - test-build-macos-intel\n      - \
              test-part-macos-intel\n",
         );
-        for (id, anchor) in SHARED_WITH_INTEL_MACS {
+        for id in SHARED_WITH_INTEL_MACS {
             let all = workflow_job(ci, id);
-            assert!(all.contains(&format!("    env: &{anchor}-env\n")), "{id}");
-            assert!(
-                all.contains(&format!("    steps: &{anchor}-steps\n")),
-                "{id}"
-            );
+            assert!(all.contains(&format!("    env: &{id}-env\n")), "{id}");
+            assert!(all.contains(&format!("    steps: &{id}-steps\n")), "{id}");
             let intel = workflow_job(ci, &format!("{id}-macos-intel"));
             assert!(intel.contains(NIGHTLY), "{id}");
             assert!(intel.contains("        os: [macos-15-intel]\n"), "{id}");
             assert!(
                 intel.contains(&format!(
-                    "    runs-on: ${{{{ matrix.os }}}}\n    env: *{anchor}-env\n    steps: \
-                     *{anchor}-steps\n"
+                    "    runs-on: ${{{{ matrix.os }}}}\n    env: *{id}-env\n    steps: \
+                     *{id}-steps\n"
                 )),
                 "{id}"
             );
             assert!(intel.contains("      fail-fast: false\n"), "{id}");
             needs.push_str(&format!("      - {id}-macos-intel\n"));
         }
+        // The optimized build, and the jobs that take it (ADR-459).
+        let taken = |id: &str, steps: &str, when: &str| {
+            let intel = workflow_job(ci, &format!("{id}-macos-intel"));
+            assert!(intel.contains(when), "{id}");
+            assert!(
+                intel.contains(&format!(
+                    "    runs-on: macos-15-intel\n    env: *optimized-env\n    steps: *{steps}\n"
+                )),
+                "{id}"
+            );
+        };
+        const FROM_BUILD: &str = "    needs: [scope, optimized-macos-intel]\n    if: \
+                                  needs.scope.outputs.full == 'true'\n";
+        taken("optimized", "optimized-steps", NIGHTLY);
+        taken("validate", "validate-steps", FROM_BUILD);
+        taken("fit-slice-part", "fit-slice-steps", FROM_BUILD);
+        for id in ["optimized", "validate", "fit-slice-part"] {
+            needs.push_str(&format!("      - {id}-macos-intel\n"));
+        }
         // The shared steps treat no machine apart: none names the Intel Mac or asks the CPU.
-        let shared = SHARED_WITH_INTEL_MACS
-            .iter()
-            .map(|(id, _)| *id)
-            .chain(["test-build-ubuntu", "test-part-ubuntu"]);
+        let shared = SHARED_WITH_INTEL_MACS.into_iter().chain([
+            "test-build-ubuntu",
+            "test-part-ubuntu",
+            "optimized-ubuntu",
+            "validate-ubuntu",
+            "fit-slice-part-ubuntu",
+        ]);
         for id in shared {
             let job = workflow_job(ci, id);
             for apart in ["macos-15-intel", "runner.arch =", "runner.arch !", "X64"] {
@@ -1680,6 +1695,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         }
         // The fit's slice: parts 1 to n of one split.
         let slice = workflow_job(ci, "fit-slice-part-macos-intel");
+        assert!(slice.contains("      fail-fast: false\n"));
         let split = slice.split_once("        part: [").unwrap().1;
         let split: Vec<&str> = split.split_once("]\n").unwrap().0.split(", ").collect();
         let of = split.len();
@@ -1691,7 +1707,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             .filter_map(|l| l.strip_prefix("  ")?.strip_suffix(':'))
             .filter(|id| id.ends_with("-macos-intel"))
             .collect();
-        assert_eq!(jobs.len(), 7, "{jobs:?}");
+        assert_eq!(jobs.len(), 8, "{jobs:?}");
         for id in jobs.iter().copied().chain(["macos-intel"]) {
             let job = workflow_job(ci, id);
             for unseen in ["continue-on-error", "exclude:", "include:"] {
@@ -1714,7 +1730,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(all.contains(&format!(
             "{needs}    if: ${{{{ !cancelled() && needs.scope.outputs.full == 'true' }}}}\n"
         )));
-        let passed = ["success"; 8].join(" ");
+        let passed = ["success"; 9].join(" ");
         assert!(all.contains(&format!(
             "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
         )));
@@ -1728,7 +1744,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     }
 
     /// `ci.yml` as it is committed, with Unix line ends.
-    fn committed_ci() -> String {
+    pub(crate) fn committed_ci() -> String {
         let root = crate::designs::root().unwrap();
         let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
         ci.replace("\r\n", "\n")
@@ -1777,8 +1793,8 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
                 "a job allowed to fail",
                 in_job(
                     "validate-macos-intel",
-                    "    runs-on: ${{ matrix.os }}\n",
-                    "    runs-on: ${{ matrix.os }}\n    continue-on-error: true\n",
+                    "    runs-on: macos-15-intel\n",
+                    "    runs-on: macos-15-intel\n    continue-on-error: true\n",
                 ),
             ),
             (
@@ -1793,8 +1809,16 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
                 "the fit's slice on another machine",
                 in_job(
                     "fit-slice-part-macos-intel",
-                    "        os: [macos-15-intel]\n",
-                    "        os: [macos-latest]\n",
+                    "    runs-on: macos-15-intel\n",
+                    "    runs-on: macos-latest\n",
+                ),
+            ),
+            (
+                "the slice on another platform's build",
+                in_job(
+                    "fit-slice-part-macos-intel",
+                    "optimized-macos-intel]\n",
+                    "optimized-macos]\n",
                 ),
             ),
             (
@@ -1815,7 +1839,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
                 in_job("census", "macos-latest, macos-15-intel, ", "macos-latest, "),
             ),
             (
-                "`Intel Mac` asking for seven passes",
+                "`Intel Mac` asking for eight passes",
                 in_job("macos-intel", "= \"success success ", "= \"success "),
             ),
             (

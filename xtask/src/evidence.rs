@@ -158,11 +158,11 @@ pub(crate) struct Sample {
     pub license: String,
     /// The cargo package whose test reads the file, such as `fusionspace-hpr-flightdata`.
     pub package: String,
-    /// The test's target: `lib` for the package's library, or the name of an integration test,
-    /// the `name` of `tests/<name>.rs`.
+    /// The test's target: `lib` for the package's library, or the name of its integration tests'
+    /// program: `integration`, or `<name>` where `tests/<name>.rs` is the only file there.
     pub target: String,
     /// The test's full path, as `cargo test -- --exact` takes it, such as
-    /// `gpx::tests::reads_a_real_track`.
+    /// `gpx::tests::reads_a_real_track`, or `<file>::<test>` for one in `integration`.
     pub test: String,
 }
 

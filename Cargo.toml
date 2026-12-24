@@ -161,6 +161,15 @@ dbg_macro = "warn"
 todo = "warn"
 unimplemented = "warn"
 
+# Line tables only: a panic or a backtrace still names its file and line in this workspace's code, and
+# rustc and the linker have less to write. Nothing for the dependencies, whose frames keep their
+# names. Neither changes the code a build makes, so every number stays as it was (ADR-459). To step
+# through a build in a debugger: `CARGO_PROFILE_DEV_DEBUG=full`.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+debug = false
+
 # The optimizer's tests (EGO's surrogate fits) run 50 s unoptimized and 3 s at opt-level 3; every
 # committed report and example output reproduces byte for byte either way (#397, docs/perf.md).
 [profile.dev.package.fusionspace-hpr-analysis]

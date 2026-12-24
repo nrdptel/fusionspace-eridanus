@@ -377,7 +377,7 @@ snapshot under `crates/hpr-cli/tests/help/`, and the check holds every snapshot.
 help's prose: option names, notes such as `[default: 0]` and example commands are code to it, so a
 default that needs words goes in a sentence. Change a command's help and the test fails until you
 regenerate the snapshots with
-`HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test help`
+`HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test integration help::`
 ([the plan for the program's words](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0292-the-programs-words-in-four.md)).
 
 Every command's messages are held too: what `hpr sim`, `weather`, `analyze` and the others

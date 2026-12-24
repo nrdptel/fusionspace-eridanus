@@ -16,12 +16,11 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
-#[path = "support/bin.rs"]
-mod bin;
-
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
+use crate::bin;
 
 /// The level 1 guide's rocket, which flies offline.
 const LEVEL_1: &str = "validation/fixtures/ork/guides/level-1.ork";

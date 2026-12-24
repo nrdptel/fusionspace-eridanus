@@ -3403,79 +3403,13 @@ mod tests {
         );
     }
 
-    /// Every pull request fits the slice on every platform, unconditioned but for a change to
-    /// research notes alone, in jobs of their own, each platform's parts fitting every one of its
-    /// fits once, and the gate fits it whole in place of the whole fit; the night fits the whole.
+    /// The gate fits the slice whole in place of the whole fit, and the night fits the whole. A pull
+    /// request fits the slice on every platform, in parts: `ci_layout`'s tests hold that.
     #[test]
-    fn every_pull_request_and_the_gate_check_the_fits_slice() {
+    fn the_gate_checks_the_fits_slice_and_the_night_the_whole() {
         let root = crate::designs::root().unwrap();
         let ci = fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
         let ci = ci.replace("\r\n", "\n");
-        let job = &ci[ci.find("\n  fit-slice-part:\n").unwrap()..];
-        let job = &job[..=job[1..].find("\n  # ").unwrap()];
-        const PLATFORMS: [&str; 5] = [
-            "ubuntu-latest",
-            "ubuntu-24.04-arm",
-            "macos-latest",
-            "windows-latest",
-            "windows-11-arm",
-        ];
-        // Each platform's parts are 1 to n of one split, each platform with its own n.
-        let mut parts: BTreeMap<&str, Vec<Part>> = BTreeMap::new();
-        for line in job
-            .lines()
-            .filter(|l| l.trim_start().starts_with("- { os: "))
-        {
-            let line = line
-                .trim()
-                .trim_start_matches("- { os: ")
-                .trim_end_matches(" }");
-            let (os, part) = line.split_once(", part: ").unwrap();
-            parts
-                .entry(os)
-                .or_default()
-                .push(Part::parse(part).unwrap());
-        }
-        assert_eq!(
-            parts.keys().copied().collect::<BTreeSet<_>>(),
-            PLATFORMS.iter().copied().collect::<BTreeSet<_>>()
-        );
-        for (os, split) in &parts {
-            let of = split[0].of;
-            let numbers: Vec<usize> = split.iter().map(|p| p.number).collect();
-            assert!(split.iter().all(|p| p.of == of), "{os}");
-            assert_eq!(numbers, (1..=of).collect::<Vec<_>>(), "{os}");
-        }
-        assert!(job.contains("    runs-on: ${{ matrix.os }}\n"));
-        assert!(job.contains("    needs: scope\n"));
-        assert!(job.contains("      RUN: ${{ needs.scope.outputs.notes != 'true' }}\n"));
-        for unseen in ["continue-on-error", "exclude:", "    if:"] {
-            assert!(!job.contains(unseen), "{unseen}");
-        }
-        assert!(job.contains(
-            "\n      - if: env.RUN == 'true'\n        run: cargo run --locked --quiet --package \
-             xtask --profile report-check -- fit --slice --other-platform --part ${{ matrix.part }}\n"
-        ));
-        assert_eq!(ci.matches("-- fit --slice").count(), 1);
-        // The checks branch protection requires, one a platform, pass only when every part did.
-        let all = &ci[ci.find("\n  fit-slice:\n").unwrap()..];
-        let all = &all[..=all[1..].find("\n  # ").unwrap()];
-        assert!(all.contains("    name: fit slice (${{ matrix.os }})\n"));
-        assert!(all.contains(&format!("        os: [{}]\n", PLATFORMS.join(", "))));
-        assert!(all.contains("    needs: fit-slice-part\n"));
-        assert!(all.contains("    if: always()\n"));
-        assert!(
-            all.contains("        run: test \"${{ needs.fit-slice-part.result }}\" = success\n")
-        );
-        // What's deployed and the night's alert wait for it.
-        for needs in [
-            "\n    needs: [fmt, clippy,",
-            "\n    needs: [scope, fmt, clippy,",
-        ] {
-            let line = &ci[ci.find(needs).unwrap() + 1..];
-            let line = &line[..line.find('\n').unwrap()];
-            assert!(line.contains(" fit-slice,"), "{line}");
-        }
         // The night fits the whole, the calibration set among it, and holds the slice in words.
         assert!(ci.contains("-- fit --check --other-platform --parts target/fit-parts\n"));
         let gate = fs::read_to_string(root.join("scripts/gate.sh")).unwrap();

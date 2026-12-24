@@ -7,10 +7,16 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
+# One integration-test program, `tests/main.rs`, which names every other file there as a module.
+autotests = false
 
 # The library keeps its Rust name, `hpr_analysis`, under the package's FusionSpace name (ADR-199).
 [lib]
 name = "hpr_analysis"
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
 
 [lints]
 workspace = true

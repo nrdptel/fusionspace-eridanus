@@ -32,9 +32,9 @@ fn read(path: &str) -> String {
 /// The slow tests that read `refs/`, so CI skips them: the gate must keep them.
 const SLOW_BUT_READ_REFS: [&str; 4] = [
     "aero::tests::fixture_matches_the_curves_when_the_checkout_is_present",
-    "a_whole_gfs_file_writes_the_profile_of_its_cut",
+    "weather::a_whole_gfs_file_writes_the_profile_of_its_cut",
     "the_whole_test_set_where_fetched",
-    "whole_usgs_tile_reads_as_rasterio_reads_it",
+    "geotiff_rasterio::whole_usgs_tile_reads_as_rasterio_reads_it",
 ];
 
 /// The slow tests that hold committed pages and outputs, which the gate keeps by choice.
@@ -147,20 +147,27 @@ fn items(source: &str) -> BTreeMap<&str, String> {
     found
 }
 
-/// The one file that defines the test `name` (`module::tests::name`, or a bare name for a test
-/// under `tests/`), or what's wrong.
+/// The one file that defines the test `name` (`module::tests::name`; `file::name` for a test of a
+/// crate whose `tests/` is one program; or a bare name for one whose `tests/` has a single file, ADR-459),
+/// or what's wrong.
 fn file_of<'a>(sources: &'a BTreeMap<String, String>, name: &str) -> Result<&'a str, String> {
     let parts: Vec<&str> = name.split("::").collect();
     let (function, modules) = parts.split_last().unwrap();
     let ends: Vec<String> = (1..=modules.len())
         .map(|n| format!("/src/{}.rs", modules[..n].join("/")))
+        .chain([format!("/tests/{}.rs", modules.join("/"))])
         .collect();
+    // A file `tests/main.rs` names is a module of it, and its tests' names begin with the file's.
+    let own_program = |path: &str| {
+        path.rsplit_once('/')
+            .is_some_and(|(folder, _)| !sources.contains_key(&format!("{folder}/main.rs")))
+    };
     let defined = format!("fn {function}() {{");
     let found: Vec<&str> = sources
         .iter()
         .filter(|(path, text)| {
             let here = if modules.is_empty() {
-                path.contains("/tests/")
+                path.contains("/tests/") && own_program(path)
             } else {
                 ends.iter().any(|end| path.ends_with(end))
             };
@@ -237,6 +244,8 @@ fn each_test_left_out_is_one_ci_can_run() {
         assert!(settings.contains(name), "{name}: say why it stays");
     }
     assert!(file_of(&sources, "gate::no_such_test").is_err());
+    // A name without its file's would match no test, and the slow one would be back in the gate.
+    assert!(file_of(&sources, "fit_refuses_a_log_it_cant_fit").is_err());
 }
 
 /// The job `id` of `ci.yml`: from its own line to the next line indented two spaces or less.
@@ -285,8 +294,9 @@ fn ci_runs_every_test_the_gate_leaves_out() {
     assert!(ci.contains("- run: cargo test --workspace --all-features --locked --doc\n"));
 }
 
-/// CI runs each step the gate's default run leaves out (the fit's slice is `fit`'s test), on every pull request (but one that
-/// changes research notes alone, for all but the site), and what it runs can fail it.
+/// CI runs each step the gate's default run leaves out, on every pull request (but one that
+/// changes research notes alone, for all but the site), and what it runs can fail it. `ci_layout`'s
+/// tests hold `validate`'s checks and the fit's slice, which take a build another job makes.
 #[test]
 fn ci_runs_every_step_the_gate_leaves_out() {
     const PLATFORMS: &str =
@@ -314,15 +324,6 @@ fn ci_runs_every_step_the_gate_leaves_out() {
                 "-- validate --check\n",
                 "-- tip-off-model --check\n",
                 "-- scoreboard --check --against HEAD^1\n",
-            ],
-        ),
-        (
-            "validate",
-            PLATFORMS,
-            &[
-                "-- motor-catalog --check\n",
-                "-- synthetic --slice --other-platform\n",
-                "-- two-logs --slice --other-platform\n",
             ],
         ),
     ] {
