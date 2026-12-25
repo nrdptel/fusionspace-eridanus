@@ -1761,17 +1761,17 @@ two</t></si>"#,
     #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
     #[test]
     fn a_workbook_of_many_sheets_and_relationships_ends_soon() {
-        let count = 60_000;
+        let count = 120_000;
         let list: String = (0..count)
-            .map(|n| format!(r#"<sheet name="s{n}" sheetId="{n}" r:id="last"/>"#))
+            .map(|n| format!(r#"<sheet name="s{n}" sheetId="{n}" r:id="c_final"/>"#))
             .collect();
         let relationships: String = (0..count)
-            .map(|n| format!(r#"<Relationship Id="c{n}" Type="{TYPE}/chartsheet" Target="c"/>"#))
+            .map(|n| format!(r#"<Relationship Id="c{n:06}" Type="x" Target="c"/>"#))
             .collect();
         let workbook =
             format!(r#"<workbook xmlns="{MAIN}" xmlns:r="{R}"><sheets>{list}</sheets></workbook>"#);
         let relationships = format!(
-            r#"<Relationships>{relationships}<Relationship Id="last" Type="{TYPE}/chartsheet" Target="c"/><Relationship Id="last" Type="{TYPE}/worksheet" Target="d"/></Relationships>"#
+            r#"<Relationships>{relationships}<Relationship Id="c_final" Type="{TYPE}/chartsheet" Target="c"/><Relationship Id="c_final" Type="{TYPE}/worksheet" Target="d"/></Relationships>"#
         );
         let bytes = zipped(&[
             ("_rels/.rels", RELS),
@@ -1782,7 +1782,7 @@ two</t></si>"#,
         // Of two relationships of one id the first is taken, so every sheet is a chart sheet, and
         // chart sheets aren't listed.
         assert!(sheets(&bytes).unwrap().is_empty());
-        // 3.6 billion comparisons of ids would take a debug build over a minute.
+        // A search for each would take 14 billion comparisons of ids.
         assert!(began.elapsed().as_secs() < 20, "{:?}", began.elapsed());
     }
 

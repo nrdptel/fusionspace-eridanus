@@ -582,8 +582,8 @@ Only these stop a read:
 - a root element that is not `<openrocket>`;
 - a `version` attribute that is missing or is not `major.minor`;
 - a document that nests more than 64 elements deep;
-- a tag with so many attributes or XML namespaces that checking their names against each other would
-  take minutes. The limit is 100 million comparisons, and no real file seen asks for 200,000
+- a tag that holds, with the tags up to it, more attributes and XML namespaces than can be checked
+  against each other quickly. The limit is 100 million comparisons, and no real file seen asks for 200,000
   ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs));
 - a design of more than 4,096 components, every element inside a `<subcomponents>` counted, its
   stages too ([the design model: the tree](../physics/design.md#the-tree));
@@ -640,7 +640,7 @@ these to a limit far above any design at hand:
 | thrust-curve samples of all a design's motors, each configuration's counted (`MAX_CURVE_SAMPLES`) | 250,000 | 2,587 | the motor has no curve, and its configuration says why it isn't flown |
 | comments named one by one (`MAX_LISTED_COMMENTS`) | 1,000 | 1 | one warning counts the rest |
 | a warning's message (`MAX_MESSAGE_CHARS`) | 2,000 characters | 657 | the message is cut and ends in `…` |
-| the reason a configuration keeps for not being flown (`MAX_REASON_CHARS`) | 400 characters | 313 | the reason is cut the same way; the warning keeps it |
+| the reason a configuration keeps for not being flown (`MAX_REASON_CHARS`) | 400 characters | 313 | the reason is cut the same way; the warning keeps up to 2,000 characters |
 | elements, attributes and pieces of text kept unread (`MAX_KEPT`) | 50,000 | 1,894 | the design is read and flown, but not written as a `.ork` or a `.hpr` |
 
 The designs at hand are 312 different `.ork` files: the repository's own and those of the reference

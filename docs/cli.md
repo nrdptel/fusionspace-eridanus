@@ -658,13 +658,12 @@ sets it out.
   A scattered flight still climbing after 50,000 integrator steps is stopped and counted with
   them.
 - If your own flight takes more than 50,000 integrator steps to its apogee, the 1,000 aren't flown,
-  as they would hold the command for minutes and give no range. Of 252 designs flown on up to three
-  of their motor configurations, all but one took under 5,000, and that one 18,377. Look for a wrong
+  as they would hold the command for minutes and give no range. Look for a wrong
   number in the design or the weather profile, or a thrust curve of thousands of points.
 - A design of more than 20 parts and motors gets fewer steps, 1,000,000 divided by their number, as
   each step works out every part and every motor.
-- A design that flies more than 256 parts and motors gets no ranges. The largest of 301 real designs
-  holds 71 parts.
+- A design that flies more than 256 parts and motors gets no ranges. A part in a pod set counts once
+  for each pod. The largest `.ork` design at hand counts 72.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
 
 A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.

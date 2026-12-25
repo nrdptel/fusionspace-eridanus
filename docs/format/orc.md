@@ -262,9 +262,9 @@ square inch or foot, pounds per square foot, and ounces per foot. No built-in fi
 ## Warnings, not failures
 
 Only four things make HPR Sim refuse a whole file. They are text that isn't XML, a top element
-that isn't `<OpenRocketComponent>`, elements nested more than 16 deep, and a tag with so many
-attributes or XML namespaces, 15,000 say, that checking their names against each other would take
-far too long. No catalog needs that depth or that many, and such a file is refused before the XML is
+that isn't `<OpenRocketComponent>`, elements nested more than 16 deep, and a tag that
+holds, with the tags up to it, more attributes and XML namespaces than can be checked against each
+other quickly: 15,000 on one tag, say. No catalog needs that depth or that many, and such a file is refused before the XML is
 read. Anything else that can't be read is left out with a warning, and reading
 goes on:
 

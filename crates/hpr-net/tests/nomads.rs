@@ -1021,7 +1021,7 @@ fn section(m: &[u8], number: u8) -> usize {
 }
 
 /// A small file can state fields of millions of points packed in no bits, and unpacking them all
-/// took minutes. A cut whose fields hold more points than a whole GFS file's is refused first: here
+/// took minutes. A cut whose fields hold more points than the limit is refused first: here
 /// the recorded one, each message made a 4,096 by 4,096 grid with nothing packed.
 #[test]
 fn a_cut_of_too_many_points_is_refused() {

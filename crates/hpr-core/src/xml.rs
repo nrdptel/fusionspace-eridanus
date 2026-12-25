@@ -1,7 +1,7 @@
 //! A bound on XML text from outside, checked before it is parsed.
 //!
 //! The parser these crates read XML with, `roxmltree`, compares each attribute of a tag with the
-//! tag's attributes before it, to refuse a repeated one, for up to 65,535 of them. It gives each
+//! tag's attributes before it, to refuse a repeated one. It gives each
 //! tag that declares a namespace its own list of every namespace in scope there, and before its
 //! release 0.21.3 it compared that list with itself. And it searches that list for the namespace of
 //! every tag, and of every attribute with a prefix. A file of 380 KB kept release 0.21.1 busy for
@@ -10,7 +10,7 @@
 //! that work up from the text alone, so that a reader can refuse the file first.
 
 /// The most comparisons of names [`crowded_tag`] lets a file ask for: 100 million of up to 64 bytes
-/// each, under a second's work. Of the 2,038 XML files and parts at hand (`.ork`, `.orc`, `.rse`,
+/// each, about a second's work. Of the XML files and parts at hand (`.ork`, `.orc`, `.rse`,
 /// KML, GPX and workbooks), the most crowded tag holds 30 attributes, no tag has over 10 namespaces
 /// in scope, and no file asks for 200,000 comparisons.
 pub const MAX_COMPARISONS: u64 = 100_000_000;

@@ -336,8 +336,8 @@ of the old `.xls` format, 65,536 rows of 256 columns. A workbook is refused, wit
 - a part read whole (the relationships, the workbook's list of sheets, the styles) nests its
   elements more than 64 deep (the KML and GPX readers refuse the same depth), which would exhaust
   the XML parser's stack: the nesting is counted before the part is parsed;
-- a tag in such a part holds so many attributes or namespaces that checking their names against each
-  other would take minutes (the KML and GPX readers refuse the same). The limit is 100 million
+- a tag in such a part holds, with the tags up to it, more attributes and namespaces than can be
+  checked against each other quickly (the KML and GPX readers refuse the same). The limit is 100 million
   comparisons, and no real file seen asks for 200,000;
 - a part declares a document type or names an entity of its own (a way to make a small file
   expand);

@@ -9537,6 +9537,36 @@ fn convert_migrates_an_older_design() {
     );
 }
 
+/// A design that holds more than a design file is written with reads and flies, and every refusal to
+/// convert it says so and what to do, not that it is a bug or that another format would take it.
+#[test]
+fn convert_says_what_to_do_with_a_design_too_large_to_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+    let ork = path("kept.ork");
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Kept</name>{}<subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket></openrocket>",
+        "<unread/>".repeat(50_001)
+    );
+    std::fs::write(&ork, text).unwrap();
+    for output in ["out.ork", "out.hpr", "out.hprz"] {
+        let document = json_error(&["convert", &ork, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(
+            message.contains("past the limit of 50000"),
+            "{output}: {message}"
+        );
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+        assert!(!help.contains("write it as"), "{output}: {document}");
+    }
+}
+
 #[test]
 fn convert_refuses_a_design_it_cant_write() {
     let dir = tempfile::tempdir().unwrap();

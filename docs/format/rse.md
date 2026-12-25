@@ -183,7 +183,7 @@ What else real files do, and what the reader and writer do with each case.
 8. Refuse a tag that holds, with the tags up to it, more attributes and namespaces than can be
    checked against each other quickly
    ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs)).
-   The limit is 100 million comparisons. Of 2,038 real XML files and parts, none asks for 200,000.
+   The limit is 100 million comparisons. No real file at hand asks for 200,000.
 
 ### Writer policy (strict, round-trip stable)
 

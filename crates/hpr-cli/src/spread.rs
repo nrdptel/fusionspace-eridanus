@@ -50,24 +50,20 @@ pub(crate) const SCATTERED: &str = "the mass without motors, the drag, the motor
 pub(crate) const SEED: u64 = 0;
 
 /// The most integrator steps, tried or taken, a scattered flight may use before it stops, counted
-/// as one that reached no apogee: 50,000. Over 981 flights of 252 designs, the committed ones and
-/// the `.ork` files at hand, in calm air and in a 12 m/s wind, all but one design took under 5,000
-/// steps to the apogee. That one took 18,377, and a few of its scattered flights over 30,000. A
-/// flight alone may use [`hpr::hpr_sim::FlightSettings`]'s million, and a weather profile whose
+/// as one that reached no apogee: 50,000. A flight alone may use [`hpr::hpr_sim::FlightSettings`]'s million, and a weather profile whose
 /// numbers no air has can make it: 1,000 such flights would hold `hpr sim` for minutes. Where the
 /// flight itself needs more, none is flown ([`past_step_limit`]).
 const STEP_LIMIT: u64 = 50_000;
 
 /// The most a scattered flight's steps, times its parts and motors, may come to, as each step works
 /// out every part's drag and lift and every motor's thrust and mass: 1,000,000. It holds a design to
-/// fewer steps than [`STEP_LIMIT`] from 21 parts and motors on. The design of 18,377 steps holds 22
-/// parts and one motor, which leaves it 43,478, and none of its flights is stopped.
+/// fewer steps than [`STEP_LIMIT`] from 21 parts and motors on.
 const PART_STEP_LIMIT: u64 = 1_000_000;
 
-/// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb
-/// takes some 250 steps however many parts it carries, so [`PART_STEP_LIMIT`] stops no such design,
-/// and its 1,000 flights take processor time by the part: 200 s for 250 fin sets, 770 s for 1,000.
-/// The largest of 301 `.ork` designs at hand holds 71 parts.
+/// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb of
+/// few steps is stopped by no [`PART_STEP_LIMIT`], and 1,000 of them still take time by the part. A
+/// part in a pod set counts once for each pod, as each step works out its lift there for every one.
+/// The largest `.ork` design at hand counts 72.
 const MAX_PARTS_AND_MOTORS: usize = 256;
 
 /// The steps a scattered flight of a design of `parts` parts and motors may use.
@@ -268,11 +264,17 @@ fn scattered(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
             .len(),
         None => 0,
     };
-    let parts = layout.components.len() + motors;
+    let parts = motors
+        + layout
+            .components
+            .iter()
+            .map(|component| component.copies.len())
+            .sum::<usize>();
     if parts > MAX_PARTS_AND_MOTORS {
         return Err(format!(
-            "the design flies {parts} parts and motors, and past {MAX_PARTS_AND_MOTORS} the 1,000 \
-             scattered flights would take minutes, so they weren't flown"
+            "the design flies {parts} parts and motors, a pod's counted once for each pod, and \
+             past {MAX_PARTS_AND_MOTORS} the 1,000 scattered flights could take many minutes, so \
+             they weren't flown"
         ));
     }
     let limit = step_limit(parts);
@@ -289,8 +291,8 @@ fn past_step_limit(monte_carlo: &MonteCarlo) -> Option<String> {
         return None;
     }
     Some(format!(
-        "the flight takes over {} integrator steps to its apogee, more than nearly any design \
-         measured, so 1,000 scattered ones weren't flown; look for a wrong number in the design or \
+        "the flight takes over {} integrator steps to its apogee, so 1,000 scattered ones weren't \
+         flown; look for a wrong number in the design or \
          the weather profile, or a thrust curve of thousands of points",
         nominal.settings.step_limit
     ))
@@ -1173,7 +1175,8 @@ mod tests {
             run_of(&path.to_string_lossy(), 101_300.0)
         };
         let why = crowded(1_000, 1).unwrap_err();
-        assert!(why.contains("1011 parts and motors, and past 256"), "{why}");
+        assert!(why.contains("flies 1011 parts and motors"), "{why}");
+        assert!(why.contains("past 256 the"), "{why}");
         // Every motor flown counts too: 64 of them in a design of ten parts.
         let cluster = crowded(0, 64).unwrap();
         let nominal = cluster.nominal();
@@ -1181,7 +1184,50 @@ mod tests {
         assert_eq!(nominal.settings.step_limit, 1_000_000 / 74);
         assert!(crowded(182, 64).is_ok());
         let why = crowded(183, 64).unwrap_err();
-        assert!(why.contains("257 parts and motors, and past 256"), "{why}");
+        assert!(why.contains("flies 257 parts and motors"), "{why}");
+
+        // A part in a pod set counts for every pod: 11 parts of the airframe with the set, one
+        // motor, and 64 of each part in it. Counted once each, a file of 3 kB with 240 fin sets in
+        // 64 pods would have kept 1,000 flights going for an hour.
+        let podded = |fin_sets: usize| {
+            let mut rocket: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&design).unwrap()).unwrap();
+            let airframe = &mut rocket["stages"][0]["components"][1];
+            let mut tube = airframe.clone();
+            tube["id"] = "pod-tube".into();
+            tube["part"]["body_tube"]["length_m"] = 0.2.into();
+            tube["part"]["body_tube"]["outer_radius_m"] = 0.01.into();
+            let fins = airframe["children"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|part| part["id"] == "sustainer-fins")
+                .unwrap()
+                .clone();
+            let sets: Vec<serde_json::Value> = (0..fin_sets)
+                .map(|index| {
+                    let mut fins = fins.clone();
+                    fins["id"] = format!("pod-fins-{index}").into();
+                    fins
+                })
+                .collect();
+            tube["children"] = sets.into();
+            let pods = serde_json::json!({
+                "id": "pods",
+                "name": "",
+                "part": {"pod_set": {"count": 64, "radial_offset_m": 0.06}},
+                "position": {"from": "bottom", "aft_offset_m": 0.0},
+                "children": [tube]
+            });
+            airframe["children"].as_array_mut().unwrap().push(pods);
+            let path = folder.path().join("podded.json");
+            std::fs::write(&path, rocket.to_string()).unwrap();
+            run_of(&path.to_string_lossy(), 101_300.0)
+        };
+        let two = podded(2).unwrap();
+        assert_eq!(two.nominal().settings.step_limit, 1_000_000 / (12 + 3 * 64));
+        let why = podded(3).unwrap_err();
+        assert!(why.contains("flies 268 parts and motors"), "{why}");
     }
 
     /// The reason given when a motor's impulse can't be scaled is one sentence, with single

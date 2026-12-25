@@ -180,8 +180,8 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
 - The freeform fins of a design have at most 8,192 points together
   (`fins::MAX_DESIGN_FREEFORM_POINTS`): two fin sets at the bound of one. Each set is checked
   several times over, so 20 sets of 4,001 freeform points each took 8 to 19 s to lay out. Past it
-  the layout refuses the design with `DesignError::Tree` naming the fin set that passes it. Of 312
-  `.ork` designs read, the one with the most freeform points holds 63.
+  the layout refuses the design with `DesignError::Tree` naming the fin set that passes it. The
+  `.ork` design at hand with the most freeform points holds 72.
 
 ### Positions
 

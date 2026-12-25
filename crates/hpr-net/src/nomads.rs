@@ -132,8 +132,8 @@ pub const MAX_FIELDS: usize = 1_000;
 
 /// The most grid points a cut's fields may have between them, counting those a profile reads: the
 /// ground's six and five a pressure level. Reading a field can mean unpacking all of it, and one
-/// packed in groups of no bits can state 16.8 million points in 90 bytes. A whole GFS file has the
-/// most of a real one: 211 fields of 1,038,240 points, 219 million.
+/// packed in groups of no bits can state 16.8 million points in 90 bytes. A whole GFS file is
+/// the most a real one asks for: 211 of its fields, of 1,038,240 points each, 219 million.
 pub const MAX_POINTS_READ: u64 = 300_000_000;
 
 /// A run's file doesn't change once written.

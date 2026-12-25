@@ -56,7 +56,7 @@ use super::container::Attachment;
 use super::document::Element;
 use super::left_out::NOTHING_DEPENDS;
 use super::value::Values;
-use super::warning::{ANOTHER_CURVE, Warning, WarningKind, shortened};
+use super::warning::{ANOTHER_CURVE, MAX_MESSAGE_CHARS, Warning, WarningKind, shortened};
 
 /// Where a `<motor>` element's thrust curve came from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -415,8 +415,8 @@ pub struct LeftOut {
 /// one is cut there and ends in `…`.
 ///
 /// The reason may be the airframe's, which every configuration repeats, and one that quotes the
-/// file can be thousands of characters. The longest at hand is 313. The whole is still among the
-/// design's warnings, and is what [`super::airframe_not_as_written`] gives.
+/// file can be thousands of characters. The longest at hand is 313. The design's warning keeps up
+/// to [`MAX_MESSAGE_CHARS`], and the whole is what [`super::airframe_not_as_written`] gives.
 pub const MAX_REASON_CHARS: usize = 400;
 
 /// The reasons a configuration cannot be flown as written, in the order they are checked; each is
@@ -1358,6 +1358,10 @@ enum Refused {
 /// The one engine an embedded `.rse` entry holds: what its header says, to compare with each motor
 /// that names it, and the motor built from it, or why none could be.
 struct Embedded {
+    /// The engine's name as [`key`] compares it.
+    key: String,
+    /// The engine's name as a warning quotes it, cut to a message's length. Each motor that names
+    /// the curve is compared with it, and a name in the file can be megabytes long.
     code: String,
     diameter_mm: f64,
     length_mm: f64,
@@ -1367,7 +1371,7 @@ struct Embedded {
 impl Embedded {
     /// Warns where the engine's name or size is not that of `motor`, which names it by its digest.
     fn compare(&self, motor: &MotorRead, at: &str, warnings: &mut Vec<Warning>) {
-        if key(&self.code) != key(&motor.designation) {
+        if self.key != key(&motor.designation) {
             warnings.push(Warning::new(
                 at,
                 WarningKind::Unusual,
@@ -1393,7 +1397,8 @@ impl Embedded {
 /// ([`SolidMotor::from_envelope`] from the file's diameter, length and masses). The entry's own
 /// warnings are raised here, once however many motors name it.
 fn embedded(attachment: &Attachment, warnings: &mut Vec<Warning>) -> Result<Embedded, Refused> {
-    let unusable = |reason: String| Refused::Unusable(reason);
+    // Each motor that names the curve repeats the reason.
+    let unusable = |reason: String| Refused::Unusable(shortened(reason, MAX_MESSAGE_CHARS));
     let text = std::str::from_utf8(&attachment.bytes)
         .map_err(|_| unusable("it is not UTF-8 text".to_owned()))?;
     let parsed = rse::parse(text).map_err(|error| unusable(error.to_string()))?;
@@ -1427,7 +1432,8 @@ fn embedded(attachment: &Attachment, warnings: &mut Vec<Warning>) -> Result<Embe
         )
     });
     Ok(Embedded {
-        code: engine.code.clone(),
+        key: key(&engine.code),
+        code: shortened(engine.code.clone(), MAX_MESSAGE_CHARS),
         diameter_mm: engine.diameter_mm,
         length_mm: engine.length_mm,
         built: built.map_err(|error| error.to_string()),

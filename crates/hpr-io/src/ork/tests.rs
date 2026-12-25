@@ -6635,7 +6635,7 @@ fn a_configurations_reason_is_cut_short() {
 
 /// The motors of one design hold at most 250,000 thrust-curve samples together. A curve is read
 /// from the file once, with its own warnings once, and each motor that names it holds a copy: a
-/// file of 14 kB with 1,000 configurations took 450 MB. The configurations past the limit say why
+/// file of 14 kB with 1,000 configurations took 517 MB. The configurations past the limit say why
 /// they aren't flown.
 #[test]
 fn an_embedded_curve_is_read_once_and_its_copies_are_limited() {
@@ -6735,8 +6735,49 @@ pub(super) fn assert_grows_with_its_size(what: &str, n: usize, run: impl Fn(usiz
     );
 }
 
+/// An embedded curve's name is read once, however many motors name the curve: a file of 23 kB with
+/// 4,000 motors and a name of 10 MB had 40 billion letters read. Each motor's warning quotes its
+/// start.
+#[test]
+fn many_motors_of_one_long_named_curve_read_in_linear_time() {
+    let archive = |motors: usize| {
+        // The name grows with the motors, so reading it for each would grow with the square.
+        let long = 2_500 * motors;
+        let rse = SYNTHETIC_RSE.replacen("code=\"", &format!("code=\"{}", "Q".repeat(long)), 1);
+        assert!(rse.len() > long, "the name is in the file");
+        let motors: String = (0..motors)
+            .map(|i| {
+                format!(
+                    "<motor configid='c{i}'><type>single</type><manufacturer>Nobody</manufacturer>\
+                     <digest>d1935f00</digest><designation>G100T</designation>\
+                     <diameter>0.029</diameter><length>0.124</length><delay>6.0</delay></motor>"
+                )
+            })
+            .collect();
+        let xml = motor_design("", &motors, "");
+        zip_of(&[
+            ("rocket.ork", xml.as_bytes()),
+            ("thrustcurves/d1935f00.rse", rse.as_bytes()),
+        ])
+    };
+    let quoted = |archive: &[u8]| {
+        let file = read(archive).expect("a readable archive").value;
+        design(&file)
+            .warnings
+            .iter()
+            .filter(|warning| {
+                warning.message.contains("is for `QQQ") && warning.message.chars().count() == 2_001
+            })
+            .count()
+    };
+    assert_eq!(quoted(&archive(3)), 3);
+    assert_grows_with_its_size("motors of one curve", 4_000, |n| {
+        assert_eq!(quoted(&archive(n)), n);
+    });
+}
+
 /// The time a design takes to read grows with what it holds and not with its square: 100,000
-/// `<motor>`s in one mount, a file of 100 kB packed, took over 40 s, and 4,000 parts of one id
+/// `<motor>`s in one mount, a file of 263 kB packed, took over 40 s, and 4,000 parts of one id
 /// 3 s. The parts keep the names they had.
 #[test]
 fn many_motors_and_repeated_ids_read_in_linear_time() {

@@ -959,8 +959,8 @@ struct Track<'a> {
 #[derive(Default)]
 struct Reader<'a> {
     tracks: Vec<Track<'a>>,
-    /// The label of each placemark a track has been read from ([`Track::label`]): a placemark's name
-    /// can be megabytes long, and it is read once, not again for each of its tracks.
+    /// The label of each placemark a geometry has been read from ([`Track::label`]): a placemark's
+    /// name can be megabytes long, and it is read once, not again for each of its geometries.
     labels: HashMap<(usize, NodeId), String>,
     tracks_left_out: usize,
     points: usize,
@@ -1034,8 +1034,22 @@ impl<'a> Reader<'a> {
             .skip(1)
             .find(|ancestor| ancestor.is_element() && ancestor.tag_name().name() == "Placemark");
         let point = node.tag_name().name() == "Point";
+        // Searched for once a placemark: one can hold any number of geometries.
+        let label = placemark
+            .map(|placemark| {
+                self.labels
+                    .entry((document, placemark.id()))
+                    .or_insert_with(|| {
+                        child(placemark, "name")
+                            .map(|name| clean(&all_text(name)))
+                            .unwrap_or_default()
+                    })
+                    .clone()
+            })
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| "track".to_owned());
         let mut track = Track {
-            label: String::new(),
+            label,
             placemark: placemark.map(|placemark| (document, placemark.id())),
             point,
             mode: Mode::of(node),
@@ -1050,25 +1064,10 @@ impl<'a> Reader<'a> {
         } else if let Some(coordinates) = child(node, "coordinates") {
             self.read_coordinates(coordinates, &mut track);
         }
-        // A geometry with no points is left out before its placemark is searched: one placemark
-        // can hold any number of them, and each would search all the others for its name.
         if track.lat.is_empty() {
             self.empty_geometries += 1;
             return;
         }
-        track.label = placemark
-            .map(|placemark| {
-                self.labels
-                    .entry((document, placemark.id()))
-                    .or_insert_with(|| {
-                        child(placemark, "name")
-                            .map(|name| clean(&all_text(name)))
-                            .unwrap_or_default()
-                    })
-                    .clone()
-            })
-            .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| "track".to_owned());
         if point
             && let Some(when) = placemark
                 .and_then(|placemark| child(placemark, "TimeStamp"))
@@ -2428,12 +2427,35 @@ mod tests {
         );
     }
 
+    /// A `gx:Track` whose counts differ is named in the note by its placemark, or as `track`.
+    #[test]
+    fn a_mismatched_gx_track_is_named_in_its_note() {
+        let track = "<gx:Track><when>2026-05-23T10:00:00Z</when><when>2026-05-23T10:00:01Z</when>\
+                     <when>2026-05-23T10:00:02Z</when><gx:coord>-97.1 35.2 400</gx:coord>\
+                     <gx:coord>-97.1 35.2 401</gx:coord></gx:Track>";
+        for (name, called) in [("<name>big</name>", "big"), ("", "track")] {
+            let text = format!(
+                "<kml xmlns:gx=\"http://www.google.com/kml/ext/2.2\"><Placemark>{track}{name}\
+                 </Placemark></kml>"
+            );
+            let log = read(&text).unwrap();
+            let said = format!("a `gx:Track` of {called:?} holds 3 `when` and 2 `gx:coord`");
+            assert!(
+                log.notes
+                    .iter()
+                    .any(|note| note.to_string().contains(&said)),
+                "{:?}",
+                log.notes
+            );
+        }
+    }
+
     /// A placemark's empty geometries are left out without each searching the placemark for its
     /// name, which comes after them here.
     #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
     #[test]
     fn many_empty_geometries_in_one_placemark_end_soon() {
-        let count = 100_000;
+        let count = 300_000;
         let text = format!(
             "<kml><Placemark>{}<LineString><coordinates>-97.1,35.2,400 -97.1,35.2,401\
              </coordinates></LineString><name>last</name></Placemark></kml>",
@@ -2441,7 +2463,7 @@ mod tests {
         );
         let began = std::time::Instant::now();
         let log = read(&text).unwrap();
-        // Ten billion steps from one geometry to the next would take a debug build minutes.
+        // A search for each would take 90 billion steps from one geometry to the next.
         assert!(began.elapsed().as_secs() < 20, "{:?}", began.elapsed());
         assert_eq!(log.channels.len(), 3);
         assert!(
