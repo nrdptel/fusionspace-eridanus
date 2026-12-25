@@ -547,10 +547,12 @@ wind function is never taken as calm), `delay_sd_s` when no recovery device or s
 fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
 deploys. The warnings come once the run has flown.
 
-The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
-threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,
-rocket and options fly the same flights, bit for bit, on one platform, on any number of
-threads. `hpr mc` built the same way (both release builds) flies them too.
+The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own. There
+are as many as the machine runs at once, unless `RAYON_NUM_THREADS` says otherwise. Ctrl-C stops
+a run made on Python's main thread, once the flights being computed have finished. It raises
+`KeyboardInterrupt`, with no results. A flight's draws depend only on the seed, its index and the
+inputs. So the same seed, rocket and options fly the same flights, bit for bit, on one platform,
+on any number of threads. `hpr mc` built the same way (both release builds) flies them too.
 
 A flight that fails is counted (`failed`, `failures`) and kept in the table, never dropped. It
 fails when its draw is impossible (such as a negative mass) or its flight stops with an error.

@@ -25,7 +25,8 @@ use pyo3::prelude::*;
 pub struct Raised(Arc<Mutex<Option<PyErr>>>);
 
 impl Raised {
-    fn holds(&self) -> bool {
+    /// Whether a function has raised, the exception left in the slot.
+    pub fn holds(&self) -> bool {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

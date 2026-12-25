@@ -24,5 +24,7 @@ workspace = true
 hpr = { workspace = true, features = ["parallel"] }
 numpy.workspace = true
 pyo3.workspace = true
+# A pool of threads for each Monte Carlo run: the global one has none left in a forked process.
+rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true

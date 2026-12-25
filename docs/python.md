@@ -592,6 +592,16 @@ to scatter. That's a fraction for a share (`impulse_sd_fraction=0.03` is 3%), de
 and meters or seconds otherwise. An input left out isn't scattered.
 
 Like `Flight`, it flies as soon as it's made, with its flights spread over the computer's cores.
+Press Ctrl-C to stop a run made on Python's main thread. It ends with `KeyboardInterrupt` and no
+results, once the flights being computed have finished.
+
+In release 0.2.2 and older:
+
+- **Ctrl-C doesn't stop a run.** The `KeyboardInterrupt` comes after the last flight.
+- **A run hangs, with no message,** in a process forked after its parent flew one. `multiprocessing` forks by
+  default on Linux up to Python 3.13. Call `multiprocessing.set_start_method("spawn")` under
+  `if __name__ == "__main__":`, before the first `Pool`.
+
 The spread it shows is only as good as the standard deviations you give and the simulator's flight
 models. Those models aren't yet checked against repeated real flights ([Accuracy](accuracy.md)).
 Where a rocket lands in a wind is the least certain number of all.
