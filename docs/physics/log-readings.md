@@ -306,12 +306,12 @@ the track's zero:
     pad, and the file doesn't say. So the pad's error takes in every place from the first row, or a little above it for a quick rocket, down to
     $H - h_{18}$, read a row early in case one is bad, and 3 m (9.8 ft) of noise more. That error is 16.0 m (52 ft) at the median of the 50 files and 11.6 to
     68.7 m (38 to 225 ft) over them all, and it widens the apogee's bound and its 90% interval by as much, the interval corrected for the day's air too.
-    On an altimeter armed at 100 ft the apogee can read about 61 m (200 ft) too high, inside that bound
+    On an altimeter armed at 100 ft, unless the file holds its pad (below), the apogee can read about 61 m (200 ft) too high, inside that bound
     ([#2222](https://github.com/nrdptel/fusionspace-eridanus/issues/2222)). A surge of pressure in the first rows, on an
     altimeter set to arm under 300 ft, can put the pad outside this range. Nothing in the file shows it.
   - *What is withheld.* Liftoff came before the file, so it is withheld as `short_pad`, or as `disturbed_pad` where the
     first rows dip, and the flight time with it. A file that breaks the maker's rule has every height withheld as
-    `disturbed_pad`: one past $H$, and 3 m (9.8 ft) of noise, by its 18th row, as one sample file that opens in a surge of pressure is, or one whose first
+    `disturbed_pad`: one more than 3 m (9.8 ft, the allowance for noise) past $H$ by its 18th row, as one sample file that opens in a surge of pressure is, or one whose first
     21 rows aren't 0.05 s apart. The altimeter's raw `.rff` download holds pressures with no zero, so all 6 sample downloads
     have every height withheld. Export the flight as CSV from mDACS instead.
   - *A bad first row* moves the zero itself. Where the next three rows, run back, all show the first row read low, the
@@ -320,10 +320,9 @@ the track's zero:
   - *A file that holds its pad* is read as any other log. None of the 51 does. There are two kinds:
     - *Level:* its second row stands within 19.9 m (65 ft) of its zero, and its 20th within 2 m (6.6 ft) of that.
     - *Armed at 100 ft (30 m), on the pad:* its first three rows stand within 1 m (3.3 ft) of zero, and its 20th is the first past
-      100 ft. The climb into that row is under 17 m (56 ft), about the speed of sound, and its 11th row has climbed at most a
+      100 ft. It climbs under 17 m (56 ft) into that row from the one 0.05 s before, slower than about the speed of sound. Its 11th row has climbed at most a
       quarter as far as its 20th. The public Juno III log is one. A rocket already off the pad at the first row has
-      made more than 27% of that climb by its 11th, at a steady acceleration. So a slow climb whose first rows stand near zero
-      by noise isn't taken for this kind.
+      made more than 27% of that climb by its 11th, at a steady acceleration. So has one that leaves right at that row, and it is read high like the others.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of
@@ -2434,7 +2433,7 @@ truth beside the logs, that doesn't say how each rocket came down.
   time may pass the apogee's time bound. A transient that only climbs in fast, or only falls out
   fast, is read as the top. That is because an early parachute and a charge make those shapes
   on a good top. A spike that climbs in no faster than a coast is read as the apogee, however high it stands. The other way, a brief dip in the coast in the last 4 s before the top
-  withholds a good apogee. How many of the sample logs' such tops are good isn't measured
+  withholds a good apogee. How many such tops in the sample logs are good isn't measured
   ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)). The synthetic flights
   model no charge's transient, so the bounds aren't tested against one
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).

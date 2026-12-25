@@ -447,7 +447,8 @@ A top acceleration also says why it is clipped (``clip``): ``"range"``, ``"flat"
 Beside the readings, the dict says how they were taken: the track's ``source``,
 ``sample_interval_s`` and ``step_m``, and the running median's ``median_window_s`` and
 ``peak_bound_m``. It gives ``pad_altitude_m`` too, and the axial ``accelerometer`` the top
-acceleration and burnout came from, or ``None``.
+acceleration and burnout came from, or ``None``. ``pad_placed_within_m`` is how far the pad may lie from
+``pad_altitude_m``, in meters, where the format's rule places it, as an RRC3's; else it is ``None``.
 
 ``day_air`` compares the log's temperature at the pad with the standard atmosphere's at the
 pad's height above sea level, or is ``None`` where the log has no temperature, no such

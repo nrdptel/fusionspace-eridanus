@@ -504,6 +504,24 @@ fn the_pad_is_placed_below_a_file_that_starts_in_the_climb() {
         assert!(smooth.health.assumed_pad);
         // Its start is the file's first row, and its bound reaches back to the true liftoff, at 80 m/s².
         assert!(smooth.liftoff.bound_s >= (2.0 * first_m / 80.0).sqrt());
+
+        // Armed at 100 ft, the same rocket is on the pad at its file's first row and leaves it right after: too soon for the rows
+        // to show, so it reads high, within its bound, and gets no liftoff.
+        let (text, first_m) = written_from_arming(top_m, 30.48);
+        assert!(first_m < 1.0, "{first_m}");
+        let read = readings::read(&import::read(text.as_bytes()).unwrap());
+        assert_eq!(read.liftoff.reason(), Some(readings::Reason::ShortPad));
+        let Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        let off_m = apogee.height_m - top_m;
+        assert!((50.0..65.0).contains(&off_m), "{off_m}");
+        assert!(off_m <= apogee.bound_m, "{apogee:?}");
+        let interval = apogee.height_interval_m.unwrap();
+        assert!(
+            interval.low <= top_m && top_m <= interval.high,
+            "{apogee:?}"
+        );
     }
     // Armed at 100 ft, a rocket at 60 m/s² has just left the pad by the file's first row, which can't show that: it goes by the
     // rule and reads high, within its bound. One at 120 m/s² starts its file on the pad, and its first rows place it.

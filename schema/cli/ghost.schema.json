@@ -322,7 +322,7 @@
       "description": "Where a track's height came from.",
       "oneOf": [
         {
-          "description": "The log's altitude as it wrote it, above the logger's zero, or above the pad where that zero\nis in the climb, as an RRC3's is.",
+          "description": "The log's altitude as it wrote it, above the logger's zero, or above the pad where that zero\nis in the climb, as an RRC3's usually is.",
           "type": "string",
           "const": "log_altitude"
         },

@@ -34,7 +34,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 5. **Landing is read on the ground the file ends on.** The altimeter takes the rocket for landed once
    it falls no faster than 3 ft/s for 2 s (p. 10). Where the file's last 2 s are that still, and within the
    pad's error, the landing is read there. Otherwise it is withheld.
-6. **A file that holds its pad is read as any other log.** One's 20th row stands within 2 m (6.6 ft) of its 2nd. The other
+6. **A file that holds its pad is read as any other log.** One's 2nd row stands within 19.9 m (65 ft) of its zero, and its 20th within 2 m (6.6 ft) of that. The other
    passes four tests: its first three rows stand within 1 m (3.3 ft) of zero, its 20th is the first past 100 ft (30 m), the climb into that row
    is under 17 m (56 ft), and its 11th row has climbed at most a quarter as far as its 20th. It is taken for armed at 100 ft,
    with the rocket on the pad at its first row. The public Juno III log is that kind, and none of the 51 is either.
@@ -70,9 +70,9 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 
 **Consequences.**
 
-- An altimeter armed at 100 ft, on a rocket already moving a second before, has its apogee and ghost
-  read about 61 m (200 ft) too high, inside the stated bound: the safe side for a ceiling, not for a
-  contest ([#2222][i2222]).
+- An altimeter armed at 100 ft has its apogee and ghost read about 61 m (200 ft) too high, inside the stated bound, unless
+  the file passes item 6's tests. A rocket that left the pad before the file's first row doesn't pass them. Nor, at a steady
+  acceleration, does one that left right at that row. High is the safe side for a ceiling, not for a contest ([#2222][i2222]).
 - With no liftoff, such a log can't be compared with a simulation or put on a timeline with another
   log. The analyzer gave 13 of the 51 a liftoff before, taken from the climb.
 - The raw `.rff` download has no zero, so nothing places its pad, and it is withheld as before.

@@ -982,7 +982,8 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// its pad. Nor is the pad below one whose first three rows stand within a meter of zero, whose
 /// 20th is the first past 100 ft, the least the altimeter can be set to, and whose 11th has climbed no
 /// more than [`STILL_AT_THE_START`] of that: it is taken for armed there, with the rocket on the pad at its first row.
-/// A quick one that had just left by then is past that share, and goes by the rule: read high, within its bound.
+/// One that left before that row is past that share. So is one that leaves right at it at a steady acceleration, or too
+/// soon after for the rows to show it. Each goes by the rule: read high, within its bound.
 /// Nor does one taken so climb over 17 m into that 20th row, faster than sound at 340 m/s: a rocket still 0.9 s before
 /// would need about 39 g for it, so one that does is in a disturbance.
 ///
