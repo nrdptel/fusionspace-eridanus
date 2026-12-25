@@ -6,7 +6,7 @@ Written by `cargo xtask ghost`. Each of the 22 real flight logs in RocketPy's re
 |---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `NDRT_2020/ndrt_2020_flight_data.csv` | own reader | liftoff | 1819 | the log's altitude | 1320 m | -2 m | none | 0 of 0 | 0 | 0 | 0 | not known |
 | `andromeda/flight_data.csv` | own reader | own clock | 1139 | the log's altitude less its pad | 3417 m | -21 m | none | 0 of 0 | 0 | 0 | 0 | not known |
-| `juno3/cots_altimeter.csv` | own reader | liftoff | 609 | the log's altitude | 3213 m | -9 m | none | 0 of 0 | 1 | 1 | 0 | not known |
+| `juno3/cots_altimeter.csv` | own reader | own clock | 609 | the log's altitude | 3275 m | 53 m | none | 0 of 0 | 1 | 1 | 0 | not known |
 | `prometheus/2022-06-24-serial-5115-flight-0001-TeleMetrum.csv` | own reader | liftoff | 5710 | the log's altitude | 3904 m | -4 m | 1170 m | 5712 of 7081 | 2 | 0 | 0 | fixes before liftoff |
 | `prometheus/2022-06-24-serial-6583-flight-0003-TeleMega.csv` | own reader | liftoff | 5722 | the log's altitude | 3898 m | -14 m | 1171 m | 5723 of 6234 | 1 | 0 | 0 | fixes before liftoff |
 | `EPFL_Bella_Lui/bella_lui_flight_data_filtered.csv` | mapping | liftoff | 768 | the log's altitude | 459 m | -17 m | none | 0 of 0 | 0 | 0 | 0 | not known |

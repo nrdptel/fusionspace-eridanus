@@ -9,7 +9,7 @@
   "no_log_read": 3,
   "no_apogee": 5,
   "chosen": 64,
-  "chosen_past_gap": 1,
+  "chosen_past_gap": 2,
   "refused": {
     "a log slower than 8 Hz": 2,
     "a top read across the pad that its window's later half or the next window doesn't bear out": 1,
@@ -38,38 +38,38 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 12,
-          "prediction_mean_absolute_percent": 3.153136421206845,
-          "prediction_mean_percent": 0.04948055501535481,
+          "prediction_mean_absolute_percent": 3.2171504004899725,
+          "prediction_mean_percent": 0.210577522664768,
           "forward_mean_absolute_percent": 9.372329718998413,
           "forward_mean_percent": 8.920881825911714,
-          "up_to_cut_mean_points": 8.871401270896358,
-          "mostly_up_to_cut": 10,
-          "difference_points": -6.219193297791569,
+          "up_to_cut_mean_points": 8.710304303246945,
+          "mostly_up_to_cut": 9,
+          "difference_points": -6.1551793185084405,
           "bootstrap_interval": [
-            -10.119787018066996,
-            -2.8407761655606123
+            -10.080429532947164,
+            -2.751393862929383
           ],
           "sign_flip_interval": [
-            -10.64480289950495,
-            -2.224124283771173
+            -10.628272615160295,
+            -2.0702110533742295
           ]
         },
         "without_early": {
           "flights": 8,
-          "prediction_mean_absolute_percent": 3.0006485598446013,
-          "prediction_mean_percent": -1.0533713311049453,
+          "prediction_mean_absolute_percent": 3.0966695287692936,
+          "prediction_mean_percent": -0.8117258796308254,
           "forward_mean_absolute_percent": 10.11113138427967,
           "forward_mean_percent": 9.43395954464962,
-          "up_to_cut_mean_points": 10.487330875754564,
-          "mostly_up_to_cut": 7,
-          "difference_points": -7.110482824435067,
+          "up_to_cut_mean_points": 10.245685424280444,
+          "mostly_up_to_cut": 6,
+          "difference_points": -7.014461855510375,
           "bootstrap_interval": [
-            -12.73435878564654,
-            -2.44037661870786
+            -12.64106608794962,
+            -2.269211783864826
           ],
           "sign_flip_interval": [
             -13.754615596082672,
-            -0.8403187488821026
+            -0.7982214349752077
           ]
         }
       },
@@ -128,21 +128,21 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.017891154878912,
-          "sd": 0.04812562428632751
+          "mean": 1.015645446765446,
+          "sd": 0.049176274017660164
         },
         {
           "name": "impulse scale",
-          "mean": 0.95734254119129,
-          "sd": 0.0333116253762709
+          "mean": 0.9578146341660565,
+          "sd": 0.03395734162787259
         },
         {
           "name": "structure mass scale",
-          "mean": 1.0035292599106305,
-          "sd": 0.0022025298616575447
+          "mean": 1.0035005579013048,
+          "sd": 0.0022510708549441636
         }
       ],
-      "rms_mean_m": 2.691613464256191
+      "rms_mean_m": 2.6322879240327386
     },
     "calibration_log_implied": {
       "half": "calibration",
@@ -154,13 +154,13 @@
       "converged": 12,
       "impulse_scale": {
         "name": "impulse scale, the log alone",
-        "mean": 0.9360326047491169,
-        "sd": 0.04806374713474312
+        "mean": 0.9372872482540408,
+        "sd": 0.049826124450072944
       },
-      "impulse_scale_mean_standard_error": 0.013874808673253023,
-      "standard_error_mean": 0.03470024928591344,
-      "drag_standard_error_mean": 0.10856143730779232,
-      "below_rated": 12,
+      "impulse_scale_mean_standard_error": 0.014383563181962706,
+      "standard_error_mean": 0.03546374289045353,
+      "drag_standard_error_mean": 0.10854991164633808,
+      "below_rated": 11,
       "flagged": 1
     },
     "held_out_fits": {

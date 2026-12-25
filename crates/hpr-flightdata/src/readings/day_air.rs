@@ -145,9 +145,11 @@ impl DayAir {
 /// `None` where the log has no temperature, no height above sea level for the pad, or a
 /// temperature that can't be the air's: one value throughout the log, that value a unit's zero
 /// ([`UNIT_ZEROS_K`]), or outside [`LOGGED_AIR_RANGE_K`].
-pub(crate) fn day_air(log: &FlightLog, pad_span_s: (f64, f64)) -> Option<DayAir> {
+///
+/// The log stands `above_m` over the pad in that span.
+pub(crate) fn day_air(log: &FlightLog, pad_span_s: (f64, f64), above_m: f64) -> Option<DayAir> {
     let (temperature_column, pad_temperature_k) = pad_temperature(log, pad_span_s)?;
-    let (pad_height_msl_m, pad_height_from) = pad_height(log, pad_span_s)?;
+    let (pad_height_msl_m, pad_height_from) = pad_height(log, pad_span_s, above_m)?;
     let pad_standard_temperature_k = standard_temperature_k(pad_height_msl_m);
     let offset_k = pad_temperature_k - pad_standard_temperature_k;
     Some(DayAir {
@@ -211,8 +213,8 @@ fn is_unit_zero_column(time_s: &[f64], values: &[f64]) -> bool {
 }
 
 /// The pad's height above sea level, m, and where it came from.
-fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)> {
-    pad_pressure_altitude(log, span)
+fn pad_height(log: &FlightLog, span: (f64, f64), above_m: f64) -> Option<(f64, PadHeightFrom)> {
+    pad_pressure_altitude(log, span, above_m)
         .map(|(height, from)| {
             let from = match from {
                 PadAltitudeFrom::LogAltitudeMsl => PadHeightFrom::AltitudeMsl,
@@ -233,10 +235,12 @@ fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)>
 /// The pad's pressure altitude, m, and where it came from: from a pressure channel over `span`,
 /// turned into a height by the standard atmosphere, or else from a barometric altitude channel
 /// above sea level over it; `None` with neither, or with one that isn't a number there. A ground
-/// elevation the logger states is a height, not a pressure altitude, and isn't taken.
+/// elevation the logger states is a height, not a pressure altitude, and isn't taken. The log stands
+/// `above_m` over the pad in that span: 0 but where its file starts in the climb, as an RRC3's does.
 pub(crate) fn pad_pressure_altitude(
     log: &FlightLog,
     span: (f64, f64),
+    above_m: f64,
 ) -> Option<(f64, PadAltitudeFrom)> {
     let pressure = log
         .channels_of(Quantity::Pressure)
@@ -253,6 +257,7 @@ pub(crate) fn pad_pressure_altitude(
     pressure
         .map(|height| (height, PadAltitudeFrom::LogPressure))
         .or_else(|| msl().map(|height| (height, PadAltitudeFrom::LogAltitudeMsl)))
+        .map(|(height, from)| (height - above_m, from))
         .filter(|(height, _)| height.is_finite())
 }
 

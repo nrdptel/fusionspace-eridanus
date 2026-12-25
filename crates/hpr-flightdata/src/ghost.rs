@@ -59,7 +59,7 @@ use serde_json::{Value, json};
 
 use crate::filter::median;
 use crate::log::{Channel, FlightLog, LogFormat, Quantity};
-use crate::readings::{Reading, Readings};
+use crate::readings::{self, Reading, Readings};
 use crate::timeline;
 
 /// The most a fix may lie from the track's median, m. A hobby or high-power flight lands well
@@ -197,7 +197,8 @@ pub struct Pad {
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum UpFrom {
-    /// The log's altitude as it wrote it, above the logger's zero.
+    /// The log's altitude as it wrote it, above the logger's zero, or above the pad where that zero
+    /// is in the climb, as an RRC3's is.
     LogAltitude,
     /// A column above sea level or an unstated zero, less its own reading on the pad: the median
     /// of its last [`PAD_FIXES`] samples before liftoff, or of its first with no liftoff.
@@ -698,12 +699,14 @@ fn column_pad(column: &Channel, liftoff: Option<(f64, f64)>) -> Option<f64> {
 }
 
 /// The first usable height of `log`, by the order of [`UpFrom`]. `gnss_zero_m` is the receiver's
-/// reading on the pad.
+/// reading on the pad, and `zero_m` how far above the pad the log's own zero stands, `None` where
+/// nothing says ([`readings::zero_above_pad_m`]).
 fn heights_of(
     log: &FlightLog,
     fixes: &Fixes,
     liftoff: Option<(f64, f64)>,
     gnss_zero_m: Option<f64>,
+    zero_m: Option<f64>,
 ) -> Option<Heights> {
     // A height above ground needs nothing taken off. Without one, a column of another zero does,
     // whichever of the log's fields holds it, so it comes first.
@@ -720,9 +723,17 @@ fn heights_of(
     }
     if !log.altitude_m.is_empty() && log.altitude_m.len() == log.time_s.len() {
         return Some(Heights {
-            from: UpFrom::LogAltitude,
+            from: if zero_m.is_some() {
+                UpFrom::LogAltitude
+            } else {
+                UpFrom::Unknown
+            },
             time_s: log.time_s.clone(),
-            up_m: log.altitude_m.iter().map(|h| Some(*h)).collect(),
+            up_m: log
+                .altitude_m
+                .iter()
+                .map(|h| zero_m.map(|zero_m| *h + zero_m))
+                .collect(),
         });
     }
     if let Some(column) = above_ground {
@@ -777,10 +788,16 @@ fn track_of(
     pad: &Pad,
     gnss_zero_m: Option<f64>,
 ) -> Result<Track, GhostError> {
-    let heights =
-        heights_of(input.log, fixes, liftoff, gnss_zero_m).ok_or_else(|| GhostError::NoTrack {
-            name: input.name.to_owned(),
-        })?;
+    let heights = heights_of(
+        input.log,
+        fixes,
+        liftoff,
+        gnss_zero_m,
+        readings::zero_above_pad_m(input.log, input.read),
+    )
+    .ok_or_else(|| GhostError::NoTrack {
+        name: input.name.to_owned(),
+    })?;
     let frame = match (pad.latitude_deg, pad.longitude_deg) {
         (Some(lat), Some(lon)) => frame_at(lat, lon, 0.0),
         _ => None,
@@ -1430,7 +1447,6 @@ impl Bytes {
 mod tests {
     use super::*;
     use crate::import;
-    use crate::readings;
 
     /// A table as its own reader reads it, with a pad, a climb and a descent: liftoff at 10 s.
     fn climb() -> FlightLog {
@@ -2018,6 +2034,49 @@ mod tests {
                 "{header}"
             );
         }
+    }
+
+    /// An RRC3's heights count from its file's first row, in the climb, so its ghost is raised to
+    /// stand on the pad the readings place below that: its top is where the apogee read is, not
+    /// short of it.
+    #[test]
+    fn an_rrc3s_heights_are_raised_from_the_pad() {
+        let mut log = climb();
+        log.format = crate::log::LogFormat::Rrc3Csv;
+        log.channels.clear();
+        // The second before the rocket passes 91.44 m, at 20 Hz, then the rest, from that first row.
+        let up = |t: f64| {
+            if t < 3.0 {
+                30.0 * t * t
+            } else {
+                270.0 + 180.0 * (t - 3.0) - 4.9 * (t - 3.0).powi(2)
+            }
+        };
+        let first_s = 0.8;
+        (log.time_s, log.altitude_m) = (0..760)
+            .map(|row| f64::from(row) * 0.05)
+            .map(|t| (t, up(first_s + t) - up(first_s)))
+            .unzip();
+        let read = readings::read(&log);
+        let readings::Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        let ghost = built(&log, None).unwrap();
+        let top = |heights: &mut dyn Iterator<Item = f64>| heights.fold(f64::MIN, f64::max);
+        let drawn_m = top(&mut ghost.tracks[0].up_m.iter().copied().flatten());
+        let logged_m = top(&mut log.altitude_m.iter().copied());
+        assert!(drawn_m - logged_m > 15.0, "{drawn_m} against {logged_m}");
+        assert!((drawn_m - apogee.height_m).abs() < 1.0, "{drawn_m}");
+
+        // One that opens in a surge of pressure places no pad, so nothing says how high it flew.
+        for (row, height_m) in log.altitude_m.iter_mut().enumerate().skip(1) {
+            *height_m += if row < 16 { -20.0 * row as f64 } else { 250.0 };
+        }
+        assert_eq!(readings::read(&log).pad_altitude_m, None);
+        let ghost = built(&log, None).unwrap();
+        let track = &ghost.tracks[0];
+        assert_eq!(track.up_from, UpFrom::Unknown);
+        assert!(!track.up_m.is_empty() && track.up_m.iter().all(Option::is_none));
     }
 
     #[test]

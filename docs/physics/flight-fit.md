@@ -495,12 +495,12 @@ A third is held out in expectation and the rest are the calibration half; neithe
 On the 12 in the calibration half the prediction's mean absolute apogee error is 3.2%, against the forward simulation's
 9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
-95% interval on it lies below zero: −10.12 to −2.84 and −18.87 to −7.98 points. The numbers are in
+95% interval on it lies below zero: −10.09 to −2.75 and −18.87 to −7.98 points. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).
 Both methods fly nothing deployed, and 10 of the 21 flights deployed something before apogee. Without them (8 and 3
-flights) the difference is −7.1 and −7.4 points. Three flights are too few to resample, and their sign-flip interval
-is unbounded. The fitted impulse scale averages 0.957 in the calibration half, a factor on the thrust curve's impulse. That
+flights) the difference is −7.0 and −7.4 points. Three flights are too few to resample, and their sign-flip interval
+is unbounded. The fitted impulse scale averages 0.958 in the calibration half, a factor on the thrust curve's impulse. That
 is a fit's factor, not a measured impulse. It may take up some of what the model gets wrong in the boost, as the other
 scales may.
 
@@ -519,20 +519,26 @@ barometric without evidence of how they made their heights. If a log gives a hei
 height above the pad, not a pressure turned into a height), its error
 moves by the gap between the two readings that day. The private collection's own errors aren't covered.
 
+Two more bear on flights logged by an RRC3, whose file starts in the climb
+([the pad below it](log-readings.md#before-the-first-sample)). A fit takes the pad the readings place and doesn't
+carry that pad's error, so its intervals are too narrow there ([#2221](https://github.com/nrdptel/fusionspace-eridanus/issues/2221)).
+And a flight's logged apogee, where it is the CSV's highest height, counts from the file's first row, so it is low by the climb
+before the file ([#2220](https://github.com/nrdptel/fusionspace-eridanus/issues/2220)).
+
 [The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
-rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.9 percentage
+rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.7 percentage
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
-the larger share on 10 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
-that deployed something before apogee it is +10.5 and +11.9 points. The prediction's own mean error is near zero,
-+0.0% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
+the larger share on 9 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
+that deployed something before apogee it is +10.2 and +11.9 points. The prediction's own mean error is near zero,
++0.2% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
 Each fit is told the motor delivers its rated impulse to a chosen standard deviation of 0.033, and that pulls its impulse
 scale toward 1. So each calibration log is fitted again with that range made 100 times wider, and the log alone
-speaks. The 12 impulse scales then average a factor of 0.936, with a standard error of 0.014 on that mean, and all 12 are below 1.
+speaks. The 12 impulse scales then average a factor of 0.937, with a standard error of 0.014 on that mean, and 11 of them are below 1.
 That is 12 flights of one half of one collection: it says what these logs show, not what motors deliver. A
 barometer's boost can't tell a motor that delivered less from a rocket built heavier than its files. That scale
 carries both, and whatever the model gets wrong in the boost.

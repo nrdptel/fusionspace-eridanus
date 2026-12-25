@@ -5,10 +5,13 @@
 //! its short last rows; one with its velocity in mph; one naming its units in brackets, its last
 //! rows padded and two rows with no time; and a European-locale export in meters and m/s. Then
 //! invented 20 Hz flights whose velocity runs behind the altitude, delayed or smoothed, each of
-//! which must have its velocity's unit decided right or left unknown, never decided wrong.
+//! which must have its velocity's unit decided right or left unknown, never decided wrong. Last, one
+//! written from the second before its arming altitude, as an RRC3 writes it, for where its pad is.
 
 use hpr_flightdata::import;
 use hpr_flightdata::log::{FlightLog, LogFormat, Quantity};
+use hpr_flightdata::readings::{self, Reading};
+use hpr_flightdata::smoother;
 
 const FOOT_M: f64 = 0.3048;
 
@@ -430,4 +433,340 @@ fn two_public_exports_in_feet_keep_their_temperature_as_written() {
         assert!(!written.is_empty(), "{file}");
         assert_eq!((written[0], written[written.len() - 1]), (first, last));
     }
+}
+
+/// An RRC3's file as it writes one: the second before the rocket passes `arming_m` above the pad, 20
+/// rows up to the one that did, then the rest, its altitude counted from the first of them. From
+/// [`flight`], up from the pad at 80 m/s²; with it, how far its first row stands above the pad, m.
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test's helper: the file is one this file wrote"
+)]
+fn written_from_arming(top_m: f64, arming_m: f64) -> (String, f64) {
+    let whole = flight(top_m, 25.0, 1.0, 1.0, Lag::Delay(0.0), None);
+    let mut lines = whole.lines();
+    let head = lines.next().unwrap();
+    let rows: Vec<Vec<&str>> = lines.map(|line| line.split(',').collect()).collect();
+    let height = |row: &[&str]| row[1].parse::<f64>().unwrap();
+    let passed = rows.iter().position(|row| height(row) >= arming_m).unwrap();
+    let from = passed - 19;
+    let first_m = height(&rows[from]);
+    let mut text = format!("{head}\n");
+    for (k, row) in rows[from..].iter().enumerate() {
+        let time_s = k as f64 * 0.05;
+        text.push_str(&format!(
+            "{time_s:.2},{:.2},{}\n",
+            height(row) - first_m,
+            row[2..].join(",")
+        ));
+    }
+    (text, first_m)
+}
+
+/// An RRC3's altitudes stand on its file's first row, in the climb, so the readings place the pad below
+/// it: at 300 ft less where the rocket was a second later, the manual's rule. The apogee is then the
+/// one above the pad, where the file's own highest altitude is short by the climb before it. An
+/// altimeter set to arm lower starts its file nearer the pad: the bound still holds the truth.
+#[test]
+fn the_pad_is_placed_below_a_file_that_starts_in_the_climb() {
+    for top_m in [400.0, 1_500.0] {
+        let (text, first_m) = written_from_arming(top_m, 91.44);
+        assert!((10.0..25.0).contains(&first_m), "{first_m}");
+        let log = import::read(text.as_bytes()).unwrap();
+        assert_eq!(log.altitude_m[0], 0.0);
+        let read = readings::read(&log);
+        let pad_m = read.pad_altitude_m.unwrap();
+        assert!((pad_m + first_m).abs() < 5.0, "{pad_m} against -{first_m}");
+        let Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        // Nor is its first row's pressure the pad's: that of the flight's own pad is.
+        let whole = flight(top_m, 25.0, 1.0, 1.0, Lag::Delay(0.0), None);
+        let on_it = readings::read(&import::read(whole.as_bytes()).unwrap());
+        let above_sea_m = |read: &readings::Readings| read.pad_pressure_altitude.unwrap().height_m;
+        assert!((above_sea_m(&read) - above_sea_m(&on_it)).abs() < 5.0);
+        let short_m = top_m - log.altitude_m.iter().copied().fold(f64::MIN, f64::max);
+        assert!(short_m > 10.0, "{short_m}");
+        assert!((apogee.height_m - top_m).abs() < 5.0, "{apogee:?}");
+        assert!((apogee.height_m - top_m).abs() <= apogee.bound_m);
+        // The rocket had left the pad: the file can't say when.
+        assert_eq!(read.liftoff.reason(), Some(readings::Reason::ShortPad));
+        let Reading::Withheld(why) = &read.liftoff else {
+            unreachable!()
+        };
+        assert!(why.detail.contains("starts in the climb"), "{}", why.detail);
+        // Smoothed, it stands on the same pad.
+        let smooth = smoother::smooth(&log).unwrap();
+        let highest = smooth.height_m.iter().copied().fold(f64::MIN, f64::max);
+        assert!((highest - top_m).abs() < 10.0, "{highest}");
+        let sd_m = smooth.height_sd_m.iter().copied().fold(f64::MAX, f64::min);
+        assert!(sd_m > 6.0, "{sd_m}: the pad's error is in every height's");
+        assert!(smooth.health.assumed_pad);
+
+        let (text, first_m) = written_from_arming(top_m, 30.48);
+        assert!(first_m < 1.0, "{first_m}");
+        let read = readings::read(&import::read(text.as_bytes()).unwrap());
+        let off_m = (read.pad_altitude_m.unwrap() + first_m).abs();
+        assert!(off_m > 10.0, "{off_m}");
+        let Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        assert!(
+            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "{apogee:?}"
+        );
+        let interval = apogee.height_interval_m.unwrap();
+        assert!(
+            interval.low <= top_m && top_m <= interval.high,
+            "{apogee:?}"
+        );
+    }
+}
+
+/// Three slow to quick flights to about 250, 272 and 641 m, written as an RRC3 writes one armed at 300,
+/// 200 and 100 ft. Whichever it was set to, the apogee's bound and its 90% interval hold the true one. Set
+/// as it ships, the apogee is within 5 m; counted from the first row, the first two would be low by more than
+/// the bound a reading with no pad's error gives.
+#[test]
+fn an_apogees_bound_holds_the_truth_at_every_arming_altitude() {
+    // Net acceleration, burn time and true apogee: a boost from rest, then a coast slowed evenly to its top.
+    for (boost_m_s2, burn_s, top_m) in [
+        (20.0, 3.1, 250.1),
+        (40.0, 1.8, 272.2),
+        (60.0, 2.2, 640.7_f64),
+    ] {
+        let out_m = 0.5 * boost_m_s2 * burn_s * burn_s;
+        let speed = boost_m_s2 * burn_s;
+        let slows = speed * speed / (2.0 * (top_m - out_m));
+        let top_s = burn_s + speed / slows;
+        let up = |t: f64| {
+            if t < burn_s {
+                0.5 * boost_m_s2 * t * t
+            } else if t < top_s {
+                top_m - 0.5 * slows * (top_s - t).powi(2)
+            } else {
+                (top_m - 8.0 * (t - top_s)).max(0.0)
+            }
+        };
+        for arming_ft in [300.0, 200.0, 100.0_f64] {
+            let passed = (0..).find(|&row| up(f64::from(row) * 0.05) >= arming_ft * FOOT_M);
+            let from_s = f64::from(passed.unwrap() - 19) * 0.05;
+            let first_m = up(from_s);
+            let whole = flight(400.0, 25.0, 1.0, 1.0, Lag::Delay(0.0), None);
+            let mut log = import::read(whole.as_bytes()).unwrap();
+            log.channels.clear();
+            (log.temperature_k, log.battery_v, log.vertical_speed_m_s) = (None, None, None);
+            (log.time_s, log.altitude_m) = (0..)
+                .map(|row| f64::from(row) * 0.05)
+                .take_while(|t| from_s + t < top_s + top_m / 8.0 + 3.0)
+                .map(|t| (t, up(from_s + t) - first_m))
+                .unzip();
+            let case = format!("{top_m} m armed at {arming_ft} ft, from {first_m:.1} m");
+            let read = readings::read(&log);
+            let Reading::Read(apogee) = &read.apogee else {
+                panic!("{case}: {:?}", read.apogee);
+            };
+            let off_m = apogee.height_m - top_m;
+            assert!(off_m.abs() <= apogee.bound_m, "{case}: {apogee:?}");
+            let interval = apogee.height_interval_m.unwrap();
+            assert!(
+                interval.low <= top_m && top_m <= interval.high,
+                "{case}: {apogee:?}"
+            );
+            // Low is the flattering side of a waiver's ceiling: no setting reads more than half a row's climb low.
+            assert!(off_m > -3.0, "{case}: {off_m}");
+            if arming_ft == 300.0 {
+                assert!(off_m < 5.0, "{case}: {off_m}");
+                assert!(first_m > 15.0, "{case}");
+            } else {
+                assert!(off_m > 25.0, "{case}: {off_m}");
+            }
+            assert_eq!(
+                read.liftoff.reason(),
+                Some(readings::Reason::ShortPad),
+                "{case}"
+            );
+            assert_eq!(
+                read.flight_time.reason(),
+                Some(readings::Reason::ShortPad),
+                "{case}"
+            );
+        }
+    }
+}
+
+/// The pad is placed to within some meters, and ground isn't level, so a rocket may come to rest further above it
+/// than the landing's mark allows. An RRC3 ends its file once the rocket rests, so its landing is read on the ground the file
+/// ends on, wherever that lies in the pad's error; and nowhere else. Ground above the file's first row is out of it, as the
+/// rocket was already climbing there: armed low, a file starts near the pad, and only a rise shows such ground.
+#[test]
+fn landing_is_read_on_the_ground_a_file_rests_on() {
+    // The flight falls on at its 25 m/s past the pad's level to ground below it, and stops on ground above it.
+    let land = |text: &str, pad_m: f64, ground_m: f64| {
+        let mut log = import::read(text.as_bytes()).unwrap();
+        let top = (0..log.altitude_m.len())
+            .max_by(|a, b| log.altitude_m[*a].total_cmp(&log.altitude_m[*b]))
+            .unwrap();
+        let (mut level_s, mut down_s) = (None, None);
+        for (time_s, height_m) in log.time_s.iter().zip(&mut log.altitude_m).skip(top) {
+            if *height_m <= pad_m + 0.5 {
+                *height_m = pad_m - 25.0 * (time_s - *level_s.get_or_insert(*time_s));
+            }
+            if *height_m <= ground_m {
+                down_s.get_or_insert(*time_s);
+                *height_m = ground_m;
+            }
+        }
+        (readings::read(&log), down_s.unwrap(), log)
+    };
+    let mut read_on_it = 0;
+    for top_m in [400.0, 1_500.0] {
+        for arming_m in [30.48, 60.96, 91.44] {
+            let (text, first_m) = written_from_arming(top_m, arming_m);
+            let mut level_bound_s = f64::NAN;
+            for off_m in [-10.0, 0.0, 12.0] {
+                let case = format!("{top_m} m, armed at {arming_m} m, {off_m} m off");
+                let (read, down_s, _) = land(&text, -first_m, off_m - first_m);
+                if off_m > first_m {
+                    let reason = read.landing.reason();
+                    assert_eq!(reason, Some(readings::Reason::EndsBeforeLanding), "{case}");
+                    continue;
+                }
+                read_on_it += 1;
+                let Reading::Read(landing) = &read.landing else {
+                    panic!("{case}: {:?}", read.landing);
+                };
+                let late_s = landing.time_s - down_s;
+                assert!(
+                    late_s.abs() <= landing.bound_s,
+                    "{case}: {landing:?}, {late_s}"
+                );
+                assert!(late_s.abs() < 0.5, "{case}: {late_s}");
+                // Ground above the pad may still have been to fall to, so the bound holds that fall: 12 m of it at 25 m/s
+                // is 0.48 s, less what the pad placed is off.
+                if off_m == 0.0 {
+                    level_bound_s = landing.bound_s;
+                } else if off_m > 0.0 {
+                    assert!(
+                        landing.bound_s - level_bound_s > 0.2,
+                        "{case}: {landing:?}, {level_bound_s} s on the pad's level"
+                    );
+                }
+            }
+        }
+    }
+    assert!(read_on_it >= 13, "{read_on_it}");
+    // 40 m up is no ground the pad's error reaches, nor is a slow fall a rest.
+    let (text, first_m) = written_from_arming(1_500.0, 91.44);
+    let (read, _, log) = land(&text, -first_m, 40.0);
+    assert_eq!(
+        read.landing.reason(),
+        Some(readings::Reason::EndsBeforeLanding)
+    );
+    let falling = |m_s: f64| {
+        let mut log = log.clone();
+        let end_s = log.time_s.last().unwrap();
+        for (time_s, height_m) in log.time_s.iter().zip(&mut log.altitude_m) {
+            if end_s - time_s <= 4.0 {
+                *height_m = 14.0 - first_m + m_s * (end_s - time_s);
+            }
+        }
+        readings::read(&log).landing.reason()
+    };
+    assert_eq!(falling(0.0), None);
+    assert_eq!(falling(2.0), Some(readings::Reason::EndsBeforeLanding));
+}
+
+/// A file that opens in a surge of pressure, begun by its first row and past by its 17th, reads
+/// every later height far above that row, and passes the arming altitude too soon. One of the project's
+/// sample files does. Nothing in it places the pad, so every height is withheld.
+#[test]
+fn a_file_that_opens_in_a_surge_has_its_heights_withheld() {
+    let (text, _) = written_from_arming(1_500.0, 91.44);
+    let mut log = import::read(text.as_bytes()).unwrap();
+    assert!(readings::read(&log).apogee.reason().is_none());
+    for (row, height_m) in log.altitude_m.iter_mut().enumerate().skip(1) {
+        *height_m += if row < 16 { -20.0 * row as f64 } else { 250.0 };
+    }
+    let read = readings::read(&log);
+    assert_eq!(
+        read.apogee.reason(),
+        Some(readings::Reason::DisturbedPad),
+        "{:?}",
+        read.apogee
+    );
+    let Reading::Withheld(why) = &read.apogee else {
+        unreachable!()
+    };
+    assert!(why.detail.contains("arming altitude"), "{}", why.detail);
+    assert_eq!(read.max_speed.reason(), read.apogee.reason());
+    assert_eq!(read.liftoff.reason(), read.apogee.reason());
+    assert_eq!(read.pad_altitude_m, None);
+    assert!(smoother::smooth(&log).is_err());
+}
+
+/// A file whose first rows stand level, then jump, holds a disturbance there and not a pad: by its format it starts
+/// in the climb. Two of the project's sample files do. The pad is still placed by the arming altitude, not on
+/// those rows; and where the jump passes that altitude too soon, nowhere.
+#[test]
+fn level_first_rows_are_not_a_pad() {
+    let (text, first_m) = written_from_arming(1_500.0, 91.44);
+    let climb = import::read(text.as_bytes()).unwrap();
+    for (level, placed) in [(12, true), (15, true), (17, false)] {
+        let mut log = climb.clone();
+        let by_m = if placed { 0.0 } else { 40.0 };
+        for (row, height_m) in log.altitude_m.iter_mut().enumerate() {
+            *height_m = if row < level { 0.0 } else { *height_m + by_m };
+        }
+        let read = readings::read(&log);
+        if placed {
+            let pad_m = read.pad_altitude_m.unwrap();
+            assert!((pad_m + first_m).abs() < 5.0, "{level}: {pad_m}");
+            let Reading::Read(apogee) = &read.apogee else {
+                panic!("{:?}", read.apogee);
+            };
+            assert!(
+                (apogee.height_m - 1_500.0).abs() <= apogee.bound_m,
+                "{apogee:?}"
+            );
+            assert_eq!(read.liftoff.reason(), Some(readings::Reason::ShortPad));
+        } else {
+            assert_eq!(read.apogee.reason(), Some(readings::Reason::DisturbedPad));
+        }
+    }
+}
+
+/// A rocket so quick that the pad may lie at the file's first row still left it before the file: its
+/// first rows, within a barometer's noise of there, aren't the pad's. One of the project's sample files
+/// starts so.
+#[test]
+fn a_files_first_rows_are_never_taken_for_the_pad() {
+    let text = flight(400.0, 25.0, 1.0, 1.0, Lag::Delay(0.0), None);
+    let mut log = import::read(text.as_bytes()).unwrap();
+    // 100 m in the first 19 rows, slowly at first, then a coast at 60 m/s² and a fall at 25 m/s.
+    let (climb_s, top_s) = (0.95, 0.95 + 300.0 / 0.95 / 60.0);
+    let up = |t: f64| {
+        let speed = 300.0 / climb_s;
+        if t < climb_s {
+            100.0 * (t / climb_s).powi(3)
+        } else if t < top_s {
+            100.0 + speed * (t - climb_s) - 30.0 * (t - climb_s).powi(2)
+        } else {
+            (100.0 + speed * speed / 120.0 - 25.0 * (t - top_s)).max(0.0)
+        }
+    };
+    log.channels.clear();
+    (log.temperature_k, log.battery_v, log.vertical_speed_m_s) = (None, None, None);
+    (log.time_s, log.altitude_m) = (0..1_000)
+        .map(|row| f64::from(row) * 0.05)
+        .map(|t| (t, up(t)))
+        .unzip();
+    let read = readings::read(&log);
+    assert_eq!(read.pad_altitude_m, Some(0.0));
+    let on_it = log.altitude_m.iter().take_while(|h| **h < 2.5).count();
+    assert!(on_it > 4, "{on_it}");
+    assert_eq!(read.liftoff.reason(), Some(readings::Reason::ShortPad));
+    assert_eq!(read.flight_time.reason(), Some(readings::Reason::ShortPad));
+    // The smoother still has a time to start from.
+    assert!(smoother::smooth(&log).is_ok());
 }

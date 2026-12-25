@@ -109,7 +109,7 @@ code each reading names as its `source` says which:
 
 | `source` | the track | its zero |
 |---|---|---|
-| `barometer` | the logger's own barometric altitude, the record's primary track | the logger's zero, which it sets on the pad |
+| `barometer` | the logger's own barometric altitude, the record's primary track | the logger's zero, which it sets on the pad. An RRC3's is its file's first row, in the climb, and [the pad is placed below it](#before-the-first-sample) |
 | `pressure` | a pressure channel, turned into a height by the 1976 standard atmosphere, as every logger documented does it ([the height formulas note][formulas]) | the pad, found from the samples |
 | `altitude_channel` | a barometric altitude kept in a channel, above the ground or above sea level | the ground for the first; the pad, found from the samples, for the second |
 | `gnss` | a GNSS receiver's altitude | none: no reading is taken |
@@ -271,7 +271,7 @@ $(4.61 - 19.6 \times 0.40^2/2)/0.40$. So it can't have been more than $7.60^2/(2
 1.47 m (4.8 ft), up. That is within the allowance, so the pad stands, and the 1.47 m (4.8 ft) is part of
 the apogee's 27.4 m (90 ft) bound.
 
-**A short pad.** Where the pad's error could pass the 2 m (6.6 ft) allowance, the pad is short
+<a id="before-the-first-sample"></a>**A short pad.** Where the pad's error could pass the 2 m (6.6 ft) allowance, the pad is short
 (`short_pad`). Either the log starts after liftoff, as a logger that records from launch writes its
 zero and then the climb. Or it holds too little of the pad to tell liftoff by. What happens next depends on
 the track's zero:
@@ -280,6 +280,38 @@ the track's zero:
   heights are read from that zero. Liftoff is withheld unless a sample before apogee sits
   within the allowance of the zero. The top speed is withheld too if it peaks within 0.5 s of the
   log's start. A faster climb may have come before the first sample there.
+- **An RRC3's zero, in the climb.** Once the rocket passes the arming altitude $H$, an RRC3 writes the
+  second before, 20 samples, then the rest (*RRC3+/RRC3 User Manual*, rev. 1.71, p. 23). Its CSV
+  export counts heights from the first of those rows, where the rocket is already some way up. So the
+  file's 20th row is taken as the first past $H$, 300 ft (91 m) as the altimeter ships. The pad lies
+  below the first row by $H$ less the height there. The readings take the middle of the 19th and 20th rows:
+
+  $$
+  d = H - \tfrac12 (h_{19} + h_{20})
+  $$
+
+  Each $h$ is the median of its row's height and its two neighbors', so one bad sample moves it by no
+  more than a row's climb.
+
+  - *How well it does.* On 50 of the project's 51 sample files, $d$ is 13.9 m (46 ft) at the middle, and 3.9 to
+    25.8 m (13 to 85 ft) for four in five. Of those files, 34 end at rest. 28 of them end within 5 m (16 ft) of the
+    pad this gives, and the furthest is 11.2 m (37 ft) off. Releases up to 0.2.2 take the first row for the
+    pad, so they read an RRC3's apogee low by $d$.
+  - *Its error.* The altimeter can be set to arm from as low as 100 ft (30 m), which starts the file nearer the
+    pad, and the file doesn't say. So the pad's error takes in every place from the first row down to
+    $H - h_{18}$ and 3 m (9.8 ft) of noise more. It is 16.0 m (52 ft) at the middle of the 50 files and 11.6 to
+    68.7 m (38 to 225 ft) over them all, and it widens the apogee's bound and its 90% interval by as much.
+    On an altimeter armed at 100 ft the apogee reads about 61 m (200 ft) too high, inside that bound
+    ([#2222](https://github.com/nrdptel/fusionspace-eridanus/issues/2222)).
+  - *What is withheld.* Liftoff came before the file, so it is withheld as `short_pad`, and the flight time with it.
+    One file opens in a surge of pressure and is past $H$ by its 18th row. No pad fits such a start,
+    so every height is withheld as `disturbed_pad`. The altimeter's raw `.rff` download holds pressures with
+    no zero, so all 6 sample downloads have every height withheld. Export the flight as CSV from mDACS instead.
+  - *A bad first row* moves the zero itself. Where the three rows after it all say so, the pad's error takes
+    that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from the pad
+    to $H$.
+  - *A file whose 20th row is no higher than its second* wasn't written by this rule, and is read as any
+    other log. None of the sample files is one.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of
@@ -370,6 +402,12 @@ meets one more test. From it, the track stays under the allowance and 3 m (9.8 f
 step, for Debrief's second. So it comes before touchdown by the time the last few meters took. That is about 0.4 s
 under a main at 6 m/s (20 ft/s) on a PerfectFlite's log. A barometer drifts during a flight, so the ground
 can read a little above or below the pad.
+
+An RRC3's pad is placed only to within some meters ([a short pad](#before-the-first-sample)), so its landing is
+read on the ground its file ends on. The altimeter ends a file once the rocket falls no faster than 3 ft/s (0.9 m/s)
+for 2 s (its manual, p. 10). Where the last 2 s are that still, and within the pad's error of the pad placed, that is the
+ground. Otherwise the landing is withheld as `ends_before_landing`. A canopy that rising air holds up for those 2 s
+ends the file the same way, and would read as landed. Nothing in the file shows it.
 
 Ground 2.3 m (7.5 ft) or more above the pad is past the allowance. A track that rests there never
 lands by that rule, unless noise or the day's drift takes it under the allowance later. So the landing is withheld (`down_above_the_pad`) where the track took
@@ -2015,7 +2053,7 @@ reasons:
 | `too_short` | the track has fewer than 3 samples; or the accelerometer has fewer than 3 before apogee | all; or the top acceleration, and burnout from the accelerometer |
 | `no_climb` | the filtered track never climbs twice the allowance and a step above its start, or 3 m (9.8 ft) above the pad, or the allowance and a step if that is higher; or, for landing, falls too little past its step and noise to time the descent | all, or landing |
 | `starts_off_the_pad` | a track above the pad only by a mapping's or a column's word starts more than 19.9 m (65 ft) from its zero | all |
-| `short_pad` | the first samples can't rule out a rocket already more than 2 m (6.6 ft) up | liftoff, and a top speed at the log's start, on a track with a zero, the logger's own or a word's; all on any other track |
+| `short_pad` | the first samples can't rule out a rocket already more than 2 m (6.6 ft) up | liftoff, and a top speed at the log's start, on a track with a zero, the logger's own or a word's; liftoff on an RRC3's CSV, which starts in the climb; all on any other track |
 | `ends_before_landing` | the log ends before the track is back within the pad's allowance and stays down for a second | landing, the flight time and each canopy's descent |
 | `faster_than_free_fall` | the track comes down to the landing sample sooner after apogee than a fall from rest in vacuum could lose that height, $\sqrt{2h/g}$, allowing a step in $h$ and a sample for the apogee's time | landing, the flight time and each canopy's descent |
 | `implausible_speed` | the top speed is above 4,000 m/s (13,120 ft/s), Debrief's ceiling | the top speed, and burnout from its time |
@@ -2026,7 +2064,7 @@ reasons:
 | `step_too_coarse` | the step is coarser than 10 m (33 ft) or 100 Pa; or so coarse for the descent near the ground that a fit holding four steps would span more than 10 s | all; or both canopies' descents |
 | `slower_than_free_coast` | the track loses no more than twice its noise and step in the 4 s before its top | all |
 | `disturbed_top` | the track falls more than twice its noise and step below a peak in the 4 s before its top, then climbs to that top; or, within a second either side, it climbs into its top faster than a coast and falls from it faster than a body at rest | apogee, the top speed, landing, and the readings that need them |
-| `disturbed_pad` | the track falls before the climb and climbs without resting | the top speed; liftoff with no pad before the fall; all on a short pad with no zero |
+| `disturbed_pad` | the track falls before the climb and climbs without resting; or an RRC3's file is past its arming altitude sooner than its maker's rule allows | the top speed; liftoff with no pad before the fall; all on a short pad with no zero; all on such an RRC3's file |
 | `clock_out_of_order` | the height track's clock doesn't increase; or the accelerometer's runs back | all; or the top acceleration, and burnout from the accelerometer |
 | `no_height_track` | the log holds no altitude, pressure or GNSS track | all |
 | `unstated_sensor` | the log's only height doesn't say whether a barometer or a GNSS receiver measured it | all |
@@ -2255,9 +2293,9 @@ logs hold. Those are other flyers' files kept outside the repository. The comman
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
 Of the 1,058 records, summed over the report's families, an apogee is given from 574, liftoff from
-533 and the top speed from 346. Landing is given from 460, the flight time from 391 and burnout
-from 415. The top acceleration is given from 154, the drogue's descent from 270 and the main's
-from 450. Each of the 30
+520 and the top speed from 346. Landing is given from 461, the flight time from 383 and burnout
+from 415. The top acceleration is given from 154, the drogue's descent from 271 and the main's
+from 451. Each of the 30
 reasons has a case. For 25, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `implausible_speed`, `starts_off_the_pad` and
@@ -2268,10 +2306,10 @@ after apogee, then at 300 m/s (984 ft/s) to the ground. These counts show what e
 right a reading is: none of the sample logs has a truth beside it.
 
 Four reasons stand out. The top speed is withheld as `transonic` on 182 records: many of these
-flights are fast. Liftoff is withheld as `short_pad` on 156, 71 of them from loggers whose files
-start close to liftoff. Those are 37 of 51 RRC3 CSV records and 34 of 44 Eggtimer CSV records. And the
-apogee, top speed and landing are withheld as `disturbed_top` on 77. The top speed is withheld as
-`disturbed_pad` on 10, liftoff on 5. A gap, or [a sensor that stays at one height](#a-sensor-that-stays-at-one-height), withholds the apogee
+flights are fast. Liftoff is withheld as `short_pad` on 169, 84 of them from loggers whose files
+start close to liftoff. Those are 50 of 51 RRC3 CSV records and 34 of 44 Eggtimer CSV records. And the
+apogee, top speed and landing are withheld as `disturbed_top` on 76. The top speed is withheld as
+`disturbed_pad` on 11, liftoff on 5. A gap, or [a sensor that stays at one height](#a-sensor-that-stays-at-one-height), withholds the apogee
 of 17, liftoff of 17 and the top speed of 24. Landing on ground above the pad withholds
 the landing of 2.
 

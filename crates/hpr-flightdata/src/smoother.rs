@@ -1070,9 +1070,13 @@ impl Inputs {
                 ),
             ));
         }
-        let read_liftoff = match &readings.liftoff {
-            Reading::Read(liftoff) => *liftoff,
-            Reading::Withheld(w) => {
+        let from_the_climb = readings::from_the_climb(&track, readings);
+        let read_liftoff = match (&readings.liftoff, from_the_climb) {
+            (Reading::Read(liftoff), _) => *liftoff,
+            // A file that starts in the climb by its format's own rule is smoothed from its first row,
+            // on the pad placed below that.
+            (_, Some(start)) => start.liftoff,
+            (Reading::Withheld(w), None) => {
                 return Err(withheld(
                     Reason::NoLiftoff,
                     format!("the readings found no liftoff: {}", w.detail),
@@ -1189,8 +1193,11 @@ impl Inputs {
         };
         // A zero the logger set is the pad's; one that is the pad's only by a mapping's or a
         // column's word sits within `PAD_ZERO_M` of it ([`readings::PAD_ZERO_M`]), which the
-        // readings' bounds hold and the height's standard error must too.
-        let zero_sd_m = if assumed_pad && readings::zero_by_word(log, &track) {
+        // readings' bounds hold and the height's standard error must too. A pad placed below the
+        // zero by its format's rule is anywhere in its range.
+        let zero_sd_m = if let Some(start) = from_the_climb {
+            start.pad_error_m / 3_f64.sqrt()
+        } else if assumed_pad && readings::zero_by_word(log, &track) {
             readings::PAD_ZERO_M / 3_f64.sqrt()
         } else {
             0.0
