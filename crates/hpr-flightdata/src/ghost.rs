@@ -16,7 +16,7 @@
 //! joined linearly between fixes; a barometer alone gives a straight vertical line, and the file
 //! says so. These are a log's numbers laid out for a viewer, not a reconstruction of the flight:
 //! a transonic spike smaller than the screen below stays in a barometer's height, a receiver's lag on the climb stays in
-//! east and north, and the [readings][crate::readings] remain the place for an apogee.
+//! east and north, and the [readings] remain the place for an apogee.
 //!
 //! **Heights screened.** A height reached from the last one kept faster than [`FASTEST_M_S`], plus
 //! [`HEIGHT_SCATTER_M`], is left out and counted ([`Track::heights_too_fast`]): a logger's last
