@@ -980,6 +980,8 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// its pad. Nor is the pad below one whose first three rows stand within a meter of zero, and whose
 /// 20th is the first past 100 ft, the least the altimeter can be set to: it was armed there, and the rocket was
 /// still on the pad a second before. One climbing to 300 ft moves further in those 0.1 s, at 10 m/s or more.
+/// Nor does it climb over 17 m into that 20th row, faster than sound at 340 m/s: a rocket still 0.9 s before
+/// would need about 39 g for it, so one that does is in a disturbance.
 ///
 /// One already past the arming altitude above its first row by its 18th, and a barometer's noise more,
 /// breaks the rule: its start is a disturbance, such as a surge of pressure in the bay. So does one whose
@@ -998,7 +1000,9 @@ pub(crate) fn pad_below_zero(time_s: &[f64], altitude_m: &[f64]) -> PadBelow {
             && rows.0.abs() <= readings::PAD_ZERO_M
     };
     let still = |row: usize| at(row).is_some_and(|h| h.abs() <= 1.0);
+    let leaps = |(before, passed): (f64, f64)| passed - before > 17.0;
     let armed_low = (0..3).all(still)
+        && !around(armed - 1).zip(around(armed)).is_some_and(leaps)
         && around(armed - 1).is_some_and(|h| h < LEAST_ARMING_ALTITUDE_M)
         && around(armed).is_some_and(|h| h >= LEAST_ARMING_ALTITUDE_M);
     let anywhere = PadBelow {
@@ -2342,6 +2346,13 @@ mod tests {
                 "{still}, {past}"
             );
         }
+        // The same start with its pressure disturbed on the way: the rows leap past 100 ft.
+        let mut leap = file(2, 19);
+        for (row, height) in leap.iter_mut().enumerate().skip(18) {
+            *height = 27.0 + 50.0 * (row as f64 - 18.0);
+        }
+        let placed = below_at_20_hz(&leap);
+        assert!(!placed.at_rest && placed.says && placed.broken.is_none());
     }
 
     /// The pad's range holds the pad on climbs from 12 to 300 m/s², burning out before the arming altitude or after it,

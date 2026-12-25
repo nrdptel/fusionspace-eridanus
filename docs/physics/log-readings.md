@@ -318,7 +318,7 @@ the track's zero:
     pad's error takes that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from
     the pad to $H$.
   - *A file that holds its pad* is read as any other log. It is one whose second row stands near its zero and
-    whose 20th stands within 2 m (6.6 ft) of that. So is one whose first three rows stand within 1 m (3.3 ft) of zero and whose 20th row is the first past 100 ft:
+    whose 20th stands within 2 m (6.6 ft) of that. So is one whose first three rows stand within 1 m (3.3 ft) of zero and whose 20th row is the first past 100 ft, at a climb of under 17 m (56 ft) from the row before, about the speed of sound:
     HPR Sim takes the altimeter for armed there, with the rocket still on the pad a second before. The public Juno III log is one. None of the 51 is.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a

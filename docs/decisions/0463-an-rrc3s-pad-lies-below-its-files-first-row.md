@@ -35,7 +35,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
    it falls no faster than 3 ft/s for 2 s (p. 10). Where the file's last 2 s are that still, and within the
    pad's error, the landing is read there. Otherwise it is withheld.
 6. **A file that holds its pad is read as any other log.** One is level through its 20th row. Another's
-   first three rows stand within 1 m (3.3 ft) of zero and its 20th is the first past 100 ft: it is taken for armed
+   first three rows stand within 1 m (3.3 ft) of zero and its 20th is the first past 100 ft, reached at a climb of under 17 m (56 ft) from the row before: it is taken for armed
    there, with the rocket still on the pad a second before. The public Juno III log is that kind, and
    none of the 51 is either.
 7. **The ghost and the smoother stand on the same pad.** The smoother carries the pad's error in
