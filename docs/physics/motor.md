@@ -311,7 +311,7 @@ Five things to know about a motor built from a file:
   no record to hold it to, so compare the impulse it prints with the motor's certified figure.
   Do so above all where a warning says that an entry was left out. A stray comment line inside a
   `.eng` file's points ends the motor there, and what follows is read as another entry. The motor
-  flies cut short, and its apogee reads low.
+  may then fly cut short, and its apogee read low.
 - Its masses may be off. A fetched motor's are held to its record's too. Each of these draws a
   warning naming both:
   - a propellant mass more than 5% below the record's;

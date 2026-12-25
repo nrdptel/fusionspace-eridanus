@@ -6776,8 +6776,7 @@ fn many_motors_of_one_long_named_curve_read_in_linear_time() {
     });
 }
 
-/// Every configuration asks how each stage separates, and looks it up: 1,000 configurations of 1,000
-/// stages once searched the stages' separations a billion times over.
+/// Every configuration asks how each stage separates, and looks it up.
 #[test]
 fn many_configurations_of_many_stages_read_in_linear_time() {
     let file = |n: usize| {
