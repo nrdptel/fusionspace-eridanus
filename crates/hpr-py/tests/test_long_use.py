@@ -16,7 +16,7 @@ SITE = (32.99, -106.97, 1400.0)
 
 
 def rocket() -> hpr.Rocket:
-    """The guide's 54 mm rocket on an H54, with no parachute."""
+    """A 54 mm rocket on an H54, with no parachute."""
     built = hpr.Rocket("R", 0.0563)
     built.add_nose("ogive", 0.22, "abs", wall_m=0.0015)
     built.add_tube(0.9, 0.00115, "kraft_phenolic")
@@ -67,8 +67,8 @@ def test_a_forked_process_flies_a_run_after_its_parent_has():
 
 
 def test_ctrl_c_stops_a_run():
-    """A run of 100,000 flights takes minutes. Ctrl-C ends it within a block of flights."""
-    # A shell's background job starts with Ctrl-C ignored, and Python then leaves it so.
+    """Ctrl-C ends a run of 100,000 flights once the flights being computed have finished."""
+    # Python started with Ctrl-C ignored leaves it so.
     before = signal.signal(signal.SIGINT, signal.default_int_handler)
     ctrl_c = threading.Timer(0.5, _thread.interrupt_main)
     started = time.monotonic()

@@ -65,10 +65,10 @@ impl Drop for Ringer<'_> {
 /// threads of its own. The library's are a process's, made once: after a `fork` the child has none
 /// of them, and would wait for them forever.
 ///
-/// This thread waits for them, and every [`LOOK`] lets Python act on a signal. Once one raises, or a
-/// Python function has, no flight not yet begun is flown: the run ends as those in the air do. A
-/// signal's exception is returned, before any panic of a flight's, and a function's is left in `raised`
-/// for the caller, with the run then empty.
+/// This thread waits for them, and every [`LOOK`] lets Python act on a signal, which it does on its
+/// main thread alone. Once one raises, or a Python function has, no flight not yet begun is flown: the
+/// run ends as those in the air do. A signal's exception is returned, before any panic of a flight's,
+/// and a function's is left in `raised` for the caller, who then drops the run.
 fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -> PyResult<Run> {
     let pool = rayon::ThreadPoolBuilder::new().build().map_err(error)?;
     let stopped = AtomicBool::new(false);
@@ -78,13 +78,16 @@ fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -
     };
     let landed = Bell::default();
     let samples = std::thread::scope(|scope| {
-        let flying = scope.spawn(|| {
-            let _ringer = Ringer(&landed);
-            pool.install(|| {
-                let flown = (0..runs).into_par_iter().map(sample);
-                flown.collect::<Option<Vec<_>>>()
+        // Not `scope.spawn`, which panics where the system refuses one thread more.
+        let flying = std::thread::Builder::new()
+            .spawn_scoped(scope, || {
+                let _ringer = Ringer(&landed);
+                pool.install(|| {
+                    let flown = (0..runs).into_par_iter().map(sample);
+                    flown.collect::<Option<Vec<_>>>()
+                })
             })
-        });
+            .map_err(error)?;
         let mut signal = None;
         // Python's lock is let go while waiting: a flight may be waiting for it, to call a function.
         while !py.detach(|| landed.rings_within(LOOK)) {
@@ -134,11 +137,12 @@ fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -
 /// fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
 /// deploys. The warnings come once the run has flown.
 ///
-/// The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own, one
-/// for each of the machine's cores. Ctrl-C stops it, once the flights in the air have landed. A
-/// flight's draws depend only on the seed, its index and the inputs. So the same seed, rocket and
-/// options fly the same flights, bit for bit, on one platform, on any number of threads. `hpr mc`
-/// built the same way (both release builds) flies them too.
+/// The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own, as
+/// many as the machine runs at once unless `RAYON_NUM_THREADS` says otherwise. Ctrl-C stops a run
+/// made on Python's main thread, once the flights being computed have finished. It raises
+/// `KeyboardInterrupt`, with no results. A flight's draws depend only on the seed, its index and the inputs. So the same
+/// seed, rocket and options fly the same flights, bit for bit, on one platform, on any number of
+/// threads. `hpr mc` built the same way (both release builds) flies them too.
 ///
 /// A flight that fails is counted (`failed`, `failures`) and kept in the table, never dropped. It
 /// fails when its draw is impossible (such as a negative mass) or its flight stops with an error.
