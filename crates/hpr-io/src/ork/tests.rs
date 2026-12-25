@@ -6712,13 +6712,19 @@ fn an_embedded_curve_is_read_once_and_its_copies_are_limited() {
 }
 
 /// Holds the least time of three that `run` takes at `n` to what it takes at a quarter of it: four
-/// times that where the work grows with the size, sixteen where it grows with the square. Five
-/// seconds more are allowed, for a busy machine, so `n` is taken where the square takes far longer.
+/// times that where the work grows with the size, sixteen where it grows with the square.
+/// `allowed_s` seconds more are allowed, for a busy machine, so `n` is taken where the square takes
+/// more than twice as long as that.
 #[allow(
     clippy::disallowed_types,
     reason = "the clock times this alone, and nothing it reads reaches a result"
 )]
-pub(super) fn assert_grows_with_its_size(what: &str, n: usize, run: impl Fn(usize)) {
+pub(super) fn assert_grows_with_its_size(
+    what: &str,
+    n: usize,
+    allowed_s: f64,
+    run: impl Fn(usize),
+) {
     let least = |n: usize| {
         (0..3)
             .map(|_| {
@@ -6730,7 +6736,7 @@ pub(super) fn assert_grows_with_its_size(what: &str, n: usize, run: impl Fn(usiz
     };
     let (quarter, whole) = (least(n / 4), least(n));
     assert!(
-        whole < 8.0 * quarter + 5.0,
+        whole < 8.0 * quarter + allowed_s,
         "{what}: {whole:.2} s at {n}, {quarter:.2} s at a quarter of it"
     );
 }
@@ -6771,7 +6777,7 @@ fn many_motors_of_one_long_named_curve_read_in_linear_time() {
             .count()
     };
     assert_eq!(quoted(&archive(3)), 3);
-    assert_grows_with_its_size("motors of one curve", 4_000, |n| {
+    assert_grows_with_its_size("motors of one curve", 4_000, 5.0, |n| {
         assert_eq!(quoted(&archive(n)), n);
     });
 }
@@ -6811,7 +6817,7 @@ fn many_configurations_of_many_stages_read_in_linear_time() {
     };
     const STAGES: usize = 2_000;
     let [quarter, whole] = [STAGES / 4, STAGES].map(file);
-    assert_grows_with_its_size("stages and configurations", STAGES, |n| {
+    assert_grows_with_its_size("stages and configurations", STAGES, 5.0, |n| {
         let design = design(if n == STAGES { &whole } else { &quarter }).value;
         assert_eq!(design.rocket.stages.len(), n + 1);
         assert_eq!(design.rocket.configurations.len(), n, "each flies");
@@ -6837,7 +6843,7 @@ fn many_motors_and_repeated_ids_read_in_linear_time() {
             .enumerate()
             .all(|(i, c)| c.id == format!("c{i}") && c.motors.len() == 1)
     );
-    assert_grows_with_its_size("motors", 60_000, |n| {
+    assert_grows_with_its_size("motors", 60_000, 5.0, |n| {
         read_design(motors(n).as_bytes());
     });
 
@@ -6857,7 +6863,7 @@ fn many_motors_and_repeated_ids_read_in_linear_time() {
     let [quarter, whole] =
         [1_000, 4_000].map(|n| super::read(bulkheads(n).as_bytes()).expect("a readable design"));
     // Ten times over, as a design holds too few parts for one read's time to show the square.
-    assert_grows_with_its_size("parts of one id", 4_000, |n| {
+    assert_grows_with_its_size("parts of one id", 4_000, 5.0, |n| {
         let file = if n == 4_000 { &whole } else { &quarter };
         for _ in 0..10 {
             component::rocket(&file.value.document);

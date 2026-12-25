@@ -36,7 +36,7 @@ pub enum WarningKind {
     Unusual,
 }
 
-/// The most characters a warning's message runs to; a longer one is cut there and ends in `…`.
+/// The most characters a warning's message runs to, and its place; a longer one is cut there and ends in `…`.
 ///
 /// A message quotes what the file wrote, which can be megabytes of text, and the reason a design
 /// isn't flown repeats one in every configuration. The longest a design at hand raises is 657.
@@ -51,14 +51,14 @@ pub(crate) fn shortened(text: String, most: usize) -> String {
 }
 
 impl Warning {
-    /// Records a warning at `at`, its message at most [`MAX_MESSAGE_CHARS`] long.
+    /// Records a warning at `at`, that and its message each at most [`MAX_MESSAGE_CHARS`] long.
     pub(crate) fn new(
         at: impl Into<String>,
         kind: WarningKind,
         message: impl Into<String>,
     ) -> Self {
         Self {
-            at: at.into(),
+            at: shortened(at.into(), MAX_MESSAGE_CHARS),
             kind,
             message: shortened(message.into(), MAX_MESSAGE_CHARS),
         }

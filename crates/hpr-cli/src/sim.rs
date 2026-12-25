@@ -4362,14 +4362,14 @@ mod tests {
 
     /// Each configuration of a file is looked up among those that fly, not searched for: a file of
     /// 636 kB with 83,000 that fly took 41 s to read. Eight times the time at a quarter of them is
-    /// allowed, where the square takes sixteen, and five seconds more, for a busy machine.
+    /// allowed, where the square takes sixteen, and one second more, for a busy machine.
     #[test]
     #[allow(
         clippy::disallowed_types,
         reason = "the clock times this alone, and nothing it reads reaches a result"
     )]
     fn many_configurations_that_fly_are_listed_in_linear_time() {
-        const FLYING: usize = 40_000;
+        const FLYING: usize = 80_000;
         let file = concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../validation/fixtures/ork/loft-demo/demo-multi-config.ork"
@@ -4410,7 +4410,7 @@ mod tests {
         };
         let (quarter_s, whole_s) = (least_s(FLYING / 4), least_s(FLYING));
         assert!(
-            whole_s < 8.0 * quarter_s + 5.0,
+            whole_s < 8.0 * quarter_s + 1.0,
             "{whole_s:.2} s at {FLYING}, {quarter_s:.2} s at a quarter of it"
         );
     }

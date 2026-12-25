@@ -1585,7 +1585,7 @@ fn many_kept_tags_go_back_in_linear_time() {
     );
     assert_eq!(design_of(text.as_bytes()), original);
     let quarter = holding_marks(TAGS / 4);
-    super::super::tests::assert_grows_with_its_size("kept tags", TAGS, |n| {
+    super::super::tests::assert_grows_with_its_size("kept tags", TAGS, 5.0, |n| {
         document(if n == TAGS { &original } else { &quarter });
     });
 }
@@ -1640,7 +1640,7 @@ fn flying_configurations(n: usize) -> Design {
 /// then those of no configuration, by id.
 #[test]
 fn many_configurations_that_fly_are_written_in_linear_time() {
-    const FLYING: usize = 40_000;
+    const FLYING: usize = 60_000;
     let original = flying_configurations(FLYING);
     assert_eq!(
         original.rocket.configurations.len(),
@@ -1670,9 +1670,34 @@ fn many_configurations_that_fly_are_written_in_linear_time() {
         assert_eq!(ids, wanted, "{tag}");
     }
     let quarter = flying_configurations(FLYING / 4);
-    super::super::tests::assert_grows_with_its_size("configurations that fly", FLYING, |n| {
+    super::super::tests::assert_grows_with_its_size("configurations that fly", FLYING, 1.0, |n| {
         document(if n == FLYING { &original } else { &quarter });
     });
+}
+
+/// A warning's place holds a long configuration's id only in part, since each motor past the first
+/// in a mount has a warning of its own.
+#[test]
+fn a_long_configuration_id_is_cut_in_each_warnings_place() {
+    let mut design = flying_configurations(1);
+    let id = "c".repeat(400_000);
+    design.rocket.configurations[0].id.clone_from(&id);
+    let listed = &mut design.motors.configurations[0];
+    listed.id = id;
+    listed.motors = vec![listed.motors[0].clone(); 20];
+    let warnings = super::motors::warnings(&design);
+    let seconds = warnings
+        .iter()
+        .filter(|warning| warning.message.contains("a second motor"))
+        .count();
+    assert_eq!(seconds, 19);
+    for warning in &warnings {
+        assert!(warning.at.starts_with("configuration `ccc"));
+        assert_eq!(
+            warning.at.chars().count(),
+            super::super::MAX_MESSAGE_CHARS + 1
+        );
+    }
 }
 
 /// The fixture with `tags` numbered tags no reader knows in its nose cone, and a tenth as many

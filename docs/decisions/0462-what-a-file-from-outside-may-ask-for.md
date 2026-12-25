@@ -31,8 +31,8 @@ themselves ([#2211][i2211]).
      scope for each tag's. [`hpr_core::xml`][xml] adds that work up from the text first and refuses
      past 100 million comparisons, naming the line. No part of a real file it checks asks for
      200,000. One rule
-     serves `.ork`, `.orc`, `.rse`, KML and GPX files, a workbook's parts and the metadata of a
-     GeoTIFF.
+     serves `.ork`, `.orc`, `.rse`, KML and GPX files, the parts of a workbook that are read
+     whole, and the metadata of a GeoTIFF.
    - A workbook may leave 16,777,216 cells empty, a full sheet of the old `.xls` format.
    - A `.ork` design has [limits on what it holds and repeats][ork-limits]: elements, paths, ids and
      samples of thrust curves. All its freeform fins have 8,192 points between them. It is written,

@@ -1281,8 +1281,8 @@ profile of the day's air instead.
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
   ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). If it warns that an entry was left
   out of the file, the motor may be cut short
-  ([what is checked](physics/motor.md#a-motor-from-a-file)). Either way, the motor goes in
-  the configuration's motor mount, in place of the file's motor. It lights at launch.
+  ([what is checked](physics/motor.md#a-motor-from-a-file)). By name or by file, the motor
+  goes in the configuration's motor mount, in place of the file's motor. It lights at launch.
 - `--delay S` gives `--motor`'s motor an [ejection delay](glossary.md#ejection-delay) of `S`
   seconds after burnout. `--delay P` makes it a plugged motor. Without it, the motor fires no
   ejection charge, so a parachute set to open on the charge stays shut. With it, the first line
