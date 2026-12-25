@@ -1277,7 +1277,7 @@ profile of the day's air instead.
   ([A name several makers share](#a-name-several-makers-share)); so is a motor the catalog lists
   with no curve file. A name is also refused when another motor of that name fits the mount
   better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). So is a
-  name typed with its delay, such as `H128W-14` ([A name with its delay](#a-name-with-its-delay)).
+  catalog motor's name typed with its delay, such as `H128W-14` ([A name with its delay](#a-name-with-its-delay)).
   Any other name the catalog lacks is fetched from ThrustCurve.org
   and cached ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), as
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
@@ -2005,8 +2005,8 @@ and `simfile_id`). Python's and Rust's `from_catalog` follow the same rule.
 
 #### A name with its delay
 
-**Give the motor and its delay apart: `--motor H128W --delay 14`, not `--motor H128W-14`.** A name
-typed with its delay is refused, with each motor it could mean:
+**Give the motor and its delay apart: `--motor H128W --delay 14`, not `--motor H128W-14`.** A catalog
+motor's name typed with its delay is refused, with each motor it could mean:
 
 ```text
 $ hpr sim rocket.ork --motor H128W-14
@@ -2014,24 +2014,25 @@ error: no motor in the bundled catalog matches `H128W-14`; without its delay, `1
 help: give the delay apart, `--motor H128W --delay 14`
 ```
 
-It isn't flown as an H128W, because a name sets no delay and the charge would never fire. That
-holds for a maker's own designation too. `--motor 168H54-10A` flies with no charge until you add
-`--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is sold with.
-The refusal says when the catalog lists no such delay, as for `H14-8`: the H14ST is listed as
-plugged, with no charge.
+It isn't flown as an H128W, because a name sets no delay and the charge would never fire. A full
+designation is the exception. `168H54-10A` is a motor's own name, so it flies, but with no charge
+until you add `--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is
+sold with. For a delay in seconds that the catalog lists for none of the motors it names, its refusal
+says so, as for `H14-8`: the H14ST is listed as plugged, with no charge.
 
 A delay here is the last part after a hyphen or a space. It's one or two digits, with or without an
 `A` or a `T` after them (`14A`, `3T`), or `P`, `S`, `M` or `L`. A letter can also be part of another
 motor's name, and then that motor flies: `G75-M` is AeroTech's G75M. The output's `motor:` line
 names the motor that flew.
 
-A few designations end as a delay does. Quest makes an `A8-3`, and `A8-3` is also the A8 of Estes or
+Some designations end as a delay does. Quest makes an `A8-3`, and `A8-3` is also the A8 of Estes or
 of Southern Cross Rocketry with a 3 s delay. So the name alone is refused as shared by several makers.
-Say which, and give the delay either way: `--motor "Estes A8" --delay 3` or
+Say which maker, and add `--delay` whichever you choose: `--motor "Estes A8" --delay 3` or
 `--motor "Quest A8-3" --delay 3`.
 
 Case doesn't count in a name, nor do most spaces and hyphens: `j-360` is the J360, and `K 940` the
-K940. A space or a hyphen between two digits does count. Up to release 0.2.2 it didn't, so `H14-8`
+K940. A space or a hyphen between two digits does count, so type `1266J760-19A`, not `1266J76019A`.
+Up to release 0.2.2 it didn't, so `H14-8`
 flew the H148R, with ten times the thrust of an H14
 ([ADR-464](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md),
 on a delay typed after a motor's name).

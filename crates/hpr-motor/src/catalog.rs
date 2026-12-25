@@ -781,12 +781,10 @@ impl Catalog {
     ///
     /// As [`Catalog::from_json`], for the motors kept (the bundled index's tests read them all).
     pub fn bundled_named<'a>(names: impl IntoIterator<Item = &'a str>) -> Result<Self, MotorError> {
-        let names: BTreeSet<&str> = names.into_iter().collect();
+        let names: BTreeSet<String> = names.into_iter().map(built_key).collect();
         Self::narrowed(BUNDLED_INDEX, &|motor| {
-            names.iter().any(|name| {
-                same_motor_name(&motor.designation, name)
-                    || same_motor_name(&motor.common_name, name)
-            })
+            names.contains(&built_key(&motor.designation))
+                || names.contains(&built_key(&motor.common_name))
         })
     }
 
@@ -871,7 +869,7 @@ impl Catalog {
 
     /// The motors `name` names ([ADR-302][adr-302]): those whose designation or common name
     /// matches it, ignoring ASCII case, spaces and hyphens (`j760`, `1266J760-19A`, `K 940`), but
-    /// for one between two digits ([`same_motor_name`]). So `G12-5`, a G12 with its 5 s delay, is
+    /// for one between two digits ([`same_motor_name`]). So `G12-5`, a G12 typed with a delay, is
     /// not the G125T; it finds nothing, and [`Catalog::find_less_delay`] reads it.
     ///
     /// - A name may start with a maker, its full name or short one and a space, such as
@@ -1043,11 +1041,11 @@ impl Catalog {
 
     /// Every motor `of` keeps whose designation or common name is `name`.
     fn matching(&self, name: &str, of: impl Fn(&CatalogMotor) -> bool) -> Vec<&CatalogMotor> {
+        let key = built_key(name);
         self.motors
             .iter()
             .filter(|motor| {
-                (same_motor_name(&motor.designation, name)
-                    || same_motor_name(&motor.common_name, name))
+                (has_key(&motor.designation, &key) || has_key(&motor.common_name, &key))
                     && of(motor)
             })
             .collect()
@@ -1091,7 +1089,8 @@ impl Catalog {
 /// has one, and the rest of its matches where it hasn't: a name never picks one maker over
 /// another.
 fn prefer_designations<'a>(matches: Vec<&'a CatalogMotor>, name: &str) -> Vec<&'a CatalogMotor> {
-    let exact = |motor: &CatalogMotor| same_motor_name(&motor.designation, name);
+    let key = built_key(name);
+    let exact = |motor: &CatalogMotor| has_key(&motor.designation, &key);
     let makers_with_exact: Vec<&str> = matches
         .iter()
         .filter(|motor| exact(motor))
@@ -1120,16 +1119,25 @@ fn maker_key(text: &str) -> String {
 
 /// Whether two motor names are one, by the rule every lookup here compares names with: ASCII case,
 /// spaces and hyphens don't count, except a space or hyphen between two digits, which does. `J-360`
-/// is `J360`, `K 940` is `K940` and `1266j760 19a` is `1266J760-19A`; but `G12-5`, a G12 with a 5 s
-/// delay, isn't `G125`, whose thrust is about twelve times a G12's ([ADR-464][adr-464]).
+/// is `J360`, `K 940` is `K940` and `1266j760 19a` is `1266J760-19A`; but `G12-5`, a G12 typed with
+/// a delay, isn't `G125`, whose thrust is about twelve times a G12's ([ADR-464][adr-464]).
 ///
 /// [adr-464]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md
 #[must_use]
 pub fn same_motor_name(a: &str, b: &str) -> bool {
-    // Compared without building either: a lookup compares every motor's two names, and `hpr motors
-    // list` looks each listed motor's selector up, so strings made the listing quadratic in
-    // allocations.
     name_key(a).eq(name_key(b))
+}
+
+/// A typed name's [`name_key`], which a lookup builds once: a design file can hold a name of
+/// millions of hyphens, and reading it again for each motor would hold the lookup up for minutes.
+fn built_key(name: &str) -> String {
+    name_key(name).collect()
+}
+
+/// Whether the catalog's `name` has the key `key` ([`built_key`]). It builds no string for the
+/// catalog's name, as `hpr motors list` looks every motor up among all of them.
+fn has_key(name: &str, key: &str) -> bool {
+    name_key(name).eq(key.chars())
 }
 
 /// Whether the motor name `name` starts with `start`, as [`same_motor_name`] compares them: `J350`
@@ -3821,6 +3829,30 @@ mod tests {
                 .collect();
             assert!(makers.len() > 1, "{name}: {makers:?}");
         }
+    }
+
+    /// A design file can hold a name of millions of hyphens or spaces. A lookup reads it once, not
+    /// once for each motor, which took minutes.
+    #[test]
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a test timing the lookup, not a result; the core itself reads no clock"
+    )]
+    fn a_name_of_millions_of_hyphens_is_looked_up_at_once() {
+        let catalog = Catalog::bundled().unwrap();
+        let hyphens = "-".repeat(4_000_000);
+        let begun = std::time::Instant::now();
+        for (name, known) in [
+            (format!("{hyphens}H128W"), true),
+            (format!("H128{hyphens}7"), false),
+        ] {
+            assert_eq!(catalog.find(&name).count() == 1, known);
+            let design = catalog.find_for_design("AeroTech", &name, None, None);
+            assert_eq!(design.len() == 1, known);
+            let kept = Catalog::bundled_named([name.as_str()]).unwrap();
+            assert_eq!(kept.motors.is_empty(), !known);
+        }
+        assert!(begun.elapsed().as_secs() < 60, "{:?}", begun.elapsed());
     }
 
     /// One rule for every lookup ([`same_motor_name`]): case, spaces and hyphens don't count, but

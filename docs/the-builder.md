@@ -108,7 +108,7 @@ for it ([the whole catalog](physics/motor.md#the-whole-catalog)). Such a motor s
 [mass check](physics/motor.md#the-whole-catalog). The library prints nothing itself. Check such a file against the
 maker's data.
 
-The delay is never read from the name. One typed after it, as in `G12-5`, is refused with the
+The delay is never read from the name. A name such as `G12-5` is refused with the
 motors it could mean
 ([a name with its delay](cli.md#a-name-with-its-delay)). `with_delay_s(10.0)` sets it, and a parachute opened
 by the motor's charge needs it. `Motor::from_eng` reads the text of a

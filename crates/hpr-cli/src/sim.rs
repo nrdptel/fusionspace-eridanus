@@ -3814,7 +3814,7 @@ fn motor(name: &str, offline: bool) -> Result<(Motor, SimMotorSource, Vec<InputW
 /// default file fails its 1% check (decision record ADR-298 §6), or one fetched from
 /// ThrustCurve.org when the catalog lacks it. A name that is a catalog motor's with a delay after
 /// it (`G12-5`) is refused, not fetched: ThrustCurve.org's search drops the delay and answers with
-/// the motor, which would then fly with no charge and nothing said (ADR-464).
+/// the motor, which would then fly with no charge (ADR-464).
 pub(crate) fn catalog_or_fetched(
     name: &str,
     offline: bool,

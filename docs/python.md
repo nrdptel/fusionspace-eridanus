@@ -168,7 +168,7 @@ Line by line:
 - `Motor.from_catalog` finds one of the [924 bundled motors with a curve](physics/motor.md#the-whole-catalog)
   by its name. It doesn't take the delay from the designation (the H54's full one is 168H54-10A).
   So give it as `delay_s`: a parachute opened by the motor needs one. A delay typed after the name,
-  as in `"H128W-14"`, raises an error that names the motor. A motor whose bundled file
+  as in `"H128W-14"`, raises an error that names what it could mean. A motor whose bundled file
   is more than 1% from ThrustCurve.org's figures, or that fails a
   [mass check](physics/motor.md#the-whole-catalog), still flies. `from_catalog` issues a `UserWarning` for each problem (it doesn't stop the script), and
   the motor's `warnings` keeps them. Check such a file against the maker's data.
