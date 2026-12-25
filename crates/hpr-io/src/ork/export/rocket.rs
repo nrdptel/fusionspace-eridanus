@@ -44,6 +44,7 @@ use super::super::attached::cluster_pattern;
 use super::super::document::Element;
 use super::super::extensions::{Kept, KeptAttribute, OpenRocketExtension, part_steps, tag_key};
 use super::super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS, nothing_depends};
+use super::super::motors::OrkMotor;
 use super::super::value::finite;
 use super::super::value::{Dimension, OVERRIDE_FLAGS};
 use super::super::warning::{Warning, WarningKind};
@@ -118,6 +119,10 @@ struct Writer<'a> {
     held: BTreeMap<&'a str, Held<'a>>,
     /// The parallel stages hung on each component, by its id, with their indices.
     hung: BTreeMap<&'a str, Vec<(usize, &'a Stage)>>,
+    /// Each motor mount's motors, by its id ([`motors::by_mount`]).
+    motors: BTreeMap<&'a str, Vec<(&'a str, &'a OrkMotor)>>,
+    /// The order of the design's motor configurations, which each part's settings are written in.
+    order: recovery::ConfigurationOrder<'a>,
     /// The paths of the kept tags that what the design states now replaces: a stage's center kept
     /// as written, and its flags, beside a mass, center or added mass the design was edited to
     /// state ([`Self::stage_overrides`]). They are not put back.
@@ -192,6 +197,8 @@ impl<'a> Writer<'a> {
             read_at: BTreeMap::new(),
             held,
             hung,
+            motors: motors::by_mount(design),
+            order: recovery::ConfigurationOrder::of(design),
             superseded: BTreeSet::new(),
             warnings,
         }
@@ -549,7 +556,7 @@ impl<'a> Writer<'a> {
         self.id(&mut element, at, "stage", &stage.id);
         self.stage_overrides(&mut element, at, stage);
         self.copies(&mut element, at);
-        for tag in recovery::stage(design, index, stage) {
+        for tag in recovery::stage(design, &self.order, index, stage) {
             element.push(tag);
         }
         let covered = Covered::default().within_stage(stage);
@@ -681,7 +688,7 @@ impl<'a> Writer<'a> {
         }
         self.stage_overrides(&mut element, at, stage);
         self.copies(&mut element, at);
-        for tag in recovery::stage(design, index, stage) {
+        for tag in recovery::stage(design, &self.order, index, stage) {
             element.push(tag);
         }
         let covered = Covered::default().within_stage(stage);
@@ -856,10 +863,10 @@ impl<'a> Writer<'a> {
         );
         self.finish(&mut element, at, component);
         self.copies(&mut element, at);
-        if let Some(mount) = motors::mount(design, component) {
+        if let Some(mount) = motors::mount(&self.motors, component) {
             element.push(mount);
         }
-        for tag in recovery::device(design, component) {
+        for tag in recovery::device(design, &self.order, component) {
             element.push(tag);
         }
         let hung = match component.part {

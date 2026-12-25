@@ -24,8 +24,8 @@ use crate::{Failure, Out};
 
 /// What to do with a design that holds more than a design file is written with.
 const TOO_LARGE_HELP: &str = "the file still flies as it is, with hpr sim; to convert it, delete \
-                              its stored simulations in OpenRocket, or the parts the warnings say \
-                              HPR Sim doesn't read, and save it again";
+                              its stored simulations in OpenRocket, or whatever HPR Sim doesn't \
+                              read, and save it again";
 
 /// The design formats `hpr convert` reads and writes, by a path's extension.
 fn format_of(path: &str) -> Option<DesignFormat> {

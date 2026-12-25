@@ -23,13 +23,14 @@ themselves ([#2211][i2211]).
 **Decision.**
 
 1. **Work that grows with the square of a file is made to grow with the file, before a limit is
-   added.** A workbook's sheets, a KML placemark's name, a design's configurations, a mount's motors
-   and the parts kept for a new `.ork` were each searched for in a list, once for every entry of
-   another. They're looked up now. A limit is for work that can't be made linear.
+   added.** A workbook's sheets, a KML placemark's name, a design's configurations and the settings
+   for each, a mount's motors and the parts kept for a new `.ork` were each searched for in a list,
+   once for every entry of another. They're looked up now. A limit is for work that can't be made linear.
 2. **A limit is one constant, and passing it is said with the reason.**
    - The XML parser checks a tag's attributes against each other, and searches the namespaces in
      scope for each tag's. [`hpr_core::xml`][xml] adds that work up from the text first and refuses
-     past 100 million comparisons, naming the line. No real file at hand asks for 200,000. One rule
+     past 100 million comparisons, naming the line. No part of a real file it checks asks for
+     200,000. One rule
      serves `.ork`, `.orc`, `.rse`, KML and GPX files, a workbook's parts and the metadata of a
      GeoTIFF.
    - A workbook may leave 16,777,216 cells empty, a full sheet of the old `.xls` format.
@@ -51,7 +52,7 @@ themselves ([#2211][i2211]).
    counts 72.
 4. **What a reader warned of reaches whoever flies the file.** A motor's warnings go with it in the
    library, in Python and when `hpr` fetches it. A fetched motor's curve is held to
-   ThrustCurve.org's record within the 1% a bundled motor's is.
+   ThrustCurve.org's record within the 1% a bundled motor's is, and a smaller gap isn't said.
 5. **A fetched file that holds a second motor is passed over, even if that motor can't be read.** The
    one that reads may not be the one asked for, so the motor's next file is tried. A motor
    file given by its path is still flown on the motor that reads, with a warning of the other.

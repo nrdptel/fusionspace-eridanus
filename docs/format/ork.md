@@ -641,7 +641,7 @@ these to a limit far above any design at hand:
 | comments named one by one (`MAX_LISTED_COMMENTS`) | 1,000 | 1 | one warning counts the rest |
 | a warning's message (`MAX_MESSAGE_CHARS`) | 2,000 characters | 657 | the message is cut and ends in `…` |
 | the reason a configuration keeps for not being flown (`MAX_REASON_CHARS`) | 400 characters | 313 | the reason is cut the same way; the warning keeps up to 2,000 characters |
-| elements, attributes and pieces of text kept unread (`MAX_KEPT`) | 50,000 | 1,894 | the design is read and flown, but not written as a `.ork` or a `.hpr` |
+| elements, attributes and pieces of text kept unread (`MAX_KEPT`) | 50,000 | 1,894 | the design is read and flown, but not written as a `.ork`, `.hpr` or `.hprz` |
 
 The designs at hand are 312 different `.ork` files: the repository's own and those of the reference
 checkouts, which aren't in the repository. The limits are constants of `hpr_io::ork`.

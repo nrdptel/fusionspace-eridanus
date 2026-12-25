@@ -338,12 +338,13 @@ of the old `.xls` format, 65,536 rows of 256 columns. A workbook is refused, wit
   the XML parser's stack: the nesting is counted before the part is parsed;
 - a tag in such a part holds, with the tags up to it, more attributes and namespaces than can be
   checked against each other quickly (the KML and GPX readers refuse the same). The limit is 100 million
-  comparisons, and no real file seen asks for 200,000;
+  comparisons, and no such part seen asks for 200,000;
 - a part declares a document type or names an entity of its own (a way to make a small file
   expand);
 - cells or rows come out of order, past Excel's last cell, `XFD1048576`, or a cell holds two
   values;
 - a cell holds what its type says it can't, such as a number that isn't one;
+- its sheets leave more than those 16,777,216 cells empty;
 - two sheets share one part.
 
 The crate's tests check each refusal and the bound, and a property test writes random cells and

@@ -1590,6 +1590,91 @@ fn many_kept_tags_go_back_in_linear_time() {
     });
 }
 
+/// A design of `n` configurations, each with a motor of its own that flies, and a main parachute
+/// set for each of them and for two the rocket has no configuration of, listed last to first.
+fn flying_configurations(n: usize) -> Design {
+    let each = |tag: fn(usize) -> String| (0..n).map(tag).collect::<String>();
+    let configurations = each(|i| format!("<motorconfiguration configid='c{i:06}'/>"));
+    let motors = each(|i| {
+        format!(
+            "<motor configid='c{i:06}'><type>single</type><manufacturer>Nobody</manufacturer>\
+             <digest>d1935f00</digest><designation>G100T</designation>\
+             <diameter>0.029</diameter><length>0.124</length><delay>6.0</delay></motor>"
+        )
+    });
+    let settings: String = (0..n + 2)
+        .rev()
+        .map(|i| {
+            format!(
+                "<deploymentconfiguration configid='c{i:06}'><deployevent>ejection</deployevent>\
+                 </deploymentconfiguration>"
+            )
+        })
+        .collect();
+    let xml = super::super::tests::motor_design(
+        &configurations,
+        &motors,
+        &format!(
+            "<parachute><name>Main</name><id>main</id>\
+             <axialoffset method='top'>0.1</axialoffset><cd>0.8</cd>\
+             <packedlength>0.05</packedlength><packedradius>0.012</packedradius>\
+             <material type='surface' density='0.067'>Nylon</material>\
+             <deployevent>apogee</deployevent>{settings}<diameter>0.5</diameter>\
+             <linecount>6</linecount></parachute>"
+        ),
+    );
+    let xml = super::rocket::tests::uuids(&xml);
+    let archive = super::super::tests::zip_of(&[
+        ("rocket.ork", xml.as_bytes()),
+        (
+            "thrustcurves/d1935f00.rse",
+            super::super::tests::SYNTHETIC_RSE.as_bytes(),
+        ),
+    ]);
+    design(&read(&archive).expect("a readable archive").value).value
+}
+
+/// Each configuration is looked up by its id when a `.ork` is written, in the design's flown list,
+/// among a mount's motors and in the order a parachute's settings go back in: a file of 636 kB with
+/// 83,000 that fly took 130 s to write again. The settings go back in the configurations' order,
+/// then those of no configuration, by id.
+#[test]
+fn many_configurations_that_fly_are_written_in_linear_time() {
+    const FLYING: usize = 40_000;
+    let original = flying_configurations(FLYING);
+    assert_eq!(
+        original.rocket.configurations.len(),
+        FLYING,
+        "each flies: {:?}",
+        original.motors.configurations[0].left_out
+    );
+    let written = document(&original);
+    assert!(
+        written.warnings.is_empty(),
+        "{:?}",
+        written.warnings.first()
+    );
+    let text = written.value.to_xml();
+    for tag in ["motorconfiguration", "motor", "deploymentconfiguration"] {
+        let ids: Vec<&str> = text
+            .split(&format!("<{tag} configid=\"c"))
+            .skip(1)
+            .map(|rest| &rest[..6])
+            .collect();
+        let more = if tag == "deploymentconfiguration" {
+            2
+        } else {
+            0
+        };
+        let wanted: Vec<String> = (0..FLYING + more).map(|i| format!("{i:06}")).collect();
+        assert_eq!(ids, wanted, "{tag}");
+    }
+    let quarter = flying_configurations(FLYING / 4);
+    super::super::tests::assert_grows_with_its_size("configurations that fly", FLYING, |n| {
+        document(if n == FLYING { &original } else { &quarter });
+    });
+}
+
 /// The fixture with `tags` numbered tags no reader knows in its nose cone, and a tenth as many
 /// centering rings in its tube, each with an unread attribute on a tag that is read.
 fn holding_marks(tags: usize) -> Design {

@@ -655,13 +655,12 @@ sets it out.
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
   on such a flight and has no value. Neither range is given, and the line gives the count.
-  A scattered flight still climbing after 50,000 integrator steps is stopped and counted with
-  them.
-- If your own flight takes more than 50,000 integrator steps to its apogee, the 1,000 aren't flown,
+  A scattered flight still climbing at its limit of integrator steps is stopped and counted with
+  them. The limit is 50,000 steps. A design of more than 20 parts and motors gets fewer: 1,000,000
+  divided by their number, as each step works out every part and every motor.
+- If your own flight takes more steps than that limit to its apogee, the 1,000 aren't flown,
   as they would hold the command for minutes and give no range. Look for a wrong
   number in the design or the weather profile, or a thrust curve of thousands of points.
-- A design of more than 20 parts and motors gets fewer steps, 1,000,000 divided by their number, as
-  each step works out every part and every motor.
 - A design that flies more than 256 parts and motors gets no ranges. A part in a pod set or
   a clustered tube counts once for each copy. The largest `.ork` design at hand counts 72.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
@@ -1280,7 +1279,9 @@ profile of the day's air instead.
   better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). A name the catalog lacks is fetched from ThrustCurve.org
   and cached ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), as
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
-  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). Either way, the motor goes in
+  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). If it warns that an entry was left
+  out of the file, the motor may be cut short
+  ([what is checked](physics/motor.md#a-motor-from-a-file)). Either way, the motor goes in
   the configuration's motor mount, in place of the file's motor. It lights at launch.
 - `--delay S` gives `--motor`'s motor an [ejection delay](glossary.md#ejection-delay) of `S`
   seconds after burnout. `--delay P` makes it a plugged motor. Without it, the motor fires no

@@ -309,6 +309,9 @@ Five things to know about a motor built from a file:
   as a bundled one is ([the whole catalog](#the-whole-catalog)): a total impulse, average thrust or
   burn time more than 1% off draws a warning. A file of your own has
   no record to hold it to, so compare the impulse it prints with the motor's certified figure.
+  Do so above all where a warning says that an entry was left out. A stray comment line inside a
+  `.eng` file's points ends the motor there, and what follows is read as another entry. The motor
+  flies cut short, and its apogee reads low.
 - Its masses may be off. A fetched motor's are held to its record's too. Each of these draws a
   warning naming both:
   - a propellant mass more than 5% below the record's;

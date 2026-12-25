@@ -333,7 +333,7 @@ so a document can pass the schema and still be refused by the simulator:
 - every embedded thrust curve must be among the source files;
 - `extensions` keeps at most 50,000 elements, attributes and pieces of text of the source file, those
   inside a kept element counted. The most in any `.ork` design at hand is 1,894. A `.ork`
-  that keeps more can still be read and flown, but isn't converted to `.hpr` or `.hprz`;
+  that keeps more can still be read and flown, but isn't converted to `.ork`, `.hpr` or `.hprz`;
 - the whole text holds at most 12,000,000 JSON values, and a version 0.1 document 2,000,000. A value
   is an object, a list, a string, a number, `true`, `false` or `null`. A packed file of 20 kB can hold
   ten million zeros, so they're counted before any is kept. The most any `.ork` design at hand makes

@@ -173,8 +173,10 @@ Line by line:
   the motor's `warnings` keeps them. Check such a file against the maker's data.
   `Motor.from_file` reads a RASP [`.eng`](format/eng.md) or RockSim [`.rse`](format/rse.md) file,
   and warns the same way of what looks wrong in it, such as a curve that doesn't end at zero thrust.
-  It refuses a file of two motors. Where only one of them can be read, it takes that one and warns
-  of the other.
+  It refuses a file of two motors it can read. If it can read only one, it takes that one and warns
+  that an entry was left out. That entry may be the rest of the same curve, split off by a stray
+  comment line. The motor is then cut short, and its impulse and the apogee read low. Compare the
+  motor's total impulse with its certified figure before you trust the apogee.
 - `static_margin_cal(0.0)` is the static stability margin at ignition (0 s), with the air at
   Mach 0 as `hpr sim` and `Flight.summary` take it. A second argument sets the Mach number:
   `static_margin_cal(0.0, 0.3)` reads a few hundredths of a caliber higher, as the fins' lift

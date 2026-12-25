@@ -10,6 +10,7 @@
 //! any other design flies its stack whole, which the output's notes say. What would make the
 //! flight another rocket than the file's is refused (ADR-106).
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use hpr::hpr_atmos::SoundingProfile;
@@ -2974,20 +2975,29 @@ impl Read {
     /// Every configuration of the file, and whether it flies as the file has it.
     fn configurations(&self) -> Vec<DesignConfiguration> {
         match &self.ork {
-            Some(motors) => motors
-                .configurations
-                .iter()
-                .map(|c| {
-                    let not_flown = not_flown(c, self.rocket.configuration(&c.id).is_some());
-                    DesignConfiguration {
-                        id: c.id.clone(),
-                        name: c.name.clone(),
-                        label: ork_label(c),
-                        flies: not_flown.is_none(),
-                        not_flown,
-                    }
-                })
-                .collect(),
+            Some(motors) => {
+                // Looked up, not searched for: a file may hold 100,000 configurations.
+                let flown: BTreeSet<&str> = self
+                    .rocket
+                    .configurations
+                    .iter()
+                    .map(|c| c.id.as_str())
+                    .collect();
+                motors
+                    .configurations
+                    .iter()
+                    .map(|c| {
+                        let not_flown = not_flown(c, flown.contains(c.id.as_str()));
+                        DesignConfiguration {
+                            id: c.id.clone(),
+                            name: c.name.clone(),
+                            label: ork_label(c),
+                            flies: not_flown.is_none(),
+                            not_flown,
+                        }
+                    })
+                    .collect()
+            }
             None => self
                 .rocket
                 .configurations
@@ -3047,8 +3057,8 @@ impl Read {
                 .map(|flown| flown.warnings())
                 .unwrap_or_default()
         };
-        let mut kept: Vec<String> = Vec::new();
-        let mut dropped: Vec<String> = Vec::new();
+        let mut kept: BTreeSet<String> = BTreeSet::new();
+        let mut dropped: BTreeSet<String> = BTreeSet::new();
         for configuration in &motors.configurations {
             let flies = flown == Some(configuration.id.as_str());
             for motor in &configuration.motors {
@@ -4349,6 +4359,61 @@ fn sim_event(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each configuration of a file is looked up among those that fly, not searched for: a file of
+    /// 636 kB with 83,000 that fly took 41 s to read. Eight times the time at a quarter of them is
+    /// allowed, where the square takes sixteen, and five seconds more, for a busy machine.
+    #[test]
+    #[allow(
+        clippy::disallowed_types,
+        reason = "the clock times this alone, and nothing it reads reaches a result"
+    )]
+    fn many_configurations_that_fly_are_listed_in_linear_time() {
+        const FLYING: usize = 40_000;
+        let file = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/fixtures/ork/loft-demo/demo-multi-config.ork"
+        );
+        let design = ork::design(&ork::read(&std::fs::read(file).unwrap()).unwrap().value).value;
+        let least_s = |n: usize| {
+            let mut design = design.clone();
+            let flown = design.rocket.configurations[0].clone();
+            let mut listed = design.motors.configurations[0].clone();
+            listed.left_out = None;
+            let id = |i: usize| format!("{i:0>200}");
+            design.rocket.configurations = (0..n)
+                .map(|i| Configuration {
+                    id: id(i),
+                    ..flown.clone()
+                })
+                .collect();
+            // One more in the file than flies.
+            design.motors.configurations = (0..=n)
+                .map(|i| {
+                    let mut configuration = listed.clone();
+                    configuration.id = id(i);
+                    configuration
+                })
+                .collect();
+            let read = Read::of(DesignFormat::Ork, design, None, Vec::new(), Vec::new());
+            (0..3)
+                .map(|_| {
+                    let start = std::time::Instant::now();
+                    let listed = read.configurations();
+                    let elapsed_s = start.elapsed().as_secs_f64();
+                    assert_eq!(listed.len(), n + 1);
+                    assert!(listed[..n].iter().all(|configuration| configuration.flies));
+                    assert!(!listed[n].flies, "the one the rocket doesn't hold");
+                    elapsed_s
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let (quarter_s, whole_s) = (least_s(FLYING / 4), least_s(FLYING));
+        assert!(
+            whole_s < 8.0 * quarter_s + 5.0,
+            "{whole_s:.2} s at {FLYING}, {quarter_s:.2} s at a quarter of it"
+        );
+    }
 
     /// [`PROFILE_DISTANCE_WARNING_M`]'s margin (#1222): the farthest a 0.25° grid's nearest
     /// point lies from a site, half a cell's diagonal, is widest at the equator, 19.6 km along

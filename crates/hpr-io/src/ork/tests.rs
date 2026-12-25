@@ -27,7 +27,7 @@ const DESIGN: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 "#;
 
 /// Packs `entries` into a zip archive the way OpenRocket does: deflated, in the order given.
-fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
+pub(super) fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
@@ -2708,7 +2708,7 @@ fn a_rocket_with_nothing_in_it_holds_no_design() {
 /// A one-stage design with a nose cone and a 33 mm body tube that is a motor mount; `mount` is
 /// the `<motormount>`'s contents, `rocket` any extra children of `<rocket>` (its configurations),
 /// and `inside` any extra parts inside the body tube.
-fn motor_design(rocket: &str, mount: &str, inside: &str) -> String {
+pub(super) fn motor_design(rocket: &str, mount: &str, inside: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <openrocket version="1.11" creator="OpenRocket 24.12">
@@ -2860,7 +2860,7 @@ fn a_parallel_stage_is_read_as_a_stage_beside_its_tube() {
 
 /// A synthetic motor no catalog lists: 100 N for a second, ramped up over 0.05 s and down over
 /// 0.1 s, so 102.5 N·s from 60 g of propellant (an exhaust velocity of 1,708 m/s).
-const SYNTHETIC_RSE: &str = r#"<engine-database>
+pub(super) const SYNTHETIC_RSE: &str = r#"<engine-database>
   <engine-list>
     <engine mfg="Nobody" code="G100T" Type="single-use" dia="29." len="124." initWt="150."
       propWt="60." delays="6" Itot="102.5" burn-time="1.1">
@@ -6773,6 +6773,49 @@ fn many_motors_of_one_long_named_curve_read_in_linear_time() {
     assert_eq!(quoted(&archive(3)), 3);
     assert_grows_with_its_size("motors of one curve", 4_000, |n| {
         assert_eq!(quoted(&archive(n)), n);
+    });
+}
+
+/// Every configuration asks how each stage separates, and looks it up: 1,000 configurations of 1,000
+/// stages once searched the stages' separations a billion times over.
+#[test]
+fn many_configurations_of_many_stages_read_in_linear_time() {
+    let file = |n: usize| {
+        let each = |tag: fn(usize) -> String| (0..n).map(tag).collect::<String>();
+        let stages = each(|i| {
+            format!(
+                "<stage><name>S{i}</name><id>s{i}</id><separationevent>never</separationevent>\
+                 <subcomponents><bodytube><name>B</name><id>b{i}</id><length>0.1</length>\
+                 <thickness>0.001</thickness><radius>0.0165</radius></bodytube></subcomponents>\
+                 </stage>"
+            )
+        });
+        let mount = format!(
+            "<ignitionevent>launch</ignitionevent>{}",
+            each(|i| format!(
+                "<motor configid='c{i}'><type>single</type><manufacturer>Nobody</manufacturer>\
+                 <digest>d1935f00</digest><designation>G100T</designation>\
+                 <diameter>0.029</diameter><length>0.124</length><delay>6.0</delay></motor>"
+            ))
+        );
+        let configurations = each(|i| format!("<motorconfiguration configid='c{i}'/>"));
+        let xml = motor_design(&configurations, &mount, "").replacen(
+            "</stage></subcomponents></rocket>",
+            &format!("</stage>{stages}</subcomponents></rocket>"),
+            1,
+        );
+        let archive = zip_of(&[
+            ("rocket.ork", xml.as_bytes()),
+            ("thrustcurves/d1935f00.rse", SYNTHETIC_RSE.as_bytes()),
+        ]);
+        read(&archive).expect("a readable archive").value
+    };
+    const STAGES: usize = 2_000;
+    let [quarter, whole] = [STAGES / 4, STAGES].map(file);
+    assert_grows_with_its_size("stages and configurations", STAGES, |n| {
+        let design = design(if n == STAGES { &whole } else { &quarter }).value;
+        assert_eq!(design.rocket.stages.len(), n + 1);
+        assert_eq!(design.rocket.configurations.len(), n, "each flies");
     });
 }
 
