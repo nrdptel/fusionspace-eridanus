@@ -319,7 +319,7 @@ the track's zero:
     the pad to $H$.
   - *A file that holds its pad* is read as any other log. None of the 51 does. There are two kinds:
     - *Level:* its second row stands within 19.9 m (65 ft) of its zero, and its 20th within 2 m (6.6 ft) of that.
-    - *Armed at 100 ft (30 m), on the pad:* the three rows after its first stand within 1 m (3.3 ft) of zero, and its 20th is the first past
+    - *Armed at 100 ft (30 m), on the pad:* its first three rows stand within 1 m (3.3 ft) of zero, and its 20th is the first past
       100 ft. The climb into that row is under 17 m (56 ft), about the speed of sound, and its 11th row has climbed at most a
       quarter as far as its 20th. The public Juno III log is one. A rocket already off the pad at the first row has
       made more than 27% of that climb by its 11th, at a steady acceleration. So a slow climb whose first rows stand near zero

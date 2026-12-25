@@ -61,8 +61,7 @@
 //! the second before, 20 samples, then the rest (RRC3 manual p. 23). The arming altitude is 300
 //! ft as it ships, and can be set from 100 to 300 ft (pp. 3, 10, 11). So a file starts where
 //! the rocket was a second before it passed 300 ft, already climbing on all but a quick one,
-//! and the export counts altitude from there: in all 51 sample files the first row's altitude
-//! is zero. The reader keeps the altitude as exported, and the readings place the pad below it
+//! and the export counts altitude from there. The reader keeps the altitude as exported, and the readings place the pad below it
 //! (`pad_below_zero`).
 //!
 //! *The pressure on the pad.* The RRC3 measures 10 to 1,200 mbar, but kilopascals (about 100 at
@@ -925,8 +924,8 @@ const LEAST_ARMING_ALTITUDE_M: f64 = 100.0 * FOOT_M;
 
 /// The most of its climb to the 20th row a rocket on the pad at the file's first has made by the 11th. At a
 /// steady acceleration `a` from a speed `v ≥ 0` at the first row, the share is
-/// `(0.50 v + 0.50² a/2)/(0.95 v + 0.95² a/2)`: 0.277 from rest, and up to 0.526 as `v` grows. So one at or under a
-/// quarter left the pad after the first row, or its acceleration grew.
+/// `(0.50 v + 0.50² a/2)/(0.95 v + 0.95² a/2)`: 0.277 from rest, and up to 0.526 as `v` grows. So, but for
+/// noise, one at or under a quarter left the pad after the first row, or its acceleration grew.
 const STILL_AT_THE_START: f64 = 0.25;
 
 /// How fast a rocket still falls, m/s, and for how long, s, when an RRC3 takes it for landed: 3 ft/s or
@@ -984,7 +983,7 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// 20th is the first past 100 ft, the least the altimeter can be set to, and whose 11th has climbed no
 /// more than [`STILL_AT_THE_START`] of that: it is taken for armed there, with the rocket on the pad at its first row.
 /// A quick one that had just left by then is past that share, and goes by the rule: read high, within its bound.
-/// Nor does it climb over 17 m into that 20th row, faster than sound at 340 m/s: a rocket still 0.9 s before
+/// Nor does one taken so climb over 17 m into that 20th row, faster than sound at 340 m/s: a rocket still 0.9 s before
 /// would need about 39 g for it, so one that does is in a disturbance.
 ///
 /// One already past the arming altitude above its first row by its 18th, and a barometer's noise more,

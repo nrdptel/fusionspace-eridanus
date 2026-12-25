@@ -1207,7 +1207,7 @@ pub struct Readings {
     #[serde(default)]
     pub pad_s: Option<f64>,
     /// How far the pad may lie from [`pad_altitude_m`][Self::pad_altitude_m], m, where the format's rule
-    /// places it and the file doesn't hold it, as an RRC3's doesn't: that much is in the apogee's bound
+    /// places it and the file doesn't hold it, as an RRC3's usually doesn't: that much is in the apogee's bound
     /// and, whole, in its 90% interval and in [`known_air()`]'s (#2212). `None` on any other pad, and in a
     /// record written before the field was.
     #[serde(default)]

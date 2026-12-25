@@ -81,7 +81,7 @@ two readings of one pressure trace, not a measurement of the height
 **If your altimeter is an RRC3,** its CSV usually starts in the climb, one second before the rocket passes the
 arming altitude, and counts heights from there. So HPR Sim places the pad below the file's first row,
 and the apogee usually reads higher than the file's highest value. It assumes the altimeter's *Arming Altitude* setting is 300 ft (91 m), as it ships. If yours is set lower,
-the apogee can read up to about 200 ft (61 m) too high, inside its stated bound. Whatever the setting,
+the apogee can read up to about 200 ft (61 m) too high, inside its stated bound unless a surge of pressure disturbed the file's first rows. Whatever the setting,
 a file that starts in the climb gets no liftoff and no flight time, as the rocket left the pad
 before the file. So `hpr compare` refuses it, and it can't go on one timeline with another log. No real
 file with a measured pad height has tested this rule. Releases up to 0.2.2 read the apogee of such a file low

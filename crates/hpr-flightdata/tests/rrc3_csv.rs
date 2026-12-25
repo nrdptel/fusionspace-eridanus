@@ -509,7 +509,7 @@ fn the_pad_is_placed_below_a_file_that_starts_in_the_climb() {
     // rule and reads high, within its bound. One at 120 m/s² starts its file on the pad, and its first rows place it.
     for (boost_m_s2, on_the_pad) in [(60.0, false), (120.0, true)] {
         let (up, top_s) = flown(boost_m_s2, 1.2, 300.0);
-        let (log, first_m) = armed_at(&up, 100.0, top_s + 40.5, |_| 0.0);
+        let (log, first_m) = armed_at(&up, 100.0, top_s + 40.5, |_| 0.0).unwrap();
         assert!(first_m < 0.5, "{first_m}");
         let read = readings::read(&log);
         assert_eq!(read.liftoff.reason().is_none(), on_the_pad, "{boost_m_s2}");
@@ -543,7 +543,8 @@ fn an_apogees_bound_holds_the_truth_at_every_arming_altitude() {
     ] {
         let (up, top_s) = flown(boost_m_s2, burn_s, top_m);
         for arming_ft in [300.0, 200.0, 100.0_f64] {
-            let (log, first_m) = armed_at(&up, arming_ft, top_s + top_m / 8.0 + 3.0, |_| 0.0);
+            let (log, first_m) =
+                armed_at(&up, arming_ft, top_s + top_m / 8.0 + 3.0, |_| 0.0).unwrap();
             let case = format!("{top_m} m armed at {arming_ft} ft, from {first_m:.1} m");
             let read = readings::read(&log);
             let Reading::Read(apogee) = &read.apogee else {
@@ -615,18 +616,20 @@ fn flown(boost_m_s2: f64, burn_s: f64, top_m: f64) -> (impl Fn(f64) -> f64, f64)
 }
 
 /// What an RRC3 armed at `arming_ft` writes of the flight `up`, with `off_m` added to each row, and how far up
-/// its first row is: 20 samples to the one that passes that altitude, then the rest, to `end_s`.
+/// its first row is: 20 samples to the one that passes that altitude, then the rest, to `end_s`. `None` of a
+/// flight that never passes it.
 fn armed_at(
     up: impl Fn(f64) -> f64,
     arming_ft: f64,
     end_s: f64,
     mut off_m: impl FnMut(usize) -> f64,
-) -> (FlightLog, f64) {
-    let passed = (0..).find(|&row| up(f64::from(row) * 0.05) >= arming_ft * FOOT_M);
-    let from_s = f64::from(passed.unwrap() - 19) * 0.05;
+) -> Option<(FlightLog, f64)> {
+    let passes = |row: &i32| up(f64::from(*row) * 0.05) >= arming_ft * FOOT_M;
+    let passed = (0..2_000).find(passes)?;
+    let from_s = f64::from(passed - 19) * 0.05;
     let first_m = up(from_s);
     let whole = flight(400.0, 25.0, 1.0, 1.0, Lag::Delay(0.0), None);
-    let mut log = import::read(whole.as_bytes()).unwrap();
+    let mut log = import::read(whole.as_bytes()).ok()?;
     log.channels.clear();
     (log.temperature_k, log.battery_v, log.vertical_speed_m_s) = (None, None, None);
     log.time_s = (0..)
@@ -637,11 +640,11 @@ fn armed_at(
         .map(|row| up(from_s + log.time_s[row]) + off_m(row))
         .collect();
     log.altitude_m = rows.iter().map(|h| h - rows[0]).collect();
-    (log, first_m)
+    Some((log, first_m))
 }
 
 /// A slow rocket in the climb whose noise, or one high first row, leaves its next rows near zero isn't taken for one
-/// on the pad: that would read its apogee low by the climb before the file, and say nothing (#2212). At every
+/// on the pad where its file starts over 5 m up: that would read its apogee low by the climb before the file, and say nothing (#2212). At every
 /// setting, 10 ft apart, with a barometer's 0.6 and 0.8 m of noise or a first row 1 to 3 m high, the bound holds
 /// the true apogee.
 #[test]
@@ -673,7 +676,7 @@ fn a_noisy_slow_climb_is_never_taken_for_the_pad() {
                 .chain([0.6, 0.8].into_iter().flat_map(|sd_m| [(0.0, sd_m); 8]));
             for (high_m, sd_m) in files {
                 let off = |row: usize| if row == 0 { high_m } else { 0.0 } + sd_m * normal();
-                let (log, first_m) = armed_at(&up, arming_ft, top_s + 8.0, off);
+                let (log, first_m) = armed_at(&up, arming_ft, top_s + 8.0, off).unwrap();
                 let read = readings::read(&log);
                 let case = format!("{top_m} m armed at {arming_ft} ft, {high_m} m, {sd_m} m");
                 if first_m > 5.0 {

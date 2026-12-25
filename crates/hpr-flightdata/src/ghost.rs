@@ -2036,7 +2036,7 @@ mod tests {
         }
     }
 
-    /// An RRC3's heights count from its file's first row, in the climb, so its ghost is raised to
+    /// An RRC3's heights count from its file's first row, usually in the climb, so its ghost is raised to
     /// stand on the pad the readings place below that: its top is where the apogee read is, not
     /// short of it.
     #[test]

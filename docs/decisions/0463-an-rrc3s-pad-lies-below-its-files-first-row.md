@@ -34,8 +34,8 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 5. **Landing is read on the ground the file ends on.** The altimeter takes the rocket for landed once
    it falls no faster than 3 ft/s for 2 s (p. 10). Where the file's last 2 s are that still, and within the
    pad's error, the landing is read there. Otherwise it is withheld.
-6. **A file that holds its pad is read as any other log.** One is level from its 2nd row to its 20th. The other
-   passes four tests: the three rows after its first stand within 1 m (3.3 ft) of zero, its 20th is the first past 100 ft (30 m), the climb into that row
+6. **A file that holds its pad is read as any other log.** One's 20th row stands within 2 m (6.6 ft) of its 2nd. The other
+   passes four tests: its first three rows stand within 1 m (3.3 ft) of zero, its 20th is the first past 100 ft (30 m), the climb into that row
    is under 17 m (56 ft), and its 11th row has climbed at most a quarter as far as its 20th. It is taken for armed at 100 ft,
    with the rocket on the pad at its first row. The public Juno III log is that kind, and none of the 51 is either.
    The quarter is there because noise, or one high first row, can leave a slow climb's first rows near zero. At a
