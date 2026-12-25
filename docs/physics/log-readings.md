@@ -318,8 +318,8 @@ the track's zero:
     pad's error takes that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from
     the pad to $H$.
   - *A file that holds its pad* is read as any other log. None of the 51 does. There are two kinds:
-    - *Level:* its second row's height is within 19.9 m (65 ft) of its zero, and its 20th row's height is within 2 m (6.6 ft) of
-      the second's.
+    - *Level:* its second row's height is within the limit of 19.9 m (65 ft) from its zero, and its 20th row's is within a limit of
+      2 m (6.6 ft) from the second's.
     - *Armed at 100 ft (30 m), on the pad:* its first three rows stand within 1 m (3.3 ft) of zero, and its 20th is the first past
       100 ft. It climbs under 17 m (56 ft) into that row from the one 0.05 s before, slower than about the speed of sound. Its 11th row has climbed at most a
       quarter as far as its 20th. The public Juno III log is one. At a steady acceleration, a rocket already off the pad at
