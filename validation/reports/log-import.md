@@ -618,7 +618,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | raven-fip-sheet-xlsx | 2 | 2 barometer | 2 given | 1 given, 1 `disturbed_top` | 0 given, 1 `disturbed_pad`, 1 `disturbed_top` | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` |
 | raven-fipa | 57 | 57 pressure | 39 given, 1 `disturbed_pad`, 17 `short_pad` | 36 given, 1 `disturbed_pad`, 3 `disturbed_top`, 17 `short_pad` | 26 given, 1 `disturbed_pad`, 3 `disturbed_top`, 17 `short_pad`, 10 `transonic` | 35 given, 1 `disturbed_pad`, 3 `disturbed_top`, 1 `ends_before_landing`, 17 `short_pad` | 35 given, 1 `disturbed_pad`, 3 `disturbed_top`, 1 `ends_before_landing`, 17 `short_pad` |
 | record-dump | 2 | 2 none | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` |
-| rrc3-csv | 51 | 51 barometer | 13 given, 1 `disturbed_pad`, 37 `short_pad` | 42 given, 9 `disturbed_top` | 19 given, 9 `disturbed_top`, 23 `transonic` | 36 given, 9 `disturbed_top`, 6 `ends_before_landing` | 8 given, 1 `disturbed_pad`, 5 `disturbed_top`, 37 `short_pad` |
+| rrc3-csv | 51 | 51 barometer | 0 given, 1 `disturbed_pad`, 50 `short_pad` | 42 given, 1 `disturbed_pad`, 8 `disturbed_top` | 19 given, 1 `disturbed_pad`, 8 `disturbed_top`, 23 `transonic` | 37 given, 1 `disturbed_pad`, 8 `disturbed_top`, 5 `ends_before_landing` | 0 given, 1 `disturbed_pad`, 50 `short_pad` |
 | rrc3-rff | 6 | 6 pressure | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` |
 | rtx-csv | 5 | 5 gnss | 0 given, 5 `receiver_dropout` | 0 given, 5 `receiver_lag` | 0 given, 5 `receiver_lag` | 0 given, 5 `needs` | 0 given, 5 `receiver_dropout` |
 | rtx-txt | 4 | 4 gnss | 0 given, 4 `receiver_dropout` | 0 given, 4 `receiver_lag` | 0 given, 4 `receiver_lag` | 0 given, 4 `needs` | 0 given, 4 `receiver_dropout` |
@@ -678,7 +678,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | raven-fip-sheet-xlsx | 2 | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` | 1 given, 1 `disturbed_top` |
 | raven-fipa | 57 | 33 given, 1 `disturbed_pad`, 3 `disturbed_top`, 3 `gravity_unstated`, 17 `short_pad` | 35 given, 1 `disturbed_pad`, 3 `disturbed_top`, 17 `short_pad`, 1 `transonic` | 10 given, 1 `disturbed_pad`, 3 `disturbed_top`, 1 `ends_before_landing`, 25 `one_canopy`, 17 `short_pad` | 35 given, 1 `disturbed_pad`, 3 `disturbed_top`, 1 `ends_before_landing`, 17 `short_pad` |
 | record-dump | 2 | 0 given, 2 `no_accelerometer` | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` | 0 given, 2 `no_height_track` |
-| rrc3-csv | 51 | 0 given, 51 `no_accelerometer` | 19 given, 9 `disturbed_top`, 23 `transonic` | 32 given, 9 `disturbed_top`, 6 `ends_before_landing`, 4 `one_canopy` | 36 given, 9 `disturbed_top`, 6 `ends_before_landing` |
+| rrc3-csv | 51 | 0 given, 51 `no_accelerometer` | 19 given, 1 `disturbed_pad`, 8 `disturbed_top`, 23 `transonic` | 33 given, 1 `disturbed_pad`, 8 `disturbed_top`, 5 `ends_before_landing`, 4 `one_canopy` | 37 given, 1 `disturbed_pad`, 8 `disturbed_top`, 5 `ends_before_landing` |
 | rrc3-rff | 6 | 0 given, 6 `no_accelerometer` | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` | 0 given, 1 `disturbed_pad`, 5 `short_pad` |
 | rtx-csv | 5 | 0 given, 5 `no_accelerometer` | 0 given, 5 `receiver_lag` | 0 given, 5 `needs` | 0 given, 5 `needs` |
 | rtx-txt | 4 | 0 given, 4 `no_accelerometer` | 0 given, 4 `receiver_lag` | 0 given, 4 `needs` | 0 given, 4 `needs` |
@@ -694,7 +694,7 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `too_short` | 2 | `7aa4d14482f6bb3c` | none |
 | `no_climb` | 10 | `7fbda1be54d9484a` | none |
 | `starts_off_the_pad` | 0 | none | `starts-off-the-pad.csv` |
-| `ends_before_landing` | 111 | `00d315962a4eccb3` | none |
+| `ends_before_landing` | 110 | `00d315962a4eccb3` | none |
 | `faster_than_free_fall` | 0 | none | `faster-than-free-fall.csv` |
 | `implausible_speed` | 0 | none | `implausible-speed.csv` |
 | `noisy_speed` | 3 | `630b393ef80b2ff6` | none |
@@ -710,9 +710,9 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `receiver_lag` | 108 | `055206ce7e9a2fae` | none |
 | `receiver_dropout` | 108 | `055206ce7e9a2fae` | none |
 | `slower_than_free_coast` | 4 | `027872c09dded351` | none |
-| `short_pad` | 156 | `00d315962a4eccb3` | none |
+| `short_pad` | 169 | `00d315962a4eccb3` | none |
 | `clock_out_of_order` | 7 | `4ea3b7a8a4d4119c` | none |
-| `disturbed_top` | 77 | `073f4a6678b4bb0b` | none |
+| `disturbed_top` | 76 | `073f4a6678b4bb0b` | none |
 | `disturbed_pad` | 11 | `0bbedeb8c6dd59cc` | none |
 | `axis_unstated` | 136 | `02edef1d0ad13443` | none |
 | `gravity_unstated` | 10 | `3126596d71a32b10` | none |
@@ -783,7 +783,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | raven-fip-sheet-xlsx | 0 | 0 | 2 | 0 | 1 | none |
 | raven-fipa | 0 | 0 | 39 | 1 | 33 | 18 `no_liftoff` |
 | record-dump | 0 | 0 | 0 | 0 | 0 | 2 `no_barometer` |
-| rrc3-csv | 0 | 0 | 13 | 0 | 0 | 38 `no_liftoff` |
+| rrc3-csv | 0 | 0 | 50 | 0 | 0 | 1 `no_liftoff` |
 | rrc3-rff | 0 | 0 | 0 | 0 | 0 | 6 `no_liftoff` |
 | rtx-csv | 0 | 0 | 0 | 0 | 0 | 5 `no_barometer` |
 | rtx-txt | 0 | 0 | 0 | 0 | 0 | 4 `no_barometer` |
@@ -791,7 +791,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | teensy-named-txt | 1 | 0 | 0 | 0 | 0 | none |
 | teensy-tabs-txt | 6 | 2 | 0 | 0 | 0 | 1 `no_liftoff` |
 | workbook-xlsx | 4 | 0 | 0 | 0 | 0 | 16 `no_barometer`, 1 `no_liftoff` |
-| **Every family** | 150 | 15 | 373 | 11 | 130 | 1 `diverged`, 329 `no_barometer`, 188 `no_liftoff`, 17 `track_gap` |
+| **Every family** | 150 | 15 | 410 | 11 | 130 | 1 `diverged`, 329 `no_barometer`, 151 `no_liftoff`, 17 `track_gap` |
 
 The 16 Excel workbooks (M7.1c14): each sheet's cells written out as text, as the workbook stores them, and read as a file of its own; a sheet's outcome is the layout it reads as, or why it doesn't (*no-data* for a sheet with no value, such as one holding only a chart). In all, 28 sheets: 6 Blue Raven CSV, 1 Eggtimer CSV, 2 Featherweight GPS CSV, 2 Featherweight summary CSV, 10 a table read by its header, 3 no-data, 1 syntax, 3 unrecognized.
 

@@ -1274,7 +1274,7 @@
       "type": "object",
       "properties": {
         "bound_s": {
-          "description": "The bound on its error, s: from the accelerometer, two of its intervals; from the\nbarometer, the reading's.",
+          "description": "The bound on its error, s: from the accelerometer, two of its intervals; from the\nbarometer, the reading's, or for an RRC3's file how long before it the rocket may have left the pad.",
           "type": "number",
           "format": "double"
         },
@@ -1283,7 +1283,7 @@
           "$ref": "#/$defs/LiftoffFrom"
         },
         "time_s": {
-          "description": "The last moment on the pad, s on the log's clock.",
+          "description": "The last moment on the pad, s on the log's clock. An RRC3's file usually starts after it: this\nis then the file's first sample, though the readings give no liftoff.",
           "type": "number",
           "format": "double"
         }

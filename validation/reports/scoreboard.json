@@ -171,7 +171,7 @@
       "cells": [
         {
           "tool": "hpr",
-          "value": 3.15,
+          "value": 3.22,
           "count": 12,
           "source": "validation/reports/collection-boost.json /predictions/halves/0/every/prediction_mean_absolute_percent",
           "milestone": null,
