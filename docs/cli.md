@@ -655,6 +655,14 @@ sets it out.
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
   on such a flight and has no value. Neither range is given, and the line gives the count.
+  A scattered flight still climbing at its limit of integrator steps is stopped and counted with
+  them. The limit is 50,000 steps. A design of more than 20 parts and motors gets fewer: 1,000,000
+  divided by their number, as each step works out every part and every motor.
+- If your own flight takes more steps than that limit to its apogee, the 1,000 aren't flown,
+  as they would hold the command for minutes and give no range. Look for a wrong
+  number in the design or the weather profile, or a thrust curve of thousands of points.
+- A design that flies more than 256 parts and motors gets no ranges. A part in a pod set or
+  a clustered tube counts once for each copy. The largest `.ork` design at hand counts 72.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
 
 A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.
@@ -1271,8 +1279,10 @@ profile of the day's air instead.
   better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). A name the catalog lacks is fetched from ThrustCurve.org
   and cached ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), as
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
-  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). Either way, the motor goes in
-  the configuration's motor mount, in place of the file's motor. It lights at launch.
+  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). If it warns that an entry was left
+  out of the file, the motor may be cut short
+  ([what is checked](physics/motor.md#a-motor-from-a-file)). By name or by file, the motor
+  goes in the configuration's motor mount, in place of the file's motor. It lights at launch.
 - `--delay S` gives `--motor`'s motor an [ejection delay](glossary.md#ejection-delay) of `S`
   seconds after burnout. `--delay P` makes it a plugged motor. Without it, the motor fires no
   ejection charge, so a parachute set to open on the charge stays shut. With it, the first line
@@ -2257,8 +2267,9 @@ motor it can fly, not that its curve is right.
 - **Which curve.** A motor can have several curve files. The simulator takes the first RASP
   (`.eng`) file that makes a motor it flies, ranked by who measured it. A certification test
   comes first, then the manufacturer, then a user, then a file that names no source. With none,
-  it takes a RockSim (`.rse`) file the same way. A file whose masses are too far from
-  ThrustCurve's record of the motor draws a `warning:`
+  it takes a RockSim (`.rse`) file the same way. A file that holds a second motor, even one that
+  can't be read, is passed over, as the motor that reads may not be yours. A file whose masses are
+  too far from ThrustCurve's record of the motor draws a `warning:`
   ([what is checked](physics/motor.md#a-motor-from-a-file)).
 
   `--file ID` takes the file with that id, from `hpr motors fetch`'s `curve file` line, first,
@@ -2344,8 +2355,9 @@ commands that find it there are printed:
 - A newer file of a bundled motor is only cached: `hpr sim --motor` keeps flying the bundled
   file, and `hpr motors fetch --file ID` shows the new one.
 - A fetched curve is a contributor's upload, as in [fetching a motor](#motors-from-thrustcurveorg).
-  The simulator checks that it makes a motor it can fly, but neither the 1% tolerance check nor the
-  comparison with ThrustCurve.org's statistics code covers it.
+  The simulator checks that it makes a motor it can fly, and `hpr sim` warns when it flies a curve
+  more than 1% from the record. The comparison with ThrustCurve.org's statistics code doesn't
+  cover it.
 
 A file swapped for another under the same motor, with the file count and date unchanged, isn't
 found. `--json` prints the same as one document. Online with the network down, it reads the

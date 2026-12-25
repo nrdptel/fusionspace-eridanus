@@ -19,7 +19,11 @@ use super::super::recovery::{DeployEvent, EventSetting, SeparationEvent};
 use super::xml::{self, Build as _};
 
 /// The tags a parachute or streamer carries for when it opens, and its drag coefficient.
-pub(super) fn device(design: &Design, component: &Component) -> Vec<Element> {
+pub(super) fn device(
+    design: &Design,
+    order: &ConfigurationOrder<'_>,
+    component: &Component,
+) -> Vec<Element> {
     let Some(device) = design
         .recovery
         .devices
@@ -33,7 +37,7 @@ pub(super) fn device(design: &Design, component: &Component) -> Vec<Element> {
         tags.push(xml::tag("cd", xml::dimension(cd)));
     }
     tags.extend(trigger(
-        design,
+        order,
         "deploy",
         "deploymentconfiguration",
         &device.deployment,
@@ -44,7 +48,12 @@ pub(super) fn device(design: &Design, component: &Component) -> Vec<Element> {
 }
 
 /// The tags stage `index` carries for when it separates.
-pub(super) fn stage(design: &Design, index: usize, stage: &Stage) -> Vec<Element> {
+pub(super) fn stage(
+    design: &Design,
+    order: &ConfigurationOrder<'_>,
+    index: usize,
+    stage: &Stage,
+) -> Vec<Element> {
     let Some(separation) = design
         .recovery
         .separations
@@ -54,7 +63,7 @@ pub(super) fn stage(design: &Design, index: usize, stage: &Stage) -> Vec<Element
         return Vec::new();
     };
     trigger(
-        design,
+        order,
         "separation",
         "separationconfiguration",
         &separation.separation,
@@ -66,7 +75,7 @@ pub(super) fn stage(design: &Design, index: usize, stage: &Stage) -> Vec<Element
 /// `<{prefix}event>`, `<{prefix}altitude>` and `<{prefix}delay>` for `own`, then a `<{per}>` for
 /// each of `configurations`.
 fn trigger<E>(
-    design: &Design,
+    order: &ConfigurationOrder<'_>,
     prefix: &str,
     per: &str,
     own: &EventSetting<E>,
@@ -74,7 +83,7 @@ fn trigger<E>(
     word: fn(&E) -> &str,
 ) -> Vec<Element> {
     let mut tags = setting(prefix, own, word);
-    for (id, over) in in_order(design, configurations) {
+    for (id, over) in in_order(order, configurations) {
         let mut element = xml::element(per);
         element.with_attribute("configid", id);
         for tag in setting(prefix, over, word) {
@@ -103,24 +112,34 @@ fn setting<E>(prefix: &str, setting: &EventSetting<E>, word: fn(&E) -> &str) -> 
     tags
 }
 
+/// Where each of the design's motor configurations comes in its list, by id: the first, for an id
+/// listed twice. Read once for the whole file, so that writing a device's or stage's settings takes
+/// time by how many it has, and not by the design's configurations too.
+pub(super) struct ConfigurationOrder<'a>(BTreeMap<&'a str, usize>);
+
+impl<'a> ConfigurationOrder<'a> {
+    /// The order of `design`'s motor configurations.
+    pub(super) fn of(design: &'a Design) -> Self {
+        let mut places = BTreeMap::new();
+        for (place, configuration) in design.motors.configurations.iter().enumerate() {
+            places.entry(configuration.id.as_str()).or_insert(place);
+        }
+        Self(places)
+    }
+}
+
 /// `configurations` in the order of the design's motor configurations, then any the design has no
 /// motor configuration for, by id.
 fn in_order<'a, T>(
-    design: &Design,
+    order: &ConfigurationOrder<'_>,
     configurations: &'a BTreeMap<String, T>,
 ) -> Vec<(&'a str, &'a T)> {
-    let mut ordered: Vec<(&str, &T)> = design
-        .motors
-        .configurations
+    let mut ordered: Vec<(&str, &T)> = configurations
         .iter()
-        .filter_map(|configuration| configurations.get_key_value(&configuration.id))
         .map(|(id, value)| (id.as_str(), value))
         .collect();
-    for (id, value) in configurations {
-        if !ordered.iter().any(|(placed, _)| *placed == id) {
-            ordered.push((id.as_str(), value));
-        }
-    }
+    // Stable, so those with no place stay by id.
+    ordered.sort_by_key(|(id, _)| order.0.get(id).copied().unwrap_or(usize::MAX));
     ordered
 }
 
@@ -163,7 +182,8 @@ mod tests {
     fn each_configuration_states_its_whole_deployment() {
         let file = read(two_stage().as_bytes()).expect("readable").value;
         let design = design_with(&file, &supplied()).value;
-        let main = device(&design, component(&design, "main"));
+        let order = ConfigurationOrder::of(&design);
+        let main = device(&design, &order, component(&design, "main"));
         let written: String = main.iter().map(text).collect();
         let compact: String = written.split_whitespace().collect();
         assert!(
@@ -183,7 +203,10 @@ mod tests {
         );
 
         let booster = &design.rocket.stages[1];
-        let separation: String = stage(&design, 1, booster).iter().map(text).collect();
+        let separation: String = stage(&design, &order, 1, booster)
+            .iter()
+            .map(text)
+            .collect();
         let compact: String = separation.split_whitespace().collect();
         assert!(
             compact.contains(
@@ -202,10 +225,10 @@ mod tests {
             Some(SeparationEvent::AltitudeAscending)
         );
         // The sustainer states no separation, and a stage asked for by the wrong index gets none.
-        assert!(stage(&design, 0, &design.rocket.stages[0]).is_empty());
-        assert!(stage(&design, 0, booster).is_empty());
+        assert!(stage(&design, &order, 0, &design.rocket.stages[0]).is_empty());
+        assert!(stage(&design, &order, 0, booster).is_empty());
         // A part that is not a recovery device carries none of these tags.
-        assert!(device(&design, component(&design, "nose")).is_empty());
+        assert!(device(&design, &order, component(&design, "nose")).is_empty());
     }
 
     /// A drag coefficient `auto` with the number OpenRocket last worked out, and no `cd` at all,

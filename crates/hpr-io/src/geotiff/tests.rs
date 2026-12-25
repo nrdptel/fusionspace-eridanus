@@ -1394,6 +1394,24 @@ fn deeply_nested_gdal_metadata_is_refused_before_it_is_parsed() {
     ));
 }
 
+/// The XML parser compares a tag's attributes with each other, so a tag of too many is refused first,
+/// with its line.
+#[test]
+fn a_tag_of_too_many_attributes_in_gdal_metadata_is_refused_before_it_is_parsed() {
+    let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+    let xml = format!("<GDALMetadata>\n<Item{many}/></GDALMetadata>");
+    let bytes = with_z(0.0, 0.0, 0.0, Some(&xml));
+    let refused = ElevationRaster::parse(&bytes);
+    assert!(
+        matches!(
+            &refused,
+            Err(GeoTiffError::Malformed { what: "GDAL_METADATA", reason })
+                if reason.starts_with("the tag on its line 2 holds so many attributes")
+        ),
+        "{refused:?}"
+    );
+}
+
 #[test]
 fn the_debug_form_does_not_print_the_file() {
     let bytes = small_wgs84();

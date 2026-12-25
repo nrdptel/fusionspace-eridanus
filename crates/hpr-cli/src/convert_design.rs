@@ -12,7 +12,7 @@ use std::io::{self, Write};
 use std::path::Path;
 
 use hpr::hpr_format::container::{self, Entry, Hprz};
-use hpr::hpr_format::{self, DesignFile};
+use hpr::hpr_format::{self, DesignFile, FormatError};
 
 use crate::console::{Diagnostics, Level};
 use crate::convert::{ConvertArgs, file_name, output_folder};
@@ -21,6 +21,11 @@ use crate::output::{
 };
 use crate::sim::{ork_warning, same_file};
 use crate::{Failure, Out};
+
+/// What to do with a design that holds more than a design file is written with.
+const TOO_LARGE_HELP: &str = "the file still flies as it is, with hpr sim; to convert it, delete \
+                              its stored simulations in OpenRocket, or whatever HPR Sim doesn't \
+                              read, and save it again";
 
 /// The design formats `hpr convert` reads and writes, by a path's extension.
 fn format_of(path: &str) -> Option<DesignFormat> {
@@ -109,20 +114,25 @@ pub(crate) fn run(args: &ConvertArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             help,
         )
     };
+    // A design can hold more than a file of the target is written with, and still read and fly.
+    let too_large = read.document.extensions.x_openrocket.count() > hpr_format::MAX_KEPT;
     let (bytes, written) = match target {
         DesignFormat::Hprz => {
             let names = attachments.iter().map(|entry| entry.name.clone()).collect();
-            // With no attachments, the container holds only the design, which was read.
-            let help = if attachments.is_empty() {
-                crate::BUG_HELP
-            } else {
-                "change or leave out the attachment the message names"
-            };
+            let alone = attachments.is_empty();
             let hprz = Hprz::new(read.document.clone(), attachments);
-            (
-                container::write(&hprz).map_err(|e| unwritable(&e, help))?,
-                names,
-            )
+            let bytes = container::write(&hprz).map_err(|error| {
+                let help = match error {
+                    _ if too_large => TOO_LARGE_HELP,
+                    FormatError::TooManyValues { .. } => TOO_LARGE_HELP,
+                    // With no attachments, all a container can refuse is the design's own size.
+                    FormatError::Container(_) if alone => TOO_LARGE_HELP,
+                    _ if alone => crate::BUG_HELP,
+                    _ => "change or leave out the attachment the message names",
+                };
+                unwritable(&error, help)
+            })?;
+            (bytes, names)
         }
         _ => {
             // A `.hpr` or `.ork` has no place for a container's own files.
@@ -138,15 +148,23 @@ pub(crate) fn run(args: &ConvertArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 });
             }
             if target == DesignFormat::Hpr {
-                // A design read is one its own format can write.
-                let text = hpr_format::to_json(&read.document)
-                    .map_err(|e| unwritable(&e, crate::BUG_HELP))?;
+                // A design read is one its own format can write, but for its size.
+                let text = hpr_format::to_json(&read.document).map_err(|error| {
+                    let help = if too_large || matches!(error, FormatError::TooManyValues { .. }) {
+                        TOO_LARGE_HELP
+                    } else {
+                        crate::BUG_HELP
+                    };
+                    unwritable(&error, help)
+                })?;
                 (text.into_bytes(), Vec::new())
             } else {
-                let ork = read
-                    .document
-                    .to_ork()
-                    .map_err(|e| unwritable(&e, "write it as a .hpr or .hprz file instead"))?;
+                let help = if too_large {
+                    TOO_LARGE_HELP
+                } else {
+                    "write it as a .hpr or .hprz file instead"
+                };
+                let ork = read.document.to_ork().map_err(|e| unwritable(&e, help))?;
                 warnings.extend(ork.warnings.iter().map(ork_warning));
                 (ork.value, Vec::new())
             }

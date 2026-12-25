@@ -1,0 +1,24 @@
+{
+  "criteria": [
+    {
+      "name": "designation",
+      "value": "Z26-INVENTED",
+      "matches": 1
+    }
+  ],
+  "matches": 1,
+  "results": [
+    {
+      "motorId": "e000000000000000000000fa",
+      "manufacturer": "Invented Motors",
+      "designation": "Z26-INVENTED",
+      "commonName": "Z26",
+      "impulseClass": "G",
+      "type": "SU",
+      "totalWeightG": 200.0,
+      "propWeightG": 100.0,
+      "totImpulseNs": 153.0
+    }
+  ],
+  "source_url": "http://www.thrustcurve.org/motors/search.html"
+}

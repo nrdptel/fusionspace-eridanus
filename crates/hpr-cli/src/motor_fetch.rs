@@ -148,8 +148,10 @@ fn sim_lines(
 
 /// `wanted`, found on ThrustCurve.org through the platform's cache (offline, the cache alone),
 /// with the first file, in [`on_demand::find`]'s order, that makes a motor HPR Sim flies; `command`
-/// names the command running, for a refusal. With it, the warnings for a file whose masses are too
-/// far from ThrustCurve.org's record ([`Found::mass_warnings`], issues #578 and #994).
+/// names the command running, for a refusal. With it, the warnings for flying that file: what its
+/// reader warned of ([`Motor::warnings`]), a curve too far from ThrustCurve.org's record
+/// ([`Found::check_warning`]), and masses too far from it ([`Found::mass_warnings`], issues #578 and
+/// #994).
 pub(crate) fn fetch(
     wanted: &Wanted,
     offline: bool,
@@ -158,9 +160,13 @@ pub(crate) fn fetch(
     let client = client(offline, command)?;
     let (found, motor) = on_demand::find_with(&client, wanted, now_s(), build)
         .map_err(|error| refused(wanted, &error))?;
-    let warnings = found
-        .mass_warnings()
-        .into_iter()
+    let read = motor
+        .warnings()
+        .iter()
+        .map(|warning| format!("curve file {}, {warning}", found.file.simfile_id));
+    let warnings = read
+        .chain(found.check_warning())
+        .chain(found.mass_warnings())
         .map(|message| InputWarning {
             at: "ThrustCurve.org".to_owned(),
             kind: WarningKind::Unusual,
@@ -171,8 +177,11 @@ pub(crate) fn fetch(
 }
 
 /// The motor HPR Sim flies from a ThrustCurve.org file: [`on_demand::find_with`]'s reading of each
-/// file, so a fetch takes the first file that makes one.
+/// file, so a fetch takes the first file that makes one. A file that holds a second motor, one that
+/// can't be read among them, is passed over as [`on_demand::find`] does: the motor that reads may
+/// not be the one asked for.
 pub(crate) fn build(file: &DataFile) -> Result<Motor, String> {
+    on_demand::reads_as_one_motor(file)?;
     let text = file.text().map_err(|error| error.to_string())?;
     match file.format {
         Format::Rasp => Motor::from_eng(&text),

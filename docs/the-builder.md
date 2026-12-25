@@ -109,7 +109,8 @@ maker's data.
 
 The delay is never read from the designation. `with_delay_s(10.0)` sets it, and a parachute opened
 by the motor's charge needs it. `Motor::from_eng` reads the text of a
-[RASP `.eng` file](format/eng.md), such as one downloaded from ThrustCurve.org, instead.
+[RASP `.eng` file](format/eng.md), such as one downloaded from ThrustCurve.org, instead. Then
+`warnings()` lists what the reader found odd in the file, each with its line.
 
 #### The rocket
 

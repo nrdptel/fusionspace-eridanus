@@ -131,6 +131,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use roxmltree::{Document, Node, ParsingOptions};
 
 use crate::error::LogError;
@@ -238,6 +239,9 @@ fn parse(text: &str, nodes: u32) -> Result<Document<'_>, LogError> {
                  so that the parser can't exhaust its stack"
             ),
         ));
+    }
+    if let Some(line) = crowded_tag(text) {
+        return Err(syntax(line, format!("the tag here {CROWDED}")));
     }
     let options = ParsingOptions {
         nodes_limit: nodes,
@@ -1437,6 +1441,19 @@ mod tests {
             message.contains(&format!("nests elements {} deep", MAX_DEPTH + 1)),
             "{message}"
         );
+        // 3,000 namespaces at the root and one more on each of 100 tags: the parser gives each such
+        // tag a list of them all.
+        let many: String = (0..3_000)
+            .map(|index| format!(" xmlns:n{index}=\"u\""))
+            .collect();
+        let crowded = format!(
+            "<gpx version=\"1.1\"{many}>{}</gpx>",
+            "\n<a xmlns=\"v\"/>".repeat(100)
+        );
+        // The root asks for 18 million, each tag after it for 4.5 million: the 19th passes 100.
+        let (line, message) = refusal(&crowded);
+        assert_eq!(line, 20);
+        assert!(message.contains("attributes or namespaces"), "{message}");
         let text = gpx(&"<trkpt lat=\"1\" lon=\"2\"/>".repeat(10));
         assert!(read_within(&text, 1_000, MAX_POINTS).is_ok());
         let (line, message) = match read_within(&text, 10, MAX_POINTS) {

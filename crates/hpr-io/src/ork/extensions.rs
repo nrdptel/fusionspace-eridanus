@@ -65,6 +65,15 @@ use super::component::subcomponents;
 use super::document::{Document, Element};
 use super::reads::{self, Reads};
 
+/// The most a design may keep of its source file that HPR Sim doesn't read
+/// ([`OpenRocketExtension::count`]), to be written as a `.ork` ([`super::export::write`]) or in the
+/// HPR design format.
+///
+/// Each takes from a few hundred bytes to a few kilobytes of memory while a file is written or read,
+/// and a packed `.ork` of a few kilobytes can hold a million. Of 312 `.ork` designs at hand, the
+/// one that keeps the most keeps 1,894.
+pub const MAX_KEPT: usize = 50_000;
+
 /// The extensions a `.ork` design carries, by namespace.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -104,6 +113,23 @@ pub struct OpenRocketExtension {
     /// their paths alone.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub owners: Vec<Owner>,
+}
+
+impl OpenRocketExtension {
+    /// How many elements, attributes and pieces of text are kept, those inside a kept element
+    /// counted.
+    pub fn count(&self) -> usize {
+        let mut count = self.attributes.len();
+        let kept = self.parts.iter().chain(&self.sections).chain(&self.tags);
+        let mut stack: Vec<&Element> = kept.map(|kept| &kept.element).collect();
+        count += stack.len();
+        while let Some(element) = stack.pop() {
+            // Every child, a piece of text as much as an element: each is a value of its own.
+            count += element.attributes.len() + element.children.len();
+            stack.extend(element.elements());
+        }
+        count
+    }
 }
 
 /// A stage or part of the rocket that something kept lies on or in: its id in the design, and

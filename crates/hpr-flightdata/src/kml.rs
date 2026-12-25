@@ -182,6 +182,7 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use roxmltree::{Document, Node, NodeId, ParsingOptions};
 
 use crate::error::LogError;
@@ -414,6 +415,9 @@ fn split_documents(text: &str, max_nodes: u32) -> Result<(Vec<&str>, bool), LogE
 enum XmlFailure {
     /// It nests elements deeper than [`MAX_DEPTH`]: how deep, and the line where it first does.
     Deep { deepest: usize, line: usize },
+    /// Its tags hold too many attributes or namespaces ([`crowded_tag`]): the line of the tag that
+    /// passes the bound.
+    Crowded { line: usize },
     /// The parser's own error.
     Xml(roxmltree::Error),
 }
@@ -424,6 +428,9 @@ fn parse_xml(text: &str, nodes: u32) -> Result<Document<'_>, XmlFailure> {
     let (deepest, line) = nesting(text);
     if deepest > MAX_DEPTH {
         return Err(XmlFailure::Deep { deepest, line });
+    }
+    if let Some(line) = crowded_tag(text) {
+        return Err(XmlFailure::Crowded { line });
     }
     let options = ParsingOptions {
         nodes_limit: nodes,
@@ -447,6 +454,7 @@ fn xml_error(failure: &XmlFailure) -> LogError {
                  so that the parser can't exhaust its stack"
             ),
         ),
+        XmlFailure::Crowded { line } => (*line, format!("the tag here {CROWDED}")),
         XmlFailure::Xml(error) => (
             usize::try_from(error.pos().row).unwrap_or(usize::MAX),
             match error {
@@ -951,6 +959,9 @@ struct Track<'a> {
 #[derive(Default)]
 struct Reader<'a> {
     tracks: Vec<Track<'a>>,
+    /// The label of each placemark a geometry has been read from ([`Track::label`]): a placemark's
+    /// name can be megabytes long, and it is read once, not again for each of its geometries.
+    labels: HashMap<(usize, NodeId), String>,
     tracks_left_out: usize,
     points: usize,
     points_left_out: usize,
@@ -1022,12 +1033,21 @@ impl<'a> Reader<'a> {
             .ancestors()
             .skip(1)
             .find(|ancestor| ancestor.is_element() && ancestor.tag_name().name() == "Placemark");
+        let point = node.tag_name().name() == "Point";
+        // Searched for once a placemark: one can hold any number of geometries.
         let label = placemark
-            .and_then(|placemark| child(placemark, "name"))
-            .map(|name| clean(&all_text(name)))
+            .map(|placemark| {
+                self.labels
+                    .entry((document, placemark.id()))
+                    .or_insert_with(|| {
+                        child(placemark, "name")
+                            .map(|name| clean(&all_text(name)))
+                            .unwrap_or_default()
+                    })
+                    .clone()
+            })
             .filter(|name| !name.is_empty())
             .unwrap_or_else(|| "track".to_owned());
-        let point = node.tag_name().name() == "Point";
         let mut track = Track {
             label,
             placemark: placemark.map(|placemark| (document, placemark.id())),
@@ -1044,6 +1064,10 @@ impl<'a> Reader<'a> {
         } else if let Some(coordinates) = child(node, "coordinates") {
             self.read_coordinates(coordinates, &mut track);
         }
+        if track.lat.is_empty() {
+            self.empty_geometries += 1;
+            return;
+        }
         if point
             && let Some(when) = placemark
                 .and_then(|placemark| child(placemark, "TimeStamp"))
@@ -1053,11 +1077,7 @@ impl<'a> Reader<'a> {
             let stamp = self.stamp_of_when(when);
             track.stamps.fill(stamp);
         }
-        if track.lat.is_empty() {
-            self.empty_geometries += 1;
-        } else {
-            self.tracks.push(track);
-        }
+        self.tracks.push(track);
     }
 
     /// Adds a point to a track, if the file's points aren't yet [`MAX_POINTS`]; whether it did.
@@ -2382,6 +2402,74 @@ mod tests {
             matches!(&error, LogError::Syntax { line: 2, message, .. }
                 if message.contains(&format!("nests elements {} deep", MAX_DEPTH + 1))),
             "{error:?}"
+        );
+    }
+
+    /// The parser compares a tag's attributes with each other: past the bound the file is refused
+    /// first, on the tag's line.
+    #[test]
+    fn a_tag_of_too_many_attributes_is_refused_before_it_is_parsed() {
+        let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+        let error = read(&format!("<kml>\n<a{many}/></kml>")).unwrap_err();
+        assert!(
+            matches!(&error, LogError::Syntax { line: 2, message, .. }
+                if message.contains("holds so many attributes")),
+            "{error:?}"
+        );
+        // Documents joined in one file share the bound: 10,000 attributes in each of three.
+        let some: String = (0..10_000).map(|index| format!(" a{index}=\"\"")).collect();
+        let joined = format!("<?xml version=\"1.0\"?>\n<kml{some}/>\n").repeat(3);
+        let error = read(&joined).unwrap_err();
+        assert!(
+            matches!(&error, LogError::Syntax { line: 6, message, .. }
+                if message.contains("holds so many attributes")),
+            "{error:?}"
+        );
+    }
+
+    /// A `gx:Track` whose counts differ is named in the note by its placemark, or as `track`.
+    #[test]
+    fn a_mismatched_gx_track_is_named_in_its_note() {
+        let track = "<gx:Track><when>2026-05-23T10:00:00Z</when><when>2026-05-23T10:00:01Z</when>\
+                     <when>2026-05-23T10:00:02Z</when><gx:coord>-97.1 35.2 400</gx:coord>\
+                     <gx:coord>-97.1 35.2 401</gx:coord></gx:Track>";
+        for (name, called) in [("<name>big</name>", "big"), ("", "track")] {
+            let text = format!(
+                "<kml xmlns:gx=\"http://www.google.com/kml/ext/2.2\"><Placemark>{track}{name}\
+                 </Placemark></kml>"
+            );
+            let log = read(&text).unwrap();
+            let said = format!("a `gx:Track` of {called:?} holds 3 `when` and 2 `gx:coord`");
+            assert!(
+                log.notes
+                    .iter()
+                    .any(|note| note.to_string().contains(&said)),
+                "{:?}",
+                log.notes
+            );
+        }
+    }
+
+    /// A placemark's empty geometries are left out without each searching the placemark for its
+    /// name, which comes after them here.
+    #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
+    #[test]
+    fn many_empty_geometries_in_one_placemark_end_soon() {
+        let count = 300_000;
+        let text = format!(
+            "<kml><Placemark>{}<LineString><coordinates>-97.1,35.2,400 -97.1,35.2,401\
+             </coordinates></LineString><name>last</name></Placemark></kml>",
+            "<Point/>".repeat(count)
+        );
+        let began = std::time::Instant::now();
+        let log = read(&text).unwrap();
+        // A search for each would take 90 billion steps from one geometry to the next.
+        assert!(began.elapsed().as_secs() < 20, "{:?}", began.elapsed());
+        assert_eq!(log.channels.len(), 3);
+        assert!(
+            log.channels[0].column.contains("last"),
+            "{}",
+            log.channels[0].column
         );
     }
 

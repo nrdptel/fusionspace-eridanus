@@ -52,6 +52,7 @@ use crate::curve::ThrustCurve;
 use crate::delay::DelayList;
 use crate::error::MotorError;
 use crate::motor::SolidMotor;
+use crate::text::{ParseWarning, WarningKind};
 use crate::{eng, rse};
 
 /// The bundled index's text, as a static: each use of the constant compiled apart would add
@@ -1173,10 +1174,16 @@ fn read_curve_file(
             )))
         }
     };
+    // One that couldn't be read is one the file holds.
+    let left_out = |warnings: &[ParseWarning]| {
+        let skipped = |warning: &&ParseWarning| warning.kind == WarningKind::Skipped;
+        warnings.iter().filter(skipped).count()
+    };
     match curve.format {
         CurveFormat::Rasp => {
-            let file = eng::parse(text)?.value;
-            one(file.entries.len())?;
+            let parsed = eng::parse(text)?;
+            let file = parsed.value;
+            one(file.entries.len() + left_out(&parsed.warnings))?;
             let entry = &file.entries[0];
             Ok((
                 entry.thrust_curve()?,
@@ -1185,8 +1192,9 @@ fn read_curve_file(
             ))
         }
         CurveFormat::RockSim => {
-            let file = rse::parse(text)?.value;
-            one(file.engines.len())?;
+            let parsed = rse::parse(text)?;
+            let file = parsed.value;
+            one(file.engines.len() + left_out(&parsed.warnings))?;
             let engine = &file.engines[0];
             Ok((
                 engine.thrust_curve()?,
@@ -2324,6 +2332,40 @@ mod tests {
             Err(MotorError::Inconsistent(message)) if message.contains(&curve.simfile_id)
         ));
         assert!(this.thrust_curve(curve, text).is_err());
+    }
+
+    /// A file that holds a second motor isn't taken for a motor's curve, though the second can't
+    /// be read: the one that reads may not be the one meant.
+    #[test]
+    fn a_curve_file_with_a_motor_left_out_is_refused() {
+        let catalog = Catalog::bundled().unwrap();
+        let mut seen = [false; 2];
+        for motor in &catalog.motors {
+            for curve in &motor.curves {
+                let rasp = curve.format == CurveFormat::Rasp;
+                if seen[usize::from(rasp)] {
+                    continue;
+                }
+                let text = bundled_curve_text(&curve.file).unwrap();
+                if motor.motor(curve, text).is_err() {
+                    continue;
+                }
+                seen[usize::from(rasp)] = true;
+                let two = if rasp {
+                    format!("{text}\n;\nX1 29 124 P 0.100 0.200 Invented\n0.05 100.0\n")
+                } else {
+                    text.replacen("</engine>", "</engine><engine code=\"X1\"/>", 1)
+                };
+                let refused = motor.motor(curve, &two);
+                assert!(
+                    matches!(&refused, Err(MotorError::Inconsistent(message))
+                        if message.contains("holds 2 motors, not one")),
+                    "{}: {refused:?}",
+                    curve.file
+                );
+            }
+        }
+        assert_eq!(seen, [true; 2]);
     }
 
     #[derive(Debug, serde::Deserialize)]

@@ -180,6 +180,10 @@ What else real files do, and what the reader and writer do with each case.
    skipped, with a warning. Warn on a lower last `f` ≠ 0, on negative thrust, and on an `Itot` or
    `peakThrust` that disagrees with the curve by more than 1%.
    `burn-time` is not checked: files round it from the last time.
+8. Refuse a tag that holds, with the tags up to it, more attributes and namespaces than can be
+   checked against each other quickly
+   ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs)).
+   The limit is 100 million comparisons. No real file at hand asks for 200,000.
 
 ### Writer policy (strict, round-trip stable)
 

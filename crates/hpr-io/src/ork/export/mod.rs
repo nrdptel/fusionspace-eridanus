@@ -27,11 +27,11 @@ mod xml;
 use std::io::{Cursor, Write as _};
 
 use super::container::Attachment;
-use super::document::{Document, SchemaVersion};
+use super::document::{Document, SchemaVersion, check_words};
 use super::error::OrkError;
 use super::left_out::NOTHING_DEPENDS;
 use super::warning::{Imported, Warning};
-use super::{Design, MAX_KNOWN_MINOR};
+use super::{Design, MAX_KEPT, MAX_KNOWN_MINOR};
 use xml::Build as _;
 
 /// The schema version written: OpenRocket 24.12's.
@@ -106,13 +106,24 @@ pub fn document(design: &Design) -> Imported<Document> {
 ///
 /// # Errors
 ///
-/// [`OrkError::Zip`] if the archive cannot be written, which in memory means an attachment's name
-/// is one no zip entry can have.
+/// [`OrkError::TooManyKept`] for a design that keeps more of its source file than [`MAX_KEPT`],
+/// before any of it is put back; [`OrkError::TooLong`] for a configuration's id, a part's id or an
+/// event word past [`MAX_WORD_BYTES`](super::MAX_WORD_BYTES), which [`super::read`] would refuse
+/// in the file; and [`OrkError::Zip`] if the archive cannot be written, which in memory means an
+/// attachment's name is one no zip entry can have.
 pub fn write(design: &Design, attachments: &[Attachment]) -> Result<Imported<Vec<u8>>, OrkError> {
+    let count = design.extensions.x_openrocket.count();
+    if count > MAX_KEPT {
+        return Err(OrkError::TooManyKept {
+            limit: MAX_KEPT,
+            count,
+        });
+    }
     let Imported {
         value: document,
         mut warnings,
     } = document(design);
+    check_words(&document.root)?;
     let zip = |error: &dyn std::fmt::Display| OrkError::Zip {
         reason: error.to_string(),
     };

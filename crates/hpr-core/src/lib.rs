@@ -1,5 +1,5 @@
-//! Core math, units, frames, Earth, gravity and magnetic-field models, interpolation tables and
-//! shared error types.
+//! Core math, units, frames, Earth, gravity and magnetic-field models, interpolation tables,
+//! shared error types and a bound on XML text from outside.
 //!
 //! Six pages of the guide cover this crate: [Frames and sign conventions][guide-frames],
 //! [Geodesy][guide-geodesy], [Gravity][guide-gravity], [The magnetic field][guide-magnetic],
@@ -29,6 +29,7 @@ pub mod magnetic;
 pub mod quadrature;
 pub mod random;
 pub mod tool;
+pub mod xml;
 
 pub use error::CoreError;
 pub use glam::{DMat3, DQuat, DVec3};

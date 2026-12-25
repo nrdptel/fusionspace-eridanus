@@ -582,9 +582,15 @@ Only these stop a read:
 - a root element that is not `<openrocket>`;
 - a `version` attribute that is missing or is not `major.minor`;
 - a document that nests more than 64 elements deep;
+- a tag that holds, with the tags up to it, more attributes and XML namespaces than can be checked
+  against each other quickly. The limit is 100 million comparisons, and no real file seen asks for 200,000
+  ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs));
 - a design of more than 4,096 components, every element inside a `<subcomponents>` counted, its
   stages too ([the design model: the tree](../physics/design.md#the-tree));
-- an archive that unpacks to more than 256 MiB.
+- an archive that unpacks to more than 256 MiB;
+- a document that [holds or repeats more than any design does](#what-a-design-holds-and-repeats):
+  over 2,000,000 elements and pieces of text, a path of element names over 1,024 bytes, or a
+  `configid`, `<id>` or event word over 256 bytes.
 
 #### Why the size and the depth are limited
 
@@ -618,6 +624,34 @@ documents.
 OpenRocket's own parallel-booster example, where each nested stage or inner tube costs two levels
 and a component's appearance three. So 64 leaves about three more levels of nesting than anything
 anyone has written.
+
+#### What a design holds and repeats
+
+A small file can also ask for memory by repeating itself. A mount's id stands in every
+configuration, a motor's curve in every configuration that flies it, and an element's path in every
+warning about it. A `.ork` of 0.6 to 14 kB took 0.45 to 1.2 GB that way. So HPR Sim holds each of
+these to a limit far above any design at hand:
+
+| what | limit | most in the designs at hand | past it |
+|---|---|---:|---|
+| elements and pieces of text (`MAX_NODES`) | 2,000,000 | 331,812 | the read stops |
+| a path of element names (`MAX_PATH_BYTES`) | 1,024 bytes | 185 | the read stops |
+| a `configid`, `<id>` or event word (`MAX_WORD_BYTES`) | 256 bytes | 36 | the read stops |
+| thrust-curve samples of all a design's motors, each configuration's counted (`MAX_CURVE_SAMPLES`) | 250,000 | 2,587 | the motor has no curve, and its configuration says why it isn't flown |
+| comments named one by one (`MAX_LISTED_COMMENTS`) | 1,000 | 1 | one warning counts the rest |
+| a warning's message (`MAX_MESSAGE_CHARS`) | 2,000 characters | 657 | the message is cut and ends in `…` |
+| the reason a configuration keeps for not being flown (`MAX_REASON_CHARS`) | 400 characters | 313 | the reason is cut the same way; the warning keeps up to 2,000 characters |
+| elements, attributes and pieces of text kept unread (`MAX_KEPT`) | 50,000 | 1,894 | the design is read and flown, but not written as a `.ork`, `.hpr` or `.hprz` |
+
+The designs at hand are 312 different `.ork` files: the repository's own and those of the reference
+checkouts, which aren't in the repository. The limits are constants of `hpr_io::ork`.
+
+- **Too many elements.** Nearly all of a large design's elements are the rows of its stored flights.
+  To make one smaller, delete simulations in OpenRocket, or save the design without their data.
+- **Names are never refused.** A name is what a person typed. A part's, a design's or a
+  configuration's is read whole, however long, and cut only where a warning quotes it.
+- **A long tag name is refused, not shortened.** A tag's name is the program's word, not the
+  person's, and no program that writes designs has one near the limit.
 
 ### Checked against real files
 
@@ -4030,7 +4064,10 @@ work:
 - `export::document(&design)` gives the document, with a warning for anything kept that has no
   place any more.
 - `export::write(&design, &attachments)` gives the file's bytes. The attachments are the
-  original's other zip entries (`OrkFile::attachments`), such as a preview image.
+  original's other zip entries (`OrkFile::attachments`), such as a preview image. It refuses a
+  design that [keeps too much](#what-a-design-holds-and-repeats) of its source file. It also refuses
+  one with a `configid`, `<id>` or event word over 256 bytes, which HPR Sim's own reader would
+  refuse in the file. A `.hpr` can hold such a word.
 
 The API reference has a worked example
 ([`hpr_io::ork::export`](https://hpr.fusionspace.co/api/hpr_io/ork/export/index.html)).

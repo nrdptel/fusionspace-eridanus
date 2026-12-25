@@ -5394,6 +5394,89 @@ fn a_fetched_file_whose_masses_are_off_its_records_warns() {
     }
 }
 
+/// A fetched file is flown with what its reader found odd in it, and with its gap to
+/// ThrustCurve.org's record, by `hpr motors fetch` and by `hpr sim --motor`. The invented Z25's file
+/// lost its last point, no thrust at 2.0 s: it ends at 40 N and holds 104.0 N·s, where the record
+/// says 114.0 (-8.77%).
+#[test]
+fn a_fetched_file_whose_curve_is_cut_short_warns() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z25-INVENTED"));
+    let probe = repo_file(PROBE);
+    let expected = [
+        "curve file f000000000000000000000c6, line 3: Z25: the curve ends at 40 N, not zero",
+        "Invented Motors Z25-INVENTED's curve file f000000000000000000000c6 is more than 1% from \
+         ThrustCurve.org's figures for it: total impulse -8.77%",
+    ];
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z25-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z25-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let said: Vec<&str> = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .map(|warning| warning["message"].as_str().unwrap())
+            .collect();
+        assert_eq!(said, expected, "{args:?}");
+        let printed = streams_cached(args, cache.path());
+        for said in expected {
+            assert!(
+                printed
+                    .err
+                    .contains(&format!("warning: ThrustCurve.org, {said}")),
+                "{args:?}: {}",
+                printed.err
+            );
+        }
+    }
+}
+
+/// A fetched file that holds a second motor which can't be read is passed over for the motor's next
+/// file, by both commands that take one: the motor that does read may be the wrong one. The
+/// invented Z26's certification file, ranked first, has lost its curve and holds the Z99's whole.
+#[test]
+fn a_fetched_file_holding_a_damaged_motor_is_passed_over() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z26-INVENTED"));
+    let probe = repo_file(PROBE);
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z26-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z26-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let text = document.to_string();
+        assert!(
+            text.contains("f000000000000000000000d2"),
+            "{args:?}: {text}"
+        );
+        assert!(
+            !text.contains("f000000000000000000000d1"),
+            "{args:?}: {text}"
+        );
+        assert!(!text.contains("Z99"), "{args:?}: {text}");
+        let of_the_file = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .count();
+        assert_eq!(of_the_file, 0, "{args:?}: {text}");
+    }
+}
+
 /// `--file` takes the file named ahead of the usual order: the user's RASP file, ranked last, and
 /// a RockSim file once the cache holds the motor's RockSim answer. With a cache holding only the
 /// RASP answer, the RockSim file asked for is given up for the usual order's, and the output says
@@ -9452,6 +9535,60 @@ fn convert_migrates_an_older_design() {
             .starts_with("read   embedded-curve-0.1.hpr, migrated from version 0.1\n"),
         "{output:?}"
     );
+}
+
+/// A design that holds more than a design file is written with reads and flies, and every refusal to
+/// convert it says so and what to do, not that it is a bug or that another format would take it.
+#[test]
+fn convert_says_what_to_do_with_a_design_too_large_to_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+    let ork = path("kept.ork");
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Kept</name>{}<subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket></openrocket>",
+        "<unread/>".repeat(50_001)
+    );
+    std::fs::write(&ork, text).unwrap();
+    for output in ["out.ork", "out.hpr", "out.hprz"] {
+        let document = json_error(&["convert", &ork, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(
+            message.contains("past the limit of 50000"),
+            "{output}: {message}"
+        );
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+        assert!(!help.contains("write it as"), "{output}: {document}");
+    }
+
+    // One stored flight of more values than a `.hpr` holds: few kept items, but as large.
+    let long = path("long.ork");
+    let row = format!("<datapoint>0{}</datapoint>", ",0".repeat(199));
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Long</name><subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket><simulations><simulation>\
+         <name>One</name><flightdata><databranch name='Stage' types='Time{}'>{}</databranch>\
+         </flightdata></simulation></simulations></openrocket>",
+        (1..200).map(|n| format!(",c{n}")).collect::<String>(),
+        row.repeat(61_000)
+    );
+    std::fs::write(&long, text).unwrap();
+    for output in ["long.hpr", "long.hprz"] {
+        let document = json_error(&["convert", &long, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(message.contains("12000000 values"), "{output}: {message}");
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+    }
 }
 
 #[test]

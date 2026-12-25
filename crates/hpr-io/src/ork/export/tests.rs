@@ -1547,3 +1547,293 @@ fn a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning() {
         }
     }
 }
+
+/// What is kept goes back in one pass of the document: 40,000 kept tags, a file of 361 bytes
+/// packed, took 20 s to write. Each goes back in its order, at its part, with its attributes.
+#[test]
+fn many_kept_tags_go_back_in_linear_time() {
+    const TAGS: usize = 20_000;
+    let original = holding_marks(TAGS);
+    let kept = &original.extensions.x_openrocket;
+    assert_eq!(
+        kept.tags
+            .iter()
+            .filter(|kept| kept.element.name == "mark")
+            .count(),
+        TAGS
+    );
+    let written = document(&original);
+    assert!(
+        written.warnings.is_empty(),
+        "{:?}",
+        written.warnings.first()
+    );
+    let text = written.value.to_xml();
+    let numbers: Vec<usize> = text
+        .split("<mark n=\"")
+        .skip(1)
+        .map(|rest| {
+            rest[..rest.find('"').expect("its end")]
+                .parse()
+                .expect("a number")
+        })
+        .collect();
+    assert!(numbers.into_iter().eq(0..TAGS), "in their order");
+    assert!(
+        text.find("<mark ") < text.find("<bodytube>"),
+        "in the nose cone"
+    );
+    assert_eq!(design_of(text.as_bytes()), original);
+    let quarter = holding_marks(TAGS / 4);
+    super::super::tests::assert_grows_with_its_size("kept tags", TAGS, 5.0, |n| {
+        document(if n == TAGS { &original } else { &quarter });
+    });
+}
+
+/// A design of `n` configurations, each with a motor of its own that flies, and a main parachute
+/// set for each of them and for two the rocket has no configuration of, listed last to first.
+fn flying_configurations(n: usize) -> Design {
+    let each = |tag: fn(usize) -> String| (0..n).map(tag).collect::<String>();
+    let configurations = each(|i| format!("<motorconfiguration configid='c{i:06}'/>"));
+    let motors = each(|i| {
+        format!(
+            "<motor configid='c{i:06}'><type>single</type><manufacturer>Nobody</manufacturer>\
+             <digest>d1935f00</digest><designation>G100T</designation>\
+             <diameter>0.029</diameter><length>0.124</length><delay>6.0</delay></motor>"
+        )
+    });
+    let settings: String = (0..n + 2)
+        .rev()
+        .map(|i| {
+            format!(
+                "<deploymentconfiguration configid='c{i:06}'><deployevent>ejection</deployevent>\
+                 </deploymentconfiguration>"
+            )
+        })
+        .collect();
+    let xml = super::super::tests::motor_design(
+        &configurations,
+        &motors,
+        &format!(
+            "<parachute><name>Main</name><id>main</id>\
+             <axialoffset method='top'>0.1</axialoffset><cd>0.8</cd>\
+             <packedlength>0.05</packedlength><packedradius>0.012</packedradius>\
+             <material type='surface' density='0.067'>Nylon</material>\
+             <deployevent>apogee</deployevent>{settings}<diameter>0.5</diameter>\
+             <linecount>6</linecount></parachute>"
+        ),
+    );
+    let xml = super::rocket::tests::uuids(&xml);
+    let archive = super::super::tests::zip_of(&[
+        ("rocket.ork", xml.as_bytes()),
+        (
+            "thrustcurves/d1935f00.rse",
+            super::super::tests::SYNTHETIC_RSE.as_bytes(),
+        ),
+    ]);
+    design(&read(&archive).expect("a readable archive").value).value
+}
+
+/// Each configuration is looked up by its id when a `.ork` is written, in the design's flown list,
+/// among a mount's motors and in the order a parachute's settings go back in: a file of 636 kB with
+/// 83,000 that fly took 130 s to write again. The settings go back in the configurations' order,
+/// then those of no configuration, by id.
+#[test]
+fn many_configurations_that_fly_are_written_in_linear_time() {
+    const FLYING: usize = 60_000;
+    let original = flying_configurations(FLYING);
+    assert_eq!(
+        original.rocket.configurations.len(),
+        FLYING,
+        "each flies: {:?}",
+        original.motors.configurations[0].left_out
+    );
+    let written = document(&original);
+    assert!(
+        written.warnings.is_empty(),
+        "{:?}",
+        written.warnings.first()
+    );
+    let text = written.value.to_xml();
+    for tag in ["motorconfiguration", "motor", "deploymentconfiguration"] {
+        let ids: Vec<&str> = text
+            .split(&format!("<{tag} configid=\"c"))
+            .skip(1)
+            .map(|rest| &rest[..6])
+            .collect();
+        let more = if tag == "deploymentconfiguration" {
+            2
+        } else {
+            0
+        };
+        let wanted: Vec<String> = (0..FLYING + more).map(|i| format!("{i:06}")).collect();
+        assert_eq!(ids, wanted, "{tag}");
+    }
+    let quarter = flying_configurations(FLYING / 4);
+    super::super::tests::assert_grows_with_its_size("configurations that fly", FLYING, 1.0, |n| {
+        document(if n == FLYING { &original } else { &quarter });
+    });
+}
+
+/// A warning's place holds a long configuration's id only in part, since each motor past the first
+/// in a mount has a warning of its own.
+#[test]
+fn a_long_configuration_id_is_cut_in_each_warnings_place() {
+    let mut design = flying_configurations(1);
+    let id = "c".repeat(400_000);
+    design.rocket.configurations[0].id.clone_from(&id);
+    let listed = &mut design.motors.configurations[0];
+    listed.id = id;
+    listed.motors = vec![listed.motors[0].clone(); 20];
+    let warnings = super::motors::warnings(&design);
+    let seconds = warnings
+        .iter()
+        .filter(|warning| warning.message.contains("a second motor"))
+        .count();
+    assert_eq!(seconds, 19);
+    for warning in &warnings {
+        assert!(warning.at.starts_with("configuration `ccc"));
+        assert_eq!(
+            warning.at.chars().count(),
+            super::super::MAX_MESSAGE_CHARS + 1
+        );
+    }
+}
+
+/// The fixture with `tags` numbered tags no reader knows in its nose cone, and a tenth as many
+/// centering rings in its tube, each with an unread attribute on a tag that is read.
+fn holding_marks(tags: usize) -> Design {
+    let marks: String = (0..tags).map(|i| format!("<mark n=\"{i}\"/>")).collect();
+    let rings: String = (0..tags / 10)
+        .map(|i| {
+            format!(
+                "<centeringring><name>Ring {i}</name><id>ring{i}</id>\
+                 <axialoffset method=\"top\">0.1</axialoffset>\
+                 <material type=\"bulk\" density=\"600.0\" group=\"g{i}\">Invented plywood</material>\
+                 <length>0.005</length><outerradius>0.0485</outerradius>\
+                 <innerradius>0.0127</innerradius><mystery>{i}</mystery></centeringring>"
+            )
+        })
+        .collect();
+    let xml = RINGS
+        .replacen("<mystery>nose</mystery>", &marks, 1)
+        .replacen(
+            "<subcomponents>\n          <centeringring>",
+            &format!("<subcomponents>{rings}<centeringring>"),
+            1,
+        );
+    design_of(xml.as_bytes())
+}
+
+/// A `.ork` is written with at most the 50,000 things of its source a `.hpr` keeps, refused before any
+/// is put back: a file of 4,081 bytes holding a million `<a/>` took 620 MB to write again.
+#[test]
+fn a_design_that_keeps_too_much_is_not_written() {
+    let keeping = |n: usize| {
+        let mut built = design_of(RINGS.as_bytes());
+        let others = built.extensions.x_openrocket.count();
+        built
+            .extensions
+            .x_openrocket
+            .sections
+            .extend((0..n - others).map(|index| Kept {
+                at: format!("openrocket/a[{index}]"),
+                element: xml::element("a"),
+            }));
+        write(&built, &[])
+    };
+    let written = keeping(50_000).expect("written").value;
+    let back = read(&written).expect("readable").value;
+    assert_eq!(
+        back.document
+            .root
+            .children_named("a")
+            .nth(49_000)
+            .map(|a| &*a.name),
+        Some("a")
+    );
+    assert_eq!(
+        keeping(50_001),
+        Err(OrkError::TooManyKept {
+            limit: 50_000,
+            count: 50_001
+        })
+    );
+}
+
+/// A `.ork` is never written with an id or an event word its reader refuses: past 256 bytes, each is
+/// refused by the reader's own rule, wherever it stands. A document can hold a longer one, and
+/// `hpr convert` used to say it had written the file.
+#[test]
+fn a_word_the_reader_refuses_is_not_written() {
+    let word = |n: usize| "w".repeat(n);
+    let xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<openrocket version="1.10" creator="OpenRocket 24.12">
+  <rocket><name>Sounder</name>
+    <motorconfiguration configid="c1"><name>F15</name></motorconfiguration>
+    <subcomponents><stage><name>Sustainer</name><id>sustainer</id><subcomponents>
+      <bodytube><name>Body</name><id>body</id>
+        <material type="bulk" density="680.0">Invented paper</material>
+        <length>0.6</length><thickness>0.001</thickness><radius>0.0165</radius>
+        <motormount><ignitionevent>automatic</ignitionevent>{}</motormount>
+        <subcomponents><parachute><name>Main</name><id>main</id>
+          <packedlength>0.05</packedlength><packedradius>0.01</packedradius>
+          <diameter>0.3</diameter><deployevent>apogee</deployevent></parachute></subcomponents>
+      </bodytube></subcomponents></stage>
+      <stage><name>Booster</name><id>booster</id><separationevent>burnout</separationevent>
+        <subcomponents><bodytube><name>Lower</name><id>lower</id>
+          <material type="bulk" density="680.0">Invented paper</material>
+          <length>0.3</length><thickness>0.001</thickness><radius>0.0165</radius></bodytube>
+        </subcomponents></stage></subcomponents></rocket>
+</openrocket>"#,
+        f15("c1", "4.0")
+    );
+    let original = design_of(xml.as_bytes());
+    assert_eq!(original.recovery.devices.len(), 1);
+    assert_eq!(original.recovery.separations.len(), 1);
+    type Put = fn(&mut Design, String);
+    let words: [(&str, Put); 5] = [
+        ("configid", |design, word| {
+            design.motors.configurations[0].id = word;
+        }),
+        ("ignitionevent", |design, word| {
+            design.motors.configurations[0].motors[0].ignition.event = IgnitionEvent::Other(word);
+        }),
+        ("deployevent", |design, word| {
+            design.recovery.devices[0].deployment.event =
+                Some(super::super::DeployEvent::Other(word));
+        }),
+        ("separationevent", |design, word| {
+            design.recovery.separations[0].separation.event =
+                Some(super::super::SeparationEvent::Other(word));
+        }),
+        // An id inside something kept of the source file.
+        ("id", |design, word| {
+            let mut element = xml::element("mystery");
+            element.leaf("id", word);
+            design.extensions.x_openrocket.sections.push(Kept {
+                at: "openrocket/mystery[0]".to_owned(),
+                element,
+            });
+        }),
+    ];
+    for (what, put) in words {
+        let with = |n: usize| {
+            let mut design = original.clone();
+            put(&mut design, word(n));
+            write(&design, &[])
+        };
+        let written = with(256).expect("written").value;
+        let back = read(&written).expect(what).value;
+        assert!(back.document.to_xml().contains(&word(256)), "{what}");
+        assert_eq!(
+            with(257),
+            Err(OrkError::TooLong {
+                what,
+                limit: 256,
+                bytes: 257
+            })
+        );
+    }
+}

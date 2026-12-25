@@ -56,7 +56,7 @@ use super::container::Attachment;
 use super::document::Element;
 use super::left_out::NOTHING_DEPENDS;
 use super::value::Values;
-use super::warning::{ANOTHER_CURVE, Warning, WarningKind};
+use super::warning::{ANOTHER_CURVE, MAX_MESSAGE_CHARS, Warning, WarningKind, shortened};
 
 /// Where a `<motor>` element's thrust curve came from.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -411,6 +411,14 @@ pub struct LeftOut {
     pub message: String,
 }
 
+/// The most characters of the reason a configuration isn't flown ([`LeftOut::message`]); a longer
+/// one is cut there and ends in `…`.
+///
+/// The reason may be the airframe's, which every configuration repeats, and one that quotes the
+/// file can be thousands of characters. The longest at hand is 313. The design's warning, and
+/// so [`super::airframe_not_as_written`], keeps up to [`MAX_MESSAGE_CHARS`].
+pub const MAX_REASON_CHARS: usize = 400;
+
 /// The reasons a configuration cannot be flown as written, in the order they are checked; each is
 /// checked across every motor before the next, so the one given is the first on this list that
 /// applies.
@@ -517,6 +525,9 @@ pub(super) fn mount(element: &Element, at: &str, warnings: &mut Vec<Warning>) ->
     };
     let mut ignitions = BTreeMap::new();
     let mut motors = Vec::new();
+    // The configurations with a motor here, to tell a second one: looked up, not searched for, as
+    // a mount can hold a motor for each of many configurations.
+    let mut held: BTreeSet<String> = BTreeSet::new();
     let mut doubled = Vec::new();
     super::reads::note(mount, "motor");
     super::reads::note(mount, "ignitionconfiguration");
@@ -537,7 +548,7 @@ pub(super) fn mount(element: &Element, at: &str, warnings: &mut Vec<Warning>) ->
             ));
             continue;
         };
-        if child.name == "motor" && motors.iter().any(|(c, _)| *c == config) {
+        if child.name == "motor" && !held.insert(config.clone()) {
             // Which of the two OpenRocket would fly is not known, so neither flies: the second is
             // kept as a motor this reader could not place, and its configuration is left out.
             warnings.push(Warning::new(
@@ -732,7 +743,7 @@ pub(super) fn read(
     warnings: &mut Vec<Warning>,
 ) -> Motors {
     let at = "openrocket/rocket";
-    let mut configurations: Vec<MotorConfiguration> = Vec::new();
+    let mut configurations = Configurations::default();
     super::reads::note(rocket_element, "motorconfiguration");
     for element in rocket_element.children_named("motorconfiguration") {
         let Some(id) = configid(element) else {
@@ -746,7 +757,7 @@ pub(super) fn read(
             ));
             continue;
         };
-        if configurations.iter().any(|c| c.id == id) {
+        if configurations.places.contains_key(&id) {
             warnings.push(Warning::new(
                 format!("{at}/motorconfiguration"),
                 WarningKind::Dropped,
@@ -765,7 +776,7 @@ pub(super) fn read(
                     .and_then(|n| n.trim().parse().ok())
             })
             .collect();
-        configurations.push(MotorConfiguration {
+        configurations.add(MotorConfiguration {
             id,
             name: element
                 .child("name")
@@ -783,6 +794,7 @@ pub(super) fn read(
     }
 
     let catalog = CatalogWhenNeeded::of_the_design(mounts, at);
+    let mut curves = Curves::new(attachments, supplied, &catalog);
     let mut placed: BTreeSet<&str> = BTreeSet::new();
     for (mount_id, mount) in mounts {
         // A mount the rocket does not hold is left to the scan for unread motors below, which
@@ -792,11 +804,14 @@ pub(super) fn read(
         };
         placed.insert(mount.at.as_str());
         for (config, motor) in &mount.doubled {
-            let index = configuration(&mut configurations, config, at, warnings);
-            configurations[index].unread.push(motor.clone());
+            configurations
+                .named(config, at, warnings)
+                .unread
+                .push(motor.clone());
         }
         for (config, read) in &mount.motors {
-            let index = configuration(&mut configurations, config, at, warnings);
+            // Named before its curve is read, so that their warnings keep that order.
+            let configuration = configurations.named(config, at, warnings);
             let ignition = match mount.ignitions.get(config) {
                 Some((event, delay_s)) => Ignition {
                     event: event
@@ -807,10 +822,10 @@ pub(super) fn read(
                 None => mount.default_ignition.clone(),
             };
             let curve = with_nozzle(
-                curve(read, attachments, supplied, &catalog, &mount.at, warnings),
+                curves.of(read, &mount.at, warnings),
                 read.nozzle_exit_diameter_m,
             );
-            configurations[index].motors.push(OrkMotor {
+            configuration.motors.push(OrkMotor {
                 mount: mount_id.clone(),
                 stage,
                 kind: read.kind.clone(),
@@ -833,9 +848,12 @@ pub(super) fn read(
         unread_motors(stage, &path, None, &placed, &mut unread, warnings);
     }
     for (config, motor) in unread {
-        let index = configuration(&mut configurations, &config, at, warnings);
-        configurations[index].unread.push(motor);
+        configurations
+            .named(&config, at, warnings)
+            .unread
+            .push(motor);
     }
+    let mut configurations = configurations.list;
 
     // The stage each parallel stage hangs on; `None` for a stage on the axis.
     let hung_on: Vec<Option<usize>> = rocket
@@ -854,43 +872,65 @@ pub(super) fn read(
                 configuration.staging = stagings.next();
                 configuration.later_stagings = stagings.collect();
             }
-            Err(out) => configuration.left_out = Some(out),
+            Err(out) => {
+                configuration.left_out = Some(LeftOut {
+                    why: out.why,
+                    message: shortened(out.message, MAX_REASON_CHARS),
+                });
+            }
         }
     }
     Motors { configurations }
 }
 
-/// The index of configuration `id`, adding it, with a warning, when `<rocket>` does not declare it.
-fn configuration(
-    configurations: &mut Vec<MotorConfiguration>,
-    id: &str,
-    at: &str,
-    warnings: &mut Vec<Warning>,
-) -> usize {
-    if let Some(index) = configurations.iter().position(|c| c.id == id) {
-        return index;
+/// The motor configurations read so far, in file order, and where each is in the list by its id:
+/// every motor of the design looks its own up.
+#[derive(Default)]
+struct Configurations {
+    list: Vec<MotorConfiguration>,
+    places: BTreeMap<String, usize>,
+}
+
+impl Configurations {
+    /// Adds a configuration of an id not in the list yet, and gives it back.
+    fn add(&mut self, configuration: MotorConfiguration) -> &mut MotorConfiguration {
+        let place = self.list.len();
+        self.places.insert(configuration.id.clone(), place);
+        self.list.push(configuration);
+        &mut self.list[place]
     }
-    warnings.push(Warning::new(
-        at,
-        WarningKind::Unusual,
-        format!(
-            "a mount puts a motor in configuration `{id}`, which the rocket does not declare; it \
-             was read as a configuration of its own"
-        ),
-    ));
-    configurations.push(MotorConfiguration {
-        id: id.to_owned(),
-        name: String::new(),
-        default: false,
-        declared: false,
-        inactive_stages: Vec::new(),
-        motors: Vec::new(),
-        unread: Vec::new(),
-        left_out: None,
-        staging: None,
-        later_stagings: Vec::new(),
-    });
-    configurations.len() - 1
+
+    /// The configuration `id`, added, with a warning, when `<rocket>` does not declare it.
+    fn named(
+        &mut self,
+        id: &str,
+        at: &str,
+        warnings: &mut Vec<Warning>,
+    ) -> &mut MotorConfiguration {
+        if let Some(&place) = self.places.get(id) {
+            return &mut self.list[place];
+        }
+        warnings.push(Warning::new(
+            at,
+            WarningKind::Unusual,
+            format!(
+                "a mount puts a motor in configuration `{id}`, which the rocket does not declare; \
+                 it was read as a configuration of its own"
+            ),
+        ));
+        self.add(MotorConfiguration {
+            id: id.to_owned(),
+            name: String::new(),
+            default: false,
+            declared: false,
+            inactive_stages: Vec::new(),
+            motors: Vec::new(),
+            unread: Vec::new(),
+            left_out: None,
+            staging: None,
+            later_stagings: Vec::new(),
+        })
+    }
 }
 
 /// Every `<motor>` under `element` whose mount is not among `read`, with its configuration id.
@@ -1017,13 +1057,104 @@ impl<'a> CatalogWhenNeeded<'a> {
     }
 }
 
-/// The thrust curve for `motor`: its embedded `.rse` first, then a curve supplied for its digest,
-/// then the bundled catalog.
+/// The most thrust-curve samples the motors of one design may hold together, each motor counted in
+/// every configuration it flies in.
+///
+/// Each of them holds its own copy of its curve, so a file of a few kilobytes that names one long
+/// embedded curve in a thousand configurations would ask for gigabytes. Of 312 `.ork` designs at
+/// hand, the one with the most samples holds 2,587. A motor whose curve would pass the limit gets
+/// none ([`NoCurve::Unusable`]), and its configuration says why it isn't flown.
+pub const MAX_CURVE_SAMPLES: usize = 250_000;
+
+/// Where a design's motors get their thrust curves: the file's own `.rse` entries, each read once
+/// however many motors name it, then the supplied curves, then the bundled catalog.
+struct Curves<'a> {
+    /// The archive's entries by name, the first of each.
+    entries: BTreeMap<&'a str, &'a Attachment>,
+    /// The entries read so far, by name.
+    embedded: BTreeMap<&'a str, Result<Embedded, Refused>>,
+    supplied: &'a SuppliedCurves,
+    catalog: &'a CatalogWhenNeeded<'a>,
+    /// How many samples the curves given out so far hold ([`MAX_CURVE_SAMPLES`]).
+    samples: usize,
+}
+
+impl<'a> Curves<'a> {
+    fn new(
+        attachments: &'a [Attachment],
+        supplied: &'a SuppliedCurves,
+        catalog: &'a CatalogWhenNeeded<'a>,
+    ) -> Self {
+        let mut entries = BTreeMap::new();
+        for attachment in attachments {
+            entries
+                .entry(attachment.name.as_str())
+                .or_insert(attachment);
+        }
+        Self {
+            entries,
+            embedded: BTreeMap::new(),
+            supplied,
+            catalog,
+            samples: 0,
+        }
+    }
+
+    /// The thrust curve for `motor`, whose mount is at `at`.
+    fn of(&mut self, motor: &MotorRead, at: &str, warnings: &mut Vec<Warning>) -> Curve {
+        // The file's own curve is read the first time a motor names it, with its own warnings.
+        let entry = motor
+            .digest
+            .as_ref()
+            .map(|digest| format!("thrustcurves/{digest}.rse"));
+        let embedded = entry
+            .and_then(|entry| self.entries.get_key_value(entry.as_str()))
+            .map(|(&name, &attachment)| {
+                let read = self
+                    .embedded
+                    .entry(name)
+                    .or_insert_with(|| embedded(attachment, warnings));
+                (name, &*read)
+            });
+        curve(
+            motor,
+            embedded,
+            self.supplied,
+            self.catalog,
+            &mut self.samples,
+            at,
+            warnings,
+        )
+    }
+}
+
+/// Counts the samples of `motor`'s curve into `samples`, or says why the design's motors have no
+/// room for them ([`MAX_CURVE_SAMPLES`]).
+fn count_samples(motor: &SolidMotor, samples: &mut usize) -> Result<(), Curve> {
+    let count = samples.saturating_add(motor.curve().times_s().len());
+    if count > MAX_CURVE_SAMPLES {
+        return Err(Curve::Unresolved {
+            why: NoCurve::Unusable,
+            reason: format!(
+                "with its curve, the design's motors would hold more than the \
+                 {MAX_CURVE_SAMPLES} thrust-curve samples HPR Sim reads in one design, each motor \
+                 counted in every configuration"
+            ),
+        });
+    }
+    *samples = count;
+    Ok(())
+}
+
+/// The thrust curve for `motor`: the file's own `.rse` first (`embedded`, its entry's name and
+/// what was read from it), then a curve supplied for its digest, then the bundled catalog.
+/// `samples` counts what the design's motors hold.
 fn curve(
     motor: &MotorRead,
-    attachments: &[Attachment],
+    embedded: Option<(&str, &Result<Embedded, Refused>)>,
     supplied: &SuppliedCurves,
     catalog: &CatalogWhenNeeded<'_>,
+    samples: &mut usize,
     at: &str,
     warnings: &mut Vec<Warning>,
 ) -> Curve {
@@ -1041,36 +1172,43 @@ fn curve(
         );
     }
     let mut embedded_failed = None;
-    if let Some(digest) = &motor.digest {
-        let entry = format!("thrustcurves/{digest}.rse");
-        if let Some(attachment) = attachments.iter().find(|a| a.name == entry) {
-            match embedded(attachment, motor, at, warnings) {
-                Ok(solid) => {
-                    return Curve::Embedded {
-                        entry,
-                        motor: Box::new(solid),
-                    };
-                }
-                // A hybrid is refused whichever file says so, the design or its own curve.
-                Err(Refused::Hybrid) => {
-                    return unresolved(
-                        NoCurve::Hybrid,
-                        format!(
-                            "its embedded curve {entry} is a hybrid's; HPR Sim flies commercial solid motors only"
-                        ),
-                    );
-                }
-                Err(Refused::Unusable(reason)) => {
-                    warnings.push(Warning::new(
-                        entry.clone(),
-                        WarningKind::Dropped,
-                        format!(
-                            "the embedded curve for {} was left out: {reason}; {ANOTHER_CURVE}",
-                            motor.designation
-                        ),
-                    ));
-                    embedded_failed = Some(format!("its embedded curve {entry} could not be used"));
-                }
+    if let Some((entry, read)) = embedded {
+        let built = read.as_ref().map_err(Refused::clone).and_then(|embedded| {
+            embedded.compare(motor, at, warnings);
+            embedded
+                .built
+                .as_ref()
+                .map_err(|reason| Refused::Unusable(reason.clone()))
+        });
+        match built {
+            Ok(solid) => {
+                return match count_samples(solid, samples) {
+                    Ok(()) => Curve::Embedded {
+                        entry: entry.to_owned(),
+                        motor: Box::new(solid.clone()),
+                    },
+                    Err(no_room) => no_room,
+                };
+            }
+            // A hybrid is refused whichever file says so, the design or its own curve.
+            Err(Refused::Hybrid) => {
+                return unresolved(
+                    NoCurve::Hybrid,
+                    format!(
+                        "its embedded curve {entry} is a hybrid's; HPR Sim flies commercial solid motors only"
+                    ),
+                );
+            }
+            Err(Refused::Unusable(reason)) => {
+                warnings.push(Warning::new(
+                    entry,
+                    WarningKind::Dropped,
+                    format!(
+                        "the embedded curve for {} was left out: {reason}; {ANOTHER_CURVE}",
+                        motor.designation
+                    ),
+                ));
+                embedded_failed = Some(format!("its embedded curve {entry} could not be used"));
             }
         }
     }
@@ -1085,10 +1223,13 @@ fn curve(
             at,
             warnings,
         );
-        return Curve::Supplied {
-            digest: digest.clone(),
-            from: supplied.source().to_owned(),
-            motor: Box::new(found.motor.clone()),
+        return match count_samples(&found.motor, samples) {
+            Ok(()) => Curve::Supplied {
+                digest: digest.clone(),
+                from: supplied.source().to_owned(),
+                motor: Box::new(found.motor.clone()),
+            },
+            Err(no_room) => no_room,
         };
     }
     // What the supplied curves said, when there were any to look in.
@@ -1153,10 +1294,13 @@ fn curve(
                     for message in flown.warnings() {
                         warnings.push(Warning::new(at, WarningKind::Unusual, message));
                     }
-                    Curve::Catalog {
-                        motor_id: found.motor_id.clone(),
-                        simfile_id: flown.curve.simfile_id.clone(),
-                        motor: Box::new(solid),
+                    match count_samples(&solid, samples) {
+                        Ok(()) => Curve::Catalog {
+                            motor_id: found.motor_id.clone(),
+                            simfile_id: flown.curve.simfile_id.clone(),
+                            motor: Box::new(solid),
+                        },
+                        Err(no_room) => no_room,
                     }
                 }
                 Err(error) => not_found(
@@ -1203,6 +1347,7 @@ fn sizes_agree(
 }
 
 /// Why an embedded curve was not used.
+#[derive(Debug, Clone)]
 enum Refused {
     /// Its own header says it is a hybrid's.
     Hybrid,
@@ -1210,15 +1355,50 @@ enum Refused {
     Unusable(String),
 }
 
-/// The motor an embedded `.rse` entry describes, built as the catalog builds one
-/// ([`SolidMotor::from_envelope`] from the file's diameter, length and masses).
-fn embedded(
-    attachment: &Attachment,
-    motor: &MotorRead,
-    at: &str,
-    warnings: &mut Vec<Warning>,
-) -> Result<SolidMotor, Refused> {
-    let unusable = |reason: String| Refused::Unusable(reason);
+/// The one engine an embedded `.rse` entry holds: what its header says, to compare with each motor
+/// that names it, and the motor built from it, or why none could be.
+struct Embedded {
+    /// The engine's name as [`key`] compares it.
+    key: String,
+    /// The engine's name as a warning quotes it, cut to a message's length. Each motor that names
+    /// the curve is compared with it, and a name in the file can be megabytes long.
+    code: String,
+    diameter_mm: f64,
+    length_mm: f64,
+    built: Result<SolidMotor, String>,
+}
+
+impl Embedded {
+    /// Warns where the engine's name or size is not that of `motor`, which names it by its digest.
+    fn compare(&self, motor: &MotorRead, at: &str, warnings: &mut Vec<Warning>) {
+        if self.key != key(&motor.designation) {
+            warnings.push(Warning::new(
+                at,
+                WarningKind::Unusual,
+                format!(
+                    "the embedded curve its digest names is for `{}`, and the motor says `{}`; \
+                     the curve was used",
+                    self.code, motor.designation
+                ),
+            ));
+        }
+        sizes_agree(
+            motor,
+            self.diameter_mm,
+            self.length_mm,
+            "its embedded curve",
+            at,
+            warnings,
+        );
+    }
+}
+
+/// The engine an embedded `.rse` entry describes, its motor built as the catalog builds one
+/// ([`SolidMotor::from_envelope`] from the file's diameter, length and masses). The entry's own
+/// warnings are raised here, once however many motors name it.
+fn embedded(attachment: &Attachment, warnings: &mut Vec<Warning>) -> Result<Embedded, Refused> {
+    // Each motor that names the curve repeats the reason.
+    let unusable = |reason: String| Refused::Unusable(shortened(reason, MAX_MESSAGE_CHARS));
     let text = std::str::from_utf8(&attachment.bytes)
         .map_err(|_| unusable("it is not UTF-8 text".to_owned()))?;
     let parsed = rse::parse(text).map_err(|error| unusable(error.to_string()))?;
@@ -1242,36 +1422,22 @@ fn embedded(
     {
         return Err(Refused::Hybrid);
     }
-    if key(&engine.code) != key(&motor.designation) {
-        warnings.push(Warning::new(
-            at,
-            WarningKind::Unusual,
-            format!(
-                "the embedded curve its digest names is for `{}`, and the motor says `{}`; the \
-                 curve was used",
-                engine.code, motor.designation
-            ),
-        ));
-    }
-    sizes_agree(
-        motor,
-        engine.diameter_mm,
-        engine.length_mm,
-        "its embedded curve",
-        at,
-        warnings,
-    );
-    let thrust = engine
-        .thrust_curve()
-        .map_err(|error| unusable(error.to_string()))?;
-    SolidMotor::from_envelope(
-        thrust,
-        engine.diameter_mm * 1e-3,
-        engine.length_mm * 1e-3,
-        engine.propellant_mass_g * 1e-3,
-        engine.initial_mass_g * 1e-3,
-    )
-    .map_err(|error| unusable(error.to_string()))
+    let built = engine.thrust_curve().and_then(|thrust| {
+        SolidMotor::from_envelope(
+            thrust,
+            engine.diameter_mm * 1e-3,
+            engine.length_mm * 1e-3,
+            engine.propellant_mass_g * 1e-3,
+            engine.initial_mass_g * 1e-3,
+        )
+    });
+    Ok(Embedded {
+        key: key(&engine.code),
+        code: shortened(engine.code.clone(), MAX_MESSAGE_CHARS),
+        diameter_mm: engine.diameter_mm,
+        length_mm: engine.length_mm,
+        built: built.map_err(|error| error.to_string()),
+    })
 }
 
 /// What the rocket's reading says about flying any of its configurations.
@@ -1463,29 +1629,62 @@ mod check_tests {
         };
         let mut warnings = Vec::new();
         let supplied = SuppliedCurves::default();
-        let flown = curve(
-            &carried,
-            &attachments,
-            &supplied,
-            &catalog,
-            "motor",
-            &mut warnings,
-        );
+        let mut curves = Curves::new(&attachments, &supplied, &catalog);
+        let flown = curves.of(&carried, "motor", &mut warnings);
         assert!(matches!(flown, Curve::Embedded { .. }), "{flown:?}");
         assert!(catalog.read.get().is_none(), "the catalog was read");
 
-        let flown = curve(
-            &j760(),
-            &attachments,
-            &supplied,
-            &catalog,
-            "motor",
-            &mut warnings,
-        );
+        let flown = curves.of(&j760(), "motor", &mut warnings);
         assert!(matches!(flown, Curve::Catalog { .. }), "{flown:?}");
         let held = catalog.read.get().unwrap().as_ref().unwrap();
         assert_eq!(held.motors.len(), 1);
         assert_eq!(held.motors[0].designation, "1266J760-19A");
+    }
+
+    /// The samples a design's motors may hold together are counted whichever way a curve comes, a
+    /// supplied one and the bundled catalog's as much as the file's own: a curve that just fits is
+    /// flown and counted, and one that doesn't is refused, and leaves the count as it was.
+    #[test]
+    fn samples_are_counted_for_every_source_of_a_curve() {
+        let mut named = j760();
+        named.digest = Some("d1".to_owned());
+        let catalog = CatalogWhenNeeded {
+            names: BTreeSet::from([named.designation.as_str()]),
+            at: "motor",
+            read: OnceCell::new(),
+        };
+        let thrust = hpr_motor::ThrustCurve::new(vec![0.0, 0.1, 2.0], vec![0.0, 10.0, 0.0]);
+        let case = CaseSize {
+            diameter_m: 0.054,
+            length_m: 0.3,
+        };
+        let motor = SolidMotor::from_envelope(thrust.unwrap(), 0.054, 0.3, 0.01, 0.03).unwrap();
+        let mut supplied = SuppliedCurves::new("a motor database");
+        supplied.insert("d1", case, motor).unwrap();
+        for supplied in [supplied, SuppliedCurves::default()] {
+            let mut warnings = Vec::new();
+            let mut curves = Curves::new(&[], &supplied, &catalog);
+            let flown = curves.of(&named, "motor", &mut warnings);
+            let each = flown.motor().expect("a curve").curve().times_s().len();
+            assert!(each > 0);
+            assert_eq!(curves.samples, each);
+
+            curves.samples = MAX_CURVE_SAMPLES - each;
+            assert_eq!(curves.of(&named, "motor", &mut warnings), flown);
+            assert_eq!(curves.samples, MAX_CURVE_SAMPLES);
+
+            curves.samples = MAX_CURVE_SAMPLES - each + 1;
+            let refused = curves.of(&named, "motor", &mut warnings);
+            let Curve::Unresolved {
+                why: NoCurve::Unusable,
+                reason,
+            } = refused
+            else {
+                panic!("{refused:?}");
+            };
+            assert!(reason.contains("more than the 250000"), "{reason}");
+            assert_eq!(curves.samples, MAX_CURVE_SAMPLES - each + 1);
+        }
     }
 
     /// ADR-298 §6: a `.ork` motor the bundled catalog supplies flies its default file, with a
@@ -1501,14 +1700,8 @@ mod check_tests {
                 at: "motor",
                 read: OnceCell::from(Some(catalog.clone())),
             };
-            let curve = curve(
-                &j760(),
-                &[],
-                &SuppliedCurves::default(),
-                &catalog,
-                "motor",
-                &mut warnings,
-            );
+            let supplied = SuppliedCurves::default();
+            let curve = Curves::new(&[], &supplied, &catalog).of(&j760(), "motor", &mut warnings);
             assert!(matches!(curve, Curve::Catalog { .. }), "{curve:?}");
             warnings
         };

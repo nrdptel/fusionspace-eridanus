@@ -564,12 +564,17 @@ pub(super) fn staging(
         let parallel = hung_on.get(stage).is_some_and(Option::is_some);
         (parallel || own.clone().next().is_some()) && own.all(|i| never[i])
     };
+    // Each stage's separation, the first of two: looked up, as every configuration asks for every
+    // stage's.
+    let mut of_stage: Vec<Option<&StageSeparation>> = vec![None; stages];
+    for separation in separations {
+        if let Some(first @ None) = of_stage.get_mut(separation.stage) {
+            *first = Some(separation);
+        }
+    }
     let mut active = Vec::new();
-    for stage in 1..stages {
-        let setting = separations
-            .iter()
-            .find(|s| s.stage == stage)
-            .map(|s| s.separation_in(id));
+    for (stage, separation) in of_stage.into_iter().enumerate().skip(1) {
+        let setting = separation.map(|s| s.separation_in(id));
         match setting.and_then(|s| s.event.as_ref().map(|event| (event, s))) {
             Some((SeparationEvent::Never, _)) => {}
             Some((SeparationEvent::Burnout | SeparationEvent::Ejection, _)) if unlit(stage) => {}
