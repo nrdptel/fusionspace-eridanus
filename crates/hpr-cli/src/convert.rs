@@ -512,7 +512,8 @@ fn read_input(
                 format!(
                     "{input} is neither a .eng or .rse file nor a motor in the bundled catalog"
                 ),
-                "`hpr motors list` lists the catalog's motors",
+                crate::motors::less_delay(catalog, input)
+                    .unwrap_or_else(|| "`hpr motors list` lists the catalog's motors".to_owned()),
             ));
         }
         _ => {

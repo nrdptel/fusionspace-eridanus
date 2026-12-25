@@ -119,7 +119,8 @@ More: https://hpr.fusionspace.co/pick-a-motor.html
 **`--motor` flies the design with another motor in its mount, and `--delay` sets that motor's
 ejection delay.** Without `--delay`, the motor fires no charge. A parachute set to open on the
 charge, as the guide rocket's is, then never opens. Give one of the motor's delays, in seconds, or
-`P` for a plugged motor when your electronics fire the charges. This flies the guide rocket on a
+`P` for a plugged motor when your electronics fire the charges. The delay isn't part of the name:
+`--motor H125-CT-10` is refused ([a name with its delay](cli.md#a-name-with-its-delay)). This flies the guide rocket on a
 Loki H125, with a 10 s delay:
 
 <!-- cli: example `hpr sim validation/fixtures/ork/guides/level-1.ork --motor H125-CT --delay 10`; written by `cargo xtask cli`; do not edit -->

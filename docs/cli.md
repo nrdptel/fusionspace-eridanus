@@ -1276,7 +1276,9 @@ profile of the day's air instead.
   a name for each that finds it alone, such as `Roadrunner G80`
   ([A name several makers share](#a-name-several-makers-share)); so is a motor the catalog lists
   with no curve file. A name is also refused when another motor of that name fits the mount
-  better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). A name the catalog lacks is fetched from ThrustCurve.org
+  better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). So is a
+  name typed with its delay, such as `H128W-14` ([A name with its delay](#a-name-with-its-delay)).
+  Any other name the catalog lacks is fetched from ThrustCurve.org
   and cached ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), as
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
   ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). If it warns that an entry was left
@@ -1985,8 +1987,8 @@ J670LB       Loki   J      54 (2.13)  330 (13.0)   1267.1    674.5  1.88  P
 Several makers sell motors under one name. Roadrunner and Estes each make a `G80`, and `G80` is
 also the common name of AeroTech's G80T and of others. `hpr sim --motor` never picks a maker for
 you: it refuses the name and lists a name for each motor that finds it alone. That name is the
-designation where only one motor has it, or the maker's short name and the designation where
-makers share it:
+designation where that finds one motor, or the maker's short name and the designation where it
+finds several:
 
 ```text
 $ hpr sim rocket.ork --motor G80
@@ -2000,6 +2002,39 @@ Within one maker, a designation wins over another motor's common name: `D5` is Q
 D5-P. `hpr motors list --json` gives each motor's name that finds it alone as `selector`, and the
 JSON of a flight names the motor and the curve file it flew by ThrustCurve.org's ids (`motor_id`
 and `simfile_id`). Python's and Rust's `from_catalog` follow the same rule.
+
+#### A name with its delay
+
+**Give the motor and its delay apart: `--motor H128W --delay 14`, not `--motor H128W-14`.** A name
+typed with its delay is refused, with each motor it could mean:
+
+```text
+$ hpr sim rocket.ork --motor H128W-14
+error: no motor in the bundled catalog matches `H128W-14`; without its delay, `14`, it matches H128W
+help: give the delay apart, `--motor H128W --delay 14`
+```
+
+It isn't flown as an H128W, because a name sets no delay and the charge would never fire. That
+holds for a maker's own designation too. `--motor 168H54-10A` flies with no charge until you add
+`--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is sold with.
+The refusal says when the catalog lists no such delay, as for `H14-8`: the H14ST is listed as
+plugged, with no charge.
+
+A delay here is the last part after a hyphen or a space. It's one or two digits, with or without an
+`A` or a `T` after them (`14A`, `3T`), or `P`, `S`, `M` or `L`. A letter can also be part of another
+motor's name, and then that motor flies: `G75-M` is AeroTech's G75M. The output's `motor:` line
+names the motor that flew.
+
+A few designations end as a delay does. Quest makes an `A8-3`, and `A8-3` is also the A8 of Estes or
+of Southern Cross Rocketry with a 3 s delay. So the name alone is refused as shared by several makers.
+Say which, and give the delay either way: `--motor "Estes A8" --delay 3` or
+`--motor "Quest A8-3" --delay 3`.
+
+Case doesn't count in a name, nor do most spaces and hyphens: `j-360` is the J360, and `K 940` the
+K940. A space or a hyphen between two digits does count. Up to release 0.2.2 it didn't, so `H14-8`
+flew the H148R, with ten times the thrust of an H14
+([ADR-464](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md),
+on a delay typed after a motor's name).
 
 #### A name that fits another motor's mount
 
@@ -2041,7 +2076,7 @@ file holds gets no such note.
 
 `hpr motors show` takes a motor's name or a file's path. A name can be the full
 [designation](glossary.md#motor-designation) (`1266J760-19A`) or the common name (`J760`), in any
-case, with or without spaces and hyphens. When several motors share a name, it shows each of them
+case, with or without spaces and hyphens, except [between two digits](#a-name-with-its-delay). When several motors share a name, it shows each of them
 (`hpr sim --motor` refuses such a name instead).
 An argument ending in `.eng` or `.rse` is read as a file. Anything else is looked up by name.
 
@@ -3623,10 +3658,10 @@ motor's figures carry no more precision than its curve file.
 FusionSpace HPR is released but not yet at version 1.0, so the fields may still change. The schemas are published beside the
 code, and a change to a document changes its schema in the same commit.
 
-<!-- cli: example `hpr motors show B4-4 --json`; written by `cargo xtask cli`; do not edit -->
+<!-- cli: example `hpr motors show I170G --json`; written by `cargo xtask cli`; do not edit -->
 
 ```text,wrap
-$ hpr motors show B4-4 --json
+$ hpr motors show I170G --json
 {
   "tool": {
     "name": "FusionSpace HPR",
@@ -3637,70 +3672,64 @@ $ hpr motors show B4-4 --json
   "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the range safety officer decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
   "motors": [
     {
-      "name": "B4-4",
-      "manufacturer": "Quest Aerospace",
+      "name": "I170G",
+      "manufacturer": "AeroTech",
       "source": {
         "kind": "catalog",
         "format": "eng",
         "files": [
           {
-            "simfile_id": "5f4294d20002e900000006d6",
-            "page_url": "https://www.thrustcurve.org/simfiles/5f4294d20002e900000006d6/",
+            "simfile_id": "5f4294d20002e9000000076b",
+            "page_url": "https://www.thrustcurve.org/simfiles/5f4294d20002e9000000076b/",
             "format": "eng",
             "measured_by": "certification_test",
-            "license": "not_stated",
+            "license": "public_domain",
             "flown": true,
             "check": {
               "passes": false,
               "total_impulse_ns": {
-                "file": 3.8392810000000006,
-                "stated": 3.84
+                "file": 405.6075,
+                "stated": 418.54
               },
               "average_thrust_n": {
-                "file": 4.421340299414922,
-                "stated": 4.22
+                "file": 171.16639977905803,
+                "stated": 171.78
               },
               "burn_time_s": {
-                "file": 0.8683522959108246,
-                "stated": 0.91
+                "file": 2.369667764955967,
+                "stated": 2.4
               }
             }
           }
         ]
       },
-      "diameter_m": 0.019,
-      "length_m": 0.07,
-      "propellant_mass_kg": 0.010400000000000001,
-      "loaded_mass_kg": 0.0166,
-      "total_impulse_ns": 3.8392810000000006,
-      "impulse_class": "B",
-      "curve_impulse_class": "B",
-      "average_thrust_n": 4.421340299414922,
-      "peak_thrust_n": 12.81,
-      "burn_time_s": 0.8683522959108246,
-      "burn_start_s": 0.019373510540788272,
-      "burn_end_s": 0.8877258064516129,
-      "curve_end_s": 0.91,
+      "diameter_m": 0.054,
+      "length_m": 0.151,
+      "propellant_mass_kg": 0.227,
+      "loaded_mass_kg": 0.528,
+      "total_impulse_ns": 405.6075,
+      "impulse_class": "I",
+      "curve_impulse_class": "I",
+      "average_thrust_n": 171.16639977905803,
+      "peak_thrust_n": 207.3,
+      "burn_time_s": 2.369667764955967,
+      "burn_start_s": 0.0069876404494382035,
+      "burn_end_s": 2.376655405405405,
+      "curve_end_s": 2.4,
       "delays": [
         {
           "kind": "seconds",
-          "value": 4.0
+          "value": 10.0
         }
       ]
     }
   ],
   "warnings": [
     {
-      "motor": "B4-4",
-      "line": null,
-      "kind": "dropped",
-      "message": "an empty delay in \"4-\" was left out, and no number HPR Sim works out depends on it"
-    },
-    {
-      "motor": "B4-4",
+      "motor": "I170G",
       "line": null,
       "kind": "unusual",
-      "message": "B4-4's curve file 5f4294d20002e900000006d6 is more than 1% from ThrustCurve.org's figures for it: average thrust +4.77%, burn time -4.58%"
+      "message": "I170G's curve file 5f4294d20002e9000000076b is more than 1% from ThrustCurve.org's figures for it: total impulse -3.09%, burn time -1.26%"
     }
   ]
 }

@@ -32,6 +32,26 @@ pub enum Error {
     /// No motor in the bundled catalog matches the name.
     #[error("no motor in the bundled catalog matches `{0}`")]
     NoSuchMotor(String),
+    /// No motor in the bundled catalog matches the name, but some do without the ejection delay it
+    /// ends with (`G12-5`). Name one of them, and set the delay apart
+    /// ([`crate::Motor::with_delay_s`]): it is never read from a name ([ADR-464][adr-464]).
+    ///
+    /// [adr-464]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md
+    #[error(
+        "no motor in the bundled catalog matches `{name}`; without its delay, `{delay}`, it \
+         matches {}",
+        candidates.join(", ")
+    )]
+    DelayInName {
+        /// The name asked for.
+        name: String,
+        /// The delay it ends with, as typed, less an `A` or a `T` after its digits: `5`, or `14`
+        /// for `H128W-14A`.
+        delay: String,
+        /// A name for each motor the rest of it matches that finds it alone, those listed with
+        /// that delay first.
+        candidates: Vec<String>,
+    },
     /// The one motor the name matches is in the bundled catalog with no curve file that reads,
     /// so it can't fly ([ADR-302][adr-302] §3); give a `.eng` or `.rse` file of it instead.
     ///

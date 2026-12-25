@@ -152,9 +152,12 @@ only ones built in. How those 32 were chosen:
 
 In code, `Catalog::bundled()` returns the list
 ([`Catalog`](../api/hpr_motor/catalog/struct.Catalog.html)). `catalog.find("I377")` finds a motor
-by its designation or common name, ignoring case, spaces and hyphens. A leading maker name
-keeps only that maker's motors (`Estes C6`). A motor whose designation is the name outranks one
-whose common name is: `D5` is Quest's D5, not the D5-P. Otherwise it returns every match: `I175`
+by its designation or common name, ignoring case, spaces and hyphens, except a space or hyphen
+between two digits. So `G12-5`, a G12 with its delay, isn't the G125T: `find` gives nothing for it, and
+`find_less_delay` the two G12s
+([a name with its delay](../cli.md#a-name-with-its-delay)). A leading maker name
+keeps only that maker's motors (`Estes C6`). Within one maker, a motor whose designation is the name
+outranks one whose common name is: `D5` is Quest's D5, not the D5-P. Otherwise it returns every match: `I175`
 finds both the AeroTech I175WS and the Cesaroni 411I175-14A. Then
 `entry.bundled_motor()` builds the motor
 ([`CatalogMotor`](../api/hpr_motor/catalog/struct.CatalogMotor.html)), with the catalog's size and

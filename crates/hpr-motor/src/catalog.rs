@@ -49,7 +49,7 @@ use std::collections::BTreeSet;
 use crate::bundled;
 use crate::class::ImpulseClass;
 use crate::curve::ThrustCurve;
-use crate::delay::DelayList;
+use crate::delay::{Delay, DelayList};
 use crate::error::MotorError;
 use crate::motor::SolidMotor;
 use crate::text::{ParseWarning, WarningKind};
@@ -771,7 +771,7 @@ impl Catalog {
     }
 
     /// The bundled catalog holding only the motors `name` lookups can find: those whose
-    /// designation or common name is one of `names`, ignoring ASCII case, spaces and hyphens.
+    /// designation or common name is one of `names`, compared by [`same_motor_name`].
     ///
     /// [`Catalog::find_for_design`] answers each of `names` here as it does in
     /// [`Catalog::bundled`], which reading a design needs. Nothing else is promised: a listing of
@@ -781,10 +781,11 @@ impl Catalog {
     ///
     /// As [`Catalog::from_json`], for the motors kept (the bundled index's tests read them all).
     pub fn bundled_named<'a>(names: impl IntoIterator<Item = &'a str>) -> Result<Self, MotorError> {
-        let keys: BTreeSet<String> = names.into_iter().map(normalize).collect();
+        let names: BTreeSet<&str> = names.into_iter().collect();
         Self::narrowed(BUNDLED_INDEX, &|motor| {
-            keys.iter().any(|key| {
-                normalized_is(&motor.designation, key) || normalized_is(&motor.common_name, key)
+            names.iter().any(|name| {
+                same_motor_name(&motor.designation, name)
+                    || same_motor_name(&motor.common_name, name)
             })
         })
     }
@@ -869,7 +870,9 @@ impl Catalog {
     }
 
     /// The motors `name` names ([ADR-302][adr-302]): those whose designation or common name
-    /// matches it, ignoring ASCII case, spaces and hyphens (`j760`, `1266J760-19A`, `K 940`).
+    /// matches it, ignoring ASCII case, spaces and hyphens (`j760`, `1266J760-19A`, `K 940`), but
+    /// for one between two digits ([`same_motor_name`]). So `G12-5`, a G12 with its 5 s delay, is
+    /// not the G125T; it finds nothing, and [`Catalog::find_less_delay`] reads it.
     ///
     /// - A name may start with a maker, its full name or short one and a space, such as
     ///   `AeroTech H128W` or `Estes Industries C6`: then only that maker's motors match.
@@ -879,13 +882,60 @@ impl Catalog {
     ///   AeroTech's G80T, so a caller that wants one refuses it as ambiguous rather than flying a
     ///   maker the name didn't say. Each maker's short name and designation names one alone, as
     ///   no maker has two motors of one designation (a test holds it).
+    /// - A few designations end as a delay does. `A8-3` is Quest's A8-3, and Estes' A8 with its
+    ///   3 s delay, so it finds both: another maker's motor counts where the rest of the name is
+    ///   its name and the delay is one it is listed with ([ADR-464][adr-464]).
     ///
     /// [adr-302]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0302-every-motor-by-name.md
+    /// [adr-464]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md
     pub fn find<'a>(&'a self, name: &str) -> impl Iterator<Item = &'a CatalogMotor> + 'a {
         let (maker, rest) = self.maker_and_name(name);
-        self.named(rest, |motor| {
-            maker.is_none_or(|maker| maker == motor.manufacturer)
-        })
+        self.typed(maker, rest).1.into_iter()
+    }
+
+    /// The motors `name` names once the ejection delay typed after it is taken off, and that
+    /// delay as typed, less a trailing letter: `G12-5` gives AeroTech's two G12s and `5`, and
+    /// `H128W-14A` the H128W and `14`. `None` where the name doesn't end as a delay does
+    /// ([`split_delay`]), or the rest names no motor ([`Catalog::find`]).
+    ///
+    /// It is for a caller whose name [`Catalog::find`] doesn't know, to say what the name could
+    /// mean. Flying one of these on its own would drop the delay that was asked for. So it gives
+    /// every motor of that name, by designation or common name: `J360-15A` is Cesaroni's 54 mm
+    /// `1016J360-15A`, though `J360` alone is its 38 mm motor. The motors listed with that delay
+    /// come first; the others stay, as a curve file's header can list fewer delays than the maker
+    /// sells.
+    #[must_use]
+    pub fn find_less_delay<'a, 'n>(
+        &'a self,
+        name: &'n str,
+    ) -> Option<(Vec<&'a CatalogMotor>, &'n str)> {
+        let (rest, delay) = split_delay(name)?;
+        let (maker, rest) = self.maker_and_name(rest);
+        let (mut motors, _) = self.typed(maker, rest);
+        motors.sort_by_key(|motor| !motor.is_listed_with(delay));
+        (!motors.is_empty()).then_some((motors, delay))
+    }
+
+    /// Every motor `name`, typed with no maker but `maker`, matches, and those of them it names,
+    /// as [`Catalog::find`] says.
+    fn typed(&self, maker: Option<&str>, name: &str) -> (Vec<&CatalogMotor>, Vec<&CatalogMotor>) {
+        let of = |motor: &CatalogMotor| maker.is_none_or(|maker| maker == motor.manufacturer);
+        let mut all = self.matching(name, of);
+        let mut picked = prefer_designations(all.clone(), name);
+        if !all.is_empty()
+            && let Some((rest, delay)) = split_delay(name)
+        {
+            let others = self.matching(rest, |motor| {
+                of(motor)
+                    && motor.is_listed_with(delay)
+                    && !all
+                        .iter()
+                        .any(|found| found.manufacturer == motor.manufacturer)
+            });
+            picked.extend(prefer_designations(others.clone(), rest));
+            all.extend(others);
+        }
+        (all, picked)
     }
 
     /// As [`Catalog::find`], among the motors of the maker `maker` names, by its full or short
@@ -965,10 +1015,7 @@ impl Catalog {
     /// [adr-302]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0302-every-motor-by-name.md
     pub fn find_for_bore<'a>(&'a self, name: &str, bore_mm: f64) -> Vec<&'a CatalogMotor> {
         let (maker, rest) = self.maker_and_name(name);
-        let all = self.matching(rest, |motor| {
-            maker.is_none_or(|maker| maker == motor.manufacturer)
-        });
-        let picked = prefer_designations(all.clone(), rest);
+        let (all, picked) = self.typed(maker, rest);
         let room = |motor: &CatalogMotor| {
             (motor.diameter_mm <= bore_mm + BORE_TOLERANCE_MM)
                 .then_some(bore_mm - motor.diameter_mm)
@@ -996,13 +1043,12 @@ impl Catalog {
 
     /// Every motor `of` keeps whose designation or common name is `name`.
     fn matching(&self, name: &str, of: impl Fn(&CatalogMotor) -> bool) -> Vec<&CatalogMotor> {
-        let key = normalize(name);
         self.motors
             .iter()
             .filter(|motor| {
-                of(motor)
-                    && (normalized_is(&motor.designation, &key)
-                        || normalized_is(&motor.common_name, &key))
+                (same_motor_name(&motor.designation, name)
+                    || same_motor_name(&motor.common_name, name))
+                    && of(motor)
             })
             .collect()
     }
@@ -1045,8 +1091,7 @@ impl Catalog {
 /// has one, and the rest of its matches where it hasn't: a name never picks one maker over
 /// another.
 fn prefer_designations<'a>(matches: Vec<&'a CatalogMotor>, name: &str) -> Vec<&'a CatalogMotor> {
-    let key = normalize(name);
-    let exact = |motor: &CatalogMotor| normalize(&motor.designation) == key;
+    let exact = |motor: &CatalogMotor| same_motor_name(&motor.designation, name);
     let makers_with_exact: Vec<&str> = matches
         .iter()
         .filter(|motor| exact(motor))
@@ -1073,14 +1118,75 @@ fn maker_key(text: &str) -> String {
         .map_or_else(|| key.clone(), str::to_owned)
 }
 
-/// Whether `normalize(name)` is `key`, without building it: a lookup compares every motor's two
-/// names, and `hpr motors list` looks each listed motor's selector up, so building them made the
-/// listing quadratic in allocations (51.7 ms for 1,004 motors; 12.5 ms without).
-fn normalized_is(name: &str, key: &str) -> bool {
-    name.chars()
-        .filter(|c| !c.is_whitespace() && *c != '-')
-        .map(|c| c.to_ascii_lowercase())
-        .eq(key.chars())
+/// Whether two motor names are one, by the rule every lookup here compares names with: ASCII case,
+/// spaces and hyphens don't count, except a space or hyphen between two digits, which does. `J-360`
+/// is `J360`, `K 940` is `K940` and `1266j760 19a` is `1266J760-19A`; but `G12-5`, a G12 with a 5 s
+/// delay, isn't `G125`, whose thrust is about twelve times a G12's ([ADR-464][adr-464]).
+///
+/// [adr-464]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md
+#[must_use]
+pub fn same_motor_name(a: &str, b: &str) -> bool {
+    // Compared without building either: a lookup compares every motor's two names, and `hpr motors
+    // list` looks each listed motor's selector up, so strings made the listing quadratic in
+    // allocations.
+    name_key(a).eq(name_key(b))
+}
+
+/// Whether the motor name `name` starts with `start`, as [`same_motor_name`] compares them: `J350`
+/// starts `J350W-L`, and `G12-5` doesn't start `G125T`. Every name starts with nothing.
+#[must_use]
+pub fn motor_name_starts_with(name: &str, start: &str) -> bool {
+    let mut name = name_key(name);
+    name_key(start).all(|c| name.next() == Some(c))
+}
+
+/// A motor name's characters as [`same_motor_name`] compares them: lowercase, with each run of
+/// spaces and hyphens left out, or one `-` where it is between two digits.
+fn name_key(name: &str) -> impl Iterator<Item = char> + '_ {
+    let mut chars = name.chars().peekable();
+    let mut after_digit = false;
+    std::iter::from_fn(move || {
+        let mut parted = false;
+        while chars.next_if(|c| *c == '-' || c.is_whitespace()).is_some() {
+            parted = true;
+        }
+        if parted && after_digit && chars.peek().is_some_and(char::is_ascii_digit) {
+            after_digit = false;
+            return Some('-');
+        }
+        let c = chars.next()?.to_ascii_lowercase();
+        after_digit = c.is_ascii_digit();
+        Some(c)
+    })
+}
+
+/// A motor's name typed with its ejection delay after it, as the two parts: `G12-5` as `G12` and
+/// `5`. The delay is what follows the last hyphen or space: one or two digits, `P` for a plugged
+/// motor, or the `S`, `M` or `L` (short, medium, long) that ThrustCurve.org's records give six of
+/// Kosdon by AeroTech's motors (`K400S-M`). One letter after the digits is left off: the `A` of an
+/// adjustable delay (`H128W-14A`, `J760-19A`), or the `T` Estes writes after the delay of a 13 mm
+/// motor (`A10-3T`). `None` for any other name.
+///
+/// It only reads the text. A designation can end the same way (`1266J760-19A`, Quest's `B4-4`), so
+/// look the whole name up first ([`Catalog::find_less_delay`]).
+#[must_use]
+pub fn split_delay(name: &str) -> Option<(&str, &str)> {
+    let parts = |c: char| c == '-' || c.is_whitespace();
+    let (rest, last) = name.trim().rsplit_once(parts)?;
+    let rest = rest.trim_end_matches(parts);
+    let digits = last.strip_suffix(['A', 'a', 'T', 't']).unwrap_or(last);
+    let seconds = matches!(digits.len(), 1 | 2) && digits.bytes().all(|b| b.is_ascii_digit());
+    let delay = if seconds {
+        digits
+    } else if ["P", "S", "M", "L"]
+        .iter()
+        .any(|known| last.eq_ignore_ascii_case(known))
+    {
+        last
+    } else {
+        return None;
+    };
+    (!rest.is_empty()).then_some((rest, delay))
 }
 
 /// The snapshot of an index that states it ahead of its motors, read from the text before them;
@@ -1149,14 +1255,6 @@ fn stored_passes_hold(motor: &CatalogMotor) -> Result<(), MotorError> {
         }
     }
     Ok(())
-}
-
-/// Lowercase, without spaces or hyphens.
-fn normalize(name: &str) -> String {
-    name.chars()
-        .filter(|c| !c.is_whitespace() && *c != '-')
-        .map(|c| c.to_ascii_lowercase())
-        .collect()
 }
 
 /// A curve file's thrust curve and its header's propellant and loaded masses, kg.
@@ -1529,6 +1627,26 @@ impl CatalogMotor {
         light_propellant_warning(&flies, masses, &self.record_masses())
     }
 
+    /// Whether [`CatalogMotor::delays`] lists the delay typed as `delay` ([`split_delay`]), or the
+    /// designation ends with it, as `168H54-10A` does though its file lists no 10. A listed `0` is
+    /// either no delay or a plugged motor, so it is both. `S`, `M` and `L` have no seconds to
+    /// compare, so none is listed. A file can list fewer delays than the maker sells, so `false`
+    /// doesn't say the motor has no such delay.
+    #[must_use]
+    pub fn is_listed_with(&self, delay: &str) -> bool {
+        let own = split_delay(&self.designation).is_some_and(|(_, own)| {
+            own.eq_ignore_ascii_case(delay)
+                || own
+                    .parse::<u8>()
+                    .is_ok_and(|seconds| delay.parse() == Ok(seconds))
+        });
+        own || self.delays().delays.iter().any(|listed| match listed {
+            Delay::Seconds(seconds) => delay.parse() == Ok(*seconds),
+            Delay::Plugged => delay.eq_ignore_ascii_case("P"),
+            Delay::ZeroOrPlugged => delay.eq_ignore_ascii_case("P") || delay.parse() == Ok(0.0),
+        })
+    }
+
     /// The motor as a warning names it: its maker's short name and its designation.
     fn name(&self) -> String {
         format!("{} {}", self.manufacturer_abbrev, self.designation)
@@ -1770,7 +1888,6 @@ mod tests {
     use sha2::{Digest, Sha256};
 
     use super::*;
-    use crate::delay::Delay;
 
     /// The bundled catalog, which these tests hold.
     fn bundled() -> &'static Catalog {
@@ -2645,8 +2762,8 @@ mod tests {
             // OpenRocket's `131-G84-GR-10A`, read from the file's own header), so the common name
             // is what can be compared; the file's SHA-256 is what ties the record to the motor.
             assert_eq!(
-                normalize(&motor.common_name),
-                normalize(&theirs.common_name),
+                name_key(&motor.common_name).collect::<String>(),
+                name_key(&theirs.common_name).collect::<String>(),
                 "{file}"
             );
             let text = bundled_curve_text(file).unwrap();
@@ -3688,10 +3805,10 @@ mod tests {
         let catalog = bundled();
         for motor in &catalog.motors {
             for name in [&motor.designation, &motor.common_name] {
-                let shadowed = normalize(name) != normalize(&motor.designation)
+                let shadowed = !same_motor_name(name, &motor.designation)
                     && catalog.motors.iter().any(|other| {
                         other.manufacturer == motor.manufacturer
-                            && normalize(&other.designation) == normalize(name)
+                            && same_motor_name(&other.designation, name)
                     });
                 let found = catalog.find(name).any(|other| std::ptr::eq(other, motor));
                 assert_eq!(found, !shadowed, "{} by {name}", motor.motor_id);
@@ -3706,27 +3823,341 @@ mod tests {
         }
     }
 
-    /// `normalized_is` answers as comparing `normalize`'s strings does, on every pair of names of
-    /// the catalog's first 200 motors.
+    /// One rule for every lookup ([`same_motor_name`]): case, spaces and hyphens don't count, but
+    /// for a space or hyphen between two digits.
     #[test]
-    fn normalized_is_is_normalize_compared() {
+    fn a_hyphen_or_a_space_counts_only_between_two_digits() {
+        for (typed, name) in [
+            ("J-360", "J360"),
+            ("k 940", "K940"),
+            ("J 7 6 0 T", "J7-6-0T"),
+            ("1266j760 19a", "1266J760-19A"),
+            ("1266-J760--19A", "1266J760-19A"),
+            ("K\u{a0}940", "K940"),
+            ("wt 54 1050", "WT-54-1050"),
+            ("G12 -5", "G12-5"),
+            ("-J360-", "J360"),
+            ("", " - "),
+        ] {
+            assert!(same_motor_name(typed, name), "{typed} {name}");
+            assert!(same_motor_name(name, typed), "{name} {typed}");
+        }
+        for (typed, name) in [
+            ("G12-5", "G125"),
+            ("G12 5", "G125"),
+            ("I59-9", "I599"),
+            ("H14 - 8", "H148"),
+            ("1266J76019A", "1266J760-19A"),
+            ("G12-5", "G12"),
+            ("G12", "G125"),
+            ("J360", ""),
+        ] {
+            assert!(!same_motor_name(typed, name), "{typed} {name}");
+            assert!(!same_motor_name(name, typed), "{name} {typed}");
+        }
+        for (name, start, starts) in [
+            ("J350W-L", "J350", true),
+            ("J350W-L", "j-350 w", true),
+            ("J350W-L", "J350W-L", true),
+            ("J350W-L", "", true),
+            ("J350", "J350W", false),
+            ("G125T", "G12-5", false),
+            ("SK-54-1400", "SK-54-1", true),
+        ] {
+            assert_eq!(
+                motor_name_starts_with(name, start),
+                starts,
+                "{name} {start}"
+            );
+        }
+    }
+
+    /// A name's delay is its last part after a hyphen or a space ([`split_delay`]).
+    #[test]
+    fn a_name_is_split_from_the_delay_typed_after_it() {
+        for (name, rest, delay) in [
+            ("G12-5", "G12", "5"),
+            (" AeroTech G12 -14 ", "AeroTech G12", "14"),
+            ("H128W-14A", "H128W", "14"),
+            ("J760-19a", "J760", "19"),
+            ("A10-3T", "A10", "3"),
+            ("a10-3t", "a10", "3"),
+            ("1/2A3-4T", "1/2A3", "4"),
+            ("D12-0", "D12", "0"),
+            ("C6-p", "C6", "p"),
+            ("K400S-M", "K400S", "M"),
+            ("1266J760-19A", "1266J760", "19"),
+        ] {
+            assert_eq!(split_delay(name), Some((rest, delay)), "{name}");
+        }
+        for name in [
+            "",
+            "G12",
+            "G12-",
+            "-5",
+            " - 5",
+            "H125-CT",
+            "G80-LW",
+            "WT-54-1050",
+            "G12-A",
+            "G12-5AA",
+            "G12-5.5",
+            "Z20-INVENTED",
+            "G12-\u{0665}",
+            "J350W-L-X",
+        ] {
+            assert_eq!(split_delay(name), None, "{name}");
+        }
+    }
+
+    /// Each way a listed delay is typed after a motor's name: `14` and an adjustable `14A`, `P` for
+    /// a plugged one, `0` or `P` for a listed `0`, which means either.
+    fn typed_delays(listed: &Delay) -> Vec<String> {
+        match listed {
+            Delay::Seconds(seconds) => vec![format!("{seconds}"), format!("{seconds}A")],
+            Delay::Plugged => vec!["P".to_owned()],
+            Delay::ZeroOrPlugged => vec!["0".to_owned(), "P".to_owned()],
+        }
+    }
+
+    /// ADR-464: a motor named with a delay it is listed with finds that motor, or finds nothing and
+    /// [`Catalog::find_less_delay`] names it. Every motor by its designation and its common name,
+    /// alone and after its maker's short name, by hand and for a design file.
+    ///
+    /// Before it, a hyphen between two digits was dropped, and `G12-5` found the G125T.
+    #[test]
+    fn a_motor_named_with_its_delay_is_found_or_named() {
         let catalog = bundled();
-        let names: Vec<&str> = catalog
+        let holds = |found: &[&CatalogMotor], motor: &CatalogMotor| {
+            found.iter().any(|other| std::ptr::eq(*other, motor))
+        };
+        let records: serde_json::Value =
+            serde_json::from_str(include_str!("../data/thrustcurve/records.json")).unwrap();
+        let sold: std::collections::BTreeMap<&str, DelayList> = records["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|r| Some((r["motorId"].as_str()?, r["delays"].as_str()?)))
+            .map(|(id, delays)| (id, DelayList::parse(delays)))
+            .collect();
+        let (mut typed, mut others) = (0, BTreeSet::new());
+        for motor in &catalog.motors {
+            // The delays in the motor's file, and those in ThrustCurve.org's record of it, which
+            // often has more.
+            let record = sold.get(motor.motor_id.as_str());
+            let delays: BTreeSet<String> = motor
+                .delays()
+                .delays
+                .iter()
+                .chain(record.iter().flat_map(|record| &record.delays))
+                .flat_map(typed_delays)
+                .collect();
+            let names = BTreeSet::from([&motor.designation, &motor.common_name]);
+            for (name, delay) in names
+                .iter()
+                .flat_map(|n| delays.iter().map(move |d| (n, d)))
+            {
+                let bare = format!("{name}-{delay}");
+                for asked in [
+                    bare.clone(),
+                    format!("{} {bare}", motor.manufacturer_abbrev),
+                ] {
+                    typed += 1;
+                    let found: Vec<&CatalogMotor> = catalog.find(&asked).collect();
+                    if found.is_empty() {
+                        let (named, read) = catalog.find_less_delay(&asked).unwrap();
+                        assert!(
+                            holds(&named, motor),
+                            "{asked} doesn't name {}",
+                            motor.motor_id
+                        );
+                        assert_eq!(read, delay.trim_end_matches('A'), "{asked}");
+                    } else if !holds(&found, motor) {
+                        others.insert(asked);
+                    }
+                }
+                // A design file's motor, by its maker: the one of that very designation or none.
+                for other in catalog.find_for_design(&motor.manufacturer, &bare, None, None) {
+                    assert!(same_motor_name(&other.designation, &bare), "{bare}");
+                }
+            }
+        }
+        assert!(typed > 20_000, "{typed}");
+        // Quest lists a B4 with a 4 s delay, and has a motor designated `B4-4`. No other name finds
+        // the second, so with its maker the name is its own; without, several makers share it.
+        assert_eq!(
+            others,
+            BTreeSet::from(["B4-4".to_owned(), "Quest B4-4".to_owned()])
+        );
+        assert_eq!(catalog.find("B4-4").count(), 3);
+    }
+
+    /// ADR-464: no catalog name with any delay after it, 0 to 30 s, `P`, `S`, `M` or `L`, is the
+    /// name of a motor that isn't of the first name too: `G75-M` is AeroTech's G75M, whose common
+    /// name is G75. Dropping the hyphen between two digits made 37 of them another motor's.
+    #[test]
+    fn no_name_with_a_delay_after_it_is_another_motors() {
+        let catalog = bundled();
+        let key = |name: &str| name_key(name).collect::<String>();
+        let dropped = |name: &str| key(name).replace('-', "");
+        let mut motors: std::collections::BTreeMap<String, Vec<&CatalogMotor>> =
+            std::collections::BTreeMap::new();
+        let mut before = motors.clone();
+        for motor in &catalog.motors {
+            for name in BTreeSet::from([&motor.designation, &motor.common_name]) {
+                motors.entry(key(name)).or_default().push(motor);
+                before.entry(dropped(name)).or_default().push(motor);
+            }
+        }
+        let names: BTreeSet<&str> = catalog
             .motors
             .iter()
-            .take(200)
             .flat_map(|motor| [motor.designation.as_str(), motor.common_name.as_str()])
-            .chain(["", "J 760", "j-760", "1266J760-19A", "ÄÖ", "K\u{a0}940"])
             .collect();
-        for name in &names {
-            for other in &names {
-                let key = normalize(other);
-                assert_eq!(
-                    normalized_is(name, &key),
-                    normalize(name) == key,
-                    "{name} {other}"
+        let delays = (0..=30)
+            .map(|seconds| seconds.to_string())
+            .chain(["P", "S", "M", "L"].map(str::to_owned));
+        let mut were = BTreeSet::new();
+        for delay in delays {
+            for name in &names {
+                let asked = format!("{name}-{delay}");
+                let of_name = |motor: &&CatalogMotor| {
+                    motor.designation == *name || motor.common_name == *name
+                };
+                for motor in motors.get(&key(&asked)).into_iter().flatten() {
+                    assert!(of_name(motor), "{asked}: {}", motor.designation);
+                }
+                if before
+                    .get(&dropped(&asked))
+                    .is_some_and(|found| !found.iter().all(of_name))
+                {
+                    were.insert(asked);
+                }
+            }
+        }
+        assert_eq!(were.len(), 37, "{were:?}");
+        for name in ["G12-5", "H14-8", "I59-9"] {
+            assert!(were.contains(name), "{name}");
+        }
+    }
+
+    /// ADR-464 on the names its issue gave: each found another motor, whose thrust is some ten
+    /// times as high, and now finds none and is read as the motor and its delay.
+    #[test]
+    fn the_names_that_flew_another_motor_name_their_own() {
+        let catalog = bundled();
+        for (name, was, motors, seconds) in [
+            ("AeroTech G12-5", "G125T", &["G12-RCT", "G12ST"][..], "5"),
+            ("H14-8", "H148R", &["H14ST"], "8"),
+            ("I59-9", "I599N", &["I59WN"], "9"),
+            ("AeroTech H55-0", "H550ST", &["H55W"], "0"),
+        ] {
+            assert!(catalog.find(was).next().is_some(), "{was}");
+            assert!(catalog.find(name).next().is_none(), "{name}");
+            let (found, delay) = catalog.find_less_delay(name).unwrap();
+            let found: Vec<&str> = found.iter().map(|m| m.designation.as_str()).collect();
+            assert_eq!((&found[..], delay), (motors, seconds), "{name}");
+        }
+        // Every motor of the rest of the name, though `J360` alone is the 38 mm motor, which has no
+        // such delay; and those listed with the delay first.
+        let less = |name: &str| -> Vec<String> {
+            let (motors, _) = catalog.find_less_delay(name).unwrap();
+            motors.iter().map(|motor| catalog.selector(motor)).collect()
+        };
+        assert_eq!(less("J360-15A"), ["1016J360-15A", "J360"]);
+        assert_eq!(less("Quest A3-2"), ["A3T", "Quest A3"]);
+        assert_eq!(
+            less("C6-5"),
+            ["Estes C6", "SCR-C6", "Klima C6", "Quest C6", "Apogee C6"]
+        );
+        // Another maker's motor of the rest of the name, listed with that delay, counts too, so
+        // the most common A8 isn't flown as Quest's.
+        let makers = |name: &str| -> Vec<String> {
+            catalog
+                .find(name)
+                .map(|motor| catalog.selector(motor))
+                .collect()
+        };
+        assert_eq!(makers("A8-3"), ["Quest A8-3", "SCR-A8", "Estes A8"]);
+        assert_eq!(makers("B4-4"), ["Quest B4-4", "Estes B4", "Klima B4"]);
+        assert_eq!(makers("Quest A8-3"), ["Quest A8-3"]);
+        // Cesaroni has an H170 too, listed with no such delay.
+        assert_eq!(makers("H170-M"), ["H170M"]);
+        let bore = catalog.find_for_bore("A8-3", 18.5);
+        let bore: Vec<String> = bore.iter().map(|motor| catalog.selector(motor)).collect();
+        assert_eq!(bore, makers("A8-3"));
+        // Every match a mount's bore can choose from holds what the name finds.
+        for name in ["A8-3", "B4-4", "G80", "J360"] {
+            let (all, picked) = catalog.typed(None, name);
+            assert!(!picked.is_empty(), "{name}");
+            for motor in picked {
+                assert!(
+                    all.iter().any(|other| std::ptr::eq(*other, motor)),
+                    "{name}"
                 );
             }
+        }
+        // A number after a class letter is the motor's own, not a delay.
+        assert!(catalog.find("C-6").count() > 1);
+        assert!(catalog.find_less_delay("C-6").is_none());
+        // A listed 0 is either no delay or a plugged motor.
+        for (name, delay, listed) in [
+            ("H14ST", "p", true),
+            ("H14ST", "0", false),
+            ("H55W", "0", true),
+            ("H55W", "P", true),
+            ("H55W", "5", false),
+            ("H128W", "14", true),
+            ("H128W", "P", false),
+            ("K400S", "M", false),
+            ("168H54-10A", "10", true),
+            ("168H54-10A", "11", false),
+            ("144G65-8A", "08", true),
+            ("M2050X-P", "p", true),
+        ] {
+            let motor = catalog.find(name).next().unwrap();
+            assert_eq!(motor.is_listed_with(delay), listed, "{name} {delay}");
+        }
+        // An unknown name with a delay after it stays unknown.
+        assert!(catalog.find_less_delay("Z9000-5").is_none());
+        assert!(catalog.find_less_delay("G12ST").is_none());
+        // The names the catalog found before, it still finds.
+        for (name, designation) in [
+            ("J-360", "J360"),
+            ("K 940", "1633K940-18A"),
+            ("1266J760-19A", "1266J760-19A"),
+            ("1266 j760 19a", "1266J760-19A"),
+        ] {
+            let found: Vec<&str> = catalog
+                .find(name)
+                .map(|motor| motor.designation.as_str())
+                .collect();
+            assert_eq!(found, [designation], "{name}");
+        }
+    }
+
+    /// A design's reader holds only the motors its names find, and finds the same ones there: a
+    /// name with a delay after it brings none in ([`Catalog::bundled_named`]).
+    #[test]
+    fn a_narrowed_catalog_reads_a_delay_as_the_whole_one_does() {
+        for name in [
+            "G12-5",
+            "H14-8",
+            "I59-9",
+            "J-360",
+            "K 940",
+            "1266J760-19A",
+            "B4-4",
+        ] {
+            let whole = bundled();
+            let named = Catalog::bundled_named([name]).unwrap();
+            let same = |a: &CatalogMotor, b: &CatalogMotor| a.motor_id == b.motor_id;
+            let matched: Vec<&CatalogMotor> = whole.matching(name, |_| true);
+            assert_eq!(named.motors.len(), matched.len(), "{name}");
+            assert!(
+                named.motors.iter().zip(&matched).all(|(a, b)| same(a, b)),
+                "{name}"
+            );
         }
     }
 

@@ -32,7 +32,9 @@ impl Motor {
 #[pymethods]
 impl Motor {
     /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`
-    /// (`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens. It comes with its default
+    /// (`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens, except a space or hyphen
+    /// between two digits. A name with its delay after it (`"G12-5"`) is refused with the motors it
+    /// could mean. The motor comes with its default
     /// thrust curve, a bundled file within 1% of ThrustCurve.org's stated figures where it has
     /// one. A failing file still flies, and each of its warnings is raised as a `UserWarning` and
     /// kept in `warnings`. `delay_s` sets its ejection delay; the designation's own delay is not
