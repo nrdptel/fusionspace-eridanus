@@ -69,6 +69,10 @@ impl Drop for Ringer<'_> {
 /// main thread alone. Once one raises, or a Python function has, no flight not yet begun is flown: the
 /// run ends as those in the air do. A signal's exception is returned, before any panic of a flight's,
 /// and a function's is left in `raised` for the caller, who then drops the run.
+#[expect(
+    clippy::disallowed_types,
+    reason = "this package isn't the pure core (ADR-001), and `scope.spawn` panics on a refused thread"
+)]
 fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -> PyResult<Run> {
     let pool = rayon::ThreadPoolBuilder::new().build().map_err(error)?;
     let stopped = AtomicBool::new(false);
