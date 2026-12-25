@@ -33,7 +33,7 @@
 //!   how far up the rocket may already be, `v²/(2A)`: that much enters the bounds. Where it could
 //!   pass the allowance, the pad is short ([`Reason::ShortPad`]): a track on a zero, the logger's
 //!   own or one only a mapping's or a column's word vouches for, reads its heights from that zero,
-//!   the zero's possible error entering the bounds, and any other withholds them. An RRC3's zero is in
+//!   the zero's possible error entering the bounds, and any other withholds them. An RRC3's zero is usually in
 //!   the climb, so its pad is placed below that by its maker's rule ([`crate::rrc3`]). A track that is
 //!   above the pad only by a word must start within [`PAD_ZERO_M`] of its zero;
 //! - **liftoff** is the last sample before apogee within the pad's allowance: how far the filtered
@@ -776,7 +776,7 @@ pub struct Apogee {
     /// `None` when the height is a floor.
     pub time_interval_s: Option<Interval>,
     /// The filtered track there, m above the pad, or on a short pad above the track's zero, whose
-    /// possible error the bound holds. An RRC3's zero is in the climb, so its height is above the pad
+    /// possible error the bound holds. An RRC3's zero is usually in the climb, so its height is above the pad
     /// placed below that.
     pub height_m: f64,
     /// The bound on the height's error, m: the day's air ([`TEMPERATURE_SHARE`]) and the
@@ -837,7 +837,7 @@ pub struct MaxSpeed {
     pub time_s: f64,
     /// The filtered track then, m above the pad, or on a short pad above the track's zero, which
     /// may be off the pad by as much as the apogee's bound allows for; no bound is given on it. An
-    /// RRC3's zero is in the climb, so its height is above the pad placed below that.
+    /// RRC3's zero is usually in the climb, so its height is above the pad placed below that.
     pub height_m: f64,
     /// The track it came from.
     pub source: Source,
@@ -1206,6 +1206,12 @@ pub struct Readings {
     /// was.
     #[serde(default)]
     pub pad_s: Option<f64>,
+    /// How far the pad may lie from [`pad_altitude_m`][Self::pad_altitude_m], m, where the format's rule
+    /// places it and the file doesn't hold it, as an RRC3's doesn't: that much is in the apogee's bound
+    /// and, whole, in its 90% interval and in [`known_air()`]'s (#2212). `None` on any other pad, and in a
+    /// record written before the field was.
+    #[serde(default)]
+    pub pad_placed_within_m: Option<f64>,
 }
 
 /// The height track the readings take.
@@ -1231,7 +1237,8 @@ pub(crate) struct Track {
 }
 
 /// How far below a file's zero the pad may lie, m, from `least_m` to `most_m` and by its logger's
-/// own setting `likely_m`. The least is 0, or less where the row the zero was set on may be read low.
+/// own setting `likely_m`. The least is 0, or less where the row the zero was set on may be read low or the
+/// rocket was quick.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct PadBelow {
     pub(crate) least_m: f64,
@@ -1243,8 +1250,7 @@ pub(crate) struct PadBelow {
     /// Whether the rows say where the pad is likely to lie. A file that has lost its first rows, or is too
     /// short, gives only the range.
     pub(crate) says: bool,
-    /// Whether the file is still at its zero where it should be well into the climb: it wasn't written by
-    /// that rule, and its samples may hold the pad.
+    /// Whether the file holds its pad, so that its own samples place it.
     pub(crate) at_rest: bool,
 }
 
@@ -1548,6 +1554,7 @@ fn all_withheld(log: &FlightLog, source: Option<Source>, reason: Reason, detail:
         sensor_temperature: None,
         log_format: Some(log.format),
         pad_s: None,
+        pad_placed_within_m: None,
     }
 }
 
@@ -1913,6 +1920,10 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     } else {
         (time[pad_from], time[on_pad - 1])
     };
+    // The intervals' shares were fitted on pads the log holds. One placed by its format's rule may lie
+    // anywhere in its range, so that enters the height's interval whole.
+    let placed_within_m = if from_the_climb { pad_error_m } else { 0.0 };
+    readings.pad_placed_within_m = from_the_climb.then_some(pad_error_m);
     // The log's start stands above the pad where its file starts in the climb.
     let above_m = if from_the_climb { -pad } else { 0.0 };
     readings.day_air = day_air::day_air(log, pad_span_s, above_m);
@@ -2502,9 +2513,6 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         .map(|(gap, stay)| Hidden { gap, stay })
         .collect();
     let height_bound = own_bound + gap_m;
-    // The intervals' shares were fitted on pads the log holds. One placed by its format's rule may lie
-    // anywhere in its range, so that enters the height's interval whole.
-    let placed_within_m = if from_the_climb { pad_error_m } else { 0.0 };
     let gap_s = beside
         .iter()
         .map(|hidden| (hidden.gap.to_s - apogee_s).max(apogee_s - hidden.gap.from_s))

@@ -62,11 +62,8 @@
 //! ft as it ships, and can be set from 100 to 300 ft (pp. 3, 10, 11). So a file starts where
 //! the rocket was a second before it passed 300 ft, already climbing on all but a quick one,
 //! and the export counts altitude from there: in all 51 sample files the first row's altitude
-//! is zero, and in 48 the rocket climbs at 25 to 119 m/s over the first ten rows. Of the 34
-//! whose last 3 s span under 3 m, the middle one ends 15.0 m below its first row, and four in five between
-//! 4.2 and 22.4 m; the rule puts the pad within 5 m of there for 28 of them. (The 51st opens in
-//! a surge of pressure and is left out of those.) The reader keeps the altitude as exported,
-//! and the readings place the pad below it (`pad_below_zero`).
+//! is zero. The reader keeps the altitude as exported, and the readings place the pad below it
+//! (`pad_below_zero`).
 //!
 //! *The pressure on the pad.* The RRC3 measures 10 to 1,200 mbar, but kilopascals (about 100 at
 //! sea level) and inches of mercury (about 30) lie within that too, so the first row's
@@ -926,6 +923,12 @@ pub(crate) const SAMPLES_TO_ARMING: usize = 20;
 /// The least an RRC3's *Arming Altitude* can be set to, m: 100 ft (RRC3 manual p. 11).
 const LEAST_ARMING_ALTITUDE_M: f64 = 100.0 * FOOT_M;
 
+/// The most of its climb to the 20th row a rocket on the pad at the file's first has made by the 11th. At a
+/// steady acceleration `a` from a speed `v ≥ 0` at the first row, the share is
+/// `(0.50 v + 0.50² a/2)/(0.95 v + 0.95² a/2)`: 0.277 from rest, and up to 0.526 as `v` grows. So one at or under a
+/// quarter left the pad after the first row, or its acceleration grew.
+const STILL_AT_THE_START: f64 = 0.25;
+
 /// How fast a rocket still falls, m/s, and for how long, s, when an RRC3 takes it for landed: 3 ft/s or
 /// slower for 2 s (RRC3 manual p. 10).
 pub(crate) const RESTS_AT: (f64, f64) = (3.0 * FOOT_M, 2.0);
@@ -977,9 +980,10 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// One within the pad's allowance at its 20th row of where it stands at its second, near its zero, wasn't climbing to
 /// the arming altitude there: a coast to a top at that row, the slowest such climb, still gains 4 m
 /// over those 0.9 s. So it isn't written by the rule ([`PadBelow::at_rest`]), and its own samples place
-/// its pad. Nor is the pad below one whose first three rows stand within a meter of zero, and whose
-/// 20th is the first past 100 ft, the least the altimeter can be set to: it was armed there, and the rocket was
-/// still on the pad a second before. One climbing to 300 ft moves further in those 0.1 s, at 10 m/s or more.
+/// its pad. Nor is the pad below one whose first three rows stand within a meter of zero, whose
+/// 20th is the first past 100 ft, the least the altimeter can be set to, and whose 11th has climbed no
+/// more than [`STILL_AT_THE_START`] of that: it is taken for armed there, with the rocket on the pad at its first row.
+/// A quick one that had just left by then is past that share, and goes by the rule: read high, within its bound.
 /// Nor does it climb over 17 m into that 20th row, faster than sound at 340 m/s: a rocket still 0.9 s before
 /// would need about 39 g for it, so one that does is in a disturbance.
 ///
@@ -1003,6 +1007,9 @@ pub(crate) fn pad_below_zero(time_s: &[f64], altitude_m: &[f64]) -> PadBelow {
     let leaps = |(before, passed): (f64, f64)| passed - before > 17.0;
     let armed_low = (0..3).all(still)
         && !around(armed - 1).zip(around(armed)).is_some_and(leaps)
+        && around(SAMPLES_TO_ARMING / 2)
+            .zip(around(armed))
+            .is_some_and(|(halfway, passed)| halfway <= STILL_AT_THE_START * passed)
         && around(armed - 1).is_some_and(|h| h < LEAST_ARMING_ALTITUDE_M)
         && around(armed).is_some_and(|h| h >= LEAST_ARMING_ALTITUDE_M);
     let anywhere = PadBelow {
@@ -2327,10 +2334,11 @@ mod tests {
     /// 20th is the first past 100 ft. Its own rows place that pad. Either sign alone doesn't.
     #[test]
     fn a_file_armed_at_100_ft_on_the_pad_is_read_from_its_own_rows() {
+        // Still to one row, then at a steady acceleration past 100 ft at another.
         let file = |still: usize, past: usize| -> Vec<f64> {
-            let rise = 31.0 / (past - still) as f64;
+            let rise = 31.0 / ((past - still) as f64).powi(2);
             (0..60)
-                .map(|row: usize| rise * (row as f64 - still as f64).max(0.0))
+                .map(|row: usize| rise * (row as f64 - still as f64).max(0.0).powi(2))
                 .collect()
         };
         for (still, past, at_rest) in [
@@ -2346,6 +2354,15 @@ mod tests {
                 "{still}, {past}"
             );
         }
+        // A rocket at 15 m/s and 41 m/s² whose first row reads 1.72 m high, so that the next three stand near zero.
+        let moving: Vec<f64> = (0..60)
+            .map(f64::from)
+            .map(|row| 0.75 * row + 0.051 * row * row)
+            .map(|h| if h == 0.0 { 0.0 } else { h - 1.72 })
+            .collect();
+        assert!(moving[1..4].iter().all(|h| h.abs() < 1.0));
+        assert!(moving[18] < LEAST_ARMING_ALTITUDE_M && moving[19] > LEAST_ARMING_ALTITUDE_M);
+        assert!(!below_at_20_hz(&moving).at_rest);
         // The same start with its pressure disturbed on the way: the rows leap past 100 ft.
         let mut leap = file(2, 19);
         for (row, height) in leap.iter_mut().enumerate().skip(18) {
@@ -2429,6 +2446,12 @@ mod tests {
                                     (below.likely_m - pad_m).abs() <= below.error_m(),
                                     "{what}, row {bad} off by {by_m} m: {pad_m} against {below:?}"
                                 );
+                                // Taken for armed on the pad, its own rows place it: the rocket was there, to a
+                                // barometer's noise.
+                                if below.at_rest {
+                                    assert!(pad_m <= readings::NOISE_M, "{what}: {pad_m}");
+                                    continue;
+                                }
                                 // Nor does it widen the pad's error much.
                                 assert!(
                                     below.error_m() <= clean_error_m + 15.0,
@@ -2501,7 +2524,7 @@ mod tests {
     }
 
     /// A surge of pressure that begins before the file and dies away in its first rows pulls the first one down,
-    /// so the pad stands above it. Whatever its size, the range holds the pad, or the file places none.
+    /// so the pad stands above it. At 300 ft and sizes from 5 to 200 m, the range holds the pad, or the file places none.
     #[test]
     fn a_surge_in_the_first_rows_leaves_the_pad_in_its_range_or_places_none() {
         let (mut held, mut none, mut above) = (0, 0, 0);

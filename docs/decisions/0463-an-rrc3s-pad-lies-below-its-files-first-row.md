@@ -1,7 +1,7 @@
 # ADR-463: An RRC3's pad lies below its file's first row (2026-12-25)
 
 - **Status:** accepted; settles [#2212][i2212]
-- **Summary:** An RRC3 writes its file from one second before the rocket passes its arming altitude, and the CSV export counts heights from there. The readings took that first row for the pad, so the apogee read low by the climb before the file, on a slow, low flight past its stated bound. They now place the pad below the first row by the maker's own rule, with an error that takes in every arming altitude the altimeter can be set to. Liftoff and the flight time are withheld on every such file, and every height on a file that breaks the rule.
+- **Summary:** An RRC3 writes its file from one second before the rocket passes its arming altitude, and the CSV export counts heights from there. The readings took that first row for the pad, so the apogee read low by the climb before the file, on a slow, low flight past its stated bound. They now place the pad below the first row by the maker's own rule, with an error that takes in every arming altitude the altimeter can be set to. Liftoff and the flight time are withheld on every file placed this way, and every height on a file that breaks the rule.
 - **Scoreboard:** `accuracy.from-boost.hpr` is accepted for release 0.3 at 3.22%, from 3.15%. The apogee predicted from an RRC3's log now stands on the pad placed. The reference apogees it is held to aren't edited here, and those taken from an RRC3's CSV still count from the first row.
 
 [i2212]: https://github.com/nrdptel/fusionspace-eridanus/issues/2212
@@ -23,7 +23,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
    the arming altitude is an inference from the manual's 20 samples, checked below.
 2. **The pad's error takes in every arming altitude.** It reaches from the first row, or a little above it for a quick rocket, down to 300 ft
    less the 18th row's height, and 3 m (9.8 ft) of noise more. The whole error widens the
-   apogee's bound and its 90% interval, as the file doesn't say what the altimeter was set to.
+   apogee's bound and its 90% interval, the one corrected for the day's air too, as the file doesn't say what the altimeter was set to.
 3. **What came before the file is withheld by name.** Liftoff and the flight time are `short_pad` on
    every file placed this way, or `disturbed_pad` where the first rows dip. The analyzer gave 13 liftoffs and 8 flight times on these files
    before, and gives none now.
@@ -34,10 +34,12 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 5. **Landing is read on the ground the file ends on.** The altimeter takes the rocket for landed once
    it falls no faster than 3 ft/s for 2 s (p. 10). Where the file's last 2 s are that still, and within the
    pad's error, the landing is read there. Otherwise it is withheld.
-6. **A file that holds its pad is read as any other log.** One is level through its 20th row. Another's
-   first three rows stand within 1 m (3.3 ft) of zero and its 20th is the first past 100 ft, reached at a climb of under 17 m (56 ft) from the row before: it is taken for armed
-   there, with the rocket still on the pad a second before. The public Juno III log is that kind, and
-   none of the 51 is either.
+6. **A file that holds its pad is read as any other log.** One is level from its 2nd row to its 20th. The other
+   passes four tests: the three rows after its first stand within 1 m (3.3 ft) of zero, its 20th is the first past 100 ft (30 m), the climb into that row
+   is under 17 m (56 ft), and its 11th row has climbed at most a quarter as far as its 20th. It is taken for armed at 100 ft,
+   with the rocket on the pad at its first row. The public Juno III log is that kind, and none of the 51 is either.
+   The quarter is there because noise, or one high first row, can leave a slow climb's first rows near zero. At a
+   steady acceleration, a rocket has made more than 27% of its climb to the 20th row by the 11th if it was already off the pad at the first.
 7. **The ghost and the smoother stand on the same pad.** The smoother carries the pad's error in
    its heights' standard error.
 
@@ -64,7 +66,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
   below its pad.
 - **A depth capped by the rocket's speed at the first row.** A rocket that already coasts there has
   slowed, so the cap would put the pad too high and the apogee too low.
-- **A narrower error for the 300 ft most are left at.** Nothing at hand says how many are.
+- **A narrower error for an altimeter left at 300 ft.** Nothing at hand says how many are.
 
 **Consequences.**
 

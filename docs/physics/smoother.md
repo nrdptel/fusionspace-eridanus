@@ -330,9 +330,9 @@ assumes it:
   whatever pad samples the log does hold. A zero that is the pad's only by a column's name may be
   off by up to 19.9 m (65 ft) either way. The height's standard error carries it as an even spread
   over that range, 11.5 m (38 ft). An RRC3's
-  zero is in the climb, so the heights stand on [the pad the readings place](log-readings.md#before-the-first-sample),
-  and the standard error carries that pad's error the same way: 9.2 m (30 ft) for the 16.0 m (52 ft) at the
-  middle of the sample files.
+  zero is usually in the climb, so the heights stand on [the pad the readings place](log-readings.md#before-the-first-sample),
+  and the standard error carries that pad's error the same way. The smoothed apogee's 90% interval then holds
+  about 95% of that error, so it can just miss the true height on an RRC3 armed at 100 ft (30 m), where the pad lies at the range's end.
 - **The barometer's noise** comes from the flight's own scatter past apogee.
 - **Nothing is held still.** The height, speed and acceleration start with wide priors, HPR Sim's
   choices: 100 m (328 ft), 100 m/s (328 ft/s) and about 30 g. Priors that wide would take a bad sample as
@@ -345,7 +345,7 @@ assumes it:
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
 logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut at
 liftoff too, but the readings take one as starting in the climb unless its rows show the pad. Its pad is
-then placed well below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
+then placed below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
 On the [report][launch]'s sets A and B, every cell holds, overall and per logger (the command fails
 otherwise): 95.5% to 99.8% of truths lie inside the 90% intervals overall. Real logs have no such
 truth ([evidence row G33](../evidence.md#g33)). Their smoothed apogee falls outside the reading's

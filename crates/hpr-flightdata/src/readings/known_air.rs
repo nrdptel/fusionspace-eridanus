@@ -550,12 +550,31 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
         Some(a) if !below_tropopause(a.height_m) => {
             Corrected::Uncorrected(Uncorrected::AboveTropopause)
         }
-        Some(a) => corrected(
-            interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES.for_offset(offset_k),
-            a.height_m,
-            a.bound_m,
-            correction.height_m(a.height_m),
-        ),
+        Some(a) => {
+            // The shares were fitted on pads the log holds. A pad placed by its format's rule may lie
+            // anywhere in its range, so that enters whole, scaled as the height is, as it does the reading's own.
+            let placed_m = readings.pad_placed_within_m.unwrap_or(0.0);
+            let value = correction.height_m(a.height_m);
+            let held = corrected(
+                interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES.for_offset(offset_k),
+                a.height_m,
+                a.bound_m - placed_m,
+                value,
+            );
+            match held {
+                Corrected::Read { value, interval } if placed_m > 0.0 => {
+                    let placed_m = placed_m * (value / a.height_m).abs();
+                    Corrected::Read {
+                        value,
+                        interval: Interval {
+                            low: interval.low - placed_m,
+                            high: interval.high + placed_m,
+                        },
+                    }
+                }
+                other => other,
+            }
+        }
     };
     let climb_below = apogee.is_none_or(|a| below_tropopause(a.height_m));
     let top_speed_m_s = match readings

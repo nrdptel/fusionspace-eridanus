@@ -109,7 +109,7 @@ code each reading names as its `source` says which:
 
 | `source` | the track | its zero |
 |---|---|---|
-| `barometer` | the logger's own barometric altitude, the record's primary track | the logger's zero, which it sets on the pad. An RRC3's is its file's first row, in the climb, and [the pad is placed below it](#before-the-first-sample) |
+| `barometer` | the logger's own barometric altitude, the record's primary track | the logger's zero, which it sets on the pad. An RRC3's is its file's first row, usually in the climb, and [the pad is placed below it](#before-the-first-sample) |
 | `pressure` | a pressure channel, turned into a height by the 1976 standard atmosphere, as every logger documented does it ([the height formulas note][formulas]) | the pad, found from the samples |
 | `altitude_channel` | a barometric altitude kept in a channel, above the ground or above sea level | the ground for the first; the pad, found from the samples, for the second |
 | `gnss` | a GNSS receiver's altitude | none: no reading is taken |
@@ -280,7 +280,7 @@ the track's zero:
   heights are read from that zero. Liftoff is withheld unless a sample before apogee sits
   within the allowance of the zero. The top speed is withheld too if it peaks within 0.5 s of the
   log's start. A faster climb may have come before the first sample there.
-- **An RRC3's zero, in the climb.** Once the rocket passes the arming altitude $H$, an RRC3 writes the
+- **An RRC3's zero, usually in the climb.** Once the rocket passes the arming altitude $H$, an RRC3 writes the
   second before, 20 samples, then the rest (*RRC3+/RRC3 User Manual*, version 1.71, p. 23). Its CSV
   export counts heights from the first of those rows, where the rocket is usually some way up. HPR Sim
   takes the 20th row for the first past $H$, 300 ft (91 m) as the altimeter ships, so the pad lies
@@ -296,30 +296,34 @@ the track's zero:
 
   - *How well it does.* That the 20th row is the one that passed is HPR Sim's inference from the manual's 20
     samples. No real file has a measured pad height to test it on. On 50 of the project's 51 sample files, the
-    pad's height below the first row is 13.9 m (46 ft) at the median, and 3.9 to 25.8 m (13 to 85 ft) for four in five.
-    On 34 of them the last 3 s span under 3 m (10 ft). 28 of those rest at a height of at most 5 m (16 ft) above or below the
-    pad this gives, and all at a height of at most 11.2 m (37 ft) from it, if each rocket landed level with its pad. Those rests
+    rule places the pad 13.9 m (46 ft) below the first row at the median, and 3.9 to 25.8 m (13 to 85 ft) for four in five.
+    On 34 of them the last 3 s span under 3 m (10 ft). 28 of those come to rest within 5 m (16 ft) of the pad placed, and all
+    within 11.2 m (37 ft). That is the rule's error only if each rocket landed level with its pad. Those rests
     also favored the 20th row over its neighbors, so this isn't a separate test. These figures were measured once, and no
     committed report holds them. Releases up to 0.2.2 take the first row for the pad, so they read the apogee of an RRC3 armed
     at 300 ft low by $d$.
   - *Its error.* The altimeter can be set to arm from as low as 100 ft (30 m), which starts the file nearer the
     pad, and the file doesn't say. So the pad's error takes in every place from the first row, or a little above it for a quick rocket, down to
     $H - h_{18}$, read a row early in case one is bad, and 3 m (9.8 ft) of noise more. That error is 16.0 m (52 ft) at the median of the 50 files and 11.6 to
-    68.7 m (38 to 225 ft) over them all, and it widens the apogee's bound and its 90% interval by as much.
+    68.7 m (38 to 225 ft) over them all, and it widens the apogee's bound and its 90% interval by as much, the interval corrected for the day's air too.
     On an altimeter armed at 100 ft the apogee can read about 61 m (200 ft) too high, inside that bound
     ([#2222](https://github.com/nrdptel/fusionspace-eridanus/issues/2222)). A surge of pressure in the first rows, on an
     altimeter set to arm under 300 ft, can put the pad outside this range. Nothing in the file shows it.
   - *What is withheld.* Liftoff came before the file, so it is withheld as `short_pad`, or as `disturbed_pad` where the
     first rows dip, and the flight time with it. A file that breaks the maker's rule has every height withheld as
-    `disturbed_pad`: one past $H$ by its 18th row, as one sample file that opens in a surge of pressure is, or one whose first
+    `disturbed_pad`: one past $H$, and 3 m (9.8 ft) of noise, by its 18th row, as one sample file that opens in a surge of pressure is, or one whose first
     21 rows aren't 0.05 s apart. The altimeter's raw `.rff` download holds pressures with no zero, so all 6 sample downloads
     have every height withheld. Export the flight as CSV from mDACS instead.
   - *A bad first row* moves the zero itself. Where the next three rows, run back, all show the first row read low, the
     pad's error takes that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from
     the pad to $H$.
-  - *A file that holds its pad* is read as any other log. It is one whose second row stands near its zero and
-    whose 20th stands within 2 m (6.6 ft) of that. So is one whose first three rows stand within 1 m (3.3 ft) of zero and whose 20th row is the first past 100 ft, at a climb of under 17 m (56 ft) from the row before, about the speed of sound:
-    HPR Sim takes the altimeter for armed there, with the rocket still on the pad a second before. The public Juno III log is one. None of the 51 is.
+  - *A file that holds its pad* is read as any other log. None of the 51 does. There are two kinds:
+    - *Level:* its second row stands within 19.9 m (65 ft) of its zero, and its 20th within 2 m (6.6 ft) of that.
+    - *Armed at 100 ft (30 m), on the pad:* the three rows after its first stand within 1 m (3.3 ft) of zero, and its 20th is the first past
+      100 ft. The climb into that row is under 17 m (56 ft), about the speed of sound, and its 11th row has climbed at most a
+      quarter as far as its 20th. The public Juno III log is one. A rocket already off the pad at the first row has
+      made more than 27% of that climb by its 11th, at a steady acceleration. So a slow climb whose first rows stand near zero
+      by noise isn't taken for this kind.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of
@@ -2430,7 +2434,7 @@ truth beside the logs, that doesn't say how each rocket came down.
   time may pass the apogee's time bound. A transient that only climbs in fast, or only falls out
   fast, is read as the top. That is because an early parachute and a charge make those shapes
   on a good top. A spike that climbs in no faster than a coast is read as the apogee, however high it stands. The other way, a brief dip in the coast in the last 4 s before the top
-  withholds a good apogee. How many of the sample logs' 77 such tops are good isn't measured
+  withholds a good apogee. How many of the sample logs' such tops are good isn't measured
   ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)). The synthetic flights
   model no charge's transient, so the bounds aren't tested against one
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).

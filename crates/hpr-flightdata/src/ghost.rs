@@ -198,7 +198,7 @@ pub struct Pad {
 #[non_exhaustive]
 pub enum UpFrom {
     /// The log's altitude as it wrote it, above the logger's zero, or above the pad where that zero
-    /// is in the climb, as an RRC3's is.
+    /// is in the climb, as an RRC3's usually is.
     LogAltitude,
     /// A column above sea level or an unstated zero, less its own reading on the pad: the median
     /// of its last [`PAD_FIXES`] samples before liftoff, or of its first with no liftoff.
