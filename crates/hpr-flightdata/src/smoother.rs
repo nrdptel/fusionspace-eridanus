@@ -406,10 +406,11 @@ pub enum LiftoffFrom {
 /// Liftoff, as the smoother holds it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Liftoff {
-    /// The last moment on the pad, s on the log's clock.
+    /// The last moment on the pad, s on the log's clock. An RRC3's file starts after it: this is then the
+    /// file's first sample, though the readings give no liftoff.
     pub time_s: f64,
     /// The bound on its error, s: from the accelerometer, two of its intervals; from the
-    /// barometer, the reading's.
+    /// barometer, the reading's, or for an RRC3's file how long before it the rocket may have left the pad.
     pub bound_s: f64,
     /// How it was found.
     pub from: LiftoffFrom,
@@ -1074,9 +1075,11 @@ impl Inputs {
         let read_liftoff = match (&readings.liftoff, from_the_climb) {
             (Reading::Read(liftoff), _) => *liftoff,
             // A file that starts in the climb by its format's own rule is smoothed from its first row,
-            // on the pad placed below that.
-            (_, Some(start)) => start.liftoff,
-            (Reading::Withheld(w), None) => {
+            // on the pad placed below that, where only that keeps its liftoff from being read.
+            (Reading::Withheld(w), Some(start)) if w.reason == readings::Reason::ShortPad => {
+                start.liftoff
+            }
+            (Reading::Withheld(w), _) => {
                 return Err(withheld(
                     Reason::NoLiftoff,
                     format!("the readings found no liftoff: {}", w.detail),

@@ -506,8 +506,10 @@ fn the_pad_is_placed_below_a_file_that_starts_in_the_climb() {
         let (text, first_m) = written_from_arming(top_m, 30.48);
         assert!(first_m < 1.0, "{first_m}");
         let read = readings::read(&import::read(text.as_bytes()).unwrap());
+        // It holds the pad, which its own still first rows place, and so its liftoff.
         let off_m = (read.pad_altitude_m.unwrap() + first_m).abs();
-        assert!(off_m > 10.0, "{off_m}");
+        assert!(off_m < 2.0, "{off_m}");
+        assert!(read.liftoff.reason().is_none(), "{:?}", read.liftoff);
         let Reading::Read(apogee) = &read.apogee else {
             panic!("{:?}", read.apogee);
         };
@@ -529,6 +531,7 @@ fn the_pad_is_placed_below_a_file_that_starts_in_the_climb() {
 /// the bound a reading with no pad's error gives.
 #[test]
 fn an_apogees_bound_holds_the_truth_at_every_arming_altitude() {
+    let mut held_the_pad = 0;
     // Net acceleration, burn time and true apogee: a boost from rest, then a coast slowed evenly to its top.
     for (boost_m_s2, burn_s, top_m) in [
         (20.0, 3.1, 250.1),
@@ -578,6 +581,12 @@ fn an_apogees_bound_holds_the_truth_at_every_arming_altitude() {
             if arming_ft == 300.0 {
                 assert!(off_m < 5.0, "{case}: {off_m}");
                 assert!(first_m > 15.0, "{case}");
+            } else if first_m < 0.5 {
+                // Armed at 100 ft, the quickest starts its file on the pad, and its first rows show it.
+                assert!(off_m.abs() < 5.0 && arming_ft == 100.0, "{case}: {off_m}");
+                assert!(read.liftoff.reason().is_none(), "{case}");
+                held_the_pad += 1;
+                continue;
             } else {
                 assert!(off_m > 25.0, "{case}: {off_m}");
             }
@@ -593,10 +602,11 @@ fn an_apogees_bound_holds_the_truth_at_every_arming_altitude() {
             );
         }
     }
+    assert_eq!(held_the_pad, 1);
 }
 
 /// The pad is placed to within some meters, and ground isn't level, so a rocket may come to rest further above it
-/// than the landing's mark allows. An RRC3 ends its file once the rocket rests, so its landing is read on the ground the file
+/// than the landing's mark allows. So its landing is read on the ground the file
 /// ends on, wherever that lies in the pad's error; and nowhere else. Ground above the file's first row is out of it, as the
 /// rocket was already climbing there: armed low, a file starts near the pad, and only a rise shows such ground.
 #[test]
@@ -621,7 +631,7 @@ fn landing_is_read_on_the_ground_a_file_rests_on() {
     };
     let mut read_on_it = 0;
     for top_m in [400.0, 1_500.0] {
-        for arming_m in [30.48, 60.96, 91.44] {
+        for arming_m in [45.72, 60.96, 91.44] {
             let (text, first_m) = written_from_arming(top_m, arming_m);
             let mut level_bound_s = f64::NAN;
             for off_m in [-10.0, 0.0, 12.0] {
@@ -705,8 +715,72 @@ fn a_file_that_opens_in_a_surge_has_its_heights_withheld() {
     assert!(smoother::smooth(&log).is_err());
 }
 
+/// A file thinned to 10 samples a second has its 20th row 2 s in, not one: every height is withheld, where it read
+/// the apogee low by more than its bound. So has one whose clock is ten times too slow, and nothing is smoothed.
+#[test]
+fn a_file_off_the_20_hz_clock_has_its_heights_withheld() {
+    let (text, _) = written_from_arming(400.0, 91.44);
+    let whole = import::read(text.as_bytes()).unwrap();
+    let mut thinned = whole.clone();
+    let mut slow = whole.clone();
+    (
+        thinned.temperature_k,
+        thinned.battery_v,
+        thinned.vertical_speed_m_s,
+    ) = (None, None, None);
+    for channel in &mut thinned.channels {
+        channel.time_s = channel.time_s.iter().step_by(2).copied().collect();
+        channel.values = channel.values.iter().step_by(2).copied().collect();
+    }
+    thinned.time_s = whole.time_s.iter().step_by(2).copied().collect();
+    thinned.altitude_m = whole.altitude_m.iter().step_by(2).copied().collect();
+    slow.time_s.iter_mut().for_each(|t| *t *= 10.0);
+    for (what, log) in [("thinned", thinned), ("slow", slow)] {
+        let read = readings::read(&log);
+        let Reading::Withheld(why) = &read.apogee else {
+            panic!("{what}: {:?}", read.apogee);
+        };
+        assert_eq!(why.reason, readings::Reason::DisturbedPad, "{what}");
+        assert!(why.detail.contains("0.05 s apart"), "{}", why.detail);
+        assert!(read.liftoff.reason().is_some() && read.flight_time.reason().is_some());
+        assert!(smoother::smooth(&log).is_err(), "{what}");
+    }
+}
+
+/// A file whose heights dip after its first row, or that has lost its first rows, says so in the words its liftoff
+/// is withheld with, and neither puts a height on what it can't tell. A dipped one isn't smoothed.
+#[test]
+fn liftoffs_words_say_what_the_first_rows_show() {
+    let (text, _) = written_from_arming(1_500.0, 91.44);
+    let whole = import::read(text.as_bytes()).unwrap();
+    let words = |log: &hpr_flightdata::log::FlightLog| match readings::read(log).liftoff {
+        Reading::Withheld(why) => (why.reason, why.detail),
+        Reading::Read(liftoff) => panic!("{liftoff:?}"),
+    };
+    let mut dipped = whole.clone();
+    for (row, height_m) in dipped.altitude_m.iter_mut().enumerate().take(9).skip(1) {
+        *height_m -= 20.0 * row.min(9 - row) as f64;
+    }
+    let (reason, detail) = words(&dipped);
+    assert_eq!(reason, readings::Reason::DisturbedPad, "{detail}");
+    assert!(detail.contains("after liftoff"), "{detail}");
+    assert!(smoother::smooth(&dipped).is_err());
+    let mut trimmed = whole.clone();
+    trimmed.channels.clear();
+    (
+        trimmed.temperature_k,
+        trimmed.battery_v,
+        trimmed.vertical_speed_m_s,
+    ) = (None, None, None);
+    trimmed.time_s.drain(..3);
+    trimmed.altitude_m.drain(..3);
+    let (reason, detail) = words(&trimmed);
+    assert_eq!(reason, readings::Reason::ShortPad, "{detail}");
+    assert!(detail.contains("missing or too few"), "{detail}");
+}
+
 /// A file whose first rows stand level, then jump, holds a disturbance there and not a pad: by its format it starts
-/// in the climb. Two of the project's sample files do. The pad is still placed by the arming altitude, not on
+/// in the climb. The pad is still placed by the arming altitude, not on
 /// those rows; and where the jump passes that altitude too soon, nowhere.
 #[test]
 fn level_first_rows_are_not_a_pad() {

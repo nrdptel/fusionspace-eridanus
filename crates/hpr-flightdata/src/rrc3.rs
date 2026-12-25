@@ -38,7 +38,7 @@
 //! |---|---|---|---|
 //! | `Time` | the clock, s | `[s]` | seconds, from the step: the median step between rows within 5% of 0.05 s, the RRC3's 20 Hz pressure rate (RRC3 manual p. 23); otherwise assumed, as mDACS's chart is timed in seconds (mDACS manual p. 8) |
 //! | `Altitude` | [`Quantity::AltitudeAboveGround`] | `[ft]`, `[m]` | feet or meters, from the pressure (below); feet assumed if the pressure can't tell |
-//! | `Pressure` | [`Quantity::Pressure`] | `[mbar]`, `[hPa]`, × 100 Pa | hectopascals if the first row's value, on the pad, lies within 500 to 1,100 hPa (below) and the highest within the 10 to 1,200 mbar the RRC3 measures (RRC3 manual p. 9); otherwise kept as written |
+//! | `Pressure` | [`Quantity::Pressure`] | `[mbar]`, `[hPa]`, × 100 Pa | hectopascals if the first row's value lies within 500 to 1,100 hPa (below) and the highest within the 10 to 1,200 mbar the RRC3 measures (RRC3 manual p. 9); otherwise kept as written |
 //! | `Velocity` | [`Quantity::Speed`], up positive | `[ft/s]`, `[mph]`, `[m/s]`, `[km/h]` (or the RRC3's `fps`, `mps`, `kph`) | measured against the altitude (below); otherwise kept as written |
 //! | `Temperature` | [`Quantity::Temperature`] | `[F]`, `[C]` | kept as written, [`Quantity::Unrecognized`], with a note: the altitude's unit doesn't decide it (below) |
 //! | `Voltages` | [`Quantity::Voltage`] | `[V]` | assumed volts: the RRC3's battery voltage (mDACS manual p. 2), from a battery of at most 10 V (RRC3 manual p. 6) |
@@ -63,7 +63,7 @@
 //! the rocket was a second before it passed 300 ft, already climbing on all but a quick one,
 //! and the export counts altitude from there: in all 51 sample files the first row's altitude
 //! is zero, and in 48 the rocket climbs at 25 to 119 m/s over the first ten rows. Of the 34
-//! that end at rest, the middle one ends 15.0 m below its first row, and four in five between
+//! whose last 3 s span under 3 m, the middle one ends 15.0 m below its first row, and four in five between
 //! 4.2 and 22.4 m; the rule puts the pad within 5 m of there for 28 of them. (The 51st opens in
 //! a surge of pressure and is left out of those.) The reader keeps the altitude as exported,
 //! and the readings place the pad below it (`pad_below_zero`).
@@ -109,8 +109,8 @@
 //! - *By the areas:* the area under the integral over the area under the delayed altitude, both
 //!   over the record. A filter that passes a steady speed unchanged (one of unit gain) keeps the
 //!   area of what it filters, however it delays or spreads it, so this measure holds exactly when
-//!   the record runs from rest on the pad to rest on the ground, as the RRC3's does: it stops
-//!   after the velocity has stayed above −3 ft/s for 2 s (RRC3 manual p. 10). A record that ends
+//!   the record starts and ends at rest. An RRC3's usually starts in the climb; it takes the rocket for
+//!   landed once the velocity has stayed above −3 ft/s for 2 s (RRC3 manual p. 10). A record that ends
 //!   with the altitude still moving at a rate `v` leaves out about `σ²·v / 2` of the area, `σ²`
 //!   the filter's variance. The reader takes `σ` as the delay (a first-order filter's spread
 //!   equals its delay, a moving average's is 0.58 times it, a pure delay's is zero), `v` as the
@@ -185,7 +185,7 @@ use crate::error::LogError;
 use crate::filter::median;
 use crate::log::{Channel, Event, FlightLog, LogFormat, Quantity, Stated};
 use crate::perfectflite::FOOT_M;
-use crate::readings::{self, PadBelow};
+use crate::readings::{self, Broken, PadBelow};
 use crate::table::{self, Notes, finite, numbered_lines, short};
 
 /// The format's name in errors.
@@ -822,7 +822,7 @@ fn build(
         && first.abs() > SETTLING_CLIMB_M
     {
         notes.push(format!(
-            "the altitude starts at {first:.1} m, not at the pad's zero the RRC3 measures from"
+            "the altitude starts at {first:.1} m, not at the zero the RRC3 sets on its file's first row"
         ));
     }
     if rows.short > 0 {
@@ -917,15 +917,18 @@ fn span(values: &[f64]) -> String {
 
 /// The altitude above the pad at which an RRC3 takes the rocket for launched, m: its *Arming
 /// Altitude*, 300 ft as it ships and the most it can be set to (RRC3 manual pp. 3, 11).
-pub const ARMING_ALTITUDE_M: f64 = 300.0 * FOOT_M;
+pub(crate) const ARMING_ALTITUDE_M: f64 = 300.0 * FOOT_M;
 
 /// The samples a file holds up to the one that passed [`ARMING_ALTITUDE_M`]: a second at 20 Hz (RRC3
 /// manual p. 23).
-pub const SAMPLES_TO_ARMING: usize = 20;
+pub(crate) const SAMPLES_TO_ARMING: usize = 20;
 
-/// How fast a rocket still falls, m/s, and for how long, s, when an RRC3 takes it for landed and ends its
-/// file: 3 ft/s or slower for 2 s (RRC3 manual p. 10).
-pub const RESTS_AT: (f64, f64) = (3.0 * FOOT_M, 2.0);
+/// The least an RRC3's *Arming Altitude* can be set to, m: 100 ft (RRC3 manual p. 11).
+const LEAST_ARMING_ALTITUDE_M: f64 = 100.0 * FOOT_M;
+
+/// How fast a rocket still falls, m/s, and for how long, s, when an RRC3 takes it for landed: 3 ft/s or
+/// slower for 2 s (RRC3 manual p. 10).
+pub(crate) const RESTS_AT: (f64, f64) = (3.0 * FOOT_M, 2.0);
 
 /// The height a track comes to rest at, m, where its last [`RESTS_AT`] seconds span no more than a rocket
 /// falling at that speed covers in them, and a step, `step_m`; `None` where it ends in the air, or holds
@@ -949,7 +952,7 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
     (high - low <= fall_m_s * for_s + step_m).then(|| median(&mut rest))?
 }
 
-/// How far below its zero a file's pad may lie, from its altitudes.
+/// How far below its zero a file's pad may lie, from its clock and its altitudes.
 ///
 /// The sample that passed the arming altitude is the file's 20th, so the pad lies below the zero
 /// by the arming altitude less that sample's height at least, and less the one before it's at
@@ -969,18 +972,21 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// three is in two of the pairs, and the third doesn't bear it out.
 ///
 /// A file whose first row isn't its zero has lost rows from its start, and one too short to reach the
-/// 21st row says nothing: the pad may then lie anywhere down to the arming altitude.
+/// 21st row says nothing ([`PadBelow::says`]): the pad may then lie anywhere down to the arming altitude.
 ///
 /// One no higher at its 20th row than at its second, but for the pad's allowance, wasn't climbing to
 /// the arming altitude there: a coast to a top at that row, the slowest such climb, still gains 4 m
 /// over those 0.9 s. So it isn't written by the rule ([`PadBelow::at_rest`]), and its own samples place
-/// its pad.
+/// its pad. Nor is the pad below one whose first three rows stand within a meter of each other, and whose
+/// 20th is the first past 100 ft, the least the altimeter can be set to: it was armed there, and the rocket was
+/// still on the pad a second before. One climbing to 300 ft moves further in those 0.1 s, at 10 m/s or more.
 ///
 /// One already past the arming altitude above its first row by its 18th, and a barometer's noise more,
-/// breaks the rule: its start is a disturbance, such as a surge of pressure in the bay. It places no
-/// pad ([`PadBelow::placed`]), and the readings withhold every height. A smaller surge, on an altimeter
+/// breaks the rule: its start is a disturbance, such as a surge of pressure in the bay. So does one whose
+/// first 21 rows aren't at the RRC3's 20 Hz, as 20 of its rows aren't a second. Neither places a
+/// pad ([`PadBelow::broken`]), and the readings withhold every height. A smaller surge, on an altimeter
 /// set to arm under 300 ft, can still put the pad outside the range: nothing in the file shows it.
-pub(crate) fn pad_below_zero(altitude_m: &[f64]) -> PadBelow {
+pub(crate) fn pad_below_zero(time_s: &[f64], altitude_m: &[f64]) -> PadBelow {
     let at = |row: usize| altitude_m.get(row).copied().filter(|h| h.is_finite());
     let around = |row: usize| {
         let mut rows = [at(row.checked_sub(1)?)?, at(row)?, at(row + 1)?];
@@ -991,13 +997,32 @@ pub(crate) fn pad_below_zero(altitude_m: &[f64]) -> PadBelow {
         (rows.1 - rows.0).abs() <= readings::LIFTOFF_ALLOWANCE_M
             && rows.0.abs() <= readings::PAD_ZERO_M
     };
-    if around(1).zip(around(armed)).is_some_and(level) {
+    let still = |row: usize| at(row).is_some_and(|h| h.abs() <= 1.0);
+    let armed_low = (0..3).all(still)
+        && around(armed - 1).is_some_and(|h| h < LEAST_ARMING_ALTITUDE_M)
+        && around(armed).is_some_and(|h| h >= LEAST_ARMING_ALTITUDE_M);
+    let anywhere = PadBelow {
+        least_m: 0.0,
+        likely_m: 0.0,
+        most_m: ARMING_ALTITUDE_M,
+        broken: None,
+        says: false,
+        at_rest: false,
+    };
+    if armed_low || around(1).zip(around(armed)).is_some_and(level) {
         return PadBelow {
-            least_m: 0.0,
-            likely_m: 0.0,
-            most_m: ARMING_ALTITUDE_M,
-            placed: true,
             at_rest: true,
+            ..anywhere
+        };
+    }
+    let at_20_hz = |step: &[f64]| {
+        (step[1] - step[0] - PRESSURE_STEP_S).abs() <= STEP_MARGIN * PRESSURE_STEP_S + 1e-9
+    };
+    let clocked = &time_s[..time_s.len().min(SAMPLES_TO_ARMING + 1)];
+    if !clocked.windows(2).all(at_20_hz) {
+        return PadBelow {
+            broken: Some(Broken::Clock),
+            ..anywhere
         };
     }
     let (Some(_), Some(early), Some(before), Some(passed)) = (
@@ -1006,13 +1031,7 @@ pub(crate) fn pad_below_zero(altitude_m: &[f64]) -> PadBelow {
         around(armed - 1),
         around(armed),
     ) else {
-        return PadBelow {
-            least_m: 0.0,
-            likely_m: 0.0,
-            most_m: ARMING_ALTITUDE_M,
-            placed: true,
-            at_rest: false,
-        };
+        return anywhere;
     };
     let first_m = match (at(1), at(2), at(3)) {
         (Some(one), Some(two), Some(three)) => {
@@ -1031,13 +1050,14 @@ pub(crate) fn pad_below_zero(altitude_m: &[f64]) -> PadBelow {
         _ => 0.0,
     };
     let most_m = ARMING_ALTITUDE_M - early + readings::NOISE_M;
-    let placed = most_m >= first_m;
+    let broken = (most_m < first_m).then_some(Broken::TooSoon);
     let most_m = most_m.max(readings::NOISE_M);
     PadBelow {
         least_m: first_m.min(ARMING_ALTITUDE_M - passed - readings::NOISE_M),
         likely_m: (ARMING_ALTITUDE_M - 0.5 * (before + passed)).clamp(first_m, most_m),
         most_m,
-        placed,
+        broken,
+        says: true,
         at_rest: false,
     }
 }
@@ -2263,6 +2283,67 @@ mod tests {
         assert!(error.to_string().chars().count() < 400, "{error}");
     }
 
+    /// The pad below the zero of rows written at 20 Hz.
+    fn below_at_20_hz(altitude_m: &[f64]) -> PadBelow {
+        let time_s: Vec<f64> = (0..altitude_m.len())
+            .map(|row| row as f64 * PRESSURE_STEP_S)
+            .collect();
+        pad_below_zero(&time_s, altitude_m)
+    }
+
+    /// Twenty rows are a second only at 20 Hz: a file thinned to 10 Hz, or one missing a row before the
+    /// one that passed the arming altitude, places no pad. A clock written to two decimals does.
+    #[test]
+    fn rows_off_the_20_hz_clock_place_no_pad() {
+        let time = |row: usize| row as f64 * PRESSURE_STEP_S;
+        let rows: Vec<(f64, f64)> = (0..80)
+            .map(|row| (time(row), 40.0 * time(row) + 10.0 * time(row).powi(2)))
+            .collect();
+        let of = |rows: &[(f64, f64)]| {
+            let (time_s, height_m): (Vec<f64>, Vec<f64>) = rows.iter().copied().unzip();
+            pad_below_zero(&time_s, &height_m)
+        };
+        assert_eq!(of(&rows).broken, None);
+        assert!(of(&rows).says);
+        let thinned: Vec<_> = rows.iter().step_by(2).copied().collect();
+        assert_eq!(of(&thinned).broken, Some(Broken::Clock));
+        for lost in 1..=19 {
+            let mut fewer = rows.clone();
+            fewer.remove(lost);
+            assert_eq!(of(&fewer).broken, Some(Broken::Clock), "row {lost}");
+        }
+        let written: Vec<_> = rows
+            .iter()
+            .map(|(t, h)| ((t * 100.0).round() / 100.0, *h))
+            .collect();
+        assert_eq!(of(&written).broken, None);
+    }
+
+    /// An altimeter armed at 100 ft starts a slower rocket's file on the pad: its first rows are still and its
+    /// 20th is the first past 100 ft. Its own rows place that pad. Either sign alone doesn't.
+    #[test]
+    fn a_file_armed_at_100_ft_on_the_pad_is_read_from_its_own_rows() {
+        let file = |still: usize, past: usize| -> Vec<f64> {
+            let rise = 31.0 / (past - still) as f64;
+            (0..60)
+                .map(|row: usize| rise * (row as f64 - still as f64).max(0.0))
+                .collect()
+        };
+        for (still, past, at_rest) in [
+            (2, 19, true),
+            (10, 19, true),
+            (0, 19, false),
+            (2, 17, false),
+            (2, 21, false),
+        ] {
+            assert_eq!(
+                below_at_20_hz(&file(still, past)).at_rest,
+                at_rest,
+                "{still}, {past}"
+            );
+        }
+    }
+
     /// The pad's range holds the pad on climbs from 12 to 300 m/s², burning out before the arming altitude or after it,
     /// from an altimeter armed at 100 to 300 ft, and with one bad sample anywhere in the rows it
     /// reads, the first too; at the 300 ft it ships with, the likely place is within half a row's
@@ -2297,10 +2378,10 @@ mod tests {
                             .map(|row| height(time(row)) - pad_m)
                             .collect();
                         let what = format!("{boost} m/s² for {burn_s} s, armed at {arming_ft} ft");
-                        let below = pad_below_zero(&clean);
+                        let below = below_at_20_hz(&clean);
                         let clean_error_m = below.error_m();
                         assert!(
-                            below.placed && below.least_m <= 0.0 && pad_m <= below.most_m,
+                            below.broken.is_none() && below.least_m <= 0.0 && pad_m <= below.most_m,
                             "{what}: {pad_m} past {below:?}"
                         );
                         assert!(
@@ -2320,8 +2401,8 @@ mod tests {
                             let moved: Vec<f64> = std::iter::once(0.0)
                                 .chain(clean[1..].iter().map(|h| h - by_m))
                                 .collect();
-                            let below = pad_below_zero(&moved);
-                            assert!(below.placed, "{what}: {below:?}");
+                            let below = below_at_20_hz(&moved);
+                            assert!(below.broken.is_none(), "{what}: {below:?}");
                             assert!(
                                 (below.likely_m - (pad_m + by_m)).abs() <= below.error_m(),
                                 "{what}, first row off by {by_m} m: {pad_m} against {below:?}"
@@ -2331,8 +2412,8 @@ mod tests {
                             for by_m in [-60.0, 60.0, 5_000.0] {
                                 let mut spiked = clean.clone();
                                 spiked[bad] += by_m;
-                                let below = pad_below_zero(&spiked);
-                                assert!(below.placed, "{what}: {below:?}");
+                                let below = below_at_20_hz(&spiked);
+                                assert!(below.broken.is_none(), "{what}: {below:?}");
                                 assert!(
                                     (below.likely_m - pad_m).abs() <= below.error_m(),
                                     "{what}, row {bad} off by {by_m} m: {pad_m} against {below:?}"
@@ -2357,11 +2438,11 @@ mod tests {
     #[test]
     fn a_trimmed_or_short_file_may_start_anywhere_below_the_arming_altitude() {
         let climb: Vec<f64> = (0..60).map(|row| 4.0 * f64::from(row)).collect();
-        assert!(pad_below_zero(&climb).likely_m > 0.0);
+        assert!(below_at_20_hz(&climb).likely_m > 0.0);
         let mut blank = climb.clone();
         blank[SAMPLES_TO_ARMING] = f64::NAN;
         for file in [&climb[3..], &climb[..SAMPLES_TO_ARMING], &blank[..], &[]] {
-            let below = pad_below_zero(file);
+            let below = below_at_20_hz(file);
             let range = (below.least_m, below.likely_m, below.most_m);
             assert_eq!(range, (0.0, 0.0, ARMING_ALTITUDE_M));
         }
@@ -2374,7 +2455,11 @@ mod tests {
         let climb =
             |to_m: f64| -> Vec<f64> { (0..60).map(|row| to_m / 17.0 * f64::from(row)).collect() };
         for (to_m, placed) in [(60.0, true), (91.0, true), (94.0, true), (95.0, false)] {
-            assert_eq!(pad_below_zero(&climb(to_m)).placed, placed, "{to_m}");
+            assert_eq!(
+                below_at_20_hz(&climb(to_m)).broken.is_none(),
+                placed,
+                "{to_m}"
+            );
         }
         // A surge of pressure that has begun by the first row, and passes by the 16th.
         let surged: Vec<f64> = (0..60)
@@ -2384,7 +2469,7 @@ mod tests {
                 _ => 250.0 + 4.0 * f64::from(row),
             })
             .collect();
-        assert!(!pad_below_zero(&surged).placed);
+        assert!(below_at_20_hz(&surged).broken == Some(Broken::TooSoon));
     }
 
     /// A file still at its zero where it should have passed the arming altitude wasn't written by the rule.
@@ -2400,7 +2485,7 @@ mod tests {
                     }
                 })
                 .collect();
-            assert_eq!(pad_below_zero(&file).at_rest, at_rest, "{rows} rows level");
+            assert_eq!(below_at_20_hz(&file).at_rest, at_rest, "{rows} rows level");
         }
     }
 
@@ -2422,8 +2507,8 @@ mod tests {
                         height(f64::from(from + row) * 0.05) - low_m
                     };
                     let file: Vec<f64> = (0..60).map(|row| logged(row) - logged(0)).collect();
-                    let below = pad_below_zero(&file);
-                    if !below.placed {
+                    let below = below_at_20_hz(&file);
+                    if !below.broken.is_none() {
                         none += 1;
                         continue;
                     }

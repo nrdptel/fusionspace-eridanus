@@ -519,9 +519,9 @@ barometric without evidence of how they made their heights. If a log gives a hei
 height above the pad, not a pressure turned into a height), its error
 moves by the gap between the two readings that day. The private collection's own errors aren't covered.
 
-Two more bear on flights logged by an RRC3, whose file starts in the climb
+Two more limits apply to flights logged by an RRC3, whose file starts in the climb
 ([the pad below it](log-readings.md#before-the-first-sample)). A fit takes the pad the readings place and doesn't
-carry that pad's error, so its intervals are too narrow there ([#2221](https://github.com/nrdptel/fusionspace-eridanus/issues/2221)).
+carry that pad's error, so its intervals leave it out ([#2221](https://github.com/nrdptel/fusionspace-eridanus/issues/2221)).
 And a flight's logged apogee, where it is the CSV's highest height, counts from the file's first row, so it is low by the climb
 before the file ([#2220](https://github.com/nrdptel/fusionspace-eridanus/issues/2220)).
 

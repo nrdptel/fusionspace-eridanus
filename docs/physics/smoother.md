@@ -343,16 +343,15 @@ assumes it:
 - **The accelerometer is set aside** if it has too little of the pad to take its level from.
 
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
-logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut there
-too, though a real one's file starts later, in the climb. The readings place their pad by the real
-file's rule, so it goes well below the true one and their standard error is wide. That tests no RRC3
-pad on a file like a real one. On the [report][launch]'s sets A and B, every cell holds, overall and
-per logger (the command fails otherwise): 95.5% to 99.8% of truths lie inside the 90% intervals
-overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their smoothed
-apogee falls outside the reading's bound on 11 of the 410 on an assumed pad and 15 of the 150 on
-their own. A log's own pad doesn't prevent it ([an open
-issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says so, and the
-reading is the one to go by.
+logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut at
+liftoff too, but the readings take them as starting in the climb, as real ones do. So their pad is
+placed well below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
+On the [report][launch]'s sets A and B, every cell holds, overall and per logger (the command fails
+otherwise): 95.5% to 99.8% of truths lie inside the 90% intervals overall. Real logs have no such
+truth ([evidence row G33](../evidence.md#g33)). Their smoothed apogee falls outside the reading's
+bound on 11 of the 410 on an assumed pad and 15 of the 150 on their own. A log's own pad doesn't
+prevent it ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card
+then says so, and the reading is the one to go by.
 
 [launch]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#logs-written-from-launch
 [survey]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#the-smoother

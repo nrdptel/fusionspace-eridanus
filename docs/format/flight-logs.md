@@ -1973,7 +1973,7 @@ decisions over the sample logs:
   pressure and 4 state feet. Of the speeds, 36 are in feet per second and 9 in miles per hour.
   Another 4 state feet per second. The remaining 2, whose records stop early, keep their speeds as
   written. The altitude is kept as the export gives it, counted from the file's first row. That row is
-  in the climb and not on the pad, and [the readings place the pad below it](../physics/log-readings.md#before-the-first-sample).
+  usually in the climb and not on the pad, and [the readings place the pad below it](../physics/log-readings.md#before-the-first-sample).
 - **An RRC3 export saved by a European locale.** mDACS's export in a European locale's form is
   semicolon-separated with decimal commas. It may end every line, the header's too, with a
   semicolon. The reader drops the empty cell after that semicolon, on full rows and short ones. The
