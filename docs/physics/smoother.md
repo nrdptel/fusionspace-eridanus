@@ -344,8 +344,8 @@ assumes it:
 
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
 logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut at
-liftoff too, but the readings take them as starting in the climb, as real ones do. So their pad is
-placed well below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
+liftoff too, but the readings take one as starting in the climb unless its rows show the pad. Its pad is
+then placed well below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
 On the [report][launch]'s sets A and B, every cell holds, overall and per logger (the command fails
 otherwise): 95.5% to 99.8% of truths lie inside the 90% intervals overall. Real logs have no such
 truth ([evidence row G33](../evidence.md#g33)). Their smoothed apogee falls outside the reading's

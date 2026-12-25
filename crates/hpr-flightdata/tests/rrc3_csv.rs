@@ -715,8 +715,7 @@ fn a_file_that_opens_in_a_surge_has_its_heights_withheld() {
     assert!(smoother::smooth(&log).is_err());
 }
 
-/// A file thinned to 10 samples a second has its 20th row 2 s in, not one: every height is withheld, where it read
-/// the apogee low by more than its bound. So has one whose clock is ten times too slow, and nothing is smoothed.
+/// A file thinned to 10 samples a second has its 20th row 2 s in, not one, so every height is withheld. So has one whose clock is ten times too slow, and nothing is smoothed.
 #[test]
 fn a_file_off_the_20_hz_clock_has_its_heights_withheld() {
     let (text, _) = written_from_arming(400.0, 91.44);

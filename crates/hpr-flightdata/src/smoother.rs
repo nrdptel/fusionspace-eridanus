@@ -406,8 +406,8 @@ pub enum LiftoffFrom {
 /// Liftoff, as the smoother holds it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Liftoff {
-    /// The last moment on the pad, s on the log's clock. An RRC3's file starts after it: this is then the
-    /// file's first sample, though the readings give no liftoff.
+    /// The last moment on the pad, s on the log's clock. An RRC3's file usually starts after it: this
+    /// is then the file's first sample, though the readings give no liftoff.
     pub time_s: f64,
     /// The bound on its error, s: from the accelerometer, two of its intervals; from the
     /// barometer, the reading's, or for an RRC3's file how long before it the rocket may have left the pad.

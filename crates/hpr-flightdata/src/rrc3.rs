@@ -974,10 +974,10 @@ pub(crate) fn rests_at(filtered: &[f64], time_s: &[f64], from: usize, step_m: f6
 /// A file whose first row isn't its zero has lost rows from its start, and one too short to reach the
 /// 21st row says nothing ([`PadBelow::says`]): the pad may then lie anywhere down to the arming altitude.
 ///
-/// One no higher at its 20th row than at its second, but for the pad's allowance, wasn't climbing to
+/// One within the pad's allowance at its 20th row of where it stands at its second, near its zero, wasn't climbing to
 /// the arming altitude there: a coast to a top at that row, the slowest such climb, still gains 4 m
 /// over those 0.9 s. So it isn't written by the rule ([`PadBelow::at_rest`]), and its own samples place
-/// its pad. Nor is the pad below one whose first three rows stand within a meter of each other, and whose
+/// its pad. Nor is the pad below one whose first three rows stand within a meter of zero, and whose
 /// 20th is the first past 100 ft, the least the altimeter can be set to: it was armed there, and the rocket was
 /// still on the pad a second before. One climbing to 300 ft moves further in those 0.1 s, at 10 m/s or more.
 ///

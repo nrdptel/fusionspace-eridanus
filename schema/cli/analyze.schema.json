@@ -1200,7 +1200,7 @@
           "$ref": "#/$defs/LiftoffFrom"
         },
         "time_s": {
-          "description": "The last moment on the pad, s on the log's clock. An RRC3's file starts after it: this is then the\nfile's first sample, though the readings give no liftoff.",
+          "description": "The last moment on the pad, s on the log's clock. An RRC3's file usually starts after it: this\nis then the file's first sample, though the readings give no liftoff.",
           "type": "number",
           "format": "double"
         }

@@ -303,7 +303,7 @@ the track's zero:
     committed report holds them. Releases up to 0.2.2 take the first row for the pad, so they read the apogee of an RRC3 armed
     at 300 ft low by $d$.
   - *Its error.* The altimeter can be set to arm from as low as 100 ft (30 m), which starts the file nearer the
-    pad, and the file doesn't say. So the pad's error takes in every place from the first row down to
+    pad, and the file doesn't say. So the pad's error takes in every place from the first row, or a little above it for a quick rocket, down to
     $H - h_{18}$, read a row early in case one is bad, and 3 m (9.8 ft) of noise more. That error is 16.0 m (52 ft) at the median of the 50 files and 11.6 to
     68.7 m (38 to 225 ft) over them all, and it widens the apogee's bound and its 90% interval by as much.
     On an altimeter armed at 100 ft the apogee can read about 61 m (200 ft) too high, inside that bound
@@ -317,9 +317,9 @@ the track's zero:
   - *A bad first row* moves the zero itself. Where the next three rows, run back, all show the first row read low, the
     pad's error takes that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from
     the pad to $H$.
-  - *A file that holds its pad* is read as any other log. It is one whose 20th row stands within 2 m (6.6 ft) of its second.
-    So is one whose first three rows stand within 1 m (3.3 ft) of each other and whose 20th row is the first past 100 ft:
-    the altimeter was armed there, with the rocket still on the pad a second before. The public Juno III log is one. None of the 51 is.
+  - *A file that holds its pad* is read as any other log. It is one whose second row stands near its zero and
+    whose 20th stands within 2 m (6.6 ft) of that. So is one whose first three rows stand within 1 m (3.3 ft) of zero and whose 20th row is the first past 100 ft:
+    HPR Sim takes the altimeter for armed there, with the rocket still on the pad a second before. The public Juno III log is one. None of the 51 is.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of

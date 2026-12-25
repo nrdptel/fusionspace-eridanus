@@ -78,10 +78,10 @@ the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states
 two readings of one pressure trace, not a measurement of the height
 ([the analyzer's evidence row](evidence.md#g10)).
 
-**If your altimeter is an RRC3,** its CSV starts in the climb, one second before the rocket passes the
+**If your altimeter is an RRC3,** its CSV usually starts in the climb, one second before the rocket passes the
 arming altitude, and counts heights from there. So HPR Sim places the pad below the file's first row,
-and the apogee reads higher than the file's highest value. If the altimeter was armed below
-300 ft (91 m), the apogee can read too high. Liftoff and the flight time are withheld, as they came
+and the apogee usually reads higher than the file's highest value. If the altimeter was armed below
+300 ft (91 m), the apogee can read too high. Liftoff and the flight time are then withheld, as the rocket left the pad
 before the file. Without a liftoff, the log can't be compared with a simulation or put on one timeline
 with another log. Releases up to 0.2.2 read the apogee of such a file low
 ([an RRC3's pad](physics/log-readings.md#before-the-first-sample)).

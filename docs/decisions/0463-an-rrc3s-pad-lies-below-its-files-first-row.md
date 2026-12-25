@@ -21,7 +21,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 1. **The pad is 300 ft less the mean of the 19th and 20th rows' heights below the first row.** Each
    height is the median of its row and the two beside it. That the 20th row is the one that passed
    the arming altitude is an inference from the manual's 20 samples, checked below.
-2. **The pad's error takes in every arming altitude.** It reaches from the first row down to 300 ft
+2. **The pad's error takes in every arming altitude.** It reaches from the first row, or a little above it for a quick rocket, down to 300 ft
    less the 18th row's height, and 3 m (9.8 ft) of noise more. The whole error widens the
    apogee's bound and its 90% interval, as the file doesn't say what the altimeter was set to.
 3. **What came before the file is withheld by name.** Liftoff and the flight time are `short_pad` on
@@ -35,7 +35,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
    it falls no faster than 3 ft/s for 2 s (p. 10). Where the file's last 2 s are that still, and within the
    pad's error, the landing is read there. Otherwise it is withheld.
 6. **A file that holds its pad is read as any other log.** One is level through its 20th row. Another's
-   first three rows stand within 1 m (3.3 ft) of each other and its 20th is the first past 100 ft: it was armed
+   first three rows stand within 1 m (3.3 ft) of zero and its 20th is the first past 100 ft: it is taken for armed
    there, with the rocket still on the pad a second before. The public Juno III log is that kind, and
    none of the 51 is either.
 7. **The ghost and the smoother stand on the same pad.** The smoother carries the pad's error in
@@ -70,7 +70,7 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 
 - An altimeter armed at 100 ft, on a rocket already moving a second before, has its apogee and ghost
   read about 61 m (200 ft) too high, inside the stated bound: the safe side for a ceiling, not for a
-  contest ([#2222][i2222]). With a surge of pressure in the first rows as well, it can be past the bound.
+  contest ([#2222][i2222]).
 - With no liftoff, such a log can't be compared with a simulation or put on a timeline with another
   log. The analyzer gave 13 of the 51 a liftoff before, taken from the climb.
 - The raw `.rff` download has no zero, so nothing places its pad, and it is withheld as before.
