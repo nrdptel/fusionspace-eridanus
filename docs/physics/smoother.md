@@ -331,8 +331,8 @@ assumes it:
   off by up to 19.9 m (65 ft) either way. The height's standard error carries it as an even spread
   over that range, 11.5 m (38 ft). An RRC3's
   zero is usually in the climb, so the heights stand on [the pad the readings place](log-readings.md#before-the-first-sample),
-  and the standard error carries that pad's error the same way. The smoothed apogee's 90% interval reaches only about 95% as
-  far as that error. So it can just miss the true height on an RRC3 armed at 100 ft (30 m) whose file starts almost on the pad.
+  and the standard error carries that pad's error the same way. From that error alone, the smoothed apogee's 90% interval would
+  reach only about 95% as far. So on a low flight it can just miss the true height on an RRC3 armed at 100 ft (30 m) whose file starts almost on the pad.
 - **The barometer's noise** comes from the flight's own scatter past apogee.
 - **Nothing is held still.** The height, speed and acceleration start with wide priors, HPR Sim's
   choices: 100 m (328 ft), 100 m/s (328 ft/s) and about 30 g. Priors that wide would take a bad sample as

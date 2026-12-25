@@ -318,11 +318,13 @@ the track's zero:
     pad's error takes that in too. A file whose first row isn't its zero, or too short to have a 21st row, may start anywhere from
     the pad to $H$.
   - *A file that holds its pad* is read as any other log. None of the 51 does. There are two kinds:
-    - *Level:* its second row stands within 19.9 m (65 ft) of its zero, and its 20th within 2 m (6.6 ft) of that.
+    - *Level:* its second row's height is within 19.9 m (65 ft) of its zero, and its 20th row's height is within 2 m (6.6 ft) of
+      the second's.
     - *Armed at 100 ft (30 m), on the pad:* its first three rows stand within 1 m (3.3 ft) of zero, and its 20th is the first past
       100 ft. It climbs under 17 m (56 ft) into that row from the one 0.05 s before, slower than about the speed of sound. Its 11th row has climbed at most a
-      quarter as far as its 20th. The public Juno III log is one. A rocket already off the pad at the first row has
-      made more than 27% of that climb by its 11th, at a steady acceleration. So has one that leaves right at that row, and it is read high like the others.
+      quarter as far as its 20th. The public Juno III log is one. At a steady acceleration, a rocket already off the pad at
+      the first row, or leaving it right then, has made more than 27% of that climb by its 11th. Noise aside, it fails this test, so the
+      rule above places its pad and its apogee reads high.
 - **A zero only a word vouches for.** A mapped table's altitude, or a channel whose header calls
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of

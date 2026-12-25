@@ -71,8 +71,8 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 **Consequences.**
 
 - An altimeter armed at 100 ft has its apogee and ghost read about 61 m (200 ft) too high, inside the stated bound, unless
-  the file passes item 6's tests. A rocket that left the pad before the file's first row doesn't pass them. Nor, at a steady
-  acceleration, does one that left right at that row. High is the safe side for a ceiling, not for a contest ([#2222][i2222]).
+  the file passes item 6's tests. At a steady acceleration, noise aside, a rocket that left the pad before the file's first
+  row, or right at it, doesn't pass them. High is the safe side for a ceiling, not for a contest ([#2222][i2222]).
 - With no liftoff, such a log can't be compared with a simulation or put on a timeline with another
   log. The analyzer gave 13 of the 51 a liftoff before, taken from the climb.
 - The raw `.rff` download has no zero, so nothing places its pad, and it is withheld as before.
