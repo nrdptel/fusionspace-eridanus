@@ -294,8 +294,9 @@ the track's zero:
   more than a row's climb.
 
   - *How well it does.* On 50 of the project's 51 sample files, the pad's height below the first row is 13.9 m (46 ft) at the
-    middle, and 3.9 to 25.8 m (13 to 85 ft) for four in five. Of those files, 34 end at rest. The height they
-    end at is within 5 m (16 ft) of the pad this gives on 28 of them, and at most a height of 11.2 m (37 ft) off. Releases up to 0.2.2 take the first row for the
+    middle, and 3.9 to 25.8 m (13 to 85 ft) for four in five. Of those files, 34 end at rest. 28 of them
+    rest at a height of at most 5 m (16 ft) above or below the pad this gives, and all at a height of at most 11.2 m (37 ft)
+    from it. Releases up to 0.2.2 take the first row for the
     pad, so they read an RRC3's apogee low by $d$.
   - *Its error.* The altimeter can be set to arm from as low as 100 ft (30 m), which starts the file nearer the
     pad, and the file doesn't say. So the pad's error takes in every place from the first row down to
