@@ -700,13 +700,13 @@ The same flights, each log cut at the truth's liftoff, every sensor, as a logger
 | Flights smoothed | | 171 | 820 | 845 |
 | Accelerometers set aside | | 71 | 356 | 368 |
 | Apogees past the reading's bound | | 0 | 1 | 1 |
-| burnout | height | 92.4% (13 / 0) | 96.7% (27 / 0) | 95.6% (37 / 0) |
+| burnout | height | 92.4% (13 / 0) | 96.6% (28 / 0) | 95.5% (38 / 0) |
 | burnout | speed | 96.5% (0 / 6) | 97.7% (2 / 17) | 98.1% (2 / 14) |
-| top speed | height | 92.4% (13 / 0) | 96.8% (26 / 0) | 96% (34 / 0) |
+| top speed | height | 92.4% (13 / 0) | 96.7% (27 / 0) | 95.9% (35 / 0) |
 | top speed | speed | 97.7% (4 / 0) | 97.9% (14 / 3) | 96.6% (27 / 2) |
-| apogee | height | 99.4% (1 / 0) | 98.7% (10 / 1) | 98.3% (11 / 3) |
+| apogee | height | 99.4% (1 / 0) | 98.5% (12 / 0) | 98.2% (12 / 3) |
 | apogee | speed | 100% (0 / 0) | 99.8% (2 / 0) | 99.8% (2 / 0) |
-| a drawn moment | height | 99.4% (1 / 0) | 98.2% (14 / 1) | 98.1% (15 / 1) |
+| a drawn moment | height | 99.4% (1 / 0) | 98.4% (13 / 0) | 98% (16 / 1) |
 | a drawn moment | speed | 97.1% (2 / 3) | 96.7% (10 / 17) | 97.4% (9 / 13) |
 
 ### Health
