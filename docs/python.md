@@ -595,7 +595,7 @@ Like `Flight`, it flies as soon as it's made, with its flights spread over the c
 Press Ctrl-C to stop a run made on Python's main thread. It ends with `KeyboardInterrupt` and no
 results, once the flights being computed have finished.
 
-Release 0.2.2 and older differ in two ways:
+In release 0.2.2 and older:
 
 - **Ctrl-C doesn't stop a run.** The `KeyboardInterrupt` comes after the last flight.
 - **A run hangs, with no message,** in a process forked after its parent flew one. `multiprocessing` forks by
