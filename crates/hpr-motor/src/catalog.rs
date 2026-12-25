@@ -771,7 +771,7 @@ impl Catalog {
     }
 
     /// The bundled catalog holding only the motors `name` lookups can find: those whose
-    /// designation or common name is one of `names`, compared by [`same_motor_name`].
+    /// designation or common name is one of `names`, by [`same_motor_name`]'s rule.
     ///
     /// [`Catalog::find_for_design`] answers each of `names` here as it does in
     /// [`Catalog::bundled`], which reading a design needs. Nothing else is promised: a listing of
@@ -1128,8 +1128,8 @@ pub fn same_motor_name(a: &str, b: &str) -> bool {
     name_key(a).eq(name_key(b))
 }
 
-/// A typed name's [`name_key`], which a lookup builds once: a design file can hold a name of
-/// millions of hyphens, and reading it again for each motor would hold the lookup up for minutes.
+/// A typed name's [`name_key`], built ahead of the motors it is compared with: a design file can hold a
+/// name of millions of hyphens, too long to read again for each motor.
 fn built_key(name: &str) -> String {
     name_key(name).collect()
 }
@@ -3831,8 +3831,8 @@ mod tests {
         }
     }
 
-    /// A design file can hold a name of millions of hyphens or spaces. A lookup reads it once, not
-    /// once for each motor, which took minutes.
+    /// A design file can hold a name of millions of hyphens or spaces. A lookup doesn't
+    /// read it again for each motor.
     #[test]
     #[expect(
         clippy::disallowed_types,

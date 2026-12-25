@@ -2014,8 +2014,8 @@ error: no motor in the bundled catalog matches `H128W-14`; without its delay, `1
 help: give the delay apart, `--motor H128W --delay 14`
 ```
 
-It isn't flown as an H128W, because a name sets no delay and the charge would never fire. A full
-designation is the exception. `168H54-10A` is a motor's own name, so it flies, but with no charge
+It isn't flown as an H128W, because a name sets no delay and the charge would never fire. Some full
+designations fly all the same. `168H54-10A` is a motor's own name, so it flies, but with no charge
 until you add `--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is
 sold with. For a delay in seconds that the catalog lists for none of the motors it names, its refusal
 says so, as for `H14-8`: the H14ST is listed as plugged, with no charge.

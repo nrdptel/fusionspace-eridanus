@@ -19,7 +19,7 @@ G125T.
 
 1. **A hyphen or a space between two digits counts.** Case, and every other space and hyphen, still
    don't. `J-360`, `K 940` and `1266j760 19a` find what they did. `hpr_motor::catalog::same_motor_name`
-   is the one comparison, and every lookup uses it: by hand, by maker, for a design file, for a
+   states the rule, and every lookup follows it: by hand, by maker, for a design file, for a
    mount's bore, and in the smaller catalog a design is read with.
 2. **A name with its delay is refused, not flown.** `Catalog::find_less_delay` takes the delay off a
    name that finds nothing, and names every motor that is left. `J360-15A` names both of Cesaroni's
@@ -46,8 +46,8 @@ G125T.
   delay. No other name finds the first, so it keeps its own.
 - A designation typed without a hyphen it has between two digits, such as `1266J76019A`, is no longer
   found.
-- No motor in a `.ork` file changes. Old rule and new were compared once, on the repository's
-  files and on public ones outside it. No test holds the comparison.
+- A `.ork` file's motor is found by the same rule, so one written as `H14-8` finds nothing where it found
+  the H148R.
 - `S`, `M` and `L`, the short, medium and long delays of some older motors, are read as delays too.
   One after a common name can still be another motor's designation: `G75-M` is AeroTech's G75M, as it
   was.
