@@ -200,7 +200,7 @@ pub fn csv(recorder: &Recorder) -> Result<String, SimError> {
 
 /// The recorded rows as JSON: `{"tool": {...}, "columns": [names], "rows": [[values], ...]}`,
 /// each row in the columns' order. `tool` names the program that wrote the file:
-/// `{"name": "FusionSpace HPR", "version": "0.2.2", "designation": "FS-ACHERNAR \u00b7 SW \u00b7
+/// `{"name": "FusionSpace HPR", "version": "0.2.3", "designation": "FS-ACHERNAR \u00b7 SW \u00b7
 /// TOOL 001"}`, the text in ASCII ([`ascii`]). A [`FlightSummary`] is serializable on its own
 /// (`serde_json::to_string`).
 ///
@@ -433,7 +433,7 @@ fn escape(text: &str) -> Result<String, SimError> {
 /// The path and the landings as a KML 2.2 document (OGC 07-147r2) named `name`: a `LineString`
 /// of `longitude,latitude,height above mean sea level` with `altitudeMode` `absolute`, and a
 /// ground-clamped `Point` per landing of `summary`. An XML comment after the declaration names
-/// the program that wrote it, `<!-- FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001 -->`
+/// the program that wrote it, `<!-- FusionSpace HPR 0.2.3 · FS-ACHERNAR · SW · TOOL 001 -->`
 /// ([`hpr_core::tool::stamp`]).
 ///
 /// # Errors

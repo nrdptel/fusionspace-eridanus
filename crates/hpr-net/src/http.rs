@@ -76,7 +76,7 @@ pub struct Http {
 
 impl Http {
     /// The `User-Agent` header sent: the package's name and version and the docs' address, so a
-    /// data provider can tell who is calling: `fusionspace-hpr/0.2.2 (+https://hpr.fusionspace.co)`
+    /// data provider can tell who is calling: `fusionspace-hpr/0.2.3 (+https://hpr.fusionspace.co)`
     /// ([ADR-199][adr-199] §4).
     ///
     /// [adr-199]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0199-the-2026-10-07-fusionspace-hpr.md

@@ -41,7 +41,7 @@ Install the package, fly a first rocket, and read its recording.
 
 ### Install it
 
-`pip install fusionspace-hpr==0.2.2` installs release 0.2.2 from PyPI, with NumPy. One wheel
+`pip install fusionspace-hpr==0.2.3` installs release 0.2.3 from PyPI, with NumPy. One wheel
 serves CPython 3.10 and later on each of six systems: Linux on x86-64, Linux on 64-bit ARM, Macs
 with Apple silicon, Intel Macs and Windows on x86-64, and CPython 3.11 and later on Windows on ARM.
 The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with an older glibc,
@@ -49,12 +49,16 @@ pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
 A wheel downloaded from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases)
-installs by its path, such as `pip install ./fusionspace_hpr-0.2.2-cp310-abi3-macosx_11_0_arm64.whl`.
+installs by its path, such as `pip install ./fusionspace_hpr-0.2.3-cp310-abi3-macosx_11_0_arm64.whl`.
 After `from fusionspace import hpr`, `hpr.__version__` gives the version installed.
 
-This page describes the `main` branch, which may hold changes made since release 0.2.2
+This page describes the `main` branch, which may hold changes made since release 0.2.3
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
-If you have an older release, install 0.2.2: the `FlightLog` of 0.2.0 and 0.2.1 can read a log that
+If you have an older release, install 0.2.3. Before it, the `FlightLog` can read an apogee too low, with no
+warning, from [a log whose barometer stops](physics/log-readings.md#a-sensor-that-stays-at-one-height), from
+[a logger that slows down before the top](physics/log-readings.md#a-log-that-slows-before-its-top), or from
+[an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). A motor named with its delay, such as
+`G12-5`, can be another motor. The `FlightLog` of 0.2.0 and 0.2.1 can also read a log that
 misses part of the flight wrong, with no warning
 ([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, it
 can read a descent too slow after a landing above the pad or from a logger that slows as it lands,

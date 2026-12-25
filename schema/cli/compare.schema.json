@@ -139,7 +139,7 @@
           "type": "string"
         },
         "version": {
-          "description": "Its version, such as `0.2.2`.",
+          "description": "Its version, such as `0.2.3`.",
           "type": "string"
         }
       },
