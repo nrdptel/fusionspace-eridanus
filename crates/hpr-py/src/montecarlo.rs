@@ -1,6 +1,11 @@
 //! `MonteCarlo`: a rocket flown many times, as `hpr mc` flies it, each flight's inputs scattered
 //! at random about the nominal flight's. The run's table reads as NumPy arrays.
 
+use std::panic::resume_unwind;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Condvar, Mutex, PoisonError};
+use std::time::Duration;
+
 use hpr::hpr_analysis::montecarlo::{
     Dispersion, FailedAt, IdleScatter, MonteCarlo as Runner, Outcome, Run,
 };
@@ -11,6 +16,7 @@ use hpr::hpr_sim::issues::IssueWarning;
 use numpy::{PyArray1, PyArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
+use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use serde::Serialize;
 
 use crate::flight::{DragTable, Environment, issue_warning_dicts, with_drag};
@@ -21,6 +27,85 @@ use crate::{error, to_python};
 /// The most flights a run takes, as `hpr mc --runs`: a run keeps every flight's summary, about a
 /// kilobyte each, and 100,000 take minutes on a laptop.
 const MAX_RUNS: u64 = 100_000;
+
+/// How often a run looks for a Ctrl-C while its flights fly.
+const LOOK: Duration = Duration::from_millis(100);
+
+/// What [`fly`]'s thread rings when its flights are over.
+///
+/// It is a lock and a condition of the run's own. A channel would park the waiting thread, Python's
+/// main one, on a semaphore the thread keeps for life, and macOS doesn't carry that over a `fork`:
+/// the child's next run would crash.
+#[derive(Default)]
+struct Bell {
+    rung: Mutex<bool>,
+    ringing: Condvar,
+}
+
+impl Bell {
+    /// Whether it has rung, once it has or `wait` is over.
+    fn rings_within(&self, wait: Duration) -> bool {
+        let rung = self.rung.lock().unwrap_or_else(PoisonError::into_inner);
+        let waited = self.ringing.wait_timeout_while(rung, wait, |rung| !*rung);
+        *waited.unwrap_or_else(PoisonError::into_inner).0
+    }
+}
+
+/// Rings its bell when dropped, so a thread that panics rings it too.
+struct Ringer<'a>(&'a Bell);
+
+impl Drop for Ringer<'_> {
+    fn drop(&mut self) {
+        *self.0.rung.lock().unwrap_or_else(PoisonError::into_inner) = true;
+        self.0.ringing.notify_all();
+    }
+}
+
+/// Flies samples `0..runs` of a run seeded with `seed`, as the library's `run_parallel` does, on
+/// threads of its own. The library's are a process's, made once: after a `fork` the child has none
+/// of them, and would wait for them forever.
+///
+/// This thread waits for them, and every [`LOOK`] lets Python act on a signal. Once one raises, or a
+/// Python function has, no flight not yet begun is flown: the run ends as those in the air do. A
+/// signal's exception is returned, before any panic of a flight's, and a function's is left in `raised`
+/// for the caller, with the run then empty.
+fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -> PyResult<Run> {
+    let pool = rayon::ThreadPoolBuilder::new().build().map_err(error)?;
+    let stopped = AtomicBool::new(false);
+    let sample = |index| {
+        let go = !stopped.load(Ordering::Relaxed) && !raised.holds();
+        go.then(|| runner.sample(seed, index))
+    };
+    let landed = Bell::default();
+    let samples = std::thread::scope(|scope| {
+        let flying = scope.spawn(|| {
+            let _ringer = Ringer(&landed);
+            pool.install(|| {
+                let flown = (0..runs).into_par_iter().map(sample);
+                flown.collect::<Option<Vec<_>>>()
+            })
+        });
+        let mut signal = None;
+        // Python's lock is let go while waiting: a flight may be waiting for it, to call a function.
+        while !py.detach(|| landed.rings_within(LOOK)) {
+            if signal.is_none() {
+                signal = py.check_signals().err();
+                // Only the flights in the air are left to wait for.
+                stopped.store(signal.is_some(), Ordering::Relaxed);
+            }
+        }
+        // Joined here, for the scope's own wait would park this thread ([`Bell`]).
+        let samples = py.detach(|| flying.join());
+        signal.map_or_else(
+            || Ok(samples.unwrap_or_else(|panic| resume_unwind(panic))),
+            Err,
+        )
+    })?;
+    Ok(Run {
+        seed,
+        samples: samples.unwrap_or_default(),
+    })
+}
 
 /// A Monte Carlo run, flown as soon as it is made: `rocket` flown `runs` times from the same rail
 /// in `environment`. Each flight's inputs are drawn at random about the nominal flight's.
@@ -49,10 +134,11 @@ const MAX_RUNS: u64 = 100_000;
 /// fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
 /// deploys. The warnings come once the run has flown.
 ///
-/// The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
-/// threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,
-/// rocket and options fly the same flights, bit for bit, on one platform, on any number of
-/// threads. `hpr mc` built the same way (both release builds) flies them too.
+/// The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own, one
+/// for each of the machine's cores. Ctrl-C stops it, once the flights in the air have landed. A
+/// flight's draws depend only on the seed, its index and the inputs. So the same seed, rocket and
+/// options fly the same flights, bit for bit, on one platform, on any number of threads. `hpr mc`
+/// built the same way (both release builds) flies them too.
 ///
 /// A flight that fails is counted (`failed`, `failures`) and kept in the table, never dropped. It
 /// fails when its draw is impossible (such as a negative mass) or its flight stops with an error.
@@ -191,17 +277,21 @@ impl MonteCarlo {
         let builder = with_drag(builder, drag_table, drag, &raised)?;
         // The nominal flight first, as `hpr mc` flies it: a rocket that can't fly at all is
         // refused with the library's error, not counted as `runs` failed flights.
-        let flown = py.detach(|| {
+        let ready = py.detach(|| {
             let nominal = builder.fly().map_err(|refused| refused.to_string())?;
             let inputs = builder.inputs().map_err(|refused| refused.to_string())?;
             let runner = Runner::new(inputs, dispersion).map_err(|refused| refused.to_string())?;
             let idle = runner.idle_scatters();
-            Ok::<_, String>((nominal, runner.run_parallel(seed, runs), idle))
+            Ok::<_, String>((nominal, runner, idle))
         });
         if let Some(raised) = raised.take() {
             return Err(raised);
         }
-        let (nominal, run, idle) = flown.map_err(error)?;
+        let (nominal, runner, idle) = ready.map_err(error)?;
+        let run = fly(py, &runner, seed, runs, &raised)?;
+        if let Some(raised) = raised.take() {
+            return Err(raised);
+        }
         // Each scatter given that the run knows changes no flight, as a `UserWarning` (issue
         // #1220).
         let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
