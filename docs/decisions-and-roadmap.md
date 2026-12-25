@@ -1754,8 +1754,8 @@ is the milestone that added or will add that test.
 [adr-458]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0458-the-simulated-flight-is-read-at-the-climbs-rate.md
 [adr-459]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md
 [adr-460]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0460-c-and-webassembly-over-one-json-request.md
-[adr-462]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md
 [adr-461]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0461-a-stopped-sensor-and-a-slowing-log.md
+[adr-462]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
