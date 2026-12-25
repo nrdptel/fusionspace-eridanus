@@ -281,7 +281,7 @@ the track's zero:
   within the allowance of the zero. The top speed is withheld too if it peaks within 0.5 s of the
   log's start. A faster climb may have come before the first sample there.
 - **An RRC3's zero, in the climb.** Once the rocket passes the arming altitude $H$, an RRC3 writes the
-  second before, 20 samples, then the rest (*RRC3+/RRC3 User Manual*, rev. 1.71, p. 23). Its CSV
+  second before, 20 samples, then the rest (*RRC3+/RRC3 User Manual*, version 1.71, p. 23). Its CSV
   export counts heights from the first of those rows, where the rocket is already some way up. So the
   file's 20th row is taken as the first past $H$, 300 ft (91 m) as the altimeter ships. The pad lies
   below the first row by $H$ less the height there. The readings take the middle of the 19th and 20th rows:
@@ -293,9 +293,9 @@ the track's zero:
   Each $h$ is the median of its row's height and its two neighbors', so one bad sample moves it by no
   more than a row's climb.
 
-  - *How well it does.* On 50 of the project's 51 sample files, $d$ is 13.9 m (46 ft) at the middle, and 3.9 to
-    25.8 m (13 to 85 ft) for four in five. Of those files, 34 end at rest. 28 of them end within 5 m (16 ft) of the
-    pad this gives, and the furthest is 11.2 m (37 ft) off. Releases up to 0.2.2 take the first row for the
+  - *How well it does.* On 50 of the project's 51 sample files, the pad's height below the first row is 13.9 m (46 ft) at the
+    middle, and 3.9 to 25.8 m (13 to 85 ft) for four in five. Of those files, 34 end at rest. The height they
+    end at is within 5 m (16 ft) of the pad this gives on 28 of them, and at most a height of 11.2 m (37 ft) off. Releases up to 0.2.2 take the first row for the
     pad, so they read an RRC3's apogee low by $d$.
   - *Its error.* The altimeter can be set to arm from as low as 100 ft (30 m), which starts the file nearer the
     pad, and the file doesn't say. So the pad's error takes in every place from the first row down to

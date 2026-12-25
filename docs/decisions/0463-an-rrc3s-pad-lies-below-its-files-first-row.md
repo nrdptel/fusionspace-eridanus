@@ -1,7 +1,8 @@
 # ADR-463: An RRC3's pad lies below its file's first row (2026-12-25)
 
-- **Status:** accepted
-- **Summary:** An RRC3 writes its file from one second before the rocket passes its arming altitude, and the CSV export counts heights from there. The readings took that first row for the pad, so the apogee read low by the climb before the file, past its stated bound ([#2212][i2212]). They now place the pad below the first row by the maker's own rule, with an error that takes in every arming altitude the altimeter can be set to. Liftoff and the flight time are withheld on every such file.
+- **Status:** accepted; settles [#2212][i2212]
+- **Summary:** An RRC3 writes its file from one second before the rocket passes its arming altitude, and the CSV export counts heights from there. The readings took that first row for the pad, so the apogee read low by the climb before the file, past its stated bound. They now place the pad below the first row by the maker's own rule, with an error that takes in every arming altitude the altimeter can be set to. Liftoff and the flight time are withheld on every such file.
+- **Scoreboard:** `accuracy.from-boost.hpr` is accepted for release 0.3 at 3.22%, from 3.15%. The apogee predicted from an RRC3's log now stands on the pad placed. The reference apogees it is held to aren't edited here, and those taken from an RRC3's CSV still count from the first row.
 
 [i2212]: https://github.com/nrdptel/fusionspace-eridanus/issues/2212
 [i2220]: https://github.com/nrdptel/fusionspace-eridanus/issues/2220
@@ -70,3 +71,6 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
 - A fit to such a log stands on the pad placed and doesn't carry its error ([#2221][i2221]).
 - Where a flight's reference apogee is an RRC3 CSV's highest height, it is low by the climb before
   the file. The reference data isn't edited here ([#2220][i2220]).
+- The prediction from the boost has a mean absolute apogee error of 3.22% on the private collection's
+  12 calibration flights, up from 3.15%. An RRC3's prediction rises with its pad and its reference
+  apogee doesn't. Keeping the old figure would mean keeping the first row as the pad.
