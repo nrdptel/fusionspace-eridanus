@@ -29,6 +29,7 @@ filter = """
   | test(/(^|::)many_kept_tags_go_back_in_linear_time$/)
   | test(/(^|::)many_configurations_that_fly_are_listed_in_linear_time$/)
   | test(/(^|::)many_configurations_that_fly_are_written_in_linear_time$/)
+  | test(/(^|::)a_name_of_millions_of_hyphens_is_looked_up_at_once$/)
 """
 threads-required = 4
 

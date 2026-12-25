@@ -12,7 +12,7 @@ thrust.
 
 A sweep typed every designation and common name in the catalog with each delay from 0 to 30 s, and
 `P`. 37 names found a motor that isn't of that name. Where it found one alone, `hpr sim --motor` flew
-it: `H14-8` the H148R, `I59-9` the I599N. The maker's name didn't prevent it: `AeroTech G12-5` was the
+it: `H14-8` the H148R, `I59-9` the I599N. The maker's name didn't always prevent it: `AeroTech G12-5` was the
 G125T.
 
 **Decision.**
@@ -27,7 +27,7 @@ G125T.
    `hpr motors show` and `hpr convert` list them, `hpr sim`'s with the command to type. So does the
    library's new error, `Error::DelayInName`. Flying the motor at once would be shorter. But a lookup
    returns a motor with no delay set. A delay dropped is a charge that never fires.
-   Where the catalog lists a delay in seconds for none of the motors named, `hpr sim` says so, as the command it gives would fly a charge
+   Where the catalog lists the typed delay, in seconds, for none of the motors named, `hpr sim` says so, as the command it gives would fly a charge
    that a plugged motor hasn't got. It doesn't refuse the delay, since a file can list fewer than are sold.
 3. **It is refused before ThrustCurve.org is asked.** Its search leaves a delay off too, and answers
    `H14-8` with the H14ST. The motor would fly with no charge, and only with a network connection.
@@ -46,8 +46,8 @@ G125T.
   delay. No other name finds the first, so it keeps its own.
 - A designation typed without a hyphen it has between two digits, such as `1266J76019A`, is no longer
   found.
-- A `.ork` file's motor is found by the same rule, so one written as `H14-8` finds nothing where it found
-  the H148R.
+- A `.ork` file's motor is found by the same rule, so one written as `H14-8` finds nothing in the bundled
+  catalog, where it found the H148R.
 - `S`, `M` and `L`, the short, medium and long delays of some older motors, are read as delays too.
   One after a common name can still be another motor's designation: `G75-M` is AeroTech's G75M, as it
   was.

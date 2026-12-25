@@ -3840,7 +3840,7 @@ mod tests {
     )]
     fn a_name_of_millions_of_hyphens_is_looked_up_at_once() {
         let catalog = Catalog::bundled().unwrap();
-        let hyphens = "-".repeat(4_000_000);
+        let hyphens = "-".repeat(10_000_000);
         let begun = std::time::Instant::now();
         for (name, known) in [
             (format!("{hyphens}H128W"), true),
@@ -3852,7 +3852,7 @@ mod tests {
             let kept = Catalog::bundled_named([name.as_str()]).unwrap();
             assert_eq!(kept.motors.is_empty(), !known);
         }
-        assert!(begun.elapsed().as_secs() < 60, "{:?}", begun.elapsed());
+        assert!(begun.elapsed().as_secs() < 20, "{:?}", begun.elapsed());
     }
 
     /// One rule for every lookup ([`same_motor_name`]): case, spaces and hyphens don't count, but

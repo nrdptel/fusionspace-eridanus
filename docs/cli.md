@@ -2015,10 +2015,10 @@ help: give the delay apart, `--motor H128W --delay 14`
 ```
 
 It isn't flown as an H128W, because a name sets no delay and the charge would never fire. Some full
-designations fly all the same. `168H54-10A` is a motor's own name, so it flies, but with no charge
-until you add `--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is
-sold with. For a delay in seconds that the catalog lists for none of the motors it names, its refusal
-says so, as for `H14-8`: the H14ST is listed as plugged, with no charge.
+designations end as a delay does, and still fly. `168H54-10A` is a motor's own name. It flies, but its
+`-10A` sets nothing: there is no charge until you add `--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is
+sold with. If the catalog lists your delay, in seconds, for none of the motors the refusal names, the
+refusal says so. `H14-8` is one: the H14ST is listed as plugged, with no charge.
 
 A delay here is the last part after a hyphen or a space. It's one or two digits, with or without an
 `A` or a `T` after them (`14A`, `3T`), or `P`, `S`, `M` or `L`. A letter can also be part of another
@@ -2027,12 +2027,12 @@ names the motor that flew.
 
 Some designations end as a delay does. Quest makes an `A8-3`, and `A8-3` is also the A8 of Estes or
 of Southern Cross Rocketry with a 3 s delay. So the name alone is refused as shared by several makers.
-Say which maker, and add `--delay` whichever you choose: `--motor "Estes A8" --delay 3` or
+Say which maker, and add `--delay` for either: `--motor "Estes A8" --delay 3` or
 `--motor "Quest A8-3" --delay 3`.
 
 Case doesn't count in a name, nor do most spaces and hyphens: `j-360` is the J360, and `K 940` the
 K940. A space or a hyphen between two digits does count, so type `1266J760-19A`, not `1266J76019A`.
-Up to release 0.2.2 it didn't, so `H14-8`
+Up to release 0.2.2 a hyphen there didn't count, so `H14-8`
 flew the H148R, with ten times the thrust of an H14
 ([ADR-464](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md),
 on a delay typed after a motor's name).
