@@ -2465,7 +2465,8 @@ pub struct AnalyzeMethod {
     pub step_m: Option<f64>,
     /// The running median's span, s: every height and time is read from the altitude after it.
     pub median_window_s: Option<f64>,
-    /// How far below its true peak the running median can read a peak bent by gravity alone, m.
+    /// How far below its true peak the running median can read a peak bent by gravity alone, m, at the
+    /// rate the log samples at about its top.
     pub peak_bound_m: Option<f64>,
     /// The altitude's resolution in the log's format, m: a PerfectFlite writes whole feet.
     pub altitude_resolution_m: f64,
@@ -3152,7 +3153,9 @@ pub enum WithheldReason {
     /// for its rate to be read.
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
-    /// bound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's
+    /// bound: samples lost, blank cells, or a clock that jumped on. Or its sensor stays at one height
+    /// through the top or in the climb, at the end of its range or stuck, or the log holds none of the
+    /// climb. The gap is beside the track's
     /// top or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold
     /// liftoff, landing or the main's opening, or moves a descent rate or the flight time. For
     /// burnout and the top acceleration, it may be a gap in the accelerometer's own samples that the

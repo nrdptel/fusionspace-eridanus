@@ -12,7 +12,7 @@
 <text x="52" y="135" xml:space="preserve" fill="#0B0F1C">1 channel: Altitude (ft) (altitude above ground)</text>
 <text x="52" y="167" xml:space="preserve" fill="#0B0F1C">liftoff           10.10 s, within 0.89 s, 90% interval 9.67 to 9.93 s</text>
 <text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 966.7 to</text>
-<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1063.9 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.97 s, 11.55 s</text>
+<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1063.8 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.96 s, 11.55 s</text>
 <text x="52" y="215" xml:space="preserve" fill="#0B0F1C">    after liftoff</text>
 <text x="52" y="231" xml:space="preserve" fill="#0B0F1C">top speed         withheld: the climb&apos;s speed reaches 269.4 m/s, at or above 227.7 m/s, where the</text>
 <text x="52" y="247" xml:space="preserve" fill="#0B0F1C">    barometer&apos;s port may read the transonic flow over the nose</text>
