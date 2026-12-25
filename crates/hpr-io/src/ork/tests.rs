@@ -6713,8 +6713,7 @@ fn an_embedded_curve_is_read_once_and_its_copies_are_limited() {
 
 /// Holds the least time of three that `run` takes at `n` to what it takes at a quarter of it: four
 /// times that where the work grows with the size, sixteen where it grows with the square.
-/// `allowed_s` seconds more are allowed, for a busy machine, so `n` is taken where the square takes
-/// more than twice as long as that.
+/// `allowed_s` seconds more are allowed, for a busy machine.
 #[allow(
     clippy::disallowed_types,
     reason = "the clock times this alone, and nothing it reads reaches a result"
