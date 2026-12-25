@@ -503,6 +503,36 @@ fn motors_come_from_the_catalog_or_a_file() {
             ..
         })
     ));
+    // A name with its delay is refused with the motors it means, not flown as the G125T, whose name
+    // is the same digits (ADR-464). Each is listed by a name that finds it alone.
+    match Motor::from_catalog("AeroTech G12-5") {
+        Err(
+            ref error @ Error::DelayInName {
+                ref name,
+                ref delay,
+                ref candidates,
+            },
+        ) => {
+            assert_eq!((name.as_str(), delay.as_str()), ("AeroTech G12-5", "5"));
+            assert_eq!(candidates, &["G12-RCT", "G12ST"]);
+            for candidate in candidates {
+                assert_eq!(
+                    Motor::from_catalog(candidate).unwrap().designation(),
+                    candidate
+                );
+            }
+            assert_eq!(
+                error.to_string(),
+                "no motor in the bundled catalog matches `AeroTech G12-5`; without its delay, `5`, \
+                 it matches G12-RCT, G12ST"
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(matches!(
+        Motor::from_catalog("Z9000-5"),
+        Err(Error::NoSuchMotor(name)) if name == "Z9000-5"
+    ));
     // A common name two motors share is refused, both listed, not guessed.
     match Motor::from_catalog("I175") {
         Err(Error::AmbiguousMotor { name, candidates }) => {

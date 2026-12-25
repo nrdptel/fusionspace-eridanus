@@ -4796,6 +4796,191 @@ fn probe_with(folder: &Path, name: &str, from: &str, to: &str) -> String {
     path.to_string_lossy().into_owned()
 }
 
+/// ADR-464: a motor named with its delay is refused with the motors it means and the delay given
+/// apart, not flown as the motor whose thrust the delay's digits spell (`H14-8` as the H148R), nor
+/// looked for on ThrustCurve.org, whose search drops the delay. The command the help gives flies,
+/// with that delay.
+#[test]
+fn a_motor_named_with_its_delay_is_refused_with_the_delay_apart() {
+    let probe = repo_file(PROBE);
+    let several = "give --motor one of those names, each of which names one motor alone";
+    // The catalog lists the H14ST and both G12s as plugged.
+    let unlisted = |seconds: u8, them: &str| {
+        format!(
+            "help: the catalog lists no {seconds} s delay for {them}: check the motor you have, as \
+             `hpr sim` fires a charge after any delay you give"
+        )
+    };
+    for (name, message, help) in [
+        // The guide's own example.
+        (
+            "H128W-14",
+            "no motor in the bundled catalog matches `H128W-14`; without its delay, `14`, it \
+             matches H128W",
+            "give the delay apart, `--motor H128W --delay 14`".to_owned(),
+        ),
+        (
+            "H14-8",
+            "no motor in the bundled catalog matches `H14-8`; without its delay, `8`, it matches \
+             H14ST",
+            format!(
+                "give the delay apart, `--motor H14ST --delay 8`\n{}",
+                unlisted(8, "it")
+            ),
+        ),
+        (
+            "AeroTech G12-5",
+            "no motor in the bundled catalog matches `AeroTech G12-5`; without its delay, `5`, it \
+             matches G12-RCT, G12ST",
+            format!(
+                "{several}, and the delay apart, such as `--motor G12-RCT --delay 5`\n{}",
+                unlisted(5, "any of them")
+            ),
+        ),
+        (
+            "Estes B4-4",
+            "no motor in the bundled catalog matches `Estes B4-4`; without its delay, `4`, it \
+             matches Estes B4",
+            "give the delay apart, `--motor \"Estes B4\" --delay 4`".to_owned(),
+        ),
+        (
+            "K600F-L",
+            "no motor in the bundled catalog matches `K600F-L`; without its delay, `L`, it matches \
+             K600F",
+            "give `--motor K600F`, and its delay in seconds with --delay".to_owned(),
+        ),
+        // Three makers' motors have the common name, and `L` says no seconds.
+        (
+            "K600-L",
+            "no motor in the bundled catalog matches `K600-L`; without its delay, `L`, it matches \
+             K600F, 2130K600-17A, WT-75-2500",
+            format!("{several}, such as `--motor K600F`, and its delay in seconds with --delay"),
+        ),
+        // A number after the class letter is the motor's own: no delay is offered.
+        (
+            "D-12",
+            "`D-12` matches several motors: Estes D12, TSP D12, Jambol D12, Ultra D12",
+            format!("{several}, such as `--motor \"Estes D12\"`"),
+        ),
+        // Quest's designation, and two other makers' A8 with a 3 s delay.
+        (
+            "A8-3",
+            "`A8-3` matches several motors: Quest A8-3, SCR-A8, Estes A8",
+            format!("{several}, and the delay apart, such as `--motor \"Quest A8-3\" --delay 3`"),
+        ),
+    ] {
+        let refused = said(&json_error(&["sim", &probe, "--motor", name], 1, "input"));
+        assert_eq!(refused, format!("{message}\nhelp: {help}"), "{name}");
+    }
+    let refused = said(&json_error(
+        &["sim", &probe, "--motor", "168H54-10"],
+        1,
+        "input",
+    ));
+    assert!(
+        refused.contains("is not in HPR Sim's cache"),
+        "168H54 is no motor, so the name is looked for as any other: {refused}"
+    );
+    let refused = said(&json_error(
+        &["sim", &probe, "--motor", "H54-10"],
+        1,
+        "input",
+    ));
+    assert!(
+        refused.ends_with("help: give the delay apart, `--motor 168H54-10A --delay 10`"),
+        "{refused}"
+    );
+    let flown = json(
+        &[
+            "sim",
+            &probe,
+            "--no-spread",
+            "--motor",
+            "168H54-10A",
+            "--delay",
+            "10",
+        ],
+        0,
+        "sim.schema.json",
+    );
+    let motor = &flown["motors"][0];
+    assert_eq!(motor["designation"], "168H54-10A", "{motor:#}");
+    assert_eq!(motor["delay"]["value"], 10.0, "{motor:#}");
+    // `hpr motors show` and `hpr convert` name them too, and offer no fetch of the name.
+    let refused = said(&json_error(&["motors", "show", "H14-8"], 1, "input"));
+    assert_eq!(
+        refused,
+        "no motor in the bundled catalog is called H14-8\n\
+         help: `hpr motors list` lists the catalog's motors, and a .eng or .rse file can be shown \
+         by its path\n\
+         help: without its delay, `8`, the name matches H14ST"
+    );
+    let refused = said(&json_error(
+        &["convert", "AeroTech G12-5", "out.rse"],
+        1,
+        "input",
+    ));
+    assert_eq!(
+        refused,
+        "AeroTech G12-5 is neither a .eng or .rse file nor a motor in the bundled catalog\n\
+         help: without its delay, `5`, the name matches G12-RCT and G12ST"
+    );
+}
+
+/// `hpr motors fetch H14-8` gets the H14ST, as ThrustCurve.org's search drops the delay; the help
+/// names what flies it, not the name `hpr sim --motor` refuses (ADR-464). The answers are invented:
+/// the stand-in motor's, under the H14ST's names.
+#[test]
+fn fetching_a_name_with_its_delay_says_what_flies_it() {
+    use hpr::hpr_net::on_demand::{self, Wanted};
+    use hpr::hpr_net::{Cache, Client, Mode, Replay};
+    let fixtures = root().join("crates/hpr-net/tests/fixtures/replay");
+    let replay = tempfile::tempdir().unwrap();
+    let answer = std::fs::read_to_string(fixtures.join("thrustcurve-standin-search-Z20.json"))
+        .unwrap()
+        .replace("Z20-INVENTED", "H14ST")
+        .replace("\"Z20\"", "\"H14\"");
+    std::fs::write(replay.path().join("h14.json"), answer).unwrap();
+    for name in [
+        "thrustcurve-standin-search-none.json",
+        "thrustcurve-standin-download-Z20.json",
+    ] {
+        std::fs::copy(fixtures.join(name), replay.path().join(name)).unwrap();
+    }
+    let api = "https://www.thrustcurve.org/api/v1";
+    let index = serde_json::json!({
+        format!("{api}/search.json?designation=H14-8"): "thrustcurve-standin-search-none.json",
+        format!("{api}/search.json?commonName=H14-8"): "h14.json",
+        format!("{api}/search.json?designation=H14ST"): "h14.json",
+        format!(
+            "{api}/download.json?motorId=e000000000000000000000f4&format=RASP&data=file"
+        ): "thrustcurve-standin-download-Z20.json",
+    });
+    std::fs::write(replay.path().join("index.json"), index.to_string()).unwrap();
+    let cache = tempfile::tempdir().unwrap();
+    let online = Client::new(
+        Replay::open(replay.path()).unwrap(),
+        Cache::new(cache.path()),
+        Mode::Online,
+    );
+    let now_s = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    for name in ["H14-8", "H14ST"] {
+        on_demand::find(&online, &Wanted::named(name), now_s).unwrap();
+    }
+    let fetched = streams_cached(&["motors", "fetch", "H14-8"], cache.path());
+    assert!(
+        fetched.err.contains(
+            "help: the bundled catalog has H14ST too, and `hpr sim --motor` flies the catalog's \
+             curve"
+        ),
+        "{}",
+        fetched.err
+    );
+}
+
 /// Issue #1261: `--motor` is measured against its mount. A common name another catalog motor
 /// shares, which fits the mount better, is refused as ambiguous (ADR-302 §1): `J360` in a 54 mm
 /// mount names both Cesaroni's 38 mm `J360` and its 54 mm `1016J360-15A`. A motor much narrower

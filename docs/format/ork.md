@@ -2170,7 +2170,8 @@ places, in this order:
    name, only by the digest. HPR Sim ships none: the validation survey supplies OpenRocket's own
    motor database ([motors in the reference library](#motors-in-the-reference-library)).
 3. **HPR Sim's bundled catalog**: [ThrustCurve.org's 1,004 solid motors](../physics/motor.md#the-whole-catalog). The
-   manufacturer and the designation must both match, ignoring case, spaces and hyphens. Both are
+   manufacturer and the designation must both match, ignoring case, spaces and hyphens, except a
+   space or hyphen between two digits. Both are
    needed: an Estes `B4` is not a Quest `B4`. Where the motor has several files, the `digest`
    picks the one holding OpenRocket's curve, with that file's masses and the catalog's case. Where
    that file's own header gives a length 1 mm (0.039 in) or more from the catalog's, a warning

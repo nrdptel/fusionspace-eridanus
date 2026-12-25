@@ -94,7 +94,8 @@ It takes four steps: the motor, the rocket, the weighing and the flight.
 
 `Motor::from_catalog("H54")` takes a motor from the catalog built into the simulator. It finds the
 motor by its designation, such as `168H54-10A`, or by its common name, the short form such as
-`H54`. It ignores case, spaces and hyphens, and a leading maker name narrows it (`Estes C6`). It
+`H54`. It ignores case, spaces and hyphens, except a space or hyphen between two digits. A leading
+maker name narrows it (`Estes C6`). It
 finds any of the 924 bundled motors with a thrust curve; `hpr motors list` lists them
 ([Solid motors](physics/motor.md#the-whole-catalog)). A name that matches two motors, as `I175`
 does, is refused rather than guessed, with a name listed that finds each alone; so is a name
@@ -107,7 +108,9 @@ for it ([the whole catalog](physics/motor.md#the-whole-catalog)). Such a motor s
 [mass check](physics/motor.md#the-whole-catalog). The library prints nothing itself. Check such a file against the
 maker's data.
 
-The delay is never read from the designation. `with_delay_s(10.0)` sets it, and a parachute opened
+The delay is never read from the name. A name such as `G12-5` is refused with the
+motors it could mean
+([a name with its delay](cli.md#a-name-with-its-delay)). `with_delay_s(10.0)` sets it, and a parachute opened
 by the motor's charge needs it. `Motor::from_eng` reads the text of a
 [RASP `.eng` file](format/eng.md), such as one downloaded from ThrustCurve.org, instead. Then
 `warnings()` lists what the reader found odd in the file, each with its line.

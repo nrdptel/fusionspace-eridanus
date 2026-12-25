@@ -83,7 +83,8 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
 }
 
 /// What flies the motor fetched: `hpr sim --motor` names a motor alone, so a fetch by maker also
-/// caches the search for its designation alone, when that finds the same motor. A name the
+/// caches the search for its designation alone, when that finds the same motor. So does one by a
+/// name with a delay after it, which `hpr sim --motor` refuses (`H14-8`, ADR-464). A name the
 /// bundled catalog has flies the catalog's curve, which comes first. A file taken by `--file`
 /// flies only for a `.ork` motor HPR Sim matches to it: `hpr sim --motor` takes files in the usual
 /// order. A `--file` file not taken says so, ahead of the usual line.
@@ -120,6 +121,23 @@ fn sim_lines(
         }
         None => {}
     }
+    // A name `hpr sim --motor` refuses before it reads the cache: the catalog has the motor less a
+    // delay.
+    let refused = |name: &str| {
+        matches!(
+            Motor::from_catalog(name),
+            Err(hpr::Error::DelayInName { .. })
+        )
+    };
+    let by_designation;
+    // The search kept is the one by the name asked for, so a .ork naming the designation searches
+    // once more.
+    let (wanted, offline_too) = if refused(name) {
+        by_designation = Wanted::by(&fetched.manufacturer, &fetched.designation);
+        (&by_designation, "")
+    } else {
+        (wanted, ", offline too")
+    };
     let alone = if wanted.manufacturer.is_none() {
         Some(name.to_owned())
     } else {
@@ -135,11 +153,14 @@ fn sim_lines(
             "the bundled catalog has {} too, and `hpr sim --motor` flies the catalog's curve",
             printable(&alone)
         ),
-        Some(alone) if let Some(sim) = sim(&alone) => {
+        Some(alone)
+            if !refused(&alone)
+                && let Some(sim) = sim(&alone) =>
+        {
             format!("kept in the cache: `{sim}` flies it, offline too")
         }
         _ => format!(
-            "kept in the cache: a .ork naming it {} flies it, offline too",
+            "kept in the cache: a .ork naming it {} flies it{offline_too}",
             printable(&wanted.words())
         ),
     };

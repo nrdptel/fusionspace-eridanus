@@ -28,6 +28,7 @@ def test_the_error_is_a_value_error():
         (lambda: hpr.Environment(32.99, float("-inf"), 1400.0), "longitude"),
         (lambda: hpr.Environment(32.99, 1e300, 1400.0), "longitude"),
         (lambda: hpr.Motor.from_catalog("Z9000"), "no motor in the bundled catalog"),
+        (lambda: hpr.Motor.from_catalog("H14-8"), "without its delay, `8`, it matches H14ST"),
         (lambda: hpr.Motor.from_catalog("H54", delay_s=-1.0), "delay"),
         (lambda: rocket_with_nose().add_tube(0.9, 0.001, "unobtainium"), r"`hpr\.materials\(\)` lists them"),
         (lambda: rocket_with_nose().add_tube(-0.5, 0.001, "abs"), "but it must be finite and above 0"),

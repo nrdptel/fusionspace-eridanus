@@ -3812,7 +3812,9 @@ fn motor(name: &str, offline: bool) -> Result<(Motor, SimMotorSource, Vec<InputW
 
 /// A `--motor` name that isn't a file: the motor `catalog` has for it, with the warning when its
 /// default file fails its 1% check (decision record ADR-298 §6), or one fetched from
-/// ThrustCurve.org when the catalog lacks it.
+/// ThrustCurve.org when the catalog lacks it. A name that is a catalog motor's with a delay after
+/// it (`G12-5`) is refused, not fetched: ThrustCurve.org's search drops the delay and answers with
+/// the motor, which would then fly with no charge (ADR-464).
 pub(crate) fn catalog_or_fetched(
     name: &str,
     offline: bool,
@@ -3859,33 +3861,71 @@ pub(crate) fn catalog_or_fetched(
         }
         // The error names the motor itself, so no `{name}: ` goes before it: one colon to a
         // sentence (ADR-390).
-        Err(error @ hpr::Error::AmbiguousMotor { .. }) => {
-            // Each candidate is a name that finds it alone (ADR-302).
-            let first = match &error {
-                hpr::Error::AmbiguousMotor { candidates, .. } => {
-                    candidates.first().map(String::as_str).unwrap_or_default()
-                }
-                _ => "",
+        Err(error @ (hpr::Error::AmbiguousMotor { .. } | hpr::Error::DelayInName { .. })) => {
+            let candidates = match &error {
+                hpr::Error::AmbiguousMotor { candidates, .. }
+                | hpr::Error::DelayInName { candidates, .. } => &candidates[..],
+                _ => &[],
             };
-            let first = if first.contains(' ') {
-                format!("\"{first}\"")
-            } else {
-                first.to_owned()
-            };
-            Err(Failure::helped(
-                error.to_string(),
-                format!(
-                    "give --motor one of those names, each of which names one motor alone, such \
-                     as `--motor {}`",
-                    crate::printable(&first)
-                ),
-            ))
+            // `A8-3` is ambiguous and may hold a delay; `C-6`, a C6, holds none.
+            let less = catalog.find_less_delay(name);
+            let delay = less.as_ref().map(|(_, delay)| *delay);
+            let mut help = vec![crate::printable(&names_to_give(candidates, delay))];
+            // The command it gives fires a charge, which a plugged motor hasn't got.
+            if let Some((motors, delay)) = &less
+                && delay.parse::<u8>().is_ok()
+                && !motors.iter().any(|motor| motor.is_listed_with(delay))
+            {
+                let them = if motors.len() == 1 {
+                    "it"
+                } else {
+                    "any of them"
+                };
+                help.push(format!(
+                    "the catalog lists no {delay} s delay for {them}: check the motor you have, as \
+                     `hpr sim` fires a charge after any delay you give"
+                ));
+            }
+            Err(Failure::Helped {
+                message: crate::printable(&error.to_string()),
+                help,
+            })
         }
         // The bundled catalog's curves are each read by its tests.
         Err(error) => Err(Failure::library(
             format!("{name}: {error}"),
             crate::BUG_HELP,
         )),
+    }
+}
+
+/// What to type for a `--motor` name that is refused with `candidates`, each a name that finds one
+/// motor alone (ADR-302). A name that holds a `delay` (`G12-5`, `A8-3`) is answered with the delay
+/// apart, as no name sets it (ADR-464).
+fn names_to_give(candidates: &[String], delay: Option<&str>) -> String {
+    let first = candidates.first().map(String::as_str).unwrap_or_default();
+    let quoted = if first.contains(' ') {
+        format!("\"{first}\"")
+    } else {
+        first.to_owned()
+    };
+    let one_of = "give --motor one of those names, each of which names one motor alone";
+    let alone = candidates.len() == 1;
+    match delay {
+        None => format!("{one_of}, such as `--motor {quoted}`"),
+        // `S`, `M` and `L` say no seconds.
+        Some(delay) if delay_arg(delay).is_err() && alone => {
+            format!("give `--motor {quoted}`, and its delay in seconds with --delay")
+        }
+        Some(delay) if delay_arg(delay).is_err() => {
+            format!("{one_of}, such as `--motor {quoted}`, and its delay in seconds with --delay")
+        }
+        Some(delay) if alone => {
+            format!("give the delay apart, `--motor {quoted} --delay {delay}`")
+        }
+        Some(delay) => {
+            format!("{one_of}, and the delay apart, such as `--motor {quoted} --delay {delay}`")
+        }
     }
 }
 

@@ -75,20 +75,22 @@ impl Motor {
         })
     }
 
-    /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`,
-    /// ignoring case, spaces and hyphens (`"H54"`, `"168H54-10A"`, `"k 400"`), with its default
-    /// thrust curve: a bundled file within 1% of ThrustCurve.org's stated figures where it has
-    /// one ([`hpr_motor::catalog::CatalogMotor::default_curve`]). A failing file flies with its
-    /// warning in [`Motor::warnings`], as `hpr sim --motor` prints it. Only motors
-    /// with a bundled curve can fly: 924 of the catalog's 1,004, which `hpr motors list` lists
-    /// ([motor page][motor-page]). The delay is not set, whatever the designation says: give it
-    /// with [`Motor::with_delay_s`].
+    /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`, ignoring
+    /// case, spaces and hyphens but for one between two digits (`"H54"`, `"168H54-10A"`, `"k 400"`;
+    /// [`hpr_motor::catalog::same_motor_name`]), with its default thrust curve: a bundled file
+    /// within 1% of ThrustCurve.org's stated figures where it has one
+    /// ([`hpr_motor::catalog::CatalogMotor::default_curve`]). A failing file flies with its warning
+    /// in [`Motor::warnings`], as `hpr sim --motor` prints it. Only motors with a bundled curve can
+    /// fly: 924 of the catalog's 1,004, which `hpr motors list` lists ([motor page][motor-page]).
+    /// The delay is not set, whatever the designation says: give it with [`Motor::with_delay_s`].
     ///
     /// [motor-page]: https://hpr.fusionspace.co/physics/motor.html
     ///
     /// # Errors
     ///
     /// - [`Error::NoSuchMotor`] if no motor matches.
+    /// - [`Error::DelayInName`] if none matches, but some do without the delay the name ends with,
+    ///   as `"G12-5"` does; each is listed by a name that finds it alone.
     /// - [`Error::NoCurve`] if the one motor that matches has no bundled curve.
     /// - [`Error::AmbiguousMotor`] if several motors match, with a curve or without, as a common
     ///   name can (`"I175"` matches two) and a name several makers use does (`"G80"`); each is
@@ -111,7 +113,16 @@ impl Motor {
         // that happens to have a curve.
         let matches = catalog.find(name).collect::<Vec<_>>();
         let entry = match matches[..] {
-            [] => return Err(Error::NoSuchMotor(name.to_owned())),
+            [] => {
+                return Err(match catalog.find_less_delay(name) {
+                    Some((motors, delay)) => Error::DelayInName {
+                        name: name.to_owned(),
+                        delay: delay.to_owned(),
+                        candidates: motors.iter().map(|entry| catalog.selector(entry)).collect(),
+                    },
+                    None => Error::NoSuchMotor(name.to_owned()),
+                });
+            }
             [entry] if entry.default_curve().is_none() => {
                 return Err(Error::NoCurve(catalog.selector(entry)));
             }
