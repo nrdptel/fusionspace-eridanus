@@ -6608,7 +6608,7 @@ fn an_f15(config: &str) -> String {
 
 /// The reason a configuration isn't flown is cut at 400 characters, since a design's
 /// configurations each keep it: 50,000 of them and a quote of 3,000 letters took 666 MB to
-/// convert, from a file of 258 kB. The warning and the airframe's own reason keep the whole.
+/// convert, from a file of 258 kB. The airframe's own reason keeps the whole.
 #[test]
 fn a_configurations_reason_is_cut_short() {
     let finish = format!("<finish>{}</finish>", "é".repeat(1_500));

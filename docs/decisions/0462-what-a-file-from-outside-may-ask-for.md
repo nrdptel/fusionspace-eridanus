@@ -42,8 +42,7 @@ themselves ([#2211][i2211]).
      219 million from a whole GFS file.
 3. **The scattered flights' work is bounded apart from the flight's own.** `hpr sim` flies 1,000
    scattered copies ([ADR-391][adr-391]). None is flown for a design of over 256 parts and motors,
-   a part in a pod set counted once for each pod, as each step works out its lift there for every
-   one.
+   a part in a pod set counted once for each pod.
    A copy stops at 50,000 integrator steps, or at 1,000,000 divided by the design's parts and motors
    if that is fewer, and none is flown where the flight itself needs more. The flight is still given,
    its ranges are "not given", and the line says why. The limits count parts and steps, not seconds,
@@ -71,7 +70,7 @@ themselves ([#2211][i2211]).
 
 **Consequences.**
 
-- The limits bound steps, not what a step costs. A design made to use them all still takes far
-  longer than a real one. `--no-spread` leaves the flights out.
+- The limits bound steps, not what a step costs. A design made to use them all can take
+  far longer than a real one. `--no-spread` leaves the flights out.
 - A `.ork` whose unread tags pass the limit still reads and flies, but can't be converted.
 - `hpr mc` flies as many flights as it is asked for, each to the full million steps.

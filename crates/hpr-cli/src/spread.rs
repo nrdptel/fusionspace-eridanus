@@ -62,7 +62,7 @@ const PART_STEP_LIMIT: u64 = 1_000_000;
 
 /// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb of
 /// few steps is stopped by no [`PART_STEP_LIMIT`], and 1,000 of them still take time by the part. A
-/// part in a pod set counts once for each pod, as each step works out its lift there for every one.
+/// part in a pod set counts once for each pod.
 /// The largest `.ork` design at hand counts 72.
 const MAX_PARTS_AND_MOTORS: usize = 256;
 
@@ -1187,8 +1187,7 @@ mod tests {
         assert!(why.contains("flies 257 parts and motors"), "{why}");
 
         // A part in a pod set counts for every pod: 11 parts of the airframe with the set, one
-        // motor, and 64 of each part in it. Counted once each, a file of 3 kB with 240 fin sets in
-        // 64 pods would have kept 1,000 flights going for an hour.
+        // motor, and 64 of each part in it.
         let podded = |fin_sets: usize| {
             let mut rocket: serde_json::Value =
                 serde_json::from_str(&std::fs::read_to_string(&design).unwrap()).unwrap();
