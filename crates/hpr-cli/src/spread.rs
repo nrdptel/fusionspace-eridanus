@@ -62,7 +62,7 @@ const PART_STEP_LIMIT: u64 = 1_000_000;
 
 /// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb of
 /// few steps is stopped by no [`PART_STEP_LIMIT`], and 1,000 of them still take time by the part. A
-/// part in a pod set counts once for each pod.
+/// part in a pod set or a clustered tube counts once for each copy.
 /// The largest `.ork` design at hand counts 72.
 const MAX_PARTS_AND_MOTORS: usize = 256;
 
@@ -272,9 +272,9 @@ fn scattered(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
             .sum::<usize>();
     if parts > MAX_PARTS_AND_MOTORS {
         return Err(format!(
-            "the design flies {parts} parts and motors, a pod's counted once for each pod, and \
-             past {MAX_PARTS_AND_MOTORS} the 1,000 scattered flights could take many minutes, so \
-             they weren't flown"
+            "the design flies {parts} parts and motors, counting those in a pod set or a \
+             clustered tube once for each copy, and past {MAX_PARTS_AND_MOTORS} the 1,000 \
+             scattered flights could take many minutes, so they weren't flown"
         ));
     }
     let limit = step_limit(parts);

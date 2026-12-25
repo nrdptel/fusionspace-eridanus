@@ -415,8 +415,8 @@ pub struct LeftOut {
 /// one is cut there and ends in `…`.
 ///
 /// The reason may be the airframe's, which every configuration repeats, and one that quotes the
-/// file can be thousands of characters. The longest at hand is 313. The design's warning keeps up
-/// to [`MAX_MESSAGE_CHARS`], and the whole is what [`super::airframe_not_as_written`] gives.
+/// file can be thousands of characters. The longest at hand is 313. The design's warning, and
+/// so [`super::airframe_not_as_written`], keeps up to [`MAX_MESSAGE_CHARS`].
 pub const MAX_REASON_CHARS: usize = 400;
 
 /// The reasons a configuration cannot be flown as written, in the order they are checked; each is

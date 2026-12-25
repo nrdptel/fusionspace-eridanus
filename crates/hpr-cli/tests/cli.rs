@@ -9565,6 +9565,30 @@ fn convert_says_what_to_do_with_a_design_too_large_to_write() {
         assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
         assert!(!help.contains("write it as"), "{output}: {document}");
     }
+
+    // One stored flight of more values than a `.hpr` holds: few kept items, but as large.
+    let long = path("long.ork");
+    let row = format!("<datapoint>0{}</datapoint>", ",0".repeat(199));
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Long</name><subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket><simulations><simulation>\
+         <name>One</name><flightdata><databranch name='Stage' types='Time{}'>{}</databranch>\
+         </flightdata></simulation></simulations></openrocket>",
+        (1..200).map(|n| format!(",c{n}")).collect::<String>(),
+        row.repeat(61_000)
+    );
+    std::fs::write(&long, text).unwrap();
+    for output in ["long.hpr", "long.hprz"] {
+        let document = json_error(&["convert", &long, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(message.contains("12000000 values"), "{output}: {message}");
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+    }
 }
 
 #[test]

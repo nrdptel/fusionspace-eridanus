@@ -24,8 +24,8 @@ use crate::{Failure, Out};
 
 /// What to do with a design that holds more than a design file is written with.
 const TOO_LARGE_HELP: &str = "the file still flies as it is, with hpr sim; to convert it, delete \
-                              its stored simulations in OpenRocket, or whatever HPR Sim doesn't \
-                              read, and save it again";
+                              its stored simulations in OpenRocket, or the parts the warnings say \
+                              HPR Sim doesn't read, and save it again";
 
 /// The design formats `hpr convert` reads and writes, by a path's extension.
 fn format_of(path: &str) -> Option<DesignFormat> {
@@ -119,19 +119,20 @@ pub(crate) fn run(args: &ConvertArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let (bytes, written) = match target {
         DesignFormat::Hprz => {
             let names = attachments.iter().map(|entry| entry.name.clone()).collect();
-            // With no attachments, the container holds only the design, which was read.
-            let help = if too_large {
-                TOO_LARGE_HELP
-            } else if attachments.is_empty() {
-                crate::BUG_HELP
-            } else {
-                "change or leave out the attachment the message names"
-            };
+            let alone = attachments.is_empty();
             let hprz = Hprz::new(read.document.clone(), attachments);
-            (
-                container::write(&hprz).map_err(|e| unwritable(&e, help))?,
-                names,
-            )
+            let bytes = container::write(&hprz).map_err(|error| {
+                let help = match error {
+                    _ if too_large => TOO_LARGE_HELP,
+                    FormatError::TooManyValues { .. } => TOO_LARGE_HELP,
+                    // With no attachments, all a container can refuse is the design's own size.
+                    FormatError::Container(_) if alone => TOO_LARGE_HELP,
+                    _ if alone => crate::BUG_HELP,
+                    _ => "change or leave out the attachment the message names",
+                };
+                unwritable(&error, help)
+            })?;
+            (bytes, names)
         }
         _ => {
             // A `.hpr` or `.ork` has no place for a container's own files.

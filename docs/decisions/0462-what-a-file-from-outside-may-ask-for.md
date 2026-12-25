@@ -42,7 +42,7 @@ themselves ([#2211][i2211]).
      219 million from a whole GFS file.
 3. **The scattered flights' work is bounded apart from the flight's own.** `hpr sim` flies 1,000
    scattered copies ([ADR-391][adr-391]). None is flown for a design of over 256 parts and motors,
-   a part in a pod set counted once for each pod.
+   a part in a pod set or a clustered tube counted once for each copy.
    A copy stops at 50,000 integrator steps, or at 1,000,000 divided by the design's parts and motors
    if that is fewer, and none is flown where the flight itself needs more. The flight is still given,
    its ranges are "not given", and the line says why. The limits count parts and steps, not seconds,

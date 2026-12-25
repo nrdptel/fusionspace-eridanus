@@ -662,8 +662,8 @@ sets it out.
   number in the design or the weather profile, or a thrust curve of thousands of points.
 - A design of more than 20 parts and motors gets fewer steps, 1,000,000 divided by their number, as
   each step works out every part and every motor.
-- A design that flies more than 256 parts and motors gets no ranges. A part in a pod set counts once
-  for each pod. The largest `.ork` design at hand counts 72.
+- A design that flies more than 256 parts and motors gets no ranges. A part in a pod set or
+  a clustered tube counts once for each copy. The largest `.ork` design at hand counts 72.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
 
 A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.
