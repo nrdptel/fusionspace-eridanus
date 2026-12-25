@@ -72,10 +72,10 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 500 Hz, pressure alone in 1 Pa steps | 171, 0.594 | 171, 0.704 | 171, 0.393 | 54, 0.296 | 171, 0.409 | 171, 0.486 | 171, 0.587 |
 | 500 Hz, pressure alone in 10 Pa steps | 171, 0.554 | 171, 0.7 | 171, 0.618 | 54, 0.297 | 171, 0.476 | 171, 0.511 | 171, 0.568 |
 | 500 Hz, pressure alone in 100 Pa steps | 171, 0.506 | 171, 0.648 | 171, 0.283 | 54, 0.327 | 171, 0.549 | 171, 0.505 | 171, 0.472 |
-| 100 Hz, altitude, no step | 171, 0.597 | 171, 0.704 | 171, 0.595 | 54, 0.326 | 171, 0.451 | 171, 0.447 | 171, 0.582 |
+| 100 Hz, altitude, no step | 171, 0.597 | 171, 0.704 | 171, 0.44 | 54, 0.326 | 171, 0.451 | 171, 0.447 | 171, 0.582 |
 | 100 Hz, altitude in 0.3048 m steps | 171, 0.576 | 171, 0.703 | 171, 0.567 | 54, 0.334 | 171, 0.43 | 171, 0.435 | 171, 0.574 |
 | 100 Hz, altitude in 10 m steps | 171, 0.592 | 171, 0.645 | 171, 0.317 | 54, 0.353 | 171, 0.433 | 171, 0.493 | 171, 0.462 |
-| 100 Hz, pressure alone in 1 Pa steps | 171, 0.589 | 171, 0.704 | 171, 0.583 | 54, 0.327 | 171, 0.444 | 171, 0.439 | 171, 0.578 |
+| 100 Hz, pressure alone in 1 Pa steps | 171, 0.589 | 171, 0.704 | 171, 0.421 | 54, 0.327 | 171, 0.444 | 171, 0.439 | 171, 0.578 |
 | 100 Hz, pressure alone in 10 Pa steps | 171, 0.594 | 171, 0.7 | 171, 0.419 | 54, 0.335 | 171, 0.407 | 171, 0.462 | 171, 0.578 |
 | 100 Hz, pressure alone in 100 Pa steps | 171, 0.487 | 171, 0.648 | 171, 0.588 | 53, 0.378 | 171, 0.538 | 171, 0.501 | 171, 0.47 |
 | 20 Hz, altitude, no step | 171, 0.552 | 171, 0.71 | 171, 0.335 | 54, 0.353 | 170, 0.386 | 170, 0.376 | 170, 0.576 |
@@ -102,9 +102,9 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 0.5 Hz, pressure alone in 1 Pa steps | 171, 0.385 | 171, 0.63 | 171, 0.421 | 0 | 152, 0.382 | 152, 0.347 | 152, 0.447 |
 | 0.5 Hz, pressure alone in 10 Pa steps | 171, 0.375 | 171, 0.626 | 171, 0.399 | 0 | 158, 0.352 | 158, 0.307 | 158, 0.433 |
 | 0.5 Hz, pressure alone in 100 Pa steps | 170, 0.275 | 170, 0.584 | 170, 0.31 | 0 | 167, 0.335 | 167, 0.246 | 167, 0.379 |
-| its accelerometer at 500 Hz | 71, 0.575 | 71, 0.683 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.578 |
-| its accelerometer at 100 Hz | 71, 0.575 | 71, 0.683 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.578 |
-| its accelerometer at 20 Hz | 71, 0.575 | 71, 0.683 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.578 |
+| its accelerometer at 500 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
+| its accelerometer at 100 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
+| its accelerometer at 20 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
 | its accelerometer set to ±8 g | 38, 0.504 | 38, 0.677 | 38, 0.267 | 14, 0.263 | 38, 0.382 | 38, 0.404 | 38, 0.549 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 171, 0.555 | 171, 0.705 | 171, 0.32 | 54, 0.354 | 171, 0.414 | 171, 0.431 | 171, 0.571 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 135, 0.381 | 171, 0.687 | 171, 0.32 | 54, 0.354 | 171, 0.245 | 135, 0.28 | 171, 0.545 |
@@ -112,7 +112,7 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 168, 0.555 | 168, 0.7 | 168, 0.653 | 54, 0.328 | 168, 0.436 | 168, 0.435 | 168, 0.574 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| altos | 33, 0.575 | 33, 0.683 | 33, 0.571 | 9, 0.327 | 33, 0.538 | 33, 0.337 | 33, 0.578 |
+| altos | 33, 0.575 | 33, 0.681 | 33, 0.571 | 9, 0.327 | 33, 0.538 | 33, 0.337 | 33, 0.577 |
 | gnss-tracker | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | eggtimer | 39, 0.508 | 39, 0.679 | 39, 0.294 | 14, 0.296 | 39, 0.371 | 39, 0.37 | 39, 0.538 |
 | perfectflite | 31, 0.493 | 31, 0.708 | 31, 0.298 | 10, 0.314 | 31, 0.351 | 31, 0.362 | 31, 0.57 |
@@ -159,9 +159,9 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 0.5 Hz, pressure alone in 1 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, pressure alone in 10 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, pressure alone in 100 Pa steps | 0 | 0 | 0 | 0 | 0 |
-| its accelerometer at 500 Hz | 71, 0.58 | 71, 0.0861 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
-| its accelerometer at 100 Hz | 71, 0.69 | 69, 0.172 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
-| its accelerometer at 20 Hz | 71, 0.737 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 71, 0.662 |
+| its accelerometer at 500 Hz | 71, 0.58 | 71, 0.0861 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
+| its accelerometer at 100 Hz | 71, 0.69 | 69, 0.172 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
+| its accelerometer at 20 Hz | 71, 0.737 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
 | its accelerometer set to ±8 g | 38, 0.283 | 38, 0.186 | 16, 0.648 | 16, 0.588 | 38, 0.617 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.633 | 171, 0.677 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
@@ -169,7 +169,7 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 86, 0.674 | 86, 0.636 | 168, 0.674 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 0 | 0 | 0 | 0 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 0 |
-| altos | 33, 0.69 | 31, 0.0682 | 20, 0.637 | 20, 0.621 | 33, 0.662 |
+| altos | 33, 0.69 | 31, 0.0682 | 20, 0.637 | 20, 0.621 | 33, 0.661 |
 | gnss-tracker | 0 | 0 | 0 | 0 | 0 |
 | eggtimer | 0 | 14, 0 | 23, 0.625 | 23, 0.585 | 39, 0.664 |
 | perfectflite | 0 | 10, 0 | 11, 0.678 | 11, 0.52 | 31, 0.677 |
@@ -585,14 +585,14 @@ Each reading's errors, the reading less the truth, over every tuning flight and 
 | top speed | 1321 | 2.2 m/s | -9.49 m/s | 28.2 m/s | 38.5 m/s |
 | landing | 7178 | -0.6 s | -4.4 s | 2.21 s | 3.83 s |
 | flight time | 6971 | -0.74 s | -5.06 s | 3.36 s | 5.8 s |
-| descent rate | 7178 | 0 m/s | -12.4 m/s | 5.62 m/s | 4.07 m/s |
+| descent rate | 7178 | 0 m/s | -12.4 m/s | 5.62 m/s | 4.08 m/s |
 | top acceleration | 290 | 0.6 m/s² | -13.7 m/s² | 13 m/s² | 16.3 m/s² |
 | top acceleration, a floor | 32 | -48.1 m/s² | -75.9 m/s² | -1.59 m/s² | 12.9 m/s² |
 | burnout | 296 | -0.0103 s | -0.0943 s | 0.0476 s | 0.551 s |
 | burnout, a floor | 1236 | -0.24 s | -1.33 s | 0.718 s | 1.3 s |
 | drogue rate | 2843 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
 | main opening | 2843 | 0.73 s | -0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5439 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.73 m/s |
+| main rate | 5439 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.75 m/s |
 
 No tuning flight's true top acceleration reaches the range its own part clips at: the nearest, flight 57's on its imu-500hz logger, comes to 0.492 of it. With its accelerometer set to ±8 g, 28 of the 38 flights logged so have a true top that reaches that range, and 10 don't. Tops read as floors: 32; clipped at the part's range, 28; held flat at the top, 4; where the accelerometer holds the thrust only in part, with no start or no end to it, 0.
 
@@ -791,8 +791,8 @@ Each flight's own log read by `hpr_flightdata::readings`, and each reading that 
 | Reading | Readings fitted | 5% share | 95% share |
 |---|---:|---:|---:|
 | liftoff | 1638 | 0.203 | 0.482 |
-| apogee height | 1638 | -0.626 | 0.633 |
-| apogee time | 1638 | -0.339 | 0.223 |
+| apogee height | 1638 | -0.625 | 0.633 |
+| apogee time | 1638 | -0.336 | 0.223 |
 | top speed | 579 | -0.217 | 0.265 |
 | landing | 1638 | -0.335 | 0.125 |
 | flight time | 1638 | -0.384 | -0.135 |
@@ -820,28 +820,28 @@ The truths below, inside and above each interval, then the shares, each set's fl
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | A | liftoff | 820 | 35 / 729 / 56 | 4.27% | 6.83% | 0 | 180 | holds |
 | A | apogee height | 820 | 55 / 720 / 45 | 6.71% | 5.49% | 0 | 180 | holds |
-| A | apogee time | 820 | 39 / 743 / 38 | 4.76% | 4.63% | 0 | 180 | holds |
+| A | apogee time | 820 | 39 / 740 / 41 | 4.76% | 5% | 0 | 180 | holds |
 | A | top speed | 286 | 11 / 260 / 15 | 3.85% | 5.24% | 0 | 714 | holds |
 | A | landing | 820 | 48 / 736 / 36 | 5.85% | 4.39% | 0 | 180 | holds |
 | A | flight time | 820 | 51 / 736 / 33 | 6.22% | 4.02% | 0 | 180 | holds |
-| A | descent rate | 820 | 46 / 730 / 44 | 5.61% | 5.37% | 0 | 180 | holds |
+| A | descent rate | 820 | 46 / 731 / 43 | 5.61% | 5.24% | 0 | 180 | holds |
 | A | top acceleration | 356 | 12 / 322 / 22 | 3.37% | 6.18% | 181 | 644 | holds |
 | A | burnout | 307 | 10 / 286 / 11 | 3.26% | 3.58% | 211 | 482 | holds |
-| A | drogue rate | 428 | 31 / 380 / 17 | 7.24% | 3.97% | 0 | 180 | holds |
+| A | drogue rate | 428 | 30 / 381 / 17 | 7.01% | 3.97% | 0 | 180 | holds |
 | A | main opening | 428 | 24 / 375 / 29 | 5.61% | 6.78% | 0 | 180 | holds |
 | A | main rate | 820 | 42 / 739 / 39 | 5.12% | 4.76% | 0 | 180 | holds |
 | B | liftoff | 845 | 52 / 739 / 54 | 6.15% | 6.39% | 0 | 155 | holds |
-| B | apogee height | 845 | 40 / 758 / 47 | 4.73% | 5.56% | 0 | 155 | holds |
-| B | apogee time | 845 | 43 / 758 / 44 | 5.09% | 5.21% | 0 | 155 | holds |
+| B | apogee height | 845 | 39 / 759 / 47 | 4.62% | 5.56% | 0 | 155 | holds |
+| B | apogee time | 845 | 43 / 759 / 43 | 5.09% | 5.09% | 0 | 155 | holds |
 | B | top speed | 288 | 8 / 263 / 17 | 2.78% | 5.9% | 0 | 712 | holds |
 | B | landing | 845 | 35 / 780 / 30 | 4.14% | 3.55% | 0 | 155 | holds |
 | B | flight time | 845 | 34 / 774 / 37 | 4.02% | 4.38% | 0 | 155 | holds |
-| B | descent rate | 845 | 40 / 756 / 49 | 4.73% | 5.8% | 0 | 155 | holds |
+| B | descent rate | 845 | 39 / 757 / 49 | 4.62% | 5.8% | 0 | 155 | holds |
 | B | top acceleration | 368 | 18 / 330 / 20 | 4.89% | 5.43% | 187 | 632 | holds |
 | B | burnout | 325 | 25 / 281 / 19 | 7.69% | 5.85% | 215 | 460 | holds |
-| B | drogue rate | 436 | 23 / 391 / 22 | 5.28% | 5.05% | 0 | 155 | holds |
+| B | drogue rate | 436 | 23 / 392 / 21 | 5.28% | 4.82% | 0 | 155 | holds |
 | B | main opening | 436 | 16 / 397 / 23 | 3.67% | 5.28% | 0 | 155 | holds |
-| B | main rate | 845 | 39 / 760 / 46 | 4.62% | 5.44% | 0 | 155 | holds |
+| B | main rate | 845 | 38 / 761 / 46 | 4.5% | 5.44% | 0 | 155 | holds |
 
 ### The floors' test
 
@@ -920,20 +920,20 @@ Each interval narrowed to 0.8 of its width about its middle, widened to 1.25, an
 | Set | Reading | narrowed to 0.8 | widened to 1.25 | shifted down one standard error |
 |---|---|---:|---:|---:|
 | A | liftoff | 64 / 628 / 128, fails | 9 / 798 / 13, fails | 2 / 472 / 346, fails |
-| A | apogee height | 116 / 592 / 112, fails | 0 / 820 / 0, fails | 0 / 538 / 282, fails |
-| A | apogee time | 71 / 677 / 72, fails | 5 / 802 / 13, fails | 3 / 678 / 139, fails |
+| A | apogee height | 116 / 592 / 112, fails | 0 / 820 / 0, fails | 0 / 537 / 283, fails |
+| A | apogee time | 69 / 678 / 73, fails | 5 / 802 / 13, fails | 3 / 677 / 140, fails |
 | A | top speed | 23 / 235 / 28, fails | 3 / 277 / 6, fails | 0 / 213 / 73, fails |
 | A | landing | 57 / 658 / 105, fails | 33 / 783 / 4, fails | 16 / 398 / 406, fails |
 | A | flight time | 103 / 662 / 55, fails | 13 / 800 / 7, fails | 3 / 642 / 175, fails |
-| A | descent rate | 94 / 634 / 92, fails | 0 / 818 / 2, fails | 0 / 563 / 257, fails |
+| A | descent rate | 93 / 635 / 92, fails | 0 / 818 / 2, fails | 0 / 563 / 257, fails |
 | A | top acceleration | 23 / 292 / 41, fails | 1 / 350 / 5, fails | 0 / 258 / 98, fails |
 | A | burnout | 22 / 257 / 28, fails | 4 / 303 / 0, fails | 1 / 148 / 158, fails |
-| A | drogue rate | 65 / 310 / 53, fails | 0 / 428 / 0, fails | 0 / 286 / 142, fails |
+| A | drogue rate | 65 / 311 / 52, fails | 0 / 428 / 0, fails | 0 / 286 / 142, fails |
 | A | main opening | 68 / 300 / 60, fails | 7 / 415 / 6, fails | 1 / 332 / 95, fails |
-| A | main rate | 106 / 612 / 102, fails | 0 / 820 / 0, fails | 0 / 544 / 276, fails |
+| A | main rate | 106 / 612 / 102, fails | 0 / 820 / 0, fails | 0 / 545 / 275, fails |
 | B | liftoff | 80 / 657 / 108, fails | 26 / 807 / 12, fails | 10 / 474 / 361, fails |
-| B | apogee height | 137 / 580 / 128, fails | 0 / 845 / 0, fails | 0 / 561 / 284, fails |
-| B | apogee time | 75 / 699 / 71, fails | 5 / 823 / 17, fails | 0 / 691 / 154, fails |
+| B | apogee height | 137 / 579 / 129, fails | 0 / 845 / 0, fails | 0 / 561 / 284, fails |
+| B | apogee time | 75 / 698 / 72, fails | 5 / 821 / 19, fails | 0 / 691 / 154, fails |
 | B | top speed | 33 / 226 / 29, fails | 3 / 278 / 7, fails | 0 / 207 / 81, fails |
 | B | landing | 43 / 697 / 105, fails | 25 / 817 / 3, fails | 8 / 397 / 440, fails |
 | B | flight time | 76 / 691 / 78, fails | 9 / 821 / 15, fails | 1 / 657 / 187, fails |
@@ -942,7 +942,7 @@ Each interval narrowed to 0.8 of its width about its middle, widened to 1.25, an
 | B | burnout | 33 / 249 / 43, fails | 13 / 309 / 3, fails | 1 / 160 / 164, fails |
 | B | drogue rate | 78 / 299 / 59, fails | 0 / 436 / 0, fails | 0 / 291 / 145, fails |
 | B | main opening | 56 / 314 / 66, fails | 6 / 428 / 2, fails | 2 / 334 / 100, fails |
-| B | main rate | 118 / 611 / 116, fails | 0 / 844 / 1, fails | 0 / 567 / 278, fails |
+| B | main rate | 118 / 612 / 115, fails | 0 / 844 / 1, fails | 0 / 568 / 277, fails |
 
 ### Each reading's error side
 
@@ -952,11 +952,11 @@ Each reading's mean error, the reading less the truth, over the readings compare
 |---|---|---|---:|---:|---:|
 | A | liftoff | none | +0.243 s | 0.471 s | 6.83% |
 | A | apogee height | low | +1 m | 237 m | 5.49% |
-| A | apogee time | none | +0.006 s | 0.481 s | 4.63% |
+| A | apogee time | none | +0.006 s | 0.481 s | 5% |
 | A | top speed | low | +1.3 m/s | 20.4 m/s | 5.24% |
 | A | landing | none | -0.37 s | 1.33 s | 4.39% |
 | A | flight time | none | -0.62 s | 1.56 s | 4.02% |
-| A | descent rate | low | -0.01 m/s | 6.72 m/s | 5.37% |
+| A | descent rate | low | -0.01 m/s | 6.72 m/s | 5.24% |
 | A | top acceleration | low | -0 m/s² | 14.3 m/s² | 6.18% |
 | A | burnout | none | -0.0154 s | 0.0893 s | 3.58% |
 | A | drogue rate | low | +0.02 m/s | 1.5 m/s | 3.97% |
@@ -964,14 +964,14 @@ Each reading's mean error, the reading less the truth, over the readings compare
 | A | main rate | low | -0 m/s | 5.76 m/s | 4.76% |
 | B | liftoff | none | +0.247 s | 0.554 s | 6.39% |
 | B | apogee height | low | +0 m | 235 m | 5.56% |
-| B | apogee time | none | +0.006 s | 0.636 s | 5.21% |
+| B | apogee time | none | +0.006 s | 0.636 s | 5.09% |
 | B | top speed | low | +1.3 m/s | 26.8 m/s | 5.9% |
 | B | landing | none | -0.37 s | 1.17 s | 3.55% |
 | B | flight time | none | -0.62 s | 1.5 s | 4.38% |
 | B | descent rate | low | -0.01 m/s | 6.61 m/s | 5.8% |
 | B | top acceleration | low | +0.4 m/s² | 15.7 m/s² | 5.43% |
 | B | burnout | none | -0.016 s | 0.114 s | 5.85% |
-| B | drogue rate | low | -0 m/s | 1.5 m/s | 5.05% |
+| B | drogue rate | low | -0 m/s | 1.5 m/s | 4.82% |
 | B | main opening | none | +0.413 s | 0.921 s | 5.28% |
 | B | main rate | low | +0.01 m/s | 5.86 m/s | 5.44% |
 
@@ -984,15 +984,15 @@ Set A:
 | Design | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | rocketpy-bella-lui | 2 / 72 / 2 | 2 / 73 / 1 | 2 / 72 / 2 | 1 / 75 / 0 | 0 / 69 / 7 | 0 / 67 / 9 | 0 / 76 / 0 | 0 / 39 / 0 | 0 / 15 / 0 | none | none | 2 / 73 / 1 |
-| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 80 / 2 | 8 / 72 / 2 | 5 / 70 / 7 | 0 / 3 / 1 | 0 / 82 / 0 | 3 / 79 / 0 | 9 / 71 / 2 | 4 / 28 / 2 | 0 / 34 / 0 | 8 / 72 / 2 | 0 / 82 / 0 | 5 / 75 / 2 |
+| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 80 / 2 | 8 / 72 / 2 | 5 / 69 / 8 | 0 / 3 / 1 | 0 / 82 / 0 | 3 / 79 / 0 | 9 / 71 / 2 | 4 / 28 / 2 | 0 / 34 / 0 | 8 / 72 / 2 | 0 / 82 / 0 | 5 / 75 / 2 |
 | rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 75 / 7 | 2 / 76 / 4 | 3 / 76 / 3 | 0 / 0 / 2 | 0 / 81 / 1 | 4 / 78 / 0 | 2 / 77 / 3 | 0 / 34 / 3 | 0 / 37 / 0 | 2 / 77 / 3 | 1 / 81 / 0 | 2 / 78 / 2 |
 | rocketpy-cavour | 0 / 64 / 21 | 7 / 72 / 6 | 10 / 67 / 8 | none | 48 / 37 / 0 | 27 / 58 / 0 | 1 / 80 / 4 | 3 / 29 / 1 | 2 / 27 / 4 | none | none | 7 / 71 / 7 |
-| rocketpy-genesis | 0 / 77 / 12 | 8 / 76 / 5 | 4 / 83 / 2 | none | 0 / 87 / 2 | 1 / 88 / 0 | 10 / 70 / 9 | 2 / 36 / 1 | 2 / 37 / 0 | 8 / 76 / 5 | 0 / 60 / 29 | 8 / 77 / 4 |
+| rocketpy-genesis | 0 / 77 / 12 | 8 / 76 / 5 | 4 / 82 / 3 | none | 0 / 87 / 2 | 1 / 88 / 0 | 10 / 71 / 8 | 2 / 36 / 1 | 2 / 37 / 0 | 8 / 76 / 5 | 0 / 60 / 29 | 8 / 77 / 4 |
 | rocketpy-juno-iii | 22 / 54 / 0 | 3 / 65 / 8 | 3 / 70 / 3 | 2 / 23 / 5 | 0 / 74 / 2 | 0 / 66 / 10 | 4 / 64 / 8 | 1 / 30 / 0 | 0 / 24 / 0 | none | none | 4 / 64 / 8 |
 | rocketpy-lince | 0 / 65 / 8 | 9 / 56 / 8 | 5 / 66 / 2 | none | 0 / 73 / 0 | 14 / 59 / 0 | 11 / 51 / 11 | 1 / 29 / 3 | 1 / 26 / 6 | none | none | 9 / 54 / 10 |
-| rocketpy-ndrt-2020-nose-to-tail | 0 / 88 / 4 | 4 / 83 / 5 | 3 / 85 / 4 | 0 / 91 / 1 | 0 / 72 / 20 | 0 / 90 / 2 | 0 / 92 / 0 | 1 / 26 / 7 | 0 / 33 / 1 | 4 / 85 / 3 | 12 / 80 / 0 | 0 / 92 / 0 |
+| rocketpy-ndrt-2020-nose-to-tail | 0 / 88 / 4 | 4 / 83 / 5 | 3 / 85 / 4 | 0 / 91 / 1 | 0 / 72 / 20 | 0 / 90 / 2 | 0 / 92 / 0 | 1 / 26 / 7 | 0 / 33 / 1 | 3 / 86 / 3 | 12 / 80 / 0 | 0 / 92 / 0 |
 | rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 8 / 70 / 5 | 3 / 74 / 6 | none | 0 / 83 / 0 | 2 / 81 / 0 | 9 / 67 / 7 | 0 / 38 / 5 | 5 / 38 / 0 | 9 / 70 / 4 | 11 / 72 / 0 | 1 / 80 / 2 |
-| rocketpy-valetudo | 10 / 72 / 0 | 4 / 77 / 1 | 1 / 80 / 1 | 8 / 68 / 6 | 0 / 78 / 4 | 0 / 70 / 12 | 0 / 82 / 0 | 0 / 33 / 0 | 0 / 15 / 0 | none | none | 4 / 75 / 3 |
+| rocketpy-valetudo | 10 / 72 / 0 | 4 / 77 / 1 | 1 / 79 / 2 | 8 / 68 / 6 | 0 / 78 / 4 | 0 / 70 / 12 | 0 / 82 / 0 | 0 / 33 / 0 | 0 / 15 / 0 | none | none | 4 / 75 / 3 |
 
 Set B:
 
@@ -1000,12 +1000,12 @@ Set B:
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | rocketpy-bella-lui | 9 / 77 / 1 | 3 / 83 / 1 | 2 / 85 / 0 | 0 / 82 / 5 | 0 / 79 / 8 | 0 / 76 / 11 | 0 / 87 / 0 | 1 / 40 / 0 | 0 / 24 / 0 | none | none | 4 / 81 / 2 |
 | rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 81 / 10 | 5 / 81 / 5 | 5 / 81 / 5 | 0 / 2 / 3 | 0 / 91 / 0 | 3 / 88 / 0 | 5 / 82 / 4 | 2 / 39 / 5 | 0 / 45 / 1 | 5 / 81 / 5 | 0 / 90 / 1 | 5 / 82 / 4 |
-| rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 94 / 8 | 3 / 94 / 5 | 8 / 90 / 4 | 0 / 4 / 2 | 0 / 102 / 0 | 1 / 101 / 0 | 7 / 92 / 3 | 2 / 35 / 4 | 0 / 41 / 0 | 3 / 95 / 4 | 2 / 100 / 0 | 2 / 96 / 4 |
-| rocketpy-cavour | 0 / 64 / 14 | 2 / 71 / 5 | 1 / 69 / 8 | none | 35 / 43 / 0 | 17 / 61 / 0 | 1 / 72 / 5 | 4 / 38 / 1 | 9 / 29 / 5 | none | none | 4 / 67 / 7 |
+| rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 94 / 8 | 3 / 94 / 5 | 8 / 90 / 4 | 0 / 4 / 2 | 0 / 102 / 0 | 1 / 101 / 0 | 7 / 92 / 3 | 2 / 35 / 4 | 0 / 41 / 0 | 3 / 96 / 3 | 2 / 100 / 0 | 2 / 96 / 4 |
+| rocketpy-cavour | 0 / 64 / 14 | 2 / 71 / 5 | 1 / 69 / 8 | none | 35 / 43 / 0 | 17 / 61 / 0 | 1 / 72 / 5 | 4 / 38 / 1 | 9 / 29 / 5 | none | none | 3 / 68 / 7 |
 | rocketpy-genesis | 0 / 85 / 7 | 5 / 85 / 2 | 4 / 82 / 6 | none | 0 / 91 / 1 | 0 / 92 / 0 | 8 / 80 / 4 | 3 / 33 / 3 | 7 / 32 / 0 | 5 / 86 / 1 | 0 / 70 / 22 | 5 / 84 / 3 |
 | rocketpy-juno-iii | 29 / 55 / 0 | 6 / 71 / 7 | 6 / 72 / 6 | 2 / 31 / 6 | 0 / 81 / 3 | 0 / 69 / 15 | 7 / 65 / 12 | 0 / 36 / 2 | 0 / 26 / 0 | none | none | 6 / 66 / 12 |
-| rocketpy-lince | 0 / 66 / 11 | 2 / 68 / 7 | 4 / 68 / 5 | none | 0 / 76 / 1 | 12 / 65 / 0 | 6 / 58 / 13 | 1 / 28 / 3 | 4 / 15 / 13 | none | none | 4 / 64 / 9 |
-| rocketpy-ndrt-2020-nose-to-tail | 0 / 65 / 3 | 6 / 56 / 6 | 3 / 63 / 2 | 0 / 68 / 0 | 0 / 54 / 14 | 0 / 68 / 0 | 0 / 68 / 0 | 4 / 20 / 1 | 0 / 25 / 0 | 6 / 56 / 6 | 4 / 64 / 0 | 0 / 68 / 0 |
+| rocketpy-lince | 0 / 66 / 11 | 2 / 68 / 7 | 4 / 69 / 4 | none | 0 / 76 / 1 | 12 / 65 / 0 | 5 / 59 / 13 | 1 / 28 / 3 | 4 / 15 / 13 | none | none | 4 / 64 / 9 |
+| rocketpy-ndrt-2020-nose-to-tail | 0 / 65 / 3 | 5 / 57 / 6 | 3 / 63 / 2 | 0 / 68 / 0 | 0 / 54 / 14 | 0 / 68 / 0 | 0 / 68 / 0 | 4 / 20 / 1 | 0 / 25 / 0 | 6 / 56 / 6 | 4 / 64 / 0 | 0 / 68 / 0 |
 | rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 3 / 73 / 7 | 6 / 73 / 4 | none | 0 / 83 / 0 | 1 / 82 / 0 | 6 / 69 / 8 | 1 / 34 / 1 | 5 / 31 / 0 | 4 / 73 / 6 | 10 / 73 / 0 | 1 / 80 / 2 |
 | rocketpy-valetudo | 13 / 70 / 0 | 5 / 76 / 2 | 4 / 75 / 4 | 6 / 76 / 1 | 0 / 80 / 3 | 0 / 72 / 11 | 0 / 83 / 0 | 0 / 27 / 0 | 0 / 13 / 0 | none | none | 8 / 72 / 3 |
 
@@ -1022,7 +1022,7 @@ Set A:
 | perfectflite | **0 / 126 / 18** | 11 / 124 / 9 | 7 / 136 / 1 | 1 / 45 / 4 | 13 / 127 / 4 | 11 / 130 / 3 | 8 / 131 / 5 | none | none | 6 / 58 / 2 | 1 / 62 / 3 | 10 / 128 / 6 |
 | rrc3 | 1 / 125 / 13 | 8 / 124 / 7 | 6 / 129 / 4 | 2 / 43 / 2 | 9 / 123 / 7 | 4 / 132 / 3 | 8 / 123 / 8 | none | none | 6 / 72 / 3 | 2 / 74 / 5 | 6 / 127 / 6 |
 | eggtimer | **3 / 155 / 23** | 15 / 158 / 8 | 20 / 157 / 4 | 3 / 60 / 4 | 10 / 166 / 5 | 13 / 166 / 2 | 8 / 166 / 7 | none | none | 6 / 85 / 3 | 5 / 85 / 4 | 9 / 163 / 9 |
-| altos | 17 / 166 / 2 | 11 / 162 / 12 | **2 / 155 / 28** | 3 / 62 / 2 | 16 / 167 / 2 | 19 / 165 / 1 | 12 / 159 / 14 | **12 / 151 / 22** | 0 / 126 / 10 | 7 / 79 / 3 | 6 / 72 / 11 | 9 / 166 / 10 |
+| altos | 17 / 166 / 2 | 11 / 162 / 12 | **2 / 152 / 31** | 3 / 62 / 2 | 16 / 167 / 2 | 19 / 165 / 1 | 12 / 160 / 13 | **12 / 151 / 22** | 0 / 126 / 10 | 6 / 80 / 3 | 6 / 72 / 11 | 9 / 166 / 10 |
 | imu-500hz | **14 / 157 / 0** | 10 / 152 / 9 | **4 / 166 / 1** | 2 / 50 / 3 | **0 / 153 / 18** | **4 / 143 / 24** | 10 / 151 / 10 | **0 / 171 / 0** | 10 / 160 / 1 | 6 / 86 / 6 | 10 / 82 / 6 | 8 / 155 / 8 |
 
 Set B:
@@ -1032,7 +1032,7 @@ Set B:
 | perfectflite | 3 / 118 / 11 | 5 / 121 / 6 | 9 / 117 / 6 | 0 / 38 / 4 | 8 / 122 / 2 | 8 / 123 / 1 | 5 / 121 / 6 | none | none | 4 / 67 / 4 | 3 / 69 / 3 | 4 / 122 / 6 |
 | rrc3 | 6 / 153 / 17 | 5 / 163 / 8 | 7 / 166 / 3 | 2 / 61 / 2 | 8 / 159 / 9 | 3 / 167 / 6 | 6 / 161 / 9 | none | none | 2 / 82 / 6 | 0 / 88 / 2 | 6 / 163 / 7 |
 | eggtimer | **3 / 143 / 23** | 13 / 145 / 11 | **24 / 140 / 5** | 2 / 63 / 4 | 7 / 159 / 3 | 9 / 159 / 1 | 10 / 150 / 9 | none | none | 8 / 72 / 4 | 4 / 76 / 4 | 10 / 151 / 8 |
-| altos | **23 / 160 / 3** | 5 / 168 / 13 | **2 / 155 / 29** | 3 / 50 / 4 | 12 / 172 / 2 | 12 / 172 / 2 | 8 / 160 / 18 | **18 / 148 / 20** | **0 / 125 / 18** | 2 / 84 / 5 | 5 / 79 / 7 | 8 / 161 / 17 |
+| altos | **23 / 160 / 3** | 4 / 169 / 13 | **2 / 156 / 28** | 3 / 50 / 4 | 12 / 172 / 2 | 12 / 172 / 2 | 7 / 161 / 18 | **18 / 148 / 20** | **0 / 125 / 18** | 2 / 85 / 4 | 5 / 79 / 7 | 7 / 162 / 17 |
 | imu-500hz | **17 / 165 / 0** | 12 / 161 / 9 | **1 / 180 / 1** | 1 / 51 / 3 | **0 / 168 / 14** | **2 / 153 / 27** | 11 / 164 / 7 | **0 / 182 / 0** | **25 / 156 / 1** | 7 / 86 / 3 | 4 / 85 / 7 | 11 / 163 / 8 |
 
 #### By the day's air
@@ -1041,17 +1041,17 @@ Set A:
 
 | The day's air | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| colder than −10 K | 3 / 115 / 14 | **55 / 77 / 0** | 7 / 116 / 9 | **10 / 24 / 0** | 9 / 118 / 5 | 10 / 117 / 5 | **46 / 86 / 0** | 1 / 48 / 3 | 3 / 39 / 3 | **31 / 41 / 0** | 1 / 65 / 6 | **42 / 90 / 0** |
-| −10 to +10 K | 27 / 489 / 35 | **0 / 551 / 0** | 24 / 502 / 25 | **1 / 194 / 0** | 32 / 497 / 22 | 34 / 495 / 22 | **0 / 551 / 0** | 10 / 217 / 14 | 5 / 193 / 6 | **0 / 287 / 0** | 16 / 255 / 16 | **0 / 551 / 0** |
-| warmer than +10 K | 5 / 125 / 7 | **0 / 92 / 45** | 8 / 125 / 4 | **0 / 42 / 15** | 7 / 121 / 9 | 7 / 124 / 6 | **0 / 93 / 44** | 1 / 57 / 5 | 2 / 54 / 2 | **0 / 52 / 17** | 7 / 55 / 7 | **0 / 98 / 39** |
+| colder than −10 K | 3 / 115 / 14 | **55 / 77 / 0** | 7 / 116 / 9 | **10 / 24 / 0** | 9 / 118 / 5 | 10 / 117 / 5 | **46 / 86 / 0** | 1 / 48 / 3 | 3 / 39 / 3 | **30 / 42 / 0** | 1 / 65 / 6 | **42 / 90 / 0** |
+| −10 to +10 K | 27 / 489 / 35 | **0 / 551 / 0** | 24 / 499 / 28 | **1 / 194 / 0** | 32 / 497 / 22 | 34 / 495 / 22 | **0 / 551 / 0** | 10 / 217 / 14 | 5 / 193 / 6 | **0 / 287 / 0** | 16 / 255 / 16 | **0 / 551 / 0** |
+| warmer than +10 K | 5 / 125 / 7 | **0 / 92 / 45** | 8 / 125 / 4 | **0 / 42 / 15** | 7 / 121 / 9 | 7 / 124 / 6 | **0 / 94 / 43** | 1 / 57 / 5 | 2 / 54 / 2 | **0 / 52 / 17** | 7 / 55 / 7 | **0 / 98 / 39** |
 
 Set B:
 
 | The day's air | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| colder than −10 K | 14 / 140 / 9 | **40 / 123 / 0** | 12 / 144 / 7 | 6 / 46 / 0 | 8 / 148 / 7 | 5 / 149 / 9 | **40 / 123 / 0** | 3 / 65 / 4 | 5 / 56 / 2 | **23 / 65 / 0** | 4 / 82 / 2 | **39 / 124 / 0** |
+| colder than −10 K | 14 / 140 / 9 | **39 / 124 / 0** | 12 / 145 / 6 | 6 / 46 / 0 | 8 / 148 / 7 | 5 / 149 / 9 | **39 / 124 / 0** | 3 / 65 / 4 | 5 / 56 / 2 | **23 / 65 / 0** | 4 / 82 / 2 | **38 / 125 / 0** |
 | −10 to +10 K | 30 / 457 / 39 | **0 / 526 / 0** | 24 / 469 / 33 | **2 / 165 / 0** | 21 / 487 / 18 | 20 / 485 / 21 | **0 / 526 / 0** | 12 / 205 / 11 | 15 / 174 / 11 | **0 / 268 / 0** | 8 / 243 / 17 | **0 / 526 / 0** |
-| warmer than +10 K | 8 / 142 / 6 | **0 / 109 / 47** | 7 / 145 / 4 | **0 / 52 / 17** | 6 / 145 / 5 | 9 / 140 / 7 | **0 / 107 / 49** | 3 / 60 / 5 | 5 / 51 / 6 | **0 / 58 / 22** | 4 / 72 / 4 | **0 / 110 / 46** |
+| warmer than +10 K | 8 / 142 / 6 | **0 / 109 / 47** | 7 / 145 / 4 | **0 / 52 / 17** | 6 / 145 / 5 | 9 / 140 / 7 | **0 / 107 / 49** | 3 / 60 / 5 | 5 / 51 / 6 | **0 / 59 / 21** | 4 / 72 / 4 | **0 / 110 / 46** |
 
 ### With the day's air given
 
@@ -1061,21 +1061,21 @@ When the flyer gives the pad's temperature, `hpr_flightdata::readings::known_air
 |---|---|---:|---:|---:|
 | apogee height | colder than −10 K | 283 | -0.956 | 0.111 |
 | apogee height | −10 to +10 K | 1095 | -0.375 | 0.239 |
-| apogee height | warmer than +10 K | 260 | -0.0988 | 0.334 |
+| apogee height | warmer than +10 K | 260 | -0.0979 | 0.334 |
 | top speed | colder than −10 K | 81 | -0.0537 | 0.179 |
 | top speed | −10 to +10 K | 384 | -0.0486 | 0.16 |
 | top speed | warmer than +10 K | 96 | -0.055 | 0.192 |
 | descent rate | colder than −10 K | 283 | -0.764 | 0.0895 |
-| descent rate | −10 to +10 K | 1095 | -0.296 | 0.195 |
-| descent rate | warmer than +10 K | 260 | -0.0635 | 0.275 |
+| descent rate | −10 to +10 K | 1095 | -0.295 | 0.195 |
+| descent rate | warmer than +10 K | 260 | -0.0634 | 0.275 |
 
 Below / inside / above, and in bold where a band's counts fail the test.
 
 | Set | Reading | Compared | Below / inside / above | colder than −10 K | −10 to +10 K | warmer than +10 K | Withheld | Result |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| A | apogee height | 820 | 29 / 759 / 32 | 0 / 126 / 6 | 20 / 511 / 23 | 9 / 122 / 3 | 180 | holds |
+| A | apogee height | 820 | 28 / 760 / 32 | 0 / 126 / 6 | 20 / 511 / 23 | 8 / 123 / 3 | 180 | holds |
 | A | top speed | 269 | 8 / 251 / 10 | 0 / 33 / 1 | 8 / 173 / 9 | 0 / 45 / 0 | 731 | holds |
-| A | descent rate | 820 | 31 / 758 / 31 | 0 / 127 / 5 | 21 / 511 / 22 | 10 / 120 / 4 | 180 | holds |
+| A | descent rate | 820 | 30 / 759 / 31 | 0 / 127 / 5 | 21 / 511 / 22 | 9 / 121 / 4 | 180 | holds |
 | B | apogee height | 845 | 33 / 777 / 35 | 3 / 151 / 6 | 21 / 488 / 26 | 9 / 138 / 3 | 155 | holds |
 | B | top speed | 270 | 6 / 254 / 10 | 0 / 48 / 2 | 4 / 152 / 7 | 2 / 54 / 1 | 730 | holds |
 | B | descent rate | 845 | 29 / 782 / 34 | 2 / 151 / 7 | 21 / 490 / 24 | 6 / 141 / 3 | 155 | holds |

@@ -68,7 +68,7 @@ readings from the logger's barometric altitude, sampled every 0.100 s in steps o
 1 channel: Altitude (ft) (altitude above ground)
 
 liftoff           10.10 s, within 0.89 s, 90% interval 9.67 to 9.93 s
-apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 966.7 to 1063.9 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.97 s, 11.55 s after liftoff
+apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 966.7 to 1063.8 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.96 s, 11.55 s after liftoff
 top speed         withheld: the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose
 landing           254.00 s, within 4.06 s, 90% interval 253.49 to 255.36 s; 232.35 s from apogee, at 4.4 m/s (15 ft/s) on average, within 0.5 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16 ft/s)
 flight time       243.90 s, within 4.95 s, 90% interval 244.56 to 245.80 s
@@ -148,7 +148,7 @@ Residuals, logged less simulated
 
 Readings, the simulation read as the log is
   apogee, above the pad
-    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 966.7 to 1063.9 m (3171 to 3491 ft)
+    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 966.7 to 1063.8 m (3171 to 3491 ft)
     simulated  1064.4 m (3492 ft)
     logged less simulated  -48.9 m (-160 ft)
   apogee's time, after liftoff
@@ -322,7 +322,7 @@ That's Genesis, EuRoC 2023, the report's case *genesis*. EuRoC is the European R
 the middle, the tour moves to the new one.
 
 Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
-bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,050 m (10,007 ft).
+bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,049 m (10,003 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
 That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
 wider than the gap between them. A barometer's port or vent can also read the climb's heights off by

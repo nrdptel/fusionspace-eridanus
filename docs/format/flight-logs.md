@@ -67,8 +67,8 @@ doesn't count when it comes from an EasyMini or a TeleMini, which have no accele
 boards the column is then the barometer's estimate. The file shows this by having neither an
 inertial unit's columns nor a GPS receiver's. A board's three axes don't say which lies along the
 rocket, so they give neither. Nor does an axial column whose pad, coast and thrust don't settle
-which way up it reads. Nor does one that shows no thrust (`direction_unstated`). Six records of the
-sample logs have such an axial column: three AltOS CSV, two Entacore AIM CSV and a Raven CSV ([the
+which way up it reads. Nor does one that shows no thrust (`direction_unstated`). Seven records of the
+sample logs have such an axial column: two AltOS CSV, two Entacore AIM CSV and three Raven CSV ([the
 accelerometer](../physics/log-readings.md#the-accelerometer)). The survey's report counts the
 readings each family gives and withholds ([how it was checked](#how-it-was-checked)).
 
