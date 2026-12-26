@@ -11,6 +11,14 @@
 [i-2237]: https://github.com/nrdptel/fusionspace-eridanus/issues/2237
 [run-6]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51554583876
 [run-7]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51553377222
+[run-8]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51536838072
+[run-9]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51547929793
+[run-10]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51551727435
+[run-11]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51963847982
+[run-12]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51969902036
+[run-13]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51976921286
+[run-14]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51978472608
+[run-15]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51549388500
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -114,8 +122,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    Mac's or Windows's window therefore shows that night, not on its own pull request.
 
 11. **The launch times stay promised, and some of CI's machines miss them in the open.** ADR-456 gives a
-   launch 2 s, and the first one after an install 10 s. Neither number moves here. Some of CI's
-   Macs and new Windows machines are over them. On the Macs the measurements say most of that wait is
+   launch 2 s, and the first one after an install 10 s. Neither number moves here. Most of
+   CI's Macs and some of its new Windows machines are over them. On the Macs the measurements say most of that wait is
    the system's, and on Windows that it comes before the app's page begins. For two
    Macs they have a *blank window* beside the app: one word in the system's web view, in a small Mac
    program with nothing of the app or its toolkit in it.
@@ -128,6 +136,10 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    | Two more, four sets each ([run][run-5]) | | medians 1.2 to 2.2, three of the eight over 2 | |
    | Eight new Windows machines ([one][run-1], [one][run-2], [six][run-3]) | 6.9 to 10.2 s, one over 10 | second 1.0 to 4.6 s; most others 0.6 to 1.7, the two slowest 2.2 and 3.6 | on seven, nearly all of a slow launch came before the page began ([run][run-1] timed no steps) |
    | A new Windows machine ([run][run-6]) | 30.3 s | 4.6 s, then 0.57 to 0.59 | 29.9 of the 30.3 s came before the page began |
+   | Seven more new Windows machines ([one][run-8], [one][run-9], [one][run-10], [one][run-11], [one][run-12], [one][run-13], [one][run-14]) | 5.6 to 10.7 s, two over 10 | second 1.0 to 13.9 s; the others 0.5 to 2.2 | the 13.9 s launch spent 13.7 s before its page began |
+   | The first Mac, one later launch ([run][run-1]) | 6.0 s | 2.7 s | |
+   | Six more Macs ([one][run-8], [one][run-9], [one][run-10], [one][run-11], [one][run-12], [one][run-14]) | 4.5 to 7.8 s | medians 1.0 to 2.6, four of the six over 2 | |
+   | Two more, three sets each ([run][run-15]) | | medians 2.0 to 2.7, all six over 2 | |
 
    On one of the two Macs the blank window itself took about 2 s, so the promise leaves an app almost
    nothing there. The app added about half a second on one and up to 0.8 on the other. On Windows no
@@ -150,7 +162,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    1.1 s after the page began on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
 
    What this gives up: a fault of the app's own before its page begins, up to 60 s, passes a first
-   launch on any machine with only a warning. And until someone times the app on an ordinary computer of each
+   launch on any machine with only a warning. A single slow later launch, as the 13.9 s one was,
+   passes with none, because the median is what counts. And until someone times the app on an ordinary computer of each
    kind, the promise is shown on CI's Linux and on later launches on its Windows, not on its Macs.
    A user on a new Windows system may wait much longer than 10 s, once. [Evidence row G43][g43]
    waits for those computers ([#2237][i-2237]).

@@ -12,9 +12,10 @@ yet ([what is not here yet](#what-is-not-here-yet)).
 > 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of those configurations, each to
 > `hpr sim`'s own numbers, and says why it doesn't fly the other nine. So a number here is worth what
 > `hpr sim`'s is: [Accuracy](accuracy.md#real-flights) says how far its apogees were from real
-> flights'. On a day warmer than the standard atmosphere, a rocket can climb higher than it shows.
-> Every flight starts from the same simple launch, a vertical 1.5 m (4.9 ft) rail in no wind at sea
-> level, which isn't your field. The motor's own instructions and your range safety officer decide.
+> flights'. Every flight starts from the same simple launch, a vertical 1.5 m (4.9 ft) rail in no wind at sea
+> level, which isn't your field. From a site above sea level, or on a day warmer than the standard
+> atmosphere, a rocket can climb higher than it shows. From 1,200 m (3,937 ft) up, `hpr sim` flies
+> the example about 80 m (260 ft) higher. The motor's own instructions and your range safety officer decide.
 
 It isn't published yet, so you build it from this repository. The app's own code is
 source-available, not open source: anyone may read, run and change it, but not sell a competing
@@ -57,7 +58,7 @@ The same page also runs in a browser, on the engine built as
 2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
    Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
    [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
-3. The result is on the right. The apogee comes first, about 1,070 m (3,510 ft) for the example. Its
+3. The result is on the right. The apogee comes first, 1,065 m (3,494 ft) for the example. Its
    range takes a few seconds more, or longer on a slow computer: it comes from a thousand flights
    with the inputs varied a little.
 4. Click a part, in the list or in the drawing, to read its sizes and its mass. Escape puts them
@@ -98,8 +99,8 @@ is for reading a screen in full sun.
 - A rocket that is unstable under power gets the words *Not a prediction* in place of an apogee.
 
 If a file doesn't open, the app says what happened, why, and what to do. The design you had open
-stays open. If the app left something out of a file, the count is under the parts, and it opens into
-the list. A file whose airframe wasn't read whole is drawn and not flown, and the app says which
+stays open. If the app left something out of a file, the count is under the parts. Click it to
+read them. A file whose airframe wasn't read whole is drawn and not flown, and the app says which
 part is missing.
 
 ## What is not here yet
@@ -114,7 +115,7 @@ part is missing.
 - Rockets that come apart in flight, such as two-stage ones, are drawn and not flown, and the app
   says so. `hpr sim` flies them.
 - No installer is published. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
-- No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open
+- No person has yet tried it by hand. So far only automated runs on macOS, Windows and Linux open
   and fly two rockets, draw one of them, and refuse a damaged file. On Linux the 3D view has been tried only on a software renderer.
 
 ## How long it takes to open
@@ -123,14 +124,15 @@ It should show a result within 10 seconds the first time it is opened, and withi
 has been timed only on rented test machines, and on some it misses that ([the
 measurements][adr-465]):
 
-- On Linux it took up to 3.3 seconds the first time and about half a second after.
-- On nine new Windows machines, whose web view had never run, the first launch took 6.9 to 30.3
-  seconds and the second up to 4.6. Most of the later ones took under 2.
+- On Linux it took up to 3.3 seconds the first time and about half a second after. On a machine
+  whose desktop services never started, it waited about 25 seconds for them first.
+- On sixteen new Windows machines, whose web view had never run, the first launch took 5.6 to 30.3
+  seconds and the second 0.9 to 13.9. Most of the later ones took under 2.
 - On Macs the later launches mostly took 1 to 3 seconds. On those where an empty window was
   timed beside the app, it alone took 1.4 to 2.5 seconds.
 
-So on a Mac most of a later launch looks like the system starting its web view. On Windows it comes before
-the app's own page begins, and could still be partly the app's. The automated check reports
+So on a Mac most of a later launch looks like the system starting its web view. On Windows, nearly
+all of a slow first launch comes before the app's own page begins, and could still be partly the app's. The automated check reports
 each miss, and lets it pass within set limits. No one has timed it on an ordinary computer yet
 ([evidence row G43](evidence.md#g43)).
 

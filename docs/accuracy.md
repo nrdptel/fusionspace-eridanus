@@ -213,7 +213,7 @@ are counts of documented steps, not timings, and installing isn't counted
 ([what counts as a step](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0241-steps-to-a-first-answer.md)).
 
 - **HPR Sim:** 2 commands, or 10 lines of Python, from files a test runs, so every counted step
-  works. [The app's](app.md) first window isn't counted here yet ([its steps][steps]).
+  works ([its steps][steps]). [The app's](app.md) first window isn't counted here yet.
 - **OpenRocket 24.12:** 7 clicks to open and fly a design, from its documentation. It has no
   Monte Carlo to spread the landing, and no command or documented script that flies a design
   ([its steps][steps]).

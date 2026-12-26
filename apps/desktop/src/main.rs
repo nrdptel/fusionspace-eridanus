@@ -39,7 +39,7 @@ fn has_room(room: LogicalSize<f64>) -> bool {
     room.width >= PAGE.width + FRAME.width && room.height >= PAGE.height + FRAME.height
 }
 
-/// The page's size in a new window that fits whole in `room`: [`PAGE`], or what there is room for.
+/// The page's size in a new window: [`PAGE`], or what `room` has room for, and never under [`LEAST`].
 /// A window that opens maximized is put back to this size, so it too must keep its title bar and its
 /// foot on the screen.
 fn page_in(room: LogicalSize<f64>) -> LogicalSize<f64> {
@@ -153,7 +153,7 @@ mod tests {
 
     #[test]
     fn a_window_put_back_from_maximized_is_whole_on_its_screen() {
-        // A 1440 by 900 screen with a taskbar, and a 1920 by 1080 one at 150%.
+        // A 1440 by 900 screen with a taskbar, and a 1920 by 1080 one at 150% and at 100%.
         for room in [(1440.0, 852.0), (1280.0, 672.0), (1920.0, 1032.0)] {
             let room = LogicalSize::new(room.0, room.1);
             let page = page_in(room);
@@ -167,7 +167,6 @@ mod tests {
             );
         }
         assert_eq!(page_in(LogicalSize::new(1920.0, 1032.0)), PAGE);
-        // Never smaller than the page is laid out for.
         assert_eq!(page_in(LogicalSize::new(300.0, 200.0)), LEAST);
     }
 }
