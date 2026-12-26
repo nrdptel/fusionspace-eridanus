@@ -624,11 +624,11 @@ two logs' census whole, on the same pull requests. On a pull request each platfo
 ([the shared build](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md)). Optimizing keeps their words; the synthetic census, whose counts it can move, is
 written in `report-check` alone (below). The flight censuses, `cargo xtask synthetic --check`, `cargo xtask two-logs --check`
 and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them whole each night on
-main and leaves all but two logs' out of a pull request
+main
 ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 the synthetic flights and two logs on all six platforms, in the `census` job, and the fit in
-parts on Linux. Two logs' census is the shortest, about 5 minutes on Linux on ARM, so a pull
-request runs it whole there.
+parts on Linux. A pull request leaves all of these out but one: two logs' census
+is the shortest, about 5 minutes on Linux on ARM, so a pull request runs it whole there.
 
 The synthetic census is written on macOS in `report-check` and held there byte for byte. One of
 its readings sits on the edge of an interval: set A's drogue descent rate, on 428 flights, under

@@ -450,7 +450,7 @@ on pull requests and the whole each night, and a full gate passes within 30 minu
 That made the committed census of two logs stale, yet its pull request passed: the slice flies one
 flight in 21, and the count that moved was on another. The full run before release 0.2.3 found it,
 and [#2230](https://github.com/nrdptel/fusionspace-eridanus/pull/2230) put it right. So the `validate`
-checks on ubuntu-24.04-arm now also run `two-logs --check`, the whole census. It took 279 to 281 s
+checks on ubuntu-24.04-arm now also run `two-logs --check`, the whole census. It took 256 to 281 s
 there in the full runs of December 23 to 25, in a job that otherwise took 96 s on two pull
 requests of December 25, so it stays inside the 20 minutes. It runs for every pull request but one
 that changes only research notes: a list of the files that read a log could miss one. The slice
@@ -460,8 +460,8 @@ The synthetic flights' census went stale the same way in
 [#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193); the nightly run found it
 ([#2195](https://github.com/nrdptel/fusionspace-eridanus/issues/2195)) and
 [#2194](https://github.com/nrdptel/fusionspace-eridanus/pull/2194) put it right. This change
-wouldn't have caught that one. That census takes 19 minutes on the same machine, too long for one
-job of a pull request, so it and the fit still wait for the night.
+wouldn't have caught that one. That census takes 14 to 19 minutes on the same machine, too close to
+the 20 a job may take, so it and the fit still wait for the night.
 
 **The night that didn't start.** The first scheduled night, 08:17 UTC on 2026-11-04, did not
 start: GitHub lists no scheduled run of CI at all (issue #1183). The check read the hand-started
