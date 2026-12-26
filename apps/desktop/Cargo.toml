@@ -33,3 +33,8 @@ serde.workspace = true
 serde_json.workspace = true
 tauri.workspace = true
 tauri-plugin-dialog.workspace = true
+
+# For `examples/blank-window.rs` alone.
+[dev-dependencies]
+tao.workspace = true
+wry.workspace = true

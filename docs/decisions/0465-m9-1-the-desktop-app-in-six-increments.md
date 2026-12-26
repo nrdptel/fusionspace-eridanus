@@ -6,8 +6,9 @@
 [run-1]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51525168487
 [run-2]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51528357613
 [run-3]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51531812081
-[run-4]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51536838072
 [run-5]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51544955863
+[run-6]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51554583876
+[run-7]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51553377222
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -47,6 +48,7 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
      do), and the design that was open stays. The license checks for Rust and for npm each refuse a
      planted package. A capture fails on clipping, and a test forces one. An apogee shows within 2 s
      of launch, or 10 s at the first, and no download is over 30 MB, or 100 MB for an AppImage.
+     Decision 11 says where the launch times are missed.
    - **M9.1b.** Tasks 2, 3 and 7 pass by script in the test build's window on the three systems. Each
      public `.ork`, and one saved by OpenRocket's 26.11 series, edited in one field and saved, still
      opens in whichever of 24.12 and 26.11 opened it before, with only that field changed. The program
@@ -108,26 +110,48 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    the app's numbers to `hpr sim`'s stay on every code change. A change elsewhere that breaks only the
    Mac's or Windows's window therefore shows that night, not on its own pull request.
 
-11. **The 2 s budget is held on the median of the five launches after the first.** ADR-456 gives a
-   launch 2 s, and the first one after an install 10 s. CI's Windows machines are new each time, so
-   the system's web view has never run on them. On eight of them ([one][run-1], [one][run-2], [six][run-3]) the first launch showed its apogee
-   after 6.9 to 10.2 s, one of them over its 10 s. The second launch took 1.0 to 4.6 s, over 2 s on
-   four of the eight. Most of the later ones took 0.6 to 1.7 s; the two slowest took 2.2 and 3.6 s. Nearly all of the
-   slow launches' time went before the page began to load, in making the window ([one][run-2] and [six][run-3] machines). One launch says more
-   about the machine than about the app, so the check runs five and takes their median. The first
-   launch keeps its 10 s, on the one launch there is. So a check can still fail on a slow machine,
-   and a user on a new Windows system may wait longer than 2 s for the first few launches.
+11. **The launch times stay promised, and CI's machines miss them in the open.** ADR-456 gives a
+   launch 2 s, and the first one after an install 10 s. Neither number moves here. CI's Macs and new
+   Windows machines are over them, and the measurements say most of that wait is the system's:
 
-   CI's Mac is near the limit too. Its median was [2.2 s][run-4] while the window was made large and
-   then shrunk to the screen. Made at its size, its medians over four sets of five on each of two
-   machines were [1.2 to 2.2 s][run-5], three of the eight over 2 s. About a second of a slow launch
-   there passes between the window and the start of its page, and the cause isn't found.
+   | Machine | First launch | Later launches | Of that |
+   |---|---|---|---|
+   | CI's Mac ([run][run-6]) | 6.4 s | 2.1 to 2.4 s, median 2.18 | 1.2 to 1.4 s pass between the window and the start of its page |
+   | A Mac of CI's, two sets of six ([run][run-7]) | 3.3 s | medians 2.05 and 2.14 | a blank window took 1.4 to 1.8 s, and 4.3 s the first time |
+   | Another, two sets ([run][run-7]) | 3.9 s | medians 2.72 and 2.01 | a blank window took 1.9 to 2.5 s, and 5.0 s the first time |
+   | Two more, four sets each ([run][run-5]) | | medians 1.2 to 2.2, three of the eight over 2 | |
+   | Eight new Windows machines ([one][run-1], [one][run-2], [six][run-3]) | 6.9 to 10.2 s, one over 10 | second 1.0 to 4.6 s; most others 0.6 to 1.7, the two slowest 2.2 and 3.6 | on seven, nearly all of a slow launch came before the page began ([run][run-1] timed no steps) |
+   | A new Windows machine ([run][run-6]) | 30.3 s | 4.6 s, then 0.57 to 0.59 | 29.9 of the 30.3 s came before the page began |
+
+   The blank window is one word in the system's web view, in a small Mac program with nothing of the
+   app or its toolkit in it. On one of the two Macs it was itself about 2 s, so no app could keep the
+   promise there. The app added about half a second on one and up to 0.8 on the other. On Windows no blank window has been timed on a machine
+   whose web view had never run. The wait may be partly the app's, though the same program made the
+   same window in about 0.4 s two launches later.
+
+   So the self-test holds four things, and `apps/ui/scripts/budgets.mjs` is the rule:
+
+   - One launch says more about the machine than about the app, so a later launch is judged by the
+     median of five, and the first by the one there is.
+   - On the Mac and on Windows a blank window, made with the same crates as the app's, is timed
+     beside each launch. The app may add 1 s to it, on a quick machine too. A quick machine had
+     nothing to stop an app that grew from 0.4 s to 1.9.
+   - A later launch over 2 s is reported as missing it, with the blank window's time, in the log and
+     on the run's page. It fails past 4 s, or with no blank window beside it, as on Linux.
+   - A first launch over 10 s is reported the same way. It fails if more than 2 s of it came after
+     its page began, or past 60 s.
+
+   What this gives up: a fault in making the window, up to those limits, passes on a slow machine's
+   first launch with only a warning. And until someone times the app on an ordinary computer of each
+   kind, the promise is shown on CI's Linux and on later launches on its Windows, not on its Macs.
+   A user on a new Windows system may wait much longer than 10 s, once.
 
 12. **On Linux the self-test runs in a login session of its own.** On CI's machine the user's message
    bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the
    toolkit that makes the window, asks for one as the program starts and waits 25 s for an answer. In
    a session of its own (`dbus-run-session`) the same program [showed its apogee][run-3] in 3.3 s the
-   first time and in 0.4 s on the two later launches that gave a time. A desktop
+   first time and in 0.4 s on the two later launches that gave a time. One launch gave none, before the
+   self-test counted that as a failure. A desktop
    whose services are broken in the same way would make the app wait too.
 
 **Alternatives considered.**

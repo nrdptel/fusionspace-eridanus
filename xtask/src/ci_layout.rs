@@ -136,27 +136,48 @@ fn app(ci: &str) {
         "          run=(node ui/scripts/self-test.mjs target/release/fusionspace-hpr \
          \"${downloads[@]}\")\n",
         "            dbus-run-session -- xvfb-run --auto-servernum \"${run[@]}\"\n          else\n            \
-         \"${run[@]}\"\n",
+         BLANK_WINDOW=target/release/examples/blank-window \"${run[@]}\"\n",
     ] {
         assert!(window.contains(line), "{line}");
     }
-    let page = workflow_job(ci, "app-page");
-    assert!(page.contains(&format!("    if: {run}\n    runs-on: ubuntu-latest\n")));
-    for step in [
-        "cargo deny --locked check",
-        "cargo test --locked --workspace",
-    ] {
-        assert!(page.contains(&format!("      - run: {step}\n")), "{step}");
-    }
-    for step in [
-        "npm ci --ignore-scripts && npm run licenses",
-        "npm run engine && npm run build && npm test",
-        "npm run types -- \"$RUNNER_TEMP/schema.json\" --check",
-        "npx playwright install --with-deps chromium-headless-shell webkit && npm run ui",
-    ] {
-        let step = format!("      - run: {step}\n        working-directory: apps/ui\n");
-        assert!(page.contains(&step), "{step}");
-    }
+    let job = |id| {
+        let job = workflow_job(ci, id);
+        assert!(
+            job.contains(&format!("    if: {run}\n    runs-on: ubuntu-latest\n")),
+            "{id}"
+        );
+        job
+    };
+    let holds = |job: &str, steps: &[&str], folder: &str| {
+        for step in steps {
+            assert!(
+                job.contains(&format!("      - run: {step}\n{folder}")),
+                "{step}"
+            );
+        }
+    };
+    let ui = "        working-directory: apps/ui\n";
+    let checks = job("app-checks");
+    let lints = "cargo clippy --locked --workspace --all-targets -- -D warnings";
+    holds(&checks, &["cargo deny --locked check", lints], "");
+    holds(
+        &checks,
+        &["npm ci --ignore-scripts && npm run licenses"],
+        ui,
+    );
+    let numbers = job("app-numbers");
+    let schema = "target/debug/examples/schema > \"$RUNNER_TEMP/schema.json\"";
+    holds(&numbers, &["cargo test --locked --workspace", schema], "");
+    let types = "npm run types -- \"$RUNNER_TEMP/schema.json\" --check";
+    holds(&numbers, &[types], ui);
+    let page = job("app-page");
+    assert!(page.contains(
+        "        include:\n          - engine: chromium\n            browser: chromium-headless-shell\n          \
+         - engine: webkit\n            browser: webkit\n"
+    ));
+    let built = "npm ci --ignore-scripts && npm run engine && npm run build && npm test";
+    let suite = "npm run ui -- --project ${{ matrix.engine }}";
+    holds(&page, &[built, suite], ui);
 }
 
 /// Panics unless `ci`, the text of `ci.yml`, builds the optimized xtask once a platform and runs
@@ -315,6 +336,8 @@ fn layout(ci: &str) {
             " reports,",
             " phone,",
             " phone-ios,",
+            " app-checks,",
+            " app-numbers,",
             " app-page,",
             " app-window,",
         ] {
@@ -389,8 +412,16 @@ fn a_shared_build_s_check_dropped_or_weakened_is_caught() {
             in_job("app-window", ", windows-latest]\n", "]\n"),
         ),
         (
+            "the app's page in one browser engine",
+            in_job(
+                "app-page",
+                "          - engine: webkit\n            browser: webkit\n",
+                "",
+            ),
+        ),
+        (
             "the app's numbers not held to `hpr sim`'s",
-            in_job("app-page", "cargo test --locked", "cargo check --locked"),
+            in_job("app-numbers", "cargo test --locked", "cargo check --locked"),
         ),
         (
             "the build in the everyday profile",

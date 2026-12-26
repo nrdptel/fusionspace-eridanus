@@ -20,11 +20,23 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Instant;
 
-use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{Emitter, LogicalSize, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use commands::Session;
 use selftest::SelfTest;
 use settings::Settings;
+
+/// The page's size in a new window, in logical pixels.
+const PAGE: LogicalSize<f64> = LogicalSize::new(1440.0, 900.0);
+/// What a system draws around the page: a title bar above, and edges at the sides. Windows 11's are
+/// the largest of the three, at about 32 and 16.
+const FRAME: LogicalSize<f64> = LogicalSize::new(16.0, 40.0);
+
+/// Whether a new window fits whole in `room`, which is the screen without its menu bar, taskbar or
+/// dock.
+fn has_room(room: LogicalSize<f64>) -> bool {
+    room.width >= PAGE.width + FRAME.width && room.height >= PAGE.height + FRAME.height
+}
 
 /// When the program started, for the self-test's report.
 struct Started(Instant);
@@ -81,15 +93,15 @@ fn main() {
             let theme = settings.preferences.theme;
             // Before the window: its page asks for them as soon as it runs.
             app.manage(Mutex::new(settings));
-            // A screen smaller than the size asked for gets a window that fits it. Asked before the
-            // window is made.
+            // A screen without room for the size asked for gets a window that fits it. Asked before
+            // the window is made.
             let small = app.primary_monitor()?.is_some_and(|screen| {
-                let room = screen.size().to_logical::<f64>(screen.scale_factor());
-                room.width < 1440.0 || room.height < 900.0
+                let room = screen.work_area().size.to_logical(screen.scale_factor());
+                !has_room(room)
             });
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("FusionSpace HPR")
-                .inner_size(1440.0, 900.0)
+                .inner_size(PAGE.width, PAGE.height)
                 .min_inner_size(640.0, 480.0)
                 .maximized(small)
                 .theme(theme.window())
@@ -106,5 +118,20 @@ fn main() {
             eprintln!("FusionSpace HPR couldn't open its window: {error}");
         }
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_that_a_taskbar_would_cover_is_not_opened_at_its_full_size() {
+        assert!(has_room(LogicalSize::new(1920.0, 1032.0)));
+        // A 1440 by 900 screen with a 48-pixel taskbar, and one with room for the page alone.
+        assert!(!has_room(LogicalSize::new(1440.0, 852.0)));
+        assert!(!has_room(PAGE));
+        assert!(!has_room(LogicalSize::new(1456.0, 939.0)));
+        assert!(has_room(LogicalSize::new(1456.0, 940.0)));
     }
 }

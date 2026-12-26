@@ -1,7 +1,7 @@
 {
   "name": "fusionspace-hpr-ui",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "The FusionSpace HPR app's interface: one page, for the desktop window and the browser.",
   "license": "SEE LICENSE IN ../LICENSE.md",
   "type": "module",

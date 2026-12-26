@@ -7,7 +7,7 @@ members = ["bindgen", "desktop", "engine", "engine-web"]
 
 [workspace.package]
 # The suite's version; a test holds it to the root's.
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.98.1"
 license = "FSL-1.1-ALv2"
@@ -31,6 +31,10 @@ tauri = { version = "=2.13.1", default-features = false, features = ["common-con
 tauri-build = { version = "=2.8.1", default-features = false, features = ["config-json"] }
 # The system's own open and save dialogs, from the Tauri project.
 tauri-plugin-dialog = "=2.9.0"
+# The two crates Tauri makes its window and web view with, at the versions it has. Named only so that
+# `desktop/examples/blank-window.rs` can time them with no app in the window.
+tao = { version = "=0.38.0", default-features = false }
+wry = { version = "=0.58.2", default-features = false }
 
 # The engine as WebAssembly for the web build, bound by the release `crates/hpr-wasm` uses.
 wasm-bindgen = "=0.2.129"

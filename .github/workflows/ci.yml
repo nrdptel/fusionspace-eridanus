@@ -1069,12 +1069,10 @@ jobs:
       - name: Every platform's reports passed, the iPhone build among macOS's
         run: test "${{ needs.reports.result }}" = success
 
-  # The app (M9.1a, ADR-465), in its own workspaces under apps/ with its own two license lists. This
-  # job checks everything that needs no window: lints, the engine's numbers against `hpr sim`'s, the
-  # page's types against the engine's, and the built page in the browser engines the desktop windows
-  # run on, with the clipping and accessibility checks.
-  app-page:
-    name: app (page)
+  # The app (M9.1a, ADR-465), in its own workspaces under apps/ with its own two license lists. Three
+  # jobs check everything that needs no window. This one lints it and reads its licenses.
+  app-checks:
+    name: app (checks)
     needs: scope
     # Not for a change to research notes alone (`scope`); skipped, it still passes by name.
     if: needs.scope.outputs.notes != 'true'
@@ -1101,15 +1099,73 @@ jobs:
       - run: cargo deny --locked check
       - run: npm ci --ignore-scripts && npm run licenses
         working-directory: apps/ui
-      - run: npm run engine && npm run build && npm test
-        working-directory: apps/ui
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  # The engine's numbers against `hpr sim`'s, and the page's types against the engine's.
+  app-numbers:
+    name: app (numbers)
+    needs: scope
+    # Not for a change to research notes alone (`scope`); skipped, it still passes by name.
+    if: needs.scope.outputs.notes != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Tauri's Linux build reads the system's web view.
+      - run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev
       - run: cargo test --locked --workspace
-      - run: cargo run --locked --quiet -p fusionspace-app-engine --example schema > "$RUNNER_TEMP/schema.json"
+      # `cargo test` built this example.
+      - run: target/debug/examples/schema > "$RUNNER_TEMP/schema.json"
       - run: npm run types -- "$RUNNER_TEMP/schema.json" --check
         working-directory: apps/ui
-      - run: npx playwright install --with-deps chromium-headless-shell webkit && npm run ui
+
+  # The built page in each browser engine the desktop windows run on, with the clipping and
+  # accessibility checks.
+  app-page:
+    name: app (page, ${{ matrix.engine }})
+    needs: scope
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            browser: chromium-headless-shell
+          - engine: webkit
+            browser: webkit
+    # Not for a change to research notes alone (`scope`).
+    if: needs.scope.outputs.notes != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts && npm run engine && npm run build && npm test
+        working-directory: apps/ui
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: apps/ui
+      - run: npm run ui -- --project ${{ matrix.engine }}
         working-directory: apps/ui
 
   # The program itself, built as it ships on each system and run in a real window, where it checks
@@ -1160,6 +1216,9 @@ jobs:
       - if: env.RUN == 'true'
         run: npx --yes @tauri-apps/cli@2.13.1 build --ci -- --locked
         working-directory: apps/desktop
+      # A window with nothing of the app's in it, timed beside the app (ADR-465 decision 11).
+      - if: env.RUN == 'true' && runner.os != 'Linux'
+        run: cargo build --locked --release -p fusionspace-hpr-app --example blank-window
       - if: env.RUN == 'true'
         run: |
           # Their names hold a space, and macOS's bash has no mapfile.
@@ -1174,7 +1233,7 @@ jobs:
           if [[ $RUNNER_OS == Linux ]]; then
             dbus-run-session -- xvfb-run --auto-servernum "${run[@]}"
           else
-            "${run[@]}"
+            BLANK_WINDOW=target/release/examples/blank-window "${run[@]}"
           fi
 
   deny:
@@ -1270,7 +1329,7 @@ jobs:
   # nightly run.
   deploy:
     name: deploy
-    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, phone-ios, app-page, app-window, deny, site, scope]
+    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, phone-ios, app-checks, app-numbers, app-page, app-window, deny, site, scope]
     if: >-
       ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
       && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -1291,7 +1350,7 @@ jobs:
   # amended; ADR-144 §4). A run started by hand reports to whoever started it.
   nightly-alert:
     name: nightly alert
-    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, phone-ios, app-page, app-window, deny, site, macos-intel]
+    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, phone-ios, app-checks, app-numbers, app-page, app-window, deny, site, macos-intel]
     if: >-
       ${{ always() && github.event_name == 'schedule'
       && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

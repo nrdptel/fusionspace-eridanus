@@ -932,14 +932,14 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-app-bindgen"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "wasm-bindgen-cli-support",
 ]
 
 [[package]]
 name = "fusionspace-app-engine"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr",
  "fusionspace-hpr-cli",
@@ -950,7 +950,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-app-engine-web"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-app-engine",
  "serde",
@@ -960,7 +960,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-analysis",
@@ -983,7 +983,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-aero"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-core",
  "fusionspace-hpr-design",
@@ -993,7 +993,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-analysis"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-atmos",
@@ -1009,21 +1009,23 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-app"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-app-engine",
  "fusionspace-hpr",
  "rayon",
  "serde",
  "serde_json",
+ "tao",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "wry",
 ]
 
 [[package]]
 name = "fusionspace-hpr-atmos"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-core",
  "serde",
@@ -1032,7 +1034,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-cli"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anstream",
  "anstyle",
@@ -1047,7 +1049,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-core"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "geographiclib-rs",
  "glam",
@@ -1057,7 +1059,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-design"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-core",
  "fusionspace-hpr-motor",
@@ -1068,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-flightdata"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -1086,7 +1088,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-forensics"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-analysis",
@@ -1103,7 +1105,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-format"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "base64 0.22.1",
  "fusionspace-hpr-core",
@@ -1120,7 +1122,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-io"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "flate2",
  "fusionspace-hpr-atmos",
@@ -1138,7 +1140,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-motor"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-core",
  "memchr",
@@ -1151,7 +1153,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-net"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "base64 0.22.1",
  "fusionspace-hpr-atmos",
@@ -1166,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "fusionspace-hpr-sim"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "fusionspace-hpr-aero",
  "fusionspace-hpr-atmos",
