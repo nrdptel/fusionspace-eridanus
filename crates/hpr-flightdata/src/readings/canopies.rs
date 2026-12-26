@@ -65,19 +65,21 @@
 //! is followed through them all, as far as it could have run. The height there is given as a
 //! floor ([`Opening::height_is_floor`]). Where the last sample in the air comes a long interval
 //! before the landing's, the legs end at it: the rocket may have rested in between.
+//! A sensor that stops on the way down leaves a gap too, though its samples are all there
+//! ([`gaps::stays_on_the_way_down`]): the readings hand this module the track without them ([`gaps::Falling`]).
 //!
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 //! [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
 //! [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 //! [adr-457]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0457-a-gap-in-a-flight-log-goes-in-the-bound.md
 
-use super::gaps::{self, Gap};
+use super::gaps::{self, Gap, Hides};
 use super::interval::{self, Interval, Shares};
 use super::{
     Apex, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S, DESCENT_TAIL_S,
-    DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, Hidden,
-    LEG_LEAST_M, LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method,
-    NOISE_M, Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
+    DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, LEG_LEAST_M,
+    LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method, NOISE_M,
+    Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
     barometer_gain_slope, local_interval, median, slope_over,
 };
 use crate::filter::running_median;
@@ -445,6 +447,7 @@ pub(super) fn read(
         after: seen,
         from_s: time[through],
         to_s: seen_s,
+        hides: Hides::Lost,
     }));
     // The main's rate at the opening's height, and the time it takes to slow the descent to the
     // mark; past twice the scale height's log of the mark's ratio no time is bounded, and the
@@ -654,9 +657,9 @@ fn descent(
     // Each with what moves it, for the reason to name: a gap in the samples, or a sensor's stay. Either end
     // of the time the descent may have begun in is the end of one of the gaps beside the top; where it is
     // apogee itself, the longest is named.
-    let longest = |a: &Hidden, b: &Hidden| a.gap.length_s().total_cmp(&b.gap.length_s());
+    let longest = |a: &Gap, b: &Gap| a.length_s().total_cmp(&b.length_s());
     let ending = |at_s: f64, end: fn(&Gap) -> f64| {
-        let ends = apex.beside.iter().filter(|hidden| end(&hidden.gap) == at_s);
+        let ends = apex.beside.iter().filter(|gap| end(gap) == at_s);
         ends.max_by(|a, b| longest(a, b))
             .or_else(|| apex.beside.iter().max_by(|a, b| longest(a, b)))
             .copied()
@@ -665,10 +668,7 @@ fn descent(
     let lost_in = |from: usize, to: usize| {
         gaps.iter()
             .filter(|gap| gap.before < to && from < gap.after)
-            .map(|gap| Hidden {
-                gap: *gap,
-                stay: false,
-            })
+            .copied()
             .max_by(longest)
     };
     let others = [
@@ -706,17 +706,15 @@ fn descent(
             "could have been any rate".to_owned()
         };
         let (what, so) = match cause {
-            Some(Hidden { gap, stay: true }) => (
-                format!(
-                    "the track stays at about one height for a time between {:.2} s and {:.2} s, \
-                     as a sensor that stops does",
-                    gap.from_s, gap.to_s
-                ),
-                "When the descent began can't be told from it",
-            ),
-            Some(Hidden { gap, .. }) => (
+            Some(gap) => (
                 gap.words(),
-                "The clock may have jumped in that gap, a canopy opened or the rocket topped out",
+                if gap.hides == Hides::Lost {
+                    "The clock may have jumped in that gap, a canopy opened or the rocket topped out"
+                } else if apex.beside.contains(&gap) {
+                    "When the descent began can't be told from it"
+                } else {
+                    "A canopy may have opened in that time"
+                },
             ),
             None => (
                 "the track doesn't show all of this leg".to_owned(),

@@ -1978,6 +1978,27 @@ A sensor held at the top's own height hides little of the climb, but it hides wh
 rate from apogee is worked out again from either end of the stay, as for a gap. How far that moves it is added to its
 bound. Where that is more than the bound was, the rate is withheld as `track_gap`.
 
+<a id="a-sensor-that-stops-on-the-way-down"></a>**On the way down** a sensor can stop too, and read right again further down. Its level heights are no canopy's,
+but they once read as the main's descent ([#2217](https://github.com/nrdptel/fusionspace-eridanus/issues/2217)). Take the flight to 1,465 m (4,806 ft) that the gaps above were cut from.
+Its main opens at 150 m (492 ft) and lets it down at 6.0 m/s (20 ft/s). Hold its height for 45 s from 2 s after apogee. The log's descent rate under the main
+then read 16.0 m/s (52 ft/s), with a bound of 1.2 m/s (4 ft/s). Hold it instead for 30 s from 20 s before the main opened. The main then read as
+opened at a height of 550 m (1,804 ft).
+
+So a stay there counts as a gap for the two canopies. It is told by two things together:
+
+- **It lasts too long for a canopy.** The track is within a step and 1 m (3.3 ft) of one height for longer than a canopy at
+  3 m/s (9.8 ft/s) takes through $d$, with the median's window. A main that opens can also throw the rocket up, to fall back. That
+  takes up to $2\sqrt{2d/g}$, so where that is longer it is the limit: 1.4 s in steps of 0.3048 m (1 ft).
+- **It ends in a drop.** A rocket that hung in a tree, or lay on a hillside, starts down from rest. It leaves the band's depth $w$, a
+  step and 1 m (3.3 ft), no faster than $\sqrt{2 g w}$. So by the next sample, $\Delta$ later, it is no more than $\Delta\sqrt{2 g w} + g \Delta^2/2$
+  lower. Here the track is lower by more than that and $w$: 1.6 m (5.2 ft) at 20 samples a second in steps of 0.3048 m (1 ft), and 11.3 m (37 ft)
+  at one a second. So the sensor stopped, and the rocket fell on.
+
+The canopies are then read as if the log had lost the stay's samples, but for its clock. That ran on, so a canopy's rate is still the
+height it lost over the time it took. The first flight above now reads the main at 6.0 m/s (20 ft/s), within 0.7 m/s (2 ft/s). Where the main
+may have opened in the stay, its height is given as a floor: at least 90 m (295 ft) on the second flight. Where the stay hides too much of a
+canopy's leg, the leg is withheld as `track_gap`, as the drogue's is there.
+
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
 speed is then withheld. Take a sensor that stopped at a height of 150 m (492 ft), in a burn to a top speed of 160 m/s (525 ft/s).
@@ -2031,6 +2052,12 @@ time longer, so they hide more. On a low flight that can be more than the bound.
 Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
 noise, the more often. A sensor stuck within a few meters of the pad can't be told from the pad and its noise. The top speed can then
 read far low.
+
+A sensor that stops on the way down for no longer than a canopy could hold the rocket there isn't told from one that did. On invented
+flights, stops of up to 1.5 s, or 2 s in steps of 0.83 m (2.7 ft), read the main's rate up to 0.5 m/s (1.6 ft/s) too fast past its bound, and its opening up
+to 0.6 s too soon. One that drifts back to the right height over many samples ends in no drop, so it isn't told either, however
+long. Nor is one in a log so slow that a fall from rest covers the drop by the next sample. The main's rate can then read
+fast and its opening high, by more.
 
 A short stay in the coast can read the top speed high, as a fit takes the jump that ends it for a fast climb. Its bound grows with such a
 jump. A bound wider than the speed itself can be a sign of it. Burnout is told
@@ -2588,7 +2615,9 @@ The sign each issue's evidence gives is in
   blank rows. Blank cells read bit for bit as lost rows, and a boost lost after a slow pad. Several gaps in a row
   about the main's opening, and 90% intervals beside a gap holding the truth. A sensor stuck from 2 m (6.6 ft)
   to 800 m (2,625 ft) below the top, the truth within the bound or the apogee withheld. The same with samples lost or noise in the stay, and with a stay to the
-  log's end. So too one height repeated until after the top, the pad's or the burn's among them. A sensor stuck as its
+  log's end. So too one height repeated until after the top, the pad's or the burn's among them. A sensor stopped for 2 to 45 s from
+  anywhere on the way down, each canopy's rate and the main's opening within its bound or withheld. A rocket that hangs in a tree, one thrown up as
+  its main opens, and a logger that repeats each height for up to a second, not taken for one. A sensor stuck as its
 logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s, and just past each. Whole tops in steps to
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. Logs that slow just off the
