@@ -3,7 +3,7 @@
 Each release of FusionSpace HPR (called hpr-sim before release 0.1) has an entry here: what it holds, what works, how far to trust it, and the
 gaps known when it was built. One version number covers every crate, the `hpr` command line and
 the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the library's API; a
-patch release (0.1.1) is made to fix critical issues
+patch release (0.1.1) is made to fix a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
 ## 0.2.3 (2026-12-26)
@@ -16,7 +16,7 @@ the program.** Before it:
   before the top, and a CSV file from an RRC3 altimeter, which usually starts once the rocket is climbing.
 - **`hpr` could fly the wrong motor, or a damaged thrust curve.** `AeroTech G12-5`, a G12 with a 5 s delay,
   flew the G125T, with more than ten times the thrust. A motor file fetched from ThrustCurve.org flew with
-  none of its faults said. It still flies, now with a warning.
+  none of its faults said. Now each fault is printed, or the file is passed over.
 - **`hpr compare` could make a simulation that flies high look closer to its log than it is,** on a log that
   slows down after the top.
 - **A small file could hold `hpr` for minutes or fill the computer's memory.** And a Python Monte Carlo run
@@ -39,7 +39,7 @@ system's files and says how to install each.
 
 Everything 0.2.2 did, below, and:
 
-- **A barometer that stays at one height counts as a gap in the log.** What the rocket could have climbed
+- **A barometer that stays long at one height counts as a gap in the log.** What the rocket could have climbed
   meanwhile goes in the apogee's bound, which is how far off the reading may be. If that is too much, the
   apogee is withheld, and the reason says why. If the barometer never moves again, the apogee is a floor: the
   rocket went at least that high. One invented flight reached 1,708.8 m (5,606 ft), and its barometer read
@@ -71,8 +71,8 @@ Everything 0.2.2 did, below, and:
   or a space between two digits has to be there: `1266J760-19A` is found, and `1266J76019A` no longer is.
 - **A fetched motor file's warnings are printed,** and so is a thrust curve more than 1% from ThrustCurve.org's
   record. One invented motor's file was cut short by a stray comment. A rocket flew to 649.6 m (2,131 ft)
-  on it, where the whole file takes it to 1,485.8 m (4,875 ft), and nothing said so. 0.2.3 still
-  flies such a curve, so read the warnings
+  on it, where the whole file takes it to 1,485.8 m (4,875 ft), and nothing said so. 0.2.3 passes
+  over a file cut short like that, and refuses the motor if no other file of it reads. It still flies a curve with a smaller fault, so read the warnings
   ([#2209](https://github.com/nrdptel/fusionspace-eridanus/issues/2209)). A fetched file that holds a second motor
   is passed over. `Motor::warnings` gives the warnings in Rust. Python raises each as a `UserWarning` when it
   reads a motor file, and keeps them in `warnings`.
@@ -100,11 +100,12 @@ apart without `..`, must name the field. The library gains names besides, and lo
 
 As 0.2.2, below, with these differences. No flight, drag or motor model changed. So the apogee
 `hpr sim` gives moves only where 0.2.2 flew a motor, a curve or a file that 0.2.3 refuses or passes over.
-Two other simulated numbers can move with the log beside them: `hpr compare` reads its simulated flight more
-finely, and what `hpr fit` predicts from an RRC3's log stands on the newly placed pad.
+Two other simulated numbers can move with the log beside them. `hpr compare` reads its simulated flight more
+finely. What `hpr fit` finds and predicts can move, or be refused, on any log the new rules read differently: one
+whose barometer stays at one height, one that slows down before the top, or an RRC3's.
 
-The new log rules were checked on invented flights, whose truth is known. The RRC3's were written by the rule
-that reads them, so they can't show that the rule is right. No real log has a measured height beside it, so
+The new log rules were checked on invented flights, whose truth is known. The invented RRC3 files were written by the
+same rule that reads them, so they can't show that the rule is right. No real log has a measured height beside it, so
 none can show that a reading is right.
 
 The new rules also withhold some readings that may have been sound. Of the 1,058 records in the project's

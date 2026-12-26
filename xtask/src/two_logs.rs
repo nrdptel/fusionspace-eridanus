@@ -357,30 +357,39 @@ fn check_slice(
     Ok(())
 }
 
-/// Whether `flight`'s offset may be withheld as `reason`: for a receiver's dropout and, where a logger is
-/// an RRC3, for a pad too short. An RRC3's export starts in the climb, so a log whose first rows don't
-/// show it at rest gets no liftoff (ADR-463). The invented RRC3's log holds its pad, and where noise
-/// sets its first rows apart it is taken for such an export. The report counts each.
-fn foreseen(flight: &Said, reason: Reason) -> bool {
-    let rrc3 = Profile::Rrc3.name();
+/// Whether `logger`'s log may have no liftoff for `reason`: a receiver's dropout, or an RRC3's pad too
+/// short. An RRC3's export starts in the climb, so a log whose first rows don't show it at rest gets no
+/// liftoff (ADR-463). The invented RRC3's log holds its pad, and where noise sets its first rows apart
+/// it is taken for such an export. The report counts each.
+fn foreseen(logger: &str, reason: Reason) -> bool {
     match reason {
         Reason::ReceiverDropout => true,
-        Reason::ShortPad => flight.loggers.0 == rrc3 || flight.loggers.1 == rrc3,
+        Reason::ShortPad => logger == Profile::Rrc3.name(),
         _ => false,
     }
 }
 
-/// `set`'s flights withheld for a reason not [`foreseen`]: each would take its misses out of the counts.
+/// `set`'s flights with no offset for a reason not [`foreseen`]: each would take its misses out of the
+/// counts. Each log is judged on its own, so one can't hide the other, and an offset missing with both
+/// logs' liftoffs read is never foreseen.
 fn unforeseen(set: Set, flights: &[Said]) -> impl Iterator<Item = String> {
-    flights.iter().filter_map(move |flight| {
-        let reason = *flight.offset.as_ref().err()?;
-        (!foreseen(flight, reason)).then(|| {
-            format!(
-                "{}: flight {}'s offset withheld as {reason:?}",
-                set.name(),
-                flight.index
-            )
-        })
+    flights.iter().flat_map(move |flight| {
+        let name = set.name();
+        let index = flight.index;
+        let logs = flight
+            .withheld
+            .iter()
+            .filter(|(logger, reason)| !foreseen(logger, *reason))
+            .map(move |(logger, reason)| {
+                format!("{name}: flight {index}'s {logger} log has no liftoff: {reason:?}")
+            });
+        let between = match flight.offset {
+            Err(reason) if flight.withheld.is_empty() => Some(format!(
+                "{name}: flight {index}'s offset withheld with both liftoffs read: {reason:?}"
+            )),
+            _ => None,
+        };
+        logs.chain(between)
     })
 }
 
@@ -677,26 +686,55 @@ mod tests {
         assert_ne!(slice_flight(Set::PairA, &misread).0.made[0], flight.made[0]);
     }
 
-    /// A pad too short is foreseen from an RRC3 alone, and no other reason is but a receiver's dropout:
-    /// any other flight that lost its liftoff would take its misses out of the counts.
+    /// A pad too short is foreseen from an RRC3's own log alone, and no other reason is but a receiver's
+    /// dropout: any other log that lost its liftoff would take its flight's misses out of the counts.
     #[test]
     fn only_an_rrc3s_short_pad_and_a_dropout_are_foreseen() {
-        let withheld = |first: Profile, second: Profile, reason| {
-            let flight = Said {
-                index: 236,
-                loggers: (first.name(), second.name()),
-                offset: Err(reason),
+        let (rrc3, other) = (Profile::Rrc3.name(), Profile::Eggtimer.name());
+        let broken = |withheld: &[(&'static str, Reason)]| {
+            // Beside a flight that gives its offset, as a set with none given fails its bound.
+            let given = Said {
+                index: 1,
+                loggers: (other, rrc3),
+                offset: Ok(hpr_forensics::synthetic::intervals::Compared {
+                    reading: 0.0,
+                    bound: 1.0,
+                    interval: hpr_flightdata::readings::Interval {
+                        low: -0.1,
+                        high: 0.1,
+                    },
+                    truth: 0.0,
+                }),
+                withheld: Vec::new(),
             };
-            unforeseen(Set::PairB, &[flight]).collect::<Vec<_>>()
+            let lost = Said {
+                index: 236,
+                loggers: (other, rrc3),
+                offset: Err(withheld.first().map_or(Reason::BadRecord, |log| log.1)),
+                withheld: withheld.to_vec(),
+            };
+            let flights = [given, lost];
+            let mut broken = Vec::new();
+            problems_of(
+                Set::PairB,
+                &flights,
+                &paired::check(&flights),
+                false,
+                &mut broken,
+            );
+            broken
         };
-        let (rrc3, other) = (Profile::Rrc3, Profile::Eggtimer);
-        for (first, second) in [(rrc3, rrc3), (rrc3, other), (other, rrc3)] {
-            assert_eq!(withheld(first, second, Reason::ShortPad).len(), 0);
-        }
-        let broken = withheld(other, other, Reason::ShortPad);
-        assert_eq!(broken, ["pair-b: flight 236's offset withheld as ShortPad"]);
-        assert_eq!(withheld(other, other, Reason::ReceiverDropout).len(), 0);
-        assert_eq!(withheld(rrc3, rrc3, Reason::NoClimb).len(), 1);
+        let none: [String; 0] = [];
+        assert_eq!(broken(&[(rrc3, Reason::ShortPad)]), none);
+        assert_eq!(broken(&[(other, Reason::ReceiverDropout)]), none);
+        // The other logger's short pad, beside an RRC3 that is read or withheld itself.
+        let short = ["pair-b: flight 236's eggtimer log has no liftoff: ShortPad"];
+        assert_eq!(broken(&[(other, Reason::ShortPad)]), short);
+        let both = [(rrc3, Reason::ShortPad), (other, Reason::ShortPad)];
+        assert_eq!(broken(&both), short);
+        assert_eq!(broken(&[(rrc3, Reason::NoClimb)]).len(), 1);
+        // Neither log withheld, and still no offset.
+        assert_eq!(broken(&[]).len(), 1);
     }
 
     /// The slice's flights are fixed: every 21st of each set, from the first.

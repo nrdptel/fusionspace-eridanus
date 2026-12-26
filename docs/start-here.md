@@ -65,7 +65,7 @@ neither a landing well above the pad nor a logger that slows as it lands now mak
 counts [a long stay at one height](physics/log-readings.md#a-sensor-that-stays-at-one-height) as a gap, though a
 short or noisy one can still make an apogee read low. It reads
 [a logger that slows down before the top](physics/log-readings.md#a-log-that-slows-before-its-top) at its rate
-there, and places the pad below [an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). And a motor
+there, and places the pad below the first row of [an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). And a motor
 named with its delay in seconds no longer flies another motor. Install a
 release's files as [Install a release](getting-started.md#install-a-release) says, or build it from
 source. [How a release is built](releasing.md) says what a release holds and how each of its files

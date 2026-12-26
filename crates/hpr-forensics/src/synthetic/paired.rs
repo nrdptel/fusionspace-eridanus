@@ -171,8 +171,11 @@ pub struct Said {
     pub index: u64,
     /// The two loggers' names, the alphabetically first first.
     pub loggers: (&'static str, &'static str),
-    /// The offset against the truth, or why a log has no liftoff.
+    /// The offset against the truth, or why a log has no liftoff: the first log's reason where
+    /// neither has one.
     pub offset: Result<Compared, Reason>,
+    /// Each log with no liftoff, by its own logger's name, and why.
+    pub withheld: Vec<(&'static str, Reason)>,
 }
 
 /// What `logs` say of the offset, by [`timeline`].
@@ -196,10 +199,18 @@ pub fn said(logs: &TwoLogs) -> Said {
         }
         (Reading::Withheld(withheld), _) | (_, Reading::Withheld(withheld)) => Err(withheld.reason),
     };
+    let withheld = [(a, &first), (b, &second)]
+        .into_iter()
+        .filter_map(|(logger, placed)| match placed {
+            Reading::Withheld(withheld) => Some((logger, withheld.reason)),
+            Reading::Read(_) => None,
+        })
+        .collect();
     Said {
         index: logs.index,
         loggers,
         offset,
+        withheld,
     }
 }
 
