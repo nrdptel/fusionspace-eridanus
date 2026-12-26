@@ -124,6 +124,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so the fit holds only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
+note: no temperature was given, so the fit flew the standard atmosphere's. On a day warmer than that the fitted drag reads low, on a colder one high, and from a barometer's heights so does the impulse. Their 90% intervals don't allow for it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
 note: the fit flies the climb with nothing open: a flight whose parachute opened before apogee was slowed by it, and the fit puts that into the drag scale
 ```
 
@@ -179,8 +180,10 @@ with no recovery device opening.
 
 The **notes** at the end say what the fit took on trust. They name the units your mapping states
 and the kind of height it took the log's for. They also say that nothing opened on the way up.
-One note is `hpr sim`'s own, on how the file's recovery devices fly: the flight the warnings come
-from is flown whole.
+With no temperature given, one says that the fit flew the standard atmosphere's, and which way a warm
+or a cold day then moves the fitted drag and impulse ([the launch day](#the-launch-day)). One note is
+`hpr sim`'s own, on how the file's recovery devices fly: the flight the warnings come from is flown
+whole.
 
 ### The wind on a log of height alone
 

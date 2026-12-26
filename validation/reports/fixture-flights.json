@@ -832,7 +832,7 @@
         "median_percent": 0.01,
         "mean_absolute_percent": 0.26,
         "dominates": 6,
-        "large": 4
+        "large": 3
       }
     ],
     "air": {
@@ -1288,12 +1288,12 @@
       {
         "from_percent": -0.4,
         "to_percent": 0.0,
-        "flights": 15
+        "flights": 16
       },
       {
         "from_percent": 0.0,
         "to_percent": 0.1,
-        "flights": 8
+        "flights": 7
       }
     ],
     "split": {
@@ -1309,8 +1309,8 @@
       "mean_percent": 8.0073
     },
     "tip_off": {
-      "mean_absolute_percent": 12.0978,
-      "mean_percent": 8.0148
+      "mean_absolute_percent": 12.0977,
+      "mean_percent": 8.0147
     }
   },
   "sensitivity": {
@@ -1320,8 +1320,8 @@
         "name": "as the report flies it",
         "scale": 1.0,
         "errors": {
-          "mean_absolute_percent": 12.0978,
-          "mean_percent": 8.0148
+          "mean_absolute_percent": 12.0977,
+          "mean_percent": 8.0147
         },
         "mean_move_percent": null,
         "to_zero_percent": null
@@ -1331,10 +1331,10 @@
         "scale": 1.05,
         "errors": {
           "mean_absolute_percent": 10.5834,
-          "mean_percent": 5.1604
+          "mean_percent": 5.1603
         },
         "mean_move_percent": -2.6203,
-        "to_zero_percent": 14.0393
+        "to_zero_percent": 14.0392
       },
       {
         "name": "drag coefficient ×1.1",
@@ -1344,13 +1344,13 @@
           "mean_percent": 3.5977
         },
         "mean_move_percent": -4.0951,
-        "to_zero_percent": 18.145
+        "to_zero_percent": 18.1449
       },
       {
         "name": "total impulse −3%",
         "scale": 0.97,
         "errors": {
-          "mean_absolute_percent": 10.2666,
+          "mean_absolute_percent": 10.2665,
           "mean_percent": 4.6113
         },
         "mean_move_percent": -3.1353,
@@ -1371,15 +1371,15 @@
             "name": "a stage's override, covering its parts",
             "flights": 34,
             "errors": {
-              "mean_absolute_percent": 16.8665,
-              "mean_percent": 15.7833
+              "mean_absolute_percent": 16.8664,
+              "mean_percent": 15.7832
             }
           },
           {
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 11.3063,
+              "mean_absolute_percent": 11.3062,
               "mean_percent": 10.4027
             }
           }
@@ -1389,8 +1389,8 @@
         "name": "every part at 0.5 µm, a polished surface",
         "roughness_um": 0.5,
         "errors": {
-          "mean_absolute_percent": 14.4918,
-          "mean_percent": 13.4969
+          "mean_absolute_percent": 14.4917,
+          "mean_percent": 13.4968
         },
         "mean_move_percent": 5.4199,
         "by_stage_override": [
@@ -1407,7 +1407,7 @@
             "flights": 26,
             "errors": {
               "mean_absolute_percent": 11.3204,
-              "mean_percent": 10.4417
+              "mean_percent": 10.4416
             }
           }
         ]
@@ -1420,7 +1420,7 @@
         "name": "a stage's override, covering its parts",
         "flights": 34,
         "errors": {
-          "mean_absolute_percent": 15.3522,
+          "mean_absolute_percent": 15.3521,
           "mean_percent": 12.4969
         }
       },
@@ -1429,7 +1429,7 @@
         "flights": 26,
         "errors": {
           "mean_absolute_percent": 7.8421,
-          "mean_percent": 2.1535
+          "mean_percent": 2.1534
         }
       }
     ],

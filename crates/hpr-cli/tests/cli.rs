@@ -15218,6 +15218,41 @@ fn fit_warns_of_its_own_known_issues() {
     assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
 }
 
+/// `hpr fit`'s 90% intervals were tested on fits told the day's air. Given no temperature, it
+/// flies the standard atmosphere's and says that the drag and impulse then lean; told one, it says
+/// nothing of it. A pressure alone tells it no temperature.
+#[test]
+fn fit_says_when_no_temperature_was_given() {
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    let noted = |more: &[&str]| {
+        let mut args = vec!["fit", &log, &design, "--mapping", &mapping];
+        args.extend(more);
+        let document = json(&args, 0, "fit.schema.json");
+        document["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|note| note.as_str().unwrap().contains("no temperature was given"))
+            .count()
+    };
+    assert_eq!(noted(&[]), 1);
+    assert_eq!(noted(&["--pressure", "1000"]), 1);
+    assert_eq!(noted(&["--wind", "6"]), 1);
+    assert_eq!(noted(&["--temperature", "15"]), 0);
+    // A launch time brings the archive's air with it, from the cache offline.
+    let site = "--latitude 32.99 --longitude -106.97 --elevation 1400";
+    let mut args = vec!["fit", &log, &design, "--mapping", &mapping, "--json"];
+    args.extend(site.split(' '));
+    args.extend(["--launch-time", "2025-06-21T15:30Z"]);
+    let cache = open_meteo_cache(&[(32.99, -106.97, 1_750_519_800)]);
+    let output = hpr_cached(&args, cache.path());
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let told = text(&output.stdout);
+    assert!(!told.contains("no temperature was given"), "{told}");
+}
+
 /// Issue #1726: `hpr fit` and `hpr compare` give the setup's warnings, as `hpr sim` does. A
 /// site more than 100 km from where the `--weather` profile was measured is warned of at the
 /// profile's file, and so is a flight that rises past the profile's top: the simulated flight
@@ -15372,6 +15407,15 @@ fn fit_and_compare_give_the_setups_warnings() {
     assert_eq!(weathers("fit", written), Vec::<u64>::new());
     assert_eq!(weathers("compare", dry_path), [595, 890]);
     assert_eq!(weathers("fit", dry_path), [595]);
+    // The profile gives the day's temperature, so a fit in its air says none was missing.
+    let fitted: Value = serde_json::from_slice(&run("fit", written, "32.99", true).stdout).unwrap();
+    let notes = fitted["notes"].as_array().unwrap();
+    assert!(
+        !notes
+            .iter()
+            .any(|note| note.as_str().unwrap().contains("no temperature was given")),
+        "{notes:?}"
+    );
 }
 
 /// Whether a trust note names a range: "range safety officer" names a role, not a range.

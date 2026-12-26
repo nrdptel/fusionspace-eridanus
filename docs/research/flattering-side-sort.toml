@@ -2345,7 +2345,7 @@ sort = "not-accuracy"
 bears_on = "none (the stability margin of a .ork with covering mass overrides, against OpenRocket's)"
 side = "-"
 evidence = "An override at the drawn mass moves no part. HPR Sim keeps the center both programs give without it; OpenRocket's moves 190 mm forward or 167 mm aft on two 1.2 m rockets, by where the contents sit."
-note = "Moved from safe on 2026-12-24 (ADR-466): the difference is OpenRocket's rule, not an error in a number HPR Sim prints, and it goes either way. An override heavier than its parts is another question: the file doesn't say where the extra is, and with 20% over, the extra 50 mm from the tube's aft end, the margin reads 1.20 cal high on one of those rockets. The mass page says so, and an issue of its own is to warn of it."
+note = "Moved from safe on 2026-12-24 (ADR-466): the difference is OpenRocket's rule, not an error in a number HPR Sim prints, and it goes either way. An override heavier than its parts is another question: the file doesn't say where the extra is, and with 20% over, the extra 50 mm from the tube's aft end, the margin reads 1.20 cal high on one of those rockets. The mass page says so, and #2241 is to warn of it."
 
 [[issue]]
 number = 1496

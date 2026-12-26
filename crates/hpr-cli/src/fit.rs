@@ -85,6 +85,14 @@ pub struct FitArgs {
     pub launch_time: Option<String>,
 }
 
+/// Said of a fit given no temperature. A warm day's thinner air drags less, and a barometer's
+/// heights, scaled for the standard atmosphere, read low in it: the fit, which flies the standard
+/// air, takes both as a smaller drag and impulse. The residual often shows neither.
+const NO_TEMPERATURE: &str = "no temperature was given, so the fit flew the standard \
+    atmosphere's. On a day warmer than that the fitted drag reads low, on a colder one high, and \
+    from a barometer's heights so does the impulse. Their 90% intervals don't allow for it: they \
+    were tested on fits told the day's air. Give --temperature, --weather or --launch-time";
+
 /// A second answer's notice as the command gives it: the library's sentences, then the options
 /// that fit again from it. The options are left out of a run whose air came from `--weather` or
 /// `--launch-time`, which `--wind` can't be given beside (`takes_wind` false).
@@ -185,6 +193,11 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
              --height-reads height-climbed for a GPS receiver's"
                 .to_owned(),
         );
+    }
+    // The intervals were tested on fits told the day's air (`hpr_forensics::synthetic::fits`).
+    // A `--wind` or a `--pressure` alone states no temperature.
+    if args.launch_time.is_none() && flight.weather.is_none() && flight.temperature.is_none() {
+        notes.push(NO_TEMPERATURE.to_owned());
     }
     if !setup.devices.is_empty() {
         notes.push(

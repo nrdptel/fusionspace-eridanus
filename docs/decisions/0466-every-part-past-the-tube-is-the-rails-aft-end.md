@@ -106,7 +106,7 @@ expect another:
 - **Warn on every covering override with no center.** Rejected: it would print on many files whose
   center is right, and the design page and [the mass page][mass] say what each program does. An override
   that weighs *more* than its parts does deserve a design check that says the margin may read high. That
-  is an increment of its own, with its own issue.
+  is an increment of its own ([#2241](https://github.com/nrdptel/fusionspace-eridanus/issues/2241)).
 - **Keep the rail's warning beside the fix,** for a part drawn out of place. Rejected: the design's
   checks name a part inside the body already, and the rail-exit speed now errs low.
 - **Try a refused request several times, waiting longer each time.** Rejected: it is what a service
