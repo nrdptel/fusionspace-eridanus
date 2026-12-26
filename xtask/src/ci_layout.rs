@@ -25,7 +25,7 @@ fn program_step(args: &str) -> String {
     format!("{RUN}        run: '\"$RUNNER_TEMP/xtask\" {args}'\n        shell: bash\n")
 }
 
-/// Two logs' census, whole, on one platform: the only step of the shared jobs one platform alone runs.
+/// Two logs' census, whole, on one platform: the only step of `validate`'s that one platform alone runs.
 pub(crate) const TWO_LOGS_WHOLE: &str = "      - if: env.RUN == 'true' && runner.os == 'Linux' && runner.arch \
                               == 'ARM64'\n        run: '\"$RUNNER_TEMP/xtask\" two-logs --check'\n        \
                               shell: bash\n";

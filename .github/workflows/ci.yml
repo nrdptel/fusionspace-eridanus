@@ -33,9 +33,10 @@ env:
 jobs:
   # Which checks this run needs (ADR-149, amended). `full` is true on the nightly run and on a run
   # started by hand with `full`: only then do the flight censuses run whole (the `census` job on
-  # every platform, the `fit` jobs on Linux). A pull request or a push to main flies the slices of
-  # the synthetic flights and two logs (`validate`) and fits the fit's slice (`fit-slice`), and
-  # leaves the whole to that night's run, as `scripts/gate.sh` does on the Mac. `notes` is true
+  # every platform, the `fit` jobs on Linux), but for two logs', which `validate` also runs on
+  # Linux on ARM. A pull request or a push to main flies the slices of the synthetic flights and two
+  # logs (`validate`) and fits the fit's slice (`fit-slice`), and leaves the rest to that night's
+  # run, as `scripts/gate.sh` does on the Mac. `notes` is true
   # when every file a pull request or push changes, renamed from or to, is a research note under
   # docs/research/: `optimized`, `validate`, `reports`, `fit-slice`, `examples`, `python` and
   # `phone` then run no step and pass, and `types` and `wasm-check` skip, each still reporting by
@@ -592,8 +593,8 @@ jobs:
         run: '"$RUNNER_TEMP/xtask" two-logs --slice --other-platform'
         shell: bash
       # Two logs' census whole, on one platform: a change to how a log is read moves counts the
-      # slice's flights needn't show. It takes about 5 minutes here, the fastest machine for it; the
-      # other platforms run it each night (`census`).
+      # slice's flights needn't show. It takes about 5 minutes here; the other platforms run it
+      # each night (`census`).
       - if: env.RUN == 'true' && runner.os == 'Linux' && runner.arch == 'ARM64'
         run: '"$RUNNER_TEMP/xtask" two-logs --check'
         shell: bash
@@ -660,8 +661,8 @@ jobs:
   # ADR-312): held on two-logger and staged synthetic flights, on seeds of their own, to the
   # committed report. On every pull request they made `validate` and `examples` CI's slowest jobs, 20 to 30
   # minutes on Windows (issue #1018), so a pull request flies their slices (`validate`) and leaves
-  # the whole to that night's run, but for two logs' on ubuntu-24.04-arm, and so does
-  # `scripts/gate.sh` on the Mac. They run optimized (the
+  # the whole to that night's run, as `scripts/gate.sh` does on the Mac; two logs'
+  # alone also runs whole there, on ubuntu-24.04-arm. They run optimized (the
   # `report-check` profile keeps the dev profile's assertions and overflow checks). Every set runs
   # on every platform, on one line each, on no condition but this job's, which a test in xtask
   # holds (`synthetic::tests`).

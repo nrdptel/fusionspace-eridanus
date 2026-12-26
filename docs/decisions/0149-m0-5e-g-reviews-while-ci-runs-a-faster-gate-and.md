@@ -445,20 +445,23 @@ report with its Bayesian draws. The check before a
 merge runs it, so #1146 merges only once its fit runs as M0.16a2's does, a slice in the gate and
 on pull requests and the whole each night, and a full gate passes within 30 minutes.
 
-**Amended 2026-12-25: two logs' census whole on one platform of a pull request.** Twice since
-December 16, a change to how a log is read made the committed census of two logs stale, passed
-every check of its pull request, and was found only by the full run before a release:
-[#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193), put right in
-[#2194](https://github.com/nrdptel/fusionspace-eridanus/pull/2194), and
-[#2223](https://github.com/nrdptel/fusionspace-eridanus/pull/2223), put right in
-[#2230](https://github.com/nrdptel/fusionspace-eridanus/pull/2230). The slice flies one flight in 21, so a
-count that moves on the others doesn't show in it. So the `validate` checks on ubuntu-24.04-arm now also run `two-logs --check`,
-the whole census. There it took 281 s of the full run before 0.2.3, the shortest of the six
-platforms, in a job that otherwise took 96 s on two
-recent pull requests, so it stays inside the 20. It runs for every pull request but
-one that changes only research notes: a list of the files that read a log could miss one. The
-synthetic flights' census takes 19 minutes on the same machine and the fit's longer, so those
-still wait for the night. The slice stays on all five platforms, since a word can differ on one of them alone.
+**Amended 2026-12-25: two logs' census whole on one platform of a pull request.**
+[#2223](https://github.com/nrdptel/fusionspace-eridanus/pull/2223) changed how an RRC3's log is read.
+That made the committed census of two logs stale, yet its pull request passed: the slice flies one
+flight in 21, and the count that moved was on another. The full run before release 0.2.3 found it,
+and [#2230](https://github.com/nrdptel/fusionspace-eridanus/pull/2230) put it right. So the `validate`
+checks on ubuntu-24.04-arm now also run `two-logs --check`, the whole census. It took 279 to 281 s
+there in the full runs of December 23 to 25, in a job that otherwise took 96 s on two pull
+requests of December 25, so it stays inside the 20 minutes. It runs for every pull request but one
+that changes only research notes: a list of the files that read a log could miss one. The slice
+stays on all five platforms, since a word can differ on one of them alone.
+
+The synthetic flights' census went stale the same way in
+[#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193); the nightly run found it
+([#2195](https://github.com/nrdptel/fusionspace-eridanus/issues/2195)) and
+[#2194](https://github.com/nrdptel/fusionspace-eridanus/pull/2194) put it right. This change
+wouldn't have caught that one. That census takes 19 minutes on the same machine, too long for one
+job of a pull request, so it and the fit still wait for the night.
 
 **The night that didn't start.** The first scheduled night, 08:17 UTC on 2026-11-04, did not
 start: GitHub lists no scheduled run of CI at all (issue #1183). The check read the hand-started
