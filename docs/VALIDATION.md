@@ -490,7 +490,7 @@ flights](accuracy.md#real-flights) compared as soon as they were flown, the mean
 error falls by 0.091 percentage points. The phase raises Juno III's apogee by 26.5 m (87 ft),
 toward its log, and that one flight alone turns the change into a fall, so the fall is not
 counted for the phase. On the five whose predictions were published before their comparison,
-and on the private collection's 60 flights, it rises by 0.0014 and 0.0033 points. No landing
+and on the private collection's 60 flights, it rises by 0.0014 and 0.0032 points. No landing
 point is compared yet ([on the real flights](physics/flight.md#the-tip-off-phase-on-the-real-flights)).
 
 ## The validation harness

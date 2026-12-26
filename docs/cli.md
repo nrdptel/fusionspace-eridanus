@@ -2353,8 +2353,8 @@ motor it can fly, not that its curve is right.
   none, it fails with exit status 1. Online, a copy a day old is fetched again, and kept
   if the network fails or ThrustCurve.org refuses.
 - **When ThrustCurve.org refuses.** It may want a key, or have had too many requests. The message
-  says which, and how to fly without it. An address that refuses is asked once, or twice if it asks for a wait of ten seconds
-  or less. After a wanted key or too many requests, the rest of the command asks it nothing ([When a service refuses](online-data.md#when-a-service-refuses)).
+  says which, and how to fly without it. An address that refuses is asked once, or twice after a 429 or a 503 that asks for a wait of ten
+  seconds or less. After a wanted key or too many requests, the command asks it nothing more until any wait it asked for is over ([When a service refuses](online-data.md#when-a-service-refuses)).
 
 Printed online on October 4, 2026, pasted by hand (not run in CI) and edited to today's format:
 

@@ -360,8 +360,8 @@ $$
     rail-exit speed reads low, the safe side beside a minimum. The
     [design's checks](design.md#checks) name a part inside the body that ends past the one it sits
     in. No check names a fin's tab or a shoulder with nothing behind it, so look for those if the
-    speed seems low. If the part leaves the last guide above the top of the rail, the flight is refused, and the
-    message names the part.
+    speed seems low. If such a part reaches so far aft that the last guide starts above the top of the rail,
+    the flight is refused, and the message names the part.
   - The rocket stays until the force along the rail, $\mathbf{T}_{20} \cdot \mathbf{z}_B$ with $\boldsymbol{\omega} = 0$, exceeds friction
     $\mu \lvert \mathbf{T}_{20\perp} \rvert$ (the liftoff event). $\mathbf{T}_{20\perp}$ is the rail's reaction: the weight, the aerodynamic
     force and the mass terms across the axis.
@@ -1098,7 +1098,7 @@ logs by a tenth of a percentage point or less. The *compared first* flights are 
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
 the mean absolute apogee error down by 0.0909 percentage points, from 6.1% to 6.0%. On the five predicted first, and on
-the private collection's 60 logged flights, it raises it by 0.0014 and 0.0033 percentage points.
+the private collection's 60 logged flights, it raises it by 0.0014 and 0.0032 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
 real-flight reports now fly it; *guided* below is the flight with the phase turned off.

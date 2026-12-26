@@ -572,14 +572,12 @@ the mass. Both programs then use the measured one. Tick the box for all subcompo
 center. Two ways work:
 
 - **The tube with everything in it.** Enter both overrides on the tube. A tube's center of gravity is measured from the tube's own front
-  end, not from the nose's tip. On the first rocket the tube balances 782.8 mm (30.8 in) from its
-  front, which is 982.8 mm (38.7 in) from the tip.
+  end, not from the nose's tip.
 - **The whole rocket.** Enter both overrides on the stage. On a rocket of one stage, its center of gravity is measured from the nose's tip
   ([fly the rocket you built](../stability-for-certification.md#fly-the-rocket-you-built)).
 
 **A worked example of what to avoid.** Don't type the whole rocket's balance point on the tube. Typed there, the first rocket's
-704.3 mm (27.7 in) makes its static margin at launch read 0.69 calibers high. The second's 378.5 mm
-(14.9 in) makes its static margin read 1.07 calibers low.
+704.3 mm (27.7 in) makes its margin read high, and the second's 378.5 mm (14.9 in) makes it read low.
 
 The test `a_covering_mass_override_keeps_the_center_its_parts_lay_out` holds HPR Sim to OpenRocket's
 figures with no override, and pins the difference with one, at the drawn mass and 20% over it

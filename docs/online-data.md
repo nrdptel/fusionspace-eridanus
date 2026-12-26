@@ -119,8 +119,8 @@ A service can be up and still not answer. It may want a key, have had too many r
 moved. HPR Sim then uses a saved copy if there is one, and says why. With no copy the fetch fails,
 and the message says who refused and why.
 
-It doesn't keep asking. An address that refuses is asked once, or twice if the service asks for a wait
-of ten seconds or less. A refusal that is about every request, such as a wanted key or too many
+It doesn't keep asking. An address that refuses is asked once, or twice after a 429 or a 503 that asks for
+a wait of ten seconds or less. A refusal that is about every request, such as a wanted key or too many
 requests, also stops HPR Sim asking the service's other addresses:
 
 | HTTP status | what it means | asked again | the service's other addresses |
@@ -134,15 +134,14 @@ requests, also stops HPR Sim asking the service's other addresses:
 
 A service asks for a wait with a `Retry-After` header, in seconds or as a date. HPR Sim
 reads both forms, by [the HTTP standard](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3).
-One it can't read counts as none. A service that refuses the second time too is left alone for at
-least 10 s more.
+One it can't read counts as none. A service whose second answer is a 401, 403, 429 or 503 is left alone for at least 10 s more.
 
 "Not asked" lasts until the wait the service asked for is over. If it asked for none, it lasts as long
 as the client does, which on the command line is one command. So a design with five motors the bundled
-catalog lacks sends ThrustCurve.org one refused request, not five, and the next command asks again. A
+catalog lacks sends ThrustCurve.org one request that is refused with a 401, a 403 or a 429 with no wait, not five, and the next command asks again. A
 program that keeps one `Client` makes a new one to ask again.
 
-**Your motors fly without ThrustCurve.org.** `hpr sim` asks it only for a motor that is neither in the
+**Flying when ThrustCurve.org refuses.** `hpr sim` asks it only for a motor that is neither in the
 design file nor in the bundled catalog. If it refuses:
 
 - fly a motor from the bundled catalog, which `hpr motors list` lists;
@@ -169,7 +168,7 @@ With a copy, the fetch succeeds, and the line that says where the answer came fr
 says so when it compared any motor's files from an old copy.
 
 Sometimes HPR Sim wants one curve file by its id: the one `hpr motors fetch --file` names, or the one
-that matches a `.ork`'s motor. If ThrustCurve.org refuses the list that may hold it and the cache has no copy
+that matches a `.ork`'s motor. If ThrustCurve.org refuses the list of files that may hold it and the cache has no copy
 of that list, another of the motor's files is taken, if it has one. A warning names both files and gives
 the refusal.
 
@@ -269,15 +268,15 @@ time on October 24, 2026. The tests note the wait instead of sleeping through it
 
 - each refusal gives the saved copy, marked stale with the reason, or with no copy the error, and that
   the server counts one request for that address, or two after a short wait;
-- five motors looked up send one request in all after a 401, a 403, a 429, or a 503 that asks for a
-  long wait, and five after a 404, a 410 or a 503 with no wait;
+- five motors looked up send one request in all after a 401, a 403, a 429 with no wait or a long one,
+  or a 503 that asks for a long wait, and five after a 404, a 410 or a 503 with no wait;
 - a refused search sends no download;
 - the service is asked again when its wait is over, and not a second before.
 
 [`crates/hpr-cli/tests/network.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-cli/tests/network.rs)
 runs `hpr sim` online, with every proxy variable pointing at a counter on the same machine. A design
 with a bundled motor makes no connection. A design whose motor no catalog holds makes one. The counter
-hears what obeys those variables, as the one way `hpr` fetches does.
+sees only connections that obey those variables, and the one way `hpr` fetches does.
 
 ## What it leaves out
 

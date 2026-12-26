@@ -124,7 +124,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so the fit holds only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
-note: no temperature was given, so the fit flew the standard atmosphere's. On a day warmer than that the fitted drag reads low, on a colder one high, and from a barometer's heights so does the impulse. Their 90% intervals don't allow for it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
+note: no temperature was given, so the fit flew the standard atmosphere's. On a warmer day the impulse fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's; on a colder one both read high. The drag fitted to a barometer's heights can go either way. The 90% intervals don't allow for any of it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
 note: the fit flies the climb with nothing open: a flight whose parachute opened before apogee was slowed by it, and the fit puts that into the drag scale
 ```
 
@@ -180,8 +180,8 @@ with no recovery device opening.
 
 The **notes** at the end say what the fit took on trust. They name the units your mapping states
 and the kind of height it took the log's for. They also say that nothing opened on the way up.
-With no temperature given, one says that the fit flew the standard atmosphere's, and which way a warm
-or a cold day then moves the fitted drag and impulse ([the launch day](#the-launch-day)). One note is
+With no temperature given, one says that the fit flew the standard atmosphere's, and what a warm
+or a cold day then does to the fitted figures ([the launch day](#the-launch-day)). One note is
 `hpr sim`'s own, on how the file's recovery devices fly: the flight the warnings come from is flown
 whole.
 
@@ -332,7 +332,12 @@ the launch's ([the weather's warnings](VALIDATION.md#the-weather-warnings)).
 
 ## The launch day
 
-Without weather options the fit flies the 1976 standard atmosphere. Give the launch day's air and
+Without weather options the fit flies the 1976 standard atmosphere. If the day was warmer, the impulse
+fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's. If it was
+colder, both read high. The drag fitted to a barometer's heights can go either way. The 90% intervals
+don't allow for any of it, and a note says so.
+
+Give the launch day's air and
 wind with the options `hpr sim` takes: `--wind` and `--wind-from`, `--temperature`, `--pressure`, a
 `--weather` file, or `--launch-time` for Open-Meteo's archive at the site
 ([Launch-day weather](weather.md)). The air is flown as given. The wind, averaged over the climb,

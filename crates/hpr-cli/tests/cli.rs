@@ -12495,15 +12495,16 @@ fn analyze_refuses_a_ghost_over_a_file_it_reads() {
 
 /// A log of the simulation's own flight, by way of `hpr sim --export` and a column mapping.
 fn compare_log(folder: &Path, design: &str) -> (String, String) {
+    compare_log_in(folder, design, &[], 1.0)
+}
+
+/// [`compare_log`]'s log of a flight given `options` too, each height written `gain` times itself.
+fn compare_log_in(folder: &Path, design: &str, options: &[&str], gain: f64) -> (String, String) {
     let export = folder.join("flown.csv").to_string_lossy().into_owned();
-    let output = hpr(&[
-        "sim",
-        design,
-        "--export",
-        export.as_str(),
-        "--interval",
-        "0.05",
-    ]);
+    let mut args = vec!["sim", design, "--export", export.as_str()];
+    args.extend(["--interval", "0.05"]);
+    args.extend(options);
+    let output = hpr(&args);
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let text = std::fs::read_to_string(&export).unwrap();
     let mut lines = text.lines();
@@ -12513,7 +12514,8 @@ fn compare_log(folder: &Path, design: &str) -> (String, String) {
     let rows: Vec<(f64, f64)> = lines
         .map(|line| {
             let cells: Vec<&str> = line.split(',').collect();
-            (cells[time].parse().unwrap(), cells[height].parse().unwrap())
+            let height_m: f64 = cells[height].parse().unwrap();
+            (cells[time].parse().unwrap(), gain * height_m)
         })
         .collect();
     // On the pad for 10 s first and on the ground for 10 s after, as a logger is.
@@ -15251,6 +15253,42 @@ fn fit_says_when_no_temperature_was_given() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let told = text(&output.stdout);
     assert!(!told.contains("no temperature was given"), "{told}");
+}
+
+/// The directions `NO_TEMPERATURE` gives (#2240): a log flown on a warm or a cold day and fitted
+/// with no temperature reads the impulse low on the warm day and high on the cold one from a
+/// barometer's heights, and the drag so from the heights climbed. A barometer scaled for the
+/// standard atmosphere reads heights in air shifted by one temperature at the ratio of the
+/// standard temperature to the day's, both at sea level.
+#[test]
+fn a_fit_given_no_temperature_leans_as_its_note_says() {
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    for (day_c, sign) in [("35", -1.0), ("-5", 1.0)] {
+        let air = ["--temperature", day_c];
+        let ratio = 288.15 / (273.15 + day_c.parse::<f64>().unwrap());
+        for (reads, gain, parameter) in [
+            ("barometer", ratio, "impulse_scale"),
+            ("height-climbed", 1.0, "drag_scale"),
+        ] {
+            let folder = tempfile::tempdir().unwrap();
+            let (log, mapping) = compare_log_in(folder.path(), &design, &air, gain);
+            let scale = |more: &[&str]| {
+                let mut args = vec!["fit", &log, &design, "--mapping", &mapping];
+                args.extend(["--height-reads", reads]);
+                args.extend(more);
+                let document = json(&args, 0, "fit.schema.json");
+                let rows = document["parameters"].as_array().unwrap();
+                let row = rows.iter().find(|row| row["parameter"] == parameter);
+                row.unwrap()["value"].as_f64().unwrap()
+            };
+            let (told, untold) = (scale(&air), scale(&[]));
+            assert!((told - 1.0).abs() < 0.02, "{reads} at {day_c}: told {told}");
+            assert!(
+                sign * (untold - told) > 0.02,
+                "{reads} at {day_c}: told {told}, not told {untold}"
+            );
+        }
+    }
 }
 
 /// Issue #1726: `hpr fit` and `hpr compare` give the setup's warnings, as `hpr sim` does. A

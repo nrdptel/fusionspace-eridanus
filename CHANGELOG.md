@@ -425,8 +425,8 @@ The tables below keep them, since those releases have them:
   ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
 
 One more closed without removing its error, and its warning still prints
-([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer flies past its
-drag fit, and a motor's thrust curve flies as it was measured, whatever the air.
+([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
+the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.
 
 **The 54 that err on the flattering side:**
 

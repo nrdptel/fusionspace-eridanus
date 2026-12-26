@@ -76,9 +76,8 @@ expect another:
    - *#1264's warning is counted as two,* the streamer's and the motor's. A motor's curve flown as
      measured is on nearly every flight, so one count would hide how often the streamer is past its fit.
    - *The JSON keeps `issues`,* the nominal flight's, and adds `issue_counts`.
-   - *What it costs.* 16 flights of the committed two-stage design take 3.2 s of processor time, not 2.6 s
-     (test build, one Mac), as each flight's upper stage is modeled again to ask for its issues. One stage
-     takes 0.2 s either way.
+   - *What it costs.* A two-stage run takes more processor time, as each flight's upper stage is modeled again
+     to ask for its issues.
 4. **A service that refuses is left alone** (`hpr_net::Client::fetch`). An answer other than a success is
    a typed refusal, with its HTTP status and the wait its `Retry-After` asks for.
    - *Asked again once at most,* and only after a 429 or a 503 that asks for a wait of 10 s or less. Ten

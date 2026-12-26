@@ -85,12 +85,14 @@ pub struct FitArgs {
     pub launch_time: Option<String>,
 }
 
-/// Said of a fit given no temperature. A warm day's thinner air drags less, and a barometer's
-/// heights, scaled for the standard atmosphere, read low in it: the fit, which flies the standard
-/// air, takes both as a smaller drag and impulse. The residual often shows neither.
+/// Said of a fit given no temperature. A warm day's thinner air drags less. A barometer's heights,
+/// scaled for the standard atmosphere, also read low in it, which the fit, flying the standard air,
+/// takes mostly as a smaller impulse. That compression also slows the coast it sees, so the drag
+/// fitted to them can go either way. The residual often shows neither.
 const NO_TEMPERATURE: &str = "no temperature was given, so the fit flew the standard \
-    atmosphere's. On a day warmer than that the fitted drag reads low, on a colder one high, and \
-    from a barometer's heights so does the impulse. Their 90% intervals don't allow for it: they \
+    atmosphere's. On a warmer day the impulse fitted to a barometer's heights reads low, and so \
+    does the drag fitted to a GPS receiver's; on a colder one both read high. The drag fitted to \
+    a barometer's heights can go either way. The 90% intervals don't allow for any of it: they \
     were tested on fits told the day's air. Give --temperature, --weather or --launch-time";
 
 /// A second answer's notice as the command gives it: the library's sentences, then the options

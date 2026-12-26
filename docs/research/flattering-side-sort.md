@@ -22,7 +22,7 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 - **116 need a warning:** 36 flattering, 33 mixed and 47 of unknown sign. The other 165 are 10 on the safe side and 155 that are no accuracy error.
 - **116 of the 116 are warned by name, 0 are not.** Those 0 are what is left of [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16, M10.2b18, M10.2b19
-  to M10.2b25, M10.2b27, M10.2b31, M10.2b32 and M10.2b34 warned of 97 more (§2), 94 of them still open. Fixes have closed #1726, #1786, #1767 and #1494 (three of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251, #1201, #1253, #1474, #1727, #1236, #1272 and #1239 (§3).
+  to M10.2b25, M10.2b27, M10.2b31, M10.2b32 and M10.2b34 warned of 97 more (§2), 94 of them with their error still there. Fixes have closed #1726, #1786, #1767 and #1494 (three of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251, #1201, #1253, #1474, #1727, #1236, #1272 and #1239 (§3).
 - **The six warnings that name a closed issue still hold** (#1198, #1290, #1788, #1790, #585 and #1264, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 

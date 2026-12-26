@@ -397,7 +397,7 @@ lists each.
 
 ### When your margin differs from OpenRocket's
 
-<a id="a-weighed-tube"></a>**The usual cause is a tube you weighed.** Suppose a body tube has a mass
+<a id="a-weighed-tube"></a>**One cause is a tube you weighed.** Suppose a body tube has a mass
 override with *override for all subcomponents* ticked, and no center of gravity override. The simulator
 keeps the center the parts in the tube lay out. OpenRocket puts the whole mass at the tube's own
 middle, wherever the parts sit. So the two can agree on the weight and differ on the center of gravity
@@ -418,8 +418,7 @@ Balancing settles it, with the motor out either way: both programs add the motor
   ([fly the rocket you built](stability-for-certification.md#fly-the-rocket-you-built)).
 
 **Tick *override for all subcomponents* for both the mass and the center.** On a stage, an unticked mass is
-added to what the parts weigh, and nothing warns of it. On one invented rocket the margin then read 0.82
-calibers high. On a tube, a center left unticked beside a ticked mass is refused. With both ticked, both
+added to what the parts weigh, so the margin can read high, and nothing warns of it. On a tube, a center left unticked beside a ticked mass is refused. With both ticked, both
 programs use your figures ([a worked example](physics/mass.md#a-weighed-tube)).
 
 ## What it leaves out

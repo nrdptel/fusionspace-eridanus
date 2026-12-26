@@ -370,7 +370,7 @@ The larger that [angle of attack](glossary.md#angle-of-attack), the further the 
 the wind. And the simulator's aerodynamics hold only at small angles. Both of its margins are taken
 with the air along the axis, at no angle at all. A longer rail raises the exit speed.
 `--rail-length` sets the length from the rocket's [aft end](physics/flight.md#the-aft-end) to the
-rail's top. The aft end is the lowest point of any rigid part, fin tips and motor mount included. So take off any
+rail's top. The aft end is the lowest point of any rigid part or nozzle, fin tips and motor mount included. So take off any
 standoff the rocket sits on, and `--wind` sets the wind
 ([Fly your .ork](fly-your-ork.md#choose-the-configuration-and-the-launch)).
 
