@@ -28,6 +28,8 @@ use settings::Settings;
 
 /// The page's size in a new window, in logical pixels.
 const PAGE: LogicalSize<f64> = LogicalSize::new(1440.0, 900.0);
+/// The smallest page a window can be drawn down to, in logical pixels.
+const LEAST: LogicalSize<f64> = LogicalSize::new(640.0, 480.0);
 /// Room left for what a system draws around the page: a title bar above, and edges at the sides.
 const FRAME: LogicalSize<f64> = LogicalSize::new(16.0, 40.0);
 
@@ -35,6 +37,18 @@ const FRAME: LogicalSize<f64> = LogicalSize::new(16.0, 40.0);
 /// dock.
 fn has_room(room: LogicalSize<f64>) -> bool {
     room.width >= PAGE.width + FRAME.width && room.height >= PAGE.height + FRAME.height
+}
+
+/// The page's size in a new window that fits whole in `room`: [`PAGE`], or what there is room for.
+/// A window that opens maximized is put back to this size, so it too must keep its title bar and its
+/// foot on the screen.
+fn page_in(room: LogicalSize<f64>) -> LogicalSize<f64> {
+    LogicalSize::new(
+        PAGE.width.min(room.width - FRAME.width).max(LEAST.width),
+        PAGE.height
+            .min(room.height - FRAME.height)
+            .max(LEAST.height),
+    )
 }
 
 /// When the program started, for the self-test's report.
@@ -94,14 +108,15 @@ fn main() {
             app.manage(Mutex::new(settings));
             // A screen without room for the size asked for gets a window that fits it. Asked before
             // the window is made.
-            let small = app.primary_monitor()?.is_some_and(|screen| {
-                let room = screen.work_area().size.to_logical(screen.scale_factor());
-                !has_room(room)
-            });
+            let room = app
+                .primary_monitor()?
+                .map(|screen| screen.work_area().size.to_logical(screen.scale_factor()));
+            let small = room.is_some_and(|room| !has_room(room));
+            let page = room.map_or(PAGE, page_in);
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("FusionSpace HPR")
-                .inner_size(PAGE.width, PAGE.height)
-                .min_inner_size(640.0, 480.0)
+                .inner_size(page.width, page.height)
+                .min_inner_size(LEAST.width, LEAST.height)
                 .maximized(small)
                 // Where the system would put it, its foot could still be under a taskbar.
                 .center()
@@ -134,5 +149,25 @@ mod tests {
         assert!(!has_room(PAGE));
         assert!(!has_room(LogicalSize::new(1456.0, 939.0)));
         assert!(has_room(LogicalSize::new(1456.0, 940.0)));
+    }
+
+    #[test]
+    fn a_window_put_back_from_maximized_is_whole_on_its_screen() {
+        // A 1440 by 900 screen with a taskbar, and a 1920 by 1080 one at 150%.
+        for room in [(1440.0, 852.0), (1280.0, 672.0), (1920.0, 1032.0)] {
+            let room = LogicalSize::new(room.0, room.1);
+            let page = page_in(room);
+            assert!(
+                page.width + FRAME.width <= room.width,
+                "{page:?} in {room:?}"
+            );
+            assert!(
+                page.height + FRAME.height <= room.height,
+                "{page:?} in {room:?}"
+            );
+        }
+        assert_eq!(page_in(LogicalSize::new(1920.0, 1032.0)), PAGE);
+        // Never smaller than the page is laid out for.
+        assert_eq!(page_in(LogicalSize::new(300.0, 200.0)), LEAST);
     }
 }
