@@ -137,7 +137,7 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    | Eight new Windows machines ([one][run-1], [one][run-2], [six][run-3]) | 6.9 to 10.2 s, one over 10 | second 1.0 to 4.6 s; most others 0.6 to 1.7, the two slowest 2.2 and 3.6 | on seven, nearly all of a slow launch came before the page began ([run][run-1] timed no steps) |
    | A new Windows machine ([run][run-6]) | 30.3 s | 4.6 s, then 0.57 to 0.59 | 29.9 of the 30.3 s came before the page began |
    | Seven more new Windows machines ([one][run-8], [one][run-9], [one][run-10], [one][run-11], [one][run-12], [one][run-13], [one][run-14]) | 5.6 to 10.7 s, two over 10 | second 1.0 to 13.9 s; the others 0.5 to 2.2 | the 13.9 s launch spent 13.7 s before its page began |
-   | The first Mac, one later launch ([run][run-1]) | 6.0 s | 2.7 s | |
+   | The first Mac, one later launch ([run][run-1]) | 5.9 s | 2.6 s | |
    | Six more Macs ([one][run-8], [one][run-9], [one][run-10], [one][run-11], [one][run-12], [one][run-14]) | 4.5 to 7.8 s | medians 1.0 to 2.6, four of the six over 2 | |
    | Two more, three sets each ([run][run-15]) | | medians 2.0 to 2.7, all six over 2 | |
 

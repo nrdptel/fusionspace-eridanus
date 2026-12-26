@@ -133,8 +133,9 @@ measurements][adr-465]):
   timed beside the app, it alone took 1.4 to 2.5 seconds.
 
 So on a Mac most of a later launch looks like the system starting its web view. On Windows, nearly
-all of a slow first launch comes before the app's own page begins, and could still be partly the app's. The automated check reports
-each miss, and lets it pass within set limits. No one has timed it on an ordinary computer yet
+all of a slow first launch comes before the app's own page begins, and could still be partly the app's. The automated check
+warns when the first launch, or the middle one of the five after it, is over its time, and lets it
+pass within set limits. One slow launch among the five passes with no warning. No one has timed it on an ordinary computer yet
 ([evidence row G43](evidence.md#g43)).
 
 [adr-465]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0465-m9-1-the-desktop-app-in-six-increments.md
