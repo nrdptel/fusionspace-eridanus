@@ -3758,7 +3758,7 @@ fn a_light_rocket_hanging_in_lift_never_reads_low() {
 }
 
 /// The whole flight's log with its sensor stopped from `from_s` for `held_s`: it holds the height it had, or wanders
-/// off it by up to `wander_m`, as a part does while it warms.
+/// off it by up to `wander_m`.
 fn stopped(
     (every_s, step_m): (f64, f64),
     (from_s, held_s): (f64, f64),
@@ -3774,62 +3774,188 @@ fn stopped(
     })
 }
 
+/// `log` without its rows between two times, its format kept.
+fn less(log: &FlightLog, (from_s, to_s): (f64, f64)) -> FlightLog {
+    let mut less = log.clone();
+    let rows = log.time_s.iter().zip(&log.altitude_m);
+    (less.time_s, less.altitude_m) = rows.filter(|(t, _)| !(from_s < **t && **t < to_s)).unzip();
+    less
+}
+
+/// Holds both canopies' rates and the main's opening to the truth, or withheld, but never read as one canopy.
+/// Returns how many of the two rates were given.
+fn canopies_hold(what: &str, read: &Readings, rates_m_s: (f64, f64), opened: (f64, f64)) -> usize {
+    let mut given = 0;
+    for (leg, truth) in [
+        (&read.drogue_descent, rates_m_s.0),
+        (&read.main_descent, rates_m_s.1),
+    ] {
+        let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+        let hidden = rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
+        let what = format!("{what}: {leg:?}");
+        given += usize::from(holds(&what, rate, hidden, truth));
+    }
+    let (opened_s, opened_m) = opened;
+    if let Some(opening) = read.main_descent.value().and_then(|leg| leg.opening) {
+        let what = format!("{what}: {opening:?}");
+        let time = Some((opening.time_s, opening.bound_s));
+        holds(&what, time, false, opened_s);
+        let past_m = opening.height_m - opened_m;
+        assert!(
+            past_m < 25.0 && (opening.height_is_floor || past_m > -25.0),
+            "{what}"
+        );
+    }
+    given
+}
+
 /// A sensor that stops under a canopy and reads right again further down (#2217). Its stay read as the main's descent:
-/// the main at 16.0 m/s within 1.2 of a true 6, and its opening hundreds of meters too high, with nothing said. Over
-/// stays of 2 s and more from anywhere in the descent, each canopy's rate and the opening hold the truth or are withheld for the stay.
+/// the main at 16.0 m/s within 1.3 of a true 6, and its opening hundreds of meters too high, with nothing said. Over
+/// stops of 2 s and more, begun every 2.3 s from apogee to just before landing, each canopy's rate and the opening
+/// hold the truth or are withheld. So they are where the log loses its samples for a while as the stop ends.
 #[test]
 fn a_sensor_that_stops_on_the_way_down_reads_no_canopy_past_its_bound() {
-    let opened_s = apogee_s() + main_after_s();
-    let drogue = (apogee_m() - MAIN_M) / main_after_s();
+    let opened = (apogee_s() + main_after_s(), MAIN_M);
+    let rates = ((apogee_m() - MAIN_M) / main_after_s(), MAIN_M_S);
+    for lost_s in [0.0, 3.0, 12.0] {
+        let (mut given, mut asked) = (0, 0);
+        for logger in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)] {
+            for held_s in [2.0, 3.0, 5.0, 10.0, 20.0, 45.0] {
+                for wander_m in [0.0, 0.8] {
+                    let mut from_s = apogee_s();
+                    while from_s + held_s + lost_s < landing_s() - 3.0 {
+                        let what = format!(
+                            "{logger:?}, {held_s} s from {from_s:.1} s, {wander_m}, then {lost_s} s lost"
+                        );
+                        let log = stopped(logger, (from_s, held_s), wander_m, flight);
+                        // The last sample before the reading comes right is stuck.
+                        let ends_s = from_s + held_s - 0.5 * logger.0;
+                        let read = readings::read(&less(&log, (ends_s, ends_s + lost_s)));
+                        // A sensor that wanders from the top on makes a top no coast leads to, so nothing is read.
+                        if !withheld_as(&read.apogee, "SlowerThanFreeCoast") {
+                            apogee_in_bounds(&what, &read, apogee_m(), apogee_s());
+                        }
+                        given += canopies_hold(&what, &read, rates, opened);
+                        asked += 2;
+                        from_s += 2.3;
+                    }
+                }
+            }
+        }
+        println!(
+            "{given} of {asked} legs with a sensor stopped in the descent, then {lost_s} s lost, given"
+        );
+        assert!(
+            2 * given > asked && (lost_s > 0.0 || 10 * given > 9 * asked),
+            "{given} of {asked}"
+        );
+    }
+}
+
+/// A stop soon after the top of a low flight can hide most of the drogue's leg. In fine steps and coarse, the descent
+/// then never reads as one canopy's at a rate between the two.
+#[test]
+fn a_sensor_that_stops_soon_after_the_top_hides_no_drogue() {
+    let down = Descent {
+        top_m: 234.5,
+        drogue_m_s: 25.0,
+        main_m_s: 5.0,
+        main_m: 150.0,
+    };
+    let mut given = 0;
+    for step_m in [0.0, 0.3048, 1.0, 2.0, 3.0] {
+        for held_s in [3.0, 3.5, 4.0, 6.0] {
+            for after in 0..60_u32 {
+                let stop = (20.0 + 0.05 * f64::from(after), held_s);
+                let what = format!("{step_m} m steps, {stop:?}");
+                let read = readings::read(&stopped((0.05, step_m), stop, 0.0, |t| down.at(t)));
+                given += canopies_hold(
+                    &what,
+                    &read,
+                    down.rates_m_s(),
+                    (down.opens_s(), down.main_m),
+                );
+            }
+        }
+    }
+    println!("{given} of 2400 legs with a sensor stopped soon after the top given");
+    assert!(given > 100, "{given}");
+}
+
+/// Samples lost for seconds as the stop ends may hide the main's opening. The height the sensor stuck at is then no end
+/// for the drogue's leg: it was true many seconds sooner.
+#[test]
+fn samples_lost_as_a_stopped_sensor_comes_right_end_no_drogues_leg() {
     let (mut given, mut asked) = (0, 0);
-    for logger in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)] {
-        for held_s in [2.0, 3.0, 5.0, 10.0, 20.0, 45.0] {
-            for wander_m in [0.0, 0.8] {
-                let mut from_s = apogee_s() + 1.0;
-                while from_s + held_s < landing_s() - 3.0 {
-                    let what = format!("{logger:?}, {held_s} s from {from_s:.1} s, {wander_m}");
-                    let read = readings::read(&stopped(logger, (from_s, held_s), wander_m, flight));
-                    // The descent's start, end and mean are read as before.
-                    apogee_in_bounds(&what, &read, apogee_m(), apogee_s());
-                    for (leg, truth) in [
-                        (&read.drogue_descent, drogue),
-                        (&read.main_descent, MAIN_M_S),
-                    ] {
-                        let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
-                        // Withheld for the stay, or for what it does to the landing, but never as one canopy.
-                        let hidden =
-                            rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
-                        let what = format!("{what}: {leg:?}");
-                        given += usize::from(holds(&what, rate, hidden, truth));
-                        asked += 1;
-                    }
-                    if let Some(opening) = read.main_descent.value().and_then(|leg| leg.opening) {
-                        let what = format!("{what}: {opening:?}");
-                        holds(
-                            &what,
-                            Some((opening.time_s, opening.bound_s)),
-                            false,
-                            opened_s,
-                        );
-                        let past_m = opening.height_m - MAIN_M;
-                        assert!(
-                            past_m < 25.0 && (opening.height_is_floor || past_m > -25.0),
-                            "{what}"
-                        );
-                    }
-                    from_s += 2.3;
+    for (top_m, drogue_m_s, main_m_s) in
+        [(800.0, 20.0, 6.0), (800.0, 30.0, 5.0), (400.0, 25.0, 5.0)]
+    {
+        let down = Descent {
+            top_m,
+            drogue_m_s,
+            main_m_s,
+            main_m: 150.0,
+        };
+        let opened = (down.opens_s(), down.main_m);
+        for held_s in [2.0, 6.0, 12.0] {
+            for lost_s in [3.0, 10.0, 15.0] {
+                let mut from_s = 21.0;
+                while from_s + held_s + lost_s < down.lands_s() - 3.0 {
+                    let log = stopped((0.05, FOOT_M), (from_s, held_s), 0.0, |t| down.at(t));
+                    let ends_s = from_s + held_s - 0.025;
+                    let read = readings::read(&less(&log, (ends_s, ends_s + lost_s)));
+                    let what = format!(
+                        "{top_m} m, {drogue_m_s} and {main_m_s} m/s, {held_s} s from {from_s} s, then {lost_s} s lost"
+                    );
+                    given += canopies_hold(&what, &read, down.rates_m_s(), opened);
+                    asked += 2;
+                    from_s += 1.0;
                 }
             }
         }
     }
-    println!("{given} of {asked} legs with a sensor stopped in the descent given");
-    assert!(10 * given > 9 * asked, "{given} of {asked}");
+    println!("{given} of {asked} legs with a sensor stopped, then samples lost, given");
+    assert!(2 * given > asked, "{given} of {asked}");
+}
+
+/// Where samples were lost while the sensor stood still, the clock may have jumped there too, so the stay's time
+/// can't be taken as the rocket's. A jump of up to 20 s in it moves neither rate past its bound.
+#[test]
+fn a_clock_that_jumps_while_the_sensor_is_stopped_holds_both_rates() {
+    let opened_s = apogee_s() + main_after_s();
+    let drogue = (apogee_m() - MAIN_M) / main_after_s();
+    let (mut withheld, mut asked) = (0, 0);
+    for step_m in [0.0, 0.3048] {
+        for held_s in [12.0, 30.0] {
+            for jump_s in [2.0, 5.0, 20.0] {
+                let mut from_s = apogee_s() + 1.0;
+                while from_s + held_s < landing_s() - 3.0 {
+                    let log = stopped((0.05, step_m), (from_s, held_s), 0.0, flight);
+                    let lost = (from_s + 4.0, from_s + 8.0);
+                    let mut log = less(&log, lost);
+                    for t in &mut log.time_s {
+                        *t += if *t >= lost.1 { jump_s } else { 0.0 };
+                    }
+                    let read = readings::read(&log);
+                    // An opening after the jump is on the clock as it ran on.
+                    let opened_s = opened_s + if opened_s >= lost.1 { jump_s } else { 0.0 };
+                    let what = format!("{step_m} m, {held_s} s from {from_s:.1} s, {jump_s} s on");
+                    let given = canopies_hold(&what, &read, (drogue, MAIN_M_S), (opened_s, MAIN_M));
+                    withheld += 2 - given;
+                    asked += 2;
+                    from_s += 3.1;
+                }
+            }
+        }
+    }
+    println!("{withheld} of {asked} legs with a jump in a stay withheld");
+    assert!(2 * withheld < asked, "{withheld} of {asked}");
 }
 
 /// The same through noise of up to 3 m (9.8 ft) in the heights the sensor reads, for three rockets with drag, their
 /// canopies slowed as canopies are. A stopped sensor repeats its last height, or one a little off it each time. What
-/// is read with its samples lost is read with it stopped, but for one leg in 200 close to where its rate is withheld,
-/// unless it hides the apogee or the landing. On each log with nothing stopped, no stay is told.
+/// is read with its samples lost is read with it stopped, but for at most one leg in 200, unless the stop hides the
+/// apogee or the landing. On each log with nothing stopped, no stay is told.
 #[test]
 fn a_sensor_that_stops_on_the_way_down_is_told_through_noise() {
     let (mut given, mut missed, mut asked) = (0, 0, 0);
@@ -3940,10 +4066,11 @@ fn a_rate_withheld_for_a_stay_on_the_way_down_says_so() {
         }
     }
     println!("{withheld} legs withheld for a stay");
+    assert!(withheld > 100, "{withheld}");
 }
 
-/// The clock ran on while the sensor stood still. So a stop between a leg's ends moves none of the canopies' readings
-/// from the whole flight's, bounds and intervals among them.
+/// The clock ran on while the sensor stood still. So these five stops, each between a leg's ends, move none of the
+/// canopies' readings from the whole flight's, bounds and intervals among them.
 #[test]
 fn a_stop_between_a_legs_ends_moves_neither_canopy() {
     let whole = readings::read(&stepped(0.05, 0.0, flight));
@@ -3963,26 +4090,33 @@ fn a_stop_between_a_legs_ends_moves_neither_canopy() {
 }
 
 /// A rocket that comes to rest in a tree for a while, then drops out of it, did stay at that height. Its log is no
-/// stuck sensor's, whatever the logger's rate, so the readings are what they were.
+/// stuck sensor's, so no reading is withheld for one. That holds for a drogue and a main, and for one canopy, whose rate
+/// a stay told by mistake would move.
 #[test]
 fn a_rocket_that_hangs_in_a_tree_is_not_a_stopped_sensor() {
-    for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (1.0, 0.1)] {
-        for tree_m in [6.0, 12.0, 20.0] {
-            for hangs_s in [3.0, 10.0, 60.0] {
-                let caught_s = apogee_s() + main_after_s() + (MAIN_M - tree_m) / MAIN_M_S;
-                let log = stepped(every_s, step_m, |t| {
-                    if t < caught_s {
-                        flight(t)
-                    } else {
-                        (tree_m - fallen((t - caught_s - hangs_s).max(0.0), MAIN_M_S)).max(0.0)
-                    }
-                });
-                let read = readings::read(&log);
-                let said = format!("{:?} {:?}", read.drogue_descent, read.main_descent);
-                assert!(
-                    !said.contains("stays at about one height"),
-                    "{every_s} {step_m} {tree_m} {hangs_s}: {said}"
-                );
+    let low = low_flight(MAIN_M_S);
+    let two = apogee_s() + main_after_s() + MAIN_M / MAIN_M_S;
+    let one = 10.0 + 10.0 * G / MAIN_M_S + 0.5 * MAIN_M_S / G;
+    let flights: [(Height, f64); 2] = [(&flight, two), (&low, one)];
+    for (whole, lands_s) in flights {
+        for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (1.0, 0.1)] {
+            for tree_m in [6.0, 12.0, 20.0] {
+                for hangs_s in [3.0, 10.0, 60.0] {
+                    let caught_s = lands_s - tree_m / MAIN_M_S;
+                    let log = stepped(every_s, step_m, |t| {
+                        if t < caught_s {
+                            whole(t)
+                        } else {
+                            (tree_m - fallen((t - caught_s - hangs_s).max(0.0), MAIN_M_S)).max(0.0)
+                        }
+                    });
+                    let read = readings::read(&log);
+                    let said = format!("{:?} {:?}", read.drogue_descent, read.main_descent);
+                    assert!(
+                        !said.contains("stays at about one height"),
+                        "{every_s} {step_m} {tree_m} {hangs_s}: {said}"
+                    );
+                }
             }
         }
     }

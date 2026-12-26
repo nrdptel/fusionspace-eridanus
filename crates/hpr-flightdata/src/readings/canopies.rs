@@ -215,6 +215,8 @@ struct Leg {
     opening: Option<Opening>,
     /// The long gap the leg's end lies in, as the main opened somewhere in it.
     opening_gap: Option<Gap>,
+    /// Whether the descent showed a drogue's leg and a main's. The whole descent, read as one canopy's, may hold both.
+    canopies_told: bool,
     shares: Shares,
 }
 
@@ -421,6 +423,7 @@ pub(super) fn read(
             to: landing,
             opening: None,
             opening_gap: None,
+            canopies_told: false,
             shares: interval::MAIN_RATE_SHARES,
         });
         // A gap that moves the one leg's rate may hide the main's opening, so the descent can't
@@ -524,6 +527,7 @@ pub(super) fn read(
             to: start,
             opening: None,
             opening_gap,
+            canopies_told: true,
             shares: interval::DROGUE_RATE_SHARES,
         }),
         leg(Leg {
@@ -532,6 +536,7 @@ pub(super) fn read(
             to: landing,
             opening: Some(opening),
             opening_gap: None,
+            canopies_told: true,
             shares: interval::MAIN_RATE_SHARES,
         }),
     )
@@ -672,8 +677,15 @@ fn descent(
             .max_by(longest)
     };
     let others = [
-        gaps::apart(time, filtered, gaps, (leg.from, leg.from_s), leg.to)
-            .map(|rate| (-rate, lost_in(leg.from, leg.to))),
+        gaps::apart(
+            time,
+            filtered,
+            gaps,
+            (leg.from, leg.from_s),
+            leg.to,
+            leg.canopies_told,
+        )
+        .map(|rate| (-rate, lost_in(leg.from, leg.to))),
         leg.opening_gap.and_then(|gap| {
             let margin_m = track.step_m + 2.0 * NOISE_M;
             gaps::let_down_through(time, filtered, &gap, (leg.from, leg.from_s), margin_m)

@@ -673,8 +673,9 @@ fn coasts_s(within_m: f64) -> f64 {
 /// A rocket may truly stay at a height, in a tree or on a hillside. From there it starts down at rest. Its last sample
 /// within `w`, a step and [`STUCK_WITHIN_M`], of that height may come as it falls, no faster than `√(2 g w)`. So by the
 /// next, `Δ` later, it is no more than `Δ √(2 g w) + g Δ²/2` lower. A track that drops further, by more than a height
-/// may wander, fell on unseen: the sensor stopped, not the rocket. So a stay is looked for back from each such drop, no
-/// further than the drop before. The work goes as the samples.
+/// may wander, fell on unseen: the sensor stopped, not the rocket. Where the log lost the samples up to the next one,
+/// the track can't tell the two apart, so any drop past that wander ends a stay. A stay is looked for back from each
+/// such drop, no further than the drop before. The work goes as the samples.
 ///
 /// `step_m` is the step the heights are written in.
 pub(super) fn stays_on_the_way_down(
@@ -695,7 +696,12 @@ pub(super) fn stays_on_the_way_down(
     for next in 1..held.len() {
         let (last, after) = (held[next - 1], held[next]);
         let next_s = time[after] - time[last];
-        let falls_on_m = (fallen_m_s + 0.5 * STANDARD_GRAVITY_MPS2 * next_s) * next_s;
+        // Samples lost here hide how it came down, and a fall from rest covers any drop in time.
+        let falls_on_m = if parted(last) {
+            0.0
+        } else {
+            (fallen_m_s + 0.5 * STANDARD_GRAVITY_MPS2 * next_s) * next_s
+        };
         if filtered[last] - filtered[after] <= wanders_m + falls_on_m {
             continue;
         }
@@ -1186,17 +1192,22 @@ fn unexplained_s(
 
 /// The rate of a leg from sample `from` at `from_s` to sample `to` over the parts of it outside
 /// `gaps`, height over time as the track gives them; `None` when no gap lies in the leg. Infinite
-/// when the gaps leave none of it. A sensor's stay is no part of the question: its samples are all there,
-/// so the clock ran on, and the heights at the leg's ends still give its rate.
+/// when the gaps leave none of it. A sensor's stay is left in where `canopies_told`: its samples are all there,
+/// so the clock ran on, and the heights at the leg's ends still give one canopy's rate. Where the leg may hold
+/// two canopies, a stay may hide the first, so it counts as any gap does.
 pub(super) fn apart(
     time: &[f64],
     filtered: &[f64],
     gaps: &[Gap],
     (from, from_s): (usize, f64),
     to: usize,
+    canopies_told: bool,
 ) -> Option<f64> {
     let (mut lost_s, mut lost_m) = (0.0, 0.0);
-    for gap in gaps.iter().filter(|gap| gap.hides != Hides::Stuck) {
+    for gap in gaps
+        .iter()
+        .filter(|gap| !canopies_told || gap.hides != Hides::Stuck)
+    {
         let (a, b) = (gap.before.max(from), gap.after.min(to));
         if a < b {
             lost_s += time[b] - time[a];

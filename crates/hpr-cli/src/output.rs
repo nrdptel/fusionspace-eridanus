@@ -3480,7 +3480,7 @@ pub struct OpeningReading {
     pub interval_s: Option<ReadingInterval>,
     /// The height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights may hide the opening, so the main may have
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
     /// opened any amount higher.
     pub height_is_floor: bool,
 }

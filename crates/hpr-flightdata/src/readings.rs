@@ -637,8 +637,8 @@ pub enum Reason {
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
     /// bound: samples lost, blank cells, or a clock that jumped on. A sensor that stays at one height
-    /// through the top or in the climb, at the end of its range or stuck, counts as one, as does one that stops
-    /// on the way down for the canopies, and so does a climb
+    /// through the top or in the climb, at the end of its range or stuck, counts as one. So does one that stops
+    /// on the way down, for the canopies' readings, and a climb
     /// the log holds none of, its track at the top sooner than a coast gets there. So do two top speeds, where the
     /// log's step isn't stated and two are tried. A gap beside the track's top
     /// may hide the apogee; one over [`SPEED_WINDOW_S`] beside the speed's peak, or elsewhere in the
@@ -1008,7 +1008,7 @@ pub struct Opening {
     pub interval_s: Option<Interval>,
     /// The filtered track's height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights may hide the opening, so the main may have
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
     /// opened any amount higher. `false` in a record written before the field was.
     #[serde(default)]
     pub height_is_floor: bool,
@@ -2621,10 +2621,10 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         let last = before.max(apogee_index + 1);
         let falling_to = falling_to.min(last).max(apogee_index + 1);
         // A sensor that stays at one height on the way down says as little of it as a gap does, so the canopies
-        // are read as if its samples there were lost.
-        let falls_from = time.partition_point(|t| *t < apex.within_s.1).max(run_end);
+        // are read as if its samples there were lost. One from the top on is no canopy's either, though apogee's
+        // own time holds it too.
         let stays =
-            gaps::stays_on_the_way_down(time, &filtered, (falls_from, last), &gaps, stay_step);
+            gaps::stays_on_the_way_down(time, &filtered, (apogee_index, last), &gaps, stay_step);
         let falling =
             (!stays.is_empty()).then(|| gaps::Falling::new(track, &filtered, &gaps, &stays));
         let legs_to = |end| {
