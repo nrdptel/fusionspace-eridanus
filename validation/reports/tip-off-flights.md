@@ -32,9 +32,9 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | compared first | 7 | 7 | 6.065% | 5.974% | -0.0909 | +0.026% | +0.074% |
 | predicted first | 5 | 3 | 12.824% | 12.825% | +0.0014 | -11.167% | -11.173% |
-| the private collection | 60 | 23 | 12.095% | 12.098% | +0.0033 | +8.007% | +8.015% |
+| the private collection | 60 | 23 | 12.095% | 12.098% | +0.0032 | +8.007% | +8.015% |
 
-With the phase the mean absolute apogee error is higher over predicted first by 0.0014 points, the private collection by 0.0033 points, and lower over compared first by 0.0909 points. [ADR-364][adr-364] measures the rises and their cause, as [ADR-363][adr-363] asked before the phase became the default.
+With the phase the mean absolute apogee error is higher over predicted first by 0.0014 points, the private collection by 0.0032 points, and lower over compared first by 0.0909 points. [ADR-364][adr-364] measures the rises and their cause, as [ADR-363][adr-363] asked before the phase became the default.
 
 ## Where the change comes from
 
@@ -81,6 +81,6 @@ The phase's apogee moves in still air, for the flights with two guides, in bins 
 
 | move | flights |
 |---|---:|
-| -0.4% to 0.0% | 15 |
-| 0.0% to +0.1% | 8 |
+| -0.4% to 0.0% | 16 |
+| 0.0% to +0.1% | 7 |
 

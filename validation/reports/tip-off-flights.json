@@ -213,12 +213,12 @@
       {
         "from_percent": -0.4,
         "to_percent": 0.0,
-        "flights": 15
+        "flights": 16
       },
       {
         "from_percent": 0.0,
         "to_percent": 0.1,
-        "flights": 8
+        "flights": 7
       }
     ],
     "split": {
@@ -234,8 +234,8 @@
       "mean_percent": 8.0073
     },
     "tip_off": {
-      "mean_absolute_percent": 12.0978,
-      "mean_percent": 8.0148
+      "mean_absolute_percent": 12.0977,
+      "mean_percent": 8.0147
     }
   },
   "sets": [
@@ -306,8 +306,8 @@
         "mean_percent": 8.0073
       },
       "tip_off": {
-        "mean_absolute_percent": 12.0978,
-        "mean_percent": 8.0148
+        "mean_absolute_percent": 12.0977,
+        "mean_percent": 8.0147
       },
       "split": {
         "in_the_wind": null,
