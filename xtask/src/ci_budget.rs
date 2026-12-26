@@ -1679,7 +1679,8 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         for id in ["optimized", "validate", "fit-slice-part"] {
             needs.push_str(&format!("      - {id}-macos-intel\n"));
         }
-        // The shared steps treat no machine apart: none names the Intel Mac or asks the CPU.
+        // The shared steps treat no machine apart: none names the Intel Mac or asks the CPU, but
+        // for two logs' whole census, which the Intel Mac runs in `census` (below).
         let shared = SHARED_WITH_INTEL_MACS.into_iter().chain([
             "test-build-ubuntu",
             "test-part-ubuntu",
@@ -1688,7 +1689,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             "fit-slice-part-ubuntu",
         ]);
         for id in shared {
-            let job = workflow_job(ci, id);
+            let job = workflow_job(ci, id).replace(crate::ci_layout::TWO_LOGS_WHOLE, "");
             for apart in ["macos-15-intel", "runner.arch =", "runner.arch !", "X64"] {
                 assert!(!job.contains(apart), "{id}: {apart}");
             }
