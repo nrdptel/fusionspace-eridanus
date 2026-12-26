@@ -1,7 +1,7 @@
 // Runs the built program's own self-test six times and holds ADR-456's budgets:
 // `node scripts/self-test.mjs PROGRAM [DOWNLOAD...]`. The first launch has 10 s to show an apogee.
 // The five after it have 2 s, by their median: on a machine whose web view had never run, some of
-// the launches just after the first were slow too (ADR-461 decision 11). Each is timed from before
+// the launches just after the first were slow too (ADR-465 decision 11). Each is timed from before
 // the program is started. A download has 30 MB, an AppImage 100.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';

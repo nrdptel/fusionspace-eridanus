@@ -60,7 +60,9 @@ FILES = {
     "polito/altimeter_cavour.csv": "f912724676eea0ca9ba031c3779e48f861538814170b050b7bda2887c31f29a8",
     "valkyrie/flightInfo_merged.csv": "0c7808a84fb39c83908ba9caa1d2d3ccb609d6db46c3d660b85977e6917795bc",
 }
-ATTEMPTS = 3
+# Seconds to wait before each further attempt. GitHub's file server has answered 503 for longer than
+# the 15 s two short waits gave it, so the later ones are minutes.
+WAITS_S = (5, 15, 60, 120)
 
 
 def pinned_commit() -> str:
@@ -73,14 +75,15 @@ def pinned_commit() -> str:
 
 
 def fetch(url: str) -> bytes:
-    for attempt in range(1, ATTEMPTS + 1):
+    for wait_s in (*WAITS_S, None):
         try:
             with urllib.request.urlopen(url, timeout=60) as response:
                 return response.read()
         except (OSError, http.client.HTTPException) as error:
-            if attempt == ATTEMPTS:
+            if wait_s is None:
                 raise SystemExit(f"{url}: {error}") from error
-            time.sleep(5 * attempt)
+            print(f"{url}: {error}; trying again in {wait_s} s", file=sys.stderr)
+            time.sleep(wait_s)
     raise AssertionError("unreachable: the last attempt returns or exits")
 
 

@@ -4796,6 +4796,191 @@ fn probe_with(folder: &Path, name: &str, from: &str, to: &str) -> String {
     path.to_string_lossy().into_owned()
 }
 
+/// ADR-464: a motor named with its delay is refused with the motors it means and the delay given
+/// apart, not flown as the motor whose thrust the delay's digits spell (`H14-8` as the H148R), nor
+/// looked for on ThrustCurve.org, whose search drops the delay. The command the help gives flies,
+/// with that delay.
+#[test]
+fn a_motor_named_with_its_delay_is_refused_with_the_delay_apart() {
+    let probe = repo_file(PROBE);
+    let several = "give --motor one of those names, each of which names one motor alone";
+    // The catalog lists the H14ST and both G12s as plugged.
+    let unlisted = |seconds: u8, them: &str| {
+        format!(
+            "help: the catalog lists no {seconds} s delay for {them}: check the motor you have, as \
+             `hpr sim` fires a charge after any delay you give"
+        )
+    };
+    for (name, message, help) in [
+        // The guide's own example.
+        (
+            "H128W-14",
+            "no motor in the bundled catalog matches `H128W-14`; without its delay, `14`, it \
+             matches H128W",
+            "give the delay apart, `--motor H128W --delay 14`".to_owned(),
+        ),
+        (
+            "H14-8",
+            "no motor in the bundled catalog matches `H14-8`; without its delay, `8`, it matches \
+             H14ST",
+            format!(
+                "give the delay apart, `--motor H14ST --delay 8`\n{}",
+                unlisted(8, "it")
+            ),
+        ),
+        (
+            "AeroTech G12-5",
+            "no motor in the bundled catalog matches `AeroTech G12-5`; without its delay, `5`, it \
+             matches G12-RCT, G12ST",
+            format!(
+                "{several}, and the delay apart, such as `--motor G12-RCT --delay 5`\n{}",
+                unlisted(5, "any of them")
+            ),
+        ),
+        (
+            "Estes B4-4",
+            "no motor in the bundled catalog matches `Estes B4-4`; without its delay, `4`, it \
+             matches Estes B4",
+            "give the delay apart, `--motor \"Estes B4\" --delay 4`".to_owned(),
+        ),
+        (
+            "K600F-L",
+            "no motor in the bundled catalog matches `K600F-L`; without its delay, `L`, it matches \
+             K600F",
+            "give `--motor K600F`, and its delay in seconds with --delay".to_owned(),
+        ),
+        // Three makers' motors have the common name, and `L` says no seconds.
+        (
+            "K600-L",
+            "no motor in the bundled catalog matches `K600-L`; without its delay, `L`, it matches \
+             K600F, 2130K600-17A, WT-75-2500",
+            format!("{several}, such as `--motor K600F`, and its delay in seconds with --delay"),
+        ),
+        // A number after the class letter is the motor's own: no delay is offered.
+        (
+            "D-12",
+            "`D-12` matches several motors: Estes D12, TSP D12, Jambol D12, Ultra D12",
+            format!("{several}, such as `--motor \"Estes D12\"`"),
+        ),
+        // Quest's designation, and two other makers' A8 with a 3 s delay.
+        (
+            "A8-3",
+            "`A8-3` matches several motors: Quest A8-3, SCR-A8, Estes A8",
+            format!("{several}, and the delay apart, such as `--motor \"Quest A8-3\" --delay 3`"),
+        ),
+    ] {
+        let refused = said(&json_error(&["sim", &probe, "--motor", name], 1, "input"));
+        assert_eq!(refused, format!("{message}\nhelp: {help}"), "{name}");
+    }
+    let refused = said(&json_error(
+        &["sim", &probe, "--motor", "168H54-10"],
+        1,
+        "input",
+    ));
+    assert!(
+        refused.contains("is not in HPR Sim's cache"),
+        "168H54 is no motor, so the name is looked for as any other: {refused}"
+    );
+    let refused = said(&json_error(
+        &["sim", &probe, "--motor", "H54-10"],
+        1,
+        "input",
+    ));
+    assert!(
+        refused.ends_with("help: give the delay apart, `--motor 168H54-10A --delay 10`"),
+        "{refused}"
+    );
+    let flown = json(
+        &[
+            "sim",
+            &probe,
+            "--no-spread",
+            "--motor",
+            "168H54-10A",
+            "--delay",
+            "10",
+        ],
+        0,
+        "sim.schema.json",
+    );
+    let motor = &flown["motors"][0];
+    assert_eq!(motor["designation"], "168H54-10A", "{motor:#}");
+    assert_eq!(motor["delay"]["value"], 10.0, "{motor:#}");
+    // `hpr motors show` and `hpr convert` name them too, and offer no fetch of the name.
+    let refused = said(&json_error(&["motors", "show", "H14-8"], 1, "input"));
+    assert_eq!(
+        refused,
+        "no motor in the bundled catalog is called H14-8\n\
+         help: `hpr motors list` lists the catalog's motors, and a .eng or .rse file can be shown \
+         by its path\n\
+         help: without its delay, `8`, the name matches H14ST"
+    );
+    let refused = said(&json_error(
+        &["convert", "AeroTech G12-5", "out.rse"],
+        1,
+        "input",
+    ));
+    assert_eq!(
+        refused,
+        "AeroTech G12-5 is neither a .eng or .rse file nor a motor in the bundled catalog\n\
+         help: without its delay, `5`, the name matches G12-RCT and G12ST"
+    );
+}
+
+/// `hpr motors fetch H14-8` gets the H14ST, as ThrustCurve.org's search drops the delay; the help
+/// names what flies it, not the name `hpr sim --motor` refuses (ADR-464). The answers are invented:
+/// the stand-in motor's, under the H14ST's names.
+#[test]
+fn fetching_a_name_with_its_delay_says_what_flies_it() {
+    use hpr::hpr_net::on_demand::{self, Wanted};
+    use hpr::hpr_net::{Cache, Client, Mode, Replay};
+    let fixtures = root().join("crates/hpr-net/tests/fixtures/replay");
+    let replay = tempfile::tempdir().unwrap();
+    let answer = std::fs::read_to_string(fixtures.join("thrustcurve-standin-search-Z20.json"))
+        .unwrap()
+        .replace("Z20-INVENTED", "H14ST")
+        .replace("\"Z20\"", "\"H14\"");
+    std::fs::write(replay.path().join("h14.json"), answer).unwrap();
+    for name in [
+        "thrustcurve-standin-search-none.json",
+        "thrustcurve-standin-download-Z20.json",
+    ] {
+        std::fs::copy(fixtures.join(name), replay.path().join(name)).unwrap();
+    }
+    let api = "https://www.thrustcurve.org/api/v1";
+    let index = serde_json::json!({
+        format!("{api}/search.json?designation=H14-8"): "thrustcurve-standin-search-none.json",
+        format!("{api}/search.json?commonName=H14-8"): "h14.json",
+        format!("{api}/search.json?designation=H14ST"): "h14.json",
+        format!(
+            "{api}/download.json?motorId=e000000000000000000000f4&format=RASP&data=file"
+        ): "thrustcurve-standin-download-Z20.json",
+    });
+    std::fs::write(replay.path().join("index.json"), index.to_string()).unwrap();
+    let cache = tempfile::tempdir().unwrap();
+    let online = Client::new(
+        Replay::open(replay.path()).unwrap(),
+        Cache::new(cache.path()),
+        Mode::Online,
+    );
+    let now_s = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    for name in ["H14-8", "H14ST"] {
+        on_demand::find(&online, &Wanted::named(name), now_s).unwrap();
+    }
+    let fetched = streams_cached(&["motors", "fetch", "H14-8"], cache.path());
+    assert!(
+        fetched.err.contains(
+            "help: the bundled catalog has H14ST too, and `hpr sim --motor` flies the catalog's \
+             curve"
+        ),
+        "{}",
+        fetched.err
+    );
+}
+
 /// Issue #1261: `--motor` is measured against its mount. A common name another catalog motor
 /// shares, which fits the mount better, is refused as ambiguous (ADR-302 §1): `J360` in a 54 mm
 /// mount names both Cesaroni's 38 mm `J360` and its 54 mm `1016J360-15A`. A motor much narrower
@@ -5391,6 +5576,89 @@ fn a_fetched_file_whose_masses_are_off_its_records_warns() {
                 printed.err
             );
         }
+    }
+}
+
+/// A fetched file is flown with what its reader found odd in it, and with its gap to
+/// ThrustCurve.org's record, by `hpr motors fetch` and by `hpr sim --motor`. The invented Z25's file
+/// lost its last point, no thrust at 2.0 s: it ends at 40 N and holds 104.0 N·s, where the record
+/// says 114.0 (-8.77%).
+#[test]
+fn a_fetched_file_whose_curve_is_cut_short_warns() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z25-INVENTED"));
+    let probe = repo_file(PROBE);
+    let expected = [
+        "curve file f000000000000000000000c6, line 3: Z25: the curve ends at 40 N, not zero",
+        "Invented Motors Z25-INVENTED's curve file f000000000000000000000c6 is more than 1% from \
+         ThrustCurve.org's figures for it: total impulse -8.77%",
+    ];
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z25-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z25-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let said: Vec<&str> = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .map(|warning| warning["message"].as_str().unwrap())
+            .collect();
+        assert_eq!(said, expected, "{args:?}");
+        let printed = streams_cached(args, cache.path());
+        for said in expected {
+            assert!(
+                printed
+                    .err
+                    .contains(&format!("warning: ThrustCurve.org, {said}")),
+                "{args:?}: {}",
+                printed.err
+            );
+        }
+    }
+}
+
+/// A fetched file that holds a second motor which can't be read is passed over for the motor's next
+/// file, by both commands that take one: the motor that does read may be the wrong one. The
+/// invented Z26's certification file, ranked first, has lost its curve and holds the Z99's whole.
+#[test]
+fn a_fetched_file_holding_a_damaged_motor_is_passed_over() {
+    let cache = cache_with(&hpr::hpr_net::on_demand::Wanted::named("Z26-INVENTED"));
+    let probe = repo_file(PROBE);
+    for (args, schema) in [
+        (
+            &["motors", "fetch", "Z26-INVENTED"][..],
+            "motors-fetch.schema.json",
+        ),
+        (
+            &["sim", &probe, "--motor", "Z26-INVENTED"][..],
+            "sim.schema.json",
+        ),
+    ] {
+        let document = json_cached(args, 0, schema, cache.path());
+        let text = document.to_string();
+        assert!(
+            text.contains("f000000000000000000000d2"),
+            "{args:?}: {text}"
+        );
+        assert!(
+            !text.contains("f000000000000000000000d1"),
+            "{args:?}: {text}"
+        );
+        assert!(!text.contains("Z99"), "{args:?}: {text}");
+        let of_the_file = document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "ThrustCurve.org")
+            .count();
+        assert_eq!(of_the_file, 0, "{args:?}: {text}");
     }
 }
 
@@ -7810,7 +8078,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         "liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s",
         "apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval \
          369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
-         10.58 s, 9.47 s after liftoff",
+         10.57 s, 9.47 s after liftoff",
         "set aside by the median",
         // The top speed rounds down and each descent rate up (#1223).
         "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
@@ -9452,6 +9720,60 @@ fn convert_migrates_an_older_design() {
             .starts_with("read   embedded-curve-0.1.hpr, migrated from version 0.1\n"),
         "{output:?}"
     );
+}
+
+/// A design that holds more than a design file is written with reads and flies, and every refusal to
+/// convert it says so and what to do, not that it is a bug or that another format would take it.
+#[test]
+fn convert_says_what_to_do_with_a_design_too_large_to_write() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+    let ork = path("kept.ork");
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Kept</name>{}<subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket></openrocket>",
+        "<unread/>".repeat(50_001)
+    );
+    std::fs::write(&ork, text).unwrap();
+    for output in ["out.ork", "out.hpr", "out.hprz"] {
+        let document = json_error(&["convert", &ork, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(
+            message.contains("past the limit of 50000"),
+            "{output}: {message}"
+        );
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+        assert!(!help.contains("write it as"), "{output}: {document}");
+    }
+
+    // One stored flight of more values than a `.hpr` holds: few kept items, but as large.
+    let long = path("long.ork");
+    let row = format!("<datapoint>0{}</datapoint>", ",0".repeat(199));
+    let text = format!(
+        "<openrocket version='1.8' creator='a test'><rocket><name>Long</name><subcomponents>\
+         <stage><name>Stage</name></stage></subcomponents></rocket><simulations><simulation>\
+         <name>One</name><flightdata><databranch name='Stage' types='Time{}'>{}</databranch>\
+         </flightdata></simulation></simulations></openrocket>",
+        (1..200).map(|n| format!(",c{n}")).collect::<String>(),
+        row.repeat(61_000)
+    );
+    std::fs::write(&long, text).unwrap();
+    for output in ["long.hpr", "long.hprz"] {
+        let document = json_error(&["convert", &long, &path(output)], 1, "input");
+        let message = document["error"]["message"].as_str().unwrap();
+        assert!(message.contains("12000000 values"), "{output}: {message}");
+        let help = document["error"]["help"].to_string();
+        assert!(
+            help.contains("still flies as it is"),
+            "{output}: {document}"
+        );
+        assert!(!help.contains("bug in HPR Sim"), "{output}: {document}");
+    }
 }
 
 #[test]

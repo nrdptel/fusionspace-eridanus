@@ -12,6 +12,7 @@
 
 use std::fmt::Write as _;
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use roxmltree::{Document, Node, ParsingOptions};
 use serde::{Deserialize, Serialize};
 
@@ -131,6 +132,9 @@ impl RseEngine {
 pub fn parse(text: &str) -> Result<Parsed<RseFile>, MotorError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     check_nesting(text)?;
+    if let Some(line) = crowded_tag(text) {
+        return Err(syntax(line, format!("the tag here {CROWDED}")));
+    }
     let options = ParsingOptions {
         allow_dtd: false,
         ..ParsingOptions::default()
@@ -215,7 +219,7 @@ impl Lines {
 
 /// Writes a `.rse` file in RockSim's layout and attribute order, after an XML comment naming the
 /// program that wrote it, its version and its designation
-/// (`<!-- FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001 -->`, [`hpr_core::tool::stamp`]). RockSim's files
+/// (`<!-- FusionSpace HPR 0.2.3 · FS-ACHERNAR · SW · TOOL 001 -->`, [`hpr_core::tool::stamp`]). RockSim's files
 /// start at `<engine-database>` with no XML declaration, so the comment is the first line. The
 /// reader, as any XML reader, skips comments, so the file reads back the same.
 ///
@@ -841,6 +845,17 @@ pub(crate) mod tests {
     </engine>
   </engine-list>
 </engine-database>"#;
+
+    #[test]
+    fn a_tag_of_too_many_attributes_is_refused_before_it_is_parsed() {
+        let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+        let result = parse(&format!("<engine-database>\n<a{many}/></engine-database>"));
+        assert!(
+            matches!(&result, Err(MotorError::Syntax { line: 2, message, .. })
+                if message.contains("holds so many attributes")),
+            "{result:?}"
+        );
+    }
 
     #[test]
     fn deep_nesting_is_refused_before_the_xml_parser_recurses() {

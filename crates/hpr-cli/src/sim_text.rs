@@ -13,6 +13,7 @@
 //! The flight goes to standard output; its `warning:`, `note:` and `help:` lines go to standard
 //! error ([`Diagnostics`]), so a file the text is redirected to holds the flight alone.
 
+use std::collections::BTreeMap;
 use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
@@ -262,15 +263,16 @@ pub(crate) fn note_lines(
     for note in notes {
         diagnostics.line(Level::Note, note)?;
     }
-    // The same words about several parts of one name, such as a coupler in each tube, once.
+    // The same words about several parts of one name, such as a coupler in each tube, once. Each
+    // is looked up, as a small file can hold 100,000 of them (#2211).
     let mut warnings: Vec<(&str, &str, usize)> = Vec::new();
+    let mut places: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     for warning in given {
-        match warnings
-            .iter_mut()
-            .find(|(at, message, _)| *at == warning.at && *message == warning.message)
-        {
+        let (at, message) = (warning.at.as_str(), warning.message.as_str());
+        let place = *places.entry((at, message)).or_insert(warnings.len());
+        match warnings.get_mut(place) {
             Some((_, _, times)) => *times += 1,
-            None => warnings.push((&warning.at, &warning.message, 1)),
+            None => warnings.push((at, message, 1)),
         }
     }
     for (at, message, times) in warnings {
@@ -1046,6 +1048,73 @@ pub(crate) fn hemisphere(value: f64, positive: &str, negative: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::console::Paint;
+
+    /// The lines [`note_lines`] writes for `given`.
+    fn lines_of(given: &[InputWarning]) -> String {
+        let mut said = Vec::new();
+        note_lines(
+            &[],
+            given,
+            &mut Diagnostics::new(&mut said, Paint { on: false }),
+        )
+        .unwrap();
+        String::from_utf8(said).unwrap()
+    }
+
+    /// A warning in the words of a design's reader.
+    fn warning(at: &str, message: String) -> InputWarning {
+        InputWarning {
+            at: at.to_owned(),
+            kind: crate::output::WarningKind::Unusual,
+            message,
+        }
+    }
+
+    /// The same words at the same place are one line that counts them, where they were first said;
+    /// the same words at another place are a line of their own.
+    #[test]
+    fn a_warning_said_twice_is_one_line_in_its_first_place() {
+        let given = [
+            ("tube", "b"),
+            ("tube", "a"),
+            ("tube", "b"),
+            ("nose", "a"),
+            ("tube", "b"),
+        ];
+        let given = given.map(|(at, message)| warning(at, message.to_owned()));
+        assert_eq!(
+            lines_of(&given),
+            "warning: tube, b (×3)\nwarning: tube, a\nwarning: nose, a\n"
+        );
+    }
+
+    /// Issue #2211: the time the warnings take to print grows with their number and not with its
+    /// square. A design of 258 kB whose mount names 100,000 configurations took 34 s to print.
+    #[test]
+    fn many_warnings_print_in_linear_time() {
+        let given: Vec<InputWarning> = (0..48_000)
+            .map(|i| {
+                let message = format!("a mount puts a motor in configuration `c{i}`");
+                warning("openrocket/rocket", message)
+            })
+            .collect();
+        let least_s = |given: &[InputWarning]| {
+            (0..3)
+                .map(|_| {
+                    let start = std::time::Instant::now();
+                    assert_eq!(lines_of(given).lines().count(), given.len());
+                    start.elapsed().as_secs_f64()
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let (quarter, whole) = (least_s(&given[..12_000]), least_s(&given));
+        // Four times the quarter's where the time grows with the number, sixteen with its square.
+        assert!(
+            whole < 8.0 * quarter + 1.0,
+            "{whole:.2} s for 48,000 warnings, {quarter:.2} s for 12,000"
+        );
+    }
 
     /// Issue #2041: the events table rounds a charge's and a deployment's speed up, airspeed too,
     /// as it does the ground hit's, and the rail exit's down; the rest to nearest. 15.09 m/s is

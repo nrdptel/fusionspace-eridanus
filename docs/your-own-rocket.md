@@ -572,7 +572,8 @@ It has eight steps.
 4. **The motor.** `Catalog::bundled()` is the catalog of
    [ThrustCurve.org](glossary.md#thrustcurveorg)'s 1,004 solid motors that comes with the simulator.
    [`find`](api/hpr_motor/catalog/struct.Catalog.html#method.find) looks one up by its
-   [designation](glossary.md#motor-designation) or common name, ignoring case, spaces and hyphens,
+   [designation](glossary.md#motor-designation) or common name, ignoring case, spaces and hyphens
+   ([except between two digits](cli.md#a-name-with-its-delay)),
    so `"h54"` finds this one too. `bundled_motor()` builds the motor from its thrust curve and the
    catalog's size and masses.
    - The [`MountedMotor`](api/hpr_design/config/struct.MountedMotor.html) names the mount by its

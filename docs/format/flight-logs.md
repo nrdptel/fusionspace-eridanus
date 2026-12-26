@@ -67,8 +67,8 @@ doesn't count when it comes from an EasyMini or a TeleMini, which have no accele
 boards the column is then the barometer's estimate. The file shows this by having neither an
 inertial unit's columns nor a GPS receiver's. A board's three axes don't say which lies along the
 rocket, so they give neither. Nor does an axial column whose pad, coast and thrust don't settle
-which way up it reads. Nor does one that shows no thrust (`direction_unstated`). Six records of the
-sample logs have such an axial column: three AltOS CSV, two Entacore AIM CSV and a Raven CSV ([the
+which way up it reads. Nor does one that shows no thrust (`direction_unstated`). Seven records of the
+sample logs have such an axial column: two AltOS CSV, two Entacore AIM CSV and three Raven CSV ([the
 accelerometer](../physics/log-readings.md#the-accelerometer)). The survey's report counts the
 readings each family gives and withholds ([how it was checked](#how-it-was-checked)).
 
@@ -328,18 +328,23 @@ stored, so a clock a logger wrote in seconds stays a number.
 [archive bound](#zip-archives). At most 256 MiB of text is kept from one workbook. That text is
 its list of shared strings (the text cells share, stored once) and the text written. Each byte is
 counted before it is kept. So a small file of one long string repeated in every cell is refused,
-not written out. The sheets are read as a stream: the largest sample sheet is 60 MB of XML. A
-workbook is refused, with its reason, when:
+not written out. The sheets are read as a stream: the largest sample sheet is 60 MB of XML. The
+cells a sheet leaves out are written as empty ones, at most 16,777,216 in all. That is a full sheet
+of the old `.xls` format, 65,536 rows of 256 columns. A workbook is refused, with its reason, when:
 
 - a part it names is missing or isn't well-formed XML;
 - a part read whole (the relationships, the workbook's list of sheets, the styles) nests its
   elements more than 64 deep (the KML and GPX readers refuse the same depth), which would exhaust
   the XML parser's stack: the nesting is counted before the part is parsed;
+- a tag in such a part holds, with the tags up to it, more attributes and namespaces than can be
+  checked against each other quickly (the KML and GPX readers refuse the same). The limit is 100 million
+  comparisons, and no such part seen asks for 200,000;
 - a part declares a document type or names an entity of its own (a way to make a small file
   expand);
 - cells or rows come out of order, past Excel's last cell, `XFD1048576`, or a cell holds two
   values;
 - a cell holds what its type says it can't, such as a number that isn't one;
+- its sheets leave more than those 16,777,216 cells empty;
 - two sheets share one part.
 
 The crate's tests check each refusal and the bound, and a property test writes random cells and
@@ -1967,7 +1972,8 @@ decisions over the sample logs:
   samples a second. Of the 51 RRC3 exports among the sample logs, 47 are read in feet from the
   pressure and 4 state feet. Of the speeds, 36 are in feet per second and 9 in miles per hour.
   Another 4 state feet per second. The remaining 2, whose records stop early, keep their speeds as
-  written.
+  written. The altitude is kept as the export gives it, counted from the file's first row. That row is
+  usually in the climb and not on the pad, and [the readings place the pad below it](../physics/log-readings.md#before-the-first-sample).
 - **An RRC3 export saved by a European locale.** mDACS's export in a European locale's form is
   semicolon-separated with decimal commas. It may end every line, the header's too, with a
   semicolon. The reader drops the empty cell after that semicolon, on full rows and short ones. The

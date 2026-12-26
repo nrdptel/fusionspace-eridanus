@@ -351,11 +351,40 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     ]
 
 
+def test_a_motor_file_that_looks_wrong_warns(tmp_path):
+    """What a `.eng` or `.rse` file's reader finds odd is raised as a `UserWarning` and kept in
+    `warnings`, each naming its line, a second motor that can't be read among them; and a file with
+    nothing odd raises none."""
+    good = "X175 29 200 6-10 0.140 0.280 Acme\n 0.02 180\n 0.8 120\n 1.6 0\n"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert hpr.Motor.from_eng(good).warnings == []
+    cut = good.replace(" 1.6 0\n", "")
+    path = tmp_path / "cut.eng"
+    path.write_text(cut.replace("0.8 120", "0.8 80"))
+    for read in [
+        lambda: hpr.Motor.from_file(path),
+        lambda: hpr.Motor.from_eng(path.read_text()),
+    ]:
+        with pytest.warns(UserWarning) as raised:
+            motor = read()
+        assert motor.warnings == ["line 1: X175: the curve ends at 80 N, not zero"]
+        assert [str(w.message) for w in raised] == motor.warnings
+    rse = (
+        "<engine code='X175' mfg='A' dia='29' len='200' initWt='280' propWt='140'><data>"
+        "<eng-data t='0' f='0'/><eng-data t='0.1' f='210'/><eng-data t='1.4' f='70'/>"
+        "</data></engine>"
+    )
+    with pytest.warns(UserWarning, match="the curve ends at 70 N, not zero"):
+        assert len(hpr.Motor.from_rse(rse).warnings) == 1
+    with pytest.warns(UserWarning, match="an entry was left out"):
+        hpr.Motor.from_eng(good.replace(" 0.8 120\n", " 0.8 80\n; page 2\n 0.9 75\n"))
+
+
 def test_a_catalog_motor_whose_file_fails_its_check_warns():
     """A catalog motor whose default curve file is more than 1% from ThrustCurve.org's figures
     still flies, with a `UserWarning` for each of its warnings, the texts `warnings` keeps (every
-    one of C3.4T's files fails). H54's file passes, so it raises none, and a motor from a file
-    has none."""
+    one of C3.4T's files fails). H54's file passes, so it raises none."""
     with pytest.warns(UserWarning) as raised:
         motor = hpr.Motor.from_catalog("C3.4T", delay_s=3.0)
     assert motor.warnings

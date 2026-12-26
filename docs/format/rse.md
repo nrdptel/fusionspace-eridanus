@@ -180,6 +180,10 @@ What else real files do, and what the reader and writer do with each case.
    skipped, with a warning. Warn on a lower last `f` ≠ 0, on negative thrust, and on an `Itot` or
    `peakThrust` that disagrees with the curve by more than 1%.
    `burn-time` is not checked: files round it from the last time.
+8. Refuse a tag that holds, with the tags up to it, more attributes and namespaces than can be
+   checked against each other quickly
+   ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs)).
+   The limit is 100 million comparisons. No real file at hand asks for 200,000.
 
 ### Writer policy (strict, round-trip stable)
 
@@ -190,7 +194,7 @@ Round-trip stable: a file the simulator writes reads back to exactly the values 
   accepts one is unverified).
 - **Policy:** the first line is an XML comment naming the program that wrote the file, its version
   and its designation in the FusionSpace product system. Every file the simulator writes has this
-  line: `<!-- FusionSpace HPR 0.2.2 · FS-ACHERNAR · SW · TOOL 001 -->`. XML readers skip comments,
+  line: `<!-- FusionSpace HPR 0.2.3 · FS-ACHERNAR · SW · TOOL 001 -->`. XML readers skip comments,
   the simulator's too, so the file reads back to the same values and writing it again gives the
   same bytes. Whether RockSim and OpenRocket accept a comment before `<engine-database>` has not
   been checked.

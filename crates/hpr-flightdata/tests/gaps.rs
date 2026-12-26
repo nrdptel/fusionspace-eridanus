@@ -1,6 +1,7 @@
 //! Gaps in a log's heights: samples a radio or a card lost, blank cells, and a clock that jumps
-//! on. Each reading beside a gap holds the truth in its bound, or is withheld for the gap; a
-//! reading the gap can't move is left as it was. Every log here is invented.
+//! on; and two that hide a top as a gap does, a sensor stuck at one height and a log that slows down.
+//! Each reading beside a gap holds the truth in its bound, or is withheld for the gap; a reading the gap
+//! can't move is left as it was. Every log here is invented.
 
 use hpr_flightdata::log::{Channel, FlightLog, LogFormat, Quantity, Stated};
 use hpr_flightdata::readings::interval::Interval;
@@ -8,6 +9,8 @@ use hpr_flightdata::readings::{self, Reading, Readings};
 use hpr_flightdata::smoother;
 
 const G: f64 = 9.806_65;
+/// A flight: the height above the pad at a time, m.
+type Height<'a> = &'a dyn Fn(f64) -> f64;
 /// Liftoff, burnout, the top speed, apogee and landing of [`flight`].
 const LIFTOFF_S: f64 = 10.0;
 const BURNOUT_S: f64 = 12.0;
@@ -216,16 +219,8 @@ fn holds(what: &str, read: Option<(f64, f64)>, gap: bool, truth: f64) -> bool {
 }
 
 fn apogee_holds(what: &str, read: &Readings, truth_m: f64, truth_s: f64) -> bool {
-    let apogee = read.apogee.value();
-    let gap = for_a_gap(&read.apogee);
-    let given = holds(what, apogee.map(|a| (a.height_m, a.bound_m)), gap, truth_m);
-    holds(
-        what,
-        apogee.map(|a| (a.time_s, a.time_bound_s)),
-        gap,
-        truth_s,
-    );
-    if let Some(apogee) = apogee {
+    let given = apogee_in_bounds(what, read, truth_m, truth_s);
+    if let Some(apogee) = read.apogee.value() {
         for (interval, truth) in [
             (apogee.height_interval_m, truth_m),
             (apogee.time_interval_s, truth_s),
@@ -236,6 +231,20 @@ fn apogee_holds(what: &str, read: &Readings, truth_m: f64, truth_s: f64) -> bool
             );
         }
     }
+    given
+}
+
+/// The apogee's height and time within their bounds, or withheld for a gap.
+fn apogee_in_bounds(what: &str, read: &Readings, truth_m: f64, truth_s: f64) -> bool {
+    let apogee = read.apogee.value();
+    let gap = for_a_gap(&read.apogee);
+    let given = holds(what, apogee.map(|a| (a.height_m, a.bound_m)), gap, truth_m);
+    holds(
+        what,
+        apogee.map(|a| (a.time_s, a.time_bound_s)),
+        gap,
+        truth_s,
+    );
     given
 }
 
@@ -506,6 +515,33 @@ fn a_clock_that_jumps_in_the_descent_never_reads_it_slow() {
     }
 }
 
+/// A jump of 2.2 s slows the drogue's rate by 0.6 m/s and the mean from apogee by 0.4. What it may have slowed them by goes
+/// on the high side of the rate's 90% interval and in the mean's bound, on top of what the whole log has.
+#[test]
+fn a_small_jump_in_the_descent_widens_both_rates_by_what_it_slows_them() {
+    let rates = |log: &FlightLog| {
+        let read = readings::read(log);
+        let drogue = read.drogue_descent.value().unwrap();
+        let landing = read.landing.value().unwrap();
+        let over_m_s = drogue.interval_m_s.unwrap().high - drogue.rate_m_s;
+        [
+            (drogue.rate_m_s, over_m_s),
+            (
+                landing.mean_descent_rate_m_s,
+                landing.mean_descent_rate_bound_m_s,
+            ),
+        ]
+    };
+    let whole = rates(&log(rows(130.0, flight)));
+    let slowed = rates(&jumped(60.0, 2.2));
+    for ((rate, reaches), (slow_rate, slow_reaches)) in whole.into_iter().zip(slowed) {
+        let by_m_s = rate - slow_rate;
+        let said = format!("{whole:?} against {slowed:?}");
+        assert!(by_m_s > 0.3, "{said}");
+        assert!(slow_reaches - reaches > 0.7 * by_m_s, "{said}");
+    }
+}
+
 /// A clock that jumps on in the coast: the apogee's height stands, its time after liftoff and the
 /// flight time don't.
 #[test]
@@ -615,6 +651,15 @@ fn heights_that_stop_on_the_climb_make_the_apogee_a_floor() {
             let top = read.max_speed.value();
             assert!(top.is_none_or(|top| top.is_floor), "{what}: {top:?}");
             assert!(withheld_as(&read.landing, "EndsBeforeLanding"), "{what}");
+        }
+        // Past the top by no more than the median reaches, its last samples can't show a rocket that
+        // climbs on from one that falls. A sample later they can.
+        for (past_s, is_floor) in [(0.2, true), (0.25, true), (0.3, false)] {
+            let read = readings::read(&lost(flight, (apogee_s() + past_s, 200.0), blank));
+            let what = format!("blank {blank} from {past_s} s past the top");
+            let apogee = read.apogee.value().expect(&what);
+            assert_eq!(apogee.is_floor, is_floor, "{what}: {apogee:?}");
+            assert_eq!(apogee.height_interval_m.is_none(), is_floor, "{what}");
         }
     }
 }
@@ -2168,4 +2213,1976 @@ fn an_openings_interval_beside_a_gap_holds_the_truth() {
     }
     println!("{given} given");
     assert!(given > 250, "{given}");
+}
+
+/// `flight` at one sample every `every_s`, its heights to the nearest `step_m` where that is over zero. A Pnut
+/// writes whole feet, and its log says so. A coarser one is a table's, whose step is read off its heights.
+fn stepped(every_s: f64, step_m: f64, flight: impl Fn(f64) -> f64) -> FlightLog {
+    let round = |h: f64| {
+        if step_m > 0.0 {
+            (h / step_m).round() * step_m
+        } else {
+            h
+        }
+    };
+    let mut log = log((0..)
+        .map(|k| f64::from(k) * every_s)
+        .take_while(|t| *t < 260.0)
+        .map(|t| (t, round(flight(t)))));
+    if step_m > 0.3048 {
+        log.format = LogFormat::GenericTable;
+    }
+    log
+}
+
+/// [`boosted`] at 80 m/s² for `burn_s`.
+fn thrown(burn_s: f64, descent: f64) -> (impl Fn(f64) -> f64, f64, f64) {
+    boosted(80.0, burn_s, descent)
+}
+
+/// Off the pad at 10 s at `accel` m/s² for `burn_s`, a coast without drag, then a fall from rest that a canopy holds
+/// to `descent` m/s: the height at a time, and the top's height and time, each in closed form.
+fn boosted(accel: f64, burn_s: f64, descent: f64) -> (impl Fn(f64) -> f64, f64, f64) {
+    let (burnt_m, speed) = (0.5 * accel * burn_s * burn_s, accel * burn_s);
+    let (top_m, top_s) = (
+        burnt_m + speed * speed / (2.0 * G),
+        10.0 + burn_s + speed / G,
+    );
+    let height = move |t: f64| {
+        if t < 10.0 {
+            0.0
+        } else if t < 10.0 + burn_s {
+            0.5 * accel * (t - 10.0).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, descent)).max(0.0)
+        }
+    };
+    (height, top_m, top_s)
+}
+
+/// Holds a log's apogee to the truth as [`within_bound`] does, and a whole one under its interval's end too.
+/// Returns whether it was read whole.
+fn never_low(what: &str, log: &FlightLog, truth_m: f64) -> bool {
+    let Some(high_m) = within_bound(what, log, truth_m) else {
+        return false;
+    };
+    assert!(truth_m <= high_m, "{what}: {truth_m:.1} over {high_m:.1}");
+    true
+}
+
+/// Holds a log's apogee, the reading's and the smoother's, to the truth. A whole one is within its bound, a floor
+/// states no interval, and one withheld takes the landing with it. Returns the end of a whole one's interval.
+fn within_bound(what: &str, log: &FlightLog, truth_m: f64) -> Option<f64> {
+    let read = readings::read(log);
+    let smoothed = smoother::smooth(log);
+    let Some(apogee) = read.apogee.value() else {
+        assert!(!for_a_gap(&read.apogee) || smoothed.is_err(), "{what}");
+        assert!(read.landing.value().is_none(), "{what}: {:?}", read.landing);
+        return None;
+    };
+    if apogee.is_floor {
+        assert!(apogee.height_interval_m.is_none(), "{what}: {apogee:?}");
+        assert!(
+            truth_m >= apogee.height_m - apogee.bound_m,
+            "{what}: {apogee:?}"
+        );
+        assert!(smoothed.is_ok_and(|s| s.apogee_is_floor), "{what}");
+        return None;
+    }
+    assert!(
+        (apogee.height_m - truth_m).abs() <= apogee.bound_m,
+        "{what}: {truth_m:.1} of {apogee:?}"
+    );
+    if let Ok(smoothed) = smoothed {
+        let top = smoothed.at(smoothed.apogee_time_s);
+        let smoothed_m = top.map_or(f64::NAN, |state| state.height_m);
+        assert!(
+            (smoothed_m - truth_m).abs() <= apogee.bound_m,
+            "{what}: {smoothed_m:.1} of {truth_m:.1}, {apogee:?}"
+        );
+    }
+    Some(apogee.height_interval_m.map_or(f64::NAN, |i| i.high))
+}
+
+/// Holds the climb's other readings to the truth: the top speed and liftoff's time are within their bounds, or
+/// aren't given. Returns whether the top speed was.
+fn climb_holds(what: &str, read: &Readings, truth_m_s: f64, lifts_s: f64) -> bool {
+    if let Some(liftoff) = read.liftoff.value() {
+        assert!(
+            (liftoff.time_s - lifts_s).abs() <= liftoff.bound_s,
+            "{what}: {liftoff:?}"
+        );
+    }
+    let speed = read.max_speed.value();
+    if let Some(speed) = speed {
+        assert!(
+            (speed.speed_m_s - truth_m_s).abs() <= speed.bound_m_s,
+            "{what}: {truth_m_s:.1} of {speed:?}"
+        );
+    }
+    speed.is_some()
+}
+
+/// A barometer whose range ends below the top holds one height through it: at 185 m under a 1,465 m top, for
+/// 16 s. That read as a whole apogee, 1,280 m within 96, with an interval, and the drogue at 17.4 m/s of 20.
+/// The truth is the flight's own closed form. A coast from the stop to the top, `d` higher, and a fall back
+/// from rest take at least `√(2d/g)` each, so the heights can't be a flight's.
+#[test]
+fn a_sensor_stuck_through_the_top_never_reads_a_low_apogee() {
+    let mut given = 0;
+    for under_m in [2.0, 5.0, 10.0, 20.0, 40.0, 70.0, 100.0, 185.0, 400.0, 800.0] {
+        for (every_s, step_m) in [
+            (0.05, 0.0),
+            (0.05, 0.3048),
+            (0.2, 0.3048),
+            (0.1, 1.0),
+            (1.0, 0.1),
+        ] {
+            // As stuck as a part goes: at its stop, or a little off it and back as it warms.
+            for wander_m in [0.0, 0.8] {
+                let what =
+                    format!("{under_m} m under, every {every_s} s, to {step_m} m, {wander_m}");
+                let stop_m = apogee_m() - under_m;
+                let log = stepped(every_s, step_m, |t| {
+                    let wander = 0.5 * wander_m * (0.7 * t).sin();
+                    flight(t).min(stop_m + wander)
+                });
+                let whole = never_low(&what, &log, apogee_m());
+                let read = readings::read(&log);
+                if whole {
+                    given += 1;
+                    let apogee = read.apogee.value().unwrap();
+                    assert!(
+                        (apogee.time_s - apogee_s()).abs() <= apogee.time_bound_s,
+                        "{what}: {apogee:?}"
+                    );
+                    if let Some(landing) = read.landing.value() {
+                        let truth = apogee_m() / (landing_s() - apogee_s());
+                        assert!(
+                            landing.mean_descent_rate_m_s + landing.mean_descent_rate_bound_m_s
+                                > truth,
+                            "{what}: {landing:?}"
+                        );
+                    }
+                } else {
+                    assert!(under_m > 10.0, "{what}: {:?}", read.apogee);
+                    // A value that creeps up in the stay loses too little before its top for a coast, which
+                    // withholds the lot.
+                    if !withheld_as(&read.apogee, "SlowerThanFreeCoast") {
+                        assert!(for_a_gap(&read.apogee), "{what}: {:?}", read.apogee);
+                        assert!(for_a_gap(&read.drogue_descent), "{what}");
+                        assert!(
+                            read.max_speed.value().is_some() || every_s > 0.125,
+                            "{what}"
+                        );
+                    }
+                }
+                assert!(!whole || under_m <= 100.0, "{what}: {:?}", read.apogee);
+            }
+        }
+    }
+    println!("{given} of 100 apogees given");
+}
+
+/// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held
+/// 30 s, the middle of the stay read the drogue at 25.3 m/s within 2.0, of a true 20. Each canopy's rate
+/// holds the truth, or is withheld for the stay, and the reason says so.
+#[test]
+fn a_stay_at_the_top_reads_no_drogue_past_its_bound() {
+    let (mut given, mut withheld) = (0, 0);
+    for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048)] {
+        for held_s in [1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 45.0] {
+            let what = format!("held {held_s} s, every {every_s} s, to {step_m} m");
+            let log = stepped(every_s, step_m, |t| {
+                let held = (apogee_s()..apogee_s() + held_s).contains(&t);
+                if held { apogee_m() } else { flight(t) }
+            });
+            let read = readings::read(&log);
+            apogee_in_bounds(&what, &read, apogee_m(), apogee_s());
+            // The mean over the drogue's own leg, which starts from rest.
+            let truth = (apogee_m() - MAIN_M) / main_after_s();
+            let drogue = read.drogue_descent.value();
+            let rate = drogue.map(|d| (d.rate_m_s, d.bound_m_s));
+            if holds(&what, rate, for_a_gap(&read.drogue_descent), truth) {
+                given += 1;
+            } else {
+                withheld += 1;
+                let said = format!("{:?}", read.drogue_descent);
+                assert!(said.contains("stays at about one height"), "{what}: {said}");
+            }
+            let main = read.main_descent.value();
+            holds(
+                &what,
+                main.map(|d| (d.rate_m_s, d.bound_m_s)),
+                for_a_gap(&read.main_descent),
+                MAIN_M_S,
+            );
+        }
+    }
+    assert!(
+        given >= 9 && withheld >= 9,
+        "{given} given, {withheld} withheld"
+    );
+    // Held partway up the climb, for 10 s from 17 s, with and without 1 s of samples lost under the drogue: the
+    // stay is what withholds the rate, not the short gap.
+    let held = |t: f64| flight(if (17.0..27.0).contains(&t) { 17.0 } else { t });
+    for hole in [None, Some((50.0, 51.0))] {
+        let log = without(&stepped(0.05, 0.0, held), hole.as_slice());
+        let said = format!("{:?}", readings::read(&log).drogue_descent);
+        assert!(
+            said.contains("stays at about one height"),
+            "{hole:?}: {said}"
+        );
+        assert!(!said.contains("holds no height"), "{hole:?}: {said}");
+    }
+}
+
+/// Where lost or slow samples move a canopy's rate, the reason names them, not a sensor that stopped: beside
+/// the top, just past the drogue's leg, or in a stretch logged once a second. No height is held in any.
+#[test]
+fn a_gap_that_moves_a_rate_is_not_called_a_stay() {
+    // Off the pad at 10 s, a burn and a coast without drag, then a drogue and a main.
+    let flown = |t: f64, (accel, burn_s, main_after_s): (f64, f64, f64)| {
+        let (climb, v, burnt) = (t - 10.0, accel * burn_s, 0.5 * accel * burn_s * burn_s);
+        let (coast, top) = (climb - burn_s, burnt + v * v / (2.0 * G));
+        let fall = coast - v / G;
+        let h = if climb < 0.0 {
+            0.0
+        } else if coast < 0.0 {
+            0.5 * accel * climb * climb
+        } else if fall < 0.0 {
+            burnt + v * coast - 0.5 * G * coast * coast
+        } else {
+            top - fallen(fall.min(main_after_s), DROGUE_M_S)
+                - MAIN_M_S * (fall - main_after_s).max(0.0)
+        };
+        h.max(0.0)
+    };
+    let every = |k: u32| f64::from(k) * 0.05;
+    // Each flight, and the samples its log keeps.
+    type Keep = fn(f64) -> bool;
+    let cases: [((f64, f64, f64), Keep); 5] = [
+        ((80.0, 0.8, 9.2), |t| !(18.23..18.83).contains(&t)),
+        ((80.0, 0.875, 10.0), |t| !(16.3..17.05).contains(&t)),
+        ((15.0, 2.0, 2.5), |t| !(18.06..19.06).contains(&t)),
+        ((30.0, 2.0, 5.0), |t| {
+            !(20.4..21.21).contains(&t) && !(22.68..23.56).contains(&t)
+        }),
+        ((80.0, 2.0, 24.0), |t| {
+            !(28.27..43.0).contains(&t) || (t - 28.3 + 0.01).rem_euclid(1.0) < 0.05
+        }),
+    ];
+    for (case, (shape, keep)) in cases.into_iter().enumerate() {
+        let times = (0..5000).map(every).filter(|t| keep(*t));
+        let read = readings::read(&log(times.map(|t| (t, flown(t, shape)))));
+        let said = format!("{:?}", read.drogue_descent);
+        println!("{case}: {said}");
+        assert!(!said.contains("stays at"), "{case}: {said}");
+        // The gap it names holds no sample.
+        let named = said.split_once("holds no height for ").unwrap().1;
+        let named = named.split_once(" s. ").unwrap().0;
+        let mut ends = named.split(" from ").nth(1).unwrap().split(" s to ");
+        let mut end = || ends.next().unwrap().parse::<f64>().unwrap();
+        let (from_s, to_s) = (end() + 0.01, end() - 0.01);
+        let inside = |t: &f64| keep(*t) && (from_s..to_s).contains(t);
+        let sample = (0..5000).map(every).find(inside);
+        assert_eq!(sample, None, "{case}: a sample in the gap, {said}");
+    }
+}
+
+/// The same sensor with samples lost while it is stuck, or noise on its one height. 0.8 s lost 1 s in cut the
+/// stay in two, neither long enough alone, and it read 1,280 m within 96 again. So did noise of 0.5 m rms
+/// on 6 logs of 24.
+#[test]
+fn a_stuck_sensor_is_told_across_lost_samples_and_noise() {
+    let stop_m = apogee_m() - 185.0;
+    let sticks_s = apogee_s() - (2.0 * 185.0 / G).sqrt();
+    let stuck = |t: f64| flight(t).min(stop_m);
+    // Lost for 8 s and 6 s, 10 samples a second: the time lost was taken for the rate the log samples at, and let a
+    // flight be there as long. They read 1,175.6 m within 164.8, and 1,246.5 m within 136.8, of 1,465.2 m.
+    for (stops_m, hole) in [(1_172.2, (20.81, 28.79)), (1_245.5, (21.91, 27.89))] {
+        let what = format!("stuck at {stops_m} m, lost over {hole:?} s");
+        let log = lost_at(0.1, |t| flight(t).min(stops_m), hole, false);
+        assert!(!never_low(&what, &log, apogee_m()), "{what}");
+    }
+    for every_s in [0.05, 0.1, 0.2] {
+        for (into_s, lost_s) in [(0.5, 3.0), (1.0, 0.8), (1.0, 1.4), (3.0, 0.8), (6.0, 1.0)] {
+            for blank in [false, true] {
+                let what =
+                    format!("{lost_s} s lost {into_s} s in, every {every_s} s, blank {blank}");
+                let hole = (sticks_s + into_s, sticks_s + into_s + lost_s);
+                assert!(
+                    !never_low(&what, &lost_at(every_s, stuck, hole, blank), apogee_m()),
+                    "{what}"
+                );
+            }
+        }
+        for most_m in [0.5, 0.9, 1.4, 1.7] {
+            for draw in 0..24_u32 {
+                let what = format!("{most_m} m of noise, draw {draw}, every {every_s} s");
+                let noisy = log((0..)
+                    .map(|k: u32| (f64::from(k) * every_s, noise(k + 9_973 * draw, most_m)))
+                    .take_while(|(t, _)| *t < 130.0)
+                    .map(|(t, noise)| (t, stuck(t) + noise)));
+                assert!(!never_low(&what, &noisy, apogee_m()), "{what}");
+            }
+        }
+    }
+    // Noise of 1.7 m rms, four draws added, leaves few samples near the highest. The time within twice the noise and a
+    // step of it tells those: two of these eight read 1,283 m within 96.
+    for draw in 0..8_u32 {
+        let what = format!("four draws of 2.5 m of noise, draw {draw}");
+        let rough = |k: u32| -> f64 {
+            (0..4)
+                .map(|n| noise(n * 7_919 + k + 9_973 * draw, 2.5))
+                .sum()
+        };
+        let mut noisy = log((0..650).map(|k: u32| {
+            let t = f64::from(k) * 0.2;
+            (t, stuck(t) + rough(k))
+        }));
+        noisy.format = LogFormat::GenericTable;
+        assert!(!never_low(&what, &noisy, apogee_m()), "{what}");
+    }
+}
+
+/// A sensor stuck as the logger slows down. The first dozen slow samples follow fast ones, and time between them had
+/// been taken for samples lost, so a stay of 12 s went uncounted: one case here read 199.9 m within 39.1 for a
+/// flight to 307.5. A slow rate that lasts is time at the height.
+#[test]
+fn a_sensor_stuck_as_the_logger_slows_never_reads_a_low_apogee() {
+    let mut given = 0;
+    for (accel, burn_s, descent, stop_m) in [
+        (60.0, 1.2, 15.0, 200.0),
+        (60.0, 2.0, 25.0, 650.0),
+        (100.0, 0.5, 15.0, 56.0),
+    ] {
+        let (flight, top_m, top_s) = boosted(accel, burn_s, descent);
+        let sticks_s = (0..)
+            .map(|k| 10.0 + 0.01 * f64::from(k))
+            .find(|t| flight(*t) >= stop_m)
+            .unwrap();
+        for step_m in [0.0, 0.3048] {
+            for slow_s in [0.6, 1.0, 1.5] {
+                for tenth in -2..=12 {
+                    let slows_s = sticks_s + 0.1 * f64::from(tenth) * (top_s - sticks_s);
+                    let what = format!(
+                        "stuck at {stop_m} m of {top_m:.1}, every {slow_s} s from {slows_s:.2} s, to {step_m} m"
+                    );
+                    let next = |t: &f64| Some(t + if *t < slows_s { 0.05 } else { slow_s });
+                    let slowing = log(std::iter::successors(Some(0.0), next)
+                        .take_while(|t| *t < 130.0)
+                        .map(|t| {
+                            let h = flight(t).min(stop_m);
+                            (
+                                t,
+                                if step_m > 0.0 {
+                                    (h / step_m).round() * step_m
+                                } else {
+                                    h
+                                },
+                            )
+                        }));
+                    given += u32::from(never_low(&what, &slowing, top_m));
+                }
+            }
+        }
+    }
+    // Each stop is more than the reading's bound below the top.
+    assert_eq!(given, 0);
+}
+
+/// A sensor that never comes back: the log ends at the height it stuck at. With its value flickering by a tenth of
+/// a meter that read as a whole apogee, 1,280.3 m within 96 with an interval up to 1,340, for a top at 1,465 m.
+/// It is a floor: the rocket went at least that high.
+#[test]
+fn a_sensor_stuck_to_the_logs_end_gives_a_floor() {
+    let stop_m = apogee_m() - 185.0;
+    for every_s in [0.05, 0.2] {
+        for flicker_m in [0.0, 0.1, 0.5] {
+            for end_s in [30.0, 60.0, 130.0] {
+                let what = format!("{flicker_m} m of flicker, every {every_s} s to {end_s} s");
+                let dead = log((0..)
+                    .map(|k: u32| (k, f64::from(k) * every_s))
+                    .take_while(|(_, t)| *t < end_s)
+                    .map(|(k, t)| {
+                        let sticks = t > apogee_s() - (2.0 * 185.0 / G).sqrt();
+                        let flicker = if sticks { noise(k, flicker_m) } else { 0.0 };
+                        (t, if sticks { stop_m } else { flight(t) } + flicker)
+                    }));
+                assert!(!never_low(&what, &dead, apogee_m()), "{what}");
+                let read = readings::read(&dead);
+                let floor = read.apogee.value().is_some_and(|apogee| apogee.is_floor);
+                assert!(
+                    floor || withheld_as(&read.apogee, "SlowerThanFreeCoast"),
+                    "{what}: {:?}",
+                    read.apogee
+                );
+                assert!(floor || flicker_m > 0.0, "{what}: {:?}", read.apogee);
+            }
+        }
+    }
+}
+
+/// A logger that repeats one height from before the top to after it, and then reads right again, higher: the stay lies
+/// before the track's top. Held from 8 s before a 297 m top to 5 s after, it read 231 m within 20. Where it holds the
+/// pad's height, the track is at its top one sample after the pad, which no climb is.
+#[test]
+fn a_height_repeated_across_the_top_never_reads_low() {
+    let mut told = 0;
+    for (burn_s, descent) in [(0.6, 6.0), (0.73, 6.0), (0.9, 15.0), (2.0, 20.0)] {
+        let (flown, top_m, top_s) = thrown(burn_s, descent);
+        for (before_s, after_s) in [
+            (3.0, 1.0),
+            (5.0, 3.0),
+            (6.0, 4.0),
+            (8.0, 5.0),
+            (3.0, 6.0),
+            (12.0, 2.0),
+        ] {
+            for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)] {
+                let what = format!(
+                    "{top_m:.0} m, held {before_s} s before to {after_s} s after, every {every_s} s to {step_m} m"
+                );
+                let held_m = flown(top_s - before_s);
+                let log = stepped(every_s, step_m, |t| {
+                    if t > top_s - before_s && t < top_s + after_s {
+                        held_m
+                    } else {
+                        flown(t)
+                    }
+                });
+                told += usize::from(!never_low(&what, &log, top_m));
+                climb_holds(&what, &readings::read(&log), 80.0 * burn_s, 10.0);
+            }
+        }
+    }
+    println!("{told} of 96 withheld or a floor");
+    assert!(told > 80, "{told}");
+}
+
+/// The same where the height held is the pad's, or one from the motor's burn, on logs of every rate. The entry
+/// into such a stay is slow, so it seemed to hide nothing. Held at 10 m from half a second after liftoff, a 132 m flight
+/// read 83.0 m within 14.1. Held at the pad until 8 s after its top, a 297 m one read 162 m within 27 at a sample a
+/// second, and 132 m within 59 at one every 2 s: the log's first height in flight is its highest.
+#[test]
+fn a_height_repeated_from_the_pad_or_the_burn_never_reads_low() {
+    let (mut told, mut all) = (0, 0);
+    for (burn_s, descent) in [(0.6, 6.0), (0.73, 6.0), (0.9, 15.0), (2.0, 20.0)] {
+        let (flown, top_m, top_s) = thrown(burn_s, descent);
+        for every_s in [0.05_f64, 0.2, 0.5, 1.0, 2.0] {
+            for step_m in [0.0, 0.3048, 1.0] {
+                for sticks_s in [9.0, 10.1, 10.3, 10.5, 10.7, 10.9] {
+                    for after_s in [1.0, 3.0, 5.0, 8.0] {
+                        let what = format!(
+                            "{top_m:.0} m, held from {sticks_s} s to {after_s} s after its top, every {every_s} s to {step_m} m"
+                        );
+                        let ends_s = top_s + after_s;
+                        // It holds the last height it logged before it stuck.
+                        let held_m = flown((sticks_s / every_s + 1e-9).floor() * every_s);
+                        let log = stepped(every_s, step_m, |t| {
+                            if t > sticks_s && t < ends_s {
+                                held_m
+                            } else {
+                                flown(t)
+                            }
+                        });
+                        told += u32::from(!never_low(&what, &log, top_m));
+                        climb_holds(&what, &readings::read(&log), 80.0 * burn_s, 10.0);
+                        all += 1;
+                    }
+                }
+            }
+        }
+    }
+    println!("{told} of {all} withheld or a floor");
+    assert!(told > 1_300, "{told} of {all}");
+    // One sample every 2 s holds 9 m of the burn, and then the sensor's 20 m, for a flight to 326 m. The speed from
+    // the pad's sample to the one at 9 m says nothing of how fast the rocket went on. It read 20 m within 50.
+    let (flown, top_m, _) = thrown(0.944, 15.0);
+    let log = stepped(2.0, 0.3048, |t| flown(t - 1.52).min(20.0));
+    assert!(!never_low("stopped at 20 m, every 2 s", &log, top_m));
+}
+
+/// The same with samples lost as the sensor lets go, and with noise on the height it holds. At the pad's height from
+/// before liftoff to 8 s after the top, 0.6 s lost then, a 297 m flight read 181 m within 19 at 20 samples a second.
+/// Held 7 m up from half a second into its burn, in steps of 1 m, it read 222 m within 24 at two samples a second. The
+/// track jumps to its top sooner than a coast climbs there.
+#[test]
+fn a_repeated_height_is_told_across_lost_samples_and_noise() {
+    let mut told = 0;
+    let mut tell = |what: &str, log: &FlightLog, top_m: f64, speed: f64| {
+        assert!(!never_low(what, log, top_m), "{what}");
+        assert!(
+            !climb_holds(what, &readings::read(log), speed, 10.0),
+            "{what}"
+        );
+        told += 1;
+    };
+    for (burn_s, descent) in [(0.6, 6.0), (0.73, 6.0), (0.9, 15.0), (2.0, 20.0)] {
+        let (flown, top_m, top_s) = thrown(burn_s, descent);
+        // `flown` with the last height logged by `from_s` held to `to_s`, and noise of up to `most_m`.
+        let repeated = |every_s: f64, (from_s, to_s): (f64, f64), most_m: f64, draw: u32| {
+            let held_m = flown((from_s / every_s + 1e-9).floor() * every_s);
+            let flown = &flown;
+            move |t: f64| {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss,
+                    reason = "a small count of samples, not negative, converts exactly"
+                )]
+                let k = (t / every_s).round() as u32;
+                let height = if t > from_s && t < to_s {
+                    held_m
+                } else {
+                    flown(t)
+                };
+                height + noise(k + 9_973 * draw, most_m)
+            }
+        };
+        for every_s in [0.05, 0.1, 0.2] {
+            for lost_s in [0.6, 1.0, 1.5, 1.9] {
+                for after_s in [1.0, 3.0, 5.0, 8.0] {
+                    for most_m in [0.0, 0.9] {
+                        let what = format!(
+                            "{top_m:.0} m, the pad's height to {after_s} s after its top, {lost_s} s lost then, every {every_s} s, {most_m} m of noise"
+                        );
+                        let ends_s = top_s + after_s;
+                        let flown = repeated(every_s, (9.0, ends_s), most_m, 3);
+                        let mut log = stepped(every_s, 0.3048, flown);
+                        let kept = |t: f64| (t - ends_s).abs() >= 0.5 * lost_s;
+                        log.altitude_m = std::iter::zip(&log.time_s, &log.altitude_m)
+                            .filter_map(|(t, h)| kept(*t).then_some(*h))
+                            .collect();
+                        log.time_s.retain(|t| kept(*t));
+                        tell(&what, &log, top_m, 80.0 * burn_s);
+                    }
+                }
+            }
+        }
+        for every_s in [0.05, 0.2, 0.5, 1.0] {
+            for most_m in [0.9, 2.0, 3.0] {
+                for draw in 0..8 {
+                    let what = format!(
+                        "{top_m:.0} m, the pad's height to 8 s after its top, every {every_s} s, {most_m} m of noise, draw {draw}"
+                    );
+                    let flown = repeated(every_s, (9.0, top_s + 8.0), most_m, draw);
+                    let log = stepped(every_s, 0.3048, flown);
+                    tell(&what, &log, top_m, 80.0 * burn_s);
+                }
+            }
+            for from_s in [10.4, 10.46, 10.5, 10.6] {
+                for most_m in [0.0, 0.5, 0.9] {
+                    for draw in 0..3 {
+                        let what = format!(
+                            "{top_m:.0} m, held from {from_s} s to 5 s after its top, every {every_s} s to 1 m, {most_m} m of noise, draw {draw}"
+                        );
+                        let flown = repeated(every_s, (from_s, top_s + 5.0), most_m, draw);
+                        let log = stepped(every_s, 1.0, flown);
+                        tell(&what, &log, top_m, 80.0 * burn_s);
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(told, 1_344);
+}
+
+/// A logger that holds the pad's height until it is well up, and then reads right again: the top is seen and still reads.
+/// Held until 1.5 s after liftoff, a 58.4 m/s flight read liftoff 1.45 s late within 0.79, and 197.9 m/s within 64.5.
+/// A rocket that leaves the pad at 40 g, and starts between two samples, keeps both.
+#[test]
+fn a_pad_height_held_into_the_climb_gives_no_liftoff() {
+    for (burn_s, descent) in [(0.73, 6.0), (0.9, 15.0), (2.0, 20.0)] {
+        let (flown, top_m, top_s) = thrown(burn_s, descent);
+        for held_s in [1.4, 1.5, 2.0, 3.0, 4.0] {
+            for every_s in [0.05, 0.1, 0.2] {
+                for step_m in [0.0, 0.3048, 1.0] {
+                    let what = format!(
+                        "{top_m:.0} m, the pad's height for {held_s} s, every {every_s} s to {step_m} m"
+                    );
+                    let log = stepped(every_s, step_m, |t| {
+                        if t < 10.0 + held_s { 0.0 } else { flown(t) }
+                    });
+                    let read = readings::read(&log);
+                    assert!(for_a_gap(&read.liftoff), "{what}: {:?}", read.liftoff);
+                    assert!(for_a_gap(&read.max_speed), "{what}: {:?}", read.max_speed);
+                    assert!(read.flight_time.value().is_none(), "{what}");
+                    assert!(read.pad_s.is_none(), "{what}");
+                    assert!(never_low(&what, &log, top_m), "{what}");
+                    let apogee = read.apogee.value().unwrap();
+                    assert!(apogee.time_after_liftoff_s.is_none(), "{what}");
+                    assert!(
+                        (apogee.time_s - top_s).abs() <= apogee.time_bound_s,
+                        "{what}"
+                    );
+                }
+            }
+        }
+    }
+    // The same where a later jump into the top withholds the apogee: the first one still withholds liftoff.
+    let (flown, _, top_s) = thrown(1.0, 15.0);
+    let read = readings::read(&stepped(0.05, 1.0, |t| {
+        if t < top_s && flown(t) < 60.0 {
+            0.0
+        } else if (top_s - 2.0..top_s - 0.025).contains(&t) {
+            flown(top_s - 2.0)
+        } else {
+            flown(t)
+        }
+    }));
+    assert!(for_a_gap(&read.apogee), "{:?}", read.apogee);
+    assert!(for_a_gap(&read.liftoff), "{:?}", read.liftoff);
+    assert!(read.pad_s.is_none());
+    // 40 g for 0.3 s, then a coast.
+    let (accel, burn_s) = (40.0 * G, 0.3);
+    let speed = accel * burn_s;
+    let top_m = 0.5 * speed * burn_s + speed * speed / (2.0 * G);
+    let top_s = burn_s + speed / G;
+    for every_s in [0.05, 0.1, 0.2, 0.5] {
+        for step_m in [0.0, 0.3048, 1.0, 3.0] {
+            for late in 0..5 {
+                let lifts_s = 10.0 + 0.2 * f64::from(late) * every_s;
+                let what = format!("off at {lifts_s} s, every {every_s} s to {step_m} m");
+                let log = stepped(every_s, step_m, |t| {
+                    let t = t - lifts_s;
+                    if t < 0.0 {
+                        0.0
+                    } else if t < burn_s {
+                        0.5 * accel * t * t
+                    } else if t < top_s {
+                        top_m - 0.5 * G * (top_s - t).powi(2)
+                    } else {
+                        (top_m - fallen(t - top_s, 6.0)).max(0.0)
+                    }
+                });
+                let read = readings::read(&log);
+                assert!(!for_a_gap(&read.liftoff), "{what}: {:?}", read.liftoff);
+                assert!(!for_a_gap(&read.max_speed), "{what}: {:?}", read.max_speed);
+                climb_holds(&what, &read, speed, lifts_s);
+            }
+        }
+    }
+}
+
+/// The same from a gentler boost: the jump off the pad is no faster than a rocket at 100 g could climb, and liftoff's bound
+/// takes in the longest climb there, a boost at 2 g and a coast. A boost at 30 m/s², its first 1.2 s held at 0, had read
+/// liftoff 1.1 s late within 0.89 s.
+#[test]
+fn liftoffs_bound_takes_in_a_pad_height_held_a_while() {
+    let (mut given, mut late) = (0, 0);
+    for accel in [20.0, 30.0, 50.0, 80.0] {
+        let (flown, _, _) = boosted(accel, 100.0 / accel, 15.0);
+        for every_s in [0.05, 0.1, 0.2] {
+            for step_m in [0.3048, 1.0] {
+                for held in 1..=20 {
+                    let held_s = 0.2 * f64::from(held) - 0.01;
+                    let what = format!(
+                        "{accel} m/s², 0 for {held_s:.2} s, every {every_s} s to {step_m} m"
+                    );
+                    let read = readings::read(&stepped(every_s, step_m, |t| {
+                        if t < 10.0 + held_s { 0.0 } else { flown(t) }
+                    }));
+                    let Some(liftoff) = read.liftoff.value() else {
+                        assert!(for_a_gap(&read.liftoff), "{what}: {:?}", read.liftoff);
+                        continue;
+                    };
+                    let past_s = liftoff.time_s - 10.0;
+                    assert!(past_s.abs() <= liftoff.bound_s, "{what}: {liftoff:?}");
+                    let interval = liftoff.interval_s.unwrap();
+                    // A bound no wider than a resting pad's keeps the share of it that such logs were found to need.
+                    let widened = liftoff.bound_s > 1.3;
+                    assert!(!widened || interval.low <= 10.0, "{what}: {liftoff:?}");
+                    given += 1;
+                    late += u32::from(past_s > 1.1);
+                }
+            }
+        }
+    }
+    // A short burn: most of the climb under the pad's height is a coast, which takes longer than a boost there. It read
+    // 3 s late, and a boost alone would have made the bound 2.4 s.
+    let (flown, _, _) = boosted(25.0, 1.5, 15.0);
+    let held = |t: f64| if t < 13.1 { 0.0 } else { flown(t) };
+    let liftoff = readings::read(&stepped(0.5, 1.0, held)).liftoff;
+    let liftoff = liftoff.value().unwrap();
+    assert!((liftoff.time_s - 13.0).abs() < 1e-9, "{liftoff:?}");
+    assert!((3.0..5.0).contains(&liftoff.bound_s), "{liftoff:?}");
+    println!("{given} of 480 liftoffs given, {late} read over 1.1 s late");
+    assert!(given > 100 && late > 10, "{given}, {late}");
+}
+
+/// A logger that takes a sample every 0.5 to 2 s and holds one height on the way up, then reads right again near the
+/// top. The median's window is two samples wide there, and the limit on a stay had grown with it: the first case read
+/// 27.4 m within 16.8 for a flight to 60.9 m. A stay that ends in a jump of less than twice the noise and a step
+/// may keep the longer limit. The truth is then within the bound, but can be above the 90% interval: 2.5 s at 50 m
+/// gives 57.2 m at most for 60.9. So the sweep holds each reading to its bound, and the interval to the one flight in
+/// ten it may miss.
+#[test]
+fn a_height_held_in_a_slow_log_is_told_by_the_jump_that_ends_it() {
+    let held = |(every_s, step_m): (f64, f64),
+                (accel, burn_s, descent): (f64, f64, f64),
+                (from_s, to_s): (f64, f64),
+                late_s: f64| {
+        let (flown, top_m, top_s) = boosted(accel, burn_s, descent);
+        let (from_s, to_s) = (top_s + from_s, top_s + to_s);
+        let stuck_m = flown(from_s);
+        let what = format!(
+            "{top_m:.0} m, {stuck_m:.0} m held from {from_s:.2} to {to_s:.2} s, every {every_s} s to {step_m} m"
+        );
+        let log = stepped(every_s, step_m, |t| {
+            let t = t + late_s;
+            if (from_s..to_s).contains(&t) {
+                stuck_m
+            } else {
+                flown(t)
+            }
+        });
+        (what, log, top_m)
+    };
+    for (rate, flight, stay, late_s) in [
+        ((1.0, 0.3048), (30.0, 1.0, 20.0), (-3.0, 1.0), 0.75),
+        ((0.5, 1.0), (30.0, 1.0, 15.0), (-2.0, 1.0), 0.75),
+        ((1.5, 1.0), (80.0, 0.6, 30.0), (-4.5, 2.0), 0.25),
+        ((2.0, 0.3048), (40.0, 1.5, 30.0), (-5.0, 2.5), 0.25),
+    ] {
+        let (what, log, top_m) = held(rate, flight, stay, late_s);
+        never_low(&what, &log, top_m);
+    }
+    let (mut read, mut over, mut all) = (0, 0, 0);
+    for step_m in [0.3048, 1.0] {
+        for (accel, burn_s) in [(30.0, 1.0), (80.0, 0.6), (40.0, 1.5), (80.0, 0.9)] {
+            for descent in [6.0, 15.0, 30.0] {
+                for (before, after) in (1..=16).flat_map(|b| (0..=8).map(move |a| (b, a))) {
+                    let from_s = -0.5 * f64::from(before);
+                    if from_s <= -accel * burn_s / G {
+                        continue;
+                    }
+                    let stay = (from_s, 0.5 * f64::from(after));
+                    let flight = (accel, burn_s, descent);
+                    let (what, log, top_m) = held((0.5, step_m), flight, stay, 0.25);
+                    if let Some(high_m) = within_bound(&what, &log, top_m) {
+                        read += 1;
+                        over += u32::from(top_m > high_m);
+                    }
+                    all += 1;
+                }
+            }
+        }
+    }
+    println!("{read} of {all} read whole, {over} with the truth above the interval");
+    assert!(read >= 100 && 10 * over <= read, "{over} of {read}");
+}
+
+/// A slow log from a table, as [`stepped`], with its step read off its heights whatever it is.
+fn table(every_s: f64, step_m: f64, flight: impl Fn(f64) -> f64) -> FlightLog {
+    let mut log = stepped(every_s, step_m, flight);
+    log.format = LogFormat::GenericTable;
+    log
+}
+
+/// A barometer whose range ends on the way up, in a log of a sample every 0.7 to 2 s with no step of its own stated. So few
+/// heights are far apart: the first flight's are 0, 20, 111, 143, 121, 92, 64, 36 and 8 m. Their smallest gap, 8 m,
+/// was taken for the logger's step of 1 m, and on a step of 8 m a flight may stay for 10 s. The eight samples at 143 m read
+/// as the top of a flight to 255 m, within 54 m. Each of these read low past its bound.
+#[test]
+fn a_range_that_ends_in_a_slow_log_is_told_by_the_step_its_heights_share() {
+    for ((accel, burn_s, descent), (every_s, step_m, late_s), stops_m) in [
+        ((182.8133, 0.3768, 18.8558), (1.5, 1.0, 1.4822), 142.7821),
+        ((180.3, 0.359, 25.0), (1.5, 1.0, 0.01), 166.5),
+        ((164.0, 0.441, 20.0), (2.0, 0.0, 0.47), 187.3),
+        ((49.3, 0.98, 25.0), (1.0, 0.3048, 0.28), 112.3),
+        ((155.0, 0.267, 18.0), (0.7, 1.0, 0.6), 57.3),
+        ((137.3, 0.416, 18.0), (2.0, 0.3048, 1.54), 91.0),
+        ((84.6, 0.537, 20.0), (0.7, 0.0, 0.04), 72.3),
+    ] {
+        let (flown, top_m, _) = boosted(accel, burn_s, descent);
+        let what = format!("{top_m:.0} m, stops at {stops_m} m, every {every_s} s to {step_m} m");
+        let log = table(every_s, step_m, |t| flown(t + late_s).min(stops_m));
+        assert!(!never_low(&what, &log, top_m), "{what}");
+    }
+}
+
+/// The step a slow log's heights share can also let a stay pass that their smallest gap tells. One sample a second holds 3 m
+/// for nine seconds of a flight to 103 m, and then 30, 11 and 0 m. Its median tops out at 11 m, a jump of 8 m. On
+/// the shared step, 1 m, that is no more than twice the noise and a step, so it read as a flight to 11 m within 21. On
+/// the smallest gap, 3 m, the log stays at its top to the end. So both are asked, and the apogee is a floor.
+#[test]
+fn a_stay_is_told_by_the_smallest_gap_where_the_shared_step_lets_it_pass() {
+    let heights_m = [vec![0.0; 10], vec![3.0; 9], vec![30.0, 11.0], vec![0.0; 20]].concat();
+    let mut log = log((0..).map(f64::from).zip(heights_m));
+    log.format = LogFormat::GenericTable;
+    assert!(!never_low("3 m held for 9 s", &log, 103.1));
+}
+
+/// Heights worked out from the pressure of a 10-bit converter lie 9 to 12 m apart, on no even step. The sensor stops at
+/// 1,010.8 m on a flight to 2,295 m, between two of its counts, so half a meter of noise takes the track across one and back.
+/// On a step finer than the logger's own, each crossing read as a climb or a fall, and the stay as many short ones: the
+/// log read 1,015.6 m within 94.5. So did one in even steps of 8 m that writes its pad as 0 and not as 3.84 m, which the
+/// other heights share no such step with: it stops at 807.84 m, and read 808 m within 69.
+#[test]
+fn a_range_that_ends_between_two_counts_of_a_coarse_converter_is_told() {
+    const COUNT_PA: f64 = 108.6;
+    let pressure = |h: f64| 101_325.0 * (1.0 - 2.255_77e-5 * h).powf(5.255_88);
+    let height = |p: f64| (1.0 - (p / 101_325.0).powf(1.0 / 5.255_88)) / 2.255_77e-5;
+    let counted = |h: f64| height((pressure(h) / COUNT_PA).round() * COUNT_PA);
+    let (flown, top_m, _) = boosted(120.0, 1.7, 18.0);
+    let stops = |stops_m: f64, written: &dyn Fn(f64) -> f64| {
+        let mut seed = 1_u64;
+        let mut log = log((0..1670_u32).map(|k| {
+            seed = (seed * 1_103_515_245 + 12_345) % (1 << 31);
+            let share = f64::from(u32::try_from(seed).unwrap()) / f64::from(1_u32 << 30) - 1.0;
+            let t = f64::from(k) * 0.1;
+            (t, written(flown(t).min(stops_m) + 0.5 * share))
+        }));
+        log.format = LogFormat::GenericTable;
+        log
+    };
+    let ten_bits = stops(1010.8, &|h| counted(h) - counted(0.0));
+    assert!(!never_low("a 10-bit converter", &ten_bits, top_m));
+    let off_zero = stops(807.84, &|h| {
+        (((h - 3.84) / 8.0).round() * 8.0 + 3.84).max(0.0)
+    });
+    assert!(!never_low("8 m, off its zero", &off_zero, top_m));
+}
+
+/// A height held in the burn, by a logger that writes 9 m steps, in 2 m of noise. The two steps tell it by different stays.
+/// One leaves the fits beside the jump that ends it, 227.7 m/s and more, and the other leaves only slower ones: it read
+/// 54.0 m/s within 15.1 on a flight that reached 80. A reading that either step withholds is withheld.
+#[test]
+fn a_speed_either_step_withholds_is_withheld() {
+    let (step_m, off_m, from_s, to_s) = (9.0, 5.4, 11.9, 14.5);
+    let (flown, _, _) = boosted(40.0, 2.0, 15.0);
+    // Between two counts, so the noise takes it across one and back.
+    let held_m = (((flown(from_s) - off_m) / step_m).floor() + 0.35) * step_m + off_m;
+    let mut log = log((0..1400_u32).map(|k| {
+        let t = f64::from(k) * 0.05;
+        let height = if (from_s..to_s).contains(&t) {
+            held_m
+        } else {
+            flown(t)
+        };
+        let noisy = height + noise(k + 9_973 * 7, 2.0);
+        let count = ((noisy - off_m) / step_m + 0.5).floor();
+        (t, (count * step_m + off_m).max(0.0))
+    }));
+    log.format = LogFormat::GenericTable;
+    let read = readings::read(&log);
+    climb_holds("held in the burn", &read, 80.0, LIFTOFF_S);
+    assert!(read.max_speed.value().is_none(), "{:?}", read.max_speed);
+}
+
+/// A height held in the coast by a coarse sensor until the track jumps 78 m. The smallest gap between the heights is
+/// 3.5 m, and by it the stay could be a flight's: the jump read as 226.9 m/s on a flight that reached 112, with the burnout
+/// no sooner than 17.5 s for a true 10.8. The step they share tells the stay and reads 112.3. Where the two steps read two speeds, neither is given.
+#[test]
+fn two_steps_that_read_two_speeds_give_none() {
+    let (step_m, off_m) = (6.5, 3.5);
+    let (flown, _, _) = boosted(140.0, 0.8, 15.0);
+    let mut log = log((0..1400_u32).map(|k| {
+        let t = f64::from(k) * 0.05;
+        let height = flown(if (16.99..18.79).contains(&t) { 17.0 } else { t });
+        let count = ((height - off_m) / step_m + 0.5).floor();
+        (t, (count * step_m + off_m).max(0.0))
+    }));
+    log.format = LogFormat::GenericTable;
+    let read = readings::read(&log);
+    assert!(
+        withheld_as(&read.max_speed, "TrackGap"),
+        "{:?}",
+        read.max_speed
+    );
+    let burnout = read.burnout.value();
+    assert!(burnout.is_none(), "{burnout:?}");
+    let apogee = read.apogee.value().unwrap();
+    assert!(
+        (apogee.height_m - 684.4).abs() <= apogee.bound_m,
+        "{apogee:?}"
+    );
+}
+
+/// A slow table whose logger held the pad's height until the rocket was nearly down again holds none of the climb. Its few
+/// heights, 0, 6, 16 and 27 m, share a step of 1 m, but the smallest gap between them is 6 m, and twice the noise
+/// and that is more than the 16 m its median reads as the top. So nothing told that the climb was missing: a flight to 140 m read
+/// as 16 m within 22, one to 101 m as 20 m within 44, and one to 110 m as 15 m within 16.
+#[test]
+fn a_slow_log_that_holds_none_of_its_climb_reads_no_low_apogee() {
+    for (heights_m, every_s, top_m) in [
+        (vec![27.0, 16.0, 6.0], 0.7, 139.7),
+        (vec![24.0, 15.0, 5.0], 0.4, 110.0),
+        (vec![33.0, 20.0, 7.0], 1.5, 100.7),
+    ] {
+        let falls_from = 24_u32;
+        let mut log = log((0..60_u32).map(|k| {
+            let fallen = k.checked_sub(falls_from).map(|j| j as usize);
+            let height_m = fallen
+                .and_then(|j| heights_m.get(j))
+                .copied()
+                .unwrap_or(0.0);
+            (f64::from(k) * every_s, height_m)
+        }));
+        log.format = LogFormat::GenericTable;
+        let what = format!("{heights_m:?} m every {every_s} s, of a flight to {top_m} m");
+        assert!(!never_low(&what, &log, top_m), "{what}");
+    }
+}
+
+/// The same slow table with nothing wrong keeps its apogee, in steps of 10 m, whole meters or feet, or on no step.
+#[test]
+fn a_sound_slow_log_keeps_its_apogee() {
+    for (accel, burn_s, descent) in [(80.0, 1.2, 15.0), (40.0, 2.0, 20.0), (120.0, 1.0, 25.0)] {
+        let (flown, top_m, _) = boosted(accel, burn_s, descent);
+        for every_s in [0.5, 1.0, 1.5, 2.0] {
+            for step_m in [0.0, 0.3048, 1.0, 10.0] {
+                for late_s in [0.0, 0.3 * every_s, 0.6 * every_s] {
+                    let what =
+                        format!("{top_m:.0} m, every {every_s} s to {step_m} m, {late_s:.2} s in");
+                    let log = table(every_s, step_m, |t| flown(t + late_s));
+                    let read = readings::read(&log);
+                    assert!(
+                        withheld_as(&read.apogee, "StepTooCoarse") || never_low(&what, &log, top_m),
+                        "{what}: {:?}",
+                        read.apogee
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// A barometer whose range ends in the motor's burn holds one height from there to where the rocket falls back to it.
+/// The fits beside it read the sensor as it stops, not the rocket. Burns at 40 and at 20 m/s² that reach 160 m/s,
+/// stopped at 150 and at 300 m, read 98.9 m/s within 37.1 and 103.9 within 33.4. Stopped well up the coast, the speed
+/// was seen and still reads.
+#[test]
+fn a_sensor_that_stops_in_the_burn_never_reads_a_low_top_speed() {
+    let coasts_m = TOP_SPEED_M_S * TOP_SPEED_M_S / (2.0 * G);
+    let (mut given, mut all) = (0, 0);
+    for accel_m_s2 in [80.0, 40.0, 20.0] {
+        let burn_s = TOP_SPEED_M_S / accel_m_s2;
+        let burnt_m = 0.5 * TOP_SPEED_M_S * burn_s;
+        let top_m = burnt_m + coasts_m;
+        let top_s = LIFTOFF_S + burn_s + TOP_SPEED_M_S / G;
+        let flown = |t: f64| {
+            if t < LIFTOFF_S {
+                0.0
+            } else if t < LIFTOFF_S + burn_s {
+                0.5 * accel_m_s2 * (t - LIFTOFF_S).powi(2)
+            } else if t < top_s {
+                top_m - 0.5 * G * (top_s - t).powi(2)
+            } else {
+                (top_m - fallen(t - top_s, DROGUE_M_S)).max(0.0)
+            }
+        };
+        let in_the_burn = [20.0, 0.25 * burnt_m, 150.0, 0.9375 * burnt_m, burnt_m];
+        let past_it = [10.0, 40.0, 90.0, 140.0, 240.0, 440.0, 740.0, 1_040.0];
+        let stops = in_the_burn
+            .into_iter()
+            .chain(past_it.map(|past_m| burnt_m + past_m));
+        for stops_m in stops {
+            for every_s in [0.05, 0.1, 0.125] {
+                for step_m in [0.0, 0.3048, 1.0] {
+                    let what = format!(
+                        "{accel_m_s2} m/s², stops at {stops_m} m, every {every_s} s to {step_m} m"
+                    );
+                    let log = stepped(every_s, step_m, |t| flown(t).min(stops_m));
+                    assert!(!never_low(&what, &log, top_m), "{what}");
+                    let read = readings::read(&log);
+                    let reads = climb_holds(&what, &read, TOP_SPEED_M_S, LIFTOFF_S);
+                    let said = format!("{what}: {:?}, {:?}", read.max_speed, read.burnout);
+                    assert!(reads || for_a_gap(&read.max_speed), "{said}");
+                    assert!(!reads || stops_m > burnt_m, "{said}");
+                    assert!(reads || stops_m < burnt_m + 440.0, "{said}");
+                    assert!(reads || read.burnout.value().is_none(), "{said}");
+                    given += u32::from(reads);
+                    all += 1;
+                }
+            }
+        }
+    }
+    println!("{given} top speeds given of {all}");
+}
+
+/// A sensor that stops within the noise of the fall it has yet to show. Stopped at 7.6 m in a burn to 24 m/s, with up to
+/// 1 m of noise, the one fit clear of the stay read 14.7 m/s within 6.1.
+#[test]
+fn a_sensor_that_stops_just_off_the_pad_reads_no_low_top_speed() {
+    for (accel, burn_s, stops_m, every_s, step_m, draw) in [
+        (40.0, 0.6, 7.6, 0.05, 1.0, 7),
+        (50.0, 0.5, 6.2, 0.1, 0.3048, 2),
+        (40.0, 0.5, 8.5, 0.1, 1.0, 4),
+    ] {
+        let (flown, _, _) = boosted(accel, burn_s, 5.0);
+        let samples = (0..).map(|k: u32| (f64::from(k) * every_s, noise(k + 9_973 * draw, 1.0)));
+        let mut log = log(samples.take_while(|(t, _)| *t < 260.0).map(|(t, noise)| {
+            let height = flown(t).min(stops_m) + noise;
+            (t, (height / step_m).round() * step_m)
+        }));
+        log.format = LogFormat::GenericTable;
+        let speed = readings::read(&log).max_speed;
+        assert!(
+            for_a_gap(&speed),
+            "{accel} m/s² to {stops_m} m: {speed:?} of {} m/s",
+            accel * burn_s
+        );
+    }
+}
+
+/// Two motors, the second lit and burnt out while the sensor holds one height, with no sample lost. The heights climb
+/// further across the stay than a coast could, so the rocket may have gone faster there than they show.
+#[test]
+fn a_motor_that_burns_while_the_sensor_holds_withholds_the_top_speed() {
+    let (accel, first_s, coasts_s, second_s) = (60.0, 1.5, 4.0, 0.6);
+    let lit_s = LIFTOFF_S + first_s + coasts_s;
+    let out_s = lit_s + second_s;
+    let (burnt_m, burnt_m_s) = (0.5 * accel * first_s * first_s, accel * first_s);
+    let (lit_m, lit_m_s) = (
+        burnt_m + burnt_m_s * coasts_s - 0.5 * G * coasts_s * coasts_s,
+        burnt_m_s - G * coasts_s,
+    );
+    let (out_m, out_m_s) = (
+        lit_m + lit_m_s * second_s + 0.5 * accel * second_s * second_s,
+        lit_m_s + accel * second_s,
+    );
+    let (top_m, top_s) = (out_m + out_m_s * out_m_s / (2.0 * G), out_s + out_m_s / G);
+    let flown = |t: f64| {
+        if t < LIFTOFF_S {
+            0.0
+        } else if t < LIFTOFF_S + first_s {
+            0.5 * accel * (t - LIFTOFF_S).powi(2)
+        } else if t < lit_s {
+            lit_m + lit_m_s * (t - lit_s) - 0.5 * G * (t - lit_s).powi(2)
+        } else if t < out_s {
+            lit_m + lit_m_s * (t - lit_s) + 0.5 * accel * (t - lit_s).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, DROGUE_M_S)).max(0.0)
+        }
+    };
+    for step_m in [0.3048, 1.0] {
+        let whole = readings::read(&stepped(0.05, step_m, flown));
+        assert!(climb_holds("whole", &whole, burnt_m_s, LIFTOFF_S));
+        for past_s in [0.3, 1.0] {
+            let holds_s = lit_s - 1.0..out_s + past_s;
+            let log = stepped(0.05, step_m, |t| {
+                flown(if holds_s.contains(&t) {
+                    holds_s.start
+                } else {
+                    t
+                })
+            });
+            let speed = readings::read(&log).max_speed;
+            assert!(for_a_gap(&speed), "{step_m} m, {holds_s:?}: {speed:?}");
+        }
+    }
+}
+
+/// The bound of a log with nothing wrong at its top, by the page's own sum of terms, but for the pad's error, which is
+/// the log's own and up to 2 m. No number, which no bound equals or passes, where the apogee isn't read.
+fn page_bound_m(read: &Readings, every_s: f64) -> f64 {
+    let (Some(apogee), Some(window_s), Some(step_m)) =
+        (read.apogee.value(), read.median_window_s, read.step_m)
+    else {
+        return f64::NAN;
+    };
+    let half = (0.5 * window_s / every_s).round();
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a small count of samples, not negative, converts exactly"
+    )]
+    let peak_m = readings::peak_bound_m(half as usize, every_s);
+    (readings::TEMPERATURE_SHARE + readings::barometer_gain_share(apogee.height_m))
+        * apogee.height_m
+        + readings::NOISE_M
+        + readings::DRIFT_M_PER_S * apogee.time_s
+        + 2.0 * step_m
+        + peak_m
+}
+
+/// A file of a million samples that rises 10 m in all, and one that rises at 1 m/s: each new highest height
+/// asks how long the track stayed near it, and a walk back at each would take days. It is read about as fast as a
+/// steady climb of as many samples.
+#[test]
+fn a_long_slow_rise_is_read_in_one_pass() {
+    let read = |rises: &dyn Fn(f64) -> f64| {
+        let log = log((0..1_000_000_u32)
+            .map(|k| f64::from(k) * 0.002)
+            .map(|t| (t, rises(t))));
+        #[expect(
+            clippy::disallowed_types,
+            reason = "how long the reading takes is what is tested, and no reading depends on it"
+        )]
+        let began = std::time::Instant::now();
+        let _ = readings::read(&log);
+        began.elapsed().as_secs_f64()
+    };
+    let steady_s = read(&|t| 40.0 * t);
+    let creeps: [Height; 4] = [
+        &|t| 0.005 * t,
+        &|t| t,
+        // In stairs of 2 m, each a stay of 2 s and a jump.
+        &|t| 2.0 * (0.5 * t).floor(),
+        // The same, dipping a little under each stair.
+        &|t| 2.0 * (0.5 * t).floor() + 0.4 * (40.0 * t).sin(),
+    ];
+    for (k, creep) in creeps.into_iter().enumerate() {
+        let took_s = read(creep);
+        assert!(
+            took_s < 10.0 * steady_s + 30.0,
+            "rise {k}: {took_s:.1} s, a steady climb {steady_s:.1} s"
+        );
+    }
+}
+
+/// How long a stay is told from: the page's 1.4, 2.1 and 9.4 s in steps of 1 ft, 1 m and 10 m. Each is
+/// `√(2d/g) + d/3 + 0.3`, `d` two steps and 1 m. A track that stops 50 m under its top, stays and falls on
+/// at 20 m/s spends 0.1 to 1.2 s more within a step and 1 m of the height it stops at.
+#[test]
+fn a_stay_is_told_by_how_long_a_flight_could_make_it() {
+    for (step_m, short_s, long_s) in [(0.3048, 1.0, 1.5), (1.0, 1.8, 2.3), (10.0, 7.5, 9.5)] {
+        let stop_m = apogee_m() - 50.0;
+        let stops_s = apogee_s() - (2.0 * 50.0 / G).sqrt();
+        let read = |stay_s: f64| {
+            readings::read(&stepped(0.05, step_m, |t| {
+                if t < stops_s {
+                    flight(t)
+                } else {
+                    (stop_m - 20.0 * (t - stops_s - stay_s).max(0.0)).max(0.0)
+                }
+            }))
+        };
+        let short = read(short_s);
+        let bound_m = short.apogee.value().unwrap().bound_m;
+        let page_m = page_bound_m(&short, 0.05);
+        assert!(
+            (page_m - 1e-6..page_m + 2.0 + 1e-6).contains(&bound_m),
+            "{step_m} m, {short_s} s: {bound_m} of {page_m}"
+        );
+        let long = read(long_s);
+        assert!(
+            for_a_gap(&long.apogee)
+                || long.apogee.value().unwrap().bound_m > page_bound_m(&long, 0.05) + 5.0,
+            "{step_m} m, {long_s} s: {:?}",
+            long.apogee
+        );
+    }
+}
+
+/// A top's own flat run isn't a stuck sensor: heights in steps of up to 10 m, half a sample a second, noise,
+/// a canopy that lets the rocket down at 3 m/s from the top, a low flight. Each keeps the bound a log with
+/// nothing wrong has, by the page's own sum of terms.
+#[test]
+fn a_whole_top_keeps_its_bound() {
+    let slow_canopy = |t: f64| {
+        let fall = t - apogee_s();
+        if fall < 0.0 {
+            flight(t)
+        } else {
+            apogee_m() - fallen(fall, 3.0)
+        }
+    };
+    // A short delay: the canopy opens at 15 m/s on the way up and stops the climb within a second.
+    let early = |t: f64| {
+        let opens_s = apogee_s() - 15.0 / G;
+        let on = t - opens_s;
+        if on < 0.0 {
+            flight(t)
+        } else {
+            // From 15 m/s up to 5 m/s down, with a time constant of 0.3 s.
+            flight(opens_s) - 5.0 * on + 20.0 * 0.3 * (1.0 - (-on / 0.3).exp())
+        }
+    };
+    let low = low_flight(4.0);
+    let flights: [(&str, Height, f64); 4] = [
+        ("high", &flight, apogee_m()),
+        ("slow canopy", &slow_canopy, apogee_m()),
+        ("early canopy", &early, f64::NAN),
+        ("low", &low, 10.0 * G),
+    ];
+    for (name, flown, top_m) in flights {
+        for every_s in [0.01, 0.05, 0.2, 0.5, 1.0, 2.0] {
+            for step_m in [0.0, 0.3048, 1.0, 3.0, 10.0] {
+                for noise_m in [0.0, 1.0, 3.0] {
+                    let what =
+                        format!("{name}, every {every_s} s, to {step_m} m, {noise_m} m of noise");
+                    let log = stepped(every_s, step_m, |t| {
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            clippy::cast_sign_loss,
+                            reason = "a small count of samples, not negative, converts exactly"
+                        )]
+                        let k = (t / every_s).round() as u32;
+                        flown(t) + noise(k, noise_m)
+                    });
+                    let read = readings::read(&log);
+                    // One is at its top a sample after the pad, as a log that holds none of the climb is, and nothing
+                    // tells the two apart. Others are withheld for their pad, their step or their noise, as they were.
+                    let one_sample = name == "low" && every_s > 1.5 && step_m > 5.0;
+                    assert!(
+                        one_sample || !for_a_gap(&read.apogee),
+                        "{what}: {:?}",
+                        read.apogee
+                    );
+                    let Some(apogee) = read.apogee.value() else {
+                        continue;
+                    };
+                    let least = page_bound_m(&read, every_s);
+                    // The pad's error, of up to 2 m, is the log's own.
+                    assert!(
+                        apogee.bound_m > least - 1e-6 && apogee.bound_m < least + 2.0 + 1e-6,
+                        "{what}: {} of {least}",
+                        apogee.bound_m
+                    );
+                    if top_m.is_finite() {
+                        assert!(
+                            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                            "{what}: {apogee:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A log that slows down before its top: 100 samples a second to 6 s before it, and 2 after. The median took
+/// 15 samples either side there too, 7.5 s, and read the 1,465 m top 60 m low, a 98 m one 37 m low within 10.
+/// The top is the flight's own closed form.
+#[test]
+fn a_log_that_slows_before_the_top_holds_the_apogee() {
+    let low = low_flight(6.0);
+    let mut slowed = 0;
+    let flights: [(Height, f64, f64); 2] =
+        [(&flight, apogee_m(), apogee_s()), (&low, 10.0 * G, 10.0)];
+    for (flown, top_m, top_s) in flights {
+        for (up_s, down_s) in [
+            (0.01, 0.1),
+            (0.01, 0.2),
+            (0.01, 0.5),
+            (0.01, 1.0),
+            (0.02, 0.5),
+            (0.02, 1.0),
+            (0.05, 0.5),
+            (0.05, 1.0),
+            (0.2, 1.0),
+            (0.2, 2.0),
+            (0.5, 2.0),
+        ] {
+            for before_s in [0.3, 0.7, 1.3, 2.0, 3.0, 4.0, 6.0] {
+                for noise_m in [0.0, 0.5] {
+                    let what = format!(
+                        "{top_m:.0} m, {up_s} s to {down_s} s, {before_s} s before, {noise_m}"
+                    );
+                    let slows_s = top_s - before_s;
+                    let fast = (0..)
+                        .map(|k| f64::from(k) * up_s)
+                        .take_while(|t| *t < slows_s);
+                    let slow = (0..)
+                        .map(|k| slows_s + f64::from(k) * down_s)
+                        .take_while(|t| *t < 130.0);
+                    let rows = fast
+                        .chain(slow)
+                        .zip(0_u32..)
+                        .map(|(t, k)| (t, flown(t) + noise(k, noise_m)));
+                    let read = readings::read(&log(rows));
+                    let given = apogee_in_bounds(&what, &read, top_m, top_s);
+                    assert!(given, "{what}: {:?}", read.apogee);
+                    let apogee = read.apogee.value().unwrap();
+                    let height_m = apogee.height_interval_m.unwrap();
+                    assert!(
+                        height_m.low <= top_m && top_m <= height_m.high,
+                        "{what}: {height_m:?}"
+                    );
+                    // Where most of the log is at the slower rate, it is that log's own, and the time has the
+                    // interval of any log so slow: a 90% one, at a phase that puts the top on a sample.
+                    if (read.sample_interval_s.unwrap() - up_s).abs() < 1e-6 {
+                        let time_s = apogee.time_interval_s.unwrap();
+                        assert!(
+                            time_s.low <= top_s && top_s <= time_s.high,
+                            "{what}: {time_s:?}, true {top_s:.2}"
+                        );
+                        slowed += 1;
+                    }
+                    // Low by no more than the median's own term, but for the noise: so too where the windows stay
+                    // by count, as from 0.01 to 0.1 s, 0.3 s before the top. The 16 samples nearest it reach
+                    // 0.39 s from it, and g 0.39²/2 is 0.75 m.
+                    let low_m = top_m - apogee.height_m;
+                    let most_m = read.peak_bound_m.unwrap() + noise_m;
+                    assert!(
+                        low_m <= most_m + 1e-6,
+                        "{what}: {low_m:.2} m low of {most_m:.2}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(slowed > 200, "{slowed} of 308 slow by their own interval");
+}
+
+/// The page's flight: from 100 samples a second to 10, 0.3 s before its top at 28.32 s, with noise. The median's highest
+/// sample is 0.36 s early, and the time's interval, its shares fitted on logs that don't slow, ended at 28.24 s.
+#[test]
+fn a_slowing_logs_time_interval_reaches_as_far_as_its_samples() {
+    let slows_s = apogee_s() - 0.3;
+    let fast = (0..)
+        .map(|k| f64::from(k) * 0.01)
+        .take_while(|t| *t < slows_s);
+    let slow = (0..)
+        .map(|k| slows_s + f64::from(k) * 0.1)
+        .take_while(|t| *t < 130.0);
+    let rows = fast
+        .chain(slow)
+        .zip(0_u32..)
+        .map(|(t, k)| (t, flight(t) + noise(k, 0.5)));
+    let read = readings::read(&log(rows));
+    let apogee = read.apogee.value().unwrap();
+    let interval = apogee.time_interval_s.unwrap();
+    assert!((apogee_s() - 28.315).abs() < 0.001);
+    assert!((apogee.time_s - 27.96).abs() < 0.006, "{apogee:?}");
+    assert!((interval.high - 28.63).abs() < 0.006, "{interval:?}");
+    // The highest sample may as well stand that long after the top.
+    let (before, after) = (apogee.time_s - interval.low, interval.high - apogee.time_s);
+    assert!((before - after).abs() < 1e-9, "{interval:?}");
+}
+
+/// A flight to 24.4 m, logged 20 times a second until 1.5 s before its top and every 2 s after. The median may lose 19.6 m
+/// there, `g 2²/2`, and the gap beside the top hides 8.0 m more. The height's interval reaches over the reading by both,
+/// and its bound holds both on top of the other terms.
+#[test]
+fn a_slowing_logs_height_interval_reaches_as_high_as_its_median_may_lose() {
+    let (flown, _, top_s) = boosted(50.0, 0.4, 6.0);
+    let slows_s = top_s - 1.5;
+    let fast = (0..)
+        .map(|k| f64::from(k) * 0.05)
+        .take_while(|t| *t < slows_s);
+    let slow = (0..)
+        .map(|k| slows_s + f64::from(k) * 2.0)
+        .take_while(|t| *t < 60.0);
+    let mut log = log(fast.chain(slow).map(|t| (t, flown(t))));
+    log.format = LogFormat::GenericTable;
+    let read = readings::read(&log);
+    let (apogee, lost_m) = (read.apogee.value().unwrap(), read.peak_bound_m.unwrap());
+    let over_m = apogee.height_interval_m.unwrap().high - apogee.height_m;
+    assert!((lost_m - 2.0 * G).abs() < 1e-6, "{lost_m}");
+    assert!(
+        (over_m - lost_m - 8.04).abs() < 0.01,
+        "{over_m} over, {apogee:?}"
+    );
+    let share = readings::TEMPERATURE_SHARE + readings::barometer_gain_share(apogee.height_m);
+    let own_m = share * apogee.height_m
+        + readings::NOISE_M
+        + readings::DRIFT_M_PER_S * apogee.time_s
+        + 2.0 * read.step_m.unwrap()
+        + lost_m;
+    // The pad's own error is up to 2 m more.
+    let more_m = apogee.bound_m - own_m;
+    assert!((8.0..10.1).contains(&more_m), "{more_m} over {own_m}");
+}
+
+/// A log slows from 100 samples a second to 2, a fifth of a second before its top. The median's highest sample may stand
+/// 4 s off it. The time's interval reached that far, and its bound no further than 1.4 s. A bound is never under its interval.
+#[test]
+fn a_slowing_logs_time_bound_reaches_as_far_as_its_interval() {
+    let mut widest_s = 0.0_f64;
+    for slow_s in [0.1, 0.5, 1.0] {
+        for before_s in [0.0, 0.2, 0.5, 1.0, 2.0] {
+            for step_m in [0.0, 1.0] {
+                let what = format!("every {slow_s} s from {before_s} s before, to {step_m} m");
+                let slows_s = apogee_s() - before_s;
+                let fast = (0..)
+                    .map(|k| f64::from(k) * 0.01)
+                    .take_while(|t| *t < slows_s);
+                let slow = (0..)
+                    .map(|k| slows_s + f64::from(k) * slow_s)
+                    .take_while(|t| *t < 130.0);
+                let round = |h: f64| {
+                    if step_m > 0.0 {
+                        (h / step_m).round() * step_m
+                    } else {
+                        h
+                    }
+                };
+                let mut log = log(fast.chain(slow).map(|t| (t, round(flight(t)))));
+                log.format = LogFormat::GenericTable;
+                let read = readings::read(&log);
+                let Some(apogee) = read.apogee.value() else {
+                    assert!(for_a_gap(&read.apogee), "{what}: {:?}", read.apogee);
+                    continue;
+                };
+                let interval = apogee.time_interval_s.unwrap();
+                let reach_s = (apogee.time_s - interval.low).max(interval.high - apogee.time_s);
+                assert!(apogee.time_bound_s >= reach_s - 1e-9, "{what}: {apogee:?}");
+                assert!(
+                    (apogee.time_s - apogee_s()).abs() <= apogee.time_bound_s,
+                    "{what}: {apogee:?}"
+                );
+                widest_s = widest_s.max(reach_s);
+            }
+        }
+    }
+    println!("the widest reaches {widest_s:.2} s");
+    assert!(widest_s > 2.0, "{widest_s}");
+}
+
+/// A log that slows just off the pad, so that its few slow samples hold the whole flight: 200 a second to 0.3 s
+/// after liftoff, then one a second. The median by count rose only after the true top. A 366 m flight read 124 m
+/// within 13, a floor, and with its windows set by the rate there from that rise on, 224 m within 24, whole.
+#[test]
+fn a_log_that_slows_off_the_pad_never_reads_low() {
+    let (mut whole, mut all) = (0, 0);
+    for (burn_s, descent) in [
+        (0.45, 8.0),
+        (0.6, 8.0),
+        (0.73, 20.0),
+        (1.0, 20.0),
+        (1.5, 25.0),
+    ] {
+        let (flown, top_m, top_s) = thrown(burn_s, descent);
+        let lands_s = top_s + top_m / descent;
+        for up_s in [0.005, 0.01, 0.02] {
+            for down_s in [0.3, 0.5, 1.0, 2.0] {
+                for after_s in [-0.5, 0.1, 0.3, 0.5, 0.7, 1.0, 1.4, 2.0, 3.0] {
+                    for tail_s in [0.0, 5.0, 15.0, 30.0] {
+                        let what = format!(
+                            "{top_m:.0} m, {up_s} s to {down_s} s, {after_s} s after liftoff, {tail_s} s on the ground"
+                        );
+                        let slows_s = 10.0 + after_s;
+                        let fast = (0..)
+                            .map(|k| f64::from(k) * up_s)
+                            .take_while(|t| *t < slows_s);
+                        let slow = (0..)
+                            .map(|k| slows_s + f64::from(k) * down_s)
+                            .take_while(|t| *t < lands_s + tail_s);
+                        let log = log(fast.chain(slow).map(|t| (t, flown(t))));
+                        whole += u32::from(never_low(&what, &log, top_m));
+                        all += 1;
+                    }
+                }
+            }
+        }
+    }
+    println!("{whole} of {all} read whole");
+    assert!(whole > 1_000, "{whole} of {all}");
+}
+
+/// A logger that slows from 100 samples a second to 10 at apogee, as AltOS does, with a charge 1 s later that
+/// lifts its heights 15 m for 0.3 s: the median still sets the jolt aside, and the apogee is what it was. The
+/// 15 samples nearest one just past the top reach 0.22 s from it, and half an interval is 0.05 s. So the median can
+/// read a coast `g 0.27²/2`, 0.36 m, low, and no jolt adds to it.
+#[test]
+fn a_charge_after_a_log_slows_at_its_top_is_no_top() {
+    for after_s in [0.5, 1.0, 1.5] {
+        let jolted = |t: f64| {
+            let on = t - apogee_s() - after_s;
+            flight(t) + if (0.0..0.3).contains(&on) { 15.0 } else { 0.0 }
+        };
+        let fast = (0..)
+            .map(|k| f64::from(k) * 0.01)
+            .take_while(|t| *t < apogee_s());
+        let slow = (0..)
+            .map(|k| apogee_s() + f64::from(k) * 0.1)
+            .take_while(|t| *t < 130.0);
+        let read = readings::read(&log(fast.chain(slow).map(|t| (t, jolted(t)))));
+        let apogee = read.apogee.value().unwrap();
+        assert!(
+            (apogee.height_m - apogee_m()).abs() < 0.5,
+            "{after_s}: {apogee:?}"
+        );
+        let peak_m = read.peak_bound_m.unwrap();
+        assert!(
+            apogee_m() - apogee.height_m <= peak_m && peak_m < 0.36,
+            "{after_s}: {peak_m}"
+        );
+    }
+}
+
+/// A light rocket under a canopy in rising air hangs at one height near its top, or on the way down, as a stuck
+/// sensor would. A whole top may then have a wider bound or none given, but never a wrong one.
+#[test]
+fn a_light_rocket_hanging_in_lift_never_reads_low() {
+    let climb = low_flight(4.0);
+    let (mut tops, mut all) = (0, 0);
+    for lands_m_s in [2.0, 3.0, 5.0] {
+        for from_m in [0.0, 20.0, 60.0] {
+            for hangs_s in [2.0, 5.0, 10.0, 30.0] {
+                for up_m_s in [-0.3, 0.0, 0.3] {
+                    for (every_s, step_m) in
+                        [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)]
+                    {
+                        let what = format!(
+                            "{lands_m_s} m/s, {hangs_s} s at {up_m_s} m/s from {from_m} m down, every {every_s} s to {step_m} m"
+                        );
+                        let hangs_at_s = 10.0 + from_m / lands_m_s;
+                        let hung_m = 10.0 * G - from_m;
+                        let flown = |t: f64| {
+                            let hang = t - hangs_at_s;
+                            if t < 10.0 {
+                                climb(t)
+                            } else if hang < 0.0 {
+                                10.0 * G - lands_m_s * (t - 10.0)
+                            } else if hang < hangs_s {
+                                hung_m + up_m_s * hang
+                            } else {
+                                (hung_m + up_m_s * hangs_s - lands_m_s * (hang - hangs_s)).max(0.0)
+                            }
+                        };
+                        let top_m = (10.0 * G).max(hung_m + up_m_s * hangs_s);
+                        let log = stepped(every_s, step_m, flown);
+                        let read = readings::read(&log);
+                        all += 1;
+                        if let Some(apogee) = read.apogee.value() {
+                            tops += 1;
+                            let high_m = apogee.height_interval_m.unwrap().high;
+                            assert!(
+                                (apogee.height_m - top_m).abs() <= apogee.bound_m
+                                    && top_m <= high_m,
+                                "{what}: {top_m} of {apogee:?}"
+                            );
+                            let smoothed = smoother::smooth(&log).unwrap();
+                            let smoothed_m = smoothed.at(smoothed.apogee_time_s).unwrap().height_m;
+                            assert!(
+                                (smoothed_m - top_m).abs() <= apogee.bound_m,
+                                "{what}: {smoothed_m}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // It fails if the reader comes to withhold most of them.
+    assert!(tops > 150, "{tops} of {all}");
+}
+
+/// The whole flight's log with its sensor stopped from `from_s` for `held_s`: it holds the height it had, or wanders
+/// off it by up to `wander_m`.
+fn stopped(
+    (every_s, step_m): (f64, f64),
+    (from_s, held_s): (f64, f64),
+    wander_m: f64,
+    flight: impl Fn(f64) -> f64,
+) -> FlightLog {
+    stepped(every_s, step_m, |t| {
+        if (from_s..from_s + held_s).contains(&t) {
+            flight(from_s) - wander_m * (0.7 * (t - from_s)).sin().abs()
+        } else {
+            flight(t)
+        }
+    })
+}
+
+/// `log` without its rows between two times, its format kept.
+fn less(log: &FlightLog, (from_s, to_s): (f64, f64)) -> FlightLog {
+    let mut less = log.clone();
+    let rows = log.time_s.iter().zip(&log.altitude_m);
+    (less.time_s, less.altitude_m) = rows.filter(|(t, _)| !(from_s < **t && **t < to_s)).unzip();
+    less
+}
+
+/// Holds both canopies' rates and the main's opening to the truth, or withheld, but never read as one canopy.
+/// Returns how many of the two rates were given.
+fn canopies_hold(what: &str, read: &Readings, rates_m_s: (f64, f64), opened: (f64, f64)) -> usize {
+    let mut given = 0;
+    for (leg, truth) in [
+        (&read.drogue_descent, rates_m_s.0),
+        (&read.main_descent, rates_m_s.1),
+    ] {
+        let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+        let hidden = rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
+        let what = format!("{what}: {leg:?}");
+        given += usize::from(holds(&what, rate, hidden, truth));
+    }
+    let (opened_s, opened_m) = opened;
+    if let Some(opening) = read.main_descent.value().and_then(|leg| leg.opening) {
+        let what = format!("{what}: {opening:?}");
+        let time = Some((opening.time_s, opening.bound_s));
+        holds(&what, time, false, opened_s);
+        let past_m = opening.height_m - opened_m;
+        assert!(
+            past_m < 25.0 && (opening.height_is_floor || past_m > -25.0),
+            "{what}"
+        );
+    }
+    given
+}
+
+/// A sensor that stops under a canopy and reads right again further down (#2217). Its stay read as the main's descent:
+/// the main at 16.0 m/s within 1.3 of a true 6, and its opening hundreds of meters too high, with nothing said. Over
+/// stops of 2 s and more, begun every 2.3 s from apogee to just before landing, each canopy's rate and the opening
+/// hold the truth or are withheld. So they are where the log loses its samples for a while as the stop ends.
+#[test]
+fn a_sensor_that_stops_on_the_way_down_reads_no_canopy_past_its_bound() {
+    let opened = (apogee_s() + main_after_s(), MAIN_M);
+    let rates = ((apogee_m() - MAIN_M) / main_after_s(), MAIN_M_S);
+    for lost_s in [0.0, 3.0, 12.0] {
+        let (mut given, mut asked) = (0, 0);
+        for logger in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)] {
+            for held_s in [2.0, 3.0, 5.0, 10.0, 20.0, 45.0] {
+                for wander_m in [0.0, 0.8] {
+                    let mut from_s = apogee_s();
+                    while from_s + held_s + lost_s < landing_s() - 3.0 {
+                        let what = format!(
+                            "{logger:?}, {held_s} s from {from_s:.1} s, {wander_m}, then {lost_s} s lost"
+                        );
+                        let log = stopped(logger, (from_s, held_s), wander_m, flight);
+                        // The last sample before the reading comes right is stuck.
+                        let ends_s = from_s + held_s - 0.5 * logger.0;
+                        let read = readings::read(&less(&log, (ends_s, ends_s + lost_s)));
+                        // A sensor that wanders from the top on makes a top no coast leads to, so nothing is read.
+                        if !withheld_as(&read.apogee, "SlowerThanFreeCoast") {
+                            apogee_in_bounds(&what, &read, apogee_m(), apogee_s());
+                        }
+                        given += canopies_hold(&what, &read, rates, opened);
+                        asked += 2;
+                        from_s += 2.3;
+                    }
+                }
+            }
+        }
+        println!(
+            "{given} of {asked} legs with a sensor stopped in the descent, then {lost_s} s lost, given"
+        );
+        assert!(
+            2 * given > asked && (lost_s > 0.0 || 10 * given > 9 * asked),
+            "{given} of {asked}"
+        );
+    }
+}
+
+/// A stop soon after the top of a low flight can hide most of the drogue's leg. In fine steps and coarse, the descent
+/// then never reads as one canopy's at a rate between the two.
+#[test]
+fn a_sensor_that_stops_soon_after_the_top_hides_no_drogue() {
+    let down = Descent {
+        top_m: 234.5,
+        drogue_m_s: 25.0,
+        main_m_s: 5.0,
+        main_m: 150.0,
+    };
+    let mut given = 0;
+    for step_m in [0.0, 0.3048, 1.0, 2.0, 3.0] {
+        for held_s in [3.0, 3.5, 4.0, 6.0] {
+            for after in 0..60_u32 {
+                let stop = (20.0 + 0.05 * f64::from(after), held_s);
+                let what = format!("{step_m} m steps, {stop:?}");
+                let read = readings::read(&stopped((0.05, step_m), stop, 0.0, |t| down.at(t)));
+                given += canopies_hold(
+                    &what,
+                    &read,
+                    down.rates_m_s(),
+                    (down.opens_s(), down.main_m),
+                );
+            }
+        }
+    }
+    println!("{given} of 2400 legs with a sensor stopped soon after the top given");
+    assert!(given > 100, "{given}");
+}
+
+/// Samples lost for seconds as the stop ends may hide the main's opening. The height the sensor stuck at is then no end
+/// for the drogue's leg: it was true many seconds sooner.
+#[test]
+fn samples_lost_as_a_stopped_sensor_comes_right_end_no_drogues_leg() {
+    let (mut given, mut asked) = (0, 0);
+    for (top_m, drogue_m_s, main_m_s) in
+        [(800.0, 20.0, 6.0), (800.0, 30.0, 5.0), (400.0, 25.0, 5.0)]
+    {
+        let down = Descent {
+            top_m,
+            drogue_m_s,
+            main_m_s,
+            main_m: 150.0,
+        };
+        let opened = (down.opens_s(), down.main_m);
+        for held_s in [2.0, 6.0, 12.0] {
+            for lost_s in [3.0, 10.0, 15.0] {
+                let mut from_s = 21.0;
+                while from_s + held_s + lost_s < down.lands_s() - 3.0 {
+                    let log = stopped((0.05, FOOT_M), (from_s, held_s), 0.0, |t| down.at(t));
+                    let ends_s = from_s + held_s - 0.025;
+                    let read = readings::read(&less(&log, (ends_s, ends_s + lost_s)));
+                    let what = format!(
+                        "{top_m} m, {drogue_m_s} and {main_m_s} m/s, {held_s} s from {from_s} s, then {lost_s} s lost"
+                    );
+                    given += canopies_hold(&what, &read, down.rates_m_s(), opened);
+                    asked += 2;
+                    from_s += 1.0;
+                }
+            }
+        }
+    }
+    println!("{given} of {asked} legs with a sensor stopped, then samples lost, given");
+    assert!(2 * given > asked, "{given} of {asked}");
+}
+
+/// Where samples were lost while the sensor stood still, the clock may have jumped there too, so the stay's time
+/// can't be taken as the rocket's. A jump of up to 20 s in it moves neither rate past its bound.
+#[test]
+fn a_clock_that_jumps_while_the_sensor_is_stopped_holds_both_rates() {
+    let opened_s = apogee_s() + main_after_s();
+    let drogue = (apogee_m() - MAIN_M) / main_after_s();
+    let (mut withheld, mut asked) = (0, 0);
+    for step_m in [0.0, 0.3048] {
+        for held_s in [12.0, 30.0] {
+            for jump_s in [2.0, 5.0, 20.0] {
+                let mut from_s = apogee_s() + 1.0;
+                while from_s + held_s < landing_s() - 3.0 {
+                    let log = stopped((0.05, step_m), (from_s, held_s), 0.0, flight);
+                    let lost = (from_s + 4.0, from_s + 8.0);
+                    let mut log = less(&log, lost);
+                    for t in &mut log.time_s {
+                        *t += if *t >= lost.1 { jump_s } else { 0.0 };
+                    }
+                    let read = readings::read(&log);
+                    // An opening after the jump is on the clock as it ran on.
+                    let opened_s = opened_s + if opened_s >= lost.1 { jump_s } else { 0.0 };
+                    let what = format!("{step_m} m, {held_s} s from {from_s:.1} s, {jump_s} s on");
+                    let given = canopies_hold(&what, &read, (drogue, MAIN_M_S), (opened_s, MAIN_M));
+                    withheld += 2 - given;
+                    asked += 2;
+                    from_s += 3.1;
+                }
+            }
+        }
+    }
+    println!("{withheld} of {asked} legs with a jump in a stay withheld");
+    assert!(2 * withheld < asked, "{withheld} of {asked}");
+}
+
+/// The same through noise of up to 3 m (9.8 ft) in the heights the sensor reads, for three rockets with drag, their
+/// canopies slowed as canopies are. A stopped sensor repeats its last height, or one a little off it each time. What
+/// is read with its samples lost is read with it stopped, but for at most one leg in 200, unless the stop hides the
+/// apogee or the landing. On each log with nothing stopped, no stay is told.
+#[test]
+fn a_sensor_that_stops_on_the_way_down_is_told_through_noise() {
+    let (mut given, mut missed, mut asked) = (0, 0, 0);
+    for (drogue_m_s, main_m_s, main_m) in
+        [(22.0, 6.5, 200.0), (30.0, 5.0, 120.0), (15.0, 4.0, 150.0)]
+    {
+        let rocket = Rocket {
+            burns: &[(0.0, 1.6, 78.5)],
+            terminal_m_s: 100.0,
+            drogue_m_s,
+            main_m_s,
+            main_m,
+            ground_m: 0.0,
+        };
+        let flown = rocket.flown();
+        let (opened_s, drogue) = (flown.opened_s.unwrap(), flown.drogue_m_s.unwrap());
+        let main = main_m / (flown.landing_s - opened_s);
+        for (every_s, noise_m) in [
+            (0.05, 0.3),
+            (0.05, 1.0),
+            (0.05, 3.0),
+            (0.2, 0.3),
+            (0.2, 1.0),
+        ] {
+            let whole = flown.log(every_s, flown.landing_s + 20.0, (0.0, 0.0), 1.0, |k, _| {
+                noise(k, noise_m)
+            });
+            let sound = readings::read(&whole);
+            let said = format!("{:?} {:?}", sound.drogue_descent, sound.main_descent);
+            assert!(!said.contains("stays at about one height"), "{said}");
+            for held_s in [2.0, 5.0, 15.0] {
+                let mut from_s = flown.apogee_s + 1.0;
+                while from_s + held_s < flown.landing_s - 3.0 {
+                    let stop = from_s..from_s + held_s;
+                    let left = whole.time_s.iter().zip(&whole.altitude_m);
+                    let left = left.filter(|(t, _)| !stop.contains(t));
+                    let mut lost = whole.clone();
+                    (lost.time_s, lost.altitude_m) = left.map(|(t, h)| (*t, *h)).unzip();
+                    let lost = readings::read(&lost);
+                    let lost = [&lost.drogue_descent, &lost.main_descent];
+                    for wander_m in [0.0, 0.4] {
+                        let mut log = whole.clone();
+                        let mut stop_m = None;
+                        for (k, (t, h)) in (0..).zip(log.time_s.iter().zip(&mut log.altitude_m)) {
+                            if stop.contains(t) {
+                                *h = *stop_m.get_or_insert(*h) + noise(k, wander_m);
+                            }
+                        }
+                        let what = format!(
+                            "{drogue_m_s} and {main_m_s} m/s, every {every_s} s, {noise_m} m of noise, stopped \
+                             {held_s} s from {from_s:.1} s, {wander_m}"
+                        );
+                        let read = readings::read(&log);
+                        let legs = [&read.drogue_descent, &read.main_descent];
+                        for ((leg, lost), truth) in legs.into_iter().zip(lost).zip([drogue, main]) {
+                            let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+                            let hidden =
+                                rate.is_none() && leg.reason() != Some(readings::Reason::OneCanopy);
+                            let what = format!("{what}: {leg:?}");
+                            given += usize::from(holds(&what, rate, hidden, truth));
+                            // A stay beside the top hides the apogee, and one just above the ground the landing.
+                            let ends = read.apogee.value().is_none()
+                                || leg.reason() == Some(readings::Reason::DownAboveThePad);
+                            missed +=
+                                usize::from(rate.is_none() && lost.value().is_some() && !ends);
+                            asked += 1;
+                        }
+                        if let Some(opening) = read.main_descent.value().and_then(|leg| leg.opening)
+                        {
+                            let what = format!("{what}: {opening:?}");
+                            let time = Some((opening.time_s, opening.bound_s));
+                            holds(&what, time, false, opened_s);
+                        }
+                    }
+                    from_s += 4.1;
+                }
+            }
+        }
+    }
+    println!(
+        "{given} of {asked} legs with a sensor stopped in noise given, {missed} more with its samples lost"
+    );
+    assert!(
+        2 * given > asked && 200 * missed <= asked,
+        "{given} of {asked}, {missed} more with its samples lost"
+    );
+}
+
+/// A stay that takes the reading with it is named as one, not as lost samples.
+#[test]
+fn a_rate_withheld_for_a_stay_on_the_way_down_says_so() {
+    let mut withheld = 0;
+    for tenths in 0..1_000 {
+        let from_s = apogee_s() + 1.0 + 0.1 * f64::from(tenths);
+        for held_s in [8.0, 20.0] {
+            if from_s + held_s >= landing_s() - 0.5 {
+                continue;
+            }
+            let read = readings::read(&stopped((0.05, 0.0), (from_s, held_s), 0.0, flight));
+            for leg in [&read.drogue_descent, &read.main_descent] {
+                if for_a_gap(leg) {
+                    let said = format!("{leg:?}");
+                    assert!(said.contains("stays at about one height"), "{said}");
+                    assert!(!said.contains("holds no height"), "{said}");
+                    withheld += 1;
+                }
+            }
+        }
+    }
+    println!("{withheld} legs withheld for a stay");
+    assert!(withheld > 100, "{withheld}");
+}
+
+/// The clock ran on while the sensor stood still. So these five stops, each between a leg's ends, move none of the
+/// canopies' readings from the whole flight's, bounds and intervals among them.
+#[test]
+fn a_stop_between_a_legs_ends_moves_neither_canopy() {
+    let whole = readings::read(&stepped(0.05, 0.0, flight));
+    assert!(whole.drogue_descent.value().is_some() && whole.main_descent.value().is_some());
+    for (after_apogee_s, held_s) in [
+        (2.0, 45.0),
+        (5.0, 3.0),
+        (20.0, 20.0),
+        (70.0, 5.0),
+        (70.0, 15.0),
+    ] {
+        let stop = (apogee_s() + after_apogee_s, held_s);
+        let read = readings::read(&stopped((0.05, 0.0), stop, 0.0, flight));
+        assert_eq!(read.drogue_descent, whole.drogue_descent, "{stop:?}");
+        assert_eq!(read.main_descent, whole.main_descent, "{stop:?}");
+    }
+}
+
+/// A rocket that comes to rest in a tree for a while, then drops out of it, did stay at that height. Its log is no
+/// stuck sensor's, so no reading is withheld for one. That holds for a drogue and a main, and for one canopy, whose rate
+/// a stay told by mistake would move.
+#[test]
+fn a_rocket_that_hangs_in_a_tree_is_not_a_stopped_sensor() {
+    let low = low_flight(MAIN_M_S);
+    let two = apogee_s() + main_after_s() + MAIN_M / MAIN_M_S;
+    let one = 10.0 + 10.0 * G / MAIN_M_S + 0.5 * MAIN_M_S / G;
+    let flights: [(Height, f64); 2] = [(&flight, two), (&low, one)];
+    for (whole, lands_s) in flights {
+        for (every_s, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (1.0, 0.1)] {
+            for tree_m in [6.0, 12.0, 20.0] {
+                for hangs_s in [3.0, 10.0, 60.0] {
+                    let caught_s = lands_s - tree_m / MAIN_M_S;
+                    let log = stepped(every_s, step_m, |t| {
+                        if t < caught_s {
+                            whole(t)
+                        } else {
+                            (tree_m - fallen((t - caught_s - hangs_s).max(0.0), MAIN_M_S)).max(0.0)
+                        }
+                    });
+                    let read = readings::read(&log);
+                    let said = format!("{:?} {:?}", read.drogue_descent, read.main_descent);
+                    assert!(
+                        !said.contains("stays at about one height"),
+                        "{every_s} {step_m} {tree_m} {hangs_s}: {said}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// A main that opens can throw the rocket up a little, to fall back and jerk on its lines: the track is level for
+/// more than a second, then lower by meters at the next sample. No sensor stopped: the opening reads as it does
+/// without the jerk, and is no floor.
+#[test]
+fn a_main_that_throws_the_rocket_up_as_it_opens_is_not_a_stopped_sensor() {
+    for (step_m, level_s) in [(0.01, 1.1), (0.304_8, 1.35), (0.83, 1.4)] {
+        for jerk_m in [0.0, 3.0] {
+            // 20 m/s to 200 m up at 60 s, level, then 5 m/s to the ground.
+            let thrown = |t: f64| {
+                let since = t - 60.0;
+                if since < 0.0 {
+                    None
+                } else if since < level_s {
+                    Some(200.0)
+                } else {
+                    Some((200.0 - jerk_m - 5.0 * (since - level_s)).max(0.0))
+                }
+            };
+            let steady = Descent {
+                top_m: 980.0,
+                drogue_m_s: 20.0,
+                main_m_s: 5.0,
+                main_m: 200.0,
+            };
+            assert!(
+                (steady.opens_s() - 60.0).abs() < 0.1,
+                "{}",
+                steady.opens_s()
+            );
+            let read = readings::read(&log(rows(130.0, |t| {
+                let height = thrown(t).unwrap_or_else(|| steady.at(t));
+                (height / step_m).round() * step_m
+            })));
+            let main = read.main_descent.value().copied();
+            let opening = main.and_then(|main| main.opening);
+            assert!(
+                opening.is_some_and(|opening| {
+                    !opening.height_is_floor && (opening.time_s - 60.0).abs() < opening.bound_s
+                }),
+                "steps of {step_m} m, level {level_s} s, {jerk_m} m: {:?}",
+                read.main_descent
+            );
+        }
+    }
+}
+
+/// A logger that writes each height for up to a second before the next holds one that long all the way down. That is its
+/// own rate, not a sensor's stay, and both canopies read as they did.
+#[test]
+fn a_logger_that_repeats_each_height_still_reads_both_canopies() {
+    let drogue = (apogee_m() - MAIN_M) / main_after_s();
+    for repeats_s in [0.1, 0.25, 0.5, 1.0] {
+        let log = stepped(0.05, 0.0, |t| flight((t / repeats_s).floor() * repeats_s));
+        let read = readings::read(&log);
+        for (leg, truth) in [
+            (&read.drogue_descent, drogue),
+            (&read.main_descent, MAIN_M_S),
+        ] {
+            let what = format!("each height for {repeats_s} s: {leg:?}");
+            let rate = leg.value().map(|leg| (leg.rate_m_s, leg.bound_m_s));
+            assert!(holds(&what, rate, false, truth), "{what}");
+        }
+    }
 }

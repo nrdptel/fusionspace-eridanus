@@ -13,7 +13,7 @@ use std::path::Path;
 
 use hpr::hpr_motor::catalog::{
     Catalog, CatalogCurve, CatalogMotor, CheckedFigure, CurveFormat, CurveLicense, CurveSource,
-    FigureGap, MotorType,
+    FigureGap, MotorType, motor_name_starts_with, same_motor_name,
 };
 use hpr::hpr_motor::curve::ThrustCurve;
 use hpr::hpr_motor::delay::{self, DelayList};
@@ -438,19 +438,18 @@ fn show(motor: &str, to: &mut Out<'_>) -> Result<(), Failure> {
 }
 
 /// The catalog's motors whose designation or common name `name` begins, as [`Catalog::find`]
-/// compares names (lowercase, without spaces or hyphens): `J350` begins `J350W-L`. Each is named
-/// by the name that finds it alone ([`Catalog::selector`]). At most [`MOST_NEAR`].
+/// compares names ([`motor_name_starts_with`]): `J350` begins `J350W-L`. Each is named by the name
+/// that finds it alone ([`Catalog::selector`]). At most [`MOST_NEAR`].
 fn catalog_near(catalog: &Catalog, name: &str) -> Vec<String> {
-    let key = normalized(name);
-    if key.is_empty() {
+    if same_motor_name(name, "") {
         return Vec::new();
     }
     catalog
         .motors
         .iter()
         .filter(|motor| {
-            normalized(&motor.designation).starts_with(&key)
-                || normalized(&motor.common_name).starts_with(&key)
+            motor_name_starts_with(&motor.designation, name)
+                || motor_name_starts_with(&motor.common_name, name)
         })
         .take(MOST_NEAR)
         .map(|motor| catalog.selector(motor))
@@ -460,12 +459,16 @@ fn catalog_near(catalog: &Catalog, name: &str) -> Vec<String> {
 /// The most catalog motors a refusal names.
 const MOST_NEAR: usize = 5;
 
-/// `name` lowercase, without spaces or hyphens, as the catalog compares names.
-fn normalized(name: &str) -> String {
-    name.chars()
-        .filter(|c| !c.is_whitespace() && *c != '-')
-        .map(|c| c.to_ascii_lowercase())
-        .collect()
+/// What a name the catalog lacks is without the delay it ends with, as a `help:` line: `G12-5` is
+/// AeroTech's two G12s ([`Catalog::find_less_delay`]). `None` where it ends with no delay, or the
+/// rest is no motor either.
+pub(crate) fn less_delay(catalog: &Catalog, name: &str) -> Option<String> {
+    let (motors, delay) = catalog.find_less_delay(name)?;
+    let named: Vec<String> = motors.iter().map(|motor| catalog.selector(motor)).collect();
+    Some(crate::printable(&format!(
+        "without its delay, `{delay}`, the name matches {}",
+        in_words(&named)
+    )))
 }
 
 /// Names as a list in words: `A`, `A and B`, `A, B and C`.
@@ -484,16 +487,21 @@ fn from_catalog(name: &str) -> Result<(MotorShow, Vec<Option<String>>), Failure>
     let matches: Vec<&CatalogMotor> = catalog.find(name).collect();
     if matches.is_empty() {
         // The most useful last: the catalog's list, then what ThrustCurve.org answers, then the
-        // catalog's own motors that the name begins.
+        // catalog's own motors that the name begins. A name that is one of the catalog's motors
+        // with its delay is that alone: `hpr sim --motor` refuses it before ThrustCurve.org.
         let mut help = vec![
             "`hpr motors list` lists the catalog's motors, and a .eng or .rse file can be shown \
              by its path"
                 .to_owned(),
         ];
-        help.extend(crate::motor_fetch::cached_answer(name));
-        let near = catalog_near(catalog, name);
-        if !near.is_empty() {
-            help.push(format!("the catalog has {}", in_words(&near)));
+        if let Some(less_delay) = less_delay(catalog, name) {
+            help.push(less_delay);
+        } else {
+            help.extend(crate::motor_fetch::cached_answer(name));
+            let near = catalog_near(catalog, name);
+            if !near.is_empty() {
+                help.push(format!("the catalog has {}", in_words(&near)));
+            }
         }
         return Err(Failure::Helped {
             message: format!("no motor in the bundled catalog is called {name}"),

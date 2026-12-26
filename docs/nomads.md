@@ -144,6 +144,11 @@ in each model. They're the pressure levels from 1,000 to 850 hPa in GFS and 1,00
 RAP. GFS keeps 22 of its 28 levels and RAP 31 of its 37. The profile lists every level it left
 out, and why.
 
+**A file that claims too many points is refused.** A file of 90 kB can claim a thousand fields
+of millions of points each. A file may hold 300 million points in the fields read, counted before
+any is decoded. From a whole GFS file the profile reads 211 of its fields, each
+of 1,038,240 grid points. That is 219 million.
+
 **Heights.** GRIB2 gives heights in geopotential meters. The simulator converts them to heights
 above sea level at the site's latitude. It uses the World Meteorological Organization's formula
 (WMO-No. 8 eq. 12.16, as the [atmosphere page](physics/atmosphere.md) explains).

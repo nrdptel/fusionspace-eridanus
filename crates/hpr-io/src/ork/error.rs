@@ -1,5 +1,6 @@
 //! Why a `.ork` file could not be read at all.
 
+use hpr_core::xml::CROWDED;
 use thiserror::Error;
 
 /// A `.ork` file that could not be opened or whose design document could not be parsed.
@@ -59,6 +60,49 @@ pub enum OrkError {
         limit: usize,
         /// How deep the document nests.
         depth: usize,
+    },
+    /// The document's tags hold too many attributes or namespaces to check in reasonable time
+    /// ([`hpr_core::xml::crowded_tag`]).
+    #[error("the tag on line {line} {CROWDED}")]
+    CrowdedTag {
+        /// The line of the tag that passes the bound, from 1.
+        line: usize,
+    },
+    /// The document holds more elements and pieces of text than
+    /// [`MAX_NODES`](super::document::MAX_NODES).
+    #[error(
+        "the design document holds more than {limit} elements and pieces of text, and most of a \
+         large design's are its stored flights: delete simulations, or their stored data, in \
+         OpenRocket and save it again"
+    )]
+    TooManyNodes {
+        /// The limit that was passed.
+        limit: usize,
+    },
+    /// A name or word of the document is longer than any file gives it: a path of element names
+    /// past [`MAX_PATH_BYTES`](super::document::MAX_PATH_BYTES), or an id or an event past
+    /// [`MAX_WORD_BYTES`](super::document::MAX_WORD_BYTES).
+    #[error("the design document has {bytes} bytes in one {what}, past the limit of {limit}")]
+    TooLong {
+        /// What is too long: `configid`, `id`, `ignitionevent`, `deployevent`, `separationevent`,
+        /// or `path of element names`.
+        what: &'static str,
+        /// The limit that was passed.
+        limit: usize,
+        /// How long it is.
+        bytes: usize,
+    },
+    /// The design keeps more of its source file than a `.ork` is written with
+    /// ([`MAX_KEPT`](super::extensions::MAX_KEPT)).
+    #[error(
+        "it keeps {count} elements, attributes and pieces of text of its source file that HPR Sim \
+         doesn't read, past the limit of {limit}"
+    )]
+    TooManyKept {
+        /// The limit that was passed.
+        limit: usize,
+        /// How many the design keeps.
+        count: usize,
     },
     /// The design holds more components than [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS),
     /// counting every element inside a `<subcomponents>`, its stages too.

@@ -31,7 +31,7 @@ with a 38 mm motor mount. [Fly your .ork](fly-your-ork.md) introduces it.
 
 Release 0.1.0 bundles 32 motors, so of the six Loki motors listed below it has one, the H125-CT.
 Its `hpr sim` doesn't print the warnings that the flight margin may read high from Mach 0.6 and
-past Mach 0.8, which the flights below show. Install 0.2.2 to follow this page
+past Mach 0.8, which the flights below show. Install 0.2.3 to follow this page
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 ## List the motors that fit
@@ -119,7 +119,8 @@ More: https://hpr.fusionspace.co/pick-a-motor.html
 **`--motor` flies the design with another motor in its mount, and `--delay` sets that motor's
 ejection delay.** Without `--delay`, the motor fires no charge. A parachute set to open on the
 charge, as the guide rocket's is, then never opens. Give one of the motor's delays, in seconds, or
-`P` for a plugged motor when your electronics fire the charges. This flies the guide rocket on a
+`P` for a plugged motor when your electronics fire the charges. The delay isn't part of the name:
+`--motor H125-CT-10` is refused ([a name with its delay](cli.md#a-name-with-its-delay)). This flies the guide rocket on a
 Loki H125, with a 10 s delay:
 
 <!-- cli: example `hpr sim validation/fixtures/ork/guides/level-1.ork --motor H125-CT --delay 10`; written by `cargo xtask cli`; do not edit -->

@@ -21,7 +21,7 @@ use serde::Serialize;
 pub struct Tool {
     /// The program: `FusionSpace HPR`.
     pub name: &'static str,
-    /// Its version, such as `0.2.2`.
+    /// Its version, such as `0.2.3`.
     pub version: &'static str,
     /// Its designation in the FusionSpace product system: `FS-ACHERNAR · SW · TOOL 001`.
     pub designation: &'static str,
@@ -2465,7 +2465,8 @@ pub struct AnalyzeMethod {
     pub step_m: Option<f64>,
     /// The running median's span, s: every height and time is read from the altitude after it.
     pub median_window_s: Option<f64>,
-    /// How far below its true peak the running median can read a peak bent by gravity alone, m.
+    /// How far below its true peak the running median can read a peak bent by gravity alone, m, at the
+    /// rate the log samples at about its top.
     pub peak_bound_m: Option<f64>,
     /// The altitude's resolution in the log's format, m: a PerfectFlite writes whole feet.
     pub altitude_resolution_m: f64,
@@ -3152,7 +3153,9 @@ pub enum WithheldReason {
     /// for its rate to be read.
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
-    /// bound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's
+    /// bound: samples lost, blank cells, or a clock that jumped on. Or its sensor stays at one height
+    /// through the top, in the climb or on the way down, at the end of its range or stuck, or the log holds none of the
+    /// climb. The gap is beside the track's
     /// top or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold
     /// liftoff, landing or the main's opening, or moves a descent rate or the flight time. For
     /// burnout and the top acceleration, it may be a gap in the accelerometer's own samples that the
@@ -3477,7 +3480,7 @@ pub struct OpeningReading {
     pub interval_s: Option<ReadingInterval>,
     /// The height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights may hide the opening, so the main may have
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
     /// opened any amount higher.
     pub height_is_floor: bool,
 }

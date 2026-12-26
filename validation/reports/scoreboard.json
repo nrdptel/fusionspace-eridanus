@@ -171,7 +171,7 @@
       "cells": [
         {
           "tool": "hpr",
-          "value": 3.19,
+          "value": 3.22,
           "count": 12,
           "source": "validation/reports/collection-boost.json /predictions/halves/0/every/prediction_mean_absolute_percent",
           "milestone": null,
@@ -194,7 +194,7 @@
           "cannot": "can't: its documentation describes a Flight Comparator, a log set beside a simulated flight with their difference, but no fit to the log ([RocketPy's guide: Flight Comparator](https://docs.rocketpy.org/en/latest/user/flight_comparator.html))"
         }
       ],
-      "note": "**`accuracy.from-boost`** counts only the flights the method can predict: the 12 of the calibration half whose barometer's log was cut before its climb reached 227.7 m/s (747 ft/s), with enough of the log up to the cut to fit, among those the forward report compares and flies in the day's ERA5 air; a faster climb gets no prediction. Of the 12 predicted flights, 0 were cut less than the motor's burn after liftoff, and for 2 the motor's burn or the log's liftoff isn't known. On those 12 the forward simulation's mean absolute error is 9.37%. On the 9 flights of the held-out half that were predicted (held out from choices made after the seal, not blind) the prediction's is 3.53% and the forward simulation's 16.76%, shown on [the collection's page](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) and not held."
+      "note": "**`accuracy.from-boost`** counts only the flights the method can predict: the 12 of the calibration half whose barometer's log was cut before its climb reached 227.7 m/s (747 ft/s), with enough of the log up to the cut to fit, among those the forward report compares and flies in the day's ERA5 air; a faster climb gets no prediction. Of the 12 predicted flights, 0 were cut less than the motor's burn after liftoff, and for 3 the motor's burn or the log's liftoff isn't known. On those 12 the forward simulation's mean absolute error is 9.37%. On the 9 flights of the held-out half that were predicted (held out from choices made after the seal, not blind) the prediction's is 3.53% and the forward simulation's 16.76%, shown on [the collection's page](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) and not held."
     },
     {
       "id": "bias.public",
@@ -511,7 +511,7 @@
       "cells": [
         {
           "tool": "openrocket",
-          "value": 0.000053,
+          "value": 0.000099,
           "count": 151,
           "source": "validation/reports/openrocket-export-flights.json /total/largest_percent",
           "milestone": null,

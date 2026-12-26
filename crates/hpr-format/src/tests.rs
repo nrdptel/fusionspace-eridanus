@@ -1057,6 +1057,113 @@ fn an_older_document_that_does_not_migrate_is_refused() {
     assert!(broken.contains("decals/invented.png"), "{broken}");
 }
 
+/// A document keeps at most 50,000 elements, attributes and pieces of text of its source file that
+/// HPR Sim doesn't read, those inside a kept element counted. Each takes from a few hundred bytes to
+/// a few kilobytes of memory on the way in or out: a packed `.ork` of 980 bytes took 729 MB to write,
+/// and 21 kB of `.hprz` holding 300,000 empty pieces of text 507 MB to read.
+#[test]
+fn a_document_keeps_at_most_its_limit_of_the_source_file() {
+    let refused = |document: &str, count: usize| {
+        let error = from_json(document).unwrap_err().to_string();
+        let past = format!(
+            "it keeps {count} elements, attributes and pieces of text of its source file that HPR \
+             Sim doesn't read, past the limit of 50000"
+        );
+        assert!(error.contains(&past), "{error}");
+    };
+    let attributes = |n: usize| {
+        serde_json::json!({
+            "parts": [], "sections": [], "tags": [],
+            "attributes": vec![
+                serde_json::json!({"at": "openrocket/rocket", "name": "a", "value": "1"});
+                n
+            ],
+        })
+    };
+    let mut value = serde_json::to_value(document(PUBLIC[0].1)).unwrap();
+    value["extensions"]["x-openrocket"] = attributes(50_000);
+    let mut most = from_json(&value.to_string()).unwrap();
+    to_json(&most).unwrap();
+    let kept = &mut most.extensions.x_openrocket.attributes;
+    kept.push(kept[0].clone());
+    let error = to_json(&most).unwrap_err().to_string();
+    assert!(error.contains("it keeps 50001 elements"), "{error}");
+    refused(&serde_json::to_string(&most).unwrap(), 50_001);
+
+    // An element, its attribute and its pieces of text, each counted.
+    let texts = |n: usize| {
+        serde_json::json!({
+            "parts": [], "sections": [], "attributes": [],
+            "tags": [{"at": "openrocket/rocket/@a[0]", "element": {
+                "name": "a",
+                "attributes": [["b", "c"]],
+                "children": vec![serde_json::json!({"kind": "text", "text": ""}); n],
+            }}],
+        })
+    };
+    value["extensions"]["x-openrocket"] = texts(49_998);
+    from_json(&value.to_string()).unwrap();
+    value["extensions"]["x-openrocket"] = texts(49_999);
+    refused(&value.to_string(), 50_001);
+
+    // A document of an older version is held to it once migrated.
+    let mut older: serde_json::Value = serde_json::from_str(DOCUMENT_0_1).unwrap();
+    older["extensions"]["x-openrocket"] = attributes(50_000);
+    from_json(&older.to_string()).unwrap();
+    older["extensions"]["x-openrocket"] = attributes(50_001);
+    refused(&older.to_string(), 50_001);
+}
+
+/// A document's text holds at most 12 million JSON values, and an older version's 2 million, counted
+/// before any of them is kept: ten million zeros in a packed 0.1 document of 19,616 bytes took
+/// 358 MB to refuse as one without `attachments`.
+#[test]
+fn a_text_holds_at_most_its_limit_of_values() {
+    let error = |version: &str, zeros: usize| {
+        let zeros = vec!["0"; zeros].join(",");
+        let text = format!(r#"{{"format":"hpr-design","version":"{version}","a":[{zeros}]}}"#);
+        from_json(&text).unwrap_err()
+    };
+    // The document, its format, its version and the list are the other four.
+    for (version, limit) in [("0.1", MAX_OLDER_VALUES), ("0.2", MAX_VALUES)] {
+        let within = error(version, limit - 4);
+        assert!(matches!(within, FormatError::Invalid(_)), "{within}");
+        assert_eq!(
+            error(version, limit - 3),
+            FormatError::TooManyValues { limit },
+            "{version}"
+        );
+    }
+    // Both limits are past the most any design at hand makes, 0.1's by the one document there is.
+    const { assert!(MAX_VALUES > 6_135_922 && MAX_OLDER_VALUES > 281) };
+}
+
+/// The first reading of a text keeps none of a list, however long, nor of an object: a list of zeros
+/// takes 16 times its text's memory as JSON values. It counts every value, and keeps the top's
+/// `format` and `version` alone.
+#[test]
+fn a_first_reading_keeps_no_long_list() {
+    let zeros = vec!["0"; 100_000].join(",");
+    let skimmed = |text: &str| {
+        let mut head = serde_json::Map::new();
+        let count = Cell::new(0);
+        let value = skim(text, &mut head, &count).unwrap();
+        (value, serde_json::Value::Object(head), count.get())
+    };
+    let (value, head, count) = skimmed(&format!("[{zeros}]"));
+    let serde_json::Value::Array(kept) = value else {
+        panic!("{}", kind(&value));
+    };
+    assert_eq!((kept.len(), kept.capacity()), (0, 0));
+    assert_eq!((head, count), (serde_json::json!({}), 100_001));
+    let (value, head, count) = skimmed(&format!(
+        r#"{{"version": "0.1", "format": [{zeros}], "a": {{"b": [{zeros}], "version": 7}}}}"#
+    ));
+    assert_eq!(value, serde_json::json!({}));
+    assert_eq!(head, serde_json::json!({"version": "0.1", "format": []}));
+    assert_eq!(count, 200_006);
+}
+
 fn hprz_of(attachments: Vec<container::Entry>) -> container::Hprz {
     let (archive, _, _) = with_attachments();
     container::Hprz::new(document(&archive), attachments)

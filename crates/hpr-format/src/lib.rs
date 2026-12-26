@@ -58,6 +58,7 @@
         reason = "a test builds its own inputs, so it sets its casts' ranges"
     )
 )]
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::fmt;
 
@@ -69,7 +70,8 @@ use hpr_io::ork::{
     StoredSimulation,
 };
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
-use serde::{Deserialize, Serialize};
+use serde::de::{DeserializeSeed, Error as _, MapAccess, SeqAccess, Visitor};
+use serde::{Deserialize, Deserializer, Serialize};
 use sha2::{Digest, Sha256};
 
 /// The format's name, the value of every document's `format` key.
@@ -85,6 +87,25 @@ pub const EXTENSION: &str = "hpr";
 
 /// The extension of the zip container of a design and its attachments ([`container`]): `.hprz`.
 pub const CONTAINER_EXTENSION: &str = "hprz";
+
+/// The most a document may keep of its source file that HPR Sim doesn't read: the same limit a `.ork`
+/// is written to, counted by [`hpr_io::ork::OpenRocketExtension::count`].
+pub use hpr_io::ork::MAX_KEPT;
+
+/// The most JSON values a document's text may hold: each object, array, string, number, `true`,
+/// `false` and `null` in it, at any depth.
+///
+/// A packed file of a few kilobytes can hold tens of millions. Nearly all of a large design's are the
+/// rows of its stored flights. Of the `.ork` designs at hand that convert, the one that makes the
+/// most makes 6,135,922, and at its 24 bytes a value a document that fills the
+/// [256 MiB a `.hprz` holds](container::MAX_UNPACKED_BYTES) has about 11 million.
+pub const MAX_VALUES: usize = 12_000_000;
+
+/// The most JSON values the text of a document of an older version may hold. It is lower than
+/// [`MAX_VALUES`] because such a document is migrated as JSON, every value of it in memory at once.
+///
+/// Version 0.1 was replaced the day it was written, and the one document of it at hand holds 281.
+pub const MAX_OLDER_VALUES: usize = 2_000_000;
 
 /// The media type of a `.hpr` file, `application/vnd.fusionspace.hpr+json` ([ADR-199][adr-199]
 /// §4): FusionSpace's, in RFC 6838's vendor tree, with the `+json` suffix of a JSON document. Not
@@ -226,10 +247,23 @@ impl DesignFile {
     /// # Errors
     ///
     /// [`FormatError::Invalid`] for a source file that does not decode, and
-    /// [`FormatError::Ork`] when the archive cannot be written.
+    /// [`FormatError::Ork`] when the archive cannot be written, or would hold what
+    /// [`hpr_io::ork::read`] refuses.
     pub fn to_ork(&self) -> Result<Imported<Vec<u8>>, FormatError> {
         ork::export::write(&self.design(), &self.source_files()?)
             .map_err(|error| FormatError::Ork(error.to_string()))
+    }
+
+    /// Refuses a document that keeps more of its source file than [`MAX_KEPT`].
+    fn check_kept(&self) -> Result<(), FormatError> {
+        let count = self.extensions.x_openrocket.count();
+        if count > MAX_KEPT {
+            return Err(FormatError::Invalid(format!(
+                "it keeps {count} elements, attributes and pieces of text of its source file that \
+                 HPR Sim doesn't read, past the limit of {MAX_KEPT}"
+            )));
+        }
+        Ok(())
     }
 
     /// What in a document read from JSON the types alone don't hold to: the source's SHA-256 has
@@ -560,6 +594,17 @@ pub enum FormatError {
     /// The document names the format and version but does not follow the schema.
     #[error("not a valid HPR design {VERSION}: {0}")]
     Invalid(String),
+    /// The document's text holds more JSON values than [`MAX_VALUES`], or [`MAX_OLDER_VALUES`] in an
+    /// older version.
+    #[error(
+        "the design holds more than {limit} values as JSON, past the limit, and most of a large \
+         design's are its stored flights: delete simulations, or their stored data, in OpenRocket \
+         and save it again"
+    )]
+    TooManyValues {
+        /// The limit that was passed.
+        limit: usize,
+    },
     /// The design holds a value JSON cannot carry exactly, such as a number that is not finite,
     /// so the text would not read back as the same design.
     #[error("the design does not read back the same from its JSON: {0}")]
@@ -577,7 +622,9 @@ pub enum FormatError {
 ///
 /// # Errors
 ///
-/// [`FormatError::Invalid`] for a document of another version, which this crate doesn't write;
+/// [`FormatError::Invalid`] for a document of another version, which this crate doesn't write, or
+/// one that keeps more of its source file than [`MAX_KEPT`];
+/// [`FormatError::TooManyValues`] for one of more than [`MAX_VALUES`] JSON values;
 /// [`FormatError::NotRepresentable`] when the text would not read back as `document`,
 /// including when [`from_json`] would refuse it (a rule of [`SourceFile`]): every
 /// document written is read again and compared, so a value JSON cannot carry (a number that is
@@ -589,6 +636,7 @@ pub fn to_json(document: &DesignFile) -> Result<String, FormatError> {
             document.version
         )));
     }
+    document.check_kept()?;
     let mut text = serde_json::to_string_pretty(document)
         .map_err(|error| FormatError::NotRepresentable(error.to_string()))?;
     text.push('\n');
@@ -597,6 +645,7 @@ pub fn to_json(document: &DesignFile) -> Result<String, FormatError> {
         Ok(_) => Err(FormatError::NotRepresentable(
             "a value reads back differently".to_owned(),
         )),
+        Err(error @ FormatError::TooManyValues { .. }) => Err(error),
         Err(error) => Err(FormatError::NotRepresentable(error.to_string())),
     }
 }
@@ -633,7 +682,9 @@ pub struct Opened<T> {
 /// A document this reader takes passes the [`schema`]: beyond the types, it refuses a source's
 /// SHA-256 that isn't 64 lowercase hexadecimal digits, and an array where the schema has an object
 /// (which serde alone reads as a struct's fields in order). It also refuses a few documents the
-/// schema takes, by the rules of [`SourceFile`].
+/// schema takes: by the rules of [`SourceFile`], one that keeps more than [`MAX_KEPT`] things of its
+/// source file, and one of more than [`MAX_VALUES`] JSON values ([`MAX_OLDER_VALUES`] in an older
+/// version).
 ///
 /// # Errors
 ///
@@ -642,18 +693,23 @@ pub struct Opened<T> {
 pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
     // A byte-order mark, which some Windows editors write at the start of UTF-8, is not JSON.
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    let value: serde_json::Value =
-        serde_json::from_str(text).map_err(|error| FormatError::Json(error.to_string()))?;
-    let serde_json::Value::Object(mut object) = value else {
+    // The whole text is read once keeping almost nothing, so that a file that is no design is
+    // refused before the memory to hold it is asked for.
+    let mut head = serde_json::Map::new();
+    let count = Cell::new(0);
+    let skimmed = skim(text, &mut head, &count);
+    held_to_values(count.get(), MAX_VALUES)?;
+    let value = skimmed.map_err(|error| FormatError::Json(error.to_string()))?;
+    if !value.is_object() {
         return Err(FormatError::NotADesign {
             found: format!("absent: the JSON is {}, not an object", kind(&value)),
         });
-    };
-    match object.get("format") {
+    }
+    match head.get("format") {
         Some(serde_json::Value::String(format)) if format == FORMAT => {}
         Some(other) => {
             return Err(FormatError::NotADesign {
-                found: shortened(&other.to_string()),
+                found: quoted(other),
             });
         }
         None => {
@@ -662,36 +718,44 @@ pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
             });
         }
     }
-    let found = match object.get("version") {
+    let found = match head.get("version") {
         Some(serde_json::Value::String(version)) => {
             Version::try_from(shortened(version)).map_err(FormatError::Invalid)?
         }
         Some(other) => {
             return Err(FormatError::Invalid(format!(
                 "its \"version\" is {}, not a string such as \"{VERSION}\"",
-                shortened(&other.to_string())
+                quoted(other)
             )));
         }
         None => return Err(FormatError::Invalid("it has no \"version\"".to_owned())),
     };
-    let (document, read): (DesignFile, _) = if found == VERSION {
+    let document = if found == VERSION {
         // Read from the text, not the value, so an error names its line and column.
-        let document =
+        let document: DesignFile =
             serde_json::from_str(text).map_err(|error| FormatError::Invalid(error.to_string()))?;
-        (document, serde_json::Value::Object(object))
+        document.check_kept()?;
+        // From the text again, since a `Value` of a long list takes many times the text's own memory.
+        objects::no_array_for_one(&mut serde_json::Deserializer::from_str(text), &document)?;
+        document
     } else if migrate::migrates_from(found) {
-        migrate::migrate(&mut object, found).map_err(FormatError::Invalid)?;
-        let read = serde_json::Value::Object(object);
+        held_to_values(count.get(), MAX_OLDER_VALUES)?;
+        let mut read: serde_json::Value =
+            serde_json::from_str(text).map_err(|error| FormatError::Json(error.to_string()))?;
+        if let Some(object) = read.as_object_mut() {
+            migrate::migrate(object, found).map_err(FormatError::Invalid)?;
+        }
         let document = DesignFile::deserialize(&read)
             .map_err(|error| FormatError::Invalid(format!("migrated from {found}: {error}")))?;
-        (document, read)
+        document.check_kept()?;
+        objects::no_array_for_one(&read, &document)?;
+        document
     } else {
         return Err(FormatError::Unsupported {
             found,
             supported: VERSION,
         });
     };
-    no_array_for_an_object(&read, &document)?;
     document.check()?;
     Ok(Opened {
         value: document,
@@ -699,31 +763,160 @@ pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
     })
 }
 
-/// Refuses a document whose JSON holds an array where `document`, written back, holds an object.
-///
-/// serde reads a struct, or a variant of an enum tagged inside its object, from an array of its
-/// fields in order (`"provenance": ["FusionSpace HPR", "0.2.2"]`), and a struct whose fields all have
-/// defaults from `[]`. The schema wants an object there, so the reader refuses it too: every
-/// object HPR Sim writes is one in the text it reads.
+/// Refuses a document whose text holds more than `limit` JSON values.
+fn held_to_values(count: usize, limit: usize) -> Result<(), FormatError> {
+    if count > limit {
+        return Err(FormatError::TooManyValues { limit });
+    }
+    Ok(())
+}
+
+/// A value as a message quotes it: its JSON, [`shortened`], or what kind it is for one that holds
+/// others, whose own values [`skim`] doesn't keep.
+fn quoted(value: &serde_json::Value) -> String {
+    match value {
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => kind(value).to_owned(),
+        _ => shortened(&value.to_string()),
+    }
+}
+
+/// A [`Step`] that holds its own key, since what [`objects`] reads keeps nothing to
+/// borrow one from.
+enum OwnStep {
+    /// The value under a key.
+    Key(String),
+    /// An item of an array.
+    Index(usize),
+}
+
+impl OwnStep {
+    fn borrowed(&self) -> Step<'_> {
+        match self {
+            Self::Key(key) => Step::Key(key),
+            Self::Index(index) => Step::Index(*index),
+        }
+    }
+}
+
+/// Reads the whole of `text` as JSON, to the same rules as a [`serde_json::Value`], giving the value
+/// itself for a number, `true`, `false` or `null` and an empty one of its kind for the rest. It keeps
+/// the values of `format` and `version` at its top in `head`, and how many values it holds in
+/// `count`.
 ///
 /// # Errors
 ///
-/// [`FormatError::Invalid`] naming the first such place, as a path such as
-/// `rocket.stages[0].components[2].motor_mount`.
-fn no_array_for_an_object(
-    read: &serde_json::Value,
-    document: &DesignFile,
-) -> Result<(), FormatError> {
-    let written =
-        serde_json::to_value(document).map_err(|error| FormatError::Invalid(error.to_string()))?;
-    let mut path = Vec::new();
-    if array_for_an_object(read, &written, &mut path) {
-        return Err(FormatError::Invalid(format!(
-            "{} is an array, where the schema has an object",
-            path_text(&path)
-        )));
+/// [`serde_json::Error`] for text that isn't JSON, and at the first value past [`MAX_VALUES`],
+/// which `count` is then past.
+fn skim(
+    text: &str,
+    head: &mut serde_json::Map<String, serde_json::Value>,
+    count: &Cell<usize>,
+) -> Result<serde_json::Value, serde_json::Error> {
+    let mut reader = serde_json::Deserializer::from_str(text);
+    let top = Skim {
+        text: false,
+        head: Some(head),
+        count,
+    };
+    let value = top.deserialize(&mut reader)?;
+    reader.end()?;
+    Ok(value)
+}
+
+/// Reads one value for [`skim`].
+struct Skim<'a> {
+    /// Whether to keep a string's text.
+    text: bool,
+    /// Where the document's `format` and `version` go; `None` for every value inside it.
+    head: Option<&'a mut serde_json::Map<String, serde_json::Value>>,
+    /// How many values the text has held so far, this one next.
+    count: &'a Cell<usize>,
+}
+
+impl<'de> DeserializeSeed<'de> for Skim<'_> {
+    type Value = serde_json::Value;
+
+    fn deserialize<D: Deserializer<'de>>(self, reader: D) -> Result<serde_json::Value, D::Error> {
+        self.count.set(self.count.get() + 1);
+        if self.count.get() > MAX_VALUES {
+            return Err(D::Error::custom("too many values"));
+        }
+        reader.deserialize_any(self)
     }
-    Ok(())
+}
+
+impl<'de> Visitor<'de> for Skim<'_> {
+    type Value = serde_json::Value;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any valid JSON value")
+    }
+
+    fn visit_unit<E>(self) -> Result<serde_json::Value, E> {
+        Ok(serde_json::Value::Null)
+    }
+
+    fn visit_bool<E>(self, value: bool) -> Result<serde_json::Value, E> {
+        Ok(value.into())
+    }
+
+    fn visit_i64<E>(self, value: i64) -> Result<serde_json::Value, E> {
+        Ok(value.into())
+    }
+
+    fn visit_u64<E>(self, value: u64) -> Result<serde_json::Value, E> {
+        Ok(value.into())
+    }
+
+    fn visit_f64<E>(self, value: f64) -> Result<serde_json::Value, E> {
+        Ok(value.into())
+    }
+
+    fn visit_str<E>(self, value: &str) -> Result<serde_json::Value, E> {
+        let kept = if self.text { value } else { "" };
+        Ok(kept.into())
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<serde_json::Value, A::Error> {
+        let item = || Skim {
+            text: false,
+            head: None,
+            count: self.count,
+        };
+        while items.next_element_seed(item())?.is_some() {}
+        Ok(serde_json::Value::Array(Vec::new()))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(
+        mut self,
+        mut entries: A,
+    ) -> Result<serde_json::Value, A::Error> {
+        while let Some(key) = entries.next_key::<String>()? {
+            let head = self
+                .head
+                .as_deref_mut()
+                .filter(|_| matches!(key.as_str(), "format" | "version"));
+            let value = Skim {
+                text: head.is_some(),
+                head: None,
+                count: self.count,
+            };
+            let value = entries.next_value_seed(value)?;
+            if let Some(head) = head {
+                head.insert(key, value);
+            }
+        }
+        Ok(serde_json::Value::Object(serde_json::Map::new()))
+    }
+}
+
+/// The path to what was found `inside` a value, if it was, last step first, with the `step` to that
+/// value.
+fn under(inside: Option<Vec<OwnStep>>, step: impl Fn() -> OwnStep) -> Option<Vec<OwnStep>> {
+    inside.map(|mut path| {
+        path.push(step());
+        path
+    })
 }
 
 /// A step from a JSON value into one it holds.
@@ -732,42 +925,6 @@ enum Step<'a> {
     Key(&'a str),
     /// An item of an array.
     Index(usize),
-}
-
-/// Whether `read` holds an array where `written` holds an object, leaving `path` at the first
-/// such place. Only keys and items both hold are followed.
-fn array_for_an_object<'a>(
-    read: &'a serde_json::Value,
-    written: &serde_json::Value,
-    path: &mut Vec<Step<'a>>,
-) -> bool {
-    use serde_json::Value;
-    match (read, written) {
-        (Value::Array(_), Value::Object(_)) => true,
-        (Value::Object(read), Value::Object(written)) => {
-            for (key, value) in read {
-                if let Some(back) = written.get(key) {
-                    path.push(Step::Key(key));
-                    if array_for_an_object(value, back, path) {
-                        return true;
-                    }
-                    path.pop();
-                }
-            }
-            false
-        }
-        (Value::Array(read), Value::Array(written)) => {
-            for (index, (value, back)) in read.iter().zip(written).enumerate() {
-                path.push(Step::Index(index));
-                if array_for_an_object(value, back, path) {
-                    return true;
-                }
-                path.pop();
-            }
-            false
-        }
-        _ => false,
-    }
 }
 
 /// `path` as text, `rocket.stages[0].name`, each key [`shortened`] and the whole cut to its last
@@ -833,6 +990,7 @@ pub fn schema_json() -> String {
 
 pub mod container;
 pub mod migrate;
+mod objects;
 
 #[cfg(test)]
 mod tests;

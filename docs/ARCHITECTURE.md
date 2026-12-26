@@ -181,7 +181,7 @@ trial of each option. The first window is built ([The app](app.md)).
   converts its units and rounds it.
 - **`apps/` holds its own workspaces,** each with its own lock file, `deny.toml` and license
   (`FSL-1.1-ALv2`). No crate of the root workspace depends on it.
-- **Its pieces** ([ADR-461](decisions/0461-m9-1-the-desktop-app-in-six-increments.md)):
+- **Its pieces** ([ADR-465](decisions/0465-m9-1-the-desktop-app-in-six-increments.md)):
   `apps/engine` answers the interface on `hpr::request` and does no I/O; `apps/desktop` is the Tauri
   shell, which reads the files and owns the menus; `apps/engine-web` is the same engine as
   WebAssembly; `apps/bindgen` writes that one's JavaScript; `apps/ui` is the interface, with one

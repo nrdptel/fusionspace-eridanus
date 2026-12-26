@@ -3,8 +3,142 @@
 Each release of FusionSpace HPR (called hpr-sim before release 0.1) has an entry here: what it holds, what works, how far to trust it, and the
 gaps known when it was built. One version number covers every crate, the `hpr` command line and
 the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the library's API; a
-patch release (0.1.1) carries only a fix for a critical issue
+patch release (0.1.1) is made only to fix a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
+
+## 0.2.3 (2026-12-26)
+
+**Release 0.2.2 with fixes for numbers that could be wrong with no warning, and for files that could stall
+the program.** Before it:
+
+- **`hpr analyze` could read an apogee too low, past the bound it states.** It did so on three kinds of
+  flight log: one whose barometer sticks or reaches the end of its range, one from a logger that slows down
+  before the top, and a CSV file from an RRC3 altimeter, which usually starts once the rocket is climbing.
+- **`hpr` could fly the wrong motor, or a damaged thrust curve.** `AeroTech G12-5`, a G12 with a 5 s delay,
+  flew the G125T, with more than ten times the thrust. A motor file fetched from ThrustCurve.org flew with
+  none of its faults said. Now a fetched file that a stray comment cuts in two is passed over, and what `hpr`
+  finds wrong in a file it flies is printed. It can't find every fault.
+- **`hpr compare` could make a simulation that flies high look closer to its log than it is,** on a log that
+  slows down after the top.
+- **A small file could hold `hpr` for minutes or fill the computer's memory.** And a Python Monte Carlo run
+  could wait forever in a forked process.
+
+It also adds one thing to the library: a flight from one JSON request.
+
+If any of these may fit a log you have read, compared or fitted, or a motor you have flown here, or you
+aren't sure, install 0.2.3 and run it again.
+Every number it prints is still an estimate from a model or a reading of a log, never a go/no-go
+verdict: a motor's printed data and your range safety officer decide.
+
+### What it holds
+
+The same parts as 0.2.0, below, for the same six systems.
+[Install a release](https://hpr.fusionspace.co/getting-started.html#install-a-release) names each
+system's files and says how to install each.
+
+### What works
+
+Everything 0.2.2 did, below, and:
+
+- **A barometer that stays long at one height counts as a gap in the log.** What the rocket could have climbed
+  meanwhile goes in the apogee's bound, which is how far off the reading may be. If that is too much, the
+  apogee is withheld, and the reason says why. If the barometer never moves again, the apogee is a floor: the
+  rocket went at least that high. One invented flight reached 1,708.8 m (5,606 ft), and its barometer read
+  no higher than 1,523.8 m (4,999 ft). 0.2.2 read 1,523.8 m within 113.3 m (4,999 ft within 372 ft), and 0.2.3 withholds it
+  ([#2205](https://github.com/nrdptel/fusionspace-eridanus/issues/2205),
+  [the rule](https://hpr.fusionspace.co/physics/log-readings.html#a-sensor-that-stays-at-one-height)).
+- **A logger that slows down before the top is read at its rate there.** One invented flight reached 131.9 m
+  (433 ft). 0.2.2 read 117.1 m within 12.2 m (384 ft within 40 ft), and 0.2.3 reads within 3 m (10 ft) of its top
+  ([#2204](https://github.com/nrdptel/fusionspace-eridanus/issues/2204),
+  [the rule](https://hpr.fusionspace.co/physics/log-readings.html#a-log-that-slows-before-its-top)).
+- **An RRC3's CSV file no longer reads its apogee low by the climb it leaves out.** It usually starts one second
+  before the rocket passes the altimeter's arming altitude, and counts its heights from there. The pad is now
+  placed below the file's first row, taking the altimeter to be armed at 300 ft (91 m), as it ships. That is an
+  estimate, so the apogee can still be off either way, and its bound allows for that. One invented flight
+  reached 250.1 m (821 ft). 0.2.2 read 208.1 m within 19.8 m (683 ft within 65 ft), and 0.2.3 reads within
+  5 m (16 ft) of its top
+  ([#2212](https://github.com/nrdptel/fusionspace-eridanus/issues/2212),
+  [the rule](https://hpr.fusionspace.co/physics/log-readings.html#before-the-first-sample)).
+- **Liftoff and the flight time are withheld on such an RRC3 file,** as the rocket left the pad before it
+  begins. So it can no longer be compared with a simulation, or put on one timeline with another log.
+- **A motor named with its delay in seconds never flies another motor.** `H14-8` flew the H148R. Such a name
+  is now refused, but for the kinds under *Known gaps*. The refusal gives the motors it could mean and how to
+  give the delay. For `H128W-14` it suggests `--motor H128W --delay 14`. A design file's motor is looked up by the same rule
+  ([#2228](https://github.com/nrdptel/fusionspace-eridanus/issues/2228),
+  [a name with its delay](https://hpr.fusionspace.co/cli.html#a-name-with-its-delay)).
+- **A few motor names must now be typed another way.** `A8-3` and `B4-4` no longer pick Quest's motors, since
+  they also name another maker's A8 or B4 with its delay. Quest's are `Quest A8-3` and `Quest B4-4`. A hyphen
+  or a space between two digits has to be there: `1266J760-19A` is found, and `1266J76019A` no longer is.
+- **A fetched motor file's warnings are printed,** and so is a thrust curve more than 1% from ThrustCurve.org's
+  record. One invented motor's file was cut short by a stray comment. A rocket flew to 649.6 m (2,131 ft)
+  on it, where the whole file takes it to 1,485.8 m (4,875 ft), and nothing said so. 0.2.3 passes
+  over a file cut in two like that, and refuses the motor if no other file of it reads. It can still fly a
+  curve damaged another way, even one far from ThrustCurve.org's figures, with only a warning, or
+  none, so read any warnings
+  ([#2209](https://github.com/nrdptel/fusionspace-eridanus/issues/2209)). A fetched file that holds a second motor
+  is passed over. `Motor::warnings` gives the warnings in Rust. Python raises each as a `UserWarning` when it
+  reads a motor file, and keeps them in `warnings`.
+- **A file may only ask for so much.** A design, motor, weather or log file that asks for more work than
+  a set limit is refused, with the reason. A design with more than 256 parts and motors still flies, but its
+  apogee gets no ranges, and a line says why
+  ([what a file from outside may ask for](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md)).
+- **`hpr compare` reads the simulated flight as often as the log's climb.** On a log that slows down after the
+  top, it read the simulated climb too coarsely, so a simulation that flies high could look closer to the
+  log than it is ([#2187](https://github.com/nrdptel/fusionspace-eridanus/issues/2187)). That was a known gap
+  of 0.2.1 and 0.2.2.
+- **A Python Monte Carlo run finishes in a forked process,** as `multiprocessing` makes on Linux up to Python
+  3.13. Ctrl-C now stops a run made on Python's main thread, once the flights being computed have finished. A run
+  gives the numbers it gave before
+  ([#2225](https://github.com/nrdptel/fusionspace-eridanus/issues/2225)).
+- **The library flies a flight from one JSON request,** through `hpr::request`. A C interface and a WebAssembly
+  package use it. Neither is among this release's files: you build them from the repository
+  ([C and the browser](https://hpr.fusionspace.co/c-and-the-browser.html)).
+
+In Rust, a log's readings gain one field, `pad_placed_within_m`: how far the pad may lie from where an RRC3's
+file places it. Code that reads the other fields still builds; code that makes its own `Readings`, or takes one
+apart without `..`, must name the field. The library gains names besides, and loses none.
+
+### How far to trust it
+
+As 0.2.2, below, with these differences. No flight, drag or motor model changed. So the apogee
+`hpr sim` gives moves only where 0.2.2 flew a motor, a curve or a file that 0.2.3 refuses or passes over.
+Two other simulated numbers can move with the log beside them. `hpr compare` reads its simulated flight more
+finely. What `hpr fit` finds and predicts can move, or be refused, on any log the new rules read differently: one
+whose barometer stays at one height, one that slows down before the top, or an RRC3's.
+
+The new log rules were checked on invented flights, whose truth is known. The invented RRC3 files were written by the
+same rule that reads them, so they can't show that the rule is right. No real log has a measured height beside it, so
+none can show that a reading is right.
+
+The new rules also withhold some readings that may have been sound. Of the 1,058 records in the project's
+sample logs, 574 now give an apogee, where 590 did.
+
+### Known gaps
+
+Those of 0.2.2, below, less the one on `hpr compare` that 0.2.1 lists. And these on reading a log:
+
+- A barometer that sticks for a while on the way down can read the main's opening, and its descent rate, far
+  too high ([#2217](https://github.com/nrdptel/fusionspace-eridanus/issues/2217)).
+- A short stay at one height, one hidden in noise, or one in a slow log can still pass. The apogee can then
+  read low past its bound, with no warning, and the top speed and burnout can be wrong too.
+- A main that fails near the ground is averaged away in the main's descent rate, so a hard landing can read soft
+  ([#2214](https://github.com/nrdptel/fusionspace-eridanus/issues/2214)).
+- An RRC3 set to arm below 300 ft can read up to about 61 m (200 ft) too high. That is inside its bound, unless a
+  surge of pressure disturbed the file's first rows
+  ([#2222](https://github.com/nrdptel/fusionspace-eridanus/issues/2222)). `hpr fit` doesn't carry the error in
+  an RRC3's pad ([#2221](https://github.com/nrdptel/fusionspace-eridanus/issues/2221)).
+- The counts behind `hpr fit`'s 90% intervals were made before these log rules, and haven't been made again
+  ([#2216](https://github.com/nrdptel/fusionspace-eridanus/issues/2216)).
+
+And on files and motors:
+
+- The limits on a file count steps, not how long a step takes. A design made to use every limit can still
+  take far longer than a real one. `hpr sim --no-spread` leaves out the scattered flights behind the ranges.
+- Two kinds of name with a delay still go to ThrustCurve.org, which drops the delay. One is of a motor that
+  isn't in the bundled catalog, and the other has its delay typed another way, such as `G12-5s` or `H128W14`.
+  The right motor can then fly with no ejection charge, and nothing says that the delay was dropped.
+- A name that ends as a delay does sets no delay. `168H54-10A` is a motor's own name, and flies with no ejection
+  charge until you add `--delay 10`. `G75-M` is AeroTech's G75M, not another G75 with a medium delay.
 
 ## 0.2.2 (2026-12-23)
 

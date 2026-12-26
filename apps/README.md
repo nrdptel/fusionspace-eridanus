@@ -6,7 +6,7 @@ for someone changing it. To build and use it, read [The app](https://hpr.fusions
 It is its own workspace, with its own lock file, `deny.toml` and license ([`LICENSE.md`](LICENSE.md),
 `FSL-1.1-ALv2`), while the libraries it uses stay `MIT OR Apache-2.0`
 ([ADR-456](../docs/decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md),
-[ADR-461](../docs/decisions/0461-m9-1-the-desktop-app-in-six-increments.md)).
+[ADR-465](../docs/decisions/0465-m9-1-the-desktop-app-in-six-increments.md)).
 
 | folder | what it is |
 |---|---|

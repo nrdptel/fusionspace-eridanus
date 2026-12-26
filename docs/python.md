@@ -41,7 +41,7 @@ Install the package, fly a first rocket, and read its recording.
 
 ### Install it
 
-`pip install fusionspace-hpr==0.2.2` installs release 0.2.2 from PyPI, with NumPy. One wheel
+`pip install fusionspace-hpr==0.2.3` installs release 0.2.3 from PyPI, with NumPy. One wheel
 serves CPython 3.10 and later on each of six systems: Linux on x86-64, Linux on 64-bit ARM, Macs
 with Apple silicon, Intel Macs and Windows on x86-64, and CPython 3.11 and later on Windows on ARM.
 The Linux wheels need glibc 2.17 or later. On any other system, or on Linux with an older glibc,
@@ -49,12 +49,16 @@ pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
 A wheel downloaded from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases)
-installs by its path, such as `pip install ./fusionspace_hpr-0.2.2-cp310-abi3-macosx_11_0_arm64.whl`.
+installs by its path, such as `pip install ./fusionspace_hpr-0.2.3-cp310-abi3-macosx_11_0_arm64.whl`.
 After `from fusionspace import hpr`, `hpr.__version__` gives the version installed.
 
-This page describes the `main` branch, which may hold changes made since release 0.2.2
+This page describes the `main` branch, which may hold changes made since release 0.2.3
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
-If you have an older release, install 0.2.2: the `FlightLog` of 0.2.0 and 0.2.1 can read a log that
+If you have an older release, install 0.2.3. Before it, the `FlightLog` can read an apogee too low, with no
+warning, from [a log whose barometer stops](physics/log-readings.md#a-sensor-that-stays-at-one-height), from
+[a logger that slows down before the top](physics/log-readings.md#a-log-that-slows-before-its-top), or from
+[an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). Before it, a motor named with its delay
+in seconds, such as `G12-5`, could also fly another motor. The `FlightLog` of 0.2.0 and 0.2.1 can also read a log that
 misses part of the flight wrong, with no warning
 ([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, it
 can read a descent too slow after a landing above the pad or from a logger that slows as it lands,
@@ -167,11 +171,17 @@ Line by line:
   chord and span, and the sweep. The sweep is how far aft of the root's leading edge the tip's is.
 - `Motor.from_catalog` finds one of the [924 bundled motors with a curve](physics/motor.md#the-whole-catalog)
   by its name. It doesn't take the delay from the designation (the H54's full one is 168H54-10A).
-  So give it as `delay_s`: a parachute opened by the motor needs one. A motor whose bundled file
+  So give it as `delay_s`: a parachute opened by the motor needs one. A delay typed after the name,
+  as in `"H128W-14"`, raises an error that names what it could mean. A motor whose bundled file
   is more than 1% from ThrustCurve.org's figures, or that fails a
   [mass check](physics/motor.md#the-whole-catalog), still flies. `from_catalog` issues a `UserWarning` for each problem (it doesn't stop the script), and
   the motor's `warnings` keeps them. Check such a file against the maker's data.
-  `Motor.from_file` reads a RASP [`.eng`](format/eng.md) or RockSim [`.rse`](format/rse.md) file.
+  `Motor.from_file` reads a RASP [`.eng`](format/eng.md) or RockSim [`.rse`](format/rse.md) file,
+  and warns the same way of what looks wrong in it, such as a curve that doesn't end at zero thrust.
+  It refuses a file of two motors it can read. If it can read only one, it takes that one and warns
+  that an entry was left out. That entry may be the rest of the same curve, split off by a stray
+  comment line. The motor is then cut short, and its impulse and the apogee read low. Compare the
+  motor's total impulse with its certified figure before you trust the apogee.
 - `static_margin_cal(0.0)` is the static stability margin at ignition (0 s), with the air at
   Mach 0 as `hpr sim` and `Flight.summary` take it. A second argument sets the Mach number:
   `static_margin_cal(0.0, 0.3)` reads a few hundredths of a caliber higher, as the fins' lift
@@ -587,6 +597,16 @@ to scatter. That's a fraction for a share (`impulse_sd_fraction=0.03` is 3%), de
 and meters or seconds otherwise. An input left out isn't scattered.
 
 Like `Flight`, it flies as soon as it's made, with its flights spread over the computer's cores.
+Press Ctrl-C to stop a run made on Python's main thread. It ends with `KeyboardInterrupt` and no
+results, once the flights being computed have finished.
+
+In release 0.2.2 and older:
+
+- **Ctrl-C doesn't stop a run.** The `KeyboardInterrupt` comes after the last flight.
+- **A run hangs, with no message,** in a process forked after its parent flew one. `multiprocessing` forks by
+  default on Linux up to Python 3.13. Call `multiprocessing.set_start_method("spawn")` under
+  `if __name__ == "__main__":`, before the first `Pool`.
+
 The spread it shows is only as good as the standard deviations you give and the simulator's flight
 models. Those models aren't yet checked against repeated real flights ([Accuracy](accuracy.md)).
 Where a rocket lands in a wind is the least certain number of all.
@@ -740,7 +760,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 |---|---|
 | `Environment(latitude_deg, longitude_deg, elevation_m, wind_speed_m_s=, wind_from_deg=, gravity=, wind=, temperature_c=, pressure_hpa=)` | the launch site, a wind, the pad's air (the standard atmosphere's unless given), and the gravity model: `"ellipsoidal"` (the default), `"vertical"` or `"vertical_taylor"` (RocketPy's); `wind=` is a wind function, `wind(height_m) -> (east_m_s, north_m_s)` ([Drag and wind of your own](#drag-and-wind-of-your-own)) |
 | `DragTable(power_off, power_on=, reference_diameter_m=)`, `DragTable.from_csv(power_off, power_on=, reference_diameter_m=)` | a drag coefficient against Mach number, from `(mach, cd)` rows or CSV files; its `cd0(mach, thrusting=)`, `has_power_on` and `reference_diameter_m` |
-| `Motor.from_catalog(name, delay_s=)`, `Motor.from_file(path, delay_s=)`, `Motor.from_eng(text, delay_s=)`, `Motor.from_rse(text, delay_s=)` | a motor; its `designation`, `diameter_m`, `length_m`, `delay_s`, `total_impulse_ns`, `propellant_mass_kg`, `warnings` (the problems found with a catalog motor's file) and `thrust_curve()`, two arrays |
+| `Motor.from_catalog(name, delay_s=)`, `Motor.from_file(path, delay_s=)`, `Motor.from_eng(text, delay_s=)`, `Motor.from_rse(text, delay_s=)` | a motor; its `designation`, `diameter_m`, `length_m`, `delay_s`, `total_impulse_ns`, `propellant_mass_kg`, `warnings` (the problems found with the motor's file) and `thrust_curve()`, two arrays |
 | `Rocket(name, diameter_m)`, `Rocket.from_file(path, configuration=, recovery=)` | a rocket, built or read, with the file's parachutes when `recovery=True`; its `name`, `configuration` and `notes` |
 | `add_nose(shape, length_m, material, wall_m=, parameter=, shoulder_length_m=, shoulder_wall_m=, capped_shoulder=, name=)` | the nose: hollow with `wall_m`, solid without; a shoulder, capped or not |
 | `add_tube(length_m, wall_m, material, diameter_m=, name=)` | a body tube |

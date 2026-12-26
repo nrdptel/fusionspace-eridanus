@@ -983,6 +983,10 @@ pub(super) fn subcomponents(element: &Element) -> impl Iterator<Item = &Element>
 pub(super) struct Ids {
     used: usize,
     taken: std::collections::BTreeSet<String>,
+    /// The next number to try after an id met more than once, by that id: where the last search
+    /// for a free one stopped, so that a file of many parts with one id isn't searched from the
+    /// start for each.
+    next: std::collections::BTreeMap<String, usize>,
     /// Every motor mount read, with the id its component was given, in file order: the walk
     /// records them here because this is what it carries everywhere, and [`super::motors::read`]
     /// needs the ids.
@@ -1024,13 +1028,14 @@ impl Ids {
         if self.taken.insert(wanted.clone()) {
             return wanted;
         }
-        let mut again = 2usize;
+        // Every number below the one kept is taken, and an id once taken stays so.
+        let again = self.next.entry(wanted.clone()).or_insert(2);
         let id = loop {
             let candidate = format!("{wanted}-{again}");
+            *again += 1;
             if self.taken.insert(candidate.clone()) {
                 break candidate;
             }
-            again += 1;
         };
         values.warn_at(
             WarningKind::Unusual,

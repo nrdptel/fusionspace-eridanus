@@ -63,21 +63,31 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 ([the evidence row on these formats](evidence.md#g9)).
 
 > **How far to trust it.** Readings of the altimeter's own log, measured, not simulated. Each
-> states a bound on its error, held on HPR Sim's synthetic flights. They're 171 simulated flights,
-> 71 with an accelerometer too, each logged at every rate from 500 to half a sample a second. On
-> them, every reading stayed within its bound, and the largest error took 0.737 of it.
+> states a bound on its error, held on HPR Sim's synthetic flights. They're 171 flights,
+> 71 with an accelerometer, each logged at every rate from 500 to half a sample a second.
+> Every reading stayed within its bound, and the largest error took 0.737 of it.
 >
-> The bounds were tuned on those same flights, and no real log has a truth beside it to test
+> The bounds were tuned on those flights, and no real log has a truth to test
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
-> on rockets leaving the pad at 2 g or more. A noisier logger or a slower rocket can be read
-> outside them.
+> rockets leaving the pad at 2 g or more. A noisier logger or a slower rocket can be read
+> outside them. [A sensor that stops](physics/log-readings.md#a-sensor-that-stays-at-one-height)
+> unnoticed can read the apogee low, past its bound.
 
 One real flight's log is public, but it isn't committed here, so it isn't checked in CI. On it,
 the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states it. Those are
 two readings of one pressure trace, not a measurement of the height
 ([the analyzer's evidence row](evidence.md#g10)).
 
-Most of an apogee's bound is the day's air. A barometric altimeter turns pressure into height by
+**If your altimeter is an RRC3,** its CSV usually starts in the climb. It begins one second before the rocket passes the
+arming altitude, and counts heights from there. So HPR Sim places the pad below the file's first row,
+and the apogee usually reads higher than the file's highest value. HPR Sim assumes the altimeter's *Arming Altitude* setting is 300 ft (91 m), as it ships. If yours is set lower,
+the apogee can read up to about 200 ft (61 m) too high. That is inside its stated bound, unless a surge of pressure disturbed the file's first rows. Whatever the setting,
+a file that starts in the climb gets no liftoff and no flight time, as the rocket left the pad
+before the file. So `hpr compare` refuses it, and it can't go on one timeline with another log. No real
+file with a measured pad height has tested this rule. Releases up to 0.2.2 read the apogee of such a file low
+([an RRC3's pad](physics/log-readings.md#before-the-first-sample)).
+
+Most of an apogee's bound is the day's air, except on a low flight logged by an RRC3. A barometric altimeter turns pressure into height by
 the standard atmosphere. So on a day 15 K from standard, its heights are off by up to 6.92%.
 Standard air is 15 °C less 6.5 °C a kilometer of height. So 15 K over is 30 °C (86 °F) at a
 sea-level field, and about 22 °C (72 °F) at a 1,190 m (3,904 ft) one. Past that, the bound may not
@@ -385,6 +395,10 @@ Two more can take a reading from a log that looks whole:
 - `track_gap`: samples are missing, or the clock jumped, where it could have changed the reading: at the
   moment itself, or in the stretch it is timed or averaged over. A jump under the main can take the main's
   rate, the landing and the flight time. A second altimeter's log of the flight may hold what is missing.
+  Or [the sensor stayed at one height](physics/log-readings.md#a-sensor-that-stays-at-one-height)
+  through the top, in the climb or on the way down, or the logger repeated one. On the way down, that takes only the canopies' rates. In the climb or at the top, the sensor may have reached the end of its range, so check
+  the highest altitude its maker states. The altimeter's own apogee comes from the same sensor, so it may be as low. Or the log holds none of the climb, as
+  when it samples too slowly for a low flight.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.
@@ -537,7 +551,7 @@ Two boards can agree and both be off by the day's air. A log that ends on the cl
 its top height and top speed, each without an interval, and a floor joins no spread. Nothing checks
 that the two logs are of one flight: that's your word.
 
-The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,383
+The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,382
 offsets the [two-logger synthetic flights](physics/synthetic-flights.md#two-loggers-and-stages)
 gave, the largest error 0.21 s and the median 0.03 s. Its 90% interval passed the same test as the
 readings' ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/two-logs.md)).

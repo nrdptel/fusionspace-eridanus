@@ -83,7 +83,8 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
 }
 
 /// What flies the motor fetched: `hpr sim --motor` names a motor alone, so a fetch by maker also
-/// caches the search for its designation alone, when that finds the same motor. A name the
+/// caches the search for its designation alone, when that finds the same motor. So does one by a
+/// name with a delay after it, which `hpr sim --motor` refuses (`H14-8`, ADR-464). A name the
 /// bundled catalog has flies the catalog's curve, which comes first. A file taken by `--file`
 /// flies only for a `.ork` motor HPR Sim matches to it: `hpr sim --motor` takes files in the usual
 /// order. A `--file` file not taken says so, ahead of the usual line.
@@ -120,6 +121,23 @@ fn sim_lines(
         }
         None => {}
     }
+    // A name `hpr sim --motor` refuses before it reads the cache: the catalog has the motor less a
+    // delay.
+    let refused = |name: &str| {
+        matches!(
+            Motor::from_catalog(name),
+            Err(hpr::Error::DelayInName { .. })
+        )
+    };
+    let by_designation;
+    // The search kept is the one by the name asked for, so a .ork naming the designation searches
+    // once more.
+    let (wanted, offline_too) = if refused(name) {
+        by_designation = Wanted::by(&fetched.manufacturer, &fetched.designation);
+        (&by_designation, "")
+    } else {
+        (wanted, ", offline too")
+    };
     let alone = if wanted.manufacturer.is_none() {
         Some(name.to_owned())
     } else {
@@ -135,11 +153,14 @@ fn sim_lines(
             "the bundled catalog has {} too, and `hpr sim --motor` flies the catalog's curve",
             printable(&alone)
         ),
-        Some(alone) if let Some(sim) = sim(&alone) => {
+        Some(alone)
+            if !refused(&alone)
+                && let Some(sim) = sim(&alone) =>
+        {
             format!("kept in the cache: `{sim}` flies it, offline too")
         }
         _ => format!(
-            "kept in the cache: a .ork naming it {} flies it, offline too",
+            "kept in the cache: a .ork naming it {} flies it{offline_too}",
             printable(&wanted.words())
         ),
     };
@@ -148,8 +169,10 @@ fn sim_lines(
 
 /// `wanted`, found on ThrustCurve.org through the platform's cache (offline, the cache alone),
 /// with the first file, in [`on_demand::find`]'s order, that makes a motor HPR Sim flies; `command`
-/// names the command running, for a refusal. With it, the warnings for a file whose masses are too
-/// far from ThrustCurve.org's record ([`Found::mass_warnings`], issues #578 and #994).
+/// names the command running, for a refusal. With it, the warnings for flying that file: what its
+/// reader warned of ([`Motor::warnings`]), a curve too far from ThrustCurve.org's record
+/// ([`Found::check_warning`]), and masses too far from it ([`Found::mass_warnings`], issues #578 and
+/// #994).
 pub(crate) fn fetch(
     wanted: &Wanted,
     offline: bool,
@@ -158,9 +181,13 @@ pub(crate) fn fetch(
     let client = client(offline, command)?;
     let (found, motor) = on_demand::find_with(&client, wanted, now_s(), build)
         .map_err(|error| refused(wanted, &error))?;
-    let warnings = found
-        .mass_warnings()
-        .into_iter()
+    let read = motor
+        .warnings()
+        .iter()
+        .map(|warning| format!("curve file {}, {warning}", found.file.simfile_id));
+    let warnings = read
+        .chain(found.check_warning())
+        .chain(found.mass_warnings())
         .map(|message| InputWarning {
             at: "ThrustCurve.org".to_owned(),
             kind: WarningKind::Unusual,
@@ -171,8 +198,11 @@ pub(crate) fn fetch(
 }
 
 /// The motor HPR Sim flies from a ThrustCurve.org file: [`on_demand::find_with`]'s reading of each
-/// file, so a fetch takes the first file that makes one.
+/// file, so a fetch takes the first file that makes one. A file that holds a second motor, one that
+/// can't be read among them, is passed over as [`on_demand::find`] does: the motor that reads may
+/// not be the one asked for.
 pub(crate) fn build(file: &DataFile) -> Result<Motor, String> {
+    on_demand::reads_as_one_motor(file)?;
     let text = file.text().map_err(|error| error.to_string())?;
     match file.format {
         Format::Rasp => Motor::from_eng(&text),

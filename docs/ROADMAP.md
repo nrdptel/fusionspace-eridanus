@@ -549,7 +549,7 @@ log corpus came from Debrief.
 
 - [ ] **M9.1 Desktop app shell.** Design editor (2D profile plus 3D model), simulation runner,
   plots, file import/export; a part picker over the catalog and a parts list to buy from (ADR-197).
-  Its *done when*, closed by M9.1f (ADR-456's twelve tasks; each increment's bar is ADR-461 §2):
+  Its *done when*, closed by M9.1f (ADR-456's twelve tasks; each increment's bar is ADR-465 §2):
   - the tasks pass by script on macOS, Windows and Linux, once by keyboard alone and once by
     screen-reader names, and each system's own file passes the self-test;
   - its clicks and typed entries fill the scoreboard's steps rows (ADR-241), with an apogee in at

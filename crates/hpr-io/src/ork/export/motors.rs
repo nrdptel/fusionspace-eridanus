@@ -56,6 +56,7 @@ use super::xml::{self, Build as _};
 /// configuration it declared.
 pub(super) fn rocket(design: &Design) -> Vec<Element> {
     let mut seen = Counter::default();
+    let kept = kept_in_configurations(design);
     design
         .motors
         .configurations
@@ -66,7 +67,8 @@ pub(super) fn rocket(design: &Design) -> Vec<Element> {
             let key = configuration_key("motorconfiguration", &configuration.id);
             let index = seen.next(&key);
             let at = format!("openrocket/rocket/@{key}[{index}]");
-            let flying = flying_flags(design, &at, configuration.inactive_stages.len());
+            let inside = kept.get(at.as_str());
+            let flying = flying_flags(design, inside, configuration.inactive_stages.len());
             motor_configuration(configuration, &flying)
         })
         .collect()
@@ -110,41 +112,65 @@ enum Flag {
     On,
 }
 
-/// The places among the `<stage>` flags of the `<motorconfiguration>` at path `at`, which switches
-/// off `inactive` stages, where the file had a flag whose number the design keeps: a stage that
+/// What the design keeps inside one of the rocket's tags.
+#[derive(Default)]
+struct KeptInside {
+    /// How many tags and attributes.
+    count: usize,
+    /// The places of the `<stage>`s in it whose number is kept.
+    stages: Vec<usize>,
+}
+
+/// What the design keeps inside each of the rocket's own tags, by the tag's path: looked up by
+/// each `<motorconfiguration>`, so that the time doesn't grow with the configurations times what
+/// is kept.
+fn kept_in_configurations(design: &Design) -> BTreeMap<&str, KeptInside> {
+    let kept = &design.extensions.x_openrocket;
+    let mut inside: BTreeMap<&str, KeptInside> = BTreeMap::new();
+    let tags = kept.tags.iter().map(|kept| (kept.at.as_str(), false));
+    let attributes = kept
+        .attributes
+        .iter()
+        .map(|kept| (kept.at.as_str(), kept.name == "number"));
+    for (at, number) in tags.chain(attributes) {
+        let Some((_, rest)) = at
+            .strip_prefix("openrocket/rocket/@")
+            .and_then(|step| step.split_once('/'))
+        else {
+            continue;
+        };
+        let on = inside.entry(&at[..at.len() - rest.len() - 1]).or_default();
+        on.count += 1;
+        let stage = rest
+            .strip_prefix("@stage[")
+            .and_then(|rest| rest.strip_suffix(']')?.parse::<usize>().ok())
+            .filter(|_| number);
+        on.stages.extend(stage);
+    }
+    inside
+}
+
+/// The places among the `<stage>` flags of a `<motorconfiguration>`, which switches off `inactive`
+/// stages, where the file had a flag whose number the design keeps, in `inside`: a stage that
 /// flies.
 ///
 /// A place is only believed as far as there could be flags to fill it: one for each stage
 /// switched off, each thing kept in the configuration, and each stage the rocket has or keeps.
 /// A design edited or built by hand could say `@stage[2000000]`; the number kept there then has
 /// no place, and the splice warns of it, rather than two million flags being written.
-fn flying_flags(design: &Design, at: &str, inactive: usize) -> BTreeSet<usize> {
-    let kept = &design.extensions.x_openrocket;
-    let inside = format!("{at}/");
-    let within = kept
-        .tags
-        .iter()
-        .map(|kept| kept.at.as_str())
-        .chain(kept.attributes.iter().map(|kept| kept.at.as_str()))
-        .filter(|path| path.starts_with(&inside))
-        .count();
+fn flying_flags(design: &Design, inside: Option<&KeptInside>, inactive: usize) -> BTreeSet<usize> {
+    let Some(inside) = inside else {
+        return BTreeSet::new();
+    };
     let most = inactive
-        .saturating_add(within)
+        .saturating_add(inside.count)
         .saturating_add(design.rocket.stages.len())
-        .saturating_add(kept.parts.len());
-    let prefix = format!("{inside}@stage[");
-    kept.attributes
+        .saturating_add(design.extensions.x_openrocket.parts.len());
+    inside
+        .stages
         .iter()
-        .filter(|attribute| attribute.name == "number")
-        .filter_map(|attribute| {
-            attribute
-                .at
-                .strip_prefix(&prefix)?
-                .strip_suffix(']')?
-                .parse()
-                .ok()
-        })
-        .filter(|&place: &usize| place < most)
+        .copied()
+        .filter(|&place| place < most)
         .collect()
 }
 
@@ -174,30 +200,42 @@ fn stage_flags(inactive: &[Option<u32>], flying: &BTreeSet<usize>) -> Vec<Flag> 
     flags
 }
 
-/// The `<motormount>` of `component`, if it is a motor mount.
-pub(super) fn mount(design: &Design, component: &Component) -> Option<Element> {
+/// Each mount's motors by the mount's id, each with its configuration's id, in the design's order of
+/// configurations: a configuration's first in the mount, as the reader keeps one motor per
+/// configuration and mount. Read once for the whole file, so that writing the mounts doesn't take
+/// time by the mounts times the configurations.
+pub(super) fn by_mount(design: &Design) -> BTreeMap<&str, Vec<(&str, &OrkMotor)>> {
+    let mut mounts: BTreeMap<&str, Vec<(&str, &OrkMotor)>> = BTreeMap::new();
+    for configuration in &design.motors.configurations {
+        let mut filled = BTreeSet::new();
+        for motor in &configuration.motors {
+            if filled.insert(motor.mount.as_str()) {
+                mounts
+                    .entry(&motor.mount)
+                    .or_default()
+                    .push((&configuration.id, motor));
+            }
+        }
+    }
+    mounts
+}
+
+/// The `<motormount>` of `component`, if it is a motor mount, with its motors of `by_mount`.
+pub(super) fn mount(
+    by_mount: &BTreeMap<&str, Vec<(&str, &OrkMotor)>>,
+    component: &Component,
+) -> Option<Element> {
     let spec = component.motor_mount.as_ref()?;
-    // Each configuration's motor in this mount, in the design's order of configurations; the
-    // reader keeps one motor per configuration and mount.
-    let motors: Vec<(&str, &OrkMotor)> = design
-        .motors
-        .configurations
-        .iter()
-        .filter_map(|configuration| {
-            configuration
-                .motors
-                .iter()
-                .find(|motor| motor.mount == component.id)
-                .map(|motor| (configuration.id.as_str(), motor))
-        })
-        .collect();
-    let default = shared_ignition(&motors);
+    let motors = by_mount
+        .get(component.id.as_str())
+        .map_or(&[][..], Vec::as_slice);
+    let default = shared_ignition(motors);
     let mut element = xml::element("motormount");
     element
         .leaf("ignitionevent", default.event.as_str())
         .number("ignitiondelay", default.delay_s)
         .number("overhang", spec.overhang_m);
-    for &(id, motor) in &motors {
+    for &(id, motor) in motors {
         element.push(self::motor(id, motor));
         let mut ignition = xml::element("ignitionconfiguration");
         ignition
@@ -290,6 +328,7 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
         .iter()
         .map(|stage| stage_of(&design.rocket, &stage.parallel.as_ref()?.on))
         .collect();
+    let mounts = mount_stages(&design.rocket);
     // What the file holds of each configuration: the first motor in each motor mount, each in its
     // mount's stage, which is all the reader reads back.
     let mut held: Vec<MotorConfiguration> = Vec::new();
@@ -312,7 +351,7 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
                 continue;
             }
             firsts.insert(&motor.mount, &motor.designation);
-            let Some(stage) = mount_stage(&design.rocket, &motor.mount) else {
+            let Some(&stage) = mounts.get(motor.mount.as_str()) else {
                 warn(
                     id,
                     format!(
@@ -342,13 +381,19 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
         }
         held.push(file);
     }
+    // Looked up by id, the first of two alike, so that the time doesn't grow with the square of the
+    // configurations.
+    let mut held_by_id: BTreeMap<&str, &MotorConfiguration> = BTreeMap::new();
+    for file in &held {
+        held_by_id.entry(&file.id).or_insert(file);
+    }
     let airframe = Airframe {
         incomplete: None,
         separations: &design.recovery.separations,
     };
     for flies in &design.rocket.configurations {
         let id = flies.id.as_str();
-        let Some(file) = held.iter().find(|c| c.id == flies.id) else {
+        let Some(&file) = held_by_id.get(id) else {
             warn(
                 id,
                 "HPR Sim flies this configuration, from `rocket.configurations`, but \
@@ -373,8 +418,11 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
                 continue;
             }
         };
+        // One motor a mount: `held` kept the first of each.
+        let back_in: BTreeMap<&str, &MountedMotor> =
+            read.motors.iter().map(|m| (m.mount.as_str(), m)).collect();
         for mounted in &flies.motors {
-            let Some(back) = read.motors.iter().find(|m| m.mount == mounted.mount) else {
+            let Some(&back) = back_in.get(mounted.mount.as_str()) else {
                 warn(
                     id,
                     format!(
@@ -408,8 +456,9 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
                 );
             }
         }
+        let flown_in: BTreeSet<&str> = flies.motors.iter().map(|m| m.mount.as_str()).collect();
         for back in &read.motors {
-            if !flies.motors.iter().any(|m| m.mount == back.mount) {
+            if !flown_in.contains(back.mount.as_str()) {
                 warn(
                     id,
                     format!(
@@ -421,12 +470,14 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
             }
         }
     }
+    let flying: BTreeSet<&str> = design
+        .rocket
+        .configurations
+        .iter()
+        .map(|c| c.id.as_str())
+        .collect();
     for written in &design.motors.configurations {
-        let flies = design
-            .rocket
-            .configurations
-            .iter()
-            .any(|c| c.id == written.id);
+        let flies = flying.contains(written.id.as_str());
         if written.left_out.is_none() && !written.motors.is_empty() && !flies {
             warn(
                 &written.id,
@@ -440,18 +491,22 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
     warnings
 }
 
-/// The stage of the motor mount with id `id`, the one part [`mount`] writes a motor into; `None`
-/// when no part of the rocket with that id is a motor mount.
-fn mount_stage(rocket: &hpr_design::Rocket, id: &str) -> Option<usize> {
-    fn holds(components: &[Component], id: &str) -> bool {
-        components
-            .iter()
-            .any(|c| (c.id == id && c.motor_mount.is_some()) || holds(&c.children, id))
+/// The stage of each motor mount of `rocket` by its id, the one part [`mount`] writes a motor into:
+/// the first stage's, for an id two mounts have.
+fn mount_stages(rocket: &hpr_design::Rocket) -> BTreeMap<&str, usize> {
+    fn hold<'a>(components: &'a [Component], stage: usize, mounts: &mut BTreeMap<&'a str, usize>) {
+        for component in components {
+            if component.motor_mount.is_some() {
+                mounts.entry(&component.id).or_insert(stage);
+            }
+            hold(&component.children, stage, mounts);
+        }
     }
-    rocket
-        .stages
-        .iter()
-        .position(|stage| holds(&stage.components, id))
+    let mut mounts = BTreeMap::new();
+    for (index, stage) in rocket.stages.iter().enumerate() {
+        hold(&stage.components, index, &mut mounts);
+    }
+    mounts
 }
 
 /// What HPR Sim flies of `flies` that the motor read back, `back`, has differently, in words.
@@ -520,7 +575,7 @@ pub(super) mod tests {
     use super::super::super::extensions::tag_key;
     use super::super::super::motors::{CaseSize, Curve, IgnitionEvent, SuppliedCurves};
     use super::super::super::{Design, OrkFile, design_with, read};
-    use super::super::recovery;
+    use super::super::recovery::{self, ConfigurationOrder};
     use super::*;
 
     /// The tags a parachute's or streamer's deployment and drag are read from.
@@ -601,14 +656,14 @@ pub(super) mod tests {
                     .rocket
                     .stages
                     .get(index)
-                    .map(|s| recovery::stage(design, index, s))
+                    .map(|s| recovery::stage(design, &ConfigurationOrder::of(design), index, s))
                     .unwrap_or_default();
                 let at = without(element, &SEPARATION_TAGS);
                 insert(element, at, written);
             }
             "parachute" | "streamer" => {
                 if let Some(part) = read_as(design, element) {
-                    let written = recovery::device(design, part);
+                    let written = recovery::device(design, &ConfigurationOrder::of(design), part);
                     let at = without(element, &RECOVERY_TAGS);
                     insert(element, at, written);
                 }
@@ -618,7 +673,7 @@ pub(super) mod tests {
         if element.child("motormount").is_some()
             && let Some(part) = read_as(design, element)
         {
-            let written = mount(design, part);
+            let written = mount(&by_mount(design), part);
             let at = without(element, &["motormount"]);
             insert(element, at, written.into_iter().collect());
         }
@@ -1107,7 +1162,8 @@ pub(super) mod tests {
     fn plugged_delays_and_ignitions_are_written_per_configuration() {
         let file = read(two_stage().as_bytes()).expect("readable").value;
         let design = design_with(&file, &supplied()).value;
-        let upper = text(&mount(&design, component(&design, "upper-mmt")).expect("a mount"));
+        let upper =
+            text(&mount(&by_mount(&design), component(&design, "upper-mmt")).expect("a mount"));
         let compact: String = upper.split_whitespace().collect();
         assert!(compact.contains("<delay>none</delay>"), "{upper}");
         assert!(compact.contains("<delay>0</delay>"), "{upper}");
@@ -1130,13 +1186,14 @@ pub(super) mod tests {
         );
 
         // Every motor in the booster's body lights the same way, so that is the mount's own.
-        let body = text(&mount(&design, component(&design, "lower-body")).expect("a mount"));
+        let body =
+            text(&mount(&by_mount(&design), component(&design, "lower-body")).expect("a mount"));
         assert!(
             body.contains("<ignitionevent>never</ignitionevent>"),
             "{body}"
         );
         // A tube that holds no motor writes no mount.
-        assert!(mount(&design, component(&design, "upper-body")).is_none());
+        assert!(mount(&by_mount(&design), component(&design, "upper-body")).is_none());
     }
 
     /// The stage flags put each flying one back at its place and fill the others with what was

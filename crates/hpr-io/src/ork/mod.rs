@@ -50,13 +50,18 @@ mod warning;
 pub use attached::ATTACHED_TAGS;
 pub use component::{OPENROCKET_DEFAULT_RADIUS_M, rocket};
 pub use container::{Attachment, Container, MAX_UNPACKED_BYTES, Unpacked};
-pub use document::{Document, Element, MAX_DEPTH, MAX_KNOWN_MINOR, Node, SchemaVersion};
+pub use document::{
+    Document, Element, MAX_DEPTH, MAX_KNOWN_MINOR, MAX_LISTED_COMMENTS, MAX_NODES, MAX_PATH_BYTES,
+    MAX_WORD_BYTES, Node, SchemaVersion,
+};
 pub use error::OrkError;
-pub use extensions::{Extensions, Kept, KeptAttribute, OpenRocketExtension, Owner, element_at};
+pub use extensions::{
+    Extensions, Kept, KeptAttribute, MAX_KEPT, OpenRocketExtension, Owner, element_at,
+};
 pub(crate) use left_out::{NOTHING_DEPENDS, nothing_depends};
 pub use motors::{
-    CaseSize, Curve, Ignition, IgnitionEvent, LeftOut, MotorConfiguration, Motors, NoCurve,
-    NotFlown, OrkMotor, SuppliedCurves, UnreadMotor,
+    CaseSize, Curve, Ignition, IgnitionEvent, LeftOut, MAX_CURVE_SAMPLES, MAX_REASON_CHARS,
+    MotorConfiguration, Motors, NoCurve, NotFlown, OrkMotor, SuppliedCurves, UnreadMotor,
 };
 pub use recovery::{
     DeployEvent, Deployment, DeviceKind, EventSetting, Recovery, RecoveryDevice, Separation,
@@ -69,7 +74,7 @@ pub use simulations::{
 };
 pub use staging::{Staging, StagingTrigger};
 pub use value::{AXIAL_OFFSET, Dimension, INSTANCE_COUNT, Overrides, Values};
-pub use warning::{Imported, Warning, WarningKind};
+pub use warning::{Imported, MAX_MESSAGE_CHARS, Warning, WarningKind};
 
 /// A `.ork` file, read: the container it came in, its design document, and everything else it
 /// carried.
@@ -330,11 +335,13 @@ pub fn aerodynamic_tables(simulations: &[StoredSimulation]) -> Option<String> {
     });
     let (simulation, table) = tables.next()?;
     let others = tables.count();
+    // Every configuration of the design repeats this message, so what it quotes is kept short.
+    let quoted = |text: &str| warning::shortened(text.to_owned(), 200);
     let file = table
         .file
         .as_deref()
         .map(|file| {
-            let name = file.rsplit(['/', '\\']).next().unwrap_or(file);
+            let name = quoted(file.rsplit(['/', '\\']).next().unwrap_or(file));
             format!(" (`{name}`)")
         })
         .unwrap_or_default();
@@ -348,7 +355,7 @@ pub fn aerodynamic_tables(simulations: &[StoredSimulation]) -> Option<String> {
          aerodynamics of the rocket's parts. HPR Sim doesn't fly such tables yet, and its own \
          model of the parts would give another rocket's numbers. To fly HPR Sim's model, remove \
          the tables from the simulation's options in OpenRocket and save the design again",
-        simulation.name,
+        quoted(&simulation.name),
         table.kind.words()
     ))
 }
@@ -459,9 +466,9 @@ fn read_design(
 ///
 /// Returns [`OrkError`] when the bytes are not a `.ork` at all, when the container is damaged,
 /// when no entry in it can be the design document, or when that document is not well-formed XML
-/// rooted at `<openrocket>` with a readable schema version, or when it holds more components than
-/// [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS). Everything a reader can go on from is
-/// a [`Warning`] instead.
+/// rooted at `<openrocket>` with a readable schema version, or when it passes a limit: more
+/// components than [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS), or one of
+/// [`Document::parse`]'s. Everything a reader can go on from is a [`Warning`] instead.
 pub fn read(bytes: &[u8]) -> Result<Imported<OrkFile>, OrkError> {
     let unpacked = container::unpack(bytes)?;
     let mut warnings = unpacked.warnings;

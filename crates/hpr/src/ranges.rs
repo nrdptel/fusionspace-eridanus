@@ -39,6 +39,30 @@ pub const LOGS_HELD: [(f64, usize); 2] = [(0.5, 18), (0.9, 50)];
 /// standard deviations flies the same flights, on to the ground.
 pub const SEED: u64 = 0;
 
+/// The most integrator steps, tried or taken, a scattered flight may use before it stops, counted
+/// as one that reached no apogee: 50,000. A flight alone may use [`hpr_sim::FlightSettings`]'s million, and a weather profile whose
+/// numbers no air has can make it: 1,000 such flights would hold a caller for minutes. Where the
+/// flight itself needs more, none is flown ([`past_step_limit`]).
+pub const STEP_LIMIT: u64 = 50_000;
+
+/// The most a scattered flight's steps, times its parts and motors, may come to, as each step works
+/// out every part's drag and lift and every motor's thrust and mass: 1,000,000. It holds a design to
+/// fewer steps than [`STEP_LIMIT`] from 21 parts and motors on.
+pub const PART_STEP_LIMIT: u64 = 1_000_000;
+
+/// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb of
+/// few steps is stopped by no [`PART_STEP_LIMIT`], and 1,000 of them still take time by the part. A
+/// part in a pod set or a clustered tube counts once for each copy.
+/// The largest `.ork` design at hand counts 72.
+pub const MAX_PARTS_AND_MOTORS: usize = 256;
+
+/// The steps a scattered flight of a design of `parts` parts and motors may use.
+#[must_use]
+pub fn step_limit(parts: usize) -> u64 {
+    // Cast: at most [`MAX_PARTS_AND_MOTORS`].
+    STEP_LIMIT.min(PART_STEP_LIMIT / (parts as u64).max(1))
+}
+
 /// The same flight with its inputs scattered, ready to fly: [`Self::RUNS`] flights on the spreads
 /// of a rocket known only by its design file ([`Dispersion::design_file`]).
 #[derive(Debug, Clone)]
@@ -54,13 +78,11 @@ impl ScatteredFlights {
     ///
     /// Why they can't be set up, in words to show in place of the ranges.
     pub fn of(builder: &FlightBuilder<'_>) -> Result<Self, String> {
-        // The nominal flight flew, so its inputs build; a refusal here is said, not hidden.
-        let inputs = builder
-            .inputs()
-            .map_err(|error| format!("the scattered flights couldn't be set up ({error})"))?;
-        MonteCarlo::new(inputs, Dispersion::design_file())
-            .map(Self)
-            .map_err(|error| not_set_up(&error))
+        let run = set_up(builder)?;
+        match past_step_limit(&run) {
+            Some(why) => Err(why),
+            None => Ok(Self(run)),
+        }
     }
 
     /// The apogee of flight `index`, from 0 to [`Self::RUNS`] less 1, m above the ground: `None`
@@ -70,6 +92,67 @@ impl ScatteredFlights {
     pub fn apogee_m(&self, index: u64) -> Option<f64> {
         self.0.sample_apogee_m(SEED, index)
     }
+}
+
+/// The run of scattered flights of the flight `builder` flies, on the design-file spreads, each held
+/// to [`step_limit`]'s steps. [`ScatteredFlights::of`] also asks whether any can reach its apogee in
+/// those ([`past_step_limit`]).
+///
+/// # Errors
+///
+/// Why it can't be set up, in words: the inputs can't be scattered, or the design flies more than
+/// [`MAX_PARTS_AND_MOTORS`].
+pub fn set_up(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
+    // The nominal flight flew, so its inputs build; a refusal here is said, not hidden.
+    let mut inputs = builder
+        .inputs()
+        .map_err(|error| format!("the scattered flights couldn't be set up ({error})"))?;
+    let not_laid_out = |error| format!("the scattered flights couldn't be set up ({error})");
+    let layout = inputs.rocket.layout().map_err(not_laid_out)?;
+    let configurations = &inputs.rocket.configurations;
+    let flown = configurations
+        .iter()
+        .find(|configuration| configuration.id == inputs.configuration_id);
+    let motors = match flown {
+        Some(configuration) => layout
+            .place_motors(configuration)
+            .map_err(not_laid_out)?
+            .len(),
+        None => 0,
+    };
+    let parts = motors
+        + layout
+            .components
+            .iter()
+            .map(|component| component.copies.len())
+            .sum::<usize>();
+    if parts > MAX_PARTS_AND_MOTORS {
+        return Err(format!(
+            "the design flies {parts} parts and motors, counting those in a pod set or a \
+             clustered tube once for each copy, and past {MAX_PARTS_AND_MOTORS} the 1,000 \
+             scattered flights could take many minutes, so they weren't flown"
+        ));
+    }
+    let limit = step_limit(parts);
+    inputs.settings.step_limit = inputs.settings.step_limit.min(limit);
+    MonteCarlo::new(inputs, Dispersion::design_file()).map_err(|error| not_set_up(&error))
+}
+
+/// Why the scattered flights aren't flown, when the flight they scatter, which reached its apogee
+/// with a million steps to use, doesn't reach it within theirs ([`step_limit`]): they wouldn't
+/// either, and 1,000 flights stopped there would give no range after all their steps.
+#[must_use]
+pub fn past_step_limit(monte_carlo: &MonteCarlo) -> Option<String> {
+    let nominal = monte_carlo.nominal();
+    if !matches!(nominal.apogee_height_m(), Ok(None)) {
+        return None;
+    }
+    Some(format!(
+        "the flight takes over {} integrator steps to its apogee, so 1,000 scattered ones weren't \
+         flown; look for a wrong number in the design or \
+         the weather profile, or a thrust curve of thousands of points",
+        nominal.settings.step_limit
+    ))
 }
 
 /// Why a run of scattered flights wasn't set up, in words.

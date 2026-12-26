@@ -1,6 +1,6 @@
 //! A solid rocket motor, ready to go in a rocket's motor tube.
 
-use hpr_motor::{Catalog, Delay, MotorError, SolidMotor, eng, rse};
+use hpr_motor::{Catalog, Delay, MotorError, ParseWarning, SolidMotor, eng, rse};
 use serde::Serialize;
 
 use crate::error::{Error, non_negative, positive};
@@ -40,6 +40,14 @@ pub struct Motor {
     warnings: Vec<String>,
 }
 
+/// A motor file's warnings, each naming its line.
+fn file_warnings(warnings: &[ParseWarning]) -> Vec<String> {
+    warnings
+        .iter()
+        .map(|warning| format!("line {}: {}", warning.line, warning.message))
+        .collect()
+}
+
 impl Motor {
     /// A motor of case diameter `diameter_m` and length `length_m`, called `designation`, with no
     /// ejection delay.
@@ -67,20 +75,22 @@ impl Motor {
         })
     }
 
-    /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`,
-    /// ignoring case, spaces and hyphens (`"H54"`, `"168H54-10A"`, `"k 400"`), with its default
-    /// thrust curve: a bundled file within 1% of ThrustCurve.org's stated figures where it has
-    /// one ([`hpr_motor::catalog::CatalogMotor::default_curve`]). A failing file flies with its
-    /// warning in [`Motor::warnings`], as `hpr sim --motor` prints it. Only motors
-    /// with a bundled curve can fly: 924 of the catalog's 1,004, which `hpr motors list` lists
-    /// ([motor page][motor-page]). The delay is not set, whatever the designation says: give it
-    /// with [`Motor::with_delay_s`].
+    /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`, ignoring
+    /// case, spaces and hyphens but for one between two digits (`"H54"`, `"168H54-10A"`, `"k 400"`;
+    /// [`hpr_motor::catalog::same_motor_name`]), with its default thrust curve: a bundled file
+    /// within 1% of ThrustCurve.org's stated figures where it has one
+    /// ([`hpr_motor::catalog::CatalogMotor::default_curve`]). A failing file flies with its warning
+    /// in [`Motor::warnings`], as `hpr sim --motor` prints it. Only motors with a bundled curve can
+    /// fly: 924 of the catalog's 1,004, which `hpr motors list` lists ([motor page][motor-page]).
+    /// The delay is not set, whatever the designation says: give it with [`Motor::with_delay_s`].
     ///
     /// [motor-page]: https://hpr.fusionspace.co/physics/motor.html
     ///
     /// # Errors
     ///
     /// - [`Error::NoSuchMotor`] if no motor matches.
+    /// - [`Error::DelayInName`] if none matches, but some do without the delay the name ends with,
+    ///   as `"G12-5"` does; each is listed by a name that finds it alone.
     /// - [`Error::NoCurve`] if the one motor that matches has no bundled curve.
     /// - [`Error::AmbiguousMotor`] if several motors match, with a curve or without, as a common
     ///   name can (`"I175"` matches two) and a name several makers use does (`"G80"`); each is
@@ -103,7 +113,16 @@ impl Motor {
         // that happens to have a curve.
         let matches = catalog.find(name).collect::<Vec<_>>();
         let entry = match matches[..] {
-            [] => return Err(Error::NoSuchMotor(name.to_owned())),
+            [] => {
+                return Err(match catalog.find_less_delay(name) {
+                    Some((motors, delay)) => Error::DelayInName {
+                        name: name.to_owned(),
+                        delay: delay.to_owned(),
+                        candidates: motors.iter().map(|entry| catalog.selector(entry)).collect(),
+                    },
+                    None => Error::NoSuchMotor(name.to_owned()),
+                });
+            }
             [entry] if entry.default_curve().is_none() => {
                 return Err(Error::NoCurve(catalog.selector(entry)));
             }
@@ -132,15 +151,17 @@ impl Motor {
     }
 
     /// The one motor in the text of a RASP `.eng` file, with the file's size, masses and thrust
-    /// curve ([`SolidMotor::from_envelope`]). The file's warnings and its list of delays are
-    /// dropped (read the file with [`hpr_motor::eng::parse`] to see them): set the delay with
-    /// [`Motor::with_delay_s`]. A `.eng` file doesn't say what kind of motor it holds, so a
-    /// hybrid's file is read as a solid motor; HPR Sim models solid motors only.
+    /// curve ([`SolidMotor::from_envelope`]). What the reader warned of, such as a curve that
+    /// doesn't end at zero thrust or another entry that can't be read, is in [`Motor::warnings`].
+    /// The file's list of delays is dropped (read the file with [`hpr_motor::eng::parse`] to see
+    /// it): set the delay with [`Motor::with_delay_s`]. A `.eng` file doesn't say what kind of
+    /// motor it holds, so a hybrid's file is read as a solid motor; HPR Sim models solid motors
+    /// only.
     ///
     /// # Errors
     ///
     /// [`Error::Motor`] if the text isn't a motor file or its numbers don't make a motor, and
-    /// [`Error::MotorCount`] if it holds more than one motor or none.
+    /// [`Error::MotorCount`] if it holds more than one motor that can be read, or none.
     pub fn from_eng(text: &str) -> Result<Self, Error> {
         let parsed = eng::parse(text)?;
         let [entry] = &parsed.value.entries[..] else {
@@ -155,19 +176,22 @@ impl Motor {
             entry.propellant_mass_kg,
             entry.total_mass_kg,
         )?;
-        Self::new(&entry.name, motor, diameter_m, length_m)
+        let mut motor = Self::new(&entry.name, motor, diameter_m, length_m)?;
+        motor.warnings = file_warnings(&parsed.warnings);
+        Ok(motor)
     }
 
     /// The one motor in the text of a RockSim `.rse` file, with the file's size, masses (grams,
     /// converted) and thrust curve ([`SolidMotor::from_envelope`]). As with [`Motor::from_eng`],
-    /// the file's warnings, its delays and the center-of-gravity column some files carry are
-    /// dropped (read the file with [`hpr_motor::rse::parse`] to see them). A hybrid, which the
-    /// file's `Type` names, is refused: HPR Sim models solid motors only.
+    /// what the reader warned of is in [`Motor::warnings`]; its delays and the center-of-gravity
+    /// column some files carry are dropped (read the file with [`hpr_motor::rse::parse`] to see
+    /// them). A hybrid, which the file's `Type` names, is refused: HPR Sim models solid motors
+    /// only.
     ///
     /// # Errors
     ///
     /// [`Error::Motor`] if the text isn't a motor file, its numbers don't make a motor, or it is a
-    /// hybrid; [`Error::MotorCount`] if it holds more than one motor.
+    /// hybrid; [`Error::MotorCount`] if it holds more than one motor that can be read.
     pub fn from_rse(text: &str) -> Result<Self, Error> {
         let parsed = rse::parse(text)?;
         let [engine] = &parsed.value.engines[..] else {
@@ -192,7 +216,9 @@ impl Motor {
             engine.propellant_mass_g / 1000.0,
             engine.initial_mass_g / 1000.0,
         )?;
-        Self::new(&engine.code, motor, diameter_m, length_m)
+        let mut motor = Self::new(&engine.code, motor, diameter_m, length_m)?;
+        motor.warnings = file_warnings(&parsed.warnings);
+        Ok(motor)
     }
 
     /// The same motor with an ejection charge `delay_s` seconds after burnout.
@@ -254,8 +280,9 @@ impl Motor {
     /// file more than 1% from ThrustCurve.org's figures for it, each failing figure's gap named,
     /// a propellant mass more than 5% lighter than the record's, a loaded mass more than 5% from
     /// the record's or a burnout mass more than 5% from the record's burnout mass, and a
-    /// propellant share outside the records' span. A motor from a file or built with
-    /// [`Motor::new`] has none. Setting the delay keeps them.
+    /// propellant share outside the records' span. A motor from a file ([`Motor::from_eng`],
+    /// [`Motor::from_rse`]) carries what the file's reader warned of, each naming its line. One
+    /// built with [`Motor::new`] has none. Setting the delay keeps them.
     #[must_use]
     pub fn warnings(&self) -> &[String] {
         &self.warnings

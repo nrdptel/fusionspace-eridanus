@@ -130,6 +130,12 @@ const BOX_DEG: f64 = 0.3;
 /// hostile answer can ask for.
 pub const MAX_FIELDS: usize = 1_000;
 
+/// The most grid points a cut's fields may have between them, counting those a profile reads: the
+/// ground's six and five a pressure level. Reading a field can mean unpacking all of it, and one
+/// packed in groups of no bits can state 16.8 million points in 90 bytes. A whole GFS file is
+/// the most a real one asks for: 211 of its fields, of 1,038,240 points each, 219 million.
+pub const MAX_POINTS_READ: u64 = 300_000_000;
+
 /// A run's file doesn't change once written.
 const TTL_S: u64 = 30 * 86_400;
 
@@ -615,6 +621,10 @@ impl NomadsProfile {
             }
         });
         let cut = Cut { fields, corners };
+        let points = grid_points_read(&cut, &grid);
+        if points > MAX_POINTS_READ {
+            return Err(NomadsError::TooManyPoints { points });
+        }
         let lat_rad = latitude_deg.to_radians();
         let height = |gpm: f64| {
             geometric_from_wmo_geopotential_m(gpm, lat_rad).map_err(|e| NomadsError::Height {
@@ -747,6 +757,26 @@ impl NomadsProfile {
     }
 }
 
+/// The variables a profile reads at each pressure level.
+const ON_LEVELS: [(u8, u8); 5] = [TMP, HGT, RH, UGRD, VGRD];
+
+/// Whether a field is one a profile reads on a pressure level; a layer between two surfaces is not
+/// a level.
+fn on_a_level(field: &Field<'_>) -> bool {
+    let p = &field.product;
+    p.surface.kind == ISOBARIC
+        && p.second_surface.kind == 255
+        && ON_LEVELS.contains(&(p.category, p.number))
+}
+
+/// The grid points of the fields a profile reads, together: those on pressure levels and the
+/// ground's six.
+fn grid_points_read(cut: &Cut<'_>, grid: &Grid) -> u64 {
+    let fields = cut.fields.values().filter(|f| on_a_level(f)).count() + 6;
+    let points = u64::from(grid.ni).saturating_mul(grid.nj.into());
+    points.saturating_mul(u64::try_from(fields).unwrap_or(u64::MAX))
+}
+
 /// A wind's speed and the direction it blows from, clockwise from north in `[0, 2π)`, from its
 /// east and north components.
 fn speed_direction(east: f64, north: f64) -> (f64, f64) {
@@ -865,6 +895,15 @@ pub enum NomadsError {
     TooManyFields {
         /// Its meteorological fields.
         count: usize,
+    },
+    /// The fields the profile reads have more than [`MAX_POINTS_READ`] grid points between them.
+    #[error(
+        "the cut's fields have {points} grid points between them, more than the {MAX_POINTS_READ} \
+         read"
+    )]
+    TooManyPoints {
+        /// The grid points of the fields a profile reads.
+        points: u64,
     },
     /// A variable is given twice on one surface.
     #[error("parameter {category}.{number} is given twice on a surface of type {surface}")]

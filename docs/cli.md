@@ -655,6 +655,14 @@ sets it out.
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
   on such a flight and has no value. Neither range is given, and the line gives the count.
+  A scattered flight still climbing at its limit of integrator steps is stopped and counted with
+  them. The limit is 50,000 steps. A design of more than 20 parts and motors gets fewer: 1,000,000
+  divided by their number, as each step works out every part and every motor.
+- If your own flight takes more steps than that limit to its apogee, the 1,000 aren't flown,
+  as they would hold the command for minutes and give no range. Look for a wrong
+  number in the design or the weather profile, or a thrust curve of thousands of points.
+- A design that flies more than 256 parts and motors gets no ranges. A part in a pod set or
+  a clustered tube counts once for each copy. The largest `.ork` design at hand counts 72.
 - If the scattered flights can't be set up or ranked, the line gives the reason.
 
 A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.
@@ -1268,11 +1276,15 @@ profile of the day's air instead.
   a name for each that finds it alone, such as `Roadrunner G80`
   ([A name several makers share](#a-name-several-makers-share)); so is a motor the catalog lists
   with no curve file. A name is also refused when another motor of that name fits the mount
-  better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). A name the catalog lacks is fetched from ThrustCurve.org
+  better ([A name that fits another motor's mount](#a-name-that-fits-another-motors-mount)). So is a
+  catalog motor's name typed with its delay, such as `H128W-14` ([A name with its delay](#a-name-with-its-delay)).
+  Any other name the catalog lacks is fetched from ThrustCurve.org
   and cached ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), as
   `hpr motors fetch NAME` does. `--motor FILE` flies the motor in a `.eng` or `.rse` file
-  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). Either way, the motor goes in
-  the configuration's motor mount, in place of the file's motor. It lights at launch.
+  ([RASP and RockSim files](glossary.md#rasp-and-rocksim-files)). If it warns that an entry was left
+  out of the file, the motor may be cut short
+  ([what is checked](physics/motor.md#a-motor-from-a-file)). By name or by file, the motor
+  goes in the configuration's motor mount, in place of the file's motor. It lights at launch.
 - `--delay S` gives `--motor`'s motor an [ejection delay](glossary.md#ejection-delay) of `S`
   seconds after burnout. `--delay P` makes it a plugged motor. Without it, the motor fires no
   ejection charge, so a parachute set to open on the charge stays shut. With it, the first line
@@ -1427,7 +1439,7 @@ value:
 | TITLE | The design's name, cut at 80 characters |
 | TYPE | `Simulated flight` |
 | DESIGNATION | The program's designation, `FS-ACHERNAR · SW · TOOL 001` |
-| PROGRAM | The program and its version, `FusionSpace HPR 0.2.2` |
+| PROGRAM | The program and its version, `FusionSpace HPR 0.2.3` |
 | UNITS | The figure's units, SI with the US scales in brackets |
 | DATA | The figure's CSV file ([below](#the-figures-data)) |
 | MOTOR CATALOG | The day the bundled motor catalog was downloaded, as the [exports](exporting-a-flight.md#which-program-wrote-a-file) carry it, whether or not the flight's motor came from the catalog |
@@ -1975,8 +1987,8 @@ J670LB       Loki   J      54 (2.13)  330 (13.0)   1267.1    674.5  1.88  P
 Several makers sell motors under one name. Roadrunner and Estes each make a `G80`, and `G80` is
 also the common name of AeroTech's G80T and of others. `hpr sim --motor` never picks a maker for
 you: it refuses the name and lists a name for each motor that finds it alone. That name is the
-designation where only one motor has it, or the maker's short name and the designation where
-makers share it:
+designation where that finds one motor, or the maker's short name and the designation where it
+finds several:
 
 ```text
 $ hpr sim rocket.ork --motor G80
@@ -1990,6 +2002,40 @@ Within one maker, a designation wins over another motor's common name: `D5` is Q
 D5-P. `hpr motors list --json` gives each motor's name that finds it alone as `selector`, and the
 JSON of a flight names the motor and the curve file it flew by ThrustCurve.org's ids (`motor_id`
 and `simfile_id`). Python's and Rust's `from_catalog` follow the same rule.
+
+#### A name with its delay
+
+**Give the motor and its delay apart: `--motor H128W --delay 14`, not `--motor H128W-14`.** A catalog
+motor's name typed with its delay is refused, with each motor it could mean:
+
+```text
+$ hpr sim rocket.ork --motor H128W-14
+error: no motor in the bundled catalog matches `H128W-14`; without its delay, `14`, it matches H128W
+help: give the delay apart, `--motor H128W --delay 14`
+```
+
+It isn't flown as an H128W, because a name sets no delay and the charge would never fire. Some full
+designations end as a delay does, and still fly. `168H54-10A` is a motor's own name. It flies, but its
+`-10A` sets nothing: there is no charge until you add `--delay 10`. `hpr sim` doesn't check the delay you give against the ones the motor is
+sold with. If the catalog lists your delay, in seconds, for none of the motors the refusal names, the
+refusal says so. `H14-8` is one: the H14ST is listed as plugged, with no charge.
+
+A delay here is the last part after a hyphen or a space. It's one or two digits, with or without an
+`A` or a `T` after them (`14A`, `3T`), or `P`, `S`, `M` or `L`. A letter can also be part of another
+motor's name, and then that motor flies: `G75-M` is AeroTech's G75M. The output's `motor:` line
+names the motor that flew.
+
+Some designations end as a delay does. Quest makes an `A8-3`, and `A8-3` is also the A8 of Estes or
+of Southern Cross Rocketry with a 3 s delay. So the name alone is refused as shared by several makers.
+Say which maker, and add `--delay` for either: `--motor "Estes A8" --delay 3` or
+`--motor "Quest A8-3" --delay 3`.
+
+Case doesn't count in a name, nor do most spaces and hyphens: `j-360` is the J360, and `K 940` the
+K940. A space or a hyphen between two digits does count, so type `1266J760-19A`, not `1266J76019A`.
+Up to release 0.2.2 a hyphen there didn't count, so `H14-8`
+flew the H148R, with ten times the thrust of an H14
+([ADR-464](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0464-a-delay-typed-after-a-motors-name.md),
+on a delay typed after a motor's name).
 
 #### A name that fits another motor's mount
 
@@ -2031,7 +2077,7 @@ file holds gets no such note.
 
 `hpr motors show` takes a motor's name or a file's path. A name can be the full
 [designation](glossary.md#motor-designation) (`1266J760-19A`) or the common name (`J760`), in any
-case, with or without spaces and hyphens. When several motors share a name, it shows each of them
+case, with or without spaces and hyphens, except [between two digits](#a-name-with-its-delay). When several motors share a name, it shows each of them
 (`hpr sim --motor` refuses such a name instead).
 An argument ending in `.eng` or `.rse` is read as a file. Anything else is looked up by name.
 
@@ -2257,8 +2303,9 @@ motor it can fly, not that its curve is right.
 - **Which curve.** A motor can have several curve files. The simulator takes the first RASP
   (`.eng`) file that makes a motor it flies, ranked by who measured it. A certification test
   comes first, then the manufacturer, then a user, then a file that names no source. With none,
-  it takes a RockSim (`.rse`) file the same way. A file whose masses are too far from
-  ThrustCurve's record of the motor draws a `warning:`
+  it takes a RockSim (`.rse`) file the same way. A file that holds a second motor, even one that
+  can't be read, is passed over, as the motor that reads may not be yours. A file whose masses are
+  too far from ThrustCurve's record of the motor draws a `warning:`
   ([what is checked](physics/motor.md#a-motor-from-a-file)).
 
   `--file ID` takes the file with that id, from `hpr motors fetch`'s `curve file` line, first,
@@ -2344,8 +2391,9 @@ commands that find it there are printed:
 - A newer file of a bundled motor is only cached: `hpr sim --motor` keeps flying the bundled
   file, and `hpr motors fetch --file ID` shows the new one.
 - A fetched curve is a contributor's upload, as in [fetching a motor](#motors-from-thrustcurveorg).
-  The simulator checks that it makes a motor it can fly, but neither the 1% tolerance check nor the
-  comparison with ThrustCurve.org's statistics code covers it.
+  The simulator checks that it makes a motor it can fly, and `hpr sim` warns when it flies a curve
+  more than 1% from the record. The comparison with ThrustCurve.org's statistics code doesn't
+  cover it.
 
 A file swapped for another under the same motor, with the file count and date unchanged, isn't
 found. `--json` prints the same as one document. Online with the network down, it reads the
@@ -2742,7 +2790,7 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
 liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
-apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.57 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
 top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
 landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
@@ -2816,7 +2864,7 @@ readings from the barometric altitude channel, sampled every 0.010 s in steps of
 2 channels: Baro Alt AGL (m) (altitude above ground), Axial accel (g) (acceleration)
 
 liftoff           2.30 s, within 0.67 s, 90% interval 1.98 to 2.17 s
-apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 257.8 to 286.6 m (845 to 940 ft); at 9.91 s, within 0.80 s, 90% interval 9.72 to 10.18 s, 7.61 s after liftoff
+apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 257.8 to 286.5 m (845 to 940 ft); at 9.91 s, within 0.80 s, 90% interval 9.72 to 10.18 s, 7.61 s after liftoff
 top speed         68.9 m/s (226 ft/s), within 20.7 m/s (68 ft/s), 90% interval 63.4 to 73.5 m/s (208 to 241 ft/s), at 3.48 s, 55.9 m (183 ft) up: derived from the heights
 landing           40.77 s, within 1.82 s, 90% interval 40.54 to 41.38 s; 30.87 s from apogee, at 8.8 m/s (29 ft/s) on average, within 1.8 m/s (6 ft/s), 90% interval 7.8 to 9.6 m/s (25 to 32 ft/s)
 flight time       38.47 s, within 2.48 s, 90% interval 38.80 to 39.43 s
@@ -2997,7 +3045,7 @@ log 2's clock less log 1's: -53.50 s, within 1.61 s, 90% interval -53.59 to -53.
 
 apogee, above each log's own pad
   log 1  989.8 m (3247 ft), within 74.8 m (246 ft), 90% interval 942.4 to 1036.6 m (3092 to 3401 ft)
-  log 2  1001.3 m (3285 ft), within 75.7 m (249 ft), 90% interval 953.4 to 1048.7 m (3128 to 3441 ft)
+  log 2  1001.3 m (3285 ft), within 75.7 m (249 ft), 90% interval 953.4 to 1048.6 m (3128 to 3441 ft)
   spread 11.5 m (38 ft)
 
 apogee's time, after each log's liftoff
@@ -3215,7 +3263,7 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
 liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
-apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.57 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
 top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
 landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
@@ -3578,7 +3626,7 @@ describes its fields and units:
 | any failure | [`error.schema.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/cli/error.schema.json) |
 
 Every document opens with the same `tool` object, the program that wrote it:
-`{"name": "FusionSpace HPR", "version": "0.2.2", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
+`{"name": "FusionSpace HPR", "version": "0.2.3", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
 The text is ASCII, so the designation's middle dot `·` is written as its escape `\u00b7`. Every
 JSON reader reads that back as the dot
 ([Exporting a flight](exporting-a-flight.md#which-program-wrote-a-file)). An error document's
@@ -3611,84 +3659,78 @@ motor's figures carry no more precision than its curve file.
 FusionSpace HPR is released but not yet at version 1.0, so the fields may still change. The schemas are published beside the
 code, and a change to a document changes its schema in the same commit.
 
-<!-- cli: example `hpr motors show B4-4 --json`; written by `cargo xtask cli`; do not edit -->
+<!-- cli: example `hpr motors show I170G --json`; written by `cargo xtask cli`; do not edit -->
 
 ```text,wrap
-$ hpr motors show B4-4 --json
+$ hpr motors show I170G --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "kind": "copied",
   "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the range safety officer decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
   "motors": [
     {
-      "name": "B4-4",
-      "manufacturer": "Quest Aerospace",
+      "name": "I170G",
+      "manufacturer": "AeroTech",
       "source": {
         "kind": "catalog",
         "format": "eng",
         "files": [
           {
-            "simfile_id": "5f4294d20002e900000006d6",
-            "page_url": "https://www.thrustcurve.org/simfiles/5f4294d20002e900000006d6/",
+            "simfile_id": "5f4294d20002e9000000076b",
+            "page_url": "https://www.thrustcurve.org/simfiles/5f4294d20002e9000000076b/",
             "format": "eng",
             "measured_by": "certification_test",
-            "license": "not_stated",
+            "license": "public_domain",
             "flown": true,
             "check": {
               "passes": false,
               "total_impulse_ns": {
-                "file": 3.8392810000000006,
-                "stated": 3.84
+                "file": 405.6075,
+                "stated": 418.54
               },
               "average_thrust_n": {
-                "file": 4.421340299414922,
-                "stated": 4.22
+                "file": 171.16639977905803,
+                "stated": 171.78
               },
               "burn_time_s": {
-                "file": 0.8683522959108246,
-                "stated": 0.91
+                "file": 2.369667764955967,
+                "stated": 2.4
               }
             }
           }
         ]
       },
-      "diameter_m": 0.019,
-      "length_m": 0.07,
-      "propellant_mass_kg": 0.010400000000000001,
-      "loaded_mass_kg": 0.0166,
-      "total_impulse_ns": 3.8392810000000006,
-      "impulse_class": "B",
-      "curve_impulse_class": "B",
-      "average_thrust_n": 4.421340299414922,
-      "peak_thrust_n": 12.81,
-      "burn_time_s": 0.8683522959108246,
-      "burn_start_s": 0.019373510540788272,
-      "burn_end_s": 0.8877258064516129,
-      "curve_end_s": 0.91,
+      "diameter_m": 0.054,
+      "length_m": 0.151,
+      "propellant_mass_kg": 0.227,
+      "loaded_mass_kg": 0.528,
+      "total_impulse_ns": 405.6075,
+      "impulse_class": "I",
+      "curve_impulse_class": "I",
+      "average_thrust_n": 171.16639977905803,
+      "peak_thrust_n": 207.3,
+      "burn_time_s": 2.369667764955967,
+      "burn_start_s": 0.0069876404494382035,
+      "burn_end_s": 2.376655405405405,
+      "curve_end_s": 2.4,
       "delays": [
         {
           "kind": "seconds",
-          "value": 4.0
+          "value": 10.0
         }
       ]
     }
   ],
   "warnings": [
     {
-      "motor": "B4-4",
-      "line": null,
-      "kind": "dropped",
-      "message": "an empty delay in \"4-\" was left out, and no number HPR Sim works out depends on it"
-    },
-    {
-      "motor": "B4-4",
+      "motor": "I170G",
       "line": null,
       "kind": "unusual",
-      "message": "B4-4's curve file 5f4294d20002e900000006d6 is more than 1% from ThrustCurve.org's figures for it: average thrust +4.77%, burn time -4.58%"
+      "message": "I170G's curve file 5f4294d20002e9000000076b is more than 1% from ThrustCurve.org's figures for it: total impulse -3.09%, burn time -1.26%"
     }
   ]
 }
@@ -3708,7 +3750,7 @@ $ hpr sim validation/fixtures/ork/guides/no-curve.ork --offline --json
 {
   "tool": {
     "name": "FusionSpace HPR",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "error": {

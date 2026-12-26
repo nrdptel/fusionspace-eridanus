@@ -152,9 +152,12 @@ only ones built in. How those 32 were chosen:
 
 In code, `Catalog::bundled()` returns the list
 ([`Catalog`](../api/hpr_motor/catalog/struct.Catalog.html)). `catalog.find("I377")` finds a motor
-by its designation or common name, ignoring case, spaces and hyphens. A leading maker name
-keeps only that maker's motors (`Estes C6`). A motor whose designation is the name outranks one
-whose common name is: `D5` is Quest's D5, not the D5-P. Otherwise it returns every match: `I175`
+by its designation or common name, ignoring case, spaces and hyphens, except a space or hyphen
+between two digits. So `find` gives nothing for `G12-5`, a G12 with its delay, not the G125T.
+`find_less_delay` gives the two G12s
+([a name with its delay](../cli.md#a-name-with-its-delay)). A leading maker name
+keeps only that maker's motors (`Estes C6`). Within one maker, a motor whose designation is the name
+outranks one whose common name is: `D5` is Quest's D5, not the D5-P. Otherwise it returns every match: `I175`
 finds both the AeroTech I175WS and the Cesaroni 411I175-14A. Then
 `entry.bundled_motor()` builds the motor
 ([`CatalogMotor`](../api/hpr_motor/catalog/struct.CatalogMotor.html)), with the catalog's size and
@@ -295,7 +298,7 @@ it works out a total impulse of 526 N·s, an I motor, and an average thrust of 3
 burn time of 1.39 s. Its effective exhaust velocity, 2,103 m/s (6,900 ft/s), is well inside the
 check's range.
 
-Four things to know about a motor built from a file:
+Five things to know about a motor built from a file:
 
 - The header can be wrong. Whoever made the file typed its size and masses. Of ThrustCurve.org's
   554 public-domain files, 66 headers give a length more than 1 mm (0.039 in) off the catalog's.
@@ -305,8 +308,15 @@ Four things to know about a motor built from a file:
   diameter is more than 10% from its record's. In Loft, one header listed a 54 mm motor as a 75 mm
   motor ([Loft lesson L43](../decisions-and-roadmap.md#l43)). For any other motor, check the
   header against the motor's page on ThrustCurve.org.
-- Its masses may be off. A motor fetched from ThrustCurve.org is held to its record's, as a bundled
-  one is ([the whole catalog](#the-whole-catalog)). Each of these draws a warning naming both:
+- Its curve may be cut short or altered. A motor fetched from ThrustCurve.org is held to its record,
+  as a bundled one is ([the whole catalog](#the-whole-catalog)): a total impulse, average thrust or
+  burn time more than 1% off draws a warning. A file of your own has
+  no record to hold it to, so compare the impulse it prints with the motor's certified figure.
+  Do so above all where a warning says that an entry was left out. A stray comment line inside a
+  `.eng` file's points ends the motor there, and what follows is read as another entry. The motor
+  may then fly cut short, and its apogee read low.
+- Its masses may be off. A fetched motor's are held to its record's too. Each of these draws a
+  warning naming both:
   - a propellant mass more than 5% below the record's;
   - a loaded mass more than 5% from it, either way;
   - with the loaded mass inside that, a burnout mass (loaded less propellant) more than 5% from

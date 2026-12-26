@@ -23,6 +23,14 @@ filter = """
   | test(/(^|::)reusing_one_large_bitmap_costs_no_more_per_field$/)
   | test(/(^|::)a_metric_the_flight_cannot_measure_is_refused_before_it_flies$/)
   | test(/(^|::)a_server_that_never_answers_times_out$/)
+  | test(/(^|::)a_workbook_of_many_sheets_and_relationships_ends_soon$/)
+  | test(/(^|::)many_empty_geometries_in_one_placemark_end_soon$/)
+  | test(/(^|::)many_motors_and_repeated_ids_read_in_linear_time$/)
+  | test(/(^|::)many_kept_tags_go_back_in_linear_time$/)
+  | test(/(^|::)many_configurations_that_fly_are_listed_in_linear_time$/)
+  | test(/(^|::)many_configurations_that_fly_are_written_in_linear_time$/)
+  | test(/(^|::)a_name_of_millions_of_hyphens_is_looked_up_at_once$/)
+  | test(/(^|::)many_warnings_print_in_linear_time$/)
 """
 threads-required = 4
 

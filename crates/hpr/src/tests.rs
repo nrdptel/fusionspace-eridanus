@@ -503,6 +503,36 @@ fn motors_come_from_the_catalog_or_a_file() {
             ..
         })
     ));
+    // A name with its delay is refused with the motors it means, not flown as the G125T, whose name
+    // is the same digits (ADR-464). Each is listed by a name that finds it alone.
+    match Motor::from_catalog("AeroTech G12-5") {
+        Err(
+            ref error @ Error::DelayInName {
+                ref name,
+                ref delay,
+                ref candidates,
+            },
+        ) => {
+            assert_eq!((name.as_str(), delay.as_str()), ("AeroTech G12-5", "5"));
+            assert_eq!(candidates, &["G12-RCT", "G12ST"]);
+            for candidate in candidates {
+                assert_eq!(
+                    Motor::from_catalog(candidate).unwrap().designation(),
+                    candidate
+                );
+            }
+            assert_eq!(
+                error.to_string(),
+                "no motor in the bundled catalog matches `AeroTech G12-5`; without its delay, `5`, \
+                 it matches G12-RCT, G12ST"
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(matches!(
+        Motor::from_catalog("Z9000-5"),
+        Err(Error::NoSuchMotor(name)) if name == "Z9000-5"
+    ));
     // A common name two motors share is refused, both listed, not guessed.
     match Motor::from_catalog("I175") {
         Err(Error::AmbiguousMotor { name, candidates }) => {
@@ -550,6 +580,24 @@ fn motors_come_from_the_catalog_or_a_file() {
     assert_eq!(file.delay(), None);
     let two = format!("{text}\n{text}");
     assert!(matches!(Motor::from_eng(&two), Err(Error::MotorCount(2))));
+    // With one of the two damaged, the other is read, and the damage is said.
+    let damaged = "X175 29 200 6 0.14 0.28 A\n 0.1 oops\n 1.6 0\n;\n";
+    let beside = Motor::from_eng(&format!("{damaged}{text}")).unwrap();
+    assert_eq!(beside.designation(), "I377CT");
+    let [left_out] = beside.warnings() else {
+        panic!("one warning: {:?}", beside.warnings())
+    };
+    assert!(
+        left_out.starts_with("line 2: an entry was left out"),
+        "{left_out}"
+    );
+    assert_eq!(file.warnings(), Vec::<String>::new());
+    // What the reader warned of stays with the motor.
+    let cut = "X175 29 200 6 0.14 0.28 A\n 0.1 180\n 1.5 20\n";
+    assert_eq!(
+        Motor::from_eng(cut).unwrap().warnings(),
+        ["line 1: X175: the curve ends at 20 N, not zero"]
+    );
 
     let text = include_str!("../../hpr-motor/data/thrustcurve/curves/5f4294d20002e90000000719.rse");
     // Its engine: `code="H170M" dia="38." len="191." initWt="330." propWt="182.5"`, sizes in
@@ -573,6 +621,15 @@ fn motors_come_from_the_catalog_or_a_file() {
     let end = text.find("</engine>").unwrap() + "</engine>".len();
     let two = format!("{}{}{}", &text[..end], &text[engine..end], &text[end..]);
     assert!(matches!(Motor::from_rse(&two), Err(Error::MotorCount(2))));
+    let damaged = two.replacen("dia=\"38.\"", "dia=\"oops\"", 1);
+    assert_ne!(damaged, two);
+    let beside = Motor::from_rse(&damaged).unwrap();
+    assert_eq!(beside.designation(), "H170M");
+    assert!(
+        beside.warnings()[0].contains("an engine was left out"),
+        "{:?}",
+        beside.warnings()
+    );
     assert!(matches!(
         Motor::new(" ", catalog.solid_motor().clone(), 0.029, 0.1),
         Err(Error::EmptyDesignation)

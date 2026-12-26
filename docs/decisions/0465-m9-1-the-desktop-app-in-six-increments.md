@@ -1,4 +1,4 @@
-# ADR-461: M9.1: the desktop app in six increments, and how the first is built (2026-12-22)
+# ADR-465: M9.1: the desktop app in six increments, and how the first is built (2026-12-22)
 
 - **Status:** accepted; carries out [M9.1][m9-1] on [ADR-456][adr-456], and amends its §2 on the oldest macOS
 - **Summary:** M9.1 ships in six increments, and each one is a window that does something whole: open a file and read its first result (M9.1a), edit and save (b), the flight screen (c), motors and parts (d), logs (e), and the whole app by keyboard and by name (f). Every line of M9.1's *done when* and each of ADR-456's twelve tasks has one increment that must show it. The first increment's engine is a small crate over `hpr::request`, the same one in the window and in a browser, with one suite of checks that runs on both.

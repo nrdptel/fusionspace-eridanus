@@ -51,7 +51,7 @@
           "type": "string"
         },
         "version": {
-          "description": "Its version, such as `0.2.2`.",
+          "description": "Its version, such as `0.2.3`.",
           "type": "string"
         }
       },
@@ -258,7 +258,7 @@
           "format": "double"
         },
         "peak_bound_m": {
-          "description": "How far below its true peak the running median can read a peak bent by gravity alone, m.",
+          "description": "How far below its true peak the running median can read a peak bent by gravity alone, m, at the\nrate the log samples at about its top.",
           "type": [
             "number",
             "null"
@@ -1274,7 +1274,7 @@
       "type": "object",
       "properties": {
         "bound_s": {
-          "description": "The bound on its error, s: from the accelerometer, two of its intervals; from the\nbarometer, the reading's.",
+          "description": "The bound on its error, s: from the accelerometer, two of its intervals; from the\nbarometer, the reading's, or for an RRC3's file how long before it the rocket may have left the pad.",
           "type": "number",
           "format": "double"
         },
@@ -1283,7 +1283,7 @@
           "$ref": "#/$defs/LiftoffFrom"
         },
         "time_s": {
-          "description": "The last moment on the pad, s on the log's clock.",
+          "description": "The last moment on the pad, s on the log's clock. An RRC3's file usually starts after it: this\nis then the file's first sample, though the readings give no liftoff.",
           "type": "number",
           "format": "double"
         }
@@ -2076,7 +2076,7 @@
           "format": "double"
         },
         "height_is_floor": {
-          "description": "Whether that height is a floor: a gap in the heights may hide the opening, so the main may have\nopened any amount higher.",
+          "description": "Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have\nopened any amount higher.",
           "type": "boolean"
         },
         "height_m": {
@@ -3287,7 +3287,7 @@
           "const": "short_leg"
         },
         {
-          "description": "The track holds no height across a gap that could have moved the reading by more than its\nbound: samples lost, blank cells, or a clock that jumped on. The gap is beside the track's\ntop or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold\nliftoff, landing or the main's opening, or moves a descent rate or the flight time. For\nburnout and the top acceleration, it may be a gap in the accelerometer's own samples that the\nmotor may have burned in.",
+          "description": "The track holds no height across a gap that could have moved the reading by more than its\nbound: samples lost, blank cells, or a clock that jumped on. Or its sensor stays at one height\nthrough the top, in the climb or on the way down, at the end of its range or stuck, or the log holds none of the\nclimb. The gap is beside the track's\ntop or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold\nliftoff, landing or the main's opening, or moves a descent rate or the flight time. For\nburnout and the top acceleration, it may be a gap in the accelerometer's own samples that the\nmotor may have burned in.",
           "type": "string",
           "const": "track_gap"
         },

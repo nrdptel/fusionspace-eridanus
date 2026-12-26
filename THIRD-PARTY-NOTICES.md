@@ -628,7 +628,7 @@ crates that use them named by folder (`hpr-core` is the package `fusionspace-hpr
 
 The app's workspace has its own lock files: `apps/Cargo.lock` for its crates, held to
 `apps/deny.toml` by `cargo deny`, and `apps/ui/package-lock.json` for its page's packages, held to
-the same list by `apps/ui/scripts/licenses.mjs` (ADR-456, ADR-461). Both refuse a copyleft license.
+the same list by `apps/ui/scripts/licenses.mjs` (ADR-456, ADR-465). Both refuse a copyleft license.
 Five crates under the Mozilla Public License 2.0, which Tauri needs, are let through by name.
 
 | package | license | mode | notes |

@@ -32,7 +32,9 @@ impl Motor {
 #[pymethods]
 impl Motor {
     /// The motor in HPR Sim's built-in catalog whose designation or common name is `name`
-    /// (`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens. It comes with its default
+    /// (`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens. Between two digits, a space or
+    /// hyphen counts, so `"G12-5"`, a G12 with a delay after it, is refused with the motors it
+    /// could mean. The motor comes with its default
     /// thrust curve, a bundled file within 1% of ThrustCurve.org's stated figures where it has
     /// one. A failing file still flies, and each of its warnings is raised as a `UserWarning` and
     /// kept in `warnings`. `delay_s` sets its ejection delay; the designation's own delay is not
@@ -45,29 +47,35 @@ impl Motor {
         Ok(motor)
     }
 
-    /// The one motor in a RASP `.eng` file's text.
+    /// The one motor in a RASP `.eng` file's text. What the reader warned of, such as a curve that
+    /// doesn't end at zero thrust, is raised as a `UserWarning` and kept in `warnings`.
     #[staticmethod]
     #[pyo3(signature = (text, *, delay_s = None))]
-    fn from_eng(text: &str, delay_s: Option<f64>) -> PyResult<Self> {
-        Self::delayed(hpr::Motor::from_eng(text).map_err(error)?, delay_s)
+    fn from_eng(py: Python<'_>, text: &str, delay_s: Option<f64>) -> PyResult<Self> {
+        let motor = Self::delayed(hpr::Motor::from_eng(text).map_err(error)?, delay_s)?;
+        warn_each(py, motor.motor.warnings())?;
+        Ok(motor)
     }
 
-    /// The one motor in a RockSim `.rse` file's text.
+    /// The one motor in a RockSim `.rse` file's text, its warnings raised as `from_eng`'s are.
     #[staticmethod]
     #[pyo3(signature = (text, *, delay_s = None))]
-    fn from_rse(text: &str, delay_s: Option<f64>) -> PyResult<Self> {
-        Self::delayed(hpr::Motor::from_rse(text).map_err(error)?, delay_s)
+    fn from_rse(py: Python<'_>, text: &str, delay_s: Option<f64>) -> PyResult<Self> {
+        let motor = Self::delayed(hpr::Motor::from_rse(text).map_err(error)?, delay_s)?;
+        warn_each(py, motor.motor.warnings())?;
+        Ok(motor)
     }
 
-    /// The one motor in a `.eng` or `.rse` file, by its extension.
+    /// The one motor in a `.eng` or `.rse` file, by its extension, its warnings raised as
+    /// `from_eng`'s are.
     #[staticmethod]
     #[pyo3(signature = (path, *, delay_s = None))]
-    fn from_file(path: std::path::PathBuf, delay_s: Option<f64>) -> PyResult<Self> {
+    fn from_file(py: Python<'_>, path: std::path::PathBuf, delay_s: Option<f64>) -> PyResult<Self> {
         let text = std::fs::read_to_string(&path)
             .map_err(|e| error(format!("{}: {e}", path.display())))?;
         match extension(&path).as_deref() {
-            Some("eng") => Self::from_eng(&text, delay_s),
-            Some("rse") => Self::from_rse(&text, delay_s),
+            Some("eng") => Self::from_eng(py, &text, delay_s),
+            Some("rse") => Self::from_rse(py, &text, delay_s),
             _ => Err(error(format!(
                 "{}: a motor file is a RASP .eng or a RockSim .rse",
                 path.display()
@@ -106,8 +114,8 @@ impl Motor {
     /// What building the motor warned of: for a catalog motor, its default curve file more than
     /// 1% from ThrustCurve.org's figures, a propellant mass more than 5% below the record's, a
     /// loaded mass more than 5% from the record's, a burnout mass more than 5% from the record's
-    /// burnout mass, or a propellant share outside the records' span. Empty for a motor from a
-    /// file.
+    /// burnout mass, or a propellant share outside the records' span. For a motor from a file, what
+    /// its reader warned of, each naming its line.
     #[getter]
     fn warnings(&self) -> Vec<String> {
         self.motor.warnings().to_vec()

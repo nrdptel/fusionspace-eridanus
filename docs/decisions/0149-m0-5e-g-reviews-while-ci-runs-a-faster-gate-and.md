@@ -1,6 +1,6 @@
 # ADR-149: M0.5e to g, reviews while CI runs, a faster gate and a split CI (2026-10-04)
 
-- **Status:** accepted; amended 2026-11-03 (below: a time budget for CI and the gate, the flight censuses each night) and 2026-11-04 (M0.16a in three; the slices of the synthetic flights, two logs and the fit; the budget checked); amended 2026-11-21 by [ADR-365][adr-365], decision 6: the repair of a failed night merges on a passing full run of its own head; amended 2026-11-22 by [ADR-369](0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md): on another platform one fit of a comparison of the fit's slice may stop otherwise; amended 2026-11-22 by [ADR-372](0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md): off macOS the synthetic census's interval-test counts are held within one flight; amended 2026-12-21 by [ADR-455](0455-the-gates-default-run-keeps-what-ci-cant-check.md): the gate's tests leave 33 slow ones to CI, and xtask's tests run first; amended 2026-12-23 by [ADR-459](0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md): each platform builds the optimized xtask once, for `validate`'s checks and the fit's slice together
+- **Status:** accepted; amended 2026-11-03 (below: a time budget for CI and the gate, the flight censuses each night) and 2026-11-04 (M0.16a in three; the slices of the synthetic flights, two logs and the fit; the budget checked); amended 2026-11-21 by [ADR-365][adr-365], decision 6: the repair of a failed night merges on a passing full run of its own head; amended 2026-11-22 by [ADR-369](0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md): on another platform one fit of a comparison of the fit's slice may stop otherwise; amended 2026-11-22 by [ADR-372](0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md): off macOS the synthetic census's interval-test counts are held within one flight; amended 2026-12-21 by [ADR-455](0455-the-gates-default-run-keeps-what-ci-cant-check.md): the gate's tests leave 33 slow ones to CI, and xtask's tests run first; amended 2026-12-23 by [ADR-459](0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md): each platform builds the optimized xtask once, for `validate`'s checks and the fit's slice together; amended 2026-12-25 (below): two logs' census whole on one platform of a pull request
 - **Summary:** Reviews start once the PR is open and CI runs, with a shared bar for blocking findings and scoped re-reviews; the gate runs tests in parallel and adds the private-data checks when physics changes; CI's slowest job is split. Amended 2026-11-03: a pull request's CI within 20 minutes and a passing full gate within 30; the flight censuses (the synthetic flights, two logs and the fit's intervals) run whole each night on main, a failure filing a P-critical issue, and a change to research notes alone skips the jobs that read none. Amended 2026-11-04: pull requests and the gate fly every 21st flight of the synthetic flights and two logs, and every 21st fit of the fit, held line for line to a committed slice; `cargo xtask ci-budget` checks the budget before a pull request opens and before it merges.
 
 [adr-144]: 0144-the-2026-10-03-planning-review-leaner-bookkeeping.md
@@ -224,7 +224,7 @@ main's last passing CI, or no passing nightly in 26 hours; M7.3c3's fit follows 
    from launch must be smoothed on the pad they assume, and withheld in the same numbers, for the
    same reasons, as the whole logs, set by set. Every flight of sets A and B and of the calibration
    set must fly and leave no reading out but by its rule. On two logs, no offset may pass its bound,
-   and one may be withheld only for a receiver's dropout. A rule broken names its flight where the
+   and one may be withheld only for a receiver's dropout, or for an RRC3's pad too short (ADR-463). A rule broken names its flight where the
    rule is the flight's own, and its set where it is a count over the set's slice. `--slice` also
    reads the committed report and checks that it renders the committed page.
 4. **Where each runs.** `--slice` runs in `scripts/gate.sh`'s validate step, in place of the whole
@@ -444,6 +444,24 @@ full gate, on 2026-11-03, took 8,366 s, 7,867 s of it the validate step, which f
 report with its Bayesian draws. The check before a
 merge runs it, so #1146 merges only once its fit runs as M0.16a2's does, a slice in the gate and
 on pull requests and the whole each night, and a full gate passes within 30 minutes.
+
+**Amended 2026-12-25: two logs' census whole on one platform of a pull request.**
+[#2223](https://github.com/nrdptel/fusionspace-eridanus/pull/2223) changed how an RRC3's log is read.
+That made the committed census of two logs stale, yet its pull request passed: the slice flies one
+flight in 21, and the count that moved was on another. The full run before release 0.2.3 found it,
+and [#2230](https://github.com/nrdptel/fusionspace-eridanus/pull/2230) put it right. So the `validate`
+checks on ubuntu-24.04-arm now also run `two-logs --check`, the whole census. It took 256 to 281 s
+there in the full runs of December 23 to 25, in a job that otherwise took 96 s on two pull
+requests of December 25, so it stays inside the 20 minutes. It runs for every pull request but one
+that changes only research notes: a list of the files that read a log could miss one. The slice
+stays on all five platforms, since a word can differ on one of them alone.
+
+The synthetic flights' census went stale the same way in
+[#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193); the nightly run found it
+([#2195](https://github.com/nrdptel/fusionspace-eridanus/issues/2195)) and
+[#2194](https://github.com/nrdptel/fusionspace-eridanus/pull/2194) put it right. This change
+wouldn't have caught that one. That census takes 14 to 19 minutes on the same machine, too close to
+the 20 a job may take, so it and the fit still wait for the night.
 
 **The night that didn't start.** The first scheduled night, 08:17 UTC on 2026-11-04, did not
 start: GitHub lists no scheduled run of CI at all (issue #1183). The check read the hand-started

@@ -54,8 +54,9 @@
 //!
 //! **Bounds.** A workbook comes from someone else, so its text is bounded: at most
 //! [`MAX_TEXT_BYTES`] from one workbook, its shared strings (each counted 4 bytes more, for
-//! where it ends) and the text written, each byte counted before it is kept, and at
-//! most [`MAX_SMALL_PART_BYTES`] in each part read whole (relationships, the workbook's list of
+//! where it ends) and the text written, each byte counted before it is kept, at most
+//! [`MAX_EMPTY_CELLS`] empty cells to keep the columns in place, and at most
+//! [`MAX_SMALL_PART_BYTES`] in each part read whole (relationships, the workbook's list of
 //! sheets, the styles), each nesting its elements at most [`MAX_DEPTH`] deep. The sheets and shared strings, which grow with the data, are read as a
 //! stream (the largest sample sheet is 60 MB of XML). A document type declaration is refused, so
 //! no entity can expand, and every reference but XML's own five and characters' is refused.
@@ -95,6 +96,7 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
+use hpr_core::xml::{CROWDED, crowded_tag};
 use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
 use serde::{Deserialize, Serialize};
@@ -109,6 +111,13 @@ use crate::log::FlightLog;
 /// more each, and the sheets' text, counted before it is kept; the bound
 /// [`archive::MAX_UNPACKED_BYTES`] puts on the parts it is written from.
 pub const MAX_TEXT_BYTES: usize = 256 * 1024 * 1024;
+
+/// The most empty cells [`sheets`] writes for one workbook, 16,777,216: as many as a full sheet of
+/// an old `.xls` file holds, 65,536 rows of 256. A sheet names only the cells it fills, so a row
+/// with one value, under a header 512 columns wide, gets 511 commas its file has no bytes for, and
+/// the readers keep a place for each cell of a column. Without the bound a 36 KB workbook took 3.7
+/// to 4.6 GB.
+pub const MAX_EMPTY_CELLS: usize = 1 << 24;
 
 /// The most bytes in a part read whole as a tree, 16 MiB (17 MB): the relationships, the
 /// workbook's list of sheets and the styles, the largest of them in the project's sample
@@ -238,6 +247,7 @@ pub fn sheets_within(bytes: &[u8], max_text_bytes: usize) -> Result<Vec<Sheet>, 
     let mut budget = Budget {
         left: max_text_bytes,
         most: max_text_bytes,
+        empty: MAX_EMPTY_CELLS,
     };
     let book = Book::read(&package, &main.target, &mut budget)?;
     let mut used_parts = HashSet::new();
@@ -266,10 +276,12 @@ fn refused(message: String) -> LogError {
     LogError::Workbook { message }
 }
 
-/// The text still allowed out of the workbook.
+/// The text and the empty cells still allowed out of the workbook.
 struct Budget {
     left: usize,
     most: usize,
+    /// The empty cells left of [`MAX_EMPTY_CELLS`].
+    empty: usize,
 }
 
 impl Budget {
@@ -282,6 +294,18 @@ impl Budget {
             ))
         })?;
         Ok(())
+    }
+
+    /// Takes `cells` empty cells written to keep the columns, a comma each, or refuses the
+    /// workbook.
+    fn take_empty(&mut self, cells: usize) -> Result<(), LogError> {
+        self.empty = self.empty.checked_sub(cells).ok_or_else(|| {
+            refused(format!(
+                "its rows leave more than {MAX_EMPTY_CELLS} cells empty between and after their \
+                 values, the most written from one workbook"
+            ))
+        })?;
+        self.take(cells)
     }
 }
 
@@ -422,6 +446,12 @@ fn tree<'a>(xml: &'a str, name: &str) -> Result<roxmltree::Document<'a>, LogErro
             shortened(name)
         )));
     }
+    if let Some(line) = crowded_tag(xml) {
+        return Err(refused(format!(
+            "the part {:?}: the tag on line {line} {CROWDED}",
+            shortened(name)
+        )));
+    }
     roxmltree::Document::parse(xml).map_err(|error| {
         refused(format!(
             "the part {:?} isn't well-formed XML: {error}",
@@ -462,6 +492,11 @@ impl Book {
             });
         }
         let rels = package.relationships(part)?;
+        // By id, the first of a repeated one kept, so that many sheets don't each search them all.
+        let mut by_id: HashMap<&str, &Relationship> = HashMap::new();
+        for rel in &rels {
+            by_id.entry(rel.id.as_str()).or_insert(rel);
+        }
         let date1904 = root
             .children()
             .find(|node| node.tag_name().name() == "workbookPr")
@@ -486,7 +521,7 @@ impl Book {
                         shortened(name)
                     ))
                 })?;
-            let rel = rels.iter().find(|rel| rel.id == id).ok_or_else(|| {
+            let rel = by_id.get(id).ok_or_else(|| {
                 refused(format!(
                     "the sheet {:?}'s relationship {:?} isn't in the workbook's",
                     shortened(name),
@@ -993,11 +1028,13 @@ impl Lines<'_> {
     /// Writes a cell's text in its column, after the commas before it, gaps included.
     fn cell(&mut self, column: u32, value: &str) -> Result<(), LogError> {
         // Columns ascend, checked as each cell is placed.
-        let separators = (column - self.next) as usize + usize::from(self.next > 1);
+        let gaps = (column - self.next) as usize;
+        let after_one = usize::from(self.next > 1);
         let value = escaped(value);
         // Charged before it is written, so nothing past the bound is ever held.
-        self.budget.take(separators + value.len())?;
-        for _ in 0..separators {
+        self.budget.take_empty(gaps)?;
+        self.budget.take(after_one + value.len())?;
+        for _ in 0..gaps + after_one {
             self.body.push(',');
         }
         self.body.push_str(&value);
@@ -1022,7 +1059,8 @@ impl Lines<'_> {
         let mut from = 0;
         for (end, last) in &self.ends {
             let padding = (width - last) as usize;
-            self.budget.take(padding + 1)?;
+            self.budget.take_empty(padding)?;
+            self.budget.take(1)?;
             text.push_str(&self.body[from..*end]);
             for _ in 0..padding {
                 text.push(',');
@@ -1700,6 +1738,54 @@ two</t></si>"#,
         }
     }
 
+    /// A row holds only the cells it fills, and the commas that keep the columns cost its file
+    /// nothing: past the bound the workbook is refused before they are written.
+    #[test]
+    fn the_empty_cells_written_are_bounded() {
+        // The first row reaches column `XFD`, 16,384, so each row after it, a value in `A`, ends
+        // in 16,383 empty cells, as many as the first has before its own. 1,024 rows of them come
+        // to 16,776,192, and one more passes 16,777,216.
+        let rows = |count: usize| -> String {
+            let more: String = (2..=count)
+                .map(|row| format!(r#"<row r="{row}"><c r="A{row}"><v>1</v></c></row>"#))
+                .collect();
+            format!(r#"<row r="1"><c r="XFD1"><v>1</v></c></row>{more}"#)
+        };
+        let read = sheets(&Book::one(&rows(1_024)).bytes()).unwrap();
+        assert_eq!(read[0].text.lines().count(), 1_024);
+        let past = refusal_of(&Book::one(&rows(1_025)).bytes());
+        assert!(past.contains("more than 16777216 cells empty"), "{past}");
+    }
+
+    /// Each sheet's relationship is looked up by its id, not searched for among them all.
+    #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
+    #[test]
+    fn a_workbook_of_many_sheets_and_relationships_ends_soon() {
+        let count = 120_000;
+        let list: String = (0..count)
+            .map(|n| format!(r#"<sheet name="s{n}" sheetId="{n}" r:id="c_final"/>"#))
+            .collect();
+        let relationships: String = (0..count)
+            .map(|n| format!(r#"<Relationship Id="c{n:06}" Type="x" Target="c"/>"#))
+            .collect();
+        let workbook =
+            format!(r#"<workbook xmlns="{MAIN}" xmlns:r="{R}"><sheets>{list}</sheets></workbook>"#);
+        let relationships = format!(
+            r#"<Relationships>{relationships}<Relationship Id="c_final" Type="{TYPE}/chartsheet" Target="c"/><Relationship Id="c_final" Type="{TYPE}/worksheet" Target="d"/></Relationships>"#
+        );
+        let bytes = zipped(&[
+            ("_rels/.rels", RELS),
+            ("xl/workbook.xml", &workbook),
+            ("xl/_rels/workbook.xml.rels", &relationships),
+        ]);
+        let began = std::time::Instant::now();
+        // Of two relationships of one id the first is taken, so every sheet is a chart sheet, and
+        // chart sheets aren't listed.
+        assert!(sheets(&bytes).unwrap().is_empty());
+        // A search for each would take 14 billion comparisons of ids.
+        assert!(began.elapsed().as_secs() < 20, "{:?}", began.elapsed());
+    }
+
     #[test]
     fn every_byte_written_is_counted() {
         // 40 truth values, each 1 byte stored and 4 or 5 written: 40 × 4 + 39 commas + 1.
@@ -1930,6 +2016,16 @@ two</t></si>"#,
         let deep = refusal_of(&with_rels(&"<a>".repeat(1_000_000)));
         assert!(deep.contains("nests elements 1000000 deep"), "{deep}");
         assert!(deep.contains("\"_rels/.rels\""), "{deep}");
+    }
+
+    #[test]
+    fn a_part_with_a_tag_of_too_many_attributes_is_refused_before_it_is_parsed() {
+        let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
+        let crowded = refusal_of(&with_rels(&format!("<a>\n<b{many}/></a>")));
+        assert!(
+            crowded.contains("\"_rels/.rels\": the tag on line 2 holds so many attributes"),
+            "{crowded}"
+        );
     }
 
     #[test]

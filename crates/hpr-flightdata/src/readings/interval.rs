@@ -126,13 +126,13 @@ pub const Z_90: f64 = 1.644_853_626_951_472_2;
 
 /// The apogee height's shares of its bound (`Apogee::bound_m`), fitted on the calibration set.
 pub const APOGEE_HEIGHT_SHARES: Shares = Shares {
-    low: -0.626,
+    low: -0.625,
     high: 0.633,
 };
 
 /// The apogee time's shares of its bound (`Apogee::time_bound_s`), fitted on the calibration set.
 pub const APOGEE_TIME_SHARES: Shares = Shares {
-    low: -0.339,
+    low: -0.336,
     high: 0.223,
 };
 
@@ -290,7 +290,7 @@ pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
         high: 0.239,
     },
     warm: Shares {
-        low: -0.0988,
+        low: -0.0979,
         high: 0.334,
     },
 };
@@ -322,11 +322,11 @@ pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
         high: 0.0895,
     },
     middle: Shares {
-        low: -0.296,
+        low: -0.295,
         high: 0.195,
     },
     warm: Shares {
-        low: -0.0635,
+        low: -0.0634,
         high: 0.275,
     },
 };

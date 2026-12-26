@@ -288,6 +288,38 @@ fn a_file_lighter_than_its_records_propellant_warns() {
     assert_eq!(mass(&rocksim), Some(0.008));
 }
 
+/// A taken file's total impulse, average thrust and burn time are held to the record's, each
+/// within 1%, as a bundled motor's are. The real F27R/L's file is held here to records made from
+/// its own figures: 0.9% away nothing is said, and a file of half the record's impulse is named
+/// with the gap. A figure the record leaves out, or gives as 0, isn't compared.
+#[test]
+fn a_file_whose_curve_is_off_its_record_warns() {
+    let dir = tempfile::tempdir().unwrap();
+    let client = Client::new(replay(), Cache::new(dir.path()), Mode::Online);
+    let mut found = on_demand::find(&client, &Wanted::named("F27R/L"), NOW_S).unwrap();
+    let thrust = found.file.read().unwrap().thrust_curve().unwrap();
+    let mut said = |impulse_share: Option<f64>, burn_s: Option<f64>| {
+        found.record.total_impulse_ns =
+            impulse_share.map(|share| thrust.total_impulse_ns() / share);
+        found.record.avg_thrust_n = Some(thrust.average_thrust_n());
+        found.record.burn_time_s = burn_s;
+        found.check_warning()
+    };
+    let burn_s = thrust.burn_time_s();
+    assert_eq!(said(Some(1.009), Some(burn_s)), None);
+    assert_eq!(said(None, Some(0.0)), None);
+    let half = said(Some(0.5), Some(burn_s)).unwrap();
+    assert!(
+        half.contains("more than 1% from ThrustCurve.org's figures for it: total impulse -50.00%"),
+        "{half}"
+    );
+    let both = said(Some(1.02), Some(burn_s / 0.9)).unwrap();
+    assert!(
+        both.ends_with("total impulse +2.00%, burn time -10.00%"),
+        "{both}"
+    );
+}
+
 /// Issue #994: a taken file's burnout mass, its loaded mass less its propellant, is held to the
 /// record's, `totalWeightG` less `propWeightG`, either way, as a bundled motor's is. Two invented
 /// motors' files say 200 g loaded and 100 g of propellant, the propellant their records'. Z23's

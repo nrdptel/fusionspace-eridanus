@@ -447,7 +447,8 @@ A top acceleration also says why it is clipped (``clip``): ``"range"``, ``"flat"
 Beside the readings, the dict says how they were taken: the track's ``source``,
 ``sample_interval_s`` and ``step_m``, and the running median's ``median_window_s`` and
 ``peak_bound_m``. It gives ``pad_altitude_m`` too, and the axial ``accelerometer`` the top
-acceleration and burnout came from, or ``None``.
+acceleration and burnout came from, or ``None``. ``pad_placed_within_m`` is how far the pad may lie from
+``pad_altitude_m``, in meters, where the format's rule places it, as it does most RRC3s'; else it is ``None``.
 
 ``day_air`` compares the log's temperature at the pad with the standard atmosphere's at the
 pad's height above sea level, or is ``None`` where the log has no temperature, no such
@@ -546,10 +547,12 @@ wind function is never taken as calm), `delay_sd_s` when no recovery device or s
 fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
 deploys. The warnings come once the run has flown.
 
-The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
-threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,
-rocket and options fly the same flights, bit for bit, on one platform, on any number of
-threads. `hpr mc` built the same way (both release builds) flies them too.
+The run is the Rust library's `MonteCarlo::run`, its flights spread over threads of its own. There
+are as many as the machine runs at once, unless `RAYON_NUM_THREADS` says otherwise. Ctrl-C stops
+a run made on Python's main thread, once the flights being computed have finished. It raises
+`KeyboardInterrupt`, with no results. A flight's draws depend only on the seed, its index and the
+inputs. So the same seed, rocket and options fly the same flights, bit for bit, on one platform,
+on any number of threads. `hpr mc` built the same way (both release builds) flies them too.
 
 A flight that fails is counted (`failed`, `failures`) and kept in the table, never dropped. It
 fails when its draw is impossible (such as a negative mass) or its flight stops with an error.
@@ -672,7 +675,9 @@ The case diameter, m.
 ### `Motor.from_catalog`
 
 The motor in HPR Sim's built-in catalog whose designation or common name is `name`
-(`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens. It comes with its default
+(`"H54"`, `"168H54-10A"`), ignoring case, spaces and hyphens. Between two digits, a space or
+hyphen counts, so `"G12-5"`, a G12 with a delay after it, is refused with the motors it
+could mean. The motor comes with its default
 thrust curve, a bundled file within 1% of ThrustCurve.org's stated figures where it has
 one. A failing file still flies, and each of its warnings is raised as a `UserWarning` and
 kept in `warnings`. `delay_s` sets its ejection delay; the designation's own delay is not
@@ -680,15 +685,17 @@ used. The command `hpr motors list` lists the catalog's motors.
 
 ### `Motor.from_eng`
 
-The one motor in a RASP `.eng` file's text.
+The one motor in a RASP `.eng` file's text. What the reader warned of, such as a curve that
+doesn't end at zero thrust, is raised as a `UserWarning` and kept in `warnings`.
 
 ### `Motor.from_file`
 
-The one motor in a `.eng` or `.rse` file, by its extension.
+The one motor in a `.eng` or `.rse` file, by its extension, its warnings raised as
+`from_eng`'s are.
 
 ### `Motor.from_rse`
 
-The one motor in a RockSim `.rse` file's text.
+The one motor in a RockSim `.rse` file's text, its warnings raised as `from_eng`'s are.
 
 ### `Motor.length_m`
 
@@ -712,8 +719,8 @@ The total impulse, N·s.
 What building the motor warned of: for a catalog motor, its default curve file more than
 1% from ThrustCurve.org's figures, a propellant mass more than 5% below the record's, a
 loaded mass more than 5% from the record's, a burnout mass more than 5% from the record's
-burnout mass, or a propellant share outside the records' span. Empty for a motor from a
-file.
+burnout mass, or a propellant share outside the records' span. For a motor from a file, what
+its reader warned of, each naming its line.
 
 ## `Rocket`
 

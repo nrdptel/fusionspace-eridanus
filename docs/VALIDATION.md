@@ -619,15 +619,16 @@ So a change that moves a number has to commit the report that shows it.
 Two builds run these checks in CI. `validate --check` runs from the everyday (dev) build, in the
 `reports` job. The checks that fly many flights run from `report-check`, a Cargo build setting
 with release's speed plus the assertions and overflow checks of the everyday build, in the
-`validate` job: `cargo xtask motor-catalog --check` and the censuses' slices, on the same pull
-requests. On a pull request each platform makes that build once, and its `validate` and fit-slice jobs share it
+`validate` job: `cargo xtask motor-catalog --check`, the censuses' slices and, on Linux on ARM,
+two logs' census whole, on the same pull requests. On a pull request each platform makes that build once, and its `validate` and fit-slice jobs share it
 ([the shared build](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md)). Optimizing keeps their words; the synthetic census, whose counts it can move, is
 written in `report-check` alone (below). The flight censuses, `cargo xtask synthetic --check`, `cargo xtask two-logs --check`
 and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them whole each night on
-main, not on every pull request
+main
 ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 the synthetic flights and two logs on all six platforms, in the `census` job, and the fit in
-parts on Linux.
+parts on Linux. A pull request leaves all of these out but one: two logs' census
+is the shortest, about 5 minutes on Linux on ARM, so a pull request runs it whole there.
 
 The synthetic census is written on macOS in `report-check` and held there byte for byte. One of
 its readings sits on the edge of an interval: set A's drogue descent rate, on 428 flights, under
@@ -658,16 +659,16 @@ the census's digits. `--slice` flies them
 again and fails, naming the flight, if a line differs (byte for byte on the build that writes the
 reports; elsewhere in its words, each number masked and every other word compared, since a flight's
 numbers can move there but what the census counts, such as the side a truth falls on, must not) or if a flight breaks a rule the census
-holds every flight to, such as a reading past its bound. So a pull request's pass covers one flight
-in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
-wait for the night. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
+holds every flight to, such as a reading past its bound. So for the synthetic flights and the fit, a pull request's pass covers one flight,
+or one fit, in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
+wait for the night. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
 optimized one for the synthetic flights and the fit, the everyday one for two logs. So two logs'
 report has to reproduce from both builds, its slice in words; the synthetic census and the fit are
 written in the optimized build alone. `validate` is one step of the gate, `scripts/gate.sh`: the
 checks a change passes on the maintainer's Mac before it merges. The gate's default run leaves that
 step to CI, so a change that regenerates a report names it. No automatic run compares the fit's slice
 digit for digit. If the optimized build ever came out
-differently for two logs, the nightly run would fail and regenerating wouldn't fix it: that would need a
+differently for two logs, a pull request's check on Linux on ARM and the nightly run would fail and regenerating wouldn't fix it: that would need a
 decision record, not a looser check.
 
 These checks have a time budget
@@ -734,6 +735,13 @@ test holds that to the bit. On a Mac, three parts put back together left no numb
 different. On Linux, eight printed the same summary of differences from the committed report as
 one job ([the decision record's amendment](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0316-m7-3b-the-least-squares-fit.md), section 7).
 
+The Mac that writes the report can work in parts too. Then a run cut off loses only the parts not yet
+written. For each K from 1 to N, run `cargo run --profile report-check -p xtask -- fit --part K/N --out <dir>`,
+all into one folder. The same command ending in `fit --parts <dir>` writes the report from them, and
+`fit --check --parts <dir>` holds the committed files to those fits, to the last digit. It fits nothing again.
+Both refuse a part fitted by another build of the program, or from design files that have changed since. So
+after a change to either, fit every part again.
+
 Where each part of the fit's check runs ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 
 | Where | Command | What it holds |
@@ -741,7 +749,7 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 | A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
 | The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
 | Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,192 fits: the report and the shares within the allowances above, the slice in its words |
-| By hand, on the Mac that writes the report | `fit --check` | The whole report to the last digit, and the shares to the code's three figures |
+| By hand, on the Mac that writes the report | `fit --check`, in one run or with `--parts` | The whole report to the last digit, and the shares to the code's three figures |
 
 Held word for word, its numbers aside, one fit in a comparison (one part, or the whole slice at night) may differ in
 how it stopped: converged on one platform, at its step limit on another. The check names that fit

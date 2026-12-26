@@ -44,7 +44,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 458.96 | 431.48 to 486.13 | measured | 464.01 | -5.06 |
+| apogee (m) | 458.96 | 431.48 to 486.08 | measured | 464.01 | -5.06 |
 | time to apogee (s) | 10.39 | none stated | measured | 10.41 | -0.02 |
 | top vertical speed (m/s) | 91.54 | 85.39 to 96.58 | derived | 85.72 | +5.82 |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
@@ -76,7 +76,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 1319.68 | 1256.41 to 1382.24 | measured | 1457.46 | -137.78 |
+| apogee (m) | 1319.68 | 1256.41 to 1382.14 | measured | 1457.46 | -137.78 |
 | time to apogee (s) | 16.75 | none stated | measured | 17.48 | -0.73 |
 | top vertical speed (m/s) | 168.48 | 152.08 to 181.91 | derived | 180.24 | -11.76 |
 | top acceleration (m/s²) | 105.91 | 70.18 to 137.05 | measured | 77.41 | +28.50 |
@@ -110,7 +110,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3892.09 | 3710.57 to 4071.60 | measured | 3536.60 | +355.49 |
+| apogee (m) | 3892.09 | 3710.57 to 4071.32 | measured | 3536.60 | +355.49 |
 | time to apogee (s) | 28.69 | none stated | measured | 27.21 | +1.48 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | 99.40 | 90.12 to 107.48 | measured | 92.99 | +6.41 |
@@ -170,7 +170,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 2785.00 | 2641.34 to 2927.07 | measured | 2945.42 | -160.42 |
+| apogee (m) | 2785.00 | 2641.34 to 2926.84 | measured | 2945.42 | -160.42 |
 | time to apogee (s) | withheld |  |  | 23.30 |  |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
@@ -198,7 +198,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 2915.34 | 2779.56 to 3049.62 | measured | 2745.16 | +170.18 |
+| apogee (m) | 2915.34 | 2779.56 to 3049.40 | measured | 2745.16 | +170.18 |
 | time to apogee (s) | 23.69 | none stated | measured | 23.04 | +0.65 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
@@ -230,7 +230,7 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3586.66 | 3419.66 to 3751.82 | measured | 3728.01 | -141.34 |
+| apogee (m) | 3586.66 | 3419.66 to 3751.55 | measured | 3728.01 | -141.34 |
 | time to apogee (s) | 25.91 | none stated | measured | 27.13 | -1.22 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |

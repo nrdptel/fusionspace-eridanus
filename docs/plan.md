@@ -8,11 +8,11 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and last made again on December 21, 2026, after the order was cut.
+and last made again on December 26, 2026.
 
 > **How far to trust it.** Each goal's outlook here is a judgment, from the work done so far. It's
 > based on the roadmap and the validation results as of October 6, 2026. The release estimates are
-> guesses from December 21, 2026, padded because work has run long, and not promises. For what
+> guesses from December 26, 2026, padded because work has run long, and not promises. For what
 > comes next and in what order, rely on [the roadmap](decisions-and-roadmap.md) instead, and for
 > what's done, on a published release.
 
@@ -20,7 +20,7 @@ and last made again on December 21, 2026, after the order was cut.
 
 Releases come in this order. A release is out once Neer, the project's owner, publishes it.
 Release 0.2 came out on December 21, 2026. By
-[the padded estimates](#when-each-release-may-come), release 1.0 may come by the end of February 2028.
+[the padded estimates](#when-each-release-may-come), release 1.0 may come by the end of March 2028.
 
 1. Release 0.1, the simulator.
 2. Release 0.2, the flight analyzer.
@@ -68,15 +68,15 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 | release | estimate |
 |---|---|
 | 0.2 the flight analyzer | out on December 21, 2026 |
-| 0.3 accuracy, diagnosis and the competition kit | by the end of September 2027 |
-| 1.0 the app | by the end of February 2028 |
+| 0.3 accuracy, diagnosis and the competition kit | by the end of October 2027 |
+| 1.0 the app | by the end of March 2028 |
 | 1.1 the competition season | first after release 1.0 |
 
 Neer's plan aims release 1.0 at the start of summer 2027. The padded estimate is later; closing
 that gap is a matter of pace, not of what release 1.0 holds
 ([the cut](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0452-the-1-0-cut-list.md)).
 
-These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 21, 2026, and not promises. A release still comes out only
+These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 26, 2026, and not promises. A release still comes out only
 when its checklist passes, and none is cut short to meet a date. Each estimate counts the
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
 It sizes each by the pieces finished milestones have taken and goes at the pace of the 29 days
@@ -90,8 +90,8 @@ pieces. Since November 11, planning reviews have added nine milestones to the qu
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
 
-The estimates were made again on November 26, November 28, December 1, December 4 and December 21,
-2026. The
+The estimates were made again on November 26, November 28, December 1, December 4, December 21 and
+December 26, 2026. The
 December 1 update moved four releases later: release 0.3 to the end of July 2027, release 0.4 to
 the end of October, release 0.5 to the end of January 2028 and release 1.0, by two months, to the
 end of July 2028. Release 0.2 stayed at the end of December 2026.
@@ -120,6 +120,12 @@ December 21, but 17 of them were the digits check's small pieces, which the work
 share. So the months posted come from the slower pace without them, 48 merges; at the faster
 pace, release 0.3 would come about July 3, 2027 and release 1.0 about October 21, 2027
 ([the estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
+
+The December 26 update moves both releases a month later. Release 0.3 is now estimated for the
+end of October 2027 and release 1.0 for the end of March 2028. Fewer pieces of the roadmap merged
+in the 29 days before it: 43, against 48 on December 21, both without the digits check's. Part of
+that time went to releases 0.2.1 to 0.2.3 and the defects they fix. The queue itself got shorter:
+the bindings for C and JavaScript shipped, and so did the choice of how the app is built.
 
 ## How feasible each goal is
 
