@@ -2135,10 +2135,12 @@ miss by 0.13 s, against this offset's 0.08 s: a weak check, and one flight can't
 coverage.
 
 **Checked against.** On two-logger synthetic flights
-([their sets](synthetic-flights.md#two-loggers-and-stages)), every one of the 1,383 offsets given
+([their sets](synthetic-flights.md#two-loggers-and-stages)), every one of the 1,382 offsets given
 stayed within its bound, by 0.13 of it at most, the error's median 0.03 s and its largest 0.21 s. A
-log with no barometer gives no liftoff, so its flight gives no offset: 617 of the 2,000. On the
-two-logger sets A and B the interval held the truth 622 of 703 and 612 of 680 times, passing
+log with no barometer gives no liftoff, so its flight gives no offset: 617 of the 2,000. One more
+flight gives none, as its RRC3 log's noise makes it look like
+[a file that starts in the climb](#before-the-first-sample). On the
+two-logger sets A and B the interval held the truth 622 of 703 and 611 of 679 times, passing
 [the coverage test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md), and narrowed to 0.8, widened to 1.25 and shifted down it fails. All 135 offsets the 200
 staged flights gave stayed within their bounds; there the interval missed none, so it is wider than
 it need be on those flights ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/two-logs.md)).

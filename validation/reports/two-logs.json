@@ -172,15 +172,16 @@
       "seed": 2026103102,
       "drawn": 1000,
       "check": {
-        "given": 680,
-        "within_bound": 680,
+        "given": 679,
+        "within_bound": 679,
         "largest_share": 0.123,
         "median_error_s": 0.0311,
-        "p90_error_s": 0.0834,
+        "p90_error_s": 0.0839,
         "largest_error_s": 0.189,
         "median_bound_s": 1.56,
         "withheld": {
-          "receiver_dropout": 320
+          "receiver_dropout": 320,
+          "short_pad": 1
         },
         "by_loggers": {
           "altos + altos": {
@@ -240,20 +241,20 @@
             "largest_share": 0.103
           },
           "rrc3 + rrc3": {
-            "given": 27,
+            "given": 26,
             "largest_share": 0.0597
           }
         },
         "test": {
           "counts": {
-            "given": 680,
+            "given": 679,
             "below": 43,
-            "inside": 612,
+            "inside": 611,
             "above": 25
           },
           "below": {
-            "low": 0.0367,
-            "high": 0.0997
+            "low": 0.0368,
+            "high": 0.0999
           },
           "inside": {
             "low": 0.857,
@@ -267,17 +268,17 @@
         "probes": {
           "narrowed": {
             "counts": {
-              "given": 680,
+              "given": 679,
               "below": 68,
-              "inside": 564,
+              "inside": 563,
               "above": 48
             },
             "below": {
-              "low": 0.066,
+              "low": 0.0661,
               "high": 0.143
             },
             "inside": {
-              "low": 0.778,
+              "low": 0.777,
               "high": 0.874
             },
             "above": {
@@ -287,14 +288,14 @@
           },
           "widened": {
             "counts": {
-              "given": 680,
+              "given": 679,
               "below": 23,
-              "inside": 647,
+              "inside": 646,
               "above": 10
             },
             "below": {
               "low": 0.0154,
-              "high": 0.0629
+              "high": 0.063
             },
             "inside": {
               "low": 0.918,
@@ -302,14 +303,14 @@
             },
             "above": {
               "low": 0.00399,
-              "high": 0.0367
+              "high": 0.0368
             }
           },
           "shifted-down": {
             "counts": {
-              "given": 680,
+              "given": 679,
               "below": 7,
-              "inside": 513,
+              "inside": 512,
               "above": 160
             },
             "below": {
@@ -317,12 +318,12 @@
               "high": 0.0301
             },
             "inside": {
-              "low": 0.697,
+              "low": 0.696,
               "high": 0.806
             },
             "above": {
               "low": 0.184,
-              "high": 0.292
+              "high": 0.293
             }
           }
         }
