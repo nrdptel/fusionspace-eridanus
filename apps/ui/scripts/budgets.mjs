@@ -4,8 +4,8 @@
 // a window with nothing in it takes there. A first launch has no such window to be held to, so all
 // that is shown is that the wait came before the app's page began: it may still be the app's own.
 //
-// The limits lie just past the slowest times seen when they were set: 0.8 s added, 1.2 s from the
-// page's start on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
+// Each limit lies above the slowest such time on a Mac or Windows when it was set: 0.8 s added, 1.1 s
+// from the page's start on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
 export const FIRST_MS = 10_000;
 export const LATER_MS = 2_000;
 /** What the app may add to a blank window's time, by their medians, on every machine that has one. */

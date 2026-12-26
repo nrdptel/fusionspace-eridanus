@@ -113,9 +113,10 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    the app's numbers to `hpr sim`'s stay on every code change. A change elsewhere that breaks only the
    Mac's or Windows's window therefore shows that night, not on its own pull request.
 
-11. **The launch times stay promised, and CI's machines miss them in the open.** ADR-456 gives a
-   launch 2 s, and the first one after an install 10 s. Neither number moves here. CI's Macs and new
-   Windows machines are over them, and the measurements say most of that wait is the system's. For two
+11. **The launch times stay promised, and some of CI's machines miss them in the open.** ADR-456 gives a
+   launch 2 s, and the first one after an install 10 s. Neither number moves here. Some of CI's
+   Macs and new Windows machines are over them. On the Macs the measurements say most of that wait is
+   the system's, and on Windows that it comes before the app's page begins. For two
    Macs they have a *blank window* beside the app: one word in the system's web view, in a small Mac
    program with nothing of the app or its toolkit in it.
 
@@ -145,8 +146,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    - A first launch over 10 s is reported too. It fails if more than 2 s of it came after its page
      began, or past 60 s. No blank window is held against it, on any machine.
 
-   The limits lie just past the slowest times seen: 0.8 s added, 1.2 s after the page began on a
-   first launch, a median of 2.7 s, and a first launch of 30.3 s.
+   Each limit lies above the slowest such time on a Mac or Windows when it was set: 0.8 s added,
+   1.1 s after the page began on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
 
    What this gives up: a fault of the app's own before its page begins, up to 60 s, passes a first
    launch on any machine with only a warning. And until someone times the app on an ordinary computer of each

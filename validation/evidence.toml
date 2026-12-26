@@ -1671,7 +1671,7 @@ found = "a flyer's page (https://www.nakka-rocketry.net/apogee.html, read Decemb
 [[row]]
 id = "G43"
 surface = "The desktop app's launch, and its use by hand"
-claim = "The app shows an apogee within ten seconds of its first launch and within two of a later one. On rented machines it does on Linux, and not on some Macs and new Windows machines, where a blank window or the times before the page began say most of the wait is the system's"
+claim = "The app shows an apogee within ten seconds of its first launch and within two of a later one. On rented machines it does on Linux, and not on some Macs and new Windows machines. On two Macs a blank window took most of a later launch. On new Windows machines nearly all of a slow first launch came before the app's page began, which may still be the app's own"
 pages = ["app.md#how-long-it-takes-to-open"]
 kind = "sibling"
 wanted = "real"

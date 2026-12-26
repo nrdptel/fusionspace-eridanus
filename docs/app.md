@@ -126,10 +126,11 @@ measurements][adr-465]):
 - On Linux it took 3.3 seconds the first time and about half a second after.
 - On nine new Windows machines, whose web view had never run, the first launch took 6.9 to 30.3
   seconds and the second up to 4.6. Most of the later ones took under 2.
-- On Macs the later launches mostly took 1 to 3 seconds. On two of the Macs an empty window was timed
-  beside the app, and it alone took 1.4 to 2.5 seconds.
+- On Macs the later launches mostly took 1 to 3 seconds. On those where an empty window was
+  timed beside the app, it alone took 1.4 to 2.5 seconds.
 
-So most of the wait there looks like the system starting its web view. The automated check reports
+So on a Mac most of the wait looks like the system starting its web view. On Windows it comes before
+the app's own page begins, and could still be partly the app's. The automated check reports
 each miss, and lets it pass within set limits. No one has timed it on an ordinary computer yet
 ([evidence row G43](evidence.md#g43)).
 
