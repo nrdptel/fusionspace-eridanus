@@ -159,17 +159,13 @@ fn app(ci: &str) {
     let ui = "        working-directory: apps/ui\n";
     let checks = job("app-checks");
     let lints = "cargo clippy --locked --workspace --all-targets -- -D warnings";
-    holds(&checks, &["cargo deny --locked check", lints], "");
-    holds(
-        &checks,
-        &["npm ci --ignore-scripts && npm run licenses"],
-        ui,
-    );
+    holds(checks, &["cargo deny --locked check", lints], "");
+    holds(checks, &["npm ci --ignore-scripts && npm run licenses"], ui);
     let numbers = job("app-numbers");
     let schema = "target/debug/examples/schema > \"$RUNNER_TEMP/schema.json\"";
-    holds(&numbers, &["cargo test --locked --workspace", schema], "");
+    holds(numbers, &["cargo test --locked --workspace", schema], "");
     let types = "npm run types -- \"$RUNNER_TEMP/schema.json\" --check";
-    holds(&numbers, &[types], ui);
+    holds(numbers, &[types], ui);
     let page = job("app-page");
     assert!(page.contains(
         "        include:\n          - engine: chromium\n            browser: chromium-headless-shell\n          \
@@ -177,7 +173,7 @@ fn app(ci: &str) {
     ));
     let built = "npm ci --ignore-scripts && npm run engine && npm run build && npm test";
     let suite = "npm run ui -- --project ${{ matrix.engine }}";
-    holds(&page, &[built, suite], ui);
+    holds(page, &[built, suite], ui);
 }
 
 /// Panics unless `ci`, the text of `ci.yml`, builds the optimized xtask once a platform and runs

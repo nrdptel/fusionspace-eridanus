@@ -963,7 +963,7 @@ mod tests {
         };
         let why = crowded(1_000, 1).unwrap_err();
         assert!(why.contains("flies 1011 parts and motors"), "{why}");
-        assert!(why.contains("past 256 the"), "{why}");
+        assert!(why.contains("Past 256 the"), "{why}");
         // Every motor flown counts too: 64 of them in a design of ten parts.
         let cluster = crowded(0, 64).unwrap();
         let nominal = cluster.nominal();
