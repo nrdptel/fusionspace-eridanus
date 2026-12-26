@@ -9,13 +9,12 @@ and it changes nothing in the file you open. This is its first piece: it doesn't
 yet ([what is not here yet](#what-is-not-here-yet)).
 
 > **How far to trust it.** The app adds no physics. On every change, a test opens the repository's
-> 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of those configurations, each to
-> `hpr sim`'s own numbers, and says why it doesn't fly the other nine. So a number here is worth what
-> `hpr sim`'s is: [Accuracy](accuracy.md#real-flights) says how far its apogees were from real
-> flights'. Every flight starts from the same simple launch, a vertical 1.5 m (4.9 ft) rail in no wind at sea
-> level, which isn't your field. From a site above sea level, or on a day warmer than the standard
-> atmosphere, a rocket can climb higher than it shows. From 1,200 m (3,937 ft) up, `hpr sim` flies
-> the example about 80 m (260 ft) higher. The motor's own instructions and your range safety officer decide.
+> 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of them, each to `hpr sim`'s
+> own numbers, and says why it doesn't fly the other nine. So a number here is worth what
+> `hpr sim`'s is: [Accuracy](accuracy.md#real-flights) says how far its apogees were from real flights'.
+> Every flight starts from a vertical 1.5 m (4.9 ft) rail in no wind at sea level, which isn't your
+> field. From a higher site, or on a day warmer than the standard atmosphere, a rocket can climb
+> higher than it shows. The motor's own instructions and your range safety officer decide.
 
 It isn't published yet, so you build it from this repository. The app's own code is
 source-available, not open source: anyone may read, run and change it, but not sell a competing
@@ -58,7 +57,8 @@ The same page also runs in a browser, on the engine built as
 2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
    Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
    [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
-3. The result is on the right. The apogee comes first, 1,065 m (3,494 ft) for the example. Its
+3. The result is on the right. The apogee comes first, about 1,070 m (3,510 ft) for the example.
+   That is rounded here, and the app shows it to the meter or the foot, so its digits differ. Its
    range takes a few seconds more, or longer on a slow computer: it comes from a thousand flights
    with the inputs varied a little.
 4. Click a part, in the list or in the drawing, to read its sizes and its mass. Escape puts them
@@ -73,7 +73,8 @@ is for reading a screen in full sun.
 - **Apogee** is the height of the rocket's center of gravity above the launch site, or above ground
   level (*AGL*) on a flat field. Under it are two ranges, with how many logged flights such ranges
   held. A "90% range" held 50 of 60 logged flights, not 90% of them ([the apogee's
-  ranges](cli.md#the-apogees-ranges)).
+  ranges](cli.md#the-apogees-ranges)). The air is thinner at a higher site, so a rocket climbs higher
+  there: from a site at 1,200 m (3,940 ft), `hpr sim` flies the example about 80 m (260 ft) higher.
 - **Static margin** is how far the CP is behind the CG, in body diameters, called calibers (*cal*;
   [stability margin](glossary.md#stability-margin)). It is given on the pad, off the rail and at its
   least before apogee, each rounded down. The drawing's CG and CP are the ones off the rail. The
