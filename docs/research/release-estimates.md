@@ -19,6 +19,10 @@ digits check's pieces counted, they would be July 3, 2027 and October 21, 2027. 
 slower pace's months, as on December 4: the work ahead won't share those small pieces. They are
 estimates, not promises: a release comes out only when its checklist passes.
 
+**Made again on December 26, 2026, both a month later:** release 0.3 by the end of October 2027
+and release 1.0 by the end of March 2028. The pace fell to 10.4 increments a week. [The
+recheck](#the-recheck-of-december-26) shows the arithmetic; the sections before it are December 21's.
+
 ## The inputs
 
 1. **The queue.** On December 21, 2026, [the roadmap's queue](../ROADMAP.md#queue) put release
@@ -128,6 +132,24 @@ The December 4 estimate, on the queue before the cut, at 12.8 a week:
 | 0.4 | 4.49 | March 14, 2027 | 3 times | 41.82 | September 22, 2027 | end of October 2027 |
 | 0.5 | 2.77 | April 2, 2027 | 4 times | 52.92 | December 9, 2027 | end of January 2028 |
 | 1.0 | 5.59 | May 11, 2027 | 4 times | 75.27 | May 13, 2028 | end of July 2028 |
+
+## The recheck of December 26
+
+- **The pace.** Input 3's command, from November 27 to December 25 on `7840c2c26`, finds 60 merges, 17 of them the
+  digits check's. That leaves 43, 10.4 a week, against 11.6 on December 21. Much of the work since then went to
+  releases 0.2.1 to 0.2.3 and the defects they fix, which carry no milestone id.
+- **The queue.** M0.13's first piece merged, so its middle goes from 3.5 to 2.5. M4.4 (4.5) and M9.0 (3.5)
+  closed, each in one merge. So 144 increments are left before 0.3, and 54 from 0.3 to 1.0.
+
+| release | weeks at the pace | at the pace alone | padding | padded weeks, summed | padded date | posted |
+|---|---|---|---|---|---|---|
+| 0.3 | 13.87 | April 2, 2027 | 3 times | 41.62 | October 13, 2027 | end of October 2027 |
+| 1.0 | 5.20 | May 8, 2027 | 4 times | 62.43 | March 7, 2028 | end of March 2028 |
+
+A slower pace moves a month later at once; only an earlier month waits for two rechecks in a row.
+At the pace with the digits check's pieces counted, 14.5 a week, the padded dates are July 22 and
+November 4, 2027. M4.4's merge carries no id in its title. Counted, it would make the pace 10.6 a
+week, 0.3's date October 6, 2027 and 1.0's February 26, 2028, a month earlier than posted for 1.0.
 
 ## Why padded this much
 
