@@ -58,7 +58,7 @@ If you have an older release, install 0.2.3. Before it, the `FlightLog` can read
 warning, from [a log whose barometer stops](physics/log-readings.md#a-sensor-that-stays-at-one-height), from
 [a logger that slows down before the top](physics/log-readings.md#a-log-that-slows-before-its-top), or from
 [an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). A motor named with its delay, such as
-`G12-5`, can be another motor. The `FlightLog` of 0.2.0 and 0.2.1 can also read a log that
+`G12-5`, can fly another motor. The `FlightLog` of 0.2.0 and 0.2.1 can also read a log that
 misses part of the flight wrong, with no warning
 ([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, it
 can read a descent too slow after a landing above the pad or from a logger that slows as it lands,

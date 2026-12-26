@@ -230,7 +230,8 @@ features `net`, `parquet` and `parallel` add the online data sources, Parquet ex
 Carlo on worker threads ([Install a release](getting-started.md#install-a-release)). Until version
 1.0, a new minor version, such as 0.3, may change the API. Release 0.2.1 adds a public field to
 `FlightSummary`, `tip_off_speed_m_s`, so code that builds one field by field has to set it.
-Release 0.2.2 adds one in the same way to the `Opening` of a flight log's readings, `height_is_floor`.
+Release 0.2.2 adds one in the same way to the `Opening` of a flight log's readings, `height_is_floor`,
+and release 0.2.3 one to its `Readings`, `pad_placed_within_m`.
 
 This site describes the `main` branch, which may hold changes made since release 0.2.3
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
