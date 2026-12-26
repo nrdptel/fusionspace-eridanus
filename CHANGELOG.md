@@ -3,7 +3,7 @@
 Each release of FusionSpace HPR (called hpr-sim before release 0.1) has an entry here: what it holds, what works, how far to trust it, and the
 gaps known when it was built. One version number covers every crate, the `hpr` command line and
 the Python package. Until 1.0, a new minor version (0.2, 0.3) may change the library's API; a
-patch release (0.1.1) is made to fix a critical issue
+patch release (0.1.1) is made only to fix a critical issue
 ([the release plan](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
 
 ## 0.2.3 (2026-12-26)
@@ -16,8 +16,8 @@ the program.** Before it:
   before the top, and a CSV file from an RRC3 altimeter, which usually starts once the rocket is climbing.
 - **`hpr` could fly the wrong motor, or a damaged thrust curve.** `AeroTech G12-5`, a G12 with a 5 s delay,
   flew the G125T, with more than ten times the thrust. A motor file fetched from ThrustCurve.org flew with
-  none of its faults said. Now a file that a stray comment cuts in two is passed over, and what `hpr` finds wrong
-  in any other is a warning. It can't find every fault.
+  none of its faults said. Now a fetched file that a stray comment cuts in two is passed over, and what `hpr`
+  finds wrong in a file it flies is printed. It can't find every fault.
 - **`hpr compare` could make a simulation that flies high look closer to its log than it is,** on a log that
   slows down after the top.
 - **A small file could hold `hpr` for minutes or fill the computer's memory.** And a Python Monte Carlo run
@@ -62,8 +62,8 @@ Everything 0.2.2 did, below, and:
 - **Liftoff and the flight time are withheld on such an RRC3 file,** as the rocket left the pad before it
   begins. So it can no longer be compared with a simulation, or put on one timeline with another log.
 - **A motor named with its delay in seconds never flies another motor.** `H14-8` flew the H148R. Such a name
-  is now refused, but for the kinds under *Known gaps*, with the motors it could mean and how to give the
-  delay. For `H128W-14` it suggests `--motor H128W --delay 14`. A design file's motor is looked up by the same rule
+  is now refused, but for the kinds under *Known gaps*. The refusal gives the motors it could mean and how to
+  give the delay. For `H128W-14` it suggests `--motor H128W --delay 14`. A design file's motor is looked up by the same rule
   ([#2228](https://github.com/nrdptel/fusionspace-eridanus/issues/2228),
   [a name with its delay](https://hpr.fusionspace.co/cli.html#a-name-with-its-delay)).
 - **A few motor names must now be typed another way.** `A8-3` and `B4-4` no longer pick Quest's motors, since
@@ -73,7 +73,8 @@ Everything 0.2.2 did, below, and:
   record. One invented motor's file was cut short by a stray comment. A rocket flew to 649.6 m (2,131 ft)
   on it, where the whole file takes it to 1,485.8 m (4,875 ft), and nothing said so. 0.2.3 passes
   over a file cut in two like that, and refuses the motor if no other file of it reads. It can still fly a
-  curve damaged another way, even one far from ThrustCurve.org's figures, with only a warning, so read the warnings
+  curve damaged another way, even one far from ThrustCurve.org's figures, with only a warning, or
+  none, so read any warnings
   ([#2209](https://github.com/nrdptel/fusionspace-eridanus/issues/2209)). A fetched file that holds a second motor
   is passed over. `Motor::warnings` gives the warnings in Rust. Python raises each as a `UserWarning` when it
   reads a motor file, and keeps them in `warnings`.
