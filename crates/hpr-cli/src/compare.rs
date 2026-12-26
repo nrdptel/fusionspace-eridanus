@@ -475,7 +475,18 @@ pub(crate) fn launch_day(
                 SiteFrom::LogFirstFix => "the log's first GNSS fix",
                 SiteFrom::Given | SiteFrom::Default => "the site given",
             },
-            lowercase_first(&crate::weather::read_from_line(&fetched.read_from)),
+            [
+                Some(crate::weather::read_from_line(&fetched.read_from)),
+                fetched
+                    .not_saved
+                    .as_deref()
+                    .map(crate::weather::not_saved_line),
+            ]
+            .iter()
+            .flatten()
+            .map(|line| lowercase_first(line))
+            .collect::<Vec<_>>()
+            .join("; "),
             open_meteo::ATTRIBUTION,
         );
         return Ok(Some(LaunchDay { environment, said }));
@@ -928,6 +939,7 @@ fn notes(
     stated: Option<HeightKind>,
 ) -> Vec<String> {
     let mut notes = setup.read.notes.clone();
+    notes.extend(setup.fetched_notes());
     notes.extend(log.notes.iter().map(|note| format!("the log: {note}")));
     if args.mapping.is_some() || args.layout.is_some() {
         notes.push(

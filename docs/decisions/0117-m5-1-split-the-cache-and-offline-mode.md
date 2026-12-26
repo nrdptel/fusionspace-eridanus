@@ -1,6 +1,6 @@
 # ADR-117: M5.1 split; the cache and offline mode (2026-09-29)
 
-- **Status:** accepted
+- **Status:** accepted; its decision 4, two files for each URL, replaced by [ADR-467, a bad network's fetch](0467-a-bad-networks-fetch-ends-and-loses-nothing.md)'s decision 5
 - **Summary:** M5.1 split a and b; M5.1a: the cache, TTL freshness and an offline mode that never calls the transport
 
 **Context.** M5.1's *done when*: tests run against recorded fixtures, and offline mode never touches

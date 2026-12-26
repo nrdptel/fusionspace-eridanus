@@ -12,9 +12,9 @@
 //! manufacturer, then a user, then a file that names no source, in the answer's order within each.
 //! With no RASP file that reads, it does the same with the RockSim (`.rse`) files. A file the
 //! caller names ([`Wanted::prefer`]) goes ahead of that order when it reads, the RockSim files
-//! read too when the RASP ones lack it (offline, or refused by the server, with no copy of them,
-//! the RASP files are taken as if none were named, and [`Found::preferred_refused`] keeps the
-//! refusal). [`find_with`]
+//! read too when the RASP ones lack it. Where that answer can't be had (offline with no copy, the
+//! server refusing, the network gone), the RASP files are taken as if none were named, and
+//! [`Found::preferred_refused`] or [`Found::preferred_failed`] keeps the reason. [`find_with`]
 //! takes the caller's own reading of a file instead, so the file taken is the first the caller
 //! can use: a simulator that builds a motor from the file's masses refuses more than
 //! `hpr_motor`'s reader does.
@@ -119,6 +119,8 @@ pub struct Found {
     /// RockSim files, when the server refused that list and the cache has no copy: [`Found::file`]
     /// is then another file, the first in the usual order.
     pub preferred_refused: Option<ServerRefusal>,
+    /// The same, when that list couldn't be fetched or its answer couldn't be used: why, in words.
+    pub preferred_failed: Option<String>,
 }
 
 /// How far, as a fraction, a taken file's propellant mass may fall below the one ThrustCurve's
@@ -389,23 +391,26 @@ pub fn find_with<T: Transport, M>(
     let motor = maker_and_designation(&record);
     let mut queue = ranked(client, &record, Format::Rasp, now_s, &mut fetched)?;
     let mut rest = Some(Format::RockSim);
-    let mut preferred_refused = None;
+    let (mut preferred_refused, mut preferred_failed) = (None, None);
     if let Some(id) = &wanted.prefer {
         // A preferred file the RASP answer lacks is looked for in the RockSim one too, ahead of
-        // every RASP file. With no copy of that answer, offline or as the server refuses, the RASP
-        // files are taken as before: the preference is given up, not the motor, and a refusal is
-        // kept for the caller to say so.
+        // every RASP file. Where that answer can't be had, the RASP files in hand are taken as
+        // before: the preference is given up, not the motor, and why is kept for the caller to say.
         if !queue.iter().any(|file| file.simfile_id == *id) {
             match ranked(client, &record, Format::RockSim, now_s, &mut fetched) {
                 Ok(files) => {
                     queue.extend(files);
                     rest = None;
                 }
-                Err(error)
-                    if (error.is_not_cached() || error.refusal().is_some())
-                        && !queue.is_empty() =>
-                {
-                    preferred_refused = error.refusal();
+                Err(FindError::ThrustCurve(ThrustCurveError::Net(error))) if !queue.is_empty() => {
+                    match error {
+                        NetError::NotCached { .. } => {}
+                        NetError::Status { refusal, .. } => preferred_refused = Some(refusal),
+                        NetError::Transport { reason, .. } | NetError::Refused { reason, .. } => {
+                            preferred_failed = Some(reason);
+                        }
+                        other => preferred_failed = Some(other.to_string()),
+                    }
                 }
                 Err(error) => return Err(error),
             }
@@ -428,6 +433,7 @@ pub fn find_with<T: Transport, M>(
                         file,
                         fetched,
                         preferred_refused: preferred_refused.filter(|_| !taken),
+                        preferred_failed: preferred_failed.filter(|_| !taken),
                     };
                     return Ok((found, built));
                 }

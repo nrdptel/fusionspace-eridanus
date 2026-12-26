@@ -100,18 +100,18 @@ learn something the next person needs. Each bullet is one topic; keep the file u
 - GRIB2 5.40 (ADR-124) goes through `hayro-jpeg2000`, lossless to 21 bits, strict, its header held
   to NCEP's coding; `whole_file.py cut-rap` writes the RAP fixture's reading; a whole RAP file
   through `hpr weather rap --from` is untried.
-- `cargo xtask grib2-values FILE` + `whole_file.py compare` check a whole file by hand; the GFS file
-  is `refs/gfs/` (AWS `noaa-gfs-bdp-pds`), and `tests/weather.rs` flies it where present. `hpr
-  weather` (`crates/hpr-cli/src/weather.rs`) runs the library's readers; `tests/weather.rs` fills a
-  cache over `Replay` and runs `--offline`; `hpr sim` flying a profile is #265.
+- `cargo xtask grib2-values FILE` + `whole_file.py compare` check a whole file by hand; the GFS file is
+  `refs/gfs/` (AWS `noaa-gfs-bdp-pds`), and `tests/weather.rs` flies it where present. `hpr weather`
+  (`crates/hpr-cli/src/weather.rs`) runs the library's readers; `tests/weather.rs` runs it over `Replay`.
 - Sources mirror `hpr_net::nomads`/`wyoming`/`open_meteo`: a request building the URL, a pure
   parser, `fetch` through `Client::fetch_checked`; recordings under
   `crates/hpr-net/tests/fixtures/replay/` (index keyed by the exact URL), never fetched live in
   tests; ecCodes (`validation/oracles/grib2/eccodes_dump.py`, in
   `validation/oracles/pyproject.toml`) reads GRIB2 as the oracle.
-- `Http` drops a failed answer's body. HTTPS was checked once by hand, not in CI. Python (ADR-114 to
-  116): `crates/hpr-py` wraps the builder; `models.rs` holds Python drag and wind (a call
-  re-attaches the GIL; a raised exception is kept in `Raised` and `Flight` raises it).
+- `Http` drops a failed answer's body, and runs each request on its own thread (ADR-467), as `ureq` reads no
+  clock inside TLS. `crates/hpr-cli/src/launch_site.rs` runs `hpr` whole on a given network and cache.
+- Python (ADR-114 to 116): `crates/hpr-py` wraps the builder; `models.rs` holds Python drag and wind (a
+  call re-attaches the GIL; a raised exception is kept in `Raised` and `Flight` raises it).
 - `gate.sh python` (CI's by default) builds the wheel and runs pytest, `docs/python.md`'s blocks and
   `examples/calisto.py` (its table is in the page) included. Format (ADR-111 to 113):
   `hpr_format::DesignFile` over `hpr_io::ork::Design`; a type change needs `cargo xtask format`

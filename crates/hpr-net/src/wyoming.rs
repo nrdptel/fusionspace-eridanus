@@ -644,6 +644,11 @@ pub fn fetch<T: Transport>(
     let check = |body: &[u8]| {
         // A sounding the profile would refuse is refused here too, so it is never cached.
         let sounding = WyomingSounding::parse(body).map_err(|e| e.to_string())?;
+        // The archive ends every line, and the answer gives no length of its own: one cut inside its
+        // last line can read as a whole sounding with a number short of its digits.
+        if !body.ends_with(b"\n") {
+            return Err("it stops in the middle of its last line, so it was cut short".to_owned());
+        }
         sounding
             .sounding(WindInterpolation::SpeedDirection)
             .map(drop)

@@ -21,14 +21,58 @@ flight.
   bundled catalog lacks ([Motors from ThrustCurve.org](cli.md#motors-from-thrustcurveorg)).
 
 > **How far to trust it.** What the crate returns is a copy of what each source served, not a
-> measurement by HPR Sim. Each answer says how fresh it is. The crate's tests replay a few
-> hand-written answers, every refusal among them, and answers recorded from each of the six sources.
-> They come from a folder and from a web server on the test machine, never the network.
+> measurement by HPR Sim. Each answer says how fresh it is. The crate's tests replay answers recorded from
+> each of the six sources and a few written by hand. They come from a folder and from a web server on the
+> test machine, over HTTP and encrypted HTTPS, never the network.
 >
-> Those tests speak plain HTTP only. Encrypted HTTPS was checked by hand against Open-Meteo
-> first, then through the command line's [`hpr weather`](cli.md#hpr-weather) against all four of
-> its online sources, not in CI. When it matters, rely on the source itself and on the day's
-> conditions at the field, not a cached copy.
+> HTTPS to the real services was checked by hand, not in CI: against Open-Meteo, then through
+> [`hpr weather`](cli.md#hpr-weather) against its four online sources. When it matters, rely on the source
+> itself and on the day's conditions at the field, not a cached copy.
+
+## At a launch site
+
+A field's network can be slow, half there or gone, so do the fetching before you leave:
+
+1. **Save the forecast to a file,** with `hpr weather … --output day.json`. `hpr sim --weather day.json`
+   then flies it with no network. The file doesn't keep the date it was fetched
+   ([#1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)), so put that in its name.
+2. **Fly the design once online,** with each motor you may fly. That saves any thrust curve the bundled
+   catalog lacks.
+3. **Run the same commands again with `--offline`.** A saved copy answers the same question only. Another
+   launch hour, site, forecast model or motor isn't in the cache.
+
+At the field, `--offline` or `HPR_OFFLINE=1` answers from the cache at once. Online, a command ends in the
+time below, whatever the network does:
+
+| the network | the longest a command waits on one service |
+|---|---|
+| gone, or can't reach the service | 40 s: 20 s to find it and 20 s to connect. The service isn't asked again for 30 s |
+| connects, then goes quiet or sends a byte at a time | 60 s, and the service isn't asked again for 30 s. Two minutes, if the answers before it were slow |
+| slow, but each request is answered | two minutes: after 60 s in all it asks for nothing more, and lets the request under way finish |
+| the same, for `hpr motors update`, which makes many requests | 11 minutes. What it read is saved for a day, so running it again goes on from there |
+
+`hpr compare` and `hpr fit` can ask two services: ThrustCurve.org for a motor and, with `--launch-time`,
+Open-Meteo for that day's weather. Each has its own time. `hpr sim` fetches a motor only. After any of
+these, a saved copy answers, marked stale with its date and the reason. With no copy, the command fails and
+says why.
+
+Other things go wrong there too:
+
+- **A network that wants you to sign in** answers in the service's place. Its certificate is refused, and
+  the help says to sign in from a browser. Nothing it sent is saved or used.
+- **An answer cut short** is an error, not the part that came, with one exception. A service may send an
+  answer without its length. A University of Wyoming sounding sent so, and cut exactly at the end of a
+  line, is accepted with its top missing, unless it's only the start of a copy you saved. Then the
+  copy stays and answers. So check the highest level it prints.
+- **A wrong clock** makes every site's certificate look out of date, and the help says to set the date and
+  time. A saved copy dated after the clock says that one of the two dates is wrong. A clock that is only
+  days slow makes an old copy look newer than it is, and nothing can tell.
+- **A full disk, or a cache folder that can't be written:** the answer is used, and the output says that it
+  wasn't saved and why. `hpr motors fetch` then fails, with exit status 1, since the motor may not fly
+  offline.
+- **A damaged copy** isn't used. Each copy carries a check of its own bytes. Online it's fetched again, and
+  offline the error names the file, or says that nothing is saved. Copies saved by release 0.2 or earlier have no such check, so fetch
+  those again before you leave.
 
 ## What it promises
 
@@ -41,7 +85,8 @@ two modes:
   fetches, saves the response, and returns it. If the fetch fails or the service refuses it
   ([below](#when-a-service-refuses)) and an old copy exists, it
   returns the old copy, marked stale, with the reason. With no old copy, it
-  returns the fetch's error.
+  returns the fetch's error. A response that can't be saved, on a full disk for one, is returned
+  all the same, with the reason it wasn't saved.
 - **Offline:** it never calls the transport. It returns whatever the cache holds, marked stale if
   it's old, or an error saying the URL isn't cached.
 
@@ -50,15 +95,17 @@ gives the data source's attribution, the credit line its terms ask you to show w
 
 A data source can also give the client a check, its own parser (`Client::fetch_checked`). Then an
 answer the parser refuses is never saved, so it can't take a good copy's place. Examples are an
-error page sent as a success and a forecast whose hours are still empty. Online, a good copy that
+error page sent as a success and a forecast whose hours are still empty. A web page in the place of
+data, such as a network's sign-in page, is refused in those words. Online, a good copy that
 has gone stale comes back instead, with the reason; with no copy, the fetch fails. A saved copy
 the check refuses counts as missing online, and is the error offline.
 
-## How long a copy stays fresh
+### How long a copy stays fresh
 
 Each source has a *time to live* (TTL): how many seconds a saved copy counts as fresh. A copy
 exactly one TTL old is no longer fresh: online it's fetched again, offline it comes back marked
-`Stale`. A copy dated later than the time asked (saved while the clock ran fast) is never fresh.
+`Stale`. A copy dated later than the time asked is never fresh, and says that its date or the
+computer's clock is wrong.
 The caller passes the time, in seconds since 1 January 1970 (Unix time). The crate reads no clock,
 so the tests can use small numbers.
 
@@ -90,12 +137,12 @@ a C compiler, since the encryption library compiles some C and assembly.
 
 | behavior | what it does | checked by |
 |---|---|---|
-| encryption (TLS) | rustls, a TLS library written in Rust, with Mozilla's list of trusted certificate authorities built in: no OpenSSL, and the computer's own certificate store is not read | one manual fetch; not in CI |
-| time allowed | 60 s for the whole request: finding the host, connecting, redirects and reading; at most 30 days | a test, at 0.3 s |
+| encryption (TLS) | rustls, a TLS library written in Rust, with Mozilla's list of trusted certificate authorities built in: no OpenSSL, and the computer's own certificate store is not read | tests against a server with a certificate that is trusted, untrusted, expired and not valid yet; one manual fetch |
+| time allowed | 60 s for the whole request: finding the host, connecting, redirects and reading; at most 30 days. Inside that, 20 s to find the host and 20 s to connect | tests, at limits of 0.3 s to 2 s, over HTTP and HTTPS; finding the host isn't tested |
 | largest answer | 64 MiB, counted after any unpacking; one byte more is refused | a test, at and one byte past a limit set to the sample's size |
 | compression | asks for gzip and unpacks it | a test |
 | error status | anything but a 2xx success, such as 404 or 304, is a refusal ([below](#when-a-service-refuses)) | a test each for 401, 403, 404, 410, 429, 503 and 304 |
-| redirects | followed, up to ten; the cache files the answer under the address you asked for | a test with one redirect; the cap of ten is `ureq`'s default, not tested |
+| redirects | followed, up to ten, but never from an encrypted address to an unencrypted one; the cache files the answer under the address you asked for | a test each for one redirect, one that never ends, and one out of encryption |
 | proxy | the first set of `ALL_PROXY`, `HTTPS_PROXY` and `HTTP_PROXY` (either case), for both `http` and `https` addresses; hosts listed in `NO_PROXY` connect directly; an unreadable value is ignored. A SOCKS proxy is refused with an error, not bypassed, and under one no redirect is followed | tests that a SOCKS proxy is refused, that `NO_PROXY` exempts a host, and that the error doesn't show the proxy's password; the rest is `ureq`'s, not tested |
 | identification | sends `User-Agent: fusionspace-hpr/<version> (+https://hpr.fusionspace.co)`, so a data provider can see who is asking | a test |
 | bytes so far | counts the answer's bytes as they arrive, after any unpacking, for a caller to show while it waits ([`Http::received`](api/hpr_net/struct.Http.html#method.received)); each fetch starts from 0 | tests of the count and of its start |
@@ -141,6 +188,9 @@ as the client does, which on the command line is one command. So when the refusa
 with five motors the bundled catalog lacks sends ThrustCurve.org one request, not five, and the next command
 asks again. A program that keeps one `Client` makes a new one to ask again.
 
+A service that can't be reached at all is left alone the same way, for a wait of 30 s
+([At a launch site](#at-a-launch-site)).
+
 **Flying when ThrustCurve.org refuses.** `hpr sim` asks it only for a motor that is neither in the
 design file nor in the bundled catalog. If it refuses:
 
@@ -168,20 +218,21 @@ With a copy, the fetch succeeds, and the line that says where the answer came fr
 says so when it compared any motor's files from an old copy.
 
 Sometimes HPR Sim wants one curve file by its id: the one `hpr motors fetch --file` names, or the one
-that matches a `.ork`'s motor. If ThrustCurve.org refuses the list of files that may hold it and the cache has no copy
-of that list, another of the motor's files is taken, if it has one. A warning names both files and gives
-the refusal.
+that matches a `.ork`'s motor. If the list that may hold it can't be had, as ThrustCurve.org refuses it or
+the network goes, and the cache has no copy, another of the motor's files is taken, if it has one. A
+warning names both files and gives the reason.
 
 ### Settings and certificates
 
 The time and size limits, and whether to use the environment's proxy, are fields of
 [`HttpConfig`](api/hpr_net/struct.HttpConfig.html). Start from `HttpConfig::default()`, change a
 field (for example `config.timeout = Duration::from_secs(300)`), and pass it to
-`Http::with_config(config)`.
+`Http::with_config(config)`. These bound one request. A program that makes several bounds them all with
+[`Client::with_patience`](api/hpr_net/struct.Client.html#method.with_patience), as the command line does.
 
 The computer's certificate store isn't read. So a network that inspects encrypted traffic with
-its own certificate (common on company and school networks) makes every HTTPS fetch fail. There's
-no setting yet to add a certificate.
+its own certificate (common on company and school networks) makes every HTTPS fetch fail, with the same
+help as a network that wants you to sign in. There's no setting yet to add a certificate.
 
 ## Where the cache lives
 
@@ -231,8 +282,17 @@ replay a hand-written sample from a folder:
   ThrustCurve.org source does the same with a download of another motor's file
   ([Motor stock and prices](motor-stock.md#how-it-is-checked)).
 
+[`launch_site.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/launch_site.rs),
+beside it, holds what [a launch site](#at-a-launch-site) does to a fetch. A server goes quiet, sends a
+byte at a time, cuts its answer short, redirects without end or answers with a sign-in page. The
+network goes before a look-up and in the middle of one, the cache can't be written, and the clock is
+wrong. In `hpr`'s own tests, most commands that go online are run whole with the network gone, and with a
+cache that can't be written. Two are run with a certificate refused and with a sign-in page.
+
 The cache's own tests check that a saved body reads back, and that another URL's entry in the same
-file reads as a miss. They check the hash that names each file against its published test
+file reads as a miss. They cut a saved answer at every length and change each of its bytes in turn:
+none reads as an answer. One writer cut off and two writers at once leave a whole answer. They check
+the hash that names each file against its published test
 values. It's FNV-1a, a standard 64-bit hash, so names stay the same on every platform. The cache
 folder rules are checked for each system with a made-up environment, `HPR_CACHE_DIR` included; the
 `XDG_CACHE_HOME` case runs only on Unix test machines.
@@ -284,17 +344,17 @@ sees only connections that obey those variables, and the one way `hpr` fetches d
   ([above](#when-a-service-refuses)). A fetch that gets no answer is tried once.
 - It can't send a key. If ThrustCurve.org or another service starts to want one, HPR Sim can't fetch
   from it until a new version can.
-- Plain, unencrypted `http://` addresses are accepted; nothing forces HTTPS.
+- Plain, unencrypted `http://` addresses are accepted from a program that gives one. Every service here
+  is asked over HTTPS, and a request sent so is never redirected out of it.
 - The 60 s limit covers the whole transfer, so a large answer on a slow connection can time
   out. Raise it in `HttpConfig`.
-- No test makes an encrypted (HTTPS) connection. The test server speaks plain HTTP, since a local
-  encrypted server would need certificates made for the test. One manual run on a Mac fetched a
-  real Open-Meteo forecast over HTTPS. The same run refused a site with an expired certificate
-  ([the decision record on HTTP over the cache](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0118-m5-1b-http-over-the-cache.md)).
+- An answer that gives no length, encrypted or not, can't be told from a whole one when it's cut short. Its
+  source's own check may still refuse it, and one that is only the start of the saved copy never replaces it.
+  Should a service shorten an answer for good, delete the saved file.
 - Freshness comes only from the source's TTL: a server's cache headers are ignored, and the cache
   key is the URL alone.
-- If saving a fetched body fails (a full disk, a read-only folder), the fetch fails too.
-- Nothing prunes old entries, and nothing locks the cache. Each file is written whole under a
-  temporary name and renamed, so no file is ever half written. But two programs saving the
-  same URL at once, or a crash between the two renames, can leave a body beside another fetch's
-  time. Temporary files a crash leaves behind aren't cleaned up.
+- Nothing prunes old entries, and nothing locks the cache. Each answer is one file with its address, its
+  date and a check of its bytes. It's written whole under a temporary name and renamed, so of two
+  programs saving one address at once, one's answer stands whole. A temporary file that a crash leaves
+  behind isn't cleaned up. Release 0.2 and earlier saved an answer as two files. Those are still read, though
+  a release that old doesn't read the new ones.

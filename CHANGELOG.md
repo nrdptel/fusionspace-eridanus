@@ -416,13 +416,20 @@ finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issue
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the day's-air
 correction.
 
-**Fixed since 0.2.0,** but not in 0.2.1, 0.2.2 or 0.2.3: on the project's main branch, and in the next minor release.
-The tables below keep them, since those releases have them:
+**Fixed since 0.2.0,** but in no 0.2 release after it: on the project's main branch, and in the next minor release. The
+tables below keep them, since those releases have them:
 
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
   ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
+- **A command on a bad network ends in a stated time, and keeps what it has.** 0.2.0 could wait a minute on
+  each of up to four requests for a motor, and threw an answer away when the disk was full. A saved answer that was
+  cut short or damaged could be read as whole. `hpr compare` and `hpr fit` flew a motor from an old copy and
+  didn't say so. A path typed as a motor's name was sent to ThrustCurve.org. Now a command waits two minutes
+  at most on one service (`hpr motors update` 11), and uses an answer it couldn't save. It checks the
+  bytes of each answer it saves, says when a copy is old, and refuses such a name
+  ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
 
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
