@@ -374,6 +374,16 @@ pub(crate) fn read_from(fetched: &Fetched) -> ReadFrom {
     }
 }
 
+/// Where a result made from several answers was read from: the first stale copy among `fetched`,
+/// so a result that rests on one says so and why, else `usual`, the answer it speaks for.
+pub(crate) fn read_from_any(fetched: &[Fetched], usual: Option<&Fetched>) -> Option<ReadFrom> {
+    fetched
+        .iter()
+        .find(|one| !matches!(one.freshness, Freshness::Fetched | Freshness::Cached))
+        .or(usual)
+        .map(read_from)
+}
+
 fn site(latitude: Option<f64>, longitude: Option<f64>) -> Result<(f64, f64), Failure> {
     // Clap requires both unless `--from` is given, and only a fetch asks.
     latitude.zip(longitude).ok_or_else(|| {
@@ -434,8 +444,14 @@ fn source_failure(
 ) -> Failure {
     let help = match (request.and_then(request_help), net) {
         (Some(help), _) => help.to_owned(),
-        // Reached, and refused: what the source keeps or serves, when the command knows it.
-        (None, Some(net)) if crate::refused_by_status(net) && refused.is_some() => {
+        // Reached, and this request refused: what the source keeps or serves, when the command
+        // knows it. Too many requests, a fault on its side or a missing key is about any request.
+        (None, Some(net))
+            if refused.is_some()
+                && net
+                    .refusal()
+                    .is_some_and(|by| by.status != 401 && !by.passes()) =>
+        {
             refused.unwrap_or_default().to_owned()
         }
         (None, Some(net)) => crate::fetch_help(net),
@@ -1199,7 +1215,8 @@ mod tests {
     }
 
     /// A source that refuses a request by its status gets the command's own line for it, such
-    /// as NOMADS keeping only recent runs; a dropped connection still gets the network's.
+    /// as NOMADS keeping only recent runs. Too many requests, or a fault on the source's side, says
+    /// to run it again later, and a dropped connection still gets the network's.
     #[test]
     fn a_source_that_refuses_by_status_says_what_it_keeps() {
         let transport = |reason: &str| hpr::hpr_net::NetError::Transport {
@@ -1216,10 +1233,19 @@ mod tests {
             Failure::Helped { help, .. } => help,
             _ => unreachable!("a source's refusal is helped"),
         };
-        assert_eq!(
-            help(&transport("http status: 403")),
-            ["NOMADS keeps only recent runs"]
-        );
+        let status = |status: u16, retry_after_s: Option<u64>| hpr::hpr_net::NetError::Status {
+            url: "https://nomads.ncep.noaa.gov/".to_owned(),
+            refusal: hpr::hpr_net::ServerRefusal::new(status, retry_after_s),
+        };
+        for code in [400, 403, 404, 410] {
+            assert_eq!(
+                help(&status(code, None)),
+                ["NOMADS keeps only recent runs"],
+                "{code}"
+            );
+        }
+        assert!(help(&status(429, Some(60)))[0].starts_with("run it again once that wait is over"));
+        assert!(help(&status(503, None))[0].starts_with("run it again later"));
         assert!(help(&transport("io: timed out"))[0].starts_with("check the connection"));
     }
 

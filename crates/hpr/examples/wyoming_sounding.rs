@@ -32,7 +32,7 @@ use hpr_core::earth::Earth;
 use hpr_core::geodesy::Geodetic;
 use hpr_design::Rocket;
 use hpr_net::wyoming::{self, WyomingRequest, WyomingVersion};
-use hpr_net::{Cache, Client, Mode, Transport};
+use hpr_net::{Cache, Client, Mode, Transport, TransportError};
 use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 
 /// Answers with the recorded sounding, the BUFR file or the coded message as the URL asks. A real
@@ -40,7 +40,7 @@ use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 struct Recorded;
 
 impl Transport for Recorded {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         let body: &[u8] = if url.ends_with("src=BUFR") {
             include_bytes!("../../hpr-net/tests/fixtures/replay/wyoming-72364-bufr.csv")
         } else {

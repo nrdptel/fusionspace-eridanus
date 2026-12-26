@@ -546,7 +546,7 @@ pub enum OpenMeteoError {
     #[error("the Open-Meteo response is not JSON: {0}")]
     Json(String),
     /// The body is Open-Meteo's error answer, from [`OpenMeteoProfile::parse`]. Open-Meteo sends
-    /// it with an HTTP error status, which `Http` reports as [`NetError::Transport`] without the
+    /// it with an HTTP error status, which `Http` reports as [`NetError::Status`] without the
     /// body; [`fetch`] reports any answer that doesn't parse as [`NetError::Refused`], with this
     /// error's message.
     #[error("Open-Meteo refused the request: {reason}")]

@@ -30,7 +30,7 @@ use std::error::Error;
 use hpr_atmos::{Atmosphere, Ussa76};
 use hpr_core::geodesy::Geodetic;
 use hpr_net::elevation::{self, ElevationRequest, Place};
-use hpr_net::{Cache, Client, Mode, Transport};
+use hpr_net::{Cache, Client, Mode, Transport, TransportError};
 use hpr_sim::Environment;
 
 /// Answers every URL with the recorded response. A real program uses `hpr_net::Http::new()`
@@ -38,7 +38,7 @@ use hpr_sim::Environment;
 struct Recorded;
 
 impl Transport for Recorded {
-    fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, _url: &str) -> Result<Vec<u8>, TransportError> {
         let body =
             include_bytes!("../../hpr-net/tests/fixtures/replay/open-meteo-elevation-three.json");
         Ok(body.to_vec())
@@ -49,8 +49,8 @@ impl Transport for Recorded {
 struct NoSignal;
 
 impl Transport for NoSignal {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
-        Err(format!("no network for {url}"))
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+        Err(format!("no network for {url}").into())
     }
 }
 

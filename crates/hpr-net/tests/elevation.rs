@@ -81,7 +81,7 @@ impl Transport for Forbidden {
         clippy::panic_in_result_fn,
         reason = "a test double fails its test by panicking"
     )]
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
         panic!("offline mode called the transport for {url}");
     }
 }
@@ -165,7 +165,7 @@ struct Answers {
 }
 
 impl Transport for Answers {
-    fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, _url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
         let call = self.calls.get();
         self.calls.set(call + 1);
         Ok(self.bodies[call].to_vec())

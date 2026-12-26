@@ -33,7 +33,7 @@ use hpr_core::earth::Earth;
 use hpr_core::geodesy::Geodetic;
 use hpr_design::Rocket;
 use hpr_net::nomads::{self, NomadsModel, NomadsProfile, NomadsRequest};
-use hpr_net::{Cache, Client, Mode, Transport};
+use hpr_net::{Cache, Client, Mode, Transport, TransportError};
 use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 
 /// Answers with the recorded RAP cut when the URL names RAP's grib filter, and with the GFS cut
@@ -41,7 +41,7 @@ use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 struct Recorded;
 
 impl Transport for Recorded {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         let body: &[u8] = if url.contains("filter_rap.pl") {
             include_bytes!("../../hpr-net/tests/fixtures/replay/nomads-rap.grib2")
         } else {

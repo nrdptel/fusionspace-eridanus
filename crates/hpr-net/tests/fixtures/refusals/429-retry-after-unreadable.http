@@ -1,0 +1,5 @@
+HTTP/1.1 429 Too Many Requests
+Retry-After: in a while
+Content-Type: application/json; charset=utf-8
+
+{"error":"too many requests"}

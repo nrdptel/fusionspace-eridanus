@@ -25,6 +25,7 @@ The steps:
 3. [Fetch a motor the simulator doesn't have](#fetch-a-motor-the-simulator-doesnt-have).
 4. [Plot it, or save the numbers](#plot-it-or-save-the-numbers).
 5. [When the simulator refuses](#when-the-simulator-refuses).
+6. [When your margin differs from OpenRocket's](#when-your-margin-differs-from-openrockets).
 
 You need `hpr` installed: the README's
 [Install and first flight](https://github.com/nrdptel/fusionspace-eridanus#install-and-first-flight)
@@ -393,6 +394,33 @@ center override beside it. The third is a
 flight that moves a mass, releases one, or parts through a stage with an added mass.
 [A stage's mass and center of gravity overrides](format/ork.md#a-stages-mass-and-center-of-gravity-overrides)
 lists each.
+
+### When your margin differs from OpenRocket's
+
+<a id="a-weighed-tube"></a>**The usual cause is a tube you weighed.** Suppose a body tube has a mass
+override with *override for all subcomponents* ticked, and no center of gravity override. The simulator
+keeps the center the parts in the tube lay out. OpenRocket puts the whole mass at the tube's own
+middle, wherever the parts sit. So the two can agree on the weight and differ on the center of gravity
+and the stability margin, by 2.5 [calibers](glossary.md#caliber) on one invented rocket. The simulator's
+margin is the smaller of the two where the parts sit aft, and the larger where they sit forward.
+
+If the tube weighed more than its drawn parts, neither program knows where the extra is. HPR Sim
+spreads it as the parts sit. Extra weight that is really further aft makes the margin read high.
+Take an invented rocket whose tube weighs 20% over its drawn parts. If that extra sits 50 mm (2.0 in)
+from the tube's aft end, the margin reads 1.2 calibers high. `hpr sim` prints no warning of this.
+
+Balancing settles it, with the motor out either way: both programs add the motor's own mass.
+
+- **The tube you weighed, with everything in it.** Enter its center of gravity beside its mass. It
+  is measured from the tube's own front end, not from the nose's tip.
+- **The whole rocket, if it has one stage.** Enter its mass and its center of gravity on the stage. That
+  one is measured from the nose's tip
+  ([fly the rocket you built](stability-for-certification.md#fly-the-rocket-you-built)).
+
+**Tick *override for all subcomponents* for both the mass and the center.** On a stage, an unticked mass is
+added to what the parts weigh, and nothing warns of it. On one invented rocket the margin then read 0.82
+calibers high. On a tube, a center left unticked beside a ticked mass is refused. With both ticked, both
+programs use your figures ([a worked example](physics/mass.md#a-weighed-tube)).
 
 ## What it leaves out
 

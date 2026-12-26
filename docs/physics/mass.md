@@ -522,7 +522,7 @@ differs from OpenRocket, and a test pins by how much.
 
 | when | HPR Sim | OpenRocket | apart on the probe |
 |---|---|---|---|
-| a mass override covers the parts inside and states no center | keeps the center the parts lay out | puts it at the overriding part's own, ignoring where the parts inside sit | HPR Sim's center 3.7 mm (0.15 in) forward of OpenRocket's, or 19.7 mm (0.78 in) if the part inside has an override of its own |
+| a mass override covers the parts inside and states no center | keeps the center the parts lay out | puts it at the overriding part's own, ignoring where the parts inside sit | 190 mm (7.5 in) aft of OpenRocket's or 167 mm (6.6 in) forward of it, on a 1.2 m (3.9 ft) rocket, by where the parts inside sit ([a worked example](#a-weighed-tube)); 3.7 mm (0.15 in) forward on a tube with one light part in it, or 19.7 mm (0.78 in) if that part has an override of its own |
 | a mass override covers more than one part | scales the inertia of everything it covers by the override's ratio | scales only the overriding part's own inertia, and keeps the parts inside at theirs | roll inertia 6.9% to 37% lower in HPR Sim under a tube's |
 | a center override covers the parts inside | moves the whole assembly, so the inertia about the new center is the assembly's own | moves the overriding part alone, and adds the parts inside where they were | the center agrees; pitch inertia 2.65% lower in HPR Sim |
 
@@ -540,9 +540,53 @@ total. So its assembly carries inertia for mass it does not count.
 
 Why keep them? A builder who weighs a tube with its fins and motor mount inside has not moved their
 center. So the center the parts lay out is the better estimate. And scaling the inertia with the
-mass keeps it consistent with the mass: the extra weight sits where the parts' weight does.
+mass keeps it consistent with the mass. Any extra weight is taken to sit where the parts' weight does,
+which the file doesn't confirm ([below](#a-weighed-tube)).
 Neither rule is right for every rocket (a heavy avionics bay at the center of mass adds little
 inertia). On a single part, with nothing inside, the two programs agree.
+
+<a id="a-weighed-tube"></a>**A worked example.** Take an invented 60 mm (2.4 in) rocket, 1.2 m (3.9 ft) long.
+Its 1 m (3.3 ft) tube holds three fins, a motor mount and a 250 g (8.8 oz) mass, all near its aft end. The tube and
+what it holds weigh 485.1 g (17.1 oz), and both programs put the structure's center of mass 704.3 mm (27.7 in)
+from the nose's tip. Now type 485.1 g on the tube as its mass override, with *override for all
+subcomponents* ticked. Nothing has moved, and HPR Sim's center stays where it was. OpenRocket's
+goes to 513.9 mm (20.2 in), as it now takes the tube's mass to sit at the tube's middle. With an H128W
+aboard at launch, the two are 149 mm (5.9 in) apart, 2.5 calibers of margin.
+
+Put a 400 g (14.1 oz) mass near the tube's top in place of the 250 g one, and the same step moves
+OpenRocket's center the other way, from 378.5 mm (14.9 in) to 546.0 mm (21.5 in). So the override alone
+doesn't say which program's margin is the larger. HPR Sim's is the smaller where the parts sit aft,
+and the larger where they sit forward.
+
+An override that weighs more than the parts is another matter. The file doesn't say where the
+extra is, and HPR Sim takes it to sit as the parts do. If it really sits further aft, the margin
+reads high, which is the unsafe side. On these two rockets the override was set 20% over the drawn
+weight of the tube and its parts. Put that extra 50 mm (2.0 in) from the tube's aft end, and HPR Sim's margin at
+launch reads 1.20 calibers high with the 400 g mass near the top, or 0.27 high with the 250 g one
+near the aft end. Put it 50 mm (2.0 in) from the top, and the margin reads 0.39 or 1.16 low. A tube *lighter* than its parts
+errs the other way: weight missing near the top makes the margin read high. `hpr sim` prints no warning
+of either.
+
+To settle it, balance what you weighed, with the motor out, and enter its center of gravity beside
+the mass. Both programs then use the measured one. Tick the box for all subcomponents on the mass and on the
+center. Two ways work:
+
+- **The tube with everything in it.** Enter both overrides on the tube. A tube's center of gravity is measured from the tube's own front
+  end, not from the nose's tip. On the first rocket the tube balances 782.8 mm (30.8 in) from its
+  front, which is 982.8 mm (38.7 in) from the tip.
+- **The whole rocket.** Enter both overrides on the stage. On a rocket of one stage, its center of gravity is measured from the nose's tip
+  ([fly the rocket you built](../stability-for-certification.md#fly-the-rocket-you-built)).
+
+**A worked example of what to avoid.** Don't type the whole rocket's balance point on the tube. Typed there, the first rocket's
+704.3 mm (27.7 in) makes its static margin at launch read 0.69 calibers high. The second's 378.5 mm
+(14.9 in) makes its static margin read 1.07 calibers low.
+
+The test `a_covering_mass_override_keeps_the_center_its_parts_lay_out` holds HPR Sim to OpenRocket's
+figures with no override, and pins the difference with one, at the drawn mass and 20% over it
+([#1486](https://github.com/nrdptel/fusionspace-eridanus/issues/1486)).
+`extra_weight_near_a_covered_tubes_aft_end_reads_the_margin_high` pins which way an override heavier
+than its parts errs. The override moves no motor in either program
+(`a_covering_mass_override_moves_no_motor`).
 
 One more difference can't be said in the HPR design format. It's a part that overrides both its
 mass and its center, with one covering the parts inside and the other not. HPR Sim scopes a part's

@@ -369,7 +369,8 @@ tangent is 0.152 is 8.6°.
 The larger that [angle of attack](glossary.md#angle-of-attack), the further the rocket turns into
 the wind. And the simulator's aerodynamics hold only at small angles. Both of its margins are taken
 with the air along the axis, at no angle at all. A longer rail raises the exit speed.
-`--rail-length` sets the length from the rocket's aft end to the rail's top, so take off any
+`--rail-length` sets the length from the rocket's [aft end](physics/flight.md#the-aft-end) to the
+rail's top. The aft end is the lowest point of any rigid part, fin tips and motor mount included. So take off any
 standoff the rocket sits on, and `--wind` sets the wind
 ([Fly your .ork](fly-your-ork.md#choose-the-configuration-and-the-launch)).
 
@@ -383,10 +384,6 @@ makes the angle above read small. Each of these leans it high:
   default). The guide rocket's file draws no rail buttons or lugs. So its speed is taken as its aft
   end passes the top, the longest travel, and `hpr sim` warns of it
   ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)).
-- With guides, the rail's travel runs from the aft end of the body, its outside parts and its
-  nozzles. A motor mount, an aft shoulder or a fin's tab past that end is what the rocket truly
-  stands on, so it travels less than flown. `hpr sim` warns of it, with how far the part reaches
-  ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
 - It's the speed of the center of mass, which also slides forward as propellant burns. So it reads
   a little higher than the airframe's ([Flight metrics](physics/metrics.md#heights)).
 

@@ -135,12 +135,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Rail exit:  {rail_exit_m_s:.1} m/s");
     // The warnings that bear on that speed, as `hpr sim` prints them: this design has no rail
     // button or launch lug, so the speed is taken at its aft end, an upper bound (issue #1201).
-    for warning in flight.issue_warnings().iter().filter(|warning| {
-        matches!(
-            warning.issue,
-            KnownIssue::NoRailGuides | KnownIssue::PartPastAftEnd
-        )
-    }) {
+    for warning in flight
+        .issue_warnings()
+        .iter()
+        .filter(|warning| matches!(warning.issue, KnownIssue::NoRailGuides))
+    {
         println!(
             "warning: {}, {}",
             warning.issue.kind().name(),

@@ -33,7 +33,7 @@ use hpr_core::earth::Earth;
 use hpr_core::geodesy::Geodetic;
 use hpr_design::Rocket;
 use hpr_net::open_meteo::{self, DropReason, OpenMeteoApi, OpenMeteoRequest};
-use hpr_net::{Cache, Client, Mode, Transport};
+use hpr_net::{Cache, Client, Mode, Transport, TransportError};
 use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 
 /// Answers every URL with the recorded response. A real program uses `hpr_net::Http::new()`
@@ -41,7 +41,7 @@ use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 struct Recorded;
 
 impl Transport for Recorded {
-    fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, _url: &str) -> Result<Vec<u8>, TransportError> {
         let body = include_bytes!("../../hpr-net/tests/fixtures/replay/open-meteo-historical.json");
         Ok(body.to_vec())
     }

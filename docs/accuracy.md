@@ -1677,9 +1677,13 @@ swap undoes it: the flight on all four swaps keeps it, and the rest is measured 
 to OpenRocket's own. So the rest can take back what the mass row holds. On the one flight where
 the mass part is over 1%, the rest is over 1% too, with the opposite sign, which fits that
 reading and doesn't prove it ([report][fixture-report]). The report counts such a flight by the
-two signs and the 1% floor alone, not by how much of the mass part the rest takes back. An open issue follows that flight
-([#1486](https://github.com/nrdptel/fusionspace-eridanus/issues/1486)): the lead is that the two
-codes weigh the rocket the same but put its center of mass apart.
+two signs and the 1% floor alone, not by how much of the mass part the rest takes back. On that
+flight's design the two codes weigh the rocket the same but put its center of mass apart. It has
+mass overrides that cover the parts inside, with no center given, and there HPR Sim keeps the
+center the parts lay out, where OpenRocket takes the overriding part's own
+([a weighed tube](physics/mass.md#a-weighed-tube),
+[#1486](https://github.com/nrdptel/fusionspace-eridanus/issues/1486)). That rule goes the way the
+gap does. No run has shown that it is the whole of it.
 
 As a worked example on a design anyone can run, take
 [`mach-probe`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/history-flights/mach-probe.ork), an invented test

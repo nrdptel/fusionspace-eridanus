@@ -1,6 +1,6 @@
 # ADR-118: M5.1b, HTTP over the cache (2026-09-30)
 
-- **Status:** accepted; its cache folders renamed by [ADR-199, FusionSpace HPR](0199-the-2026-10-07-fusionspace-hpr.md)
+- **Status:** accepted; its cache folders renamed by [ADR-199, FusionSpace HPR](0199-the-2026-10-07-fusionspace-hpr.md); its decision 5, a transport's error as a `String`, replaced by [ADR-466, every part past the tube](0466-every-part-past-the-tube-is-the-rails-aft-end.md)'s decision 4
 - **Summary:** M5.1b: `ureq` 3 over rustls behind feature `http`, the body limit on unpacked bytes, the platform cache folder by hand
 
 **Context.** M5.1b's *done when*: a loopback server replaying a recorded fixture fills the cache,

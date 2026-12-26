@@ -57,6 +57,9 @@ closed = [
   { number = 1272, by = "pull request #2121: the optimizer guide's example names the limits it checks and prints the shear modulus its fins would need below figure 3's band; the guide says a fin variable needs a flutter limit and that limits hold on one nominal flight, with an allowance and a dispersion run; cmaes::Optimum::at_bound flags a variable on its bound; the sensitivity page gives Morris's one-corner case, a test at 10 and 20 paths pinning it", fixed = true },
   { number = 1239, by = "pull request #2144 (M10.2b33, ADR-445): Python refuses a longitude outside -180 to 180, raises the design checks' warnings and a file's notes as UserWarnings from Rocket.from_file, and notes a parachute set above the apogee in Flight.notes and as a UserWarning, as hpr sim does, with the differences ADR-445 lists (a configuration named by its id, no margin clause, heights without feet); a Python test pins each", fixed = true },
   { number = 585, by = "pull request #2148: flew the real-flight collection with every part at 5 um and at 0.5 um, which sized the bias and left the error, so its row and #18's warning naming it stay", fixed = false },
+  { number = 1494, by = "ADR-466: the rail's travel runs from the aft-most point of every part, a part inside the body, an aft shoulder and a fin's tab with it", fixed = true, listed_as = "flattering" },
+  { number = 1486, by = "ADR-466: HPR Sim keeps the center a covering mass override's parts lay out, with OpenRocket's reading recorded beside it and a test on both", fixed = false },
+  { number = 1264, by = "ADR-466: hpr mc and Python's MonteCarlo count each known issue over the scattered flights; the streamer's and the motor's errors stay, and their warning still prints", fixed = false },
 ]
 
 [audit]
@@ -2016,7 +2019,7 @@ bears_on = "streamer descent rate; apogee at high sites"
 side = "descent low on large streamers by paper trend; apogee low at altitude"
 evidence = "Held Filippone curve reads 19% slow vs the paper's area trend (Kidwell's drop points other way); missing nozzle term reads apogee 1.5% low from a 1,400 m site."
 warned = true
-warned_by = "issues.rs KnownIssue::PastItsFit (hpr sim, compare, fit, Python), where a streamer opens past its fit or a motor flies its curve as measured; hpr mc gives the nominal flight's"
+warned_by = "issues.rs KnownIssue::PastItsFit (hpr sim, compare, fit, Python), where a streamer opens past its fit or a motor flies its curve as measured; hpr mc and Python's MonteCarlo count each over the scattered flights"
 
 [[issue]]
 number = 1270
@@ -2338,20 +2341,11 @@ audit = "not-accuracy"
 [[issue]]
 number = 1486
 title = "ork: a structure's center of mass aft of OpenRocket's at equal mass, where mass "
-sort = "safe"
-bears_on = "stability margin from a .ork with covering mass overrides"
-side = "CG aft of OpenRocket's (margin lower)"
-evidence = "One private flight's structure CG sits aft of OpenRocket's at equal mass; issue says HPR Sim's margin is the smaller; which is right unknown."
-
-[[issue]]
-number = 1494
-title = "Count an internal part past the body's end as the rail's aft end"
-sort = "flattering"
-bears_on = "speed off the rail"
-side = "rail-exit speed reads high"
-evidence = "An internal part past the body's end is left out of the aft end, so rail travel reads 20 mm long in the example; issue calls it flattering."
-warned = true
-warned_by = "KnownIssue::PartPastAftEnd in crates/hpr-sim/src/issues.rs (M10.2b18, ADR-440): on a flight of a design with rail buttons or lugs where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from, its `parts` naming each part and its message the farthest's reach; the aft end itself is unchanged"
+sort = "not-accuracy"
+bears_on = "none (the stability margin of a .ork with covering mass overrides, against OpenRocket's)"
+side = "-"
+evidence = "An override at the drawn mass moves no part. HPR Sim keeps the center both programs give without it; OpenRocket's moves 190 mm forward or 167 mm aft on two 1.2 m rockets, by where the contents sit."
+note = "Moved from safe on 2026-12-24 (ADR-466): the difference is OpenRocket's rule, not an error in a number HPR Sim prints, and it goes either way. An override heavier than its parts is another question: the file doesn't say where the extra is, and with 20% over, the extra 50 mm from the tube's aft end, the margin reads 1.20 cal high on one of those rockets. The mass page says so, and an issue of its own is to warn of it."
 
 [[issue]]
 number = 1496
@@ -3574,8 +3568,8 @@ number = 2114
 title = "Follow-ups from the rail-exit speed's warnings (#2113)"
 sort = "mixed"
 bears_on = "rail-exit speed"
-side = "a guideless design's rail-exit speed reads high, and #1201's warning names this issue; a guide with no copies reads it low, the safe side"
-evidence = "Guides::of counts a rail button with no copies, a phantom guide shortening the travel so rail-exit speed reads low, the issue's safe side; a fin tab's rounding could draw #1494 as a cautious false alarm; rest: wording."
+side = "a guideless design's rail-exit speed reads high, and #1201's warning names this issue"
+evidence = "A guideless design's rail exit is taken as its aft end passes the rail's top, so its speed reads high. ADR-466 fixed the safe-side items: a guide with no copies counted, and #1494's false alarm; rest: wording."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::NoRailGuides (#1201; hpr sim, compare, fit, Python, and the library's examples) names it, on every guideless design's rail-exit speed"
 audit = "mixed"

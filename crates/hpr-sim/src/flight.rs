@@ -53,7 +53,7 @@ use crate::integrator::{
 };
 use crate::metrics::Stability;
 use crate::pieces::{Ejection, Pieces};
-use crate::rail::{Guides, Pivot, Rail};
+use crate::rail::{Guides, Pivot, Rail, stands_on};
 use crate::recorder::{BodyStep, FlightStep, Observer, Sample};
 use crate::recovery::{self, BodyEvent, BodyFlight, BodySample, Device, Run, Separation, Trigger};
 use crate::releases::{MassRelease, ReleasedFlight, Releases};
@@ -402,9 +402,10 @@ impl Simulation {
         let guides = Guides::of(&assembly);
         let travel = guides.exit_travel_m(rail.length_m);
         if travel <= 0.0 {
-            return Err(SimError::Domain {
-                what: "rail travel to exit (the rail is shorter than the aft end's lead on the last guide)",
-                value: travel,
+            return Err(SimError::RailTooShort {
+                rail_m: rail.length_m,
+                lead_m: rail.length_m - travel,
+                stands_on: stands_on(&rocket, &assembly),
             });
         }
         Ok(Self {

@@ -18,7 +18,7 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch,
+    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, ReadFrom,
     ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight,
     SimIssue, SimMotor, SimMotorSource, SimReference, Termination,
 };
@@ -155,7 +155,8 @@ pub(crate) fn design_lines(
     Ok(())
 }
 
-/// A line for each motor flown.
+/// A line for each motor flown, and one more for a motor fetched from ThrustCurve.org whose copy
+/// is stale, the file's or the search's that found it: how old, and why it wasn't fetched again.
 pub(crate) fn motor_lines(motors: &[SimMotor], out: &mut dyn Write) -> io::Result<()> {
     for motor in motors {
         let source = match &motor.source {
@@ -188,6 +189,18 @@ pub(crate) fn motor_lines(motors: &[SimMotor], out: &mut dyn Write) -> io::Resul
             "motor: {} × {} ({source}) in `{mount}`, lit {}{unlit}",
             motor.count, motor.designation, motor.ignition
         )?;
+        if let SimMotorSource::ThrustCurve(fetched) = &motor.source
+            && matches!(fetched.read_from, ReadFrom::StaleCache { .. })
+        {
+            writeln!(
+                out,
+                "motor: ThrustCurve.org's {} rests on an answer {}",
+                crate::printable(&fetched.designation),
+                crate::printable(&crate::compare::lowercase_first(
+                    &crate::weather::read_from_line(&fetched.read_from)
+                ))
+            )?;
+        }
     }
     Ok(())
 }
@@ -405,8 +418,11 @@ fn ranges_issue_lines(flight: &SimFlight, diagnostics: &mut Diagnostics<'_>) -> 
 
 /// After the known issues' warnings, one `help:` line saying where each issue's page is; none
 /// when the flight meets none.
-pub(crate) fn issue_help(issues: &[SimIssue], diagnostics: &mut Diagnostics<'_>) -> io::Result<()> {
-    if issues.is_empty() {
+pub(crate) fn issue_help<'a>(
+    issues: impl IntoIterator<Item = &'a SimIssue>,
+    diagnostics: &mut Diagnostics<'_>,
+) -> io::Result<()> {
+    if issues.into_iter().next().is_none() {
         return Ok(());
     }
     diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"))

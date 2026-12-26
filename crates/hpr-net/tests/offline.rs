@@ -44,7 +44,7 @@ impl Transport for Forbidden {
         clippy::panic_in_result_fn,
         reason = "a test double fails its test by panicking"
     )]
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
         panic!("offline mode called the transport for {url}");
     }
 }
@@ -119,8 +119,8 @@ fn a_failed_fetch_falls_back_to_a_stale_copy() {
     /// A transport whose every fetch fails, like a machine with no connection.
     struct Down;
     impl Transport for Down {
-        fn get(&self, _: &str) -> Result<Vec<u8>, String> {
-            Err("no route to host".to_owned())
+        fn get(&self, _: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
+            Err("no route to host".into())
         }
     }
     let online = Client::new(Down, cache, Mode::Online);

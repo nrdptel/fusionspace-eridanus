@@ -162,6 +162,11 @@ pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             }
             .map_err(|error| {
                 let help = match &error {
+                    // The same list for every search, so a refusal isn't about its options.
+                    MotorFinderError::Net(NetError::Status { refusal, .. }) => format!(
+                        "{}; with --offline, HPR Sim answers from what it fetched before",
+                        crate::run_later(refusal)
+                    ),
                     MotorFinderError::Net(net) => crate::fetch_help(net),
                     // The request is HPR Sim's own: the search's filters aren't sent.
                     MotorFinderError::Request { .. } => crate::BUG_HELP.to_owned(),

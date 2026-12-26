@@ -145,7 +145,8 @@ pub struct MotorFetch {
     pub motor: ThrustCurveMotor,
     /// What to check before flying the file: masses too far from ThrustCurve.org's record of the
     /// motor (`hpr_motor::catalog::file_mass_warnings`). They are a light propellant mass, a loaded
-    /// or burnout mass off either way, and a propellant share no record has.
+    /// or burnout mass off either way, and a propellant share no record has. A file asked for with
+    /// `--file` that ThrustCurve.org's refusal kept from being looked for is among them too.
     pub warnings: Vec<InputWarning>,
 }
 
@@ -187,7 +188,8 @@ pub struct BundledCatalog {
 /// ThrustCurve.org's catalog, compared with the bundle.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct CatalogCheck {
-    /// Where its search was read from: fetched now, or the cache.
+    /// Where its answers were read from: the first stale copy among them, when there is one, else
+    /// its search, fetched now or from the cache.
     pub read_from: ReadFrom,
     /// The solid motors (single-use and reload) it lists.
     pub listed: usize,
@@ -269,7 +271,8 @@ pub struct ThrustCurveMotor {
     pub license: Option<String>,
     /// The file's page on ThrustCurve.org, when it gives one.
     pub page: Option<String>,
-    /// Where the file was read from: fetched now, or the cache.
+    /// Where the answers that gave it were read from: the first stale copy among them, when there
+    /// is one, else the file, fetched now or from the cache.
     pub read_from: ReadFrom,
 }
 
@@ -787,8 +790,14 @@ pub struct McRun {
     /// The flags no flight that flew raised, each with its upper bound: a run of 100 that
     /// raises none still allows up to 2.95%, and a failed flight may have raised any of them.
     pub unraised_flags: Vec<McFlag>,
-    /// The known errors in HPR Sim's drag or stability that the nominal flight meets.
+    /// The known errors in HPR Sim's drag, stability or flight path that the nominal flight
+    /// meets.
     pub issues: Vec<SimIssue>,
+    /// The known errors the nominal flight or any scattered flight meets, each with how many
+    /// scattered flights meet it: `issues`' first, in its order, then those only scattered flights
+    /// meet, by the first that does. Issue 1264 can be here twice, once for a streamer past its
+    /// drag's fit and once for a motor's curve flown as measured, each counted on its own.
+    pub issue_counts: Vec<McIssueCount>,
     /// The `--export` file of every flight's draw and outcome, if one was written.
     pub export: Option<Export>,
     /// What the flights leave out of the design, and what to make of their numbers.
@@ -1047,6 +1056,28 @@ pub struct McFlag {
     pub up_to: f64,
 }
 
+/// A known error in HPR Sim, and the flights of a run that meet it.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct McIssueCount {
+    /// The error, with the figures of the nominal flight, or where that doesn't meet it, of flight
+    /// `first_flight`.
+    pub warning: SimIssue,
+    /// Whether the nominal flight meets it.
+    pub nominal: bool,
+    /// How many scattered flights that flew to the ground meet it.
+    pub flights: usize,
+    /// How many scattered flights failed, or flew but couldn't be asked for their issues: each may
+    /// have met it, so the run supports anything from `flights` to `flights + failed`.
+    pub failed: usize,
+    /// The share of all the flights the same scatter could give that meet it is at most this,
+    /// with 95% confidence: the one-sided Clopper–Pearson upper bound on `flights + failed` of
+    /// the flights tried.
+    pub up_to: f64,
+    /// The index of the first scattered flight that meets it, its row in the `--export` file;
+    /// `null` where none does.
+    pub first_flight: Option<u64>,
+}
+
 /// The sidecar `hpr mc --export` writes beside its CSV, `runs.meta.json` for `runs.csv`: the
 /// program that wrote it, the run it holds, the bundled catalog's as-of date and how far to trust
 /// the figures (the product system's `data.md`, ADR-174, ADR-214).
@@ -1099,8 +1130,8 @@ pub struct SimIssue {
     /// or 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
-    /// at sea level, 1201 or 1494 for a rail-exit speed that reads high, 1019 for the top Mach
-    /// number, 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,
+    /// at sea level, 1201 for a rail-exit speed that reads high, 1019 for the top Mach number,
+    /// 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,
     /// 1538 for a steep angle in the first second off the rail, 595 for air from a weather profile
     /// with no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted
     /// fins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for
@@ -1132,9 +1163,8 @@ pub struct SimIssue {
     /// mounts of the motors whose delay fired a charge, for 2127 the flare, for 2139 and 2140 the
     /// nose, for 213
     /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
-    /// aft of each step, for 1572 the bases behind a boattail, for 1424 and 1432 the stages whose
-    /// overrides meet it, and for 1494 the parts that reach past the aft end the rail's travel is
-    /// measured from.
+    /// aft of each step, for 1572 the bases behind a boattail, and for 1424 and 1432 the stages
+    /// whose overrides meet it.
     pub parts: Vec<String>,
     /// What the issue means for this flight, with which way its numbers lean.
     pub message: String,
@@ -1150,7 +1180,7 @@ pub enum IssueKind {
     Stability,
     /// The flight's path, through something other than the drag or the margin, such as a
     /// moment, the damping or the wind: the apogee and the drift. It also covers the top Mach
-    /// number (#1019) and the rail-exit speed (#1201, #1494, #2073). Some other warnings start
+    /// number (#1019) and the rail-exit speed (#1201, #2073). Some other warnings start
     /// or turn at a Mach number, and the envelope's bands end at one, so a flight whose top Mach
     /// number reads low may be past an edge it seems to fall short of.
     Flight,

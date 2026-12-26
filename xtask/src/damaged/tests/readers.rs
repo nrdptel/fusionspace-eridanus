@@ -23,7 +23,7 @@ use hpr_net::nomads::NomadsProfile;
 use hpr_net::open_meteo::OpenMeteoProfile;
 use hpr_net::thrustcurve::{self, DataFile};
 use hpr_net::wyoming::WyomingSounding;
-use hpr_net::{Cache, motor_finder, on_demand};
+use hpr_net::{Cache, RetryAfter, motor_finder, on_demand};
 
 use super::{NoOutsideBytes, Reader, Sample, text};
 
@@ -927,6 +927,20 @@ pub(super) const READERS: &[Reader] = &[
         |bytes| {
             NomadsProfile::parse(bytes, 32.99, -106.97)
                 .is_ok_and(|profile| profile.sounding(WindInterpolation::SpeedDirection).is_ok())
+        }
+    ),
+    row!(
+        "hpr-net",
+        "refusal.rs",
+        "parse",
+        Sample::Built(
+            built::retry_after,
+            "a header's date is 29 to 33 bytes, short of the 64 places"
+        ),
+        |bytes| {
+            RetryAfter::parse(&text(bytes))
+                .map(|after| after.wait_s(1_790_964_000))
+                .is_some()
         }
     ),
     row!(

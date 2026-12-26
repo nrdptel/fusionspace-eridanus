@@ -1,0 +1,4 @@
+HTTP/1.1 410 Gone
+Content-Type: application/json; charset=utf-8
+
+{"error":"this version of the API is gone"}

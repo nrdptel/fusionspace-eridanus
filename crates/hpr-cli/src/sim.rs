@@ -2130,6 +2130,9 @@ fn fetch_missing(motors: &ork::Motors, fetching: Fetching<'_>) -> Result<Missing
     let Some(chosen) = ork_configuration(motors, fetching.config)? else {
         return Ok(missing);
     };
+    // One client for every motor, made at the first that needs it: a server that refuses the first
+    // isn't asked for the rest.
+    let mut client = None;
     for motor in &chosen.motors {
         if !matches!(
             motor.curve,
@@ -2167,7 +2170,12 @@ fn fetch_missing(motors: &ork::Motors, fetching: Fetching<'_>) -> Result<Missing
         if let Some(file) = openrocket {
             wanted = wanted.preferring(file);
         }
-        match crate::motor_fetch::fetch(&wanted, fetching.offline, "hpr sim") {
+        let answer = match &client {
+            Some(client) => crate::motor_fetch::fetch_with(client, &wanted),
+            None => crate::weather::client(fetching.offline, "hpr sim")
+                .and_then(|new| crate::motor_fetch::fetch_with(client.insert(new), &wanted)),
+        };
+        match answer {
             Ok((fetched, described, warnings)) => {
                 // Two mounts with one motor under different digests fetch one file: one warning.
                 for warning in warnings {
@@ -4258,15 +4266,20 @@ pub(crate) fn issue_documents(
 ) -> Vec<SimIssue> {
     warnings
         .iter()
-        .map(|warning| SimIssue {
-            issue: warning.number(),
-            kind: IssueKind::from(warning.issue.kind()),
-            url: warning.issue.url(),
-            max_mach: peak(warning.max_mach, apogee_s),
-            parts: warning.parts.clone(),
-            message: warning.message(),
-        })
+        .map(|warning| issue_document(warning, apogee_s))
         .collect()
+}
+
+/// One of [`issue_documents`]'.
+pub(crate) fn issue_document(warning: &hpr_sim::IssueWarning, apogee_s: Option<f64>) -> SimIssue {
+    SimIssue {
+        issue: warning.number(),
+        kind: IssueKind::from(warning.issue.kind()),
+        url: warning.issue.url(),
+        max_mach: peak(warning.max_mach, apogee_s),
+        parts: warning.parts.clone(),
+        message: warning.message(),
+    }
 }
 
 /// The output's name for a flag.

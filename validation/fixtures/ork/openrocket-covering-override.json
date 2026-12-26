@@ -1,0 +1,224 @@
+{
+ "command": "refs/venv/bin/python validation/oracles/openrocket/covering_override.py validation/fixtures/ork/openrocket-covering-override.json",
+ "generated": "2026-12-24",
+ "inputs_sha256": {
+  "automatic_radius.py": "71c7eaafeebb0d076714f773ad72aa2ca8484dbd5b0a596c4e270aca82836da3",
+  "conventions.py": "f47d3a0648044f25fd9da4746453c03c9fdaa3695e56ee0470919ce56afeb5c9",
+  "covering_override.py": "40197f2326d82f8cafbdc10796c3322a3e630b717200a7fdaa946990f3925757",
+  "events.py": "313b72db4daae061e476be01cd429db7c2f34432ae45d314f1bbb1586e1f585d",
+  "mass.py": "ce8b915d342ff631d3ad3ec74244d2c2faf55321f710a4b036eda5d7671cabe5",
+  "pod_probes.py": "e9b8f81ec68abd2e9d49accca25a842642848890caf2d86f1d06307afc26978c",
+  "stage_added_mass.py": "d7a6433124204c8bf804fd1b617d481373d8c0d8f523c6125372a3224a46ae75"
+ },
+ "jar_sha256": "4959b72f52f5f607941e9722abbb7b7f0c4a38ebbbf84204a329db9f31c4f897",
+ "java": "17.0.20.1",
+ "jpype": "1.7.1",
+ "openrocket": "24.12",
+ "probes": {
+  "contents aft, a covering override 20% over the drawn mass": {
+   "burnout": {
+    "cm_x_m": 0.6018998514897231,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0006936035457846077,
+    "iyy": 0.2269779885333632,
+    "izz": 0.2269779885333632,
+    "mass_kg": 0.9252747810161298
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><overridemass>0.5821459978678656</overridemass><overridesubcomponentsmass>true</overridesubcomponentsmass><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"bottom\">-0.01</axialoffset><position type=\"bottom\">-0.01</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.25</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.6481482262948646,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0007034937057846078,
+    "iyy": 0.23395166017529812,
+    "izz": 0.23395166017529812,
+    "mass_kg": 1.0193547810161299
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": 0.5821459978678656,
+   "structure": {
+    "cm_x_m": 0.5360142226697038,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0006823005057846077,
+    "iyy": 0.21934248350701313,
+    "izz": 0.21934248350701313,
+    "mass_kg": 0.8177547810161299
+   }
+  },
+  "contents aft, a covering override at the drawn mass": {
+   "burnout": {
+    "cm_x_m": 0.5904080358235858,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0006091438639272782,
+    "iyy": 0.22167616557858905,
+    "izz": 0.22167616557858905,
+    "mass_kg": 0.8282504480381522
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><overridemass>0.485121664889888</overridemass><overridesubcomponentsmass>true</overridesubcomponentsmass><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"bottom\">-0.01</axialoffset><position type=\"bottom\">-0.01</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.25</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.6426936912438244,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0006190340239272782,
+    "iyy": 0.2272109986386465,
+    "izz": 0.2272109986386465,
+    "mass_kg": 0.9223304480381522
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": 0.485121664889888,
+   "structure": {
+    "cm_x_m": 0.5139385483220247,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0005978408239272782,
+    "iyy": 0.21662866158610933,
+    "izz": 0.21662866158610933,
+    "mass_kg": 0.7207304480381522
+   }
+  },
+  "contents aft, no override": {
+   "burnout": {
+    "cm_x_m": 0.7560609245799056,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003481960825326759,
+    "iyy": 0.17023679982802248,
+    "izz": 0.17023679982802248,
+    "mass_kg": 0.8282504480381523
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"bottom\">-0.01</axialoffset><position type=\"bottom\">-0.01</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.25</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.7914495732848784,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003580862425326759,
+    "iyy": 0.18070582586656211,
+    "izz": 0.18070582586656211,
+    "mass_kg": 0.9223304480381523
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": null,
+   "structure": {
+    "cm_x_m": 0.7043038640995164,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003368930425326759,
+    "iyy": 0.1550214118906378,
+    "izz": 0.1550214118906378,
+    "mass_kg": 0.7207304480381523
+   }
+  },
+  "contents forward, a covering override 20% over the drawn mass": {
+   "burnout": {
+    "cm_x_m": 0.6178759933823448,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0008577935457846078,
+    "iyy": 0.21049765964734285,
+    "izz": 0.21049765964734285,
+    "mass_kg": 1.1052747810161299
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><overridemass>0.7621459978678656</overridemass><overridesubcomponentsmass>true</overridesubcomponentsmass><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"top\">0.05</axialoffset><position type=\"top\">0.05</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.4</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.6559301765690085,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0008676837057846078,
+    "iyy": 0.24013871200182474,
+    "izz": 0.24013871200182474,
+    "mass_kg": 1.19935478101613
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": 0.7621459978678656,
+   "structure": {
+    "cm_x_m": 0.5655980848381138,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0008464905057846078,
+    "iyy": 0.17197075391637479,
+    "izz": 0.17197075391637479,
+    "mass_kg": 0.9977547810161299
+   }
+  },
+  "contents forward, a covering override at the drawn mass": {
+   "burnout": {
+    "cm_x_m": 0.6072123160152582,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0007472188639272784,
+    "iyy": 0.19661849712906107,
+    "izz": 0.19661849712906107,
+    "mass_kg": 0.9782504480381523
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><overridemass>0.6351216648898881</overridemass><overridesubcomponentsmass>true</overridesubcomponentsmass><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"top\">0.05</axialoffset><position type=\"top\">0.05</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.4</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.6507098268754785,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0007571090239272784,
+    "iyy": 0.22791911199629677,
+    "izz": 0.22791911199629677,
+    "mass_kg": 1.0723304480381524
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": 0.6351216648898881,
+   "structure": {
+    "cm_x_m": 0.5459911976977054,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0007359158239272784,
+    "iyy": 0.15552689491479232,
+    "izz": 0.15552689491479232,
+    "mass_kg": 0.8707304480381524
+   }
+  },
+  "contents forward, no override": {
+   "burnout": {
+    "cm_x_m": 0.4581728538190928,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003556960825326759,
+    "iyy": 0.13334015110442576,
+    "izz": 0.13334015110442576,
+    "mass_kg": 0.9782504480381523
+   },
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim covering override probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><motorconfiguration configid=\"00000000-0000-4000-8000-000000000097\" default=\"true\"/><referencetype>maximum</referencetype><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><nosecone><name>Nose</name><id>00000000-0000-4000-8000-000000000001</id><length>0.2</length><thickness>0.002</thickness><shape>conical</shape><aftradius>0.03</aftradius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><masscomponent><name>Ballast</name><id>00000000-0000-4000-8000-000000000005</id><axialoffset method=\"top\">0.1</axialoffset><position type=\"top\">0.1</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.2</mass></masscomponent></subcomponents></nosecone><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>1.0</length><thickness>0.001</thickness><radius>0.03</radius><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000003</id><instancecount>3</instancecount><fincount>3</fincount><radiusoffset method=\"surface\">0.0</radiusoffset><angleoffset method=\"relative\">0.0</angleoffset><rotation>0.0</rotation><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.04</sweeplength><height>0.06</height><thickness>0.003</thickness><crosssection>square</crosssection><material type=\"bulk\" density=\"1000.0\">Probe</material><finish>normal</finish></trapezoidfinset><innertube><name>Mount</name><id>00000000-0000-4000-8000-000000000004</id><axialoffset method=\"bottom\">0.0</axialoffset><position type=\"bottom\">0.0</position><length>0.2</length><outerradius>0.015</outerradius><thickness>0.0005</thickness><material type=\"bulk\" density=\"1000.0\">Probe</material><motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay><overhang>0.0</overhang><motor configid=\"00000000-0000-4000-8000-000000000097\"><type>single</type><manufacturer>AeroTech</manufacturer><designation>H128W</designation><digest>501239de7374691072270406476cb243</digest><diameter>0.029</diameter><length>0.194</length><delay>0.0</delay></motor></motormount></innertube><masscomponent><name>Contents</name><id>00000000-0000-4000-8000-000000000006</id><axialoffset method=\"top\">0.05</axialoffset><position type=\"top\">0.05</position><packedlength>0.06</packedlength><packedradius>0.01</packedradius><mass>0.4</mass></masscomponent></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "launch": {
+    "cm_x_m": 0.5147462151590492,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003655862425326759,
+    "iyy": 0.1693267770602266,
+    "izz": 0.1693267770602266,
+    "mass_kg": 1.0723304480381524
+   },
+   "motors": [
+    "H128W"
+   ],
+   "override_kg": null,
+   "structure": {
+    "cm_x_m": 0.37854796541237284,
+    "cm_y_m": 0.0,
+    "cm_z_m": 0.0,
+    "ixx": 0.0003443930425326759,
+    "iyy": 0.08276970676179578,
+    "izz": 0.08276970676179578,
+    "mass_kg": 0.8707304480381524
+   }
+  }
+ },
+ "source": "validation/oracles/openrocket/covering_override.py"
+}

@@ -276,7 +276,7 @@ pub enum ElevationError {
     #[error("the Open-Meteo elevation answer is not JSON: {0}")]
     Json(String),
     /// The body is Open-Meteo's error answer. Open-Meteo sends it with HTTP status 400, which
-    /// `Http` reports as [`NetError::Transport`] naming the status, without the body; this error
+    /// `Http` reports as [`NetError::Status`] naming the status, without the body; this error
     /// comes only from a transport that hands the body on, or a self-hosted server that answers
     /// it with status 200.
     #[error("Open-Meteo refused the elevation request: {reason}")]

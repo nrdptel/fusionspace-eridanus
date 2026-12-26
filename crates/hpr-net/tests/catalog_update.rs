@@ -61,7 +61,7 @@ impl Transport for Forbidden {
         clippy::panic_in_result_fn,
         reason = "a test double fails its test by panicking"
     )]
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
         panic!("offline, {url} was fetched")
     }
 }
@@ -183,7 +183,7 @@ fn offline_with_no_answer_cached_is_not_cached() {
 fn a_search_cut_short_is_refused_and_not_cached() {
     struct Short;
     impl Transport for Short {
-        fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+        fn get(&self, _url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
             let mut answer = recorded("thrustcurve-search-all.json");
             answer["results"].as_array_mut().unwrap().truncate(1_000);
             Ok(serde_json::to_vec(&answer).unwrap())

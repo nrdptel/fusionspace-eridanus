@@ -1,6 +1,7 @@
 //! The HTTP transport against a server on the loopback interface that replays the recorded
 //! fixture: a fetch fills the cache, offline mode answers from it without a request, and HTTP's
-//! failures reach the client as transport errors (M5.1b). No test leaves the machine.
+//! failures reach the client as transport errors, or as the status the server answered (M5.1b). No
+//! test leaves the machine. `refusals.rs` tests what the client does about each refusal.
 
 #![allow(
     clippy::disallowed_methods,
@@ -174,6 +175,14 @@ fn failure(result: Result<hpr_net::Fetched, NetError>) -> String {
     }
 }
 
+/// The status a fetch was refused with, and the URL it was for.
+fn refused_by(result: Result<hpr_net::Fetched, NetError>) -> (u16, String) {
+    match result {
+        Err(NetError::Status { url, refusal }) => (refusal.status, url),
+        other => panic!("expected a refusal by status, got {other:?}"),
+    }
+}
+
 #[test]
 fn a_loopback_fetch_fills_the_cache_and_offline_reads_it_back() {
     let server = Server::start();
@@ -245,20 +254,12 @@ fn a_redirect_is_followed_and_cached_under_the_url_asked_for() {
 }
 
 #[test]
-fn an_error_status_is_a_transport_error_and_caches_nothing() {
+fn an_error_status_is_the_error_and_caches_nothing() {
     let server = Server::start();
     let dir = tempfile::tempdir().unwrap();
     let url = server.url("/not-recorded");
-    match online(dir.path()).fetch(&source(), &url, 1_000) {
-        Err(NetError::Transport {
-            url: failed,
-            reason,
-        }) => {
-            assert_eq!(failed, url);
-            assert!(reason.contains("404"), "{reason}");
-        }
-        other => panic!("expected a transport error, got {other:?}"),
-    }
+    let refused = refused_by(online(dir.path()).fetch(&source(), &url, 1_000));
+    assert_eq!(refused, (404, url.clone()));
     assert_eq!(Cache::new(dir.path()).get(&url).unwrap(), None);
 }
 
@@ -267,8 +268,8 @@ fn a_304_is_a_failed_fetch_not_an_empty_body() {
     let server = Server::start();
     let dir = tempfile::tempdir().unwrap();
     let url = server.url("/not-modified");
-    let reason = failure(online(dir.path()).fetch(&source(), &url, 1_000));
-    assert!(reason.contains("304"), "{reason}");
+    let refused = refused_by(online(dir.path()).fetch(&source(), &url, 1_000));
+    assert_eq!(refused, (304, url.clone()));
     assert_eq!(Cache::new(dir.path()).get(&url).unwrap(), None);
 }
 

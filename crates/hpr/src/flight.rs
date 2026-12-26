@@ -6,7 +6,7 @@ use hpr_aero::{DragModel, DragTable, NormalForceTable};
 use hpr_analysis::montecarlo::{DragOverride, FlightInputs};
 use hpr_sim::metrics::{FlightMetrics, FlightSummary, Landing};
 use hpr_sim::{
-    EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail, Separation,
+    EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail, Separation, SimError,
     Simulation,
 };
 use serde::{Deserialize, Serialize};
@@ -385,8 +385,38 @@ impl Flight {
         let mut metrics = FlightMetrics::new();
         let result = simulation.run(&mut (&mut metrics, observer))?;
         let summary = metrics.summary(&result, environment)?;
+        let issue_warnings = Self::issues_met(
+            &simulation,
+            environment,
+            own_drag,
+            &metrics,
+            &result,
+            &summary,
+        )?;
+        // The flight's lowest height is the ground it starts from and lands on.
+        let beyond_tables =
+            environment.beyond_tables(heights_msl_m(environment, &result, &summary));
+        Ok(Self {
+            result,
+            summary,
+            issue_warnings,
+            beyond_tables,
+        })
+    }
+
+    /// The known issues a flight meets, whole and flown: `simulation` built to fly in `environment`,
+    /// what `metrics` saw of it, its `result` and its `summary`. `own_drag` says it flew a drag table
+    /// or model in place of HPR Sim's buildup, which drops the buildup's drag issues.
+    pub(crate) fn issues_met(
+        simulation: &Simulation,
+        environment: &hpr_sim::Environment,
+        own_drag: bool,
+        metrics: &FlightMetrics,
+        result: &FlightResult,
+        summary: &FlightSummary,
+    ) -> Result<Vec<IssueWarning>, SimError> {
         // The vehicles the flight flew as rigid bodies: the stack, then each sustainer.
-        let vehicles = simulation.flown_vehicles(&result)?;
+        let vehicles = simulation.flown_vehicles(result)?;
         // The drag issues are hpr's buildup's: a flight on a drag of its own meets none.
         let mut issue_warnings = if own_drag {
             Vec::new()
@@ -425,12 +455,12 @@ impl Flight {
         // A separated part's descent never takes the rocket's drag, so its issues stay with a
         // drag of the flight's own.
         issue_warnings.extend(hpr_sim::issues::separated_part_issue_warnings(
-            &result,
+            result,
             summary.max_mach,
         ));
         issue_warnings.extend(hpr_sim::issues::ejection_issue_warnings(
             simulation.ejections(),
-            &result,
+            result,
             summary.max_mach,
         ));
         // A charge on a motor's delay is timed from its curve's end, not NFPA 1125's burn end
@@ -439,7 +469,7 @@ impl Flight {
             simulation.assembly(),
             simulation.recovery(),
             simulation.ejections(),
-            &result,
+            result,
             summary.max_mach,
         ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
@@ -447,19 +477,19 @@ impl Flight {
         // #2073).
         issue_warnings.extend(hpr_sim::issues::recovery_issue_warnings(
             simulation.recovery(),
-            &result,
+            result,
             summary.max_mach,
         ));
         issue_warnings.extend(hpr_sim::issues::fit_issue_warnings(
             simulation.recovery(),
-            &result,
-            hpr_sim::issues::motor_curve_as_measured(simulation.assembly(), &result),
+            result,
+            hpr_sim::issues::motor_curve_as_measured(simulation.assembly(), result),
             summary.max_mach,
         ));
         // A motor corrected from the stand-in sea-level test stand, as every `.ork` motor with
         // a nozzle exit flies (#2073): its thrust is the motor's, so a drag of its own keeps it.
         issue_warnings.extend(hpr_sim::issues::stand_pressure_issue_warnings(
-            hpr_sim::issues::assumed_stand_pressure(simulation.assembly(), &result),
+            hpr_sim::issues::assumed_stand_pressure(simulation.assembly(), result),
             summary.max_mach,
         ));
         // Each vehicle the flight flew as a rigid body, on its own top speed. A vehicle the
@@ -515,7 +545,7 @@ impl Flight {
             ));
             // A steep angle off the rail is hpr's normal force's too (#1538): a table of the
             // flight's own gives its own.
-            issue_warnings.extend(hpr_sim::issues::off_rail_issue_warnings(&summary));
+            issue_warnings.extend(hpr_sim::issues::off_rail_issue_warnings(summary));
             // The method's flare, boattails and blunt tip, each vehicle's own past its join.
             issue_warnings.extend(hpr_sim::issues::supersonic_body_issue_warnings(
                 &stations,
@@ -541,10 +571,9 @@ impl Flight {
             &simulation.assembly().layout,
             summary.max_mach,
         ));
-        // The rail's issues are the launch stack's, which stands on the rail, and hold whatever
-        // the drag, on a flight that left the rail and so has a rail-exit speed (#1201, #1494).
+        // The rail's issue is the launch stack's, which stands on the rail, and holds whatever
+        // the drag, on a flight that left the rail and so has a rail-exit speed (#1201).
         issue_warnings.extend(hpr_sim::issues::rail_issue_warnings(
-            &simulation.assembly().layout,
             &simulation.guides(),
             summary.rail_exit_speed_m_s.is_some(),
             summary.max_mach,
@@ -560,10 +589,10 @@ impl Flight {
         // path, whatever the drag or normal force (#1236, #670).
         issue_warnings.extend(hpr_sim::issues::late_ignition_issue_warnings(
             simulation.assembly(),
-            &result,
-            &summary,
+            result,
+            summary,
         ));
-        issue_warnings.extend(hpr_sim::issues::sustainer_issue_warnings(&summary));
+        issue_warnings.extend(hpr_sim::issues::sustainer_issue_warnings(summary));
         // A sustainer's layout is a cut of the stack's, so the stack's pods are every pod.
         issue_warnings.extend(hpr_sim::issues::pod_issue_warnings(
             &simulation.assembly().layout,
@@ -579,13 +608,9 @@ impl Flight {
             &stations,
             summary.max_mach,
         ));
-        // A wind is read by height above mean sea level: the site's ellipsoidal height less the
-        // geoid's undulation, plus a height above the site.
-        let ground_msl_m = environment.site().height_m - environment.geoid_undulation_m;
-        let top_msl_m = ground_msl_m + hpr_sim::issues::highest_height_m(&result, &summary);
         issue_warnings.extend(hpr_sim::issues::wind_issue_warnings(
             &environment.wind.direction_turns(),
-            [ground_msl_m, top_msl_m],
+            heights_msl_m(environment, result, summary),
             summary.max_mach,
         ));
         // The weather's issues hold whatever the drag: air from a profile with no humidity
@@ -612,15 +637,20 @@ impl Flight {
         // The top Mach number reads low against RocketPy's on a drag both fly, so a flight on its
         // own drag meets it too.
         issue_warnings.extend(hpr_sim::issues::top_mach_issue_warnings(summary.max_mach));
-        // The flight's lowest height is the ground it starts from and lands on.
-        let beyond_tables = environment.beyond_tables([ground_msl_m, top_msl_m]);
-        Ok(Self {
-            result,
-            summary,
-            issue_warnings,
-            beyond_tables,
-        })
+        Ok(issue_warnings)
     }
+}
+
+/// The heights a flight's wind is read between, m above mean sea level: the ground's, the site's
+/// ellipsoidal height less the geoid's undulation, and the flight's highest.
+fn heights_msl_m(
+    environment: &hpr_sim::Environment,
+    result: &FlightResult,
+    summary: &FlightSummary,
+) -> [f64; 2] {
+    let ground_msl_m = environment.site().height_m - environment.geoid_undulation_m;
+    let top_msl_m = ground_msl_m + hpr_sim::issues::highest_height_m(result, summary);
+    [ground_msl_m, top_msl_m]
 }
 
 /// A flown flight: what happened, and its metrics.
@@ -747,7 +777,7 @@ impl Flight {
     /// the pushed partings' (#179, #354, #666, #673), the descent's and the motor's (#741, #756,
     /// #1038, #1165, #1264, #2073), HPR Sim's own stability ones unless it flies a normal-force
     /// table of its own ([`FlightBuilder::normal_force_table`]), which meets #672 in their place,
-    /// the rail's, which read the rail-exit speed high (#1201, #1494), and those whose signs
+    /// the rail's, which reads the rail-exit speed high (#1201), and those whose signs
     /// depend on the case, which no table changes (#8, #106, #213, #219, #1424, #1432). Empty
     /// for a flight that meets none, and for a record saved before the warnings were kept.
     #[must_use]

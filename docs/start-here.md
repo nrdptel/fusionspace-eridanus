@@ -521,9 +521,9 @@ These are left out of a flight, or approximated:
 - **`hpr sim` reads by name.** Its readout leads with the static margin, and the center of
   gravity and center of pressure it came from. Then come the apogee with its two ranges, the
   rail exit speed, the ejection delay and the descent speed under open parachutes. Each height and speed is in SI, with
-  feet or feet per second in parentheses ([units](cli.md#units)). A rail exit speed that reads
-  high draws a warning: a design with no rail buttons or lugs, or a part past the aft end the rail's
-  travel is measured from ([the rail's warnings](VALIDATION.md#the-rail-warnings)). Three more
+  feet or feet per second in parentheses ([units](cli.md#units)). A design with no rail
+  buttons or lugs draws a warning that its rail exit speed reads high
+  ([the rail's warning](VALIDATION.md#the-rail-warnings)). Three more
   warnings concern the flight's path: a motor lit after the apogee, a sustainer unstable after the
   split and a steep angle in the first second off the rail
   ([the flight's path](VALIDATION.md#the-late-split-and-off-rail-warnings)). Three concern a

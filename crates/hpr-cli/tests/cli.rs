@@ -1988,95 +1988,287 @@ fn sim_warns_of_the_roll_damping_on_canted_fins_and_of_the_earths_rate() {
     }
 }
 
-/// A rail-exit speed that reads high warns where `hpr sim` prints it (M10.2b18, ADR-440). The 54 mm
-/// test design, whose two rail buttons set its rail exit, warns of neither rail issue as drawn,
-/// its motor mount flush with the tube and its motor 5 mm out. With the mount moved 20 mm past
-/// the tube and the motor recessed 10 mm in it, the rocket stands on the mount, 10 mm past the
-/// nozzle the rail's travel is measured from: a `warning: flight, issue #1494:` line giving the
-/// reach, and an entry of kind `flight` naming the mount. With its buttons taken off, the same
-/// design warns of #1201 instead, naming no part.
+/// A rail-exit speed that reads high warns where `hpr sim` prints it (M10.2b18, ADR-440): the
+/// 54 mm test design, whose two rail buttons set its rail exit, doesn't warn as drawn, and with its
+/// buttons taken off it warns of #1201, naming no part.
 #[test]
 fn sim_warns_where_its_rail_exit_speed_reads_high() {
-    let design: Value = serde_json::from_str(
-        &std::fs::read_to_string(repo_file(
-            "validation/designs/synthetic-54mm-three-fin.json",
-        ))
-        .unwrap(),
-    )
-    .unwrap();
+    let design = three_fin_54mm();
     let folder = tempfile::tempdir().unwrap();
-    let written = |name: &str, design: &Value| {
+    let sim = |name: &str, design: &Value| {
         let path = folder.path().join(name);
         std::fs::write(&path, serde_json::to_string(design).unwrap()).unwrap();
-        path.to_string_lossy().into_owned()
+        let path = path.to_string_lossy().into_owned();
+        (json(&["sim", &path], 0, "sim.schema.json"), path)
     };
-    let rail_issues = |document: &Value| -> Vec<(u64, String, Vec<String>)> {
+    let rail_issues = |document: &Value| -> Vec<(String, Value)> {
         document["issues"]
             .as_array()
             .unwrap()
             .iter()
-            .filter(|issue| matches!(issue["issue"].as_u64(), Some(1201 | 1494)))
+            .filter(|issue| issue["issue"] == 1201)
             .map(|issue| {
-                (
-                    issue["issue"].as_u64().unwrap(),
-                    issue["kind"].as_str().unwrap().to_owned(),
-                    issue["parts"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|part| part.as_str().unwrap().to_owned())
-                        .collect(),
-                )
+                let kind = issue["kind"].as_str().unwrap().to_owned();
+                (kind, issue["parts"].clone())
             })
             .collect()
     };
-    let drawn = written("drawn.json", &design);
-    let document = json(&["sim", &drawn], 0, "sim.schema.json");
+    let (document, _) = sim("drawn.json", &design);
     assert_eq!(rail_issues(&document), []);
-
-    let mut overhung = design.clone();
-    let airframe = &mut overhung["stages"][0]["components"][1]["children"];
-    let mount = airframe
-        .as_array_mut()
-        .unwrap()
-        .iter_mut()
-        .find(|child| child["id"] == "sustainer-motor-mount")
-        .unwrap();
-    mount["position"]["aft_offset_m"] = 0.02.into();
-    mount["motor_mount"]["overhang_m"] = (-0.01).into();
-    let path = written("overhung.json", &overhung);
-    let document = json(&["sim", &path], 0, "sim.schema.json");
-    assert_eq!(
-        rail_issues(&document),
-        [(
-            1494,
-            "flight".to_owned(),
-            vec!["sustainer-motor-mount".to_owned()]
-        )]
-    );
-    let text = streams(&["sim", &path, "--color", "never"]).both();
-    assert!(
-        text.contains("warning: flight, issue #1494: the rail's travel is measured from"),
-        "{text}"
-    );
-    assert!(text.contains("reaches 10.000 mm past that point"), "{text}");
 
     let mut bare = design;
     bare["stages"][0]["components"][1]["children"]
         .as_array_mut()
         .unwrap()
         .retain(|child| child["part"].get("rail_button").is_none());
-    let path = written("bare.json", &bare);
-    let document = json(&["sim", &path], 0, "sim.schema.json");
+    let (document, path) = sim("bare.json", &bare);
     assert_eq!(
         rail_issues(&document),
-        [(1201, "flight".to_owned(), Vec::new())]
+        [("flight".to_owned(), serde_json::json!([]))]
     );
     let text = streams(&["sim", &path, "--color", "never"]).both();
     assert!(
         text.contains("warning: flight, issue #1201: the design has no rail button or launch lug"),
         "{text}"
     );
+}
+
+/// `hpr mc` counts each known issue over its flights (#1264). The 54 mm test design on an H170M
+/// tops out at Mach 0.967. With its impulse scattered 5%, some of 24 flights pass Mach 1, and only
+/// those meet the whole drag's issue faster than sound (#1513). The count is checked against the
+/// export's own top Mach numbers, and the line names the first such flight. An issue every flight
+/// meets, the skin friction's (#18), says so of the nominal flight and all 24.
+#[test]
+fn mc_counts_each_known_issue_over_its_flights() {
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let folder = tempfile::tempdir().unwrap();
+    let csv = folder.path().join("runs.csv");
+    let args = [
+        "mc",
+        &design,
+        "--motor",
+        "H170M",
+        "--runs",
+        "24",
+        "--seed",
+        "1",
+        "--impulse-sd",
+        "0.05",
+        "--export",
+        csv.to_str().unwrap(),
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    let table = std::fs::read_to_string(&csv).unwrap();
+    let mut rows = table.lines();
+    let top_mach = rows
+        .next()
+        .unwrap()
+        .split(',')
+        .position(|column| column == "max mach")
+        .unwrap();
+    let supersonic: Vec<usize> = rows
+        .enumerate()
+        .filter(|(_, row)| {
+            let mach: f64 = row.split(',').nth(top_mach).unwrap().parse().unwrap();
+            mach > 1.0
+        })
+        .map(|(index, _)| index)
+        .collect();
+    assert!((1..24).contains(&supersonic.len()), "{supersonic:?}");
+    assert_eq!(document["failed"]["count"], 0);
+
+    let counts = document["issue_counts"].as_array().unwrap();
+    let count = |issue: u64| {
+        let of: Vec<&Value> = counts
+            .iter()
+            .filter(|count| count["warning"]["issue"] == issue)
+            .collect();
+        let [count] = of[..] else {
+            panic!("#{issue}: {of:?}");
+        };
+        count
+    };
+    let whole_drag = count(1513);
+    assert_eq!(whole_drag["nominal"], false);
+    assert_eq!(whole_drag["flights"], supersonic.len());
+    assert_eq!(whole_drag["first_flight"], supersonic[0]);
+    assert_eq!(whole_drag["failed"], 0);
+    // The figures are that flight's: its top Mach number, past 1.
+    assert!(whole_drag["warning"]["max_mach"]["value"].as_f64().unwrap() > 1.0);
+    let friction = count(18);
+    assert_eq!(friction["nominal"], true);
+    assert_eq!(friction["flights"], 24);
+    assert_eq!(friction["up_to"], 1.0);
+    // The nominal flight's issues are the counts' first, in the same order.
+    let nominal: Vec<&Value> = counts
+        .iter()
+        .filter(|count| count["nominal"] == true)
+        .map(|count| &count["warning"])
+        .collect();
+    let issues: Vec<&Value> = document["issues"].as_array().unwrap().iter().collect();
+    assert_eq!(nominal, issues);
+
+    let text = streams(&args).err;
+    let up_to = whole_drag["up_to"].as_f64().unwrap();
+    // The bound: P(X ≤ n) of 24 at it is 5%.
+    let at_most = |p: f64| -> f64 {
+        let mut term = (1.0 - p).powi(24);
+        let mut sum = term;
+        for k in 0..supersonic.len() {
+            // Cast: counts of 24.
+            term *= (24 - k) as f64 / (k + 1) as f64 * p / (1.0 - p);
+            sum += term;
+        }
+        sum
+    };
+    assert!((at_most(up_to) - 0.05).abs() < 1e-9, "{up_to}");
+    let line = format!(
+        "warning: drag of {} of 24 scattered flights, not the nominal one, up to ",
+        supersonic.len()
+    );
+    let first = format!(" at 95%, first in flight {}, issue #1513: ", supersonic[0]);
+    assert!(
+        text.lines()
+            .any(|each| each.starts_with(&line) && each.contains(&first)),
+        "{text}"
+    );
+    assert!(
+        text.contains("warning: drag of the nominal flight and 24 of 24 scattered, issue #18: "),
+        "{text}"
+    );
+}
+
+/// `hpr mc` counts a streamer past its drag's fit apart from a motor's curve flown as measured,
+/// though #1264 is both and `hpr sim` prints them as one line. The Level 1 guide's rocket falls on a
+/// 9 cm by 1 m streamer in place of its parachute, past the 12 m/s OpenRocket's correlation was
+/// fitted to.
+#[test]
+fn mc_counts_a_streamer_past_its_fit_apart_from_the_motors_curve() {
+    let guide = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let file = std::fs::read_to_string(guide).unwrap();
+    let (before, rest) = file.split_once("<parachute>").unwrap();
+    let (_, after) = rest.split_once("</parachute>").unwrap();
+    let streamer = "<streamer><name>Streamer</name><id>6a1d0000-0000-4000-8000-000000000005</id>\
+        <axialoffset method=\"top\">0.05</axialoffset><packedlength>0.10</packedlength>\
+        <packedradius>0.03</packedradius><cd>auto</cd>\
+        <material type=\"surface\" density=\"0.067\">Ripstop nylon</material>\
+        <deployevent>ejection</deployevent><deploydelay>0.0</deploydelay>\
+        <striplength>1.0</striplength><stripwidth>0.09</stripwidth></streamer>";
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("streamer.ork");
+    std::fs::write(&path, format!("{before}{streamer}{after}")).unwrap();
+    let path = path.to_str().unwrap();
+    let document = json(&["sim", path], 0, "sim.schema.json");
+    let past_a_fit = |issues: &Value| -> Vec<String> {
+        issues
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|issue| issue["issue"] == 1264)
+            .map(|issue| issue["message"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let [both] = &past_a_fit(&document["issues"])[..] else {
+        panic!("{document}");
+    };
+    assert!(both.contains("the streamer `Streamer` flies"), "{both}");
+    assert!(both.contains(" to 12.0 m/s it was fitted over"), "{both}");
+    assert!(
+        both.contains("motor's thrust is flown as its curve was measured"),
+        "{both}"
+    );
+
+    let args = ["mc", path, "--runs", "4", "--drag-sd", "0.05"];
+    let document = json(&args, 0, "mc.schema.json");
+    let counts: Vec<&Value> = document["issue_counts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|count| count["warning"]["issue"] == 1264)
+        .collect();
+    let [streamer, motor] = counts[..] else {
+        panic!("{counts:?}");
+    };
+    for (count, says, not) in [
+        (streamer, "the streamer `Streamer` flies", "motor's thrust"),
+        (motor, "a motor's thrust is flown", "streamer"),
+    ] {
+        assert_eq!(
+            (&count["nominal"], &count["flights"]),
+            (&true.into(), &4.into())
+        );
+        let message = count["warning"]["message"].as_str().unwrap();
+        assert!(
+            message.contains(says) && !message.contains(not),
+            "{message}"
+        );
+    }
+    let text = streams(&args).err;
+    let line = "warning: flight of the nominal flight and 4 of 4 scattered, issue #1264: ";
+    assert_eq!(text.matches(line).count(), 2, "{text}");
+}
+
+/// A motor mount past its motor's nozzle shortens the rail's travel `hpr sim` prints a rail-exit
+/// speed from (#1494): the rocket stands on it. The 54 mm test design's mount ends flush with the
+/// tube, its motor 5 mm out. With the mount moved 15 mm past the tube, the travel is 10 mm shorter
+/// and the rocket leaves the rail 0.09 m/s slower, at the same airspeed whether the motor is flush
+/// with the mount or 10 mm inside it. Measured from the nozzle, the recessed motor's would read
+/// that much higher. (Moved 20 mm, the mount would leave its forward centering ring, whose
+/// automatic bore then closes and adds 5 g.)
+///
+/// The printed speed is the mass center's, which also moves along the body as propellant burns:
+/// 0.61 mm/s less with the motor 10 mm further forward. That is δ·(ṁ/M)·(1 − m/M), for a burn rate
+/// ṁ of 0.1036 kg/s, a motor m of 0.426 kg and a rocket M of 0.837 kg at the rail's end.
+#[test]
+fn sim_measures_the_rail_from_a_mount_past_the_nozzle() {
+    let design = three_fin_54mm();
+    let folder = tempfile::tempdir().unwrap();
+    let rail_exit_m_s = |name: &str, design: &Value| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, serde_json::to_string(design).unwrap()).unwrap();
+        let document = json(&["sim", &path.to_string_lossy()], 0, "sim.schema.json");
+        let events = document["events"].as_array().unwrap();
+        let exit = events.iter().find(|e| e["kind"] == "rail_exit").unwrap();
+        (
+            document["summary"]["rail_exit_speed_m_s"]["value"]
+                .as_f64()
+                .unwrap(),
+            exit["airspeed_m_s"].as_f64().unwrap(),
+        )
+    };
+    let past_the_tube = |overhang_m: f64| {
+        let mut design = design.clone();
+        let mount = design["stages"][0]["components"][1]["children"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|child| child["id"] == "sustainer-motor-mount")
+            .unwrap();
+        mount["position"]["aft_offset_m"] = 0.015.into();
+        mount["motor_mount"]["overhang_m"] = overhang_m.into();
+        design
+    };
+    let (drawn, _) = rail_exit_m_s("drawn.json", &design);
+    let (flush, flush_air) = rail_exit_m_s("flush.json", &past_the_tube(0.0));
+    let (recessed, recessed_air) = rail_exit_m_s("recessed.json", &past_the_tube(-0.01));
+    assert!(
+        (drawn - flush - 0.093).abs() < 1e-3,
+        "{drawn} against {flush} m/s"
+    );
+    assert!(
+        (recessed_air - flush_air).abs() < 1e-6,
+        "airspeed {recessed_air} m/s with the motor inside the mount, {flush_air} flush with it"
+    );
+    assert!(
+        (flush - recessed - 0.000_607).abs() < 5e-6,
+        "{recessed} m/s with the motor inside the mount, {flush} flush with it"
+    );
+}
+
+/// The 54 mm test design, as JSON.
+fn three_fin_54mm() -> Value {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
 /// A parallel stage whose overrides don't cover its parts flies (ADR-341, M2.3d10). The designs

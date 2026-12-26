@@ -12,7 +12,8 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McEllipse, McRun, McSpread,
+    EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McEllipse, McIssueCount,
+    McRun, McSpread,
 };
 use crate::sim_text::{
     caliber, cg_source, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
@@ -112,18 +113,25 @@ pub(crate) fn print(
     unraised(run, out)?;
     let kinds: Vec<FlagKind> = run.flags.iter().map(|flag| flag.flag).collect();
     flag_help(&kinds, diagnostics)?;
-    for issue in &run.issues {
-        let kind = match issue.kind {
+    for count in &run.issue_counts {
+        let kind = match count.warning.kind {
             IssueKind::Drag => "drag",
             IssueKind::Stability => "stability",
             IssueKind::Flight => "flight",
         };
         diagnostics.line(
             Level::Warning,
-            &format!("{kind} of the nominal flight, {}", issue_text(issue)),
+            &format!(
+                "{kind} of {}, {}",
+                met_by(count, run.runs),
+                issue_text(&count.warning)
+            ),
         )?;
     }
-    issue_help(&run.issues, diagnostics)?;
+    issue_help(
+        run.issue_counts.iter().map(|count| &count.warning),
+        diagnostics,
+    )?;
     if let Some(export) = &run.export {
         writeln!(
             out,
@@ -137,6 +145,32 @@ pub(crate) fn print(
         )?;
     }
     crate::sim_text::trust_lines(&run.trust, out)
+}
+
+/// Which flights of a run of `runs` meet a known issue: the nominal one, how many of the scattered
+/// ones, with the failed counted beside them as the flags' are, and the share's bound where the
+/// flights leave room for one.
+fn met_by(count: &McIssueCount, runs: u64) -> String {
+    let scattered = format!("{} of {runs} scattered", count.flights);
+    let mut met = if count.nominal {
+        format!("the nominal flight and {scattered}")
+    } else {
+        format!("{scattered} flights, not the nominal one")
+    };
+    if count.failed > 0 {
+        met.push_str(&format!(
+            ", or {} counting the {} that failed",
+            count.flights + count.failed,
+            count.failed
+        ));
+    }
+    if count.up_to < 1.0 {
+        met.push_str(&format!(", up to {} at 95%", percent_up(count.up_to)));
+    }
+    if let (false, Some(first)) = (count.nominal, count.first_flight) {
+        met.push_str(&format!(", first in flight {first}"));
+    }
+    met
 }
 
 /// A figure of the spreads' table: its name, its units (SI first, then the US or the gravities in

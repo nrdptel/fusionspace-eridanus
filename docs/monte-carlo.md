@@ -437,6 +437,14 @@ an upper bound, so with m or more failures it is unbounded. For a normal spread 
 the second largest sits about 2.15 standard deviations above the mean on average, against 1.645
 for the true 95th percentile.
 
+<a id="known-issues-are-counted"></a>**The simulator's known errors are counted the same way.** The nominal flight meets some of its
+[known issues](VALIDATION.md#operating-envelope), and a scattered flight can meet others. Take the test design built on a 54 mm (2.1 in) body tube, flown on an H170M. Its nominal top speed is
+Mach 0.967. With its impulse scattered 5%, 4 of 24 flights pass Mach 1, and only those 4 meet the
+issues of the drag faster than sound. At 95% confidence, up to 34.2% of all such flights may
+(the test `mc_counts_each_known_issue_over_its_flights`). So `hpr mc` and Python's `run.issue_counts` give each issue
+with how many flights meet it, whether the nominal one does, and the same bound. In Rust, `hpr::issue_counts::IssueTally` flies the run and counts
+them.
+
 ### The same seed, the same run
 
 Every number a flight draws comes from its own stream of random numbers. The stream is picked out

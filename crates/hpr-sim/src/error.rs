@@ -26,6 +26,19 @@ pub enum SimError {
         /// What isn't covered.
         what: &'static str,
     },
+    /// The rail ends below the last guide of the rocket standing on it, so nothing guides it.
+    #[error(
+        "the {rail_m:.3} m rail doesn't reach the rocket's last rail guide, {lead_m:.3} m above \
+         what it stands on, {stands_on}: give a longer rail, or check where that part is drawn"
+    )]
+    RailTooShort {
+        /// The rail's length, m.
+        rail_m: f64,
+        /// How far the last guide's aft edge sits above the rail's foot, m.
+        lead_m: f64,
+        /// The part at the rail's foot: a motor's nozzle, the body, or a part by its name.
+        stands_on: String,
+    },
     /// A separation or ejection that the design can't make, with the component (or stage) id it
     /// names or runs through.
     #[error("{what}: `{component}`")]
