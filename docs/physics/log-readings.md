@@ -2024,13 +2024,13 @@ It is now withheld.
 <a id="a-sensor-that-stops-on-the-way-down"></a>**On the way down** a sensor can stop too, and read right again further down. HPR Sim 0.2.3 and earlier read its level heights as the
 main's descent ([#2217](https://github.com/nrdptel/fusionspace-eridanus/issues/2217)). Take the same flight again. Its main opens at 150 m (492 ft) and
 lets it down at 6.0 m/s (20 ft/s). Stop the sensor for 45 s from 2 s after apogee. The descent rate under the main
-then read 16.0 m/s (52 ft/s), within 1.3 m/s (4.3 ft/s). Stop it instead for 30 s from 20 s before the main opened. The main then read as
-opened at a height of 550 m (1,804 ft).
+then read 16.0 m/s (52 ft/s), with a bound of 1.3 m/s (4.3 ft/s). Stop it instead for 30 s from 20 s before the main opened. The main then read as
+opened 400 m (1,300 ft) too high.
 
 So a stay there counts as a gap for the two canopies. It is told by two things together:
 
 - **It lasts too long for a canopy.** The track stays within a step and 1 m (3.3 ft) of one height for longer than a limit. The limit is the
-  longer of two times, plus the median's window. One is how long a canopy at 3 m/s (9.8 ft/s) takes through $d$, two steps and 1 m. The other is
+  longer of two times, plus the median's window. One is how long a canopy at 3 m/s (9.8 ft/s) takes through $d$, two steps and 1 m (3.3 ft). The other is
   $2\sqrt{2d/g}$, for a main that throws the rocket up as it opens. In steps of 0.3048 m (1 ft) at 20 samples a second, that is
   1.1 s and 0.3 s, or 1.4 s.
 - **It ends in a drop.** A rocket that hung in a tree, or lay on a hillside, starts down from rest. By the time it is $w$ lower, a
@@ -2039,7 +2039,7 @@ So a stay there counts as a gap for the two canopies. It is told by two things t
   in steps of 0.3048 m (1 ft), and of 11.3 m (37 ft) at one a second. Where the log lost its samples as the stay ended, how it came down can't be seen, so a drop of more than $w$ is enough.
 
 The canopies are then read as if the log had lost the stay's samples, but for its clock. That ran on, so a canopy's rate is still the
-height it lost over the time it took. With the first stop, the main now reads 6.0 m/s (20 ft/s), within 0.8 m/s (2.6 ft/s). Where the main
+height it lost over the time it took. With the first stop, the main now reads 6.0 m/s (20 ft/s), with a bound of 0.8 m/s (2.6 ft/s). Where the main
 may have opened in the stay, its height is given as a floor: at least 90 m (295 ft) with the second stop. Where the stay hides too much of a
 canopy's leg, that rate is withheld as `track_gap`, as the drogue's is with the second stop. So it is where the descent shows one canopy, and a stay in
 it may hide another.
