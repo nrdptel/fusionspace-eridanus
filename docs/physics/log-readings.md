@@ -2058,7 +2058,7 @@ read far low.
 On the way down, a stop too short for the limit can't be told from a canopy that held the rocket there. It can read the main's rate too fast, past its
 bound, and its opening too high, with no floor marked. A short stop just before landing can read the opening late and low, and the drogue too slow
 ([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234) has flights of both). The limit grows with the logger's step and its interval, so a coarse or
-slow log can hide a longer stop. Three more aren't told, however long they last. One is a sensor that drifts back to the right height over many samples. Another is one that
+slow log can hide a longer stop. Three more can pass untold. One is a sensor that drifts back to the right height over many samples. Another is one that
 comes back higher than it stuck. The last is a stop in a log so slow that a fall from rest covers the drop by the next sample. The rule was made on invented flights.
 
 It can also take a sound log for a stopped sensor's. A main that throws the rocket up for longer than the limit can have its opening given as a floor,

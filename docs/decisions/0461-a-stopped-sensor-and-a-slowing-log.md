@@ -53,10 +53,10 @@ added. The fit's report, `validation/reports/fit-intervals.md`, was written befo
 Decision 1 looked for a stay before the top and about it. One in the descent still read as a canopy. On an invented
 flight, the main read 16.0 m/s (52 ft/s) within 1.3 m/s (4.3 ft/s), of a true 6.0 m/s (20 ft/s). With another stop its opening read 400 m (1,312 ft)
 too high. Such a stay now counts as a gap for the two canopies ([the rule][down]). It must last longer than a
-canopy could hold the rocket at one height, and end in a drop that no fall from rest makes by the next sample. The second tells a stopped sensor from
+canopy could hold the rocket at one height, and end in a drop that no fall from rest makes by the next sample, or in lost samples and a drop. The second tells a stopped sensor from
 a rocket that hung in a tree. The canopies are then read as if its samples were lost, by the rules ADR-457 set for that. The clock
 ran on over it, so between a drogue and a main told apart it moves no rate by itself. In a descent that shows one canopy it may hide another, so it counts whole.
-Looking for the stay alone, without the drop, was rejected: it withholds the sound rate of a rocket that hung in a tree under one canopy. A stop too short for the rule still passes
+Looking for the stay alone, without the drop, was rejected: it withholds the rate of a rocket that hung in a tree under one canopy, though no sensor stopped. A stop too short for the rule still passes
 ([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234)). No reason or JSON field is added.
 
 [down]: ../physics/log-readings.md#a-sensor-that-stops-on-the-way-down
