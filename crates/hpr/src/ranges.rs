@@ -1,11 +1,12 @@
-//! The apogee's 50% and 90% ranges: the flight flown a thousand times more with its inputs
-//! scattered, and how many real flights such ranges held ([how they were counted][adr-386], [where they show][adr-387]).
+//! The apogee's 50% and 90% ranges, from the flight flown a thousand times more with its inputs
+//! scattered. Beside them goes how many real flights such ranges held ([how they were
+//! counted][adr-386], [where they show][adr-387]).
 //!
 //! `hpr sim` prints them under the apogee and the app shows them beside it, from here, so the two
 //! can't disagree. Each scattered flight goes only as far as its apogee
 //! ([`MonteCarlo::sample_apogee_m`]). They come one at a time ([`ScatteredFlights::apogee_m`]), so
-//! a caller spreads them over the threads it has, shows its progress or stops early;
-//! [`ApogeeRanges::of`] reads the ranges off the heights.
+//! a caller spreads them over the threads it has, shows its progress or stops early.
+//! [`ApogeeRanges::of`] then reads the ranges off the heights.
 //!
 //! > **How far to trust it.** A "90% range" here is the middle nine tenths of the scattered
 //! > flights, not of real ones. Of 60 logged flights, 50 had their logged apogee inside such a
@@ -40,9 +41,10 @@ pub const LOGS_HELD: [(f64, usize); 2] = [(0.5, 18), (0.9, 50)];
 pub const SEED: u64 = 0;
 
 /// The most integrator steps, tried or taken, a scattered flight may use before it stops, counted
-/// as one that reached no apogee: 50,000. A flight alone may use [`hpr_sim::FlightSettings`]'s million, and a weather profile whose
-/// numbers no air has can make it: 1,000 such flights would hold a caller for minutes. Where the
-/// flight itself needs more, none is flown ([`past_step_limit`]).
+/// as one that reached no apogee: 50,000. A flight alone may use [`hpr_sim::FlightSettings`]'s
+/// million, and a weather profile whose numbers no air has can make it: 1,000 such flights would
+/// hold a caller for minutes. Where the flight itself needs more, none is flown
+/// ([`past_step_limit`]).
 pub const STEP_LIMIT: u64 = 50_000;
 
 /// The most a scattered flight's steps, times its parts and motors, may come to, as each step works
