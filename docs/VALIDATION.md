@@ -627,7 +627,8 @@ and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them wh
 main, not on every pull request
 ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 the synthetic flights and two logs on all six platforms, in the `census` job, and the fit in
-parts on Linux.
+parts on Linux. Two logs' census is the shortest, about 5 minutes, so a pull request also runs
+it whole on one platform, Linux on ARM.
 
 The synthetic census is written on macOS in `report-check` and held there byte for byte. One of
 its readings sits on the edge of an interval: set A's drogue descent rate, on 428 flights, under
@@ -658,9 +659,9 @@ the census's digits. `--slice` flies them
 again and fails, naming the flight, if a line differs (byte for byte on the build that writes the
 reports; elsewhere in its words, each number masked and every other word compared, since a flight's
 numbers can move there but what the census counts, such as the side a truth falls on, must not) or if a flight breaks a rule the census
-holds every flight to, such as a reading past its bound. So a pull request's pass covers one flight
+holds every flight to, such as a reading past its bound. So for the synthetic flights and the fit, a pull request's pass covers one flight
 in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
-wait for the night. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
+wait for the night. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
 optimized one for the synthetic flights and the fit, the everyday one for two logs. So two logs'
 report has to reproduce from both builds, its slice in words; the synthetic census and the fit are
 written in the optimized build alone. `validate` is one step of the gate, `scripts/gate.sh`: the

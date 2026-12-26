@@ -591,6 +591,12 @@ jobs:
       - if: env.RUN == 'true'
         run: '"$RUNNER_TEMP/xtask" two-logs --slice --other-platform'
         shell: bash
+      # Two logs' census whole, on one platform: a change to how a log is read moves counts the
+      # slice's flights needn't show. It takes about 5 minutes here, the fastest machine for it; the
+      # other platforms run it each night (`census`).
+      - if: env.RUN == 'true' && runner.os == 'Linux' && runner.arch == 'ARM64'
+        run: '"$RUNNER_TEMP/xtask" two-logs --check'
+        shell: bash
 
   validate-ubuntu-arm:
     name: validate (ubuntu-24.04-arm, checks)
@@ -654,7 +660,8 @@ jobs:
   # ADR-312): held on two-logger and staged synthetic flights, on seeds of their own, to the
   # committed report. On every pull request they made `validate` and `examples` CI's slowest jobs, 20 to 30
   # minutes on Windows (issue #1018), so a pull request flies their slices (`validate`) and leaves
-  # the whole to that night's run, and so does `scripts/gate.sh` on the Mac. They run optimized (the
+  # the whole to that night's run, but for two logs' on ubuntu-24.04-arm, and so does
+  # `scripts/gate.sh` on the Mac. They run optimized (the
   # `report-check` profile keeps the dev profile's assertions and overflow checks). Every set runs
   # on every platform, on one line each, on no condition but this job's, which a test in xtask
   # holds (`synthetic::tests`).

@@ -25,6 +25,11 @@ fn program_step(args: &str) -> String {
     format!("{RUN}        run: '\"$RUNNER_TEMP/xtask\" {args}'\n        shell: bash\n")
 }
 
+/// Two logs' census, whole, on one platform: the only step of the shared jobs one platform alone runs.
+pub(crate) const TWO_LOGS_WHOLE: &str = "      - if: env.RUN == 'true' && runner.os == 'Linux' && runner.arch \
+                              == 'ARM64'\n        run: '\"$RUNNER_TEMP/xtask\" two-logs --check'\n        \
+                              shell: bash\n";
+
 /// Panics unless `split` is parts 1 to n of one split, written `[1/n, 2/n, …]`.
 fn whole_split(job: &str, what: &str) {
     let split = job.split_once("        part: [").expect(what).1;
@@ -210,11 +215,12 @@ fn layout(ci: &str) {
         assert!(checks.contains(&program_step(args)), "{args}");
         assert_eq!(ci.matches(&format!(" {args}'\n")).count(), 1, "{args}");
     }
+    assert!(checks.contains(TWO_LOGS_WHOLE));
     assert!(part.contains(&program_step(
         "fit --slice --other-platform --part ${{ matrix.part }}"
     )));
     assert_eq!(ci.matches(" fit --slice").count(), 1);
-    for (job, steps) in [(checks, 6), (part, 4)] {
+    for (job, steps) in [(checks, 7), (part, 4)] {
         let count = job.lines().filter(|l| l.starts_with("      - ")).count();
         assert_eq!(count, steps, "{job}");
         assert!(
@@ -223,6 +229,7 @@ fn layout(ci: &str) {
         );
         // A step's own condition: the notes', and for the permission step the platform's.
         for line in job
+            .replace(TWO_LOGS_WHOLE, "")
             .lines()
             .filter_map(|l| l.trim_start().split_once("if: "))
         {
@@ -356,6 +363,22 @@ fn a_shared_build_s_check_dropped_or_weakened_is_caught() {
                 "      - if: env.RUN == 'true'\n        run: '\"$RUNNER_TEMP/xtask\" motor-catalog",
                 "      - if: env.RUN == 'true' && runner.os == 'Linux'\n        run: \
                  '\"$RUNNER_TEMP/xtask\" motor-catalog",
+            ),
+        ),
+        (
+            "two logs' whole census on no platform",
+            in_job(
+                "validate-ubuntu",
+                "runner.arch == 'ARM64'",
+                "runner.arch == 'arm64-v8'",
+            ),
+        ),
+        (
+            "two logs' whole census that can't fail",
+            in_job(
+                "validate-ubuntu",
+                "two-logs --check'",
+                "two-logs --check || true'",
             ),
         ),
         (

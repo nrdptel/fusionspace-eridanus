@@ -1,6 +1,6 @@
 # ADR-149: M0.5e to g, reviews while CI runs, a faster gate and a split CI (2026-10-04)
 
-- **Status:** accepted; amended 2026-11-03 (below: a time budget for CI and the gate, the flight censuses each night) and 2026-11-04 (M0.16a in three; the slices of the synthetic flights, two logs and the fit; the budget checked); amended 2026-11-21 by [ADR-365][adr-365], decision 6: the repair of a failed night merges on a passing full run of its own head; amended 2026-11-22 by [ADR-369](0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md): on another platform one fit of a comparison of the fit's slice may stop otherwise; amended 2026-11-22 by [ADR-372](0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md): off macOS the synthetic census's interval-test counts are held within one flight; amended 2026-12-21 by [ADR-455](0455-the-gates-default-run-keeps-what-ci-cant-check.md): the gate's tests leave 33 slow ones to CI, and xtask's tests run first; amended 2026-12-23 by [ADR-459](0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md): each platform builds the optimized xtask once, for `validate`'s checks and the fit's slice together
+- **Status:** accepted; amended 2026-11-03 (below: a time budget for CI and the gate, the flight censuses each night) and 2026-11-04 (M0.16a in three; the slices of the synthetic flights, two logs and the fit; the budget checked); amended 2026-11-21 by [ADR-365][adr-365], decision 6: the repair of a failed night merges on a passing full run of its own head; amended 2026-11-22 by [ADR-369](0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md): on another platform one fit of a comparison of the fit's slice may stop otherwise; amended 2026-11-22 by [ADR-372](0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md): off macOS the synthetic census's interval-test counts are held within one flight; amended 2026-12-21 by [ADR-455](0455-the-gates-default-run-keeps-what-ci-cant-check.md): the gate's tests leave 33 slow ones to CI, and xtask's tests run first; amended 2026-12-23 by [ADR-459](0459-one-optimized-build-a-platform-and-one-test-program-a-crate.md): each platform builds the optimized xtask once, for `validate`'s checks and the fit's slice together; amended 2026-12-25 (below): two logs' census whole on one platform of a pull request
 - **Summary:** Reviews start once the PR is open and CI runs, with a shared bar for blocking findings and scoped re-reviews; the gate runs tests in parallel and adds the private-data checks when physics changes; CI's slowest job is split. Amended 2026-11-03: a pull request's CI within 20 minutes and a passing full gate within 30; the flight censuses (the synthetic flights, two logs and the fit's intervals) run whole each night on main, a failure filing a P-critical issue, and a change to research notes alone skips the jobs that read none. Amended 2026-11-04: pull requests and the gate fly every 21st flight of the synthetic flights and two logs, and every 21st fit of the fit, held line for line to a committed slice; `cargo xtask ci-budget` checks the budget before a pull request opens and before it merges.
 
 [adr-144]: 0144-the-2026-10-03-planning-review-leaner-bookkeeping.md
@@ -444,6 +444,21 @@ full gate, on 2026-11-03, took 8,366 s, 7,867 s of it the validate step, which f
 report with its Bayesian draws. The check before a
 merge runs it, so #1146 merges only once its fit runs as M0.16a2's does, a slice in the gate and
 on pull requests and the whole each night, and a full gate passes within 30 minutes.
+
+**Amended 2026-12-25: two logs' census whole on one platform of a pull request.** Twice since
+December 16, a change to how a log is read made the committed census of two logs stale, passed
+every check of its pull request, and was found only by the full run before a release:
+[#2193](https://github.com/nrdptel/fusionspace-eridanus/pull/2193), put right in
+[#2194](https://github.com/nrdptel/fusionspace-eridanus/pull/2194), and
+[#2223](https://github.com/nrdptel/fusionspace-eridanus/pull/2223), put right in
+[#2230](https://github.com/nrdptel/fusionspace-eridanus/pull/2230). The slice flies one flight in 21, so a
+count that moves on the others doesn't show in it. So the `validate` checks on ubuntu-24.04-arm now also run `two-logs --check`,
+the whole census. There it took 281 s of the full run before 0.2.3, the shortest of the six
+platforms, in a job that otherwise took 96 s on two
+recent pull requests, so it stays inside the 20. It runs for every pull request but
+one that changes only research notes: a list of the files that read a log could miss one. The
+synthetic flights' census takes 19 minutes on the same machine and the fit's longer, so those
+still wait for the night. The slice stays on all five platforms, since a word can differ on one of them alone.
 
 **The night that didn't start.** The first scheduled night, 08:17 UTC on 2026-11-04, did not
 start: GitHub lists no scheduled run of CI at all (issue #1183). The check read the hand-started
