@@ -15,7 +15,8 @@
 //! - a **clock** is borne out across a gap by the speeds either side of it ([`Clock`]);
 //! - a **rate** is taken with its gaps and without them ([`apart`]).
 //!
-//! A sensor that stays at one height through the top says as little of it as a gap does ([`stays`]).
+//! A sensor that stays at one height through the top says as little of it as a gap does ([`stays`]), and one that
+//! stops on the way down as little of the canopies ([`stays_on_the_way_down`]).
 //! ADR-461 records why, and why a log that slows before its top is read at its rate there
 //! ([`about_a_slow_top`]).
 //!
@@ -23,7 +24,7 @@
 
 use super::{
     DESCENT_TAIL_S, MAX_INTERVAL_S, MEDIAN_WINDOW_S, NOISE_M, SPEED_NOISE_M_S, SPEED_WINDOW_S,
-    half_window, local_interval, median,
+    Track, half_window, local_interval, median,
 };
 use crate::filter::running_median;
 use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
@@ -63,6 +64,19 @@ pub(super) struct Gap {
     pub(super) from_s: f64,
     /// `after`'s time, s.
     pub(super) to_s: f64,
+    /// What hides the rocket between them.
+    pub(super) hides: Hides,
+}
+
+/// What hides the rocket in a [`Gap`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Hides {
+    /// The log holds no sample there, so its clock may have jumped.
+    Lost,
+    /// Its samples are all there, at about one height, as from a sensor that stopped. The clock ran on.
+    Stuck,
+    /// The same, with samples lost among them.
+    StuckAndLost,
 }
 
 impl Gap {
@@ -91,11 +105,16 @@ impl Gap {
 
     /// The gap in words, to open a reason with.
     pub(super) fn words(&self) -> String {
+        let (from_s, to_s) = (self.from_s, self.to_s);
+        if self.hides != Hides::Lost {
+            return format!(
+                "the track stays at about one height for a time between {from_s:.2} s and {to_s:.2} s, \
+                 as a sensor that stops does"
+            );
+        }
         format!(
-            "the track holds no height for {:.2} s, from {:.2} s to {:.2} s",
-            self.length_s(),
-            self.from_s,
-            self.to_s
+            "the track holds no height for {:.2} s, from {from_s:.2} s to {to_s:.2} s",
+            self.length_s()
         )
     }
 }
@@ -152,6 +171,7 @@ fn longer(time: &[f64], values: &[f64], over_s: f64, of: impl Fn(f64, f64) -> f6
             after: held[j + 1],
             from_s: time[held[j]],
             to_s: time[held[j + 1]],
+            hides: Hides::Lost,
         })
         .collect()
 }
@@ -467,6 +487,7 @@ pub(super) fn beside_top(
                 after,
                 from_s,
                 to_s,
+                hides: Hides::Lost,
             });
         }
         points[outer].2 > top - fall
@@ -607,7 +628,6 @@ fn stay(
         .map(lasts_s)
         .sum();
     let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, index, 0.0));
-    let coasts_s = |within_m: f64| (2.0 * within_m / STANDARD_GRAVITY_MPS2).sqrt();
     let flown_s = |within_m: f64| coasts_s(within_m) + within_m / SLOWEST_CANOPY_M_S + window_s;
     let level_m = 2.0 * step_m + STUCK_WITHIN_M;
     let at_most_s = if jumps {
@@ -631,10 +651,145 @@ fn stay(
             after,
             from_s,
             to_s,
+            hides: Hides::Stuck,
         },
         altitude_m,
         to_the_end,
     })
+}
+
+/// How long a coast takes over its last `within_m`, and a fall from rest over its first, s: `√(2 d/g)`.
+fn coasts_s(within_m: f64) -> f64 {
+    (2.0 * within_m / STANDARD_GRAVITY_MPS2).sqrt()
+}
+
+/// The stays on the way down, among the samples from `from` to `to`: stretches over which the track holds one
+/// height while the rocket falls on. [`stays`] finds those before the top and about it.
+///
+/// A canopy lets a rocket down no slower than [`SLOWEST_CANOPY_M_S`], and as it opens it may throw the rocket up, to
+/// fall back. So the track, as written, is within a step and [`STUCK_WITHIN_M`] of a height for no longer than either
+/// takes over a step more, and the median's window. Time in `lost`, the log's [`gaps`], isn't counted.
+///
+/// A rocket may truly stay at a height, in a tree or on a hillside. From there it starts down at rest. Its last sample
+/// within `w`, a step and [`STUCK_WITHIN_M`], of that height may come as it falls, no faster than `√(2 g w)`. So by the
+/// next, `Δ` later, it is no more than `Δ √(2 g w) + g Δ²/2` lower. A track that drops further, by more than a height
+/// may wander, fell on unseen: the sensor stopped, not the rocket. Where the log lost the samples up to the next one,
+/// the track can't tell the two apart, so any drop past that wander ends a stay. A stay is looked for back from each
+/// such drop, no further than the drop before. The work goes as the samples.
+///
+/// `step_m` is the step the heights are written in.
+pub(super) fn stays_on_the_way_down(
+    time: &[f64],
+    filtered: &[f64],
+    (from, to): (usize, usize),
+    lost: &[Gap],
+    step_m: f64,
+) -> Vec<Gap> {
+    let wanders_m = step_m + STUCK_WITHIN_M;
+    // How fast a rocket that starts down from rest may already fall at its last sample there.
+    let fallen_m_s = (2.0 * STANDARD_GRAVITY_MPS2 * wanders_m).sqrt();
+    let held: Vec<usize> = (from..=to).filter(|&k| filtered[k].is_finite()).collect();
+    let parted = |before: usize| at(lost, before).is_some_and(|gap| gap.before == before);
+    let mut found = Vec::new();
+    // The first sample after the last such drop.
+    let mut since = 0;
+    for next in 1..held.len() {
+        let (last, after) = (held[next - 1], held[next]);
+        let next_s = time[after] - time[last];
+        // Samples lost here hide how it came down, and a fall from rest covers any drop in time.
+        let falls_on_m = if parted(last) {
+            0.0
+        } else {
+            (fallen_m_s + 0.5 * STANDARD_GRAVITY_MPS2 * next_s) * next_s
+        };
+        if filtered[last] - filtered[after] <= wanders_m + falls_on_m {
+            continue;
+        }
+        let (mut first, mut stayed_s) = (next - 1, 0.0);
+        while first > since && (filtered[held[first - 1]] - filtered[last]).abs() <= wanders_m {
+            first -= 1;
+            if !parted(held[first]) {
+                stayed_s += time[held[first + 1]] - time[held[first]];
+            }
+        }
+        // It starts at the last sample before it, or at its own first, right when written, just after a drop.
+        let before = held[first.saturating_sub(1).max(since)];
+        since = next;
+        let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, last, 0.0));
+        let level_m = 2.0 * step_m + STUCK_WITHIN_M;
+        let flown_s = (level_m / SLOWEST_CANOPY_M_S).max(2.0 * coasts_s(level_m));
+        if stayed_s > flown_s + window_s {
+            found.push(Gap {
+                before,
+                after,
+                from_s: time[before],
+                to_s: time[after],
+                hides: Hides::Stuck,
+            });
+        }
+    }
+    found
+}
+
+/// A track without the samples of its sensor's [`stays_on_the_way_down`], as if the log had lost them. A window, a
+/// rate or a count that took them in would read the sensor, not the rocket.
+pub(super) struct Falling {
+    pub(super) track: Track,
+    pub(super) filtered: Vec<f64>,
+    /// The log's gaps and the stays, in time order, between the samples left.
+    pub(super) gaps: Vec<Gap>,
+    /// The samples left, as the whole track counts them.
+    kept: Vec<usize>,
+}
+
+impl Falling {
+    /// The `track`, its `filtered` heights and the log's `gaps` without the samples in `stays`, both in time order.
+    /// A gap inside a stay is part of it.
+    pub(super) fn new(track: &Track, filtered: &[f64], gaps: &[Gap], stays: &[Gap]) -> Self {
+        let mut all = stays.to_vec();
+        for gap in gaps {
+            let around = stays.partition_point(|stay| stay.after < gap.after);
+            if stays
+                .get(around)
+                .is_some_and(|stay| stay.before <= gap.before)
+            {
+                all[around].hides = Hides::StuckAndLost;
+            } else {
+                all.push(*gap);
+            }
+        }
+        all.sort_by_key(|gap| gap.before);
+        let mut ahead = stays.iter().peekable();
+        let kept: Vec<usize> = (0..filtered.len())
+            .filter(|&k| {
+                while ahead.next_if(|stay| stay.after <= k).is_some() {}
+                ahead.peek().is_none_or(|stay| k <= stay.before)
+            })
+            .collect();
+        let left = |values: &[f64]| kept.iter().map(|&k| values[k]).collect::<Vec<f64>>();
+        let mut falling = Self {
+            track: Track {
+                time_s: left(&track.time_s),
+                height_m: left(&track.height_m),
+                ..*track
+            },
+            filtered: left(filtered),
+            gaps: Vec::new(),
+            kept,
+        };
+        for gap in &mut all {
+            (gap.before, gap.after) = (falling.upto(gap.before), falling.upto(gap.after));
+        }
+        falling.gaps = all;
+        falling
+    }
+
+    /// The last sample left up to sample `index` of the whole track. A stay starts after a sample, so there is one.
+    pub(super) fn upto(&self, index: usize) -> usize {
+        self.kept
+            .partition_point(|kept| *kept <= index)
+            .saturating_sub(1)
+    }
 }
 
 /// The highest the rocket could have been while its sensor stayed at one height ([`stays`]), m on the filtered
@@ -1037,16 +1192,22 @@ fn unexplained_s(
 
 /// The rate of a leg from sample `from` at `from_s` to sample `to` over the parts of it outside
 /// `gaps`, height over time as the track gives them; `None` when no gap lies in the leg. Infinite
-/// when the gaps leave none of it.
+/// when the gaps leave none of it. A sensor's stay is left in where `canopies_told`: its samples are all there,
+/// so the clock ran on, and the heights at the leg's ends still give one canopy's rate. Where the leg may hold
+/// two canopies, a stay may hide the first, so it counts as any gap does.
 pub(super) fn apart(
     time: &[f64],
     filtered: &[f64],
     gaps: &[Gap],
     (from, from_s): (usize, f64),
     to: usize,
+    canopies_told: bool,
 ) -> Option<f64> {
     let (mut lost_s, mut lost_m) = (0.0, 0.0);
-    for gap in gaps {
+    for gap in gaps
+        .iter()
+        .filter(|gap| !canopies_told || gap.hides != Hides::Stuck)
+    {
         let (a, b) = (gap.before.max(from), gap.after.min(to));
         if a < b {
             lost_s += time[b] - time[a];
@@ -1140,6 +1301,58 @@ mod tests {
         f64::from(u32::try_from(k).unwrap())
     }
 
+    /// A track that falls at 20 m/s to 40 m, holds that height for 20 s and falls on from rest, its samples `every_s`
+    /// apart and in steps of `step_m`, the fall starting `phase` of an interval after a sample.
+    fn from_a_tree(every_s: f64, step_m: f64, phase: f64) -> (Vec<f64>, Vec<f64>) {
+        let let_go_s = 5.0 + ((20.0 / every_s).round() + phase) * every_s;
+        (0..)
+            .map(|k: u32| f64::from(k) * every_s)
+            .map(|t| {
+                let free_s = (t - let_go_s).max(0.0);
+                let height = 40.0 + 20.0 * (5.0 - t).max(0.0)
+                    - 0.5 * STANDARD_GRAVITY_MPS2 * free_s * free_s;
+                let written = if step_m > 0.0 {
+                    (height / step_m).round() * step_m
+                } else {
+                    height
+                };
+                (t, written)
+            })
+            .take_while(|(_, height)| *height > 0.0)
+            .unzip()
+    }
+
+    /// A rocket that comes loose from a tree falls from rest, whatever part of the fall the log's samples catch, so its
+    /// stay there is never told as a sensor's. At the same rates, a sensor that stops for 10 s of a fall at 10 m/s is.
+    #[test]
+    fn a_fall_from_rest_ends_no_stay_and_a_sensor_let_go_does() {
+        for every_s in [0.02, 0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.45, 0.5, 0.7, 1.0] {
+            for step_m in [0.0, 0.304_8, 1.0] {
+                for tenths in 0..10_u32 {
+                    let (time, heights) = from_a_tree(every_s, step_m, 0.1 * f64::from(tenths));
+                    let to = time.len() - 1;
+                    let stays = stays_on_the_way_down(&time, &heights, (0, to), &[], step_m);
+                    let what = format!("every {every_s} s in {step_m} m, phase {tenths}");
+                    assert!(stays.is_empty(), "{what}: {stays:?}");
+                }
+                let count = (10.0 / every_s).round();
+                let (time, heights): (Vec<f64>, Vec<f64>) = (0..)
+                    .map(f64::from)
+                    .take_while(|k| *k < 2.0 * count)
+                    .map(|k| (k * every_s, 400.0 - 10.0 * every_s * k))
+                    .map(|(t, h)| (t, if (5.0..15.0).contains(&t) { 350.0 } else { h }))
+                    .unzip();
+                let to = time.len() - 1;
+                let stays = stays_on_the_way_down(&time, &heights, (0, to), &[], step_m);
+                assert_eq!(stays.len(), 1, "every {every_s} s in {step_m} m: {stays:?}");
+                assert!(
+                    stays[0].from_s <= 5.0 && stays[0].to_s >= 15.0 - 1e-9,
+                    "{stays:?}"
+                );
+            }
+        }
+    }
+
     /// `v tanh(g t/v)` solved for `v`: what a fall from rest falls at gives back what it settles to, to a part in a
     /// million, and a fall as fast as a free one settles to nothing.
     #[test]
@@ -1170,6 +1383,7 @@ mod tests {
                 after: to,
                 from_s: time[42],
                 to_s: time[to],
+                hides: Hides::Lost,
             };
             let held = (heights[0] - heights[to]) / time[to];
             let read = let_down_through(&time, &heights, &gap, (0, 0.0), 6.3).unwrap();
@@ -1276,6 +1490,7 @@ mod tests {
             after: 1,
             from_s: 10.0,
             to_s: 14.0,
+            hides: Hides::Lost,
         };
         let g = STANDARD_GRAVITY_MPS2;
         assert!((gap.coast_top_m(100.0, 100.0) - (100.0 + 2.0 * g)).abs() < 1e-9);
@@ -1308,6 +1523,7 @@ mod tests {
             after: 1,
             from_s: 1.0,
             to_s: 6.0,
+            hides: Hides::Lost,
         };
         for gaps in [vec![found[0]], vec![cut, found[0]]] {
             for half in [1, 2, 7, 40] {
@@ -1358,6 +1574,7 @@ mod tests {
             after,
             from_s: time[after - 1],
             to_s: time[after],
+            hides: Hides::Lost,
         };
         (time, heights, gap)
     }
@@ -1459,6 +1676,7 @@ mod tests {
                 after,
                 from_s: number(before),
                 to_s: number(after),
+                hides: Hides::Lost,
             })
             .collect();
         for index in 0..15 {

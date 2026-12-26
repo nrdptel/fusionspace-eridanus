@@ -3154,7 +3154,7 @@ pub enum WithheldReason {
     ShortLeg,
     /// The track holds no height across a gap that could have moved the reading by more than its
     /// bound: samples lost, blank cells, or a clock that jumped on. Or its sensor stays at one height
-    /// through the top or in the climb, at the end of its range or stuck, or the log holds none of the
+    /// through the top, in the climb or on the way down, at the end of its range or stuck, or the log holds none of the
     /// climb. The gap is beside the track's
     /// top or the speed's peak, or a motor burned in it elsewhere in the climb; or it may hold
     /// liftoff, landing or the main's opening, or moves a descent rate or the flight time. For
@@ -3480,7 +3480,7 @@ pub struct OpeningReading {
     pub interval_s: Option<ReadingInterval>,
     /// The height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights may hide the opening, so the main may have
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
     /// opened any amount higher.
     pub height_is_floor: bool,
 }
