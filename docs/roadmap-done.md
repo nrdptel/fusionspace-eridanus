@@ -2415,6 +2415,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - **M9.1** is open; its entry: [roadmap](ROADMAP.md#phase-7-ui-3d-web-mobile-after-release-03-adr-162-adr-452).
   - [x] **M9.1a The first window** (ADR-465). *Done when:* tasks 1 (not its landing), 6 and 12 pass by script,
     the self-test on three systems, with `hpr sim`'s numbers and the budgets.
+    CI's Macs and new Windows machines miss the launch times (ADR-465 decision 11).
 ## Phase 8: Releases (ADR-162)
 
 - [x] **M10.1 Release 0.1: the simulator.** The library crates, the CLI and the Python package,

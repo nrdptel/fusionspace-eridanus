@@ -7,6 +7,8 @@
 [run-2]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51528357613
 [run-3]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51531812081
 [run-5]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51544955863
+[g43]: ../evidence.md#g43
+[i-2237]: https://github.com/nrdptel/fusionspace-eridanus/issues/2237
 [run-6]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51554583876
 [run-7]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51553377222
 [m9-1]: ../decisions-and-roadmap.md#m9-1
@@ -74,7 +76,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
 
 4. **The ranges move to the library.** [ADR-387][adr-387]'s 50% and 90% ranges, their counts of logged
    flights and the rule that a failed flight only widens one were inside `hpr-cli`. They are now
-   `hpr::ranges`, which both call, so the two can't disagree. `hpr sim` prints what it printed.
+   `hpr::ranges`, which both call, so the two can't disagree. `hpr sim` prints the same figures, with a few
+   messages reworded.
 
 5. **The page never names a file.** A design comes from the system's dialog, a drop on the window, the
    recent list or the command line. The shell holds each path, and the page asks for "the third recent
@@ -112,22 +115,23 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
 
 11. **The launch times stay promised, and CI's machines miss them in the open.** ADR-456 gives a
    launch 2 s, and the first one after an install 10 s. Neither number moves here. CI's Macs and new
-   Windows machines are over them, and the measurements say most of that wait is the system's:
+   Windows machines are over them, and the measurements say most of that wait is the system's. For two
+   Macs they have a *blank window* beside the app: one word in the system's web view, in a small Mac
+   program with nothing of the app or its toolkit in it.
 
-   | Machine | First launch | Later launches | Of that |
+   | Machine | First launch | Later launches | Where the time went |
    |---|---|---|---|
-   | CI's Mac ([run][run-6]) | 6.4 s | 2.1 to 2.4 s, median 2.18 | 1.2 to 1.4 s pass between the window and the start of its page |
-   | A Mac of CI's, two sets of six ([run][run-7]) | 3.3 s | medians 2.05 and 2.14 | a blank window took 1.4 to 1.8 s, and 4.3 s the first time |
-   | Another, two sets ([run][run-7]) | 3.9 s | medians 2.72 and 2.01 | a blank window took 1.9 to 2.5 s, and 5.0 s the first time |
+   | CI's Mac ([run][run-6]) | 6.4 s | 2.1 to 2.4 s, median 2.18 | 1.1 to 1.4 s pass between the window and the start of its page |
+   | A Mac of CI's, two sets of one first launch and five later ([run][run-7]) | 3.3 s | medians 2.05 and 2.14 | a blank window took 1.4 to 1.8 s, and 4.3 s the first time |
+   | Another, two sets ([run][run-7]) | 3.9 s | medians 2.72 and 2.01 | a blank window took 1.8 to 2.5 s, and 5.0 s the first time |
    | Two more, four sets each ([run][run-5]) | | medians 1.2 to 2.2, three of the eight over 2 | |
    | Eight new Windows machines ([one][run-1], [one][run-2], [six][run-3]) | 6.9 to 10.2 s, one over 10 | second 1.0 to 4.6 s; most others 0.6 to 1.7, the two slowest 2.2 and 3.6 | on seven, nearly all of a slow launch came before the page began ([run][run-1] timed no steps) |
    | A new Windows machine ([run][run-6]) | 30.3 s | 4.6 s, then 0.57 to 0.59 | 29.9 of the 30.3 s came before the page began |
 
-   The blank window is one word in the system's web view, in a small Mac program with nothing of the
-   app or its toolkit in it. On one of the two Macs it was itself about 2 s, so no app could keep the
-   promise there. The app added about half a second on one and up to 0.8 on the other. On Windows no blank window has been timed on a machine
-   whose web view had never run. The wait may be partly the app's, though the same program made the
-   same window in about 0.4 s two launches later.
+   On one of the two Macs the blank window itself took about 2 s, so the promise leaves an app almost
+   nothing there. The app added about half a second on one and up to 0.8 on the other. On Windows no
+   blank window has been timed on a machine whose web view had never run. The wait may be partly the
+   app's, though the same program made the same window in about 0.4 s two launches later.
 
    So the self-test holds four things, and `apps/ui/scripts/budgets.mjs` is the rule:
 
@@ -138,13 +142,17 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
      nothing to stop an app that grew from 0.4 s to 1.9.
    - A later launch over 2 s is reported as missing it, with the blank window's time, in the log and
      on the run's page. It fails past 4 s, or with no blank window beside it, as on Linux.
-   - A first launch over 10 s is reported the same way. It fails if more than 2 s of it came after
-     its page began, or past 60 s.
+   - A first launch over 10 s is reported too. It fails if more than 2 s of it came after its page
+     began, or past 60 s. No blank window is held against it, on any machine.
 
-   What this gives up: a fault in making the window, up to those limits, passes on a slow machine's
-   first launch with only a warning. And until someone times the app on an ordinary computer of each
+   The limits lie just past the slowest times seen: 0.8 s added, 1.2 s after the page began on a
+   first launch, a median of 2.7 s, and a first launch of 30.3 s.
+
+   What this gives up: a fault of the app's own before its page begins, up to 60 s, passes a first
+   launch on any machine with only a warning. And until someone times the app on an ordinary computer of each
    kind, the promise is shown on CI's Linux and on later launches on its Windows, not on its Macs.
-   A user on a new Windows system may wait much longer than 10 s, once.
+   A user on a new Windows system may wait much longer than 10 s, once. [Evidence row G43][g43]
+   waits for those computers ([#2237][i-2237]).
 
 12. **On Linux the self-test runs in a login session of its own.** On CI's machine the user's message
    bus names desktop services that never start, since nobody is logged in at a desktop. GTK, the

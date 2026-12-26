@@ -786,8 +786,8 @@ mod tests {
                 unreachable!("a sim command line")
             };
             let setup = crate::sim::Setup::read(&args.flight).expect(name);
-            let inputs = setup.builder(&args.flight).inputs().expect(name);
-            let monte_carlo = MonteCarlo::new(inputs, Dispersion::design_file()).expect(name);
+            // The run `hpr sim` flies, its limit on steps with it.
+            let monte_carlo = set_up(&setup.builder(&args.flight)).expect(name);
             let (failed, spread) = both_ways(name, &monte_carlo);
             assert_eq!(failed, Vec::<String>::new(), "{name}");
             assert_eq!(

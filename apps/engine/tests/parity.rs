@@ -269,7 +269,7 @@ fn each_part_of_a_files_own_launch_is_the_one_hpr_sim_names() -> Result<(), Fail
 }
 
 /// Every configuration that flies in one of the public designs, not only a file's first: the ranges
-/// and what goes with them, or no ranges in either.
+/// and what goes with them.
 #[test]
 fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Failure> {
     let mut wrong = Vec::new();

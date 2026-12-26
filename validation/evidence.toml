@@ -1667,3 +1667,13 @@ looked = [
   "Harvey Mudd College's advanced rocketry course flight-data page, whose table gives each flight's ground temperature",
 ]
 found = "a flyer's page (https://www.nakka-rocketry.net/apogee.html, read December 8, 2026; no license stated, so cite only) that sets a barometric apogee beside a satellite apogee for over forty flights, with ground temperatures from about −25 °C to +30 °C (−13 °F to 86 °F). Its tables are images and it offers no raw files, so no test can read them yet. The course's page (https://pages.hmc.edu/spjut/AdvRoc/FlightData.md.html; no license stated) gives a ground temperature for about forty flights, from 23 °F to 98 °F (−5 °C to 37 °C). Its two flights of July 8, 2017 (ground temperatures 97 °F and 78 °F, 36 °C and 26 °C) and its two of February 5, 2021 (34 °F and 40 °F, 1 °C and 4 °C) each have a barometer's log and a satellite track from the same rocket. The page does not say how each temperature was taken"
+
+[[row]]
+id = "G43"
+surface = "The desktop app's launch, and its use by hand"
+claim = "The app shows an apogee within 10 s of its first launch and within 2 s of a later one. On rented machines it does on Linux, and not on some Macs and new Windows machines, where a blank window or the times before the page began say most of the wait is the system's"
+pages = ["app.md#how-long-it-takes-to-open"]
+kind = "sibling"
+wanted = "real"
+not_checked = "the launch times on an ordinary Mac, Windows computer and Linux desktop, and a design opened and read there by a person"
+issue = 2237

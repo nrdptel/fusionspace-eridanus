@@ -1,7 +1,11 @@
 // ADR-456's launch times, as ADR-465 decision 11 holds them. A user is promised an apogee 10 s after
 // a first launch and 2 s after a later one. Where a machine is slower than that, the promise is
-// reported as missed, and the launch passes only if the wait is shown to be the system's: the app
-// adds little to what a window with nothing in it takes there, and neither limit is passed.
+// reported as missed, and passes only within the limits here. A later launch must add little to what
+// a window with nothing in it takes there. A first launch has no such window to be held to, so all
+// that is shown is that the wait came before the app's page began: it may still be the app's own.
+//
+// The limits lie just past the slowest times seen when they were set: 0.8 s added, 1.2 s from the
+// page's start on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
 export const FIRST_MS = 10_000;
 export const LATER_MS = 2_000;
 /** What the app may add to a blank window's time, by their medians, on every machine that has one. */
@@ -25,7 +29,8 @@ export function judge({ first, later, blank }) {
   if (!(first.apogee <= FIRST_MS)) {
     const own = first.apogee - first.page;
     const what = `the first launch showed an apogee after ${first.apogee} ms, over its ${FIRST_MS}`;
-    if (own <= FIRST_PAGE_MS && first.apogee <= FIRST_LIMIT_MS) {
+    // A page that gave no time of its own is no excuse.
+    if (own >= 0 && own <= FIRST_PAGE_MS && first.apogee <= FIRST_LIMIT_MS) {
       missed.push(`${what}: ${first.page} ms passed before its page began, and ${own} after`);
     } else {
       failures.push(what);

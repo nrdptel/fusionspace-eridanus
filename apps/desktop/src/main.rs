@@ -28,8 +28,7 @@ use settings::Settings;
 
 /// The page's size in a new window, in logical pixels.
 const PAGE: LogicalSize<f64> = LogicalSize::new(1440.0, 900.0);
-/// What a system draws around the page: a title bar above, and edges at the sides. Windows 11's are
-/// the largest of the three, at about 32 and 16.
+/// Room left for what a system draws around the page: a title bar above, and edges at the sides.
 const FRAME: LogicalSize<f64> = LogicalSize::new(16.0, 40.0);
 
 /// Whether a new window fits whole in `room`, which is the screen without its menu bar, taskbar or
@@ -104,6 +103,8 @@ fn main() {
                 .inner_size(PAGE.width, PAGE.height)
                 .min_inner_size(640.0, 480.0)
                 .maximized(small)
+                // Where the system would put it, its foot could still be under a taskbar.
+                .center()
                 .theme(theme.window())
                 .build()?;
             if let Some(test) = app.state::<Option<SelfTest>>().inner() {

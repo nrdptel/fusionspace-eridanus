@@ -54,8 +54,13 @@ cargo fmt --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 cargo build --locked --release -p fusionspace-hpr-app
-node ui/scripts/self-test.mjs target/release/fusionspace-hpr   # on Linux with no desktop: dbus-run-session -- xvfb-run
+cargo build --locked --release -p fusionspace-hpr-app --example blank-window
+BLANK_WINDOW=target/release/examples/blank-window node ui/scripts/self-test.mjs target/release/fusionspace-hpr
 ```
+
+The last line launches the program six times, with a blank window beside it to time the system's own
+share. On Linux leave `BLANK_WINDOW` out, and with no desktop put `dbus-run-session -- xvfb-run`
+before `node`.
 
 `npm run ui` needs Playwright's browsers once: `npx playwright install chromium-headless-shell webkit`.
 

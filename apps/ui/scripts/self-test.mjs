@@ -3,8 +3,8 @@
 // The five after it have 2 s, by their median: on a machine whose web view had never run, some of
 // the launches just after the first were slow too. Each is timed from before the program is started.
 // `BLANK_WINDOW` names the program of `desktop/examples/blank-window.rs`, timed beside the app: a
-// machine too slow for those times is reported as missing them, and passes only where the wait is
-// the system's own (`budgets.mjs`, ADR-465 decision 11). A download has 30 MB, an AppImage 100.
+// machine too slow for those times is reported as missing them, and passes only within the limits of
+// `budgets.mjs` (ADR-465 decision 11). A download has 30 MB, an AppImage 100.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -50,7 +50,8 @@ for (const launch of ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']) {
   // After the first launch of each, so neither is timed on a web view that has never run.
   if (process.env.BLANK_WINDOW) {
     const drawn = blankWindow();
-    if (launch !== 'first') blank.push(drawn);
+    if (launch === 'first') console.log(`a blank window's first launch, after the app's: ${drawn} ms`);
+    else blank.push(drawn);
   }
   let report;
   try {

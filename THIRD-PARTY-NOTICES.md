@@ -634,6 +634,7 @@ Five crates under the Mozilla Public License 2.0, which Tauri needs, are let thr
 | package | license | mode | notes |
 |---|---|---|---|
 | `tauri` 2.13.1, `tauri-build` 2.8.1, `tauri-plugin-dialog` 2.9.0 | MIT OR Apache-2.0 | bundled in the desktop app | the window on the system's own web view, its menus, and the system's file dialog |
+| `tao` 0.38.0, `wry` 0.58.2 | Apache-2.0; Apache-2.0 OR MIT | bundled in the desktop app | the window and the web view under Tauri; named directly only for the blank window the launch times are set beside |
 | `option-ext` | MPL-2.0 | bundled in the desktop app | finds the user's folders, reached through Tauri; used unchanged, with its source on crates.io |
 | `cssparser`, `cssparser-macros`, `dtoa-short`, `selectors` | MPL-2.0 | run-only | an HTML reader that Tauri's build step uses; not in the desktop app |
 | `wasm-bindgen` 0.2.129, `wasm-bindgen-cli-support` 0.2.129 | MIT OR Apache-2.0 | bundled in the web build; run-only | the engine's JavaScript side, and the library that writes it at build time |

@@ -9,7 +9,7 @@ and it changes nothing in the file you open. This is its first piece: it doesn't
 yet ([what is not here yet](#what-is-not-here-yet)).
 
 > **How far to trust it.** The app adds no physics. On every change, a test opens the repository's
-> 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of them, each to
+> 20 public `.ork` files, which hold 22 motor configurations. The app flies 13 of those configurations, each to
 > `hpr sim`'s own numbers, and says why it doesn't fly the other nine. So a number here is worth what
 > `hpr sim`'s is: [Accuracy](accuracy.md#real-flights) says how far its apogees were from real
 > flights'. On a day warmer than the standard atmosphere, a rocket can climb higher than it shows.
@@ -57,7 +57,7 @@ The same page also runs in a browser, on the engine built as
 2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
    Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
    [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
-3. The result is on the right. The apogee comes first. Its range takes a few seconds more, or
+3. The result is on the right. The apogee comes first: 1,065 m AGL (3,494 ft) for the example. Its range takes a few seconds more, or
    longer on a slow computer: it comes from a thousand flights with the inputs varied a little.
 4. Click a part, in the list or in the drawing, to read its sizes and its mass. Escape puts them
    away.
@@ -113,13 +113,23 @@ part is missing.
 - Rockets that come apart in flight, such as two-stage ones, are drawn and not flown, and the app
   says so. `hpr sim` flies them.
 - No installer is published. The first download is planned with [the beta](decisions-and-roadmap.md#m10-5).
-- It can be slow to open. It should show a result within 10 seconds the first time and within 2
-  after that, and on two kinds of test machine it doesn't ([the measurements][adr-465]). On nine new
-  Windows machines, whose web view had never run, the first launch took 6.9 to 30.3 seconds and the
-  second up to 4.6. Most of the later ones took under 2. On rented Macs the later launches took
-  about 1 to 3 seconds, and an empty window alone took 1.4 to 2.5 there. The automated check reports
-  such a miss and lets it pass if the wait looks like the system's own.
 - No person has checked it on each system. So far only automated runs on macOS, Windows and Linux open
   and fly two rockets, draw one of them, and refuse a damaged file. On Linux the 3D view has been tried only on a software renderer.
+
+## How long it takes to open
+
+It should show a result within 10 seconds the first time it is opened, and within 2 after that. It
+has been timed only on rented test machines, and on some it misses that ([the
+measurements][adr-465]):
+
+- **Linux:** 3.3 seconds the first time and about half a second after.
+- **Windows:** on nine new machines, whose web view had never run, the first launch took 6.9 to 30.3
+  seconds and the second up to 4.6. Most of the later ones took under 2.
+- **Mac:** later launches mostly took 1 to 3 seconds. On two of the Macs an empty window was timed
+  beside the app, and it alone took 1.4 to 2.5 seconds.
+
+So most of the wait there looks like the system starting its web view. The automated check reports
+each miss, and lets it pass within set limits. No one has timed it on an ordinary computer yet
+([evidence row G43](evidence.md#g43)).
 
 [adr-465]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0465-m9-1-the-desktop-app-in-six-increments.md

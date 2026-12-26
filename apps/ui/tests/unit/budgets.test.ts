@@ -32,6 +32,7 @@ test('a first launch may wait for the system, and not for the app’s own page',
   expect(first(30_264, 29_924).failures).toEqual([]);
   expect(first(30_264, 29_924).missed.join()).toContain('29924 ms passed before its page began');
   expect(first(12_100, 10_000).failures).toHaveLength(1);
+  expect(first(45_000, Number.POSITIVE_INFINITY).failures).toHaveLength(1);
   expect(first(60_001, 59_900).failures).toHaveLength(1);
 });
 
