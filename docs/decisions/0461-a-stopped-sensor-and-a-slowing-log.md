@@ -46,8 +46,8 @@ logs' 1,058 records, 574 now give an apogee, where 590 did. Liftoff is given fro
 was from 353. The logs have no truth beside them, so how many of those readings were sound isn't known. Five of the 90%
 intervals' ends were fitted again, as the bounds moved: by 0.003 of a bound or less. Some stays still pass: short ones, ones hidden in noise, and ones in slow
 logs. The page names them ([what it leaves out][stuck]). No JSON field or reason is
-added. The fit's report, `validation/reports/fit-intervals.md`, was written before these rules, and its full run follows on its own
-([#2216](https://github.com/nrdptel/fusionspace-eridanus/issues/2216)).
+added. The fit's report, `validation/reports/fit-intervals.md`, was written before these rules. Written again since, it moved in no
+count ([#2216](https://github.com/nrdptel/fusionspace-eridanus/issues/2216)).
 
 **Amended 2026-12-26 ([#2217](https://github.com/nrdptel/fusionspace-eridanus/issues/2217)): a sensor that stops on the way down.**
 Decision 1 looked for a stay before the top and about it. One in the descent still read as a canopy. On an invented

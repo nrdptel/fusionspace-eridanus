@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
@@ -29,6 +30,7 @@ use hpr_forensics::synthetic::intervals::{INSIDE_SHARE, Test};
 use hpr_forensics::synthetic::smoothed::MISS_SHARE;
 use hpr_forensics::synthetic::{Flyer, Set};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 mod halves;
 
@@ -46,6 +48,11 @@ pub const USAGE: &str =
                            noise, or if the calibration set doesn't give the library's shares.
                            The Bayesian option's counts and probes are held as committed but
                            break nothing until M7.3c4 (ADR-320 §8).
+  fit [--check] --parts <dir>
+                           The same, from the fits of every part in <dir> (--part, below) in place
+                           of fitting, so that a run cut off loses one part at most. Fails unless
+                           this very program fitted them all, and they are parts 1 to n of one
+                           split and fit each flight once.
   fit --check --other-platform
                            The same rules, on a platform other than the one that wrote the report:
                            its counts may stand a few flights off, its figures and the shares a
@@ -453,7 +460,38 @@ impl Part {
 #[derive(Debug, Serialize, Deserialize)]
 struct PartFile {
     part: Part,
+    /// The program that fitted the part ([`this_program`]); empty in a file from before it was kept.
+    #[serde(default)]
+    made_by: String,
     fits: Vec<Vec<FlightFit>>,
+}
+
+/// This program, by the SHA-256 of its file: another build has another, whether its code, its
+/// platform or its profile differs.
+fn this_program() -> Result<String, String> {
+    static HASH: OnceLock<Result<String, String>> = OnceLock::new();
+    HASH.get_or_init(|| {
+        let path = std::env::current_exe().map_err(|e| format!("this program's path: {e}"))?;
+        let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        Ok(Sha256::digest(&bytes)
+            .iter()
+            .fold(String::new(), |mut hex, byte| {
+                let _ = write!(hex, "{byte:02x}");
+                hex
+            }))
+    })
+    .clone()
+}
+
+/// Whose parts [`fits_from_parts`] takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MadeBy {
+    /// This program's alone. What comes of them is then what the program would make in one run, so
+    /// it can be written as the report.
+    ThisProgram,
+    /// Any program's: CI builds one on each part's machine. For a check with room for another
+    /// platform, never for writing.
+    Any,
 }
 
 /// `part`'s fits, run by run in [`runs`]' order.
@@ -469,15 +507,21 @@ fn write_part(dir: &Path, part: Part, fits: Vec<Vec<FlightFit>>) -> Result<PathB
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let path = part.file(dir);
     let mut bytes = Vec::new();
-    ciborium::into_writer(&PartFile { part, fits }, &mut bytes).map_err(|e| e.to_string())?;
+    let made_by = this_program()?;
+    let file = PartFile {
+        part,
+        made_by,
+        fits,
+    };
+    ciborium::into_writer(&file, &mut bytes).map_err(|e| e.to_string())?;
     fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(path)
 }
 
 /// The report's fits from the part files (`*.cbor`) in `dir`, as [`fit_runs`] makes them in one
-/// part. Refused unless the files are parts 1 to `n` of one split, each once, and give back each
-/// run's flights once each.
-fn fits_from_parts(dir: &Path) -> Result<Vec<Vec<FlightFit>>, String> {
+/// part. Refused unless the files are parts 1 to `n` of one split, each once, give back each run's
+/// flights once each, and were fitted by the program `made_by` asks for.
+fn fits_from_parts(dir: &Path, made_by: MadeBy) -> Result<Vec<Vec<FlightFit>>, String> {
     let mut paths = Vec::new();
     for entry in fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))? {
         let path = entry.map_err(|e| format!("{}: {e}", dir.display()))?.path();
@@ -495,6 +539,12 @@ fn fits_from_parts(dir: &Path) -> Result<Vec<Vec<FlightFit>>, String> {
         let bytes = fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let file: PartFile = ciborium::from_reader(bytes.as_slice())
             .map_err(|e| format!("{}: {e}", path.display()))?;
+        if made_by == MadeBy::ThisProgram && file.made_by != this_program()? {
+            return Err(format!(
+                "{}: fitted by another build of this program; fit the part again with this one",
+                path.display()
+            ));
+        }
         let Part { number, of } = file.part;
         if of > flights {
             return Err(format!(
@@ -2126,11 +2176,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
         ["--check", "--other-platform"] => other_platform(&root, &fit_runs(&files, Part::WHOLE)?),
         ["--check", "--other-platform", "--parts", dir] => {
-            other_platform(&root, &fits_from_parts(Path::new(dir))?)
+            other_platform(&root, &fits_from_parts(Path::new(dir), MadeBy::Any)?)
         }
-        [] | ["--check"] => {
-            let check = !args.is_empty();
-            let made_runs = fit_runs(&files, Part::WHOLE)?;
+        [] | ["--check"] | ["--parts", _] | ["--check", "--parts", _] => {
+            let check = args.first().is_some_and(|arg| arg == "--check");
+            let made_runs = match args {
+                [.., parts, dir] if parts == "--parts" => {
+                    fits_from_parts(Path::new(dir), MadeBy::ThisProgram)?
+                }
+                _ => fit_runs(&files, Part::WHOLE)?,
+            };
             let (report, mut broken, _) = report_of(&made_runs)?;
             broken.extend(grown_gaps(&report.sets, 0));
             broken.extend(shares_problems(&made_runs, true));
@@ -2342,6 +2397,32 @@ mod tests {
         assert_eq!(back.part, Part::WHOLE);
     }
 
+    /// The report is never written from another build's fits: one part of three from another
+    /// program, or from before a part named its own, is refused. CI's check, whose parts come from
+    /// one build a machine, takes them.
+    #[test]
+    fn only_this_programs_parts_can_make_the_report() {
+        for other in ["0".repeat(64), String::new()] {
+            let dir = tempfile::tempdir().unwrap();
+            for number in 1..=3 {
+                write_made_up(dir.path(), Part { number, of: 3 }, None);
+            }
+            assert!(fits_from_parts(dir.path(), MadeBy::ThisProgram).is_ok());
+            let path = Part { number: 2, of: 3 }.file(dir.path());
+            let mut file: PartFile =
+                ciborium::from_reader(fs::read(&path).unwrap().as_slice()).unwrap();
+            assert_eq!(file.made_by, this_program().unwrap());
+            file.made_by = other;
+            let mut bytes = Vec::new();
+            ciborium::into_writer(&file, &mut bytes).unwrap();
+            fs::write(&path, bytes).unwrap();
+            let error = fits_from_parts(dir.path(), MadeBy::ThisProgram).unwrap_err();
+            assert!(error.contains("fit-part-2-of-3.cbor"), "{error}");
+            assert!(error.contains("another build"), "{error}");
+            assert!(fits_from_parts(dir.path(), MadeBy::Any).is_ok());
+        }
+    }
+
     /// Parts come back as the runs' flights in order, or not at all: a part missing, a part there
     /// twice, parts of two splits, and a flight left out are each refused.
     #[test]
@@ -2351,7 +2432,7 @@ mod tests {
         for number in 1..=3 {
             write_made_up(whole.path(), Part { number, of: 3 }, None);
         }
-        let fits = fits_from_parts(whole.path()).unwrap();
+        let fits = fits_from_parts(whole.path(), MadeBy::ThisProgram).unwrap();
         assert_eq!(fits.len(), runs.len());
         for (place, (run, got)) in runs.iter().zip(&fits).enumerate() {
             assert!(got.iter().map(|f| f.index).eq(run.indices.iter().copied()));
@@ -2359,7 +2440,7 @@ mod tests {
         }
 
         let refused = |dir: &tempfile::TempDir, what: &str| {
-            let error = fits_from_parts(dir.path()).unwrap_err();
+            let error = fits_from_parts(dir.path(), MadeBy::ThisProgram).unwrap_err();
             assert!(error.contains(what), "{error}");
         };
         let missing = tempfile::tempdir().unwrap();
