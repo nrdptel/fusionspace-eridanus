@@ -1099,6 +1099,8 @@ jobs:
       - run: cargo deny --locked check
       - run: npm ci --ignore-scripts && npm run licenses
         working-directory: apps/ui
+      # The window takes the page in as it compiles. What it says matters to the other jobs only.
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
@@ -1125,6 +1127,8 @@ jobs:
           node-version: "24"
       # Tauri's Linux build reads the system's web view.
       - run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev
+      # The window takes the page in as it compiles. What it says matters to the other jobs only.
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
       - run: cargo test --locked --workspace
       # `cargo test` built this example.
       - run: target/debug/examples/schema > "$RUNNER_TEMP/schema.json"
