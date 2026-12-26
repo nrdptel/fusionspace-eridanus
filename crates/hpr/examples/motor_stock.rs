@@ -33,14 +33,14 @@ use std::error::Error;
 
 use hpr_net::motor_finder::{self, Endpoint};
 use hpr_net::thrustcurve::{self, Download, Format};
-use hpr_net::{Cache, Client, Mode, Transport};
+use hpr_net::{Cache, Client, Mode, Transport, TransportError};
 
 /// Answers the URLs the example asks for with their recorded files. A real program uses
 /// `hpr_net::Http::new()` here, which fetches from motor.fusionspace.co and ThrustCurve.org.
 struct Recorded;
 
 impl Transport for Recorded {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         let tc = thrustcurve::BASE_URL;
         let recordings: [(String, &[u8]); 6] = [
             (
@@ -80,7 +80,7 @@ impl Transport for Recorded {
             .iter()
             .find(|(recorded, _)| recorded == url)
             .map(|(_, body)| body.to_vec())
-            .ok_or_else(|| format!("no recording of {url}"))
+            .ok_or_else(|| format!("no recording of {url}").into())
     }
 }
 
@@ -88,8 +88,8 @@ impl Transport for Recorded {
 struct NoSignal;
 
 impl Transport for NoSignal {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
-        Err(format!("no network for {url}"))
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+        Err(format!("no network for {url}").into())
     }
 }
 

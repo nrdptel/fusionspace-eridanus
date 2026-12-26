@@ -40,7 +40,7 @@
       ]
     },
     "warnings": {
-      "description": "What to check before flying the file: masses too far from ThrustCurve.org's record of the\nmotor (`hpr_motor::catalog::file_mass_warnings`). They are a light propellant mass, a loaded\nor burnout mass off either way, and a propellant share no record has.",
+      "description": "What to check before flying the file: masses too far from ThrustCurve.org's record of the\nmotor (`hpr_motor::catalog::file_mass_warnings`). They are a light propellant mass, a loaded\nor burnout mass off either way, and a propellant share no record has. A file asked for with\n`--file` that ThrustCurve.org's refusal kept from being looked for is among them too.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/InputWarning"
@@ -235,7 +235,7 @@
           ]
         },
         "read_from": {
-          "description": "Where the file was read from: fetched now, or the cache.",
+          "description": "Where the answers that gave it were read from: the first stale copy among them, when there\nis one, else the file, fetched now or from the cache.",
           "$ref": "#/$defs/ReadFrom"
         }
       },

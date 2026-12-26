@@ -8,14 +8,15 @@
 use std::io::Write;
 
 use hpr::Motor;
-use hpr::hpr_net::NetError;
 use hpr::hpr_net::on_demand::{self, FindError, Found, Wanted};
 use hpr::hpr_net::thrustcurve::{self, DataFile, Format, ThrustCurveError};
+use hpr::hpr_net::{Client, NetError, ServerRefusal, Transport};
 
+use crate::compare::lowercase_first;
 use crate::console::Level;
 use crate::output::{FileFormat, InputWarning, MotorFetch, ThrustCurveMotor, WarningKind};
 use crate::units::inches_figure;
-use crate::weather::{client, now_s, read_from, read_from_line};
+use crate::weather::{client, now_s, read_from_any, read_from_line};
 use crate::{Failure, Out, printable};
 
 /// `hpr motors fetch`'s arguments.
@@ -44,8 +45,9 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     if let Some(file) = &args.file {
         wanted = wanted.preferring(file);
     }
-    let (motor, fetched, warnings) = fetch(&wanted, args.offline, "hpr motors fetch")?;
-    let flies = sim_lines(&args.motor, &wanted, &fetched, args.offline);
+    let client = client(args.offline, "hpr motors fetch")?;
+    let (motor, fetched, warnings) = fetch_with(&client, &wanted)?;
+    let flies = sim_lines(&args.motor, &wanted, &fetched, &client);
     let document = MotorFetch {
         attribution: vec![thrustcurve::ATTRIBUTION.to_owned()],
         motor: fetched,
@@ -56,7 +58,7 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             "{} ({}), from ThrustCurve.org: {}",
             printable(&document.motor.designation),
             printable(&document.motor.manufacturer),
-            read_from_line(&document.motor.read_from).to_lowercase()
+            lowercase_first(&read_from_line(&document.motor.read_from))
         ),
         format!("  curve file       {}", file_words(&document.motor)),
         format!(
@@ -90,11 +92,11 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
 /// order. A `--file` file not taken says so, ahead of the usual line.
 ///
 /// Each is a line with its prefix: what flies it a `help:` line, a file not taken a `note:`.
-fn sim_lines(
+fn sim_lines<T: Transport>(
     name: &str,
     wanted: &Wanted,
     fetched: &ThrustCurveMotor,
-    offline: bool,
+    client: &Client<T>,
 ) -> Vec<(Level, String)> {
     match &wanted.prefer {
         Some(asked) if *asked == fetched.file_id => {
@@ -116,7 +118,7 @@ fn sim_lines(
                     printable(asked)
                 ),
             )];
-            lines.extend(sim_lines(name, &unasked, fetched, offline));
+            lines.extend(sim_lines(name, &unasked, fetched, client));
             return lines;
         }
         None => {}
@@ -142,7 +144,7 @@ fn sim_lines(
         Some(name.to_owned())
     } else {
         let designation = Wanted::named(&fetched.designation);
-        fetch(&designation, offline, "hpr motors fetch")
+        fetch_with(client, &designation)
             .ok()
             .filter(|(_, again, _)| again.motor_id == fetched.motor_id)
             .map(|_| fetched.designation.clone())
@@ -169,8 +171,9 @@ fn sim_lines(
 
 /// `wanted`, found on ThrustCurve.org through the platform's cache (offline, the cache alone),
 /// with the first file, in [`on_demand::find`]'s order, that makes a motor HPR Sim flies; `command`
-/// names the command running, for a refusal. With it, the warnings for flying that file: what its
-/// reader warned of ([`Motor::warnings`]), a curve too far from ThrustCurve.org's record
+/// names the command running, for a refusal. With it, the warnings for flying that file: a file asked
+/// for that ThrustCurve.org's refusal kept from being looked for (issue #880), what its reader warned
+/// of ([`Motor::warnings`]), a curve too far from ThrustCurve.org's record
 /// ([`Found::check_warning`]), and masses too far from it ([`Found::mass_warnings`], issues #578 and
 /// #994).
 pub(crate) fn fetch(
@@ -178,14 +181,36 @@ pub(crate) fn fetch(
     offline: bool,
     command: &str,
 ) -> Result<(Motor, ThrustCurveMotor, Vec<InputWarning>), Failure> {
-    let client = client(offline, command)?;
-    let (found, motor) = on_demand::find_with(&client, wanted, now_s(), build)
+    fetch_with(&client(offline, command)?, wanted)
+}
+
+/// As [`fetch`], through `client`. A command that looks for several motors asks through one client,
+/// which stops asking a server that refuses ([`Client::fetch`]).
+pub(crate) fn fetch_with<T: Transport>(
+    client: &Client<T>,
+    wanted: &Wanted,
+) -> Result<(Motor, ThrustCurveMotor, Vec<InputWarning>), Failure> {
+    let (found, motor) = on_demand::find_with(client, wanted, now_s(), build)
         .map_err(|error| refused(wanted, &error))?;
     let read = motor
         .warnings()
         .iter()
         .map(|warning| format!("curve file {}, {warning}", found.file.simfile_id));
-    let warnings = read
+    let not_looked_for = wanted
+        .prefer
+        .as_ref()
+        .zip(found.preferred_refused.as_ref())
+        .map(|(asked, refusal)| {
+            format!(
+                "file {asked} couldn't be looked for: {}. HPR Sim takes the motor's file {} \
+                 instead, whose curve may differ",
+                refusal_words("ThrustCurve.org", refusal),
+                found.file.simfile_id
+            )
+        });
+    let warnings = not_looked_for
+        .into_iter()
+        .chain(read)
         .chain(found.check_warning())
         .chain(found.mass_warnings())
         .map(|message| InputWarning {
@@ -277,9 +302,42 @@ const NOT_FOUND_HELP: &str = "check the name as ThrustCurve.org spells it, its d
                               (F27R/L) or common name (F27); `hpr motors list` lists the bundled \
                               catalog's motors";
 
+/// ThrustCurve.org's refusal by its HTTP status, as a sentence with no end stop; `service` names
+/// it. Every request goes to one of two addresses, so nothing at one of them (404, or 410 for
+/// good) is the service moved or closed, not a motor it lacks: it answers a search that finds none
+/// with an empty list.
+pub(crate) fn refusal_words(service: &str, refusal: &ServerRefusal) -> String {
+    let said = refusal.words(service);
+    match refusal.status {
+        404 | 410 => format!("{said}, so its motor service may have moved or closed"),
+        _ => said,
+    }
+}
+
+/// How to fly a motor without ThrustCurve.org, when it refuses, as `help:` lines.
+fn without_thrustcurve(refusal: &ServerRefusal) -> Vec<String> {
+    let mut help = Vec::new();
+    if refusal.passes() {
+        help.push(crate::run_later(refusal).to_owned());
+    }
+    help.extend([
+        "a motor in the bundled catalog flies with no network; `hpr motors list` lists them"
+            .to_owned(),
+        "this motor's .eng or .rse file, from its maker or another flier, flies with `hpr sim \
+         --motor FILE`"
+            .to_owned(),
+        format!(
+            "motors fetched before still fly from the cache; --offline, or {}=1, uses them without \
+             asking ThrustCurve.org",
+            crate::weather::OFFLINE_VARIABLE
+        ),
+    ]);
+    help
+}
+
 /// Why `wanted` wasn't fetched: offline with no copy, or the network failing, names the command
-/// that fetches it; any other refusal says what to do about it. ThrustCurve's words and the
-/// file's reach the terminal as [`printable`] text.
+/// that fetches it; ThrustCurve.org refusing says how to fly without it; any other refusal says
+/// what to do about it. ThrustCurve's words and the file's reach the terminal as [`printable`] text.
 pub(crate) fn refused(wanted: &Wanted, error: &FindError) -> Failure {
     let hint = || match command(wanted) {
         Some(command) => {
@@ -305,23 +363,29 @@ pub(crate) fn refused(wanted: &Wanted, error: &FindError) -> Failure {
     } else if matches!(
         error,
         FindError::ThrustCurve(ThrustCurveError::Net(net @ NetError::Transport { .. }))
-            if !crate::refused_by_status(net) && !crate::refused_for_socks(net)
+            if !crate::refused_for_socks(net)
     ) {
         Failure::helped(printable(&format!("{words}: {error}")), printable(&hint()))
-    } else if matches!(
-        error,
-        FindError::ThrustCurve(ThrustCurveError::Net(NetError::Transport { reason, .. }))
-            if reason == "http status: 400"
-    ) {
-        // ThrustCurve.org answers a search with 400 when it reads the name as no motor's name
-        // (`commonName=NOPE`: "Invalid commonName value"), so the name is what to check.
-        Failure::library(
-            printable(&format!(
-                "{words}: ThrustCurve.org refused the search for this name (it answered with http \
-                 status 400)"
-            )),
-            NOT_FOUND_HELP,
-        )
+    } else if let Some(refusal) = error.refusal() {
+        if refusal.status == 400 {
+            // ThrustCurve.org answers a search with 400 when it reads the name as no motor's name
+            // (`commonName=NOPE`: "Invalid commonName value"), so the name is what to check.
+            Failure::library(
+                printable(&format!(
+                    "{words}: ThrustCurve.org refused the search for this name (it answered with \
+                     http status 400)"
+                )),
+                NOT_FOUND_HELP,
+            )
+        } else {
+            Failure::Helped {
+                message: printable(&format!(
+                    "{words}: {}",
+                    refusal_words("ThrustCurve.org", &refusal)
+                )),
+                help: without_thrustcurve(&refusal),
+            }
+        }
     } else {
         let help = match error {
             FindError::NotFound { .. } => NOT_FOUND_HELP.to_owned(),
@@ -348,9 +412,7 @@ pub(crate) fn refused(wanted: &Wanted, error: &FindError) -> Failure {
 
 /// The output's record of a motor found.
 fn described(found: &Found) -> Result<ThrustCurveMotor, Failure> {
-    let last = found
-        .fetched
-        .last()
+    let read_from = read_from_any(&found.fetched, found.fetched.last())
         .ok_or_else(|| Failure::helped("ThrustCurve.org's answer was not read", crate::BUG_HELP))?;
     Ok(ThrustCurveMotor {
         manufacturer: found
@@ -369,7 +431,7 @@ fn described(found: &Found) -> Result<ThrustCurveMotor, Failure> {
         measured_by: found.file.source.clone(),
         license: found.file.license.clone(),
         page: found.file.source_url.clone(),
-        read_from: read_from(last),
+        read_from,
     })
 }
 
@@ -415,6 +477,15 @@ pub(crate) fn shell_word(word: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+    use std::io::{BufRead, BufReader};
+    use std::net::{SocketAddr, TcpListener};
+    use std::path::Path;
+    use std::rc::Rc;
+    use std::time::Duration;
+
+    use hpr::hpr_net::{Cache, Http, HttpConfig, Mode, RetryAfter, TransportError};
+
     use super::*;
 
     #[test]
@@ -454,35 +525,381 @@ mod tests {
     /// the user to find a network connection; a fetch that never reached it does.
     #[test]
     fn a_refused_request_is_not_sent_to_find_a_connection() {
-        let help = |reason: &str| {
-            let error = FindError::ThrustCurve(ThrustCurveError::Net(NetError::Transport {
-                url: "https://www.thrustcurve.org/".to_owned(),
-                reason: reason.to_owned(),
-            }));
+        let url = || "https://www.thrustcurve.org/".to_owned();
+        let help = |net: NetError| {
+            let error = FindError::ThrustCurve(ThrustCurveError::Net(net));
             let Failure::Helped { help, .. } = refused(&Wanted::named("H128W"), &error) else {
                 panic!("an input failure");
             };
             help.join("\n")
         };
-        let refused_by_status = help("http status: 403");
-        assert!(
-            refused_by_status.starts_with("the source answered but refused the request"),
-            "{refused_by_status}"
-        );
-        assert!(
-            !refused_by_status.contains("with a network connection"),
-            "{refused_by_status}"
-        );
+        let status = |status: u16| NetError::Status {
+            url: url(),
+            refusal: ServerRefusal::new(status, None),
+        };
+        for code in [401, 403, 404, 410, 429, 500, 503] {
+            let refused_by_status = help(status(code));
+            assert!(
+                refused_by_status.contains("`hpr motors list` lists them"),
+                "{code}: {refused_by_status}"
+            );
+            assert!(
+                !refused_by_status.contains("connection"),
+                "{code}: {refused_by_status}"
+            );
+        }
         // A 400 is ThrustCurve.org reading the name as no motor's: the name is what to check.
-        let bad_name = help("http status: 400");
+        let bad_name = help(status(400));
         assert!(
             bad_name.starts_with("check the name as ThrustCurve.org spells it"),
             "{bad_name}"
         );
-        let unreached = help("io: Connection refused");
+        let unreached = help(NetError::Transport {
+            url: url(),
+            reason: "io: Connection refused".to_owned(),
+        });
         assert!(
             unreached.starts_with("with a network connection, `hpr motors fetch H128W`"),
             "{unreached}"
+        );
+    }
+
+    /// A file under `hpr-net`'s test fixtures.
+    fn fixture(name: &str) -> Vec<u8> {
+        std::fs::read(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../hpr-net/tests/fixtures")
+                .join(name),
+        )
+        .unwrap()
+    }
+
+    /// The real HTTP transport, sent to a server on 127.0.0.1 in place of ThrustCurve.org.
+    struct Loopback {
+        http: Http,
+        addr: SocketAddr,
+    }
+
+    impl Loopback {
+        /// A server that answers a request whose path holds `refuse` with the hand-written
+        /// `refusals/<file>.http` (that folder's `README.md`), and any other with Z20-INVENTED's
+        /// replayed search.
+        fn start(refuse: &'static str, file: &str) -> Self {
+            let refusal = String::from_utf8(fixture(&format!("refusals/{file}.http"))).unwrap();
+            let (head, body) = refusal.split_once("\n\n").unwrap();
+            let refusal = format!("{}\r\n\r\n{body}", head.replace('\n', "\r\n"));
+            let search = fixture("replay/thrustcurve-standin-search-Z20.json");
+            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = listener.local_addr().unwrap();
+            std::thread::spawn(move || {
+                for stream in listener.incoming() {
+                    let Ok(mut stream) = stream else { continue };
+                    let mut request = String::new();
+                    let mut lines = BufReader::new(&stream).lines();
+                    while let Some(Ok(line)) = lines.next()
+                        && !line.is_empty()
+                    {
+                        request.push_str(&line);
+                    }
+                    // Then the stream closes, which ends the body.
+                    let _ = if request.contains(refuse) {
+                        stream.write_all(refusal.as_bytes())
+                    } else {
+                        stream
+                            .write_all(b"HTTP/1.1 200 OK\r\n\r\n")
+                            .and_then(|()| stream.write_all(&search))
+                    };
+                }
+            });
+            let mut config = HttpConfig::default();
+            config.proxy_from_env = false;
+            Self {
+                http: Http::with_config(config),
+                addr,
+            }
+        }
+    }
+
+    impl Transport for Loopback {
+        fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+            let path = url
+                .strip_prefix("https://www.thrustcurve.org")
+                .ok_or("another host")?;
+            self.http.get(&format!("http://{}{path}", self.addr))
+        }
+
+        fn wait(&self, _url: &str, _pause: Duration) {}
+    }
+
+    /// With nothing cached, a refusal of the search or of the download says that ThrustCurve.org
+    /// refused, why in plain words and for how long when it says, and then how to fly without it:
+    /// a bundled motor, a file, or what the cache holds. The answers are written by hand after the
+    /// HTTP standards, not captured, and come over HTTP from a server in the test.
+    #[test]
+    fn a_refusal_says_who_refused_and_how_to_fly_without_it() {
+        let offline = [
+            "a motor in the bundled catalog flies with no network; `hpr motors list` lists them",
+            "this motor's .eng or .rse file, from its maker or another flier, flies with `hpr sim \
+             --motor FILE`",
+            "motors fetched before still fly from the cache; --offline, or HPR_OFFLINE=1, uses \
+             them without asking ThrustCurve.org",
+        ];
+        let later = Some("run it again later");
+        let after_the_wait = Some("run it again once that wait is over");
+        for (file, said, when) in [
+            (
+                "401",
+                "refused to answer, as it wants a key HPR Sim doesn't have (HTTP status 401)",
+                None,
+            ),
+            (
+                "403",
+                "refused to answer, as it doesn't allow this request (HTTP status 403)",
+                None,
+            ),
+            (
+                "404",
+                "refused to answer, as it has nothing at this address (HTTP status 404), so its \
+                 motor service may have moved or closed",
+                None,
+            ),
+            (
+                "410",
+                "refused to answer, as it has taken this address away for good (HTTP status 410), \
+                 so its motor service may have moved or closed",
+                None,
+            ),
+            (
+                "429",
+                "refused to answer, as it has had too many requests (HTTP status 429)",
+                later,
+            ),
+            (
+                "429-retry-after-2",
+                "refused to answer, as it has had too many requests (HTTP status 429), and asks \
+                 for a wait of 2 seconds",
+                after_the_wait,
+            ),
+            (
+                "429-retry-after-120",
+                "refused to answer, as it has had too many requests (HTTP status 429), and asks \
+                 for a wait of 2 minutes",
+                after_the_wait,
+            ),
+            (
+                "503",
+                "couldn't answer, as it is out of service for now (HTTP status 503)",
+                later,
+            ),
+        ] {
+            for refuse in ["/search.json", "/download.json"] {
+                let cache = tempfile::tempdir().unwrap();
+                let client = Client::new(
+                    Loopback::start(refuse, file),
+                    Cache::new(cache.path()),
+                    Mode::Online,
+                );
+                let Err(Failure::Helped { message, help }) =
+                    fetch_with(&client, &Wanted::named("Z20-INVENTED"))
+                else {
+                    panic!("{file} on {refuse}: refused, with help");
+                };
+                assert_eq!(
+                    message,
+                    format!("Z20-INVENTED: ThrustCurve.org {said}"),
+                    "{file} on {refuse}"
+                );
+                let expected: Vec<&str> = when.into_iter().chain(offline).collect();
+                assert_eq!(help, expected, "{file} on {refuse}");
+            }
+        }
+    }
+
+    /// Runs `hpr` with `args` in this process, online over `cache`, every request answered 429
+    /// with a wait of two minutes in place of the network. The exit, what it wrote on standard
+    /// output and standard error, and how many requests it sent.
+    fn refused_run(args: &[&str], cache: &Path) -> (crate::Exit, String, String, usize) {
+        let requests = Rc::new(Cell::new(0));
+        let counted = Rc::clone(&requests);
+        let busy = move |_: &str| {
+            counted.set(counted.get() + 1);
+            Err(TransportError::Status {
+                status: 429,
+                retry_after: Some(RetryAfter::Seconds(120)),
+            })
+        };
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let exit = crate::weather::with_online_cache(cache, || {
+            crate::waiting::with_answers(busy, || crate::run(args, &mut out, &mut err))
+        });
+        let text = |bytes: Vec<u8>| String::from_utf8(bytes).unwrap();
+        (exit, text(out), text(err), requests.get())
+    }
+
+    /// A design with three motors no catalog holds, each in a mount and with a digest of its own,
+    /// asks ThrustCurve.org once: the first refusal answers for the rest. The error names each
+    /// motor, and says what to do once.
+    #[test]
+    fn a_design_with_three_unknown_motors_sends_one_refused_request() {
+        let ork = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../validation/fixtures/ork/guides/no-curve.ork");
+        let xml = std::fs::read_to_string(ork).unwrap();
+        let (start, end) = (
+            xml.find("<innertube>").unwrap(),
+            xml.find("</innertube>").unwrap() + "</innertube>".len(),
+        );
+        let mount = &xml[start..end];
+        let another = |n: u8| {
+            mount
+                .replace("-000000000003</id>", &format!("-00000000001{n}</id>"))
+                .replace("Z9-INVENTED", &format!("Z{n}-INVENTED"))
+                .replace(
+                    "0123456789abcdef0123456789abcdef",
+                    &format!("{n}").repeat(32),
+                )
+        };
+        let folder = tempfile::tempdir().unwrap();
+        let design = folder.path().join("three.ork");
+        let three = format!("{}{}{}{}", &xml[..end], another(7), another(8), &xml[end..]);
+        std::fs::write(&design, three).unwrap();
+
+        let args = ["hpr", "sim", design.to_str().unwrap()];
+        let (exit, _, err, requests) = refused_run(&args, &folder.path().join("cache"));
+        assert_eq!(exit, crate::Exit::Failure, "{err}");
+        assert_eq!(requests, 1, "{err}");
+        for name in ["Z7-INVENTED", "Z8-INVENTED", "Z9-INVENTED"] {
+            assert!(
+                err.contains(&format!("{name}: ThrustCurve.org refused to answer")),
+                "{err}"
+            );
+        }
+        for line in [
+            "`hpr motors list` lists them",
+            "--offline, or HPR_OFFLINE=1",
+        ] {
+            assert_eq!(err.matches(line).count(), 1, "{err}");
+        }
+    }
+
+    /// Puts Z20-INVENTED's search and RASP download in `cache`, as fetched `age_s` seconds ago.
+    fn keep_z20(cache: &Path, age_s: u64) {
+        let cache = Cache::new(cache);
+        for (query, answer) in [
+            (
+                "search.json?manufacturer=Invented&designation=Z20-INVENTED",
+                "search",
+            ),
+            ("search.json?designation=Z20-INVENTED", "search"),
+            (
+                "download.json?motorId=e000000000000000000000f4&format=RASP&data=file",
+                "download",
+            ),
+        ] {
+            let copy = fixture(&format!("replay/thrustcurve-standin-{answer}-Z20.json"));
+            let url = format!("{}/{query}", thrustcurve::BASE_URL);
+            cache.put(&url, &copy, now_s() - age_s).unwrap();
+        }
+    }
+
+    /// A file asked for by its id is looked for among the RockSim files when the RASP ones lack it.
+    /// ThrustCurve.org refuses that list, with no copy of it: another of the motor's files is
+    /// taken, and a warning says which file wasn't looked for, why, and which one is taken.
+    #[test]
+    fn a_file_a_refusal_kept_from_being_looked_for_is_warned_of() {
+        let folder = tempfile::tempdir().unwrap();
+        keep_z20(folder.path(), 60);
+        let asked = "f00000000000000000000099";
+        let fetch = ["hpr", "motors", "fetch", "Z20-INVENTED"];
+        let (exit, usual, err, requests) = refused_run(&fetch, folder.path());
+        assert_eq!((exit, requests), (crate::Exit::Success, 0), "{err}");
+        assert!(!err.contains("looked for"), "{err}");
+
+        let args = ["hpr", "motors", "fetch", "--file", asked, "Z20-INVENTED"];
+        let (exit, out, err, requests) = refused_run(&args, folder.path());
+        assert_eq!((exit, requests), (crate::Exit::Success, 1), "{err}");
+        assert_eq!(out, usual);
+        let warned = err
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .contains(&format!(
+                "warning: ThrustCurve.org, file {asked} couldn't be looked for: ThrustCurve.org \
+                 refused to answer, as it has had too many requests (HTTP status 429), and asks \
+                 for a wait of 2 minutes. HPR Sim takes the motor's file "
+            ));
+        assert!(warned, "{err}");
+    }
+
+    /// A motor flown from a stale copy says so in `hpr sim`'s text, on a line under the motor's,
+    /// with the refusal that kept it from being fetched again. A fresh copy has no such line.
+    #[test]
+    fn a_flight_on_a_stale_copy_says_so() {
+        let design = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../validation/fixtures/ork/pod-flights/pods-none.ork");
+        let args = [
+            "hpr",
+            "sim",
+            design.to_str().unwrap(),
+            "--motor",
+            "Z20-INVENTED",
+        ];
+        for (age_s, stale) in [(60, false), (3 * 86_400, true)] {
+            let folder = tempfile::tempdir().unwrap();
+            keep_z20(folder.path(), age_s);
+            let (exit, out, err, requests) = refused_run(&args, folder.path());
+            assert_eq!(exit, crate::Exit::Success, "{err}");
+            assert_eq!(requests, usize::from(stale), "{out}{err}");
+            let mut motors = out.lines().filter(|line| line.starts_with("motor: "));
+            let first = motors.next().unwrap();
+            assert!(first.contains("ThrustCurve.org's Z20-INVENTED"), "{first}");
+            let second = motors.next();
+            assert_eq!(second.is_some(), stale, "{out}");
+            if let Some(second) = second {
+                assert!(
+                    second.starts_with(
+                        "motor: ThrustCurve.org's Z20-INVENTED rests on an answer from the cache, \
+                         stale, fetched 2"
+                    ) && second.contains("ThrustCurve.org refused to answer"),
+                    "{second}"
+                );
+            }
+        }
+    }
+
+    /// A motor fetched three days ago flies from its copy when ThrustCurve.org refuses, and the
+    /// output says that the copy is stale and why, in the refusal's own words. The search and the
+    /// download, and the look for the name alone after a fetch by maker, send one request.
+    #[test]
+    fn a_refusal_with_a_copy_is_said_beside_the_copy() {
+        let folder = tempfile::tempdir().unwrap();
+        keep_z20(folder.path(), 3 * 86_400);
+
+        let args = [
+            "hpr",
+            "motors",
+            "fetch",
+            "--manufacturer",
+            "Invented",
+            "Z20-INVENTED",
+        ];
+        let (exit, out, err, requests) = refused_run(&args, folder.path());
+        assert_eq!(exit, crate::Exit::Success, "{err}");
+        assert_eq!(requests, 1, "{out}{err}");
+        let first = out.lines().next().unwrap();
+        assert!(
+            first.contains("from ThrustCurve.org: from the cache, stale, fetched 2"),
+            "{first}"
+        );
+        assert!(
+            first.ends_with(
+                "Z: ThrustCurve.org refused to answer, as it has had too many requests (HTTP \
+                 status 429), and asks for a wait of 2 minutes"
+            ),
+            "{first}"
+        );
+        assert!(
+            err.contains("`hpr sim --motor Z20-INVENTED` flies it"),
+            "{err}"
         );
     }
 

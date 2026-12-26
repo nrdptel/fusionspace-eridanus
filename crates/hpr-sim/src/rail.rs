@@ -1,9 +1,9 @@
 //! The launch rail: its direction, length and friction, and where a design's rail buttons or launch
 //! lugs leave it.
 //!
-//! The rocket starts with its aft end (the aft-most point of its body, of any part on its outside,
-//! fin tips and pods included, or of its nozzle exits) at the foot of the rail, its axis along
-//! the rail. It is guided, with one degree of freedom along the rail, until the aft edge of its
+//! The rocket starts with its aft end (the aft-most point of any of its rigid parts, fin tips, a
+//! motor mount and an aft shoulder included, or of its nozzle exits) at the foot of the rail, its
+//! axis along the rail. It is guided, with one degree of freedom along the rail, until the aft edge of its
 //! aft-most guide passes the top of the rail. A rocket with no rail buttons or lugs is guided
 //! until its aft end passes the top, as from a tower.
 //!
@@ -23,7 +23,7 @@
 
 use hpr_core::frames::LaunchAngles;
 use hpr_core::{DMat3, DQuat, DVec3};
-use hpr_design::{Assembly, Part};
+use hpr_design::{Assembly, Component, Part, PlacedComponent, Rocket, Shoulder};
 use serde::{Deserialize, Serialize};
 
 use crate::error::SimError;
@@ -109,10 +109,12 @@ impl Rail {
 /// Where a design meets the rail, as stations (m aft of the nose tip).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Guides {
-    /// The rocket's aft end, which starts at the foot of the rail: the aft-most point of its body,
-    /// of every part on its outside (a fin's tip trailing edge where a swept fin reaches past the
-    /// tube, a tube fin's or a pod's aft end) and of its nozzle exits. The rocket stands on that
-    /// point (the decision record on the rail, [ADR-011][adr-011]; #1254).
+    /// The rocket's aft end, which starts at the foot of the rail: the aft-most point of any of its
+    /// rigid parts, on its outside or in it, and of its nozzle exits. A nose cone's or a transition's aft
+    /// shoulder counts, and so do a fin's tip trailing edge where a swept fin reaches past the
+    /// tube, its tab, and a motor mount, a ring or a mass that sticks out of the tube. The rocket
+    /// stands on that point (the decision record on the rail, [ADR-011][adr-011]; #1254, #1494). A
+    /// parachute, a streamer or a shock cord doesn't count: cloth and cord hold no rocket up.
     ///
     /// [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-011-rigid-body-flight-equations-of-motion-aerodynamic-coupling-rail-phases-and-termination-2026-09-17
     pub aft_station_m: f64,
@@ -137,32 +139,17 @@ impl Guides {
     /// long, `spacing` apart) and every launch lug (each `length` long).
     #[must_use]
     pub fn of(assembly: &Assembly) -> Self {
-        let body_aft = assembly.layout.length_m;
-        // Every body component (a pod's too) and every part on the outside, as far aft as it
-        // reaches: a fin set by its outline, not its root chord. A part with no copies isn't
-        // there. Internal parts, aft shoulders and fin tabs aren't counted (a design check warns
-        // when an internal part runs past its parent's end, and a flight with guides where one of
-        // them reaches past this aft end, #1494); a motor reaches out by its nozzle.
-        let outside_aft = assembly
-            .layout
-            .components
-            .iter()
-            .filter(|c| (c.part.is_body() || c.part.is_external()) && !c.copies.is_empty())
-            .map(|c| match &c.part {
-                Part::FinSet(fins) => c.fore_station_m + fins.planform.aft_extent_m(),
-                _ => c.aft_station_m(),
-            })
-            .fold(body_aft, f64::max);
-        let aft_station_m = assembly
-            .motors
-            .iter()
-            .map(|motor| motor.nozzle_station_m())
-            .fold(outside_aft, f64::max);
+        let aft_station_m = rigid(assembly)
+            .map(reaches_aft_to_m)
+            .chain(assembly.motors.iter().map(|motor| motor.nozzle_station_m()))
+            .fold(assembly.layout.length_m, f64::max);
         let mut first: Option<f64> = None;
         // The aft-most guide's aft edge and its length, and the aft edge of the one next ahead.
         let mut last: Option<(f64, f64)> = None;
         let mut next: Option<f64> = None;
-        for component in &assembly.layout.components {
+        // A row with no copies isn't there, for the guides as for the aft end.
+        let there = |component: &&PlacedComponent| !component.copies.is_empty();
+        for component in assembly.layout.components.iter().filter(there) {
             let (count, spacing, extent) = match &component.part {
                 Part::RailButton(button) => {
                     (button.count, button.spacing_m, button.outer_diameter_m)
@@ -221,6 +208,70 @@ impl Guides {
     pub fn tip_off_travel_m(&self, rail_length_m: f64) -> Option<f64> {
         self.next_guide_station_m
             .map(|guide| rail_length_m - (self.aft_station_m - guide))
+    }
+}
+
+/// The parts a rocket can stand on: those that are there, and aren't cloth or cord.
+fn rigid(assembly: &Assembly) -> impl Iterator<Item = &PlacedComponent> {
+    assembly.layout.components.iter().filter(|component| {
+        let soft = matches!(
+            component.part,
+            Part::Parachute(_) | Part::Streamer(_) | Part::ShockCord(_)
+        );
+        !soft && !component.copies.is_empty()
+    })
+}
+
+/// What `rocket`, assembled as `assembly`, stands on ([`Guides::aft_station_m`]), as a refusal names
+/// it: its body, a motor's nozzle, or the part that reaches past both, by its name or, where it has
+/// none, its id.
+pub(crate) fn stands_on(rocket: &Rocket, assembly: &Assembly) -> String {
+    fn name(components: &[Component], id: &str) -> Option<String> {
+        components.iter().find_map(|component| {
+            if component.id == id {
+                Some(component.name.clone())
+            } else {
+                name(&component.children, id)
+            }
+        })
+    }
+    let aft_m = Guides::of(assembly).aft_station_m;
+    if assembly.layout.length_m >= aft_m {
+        return "its body".to_owned();
+    }
+    let Some(part) = rigid(assembly).find(|part| reaches_aft_to_m(part) >= aft_m) else {
+        return "a motor's nozzle".to_owned();
+    };
+    let named = (rocket.stages.iter()).find_map(|stage| name(&stage.components, &part.id));
+    match named {
+        Some(name) if !name.trim().is_empty() => format!("`{name}`"),
+        _ => format!("`{}`", part.id),
+    }
+}
+
+/// The station of the aft-most point of `component`, m aft of the nose tip: what it puts at the
+/// rail's foot if nothing else reaches farther. A part's axial extent leaves out what it carries
+/// past that extent, so each of these is added: a nose cone's or a transition's aft shoulder, which
+/// starts at its aft end, and a fin set's outline and tab, both placed from the root's leading edge.
+fn reaches_aft_to_m(component: &PlacedComponent) -> f64 {
+    let aft = component.aft_station_m();
+    let with = |shoulder: &Option<Shoulder>| {
+        shoulder
+            .as_ref()
+            .map_or(aft, |shoulder| aft + shoulder.length_m)
+    };
+    match &component.part {
+        Part::NoseCone(nose) => with(&nose.shoulder),
+        Part::Transition(transition) => with(&transition.aft_shoulder),
+        Part::FinSet(fins) => {
+            let tab = fins.tab.as_ref().map(|tab| tab.offset_m + tab.length_m);
+            component.fore_station_m
+                + fins
+                    .planform
+                    .aft_extent_m()
+                    .max(tab.unwrap_or(f64::NEG_INFINITY))
+        }
+        _ => aft,
     }
 }
 

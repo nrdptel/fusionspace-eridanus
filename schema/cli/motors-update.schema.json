@@ -143,7 +143,7 @@
           }
         },
         "read_from": {
-          "description": "Where its search was read from: fetched now, or the cache.",
+          "description": "Where its answers were read from: the first stale copy among them, when there is one, else\nits search, fetched now or from the cache.",
           "$ref": "#/$defs/ReadFrom"
         },
         "unlisted": {

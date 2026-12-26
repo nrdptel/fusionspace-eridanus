@@ -13,6 +13,7 @@ use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::{RunTable, Values};
 use hpr::hpr_sim::FlightSummary;
 use hpr::hpr_sim::issues::IssueWarning;
+use hpr::issue_counts::{IssueCount, IssueTally};
 use numpy::{PyArray1, PyArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
@@ -62,7 +63,7 @@ impl Drop for Ringer<'_> {
 }
 
 /// Flies samples `0..runs` of a run seeded with `seed`, as the library's `run_parallel` does, on
-/// threads of its own. The library's are a process's, made once: after a `fork` the child has none
+/// threads of its own, and counts the known issues each meets in `tally`. The library's are a process's, made once: after a `fork` the child has none
 /// of them, and would wait for them forever.
 ///
 /// This thread waits for them, and every [`LOOK`] lets Python act on a signal, which it does on its
@@ -73,12 +74,19 @@ impl Drop for Ringer<'_> {
     clippy::disallowed_types,
     reason = "this package isn't the pure core (ADR-001), and `scope.spawn` panics on a refused thread"
 )]
-fn fly(py: Python<'_>, runner: &Runner, seed: u64, runs: u64, raised: &Raised) -> PyResult<Run> {
+fn fly(
+    py: Python<'_>,
+    runner: &Runner,
+    tally: &IssueTally,
+    seed: u64,
+    runs: u64,
+    raised: &Raised,
+) -> PyResult<Run> {
     let pool = rayon::ThreadPoolBuilder::new().build().map_err(error)?;
     let stopped = AtomicBool::new(false);
     let sample = |index| {
         let go = !stopped.load(Ordering::Relaxed) && !raised.holds();
-        go.then(|| runner.sample(seed, index))
+        go.then(|| tally.sample(runner, seed, index))
     };
     let landed = Bell::default();
     let samples = std::thread::scope(|scope| {
@@ -173,6 +181,8 @@ pub struct MonteCarlo {
     nominal: FlightSummary,
     /// The known issues the nominal flight meets, as `hpr mc` warns of them.
     issue_warnings: Vec<IssueWarning>,
+    /// The known issues any flight meets, and how many do, as `hpr mc` counts them.
+    issue_counts: Vec<IssueCount>,
     /// The failed flights, grouped by where they failed and why.
     failures: Vec<Failure>,
     failed: usize,
@@ -296,10 +306,12 @@ impl MonteCarlo {
             return Err(raised);
         }
         let (nominal, runner, idle) = ready.map_err(error)?;
-        let run = fly(py, &runner, seed, runs, &raised)?;
+        let tally = IssueTally::default();
+        let run = fly(py, &runner, &tally, seed, runs, &raised)?;
         if let Some(raised) = raised.take() {
             return Err(raised);
         }
+        let issue_counts = tally.counts(nominal.issue_warnings(), &run);
         // Each scatter given that the run knows changes no flight, as a `UserWarning` (issue
         // #1220).
         let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
@@ -331,6 +343,7 @@ impl MonteCarlo {
             given,
             nominal: nominal.summary().clone(),
             issue_warnings: nominal.issue_warnings().to_vec(),
+            issue_counts,
             failures: failures(&run),
             failed: run.failed().count(),
             table: RunTable::new(&run),
@@ -393,10 +406,45 @@ impl MonteCarlo {
     }
 
     /// The known issues the nominal flight meets, each a dictionary as `Flight.issue_warnings`
-    /// gives it, and an empty list for a flight that meets none. `hpr mc` warns of the same ones.
+    /// gives it, and an empty list for a flight that meets none. A scattered flight can meet others,
+    /// as one that passes a speed the nominal flight stays under does: `issue_counts` has them all.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         issue_warning_dicts(py, &self.issue_warnings)
+    }
+
+    /// The known issues the nominal flight or any scattered flight meets, as `hpr mc` warns of
+    /// them. The nominal flight's come first, then the rest by the first flight that meets each.
+    /// Each is a dictionary as `Flight.issue_warnings` gives it. Its figures are the nominal
+    /// flight's, or flight `first_flight`'s where the nominal one doesn't meet it. Five more keys
+    /// say how often it is met:
+    ///
+    /// - `nominal`, whether the nominal flight meets it.
+    /// - `flights`, how many scattered flights that flew to the ground meet it.
+    /// - `failed`, how many failed, or couldn't be asked for their issues: each may have met it.
+    /// - `up_to`, the largest share of the flights this scatter could give that may meet it, at 95%
+    ///   confidence. It is the one-sided Clopper–Pearson upper bound on `flights` and `failed` together.
+    /// - `first_flight`, the row in the table of the first scattered flight that meets it, or `None`
+    ///   where none does.
+    ///
+    /// Issue 1264 can be here twice, for a streamer past its drag's fit and for a motor's curve
+    /// flown as measured, each counted on its own.
+    #[getter]
+    fn issue_counts<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        let warnings: Vec<IssueWarning> = self
+            .issue_counts
+            .iter()
+            .map(|count| count.warning.clone())
+            .collect();
+        let dicts = issue_warning_dicts(py, &warnings)?;
+        for (dict, count) in dicts.iter().zip(&self.issue_counts) {
+            dict.set_item("nominal", count.nominal)?;
+            dict.set_item("flights", count.flights)?;
+            dict.set_item("failed", count.unread)?;
+            dict.set_item("up_to", count.up_to)?;
+            dict.set_item("first_flight", count.first_flight)?;
+        }
+        Ok(dicts)
     }
 
     /// The table's column names, in `hpr mc --export`'s order. First come `index`, `outcome`,

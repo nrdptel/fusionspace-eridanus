@@ -104,8 +104,9 @@ use hpr_motor::motor::{Propellant, PropellantColumn};
 use hpr_motor::{BatesGrains, Delay, SolidMotor, ThrustCurve};
 use hpr_sim::recorder::BodyStep;
 use hpr_sim::{
-    Device, DeviceDrag, Environment, EventKind, FlightEvent, FlightMetrics, FlightSettings,
-    FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation, Trigger,
+    Device, DeviceDrag, Environment, EventKind, FlightEvent, FlightMetrics, FlightResult,
+    FlightSettings, FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation,
+    Trigger,
 };
 use serde::{Deserialize, Serialize};
 
@@ -254,27 +255,44 @@ impl FlightInputs {
     /// As [`FlightInputs::simulation`], [`Simulation::run`] and
     /// [`FlightMetrics::summary`].
     pub fn fly(&self) -> Result<FlightSummary, SimError> {
-        self.fly_on(self.simulation()?)
+        self.fly_on(self.simulation()?, |_| ())
     }
 
     /// As [`FlightInputs::fly`], on what a run's flights share with its nominal one, when it has
     /// it: the design laid out from the nominal's ([`LaidOut::relay`]) and the nominal's
     /// supersonic table ([`Simulation::share_supersonic_table`]). The flight is the same, bit for
-    /// bit.
-    fn fly_sharing(&self, shared: Option<&Shared>) -> Result<FlightSummary, SimError> {
+    /// bit. `watch` sees it once it has flown.
+    fn fly_sharing(
+        &self,
+        shared: Option<&Shared>,
+        watch: impl FnOnce(&FlownFlight<'_>),
+    ) -> Result<FlightSummary, SimError> {
         let Some(shared) = shared else {
-            return self.fly();
+            return self.fly_on(self.simulation()?, watch);
         };
         let mut simulation = self.simulation_relaying(&shared.laid_out)?;
         simulation.share_supersonic_table(&shared.tables);
-        self.fly_on(simulation)
+        self.fly_on(simulation, watch)
     }
 
-    /// Flies `simulation`, built from these inputs, to the ground and gives its metrics.
-    fn fly_on(&self, simulation: Simulation) -> Result<FlightSummary, SimError> {
+    /// Flies `simulation`, built from these inputs, to the ground, shows `watch` the flight, and
+    /// gives its metrics.
+    fn fly_on(
+        &self,
+        simulation: Simulation,
+        watch: impl FnOnce(&FlownFlight<'_>),
+    ) -> Result<FlightSummary, SimError> {
         let mut metrics = FlightMetrics::new();
         let result = simulation.run(&mut metrics)?;
-        metrics.summary(&result, &self.environment)
+        let summary = metrics.summary(&result, &self.environment)?;
+        watch(&FlownFlight {
+            inputs: self,
+            simulation: &simulation,
+            metrics: &metrics,
+            result: &result,
+            summary: &summary,
+        });
+        Ok(summary)
     }
 
     /// The height of the flight's apogee above the ground, m, or `None` if it has none. It is
@@ -336,6 +354,23 @@ impl FlightInputs {
                 .map(|apogee| apogee.height_above_ground_m)),
         }
     }
+}
+
+/// A flight just flown, whole, as a run's watcher sees it ([`MonteCarlo::sample_watched`]): a
+/// [`Sample`] keeps only its [`FlightSummary`].
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub struct FlownFlight<'a> {
+    /// What it was flown from: the nominal inputs with the sample's draw.
+    pub inputs: &'a FlightInputs,
+    /// The simulation those inputs built.
+    pub simulation: &'a Simulation,
+    /// The metrics that watched it fly.
+    pub metrics: &'a FlightMetrics,
+    /// What happened.
+    pub result: &'a FlightResult,
+    /// Its metrics' summary, which the sample keeps.
+    pub summary: &'a FlightSummary,
 }
 
 /// Watches a flight for a [`FlightMetrics`] until the first step after the stack's apogee event,
@@ -1096,19 +1131,33 @@ impl MonteCarlo {
     /// As [`MonteCarlo::inputs`], and [`AnalysisError::Sim`] around the errors of
     /// [`FlightInputs::fly`].
     pub fn fly(&self, draw: &Draw) -> Result<FlightSummary, AnalysisError> {
-        Ok(self.inputs(draw)?.fly_sharing(self.shared.as_ref())?)
+        Ok(self
+            .inputs(draw)?
+            .fly_sharing(self.shared.as_ref(), |_| ())?)
     }
 
     /// Draws and flies sample `index` of a run seeded with `seed`. A draw that makes an input
     /// impossible, or a flight that stops with an error, is a failed sample, not an error.
     pub fn sample(&self, seed: u64, index: u64) -> Sample {
+        self.sample_watched(seed, index, |_| ())
+    }
+
+    /// As [`MonteCarlo::sample`], bit for bit, showing `watch` the whole flight before all but its
+    /// summary is dropped: to count something no summary holds, such as the known issues each
+    /// flight meets. A failed sample has no flight to show, so `watch` isn't called.
+    pub fn sample_watched(
+        &self,
+        seed: u64,
+        index: u64,
+        watch: impl FnOnce(&FlownFlight<'_>),
+    ) -> Sample {
         let draw = self.draw(seed, index);
         let outcome = match self.inputs(&draw) {
             Err(error) => Outcome::Failed {
                 at: FailedAt::Inputs,
                 reason: error.to_string(),
             },
-            Ok(inputs) => match inputs.fly_sharing(self.shared.as_ref()) {
+            Ok(inputs) => match inputs.fly_sharing(self.shared.as_ref(), watch) {
                 Ok(summary) => Outcome::Flown {
                     summary: Box::new(summary),
                 },
@@ -1155,12 +1204,25 @@ impl MonteCarlo {
     /// how many. The run is the same, bit for bit, whatever the number of threads.
     #[cfg(feature = "parallel")]
     pub fn run_parallel(&self, seed: u64, count: u64) -> Run {
+        self.run_parallel_watched(seed, count, |_, _| ())
+    }
+
+    /// As [`MonteCarlo::run_parallel`], bit for bit, showing `watch` each flight that flew with
+    /// its sample's index, as [`MonteCarlo::sample_watched`] does. The threads call it in no set
+    /// order, and at the same time.
+    #[cfg(feature = "parallel")]
+    pub fn run_parallel_watched(
+        &self,
+        seed: u64,
+        count: u64,
+        watch: impl Fn(u64, &FlownFlight<'_>) + Sync,
+    ) -> Run {
         use rayon::prelude::*;
         Run {
             seed,
             samples: (0..count)
                 .into_par_iter()
-                .map(|index| self.sample(seed, index))
+                .map(|index| self.sample_watched(seed, index, |flown| watch(index, flown)))
                 .collect(),
         }
     }
@@ -1531,6 +1593,63 @@ pub(crate) mod tests {
                 long,
                 "{threads}"
             );
+        }
+    }
+
+    /// A watcher sees each flight that flew once, whole, with its own sample's inputs and summary,
+    /// and none that failed, and the run it watches is the unwatched one, bit for bit.
+    #[test]
+    fn a_watcher_sees_each_flight_that_flew_and_changes_none() {
+        // A 60% mass spread draws a negative mass now and then: those samples fail.
+        let run = MonteCarlo::new(
+            nominal(),
+            Dispersion {
+                dry_mass_sd_fraction: 0.6,
+                impulse_sd_fraction: 0.03,
+                ..Dispersion::default()
+            },
+        )
+        .unwrap();
+        let plain = run.run(SEED, 16);
+        let flown: Vec<u64> = (0..16)
+            .filter(|&k| plain.samples[k as usize].summary().is_some())
+            .collect();
+        assert!(!flown.is_empty() && flown.len() < 16, "{flown:?}");
+        let check = |index: u64, flight: &FlownFlight<'_>| {
+            let sample = &plain.samples[index as usize];
+            assert_eq!(Some(flight.summary), sample.summary(), "sample {index}");
+            let inputs = run.inputs(&sample.draw).unwrap();
+            assert_eq!(flight.inputs.rocket, inputs.rocket, "sample {index}");
+            assert_eq!(
+                flight
+                    .metrics
+                    .summary(flight.result, &inputs.environment)
+                    .unwrap(),
+                *flight.summary,
+                "sample {index}"
+            );
+            assert_eq!(flight.simulation.rail(), inputs.rail, "sample {index}");
+        };
+        let mut seen = Vec::new();
+        for (index, sample) in (0_u64..).zip(&plain.samples) {
+            let watched = run.sample_watched(SEED, index, |flight| {
+                check(index, flight);
+                seen.push(index);
+            });
+            assert_eq!(&watched, sample, "sample {index}");
+        }
+        assert_eq!(seen, flown);
+        #[cfg(feature = "parallel")]
+        {
+            let seen = std::sync::Mutex::new(Vec::new());
+            let watched = run.run_parallel_watched(SEED, 16, |index, flight| {
+                check(index, flight);
+                seen.lock().unwrap().push(index);
+            });
+            assert_eq!(watched, plain);
+            let mut seen = seen.into_inner().unwrap();
+            seen.sort_unstable();
+            assert_eq!(seen, flown);
         }
     }
 
@@ -1974,7 +2093,7 @@ pub(crate) mod tests {
     fn a_relayed_simulation_flies_as_one_laid_out_from_the_start() {
         // Debug prints each number to the digits that give it back, and a zero's sign.
         let flown = |inputs: &FlightInputs, simulation: Simulation| {
-            format!("{:?}", inputs.fly_on(simulation).unwrap())
+            format!("{:?}", inputs.fly_on(simulation, |_| ()).unwrap())
         };
         let base = nominal();
         let laid_out = base.rocket.lay_out().unwrap();

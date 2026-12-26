@@ -1861,6 +1861,205 @@ mod tests {
         );
     }
 
+    /// `openrocket-covering-override.json`, held to the scripts that wrote it.
+    fn covering_override_record() -> Value {
+        let text =
+            include_str!("../../../validation/fixtures/ork/openrocket-covering-override.json");
+        let record: Value = serde_json::from_str(text).expect("the committed record is JSON");
+        assert_eq!(record["openrocket"], "24.12");
+        macro_rules! scripts {
+            ($($name:literal),+) => {
+                [$((
+                    $name,
+                    include_bytes!(concat!("../../../validation/oracles/openrocket/", $name))
+                        .as_slice(),
+                )),+]
+            };
+        }
+        for (name, bytes) in scripts![
+            "covering_override.py",
+            "stage_added_mass.py",
+            "pod_probes.py",
+            "mass.py",
+            "conventions.py",
+            "events.py",
+            "automatic_radius.py"
+        ] {
+            assert_eq!(
+                record["inputs_sha256"][name],
+                crate::real_flight::sha256_hex(bytes).as_str(),
+                "{name} changed since the record was written: rerun it"
+            );
+        }
+        record
+    }
+
+    /// What the 1 m tube of `covering_override.py`'s 1.2 m rocket holds besides its fins and motor
+    /// mount, and how far aft of OpenRocket 24.12's center of mass HPR Sim's structure has its own
+    /// once the tube's mass override covers them, m: at the mass as drawn, then 20% over it.
+    const COVERED: [(&str, [f64; 2]); 2] = [
+        ("contents aft", [0.190_365, 0.201_335]),
+        ("contents forward", [-0.167_443, -0.175_352]),
+    ];
+
+    /// The covering overrides of `covering_override.py`, in [`COVERED`]'s order.
+    const COVERING: [&str; 2] = [
+        "a covering override at the drawn mass",
+        "a covering override 20% over the drawn mass",
+    ];
+
+    /// The center of a tube whose mass override covers the parts in it and states no center, on a
+    /// rocket (#1486): the departure ADR-061 keeps, at the size a design meets it.
+    ///
+    /// - With no override the two programs' mass and center are the same.
+    /// - An override at what the tube and its parts already weigh changes nothing in HPR Sim. It moves
+    ///   OpenRocket's center by 190 mm toward the nose where the contents sit aft, and 167 mm
+    ///   toward the tail where they sit forward: 16% and 14% of the rocket's length, against the 1%
+    ///   ADR-060 holds a design to. No part moved, so HPR Sim's reading is kept.
+    /// - OpenRocket's is the override's whole mass at the tube's own center, on both.
+    /// - So HPR Sim's margin is the smaller where the contents sit aft and the larger where they sit
+    ///   forward: neither sign can be promised from the override alone.
+    #[test]
+    fn a_covering_mass_override_keeps_the_center_its_parts_lay_out() {
+        const LENGTH_M: f64 = 1.2;
+        let record = covering_override_record();
+        for (contents, apart_m) in COVERED {
+            let (drawn, theirs, warnings) =
+                both(probe(&record, &format!("{contents}, no override")));
+            assert!(warnings.is_empty(), "{contents}: {warnings:?}");
+            assert!(relative(drawn[0], theirs[0]).abs() < 1e-6, "{contents}");
+            assert!(
+                (drawn[1] - theirs[1]).abs() < 1e-6,
+                "{contents}: center {} m against {}",
+                drawn[1],
+                theirs[1]
+            );
+            for (question, apart_m) in COVERING.into_iter().zip(apart_m) {
+                let probe = probe(&record, &format!("{contents}, {question}"));
+                let (ours, theirs, warnings) = both(probe);
+                let what = format!("{contents}, {question}");
+                assert!(warnings.is_empty(), "{what}: {warnings:?}");
+                assert!(relative(ours[0], theirs[0]).abs() < 1e-6, "{what}");
+                assert!(
+                    (ours[1] - theirs[1] - apart_m).abs() < 1e-6,
+                    "{what}: center {} m apart, not {apart_m}",
+                    ours[1] - theirs[1]
+                );
+                assert!((ours[1] - theirs[1]).abs() > 0.13 * LENGTH_M, "{what}");
+                if question == COVERING[0] {
+                    assert!(
+                        (ours[1] - drawn[1]).abs() < 1e-9,
+                        "{what}: HPR Sim's center moved, {} from {}",
+                        ours[1],
+                        drawn[1]
+                    );
+                }
+                // OpenRocket's rule, on HPR Sim's own parts: the tube's covered mass goes from the
+                // center of what it covers to the tube's own.
+                let (layout, _) = hpr(probe);
+                let tube = layout
+                    .components
+                    .iter()
+                    .find(|component| component.id.ends_with("000000000002"))
+                    .expect("the tube");
+                let moved = tube.with_children.mass_kg / ours[0]
+                    * (tube.with_children.cg_m.z - tube.own.cg_m.z);
+                assert!(
+                    (ours[1] + moved - theirs[1]).abs() < 1e-6,
+                    "{what}: {} against {}",
+                    ours[1] + moved,
+                    theirs[1]
+                );
+            }
+        }
+    }
+
+    /// Which way HPR Sim errs under an override *heavier* than its parts, on the same rockets at
+    /// launch (#1486): it takes the extra to sit as the parts do. So extra weight that is really
+    /// near the tube's aft end leaves the center drawn too far forward and the stability margin
+    /// reading high, the flattering side, by 1.20 calibers on the rocket whose contents sit forward.
+    /// Extra near the top leaves it reading low.
+    #[test]
+    fn extra_weight_near_a_covered_tubes_aft_end_reads_the_margin_high() {
+        const DIAMETER_M: f64 = 0.06;
+        // 50 mm in from the ends of a tube that runs from 0.2 m to 1.2 m aft of the nose's tip.
+        const NEAR_THE_END_M: f64 = 1.15;
+        const NEAR_THE_TOP_M: f64 = 0.25;
+        let record = covering_override_record();
+        for (contents, high_by) in [
+            ("contents aft", [0.265, -1.163]),
+            ("contents forward", [1.200, -0.389]),
+        ] {
+            let of = |question: &str| probe(&record, &format!("{contents}, {question}"));
+            let (drawn, _, _) = both(of("no override"));
+            let (heavier, _, _) = both(of(COVERING[1]));
+            let extra_kg = heavier[0] - drawn[0];
+            assert!((extra_kg / drawn[0] - 0.13).abs() < 0.02, "{extra_kg}");
+            let launch_kg = of(COVERING[1])["launch"]["mass_kg"]
+                .as_f64()
+                .expect("a number");
+            for (at_m, want) in [NEAR_THE_END_M, NEAR_THE_TOP_M].into_iter().zip(high_by) {
+                let true_m = (drawn[0] * drawn[1] + extra_kg * at_m) / heavier[0];
+                // The motor is at the same station either way, so it only thins the distance.
+                let high = (true_m - heavier[1]) * heavier[0] / launch_kg / DIAMETER_M;
+                assert!((high - want).abs() < 1e-3, "{contents}, {at_m} m: {high}");
+            }
+        }
+    }
+
+    /// The same rockets with their H128W aboard, full and spent. An override on the tube that holds
+    /// the motor's mount moves no motor in either program: the motor is what launch, or burnout,
+    /// adds to the structure, the same mass at the same station under every override. HPR Sim and
+    /// OpenRocket put it at the same station too, half its length from the mount's end, so the
+    /// loaded centers are apart by the structure's distance alone, thinned by the motor's mass.
+    #[test]
+    fn a_covering_mass_override_moves_no_motor() {
+        let record = covering_override_record();
+        // The motor's mass and station: what `when` adds to the structure in OpenRocket.
+        let theirs = |question: &str, when: &str| {
+            let weighed = |when: &str| {
+                let body = &probe(&record, question)[when];
+                ["mass_kg", "cm_x_m"].map(|key| body[key].as_f64().expect("a number"))
+            };
+            let ([bare_kg, bare_m], [with_kg, with_m]) = (weighed("structure"), weighed(when));
+            let motor_kg = with_kg - bare_kg;
+            (motor_kg, (with_kg * with_m - bare_kg * bare_m) / motor_kg)
+        };
+        for (contents, _) in COVERED {
+            for question in std::iter::once("no override").chain(COVERING) {
+                let question = format!("{contents}, {question}");
+                let document = probe(&record, &question)["document"]
+                    .as_str()
+                    .expect("the probe's document");
+                let read = ork::read(document.as_bytes()).expect("a probe reads");
+                let design = ork::design(&read.value).value;
+                let id = &design
+                    .motors
+                    .default_configuration()
+                    .expect("the probe's configuration")
+                    .id;
+                let assembly = design.rocket.assemble(id).expect("the H128W is bundled");
+                let [motor] = &assembly.motors[..] else {
+                    panic!("{question}: {} motors", assembly.motors.len());
+                };
+                for (when, t_s) in [("launch", 0.0), ("burnout", 1e3)] {
+                    let (motor_kg, motor_m) = theirs(&question, when);
+                    let ours = motor.mass_properties(t_s);
+                    assert!(
+                        relative(ours.mass_kg, motor_kg).abs() < 1e-3,
+                        "{question}, {when}: the motor weighs {} against {motor_kg}",
+                        ours.mass_kg
+                    );
+                    assert!(
+                        (-ours.cg_m.z - 1.103).abs() < 1e-9 && (motor_m - 1.103).abs() < 1e-9,
+                        "{question}, {when}: the motor's center at {} against {motor_m}",
+                        -ours.cg_m.z
+                    );
+                }
+            }
+        }
+    }
+
     /// `openrocket-stage-added-mass.json`, held to the scripts that wrote it.
     fn added_mass_record() -> Value {
         let text =

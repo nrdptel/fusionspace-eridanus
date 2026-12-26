@@ -134,7 +134,7 @@ Of the 68 flights both simulators fly, 68 are split. These include the flights l
 | thrust | +0.00% | +0.00% | 0.00% | 0 | 0 |
 | mass | +0.10% | +0.00% | 0.10% | 1 | 1 |
 | drag | +0.85% | +0.76% | 1.64% | 61 | 39 |
-| other | +0.03% | +0.01% | 0.26% | 6 | 4 |
+| other | +0.03% | +0.01% | 0.26% | 6 | 3 |
 | other: the air | -0.15% | -0.17% | 0.25% | n/a | n/a |
 | other: the rest | +0.18% | +0.19% | 0.33% | n/a | 2 |
 | the whole, on the flights split | +0.98% | +0.85% | 1.68% | n/a | n/a |
@@ -288,12 +288,12 @@ The phase's apogee moves in still air, for the flights with two guides, in bins 
 
 | move | flights |
 |---|---:|
-| -0.4% to 0.0% | 15 |
-| 0.0% to +0.1% | 8 |
+| -0.4% to 0.0% | 16 |
+| 0.0% to +0.1% | 7 |
 
 Of the 23 flights with two guides: in the wind, how many it raised, left within 1 cm and lowered is held back; in still air, how many it raised, left within 1 cm and lowered is held back. A group of counts is held back where any count in it would be one to four. It moved 14 away from the log and 9 toward it. The change in the mean absolute error is the flights moved away's part (+0.0142 points) plus the flights moved toward's (-0.0110 points), each rounded on its own.
 
-Over every flight compared, guided, the mean absolute apogee error is 12.095% and the mean +8.007%; with the phase, 12.098% and +8.015%: a change of +0.0033 points in the mean absolute error.
+Over every flight compared, guided, the mean absolute apogee error is 12.095% and the mean +8.007%; with the phase, 12.098% and +8.015%: a change of +0.0032 points in the mean absolute error.
 
 ## What the bias is sensitive to (issue #479)
 

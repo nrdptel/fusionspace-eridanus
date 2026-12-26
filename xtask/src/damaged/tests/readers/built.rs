@@ -407,6 +407,12 @@ pub(super) fn elevation() -> Vec<u8> {
     format!("{{\"elevation\":[{heights}]}}").into_bytes()
 }
 
+/// A `Retry-After` header's value in the longest of HTTP's date forms, behind the spaces a server may
+/// send before one: alone, it is shorter than the places a sample is damaged at.
+pub(super) fn retry_after() -> Vec<u8> {
+    format!("{:>99}", "Saturday, 24-Oct-26 12:00:00 GMT").into_bytes()
+}
+
 /// A committed list of motors with its first three.
 fn few_motors(path: &str) -> Vec<u8> {
     let mut list: Value = serde_json::from_slice(&committed(path)).expect("a committed answer");

@@ -97,6 +97,7 @@ pub mod error;
 pub mod fit;
 pub mod flight;
 pub mod guide;
+pub mod issue_counts;
 pub mod motor;
 pub mod notes;
 pub mod ork;

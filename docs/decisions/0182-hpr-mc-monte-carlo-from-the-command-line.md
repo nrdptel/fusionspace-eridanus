@@ -1,6 +1,6 @@
 # ADR-182: `hpr mc`, Monte Carlo from the command line (2026-10-06)
 
-- **Status:** accepted
+- **Status:** accepted; its decision 5 gave the nominal flight's issue warnings alone, and [ADR-466](0466-every-part-past-the-tube-is-the-rails-aft-end.md) counts them over the flights
 - **Summary:** M4.6 is split: M4.6a `hpr mc`, M4.6b Python. A Monte Carlo run's `FlightInputs` now carry the flight's separations, so a staged `.ork` is scattered as `hpr sim` flies it, and a tumble hpr adds to a separated part is not given a dispersed lag. `hpr mc` takes one option a dispersion, in the command line's units, flies its samples on every core, prints the nominal flight beside the apogee's and landing distance's spreads and three landing ellipses, counts its failed flights by reason, and exports every flight as a CSV table (`hpr_analysis::table::RunTable`) whose numbers read back to the run's bits.
 
 **Context.** [ADR-163](0163-the-second-pass-products-and-priorities.md) put Monte Carlo from the

@@ -542,7 +542,7 @@ pub fn fetch_vendors<T: Transport>(
 /// # Errors
 /// [`MotorFinderError::Request`] for a bad manufacturer or designation ([`Endpoint::motor`]); as
 /// [`fetch_meta`] otherwise. An unknown motor is the site's "not found" page, which `Http`
-/// reports as [`NetError::Transport`] naming status 404.
+/// reports as [`NetError::Status`] with status 404.
 pub fn fetch_motor<T: Transport>(
     client: &Client<T>,
     manufacturer: &str,

@@ -28,17 +28,19 @@
 //! This crate does network and file I/O, so it's never a dependency of the pure core. A
 //! [`Client`] asks a [`Transport`] for a URL's bytes only when it's [`Mode::Online`] and its
 //! [`Cache`] holds no fresh copy. In [`Mode::Offline`] it never calls the transport. It answers
-//! from the cache, stale or not, and says which. The `http` feature adds `Http`, the transport
+//! from the cache, stale or not, and says which. A server that refuses
+//! ([`NetError::Status`]) is asked again at most once, and only after the short wait it asks for
+//! ([`RETRY_WITHIN_S`]). The `http` feature adds `Http`, the transport
 //! over HTTP and HTTPS (rustls, no OpenSSL). [`Cache::platform_dir`] names the platform's usual
 //! cache folder.
 //!
 //! ```
-//! use hpr_net::{Cache, Client, Freshness, Mode, NetError, Source, Transport};
+//! use hpr_net::{Cache, Client, Freshness, Mode, NetError, Source, Transport, TransportError};
 //!
 //! /// A transport that answers every URL with the same bytes.
 //! struct Canned;
 //! impl Transport for Canned {
-//!     fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+//!     fn get(&self, _url: &str) -> Result<Vec<u8>, TransportError> {
 //!         Ok(b"42".to_vec())
 //!     }
 //! }
@@ -91,13 +93,15 @@ pub mod motor_finder;
 pub mod nomads;
 pub mod on_demand;
 pub mod open_meteo;
+mod refusal;
 pub mod thrustcurve;
 pub mod wyoming;
 
 pub use cache::{Cache, CacheEntry};
-pub use client::{Client, Fetched, Freshness, Mode, Replay, Source, Transport};
+pub use client::{Client, Fetched, Freshness, Mode, RETRY_WITHIN_S, Replay, Source, Transport};
 #[cfg(feature = "http")]
 pub use http::{Http, HttpConfig, SOCKS_REFUSED};
+pub use refusal::{RetryAfter, ServerRefusal, TransportError};
 
 /// Why a fetch failed.
 #[non_exhaustive]
@@ -109,13 +113,23 @@ pub enum NetError {
         /// The URL asked for.
         url: String,
     },
-    /// The transport failed (no connection, an HTTP error status, a timeout).
+    /// The transport failed: no connection, a timeout, an answer cut off or too long.
     #[error("fetching {url} failed: {reason}")]
     Transport {
         /// The URL asked for.
         url: String,
         /// What the transport said.
         reason: String,
+    },
+    /// The server answered with an HTTP status other than a success, such as 403 or 429, or it did
+    /// so a moment ago and the client is leaving it alone ([`Client::fetch`]). No body was read and
+    /// nothing was cached.
+    #[error("fetching {url} failed; {}", refusal.words("the server"))]
+    Status {
+        /// The URL asked for.
+        url: String,
+        /// The status, and the wait the server asks for.
+        refusal: ServerRefusal,
     },
     /// A body was fetched or cached, but the data source's check refused it
     /// ([`Client::fetch_checked`]); nothing was cached.
@@ -142,4 +156,15 @@ pub enum NetError {
         /// What was wrong.
         reason: String,
     },
+}
+
+impl NetError {
+    /// The server's refusal, when that's why the fetch failed.
+    #[must_use]
+    pub fn refusal(&self) -> Option<ServerRefusal> {
+        match self {
+            Self::Status { refusal, .. } => Some(*refusal),
+            _ => None,
+        }
+    }
 }

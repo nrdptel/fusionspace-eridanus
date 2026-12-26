@@ -684,7 +684,9 @@ is the most of all such flights that may have no value, at 95% confidence, and e
 
 `run.nominal` is the flight with nothing scattered, as `Flight.summary` gives it, and
 `run.dispersion` the standard deviations given, by name. `run.issue_warnings` lists the known
-issues the nominal flight meets, as `Flight.issue_warnings` does, the ones `hpr mc` warns of.
+issues the nominal flight meets, as `Flight.issue_warnings` does. `run.issue_counts` lists those
+any flight meets, the ones `hpr mc` warns of: each with `flights`, how many scattered flights meet it, and
+`nominal`, whether the nominal one does.
 
 The eleven inputs, each named for its unit:
 

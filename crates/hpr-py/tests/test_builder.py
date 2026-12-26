@@ -88,7 +88,7 @@ def printed(rocket: hpr.Rocket, flight: hpr.Flight) -> str:
         *(
             f"warning: {warning['kind']}, {warning['message']}"
             for warning in flight.issue_warnings
-            if warning["issue"] in (1201, 1494)
+            if warning["issue"] == 1201
         ),
         f"Apogee:     {flight.apogee_m:.1f} m above the pad, at {flight.apogee_time_s:.2f} s, "
         f"{-apogee['sample']['cg_enu_m'][0]:.0f} m west of it",

@@ -586,7 +586,8 @@ struct Added {
 /// An issue of the population closed or unlabeled since: `by` is the pull request that closed
 /// it or why its label went; `fixed` when a merged fix closed it, so it has no row. `first_sort`
 /// and `audit` are the record's sort and the audit's of a fixed issue that is one of the audit's 30,
-/// and of no other: the audit drew its sample and counted its agreements before the fix.
+/// and of no other: the audit drew its sample and counted its agreements before the fix. `listed_as`
+/// is the sort of the row a fixed issue had when release 0.2.0's changelog listed it.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Closed {
@@ -595,6 +596,7 @@ struct Closed {
     fixed: bool,
     first_sort: Option<String>,
     audit: Option<String>,
+    listed_as: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -1480,7 +1482,8 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
 /// M10.2b6 (ADR-412 decision 1): the known gaps of the changelog's entry for release 0.2.0,
 /// list by number every issue this record sorts as flattering, mixed or of unknown sign, warned or
 /// not, each in its sort's table under a heading that counts it; and #462, #504 and the fit's drag
-/// interval (ADR-385), which the release goes ahead without.
+/// interval (ADR-385), which the release goes ahead without. The release is out, so its entry keeps
+/// an issue fixed since (`listed_as`), and names it as fixed after 0.2.0 (ADR-456).
 #[test]
 fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     let record = full_record();
@@ -1495,17 +1498,47 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
         "**Not in this release:**",
         "CHANGELOG.md",
     );
+    let fixed_since_the_release: Vec<&Closed> = record
+        .population
+        .closed
+        .iter()
+        .chain(&record.since.closed)
+        .filter(|c| c.listed_as.is_some())
+        .collect();
+    let since_the_release = flat(between(
+        gaps,
+        "**Fixed since 0.2.0,",
+        "One more closed without",
+        "CHANGELOG.md",
+    ));
+    for closed in &fixed_since_the_release {
+        let n = closed.number;
+        let sort = closed.listed_as.as_deref().unwrap_or_default();
+        assert!(
+            closed.fixed && needs_warning(sort),
+            "closed #{n}: listed_as is a fixed issue's sort in the changelog, not {sort:?}"
+        );
+        assert!(
+            since_the_release.contains(&format!("/issues/{n})")),
+            "CHANGELOG.md: the fixes since 0.2.0 don't name #{n}"
+        );
+    }
     let mut listed = 0;
     for (sort, heading) in [
         ("flattering", "that err on the flattering side:**"),
         ("mixed", "that err either way,**"),
         ("unknown", "whose sign isn't known,**"),
     ] {
+        let fixed_since = fixed_since_the_release
+            .iter()
+            .filter(|c| c.listed_as.as_deref() == Some(sort))
+            .map(|c| c.number);
         let rows: Vec<u32> = record
             .issue
             .iter()
             .filter(|r| r.sort == sort)
             .map(|r| r.number)
+            .chain(fixed_since)
             .collect();
         let mut sorted = rows.clone();
         sorted.sort_unstable();
@@ -1522,7 +1555,8 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
         .issue
         .iter()
         .filter(|r| needs_warning(&r.sort))
-        .count();
+        .count()
+        + fixed_since_the_release.len();
     assert_eq!(listed, total);
     assert!(
         gaps.contains(&format!("These are the {total} issues")),

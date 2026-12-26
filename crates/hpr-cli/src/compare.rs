@@ -511,7 +511,7 @@ pub(crate) fn launch_day(
 }
 
 /// `line` with its first letter in lower case, for a line set inside a sentence.
-fn lowercase_first(line: &str) -> String {
+pub(crate) fn lowercase_first(line: &str) -> String {
     let mut chars = line.chars();
     chars.next().map_or_else(String::new, |first| {
         first.to_lowercase().chain(chars).collect()

@@ -2281,6 +2281,144 @@ fn a_staged_flight_warns_of_its_boosters_drag() {
     assert!(!separated(179, &whole) && !separated(354, &whole));
 }
 
+/// The whole count, on a run whose nominal flight tops out just under a speed some of its
+/// flights pass: each issue's flights are the ones whose own [`Flight`], flown again from that
+/// sample's inputs, warns of it, and the run is [`MonteCarlo::run`]'s.
+#[test]
+fn a_runs_counts_are_its_flights_own_warnings() {
+    use crate::issue_counts::IssueTally;
+    use hpr_analysis::montecarlo::{Dispersion, MonteCarlo};
+    use hpr_sim::IssueWarning;
+    const FLIGHTS: u64 = 16;
+    let (rocket, environment) = (built(), environment());
+    let builder = Flight::builder(&rocket, &environment, 1.5);
+    let nominal = builder.fly().unwrap();
+    let dispersion = Dispersion {
+        impulse_sd_fraction: 0.1,
+        ..Dispersion::default()
+    };
+    let monte_carlo = MonteCarlo::new(builder.inputs().unwrap(), dispersion).unwrap();
+    let tally = IssueTally::default();
+    let run = tally.run(&monte_carlo, 1, FLIGHTS);
+    assert_eq!(run, monte_carlo.run(1, FLIGHTS));
+    let counts = tally.counts(nominal.issue_warnings(), &run);
+
+    let own: Vec<Vec<IssueWarning>> = run
+        .samples
+        .iter()
+        .map(|sample| {
+            let inputs = monte_carlo.inputs(&sample.draw).unwrap();
+            let flight = Flight::flown(
+                inputs.simulation().unwrap(),
+                &inputs.environment,
+                false,
+                &mut (),
+            )
+            .unwrap();
+            flight.issue_warnings().to_vec()
+        })
+        .collect();
+    let meets = |warnings: &[IssueWarning], issue| warnings.iter().any(|w| w.issue == issue);
+    for count in &counts {
+        let issue = count.warning.issue;
+        assert_eq!(
+            count.flights,
+            own.iter().filter(|warnings| meets(warnings, issue)).count(),
+            "{issue:?}"
+        );
+        assert_eq!(
+            count.nominal,
+            meets(nominal.issue_warnings(), issue),
+            "{issue:?}"
+        );
+        let first = own.iter().position(|warnings| meets(warnings, issue));
+        // Cast: an index below 16.
+        assert_eq!(count.first_flight, first.map(|at| at as u64), "{issue:?}");
+    }
+    for warning in own.iter().flatten() {
+        assert!(
+            counts
+                .iter()
+                .any(|count| count.warning.issue == warning.issue),
+            "{:?} isn't counted",
+            warning.issue
+        );
+    }
+    // The case the count is for: an issue some flights meet and the nominal one doesn't.
+    let some: Vec<_> = counts.iter().filter(|count| !count.nominal).collect();
+    assert!(!some.is_empty(), "{:?}", nominal.summary().max_mach);
+    for count in some {
+        let flights = 1..FLIGHTS as usize;
+        assert!(flights.contains(&count.flights), "{count:?}");
+    }
+
+    #[cfg(feature = "parallel")]
+    {
+        let tally = IssueTally::default();
+        assert_eq!(tally.run_parallel(&monte_carlo, 1, FLIGHTS), run);
+        assert_eq!(tally.counts(nominal.issue_warnings(), &run), counts);
+    }
+}
+
+/// #1264's streamer is counted on the flights whose streamer opened, apart from its motor's curve,
+/// which every flight flies: a small streamer timed just past the nominal landing opens on the
+/// scattered flights still under their parachute then, and stays packed on the rest, the nominal
+/// one among them.
+#[test]
+fn a_streamer_past_its_fit_is_counted_where_it_opens() {
+    use crate::issue_counts::IssueTally;
+    use hpr_analysis::montecarlo::{Dispersion, MonteCarlo};
+    use hpr_sim::issues::KnownIssue;
+    const FLIGHTS: u64 = 16;
+    let environment = environment();
+    let landing_s = |summary: &hpr_sim::FlightSummary| summary.landing.unwrap().time_s;
+    let time_s = {
+        let flight = Flight::builder(&built(), &environment, 1.5).fly().unwrap();
+        1.005 * landing_s(flight.summary())
+    };
+    let mut rocket = built();
+    // 5 cm by 1 m, inside the planforms of Carruthers and Filippone's fit, but falling under a
+    // parachute at less than the 6 m/s its speeds start from.
+    rocket.add_parachute(Device::new(
+        "streamer",
+        DeviceDrag::streamer(1.0, 0.05, 0.04),
+        Trigger::Time { time_s },
+    ));
+    let builder = Flight::builder(&rocket, &environment, 1.5);
+    let nominal = builder.fly().unwrap();
+    let dispersion = Dispersion {
+        impulse_sd_fraction: 0.05,
+        ..Dispersion::default()
+    };
+    let monte_carlo = MonteCarlo::new(builder.inputs().unwrap(), dispersion).unwrap();
+    let tally = IssueTally::default();
+    let run = tally.run(&monte_carlo, 1, FLIGHTS);
+    let aloft: Vec<u64> = (0..)
+        .zip(&run.samples)
+        .filter(|(_, sample)| landing_s(sample.summary().unwrap()) > time_s)
+        .map(|(index, _)| index)
+        .collect();
+    assert!(!aloft.is_empty() && aloft.len() < 16, "{aloft:?}");
+    let counts = tally.counts(nominal.issue_warnings(), &run);
+    let past_a_fit: Vec<_> = counts
+        .iter()
+        .filter(|count| count.warning.issue == KnownIssue::PastItsFit)
+        .collect();
+    let [motor, streamer] = &past_a_fit[..] else {
+        panic!("{past_a_fit:?}");
+    };
+    assert!(motor.nominal && !streamer.nominal);
+    assert_eq!((motor.flights, motor.first_flight), (16, Some(0)));
+    assert_eq!(streamer.flights, aloft.len());
+    assert_eq!(streamer.first_flight, Some(aloft[0]));
+    assert!(
+        streamer
+            .warning
+            .message()
+            .contains("the streamer `streamer` flies")
+    );
+}
+
 /// A staged flight's separations reach a Monte Carlo run (M4.6a): with nothing dispersed, every
 /// sample is the builder's own flight, bit for bit, the stack coming apart; dispersed, every
 /// sample flies, and the tumbles hpr adds for the parts are not deployed, so no lag is drawn for

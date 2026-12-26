@@ -18,12 +18,13 @@ use hpr::hpr_analysis::ellipse::{Ellipse, Scatter, gaussian_scale, prediction_le
 use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, IdleScatter, MonteCarlo, Outcome, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::RunTable;
+use hpr::issue_counts::{IssueCount, IssueTally};
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::output::{
     EllipseKind, Export, ExportFormat, FlagKind, InputWarning, McCountedQuantile, McDispersion,
-    McEllipse, McExportMeta, McFailed, McFailedAt, McFailure, McFlag, McLanding, McNominal, McRun,
-    McSpread, WarningKind,
+    McEllipse, McExportMeta, McFailed, McFailedAt, McFailure, McFlag, McIssueCount, McLanding,
+    McNominal, McRun, McSpread, WarningKind,
 };
 use crate::sim::{self, FlightArgs, Setup};
 use crate::{Failure, Out};
@@ -178,7 +179,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             };
             Failure::helped(error.to_string(), help)
         })?;
-    let run = fly(&monte_carlo, args.seed, args.runs, to);
+    let tally = IssueTally::default();
+    let run = fly(&monte_carlo, &tally, args.seed, args.runs, to);
     let motors = setup.motors()?;
     drop(builder);
 
@@ -361,6 +363,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         flags: flags(&run, true),
         unraised_flags: flags(&run, false),
         issues: sim::issues(&nominal),
+        issue_counts: issue_counts(tally, &nominal, &run),
         export: written,
         notes: read.notes,
         warnings: read.warnings,
@@ -501,9 +504,16 @@ fn beyond_profile_in_run(
 const PROGRESS_TICK: Duration = Duration::from_millis(100);
 
 /// Flies the run's samples on every core, as [`MonteCarlo::run_parallel`] does, the same flights
-/// bit for bit, with [`each_flight`]'s progress line.
-pub(crate) fn fly(monte_carlo: &MonteCarlo, seed: u64, runs: u64, to: &mut Out<'_>) -> Run {
-    let samples = each_flight(runs, to, |index| monte_carlo.sample(seed, index));
+/// bit for bit, with [`each_flight`]'s progress line, and counts in `tally` the known issues each
+/// meets.
+fn fly(
+    monte_carlo: &MonteCarlo,
+    tally: &IssueTally,
+    seed: u64,
+    runs: u64,
+    to: &mut Out<'_>,
+) -> Run {
+    let samples = each_flight(runs, to, |index| tally.sample(monte_carlo, seed, index));
     Run { seed, samples }
 }
 
@@ -740,6 +750,32 @@ fn flags(run: &Run, raised: bool) -> Vec<McFlag> {
             flights,
             failed,
             up_to: Share::of(flights, failed, tried).map_or(1.0, |share| share.high_bound),
+        })
+        .collect()
+}
+
+/// The known issues `tally` counted over `run`, beside those the `nominal` flight meets (#1264).
+fn issue_counts(tally: IssueTally, nominal: &hpr::Flight, run: &Run) -> Vec<McIssueCount> {
+    let apogee_s = |count: &IssueCount| {
+        // The figures are the nominal flight's, or the first that meets the issue's.
+        let summary = if count.nominal {
+            nominal.summary()
+        } else {
+            let first = usize::try_from(count.first_flight?).ok()?;
+            run.samples.get(first)?.summary()?
+        };
+        Some(summary.apogee.as_ref()?.time_s)
+    };
+    tally
+        .counts(nominal.issue_warnings(), run)
+        .into_iter()
+        .map(|count| McIssueCount {
+            warning: sim::issue_document(&count.warning, apogee_s(&count)),
+            nominal: count.nominal,
+            flights: count.flights,
+            failed: count.unread,
+            up_to: count.up_to,
+            first_flight: count.first_flight,
         })
         .collect()
 }

@@ -349,16 +349,20 @@ $$
 ### Phases
 
 - **Pad.**
-  - The rocket starts at rest with the rail's attitude. Its aft end is at the rail's foot: the
-    aft-most point it stands on, of its body, of any part on its outside or of its nozzle exits.
-    A swept fin whose tip's trailing edge reaches past the tube counts there, as do a tube fin's
-    and a pod's aft ends. So the rail's length runs from that point to the rail's top, and a
-    standoff under the rocket shortens it. A part inside the body (a motor mount past the tube),
-    an aft shoulder or a fin's tab isn't counted. Where one reaches past that point on a rocket
-    with guides, the rocket truly stands on it and travels less than flown, so the rail-exit speed
-    reads high. The flight warns of it, saying how far it reaches
-    ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
-  - It stays until the force along the rail, $\mathbf{T}_{20} \cdot \mathbf{z}_B$ with $\boldsymbol{\omega} = 0$, exceeds friction
+  - <a id="the-aft-end"></a>The rocket starts at rest with the rail's attitude. Its aft end is at
+    the rail's foot: the aft-most point of any of its rigid parts, inside the body or out, and of
+    its nozzle exits. A motor mount past the tube counts, as do an aft shoulder with nothing behind it,
+    a fin's tab, a swept fin whose tip's trailing edge reaches past the tube, and a tube fin's or a
+    pod's aft end. A parachute, a streamer or a shock cord doesn't: cloth and cord hold no rocket up.
+    So the rail's length runs from that point to the rail's top, and a standoff under the rocket
+    shortens it. The start height runs from the same point, with guides or without.
+  - A part the file places past the tube by mistake counts too. That shortens the travel, so the
+    rail-exit speed reads low, the safe side beside a minimum. The
+    [design's checks](design.md#checks) name a part inside the body that ends past the one it sits
+    in. No check names a fin's tab or a shoulder with nothing behind it, so look for those if the
+    speed seems low. If such a part reaches so far aft that the last guide starts above the top of the rail,
+    the flight is refused, and the message names the part.
+  - The rocket stays until the force along the rail, $\mathbf{T}_{20} \cdot \mathbf{z}_B$ with $\boldsymbol{\omega} = 0$, exceeds friction
     $\mu \lvert \mathbf{T}_{20\perp} \rvert$ (the liftoff event). $\mathbf{T}_{20\perp}$ is the rail's reaction: the weight, the aerodynamic
     force and the mass terms across the axis.
 - **Rail.** One degree of freedom, along the rail, with no rotation:
@@ -1094,7 +1098,7 @@ logs by a tenth of a percentage point or less. The *compared first* flights are 
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
 the mean absolute apogee error down by 0.0909 percentage points, from 6.1% to 6.0%. On the five predicted first, and on
-the private collection's 60 logged flights, it raises it by 0.0014 and 0.0033 percentage points.
+the private collection's 60 logged flights, it raises it by 0.0014 and 0.0032 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
 real-flight reports now fly it; *guided* below is the flight with the phase turned off.

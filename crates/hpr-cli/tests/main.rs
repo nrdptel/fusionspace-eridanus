@@ -12,6 +12,7 @@ mod dates;
 mod cli;
 mod help;
 mod motors_search;
+mod network;
 mod provenance;
 mod refusals;
 mod streams;

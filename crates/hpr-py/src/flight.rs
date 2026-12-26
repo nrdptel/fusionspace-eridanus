@@ -625,9 +625,8 @@ impl Flight {
     /// Mach number. Issues 666 and 673, a dropped part's flight and a pushed piece's path, are of
     /// kind flight too. So are 1264, a streamer past its fit or a motor's curve flown as measured,
     /// and 2073. Issue 2073 says the rail-exit speed reads high where a stand in thinner air than
-    /// sea level's measured the curve. Issues 1201 and 1494 are of kind flight too, each a
-    /// rail-exit speed that reads high: a design with no rail button or launch lug, and a part
-    /// that reaches past the aft end the rail's travel is measured from. Issues 670, 1236 and
+    /// sea level's measured the curve. Issue 1201 is of kind flight too, a rail-exit speed that
+    /// reads high because the design has no rail button or launch lug. Issues 670, 1236 and
     /// 1538 are of kind flight too, on its path. They are a sustainer unstable after the split, a
     /// motor lit after the apogee, and a steep angle just off the rail. Issues 595 and 890, the
     /// weather's, are of kind flight too: air from a profile with no humidity, and a wind from a
@@ -648,9 +647,9 @@ impl Flight {
     /// `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
     /// whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
     /// 670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135, 2137 and 2169 too. So is it
-    /// for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1494 it
-    /// names the parts that reach past the aft end, and for 1236 and 2124 the mounts of the motors
-    /// lit late. For 1813 it names the mounts of the motors whose delay fired a charge. For 1033 and 1348 it
+    /// for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1236 and
+    /// 2124 it names the mounts of the motors lit late. For 1813 it names the mounts of the motors
+    /// whose delay fired a charge. For 1033 and 1348 it
     /// names the canted fin sets, for 2127 the flare, and for 2139 and 2140 the nose.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {

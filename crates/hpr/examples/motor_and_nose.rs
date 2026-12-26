@@ -336,7 +336,7 @@ struct Flown {
     most_flight_cal: f64,
     mass_kg: f64,
     max_mach: f64,
-    /// The warnings that bear on the rail-exit speed, as `hpr sim` prints them (#1201, #1494).
+    /// The warnings that bear on the rail-exit speed, as `hpr sim` prints them (#1201).
     rail_warnings: Vec<String>,
 }
 
@@ -386,7 +386,6 @@ impl Flyer {
         let result = simulation.run(&mut metrics)?;
         let summary = metrics.summary(&result, environment.sim())?;
         let rail_warnings = rail_issue_warnings(
-            &simulation.assembly().layout,
             &simulation.guides(),
             summary.rail_exit_speed_m_s.is_some(),
             summary.max_mach,

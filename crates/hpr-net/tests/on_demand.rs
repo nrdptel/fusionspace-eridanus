@@ -37,7 +37,7 @@ impl Transport for Forbidden {
         clippy::panic_in_result_fn,
         reason = "a test double fails its test by panicking"
     )]
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, hpr_net::TransportError> {
         panic!("offline mode called the transport for {url}");
     }
 }

@@ -7415,8 +7415,8 @@
       "aborted": false,
       "apogee_position_m": {
         "hpr": {
-          "east": -0.052487493526961436,
-          "north": 6.91330422132044
+          "east": -0.05248736835834196,
+          "north": 6.920366416582644
         },
         "openrocket": {
           "east": -0.059172875820159745,
@@ -7445,12 +7445,12 @@
       "deployed_before_apogee_s": null,
       "descent": {
         "apogee_m": {
-          "hpr": 130.5214651009591,
+          "hpr": 130.52127055759988,
           "openrocket": 130.99296538244565,
-          "relative_percent": -0.3599432077210929
+          "relative_percent": -0.36009172207729984
         },
         "apogee_s": {
-          "hpr": 5.421314298218712,
+          "hpr": 5.4213186729448015,
           "openrocket": 5.452624999999989
         },
         "deploy_height_above_apogee": false,
@@ -7462,7 +7462,7 @@
           {
             "difference_s": -0.001000000000000334,
             "expected_difference_s": null,
-            "hpr_height_m": 123.72615592085454,
+            "hpr_height_m": 123.72731469878582,
             "hpr_s": 6.86,
             "openrocket_height_m": 122.02215052144443,
             "openrocket_s": 6.861000000000001,
@@ -7475,24 +7475,24 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 30.033777633861863,
+          "hpr": 30.033844072039127,
           "openrocket": 29.776867376403633,
-          "relative_percent": 0.8627847053576096
+          "relative_percent": 0.8630078254609566
         },
         "landing_speed_m_s": {
-          "hpr": 5.2776374355568105,
+          "hpr": 5.2776375864734275,
           "openrocket": 5.277618331101419,
-          "relative_percent": 0.00036199009085781793
+          "relative_percent": 0.000364849649990613
         },
         "last_deployment_speed_m_s": {
-          "hpr": 8.53455642159012,
+          "hpr": 8.535495913572117,
           "openrocket": 10.54287024866796,
-          "relative_percent": -19.04902346049057
+          "relative_percent": -19.040112301007074
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "not_deployed": 2,
-        "start_height_m": 0.30033732154125586
+        "start_height_m": 0.30094692088115516
       },
       "design": "Pods--powered with recovery deployment",
       "design_errors_accepted": [],
@@ -7522,34 +7522,34 @@
       "max_mach_openrocket": 0.1486624959760648,
       "metrics": {
         "apogee_m": {
-          "difference": -0.47150028148655565,
-          "hpr": 130.5214651009591,
+          "difference": -0.47169482484576974,
+          "hpr": 130.52127055759988,
           "openrocket": 130.99296538244565,
           "outcome": {
             "definition": {
               "kind": "peak_height",
               "point": "unstated"
             },
-            "measured": 130.5214651009591,
+            "measured": 130.52127055759988,
             "outcome": "scored",
             "reference": 130.99296538244565
           },
-          "relative_percent": -0.3599432077210929
+          "relative_percent": -0.36009172207729984
         },
         "max_speed_m_s": {
-          "difference": 0.0783332338176379,
-          "hpr": 50.64894101477332,
+          "difference": 0.07834203313251464,
+          "hpr": 50.6489498140882,
           "openrocket": 50.57060778095568,
           "outcome": {
             "definition": {
               "kind": "peak_speed",
               "point": "unstated"
             },
-            "measured": 50.64894101477332,
+            "measured": 50.6489498140882,
             "outcome": "scored",
             "reference": 50.57060778095568
           },
-          "relative_percent": 0.1548987391192425
+          "relative_percent": 0.15491613917683103
         },
         "rod_clearance_margin_cal": {
           "difference": 0.06954722618132525,
@@ -9932,7 +9932,7 @@
         "flight_time_percent": {
           "count": 51,
           "max": 7.074408004455444,
-          "mean_absolute": 0.8909522964390736,
+          "mean_absolute": 0.8909566713430609,
           "median": -0.017306396358825943,
           "min": -1.571322785435797
         },
@@ -9940,7 +9940,7 @@
         "landing_speed_percent": {
           "count": 51,
           "max": 0.11589420918261398,
-          "mean_absolute": 0.013942742935942495,
+          "mean_absolute": 0.013942799005729412,
           "median": 0.00663707408366838,
           "min": 0.00022894909666728458
         },
@@ -10002,7 +10002,7 @@
           "no named cause": {
             "count": 36,
             "max": 1.949826091914676,
-            "mean_absolute": 1.029774884356224,
+            "mean_absolute": 1.0297790097550077,
             "median": -0.17964910398608425,
             "min": -4.338924022965502
           },
@@ -10043,7 +10043,7 @@
           "no named cause": {
             "count": 51,
             "max": 6.0997049880616965,
-            "mean_absolute": 0.726254912850209,
+            "mean_absolute": 0.7262552540278088,
             "median": 0.4572492026122841,
             "min": -0.692545666017976
           },

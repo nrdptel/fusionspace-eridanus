@@ -1637,7 +1637,7 @@ first), so none of them dominates a flight. Of those rows only the rest counts i
 | [thrust][fixture-report] | +0.00% | +0.00% | 0.00% | 0 | 0 |
 | [mass][fixture-report] | +0.10% | +0.00% | 0.10% | 1 | 1 |
 | [drag][fixture-report] | +0.85% | +0.76% | 1.64% | 61 | 39 |
-| [other][fixture-report] | +0.03% | +0.01% | 0.26% | 6 | 4 |
+| [other][fixture-report] | +0.03% | +0.01% | 0.26% | 6 | 3 |
 | [other: the air][fixture-report] | −0.15% | −0.17% | 0.25% | n/a | n/a |
 | [other: the rest][fixture-report] | +0.18% | +0.19% | 0.33% | n/a | 2 |
 | [the whole][fixture-report] | +0.98% | +0.85% | 1.68% | n/a | n/a |
@@ -1677,9 +1677,13 @@ swap undoes it: the flight on all four swaps keeps it, and the rest is measured 
 to OpenRocket's own. So the rest can take back what the mass row holds. On the one flight where
 the mass part is over 1%, the rest is over 1% too, with the opposite sign, which fits that
 reading and doesn't prove it ([report][fixture-report]). The report counts such a flight by the
-two signs and the 1% floor alone, not by how much of the mass part the rest takes back. An open issue follows that flight
-([#1486](https://github.com/nrdptel/fusionspace-eridanus/issues/1486)): the lead is that the two
-codes weigh the rocket the same but put its center of mass apart.
+two signs and the 1% floor alone, not by how much of the mass part the rest takes back. On that
+flight's design the two codes weigh the rocket the same but put its center of mass apart. It has
+mass overrides that cover the parts inside, with no center given, and there HPR Sim keeps the
+center the parts lay out, where OpenRocket takes the overriding part's own
+([a weighed tube](physics/mass.md#a-weighed-tube),
+[#1486](https://github.com/nrdptel/fusionspace-eridanus/issues/1486)). No run has shown how much
+of the gap that rule makes.
 
 As a worked example on a design anyone can run, take
 [`mach-probe`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/history-flights/mach-probe.ork), an invented test

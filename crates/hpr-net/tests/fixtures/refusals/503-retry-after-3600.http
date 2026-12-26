@@ -1,0 +1,5 @@
+HTTP/1.1 503 Service Unavailable
+Retry-After: 3600
+Content-Type: text/html; charset=utf-8
+
+<!DOCTYPE html><html><body><h1>Down for maintenance</h1></body></html>

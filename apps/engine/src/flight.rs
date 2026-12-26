@@ -126,22 +126,11 @@ impl Caliber {
 
 /// Why `report`'s speed off the rail is an upper bound, from the known issues it met.
 fn at_most(report: &FlightReport) -> Option<&'static str> {
-    [
-        (
-            KnownIssue::NoRailGuides,
-            "no rail button or launch lug given",
-        ),
-        (
-            KnownIssue::PartPastAftEnd,
-            "a part reaches past the aft end",
-        ),
-    ]
-    .into_iter()
-    .find(|(issue, _)| {
-        let met = Some(issue.number());
-        report.warnings.iter().any(|warning| warning.issue == met)
-    })
-    .map(|(_, why)| why)
+    let met = Some(KnownIssue::NoRailGuides.number());
+    let mut warnings = report.warnings.iter();
+    warnings
+        .any(|warning| warning.issue == met)
+        .then_some("no rail button or launch lug given")
 }
 
 /// Why `report`'s margin on the pad may read high, from the report's own cautions.
@@ -448,17 +437,11 @@ mod tests {
         Ok(())
     }
 
-    /// Each reason a speed off the rail is only an upper bound is found by its issue.
+    /// The reason a speed off the rail is only an upper bound is found by its issue.
     #[test]
-    fn each_reason_a_rail_speed_reads_high_is_given() -> Result<(), Problem> {
+    fn the_reason_a_rail_speed_reads_high_is_given() -> Result<(), Problem> {
         let mut report = flown(LEVEL_1)?.report;
         assert_eq!(at_most(&report), Some("no rail button or launch lug given"));
-        for warning in &mut report.warnings {
-            if warning.issue == Some(KnownIssue::NoRailGuides.number()) {
-                warning.issue = Some(KnownIssue::PartPastAftEnd.number());
-            }
-        }
-        assert_eq!(at_most(&report), Some("a part reaches past the aft end"));
         report.warnings.clear();
         assert_eq!(at_most(&report), None);
         Ok(())

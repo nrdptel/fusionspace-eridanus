@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use hpr::hpr_net::{Http, Transport};
+use hpr::hpr_net::{Http, Transport, TransportError};
 
 use crate::console::Console;
 
@@ -80,7 +80,11 @@ impl Waiting<Http> {
 }
 
 impl<T: Transport + Sync> Transport for Waiting<T> {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+        #[cfg(test)]
+        if let Some(answer) = ANSWER.with(|slot| slot.borrow().as_ref().map(|answer| answer(url))) {
+            return answer;
+        }
         // Read here: the fetch runs on a thread of its own, which has its own thread-locals.
         #[cfg(test)]
         let stall = STALL.get();
@@ -88,7 +92,7 @@ impl<T: Transport + Sync> Transport for Waiting<T> {
             #[cfg(test)]
             if let Some(stall) = stall {
                 std::thread::sleep(stall);
-                return Err("stalled by a test".to_owned());
+                return Err("stalled by a test".into());
             }
             self.inner.get(url)
         };
@@ -97,6 +101,15 @@ impl<T: Transport + Sync> Transport for Waiting<T> {
             None => fetch(),
         })
     }
+
+    /// A wait the server asked for draws the same line as a fetch does: it waits on that host too.
+    fn wait(&self, url: &str, pause: Duration) {
+        let rest = || self.inner.wait(url, pause);
+        WAIT.with(|slot| match slot.borrow_mut().as_mut() {
+            Some(wait) => waited(rest, &host(url), None, wait),
+            None => rest(),
+        });
+    }
 }
 
 #[cfg(test)]
@@ -104,6 +117,29 @@ thread_local! {
     /// How long a fetch on this thread stalls, then fails, in place of reaching the network
     /// ([`with_stall`]).
     static STALL: std::cell::Cell<Option<Duration>> = const { std::cell::Cell::new(None) };
+}
+
+/// What a test answers a URL with.
+#[cfg(test)]
+type Answer = Box<dyn Fn(&str) -> Result<Vec<u8>, TransportError>>;
+
+#[cfg(test)]
+thread_local! {
+    /// What answers a fetch on this thread in place of the network ([`with_answers`]).
+    static ANSWER: RefCell<Option<Answer>> = const { RefCell::new(None) };
+}
+
+/// Runs `f` with every fetch through a [`Waiting`] transport on this thread answered by `answer`,
+/// never reaching the network; the setting before is put back after.
+#[cfg(test)]
+pub(crate) fn with_answers<R>(
+    answer: impl Fn(&str) -> Result<Vec<u8>, TransportError> + 'static,
+    f: impl FnOnce() -> R,
+) -> R {
+    let before = ANSWER.replace(Some(Box::new(answer)));
+    let result = f();
+    ANSWER.set(before);
+    result
 }
 
 /// Runs `f` with every fetch through a [`Waiting`] transport on this thread stalling for
@@ -232,7 +268,7 @@ pub(crate) mod tests {
     }
 
     impl Transport for Slow {
-        fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
+        fn get(&self, _url: &str) -> Result<Vec<u8>, TransportError> {
             std::thread::sleep(self.delay);
             Ok(vec![1, 2, 3])
         }
@@ -274,6 +310,20 @@ pub(crate) mod tests {
         assert!(!text.contains("secret"), "{text:?}");
         let last = text.rsplit('\r').nth(1).unwrap();
         assert!(last.trim().is_empty(), "the line is cleared: {text:?}");
+        assert!(text.ends_with('\r'), "{text:?}");
+    }
+
+    /// A wait the server asked for says which host it's for, then clears its line.
+    #[test]
+    fn a_wait_the_server_asked_for_says_whom_it_waits_for() {
+        let err = Shared::default();
+        let wait = Wait::on(terminal(), false, Box::new(err.clone()));
+        with_wait(wait, || slow(0, 10).wait(URL, Duration::from_millis(450)));
+        let text = err.text();
+        assert!(
+            text.starts_with("\rwaiting for nomads.ncep.noaa.gov:443, 0 s"),
+            "{text:?}"
+        );
         assert!(text.ends_with('\r'), "{text:?}");
     }
 

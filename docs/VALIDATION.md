@@ -210,7 +210,7 @@ That count was taken before #73, #18, #179, #354 and the flight-path warnings be
 and #1513, and its top Mach number's, #1019. Then
 [M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228, and
 [M10.2b27](decisions-and-roadmap.md#m10-2b27) the inertia beside a stage's override, #1424 and
-#1432. Then [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 and #1494, and
+#1432. Then [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 (and #1494, since fixed), and
 [M10.2b31](decisions-and-roadmap.md#m10-2b31) three on the flight's path, #1236, #670 and #1538.
 Then [M10.2b32](decisions-and-roadmap.md#m10-2b32) added two on the weather, #595 and #890.
 Most recently [M10.2b34](decisions-and-roadmap.md#m10-2b34) added the roll damping's, #1033 and
@@ -315,9 +315,9 @@ and #354 print as `warning: drag, issue #N:` lines and #666 and #673 as `warning
 #N:` lines; none names a part. Ejections are given only through the library
 (`hpr_sim::issues::ejection_issue_warnings`; [Ejected pieces](physics/recovery.md#ejected-pieces)), so
 only it, and its `ejected_pieces` example, can print #673. `hpr sim` can't meet #354 today, since a `.ork`
-payload's delayed device is refused before the flight. `hpr mc` warns only of its nominal flight's
-issues. So a sample whose [Monte Carlo](glossary.md#monte-carlo) deployment lag leaves a part
-closed at the split isn't warned.
+payload's delayed device is refused before the flight. In a
+[Monte Carlo](glossary.md#monte-carlo) run a scattered deployment lag can leave a part closed at the split on
+some flights alone: `hpr mc` counts them ([what the output warns of](cli.md#what-the-output-warns-of)).
 
 <a id="the-flight-path-warnings"></a>Six more concern the flight's path, not its drag or its
 margin. They err either way by the case, so each warns as if it flattered
@@ -354,20 +354,22 @@ not found. A flight just under a Mach number where a warning starts or turns, or
 validated band of speed ends, may be past it. A test reads the committed report and fails if
 either worked-out figure moves.
 
-<a id="the-rail-warnings"></a>Two more concern the
-[rail exit speed](stability-for-certification.md#rail-exit-speed). Each makes it read high, and
+<a id="the-rail-warnings"></a>One more concerns the
+[rail exit speed](stability-for-certification.md#rail-exit-speed). It makes the speed read high, and
 beside a minimum that's the flattering side
-([the rail's warnings](decisions-and-roadmap.md#m10-2b18)). Neither is sized against a measured
-launch, so each gives the direction only:
+([the rail's warnings](decisions-and-roadmap.md#m10-2b18)). It isn't sized against a measured
+launch, so it gives the direction only:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201) | with no [guides](glossary.md#rail-button-launch-lug-and-guide), the rail exit is taken where the rocket's aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the last guide, forward of the aft end, leaves first | a design with no rail button or launch lug |
-| [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | the rail's travel is measured from the aft-most point of the body, its outside parts and its nozzles. A part inside the body (a motor mount past the tube, say), an aft shoulder or a fin's tab past that point is what the rocket stands on, so it travels that much less than flown | a design with guides and such a part past that point by more than round-off, a nanometer; its `parts` name each one, and its message gives the farthest's reach |
 
-They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python,
-on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nominal flight's, and
-Python's `MonteCarlo.issue_warnings` lists them.
+It prints as a `warning: flight, issue #1201:` line, with `kind` `"flight"` in the JSON and in
+Python, on a flight that leaves the rail, whatever its drag. `hpr mc` and Python's
+`MonteCarlo.issue_counts` count the flights that meet it. A second,
+[#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494), warned of a part past the aft end the rail's travel is measured from. The travel
+now runs from that part ([where the aft end is](physics/flight.md#the-aft-end)), so nothing is left
+to warn of.
 
 <a id="the-late-split-and-off-rail-warnings"></a>Three more concern the flight's path at any speed
 ([the flight's path](decisions-and-roadmap.md#m10-2b31)). #1236 can make the apogee read low. The
@@ -396,7 +398,7 @@ it [flattered](glossary.md#flattering-side):
 | [#890](https://github.com/nrdptel/fusionspace-eridanus/issues/890) | a wind from a table holds its lowest level's wind below that level and runs in straight lines between levels. Near the ground the real wind curves, slowest at the ground, and no [power or log law](physics/wind.md#not-yet-modeled) joins the table there. So the wind the rocket leaves the rail into, how far it weathercocks and its drift may read high or low, by an amount not measured | the flight's wind is a table with some wind on it, as a `--weather` profile's is unless it is calm |
 
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON. `hpr mc`
-warns of its nominal flight's. `hpr fit` flies the profile's air with a fitted wind, so it can meet
+counts the flights that meet each. `hpr fit` flies the profile's air with a fitted wind, so it can meet
 #595 but not #890. Python flies no weather profile or wind table: a wind it gives as a function
 is no table, so it meets neither. The fix for each stays its issue's: reading ERA5's humidity,
 and a law joined to the table near the ground.
@@ -488,7 +490,7 @@ flights](accuracy.md#real-flights) compared as soon as they were flown, the mean
 error falls by 0.091 percentage points. The phase raises Juno III's apogee by 26.5 m (87 ft),
 toward its log, and that one flight alone turns the change into a fall, so the fall is not
 counted for the phase. On the five whose predictions were published before their comparison,
-and on the private collection's 60 flights, it rises by 0.0014 and 0.0033 points. No landing
+and on the private collection's 60 flights, it rises by 0.0014 and 0.0032 points. No landing
 point is compared yet ([on the real flights](physics/flight.md#the-tip-off-phase-on-the-real-flights)).
 
 ## The validation harness

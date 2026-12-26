@@ -3,10 +3,19 @@
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Cache, NetError};
+use crate::{Cache, NetError, ServerRefusal, TransportError};
+
+/// The longest wait a [`Client`] makes when a server asks it to wait and ask again, s. Past it the
+/// client doesn't wait: it answers from the cache, or fails and says what the server asked for.
+///
+/// Ten seconds is a choice, not a standard's: about as long as a person at a terminal sits through
+/// before they'd rather be told, and enough for the pause of a busy server.
+pub const RETRY_WITHIN_S: u64 = 10;
 
 /// Whether the client may use the network.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,8 +32,18 @@ pub trait Transport {
     /// The body at `url`.
     ///
     /// # Errors
-    /// A short reason, which the client wraps in [`NetError::Transport`].
-    fn get(&self, url: &str) -> Result<Vec<u8>, String>;
+    /// [`TransportError::Status`] when the server answers with an HTTP status other than a success,
+    /// which the client reports as [`NetError::Status`]; [`TransportError::Failed`] with a short
+    /// reason for anything else, which it reports as [`NetError::Transport`].
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError>;
+
+    /// Waits for `pause` before `url` is asked for again, as its server asked: [`Client`] calls it
+    /// at most once a fetch, for [`RETRY_WITHIN_S`] at most. It sleeps, unless the transport says
+    /// otherwise: one can show the wait to a person, or, in a test, only note it.
+    fn wait(&self, url: &str, pause: Duration) {
+        let _ = url;
+        std::thread::sleep(pause);
+    }
 }
 
 /// One online data source: its name, the credit its terms ask for, and how long a copy stays fresh.
@@ -62,17 +81,31 @@ pub struct Fetched {
     pub freshness: Freshness,
     /// The source's attribution, to show with the data.
     pub attribution: String,
-    /// Online, why the fetch failed, or why its answer was refused, when a stale copy was returned
-    /// in its place.
+    /// Online, why the fetch failed, why the server refused it ([`ServerRefusal::words`]), or why
+    /// its answer was refused, when a stale copy was returned in its place.
     pub stale_reason: Option<String>,
 }
 
-/// A cache in front of a transport.
+/// A cache in front of a transport, which leaves alone a server that refuses it
+/// ([`Client::fetch`]).
 #[derive(Debug)]
 pub struct Client<T> {
     transport: T,
     cache: Cache,
     mode: Mode,
+    /// The servers not to ask for now, each by its [`server`].
+    closed: Mutex<BTreeMap<String, Closed>>,
+}
+
+/// A server that refused, and when it may be asked again.
+#[derive(Debug, Clone, Copy)]
+struct Closed {
+    /// The status it refused with.
+    status: u16,
+    /// When the wait it asked for is over, if it asked for one, in seconds since the Unix epoch.
+    asked_until_s: Option<u64>,
+    /// When this client may ask it again: [`u64::MAX`] for never.
+    until_s: u64,
 }
 
 impl<T: Transport> Client<T> {
@@ -82,6 +115,7 @@ impl<T: Transport> Client<T> {
             transport,
             cache,
             mode,
+            closed: Mutex::default(),
         }
     }
 
@@ -100,9 +134,23 @@ impl<T: Transport> Client<T> {
     /// A copy dated after `now_s` is never fresh. Online, a cache entry that cannot be read is
     /// treated as missing and overwritten by the fetch.
     ///
+    /// A server that refuses, by its HTTP status, is not asked over and over:
+    ///
+    /// - Only a 429 (too many requests, [RFC 6585 §4][rfc-6585]) or a 503 (out of service) whose
+    ///   [`Retry-After`](crate::RetryAfter) is [`RETRY_WITHIN_S`] or less is asked again, once,
+    ///   after that wait ([`Transport::wait`]).
+    /// - After a 401, a 403, a 429, or a 503 with a `Retry-After`, this client sends that server
+    ///   nothing more until the wait it asked for is over, or for the client's life when it asked
+    ///   for none. One that refused the second time too is left at least [`RETRY_WITHIN_S`]. Every
+    ///   URL of it meanwhile gets a stale copy, or the same refusal.
+    /// - Any other status, such as a 404 or a 410, is about the one URL, and the next is asked.
+    ///
+    /// [rfc-6585]: https://www.rfc-editor.org/rfc/rfc6585#section-4
+    ///
     /// # Errors
-    /// [`NetError::NotCached`] offline with no copy; [`NetError::Transport`] online when the fetch
-    /// fails with no copy; cache errors as [`Cache::get`] and [`Cache::put`] give them.
+    /// [`NetError::NotCached`] offline with no copy; online with no copy, [`NetError::Status`] when
+    /// the server refuses and [`NetError::Transport`] when the fetch fails; cache errors as
+    /// [`Cache::get`] and [`Cache::put`] give them.
     pub fn fetch(&self, source: &Source, url: &str, now_s: u64) -> Result<Fetched, NetError> {
         self.fetch_checked(source, url, now_s, |_| Ok(()))
     }
@@ -164,14 +212,18 @@ impl<T: Transport> Client<T> {
             if self.mode == Mode::Offline {
                 return Ok(answer(entry, false, None));
             }
-            return match self.transport.get(url).map(|body| (check(&body), body)) {
+            return match self.ask(url, now_s).map(|body| (check(&body), body)) {
                 Ok((Ok(()), body)) => self.store(source, url, body, now_s),
                 Ok((Err(reason), _)) => Ok(answer(
                     entry,
                     false,
                     Some(format!("the answer was refused: {reason}")),
                 )),
-                Err(reason) => Ok(answer(entry, false, Some(reason))),
+                Err(NetError::Status { refusal, .. }) => {
+                    Ok(answer(entry, false, Some(refusal.words(&source.name))))
+                }
+                Err(NetError::Transport { reason, .. }) => Ok(answer(entry, false, Some(reason))),
+                Err(other) => Err(other),
             };
         }
         if self.mode == Mode::Offline {
@@ -179,15 +231,94 @@ impl<T: Transport> Client<T> {
                 url: url.to_owned(),
             });
         }
-        let body = self
-            .transport
-            .get(url)
-            .map_err(|reason| NetError::Transport {
-                url: url.to_owned(),
-                reason,
-            })?;
+        let body = self.ask(url, now_s)?;
         check(&body).map_err(refused)?;
         self.store(source, url, body, now_s)
+    }
+
+    /// The body at `url` from the transport, by [`Client::fetch`]'s rules for a server that refuses.
+    ///
+    /// # Errors
+    /// [`NetError::Transport`] and [`NetError::Status`] only.
+    fn ask(&self, url: &str, now_s: u64) -> Result<Vec<u8>, NetError> {
+        let server = server(url);
+        if let Some(refusal) = self.refusing(&server, now_s) {
+            return Err(NetError::Status {
+                url: url.to_owned(),
+                refusal,
+            });
+        }
+        let mut now_s = now_s;
+        let mut answer = self.transport.get(url);
+        let retry_in_s = match &answer {
+            Err(TransportError::Status {
+                status: 429 | 503,
+                retry_after: Some(after),
+            }) => Some(after.wait_s(now_s)).filter(|wait_s| *wait_s <= RETRY_WITHIN_S),
+            _ => None,
+        };
+        if let Some(wait_s) = retry_in_s {
+            self.transport.wait(url, Duration::from_secs(wait_s));
+            now_s = now_s.saturating_add(wait_s);
+            answer = self.transport.get(url);
+        }
+        answer.map_err(|error| match error {
+            TransportError::Failed(reason) => NetError::Transport {
+                url: url.to_owned(),
+                reason,
+            },
+            TransportError::Status {
+                status,
+                retry_after,
+            } => {
+                let asked_s = retry_after.map(|after| after.wait_s(now_s));
+                self.leave_alone(server, status, asked_s, now_s, retry_in_s.is_some());
+                NetError::Status {
+                    url: url.to_owned(),
+                    refusal: ServerRefusal::new(status, asked_s),
+                }
+            }
+        })
+    }
+
+    /// `server`'s refusal while it's still to be left alone at `now_s`, with what is left of the
+    /// wait it asked for; `None` when it may be asked.
+    fn refusing(&self, server: &str, now_s: u64) -> Option<ServerRefusal> {
+        let closed = self.closed.lock().unwrap_or_else(PoisonError::into_inner);
+        let refused = closed.get(server).filter(|by| now_s < by.until_s)?;
+        let left_s = refused
+            .asked_until_s
+            .map(|until_s| until_s.saturating_sub(now_s));
+        Some(ServerRefusal::new(refused.status, left_s))
+    }
+
+    /// Notes that `server` refused with `status` at `now_s`, asking for a wait of `asked_s`, when
+    /// that is about every request and not the one URL; `again` when it refused the second time.
+    /// Requests in flight together can each be refused: the refusal that lasts longest stands.
+    fn leave_alone(
+        &self,
+        server: String,
+        status: u16,
+        asked_s: Option<u64>,
+        now_s: u64,
+        again: bool,
+    ) {
+        let least_s = if again { RETRY_WITHIN_S } else { 0 };
+        let until_s = match (status, asked_s) {
+            (401 | 403 | 429, None) => u64::MAX,
+            (401 | 403 | 429 | 503, Some(wait_s)) => now_s.saturating_add(wait_s.max(least_s)),
+            (503, None) if again => now_s.saturating_add(least_s),
+            _ => return,
+        };
+        let refused = Closed {
+            status,
+            asked_until_s: asked_s.map(|wait_s| now_s.saturating_add(wait_s)),
+            until_s,
+        };
+        let mut closed = self.closed.lock().unwrap_or_else(PoisonError::into_inner);
+        if closed.get(&server).is_none_or(|by| by.until_s <= until_s) {
+            closed.insert(server, refused);
+        }
     }
 
     fn store(
@@ -206,6 +337,19 @@ impl<T: Transport> Client<T> {
             stale_reason: None,
         })
     }
+}
+
+/// The server `url` names, as `scheme://host:port` in lower case, with no user name or password;
+/// the URL whole when it has no `://`.
+fn server(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or(rest);
+    let host = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host)| host);
+    format!("{scheme}://{host}").to_ascii_lowercase()
 }
 
 /// A transport that replays recorded responses from a directory, for tests and offline demos.
@@ -251,18 +395,80 @@ impl Replay {
 }
 
 impl Transport for Replay {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         self.calls.set(self.calls.get() + 1);
         let file = self
             .index
             .get(url)
             .ok_or_else(|| format!("no recording of {url}"))?;
-        std::fs::read(self.dir.join(file)).map_err(|e| e.to_string())
+        std::fs::read(self.dir.join(file)).map_err(|e| e.to_string().into())
     }
 }
 
 impl<T: Transport + ?Sized> Transport for &T {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         (**self).get(url)
+    }
+
+    fn wait(&self, url: &str, pause: Duration) {
+        (**self).wait(url, pause);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every URL of a server names one server, however it's written; another port is another.
+    #[test]
+    fn a_urls_server_is_its_scheme_host_and_port() {
+        for url in [
+            "https://www.thrustcurve.org/api/v1/search.json?designation=F27R%2FL",
+            "https://WWW.ThrustCurve.org?x=a@b",
+            "https://name:word@www.thrustcurve.org/",
+        ] {
+            assert_eq!(server(url), "https://www.thrustcurve.org", "{url}");
+        }
+        assert_eq!(server("http://127.0.0.1:8080/x"), "http://127.0.0.1:8080");
+        assert_eq!(server("no scheme"), "no scheme");
+    }
+
+    /// A transport no test asks anything of.
+    struct Unasked;
+
+    impl Transport for Unasked {
+        fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+            Err(format!("{url} asked for").into())
+        }
+    }
+
+    /// Two requests sent together can both be refused. Whichever answer comes last, the server is
+    /// left alone for the longer of the two waits, and the refusal told is that one's.
+    #[test]
+    fn of_two_refusals_the_longer_wait_stands() {
+        let long = (403, None);
+        let short = (429, Some(120));
+        for order in [[long, short], [short, long]] {
+            let client = Client::new(Unasked, Cache::new("unused"), Mode::Online);
+            for (status, asked_s) in order {
+                client.leave_alone("https://a.test".to_owned(), status, asked_s, 1_000, false);
+            }
+            for now_s in [1_000, 1_119, 1_120, 1_000_000] {
+                assert_eq!(
+                    client.refusing("https://a.test", now_s),
+                    Some(ServerRefusal::new(403, None)),
+                    "{order:?} at {now_s}"
+                );
+            }
+        }
+        // One that is over gives way to the next.
+        let client = Client::new(Unasked, Cache::new("unused"), Mode::Online);
+        client.leave_alone("a".to_owned(), 429, Some(120), 1_000, false);
+        client.leave_alone("a".to_owned(), 429, Some(5), 1_200, false);
+        assert_eq!(
+            client.refusing("a", 1_204),
+            Some(ServerRefusal::new(429, Some(1)))
+        );
+        assert_eq!(client.refusing("a", 1_205), None);
     }
 }

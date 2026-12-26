@@ -12,8 +12,9 @@
 //! manufacturer, then a user, then a file that names no source, in the answer's order within each.
 //! With no RASP file that reads, it does the same with the RockSim (`.rse`) files. A file the
 //! caller names ([`Wanted::prefer`]) goes ahead of that order when it reads, the RockSim files
-//! read too when the RASP ones lack it (offline with no copy of them, the RASP files are taken
-//! as if none were named). [`find_with`]
+//! read too when the RASP ones lack it (offline, or refused by the server, with no copy of them,
+//! the RASP files are taken as if none were named, and [`Found::preferred_refused`] keeps the
+//! refusal). [`find_with`]
 //! takes the caller's own reading of a file instead, so the file taken is the first the caller
 //! can use: a simulator that builds a motor from the file's masses refuses more than
 //! `hpr_motor`'s reader does.
@@ -47,7 +48,7 @@ use serde::{Deserialize, Serialize};
 use crate::thrustcurve::{
     self, DataFile, Download, Format, MotorRecord, Search, SearchAnswer, ThrustCurveError,
 };
-use crate::{Client, Fetched, NetError, Transport};
+use crate::{Client, Fetched, NetError, ServerRefusal, Transport};
 
 /// The motor to find: a designation or common name, and its manufacturer if known.
 #[non_exhaustive]
@@ -114,6 +115,10 @@ pub struct Found {
     /// Every answer read, in the order asked, each saying whether it came from the network or
     /// the cache.
     pub fetched: Vec<Fetched>,
+    /// Why the file the caller named ([`Wanted::prefer`]) wasn't looked for among the motor's
+    /// RockSim files, when the server refused that list and the cache has no copy: [`Found::file`]
+    /// is then another file, the first in the usual order.
+    pub preferred_refused: Option<ServerRefusal>,
 }
 
 /// How far, as a fraction, a taken file's propellant mass may fall below the one ThrustCurve's
@@ -284,6 +289,15 @@ impl FindError {
             Self::ThrustCurve(ThrustCurveError::Net(NetError::NotCached { .. }))
         )
     }
+
+    /// ThrustCurve.org's refusal by its HTTP status, when that's why no motor was found.
+    #[must_use]
+    pub fn refusal(&self) -> Option<ServerRefusal> {
+        match self {
+            Self::ThrustCurve(ThrustCurveError::Net(net)) => net.refusal(),
+            _ => None,
+        }
+    }
 }
 
 /// Where a data file's source puts it in [`find`]'s order: `cert` (a certification test) 0,
@@ -332,7 +346,8 @@ pub fn reads_as_one_motor(file: &DataFile) -> Result<(), String> {
 /// [`FindError::NotFound`], [`FindError::Ambiguous`] or [`FindError::Hybrid`] by the search;
 /// [`FindError::NoFile`] when no file reads; [`FindError::ThrustCurve`] when a fetch fails or an
 /// answer is refused, offline with [`NetError::NotCached`] for an answer not in the cache
-/// ([`FindError::is_not_cached`]).
+/// ([`FindError::is_not_cached`]), and with [`NetError::Status`] when ThrustCurve.org refuses and
+/// the cache has no copy ([`FindError::refusal`]).
 pub fn find<T: Transport>(
     client: &Client<T>,
     wanted: &Wanted,
@@ -374,17 +389,24 @@ pub fn find_with<T: Transport, M>(
     let motor = maker_and_designation(&record);
     let mut queue = ranked(client, &record, Format::Rasp, now_s, &mut fetched)?;
     let mut rest = Some(Format::RockSim);
+    let mut preferred_refused = None;
     if let Some(id) = &wanted.prefer {
         // A preferred file the RASP answer lacks is looked for in the RockSim one too, ahead of
-        // every RASP file. Offline with no copy of that answer, the RASP files are taken as
-        // before: the preference is given up, not the motor.
+        // every RASP file. With no copy of that answer, offline or as the server refuses, the RASP
+        // files are taken as before: the preference is given up, not the motor, and a refusal is
+        // kept for the caller to say so.
         if !queue.iter().any(|file| file.simfile_id == *id) {
             match ranked(client, &record, Format::RockSim, now_s, &mut fetched) {
                 Ok(files) => {
                     queue.extend(files);
                     rest = None;
                 }
-                Err(error) if error.is_not_cached() && !queue.is_empty() => {}
+                Err(error)
+                    if (error.is_not_cached() || error.refusal().is_some())
+                        && !queue.is_empty() =>
+                {
+                    preferred_refused = error.refusal();
+                }
                 Err(error) => return Err(error),
             }
         }
@@ -398,10 +420,14 @@ pub fn find_with<T: Transport, M>(
         for file in queue {
             match build(&file) {
                 Ok(built) => {
+                    // The RockSim files are asked for again when no RASP file reads, so the file
+                    // may be the preferred one after all.
+                    let taken = wanted.prefer.as_ref() == Some(&file.simfile_id);
                     let found = Found {
                         record,
                         file,
                         fetched,
+                        preferred_refused: preferred_refused.filter(|_| !taken),
                     };
                     return Ok((found, built));
                 }

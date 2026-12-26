@@ -251,7 +251,7 @@ fn rail_issues(sim: &Simulation) -> Vec<u32> {
         time_s: 1.0,
         height_above_ground_m: 10.0,
     };
-    crate::issues::rail_issue_warnings(&sim.assembly().layout, &sim.guides(), true, Some(mach))
+    crate::issues::rail_issue_warnings(&sim.guides(), true, Some(mach))
         .iter()
         .map(crate::issues::IssueWarning::number)
         .collect()
@@ -310,26 +310,276 @@ fn without_guides_the_rail_exit_speed_reads_high() {
     assert!(rail_issues(&guided).is_empty());
 }
 
+/// The 54 mm test design with `edit` made to its tree. Its airframe ends 1.15 m aft of the nose
+/// tip. Its motor mount is flush with that end and holds the I175 5 mm out, so its aft end is the
+/// nozzle's, 1.155 m. Its fins, 150 mm at the root, end 5 mm forward of the airframe's end.
+fn edited(edit: impl FnOnce(&mut hpr_design::Rocket)) -> hpr_design::Rocket {
+    let mut rocket = design("synthetic-54mm-three-fin");
+    edit(&mut rocket);
+    rocket
+}
+
+/// The aft end of the 54 mm test design with `edit` made to it, m past its airframe's end.
+fn aft_end_past_m(edit: impl FnOnce(&mut hpr_design::Rocket)) -> f64 {
+    let assembly = edited(edit).assemble("i175").unwrap();
+    Guides::of(&assembly).aft_station_m - 1.15
+}
+
+/// A part of the 54 mm test design by its id, among the airframe's children.
+fn airframe_child<'a>(
+    rocket: &'a mut hpr_design::Rocket,
+    id: &str,
+) -> &'a mut hpr_design::Component {
+    rocket.stages[0].components[1]
+        .children
+        .iter_mut()
+        .find(|child| child.id == id)
+        .unwrap()
+}
+
+/// `id` moved so that its aft end is `past_m` aft of the airframe's.
+fn moved_past(rocket: &mut hpr_design::Rocket, id: &str, past_m: f64) {
+    airframe_child(rocket, id).position = Some(hpr_design::Position::Bottom {
+        aft_offset_m: past_m,
+    });
+}
+
+/// #1494: a part inside the body that sticks out of its end is what the rocket stands on. Each
+/// case is held on both sides of the nozzle, 5 mm past the airframe as drawn.
 #[test]
-fn a_part_past_the_aft_end_makes_the_rail_exit_speed_read_high() {
-    // #1494 (ADR-440): a part the aft end leaves out that reaches past it is what the rocket
-    // stands on, so its last guide starts that much nearer the rail's top. The Valetudo flown on
-    // an aft end 20 mm farther aft, as such a part would put it, travels exactly 20 mm less and
-    // leaves the rail slower than as HPR Sim flies it: the printed speed reads high.
-    let rocket = design("rocketpy-valetudo");
-    let rail = valetudo_rail(0.0);
-    let flown = first_second(&rocket, rail);
-    let guides = flown.guides();
-    assert!(guides.last_guide_station_m.is_some());
-    let standing = Guides {
-        aft_station_m: guides.aft_station_m + 0.02,
-        ..guides
+fn a_part_inside_the_body_that_sticks_out_is_the_aft_end() {
+    let is = |got: f64, want: f64| assert!((got - want).abs() < 1e-12, "{got} vs {want}");
+    is(aft_end_past_m(|_| {}), 0.005);
+    // The motor mount 20 mm past the airframe, its motor recessed 10 mm: the rocket stands on the
+    // mount, 10 mm past the nozzle. With the motor 3 mm out of it, on the nozzle again.
+    let mount = |past_m: f64, overhang_m: f64| {
+        aft_end_past_m(|rocket| {
+            moved_past(rocket, "sustainer-motor-mount", past_m);
+            airframe_child(rocket, "sustainer-motor-mount").motor_mount =
+                Some(hpr_design::MotorMount { overhang_m });
+        })
     };
-    let travel = guides.exit_travel_m(rail.length_m);
-    assert!((standing.exit_travel_m(rail.length_m) - (travel - 0.02)).abs() < 1e-12);
-    let truly = first_second(&rocket, rail).with_guides(standing);
-    let (high, real) = (rail_exit_speed_m_s(&flown), rail_exit_speed_m_s(&truly));
-    assert!(high > real, "{high} vs {real}");
+    is(mount(0.02, -0.01), 0.02);
+    is(mount(0.02, 0.003), 0.023);
+    // A ring, as a retainer may be drawn, inside the nozzle's reach and past it.
+    let ring =
+        |past_m: f64| aft_end_past_m(|rocket| moved_past(rocket, "sustainer-ring-aft", past_m));
+    is(ring(0.003), 0.005);
+    is(ring(0.008), 0.008);
+    // A mass, as a retainer may be drawn too.
+    let packed = {
+        let mut rocket = design("synthetic-54mm-three-fin");
+        let Part::MassComponent(mass) = &airframe_child(&mut rocket, "altimeter").part else {
+            unreachable!("the altimeter is a mass component");
+        };
+        mass.packing.length_m
+    };
+    assert!(packed > 0.0);
+    is(
+        aft_end_past_m(|rocket| moved_past(rocket, "altimeter", 0.012)),
+        0.012,
+    );
+}
+
+/// #1494: a nose cone's or a transition's aft shoulder past everything is the aft end too, though
+/// no body length counts a shoulder.
+#[test]
+fn an_aft_shoulder_with_nothing_behind_it_is_the_aft_end() {
+    let is = |got: f64, want: f64| assert!((got - want).abs() < 1e-12, "{got} vs {want}");
+    // The nose's shoulder run through the 0.9 m airframe and 50 mm past it.
+    let shouldered = |length_m: f64| {
+        aft_end_past_m(|rocket| {
+            let Part::NoseCone(nose) = &mut rocket.stages[0].components[0].part else {
+                unreachable!("the test design starts with a nose cone");
+            };
+            let shoulder = nose.shoulder.as_mut().unwrap();
+            shoulder.length_m = length_m;
+            shoulder.capped = false;
+            rocket.stages[0].components[1]
+                .children
+                .retain(|child| child.part.is_external() || child.id.contains("motor-mount"));
+        })
+    };
+    is(shouldered(0.9), 0.005);
+    is(shouldered(0.95), 0.05);
+    // A 40 mm tail cone after the airframe, with and without a 30 mm aft shoulder.
+    let tailed = |shoulder_m: Option<f64>| {
+        aft_end_past_m(|rocket| {
+            let mut tail = rocket.stages[0].components[1].clone();
+            tail.id = "tail".to_owned();
+            tail.children.clear();
+            tail.auto.clear();
+            tail.part = Part::Transition(hpr_design::Transition {
+                shape: hpr_design::NoseShape::Conical {},
+                clipped: false,
+                length_m: 0.04,
+                fore_radius_m: 0.02815,
+                aft_radius_m: 0.02,
+                wall: hpr_design::Wall::Shell {
+                    thickness_m: 0.0015,
+                },
+                fore_shoulder: None,
+                aft_shoulder: shoulder_m.map(|length_m| hpr_design::Shoulder {
+                    length_m,
+                    outer_radius_m: 0.018,
+                    thickness_m: 0.0015,
+                    capped: false,
+                }),
+                material: hpr_design::Material::bulk("ABS", 1050.0),
+            });
+            rocket.stages[0].components.push(tail);
+        })
+    };
+    is(tailed(None), 0.04);
+    is(tailed(Some(0.03)), 0.07);
+}
+
+/// #1494: a fin's tab may run past its root's trailing edge ([ADR-309][adr-309]), and past the
+/// tube's end with it; it counts beside the fin's outline, whichever reaches farther.
+///
+/// [adr-309]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0309-a-fin-tab-weighed-as-stated.md
+#[test]
+fn a_fin_tab_past_the_root_is_the_aft_end() {
+    // The fins flush with the airframe's end, the tab `past_root_m` past the 150 mm root.
+    let tabbed = |past_root_m: f64| {
+        aft_end_past_m(|rocket| {
+            moved_past(rocket, "sustainer-fins", 0.0);
+            let Part::FinSet(set) = &mut airframe_child(rocket, "sustainer-fins").part else {
+                unreachable!("the fins are a fin set");
+            };
+            set.tab = Some(hpr_design::FinTab {
+                height_m: 0.005,
+                length_m: 0.05,
+                offset_m: 0.1 + past_root_m,
+            });
+        })
+    };
+    let is = |got: f64, want: f64| assert!((got - want).abs() < 1e-12, "{got} vs {want}");
+    is(tabbed(0.0), 0.005);
+    is(tabbed(0.02), 0.02);
+}
+
+/// Cloth and cord hold no rocket up, so a parachute or a shock cord drawn past the tube is no aft
+/// end, where a mass in the same place is one.
+#[test]
+fn a_parachute_or_a_shock_cord_past_the_tube_is_no_aft_end() {
+    let past = |id: &str| aft_end_past_m(|rocket| moved_past(rocket, id, 0.012));
+    assert!((past("altimeter") - 0.012).abs() < 1e-12);
+    for id in ["sustainer-parachute", "sustainer-shock-cord"] {
+        assert!((past(id) - 0.005).abs() < 1e-12, "{id}: {}", past(id));
+    }
+}
+
+/// A rail that ends below the last guide is refused, and the message names what the rocket stands
+/// on: a part drawn far past the tube is the likeliest cause, and its name says where to look.
+#[test]
+fn a_rail_below_the_last_guide_is_refused_naming_what_the_rocket_stands_on() {
+    let refusal = |rocket: &hpr_design::Rocket, rail_m: f64| {
+        let guides = Guides::of(&rocket.assemble("i175").unwrap());
+        let lead_m = guides.aft_station_m - guides.last_guide_station_m.unwrap();
+        let flown = Simulation::new(
+            rocket,
+            "i175",
+            Environment::standard(site()).unwrap(),
+            Rail::vertical(rail_m),
+            FlightSettings {
+                // A part wholly past the tube is refused by the design's own checks first.
+                accept_design_errors: true,
+                ..FlightSettings::default()
+            },
+        );
+        let Err(crate::SimError::RailTooShort {
+            rail_m: said_rail_m,
+            lead_m: said_lead_m,
+            stands_on,
+        }) = flown
+        else {
+            panic!("a {rail_m} m rail under a {lead_m} m lead is flown: {flown:?}");
+        };
+        assert_eq!(said_rail_m, rail_m);
+        assert!((said_lead_m - lead_m).abs() < 1e-12);
+        stands_on
+    };
+    let drawn = edited(|_| {});
+    assert_eq!(refusal(&drawn, 0.01), "a motor's nozzle");
+    // The altimeter drawn 3 m past the tube: a 2 m rail held the rocket, and no longer does.
+    let mut astray = edited(|rocket| moved_past(rocket, "altimeter", 3.0));
+    airframe_child(&mut astray, "altimeter").name = "Altimeter".to_owned();
+    assert_eq!(refusal(&astray, 2.0), "`Altimeter`");
+    airframe_child(&mut astray, "altimeter").name.clear();
+    assert_eq!(refusal(&astray, 2.0), "`altimeter`");
+    // The motor drawn inside the tube: the rocket stands on its body.
+    let recessed = edited(|rocket| {
+        airframe_child(rocket, "sustainer-motor-mount").motor_mount =
+            Some(hpr_design::MotorMount { overhang_m: -0.02 });
+    });
+    assert_eq!(refusal(&recessed, 0.01), "its body");
+}
+
+/// A part with no copies isn't there: neither an aft end nor a guide.
+#[test]
+fn a_part_with_no_copies_is_no_aft_end_and_no_guide() {
+    let mut assembly = edited(|rocket| moved_past(rocket, "sustainer-ring-aft", 0.02))
+        .assemble("i175")
+        .unwrap();
+    assert!((Guides::of(&assembly).aft_station_m - 1.17).abs() < 1e-12);
+    for component in &mut assembly.layout.components {
+        if component.id == "sustainer-ring-aft" || matches!(component.part, Part::RailButton(_)) {
+            component.copies.clear();
+        }
+    }
+    let guides = Guides::of(&assembly);
+    assert!((guides.aft_station_m - 1.155).abs() < 1e-12);
+    assert_eq!(guides.last_guide_station_m, None);
+    assert_eq!(guides.first_guide_station_m, None);
+}
+
+/// #1494, on the printed speed: a design that stands on a part past its tube's end leaves the rail
+/// slower than the same design without it, never faster. A speed that reads high is the worst
+/// direction for a number held against a minimum.
+///
+/// The part is a mass of a nanogram, 60 mm past the airframe and so 55 mm past the nozzle, so the
+/// two rockets weigh the same and fly the same thrust and air: only the travel differs. A rail
+/// 55 mm shorter gives the design without it the same travel, so the two speeds there must agree.
+#[test]
+fn a_part_past_the_aft_end_lowers_the_printed_rail_exit_speed() {
+    const OVERHANG_M: f64 = 0.055;
+    let printed = |rocket: &hpr_design::Rocket, length_m: f64| {
+        let sim = Simulation::new(
+            rocket,
+            "i175",
+            Environment::standard(site()).unwrap(),
+            Rail::vertical(length_m),
+            FlightSettings {
+                max_time_s: 1.0,
+                ..FlightSettings::default()
+            },
+        )
+        .unwrap();
+        let mut metrics = crate::metrics::FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        let printed = summary.rail_exit_speed_m_s.unwrap().value;
+        assert!((printed - rail_exit_speed_m_s(&sim)).abs() < 1e-12);
+        printed
+    };
+    let drawn = design("synthetic-54mm-three-fin");
+    let overhung = edited(|rocket| {
+        let mut spacer = airframe_child(rocket, "altimeter").clone();
+        spacer.id = "spacer".to_owned();
+        spacer.position = Some(hpr_design::Position::Bottom {
+            aft_offset_m: OVERHANG_M + 0.005,
+        });
+        let Part::MassComponent(mass) = &mut spacer.part else {
+            unreachable!("the altimeter is a mass component");
+        };
+        mass.mass_kg = 1e-12;
+        rocket.stages[0].components[1].children.push(spacer);
+    });
+    let (without, with) = (printed(&drawn, 1.5), printed(&overhung, 1.5));
+    assert!(with < without - 0.1, "{with} vs {without}");
+    let shorter = printed(&drawn, 1.5 - OVERHANG_M);
+    assert!((with - shorter).abs() < 1e-6, "{with} vs {shorter}");
 }
 
 /// The Valetudo with `count` rail buttons `spacing_m` apart, the first where the design's is.

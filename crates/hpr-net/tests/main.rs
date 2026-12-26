@@ -13,5 +13,7 @@ mod nomads;
 mod offline;
 mod on_demand;
 mod open_meteo;
+#[cfg(feature = "http")]
+mod refusals;
 mod thrustcurve;
 mod wyoming;

@@ -1,12 +1,13 @@
 # ADR-440: M10.2b18 in six, and the rail-exit warnings (2026-12-17)
 
-- **Status:** accepted; splits [M10.2b18][m10-2b18] ([ADR-414][adr-414] decision 1) into M10.2b18 and M10.2b30 to M10.2b34, each with its own *done when*, M10.2b3's own *done when* whole in M10.2b34; meets M10.2b18; changes no sort, tolerance or reference
+- **Status:** accepted; splits [M10.2b18][m10-2b18] ([ADR-414][adr-414] decision 1) into M10.2b18 and M10.2b30 to M10.2b34, each with its own *done when*, M10.2b3's own *done when* whole in M10.2b34; meets M10.2b18; changes no sort, tolerance or reference; its decision 3, a warning on a part past the aft end, is replaced by [ADR-466][adr-466]'s fix
 - **Summary:** M10.2b18's twenty issues are the last of M10.2b3's. Eighteen are still open with no outcome, more than a session holds. A survey on December 17, 2026 sorted them by where their numbers print, into six increments. The first, the rail, is met here. A flight of a design with no rail button or launch lug now warns that its rail-exit speed is an upper bound, which closes #1201. A flight with guides warns where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from (#1494). The record also lists #1251 as closed: a fix merged on December 15 met it.
 
 [m10-2b18]: ../decisions-and-roadmap.md#m10-2b18
 [adr-412]: 0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 [adr-434]: 0434-m10-2b17-in-three-and-the-motors-a-file-names.md
+[adr-466]: 0466-every-part-past-the-tube-is-the-rails-aft-end.md
 [record]: ../research/flattering-side-sort.toml
 [note]: ../research/flattering-side-sort.md
 [rail]: ../VALIDATION.md#the-rail-warnings

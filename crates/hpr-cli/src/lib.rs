@@ -316,15 +316,6 @@ pub(crate) fn unwritable(path: &str, error: &io::Error) -> Failure {
     Failure::helped(format!("{}: {error}", printable(path)), help)
 }
 
-/// Whether `error` is the source answering with an error status, such as 403 or 404: it was
-/// reached, so the connection isn't what to check ([`hpr::hpr_net::Http`]'s "http status: N").
-pub(crate) fn refused_by_status(error: &hpr::hpr_net::NetError) -> bool {
-    matches!(
-        error,
-        hpr::hpr_net::NetError::Transport { reason, .. } if reason.starts_with("http status: ")
-    )
-}
-
 /// Whether a fetch was refused before it left, the environment's proxy being SOCKS
 /// ([`hpr::hpr_net::SOCKS_REFUSED`]): the help is then about the proxy, not the connection.
 pub(crate) fn refused_for_socks(error: &hpr::hpr_net::NetError) -> bool {
@@ -333,6 +324,14 @@ pub(crate) fn refused_for_socks(error: &hpr::hpr_net::NetError) -> bool {
         hpr::hpr_net::NetError::Transport { reason, .. }
             if reason.contains(hpr::hpr_net::SOCKS_REFUSED)
     )
+}
+
+/// When to run a command again after a refusal that passes, by whether the server asked for a wait.
+pub(crate) fn run_later(refusal: &hpr::hpr_net::ServerRefusal) -> &'static str {
+    match refusal.retry_after_s {
+        None | Some(0) => "run it again later",
+        Some(_) => "run it again once that wait is over",
+    }
 }
 
 /// What to do about a fetch that failed, as its refusal's `help:` line, by why it failed.
@@ -344,11 +343,20 @@ pub(crate) fn fetch_help(error: &hpr::hpr_net::NetError) -> String {
              answers only from what it fetched before",
             weather::OFFLINE_VARIABLE
         ),
-        NetError::Transport { reason, .. } if refused_by_status(error) => format!(
-            "the source answered but refused the request ({}): check the options it was asked \
-             with, or run it again later",
-            printable(reason)
-        ),
+        // The source was reached, so the connection isn't what to check.
+        NetError::Status { refusal, .. } => match refusal.status {
+            401 => "the source wants a key HPR Sim doesn't have, so no option changes that; with \
+                    --offline, HPR Sim answers from what it fetched before"
+                .to_owned(),
+            _ if refusal.passes() => format!(
+                "{}; with --offline, HPR Sim answers from what it fetched before",
+                run_later(refusal)
+            ),
+            status => format!(
+                "the source answered but refused the request (HTTP status {status}): check the \
+                 options it was asked with, or run it again later"
+            ),
+        },
         NetError::Transport { .. } if refused_for_socks(error) => {
             "unset ALL_PROXY, HTTPS_PROXY and HTTP_PROXY where they name a SOCKS proxy, or add the \
              host to NO_PROXY, then run it again. With --offline, HPR Sim answers from what it \
@@ -1101,21 +1109,44 @@ mod tests {
     /// check the connection; one that wasn't reached is.
     #[test]
     fn a_refused_request_is_not_called_a_connection_problem() {
-        use hpr::hpr_net::NetError;
+        use hpr::hpr_net::{NetError, ServerRefusal};
         let transport = |reason: &str| NetError::Transport {
             url: "https://example.com/".to_owned(),
             reason: reason.to_owned(),
         };
-        let refused = transport("http status: 403");
+        let status = |status: u16, retry_after_s: Option<u64>| {
+            fetch_help(&NetError::Status {
+                url: "https://example.com/".to_owned(),
+                refusal: ServerRefusal::new(status, retry_after_s),
+            })
+        };
         let dropped = transport("io: Connection refused");
-        assert!(refused_by_status(&refused));
-        assert!(!refused_by_status(&dropped));
-        assert!(
-            fetch_help(&refused)
-                .starts_with("the source answered but refused the request (http status: 403)"),
-            "{}",
-            fetch_help(&refused)
-        );
+        for code in [400, 403, 404, 410] {
+            assert!(
+                status(code, None).starts_with(&format!(
+                    "the source answered but refused the request (HTTP status {code}): check the \
+                     options"
+                )),
+                "{}",
+                status(code, None)
+            );
+        }
+        // Too many requests, a fault on the source's side or a missing key: no option helps.
+        for (help, starts) in [
+            (status(429, None), "run it again later; "),
+            (
+                status(429, Some(120)),
+                "run it again once that wait is over; ",
+            ),
+            (status(503, None), "run it again later; "),
+            (status(401, None), "the source wants a key"),
+        ] {
+            assert!(help.starts_with(starts), "{help}");
+            assert!(
+                !help.contains("connection") && !help.contains("check"),
+                "{help}"
+            );
+        }
         assert!(fetch_help(&dropped).starts_with("check the connection"));
         // A SOCKS proxy refused before the request left: the help is about the proxy.
         let socks = transport(&format!(

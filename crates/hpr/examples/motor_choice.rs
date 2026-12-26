@@ -89,12 +89,11 @@ fn main() -> Result<(), Box<dyn Error>> {
             flight.apogee_m().ok_or("no apogee")?,
             flight.max_speed_m_s().ok_or("no top speed")?,
         );
-        for warning in flight.issue_warnings().iter().filter(|warning| {
-            matches!(
-                warning.issue,
-                KnownIssue::NoRailGuides | KnownIssue::PartPastAftEnd
-            )
-        }) {
+        for warning in flight
+            .issue_warnings()
+            .iter()
+            .filter(|warning| matches!(warning.issue, KnownIssue::NoRailGuides))
+        {
             let line = format!(
                 "warning: {}, {}",
                 warning.issue.kind().name(),

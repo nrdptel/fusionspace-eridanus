@@ -212,6 +212,33 @@ def test_the_nominal_flight_and_the_dispersion(runs):
     assert 1201 in [issue for issue, *_ in warned]
 
 
+def test_the_known_issues_are_counted_over_the_flights_as_hpr_mc_counts_them(runs):
+    # Issue #1264: the nominal flight's issues aren't the run's, as a flight that passes a speed the
+    # nominal one stays under meets more. This run has failed flights, each of which may have met any.
+    run, _, output = runs
+    assert run.failed > 0
+    counts = run.issue_counts
+    keys = ("nominal", "flights", "failed", "up_to", "first_flight")
+    warned = ("issue", "kind", "url", "parts", "message")
+    assert [
+        tuple(count[key] for key in warned) + tuple(count[key] for key in keys) for count in counts
+    ] == [
+        tuple(count["warning"][key] for key in warned) + tuple(count[key] for key in keys)
+        for count in output["issue_counts"]
+    ]
+    nominal = {count["issue"] for count in counts if count["nominal"]}
+    assert nominal == {warning["issue"] for warning in run.issue_warnings}
+    for count in counts:
+        assert count["failed"] == run.failed
+        assert count["nominal"] or count["flights"] > 0
+        assert 0 <= count["flights"] <= run.flown
+        assert (count["flights"] + count["failed"]) / RUNS <= count["up_to"] <= 1.0
+    # Every flight that flew has the top Mach number's (#1019) and the friction's (#18).
+    for issue in (18, 1019):
+        (count,) = [count for count in counts if count["issue"] == issue]
+        assert count["flights"] == run.flown
+
+
 def test_with_nothing_scattered_every_flight_is_the_nominal(repo):
     run = monte_carlo(repo, runs=3)
     assert run.failed == 0

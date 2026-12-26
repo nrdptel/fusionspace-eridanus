@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use ureq::{Proxy, ProxyProtocol};
 
-use crate::Transport;
+use crate::{RetryAfter, Transport, TransportError};
 
 /// How an [`Http`] transport behaves. Start from [`HttpConfig::default`] and change fields.
 #[non_exhaustive]
@@ -39,8 +39,9 @@ impl Default for HttpConfig {
 ///
 /// TLS is rustls with Mozilla's root certificates compiled in (the `webpki-roots` crate), so it
 /// needs no OpenSSL and ignores the operating system's certificate store. It follows up to ten
-/// redirects and sends `Accept-Encoding: gzip`, unpacking gzip bodies. Any status but 2xx is an
-/// error, as are a timeout and a body that unpacks to more than the limit. An HTTP or HTTPS proxy
+/// redirects and sends `Accept-Encoding: gzip`, unpacking gzip bodies. Any status but 2xx is a
+/// [`TransportError::Status`], with the answer's `Retry-After` when it has one. A timeout and a body
+/// that unpacks to more than the limit are errors too. An HTTP or HTTPS proxy
 /// from the environment is used. A SOCKS one is refused with an error rather than bypassed, since
 /// this build cannot speak SOCKS; hosts `NO_PROXY` exempts are fetched directly, with no redirect
 /// followed, since the next address might not be exempt.
@@ -115,6 +116,8 @@ impl Http {
             .timeout_global(Some(config.timeout.min(Self::MAX_TIMEOUT)))
             .user_agent(Self::USER_AGENT)
             .max_redirects(redirects)
+            // An error status comes back as the answer it is, so its `Retry-After` can be read.
+            .http_status_as_error(false)
             .proxy(proxy)
             .build()
             .new_agent();
@@ -127,8 +130,8 @@ impl Http {
     }
 }
 
-/// The words a [`Transport::get`] refusal holds when the environment's proxy is SOCKS, which
-/// this transport doesn't speak: `reason.contains(SOCKS_REFUSED)` tells that refusal from a
+/// The words a [`TransportError::Failed`] reason holds when the environment's proxy is SOCKS,
+/// which this transport doesn't speak: `reason.contains(SOCKS_REFUSED)` tells that refusal from a
 /// failed connection.
 pub const SOCKS_REFUSED: &str = "is SOCKS, which HPR Sim can't use";
 
@@ -169,16 +172,25 @@ impl Default for Http {
 }
 
 impl Transport for Http {
-    fn get(&self, url: &str) -> Result<Vec<u8>, String> {
+    fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
         self.received.store(0, Ordering::Relaxed);
         if let Some(refusal) = self.socks_refusal(url) {
-            return Err(refusal);
+            return Err(refusal.into());
         }
         let mut response = self.agent.get(url).call().map_err(|e| e.to_string())?;
-        // ureq errors on 4xx and 5xx only; a 304 or an unfollowed 3xx would read as an empty body.
+        // Any other status has no data: a 304 or an unfollowed 3xx would read as an empty body, and
+        // a refusal's page as an answer.
         let status = response.status();
         if !status.is_success() {
-            return Err(format!("http status: {}", status.as_u16()));
+            let retry_after = response
+                .headers()
+                .get(ureq::http::header::RETRY_AFTER)
+                .and_then(|value| value.to_str().ok())
+                .and_then(RetryAfter::parse);
+            return Err(TransportError::Status {
+                status: status.as_u16(),
+                retry_after,
+            });
         }
         // The limit is on the unpacked body, read one byte past it to tell "at" from "over".
         // ureq's own limit counts bytes on the wire, inside its gzip decoder, so a small compressed
@@ -196,7 +208,8 @@ impl Transport for Http {
             return Err(format!(
                 "the body is longer than the {} bytes allowed",
                 self.max_body_bytes
-            ));
+            )
+            .into());
         }
         Ok(body)
     }
@@ -251,7 +264,10 @@ mod tests {
     #[test]
     fn a_socks_proxy_is_refused_not_bypassed() {
         let http = under(Proxy::new("socks5://127.0.0.1:9").unwrap());
-        let reason = http.get("http://127.0.0.1:1/x").unwrap_err();
+        let error = http.get("http://127.0.0.1:1/x").unwrap_err();
+        let TransportError::Failed(reason) = error else {
+            panic!("no server answered: {error:?}");
+        };
         assert!(reason.contains("is SOCKS"), "{reason}");
     }
 

@@ -14,12 +14,13 @@ use hpr::hpr_net::on_demand::{self, Wanted};
 use hpr::hpr_net::thrustcurve::{self, Format, ThrustCurveError};
 use hpr::hpr_net::{Client, NetError, Transport};
 
+use crate::compare::lowercase_first;
 use crate::console::Level;
-use crate::motor_fetch::{build, command, shell_word};
+use crate::motor_fetch::{build, command, refusal_words, shell_word};
 use crate::output::{
-    BundledCatalog, CatalogCheck, FileFormat, MotorsUpdate, NewerFile, NewerMotor,
+    BundledCatalog, CatalogCheck, FileFormat, MotorsUpdate, NewerFile, NewerMotor, ReadFrom,
 };
-use crate::weather::{client, now_s, read_from, read_from_line};
+use crate::weather::{client, now_s, read_from_any, read_from_line};
 use crate::{Failure, Out, printable};
 
 /// `hpr motors update`'s arguments.
@@ -77,10 +78,7 @@ fn update<T: Transport>(
     let now = now_s();
     let checked = match catalog_update::update(client, bundle, now) {
         Ok(found) => Some(CatalogCheck {
-            read_from: found
-                .fetched
-                .first()
-                .map(read_from)
+            read_from: read_from_any(&found.fetched, found.fetched.first())
                 .ok_or_else(|| Failure::helped("the update read no answer", crate::BUG_HELP))?,
             listed: found.listed,
             looked_at: found.looked_at,
@@ -193,16 +191,24 @@ fn flies_by_name(catalog: &Catalog, name: &str) -> bool {
 /// Why ThrustCurve.org couldn't be checked, with the bundle's date: the bundled catalog flies as
 /// it is.
 fn refused(error: &ThrustCurveError, captured: &str) -> Failure {
-    let mut help = match error {
-        ThrustCurveError::Net(net) => vec![crate::fetch_help(net)],
-        _ => Vec::new(),
+    let (why, mut help) = match error {
+        // The update asks for the same lists every time, so a refusal isn't about its options.
+        ThrustCurveError::Net(NetError::Status { refusal, .. }) => (
+            refusal_words("it", refusal),
+            vec![format!(
+                "{}; with --offline, `hpr motors update` reads what an earlier one fetched",
+                crate::run_later(refusal)
+            )],
+        ),
+        ThrustCurveError::Net(net) => (error.to_string(), vec![crate::fetch_help(net)]),
+        _ => (error.to_string(), Vec::new()),
     };
     help.push(format!(
         "the bundled catalog, ThrustCurve.org's of {}, flies with no network as it is",
         crate::dates::in_words(captured)
     ));
     Failure::Helped {
-        message: printable(&format!("ThrustCurve.org couldn't be checked: {error}")),
+        message: printable(&format!("ThrustCurve.org couldn't be checked: {why}")),
         help,
     }
 }
@@ -240,11 +246,19 @@ fn megabytes(bytes: usize) -> String {
 
 /// What ThrustCurve.org's answer showed, in words.
 fn check_lines(checked: &CatalogCheck) -> Vec<String> {
-    let mut lines = vec![format!(
-        "ThrustCurve.org lists {} solid motors ({})",
-        checked.listed,
-        read_from_line(&checked.read_from).to_lowercase()
-    )];
+    let read = lowercase_first(&read_from_line(&checked.read_from));
+    let listed = checked.listed;
+    // One stale answer among several: it may be a motor's files and not the list of motors.
+    let mut lines = if matches!(checked.read_from, ReadFrom::StaleCache { .. }) {
+        vec![
+            format!("ThrustCurve.org lists {listed} solid motors"),
+            printable(&format!("  the comparison rests on an answer {read}")),
+        ]
+    } else {
+        vec![format!(
+            "ThrustCurve.org lists {listed} solid motors ({read})"
+        )]
+    };
     if checked.newer.is_empty() {
         lines.push("  none newer than the bundle, and no newer file".to_owned());
     }
@@ -294,7 +308,9 @@ fn check_lines(checked: &CatalogCheck) -> Vec<String> {
 mod tests {
     use super::*;
 
-    use hpr::hpr_net::{Cache, Mode, Replay};
+    use std::cell::RefCell;
+
+    use hpr::hpr_net::{Cache, Mode, Replay, TransportError};
 
     fn replay() -> Replay {
         Replay::open(
@@ -356,6 +372,89 @@ mod tests {
                 "{out}"
             );
         }
+    }
+
+    /// [`replay`], noting each URL it answers; with `downloads_refused`, ThrustCurve.org's download
+    /// address answers 403 instead.
+    struct Noting {
+        replay: Replay,
+        downloads_refused: bool,
+        answered: RefCell<Vec<(String, Vec<u8>)>>,
+    }
+
+    impl Noting {
+        fn new(downloads_refused: bool) -> Self {
+            Self {
+                replay: replay(),
+                downloads_refused,
+                answered: RefCell::default(),
+            }
+        }
+    }
+
+    impl Transport for Noting {
+        fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+            if self.downloads_refused && url.contains("/download.json") {
+                return Err(TransportError::Status {
+                    status: 403,
+                    retry_after: None,
+                });
+            }
+            let body = self.replay.get(url)?;
+            self.answered
+                .borrow_mut()
+                .push((url.to_owned(), body.clone()));
+            Ok(body)
+        }
+    }
+
+    /// ThrustCurve.org answers the search and refuses the files, whose copies are three days old:
+    /// what the update says of newer files rests on those copies, so it says they are stale and
+    /// why, though the search was fetched now.
+    #[test]
+    fn an_update_that_rests_on_a_stale_copy_says_so() {
+        let catalog = Catalog::bundled().unwrap();
+        let mut bundle = Bundle::of(catalog);
+        assert!(bundle.remove_file("5f4294d20002e90000000397"));
+        let line = |transport: &Noting, cache: &std::path::Path| {
+            let client = Client::new(transport, Cache::new(cache), Mode::Online);
+            let checked = update(&client, catalog, &bundle).unwrap().checked.unwrap();
+            assert_eq!(checked.newer.len(), 1);
+            (check_lines(&checked)[..2].join("\n"), checked.read_from)
+        };
+        let (first, second) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let answering = Noting::new(false);
+        let (said, _) = line(&answering, first.path());
+        assert!(
+            said.starts_with("ThrustCurve.org lists 1004 solid motors (fetched now)\n"),
+            "{said}"
+        );
+        let old = Cache::new(second.path());
+        let three_days_ago = now_s() - 3 * 86_400;
+        for (url, body) in answering.answered.borrow().iter() {
+            old.put(url, body, three_days_ago).unwrap();
+        }
+
+        let refusing = Noting::new(true);
+        let (said, read_from) = line(&refusing, second.path());
+        assert!(
+            said.starts_with(
+                "ThrustCurve.org lists 1004 solid motors\n  the comparison rests on an answer \
+                 from the cache, stale, fetched 2"
+            ) && said.contains("ThrustCurve.org refused to answer, as it doesn't allow"),
+            "{said}"
+        );
+        assert!(
+            matches!(read_from, ReadFrom::StaleCache { fetched_at_unix_s, .. }
+                if fetched_at_unix_s == three_days_ago),
+            "{read_from:?}"
+        );
+        // The search was answered: it is the files' copies that are stale.
+        let answered = refusing.answered.borrow();
+        assert!(
+            !answered.is_empty() && answered.iter().all(|(url, _)| url.contains("/search.json")),
+            "{answered:?}"
+        );
     }
 
     /// With a catalog that has no motor by the new motor's name, the update prints `hpr motors
@@ -478,8 +577,8 @@ mod tests {
     fn a_failed_check_names_the_bundles_date() {
         struct Down;
         impl Transport for Down {
-            fn get(&self, _url: &str) -> Result<Vec<u8>, String> {
-                Err("connection refused".to_owned())
+            fn get(&self, _url: &str) -> Result<Vec<u8>, hpr::hpr_net::TransportError> {
+                Err("connection refused".into())
             }
         }
         let dir = tempfile::tempdir().unwrap();
@@ -498,6 +597,43 @@ mod tests {
                 .unwrap()
                 .contains("ThrustCurve.org's of October 28, 2026"),
             "{help:?}"
+        );
+    }
+
+    /// ThrustCurve.org refusing by status is said in words, once, with when to run it again; the
+    /// bundled catalog still flies.
+    #[test]
+    fn a_refused_check_says_why_and_that_the_bundle_flies() {
+        /// ThrustCurve.org having had too many requests.
+        struct Busy;
+        impl Transport for Busy {
+            fn get(&self, _url: &str) -> Result<Vec<u8>, hpr::hpr_net::TransportError> {
+                Err(hpr::hpr_net::TransportError::Status {
+                    status: 429,
+                    retry_after: Some(hpr::hpr_net::RetryAfter::Seconds(120)),
+                })
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let catalog = Catalog::bundled().unwrap();
+        let client = Client::new(Busy, Cache::new(dir.path()), Mode::Online);
+        let Err(Failure::Helped { message, help }) = update(&client, catalog, &Bundle::of(catalog))
+        else {
+            panic!("the update should fail");
+        };
+        assert_eq!(
+            message,
+            "ThrustCurve.org couldn't be checked: it refused to answer, as it has had too many \
+             requests (HTTP status 429), and asks for a wait of 2 minutes"
+        );
+        assert_eq!(
+            help,
+            [
+                "run it again once that wait is over; with --offline, `hpr motors update` reads \
+                 what an earlier one fetched",
+                "the bundled catalog, ThrustCurve.org's of October 28, 2026, flies with no \
+                 network as it is"
+            ]
         );
     }
 
