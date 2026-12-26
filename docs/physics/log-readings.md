@@ -2054,8 +2054,9 @@ noise, the more often. A sensor stuck within a few meters of the pad can't be to
 read far low.
 
 A sensor that stops on the way down for no longer than a canopy could hold the rocket there isn't told from one that did. On invented
-flights, stops of up to 1.5 s, or 2 s in steps of 0.83 m (2.7 ft), read the main's rate up to 0.5 m/s (1.6 ft/s) too fast past its bound, and its opening up
-to 0.6 s too soon. One that drifts back to the right height over many samples ends in no drop, so it isn't told either, however
+flights, a few stops of up to 1.6 s, or 2 s in steps of 0.83 m (2.7 ft), read the main's rate too fast past its bound, at worst by
+2.7 m/s (8.9 ft/s). Its opening read too high, at worst by 88 m (289 ft), with no floor marked
+([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234)). Those are the worst seen, not a limit. One that drifts back to the right height over many samples ends in no drop, so it isn't told either, however
 long. Nor is one in a log so slow that a fall from rest covers the drop by the next sample. The main's rate can then read
 fast and its opening high, by more.
 
