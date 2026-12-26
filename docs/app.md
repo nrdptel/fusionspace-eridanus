@@ -57,8 +57,9 @@ The same page also runs in a browser, on the engine built as
 2. The drawing shows the rocket to scale, its nose to the left. What the airframe hides is dashed.
    Two marks show the [center of gravity](glossary.md#center-of-gravity-cg) (CG) and the
    [center of pressure](glossary.md#center-of-pressure-cp) (CP) as the rocket leaves the rail.
-3. The result is on the right. The apogee comes first: 1,065 m AGL (3,494 ft) for the example. Its range takes a few seconds more, or
-   longer on a slow computer: it comes from a thousand flights with the inputs varied a little.
+3. The result is on the right. The apogee comes first, about 1,070 m (3,510 ft) for the example. Its
+   range takes a few seconds more, or longer on a slow computer: it comes from a thousand flights
+   with the inputs varied a little.
 4. Click a part, in the list or in the drawing, to read its sizes and its mass. Escape puts them
    away.
 5. The **Motor** list holds the file's motor configurations. Choose another to fly it.
@@ -122,10 +123,10 @@ It should show a result within 10 seconds the first time it is opened, and withi
 has been timed only on rented test machines, and on some it misses that ([the
 measurements][adr-465]):
 
-- **Linux:** 3.3 seconds the first time and about half a second after.
-- **Windows:** on nine new machines, whose web view had never run, the first launch took 6.9 to 30.3
+- On Linux it took 3.3 seconds the first time and about half a second after.
+- On nine new Windows machines, whose web view had never run, the first launch took 6.9 to 30.3
   seconds and the second up to 4.6. Most of the later ones took under 2.
-- **Mac:** later launches mostly took 1 to 3 seconds. On two of the Macs an empty window was timed
+- On Macs the later launches mostly took 1 to 3 seconds. On two of the Macs an empty window was timed
   beside the app, and it alone took 1.4 to 2.5 seconds.
 
 So most of the wait there looks like the system starting its web view. The automated check reports
