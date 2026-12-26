@@ -1,0 +1,6 @@
+# Tests may unwrap, expect and panic: a failing test should stop at the failure. The root's bans on
+# files, clocks and threads are the pure crates'; the shell's job is those.
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-unwrap-in-tests = true

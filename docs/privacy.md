@@ -72,10 +72,28 @@ Each service keeps and uses what it receives under its own terms:
 
 HPR Sim saves each answer in a cache folder on your computer, with the address it came from. So
 the cache shows which sites, times and motors you looked up to anyone who can read your files.
-HPR Sim keeps no other data of its own: no settings, history or logs. It writes other files only
-where you tell it to, such as a recording or an export.
+The commands and libraries keep no other data: no settings, history or logs. They write other files
+only where you tell them to, such as a recording or an export.
 
-The cache folder is:
+[The app](app.md) keeps one small settings file: your units, your theme and where the last eight
+files you opened are. It sends nothing. The file is `settings.json`, in the folder
+`co.fusionspace.hpr`:
+
+- on macOS, under `~/Library/Application Support`;
+- on Windows, under `%APPDATA%`;
+- on Linux, under `$XDG_CONFIG_HOME`, or `~/.config` when that variable isn't set.
+
+The system's web view, which draws the app's window, keeps files of its own on your computer too:
+
+- on macOS, in folders named `co.fusionspace.hpr`, or `fusionspace-hpr` for a program run straight
+  from its build, under `~/Library/WebKit` and `~/Library/Caches`;
+- on Windows, under `%LOCALAPPDATA%\co.fusionspace.hpr`;
+- on Linux, in `co.fusionspace.hpr` under `$XDG_DATA_HOME`, or `~/.local/share` when that variable
+  isn't set.
+
+Run in a browser instead, the app keeps your units and theme in that browser's storage.
+
+The simulator's cache folder is:
 
 - on macOS, `~/Library/Caches/co.fusionspace.hpr`;
 - on Windows, `%LOCALAPPDATA%\FusionSpace\hpr\cache`;
@@ -88,8 +106,10 @@ motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stal
 Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
 until you delete it.
 
-To delete what HPR Sim keeps, delete the cache folder. Nothing else needs deleting, and HPR Sim
-fills the cache again the next time it fetches.
+To delete what the commands and the libraries keep, delete the simulator's cache folder. HPR Sim
+fills it again the next time it fetches. If you use the app, also delete the folders listed for it
+above: the one that holds `settings.json` and the web view's. If you ran the app in a browser, clear
+that site's data there.
 
 ## This website
 
@@ -118,7 +138,7 @@ policy. They tell FusionSpace how many times a release was downloaded, never who
 A release that changes what HPR Sim sends or keeps changes this page in the same release. The
 page's history is its
 [source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
-It last changed on December 22, 2026.
+It last changed on December 24, 2026.
 
 Questions about privacy go in an
 [issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).

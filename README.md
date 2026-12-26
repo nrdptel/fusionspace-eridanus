@@ -82,7 +82,9 @@ European Commission nor ECMWF is responsible for any use made of it.
 
 - Diagnosing what went wrong in a flight (`hpr diagnose`) refuses for now. Searching a design
   from the command line (`hpr optimize`) refuses too.
-- RockSim, RASAero and RocketPy files; a desktop, web or mobile app with 3D flight replay.
+- RockSim, RASAero and RocketPy files; 3D flight replay; a web or mobile app. The desktop app's
+  first window opens a design and flies it, and doesn't edit or plot yet
+  ([The app](https://hpr.fusionspace.co/app.html)).
 - Motors other than commercial solid ones: no hybrids, liquids or research motors before
   release 1.0.
 - Effects a flight leaves out: gusts, a motor's thrust off its axis, and a parachute's opening
@@ -400,7 +402,8 @@ Licensed under either of
 - Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
-at your option. Third-party sources and their licenses are listed in
+at your option. The app's own code, under `apps/`, is the exception: it is source-available, under
+[`FSL-1.1-ALv2`](apps/LICENSE.md). Third-party sources and their licenses are listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 The FusionSpace name, its logo (four nose cones) and the banners in `.github/brand/` are mine, and
@@ -409,4 +412,5 @@ these licenses don't cover them (see fusionspace-design's
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in
 the work by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any
-additional terms or conditions.
+additional terms or conditions. A contribution under `apps/` is taken under that folder's license
+instead.

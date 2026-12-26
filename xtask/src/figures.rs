@@ -205,6 +205,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
 /// The folders whose SVGs are checked: the docs, and mdBook's theme beside `book.toml`.
 pub(crate) const FOLDERS: [&str; 2] = ["docs", "theme"];
 
+/// The folder of the app's icons, outside [`FOLDERS`]: the app draws them inline in the text's color,
+/// which no figure may use, and they hold no text. The app's own tests read each one, and compare
+/// all but the one it adds with the product system's (`apps/ui/tests/unit/scripts.test.ts`).
+#[cfg(test)]
+pub(crate) const APP_ICONS: &str = "apps/ui/src/icons";
+
 /// Whether `name`, relative to the root, is an SVG the theme copies unchanged from the product
 /// system (`site::theme::COPIED`), which `cargo xtask site` compares with the pinned revision
 /// instead: the favicon, the system's brand mark (its gradient and its drawing program's markup

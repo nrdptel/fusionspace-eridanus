@@ -42,7 +42,9 @@ jobs:
   # `phone` then run no step and pass, and `types` and `wasm-check` skip, each still reporting by
   # name for branch protection. `test` and `site`, which read the notes, run, and so do the quick
   # Linux checks. A list GitHub can't give, an empty one, or one of 300 files or more (the compare
-  # API's cap) counts as code.
+  # API's cap) counts as code. `apps` is true on a full run, and when a change touches `apps/` or
+  # this file, or its list can't be trusted: only then do the Mac's and Windows's windows of the app
+  # build (`app-window`, ADR-465).
   scope:
     name: scope
     runs-on: ubuntu-latest
@@ -51,6 +53,7 @@ jobs:
     outputs:
       full: ${{ steps.scope.outputs.full }}
       notes: ${{ steps.scope.outputs.notes }}
+      apps: ${{ steps.scope.outputs.apps }}
     steps:
       - id: scope
         env:
@@ -83,9 +86,15 @@ jobs:
           if (( count > 0 && count < 300 )) && ! grep -qv '^docs/research/' <<<"$files"; then
             notes=true
           fi
+          apps=true
+          if [[ $full == false ]] && (( count > 0 && count < 300 )) \
+            && ! grep -qE '^(apps/|\.github/workflows/ci\.yml$)' <<<"$files"; then
+            apps=false
+          fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
-          echo "full=$full, notes=$notes: $count changed paths"
+          echo "full=$full, notes=$notes, apps=$apps: $count changed paths"
 
   fmt:
     name: fmt
@@ -1060,6 +1069,177 @@ jobs:
       - name: Every platform's reports passed, the iPhone build among macOS's
         run: test "${{ needs.reports.result }}" = success
 
+  # The app (M9.1a, ADR-465), in its own workspaces under apps/ with its own two license lists. Three
+  # jobs check everything that needs no window. This one lints it and reads its licenses.
+  app-checks:
+    name: app (checks)
+    needs: scope
+    # Not for a change to research notes alone (`scope`); skipped, it still passes by name.
+    if: needs.scope.outputs.notes != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.20.2
+      # Tauri's Linux build reads the system's web view.
+      - run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev
+      - run: cargo deny --locked check
+      - run: npm ci --ignore-scripts && npm run licenses
+        working-directory: apps/ui
+      # The window takes the page in as it compiles. What it says matters to the other jobs only.
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  # The engine's numbers against `hpr sim`'s, and the page's types against the engine's.
+  app-numbers:
+    name: app (numbers)
+    needs: scope
+    # Not for a change to research notes alone (`scope`); skipped, it still passes by name.
+    if: needs.scope.outputs.notes != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      # Tauri's Linux build reads the system's web view.
+      - run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev
+      # The window takes the page in as it compiles. What it says matters to the other jobs only.
+      - run: mkdir -p ui/dist && echo '<!doctype html>' > ui/dist/index.html
+      - run: cargo test --locked --workspace
+      # `cargo test` built this example.
+      - run: target/debug/examples/schema > "$RUNNER_TEMP/schema.json"
+      - run: npm run types -- "$RUNNER_TEMP/schema.json" --check
+        working-directory: apps/ui
+
+  # The built page in each browser engine the desktop windows run on, with the clipping and
+  # accessibility checks.
+  app-page:
+    name: app (page, ${{ matrix.engine }})
+    needs: scope
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            browser: chromium-headless-shell
+          - engine: webkit
+            browser: webkit
+    # Not for a change to research notes alone (`scope`).
+    if: needs.scope.outputs.notes != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps
+    steps:
+      - uses: actions/checkout@v7
+      - run: ../scripts/rustup-install.sh
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts && npm run engine && npm run build && npm test
+        working-directory: apps/ui
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: apps/ui
+      - run: npm run ui -- --project ${{ matrix.engine }}
+        working-directory: apps/ui
+
+  # The program itself, built as it ships on each system and run in a real window, where it checks
+  # itself: the example opened, flown and drawn in 3D, the engine's contract, the launch time and the
+  # download's size. Linux's runs on every code change. A run has five Macs and waits for them, so the
+  # Mac's and Windows's run when `scope` says the app itself changed, and every night; a break that
+  # only they show, from a change elsewhere, is seen that night.
+  app-window:
+    name: app (${{ matrix.os }})
+    needs: scope
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    # A window that isn't built takes no Mac or Windows machine to say so.
+    runs-on: >-
+      ${{ needs.scope.outputs.notes != 'true'
+      && (matrix.os == 'ubuntu-latest' || needs.scope.outputs.apps == 'true') && matrix.os || 'ubuntu-latest' }}
+    env:
+      # A matrix job skipped whole reports under its unexpanded name, so it runs with no steps and
+      # passes by name when `scope` leaves it out.
+      RUN: >-
+        ${{ needs.scope.outputs.notes != 'true'
+        && (matrix.os == 'ubuntu-latest' || needs.scope.outputs.apps == 'true') }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps
+    steps:
+      - if: env.RUN == 'true'
+        uses: actions/checkout@v7
+      - if: env.RUN == 'true'
+        run: ../scripts/rustup-install.sh
+      - if: env.RUN == 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - if: env.RUN == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - if: env.RUN == 'true' && runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev xvfb dbus-daemon
+      - if: env.RUN == 'true'
+        run: npm ci --ignore-scripts && npm run engine && npm run build
+        working-directory: apps/ui
+      - if: env.RUN == 'true'
+        run: npx --yes @tauri-apps/cli@2.13.1 build --ci -- --locked
+        working-directory: apps/desktop
+      # A window with nothing of the app's in it, timed beside the app (ADR-465 decision 11).
+      - if: env.RUN == 'true' && runner.os != 'Linux'
+        run: cargo build --locked --release -p fusionspace-hpr-app --example blank-window
+      - if: env.RUN == 'true'
+        run: |
+          # Their names hold a space, and macOS's bash has no mapfile.
+          downloads=()
+          while IFS= read -r file; do downloads+=("$file"); done < <(
+            find target/release/bundle -mindepth 2 -maxdepth 2 -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.AppImage' \)
+          )
+          test ${#downloads[@]} -gt 0
+          run=(node ui/scripts/self-test.mjs target/release/fusionspace-hpr "${downloads[@]}")
+          # The runner's own user bus names desktop services that never start there, and GTK waits
+          # 25 s for one. A bus and a screen of its own are what a desktop login has.
+          if [[ $RUNNER_OS == Linux ]]; then
+            dbus-run-session -- xvfb-run --auto-servernum "${run[@]}"
+          else
+            BLANK_WINDOW=target/release/examples/blank-window "${run[@]}"
+          fi
+
   deny:
     name: deny
     runs-on: ubuntu-latest
@@ -1153,7 +1333,7 @@ jobs:
   # nightly run.
   deploy:
     name: deploy
-    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, phone-ios, deny, site, scope]
+    needs: [fmt, clippy, test, examples, types, python, validate, reports, fit-slice, fit-intervals, doc, evidence, wasm-check, phone, phone-ios, app-checks, app-numbers, app-page, app-window, deny, site, scope]
     if: >-
       ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
       && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -1174,7 +1354,7 @@ jobs:
   # amended; ADR-144 §4). A run started by hand reports to whoever started it.
   nightly-alert:
     name: nightly alert
-    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, phone-ios, deny, site, macos-intel]
+    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, phone-ios, app-checks, app-numbers, app-page, app-window, deny, site, macos-intel]
     if: >-
       ${{ always() && github.event_name == 'schedule'
       && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

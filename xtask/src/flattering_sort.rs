@@ -437,17 +437,17 @@ const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
     ),
     (
         1814,
-        "crates/hpr-cli/src/spread.rs",
+        "crates/hpr/src/ranges.rs",
         "\"issue #1814: the counts of logged flights such a range held treat the 60 \\",
     ),
     (
         1815,
-        "crates/hpr-cli/src/spread.rs",
+        "crates/hpr/src/ranges.rs",
         "\"issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \\",
     ),
     (
         1878,
-        "crates/hpr-cli/src/spread.rs",
+        "crates/hpr/src/ranges.rs",
         "\"issue #1878: the mass without motors is scattered by 10.75%, the first reading \\",
     ),
     (

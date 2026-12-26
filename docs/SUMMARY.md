@@ -6,6 +6,8 @@
 
 [Fly your .ork](fly-your-ork.md)
 
+[The app](app.md)
+
 [Pick a motor](pick-a-motor.md)
 
 [Check stability for a certification flight](stability-for-certification.md)

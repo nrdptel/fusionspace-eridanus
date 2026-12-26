@@ -261,7 +261,7 @@ label = "Draws and edits a design in a window"
 tool = "hpr"
 has = "no"
 milestone = "M9.1"
-note = "no window yet; it flies a design drawn in OpenRocket"
+note = "the app draws a design in a window, and doesn't edit one yet"
 
 [[capability.cell]]
 tool = "openrocket"

@@ -548,9 +548,8 @@ log corpus came from Debrief.
 ## Phase 7: UI, 3D, web, mobile (after release 0.3, ADR-162, ADR-452)
 
 - [ ] **M9.1 Desktop app shell.** Design editor (2D profile plus 3D model), simulation runner,
-  plots, file import/export. Inspired by the workflows of OpenRocket, RASAero and RockSim, but
-  modern; a part picker over the catalog and a parts list to buy from (ADR-197). *Done when*
-  (ADR-456, with twelve tasks):
+  plots, file import/export; a part picker over the catalog and a parts list to buy from (ADR-197).
+  Its *done when*, closed by M9.1f (ADR-456's twelve tasks; each increment's bar is ADR-465 §2):
   - the tasks pass by script on macOS, Windows and Linux, once by keyboard alone and once by
     screen-reader names, and each system's own file passes the self-test;
   - its clicks and typed entries fill the scoreboard's steps rows (ADR-241), with an apogee in at
@@ -559,6 +558,11 @@ log corpus came from Debrief.
     (24.12, 26.11) that opened it, with only that changed;
   - each capture fails on clipping, and a test forces one;
   - ADR-456's launch-time and download budgets hold.
+  - [ ] **M9.1b Edit and save,** after M8.2. *Done when:* tasks 2, 3 and 7, and the `.ork` line above.
+  - [ ] **M9.1c The flight screen.** *Done when:* tasks 1, 5 and 11, staged flights too.
+  - [ ] **M9.1d Motors and parts,** after M5.6a. *Done when:* tasks 4 and 10.
+  - [ ] **M9.1e Logs.** *Done when:* tasks 8 and 9.
+  - [ ] **M9.1f The whole app.** *Done when:* every line above.
 - [ ] **M9.2 3D flight replay with a ghost.** Real vs simulated flight. In two (ADR-452):
   - [ ] **M9.2a The ghost, a time scrubber and one camera,** for 1.0. *Done when:* it replays the
     five public flights with a position track that HPR Sim flies, and one logged by barometer alone,

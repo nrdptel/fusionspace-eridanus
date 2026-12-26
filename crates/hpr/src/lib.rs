@@ -100,6 +100,7 @@ pub mod guide;
 pub mod motor;
 pub mod notes;
 pub mod ork;
+pub mod ranges;
 pub mod request;
 pub mod rocket;
 

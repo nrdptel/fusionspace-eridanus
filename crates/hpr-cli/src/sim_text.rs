@@ -383,7 +383,7 @@ pub(crate) fn issue_lines_after(
     issue_lines(issues, diagnostics)
 }
 
-/// Each known issue the apogee's ranges meet (`crate::spread::RangesIssue`) as a `warning:`
+/// Each known issue the apogee's ranges meet (`hpr::ranges::RangesIssue`) as a `warning:`
 /// line, `apogee's ranges` first; then, when the flight itself meets none of its own, the
 /// `help:` line [`issue_help`] gives after those. None where no range is given.
 fn ranges_issue_lines(flight: &SimFlight, diagnostics: &mut Diagnostics<'_>) -> io::Result<()> {

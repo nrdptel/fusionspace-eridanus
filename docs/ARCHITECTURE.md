@@ -169,18 +169,25 @@ Check each one on crates.io before adding it, and record any change in an ADR.
 ## The app's stack
 
 Decided by [ADR-456](decisions/0456-the-app-is-a-web-ui-on-the-engine-in-a-tauri-shell.md), from a
-trial of each option; no app code exists yet.
+trial of each option. The first window is built ([The app](app.md)).
 
 - **One interface,** in TypeScript with React, and three.js on WebGL2 for 3D, with a flat side view
   and map for a machine whose 3D is missing or slow.
 - **The desktop and the phones** wrap it in **Tauri 2**. The engine runs there as native code, and
   its results cross to the interface as raw bytes.
-- **The web** gets the same interface as a static page that installs and works offline, on
-  `hpr-wasm` in a worker.
+- **The web** gets the same interface as a static page that installs and works offline, on the
+  engine as WebAssembly (`apps/engine-web`) in a worker.
 - **The interface computes nothing.** Every number on a screen comes from the engine; the interface
   converts its units and rounds it.
 - **`apps/` holds its own workspaces,** each with its own lock file, `deny.toml` and license
   (`FSL-1.1-ALv2`). No crate of the root workspace depends on it.
+- **Its pieces** ([ADR-465](decisions/0465-m9-1-the-desktop-app-in-six-increments.md)):
+  `apps/engine` answers the interface on `hpr::request` and does no I/O; `apps/desktop` is the Tauri
+  shell, which reads the files and owns the menus; `apps/engine-web` is the same engine as
+  WebAssembly; `apps/bindgen` writes that one's JavaScript; `apps/ui` is the interface, with one
+  TypeScript contract that both engines meet.
+- **The apogee's ranges are one piece of code** for `hpr sim` and the app, `hpr::ranges`, with the
+  counts of logged flights behind them.
 - **A phone's native shell owns the watch link,** through a Swift and a Kotlin plugin.
 
 The 3D "ghost" replay consumes the M7.2 data product.

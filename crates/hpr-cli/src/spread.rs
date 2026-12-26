@@ -1,7 +1,7 @@
 //! The apogee's ranges `hpr sim` prints under the apogee and draws as the plot's band (decision
 //! record ADR-387).
 //!
-//! After its own flight, `hpr sim` flies the same flight [`DESIGN_FILE_SAMPLES`] times more on
+//! After its own flight, `hpr sim` flies the same flight [`ScatteredFlights::RUNS`] times more on
 //! the spreads of a rocket known only by its design file ([`Dispersion::design_file`]), each as
 //! far as its apogee ([`fly`]), and gives the apogee's 50% and 90% ranges over those flights
 //! (`hpr_analysis::statistics::Distribution::widest_range`). A run on those spreads, of that
@@ -21,12 +21,11 @@
 //! a flier plans by must not look tighter than the flights allow.
 
 use hpr::FlightBuilder;
-use hpr::hpr_analysis::AnalysisError;
-use hpr::hpr_analysis::montecarlo::{DESIGN_FILE_SAMPLES, Dispersion, MonteCarlo};
-use hpr::hpr_analysis::statistics::Distribution;
-
+use hpr::hpr_analysis::montecarlo::Dispersion;
 use hpr::hpr_core::interp::Side;
 use hpr::hpr_sim::{BeyondTable, Environment, ProfileTable};
+use hpr::ranges::{ApogeeRanges, ScatteredFlights};
+pub(crate) use hpr::ranges::{LOGS, LOGS_HELD, SEED, too_many};
 
 use crate::Out;
 use crate::output::{
@@ -34,43 +33,9 @@ use crate::output::{
 };
 use crate::units::{FOOT_M, fixed};
 
-/// The logged flights the ranges were counted against: those the collection's report compares.
-pub(crate) const LOGS: usize = 60;
-
-/// Each range's level and, of [`LOGS`] logged flights, how many had their logged apogee inside
-/// their run's range at that level.
-pub(crate) const LOGS_HELD: [(f64, usize); 2] = [(0.5, 18), (0.9, 50)];
-
 /// What is scattered, as the note and the figure's caption list it.
 pub(crate) const SCATTERED: &str = "the mass without motors, the drag, the motors' impulse and \
                                     burn time and the rail's angles";
-
-/// The run's seed: `hpr mc`'s default, so that `hpr mc --runs 1000` with the six standard
-/// deviations flies the same flights, on to the ground.
-pub(crate) const SEED: u64 = 0;
-
-/// The most integrator steps, tried or taken, a scattered flight may use before it stops, counted
-/// as one that reached no apogee: 50,000. A flight alone may use [`hpr::hpr_sim::FlightSettings`]'s million, and a weather profile whose
-/// numbers no air has can make it: 1,000 such flights would hold `hpr sim` for minutes. Where the
-/// flight itself needs more, none is flown ([`past_step_limit`]).
-const STEP_LIMIT: u64 = 50_000;
-
-/// The most a scattered flight's steps, times its parts and motors, may come to, as each step works
-/// out every part's drag and lift and every motor's thrust and mass: 1,000,000. It holds a design to
-/// fewer steps than [`STEP_LIMIT`] from 21 parts and motors on.
-const PART_STEP_LIMIT: u64 = 1_000_000;
-
-/// The most parts and motors a design may fly and have its scattered flights flown: 256. A climb of
-/// few steps is stopped by no [`PART_STEP_LIMIT`], and 1,000 of them still take time by the part. A
-/// part in a pod set or a clustered tube counts once for each copy.
-/// The largest `.ork` design at hand counts 72.
-const MAX_PARTS_AND_MOTORS: usize = 256;
-
-/// The steps a scattered flight of a design of `parts` parts and motors may use.
-fn step_limit(parts: usize) -> u64 {
-    // Cast: at most [`MAX_PARTS_AND_MOTORS`].
-    STEP_LIMIT.min(PART_STEP_LIMIT / (parts as u64).max(1))
-}
 
 /// Why a flight is given no ranges without a run being flown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,9 +51,7 @@ impl Skipped {
     pub(crate) fn reason(self) -> String {
         match self {
             Self::Asked => "--no-spread left out the scattered flights they come from".to_owned(),
-            Self::Unstable => {
-                "the apogee is not a prediction, so a range of it would be none either".to_owned()
-            }
+            Self::Unstable => hpr::ranges::UNSTABLE.to_owned(),
         }
     }
 }
@@ -132,15 +95,12 @@ pub(crate) fn fly(
     builder: &FlightBuilder<'_>,
     to: &mut Out<'_>,
 ) -> (Option<SimApogeeSpread>, Option<String>, Vec<Option<f64>>) {
-    let monte_carlo = match scattered(builder) {
-        Ok(monte_carlo) => monte_carlo,
+    let scattered = match ScatteredFlights::of(builder) {
+        Ok(scattered) => scattered,
         Err(why) => return (None, Some(why), Vec::new()),
     };
-    if let Some(why) = past_step_limit(&monte_carlo) {
-        return (None, Some(why), Vec::new());
-    }
-    let heights_m = crate::mc::each_flight(DESIGN_FILE_SAMPLES, to, |index| {
-        monte_carlo.sample_apogee_m(SEED, index)
+    let heights_m = crate::mc::each_flight(ScatteredFlights::RUNS, to, |index| {
+        scattered.apogee_m(index)
     });
     let (spread, not_given) = ranges(&heights_m);
     (spread, not_given, heights_m)
@@ -244,228 +204,47 @@ pub(crate) fn past_the_top(
         .collect()
 }
 
-/// The run of scattered flights of the flight `builder` flies, on the design-file spreads, or
-/// why it can't be set up.
-fn scattered(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
-    // The nominal flight flew, so its inputs build; a refusal here is said, not hidden.
-    let mut inputs = builder
-        .inputs()
-        .map_err(|error| format!("the scattered flights couldn't be set up ({error})"))?;
-    let not_laid_out = |error| format!("the scattered flights couldn't be set up ({error})");
-    let layout = inputs.rocket.layout().map_err(not_laid_out)?;
-    let configurations = &inputs.rocket.configurations;
-    let flown = configurations
-        .iter()
-        .find(|configuration| configuration.id == inputs.configuration_id);
-    let motors = match flown {
-        Some(configuration) => layout
-            .place_motors(configuration)
-            .map_err(not_laid_out)?
-            .len(),
-        None => 0,
-    };
-    let parts = motors
-        + layout
-            .components
-            .iter()
-            .map(|component| component.copies.len())
-            .sum::<usize>();
-    if parts > MAX_PARTS_AND_MOTORS {
-        return Err(format!(
-            "the design flies {parts} parts and motors, counting those in a pod set or a \
-             clustered tube once for each copy, and past {MAX_PARTS_AND_MOTORS} the 1,000 \
-             scattered flights could take many minutes, so they weren't flown"
-        ));
-    }
-    let limit = step_limit(parts);
-    inputs.settings.step_limit = inputs.settings.step_limit.min(limit);
-    MonteCarlo::new(inputs, Dispersion::design_file()).map_err(|error| not_set_up(&error))
-}
-
-/// Why the scattered flights aren't flown, when the flight they scatter, which reached its apogee
-/// with a million steps to use, doesn't reach it within theirs ([`step_limit`]): they wouldn't
-/// either, and 1,000 flights stopped there would give no range after all their steps.
-fn past_step_limit(monte_carlo: &MonteCarlo) -> Option<String> {
-    let nominal = monte_carlo.nominal();
-    if !matches!(nominal.apogee_height_m(), Ok(None)) {
-        return None;
-    }
-    Some(format!(
-        "the flight takes over {} integrator steps to its apogee, so 1,000 scattered ones weren't \
-         flown; look for a wrong number in the design or \
-         the weather profile, or a thrust curve of thousands of points",
-        nominal.settings.step_limit
-    ))
-}
-
-/// Why a run of scattered flights wasn't set up, as the readout and the JSON document give it.
-fn not_set_up(error: &AnalysisError) -> String {
-    match error {
-        AnalysisError::Unsupported(_) => "this motor's propellant model can't have its impulse \
-                                          scaled, so its impulse and burn time can't be scattered"
-            .to_owned(),
-        error => format!("the scattered flights couldn't be set up ({error})"),
-    }
-}
-
 /// The apogee's ranges over a run's apogees, each flight's height in m or `None`
-/// ([`distribution`], [`of`]).
+/// ([`ApogeeRanges::of`]), as the output states them.
 fn ranges(heights_m: &[Option<f64>]) -> (Option<SimApogeeSpread>, Option<String>) {
-    match distribution(heights_m) {
-        Ok(apogees) => of(&apogees),
-        Err(error) => (
-            None,
-            Some(format!(
-                "the scattered flights' apogees can't be ranked ({error})"
-            )),
-        ),
+    // No distribution at all: a run of no flights has nothing to state.
+    if heights_m.is_empty() {
+        return (None, ApogeeRanges::of(heights_m).not_given);
     }
+    stated(ApogeeRanges::of(heights_m))
 }
 
-/// The distribution of a run's apogees, each flight's height in m or `None`. A flight that
-/// failed, reached no apogee, or gave one that isn't a finite number has no height to place in a
-/// range: it is counted as tried, with no value.
-fn distribution(heights_m: &[Option<f64>]) -> Result<Distribution, AnalysisError> {
-    let finite = heights_m
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|height_m| height_m.is_finite())
-        .collect();
-    Distribution::new(finite, heights_m.len())
-}
-
-/// The spread of a run's `apogees`, m above the site, a flight with no apogee counted as tried
-/// with no value: both ranges with their counts, or neither and why. Each end of a range is as
-/// far out as the flights with no apogee could have put it (`Distribution::widest_range`).
-fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
-    let ranges: Vec<SimApogeeRange> = LOGS_HELD
-        .iter()
-        .filter_map(|&(level, logs_held)| {
-            // The levels are inside (0, 1), so a refusal can't come; no range is `None` either way.
-            let (low_m, high_m) = apogees.widest_range(level).ok().flatten()?;
-            Some(SimApogeeRange {
-                level,
-                low_m,
-                high_m,
-                logs_held,
-                logs: LOGS,
-            })
-        })
-        .collect();
-    // Casts: counts of flights, far below 2⁶⁴.
-    let without_apogee = apogees.missing() as u64;
-    let runs = apogees.attempted() as u64;
-    // Both ranges or neither: a 50% range alone would read as the whole answer.
-    let whole = ranges.len() == LOGS_HELD.len();
-    let ranges = if whole { ranges } else { Vec::new() };
+/// The library's ranges as the output states them, with the run's seed, its spreads and each
+/// issue's address: both ranges with their counts, or neither and why.
+fn stated(found: ApogeeRanges) -> (Option<SimApogeeSpread>, Option<String>) {
     let spread = SimApogeeSpread {
-        runs,
+        runs: found.runs,
         seed: SEED,
-        without_apogee,
+        without_apogee: found.without_apogee,
         dispersion: dispersion(),
-        // The probability is inside [0, 1], so a refusal can't come.
-        median_m: apogees.quantile(0.5).ok().flatten(),
-        issues: issues(&ranges),
-        ranges,
+        median_m: found.median_m,
+        issues: found
+            .issues
+            .iter()
+            .map(|caution| SimRangesIssue {
+                issue: caution.issue,
+                message: caution.message.clone(),
+                url: format!("{}{}", crate::sim_text::ISSUES_URL, caution.issue),
+            })
+            .collect(),
+        ranges: found
+            .ranges
+            .iter()
+            .map(|range| SimApogeeRange {
+                level: range.level,
+                low_m: range.low_m,
+                high_m: range.high_m,
+                logs_held: range.logs_held,
+                logs: range.logs,
+            })
+            .collect(),
     };
-    let why = (!whole).then(|| too_many(&without_apogee.to_string(), &runs.to_string()));
-    (Some(spread), why)
-}
-
-/// A known issue the apogee's ranges, or the counts of logged flights beside them, meet. Each
-/// holds wherever a range is given, since each bears on every run of the design-file spreads
-/// and on the one count of logged flights: [`issues`] gives all three beside the ranges, and
-/// none where no range is given.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum RangesIssue {
-    /// [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814): the counts of
-    /// logged flights a range held ([`LOGS_HELD`]) and the two-sided 95% Clopper–Pearson bounds
-    /// on them in `validation/reports/apogee-ranges.md` are exact only for independent flights
-    /// with one common share. Flights of one design or one owner share its errors (ADR-332), so
-    /// the share a range holds is known less closely than the count reads: the bounds are too
-    /// narrow, the flattering side. The issue's exact binomial sums: the 90% range's 50 of 60
-    /// has bounds of 71.47% to 91.71%, which widen to 65.2% to 94.4% at 30 independent flights.
-    CountsTakeFlightsAsIndependent,
-    /// [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
-    /// scattered at 9.2% (`Dispersion::design_file`), one test's spread about its motor's mean.
-    /// By ADR-376 decision 3's model a flown motor differs from its file by 9.2% (all stand
-    /// error) to 9.2 × √2 = 13.0% (all motor to motor), and the impulse's spread is taken at its
-    /// range's top, so this one is at the bottom: the ranges read narrow, the flattering side.
-    /// The issue's point-mass check (H to M motors, burns of 1 to 4 s) puts the apogee's
-    /// elasticity to burn time at a fixed impulse at about 0 to −0.19, largest for slow burns,
-    /// so the ranges would widen only a little.
-    BurnTimeSpreadAtItsLowEnd,
-    /// [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass without
-    /// motors is scattered at 10.75% (`Dispersion::design_file`), the first reading of
-    /// `docs/research/as-built-mass-growth.md` over 24 rockets. Its re-check (#1876) gives 10.4%
-    /// over 23, so on this count the ranges err a little wide, not narrow; the issue leaves which
-    /// reading to draw open, and the median growth it also moves bears on the validation's
-    /// report, not on these ranges.
-    MassSpreadFromTheFirstReading,
-}
-
-impl RangesIssue {
-    /// Every issue, in the order the readout gives them.
-    pub(crate) const ALL: [Self; 3] = [
-        Self::CountsTakeFlightsAsIndependent,
-        Self::BurnTimeSpreadAtItsLowEnd,
-        Self::MassSpreadFromTheFirstReading,
-    ];
-
-    /// The issue's number on GitHub.
-    pub(crate) const fn number(self) -> u32 {
-        match self {
-            Self::CountsTakeFlightsAsIndependent => 1814,
-            Self::BurnTimeSpreadAtItsLowEnd => 1815,
-            Self::MassSpreadFromTheFirstReading => 1878,
-        }
-    }
-
-    /// The warning's text, which names the issue first.
-    pub(crate) const fn message(self) -> &'static str {
-        match self {
-            Self::CountsTakeFlightsAsIndependent => {
-                "issue #1814: the counts of logged flights such a range held treat the 60 \
-                 flights as independent, but flights of one design or one owner share their \
-                 errors, so how often such a range holds is known less closely than the count \
-                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen \
-                 to 65.2% to 94.4% if the flights count as 30 independent ones"
-            }
-            Self::BurnTimeSpreadAtItsLowEnd => {
-                "issue #1815: the motors' burn time is scattered by 9.2%, the low end of the \
-                 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the \
-                 ranges may read a little narrow; the apogee moves little with burn time at a \
-                 fixed impulse, so they would widen only a little"
-            }
-            Self::MassSpreadFromTheFirstReading => {
-                "issue #1878: the mass without motors is scattered by 10.75%, the first reading \
-                 of 24 rockets' design-file and as-built masses; a re-check of those pairs gives \
-                 10.4% over 23, so on this count the ranges err a little wide, not narrow"
-            }
-        }
-    }
-
-    /// The issue's address.
-    pub(crate) fn url(self) -> String {
-        format!("{}{}", crate::sim_text::ISSUES_URL, self.number())
-    }
-}
-
-/// The known issues beside `ranges`: every [`RangesIssue`] where a range is given, none where
-/// none is.
-pub(crate) fn issues(ranges: &[SimApogeeRange]) -> Vec<SimRangesIssue> {
-    if ranges.is_empty() {
-        return Vec::new();
-    }
-    RangesIssue::ALL
-        .iter()
-        .map(|issue| SimRangesIssue {
-            issue: issue.number(),
-            message: issue.message().to_owned(),
-            url: issue.url(),
-        })
-        .collect()
+    (Some(spread), found.not_given)
 }
 
 /// The percent of a level, whole: `90` for 0.9.
@@ -514,16 +293,6 @@ pub(crate) fn held(range: &SimApogeeRange) -> String {
     )
 }
 
-/// Why neither range is given when too many scattered flights reached no apogee: an edge of a
-/// range falls on one of them. The counts come as the place prints them: plain on the readout
-/// and in JSON, digits grouped in the figure.
-pub(crate) fn too_many(without_apogee: &str, runs: &str) -> String {
-    format!(
-        "{without_apogee} of the {runs} scattered flights reached no apogee, too many to bound \
-         both ranges"
-    )
-}
-
 /// What the readout says of the scattered flights that reached no apogee, when there are any.
 pub(crate) fn without_apogee_words(spread: &SimApogeeSpread) -> Option<String> {
     (spread.without_apogee > 0).then(|| {
@@ -549,10 +318,19 @@ pub(crate) fn checked() -> String {
 
 #[cfg(test)]
 mod tests {
+    use hpr::hpr_analysis::AnalysisError;
+    use hpr::hpr_analysis::montecarlo::{DESIGN_FILE_SAMPLES, MonteCarlo};
+    use hpr::hpr_analysis::statistics::Distribution;
     use hpr::hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
     use hpr::hpr_core::geodesy::Geodetic;
+    use hpr::ranges::{STEP_LIMIT, not_set_up, past_step_limit, set_up, step_limit};
 
     use super::*;
+
+    /// The ranges over a run's apogees as the output states them.
+    fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
+        stated(ApogeeRanges::over(apogees))
+    }
 
     /// Issue #1727: where scattered flights rise past the `--weather` profile's top and the
     /// flight itself stays under it, the warning counts those that did, of those with an apogee,
@@ -770,7 +548,7 @@ mod tests {
             without_apogee: 0,
             dispersion: dispersion(),
             median_m: Some(1.5),
-            issues: issues(&ranges),
+            issues: Vec::new(),
             ranges,
         };
         assert_eq!(without_apogee_words(&spread), None);
@@ -1008,7 +786,8 @@ mod tests {
                 unreachable!("a sim command line")
             };
             let setup = crate::sim::Setup::read(&args.flight).expect(name);
-            let monte_carlo = scattered(&setup.builder(&args.flight)).expect(name);
+            // The run `hpr sim` flies, its limit on steps with it.
+            let monte_carlo = set_up(&setup.builder(&args.flight)).expect(name);
             let (failed, spread) = both_ways(name, &monte_carlo);
             assert_eq!(failed, Vec::<String>::new(), "{name}");
             assert_eq!(
@@ -1113,7 +892,15 @@ mod tests {
                 unreachable!("a sim command line")
             };
             let setup = crate::sim::Setup::read(&args.flight).unwrap();
-            scattered(&setup.builder(&args.flight))
+            let builder = setup.builder(&args.flight);
+            let run = set_up(&builder);
+            // What `hpr sim` and the app fly is this run, refused where it can't reach an apogee.
+            let refused = match &run {
+                Ok(run) => past_step_limit(run),
+                Err(why) => Some(why.clone()),
+            };
+            assert_eq!(ScatteredFlights::of(&builder).err(), refused);
+            run
         };
         let run = |pad_pressure_pa: f64| run_of(&design, pad_pressure_pa).unwrap();
 
@@ -1176,7 +963,7 @@ mod tests {
         };
         let why = crowded(1_000, 1).unwrap_err();
         assert!(why.contains("flies 1011 parts and motors"), "{why}");
-        assert!(why.contains("past 256 the"), "{why}");
+        assert!(why.contains("Past 256 the"), "{why}");
         // Every motor flown counts too: 64 of them in a design of ten parts.
         let cluster = crowded(0, 64).unwrap();
         let nominal = cluster.nominal();
