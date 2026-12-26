@@ -4,7 +4,7 @@ The `fusionspace-hpr` package, imported as `fusionspace.hpr`:
 [FusionSpace HPR · Sim](https://hpr.fusionspace.co/), a flight simulator for hobby and
 high-power rockets, from Python.
 
-**Status:** version 0.2.2 is the latest release on PyPI.
+**Status:** version 0.2.3 is the latest release on PyPI.
 
 ## What works today
 
@@ -44,10 +44,10 @@ The [Python page](https://hpr.fusionspace.co/python.html#what-is-not-here-yet) l
 ## Install
 
 ```bash
-pip install fusionspace-hpr==0.2.2
+pip install fusionspace-hpr==0.2.3
 ```
 
-Release 0.2.2 has a wheel for CPython 3.10 and later on each of six systems: Linux on x86-64,
+Release 0.2.3 has a wheel for CPython 3.10 and later on each of six systems: Linux on x86-64,
 Linux on 64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM
 (CPython 3.11 and later there). The Linux wheels need glibc 2.17 or later. On any other system pip builds the source package, which
 needs Rust.
@@ -84,7 +84,7 @@ The guide's [Python page](https://hpr.fusionspace.co/python.html) walks through 
 
 ## License
 
-`FS-ACHERNAR · SW · TOOL 001` · version 0.2.2 · part of [FusionSpace](https://fusionspace.co).
+`FS-ACHERNAR · SW · TOOL 001` · version 0.2.3 · part of [FusionSpace](https://fusionspace.co).
 The project's own code is MIT OR Apache-2.0. The package also bundles OpenRocket's
 parts files, which are Apache-2.0, so its declared license is `(MIT OR Apache-2.0) AND
 Apache-2.0`; see the

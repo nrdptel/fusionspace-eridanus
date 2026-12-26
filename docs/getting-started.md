@@ -29,14 +29,19 @@ Install a release, or gather what you need to build HPR Sim yourself.
 
 ### Which version these pages describe
 
-These pages describe the repository's `main` branch. Release 0.2.2 is the latest, and `main`
+These pages describe the repository's `main` branch. Release 0.2.3 is the latest, and `main`
 holds it with any work done since. So a page may show a command, an option or a line of output
-that release 0.2.2 doesn't have yet. The outputs in the guides are `main`'s, and CI checks them
+that release 0.2.3 doesn't have yet. The outputs in the guides are `main`'s, and CI checks them
 against `main`'s `hpr`. [The changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md)
 says what each release holds.
 
-If you have an older release, install 0.2.2 ([Install a release](#install-a-release)). Releases
-before it can read a log that misses part of the flight wrong, with no warning
+If you have an older release, install 0.2.3 ([Install a release](#install-a-release)). Releases
+before it can read an apogee too low, with no warning, from
+[a log whose barometer stops](physics/log-readings.md#a-sensor-that-stays-at-one-height), from
+[a logger that slows down before the top](physics/log-readings.md#a-log-that-slows-before-its-top), or from
+[an RRC3's CSV file](physics/log-readings.md#before-the-first-sample). They can also fly another motor for
+one named with its delay, such as `G12-5`. Releases before 0.2.2 can read a log that misses part of the
+flight wrong too, with no warning
 ([a gap in the heights](physics/log-readings.md#a-gap-in-the-heights)). With no gap, 0.2.0 and 0.2.1
 can read a descent too slow after a landing above the pad or from a logger that slows as it lands,
 and burnout seconds late from a charge's jolt near the top. Release 0.2.0
@@ -71,16 +76,16 @@ Each part installs without a copy of the repository, on six systems: Linux on x8
 may show something added on `main` since the release
 ([which version these pages describe](#which-version-these-pages-describe)).
 
-Release 0.2.2's files, by system:
+Release 0.2.3's files, by system:
 
 | system | the command line's archive | its package manager | the Python wheel |
 |---|---|---|---|
-| Linux on x86-64 | `fusionspace-hpr-0.2.2-x86_64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
-| Linux on 64-bit ARM | `fusionspace-hpr-0.2.2-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
-| Macs with Apple silicon | `fusionspace-hpr-0.2.2-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
-| Intel Macs | `fusionspace-hpr-0.2.2-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
-| Windows on x86-64 | `fusionspace-hpr-0.2.2-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
-| Windows on ARM | `fusionspace-hpr-0.2.2-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
+| Linux on x86-64 | `fusionspace-hpr-0.2.3-x86_64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Linux on 64-bit ARM | `fusionspace-hpr-0.2.3-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
+| Macs with Apple silicon | `fusionspace-hpr-0.2.3-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Intel Macs | `fusionspace-hpr-0.2.3-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
+| Windows on x86-64 | `fusionspace-hpr-0.2.3-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
+| Windows on ARM | `fusionspace-hpr-0.2.3-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
@@ -94,7 +99,7 @@ Release 0.2.2's files, by system:
     `scoop install fusionspace/fusionspace-hpr`. `scoop update fusionspace-hpr` takes each new
     release.
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
-    installed: `cargo binstall fusionspace-hpr-cli@0.2.2` downloads the release's archive instead
+    installed: `cargo binstall fusionspace-hpr-cli@0.2.3` downloads the release's archive instead
     of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does.
   - **By hand.** Download the archive for your system, named in the table above, from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
@@ -103,12 +108,12 @@ Release 0.2.2's files, by system:
     Windows, add the unpacked folder to `Path`, or use Scoop. The package managers install the
     same files.
   - **From source,** anywhere else, or with Rust installed:
-    `cargo install fusionspace-hpr-cli --version 0.2.2 --locked` builds it.
-- The Python package installs with `pip install fusionspace-hpr==0.2.2`, and it imports as
+    `cargo install fusionspace-hpr-cli --version 0.2.3 --locked` builds it.
+- The Python package installs with `pip install fusionspace-hpr==0.2.3`, and it imports as
   `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves each system in the table, for
   the CPython versions it names. Elsewhere pip builds it from source, which needs Rust
   ([Python](python.md#install-it)).
-- For your own Rust program, `cargo add fusionspace-hpr@0.2.2` adds the library's front-door
+- For your own Rust program, `cargo add fusionspace-hpr@0.2.3` adds the library's front-door
   crate, on any of the six systems. A program uses it as `hpr`
   (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API
   reference](api.md#using-it-from-your-own-program)).

@@ -31,7 +31,7 @@ with a 38 mm motor mount. [Fly your .ork](fly-your-ork.md) introduces it.
 
 Release 0.1.0 bundles 32 motors, so of the six Loki motors listed below it has one, the H125-CT.
 Its `hpr sim` doesn't print the warnings that the flight margin may read high from Mach 0.6 and
-past Mach 0.8, which the flights below show. Install 0.2.2 to follow this page
+past Mach 0.8, which the flights below show. Install 0.2.3 to follow this page
 ([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 ## List the motors that fit

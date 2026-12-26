@@ -7,7 +7,7 @@ The offset's 90% interval takes the shares -0.0526 and 0.0515 of its bound, fitt
 | Set | Flights | Offsets given | Within the bound | Largest share of the bound | Median error, s | 90% of errors under, s | Largest error, s | Median bound, s |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
 | pair-a | 1000 | 703 | 703 | 0.126 | 0.0332 | 0.0838 | 0.205 | 1.57 |
-| pair-b | 1000 | 680 | 680 | 0.123 | 0.0311 | 0.0834 | 0.189 | 1.56 |
+| pair-b | 1000 | 679 | 679 | 0.123 | 0.0311 | 0.0839 | 0.189 | 1.56 |
 | staged | 200 | 135 | 135 | 0.0492 | 0.0237 | 0.0464 | 0.0824 | 1.53 |
 
 ## The 90% interval
@@ -17,7 +17,7 @@ ADR-257's test: per tail a 99.9% Clopper–Pearson band holding 5%, the count in
 | Set | Below | Inside | Above | Passes | narrowed to 0.8 | widened to 1.25 | shifted down one standard error |
 |---|--:|--:|--:|---|---|---|---|
 | pair-a | 43 | 622 | 38 | passes | fails | fails | fails |
-| pair-b | 43 | 612 | 25 | passes | fails | fails | fails |
+| pair-b | 43 | 611 | 25 | passes | fails | fails | fails |
 
 ## Offsets withheld
 
@@ -28,6 +28,7 @@ A log with no liftoff sits on no timeline.
 | pair-calibration | ReceiverDropout | 572 |
 | pair-a | ReceiverDropout | 297 |
 | pair-b | ReceiverDropout | 320 |
+| pair-b | ShortPad | 1 |
 | staged | ReceiverDropout | 65 |
 
 ## By logger pair
@@ -63,7 +64,7 @@ A log with no liftoff sits on no timeline.
 | pair-b | imu-500hz + rrc3 | 54 | 0.0768 |
 | pair-b | perfectflite + perfectflite | 27 | 0.075 |
 | pair-b | perfectflite + rrc3 | 58 | 0.103 |
-| pair-b | rrc3 + rrc3 | 27 | 0.0597 |
+| pair-b | rrc3 + rrc3 | 26 | 0.0597 |
 | staged | altos + altos | 5 | 0.0492 |
 | staged | altos + eggtimer | 10 | 0.0464 |
 | staged | altos + imu-500hz | 14 | 0.0476 |

@@ -224,7 +224,7 @@ main's last passing CI, or no passing nightly in 26 hours; M7.3c3's fit follows 
    from launch must be smoothed on the pad they assume, and withheld in the same numbers, for the
    same reasons, as the whole logs, set by set. Every flight of sets A and B and of the calibration
    set must fly and leave no reading out but by its rule. On two logs, no offset may pass its bound,
-   and one may be withheld only for a receiver's dropout. A rule broken names its flight where the
+   and one may be withheld only for a receiver's dropout, or for an RRC3's pad too short (ADR-463). A rule broken names its flight where the
    rule is the flight's own, and its set where it is a count over the set's slice. `--slice` also
    reads the committed report and checks that it renders the committed page.
 4. **Where each runs.** `--slice` runs in `scripts/gate.sh`'s validate step, in place of the whole

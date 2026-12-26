@@ -551,7 +551,7 @@ Two boards can agree and both be off by the day's air. A log that ends on the cl
 its top height and top speed, each without an interval, and a floor joins no spread. Nothing checks
 that the two logs are of one flight: that's your word.
 
-The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,383
+The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,382
 offsets the [two-logger synthetic flights](physics/synthetic-flights.md#two-loggers-and-stages)
 gave, the largest error 0.21 s and the median 0.03 s. Its 90% interval passed the same test as the
 readings' ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/two-logs.md)).

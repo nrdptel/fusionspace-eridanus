@@ -75,6 +75,9 @@ to 119 m/s (82 to 390 ft/s) over the first ten rows.
   row, or right at it, doesn't pass them. High is the safe side for a ceiling, not for a contest ([#2222][i2222]).
 - With no liftoff, such a log can't be compared with a simulation or put on a timeline with another
   log. The analyzer gave 13 of the 51 a liftoff before, taken from the climb.
+- The rule can take a log that holds its pad for one that starts in the climb. Of the 2,000 two-logger
+  synthetic flights one RRC3 log does so: its first row isn't zero, and noise sets its first rows
+  apart. Its liftoff is withheld, and `cargo xtask two-logs` counts it.
 - The raw `.rff` download has no zero, so nothing places its pad, and it is withheld as before.
 - A fit to such a log stands on the pad placed and doesn't carry its error ([#2221][i2221]).
 - Where a flight's reference apogee is an RRC3 CSV's highest height, it is low by the climb before
