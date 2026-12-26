@@ -735,10 +735,12 @@ test holds that to the bit. On a Mac, three parts put back together left no numb
 different. On Linux, eight printed the same summary of differences from the committed report as
 one job ([the decision record's amendment](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0316-m7-3b-the-least-squares-fit.md), section 7).
 
-The Mac that writes the report can work in parts too, so that a run cut off loses one part and not
-hours of fits. `fit --part K/N --out <dir>` fits each part. Then `fit --parts <dir>` writes the
-report, and `fit --check --parts <dir>` holds it to the last digit. Both refuse a part that another
-build of the program fitted, so a report never mixes two versions of the code.
+The Mac that writes the report can work in parts too. Then a run cut off loses only the parts not yet
+written. For each K from 1 to N, run `cargo run --profile report-check -p xtask -- fit --part K/N --out <dir>`,
+all into one folder. The same command ending in `fit --parts <dir>` writes the report from them, and
+`fit --check --parts <dir>` holds the committed files to those fits, to the last digit. It fits nothing again.
+Both refuse a part fitted by another build of the program, or from design files that have changed since. So
+after a change to either, fit every part again.
 
 Where each part of the fit's check runs ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 

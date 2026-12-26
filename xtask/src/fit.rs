@@ -16,7 +16,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
@@ -50,9 +49,10 @@ pub const USAGE: &str =
                            break nothing until M7.3c4 (ADR-320 §8).
   fit [--check] --parts <dir>
                            The same, from the fits of every part in <dir> (--part, below) in place
-                           of fitting, so that a run cut off loses one part at most. Fails unless
-                           this very program fitted them all, and they are parts 1 to n of one
-                           split and fit each flight once.
+                           of fitting, so that a run cut off loses only the parts not yet written.
+                           Fails unless this same build of the program fitted them all, from the
+                           design files as they stand, and they are parts 1 to n of one split and
+                           fit each flight once.
   fit --check --other-platform
                            The same rules, on a platform other than the one that wrote the report:
                            its counts may stand a few flights off, its figures and the shares a
@@ -460,36 +460,47 @@ impl Part {
 #[derive(Debug, Serialize, Deserialize)]
 struct PartFile {
     part: Part,
-    /// The program that fitted the part ([`this_program`]); empty in a file from before it was kept.
+    /// What fitted the part ([`Maker`]); empty in a file from before it was kept.
     #[serde(default)]
-    made_by: String,
+    made_by: Maker,
     fits: Vec<Vec<FlightFit>>,
 }
 
-/// This program, by the SHA-256 of its file: another build has another, whether its code, its
-/// platform or its profile differs.
-fn this_program() -> Result<String, String> {
-    static HASH: OnceLock<Result<String, String>> = OnceLock::new();
-    HASH.get_or_init(|| {
+/// What makes fits: the program and the design files it flies, by one SHA-256 of both. Another
+/// build of the program has another, and so do other design files.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct Maker(String);
+
+impl Maker {
+    /// This program flying `files`. It reads the program's file as it stands on disk, which a build
+    /// may replace while the program runs: take it before the fits, never after.
+    fn of(files: &DesignFiles) -> Result<Self, String> {
         let path = std::env::current_exe().map_err(|e| format!("this program's path: {e}"))?;
-        let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        Ok(Sha256::digest(&bytes)
-            .iter()
-            .fold(String::new(), |mut hex, byte| {
+        let program = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let designs = (0..).map_while(|design| files.json(design));
+        let mut hasher = Sha256::new();
+        for text in std::iter::once(program.as_slice()).chain(designs.map(str::as_bytes)) {
+            // Each text's length first, so that no two lists of texts run together alike.
+            hasher.update((text.len() as u64).to_le_bytes());
+            hasher.update(text);
+        }
+        Ok(Self(hasher.finalize().iter().fold(
+            String::new(),
+            |mut hex, byte| {
                 let _ = write!(hex, "{byte:02x}");
                 hex
-            }))
-    })
-    .clone()
+            },
+        )))
+    }
 }
 
 /// Whose parts [`fits_from_parts`] takes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum MadeBy {
-    /// This program's alone. What comes of them is then what the program would make in one run, so
-    /// it can be written as the report.
-    ThisProgram,
-    /// Any program's: CI builds one on each part's machine. For a check with room for another
+enum MadeBy<'a> {
+    /// This maker's alone, the running program's. What comes of them is then what the program would
+    /// make in one run, so it can be written as the report.
+    Only(&'a Maker),
+    /// Any maker's: CI builds the program on each part's machine. For a check with room for another
     /// platform, never for writing.
     Any,
 }
@@ -502,12 +513,16 @@ fn fit_runs(files: &DesignFiles, part: Part) -> Result<Vec<Vec<FlightFit>>, Stri
         .collect()
 }
 
-/// Writes `part`'s `fits` to its file in `dir`, and returns the file's path.
-fn write_part(dir: &Path, part: Part, fits: Vec<Vec<FlightFit>>) -> Result<PathBuf, String> {
+/// Writes `part`'s `fits`, made by `made_by`, to its file in `dir`, and returns the file's path.
+fn write_part(
+    dir: &Path,
+    part: Part,
+    made_by: Maker,
+    fits: Vec<Vec<FlightFit>>,
+) -> Result<PathBuf, String> {
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let path = part.file(dir);
     let mut bytes = Vec::new();
-    let made_by = this_program()?;
     let file = PartFile {
         part,
         made_by,
@@ -520,8 +535,8 @@ fn write_part(dir: &Path, part: Part, fits: Vec<Vec<FlightFit>>) -> Result<PathB
 
 /// The report's fits from the part files (`*.cbor`) in `dir`, as [`fit_runs`] makes them in one
 /// part. Refused unless the files are parts 1 to `n` of one split, each once, give back each run's
-/// flights once each, and were fitted by the program `made_by` asks for.
-fn fits_from_parts(dir: &Path, made_by: MadeBy) -> Result<Vec<Vec<FlightFit>>, String> {
+/// flights once each, and are `made_by`'s.
+fn fits_from_parts(dir: &Path, made_by: MadeBy<'_>) -> Result<Vec<Vec<FlightFit>>, String> {
     let mut paths = Vec::new();
     for entry in fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))? {
         let path = entry.map_err(|e| format!("{}: {e}", dir.display()))?.path();
@@ -539,9 +554,12 @@ fn fits_from_parts(dir: &Path, made_by: MadeBy) -> Result<Vec<Vec<FlightFit>>, S
         let bytes = fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let file: PartFile = ciborium::from_reader(bytes.as_slice())
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        if made_by == MadeBy::ThisProgram && file.made_by != this_program()? {
+        if let MadeBy::Only(maker) = made_by
+            && file.made_by != *maker
+        {
             return Err(format!(
-                "{}: fitted by another build of this program; fit the part again with this one",
+                "{}: fitted by another build of this program, or from other design files; fit the \
+                 part again with this one",
                 path.display()
             ));
         }
@@ -2155,9 +2173,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
         ["--part", part, "--out", dir] => {
             let part = Part::parse(part)?;
             let start = Instant::now();
+            // Before the fits: a build that replaces the program while they run must not sign them.
+            let made_by = Maker::of(&files)?;
             let fits = fit_runs(&files, part)?;
             let count: usize = fits.iter().map(Vec::len).sum();
-            let path = write_part(Path::new(dir), part, fits)?;
+            let path = write_part(Path::new(dir), part, made_by, fits)?;
             println!(
                 "fit: part {} of {}, {count} fits in {:.0} s, written to {}",
                 part.number,
@@ -2182,7 +2202,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let check = args.first().is_some_and(|arg| arg == "--check");
             let made_runs = match args {
                 [.., parts, dir] if parts == "--parts" => {
-                    fits_from_parts(Path::new(dir), MadeBy::ThisProgram)?
+                    fits_from_parts(Path::new(dir), MadeBy::Only(&Maker::of(&files)?))?
                 }
                 _ => fit_runs(&files, Part::WHOLE)?,
             };
@@ -2284,6 +2304,11 @@ mod tests {
         }
     }
 
+    /// The maker the made-up parts name.
+    fn maker() -> Maker {
+        Maker("made up".into())
+    }
+
     /// Writes part `part` of the report's runs as made-up fits, leaving flight `skip` out. Each
     /// fit's `design` is its run's place in [`runs`], so a run put back in another's place shows.
     fn write_made_up(dir: &Path, part: Part, skip: Option<u64>) {
@@ -2301,7 +2326,7 @@ mod tests {
                     .collect()
             })
             .collect();
-        write_part(dir, part, fits).unwrap();
+        write_part(dir, part, maker(), fits).unwrap();
     }
 
     /// A fit is the same whatever its thread fitted before it, to the bit: the flyer and the
@@ -2379,7 +2404,7 @@ mod tests {
             truth: 0.1 + 0.2,
         };
         let dir = tempfile::tempdir().unwrap();
-        let path = write_part(dir.path(), Part::WHOLE, vec![vec![fit.clone()]]).unwrap();
+        let path = write_part(dir.path(), Part::WHOLE, maker(), vec![vec![fit.clone()]]).unwrap();
         let back: PartFile = ciborium::from_reader(fs::read(path).unwrap().as_slice()).unwrap();
         let got = &back.fits[0][0];
         assert_eq!(got.misfit_share.unwrap().to_bits(), f64::NAN.to_bits());
@@ -2397,29 +2422,65 @@ mod tests {
         assert_eq!(back.part, Part::WHOLE);
     }
 
-    /// The report is never written from another build's fits: one part of three from another
-    /// program, or from before a part named its own, is refused. CI's check, whose parts come from
-    /// one build a machine, takes them.
+    /// The report is never written from another maker's fits: one part of three from another, or
+    /// from before a part named its own, is refused. CI's check, whose parts come from one build a
+    /// machine, takes them.
     #[test]
-    fn only_this_programs_parts_can_make_the_report() {
-        for other in ["0".repeat(64), String::new()] {
+    fn only_one_makers_parts_can_make_the_report() {
+        /// A part's file from before it named its maker.
+        #[derive(Serialize)]
+        struct Unnamed {
+            part: Part,
+            fits: Vec<Vec<FlightFit>>,
+        }
+        for named in [true, false] {
             let dir = tempfile::tempdir().unwrap();
             for number in 1..=3 {
                 write_made_up(dir.path(), Part { number, of: 3 }, None);
             }
-            assert!(fits_from_parts(dir.path(), MadeBy::ThisProgram).is_ok());
+            assert!(fits_from_parts(dir.path(), MadeBy::Only(&maker())).is_ok());
             let path = Part { number: 2, of: 3 }.file(dir.path());
-            let mut file: PartFile =
+            let PartFile { part, fits, .. } =
                 ciborium::from_reader(fs::read(&path).unwrap().as_slice()).unwrap();
-            assert_eq!(file.made_by, this_program().unwrap());
-            file.made_by = other;
-            let mut bytes = Vec::new();
-            ciborium::into_writer(&file, &mut bytes).unwrap();
-            fs::write(&path, bytes).unwrap();
-            let error = fits_from_parts(dir.path(), MadeBy::ThisProgram).unwrap_err();
+            if named {
+                write_part(dir.path(), part, Maker("another".into()), fits).unwrap();
+            } else {
+                let mut bytes = Vec::new();
+                ciborium::into_writer(&Unnamed { part, fits }, &mut bytes).unwrap();
+                fs::write(&path, bytes).unwrap();
+            }
+            let error = fits_from_parts(dir.path(), MadeBy::Only(&maker())).unwrap_err();
             assert!(error.contains("fit-part-2-of-3.cbor"), "{error}");
             assert!(error.contains("another build"), "{error}");
             assert!(fits_from_parts(dir.path(), MadeBy::Any).is_ok());
+        }
+    }
+
+    /// The command itself holds the parts to the running program: made-up parts, whole but
+    /// another maker's, are refused before anything is counted. Writing the report takes its
+    /// parts by the same line.
+    #[test]
+    fn the_command_refuses_another_makers_parts() {
+        let dir = tempfile::tempdir().unwrap();
+        write_made_up(dir.path(), Part::WHOLE, None);
+        let parts = dir.path().to_str().unwrap().to_owned();
+        let error = run(&["--check".into(), "--parts".into(), parts]).unwrap_err();
+        assert!(error.contains("another build"), "{error}");
+    }
+
+    /// One design file changed by one byte makes another maker, and the same files the same one.
+    #[test]
+    fn other_design_files_make_another_maker() {
+        let texts: Vec<String> = (0..)
+            .map_while(|k| files().json(k).map(str::to_owned))
+            .collect();
+        let this = Maker::of(&files()).unwrap();
+        assert_eq!(this, Maker::of(&files()).unwrap());
+        for design in 0..texts.len() {
+            let mut texts = texts.clone();
+            texts[design].push(' ');
+            let changed = DesignFiles::new(texts).unwrap();
+            assert_ne!(this, Maker::of(&changed).unwrap(), "design {design}");
         }
     }
 
@@ -2432,7 +2493,7 @@ mod tests {
         for number in 1..=3 {
             write_made_up(whole.path(), Part { number, of: 3 }, None);
         }
-        let fits = fits_from_parts(whole.path(), MadeBy::ThisProgram).unwrap();
+        let fits = fits_from_parts(whole.path(), MadeBy::Only(&maker())).unwrap();
         assert_eq!(fits.len(), runs.len());
         for (place, (run, got)) in runs.iter().zip(&fits).enumerate() {
             assert!(got.iter().map(|f| f.index).eq(run.indices.iter().copied()));
@@ -2440,7 +2501,7 @@ mod tests {
         }
 
         let refused = |dir: &tempfile::TempDir, what: &str| {
-            let error = fits_from_parts(dir.path(), MadeBy::ThisProgram).unwrap_err();
+            let error = fits_from_parts(dir.path(), MadeBy::Only(&maker())).unwrap_err();
             assert!(error.contains(what), "{error}");
         };
         let missing = tempfile::tempdir().unwrap();
@@ -2478,7 +2539,7 @@ mod tests {
         refused(&too_many, "more than the report's");
 
         let runs_short = tempfile::tempdir().unwrap();
-        write_part(runs_short.path(), Part::WHOLE, vec![Vec::new()]).unwrap();
+        write_part(runs_short.path(), Part::WHOLE, maker(), vec![Vec::new()]).unwrap();
         refused(&runs_short, "1 runs, where the report has");
 
         let two_splits = tempfile::tempdir().unwrap();
