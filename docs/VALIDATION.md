@@ -735,6 +735,13 @@ test holds that to the bit. On a Mac, three parts put back together left no numb
 different. On Linux, eight printed the same summary of differences from the committed report as
 one job ([the decision record's amendment](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0316-m7-3b-the-least-squares-fit.md), section 7).
 
+The Mac that writes the report can work in parts too. Then a run cut off loses only the parts not yet
+written. For each K from 1 to N, run `cargo run --profile report-check -p xtask -- fit --part K/N --out <dir>`,
+all into one folder. The same command ending in `fit --parts <dir>` writes the report from them, and
+`fit --check --parts <dir>` holds the committed files to those fits, to the last digit. It fits nothing again.
+Both refuse a part fitted by another build of the program, or from design files that have changed since. So
+after a change to either, fit every part again.
+
 Where each part of the fit's check runs ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 
 | Where | Command | What it holds |
@@ -742,7 +749,7 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 | A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
 | The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
 | Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,192 fits: the report and the shares within the allowances above, the slice in its words |
-| By hand, on the Mac that writes the report | `fit --check` | The whole report to the last digit, and the shares to the code's three figures |
+| By hand, on the Mac that writes the report | `fit --check`, in one run or with `--parts` | The whole report to the last digit, and the shares to the code's three figures |
 
 Held word for word, its numbers aside, one fit in a comparison (one part, or the whole slice at night) may differ in
 how it stopped: converged on one platform, at its step limit on another. The check names that fit

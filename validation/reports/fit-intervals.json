@@ -3739,7 +3739,7 @@
       "how": "log",
       "size_m": 1000.0,
       "track_m": null,
-      "smallest_misfit": 0.995,
+      "smallest_misfit": 1.0,
       "flights": 200,
       "said_nothing": 200,
       "identified": {

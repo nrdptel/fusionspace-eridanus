@@ -143,11 +143,11 @@ The smallest residual is that of the fits that came to one, a share of the sprea
 | ±5 m | none | the reader | 200 | 200 | none | wind toward the east, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
 | ±5 m | none | the reader | 200 | 200 | none | wind toward the north, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
 | ±5 m | none | the reader | 200 | 200 | none | mass on the weighed mass | 0.036 / 0.036 | no | 0.036 / 0.036 | no |
-| ±1000 m | none | the reader | 200 | 200 | 0.995 | drag scale | 0.36 / 0.36 | no | 0.36 / 0.36 | no |
-| ±1000 m | none | the reader | 200 | 200 | 0.995 | impulse scale | 0.108 / 0.108 | no | 0.108 / 0.108 | no |
-| ±1000 m | none | the reader | 200 | 200 | 0.995 | wind toward the east, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
-| ±1000 m | none | the reader | 200 | 200 | 0.995 | wind toward the north, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
-| ±1000 m | none | the reader | 200 | 200 | 0.995 | mass on the weighed mass | 0.036 / 0.036 | no | 0.036 / 0.036 | no |
+| ±1000 m | none | the reader | 200 | 200 | 1 | drag scale | 0.36 / 0.36 | no | 0.36 / 0.36 | no |
+| ±1000 m | none | the reader | 200 | 200 | 1 | impulse scale | 0.108 / 0.108 | no | 0.108 / 0.108 | no |
+| ±1000 m | none | the reader | 200 | 200 | 1 | wind toward the east, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
+| ±1000 m | none | the reader | 200 | 200 | 1 | wind toward the north, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
+| ±1000 m | none | the reader | 200 | 200 | 1 | mass on the weighed mass | 0.036 / 0.036 | no | 0.036 / 0.036 | no |
 | ±5 m | none | the fit | 200 | 200 | 1.01 | drag scale | 0.36 / 0.36 | no | 0.36 / 0.36 | no |
 | ±5 m | none | the fit | 200 | 200 | 1.01 | impulse scale | 0.108 / 0.108 | no | 0.108 / 0.108 | no |
 | ±5 m | none | the fit | 200 | 200 | 1.01 | wind toward the east, m/s | 12.7 / 12.7 | no | 12.7 / 12.7 | no |
