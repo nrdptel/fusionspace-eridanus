@@ -124,7 +124,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so the fit holds only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
-note: no temperature was given, so the fit flew the standard atmosphere's. On a warmer day the impulse fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's; on a colder one both read high. The drag fitted to a barometer's heights can go either way. The 90% intervals don't allow for any of it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
+note: no temperature was given, so the fit flew the standard atmosphere's. On a warmer day the impulse fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's; on a colder one both read high. No direction is given for the drag fitted to a barometer's heights. The 90% intervals don't allow for any of it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
 note: the fit flies the climb with nothing open: a flight whose parachute opened before apogee was slowed by it, and the fit puts that into the drag scale
 ```
 
@@ -334,11 +334,10 @@ the launch's ([the weather's warnings](VALIDATION.md#the-weather-warnings)).
 
 Without weather options the fit flies the 1976 standard atmosphere. If the day was warmer, the impulse
 fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's. If it was
-colder, both read high. The drag fitted to a barometer's heights can go either way. The 90% intervals
-don't allow for any of it, and a note says so.
+colder, both read high. No direction is given for the drag fitted to a
+barometer's heights. The 90% intervals don't allow for any of it, and a note says so.
 
-Give the launch day's air and
-wind with the options `hpr sim` takes: `--wind` and `--wind-from`, `--temperature`, `--pressure`, a
+Give the launch day's air and wind with the options `hpr sim` takes: `--wind` and `--wind-from`, `--temperature`, `--pressure`, a
 `--weather` file, or `--launch-time` for Open-Meteo's archive at the site
 ([Launch-day weather](weather.md)). The air is flown as given. The wind, averaged over the climb,
 becomes what the fit is told before the log. On a log of height alone a wind of less than 5.16 m/s

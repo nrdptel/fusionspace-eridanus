@@ -137,9 +137,9 @@ reads both forms, by [the HTTP standard](https://www.rfc-editor.org/rfc/rfc9110#
 One it can't read counts as none. A service whose second answer is a 401, 403, 429 or 503 is left alone for at least 10 s more.
 
 "Not asked" lasts until the wait the service asked for is over. If it asked for none, it lasts as long
-as the client does, which on the command line is one command. So a design with five motors the bundled
-catalog lacks sends ThrustCurve.org one request that is refused with a 401, a 403 or a 429 with no wait, not five, and the next command asks again. A
-program that keeps one `Client` makes a new one to ask again.
+as the client does, which on the command line is one command. So when the refusal is a 401, a 403 or a 429 with no wait, a design
+with five motors the bundled catalog lacks sends ThrustCurve.org one request, not five, and the next command
+asks again. A program that keeps one `Client` makes a new one to ask again.
 
 **Flying when ThrustCurve.org refuses.** `hpr sim` asks it only for a motor that is neither in the
 design file nor in the bundled catalog. If it refuses:
