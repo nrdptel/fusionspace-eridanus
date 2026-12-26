@@ -131,8 +131,8 @@ pub fn set_up(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
     if parts > MAX_PARTS_AND_MOTORS {
         return Err(format!(
             "the design flies {parts} parts and motors, counting those in a pod set or a \
-             clustered tube once for each copy, and past {MAX_PARTS_AND_MOTORS} the 1,000 \
-             scattered flights could take many minutes, so they weren't flown"
+             clustered tube once for each copy. Past {MAX_PARTS_AND_MOTORS} the 1,000 scattered \
+             flights could take many minutes, so they weren't flown"
         ));
     }
     let limit = step_limit(parts);
@@ -151,8 +151,8 @@ pub fn past_step_limit(monte_carlo: &MonteCarlo) -> Option<String> {
     }
     Some(format!(
         "the flight takes over {} integrator steps to its apogee, so 1,000 scattered ones weren't \
-         flown; look for a wrong number in the design or \
-         the weather profile, or a thrust curve of thousands of points",
+         flown. Look for a wrong number in the design or the weather profile, or a thrust curve \
+         of thousands of points",
         nominal.settings.step_limit
     ))
 }
