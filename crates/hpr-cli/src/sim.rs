@@ -737,6 +737,7 @@ impl Setup {
             let profile = weather_profile(path, flight.elevation)?;
             read.warnings
                 .extend(profile_far_from_site(&profile, flight, path));
+            read.warnings.extend(profile_unlikely(&profile, path));
             read.warnings.push(profile_time_unchecked(path));
             // `weather_profile` refuses a profile with no winds.
             if let Some(wind) = profile.wind() {
@@ -1089,6 +1090,81 @@ fn profile_far_from_site(
             PROFILE_DISTANCE_WARNING_M / 1000.0,
         ),
     })
+}
+
+/// Warnings, at the profile's file, for numbers no air on Earth has: levels that couldn't be one
+/// column of it, by the check every weather reader holds its own to
+/// ([`check_column`](hpr::hpr_atmos::column::check_column)), and a direction past a full turn. A
+/// profile edited or made by hand can hold pressures in hPa, heights in feet or directions in
+/// degrees under names that say Pa, m and rad, and each of those is a number [`SoundingProfile`]
+/// takes. The flight goes on: the limits are for gross errors.
+///
+/// A profile keeps no word of what measured it. So it passes where its levels hold either as a
+/// balloon's, with pressures rounded to 1 hPa, or as a model's, whose ground may lie further from
+/// the level above.
+fn profile_unlikely(profile: &SoundingProfile, path: &str) -> Vec<InputWarning> {
+    use hpr::hpr_atmos::column::{ColumnLevel, ColumnSource, check_column};
+    use hpr::hpr_atmos::profile::wmo_geopotential_from_geometric_m;
+
+    let mut messages = Vec::new();
+    let levels = profile.levels();
+    let column: Vec<ColumnLevel> = levels
+        .iter()
+        .zip(profile.pressures_pa())
+        .map(|(level, &pressure_pa)| ColumnLevel {
+            pressure_pa,
+            // A height the conversion refuses is out of range, as NaN is.
+            geopotential_height_m: wmo_geopotential_from_geometric_m(
+                level.height_msl_m,
+                profile.latitude_rad(),
+            )
+            .unwrap_or(f64::NAN),
+            temperature_k: level.temperature_k,
+            relative_humidity: level.relative_humidity,
+            wind_speed_m_s: level.wind_speed_m_s,
+        })
+        .collect();
+    let balloon = check_column(&column, ColumnSource::Balloon { whole_hpa: true });
+    if !balloon.is_ok_and(|faults| faults.iter().all(Option::is_none)) {
+        match check_column(&column, ColumnSource::Model { ground: true }) {
+            Err(error) => messages.push(format!(
+                "the profile's levels can't be one column of the Earth's air: {error}"
+            )),
+            Ok(faults) => {
+                let mut wrong = column
+                    .iter()
+                    .zip(&faults)
+                    .filter_map(|(level, fault)| fault.map(|fault| level.said(fault)));
+                if let Some(first) = wrong.next() {
+                    messages.push(format!(
+                        "{} of the profile's {} levels can't be the Earth's air: {first}",
+                        1 + wrong.count(),
+                        column.len()
+                    ));
+                }
+            }
+        }
+    }
+    let turned = levels.iter().find_map(|level| {
+        let from_rad = level.wind_direction_from_rad?;
+        (from_rad.abs() > std::f64::consts::TAU).then_some((level.height_msl_m, from_rad))
+    });
+    if let Some((height_m, from_rad)) = turned {
+        messages.push(format!(
+            "the profile's level at {height_m:.0} m above sea level gives a wind from {from_rad} \
+             rad, more than a full turn, so it flies as {:.0}°: check that the directions are in \
+             radians, not degrees",
+            from_rad.to_degrees().rem_euclid(360.0)
+        ));
+    }
+    messages
+        .into_iter()
+        .map(|message| InputWarning {
+            at: file_name(path),
+            kind: WarningKind::Unusual,
+            message,
+        })
+        .collect()
 }
 
 /// The address of [issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263),
@@ -2463,9 +2539,19 @@ fn flown_separation(
             .collect();
         list(&names)
     };
+    // When each split fires in the flight, from its trigger: the `time_s` beside it in a
+    // hand-edited `.hpr` can be anything, and the flight doesn't read it.
+    let splits_s: Vec<f64> = separations
+        .iter()
+        .zip(stagings)
+        .map(|(separation, staging)| {
+            let known = separation.trigger.known_time_s(assembly);
+            known.ok().flatten().unwrap_or(staging.time_s)
+        })
+        .collect();
     // A lone split with nothing ahead of it left to burn hands the flight on to no sustainer.
     let unpowered = match separations.as_slice() {
-        [separation] => !separation.powered_at(assembly, stagings[0].time_s),
+        [separation] => !separation.powered_at(assembly, splits_s[0]),
         _ => false,
     };
     let note = match parts.as_slice() {
@@ -2475,7 +2561,7 @@ fn flown_separation(
              OpenRocket flies a descent. Part 1 tumbles side-on until a device of its own opens, \
              where a real booster flies nose-first for a while. Its landing is not pinned on \
              a map",
-            stagings[0].time_s,
+            splits_s[0],
             named(*part),
         ),
         [part] => format!(
@@ -2484,18 +2570,17 @@ fn flown_separation(
              tumbling side-on from the split until a device of its own opens. A real \
              booster flies nose-first for a while, so its peak and landing are rough, likely too \
              low and too close to the pad. Its landing is not pinned on a map",
-            stagings[0].time_s,
+            splits_s[0],
             named(*part),
         ),
         _ => {
             let drops: Vec<String> = parts
                 .iter()
-                .zip(stagings)
+                .zip(&splits_s)
                 .enumerate()
-                .map(|(index, (part, staging))| {
+                .map(|(index, (part, split_s))| {
                     format!(
-                        "at {:.3} s part {}, {}, drops away",
-                        staging.time_s,
+                        "at {split_s:.3} s part {}, {}, drops away",
                         index + 1,
                         named(*part)
                     )
@@ -2516,28 +2601,27 @@ fn flown_separation(
     // A part dropped at its stage's first burnout may take a motor still burning, whose thrust
     // its flight as a point leaves out (ADR-172).
     let lit = assembly.ignition_times_s(|_| None);
-    for (index, (&(first, last), staging)) in parts.iter().zip(stagings).enumerate() {
+    for (index, (&(first, last), &split_s)) in parts.iter().zip(&splits_s).enumerate() {
         let (mut left_n_s, mut total_n_s) = (0.0, 0.0);
         let mut burning: Vec<String> = Vec::new();
         for (motor, lit_s) in assembly.motors.iter().zip(&lit) {
             if let Some(lit_s) = *lit_s
                 && (first..=last).contains(&motor.stage)
-                && lit_s <= staging.time_s
-                && lit_s + motor.mounted.motor.burnout_time_s() > staging.time_s
+                && lit_s <= split_s
+                && lit_s + motor.mounted.motor.burnout_time_s() > split_s
             {
                 let curve = motor.mounted.motor.curve();
-                left_n_s += curve.total_impulse_ns() - curve.impulse_ns(staging.time_s - lit_s);
+                left_n_s += curve.total_impulse_ns() - curve.impulse_ns(split_s - lit_s);
                 total_n_s += curve.total_impulse_ns();
                 burning.push(format!("`{}`", motor.mounted.designation));
             }
         }
         if !burning.is_empty() {
             read.notes.push(format!(
-                "part {} drops at {:.3} s with {} still burning, as OpenRocket drops a stage's \
+                "part {} drops at {split_s:.3} s with {} still burning, as OpenRocket drops a stage's \
                  other motors at its first burnout. Its flight as a point leaves out the {:.3} \
                  N·s they had left, of {:.3} N·s in all",
                 index + 1,
-                staging.time_s,
                 list(&burning),
                 left_n_s,
                 total_n_s,

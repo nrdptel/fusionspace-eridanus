@@ -18,7 +18,7 @@
 
 use std::path::{Path, PathBuf};
 
-use hpr_io::geotiff::{ElevationRaster, GeoTiffError, Pixel, RasterType};
+use hpr_io::geotiff::{ElevationRaster, GeoTiffError, HEIGHT_RANGE_M, Pixel, RasterType};
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -241,8 +241,16 @@ fn check(bytes: &[u8], reading: &Reading) -> (usize, usize, usize) {
         assert_eq!(read, value.as_f64(), "{at}");
         if k % 97 == 0 {
             // GDAL's scale and offset, then the unit (held to GDAL's above, meters where it has
-            // none).
-            let height = raster.height_at(lat, lon).unwrap();
+            // none). One fixture's decimeters carry no scale, so they read as some 14 km, which
+            // no ground on Earth has: the height is refused, giving that same number.
+            let height = match raster.height_at(lat, lon) {
+                Err(GeoTiffError::NotAHeight { height_m, .. }) => {
+                    assert!(name.contains("i32-lzw-tiles-lon360"), "{at}: {height_m} m");
+                    assert!(!HEIGHT_RANGE_M.contains(&height_m), "{at}: {height_m} m");
+                    Some(height_m)
+                }
+                height => height.unwrap_or_else(|e| panic!("{at}: {e}")),
+            };
             let theirs = read.map(|v| (v * reading.scale + reading.offset) * unit);
             assert_eq!(height, theirs, "{at}");
         }

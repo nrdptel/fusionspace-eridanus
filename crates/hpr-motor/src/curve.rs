@@ -69,6 +69,56 @@ pub(crate) fn cut_off(thrusts: impl Iterator<Item = f64>) -> Option<(f64, f64)> 
         .map(|last| (last, peak))
 }
 
+/// The largest share of a curve's impulse the ramp added before its first point may hold before
+/// its reader warns: 5%. A curve that starts after ignition is joined to zero thrust at time zero,
+/// as the `.eng` format has it. Of the curves in the 1,706 bundled files, 3 pass 5%, the largest at
+/// 11.6%. A recording with a second of dead time before ignition gives the ramp 24% of a 1.6 s burn.
+pub(crate) const RAMP_SHARE: f64 = 0.05;
+
+/// What a reader warns of in the shape of a curve it read, from its points as the file gives them,
+/// `(time s, thrust N)`: a stretch of zero thrust between two of thrust, and a start so late that
+/// the ramp joined to it holds over [`RAMP_SHARE`] of the impulse. Neither changes the curve. A
+/// zero and a thrust at one time are no stretch: two bundled files end so, their last two points
+/// the other way round, and their impulse is the same either way.
+pub(crate) fn shape_warnings(points: &[(f64, f64)]) -> Vec<String> {
+    let mut warnings = Vec::new();
+    let mut fell_to_zero = None;
+    let mut lit = false;
+    for &(time_s, thrust_n) in points {
+        if thrust_n > 0.0 {
+            if let Some(zero_s) = fell_to_zero.filter(|&zero_s| time_s > zero_s) {
+                warnings.push(format!(
+                    "the curve falls to zero thrust at {zero_s} s and rises again by {time_s} s. A \
+                     solid motor doesn't relight: a point may have lost its digits, or two curves \
+                     been joined"
+                ));
+                break;
+            }
+            lit = true;
+            fell_to_zero = None;
+        } else if lit && fell_to_zero.is_none() {
+            fell_to_zero = Some(time_s);
+        }
+    }
+    let area = |a: &(f64, f64), b: &(f64, f64)| 0.5 * (b.0 - a.0) * (a.1 + b.1);
+    if let Some(first) = points.first() {
+        let ramp_ns = area(&(0.0, 0.0), first);
+        let read_ns: f64 = points.windows(2).map(|pair| area(&pair[0], &pair[1])).sum();
+        let share = ramp_ns / (ramp_ns + read_ns);
+        if share > RAMP_SHARE {
+            warnings.push(format!(
+                "the curve starts at {} s and {} N, and the straight ramp from zero at ignition \
+                 to there holds {:.0}% of its impulse. If the recording began before ignition, take \
+                 that time off",
+                first.0,
+                first.1,
+                100.0 * share
+            ));
+        }
+    }
+    warnings
+}
+
 /// A thrust curve: thrust in newtons against time in seconds from ignition, joined by straight
 /// lines.
 ///

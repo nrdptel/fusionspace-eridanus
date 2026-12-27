@@ -13,6 +13,7 @@
 //!   anchoring.
 //! - [`moist`]: saturation vapor pressure and humid-air density and speed of sound.
 //! - [`profile`]: atmospheres from soundings and forecasts, and WMO geopotential heights.
+//! - [`column`]: whether levels read from a file could be one column of the Earth's air.
 //! - [`wind`]: constant, power-law, logarithmic and layered mean winds.
 //! - [`dryden`]: seeded Dryden turbulence.
 //!
@@ -21,6 +22,7 @@
 
 pub mod air;
 pub mod barometer;
+pub mod column;
 pub mod dryden;
 pub mod error;
 pub mod moist;

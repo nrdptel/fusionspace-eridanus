@@ -28,6 +28,8 @@
 //! [guide]: https://hpr.fusionspace.co/format/ork.html
 //! [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 
+use std::collections::BTreeMap;
+
 use hpr_design::fins::{FinCrossSection, FinFillet, FinPlanform, FinSet, FinTab, TubeFinSet};
 use hpr_design::parts::{
     CenteringRing, InnerTube, LaunchLug, MassComponent, Packing, Parachute, PodSet, RailButton,
@@ -43,7 +45,8 @@ use super::component::{
     BODY_TAGS, Ids, UNNAMED_RAIL_BUTTON, body, material, material_or, overrides, stage_overrides,
     stated_radius, subcomponents,
 };
-use super::document::Element;
+use super::document::{Document, Element};
+use super::extensions::{element_at, places};
 use super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS, spoken};
 use super::motors;
 use super::recovery;
@@ -505,6 +508,7 @@ fn pod_set(
         );
         return None;
     }
+    values.warn_if_missing(&INSTANCE_COUNT, "one");
     let count = instances(&mut values, "pod set", &left_out)?;
     let name = values.word(&["name"]).unwrap_or_default();
     let position = position(&mut values);
@@ -1107,9 +1111,9 @@ fn fin_set(element: &Element, values: &mut Values<'_>, left_out: &str) -> Option
     let planform = match element.name.as_str() {
         "trapezoidfinset" => FinPlanform::Trapezoidal {
             root_chord_m: values.number(&["rootchord"]).unwrap_or_default(),
-            tip_chord_m: values.number(&["tipchord"]).unwrap_or_default(),
+            tip_chord_m: values.size("tipchord"),
             span_m: values.number(&["height"]).unwrap_or_default(),
-            sweep_m: values.number(&["sweeplength"]).unwrap_or_default(),
+            sweep_m: values.size("sweeplength"),
         },
         "ellipticalfinset" => FinPlanform::Elliptical {
             root_chord_m: values.number(&["rootchord"]).unwrap_or_default(),
@@ -1117,6 +1121,7 @@ fn fin_set(element: &Element, values: &mut Values<'_>, left_out: &str) -> Option
         },
         _ => outline(values, left_out)?,
     };
+    values.warn_if_missing(&INSTANCE_COUNT, "one");
     let count = instances(values, "fin set", left_out)?;
     // Fillets weigh what OpenRocket 24.12 weighs them, in their own material, which is cardboard
     // when none is named, as for any solid part (ADR-096).
@@ -1471,6 +1476,7 @@ fn tube_fins(
     let thickness_m = tube_wall(values, stated_m, left_out)?;
     // The count is read once, and capped before `MOST_INSTANCES` could leave the set out, so that
     // a count past it reads as 8 too, as OpenRocket reads 100 on its probe.
+    values.warn_if_missing(&INSTANCE_COUNT, "one");
     let count = match values.count(&INSTANCE_COUNT).unwrap_or(1) {
         0 => {
             values.warn_at(
@@ -1560,13 +1566,28 @@ fn mass_component(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Opt
     }))
 }
 
+/// How many shroud lines OpenRocket 24.12 gives a parachute that writes no `<linecount>`, how long,
+/// in meters, where it writes no `<linelength>`, and how long a shock cord that writes no
+/// `<cordlength>`: measured by `validation/oracles/openrocket/left_out_tags.py`. Lines and a cord do
+/// nothing but weigh, so theirs are read as OpenRocket reads them, with no warning ([ADR-061][adr-061],
+/// what a `.ork` leaves unsaid). A size that shapes the rocket or brings it down is warned of
+/// instead ([`Values::size`]).
+///
+/// [adr-061]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0061-what-a-ork-leaves-unsaid-read-as-openrocket.md
+const UNWRITTEN_LINE_COUNT: u32 = 6;
+const UNWRITTEN_LINE_LENGTH_M: f64 = 0.3;
+const UNWRITTEN_CORD_LENGTH_M: f64 = 0.4;
+
 /// A parachute: a canopy of fabric on a set of shroud lines, packed into the body.
 fn parachute(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<Part> {
     Some(Part::Parachute(Parachute {
-        diameter_m: values.number(&["diameter"]).unwrap_or_default(),
+        diameter_m: values.size("diameter"),
         canopy_material: material(values, &["material"], "surface"),
-        line_count: values.count(&["linecount"]).unwrap_or_default(),
-        line_length_m: values.number(&["linelength"]).unwrap_or_default(),
+        line_count: match values.element(&["linecount"]) {
+            Some(_) => values.count(&["linecount"]).unwrap_or_default(),
+            None => UNWRITTEN_LINE_COUNT,
+        },
+        line_length_m: values.unwritten("linelength", UNWRITTEN_LINE_LENGTH_M),
         line_material: material(values, &["linematerial"], "line"),
         packing: packing(values, auto),
     }))
@@ -1575,8 +1596,8 @@ fn parachute(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<P
 /// A streamer: a strip of fabric, packed into the body.
 fn streamer(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<Part> {
     Some(Part::Streamer(Streamer {
-        length_m: values.number(&["striplength"]).unwrap_or_default(),
-        width_m: values.number(&["stripwidth"]).unwrap_or_default(),
+        length_m: values.size("striplength"),
+        width_m: values.size("stripwidth"),
         material: material(values, &["material"], "surface"),
         packing: packing(values, auto),
     }))
@@ -1585,7 +1606,7 @@ fn streamer(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<Pa
 /// A shock cord, packed into the body.
 fn shock_cord(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<Part> {
     Some(Part::ShockCord(ShockCord {
-        length_m: values.number(&["cordlength"]).unwrap_or_default(),
+        length_m: values.unwritten("cordlength", UNWRITTEN_CORD_LENGTH_M),
         material: material(values, &["material"], "line"),
         packing: packing(values, auto),
     }))
@@ -1608,9 +1629,9 @@ const PACKED_LENGTH_M: f64 = 0.025;
 const PACKED_RADIUS_M: f64 = 0.0125;
 
 /// How a mass object or a recovery part is packed: the cylinder it takes up inside the body. A size
-/// the file does not write is OpenRocket's ([`PACKED_LENGTH_M`], [`PACKED_RADIUS_M`]), read with no
-/// warning, as [ADR-061][adr-061] reads what else a file leaves unsaid (a wall of no thickness, no
-/// material): that is what the file means, not a guess.
+/// the file does not write is OpenRocket's ([`PACKED_LENGTH_M`], [`PACKED_RADIUS_M`]), as
+/// [ADR-061][adr-061] reads what else a file leaves unsaid (a wall of no thickness, no material):
+/// that is what the file means, not a guess. [`unwritten_packed_lengths`] says so of a length.
 ///
 /// [adr-061]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-061-what-a-ork-leaves-unsaid-read-as-openrocket-reads-it-overrides-measured-two-departures-kept-2026-09-21
 fn packing(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Packing {
@@ -1632,8 +1653,49 @@ fn packing(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Packing {
     }
 }
 
+/// Warns of each part read (`read`, their paths) that is packed into the body and whose file writes
+/// no `packedlength`: it is packed as OpenRocket packs it, so the rocket is the one OpenRocket shows,
+/// and flies. It is said because the length sets where the part balances ([ADR-472][adr-472]): a
+/// 0.4 kg part 0.35 m long, its length left out, moved a margin from 1.93 calibers to 2.73. A
+/// `packedradius` left out moves no balance point, and isn't said.
+///
+/// [adr-472]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0472-warn-of-what-cant-be-right.md
+pub(super) fn unwritten_packed_lengths(
+    document: &Document,
+    read: &BTreeMap<String, String>,
+    warnings: &mut Vec<Warning>,
+) {
+    let mut paths: Vec<&str> = read
+        .keys()
+        .map(String::as_str)
+        .filter(|at| {
+            element_at(document, at).is_some_and(|part| {
+                PACKED.contains(&part.name.as_str()) && part.child("packedlength").is_none()
+            })
+        })
+        .collect();
+    paths.sort_by_cached_key(|at| places(at));
+    warnings.extend(paths.into_iter().map(|at| {
+        Warning::new(
+            at,
+            WarningKind::Unusual,
+            format!(
+                "no `packedlength`, so the part was packed {} mm long, as OpenRocket packs it. A \
+                 part of another length balances somewhere else, and the center of gravity and \
+                 the margin move with it",
+                PACKED_LENGTH_M * 1e3
+            ),
+        )
+    }));
+}
+
+/// The parts packed into the body, each read by [`packing`].
+const PACKED: [&str; 4] = ["masscomponent", "parachute", "streamer", "shockcord"];
+
 /// How many of an instanced part there are, and how far apart they sit along the body. `None` when
-/// the file asks for more than [`MOST_INSTANCES`].
+/// the file asks for more than [`MOST_INSTANCES`]. A row with no count is one part, with no warning:
+/// OpenRocket 24.12 reads one launch lug or rail button there too, on probe designs. It reads three
+/// fins, six tube fins and two pods, so a set of those with no count is warned of where it is read.
 fn row(values: &mut Values<'_>, what: &str, left_out: &str) -> Option<(u32, f64)> {
     let count = instances(values, what, left_out)?;
     Some((

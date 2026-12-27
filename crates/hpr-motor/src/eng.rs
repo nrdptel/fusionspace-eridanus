@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 
-use crate::curve::{ThrustCurve, cut_off};
+use crate::curve::{ThrustCurve, cut_off, shape_warnings};
 use crate::delay::DelayList;
 use crate::error::MotorError;
 use crate::text::{NO_CURVE, ParseWarning, Parsed, WarningKind, check_writable, finite};
@@ -456,6 +456,10 @@ fn finish(
     }
     if entry.points.iter().any(|&(_, thrust)| thrust < 0.0) {
         warn(WarningKind::Unusual, "the curve has negative thrust".into());
+    } else {
+        for message in shape_warnings(&entry.points) {
+            warn(WarningKind::Unusual, message);
+        }
     }
     Ok(entry)
 }
@@ -478,6 +482,63 @@ pub(crate) mod tests {
 
     use super::*;
     use crate::delay::Delay;
+
+    /// A zero between two thrusts, a point that lost its digits, takes 28% of this curve's
+    /// impulse; two curves joined, or a second of recording before ignition, add to it. Each is
+    /// read as it stands, with a warning.
+    #[test]
+    fn a_curve_no_solid_motor_gives_is_warned_of() {
+        let read = |points: &str| {
+            let parsed = parse(&format!("X175 29 200 6-10 0.140 0.280 Acme\n{points}")).unwrap();
+            let impulse_ns = parsed.value.entries[0]
+                .thrust_curve()
+                .unwrap()
+                .total_impulse_ns();
+            let said: Vec<String> = parsed.warnings.into_iter().map(|w| w.message).collect();
+            (impulse_ns, said)
+        };
+        let whole = "0.02 180\n0.1 210\n0.5 200\n0.9 195\n1.4 170\n1.6 0\n";
+        let (impulse_ns, said) = read(whole);
+        assert_eq!(said, Vec::<String>::new());
+        // The last point repeated at zero, as a stand's recording ends, is no relight.
+        assert_eq!(
+            read(&format!("{whole}1.7 0\n1.8 0\n")),
+            (impulse_ns, vec![])
+        );
+
+        // Its last two points the other way round: no time passes at zero.
+        assert_eq!(
+            read(&whole.replace("1.6 0", "1.4 0\n1.4 5\n1.6 0")).1,
+            Vec::<String>::new()
+        );
+
+        let (lost_ns, said) = read(&whole.replace("0.5 200", "0.5 0"));
+        assert!(
+            (lost_ns - (impulse_ns - 0.5 * 200.0 * 0.8)).abs() < 1e-9,
+            "{lost_ns}"
+        );
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].contains("falls to zero thrust at 0.5 s and rises again by 0.9 s"),
+            "{said:?}"
+        );
+
+        let late: String = whole
+            .lines()
+            .map(|line| {
+                let (time, thrust) = line.split_once(' ').unwrap();
+                format!("{} {thrust}\n", time.parse::<f64>().unwrap() + 1.0)
+            })
+            .collect();
+        let (late_ns, said) = read(&late);
+        // The ramp reaches 180 N at 1.02 s: 91.8 N·s, where the whole curve's held 1.8.
+        assert!((late_ns - (impulse_ns + 90.0)).abs() < 1e-9, "{late_ns}");
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].contains("starts at 1.02 s and 180 N") && said[0].contains("holds 24%"),
+            "{said:?}"
+        );
+    }
 
     const TWO_MOTORS: &str = "\
 ; Two motors in one file.
@@ -653,7 +714,8 @@ C6 18 70 0-3-5-7 .0108 0.0231 E
         let parsed = parse("K1 54 400 ;P 1 2 Contrail   Rockets\n 1 1\n 2 0\n").unwrap();
         assert_eq!(parsed.value.entries[0].manufacturer, "Contrail Rockets");
         assert_eq!(parsed.value.entries[0].delays, ";P");
-        assert_eq!(parsed.warnings.len(), 2, "{:?}", parsed.warnings);
+        assert_eq!(parsed.warnings.len(), 3, "{:?}", parsed.warnings);
+        assert!(parsed.warnings[2].message.contains("starts at 1 s and 1 N"));
         let written = write(&parsed.value).unwrap();
         assert_eq!(parse(&written).unwrap().value, parsed.value);
         let mut spaced = parsed.value.clone();
@@ -692,7 +754,8 @@ C6 18 70 0-3-5-7 .0108 0.0231 E
     fn warns_about_accepted_oddities() {
         let parsed = parse("F1 29 100 4-,6 0.09 0.08 X\n 0.1 20\n 0.2 5\n").unwrap();
         let messages: Vec<&str> = parsed.warnings.iter().map(|w| w.message.as_str()).collect();
-        assert_eq!(messages.len(), 3, "{messages:?}");
+        assert_eq!(messages.len(), 4, "{messages:?}");
+        assert!(messages[3].contains("starts at 0.1 s and 20 N"));
     }
 
     #[test]

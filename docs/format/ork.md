@@ -563,9 +563,9 @@ departs from [F] but leaves the file readable is a warning that travels with the
 
 | kind | means | raised for |
 |---|---|---|
-| `Skipped` | a whole part was left out | a **component** this reader cannot give an honest shape ([below](#what-is-left-out-and-why)), its warning saying [what that does to the numbers](#what-a-part-left-out-does-to-the-numbers); an **attachment** entry that could not be decompressed, or one that would pass the unpacking limit; a damaged *design* entry is an error, not a warning |
-| `Dropped` | a value was left out | a comment or processing instruction; an XML namespace; a tag whose text is not the number, count or flag it should be; two names for one value that disagree; a dimension the file does not give, read as zero |
-| `Unusual` | read as it stands | a schema version past 1.11; no `creator` attribute; a design entry not called `rocket.ork`; a surface finish or an axial-offset method this reader has no rule for; an automatic radius with nothing to take, given OpenRocket's 25 mm (0.98 in) default; a part inside an inner tube set off the body's axis, placed from the body's axis ([below](#clusters)); a `<rocket>` holding nothing |
+| `Skipped` | a whole part was left out | a **component** this reader cannot give an honest shape ([below](#what-is-left-out-and-why)), its warning saying [what that does to the numbers](#what-a-part-left-out-does-to-the-numbers); an **attachment** entry that could not be decompressed, or one that would pass the unpacking limit; a second `<rocket>` in a file, or a second `<motormount>` in a part, since the first is the one read; a damaged *design* entry is an error, not a warning |
+| `Dropped` | a value was left out | a comment or processing instruction; an XML namespace; a tag whose text is not the number, count or flag it should be; two names for one value that disagree; a [size or a count the file does not give](#a-size-or-a-count-the-file-leaves-out), read as zero or one |
+| `Unusual` | read as it stands | a schema version past 1.11; no `creator` attribute; a design entry not called `rocket.ork`; a surface finish or an axial-offset method this reader has no rule for; an automatic radius with nothing to take, given OpenRocket's 25 mm (0.98 in) default; a part inside an inner tube set off the body's axis, placed from the body's axis ([below](#clusters)); a packed part with [no packed length](#a-size-or-a-count-the-file-leaves-out); a `<rocket>` holding nothing |
 
 **Observed:** reading the corpus's containers and documents raises **no warnings at all**: every
 file that opens is ordinary. Building a *rocket* from those documents raises 10 warnings over 73
@@ -591,6 +591,50 @@ Only these stop a read:
 - a document that [holds or repeats more than any design does](#what-a-design-holds-and-repeats):
   over 2,000,000 elements and pieces of text, a path of element names over 1,024 bytes, or a
   `configid`, `<id>` or event word over 256 bytes.
+
+#### A size or a count the file leaves out
+
+In the first four rows of this table, HPR Sim reads a missing size as zero and a missing count as one,
+and warns, naming the tag. OpenRocket 24.12 reads a value of its own there instead. So the design
+HPR Sim reads isn't the one OpenRocket shows, and no configuration of it is flown, as of any rocket
+[not read as written](#which-configurations-the-rocket-flies). To fly it, open the design in
+OpenRocket, check the size it shows, and save the design again. The other rows are read as
+OpenRocket reads them, and fly.
+
+OpenRocket's values were measured by running it on small designs, each with one tag taken out
+([the script][left-out-tags]):
+
+| tag left out | the default OpenRocket 24.12 reads | HPR Sim reads |
+|---|---|---|
+| a fin's tip chord and its sweep, `<tipchord>`, `<sweeplength>` | 0.05 m (2.0 in), 0.025 m (0.98 in) | 0 m (0 in) |
+| a parachute's `<diameter>` | 0.3 m (12 in) | 0 m (0 in) |
+| how long and wide a streamer's strip is, `<striplength>`, `<stripwidth>` | 0.5 m (20 in), 0.05 m (2.0 in) | 0 m (0 in) |
+| `<instancecount>` of fins, tube fins, a pod set or a parallel stage | 3 fins, 6 tube fins, 2 pods, 2 stages | 1 of each |
+| a parachute's `<linecount>`, `<linelength>` | 6 lines, 0.3 m (12 in) long | the same |
+| a shock cord's `<cordlength>` | 0.4 m (16 in) | the same |
+| `<instancecount>` of a launch lug or a rail button | 1 lug or button | the same |
+| a motor mount's `<overhang>` | 0 m (0 in) | the same |
+| `<packedlength>` of a mass, a parachute, a streamer or a shock cord | 0.025 m (0.98 in) | the same, with a warning |
+| `<packedradius>` of any of those | 0.0125 m (0.492 in) | the same |
+
+[left-out-tags]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/left_out_tags.py
+
+Where both programs read the same, nothing is said, but for a packed length. Shroud lines and a shock
+cord do nothing but weigh, so HPR Sim takes OpenRocket's own: 1.8 m (5.9 ft) of line, 3.2 g
+(0.11 oz) in its default cord. The test
+`hpr_io::ork::tests::a_size_or_a_count_left_out_is_said` holds every row but
+the last two to OpenRocket's value. Those two were measured on
+[probes of their own](../physics/mass.md#packed-parts).
+
+**A packed length left out can make the margin read high.** The length sets where the part balances.
+A 0.4 kg (0.88 lb) part 0.35 m (14 in) long, put in a small rocket, gave a margin of 1.93 calibers.
+With the tag taken out the part is 0.025 m (0.98 in) long and balances further forward, and the
+margin read 2.73. OpenRocket shows such a rocket the same way, so HPR Sim flies it, and a warning
+says what the length was read as.
+
+Of 312 different `.ork` files read, 5 leave out a tag of the rows above the packed sizes: 3 a
+parachute's lines, each on a parachute that states its own mass, and 2 a parallel stage's count. 3
+leave out a packed length and 5 a packed radius.
 
 #### Why the size and the depth are limited
 
@@ -4004,6 +4048,8 @@ attributes and anything unread inside it are kept. A fin tab's `<tabposition>` i
 the last copy is the one read, as OpenRocket applies it ([a fin tab's place](#a-fin-tabs-place)),
 and its word is kept to write it back. 13 fin tabs in the library carry a second copy. That text, and everything else, is still in the document itself, which
 HPR Sim keeps whole when it opens a file ([the whole-document decision][adr-051]).
+A part's `<subcomponents>` is another exception: every copy is read, as OpenRocket 24.12 reads them,
+so no part inside a second one is lost.
 
 #### Kept in the reference library
 

@@ -1057,6 +1057,74 @@ fn an_older_document_that_does_not_migrate_is_refused() {
     assert!(broken.contains("decals/invented.png"), "{broken}");
 }
 
+/// One part listed twice among the recovery devices, or one stage among the separations, is
+/// refused, read or written: a parachute listed twice opened twice, and the rocket landed at
+/// 3.2 m/s for 4.5.
+#[test]
+fn a_part_listed_twice_in_the_recovery_is_refused() {
+    let payload = PUBLIC[3];
+    assert_eq!(payload.0, "demo-payload-separation");
+    let whole = document(payload.1);
+    let text = to_json(&whole).unwrap();
+    from_json(&text).unwrap();
+    for list in ["devices", "separations"] {
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let listed = value["recovery"][list].as_array_mut().unwrap();
+        let first = listed.first().expect("the design has one").clone();
+        let id = first["id"].as_str().unwrap().to_owned();
+        listed.push(first);
+        let error = from_json(&value.to_string()).unwrap_err().to_string();
+        assert_eq!(
+            error,
+            format!("not a valid HPR design 0.2: recovery.{list} lists the part {id:?} twice")
+        );
+    }
+    let mut twice = whole;
+    twice
+        .recovery
+        .devices
+        .push(twice.recovery.devices[0].clone());
+    let error = to_json(&twice).unwrap_err().to_string();
+    assert!(error.contains("recovery.devices lists the part"), "{error}");
+}
+
+/// A key given twice in one object is refused wherever it is, not only where a type of the format
+/// catches it: in a map, whose keys are the file's own, and anywhere in an older document. The last
+/// one used to be kept, and a design that gave its ballast twice flew at a margin of 4.28 for 3.07.
+#[test]
+fn a_key_given_twice_is_refused_wherever_it_is() {
+    let refused = |text: &str, path: &str| {
+        assert_eq!(
+            from_json(text)
+                .map(|_| "read")
+                .map_err(|error| error.to_string()),
+            Err(format!(
+                "not a valid HPR design 0.2: {path} is given twice in one object"
+            ))
+        );
+    };
+    // A map of the current version: what a device does in one configuration.
+    let mut whole = document(PUBLIC[1].1);
+    let device = &mut whole.recovery.devices[0];
+    device.configurations = [("both".to_owned(), device.deployment.clone())].into();
+    let value: serde_json::Value = serde_json::from_str(&to_json(&whole).unwrap()).unwrap();
+    let own = &value["recovery"]["devices"][0]["configurations"]["both"];
+    let entry = format!("\"both\":{own}");
+    let text = value.to_string();
+    from_json(&text).unwrap();
+    assert_eq!(text.matches(&entry).count(), 1);
+    let twice = text.replace(&entry, &format!("{entry},{entry}"));
+    refused(&twice, "recovery.devices[0].configurations.both");
+    // Anywhere in an older document: a nose cone's length, whose first value was lost.
+    let length = "\"length_m\": 0.2,";
+    let twice = DOCUMENT_0_1.replacen(length, &format!("\"length_m\": 0.3, {length}"), 1);
+    assert_ne!(twice, DOCUMENT_0_1);
+    refused(
+        &twice,
+        "rocket.stages[0].components[0].part.nose_cone.length_m",
+    );
+}
+
 /// A document keeps at most 50,000 elements, attributes and pieces of text of its source file that
 /// HPR Sim doesn't read, those inside a kept element counted. Each takes from a few hundred bytes to
 /// a few kilobytes of memory on the way in or out: a packed `.ork` of 980 bytes took 729 MB to write,
@@ -1147,7 +1215,8 @@ fn a_first_reading_keeps_no_long_list() {
     let skimmed = |text: &str| {
         let mut head = serde_json::Map::new();
         let count = Cell::new(0);
-        let value = skim(text, &mut head, &count).unwrap();
+        let (value, repeated) = skim(text, &mut head, &count).unwrap();
+        assert!(repeated.is_none());
         (value, serde_json::Value::Object(head), count.get())
     };
     let (value, head, count) = skimmed(&format!("[{zeros}]"));

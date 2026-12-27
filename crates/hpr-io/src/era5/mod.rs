@@ -53,6 +53,7 @@
 
 use std::f64::consts::TAU;
 
+use hpr_atmos::column::{ColumnError, ColumnLevel, ColumnSource, LevelFault, check_column};
 use hpr_atmos::profile::geometric_from_wmo_geopotential_m;
 use hpr_atmos::wind::WindInterpolation;
 use hpr_atmos::{AtmosError, SoundingLevel, SoundingProfile};
@@ -163,6 +164,9 @@ pub enum Era5Error {
         /// The value.
         value: f64,
     },
+    /// Half the levels or more can't be air on Earth.
+    #[error("the file can't be used: {0}")]
+    Column(ColumnError),
     /// The atmosphere could not be built from the levels.
     #[error(transparent)]
     Atmos(#[from] AtmosError),
@@ -303,6 +307,26 @@ pub struct Era5Level {
     pub wind_north_m_s: f64,
 }
 
+/// Why a pressure level was left out of the profile.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DropReason {
+    /// A value no air on Earth has: [`ColumnLevel::out_of_range`] gives the limits.
+    OutOfRange,
+    /// Its height or its temperature doesn't fit the levels around it
+    /// ([`check_column`]).
+    Thickness,
+}
+
+/// A pressure level left out of the profile, and why.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct DroppedLevel {
+    /// The level's pressure, Pa.
+    pub pressure_pa: f64,
+    /// Why it was left out.
+    pub reason: DropReason,
+}
+
 /// The atmosphere over a site at a time, read from an ERA5 pressure-level file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Era5Profile {
@@ -312,6 +336,9 @@ pub struct Era5Profile {
     pub times: Vec<(UtcTime, f64)>,
     /// The levels, lowest (highest pressure) first.
     pub levels: Vec<Era5Level>,
+    /// The levels left out, highest pressure first.
+    #[serde(default)]
+    pub dropped: Vec<DroppedLevel>,
     /// Variables on the same grid that were not read, such as humidity.
     pub unread: Vec<String>,
 }
@@ -555,7 +582,8 @@ impl Era5Profile {
     ///
     /// [`Era5Error`]: a variable missing or with other dimensions or units, a time axis whose
     /// units or calendar cannot be read, a site or time outside the file, a missing value around
-    /// the site, or a non-finite coordinate.
+    /// the site, or a non-finite coordinate; and [`Era5Error::Column`] when half the levels or more
+    /// can't be air on Earth, such as pressures in hPa that the file gives as Pa.
     pub fn read(file: &NetCdf, request: Era5Request) -> Result<Self, Era5Error> {
         for (what, value) in [
             ("the latitude (deg)", request.latitude_deg),
@@ -698,22 +726,49 @@ impl Era5Profile {
         let v = field("v", &["m s**-1", "m s-1"])?;
 
         let latitude_rad = request.latitude_deg.to_radians();
-        let mut levels = Vec::with_capacity(pressures.len());
-        for k in 0..pressures.len() {
-            let geopotential_height_m = z[k] / ERA5_GRAVITY_M_S2;
+        let mut column: Vec<(ColumnLevel, f64, f64)> = (0..pressures.len())
+            .map(|k| {
+                let level = ColumnLevel {
+                    pressure_pa: pressures[k],
+                    geopotential_height_m: z[k] / ERA5_GRAVITY_M_S2,
+                    temperature_k: t_k[k],
+                    relative_humidity: None,
+                    wind_speed_m_s: Some(u[k].hypot(v[k])),
+                };
+                (level, u[k], v[k])
+            })
+            .collect();
+        column.sort_by(|(a, ..), (b, ..)| b.pressure_pa.total_cmp(&a.pressure_pa));
+        // The levels, held to what the Earth's air can be. None is the ground: ERA5 carries its
+        // levels on beneath it.
+        let checked: Vec<ColumnLevel> = column.iter().map(|&(level, ..)| level).collect();
+        let faults = check_column(&checked, ColumnSource::Model { ground: false })
+            .map_err(Era5Error::Column)?;
+        let mut levels = Vec::with_capacity(column.len());
+        let mut dropped = Vec::new();
+        for ((level, wind_east_m_s, wind_north_m_s), fault) in column.into_iter().zip(faults) {
+            if let Some(fault) = fault {
+                dropped.push(DroppedLevel {
+                    pressure_pa: level.pressure_pa,
+                    reason: match fault {
+                        LevelFault::OutOfRange(_) => DropReason::OutOfRange,
+                        LevelFault::Misfit => DropReason::Thickness,
+                    },
+                });
+                continue;
+            }
             levels.push(Era5Level {
-                pressure_pa: pressures[k],
-                geopotential_height_m,
+                pressure_pa: level.pressure_pa,
+                geopotential_height_m: level.geopotential_height_m,
                 height_msl_m: geometric_from_wmo_geopotential_m(
-                    geopotential_height_m,
+                    level.geopotential_height_m,
                     latitude_rad,
                 )?,
-                temperature_k: t_k[k],
-                wind_east_m_s: u[k],
-                wind_north_m_s: v[k],
+                temperature_k: level.temperature_k,
+                wind_east_m_s,
+                wind_north_m_s,
             });
         }
-        levels.sort_by(|a, b| b.pressure_pa.total_cmp(&a.pressure_pa));
 
         let unread = file
             .variables
@@ -729,6 +784,7 @@ impl Era5Profile {
             request,
             times,
             levels,
+            dropped,
             unread,
         })
     }

@@ -137,7 +137,14 @@ stepped at its lowest level). Open-Meteo's page does the same.
 
 **Levels below the ground are left out.** The models give every level everywhere, inventing values
 beneath high ground. A level is kept only when its pressure is below the ground's and its height is
-above the ground. A level with a value missing at any of the four grid points is left out too.
+above the ground. A level is left out too when a value is missing at any of the four grid points,
+or when one of its five values isn't in the file at all.
+
+**A level no air on Earth has is left out.** One changed bit in a file can make a wind of
+18,882 m/s (42,238 mph). So a level is left out when a number is past the Earth's records, or when its
+height or temperature doesn't fit its neighbors'. A file with half its levels or more so
+is refused. The refusal says what the numbers look like, such as pressures in hPa read as Pa
+([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth)).
 
 At Spaceport America, a site about 1,400 m (4,593 ft) above sea level, six levels are underground
 in each model. They're the pressure levels from 1,000 to 850 hPa in GFS and 1,000 to 875 hPa in
@@ -204,7 +211,8 @@ already.
 **Humidity** is taken as relative to liquid water, as for Open-Meteo. If NCEP's models give it
 relative to ice at cold levels, the density there moves by under 0.1%
 ([Launch-day weather](weather.md#how-the-answer-becomes-a-sounding) explains the bound). A
-humidity of more than 100% is kept in the level as given and taken as 100% in the sounding.
+humidity of more than 100% is kept in the level as given and taken as 100% in the sounding, and one
+below zero is taken as zero.
 
 **Between levels** the sounding works as for any other: the temperature and humidity are linear,
 and the pressure is hydrostatic. The wind is interpolated by its speed and direction. Pass

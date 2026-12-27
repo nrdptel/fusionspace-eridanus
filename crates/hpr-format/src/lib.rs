@@ -267,10 +267,16 @@ impl DesignFile {
     }
 
     /// What in a document read from JSON the types alone don't hold to: the source's SHA-256 has
-    /// the schema's pattern ([`Source::check`]); every source file decodes, has its own name, and
-    /// is a file a `.ork` can hold besides its design; and every thrust curve embedded in the
-    /// source file is among them.
+    /// the schema's pattern ([`Source::check`]); no part is listed twice among the recovery devices
+    /// or the separations; every source file decodes, has its own name, and is a file a `.ork` can
+    /// hold besides its design; and every thrust curve embedded in the source file is among them.
     fn check(&self) -> Result<(), FormatError> {
+        // A parachute listed twice would open twice, and the descent would read slower than one
+        // parachute gives.
+        let devices = self.recovery.devices.iter().map(|device| &device.id);
+        let separations = self.recovery.separations.iter().map(|stage| &stage.id);
+        one_of_each("recovery.devices", devices)?;
+        one_of_each("recovery.separations", separations)?;
         if let Some(source) = &self.provenance.source {
             source.check()?;
         }
@@ -311,6 +317,20 @@ impl DesignFile {
         }
         Ok(())
     }
+}
+
+/// Refuses a `list` of the document that names one part twice.
+fn one_of_each<'a>(list: &str, ids: impl Iterator<Item = &'a String>) -> Result<(), FormatError> {
+    let mut seen = BTreeSet::new();
+    for id in ids {
+        if !seen.insert(id) {
+            return Err(FormatError::Invalid(format!(
+                "{list} lists the part {:?} twice",
+                shortened(id)
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// One of the source file's other files: its name, and its contents as text where they are UTF-8,
@@ -682,9 +702,10 @@ pub struct Opened<T> {
 /// A document this reader takes passes the [`schema`]: beyond the types, it refuses a source's
 /// SHA-256 that isn't 64 lowercase hexadecimal digits, and an array where the schema has an object
 /// (which serde alone reads as a struct's fields in order). It also refuses a few documents the
-/// schema takes: by the rules of [`SourceFile`], one that keeps more than [`MAX_KEPT`] things of its
-/// source file, and one of more than [`MAX_VALUES`] JSON values ([`MAX_OLDER_VALUES`] in an older
-/// version).
+/// schema takes: by the rules of [`SourceFile`], one that lists a part twice among its recovery
+/// devices or its separations, one that keeps more than [`MAX_KEPT`] things of its source file, one
+/// of more than [`MAX_VALUES`] JSON values ([`MAX_OLDER_VALUES`] in an older version), and one that
+/// gives a key twice in any object, whose first value would otherwise be lost without a word.
 ///
 /// # Errors
 ///
@@ -693,13 +714,13 @@ pub struct Opened<T> {
 pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
     // A byte-order mark, which some Windows editors write at the start of UTF-8, is not JSON.
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
-    // The whole text is read once keeping almost nothing, so that a file that is no design is
-    // refused before the memory to hold it is asked for.
+    // The whole text is read once keeping almost nothing, so that a file that is no design, or
+    // gives a key twice, is refused before the memory to hold it is asked for.
     let mut head = serde_json::Map::new();
     let count = Cell::new(0);
     let skimmed = skim(text, &mut head, &count);
     held_to_values(count.get(), MAX_VALUES)?;
-    let value = skimmed.map_err(|error| FormatError::Json(error.to_string()))?;
+    let (value, repeated) = skimmed.map_err(|error| FormatError::Json(error.to_string()))?;
     if !value.is_object() {
         return Err(FormatError::NotADesign {
             found: format!("absent: the JSON is {}, not an object", kind(&value)),
@@ -730,16 +751,27 @@ pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
         }
         None => return Err(FormatError::Invalid("it has no \"version\"".to_owned())),
     };
+    let no_repeat = || match &repeated {
+        Some(path) => Err(FormatError::Invalid(format!(
+            "{} is given twice in one object",
+            path_text(&path.iter().map(OwnStep::borrowed).collect::<Vec<_>>())
+        ))),
+        None => Ok(()),
+    };
     let document = if found == VERSION {
-        // Read from the text, not the value, so an error names its line and column.
+        // Read from the text, not the value, so an error names its line and column: a repeated
+        // key's too, where the types catch one.
         let document: DesignFile =
             serde_json::from_str(text).map_err(|error| FormatError::Invalid(error.to_string()))?;
+        no_repeat()?;
         document.check_kept()?;
         // From the text again, since a `Value` of a long list takes many times the text's own memory.
         objects::no_array_for_one(&mut serde_json::Deserializer::from_str(text), &document)?;
         document
     } else if migrate::migrates_from(found) {
         held_to_values(count.get(), MAX_OLDER_VALUES)?;
+        // A value holds one of each key, so a repeat has to be refused before it is made.
+        no_repeat()?;
         let mut read: serde_json::Value =
             serde_json::from_str(text).map_err(|error| FormatError::Json(error.to_string()))?;
         if let Some(object) = read.as_object_mut() {
@@ -780,7 +812,11 @@ fn quoted(value: &serde_json::Value) -> String {
     }
 }
 
-/// A [`Step`] that holds its own key, since what [`objects`] reads keeps nothing to
+/// A value [`skim`] read: the value itself for a number, `true`, `false` or `null`, and an empty
+/// one of its kind for the rest; and the path to the first key given twice in it, last step first.
+type Skimmed = (serde_json::Value, Option<Vec<OwnStep>>);
+
+/// A [`Step`] that holds its own key, since [`skim`] and what [`objects`] reads keep nothing to
 /// borrow one from.
 enum OwnStep {
     /// The value under a key.
@@ -798,10 +834,9 @@ impl OwnStep {
     }
 }
 
-/// Reads the whole of `text` as JSON, to the same rules as a [`serde_json::Value`], giving the value
-/// itself for a number, `true`, `false` or `null` and an empty one of its kind for the rest. It keeps
-/// the values of `format` and `version` at its top in `head`, and how many values it holds in
-/// `count`.
+/// Reads the whole of `text` as JSON, to the same rules as a [`serde_json::Value`], keeping what
+/// kind of value it is, the path to the first key any object in it gives twice, in `head`, the
+/// values of `format` and `version` at its top, and in `count`, how many values it holds.
 ///
 /// # Errors
 ///
@@ -811,16 +846,19 @@ fn skim(
     text: &str,
     head: &mut serde_json::Map<String, serde_json::Value>,
     count: &Cell<usize>,
-) -> Result<serde_json::Value, serde_json::Error> {
+) -> Result<Skimmed, serde_json::Error> {
     let mut reader = serde_json::Deserializer::from_str(text);
     let top = Skim {
         text: false,
         head: Some(head),
         count,
     };
-    let value = top.deserialize(&mut reader)?;
+    let (value, mut repeated) = top.deserialize(&mut reader)?;
     reader.end()?;
-    Ok(value)
+    if let Some(path) = &mut repeated {
+        path.reverse();
+    }
+    Ok((value, repeated))
 }
 
 /// Reads one value for [`skim`].
@@ -834,9 +872,9 @@ struct Skim<'a> {
 }
 
 impl<'de> DeserializeSeed<'de> for Skim<'_> {
-    type Value = serde_json::Value;
+    type Value = Skimmed;
 
-    fn deserialize<D: Deserializer<'de>>(self, reader: D) -> Result<serde_json::Value, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(self, reader: D) -> Result<Skimmed, D::Error> {
         self.count.set(self.count.get() + 1);
         if self.count.get() > MAX_VALUES {
             return Err(D::Error::custom("too many values"));
@@ -846,51 +884,55 @@ impl<'de> DeserializeSeed<'de> for Skim<'_> {
 }
 
 impl<'de> Visitor<'de> for Skim<'_> {
-    type Value = serde_json::Value;
+    type Value = Skimmed;
 
     fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("any valid JSON value")
     }
 
-    fn visit_unit<E>(self) -> Result<serde_json::Value, E> {
-        Ok(serde_json::Value::Null)
+    fn visit_unit<E>(self) -> Result<Skimmed, E> {
+        Ok((serde_json::Value::Null, None))
     }
 
-    fn visit_bool<E>(self, value: bool) -> Result<serde_json::Value, E> {
-        Ok(value.into())
+    fn visit_bool<E>(self, value: bool) -> Result<Skimmed, E> {
+        Ok((value.into(), None))
     }
 
-    fn visit_i64<E>(self, value: i64) -> Result<serde_json::Value, E> {
-        Ok(value.into())
+    fn visit_i64<E>(self, value: i64) -> Result<Skimmed, E> {
+        Ok((value.into(), None))
     }
 
-    fn visit_u64<E>(self, value: u64) -> Result<serde_json::Value, E> {
-        Ok(value.into())
+    fn visit_u64<E>(self, value: u64) -> Result<Skimmed, E> {
+        Ok((value.into(), None))
     }
 
-    fn visit_f64<E>(self, value: f64) -> Result<serde_json::Value, E> {
-        Ok(value.into())
+    fn visit_f64<E>(self, value: f64) -> Result<Skimmed, E> {
+        Ok((value.into(), None))
     }
 
-    fn visit_str<E>(self, value: &str) -> Result<serde_json::Value, E> {
+    fn visit_str<E>(self, value: &str) -> Result<Skimmed, E> {
         let kept = if self.text { value } else { "" };
-        Ok(kept.into())
+        Ok((kept.into(), None))
     }
 
-    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<serde_json::Value, A::Error> {
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<Skimmed, A::Error> {
+        let mut repeated = None;
+        let mut index = 0;
         let item = || Skim {
             text: false,
             head: None,
             count: self.count,
         };
-        while items.next_element_seed(item())?.is_some() {}
-        Ok(serde_json::Value::Array(Vec::new()))
+        while let Some((_, inside)) = items.next_element_seed(item())? {
+            repeated = repeated.or_else(|| under(inside, || OwnStep::Index(index)));
+            index += 1;
+        }
+        Ok((serde_json::Value::Array(Vec::new()), repeated))
     }
 
-    fn visit_map<A: MapAccess<'de>>(
-        mut self,
-        mut entries: A,
-    ) -> Result<serde_json::Value, A::Error> {
+    fn visit_map<A: MapAccess<'de>>(mut self, mut entries: A) -> Result<Skimmed, A::Error> {
+        let mut repeated = None;
+        let mut keys: BTreeSet<String> = BTreeSet::new();
         while let Some(key) = entries.next_key::<String>()? {
             let head = self
                 .head
@@ -901,12 +943,21 @@ impl<'de> Visitor<'de> for Skim<'_> {
                 head: None,
                 count: self.count,
             };
-            let value = entries.next_value_seed(value)?;
+            let (value, inside) = entries.next_value_seed(value)?;
             if let Some(head) = head {
-                head.insert(key, value);
+                head.insert(key.clone(), value);
             }
+            let step = || OwnStep::Key(key.clone());
+            repeated = repeated.or_else(|| {
+                if keys.contains(&key) {
+                    Some(vec![step()])
+                } else {
+                    under(inside, step)
+                }
+            });
+            keys.insert(key);
         }
-        Ok(serde_json::Value::Object(serde_json::Map::new()))
+        Ok((serde_json::Value::Object(serde_json::Map::new()), repeated))
     }
 }
 

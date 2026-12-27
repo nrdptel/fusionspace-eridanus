@@ -221,6 +221,37 @@ impl<'a> Values<'a> {
         }
     }
 
+    /// A size a part needs, read as zero, with a warning, when the file has no such tag
+    /// ([`Self::warn_if_missing`]).
+    pub(crate) fn size(&mut self, name: &str) -> f64 {
+        self.warn_if_missing(&[name], "zero");
+        self.number(&[name]).unwrap_or_default()
+    }
+
+    /// A number, or `default` when the file has no such tag. One that is there but can't be read
+    /// has said so, and is zero.
+    pub(crate) fn unwritten(&mut self, name: &str, default: f64) -> f64 {
+        match self.element.child(name) {
+            Some(_) => self.number(&[name]).unwrap_or_default(),
+            None => default,
+        }
+    }
+
+    /// Says that the element has no tag called any of `names`, so that what it would hold was
+    /// read as `read_as`, where OpenRocket has a value of its own that isn't that: the design's
+    /// numbers would otherwise be another rocket's without a word (issue #131). A tag that is
+    /// there but can't be read has already said so.
+    pub(crate) fn warn_if_missing(&mut self, names: &[&str], read_as: &str) {
+        // Looked up here and not by [`Self::element`], which warns of two names that disagree.
+        if names.iter().all(|name| self.element.child(name).is_none()) {
+            let name = names.first().copied().unwrap_or("dimension");
+            self.warn(
+                WarningKind::Dropped,
+                format!("no `{name}`, so it was read as {read_as}"),
+            );
+        }
+    }
+
     /// A count. A negative or fractional one is ignored, with a warning.
     pub fn count(&mut self, names: &[&str]) -> Option<u32> {
         let value = self.number(names)?;

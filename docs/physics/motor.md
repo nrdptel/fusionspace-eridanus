@@ -310,8 +310,9 @@ Five things to know about a motor built from a file:
   header against the motor's page on ThrustCurve.org.
 - Its curve may be cut short or altered. A motor fetched from ThrustCurve.org is held to its record,
   as a bundled one is ([the whole catalog](#the-whole-catalog)): a total impulse, average thrust or
-  burn time more than 1% off draws a warning. A file of your own has
-  no record to hold it to, so compare the impulse it prints with the motor's certified figure.
+  burn time more than 1% off draws a warning. For a file of your own, the reader warns of
+  [shapes no solid motor gives](../format/eng.md#reader-policy-lenient-with-diagnostics), but has no record to
+  hold it to. Compare the impulse it prints with the motor's certified figure.
   Do so above all where a warning says that an entry was left out. A stray comment line inside a
   `.eng` file's points ends the motor there, and what follows is read as another entry. The motor
   may then fly cut short, and its apogee read low.

@@ -187,6 +187,16 @@ and hour.
   - The wind's east and north parts are interpolated in height, as RocketPy does. With
     `WindInterpolation::SpeedDirection` HPR Sim interpolates speed and direction instead.
 
+### Levels that can't be air
+
+A level no air on Earth has is left out, and `Era5Profile::dropped` and `hpr weather` list it. Its
+wind may be past the records, say, or its height or temperature may not fit the levels around it. When half the
+levels or more are so, the file is refused
+([the limits, and where they come from](../physics/atmosphere.md#could-these-levels-be-air-on-earth)).
+
+The usual cause is a level variable whose unit is misnamed. A file with its levels in hPa but named
+Pa puts 1,000 hPa's air at 10 hPa. The refusal says that the pressures look to be in hPa.
+
 ### Against RocketPy
 
 The tests read RocketPy's two ERA5 files for Bella Lui (latitude 47.2° N) and NDRT 2020 (latitude 41.8° N), plus
@@ -307,6 +317,8 @@ The documents the reader follows, and the tests that hold it to them.
   height errors above.
 - `hpr_io::era5::tests::between_hours_it_weights_the_two_hours_in_time`.
 - `hpr_io::era5::tests::the_current_data_store_file_converted_as_the_guide_says_reads_like_the_older_file`.
+- `hpr_io::era5::tests::pressures_in_another_unit_than_named_are_refused` and
+  `impossible_levels_are_left_out_or_refuse_the_file`: the levels that can't be air.
 - The extracts and RocketPy's reading come from `validation/oracles/netcdf/era5.py`.
 - `validation/oracles/netcdf/euroc_2022.py --check`: the whole EuRoC 2022 file's conversion.
   `cargo xtask public-predictions --check`: HPR Sim's reading of the converted file against

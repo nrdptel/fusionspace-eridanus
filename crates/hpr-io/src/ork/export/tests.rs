@@ -1548,6 +1548,27 @@ fn a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning() {
     }
 }
 
+/// A design whose tube lists its parts in two `<subcomponents>` is written with one, each part and
+/// each tag kept on it there once, as the same design in one list is.
+#[test]
+fn parts_read_from_two_lists_are_written_in_one() {
+    let last = "<centeringring><name>Last</name>";
+    assert_eq!(RINGS.matches(last).count(), 1);
+    let two = RINGS.replace(last, &format!("</subcomponents><subcomponents>{last}"));
+    let original = design_of(two.as_bytes());
+    assert_eq!(original.extensions, design_of(RINGS.as_bytes()).extensions);
+    let (back, text, warnings) = written_and_read(&original);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(back, original, "{text}");
+    assert_eq!(text, document(&design_of(RINGS.as_bytes())).value.to_xml());
+    // The rocket's, the stage's and the tube's.
+    assert_eq!(text.matches("<subcomponents>").count(), 3, "{text}");
+    for once in ["Row", "Last", "Mount"] {
+        assert_eq!(text.matches(&format!("<name>{once}</name>")).count(), 1);
+    }
+    assert_eq!(text.matches("<mystery>last</mystery>").count(), 1);
+}
+
 /// What is kept goes back in one pass of the document: 40,000 kept tags, a file of 361 bytes
 /// packed, took 20 s to write. Each goes back in its order, at its part, with its attributes.
 #[test]

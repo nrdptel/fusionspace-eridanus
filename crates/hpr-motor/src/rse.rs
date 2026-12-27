@@ -16,7 +16,7 @@ use hpr_core::xml::{CROWDED, crowded_tag};
 use roxmltree::{Document, Node, ParsingOptions};
 use serde::{Deserialize, Serialize};
 
-use crate::curve::{ThrustCurve, cut_off};
+use crate::curve::{ThrustCurve, cut_off, shape_warnings};
 use crate::delay::DelayList;
 use crate::error::MotorError;
 use crate::text::{
@@ -582,7 +582,8 @@ fn points(
                 line,
                 WarningKind::Dropped,
                 format!(
-                    "unknown element <{}> in <data> was left out, and {NOTHING_DEPENDS}",
+                    "unknown element <{}> in <data> was left out. If it was meant as an \
+                     <eng-data>, the curve lacks its point",
                     node.tag_name().name()
                 ),
             ));
@@ -684,6 +685,27 @@ fn summary_warnings(engine: &RseEngine, line: usize, warnings: &mut Vec<ParseWar
     if engine.points.iter().any(|p| p.thrust_n < 0.0) {
         warn(WarningKind::Unusual, "the curve has negative thrust".into());
         return;
+    }
+    let read: Vec<(f64, f64)> = engine
+        .points
+        .iter()
+        .map(|point| (point.time_s, point.thrust_n))
+        .collect();
+    for message in shape_warnings(&read) {
+        warn(WarningKind::Unusual, message);
+    }
+    if let Some(at_ignition_g) = engine.points.first().and_then(|point| point.mass_g)
+        && at_ignition_g > 0.0
+        && (engine.propellant_mass_g / at_ignition_g - 1.0).abs() > 0.01
+    {
+        warn(
+            WarningKind::Unusual,
+            format!(
+                "`propWt` gives {} g of propellant and the first point's `m` {at_ignition_g} g, \
+                 more than 1% apart. `propWt` is the one flown",
+                engine.propellant_mass_g
+            ),
+        );
     }
     let Ok(curve) = engine.thrust_curve() else {
         return;
@@ -846,6 +868,34 @@ pub(crate) mod tests {
   </engine-list>
 </engine-database>"#;
 
+    /// `propWt` is the propellant flown. Where the points' own mass at ignition says otherwise, or a
+    /// point's tag is misspelled and its thrust lost, the file's reader says so.
+    #[test]
+    fn masses_and_points_that_clash_are_warned_of() {
+        let read = |propellant: &str, middle: &str| -> Vec<String> {
+            let text = format!(
+                "<engine code='X175' mfg='A' dia='29' len='200' initWt='280' propWt='{propellant}'>\
+                 <data><eng-data t='0' f='0' m='140'/><{middle} t='0.1' f='210' m='130'/>\
+                 <eng-data t='1.4' f='170' m='10'/><eng-data t='1.6' f='0' m='0'/></data></engine>"
+            );
+            let parsed = parse(&text).unwrap();
+            parsed.warnings.into_iter().map(|w| w.message).collect()
+        };
+        assert_eq!(read("141.3", "eng-data"), Vec::<String>::new());
+        let clash = read("240", "eng-data");
+        assert_eq!(clash.len(), 1, "{clash:?}");
+        assert!(
+            clash[0].contains("`propWt` gives 240 g of propellant and the first point's `m` 140 g"),
+            "{clash:?}"
+        );
+        let lost = read("140", "engdata");
+        assert_eq!(lost.len(), 1, "{lost:?}");
+        assert!(
+            lost[0].contains("<engdata>") && lost[0].contains("the curve lacks its point"),
+            "{lost:?}"
+        );
+    }
+
     #[test]
     fn a_tag_of_too_many_attributes_is_refused_before_it_is_parsed() {
         let many: String = (0..15_000).map(|index| format!(" a{index}=\"\"")).collect();
@@ -943,7 +993,10 @@ pub(crate) mod tests {
         assert_eq!(engine.initial_mass_g, 16.0);
         assert_eq!(engine.propellant_mass_g, 3.0);
         assert_eq!(engine.points[0].mass_g, None);
-        assert!(parsed.warnings.is_empty(), "{:?}", parsed.warnings);
+        // Its curve starts late, and nothing else is odd.
+        assert_eq!(parsed.warnings.len(), 1, "{:?}", parsed.warnings);
+        let late = &parsed.warnings[0].message;
+        assert!(late.contains("starts at 0.1 s and 2 N"), "{late}");
     }
 
     #[test]

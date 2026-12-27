@@ -27,7 +27,8 @@ sounding, and what an altimeter reads.
 ## Code and sources
 
 Code: `hpr_atmos::ussa76` (the standard and its offsets), `hpr_atmos::moist` (humid air),
-`hpr_atmos::profile` (soundings and forecasts), and the `Atmosphere` trait in `hpr_atmos::air`.
+`hpr_atmos::profile` (soundings and forecasts), `hpr_atmos::column` (whether a file's levels could
+be air on Earth), and the `Atmosphere` trait in `hpr_atmos::air`.
 
 Sources:
 
@@ -37,6 +38,8 @@ Sources:
   `wmo-no8-vol1-2023`.
 - **[CIPM]** A. Picard et al., "Revised formula for the density of moist air (CIPM-2007)",
   *Metrologia* 45 (2008) 149–155, `picard-2008-cipm-2007`.
+- **[310]** MIL-HDBK-310, *Global Climatic Data for Developing Military Products*, U.S. Department
+  of Defense (1997), section 5.3.1.
 
 ## The standard atmosphere
 
@@ -296,6 +299,117 @@ catches hPa entered as Pa.
 - Loft's "today's conditions" kept the standard lapse from the field up, ignored humidity and
   never used sounding temperatures ([Loft lesson L5](../decisions-and-roadmap.md#l5)).
 
+### Could these levels be air on Earth?
+
+A level whose numbers no air on Earth has is left out of the profile and listed. When a file's
+ground is wrong, or half of a forecast's levels are, the whole file is refused. A damaged file, or
+one in another unit than it says, can otherwise read as a surface pressure of 860 hPa taken for
+86,000 hPa, or as a wind of 18,882 m/s (42,238 mph).
+
+All four weather readers hold their levels to the same check, `hpr_atmos::column`:
+[Open-Meteo](../weather.md), [Wyoming's soundings](../soundings.md), [GFS and RAP](../nomads.md)
+and [ERA5](../format/era5.md). It has three rules.
+
+**1. Each number is within what the Earth's air has shown.**
+
+| number | kept | what has been seen ([310]) |
+|---|---|---|
+| pressure | 0.001 to 1,200 hPa | at most 1,084 hPa at sea level. The Dead Sea's shore, 430 m (1,411 ft) lower, adds about 5% |
+| geopotential height | −1 to 90 km (−3,281 to 295,276 ft) from sea level | a whole GFS file's top level is near 80 km (262,467 ft) above sea level |
+| temperature | −150 to 80 °C | −88 to 58 °C, up to 30 km (98,425 ft) above sea level; past that, 1% thresholds of −145 to 37 °C |
+| wind up to 5 km (16,404 ft) above sea level | up to 130 m/s (291 mph) | 95 m/s (213 mph) at the ground; 57 m/s (128 mph) at 2 km (6,562 ft) and 76 m/s (170 mph) at 4 km (13,123 ft) above sea level |
+| wind from there to 30 km (98,425 ft) above sea level | up to 200 m/s (447 mph) | 153 m/s (342 mph), at 10 km (32,808 ft) above sea level |
+| wind past that | up to 300 m/s (671 mph) | a 1% threshold of 213 m/s (476 mph), at 50 km (164,042 ft) above sea level |
+
+A wind speed below zero isn't kept either. A 1% threshold is a value passed 1% of the time in the
+worst place and month. The handbook gives those above 30 km (98,425 ft), where it has no records. A
+balloon's sounding has two tighter limits, 0.1 hPa and 60 km (196,850 ft), since no balloon goes
+past them.
+
+**2. The levels fit each other.** Two pressures and the air's temperature between them set how thick
+the layer between them is, the *hypsometric equation* ([WMO] eqs. 12.17–12.18):
+
+$$
+\begin{aligned}
+\Delta Z &= \frac{R_d}{g_0}\, \overline{T_v} \\
+&\quad \cdot \ln\frac{P_1}{P_2}
+\end{aligned}
+$$
+
+Here $R_d$ is dry air's gas constant, $\overline{T_v}$ the mean
+[virtual temperature](../glossary.md#virtual-temperature) and $\Delta Z$ the thickness in
+geopotential meters. A level's height may miss it by an *allowance*: 30 m (98 ft), plus 5% of the
+thickness, plus what the pressures' rounding hides. The mean of a layer's two ends says less the
+deeper the layer is, and a forecast's or a reanalysis's file may hold few levels. So where the
+pressure falls by more than a factor of e, 2.72, between two of them, the 5% grows with the number
+of such factors. From 1,000 to 100 hPa there are 2.3 of them, so the allowance is 11.5%. The
+standard atmosphere's own layer there is 5.4% thinner than its two ends say, and real air's up to
+8.0%.
+
+For example, air at 290 K between 800 and 700 hPa is 1,134 m (3,720 ft) thick. So the 700 hPa level
+may lie up to 88 m (289 ft) from that height above the 800 hPa one. The levels kept are the longest
+chain in which each fits the one before it, passing by at most 10 at a time. The
+[soundings page](../soundings.md#how-the-answer-becomes-a-sounding) works through one.
+
+Nor may a level be so cold that its air is denser than the air under it. Such air is top-heavy and
+turns over by itself. Density stays the same with height where the temperature falls by
+$g_0/R_d$ = 34.2 K/km, the *autoconvective lapse rate*. That follows from the ideal gas law and the
+hydrostatic equation. So a level may be colder than one below it by that rate, plus 5 K. A
+forecast's ground gets 10 K more, as its temperature is the air's 2 m (6.6 ft) up over ground the
+sun heats. A balloon's row gets 10 K in all, as its sensor can come wet out of a cloud.
+
+This finds one level's wrong temperature, which the thickness can't when the levels are close. Say
+one bit of a file flips and the air at the 800 hPa pressure level reads 54.2 °C, not 13.3 °C, in a
+file whose next level is 250 m (820 ft) up. That makes the layer between them work out less than
+18 m (59 ft) thicker, which the 30 m (98 ft) allow. But the air above it would then cool at some 160 K/km, where the limit is
+34.2 K/km plus 5 K.
+
+In 2,128 columns of ERA5 and 7,920 hours of Open-Meteo's forecasts, no layer above the ground reached
+the limiting rate of 34.2 K/km. The nearest layer's temperature was 2 K short of it. The ground needed an
+allowance of at most 2.7 K, and a balloon's row at most 5.2 K over 367 soundings.
+
+A forecast's ground may miss by 15% of its own height more. Open-Meteo works a site's pressure out
+from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between. Where that is
+40 K wrong of 270 K, the ground is off by 15% of its height. Take its forecasts for 36 high, cold or
+hot sites on three days of 2026, 216 hourly columns in all. The ground's largest miss of its next
+level is 391 m (1,283 ft), an 11% share of its height, at Vostok, Antarctica. The levels above miss
+each other by less than half of what the check allows.
+
+**3. The lowest level's pressure is one its height has had.** It may lie up to 10% outside the
+lowest and highest pressures recorded at its height ([310]). At 1,000 m (3,281 ft) those are 842 and
+930 hPa, so 758 to 1,023 hPa pass. This rule tells a file whose pressures are all 100 times too
+small, since such levels still fit each other.
+
+More than half of a forecast's or a reanalysis's levels must pass, or the file is refused. The
+refusal names one wrong number. When one mistaken unit explains them all, it names that too: hPa for
+Pa, feet for meters, geopotential in m²/s² for meters, or °C for kelvins. That is for you to check.
+The simulator never converts a number on a guess.
+
+> **How far to trust it.** The check catches gross errors only. A wind of 30 m/s (67 mph) that should
+> be 15 m/s (34 mph) passes. So does a wind from the wrong direction, or one in knots read as m/s,
+> which nearly doubles the drift. A wrong temperature, pressure or height can pass too, by as much as
+> the list below says.
+>
+> The limits of 5%, 10%, 15%, 5 K and 10 K are judgments, set wider than the real air above needed.
+> Those columns are from a few hundred places and days, not all of the Earth's extremes.
+
+These errors pass:
+
+- **Temperature.** At one ERA5 pressure level, 900 or 800 hPa, the temperature can be up to 11 to
+  16 K wrong. At the 700 hPa pressure level it can be up to 25 K wrong, and at the 300 hPa pressure
+  level up to 38 K. Where levels lie farther apart, as Open-Meteo's and GFS's do, more passes. In 216
+  of Open-Meteo's hourly forecasts, from 36 sites, the most was 22 K too warm or 37 K too cold at the
+  850 hPa pressure level, and about 40 K at 800 and 700 hPa. A ground read too cold passes at any
+  temperature, as cold ground can lie under warm air.
+- **Pressure and height.** A height 30 m (98 ft) off passes. For a forecast's ground pressure, the
+  error allowed is 3.5% at a site about 1,500 m (4,921 ft) up, and 5.4% at one 2,672 m (8,766 ft) up.
+
+An error that passes can matter, and air read too cold makes an apogee read low. In a GFS file, a
+temperature 20 K too cold at the 800 hPa pressure level is kept. It takes 36 m (118 ft) from a
+Level 1 rocket's apogee of about 1,200 m (3,900 ft). In one winter hour of Open-Meteo's, 35 K too
+cold at 850 hPa takes 57 m (187 ft) from its 1,130 m (3,710 ft). So look down the temperatures
+`hpr weather` prints before you rely on them for a waiver.
+
 ## Comparison and tests
 
 Notes on RocketPy's atmosphere for the code-to-code comparison, and the tests that pin this one.
@@ -361,5 +475,8 @@ These are findings from reading `refs/rocketpy` for the RocketPy comparison of
   - The continuation beyond the levels is hydrostatic when dry, with the humid shortfall pinned.
   - WMO geopotential values.
   - Errors (including rising pressures) and serde.
+- `column::tests`: values at and past each limit; the standard atmosphere and the recorded pressures
+  pass, also from two levels far apart; a level too warm or too cold is left out, and a bad level
+  alone; a file in each wrong unit is refused and the unit named.
 
 [adr-004]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0004-atmosphere-wind-turbulence-and-the-seeded.md

@@ -456,6 +456,17 @@ fn read_design(
             supplied,
             &mut warnings,
         );
+        // Neither of these is about a value read otherwise than written, so neither keeps a
+        // configuration from flying: they come after `incomplete` was asked.
+        attached::unwritten_packed_lengths(&file.document, &walked.read, &mut warnings);
+        if file.document.root.children_named("rocket").nth(1).is_some() {
+            warnings.push(Warning::new(
+                "openrocket/rocket",
+                WarningKind::Skipped,
+                "a second `rocket` in the file, which holds one: HPR Sim reads the first. The \
+                 second is only kept, for writing the file back",
+            ));
+        }
     }
     (design, warnings, walked.read)
 }

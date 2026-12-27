@@ -6633,6 +6633,231 @@ fn a_configurations_reason_is_cut_short() {
     }
 }
 
+/// A second `<rocket>` in a file, or a second `<motormount>` in a part, isn't read, and that is
+/// said; what the first holds flies as it did. A motor in the second mount alone used to leave a
+/// design with no motor, and no word of why.
+#[test]
+fn a_second_rocket_or_motor_mount_is_said_not_to_be_read() {
+    let one = motor_design("", &an_f15("a"), "");
+    let first = design(&read(one.as_bytes()).expect("readable").value);
+    assert_eq!(first.warnings.len(), 1, "undeclared: {:?}", first.warnings);
+    assert_eq!(first.value.rocket.configurations.len(), 1);
+    // What reading `xml` says that reading `one` doesn't, and its design.
+    let said = |xml: &str| -> (Design, Vec<(String, WarningKind, String)>) {
+        let read = design(&read(xml.as_bytes()).expect("readable").value);
+        let more = read
+            .warnings
+            .into_iter()
+            .filter(|warning| !first.warnings.contains(warning))
+            .map(|warning| (warning.at, warning.kind, warning.message))
+            .collect();
+        (read.value, more)
+    };
+
+    let start = one.find("<rocket>").expect("the rocket");
+    let end = one.find("</openrocket>").expect("the end");
+    let two = format!("{}{}", &one[..end], &one[start..]);
+    let (flown, more) = said(&two);
+    assert_eq!(flown.rocket, first.value.rocket);
+    let [(at, WarningKind::Skipped, message)] = &more[..] else {
+        panic!("{more:?}");
+    };
+    assert_eq!(at, "openrocket/rocket");
+    assert!(
+        message.starts_with("a second `rocket` in the file"),
+        "{message}"
+    );
+
+    let another = format!("</motormount><motormount>{}</motormount>", an_f15("b"));
+    let (flown, more) = said(&one.replace("</motormount>", &another));
+    assert_eq!(flown.rocket, first.value.rocket);
+    let [(at, WarningKind::Skipped, message)] = &more[..] else {
+        panic!("{more:?}");
+    };
+    assert_eq!(at, "openrocket/rocket/stage[0]/bodytube[1]/motormount");
+    assert!(
+        message.starts_with("a second `motormount` in one part"),
+        "{message}"
+    );
+
+    // The motors in the second alone.
+    let declared = "<motorconfiguration configid='a'/>";
+    let (flown, more) = said(&motor_design(
+        declared,
+        &format!("</motormount><motormount>{}", an_f15("a")),
+        "",
+    ));
+    assert!(flown.rocket.configurations.is_empty());
+    let out = flown.motors.configurations[0].left_out.as_ref();
+    assert_eq!(out.expect("not flown").why, NotFlown::NoMotor);
+    assert_eq!(more.len(), 1, "{more:?}");
+}
+
+/// A part packed into the body whose file writes no packed length is packed 25 mm long, as
+/// OpenRocket packs it, and flies; it is said, since the length sets where the part balances. A
+/// 0.4 kg part 0.35 m long with its length left out moved a margin from 1.93 calibers to 2.73
+/// without a word. A packed radius left out moves no balance point, and isn't said.
+#[test]
+fn a_packed_length_left_out_is_said_and_flies() {
+    let packed = |tag: &str, size: &str| {
+        let inside = format!(
+            "<{tag}><name>Packed</name><axialoffset method='top'>0.1</axialoffset>{size}\
+             <mass>0.05</mass><diameter>0.3</diameter><striplength>0.5</striplength>\
+             <stripwidth>0.05</stripwidth><cordlength>0.4</cordlength></{tag}>"
+        );
+        let declared = "<motorconfiguration configid='a'/>";
+        design(
+            &read(motor_design(declared, &an_f15("a"), &inside).as_bytes())
+                .expect("readable")
+                .value,
+        )
+    };
+    let radius = "<packedradius>0.012</packedradius>";
+    let length = "<packedlength>0.025</packedlength>";
+    for tag in ["masscomponent", "parachute", "streamer", "shockcord"] {
+        let whole = packed(tag, &format!("{length}{radius}"));
+        assert!(whole.warnings.is_empty(), "{tag}: {:?}", whole.warnings);
+        assert!(packed(tag, length).warnings.is_empty(), "{tag}");
+        let without = packed(tag, radius);
+        assert_eq!(without.value.rocket, whole.value.rocket, "{tag}");
+        assert_eq!(without.value.rocket.configurations.len(), 1, "{tag} flies");
+        let [warning] = &without.warnings[..] else {
+            panic!("{tag}: {:?}", without.warnings);
+        };
+        assert_eq!(warning.kind, WarningKind::Unusual);
+        assert_eq!(
+            warning.at,
+            format!("openrocket/rocket/stage[0]/bodytube[1]/{tag}[0]")
+        );
+        assert!(
+            warning
+                .message
+                .starts_with("no `packedlength`, so the part was packed 25 mm long"),
+            "{}",
+            warning.message
+        );
+    }
+}
+
+/// What OpenRocket 24.12 holds for a tag taken out of a design, and for a tube's parts written in two
+/// lists: `validation/fixtures/ork/openrocket-left-out-tags.json`, written by
+/// `validation/oracles/openrocket/left_out_tags.py`.
+fn left_out_tags_fixture() -> serde_json::Value {
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../validation/fixtures/ork/openrocket-left-out-tags.json"
+    ))
+    .expect("the fixture is JSON");
+    assert_eq!(fixture["openrocket"], "24.12");
+    fixture
+}
+
+/// A part's children may be written in more than one `<subcomponents>`: OpenRocket 24.12 reads
+/// each, and so does HPR Sim. It used to read the first alone: a tube's ballast in a second one was
+/// lost without a word, and the rocket flew at a margin of 1.63 calibers for 3.69.
+#[test]
+fn every_subcomponents_of_a_part_is_read() {
+    let one = with_parts([0, 1, 2, 3, 4]);
+    let whole = spine(&one);
+    assert_eq!(whole.stages[0].components[1].children.len(), 5);
+    let mut two = one;
+    for k in [2, 4] {
+        let split = format!("</subcomponents>\n<subcomponents>{}", PARTS[k]);
+        two = two.replace(PARTS[k], &split);
+    }
+    assert_eq!(two.matches("<subcomponents>").count(), 6);
+    assert_eq!(spine(&two), whole);
+
+    // The parts OpenRocket finds in the tube of its own two probes.
+    let fixture = left_out_tags_fixture();
+    let lists = fixture["child_lists"].as_array().expect("the lists");
+    assert_eq!(lists.len(), 2);
+    for list in lists {
+        let rocket = spine(list["document"].as_str().expect("a document"));
+        let children = &rocket.stages[0].components[1].children;
+        let ours: Vec<&str> = children.iter().map(|part| part.name.as_str()).collect();
+        assert_eq!(serde_json::json!(ours), list["parts"], "{}", list["name"]);
+    }
+}
+
+/// A size or a count that shapes the rocket or brings it down, left out of the file, is read as zero
+/// or one, and that is said wherever OpenRocket 24.12 reads another value there, as measured on
+/// designs with one tag taken out: the design is another rocket's then, and isn't flown. On a
+/// three-fin rocket of 1.63 calibers, no `<tipchord>` gave 1.39. Shroud lines and a shock cord only
+/// weigh, and are read as OpenRocket reads them, with nothing said.
+#[test]
+fn a_size_or_a_count_left_out_is_said() {
+    use hpr_design::tree::Part;
+    let imported = |xml: &str| -> (Vec<(WarningKind, String)>, Part) {
+        let read = read(xml.as_bytes()).expect("a readable design");
+        let spine = component::rocket(&read.value.document);
+        let warnings = spine.warnings.into_iter();
+        // A parallel stage is a stage of its own, after the one it hangs on.
+        let part = match spine.value.stages.get(1) {
+            Some(stage) => &stage.components[0].part,
+            None => &spine.value.stages[0].components[1].children[0].part,
+        };
+        (
+            warnings.map(|w| (w.kind, w.message)).collect(),
+            part.clone(),
+        )
+    };
+    let fixture = left_out_tags_fixture();
+    let (mut said, mut taken) = (Vec::new(), Vec::new());
+    for probe in fixture["tags"].as_array().expect("the probes") {
+        let text = |key: &str| probe[key].as_str().expect("text").to_owned();
+        let (part, tag) = (text("part"), text("tag"));
+        let theirs = probe["read"].as_f64().expect("a number");
+        let (before, _) = imported(&text("whole"));
+        let (mut after, read) = imported(&text("left_out"));
+        after.retain(|warning| !before.contains(warning));
+        let ours = match (&read, tag.as_str()) {
+            (Part::Parachute(chute), "linecount") => f64::from(chute.line_count),
+            (Part::Parachute(chute), "linelength") => chute.line_length_m,
+            (Part::ShockCord(cord), _) => cord.length_m,
+            (_, "instancecount") => 1.0,
+            _ => 0.0,
+        };
+        if theirs == ours {
+            assert_eq!(after, [], "<{part}> with no <{tag}>");
+            taken.push(format!("{part} {tag} {ours}"));
+            continue;
+        }
+        let words = if ours == 1.0 { "one" } else { "zero" };
+        let message = format!("no `{tag}`, so it was read as {words}");
+        assert_eq!(
+            after,
+            [(WarningKind::Dropped, message)],
+            "<{part}> with no <{tag}>"
+        );
+        said.push(format!("{part} {tag}"));
+    }
+    assert_eq!(
+        said,
+        [
+            "trapezoidfinset tipchord",
+            "trapezoidfinset sweeplength",
+            "trapezoidfinset instancecount",
+            "tubefinset instancecount",
+            "podset instancecount",
+            "parallelstage instancecount",
+            "parachute diameter",
+            "streamer striplength",
+            "streamer stripwidth",
+        ]
+    );
+    assert_eq!(
+        taken,
+        [
+            "launchlug instancecount 1",
+            "railbutton instancecount 1",
+            "parachute linecount 6",
+            "parachute linelength 0.3",
+            "shockcord cordlength 0.4",
+            "innertube overhang 0",
+        ]
+    );
+}
+
 /// The motors of one design hold at most 250,000 thrust-curve samples together. A curve is read
 /// from the file once, with its own warnings once, and each motor that names it holds a copy: a
 /// file of 14 kB with 1,000 configurations took 517 MB. The configurations past the limit say why

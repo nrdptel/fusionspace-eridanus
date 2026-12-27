@@ -1485,3 +1485,115 @@ fn a_unit_with_the_old_uk_name_reads_the_same() {
         VerticalUnit::Meter
     );
 }
+
+/// Sets one value of a LONG tag of a little-endian classic TIFF, in the first image.
+fn set_long(bytes: &mut [u8], tag: Tag, index: usize, value: u32) {
+    let long = |b: &[u8], at: usize| u32::from_le_bytes(b[at..at + 4].try_into().unwrap()) as usize;
+    let ifd = long(bytes, 4);
+    let entries = usize::from(u16::from_le_bytes([bytes[ifd], bytes[ifd + 1]]));
+    let entry = (0..entries)
+        .map(|k| ifd + 2 + 12 * k)
+        .find(|&at| bytes[at..at + 2] == tag.to_u16().to_le_bytes())
+        .unwrap();
+    assert_eq!(bytes[entry + 2..entry + 4], [4, 0], "not a LONG tag");
+    // One value sits in the entry; more are at its offset.
+    let at = if long(bytes, entry + 4) == 1 {
+        entry + 8
+    } else {
+        long(bytes, entry + 8)
+    };
+    bytes[at + 4 * index..at + 4 * index + 4].copy_from_slice(&value.to_le_bytes());
+}
+
+/// A tile or strip GDAL left out of a sparse file, its offset and byte count 0, has no heights. It
+/// once read as the file's own header: here the last of four tiles, then the last of two strips.
+#[test]
+fn a_tile_the_file_does_not_store_has_no_heights() {
+    let mut tiles = tiled_i32(40, 20, (32, 16));
+    set_long(&mut tiles, Tag::TileOffsets, 3, 0);
+    set_long(&mut tiles, Tag::TileByteCounts, 3, 0);
+    let raster = ElevationRaster::parse(&tiles).unwrap();
+    // Row 17, column 35, in the tile left out; row 2, column 3, in the first.
+    let gone = (33.0 - 17.5 / 3600.0, -107.0 + 35.5 / 3600.0);
+    let kept = (33.0 - 2.5 / 3600.0, -107.0 + 3.5 / 3600.0);
+    assert_eq!(raster.value_at(gone.0, gone.1), Ok(None));
+    assert_eq!(raster.height_at(gone.0, gone.1), Ok(None));
+    assert_eq!(raster.pixel(Pixel { row: 17, col: 35 }), Ok(None));
+    assert_eq!(
+        raster.values_at(&[kept, gone, kept]),
+        [Ok(Some(83.0)), Ok(None), Ok(Some(83.0))]
+    );
+    let values = raster.values().unwrap();
+    for (i, value) in values.iter().enumerate() {
+        if i / 40 >= 16 && i % 40 >= 32 {
+            assert!(value.is_nan(), "{i}: {value}");
+        } else {
+            assert_eq!(*value, i as f64);
+        }
+    }
+
+    let mut strips = small_wgs84();
+    set_long(&mut strips, Tag::StripOffsets, 1, 0);
+    set_long(&mut strips, Tag::StripByteCounts, 1, 0);
+    let raster = ElevationRaster::parse(&strips).unwrap();
+    assert_eq!(raster.pixel(Pixel { row: 1, col: 2 }), Ok(Some(12.0)));
+    assert_eq!(raster.pixel(Pixel { row: 2, col: 2 }), Ok(None));
+}
+
+/// An uncompressed tile with fewer bytes than its pixels take once read on into the next tile, and
+/// one said to start at byte 0 read the header. Both are refused, and the other tiles still read.
+/// The bottom tiles hold 4 rows of the raster, so 4 rows of bytes are enough.
+#[test]
+fn an_uncompressed_tile_short_of_bytes_is_refused() {
+    let whole = tiled_i32(40, 20, (32, 16));
+    let read = |tag, index, value, row, col| {
+        let mut bytes = whole.clone();
+        set_long(&mut bytes, tag, index, value);
+        let raster = ElevationRaster::parse(&bytes).unwrap();
+        assert_eq!(raster.pixel(Pixel { row: 0, col: 35 }), Ok(Some(35.0)));
+        raster.pixel(Pixel { row, col })
+    };
+    let short = |reason: &str| Err(GeoTiffError::Tiff(reason.to_owned()));
+    let count = Tag::TileByteCounts;
+    assert_eq!(
+        read(count, 0, 2_047, 0, 0),
+        short("chunk 0 has 2047 bytes, and its pixels take 2048")
+    );
+    assert_eq!(read(count, 0, 2_048, 0, 1), Ok(Some(1.0)));
+    assert_eq!(read(count, 2, 512, 17, 0), Ok(Some(680.0)));
+    assert_eq!(
+        read(count, 2, 0, 17, 0),
+        short("chunk 2 has 0 bytes, and its pixels take 512")
+    );
+    assert_eq!(
+        read(Tag::TileOffsets, 0, 0, 0, 0),
+        Err(GeoTiffError::Malformed {
+            what: "a tile or strip",
+            reason: "chunk 0 starts at the file's own header".to_owned(),
+        })
+    );
+}
+
+/// A mark for missing ground that the file doesn't name is no height, nor is an infinite one. The
+/// raw value still reads, as GDAL gives it.
+#[test]
+fn a_height_no_ground_has_is_refused() {
+    let one = |value: f32| tiled(1, 1, (1, 1), 32, 3, &[value.to_le_bytes().to_vec()]);
+    let at = (33.0 - 0.5 / 3600.0, -107.0 + 0.5 / 3600.0);
+    for value in [-32_768.0, -1_000.5, 9_000.5, 3.4e38, f32::INFINITY] {
+        let bytes = one(value);
+        let raster = ElevationRaster::parse(&bytes).unwrap();
+        assert_eq!(raster.value_at(at.0, at.1), Ok(Some(value.into())));
+        match raster.height_at(at.0, at.1) {
+            Err(GeoTiffError::NotAHeight { height_m, .. }) => {
+                assert_eq!(height_m, f64::from(value))
+            }
+            other => panic!("{value}: {other:?}"),
+        }
+    }
+    for value in [-1_000.0, -430.5, 0.0, 8_849.0, 9_000.0] {
+        let bytes = one(value);
+        let raster = ElevationRaster::parse(&bytes).unwrap();
+        assert_eq!(raster.height_at(at.0, at.1), Ok(Some(value.into())));
+    }
+}

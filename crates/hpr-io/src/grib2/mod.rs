@@ -1141,9 +1141,17 @@ fn be_i8(b: u8) -> i32 {
     if b & 0x80 != 0 { -magnitude } else { magnitude }
 }
 
-/// Section 1: the originating center and the reference time.
+/// Section 1: the originating center and the reference time, whose hour, minute and second must be
+/// ones a day has.
 fn read_identification(s: &[u8], message: usize) -> Result<(u16, ReferenceTime), Grib2Error> {
     let s = need(s, 19, "section 1", message)?;
+    let (hour, minute, second) = (s[16], s[17], s[18]);
+    if hour > 23 || minute > 59 || second > 59 {
+        return Err(malformed(
+            message,
+            format!("a reference time of {hour:02}:{minute:02}:{second:02}"),
+        ));
+    }
     Ok((
         be_u16(&s[5..7]),
         ReferenceTime {
@@ -1151,9 +1159,9 @@ fn read_identification(s: &[u8], message: usize) -> Result<(u16, ReferenceTime),
             year: be_u16(&s[12..14]),
             month: s[14],
             day: s[15],
-            hour: s[16],
-            minute: s[17],
-            second: s[18],
+            hour,
+            minute,
+            second,
         },
     ))
 }
@@ -1399,6 +1407,10 @@ fn read_product(s: &[u8], message: usize) -> Result<Product, Grib2Error> {
         }
     };
     let s = need(s, 34, "product template 4.0", message)?;
+    // All bits set is a missing value (WMO-No. 306, Regulation 92.1.4).
+    if s[18..22] == [0xFF; 4] {
+        return Err(malformed(message, "its forecast time is missing"));
+    }
     Ok(Product {
         template,
         category: s[9],

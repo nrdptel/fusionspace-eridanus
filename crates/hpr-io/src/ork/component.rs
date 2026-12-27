@@ -620,17 +620,9 @@ pub(super) fn stated_radius(
     auto: &mut Vec<AutoDimension>,
 ) -> (Option<f64>, f64) {
     let Some(read) = values.dimension(names) else {
-        // A tag that is there but unreadable has already said so. A tag that is not there at all
-        // is read as zero, which for a radius is a part with no width: a transition with no
-        // `foreradius` lays out as a cone growing from a point, and says nothing unless it says
-        // this (issue #131).
-        if values.element(names).is_none() {
-            let name = names.first().copied().unwrap_or("dimension").to_owned();
-            values.warn_at(
-                WarningKind::Dropped,
-                format!("no `{name}`, so it was read as zero"),
-            );
-        }
+        // Read as zero, a radius is a part with no width: a transition with no `foreradius` lays
+        // out as a cone growing from a point, and says nothing unless it says this (issue #131).
+        values.warn_if_missing(names, "zero");
         return (None, 0.0);
     };
     if read.is_automatic() {
@@ -964,11 +956,13 @@ pub fn count(root: &Element) -> usize {
     count
 }
 
-/// The children of an element's `<subcomponents>`, in file order.
+/// The children of an element's `<subcomponents>`, in file order. A part written with more than one
+/// holds what is in all of them: OpenRocket 24.12 reads each, measured on a probe design whose
+/// mass sits in a second one. OpenRocket itself writes one.
 pub(super) fn subcomponents(element: &Element) -> impl Iterator<Item = &Element> {
     element
-        .child("subcomponents")
-        .into_iter()
+        .elements()
+        .filter(|child| child.name == "subcomponents")
         .flat_map(Element::elements)
 }
 

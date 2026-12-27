@@ -507,6 +507,8 @@ pub(super) struct MountRead {
     doubled: Vec<(String, UnreadMotor)>,
     /// The tube's `clusterconfiguration`, when it is a cluster rather than one tube.
     cluster: Option<String>,
+    /// Whether the tube has another `<motormount>` after this one, which isn't read.
+    second: bool,
 }
 
 /// Reads the `<motormount>` of `element`, a body tube or inner tube at `at`, if it has one.
@@ -516,6 +518,8 @@ pub(super) fn mount(element: &Element, at: &str, warnings: &mut Vec<Warning>) ->
     let mount = element.child("motormount")?;
     let here = format!("{at}/motormount");
     let mut values = Values::new(mount, &here, warnings);
+    // A mount with no `<overhang>` has none, and that is no guess: OpenRocket 24.12 reads zero
+    // there too, on a probe design.
     let overhang_m = values.number(&["overhang"]).unwrap_or_default();
     let default_ignition = Ignition {
         event: values
@@ -600,6 +604,7 @@ pub(super) fn mount(element: &Element, at: &str, warnings: &mut Vec<Warning>) ->
         motors,
         doubled,
         cluster,
+        second: element.children_named("motormount").nth(1).is_some(),
     })
 }
 
@@ -803,6 +808,16 @@ pub(super) fn read(
             continue;
         };
         placed.insert(mount.at.as_str());
+        // Said here, not as the airframe is read, where it would keep the first mount's motors
+        // from flying.
+        if mount.second {
+            warnings.push(Warning::new(
+                format!("{}/motormount", mount.at),
+                WarningKind::Skipped,
+                "a second `motormount` in one part, which holds one: HPR Sim reads the first, and \
+                 no motor in the second is flown",
+            ));
+        }
         for (config, motor) in &mount.doubled {
             configurations
                 .named(config, at, warnings)
