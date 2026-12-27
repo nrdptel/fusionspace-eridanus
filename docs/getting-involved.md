@@ -1,7 +1,7 @@
 # Getting involved
 
-Find a club to fly with, a rocket program for a school or a young flyer, a mentor, or a way to take
-part in this project.
+Find a club to fly with, a program for a school or a young flyer, a mentor, or a way to help this
+project.
 
 > **How far to trust it.** Each row below was read on its organizer's own page on December 14, 2026.
 > Dates and age limits change with the season, and so do fees, which this page leaves out: the
