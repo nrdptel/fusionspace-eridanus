@@ -62,6 +62,8 @@ mod fit;
 mod fixture_flights;
 #[cfg(test)]
 mod flattering_sort;
+#[cfg(test)]
+mod flight_log_fetch;
 mod flight_residuals;
 mod format;
 mod format_types;

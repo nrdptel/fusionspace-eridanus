@@ -226,7 +226,15 @@ jobs:
       # checked; the folder is named in HPR_ROCKETPY_ROCKETS and NDRT 2020's log in
       # HPR_NDRT_2020_LOG, so the tests that read them (`hpr fit`, `hpr compare`, `hpr analyze`)
       # run on the Linux rows; a Linux run here without the variables fails them (issues #1648,
-      # #1657). The macOS and Windows rows pass over the logs.
+      # #1657). The macOS and Windows rows pass over the logs. The folder is kept in the cache under
+      # the script's list and the pin, so the network is asked only when either changed: GitHub's
+      # file server has answered 503 for minutes and failed main's night (issue #2226). The script
+      # checks a cached file's SHA-256 as it does a fetched one's.
+      - if: runner.os == 'Linux'
+        uses: actions/cache@v6
+        with:
+          path: target/rocketpy-rockets
+          key: rocketpy-logs-${{ hashFiles('scripts/fetch-rocketpy-logs.py', 'validation/refs.lock.toml') }}
       - if: runner.os == 'Linux'
         run: |
           python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets
@@ -443,7 +451,13 @@ jobs:
       - if: env.RUN == 'true'
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
       # NDRT 2020's public log for `FlightLog.fit`'s test of that flight, fetched as in the test parts'
-      # jobs but alone.
+      # jobs but alone, and from the cache they keep. This job only reads it: what it would save under
+      # that name is one log of the 22.
+      - if: env.RUN == 'true' && startsWith(matrix.os, 'ubuntu')
+        uses: actions/cache/restore@v6
+        with:
+          path: target/rocketpy-rockets
+          key: rocketpy-logs-${{ hashFiles('scripts/fetch-rocketpy-logs.py', 'validation/refs.lock.toml') }}
       - if: env.RUN == 'true' && startsWith(matrix.os, 'ubuntu')
         run: |
           python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets NDRT_2020/ndrt_2020_flight_data.csv
