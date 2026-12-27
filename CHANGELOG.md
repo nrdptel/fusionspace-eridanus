@@ -424,7 +424,7 @@ tables below keep them, since those releases have them:
   the nozzle, so the speed off the rail read high
   ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
 - **A command on a bad network ends in a stated time, and keeps what it has.** 0.2.0 put no
-  limit on a command's requests together, and a server that trickled an encrypted answer could hold one request far
+  limit on a command's requests together, and a server that trickled its encrypted handshake could hold one request far
   past its minute ([#2239](https://github.com/nrdptel/fusionspace-eridanus/issues/2239)). It also threw an answer away when the disk was full. A saved answer that was
   cut short or damaged could be read as whole. `hpr compare` and `hpr fit` flew a motor from an old copy and
   didn't say so. A path typed as a motor's name was sent to ThrustCurve.org. Now a command waits two minutes
