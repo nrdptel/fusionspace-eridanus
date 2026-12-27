@@ -458,7 +458,7 @@ fn read_design(
         );
         // Neither of these is about a value read otherwise than written, so neither keeps a
         // configuration from flying: they come after `incomplete` was asked.
-        attached::unwritten_packed_lengths(&file.document, &walked.read, &mut warnings);
+        attached::unwritten_packed_lengths(walked.unwritten_lengths, &mut warnings);
         if file.document.root.children_named("rocket").nth(1).is_some() {
             warnings.push(Warning::new(
                 "openrocket/rocket",

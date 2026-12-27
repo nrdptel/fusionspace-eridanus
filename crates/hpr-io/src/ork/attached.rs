@@ -28,8 +28,6 @@
 //! [guide]: https://hpr.fusionspace.co/format/ork.html
 //! [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 
-use std::collections::BTreeMap;
-
 use hpr_design::fins::{FinCrossSection, FinFillet, FinPlanform, FinSet, FinTab, TubeFinSet};
 use hpr_design::parts::{
     CenteringRing, InnerTube, LaunchLug, MassComponent, Packing, Parachute, PodSet, RailButton,
@@ -45,8 +43,7 @@ use super::component::{
     BODY_TAGS, Ids, UNNAMED_RAIL_BUTTON, body, material, material_or, overrides, stage_overrides,
     stated_radius, subcomponents,
 };
-use super::document::{Document, Element};
-use super::extensions::{element_at, places};
+use super::document::Element;
 use super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS, spoken};
 use super::motors;
 use super::recovery;
@@ -425,6 +422,9 @@ fn one(
     });
     if let Some(device) = device {
         ids.devices.push((id.clone(), device));
+    }
+    if PACKED.contains(&element.name.as_str()) && element.child("packedlength").is_none() {
+        ids.unwritten_lengths.push(at.to_owned());
     }
     ids.read.insert(at.to_owned(), id.clone());
     Some(Component {
@@ -1399,8 +1399,11 @@ fn cross_section(values: &mut Values<'_>) -> FinCrossSection {
 /// `absolute` or `after` it saves `center` first, which places the tab apart from the second.
 fn tab(values: &mut Values<'_>, root_chord_m: f64) -> Option<FinTab> {
     let height_m = values.number(&["tabheight"])?;
-    let length_m = values.number(&["tablength"]).unwrap_or_default();
-    if height_m <= 0.0 || length_m <= 0.0 {
+    if height_m <= 0.0 {
+        return None;
+    }
+    let length_m = values.size("tablength");
+    if length_m <= 0.0 {
         return None;
     }
     let element = values.element(&["tabposition"]);
@@ -1548,8 +1551,8 @@ fn rail_button(values: &mut Values<'_>, left_out: &str) -> Option<Part> {
         outer_diameter_m: values.number(&["outerdiameter"]).unwrap_or_default(),
         inner_diameter_m: values.number(&["innerdiameter"]).unwrap_or_default(),
         height_m: values.number(&["height"]).unwrap_or_default(),
-        base_height_m: values.number(&["baseheight"]).unwrap_or_default(),
-        flange_height_m: values.number(&["flangeheight"]).unwrap_or_default(),
+        base_height_m: values.unwritten("baseheight", UNWRITTEN_BUTTON_END_M),
+        flange_height_m: values.unwritten("flangeheight", UNWRITTEN_BUTTON_END_M),
         screw_height_m: values.number(&["screwheight"]).unwrap_or_default(),
         angle_rad: roll_angle(values),
         count,
@@ -1571,12 +1574,18 @@ fn mass_component(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Opt
 /// `<cordlength>`: measured by `validation/oracles/openrocket/left_out_tags.py`. Lines and a cord do
 /// nothing but weigh, so theirs are read as OpenRocket reads them, with no warning ([ADR-061][adr-061],
 /// what a `.ork` leaves unsaid). A size that shapes the rocket or brings it down is warned of
-/// instead ([`Values::size`]).
+/// instead ([`Values::size`]), except where the design's own checks refuse it: a fin of no root
+/// chord, or a tube of no length.
 ///
 /// [adr-061]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0061-what-a-ork-leaves-unsaid-read-as-openrocket.md
 const UNWRITTEN_LINE_COUNT: u32 = 6;
 const UNWRITTEN_LINE_LENGTH_M: f64 = 0.3;
 const UNWRITTEN_CORD_LENGTH_M: f64 = 0.4;
+
+/// How tall OpenRocket 24.12 makes a rail button's base, and its flange, where the file writes no
+/// `<baseheight>` or `<flangeheight>`, in meters: 2 mm each, measured by the same script. They're read
+/// as it reads them, with no warning.
+const UNWRITTEN_BUTTON_END_M: f64 = 0.002;
 
 /// A parachute: a canopy of fabric on a set of shroud lines, packed into the body.
 fn parachute(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Option<Part> {
@@ -1653,27 +1662,13 @@ fn packing(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Packing {
     }
 }
 
-/// Warns of each part read (`read`, their paths) that is packed into the body and whose file writes
-/// no `packedlength`: it is packed as OpenRocket packs it, so the rocket is the one OpenRocket shows,
+/// Warns of each part, by its path, that is packed into the body and whose file writes no
+/// `packedlength`, as the walk listed them ([`Ids::unwritten_lengths`]): it is packed as OpenRocket packs it, so the rocket is the one OpenRocket shows,
 /// and flies. It is said because the length sets where the part balances ([ADR-472][adr-472]), and so the margin. A
 /// `packedradius` left out moves no balance point, and isn't said.
 ///
 /// [adr-472]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0472-warn-of-what-cant-be-right.md
-pub(super) fn unwritten_packed_lengths(
-    document: &Document,
-    read: &BTreeMap<String, String>,
-    warnings: &mut Vec<Warning>,
-) {
-    let mut paths: Vec<&str> = read
-        .keys()
-        .map(String::as_str)
-        .filter(|at| {
-            element_at(document, at).is_some_and(|part| {
-                PACKED.contains(&part.name.as_str()) && part.child("packedlength").is_none()
-            })
-        })
-        .collect();
-    paths.sort_by_cached_key(|at| places(at));
+pub(super) fn unwritten_packed_lengths(paths: Vec<String>, warnings: &mut Vec<Warning>) {
     warnings.extend(paths.into_iter().map(|at| {
         Warning::new(
             at,
@@ -1695,12 +1690,15 @@ const PACKED: [&str; 4] = ["masscomponent", "parachute", "streamer", "shockcord"
 /// the file asks for more than [`MOST_INSTANCES`]. A row with no count is one part, with no warning:
 /// OpenRocket 24.12 reads one launch lug or rail button there too, on probe designs. It reads three
 /// fins, six tube fins and two pods, so a set of those with no count is warned of where it is read.
+/// A row of two or more with no separation is warned of too.
 fn row(values: &mut Values<'_>, what: &str, left_out: &str) -> Option<(u32, f64)> {
-    let count = instances(values, what, left_out)?;
-    Some((
-        count.max(1),
-        values.number(&["instanceseparation"]).unwrap_or_default(),
-    ))
+    let count = instances(values, what, left_out)?.max(1);
+    let spacing_m = if count > 1 {
+        values.size("instanceseparation")
+    } else {
+        values.number(&["instanceseparation"]).unwrap_or_default()
+    };
+    Some((count, spacing_m))
 }
 
 /// How many of a part the file says there are, refusing a count no rocket has and a file could

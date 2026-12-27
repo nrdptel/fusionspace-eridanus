@@ -743,7 +743,8 @@ fn a_bad_row_is_left_out() {
 /// Nothing before the ground checks it, so the rows after it do: a chain without it that beats
 /// every chain with it refuses the answer. So do a pressure with its decimal point misplaced
 /// (87.2 hPa for 872), a height with a digit lost (125 m for 1,252 m), a ground 8 hPa off, 52 or
-/// 80 m high, and values within the bounds that no air above fits. A ground 40 m high, or 11.6 K
+/// 80 m high, values within the bounds that no air above fits, and a ground at −25 °C under air at
+/// 26.8 °C, which the first layer's thickness alone would pass. A ground 40 m high, or 11.6 K
 /// too warm, fits the coded message's first layer (186 m thick) and is kept with every row.
 #[test]
 fn a_bad_ground_is_refused() {
@@ -759,13 +760,22 @@ fn a_bad_ground_is_refused() {
         (" 1252,", " 1304,"),
         (" 872.0,", "1200.0,"),
         (" 1252,", "-1000,"),
-        (" 28.4,", "-150.0,"),
+        (" 28.4,", " -95.0,"),
+        (" 28.4,", " -25.0,"),
         (" 28.4,", " 80.0,"),
     ] {
         match parse(from, to) {
             Err(WyomingError::GroundMisfit { line, first }) => assert_eq!((line, first), (2, 3)),
             other => panic!("{to}: {other:?}"),
         }
+    }
+    // A code for a missing value isn't air, nor is −95.1 °C.
+    for to in ["-999.0,", " -99.0,", " -95.1,"] {
+        let refused = parse(" 28.4,", to);
+        assert!(
+            matches!(refused, Err(WyomingError::NoGround { line: 2 })),
+            "{to}: {refused:?}"
+        );
     }
     for (from, to) in [(" 1252,", " 1292,"), (" 28.4,", " 40.0,")] {
         let sounding = parse(from, to).unwrap();

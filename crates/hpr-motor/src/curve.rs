@@ -72,7 +72,7 @@ pub(crate) fn cut_off(thrusts: impl Iterator<Item = f64>) -> Option<(f64, f64)> 
 /// The largest share of a curve's impulse the ramp added before its first point may hold before
 /// its reader warns: 5%. A curve that starts after ignition is joined to zero thrust at time zero,
 /// as the `.eng` format has it. Of the curves in the 1,701 bundled files, 3 pass 5%, the largest at
-/// 12%. A recording with a second of dead time before ignition gives the ramp 24% of a 1.6 s burn.
+/// 12%. The readers' test, a 1.6 s burn a second late, has 24%.
 pub(crate) const RAMP_SHARE: f64 = 0.05;
 
 /// What a reader warns of in the shape of a curve it read, from its points as the file gives them,

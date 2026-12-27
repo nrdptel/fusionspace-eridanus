@@ -167,7 +167,10 @@ fn a_number_at_its_limit_is_kept_and_past_it_is_not() {
         (1_200.0, 5_000.0, -10.0, 10.0),
         (500.0, -1_000.0, -10.0, 10.0),
         (500.0, 90_000.0, -10.0, 10.0),
-        (500.0, 5_000.0, -150.0, 10.0),
+        (500.0, 5_000.0, -95.0, 10.0),
+        (500.0, 5_000.1, -110.0, 10.0),
+        (500.0, 30_000.0, -110.0, 10.0),
+        (500.0, 30_000.1, -150.0, 10.0),
         (500.0, 5_000.0, 80.0, 10.0),
         (500.0, 5_000.0, -10.0, 0.0),
         (500.0, 5_000.0, -10.0, 130.0),
@@ -183,7 +186,10 @@ fn a_number_at_its_limit_is_kept_and_past_it_is_not() {
         (f64::NAN, 5_000.0, -10.0, 10.0, Quantity::Pressure),
         (500.0, -1_000.1, -10.0, 10.0, Quantity::Height),
         (500.0, 90_000.1, -10.0, 10.0, Quantity::Height),
-        (500.0, 5_000.0, -150.1, 10.0, Quantity::Temperature),
+        (500.0, 5_000.0, -95.1, 10.0, Quantity::Temperature),
+        (500.0, 5_000.1, -110.1, 10.0, Quantity::Temperature),
+        (500.0, 30_000.0, -110.1, 10.0, Quantity::Temperature),
+        (500.0, 30_000.1, -150.1, 10.0, Quantity::Temperature),
         (500.0, 5_000.0, 80.1, 10.0, Quantity::Temperature),
         (500.0, 5_000.0, -10.0, -0.1, Quantity::WindSpeed),
         (500.0, 5_000.0, -10.0, 130.1, Quantity::WindSpeed),
@@ -265,11 +271,15 @@ fn a_level_warmer_or_colder_than_its_neighbors_allow_is_left_out() {
         assert_eq!(faults[5].is_none(), kept, "{off_k}");
     }
     // A model's ground has 10 K more: 21.9 K too warm is kept and 22.0 K refused, as it can't be left
-    // out. A cold ground is an inversion, and kept.
-    for (off_k, kept) in [(21.9, true), (22.0, false), (-40.0, true)] {
+    // out. Air above it may be 45 K and 2.5 K for the 250 m warmer, and the standard air is 1.625 K
+    // colder: a ground 49.1 K too cold is kept and one 49.2 K isn't.
+    for (off_k, kept) in [(21.9, true), (22.0, false), (-49.1, true), (-49.2, false)] {
         let mut levels = good.clone();
         levels[0].temperature_k += off_k;
         assert_eq!(check_column(&levels, FORECAST).is_ok(), kept, "{off_k}");
+        if off_k < 0.0 {
+            assert_eq!(check_column(&levels, FINE).is_ok(), kept, "{off_k}");
+        }
     }
     // A balloon's rows have 10 K: 16.9 K too cold is kept and 17.0 K isn't.
     for (off_k, kept) in [(-16.9, true), (-17.0, false)] {
@@ -291,8 +301,73 @@ fn air_denser_than_the_air_under_it_overturns_whichever_comes_first() {
         assert_eq!(overturns(&warm, &cold, FINE), overturned, "{over_k}");
         assert_eq!(overturns(&cold, &warm, FINE), overturned, "{over_k}");
     }
-    // Warmer air above is an inversion, at any strength.
-    assert!(!overturns(&warm, &at(790.0, 2_100.0, 340.0), FINE));
+    // Warmer air above doesn't overturn, at any strength.
+    assert!(!overturns(&warm, &at(790.0, 2_100.0, 380.0), FINE));
+}
+
+/// Air may be 45 K warmer than the air under it, and 10 K more for each kilometer between: 46 K over
+/// 100 m, whichever level comes first.
+#[test]
+fn air_far_warmer_than_the_air_under_it_doesnt_fit() {
+    let cold = at(800.0, 2_000.0, 240.0);
+    for (over_k, inverted) in [(285.9, false), (286.1, true)] {
+        let warm = at(790.0, 2_100.0, over_k);
+        assert_eq!(inverts(&cold, &warm), inverted, "{over_k}");
+        assert_eq!(inverts(&warm, &cold), inverted, "{over_k}");
+    }
+    // Colder air above doesn't invert, at any strength.
+    assert!(!inverts(
+        &at(800.0, 2_000.0, 380.0),
+        &at(790.0, 2_100.0, 240.0)
+    ));
+}
+
+/// The ground's temperature can't be left out, so one that can't be right refuses the file: a code for
+/// a missing value, −99 or −999 °C, and one far colder than the air above it, −60 °C under 6.9 °C. The
+/// coldest ever recorded, −89.2 °C at Vostok in Antarctica, some 3.4 km of geopotential up, is kept
+/// under air 35 K warmer.
+#[test]
+fn a_ground_far_too_cold_is_refused_and_the_coldest_recorded_kept() {
+    let heights: Vec<f64> = (0..12).map(|k| 1_000.0 + 250.0 * f64::from(k)).collect();
+    for source in [FORECAST, FINE] {
+        for (ground_c, said) in [
+            (
+                -999.0,
+                "a temperature of -999.0 °C, which no air on Earth has",
+            ),
+            (
+                -99.0,
+                "a temperature of -99.0 °C, which no air on Earth has",
+            ),
+            (
+                -60.0,
+                "and -60.0 °C at 1000.0 m, doesn't fit the levels above it",
+            ),
+        ] {
+            let mut levels = standard(&heights);
+            levels[0].temperature_k = ground_c + 273.15;
+            let error = check_column(&levels, source).unwrap_err();
+            assert!(error.to_string().contains(said), "{source:?}: {error}");
+        }
+        // Dry air at 610 hPa and −89.2 °C, −54 °C 500 m up and 6 K/km colder from there, its pressures
+        // by the hypsometric equation.
+        let mut levels = vec![level(610.0, 3_420.0, -89.2, 0.0)];
+        for k in 1..8 {
+            let below = levels[k - 1];
+            let height_m = 3_420.0 + 500.0 * k as f64;
+            let temperature_c = -54.0 - 3.0 * (k - 1) as f64;
+            let mean_k = 0.5 * (below.temperature_k + temperature_c + 273.15);
+            let hpa = below.pressure_pa / 100.0
+                * (-STANDARD_GRAVITY_MPS2 * 500.0 / (DRY_AIR_GAS_CONSTANT_J_PER_KG_K * mean_k))
+                    .exp();
+            levels.push(level(hpa, height_m, temperature_c, 0.0));
+        }
+        assert_eq!(
+            check_column(&levels, source),
+            Ok(vec![None; 8]),
+            "{source:?}"
+        );
+    }
 }
 
 /// A file with few levels, far apart, holds true air: the standard atmosphere at 1000 and 100 hPa, whose
@@ -387,8 +462,8 @@ fn a_column_that_fits_itself_is_held_to_the_recorded_pressures() {
     assert!(matches!(error.refusal, ColumnRefusal::Lowest { .. }));
     assert_eq!(
         error.to_string(),
-        "its lowest level has 8.5 hPa at 1500.0 m, where the pressure is between 708.5 and 961.2 \
-         hPa; the levels' pressures look to be in hPa, read as Pa"
+        "its lowest level has 8.5 hPa at 1500.0 m, where 708.5 to 961.2 hPa is the most weather has \
+         brought, with 10% to spare; the levels' pressures look to be in hPa, read as Pa"
     );
 }
 

@@ -230,6 +230,7 @@ pub(super) fn walk(document: &Document) -> (Imported<Rocket>, Walked) {
             devices: ids.devices,
             separations: ids.separations,
             read: ids.read,
+            unwritten_lengths: ids.unwritten_lengths,
         },
     )
 }
@@ -992,6 +993,9 @@ pub(super) struct Ids {
     /// The path of every stage and component read, with the id it was given, for
     /// [`super::extensions::read`] to keep the rest and to name the part each thing kept lies on.
     pub(super) read: std::collections::BTreeMap<String, String>,
+    /// The path of every part packed into the body whose file writes no `packedlength`, in file
+    /// order, for [`super::attached::unwritten_packed_lengths`].
+    pub(super) unwritten_lengths: Vec<String>,
     /// The parallel stages read in the stage being read, each to follow it ([`stage`]).
     pub(super) parallel: Vec<Stage>,
     /// Whether parallel stages are read: on a rocket of one axial stage, where OpenRocket numbers
@@ -1010,6 +1014,8 @@ pub(super) struct Walked {
     pub separations: Vec<(String, SeparationRead)>,
     /// The path of every stage and component read, with its id.
     pub read: std::collections::BTreeMap<String, String>,
+    /// The paths of the packed parts whose file writes no `packedlength`.
+    pub unwritten_lengths: Vec<String>,
 }
 
 impl Ids {

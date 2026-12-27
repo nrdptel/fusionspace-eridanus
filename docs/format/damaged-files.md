@@ -64,8 +64,8 @@ kinds of fault, both found in December 2026:
   file with thousands of XML namespaces. Those reads now take time that grows with the file, or the file is
   refused with a reason.
 - **Numbers that can't be right, read without a word.** One was a weather profile with its pressures
-  in the wrong unit. In weather, motor, design and terrain files, the numbers found are now
-  refused, left out or warned of.
+  in the wrong unit. In weather, motor, design and terrain files, the cases found are now
+  refused, left out or warned of. Others can still pass.
 
 [One decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md)
 has the limits on time and memory, and
@@ -74,8 +74,8 @@ has the rules for numbers that can't be right.
 
 ## What it leaves out
 
-- The tests in CI don't try other damage: two bytes changed, or a stretch of bytes moved. Arbitrary
-  bytes might do either, by chance. Of files built to attack a reader, they try only those
+- The tests in CI don't try other damage on every reader, such as two bytes changed or a stretch of
+  bytes moved. Arbitrary bytes might do either, by chance. Of files built to attack a reader, they try only those
   described above.
 - Very long files aren't tested for time or memory in the public tests, whose inputs stay small. A
   read that runs out of memory or stack ends the program. That fails the test and names no place.

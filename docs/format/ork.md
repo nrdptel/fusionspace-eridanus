@@ -594,12 +594,13 @@ Only these stop a read:
 
 #### A size or a count the file leaves out
 
-In the first four rows of this table, HPR Sim reads a missing size as zero and a missing count as one,
+In the first six rows of this table, HPR Sim reads a missing size as zero and a missing count as one,
 and warns, naming the tag. OpenRocket 24.12 reads a value of its own there instead. So the design
 HPR Sim reads isn't the one OpenRocket shows, and no configuration of it is flown, as of any rocket
 [not read as written](#which-configurations-the-rocket-flies). To fly it, open the design in
-OpenRocket, check the size it shows, and save the design again. The other rows are read as
-OpenRocket reads them, and fly.
+OpenRocket, set the size to your rocket's real one, and save the design again. The other rows are read as
+OpenRocket reads them, and fly. A fin's root chord or height, or a tube's length, is read as zero
+when it's left out, and the design is then refused.
 
 OpenRocket's values were measured by running it on small designs, each with one tag taken out
 ([the script][left-out-tags]):
@@ -607,12 +608,16 @@ OpenRocket's values were measured by running it on small designs, each with one 
 | tag left out | the default OpenRocket 24.12 reads | HPR Sim reads |
 |---|---|---|
 | a fin's tip chord and its sweep, `<tipchord>`, `<sweeplength>` | 0.05 m (2.0 in), 0.025 m (0.98 in) | 0 m (0 in) |
+| the length of a fin's tab, `<tablength>` | 0.05 m (2.0 in) | none, so no tab |
+| how far apart two or more launch lugs or rail buttons sit, `<instanceseparation>` | 0.06 m (2.4 in) for lugs, 0.0582 m (2.29 in) for buttons | 0 m (0 in) |
 | a parachute's `<diameter>` | 0.3 m (12 in) | 0 m (0 in) |
 | how long and wide a streamer's strip is, `<striplength>`, `<stripwidth>` | 0.5 m (20 in), 0.05 m (2.0 in) | 0 m (0 in) |
 | `<instancecount>` of fins, tube fins, a pod set or a parallel stage | 3 fins, 6 tube fins, 2 pods, 2 stages | 1 of each |
 | a parachute's `<linecount>`, `<linelength>` | 6 lines, 0.3 m (12 in) long | the same |
 | a shock cord's `<cordlength>` | 0.4 m (16 in) | the same |
 | `<instancecount>` of a launch lug or a rail button | 1 lug or button | the same |
+| a rail button's `<baseheight>` and `<flangeheight>` | 0.002 m (0.079 in) each | the same |
+| a fin tab's height, `<tabheight>` | a height of 0 m (0 in) | the same |
 | a motor mount's `<overhang>` | 0 m (0 in) | the same |
 | `<packedlength>` of a mass, a parachute, a streamer or a shock cord | 0.025 m (0.98 in) | the same, with a warning |
 | `<packedradius>` of any of those | 0.0125 m (0.492 in) | the same |
@@ -620,8 +625,8 @@ OpenRocket's values were measured by running it on small designs, each with one 
 [left-out-tags]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/left_out_tags.py
 
 Where both programs read the same, nothing is said, but for a packed length. Shroud lines and a shock
-cord do nothing but weigh, so HPR Sim takes OpenRocket's own: 1.8 m (5.9 ft) of line, 3.2 g
-(0.11 oz) in its default cord. The test
+cord do nothing but weigh, so HPR Sim takes OpenRocket's own: six parachute lines 0.3 m (12 in) long, and
+a shock cord 0.4 m (16 in) long. The test
 `hpr_io::ork::tests::a_size_or_a_count_left_out_is_said` holds every row but
 the last two to OpenRocket's value. Those two were measured on
 [probes of their own](../physics/mass.md#packed-parts).

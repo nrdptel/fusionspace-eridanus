@@ -746,6 +746,17 @@ dest = "refs/papers/mil-f-8785c.pdf"
 license = "US government work"
 mode = "fetched"
 
+# MIL-HDBK-310: everyspec.com stamps each copy as it does MIL-F-8785C's, so this pins an engineering
+# firm's copy.
+[[file]]
+name = "mil-hdbk-310"
+title = "MIL-HDBK-310, Global Climatic Data for Developing Military Products, 23 June 1997"
+url = "https://chet-aero.com/wp-content/uploads/2016/11/mil-hdbk-310.pdf"
+sha256 = "51a399898bec1bbc457794b7a5e20d9c459014dcdb3563772597ebeb8aa86665"
+dest = "refs/papers/mil-hdbk-310.pdf"
+license = "US government work"
+mode = "fetched"
+
 [[file]]
 name = "nasa-tm-2008-215633"
 title = "D. L. Johnson (ed.), Terrestrial Environment (Climatic) Criteria Guidelines for Use in Aerospace Vehicle Development, 2008 Revision, NASA/TM-2008-215633"

@@ -6778,27 +6778,48 @@ fn every_subcomponents_of_a_part_is_read() {
     }
 }
 
-/// A size or a count that shapes the rocket or brings it down, left out of the file, is read as zero
-/// or one, and that is said wherever OpenRocket 24.12 reads another value there, as measured on
-/// designs with one tag taken out: the design is another rocket's then, and isn't flown.
-/// Shroud lines and a shock cord only
-/// weigh, and are read as OpenRocket reads them, with nothing said.
+/// A size or a count left out of the file is read as OpenRocket 24.12 reads it, or as zero or one with a
+/// warning that names the tag, as measured on designs with one tag taken out. A design with such a
+/// warning is another rocket than OpenRocket shows, and isn't flown.
 #[test]
 fn a_size_or_a_count_left_out_is_said() {
-    use hpr_design::tree::Part;
-    let imported = |xml: &str| -> (Vec<(WarningKind, String)>, Part) {
+    use hpr_design::fins::FinPlanform;
+    use hpr_design::tree::{Component, Part};
+    let imported = |xml: &str| -> (Vec<(WarningKind, String)>, Option<u32>, Component) {
         let read = read(xml.as_bytes()).expect("a readable design");
         let spine = component::rocket(&read.value.document);
         let warnings = spine.warnings.into_iter();
         // A parallel stage is a stage of its own, after the one it hangs on.
-        let part = match spine.value.stages.get(1) {
-            Some(stage) => &stage.components[0].part,
-            None => &spine.value.stages[0].components[1].children[0].part,
+        let (sets, part) = match spine.value.stages.get(1) {
+            Some(stage) => (
+                stage.parallel.as_ref().map(|hung| hung.pods.count),
+                &stage.components[0],
+            ),
+            None => (None, &spine.value.stages[0].components[1].children[0]),
         };
         (
             warnings.map(|w| (w.kind, w.message)).collect(),
+            sets,
             part.clone(),
         )
+    };
+    // How many configurations fly once the tube holds a motor.
+    let flying = |xml: &str| {
+        let declared = "<name>Probe</name><motorconfiguration configid='a'/>";
+        let tube = format!(
+            "<bodytube><name>Tube</name><motormount>{}</motormount>",
+            an_f15("a")
+        );
+        // Beside a motor, a parallel stage must say when it comes off to be flown.
+        let pods = "<parallelstage><separationevent>never</separationevent>";
+        let powered = xml.replacen("<parallelstage>", pods, 1);
+        let powered = powered
+            .replacen("<name>Probe</name>", declared, 1)
+            .replacen("<bodytube><name>Tube</name>", &tube, 1);
+        let read = read(powered.as_bytes()).expect("a readable design");
+        let design = design(&read.value).value;
+        assert_eq!(design.motors.configurations.len(), 1);
+        design.rocket.configurations.len()
     };
     let fixture = left_out_tags_fixture();
     let (mut said, mut taken) = (Vec::new(), Vec::new());
@@ -6806,28 +6827,56 @@ fn a_size_or_a_count_left_out_is_said() {
         let text = |key: &str| probe[key].as_str().expect("text").to_owned();
         let (part, tag) = (text("part"), text("tag"));
         let theirs = probe["read"].as_f64().expect("a number");
-        let (before, _) = imported(&text("whole"));
-        let (mut after, read) = imported(&text("left_out"));
-        after.retain(|warning| !before.contains(warning));
-        let ours = match (&read, tag.as_str()) {
+        let (before, _, _) = imported(&text("whole"));
+        assert_eq!(before, [], "<{part}> whole");
+        assert_eq!(flying(&text("whole")), 1, "<{part}> whole");
+        let (after, sets, read) = imported(&text("left_out"));
+        let ours = match (&read.part, tag.as_str()) {
+            (_, "instancecount") if sets.is_some() => sets.map_or(f64::NAN, f64::from),
+            (_, "overhang") => read.motor_mount.as_ref().expect("a mount").overhang_m,
+            (Part::FinSet(fins), "instancecount") => f64::from(fins.count),
+            (Part::FinSet(fins), "tabheight") => fins.tab.as_ref().map_or(0.0, |t| t.height_m),
+            (Part::FinSet(fins), "tablength") => fins.tab.as_ref().map_or(0.0, |t| t.length_m),
+            (Part::FinSet(fins), _) => match (&fins.planform, tag.as_str()) {
+                (FinPlanform::Trapezoidal { tip_chord_m, .. }, "tipchord") => *tip_chord_m,
+                (FinPlanform::Trapezoidal { sweep_m, .. }, "sweeplength") => *sweep_m,
+                other => panic!("{other:?}"),
+            },
+            (Part::TubeFinSet(fins), "instancecount") => f64::from(fins.count),
+            (Part::PodSet(pods), "instancecount") => f64::from(pods.count),
+            (Part::LaunchLug(lugs), "instancecount") => f64::from(lugs.count),
+            (Part::LaunchLug(lugs), "instanceseparation") => lugs.spacing_m,
+            (Part::RailButton(buttons), "instancecount") => f64::from(buttons.count),
+            (Part::RailButton(buttons), "instanceseparation") => buttons.spacing_m,
+            (Part::RailButton(button), "baseheight") => button.base_height_m,
+            (Part::RailButton(button), "flangeheight") => button.flange_height_m,
+            (Part::Parachute(chute), "diameter") => chute.diameter_m,
             (Part::Parachute(chute), "linecount") => f64::from(chute.line_count),
             (Part::Parachute(chute), "linelength") => chute.line_length_m,
-            (Part::ShockCord(cord), _) => cord.length_m,
-            (_, "instancecount") => 1.0,
-            _ => 0.0,
+            (Part::Streamer(strip), "striplength") => strip.length_m,
+            (Part::Streamer(strip), "stripwidth") => strip.width_m,
+            (Part::ShockCord(cord), "cordlength") => cord.length_m,
+            other => panic!("{other:?}"),
         };
+        let flown = flying(&text("left_out"));
         if theirs == ours {
             assert_eq!(after, [], "<{part}> with no <{tag}>");
+            assert_eq!(flown, 1, "<{part}> with no <{tag}>");
             taken.push(format!("{part} {tag} {ours}"));
             continue;
         }
-        let words = if ours == 1.0 { "one" } else { "zero" };
+        let words = match (tag.as_str(), ours) {
+            ("instancecount", 1.0) => "one",
+            (_, 0.0) => "zero",
+            other => panic!("{other:?}"),
+        };
         let message = format!("no `{tag}`, so it was read as {words}");
         assert_eq!(
             after,
             [(WarningKind::Dropped, message)],
             "<{part}> with no <{tag}>"
         );
+        assert_eq!(flown, 0, "<{part}> with no <{tag}>");
         said.push(format!("{part} {tag}"));
     }
     assert_eq!(
@@ -6836,9 +6885,12 @@ fn a_size_or_a_count_left_out_is_said() {
             "trapezoidfinset tipchord",
             "trapezoidfinset sweeplength",
             "trapezoidfinset instancecount",
+            "trapezoidfinset tablength",
             "tubefinset instancecount",
             "podset instancecount",
             "parallelstage instancecount",
+            "launchlug instanceseparation",
+            "railbutton instanceseparation",
             "parachute diameter",
             "streamer striplength",
             "streamer stripwidth",
@@ -6847,14 +6899,60 @@ fn a_size_or_a_count_left_out_is_said() {
     assert_eq!(
         taken,
         [
+            "trapezoidfinset tabheight 0",
             "launchlug instancecount 1",
             "railbutton instancecount 1",
+            "railbutton baseheight 0.002",
+            "railbutton flangeheight 0.002",
             "parachute linecount 6",
             "parachute linelength 0.3",
             "shockcord cordlength 0.4",
             "innertube overhang 0",
         ]
     );
+    // One lug or button has no separation to leave out.
+    for (tag, count) in [("launchlug", 1), ("launchlug", 2), ("railbutton", 1)] {
+        let sizes = "<length>0.03</length><radius>0.003</radius><thickness>0.0005</thickness>\
+                     <outerdiameter>0.01</outerdiameter><innerdiameter>0.006</innerdiameter>\
+                     <height>0.008</height>";
+        let xml = one_tube_holding(&format!(
+            "<{tag}><name>Guide</name><instancecount>{count}</instancecount>\
+             <axialoffset method='top'>0.1</axialoffset>{sizes}</{tag}>"
+        ));
+        let read = read(xml.as_bytes()).expect("a readable design");
+        let warnings = component::rocket(&read.value.document).warnings;
+        assert_eq!(
+            warnings
+                .iter()
+                .any(|warning| warning.message.contains("`instanceseparation`")),
+            count > 1,
+            "{count} {tag}: {warnings:?}"
+        );
+    }
+}
+
+/// Each part with no packed length is listed as it is read. Looking each up again by its path
+/// searched the tube it lies in: 4,000 of them beside other tags took seconds to read.
+#[test]
+fn many_parts_with_no_packed_length_read_in_linear_time() {
+    let file = |n: usize| {
+        let parts = "<masscomponent><mass>0.01</mass><axialoffset method='top'>0.1</axialoffset>\
+                     </masscomponent>"
+            .repeat(n / 100);
+        let xml = one_tube_holding(&parts).replacen(
+            "<name>Tube</name>",
+            &format!("<name>Tube</name>{}", "<a/>".repeat(n)),
+            1,
+        );
+        read(xml.as_bytes()).expect("a readable design").value
+    };
+    const TAGS: usize = 400_000;
+    let [quarter, whole] = [TAGS / 4, TAGS].map(file);
+    assert_grows_with_its_size("parts with no packed length", TAGS, 1.0, |n| {
+        let read = design(if n == TAGS { &whole } else { &quarter });
+        let said = |w: &&Warning| w.message.starts_with("no `packedlength`");
+        assert_eq!(read.warnings.iter().filter(said).count(), n / 100);
+    });
 }
 
 /// The motors of one design hold at most 250,000 thrust-curve samples together. A curve is read

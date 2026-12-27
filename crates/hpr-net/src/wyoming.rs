@@ -326,8 +326,8 @@ pub enum DropReason {
     /// A value is missing: the pressure, height, temperature, humidity, or either half of the
     /// wind.
     NoData,
-    /// A value is out of range: a pressure below 0.1 hPa or above 1,200 hPa, a temperature
-    /// outside −150 to 80 °C, a height outside −1 to 60 km, a wind speed below zero or above
+    /// A value is out of range: a pressure below 0.1 hPa or above 1,200 hPa, a temperature above
+    /// 80 °C or below −95 °C (−110 °C above 5 km and −150 °C above 30 km), a height outside −1 to 60 km, a wind speed below zero or above
     /// 130 m/s (200 m/s above 5 km and 300 m/s above 30 km), a relative humidity below zero, a
     /// direction outside 0° to 360°, or a height with no geometric height.
     OutOfRange,
@@ -338,7 +338,7 @@ pub enum DropReason {
     NotAbove,
     /// It is not in the chain of rows that fit: its height above the row before is not the
     /// thickness the two rows' pressures and temperatures give (see [`THICKNESS_SHARE`]), one is
-    /// too cold to lie on the other, or a longer or closer chain passes it by. Its pressure, height or temperature is likely wrong;
+    /// too cold to lie on the other or far too warm, or a longer or closer chain passes it by. Its pressure, height or temperature is likely wrong;
     /// but a good row beside bad ones that fit, within their allowances, can be passed by instead.
     Thickness,
 }
@@ -920,7 +920,9 @@ mod tests {
             (1_200.0, 5_000.0, -10.0, 10.0),
             (500.0, -1_000.0, -10.0, 10.0),
             (500.0, 60_000.0, -10.0, 10.0),
-            (500.0, 5_000.0, -150.0, 10.0),
+            (500.0, 5_000.0, -95.0, 10.0),
+            (500.0, 5_001.0, -110.0, 10.0),
+            (500.0, 30_001.0, -150.0, 10.0),
             (500.0, 5_000.0, 80.0, 10.0),
             (500.0, 5_000.0, -10.0, 0.0),
             (500.0, 5_000.0, -10.0, 130.0),
@@ -934,7 +936,9 @@ mod tests {
             (1_200.1, 5_000.0, -10.0, 10.0),
             (500.0, -1_000.1, -10.0, 10.0),
             (500.0, 60_000.1, -10.0, 10.0),
-            (500.0, 5_000.0, -150.1, 10.0),
+            (500.0, 5_000.0, -95.1, 10.0),
+            (500.0, 5_001.0, -110.1, 10.0),
+            (500.0, 30_001.0, -150.1, 10.0),
             (500.0, 5_000.0, 80.1, 10.0),
             (500.0, 5_000.0, -10.0, -0.1),
             (500.0, 5_000.0, -10.0, 130.1),

@@ -10,8 +10,8 @@
 //!    hypsometric equation gives the air between their pressures (WMO-No. 8 (2023), Vol. I,
 //!    eqs. 12.17 and 12.18), within [`THICKNESS_SHARE`] and [`THICKNESS_SLACK_M`]. A model's ground
 //!    is given more room ([`GROUND_SHARE`]). Nor is the air above the ground denser than the air
-//!    under it, which would overturn: that tells one level's wrong temperature
-//!    ([`OVERTURNING_K_PER_M`]).
+//!    under it, which would overturn ([`OVERTURNING_K_PER_M`]), nor far warmer than it
+//!    ([`INVERSION_K`]): that tells one level's wrong temperature.
 //! 3. **The lowest level's pressure is one its height has had** ([`recorded_pressures_pa`]). Levels
 //!    whose pressures are all 100 times too small still fit each other; this is what tells them.
 //!
@@ -21,13 +21,15 @@
 //!
 //! The limits come from MIL-HDBK-310 (1997), *Global Climatic Data for Developing Military
 //! Products*, section 5.3.1: the highest and lowest values recorded at each height to 30 km, and
-//! above that the values passed 1% of the time in the worst place and month. Its heights to 30 km
-//! are geopotential.
+//! above that the values passed 1% of the time in the worst place and month. It leaves out
+//! Antarctica, whose record cold comes from the World Meteorological Organization's archive of
+//! weather extremes.
 //!
 //! > **How far to trust it.** It catches gross errors only. A wrong number that stays within the
-//! > limits and the thickness's allowance is kept: a wind of 30 m/s that should be 15 m/s, a height
-//! > 30 m off, or one level's temperature some 12 K off where the levels are 250 m apart, and more
-//! > where they are farther. Nothing here looks at the wind's direction.
+//! > limits and the allowances is kept: a wind of 30 m/s that should be 15 m/s; a height 30 m off,
+//! > and 5% of the layer more; or a temperature. Where the levels are 250 m apart, one level of a
+//! > model's can read 11.9 K too cold, one of a balloon's 16.9 K, and the ground of either 49 K. More
+//! > passes where they are farther apart. Nothing here looks at the wind's direction.
 
 use std::fmt;
 
@@ -56,8 +58,8 @@ pub const THICKNESS_SHARE: f64 = 0.05;
 /// The fall of temperature with height, K/m, at which air is as dense as the air under it:
 /// `g₀/R_d`, 34.2 K/km, the *autoconvective lapse rate*. Setting `dρ/dz = 0` in the ideal gas law
 /// `p = ρ R_d T_v` and the hydrostatic equation `dp/dz = −ρ g₀` gives `dT_v/dz = −g₀/R_d`. Air that
-/// cools faster than this with height is top-heavy and turns over by itself; outside the few
-/// meters over hot ground it isn't found.
+/// cools faster than this with height is top-heavy and turns over by itself. That none but the few
+/// meters over hot ground holds it is a judgment.
 ///
 /// It tells one level's wrong temperature, which the thickness can't where the levels are close: 40 K
 /// too warm at 800 hPa moves a 250 m layer's thickness by 18 m, but asks for 160 K/km above it.
@@ -74,6 +76,15 @@ pub const OVERTURNING_SLACK_GROUND_K: f64 = 10.0;
 /// The same as [`OVERTURNING_SLACK_MODEL_K`] for a balloon's row, K: 10 K, a judgment. Its rows can
 /// be meters apart, and a sensor wet from a cloud reads cold as it dries.
 pub const OVERTURNING_SLACK_BALLOON_K: f64 = 10.0;
+
+/// How much warmer a level may be than one under it, K, beyond [`INVERSION_K_PER_M`]: 45 K, a
+/// judgment. Cold ground lies under warmer air, an *inversion*. This is what tells a ground read far
+/// too cold, such as −60 °C under air at 7 °C, since no level lies under the ground to overturn.
+pub const INVERSION_K: f64 = 45.0;
+
+/// What a level may be warmer than one under it by for each meter between them, K/m, beyond
+/// [`INVERSION_K`]: 10 K/km, a judgment, for levels far apart.
+pub const INVERSION_K_PER_M: f64 = 0.010;
 
 /// The meters a level's height may miss its layer's thickness by, beyond the share and the
 /// pressures' rounding: 30 m. A coded message's heights from 500 hPa up are rounded to 10 m; a
@@ -99,45 +110,63 @@ pub const MAX_PRESSURE_PA: f64 = 120_000.0;
 /// 0.01 hPa (GFS), about 80 km up; there MIL-HDBK-310 (5.3.1.13.2) gives 0.0035 to 0.015 hPa.
 pub const MIN_PRESSURE_PA: f64 = 0.1;
 
-/// The temperatures a level may have, K: −150 to 80 °C. Those recorded to 30 km run from −88 °C
-/// (at 18 km) to 58 °C (at the ground), and the 1% values above, to 80 km, from −145 to 37 °C
-/// (MIL-HDBK-310, 5.3.1.1 and 5.3.1.2).
-pub const TEMPERATURES_K: (f64, f64) = (-150.0 + 273.15, 80.0 + 273.15);
+/// The warmest a level may be, K: 80 °C. The warmest recorded is 58 °C, at the ground
+/// (MIL-HDBK-310, 5.3.1.1.1).
+pub const MAX_TEMPERATURE_K: f64 = 80.0 + 273.15;
+
+/// The coldest a level may be up to [`LOW_LEVELS_TO_M`], K: −95 °C. The coldest recorded at the ground
+/// is −89.2 °C, at Vostok in Antarctica, 3.5 km up, in 1983 (the World Meteorological Organization's
+/// archive of weather extremes). Outside Antarctica it is −68 °C at sea level, and at 1 to 4 km no
+/// colder than −54 °C (MIL-HDBK-310, 5.3.1.2.1). Files that write −99 or −999 for a number they
+/// don't have are told by it.
+pub const MIN_TEMPERATURE_LOW_K: f64 = -95.0 + 273.15;
+
+/// The coldest a level may be from [`LOW_LEVELS_TO_M`] to [`RECORDS_TO_M`], K: −110 °C. The coldest
+/// recorded there is −88 °C, at 18 km (MIL-HDBK-310, 5.3.1.2.1), Antarctica left out; the rest is
+/// margin.
+pub const MIN_TEMPERATURE_K: f64 = -110.0 + 273.15;
+
+/// The coldest a level may be above [`RECORDS_TO_M`], K: −150 °C. No record is given there, and
+/// −145 °C is passed 1% of the time at 80 km in the worst place and month (MIL-HDBK-310,
+/// 5.3.1.2.2).
+pub const MIN_TEMPERATURE_ALOFT_K: f64 = -150.0 + 273.15;
 
 /// The geopotential heights a level may have, m: from −1,000 m (the Dead Sea's shore is at about
 /// −430 m, and a model gives levels some way under the ground) to 90 km, past a forecast's top
 /// level.
 pub const HEIGHTS_M: (f64, f64) = (-1_000.0, 90_000.0);
 
-/// The fastest wind a level may have up to [`LOW_WINDS_TO_M`], m/s. The fastest recorded there are
+/// The fastest wind a level may have up to [`LOW_LEVELS_TO_M`], m/s. The fastest recorded there are
 /// 95 m/s at the ground, 57 m/s at 2 km and 76 m/s at 4 km (MIL-HDBK-310, 5.3.1.7.1); the rest is
 /// margin, wide for a hurricane's gusts.
 pub const MAX_WIND_LOW_M_S: f64 = 130.0;
 
-/// The geopotential height, m, up to which [`MAX_WIND_LOW_M_S`] holds: 5 km. The records grow from
-/// 76 m/s at 4 km to 92 at 6 km and 129 at 8 km (MIL-HDBK-310, 5.3.1.7.1).
-pub const LOW_WINDS_TO_M: f64 = 5_000.0;
+/// The geopotential height, m, up to which [`MAX_WIND_LOW_M_S`] and [`MIN_TEMPERATURE_LOW_K`] hold:
+/// 5 km. The record winds grow from 76 m/s at 4 km to 92 at 6 km and 129 at 8 km (MIL-HDBK-310,
+/// 5.3.1.7.1).
+pub const LOW_LEVELS_TO_M: f64 = 5_000.0;
 
-/// The fastest wind a level may have from [`LOW_WINDS_TO_M`] to [`RECORDED_WINDS_TO_M`], m/s. The
+/// The fastest wind a level may have from [`LOW_LEVELS_TO_M`] to [`RECORDS_TO_M`], m/s. The
 /// fastest recorded to 30 km is 153 m/s, at 10 km (MIL-HDBK-310, 5.3.1.7.1); the rest is margin.
 pub const MAX_WIND_M_S: f64 = 200.0;
 
-/// The fastest wind a level may have above [`RECORDED_WINDS_TO_M`], m/s. No record is given there,
+/// The fastest wind a level may have above [`RECORDS_TO_M`], m/s. No record is given there,
 /// and 213 m/s is passed 1% of the time at 50 km in the worst place and month (MIL-HDBK-310,
 /// 5.3.1.7.2).
 pub const MAX_WIND_ALOFT_M_S: f64 = 300.0;
 
-/// The height MIL-HDBK-310's recorded winds reach, geopotential m.
-pub const RECORDED_WINDS_TO_M: f64 = 30_000.0;
+/// The height MIL-HDBK-310's records reach, geopotential m; above it, the handbook gives the values
+/// passed 1% of the time.
+pub const RECORDS_TO_M: f64 = 30_000.0;
 
 /// How far past the recorded pressures at its height the lowest level's may lie, as a share of
-/// them: 10%, a judgment. The records are of weather to about 1973, and a height within the
-/// allowance of [`THICKNESS_SHARE`] moves its pressure by less.
+/// them: 10%, a judgment, for weather past the records of a handbook of 1997.
 pub const PRESSURE_MARGIN: f64 = 0.1;
 
 /// The lowest and highest pressures by height: geopotential km, then hPa. To 30 km they are the
 /// lowest and highest recorded (MIL-HDBK-310, 5.3.1.13.1 and 5.3.1.12.1); above, those passed 1%
-/// of the time in the worst place and month (5.3.1.13.2 and 5.3.1.12.2).
+/// of the time in the worst place and month (5.3.1.13.2 and 5.3.1.12.2). Those above 30 km are at
+/// geometric heights, read here as geopotential: 80 km of the one is 79 km of the other.
 const PRESSURES_KM_HPA: [(f64, f64, f64); 27] = [
     (0.0, 870.0, 1084.0),
     (1.0, 842.0, 930.0),
@@ -219,29 +248,30 @@ pub enum LevelFault {
     /// A number no air on Earth has.
     OutOfRange(Quantity),
     /// A height or a temperature that doesn't fit the levels around it: the thickness of the air
-    /// between is wrong, or one is denser than the air under it.
+    /// between is wrong, or one is denser than the air under it, or far warmer.
     Misfit,
 }
 
 impl ColumnLevel {
     /// The first of the level's numbers outside what the Earth's air has shown: its pressure
     /// ([`MIN_PRESSURE_PA`] to [`MAX_PRESSURE_PA`]), height ([`HEIGHTS_M`]), temperature
-    /// ([`TEMPERATURES_K`]) or wind ([`MAX_WIND_LOW_M_S`], [`MAX_WIND_M_S`],
+    /// ([`MIN_TEMPERATURE_LOW_K`], [`MIN_TEMPERATURE_K`], [`MIN_TEMPERATURE_ALOFT_K`] and
+    /// [`MAX_TEMPERATURE_K`]) or wind ([`MAX_WIND_LOW_M_S`], [`MAX_WIND_M_S`],
     /// [`MAX_WIND_ALOFT_M_S`]). A number that is not finite is out of range.
     #[must_use]
     pub fn out_of_range(&self) -> Option<Quantity> {
-        let max_wind_m_s = if self.geopotential_height_m > RECORDED_WINDS_TO_M {
-            MAX_WIND_ALOFT_M_S
-        } else if self.geopotential_height_m > LOW_WINDS_TO_M {
-            MAX_WIND_M_S
+        let (coldest_k, max_wind_m_s) = if self.geopotential_height_m > RECORDS_TO_M {
+            (MIN_TEMPERATURE_ALOFT_K, MAX_WIND_ALOFT_M_S)
+        } else if self.geopotential_height_m > LOW_LEVELS_TO_M {
+            (MIN_TEMPERATURE_K, MAX_WIND_M_S)
         } else {
-            MAX_WIND_LOW_M_S
+            (MIN_TEMPERATURE_LOW_K, MAX_WIND_LOW_M_S)
         };
         if !(MIN_PRESSURE_PA..=MAX_PRESSURE_PA).contains(&self.pressure_pa) {
             Some(Quantity::Pressure)
         } else if !(HEIGHTS_M.0..=HEIGHTS_M.1).contains(&self.geopotential_height_m) {
             Some(Quantity::Height)
-        } else if !(TEMPERATURES_K.0..=TEMPERATURES_K.1).contains(&self.temperature_k) {
+        } else if !(coldest_k..=MAX_TEMPERATURE_K).contains(&self.temperature_k) {
             Some(Quantity::Temperature)
         } else if self
             .wind_speed_m_s
@@ -424,8 +454,10 @@ impl fmt::Display for ColumnRefusal {
             ),
             Self::GroundMisfit { ground, .. } => write!(
                 f,
-                "the ground, {} hPa at {} m, doesn't fit the levels above it, which fit each other",
+                "the ground, {} hPa and {} °C at {} m, doesn't fit the levels above it, which fit \
+                 each other",
                 hpa(ground.pressure_pa),
+                short(ground.temperature_k - 273.15),
                 short(ground.geopotential_height_m)
             ),
             Self::Top { last, next } => write!(
@@ -449,11 +481,13 @@ impl fmt::Display for ColumnRefusal {
                 to_pa,
             } => write!(
                 f,
-                "its lowest level has {} hPa at {} m, where the pressure is between {} and {} hPa",
+                "its lowest level has {} hPa at {} m, where {} to {} hPa is the most weather has \
+                 brought, with {:.0}% to spare",
                 hpa(level.pressure_pa),
                 short(level.geopotential_height_m),
                 hpa(*from_pa),
-                hpa(*to_pa)
+                hpa(*to_pa),
+                100.0 * PRESSURE_MARGIN
             ),
         }
     }
@@ -764,9 +798,21 @@ fn walk(chains: &[Option<Link>], k: usize) -> Vec<usize> {
 /// It may miss by [`THICKNESS_SHARE`] of `|ΔZ|` (for each factor of e between a model's pressures,
 /// when there is more than one), plus what rounding each pressure can move it (half its step, over the
 /// pressure, times `R_d T̄_v / g₀`), plus [`THICKNESS_SLACK_M`], plus the lower level's own slack.
-/// [`ColumnSource`] says what the step is. Nor may the one overturn the other ([`overturns`]).
+/// [`ColumnSource`] says what the step is. Nor may the one overturn the other ([`overturns`]), or lie
+/// far too cold under it ([`inverts`]).
 fn fits(lower: &Air, upper: &Air, source: ColumnSource) -> bool {
-    miss_share(lower, upper, source) <= 1.0 && !overturns(lower, upper, source)
+    miss_share(lower, upper, source) <= 1.0
+        && !overturns(lower, upper, source)
+        && !inverts(lower, upper)
+}
+
+/// Whether the higher of two levels is warmer than the lower one by more than [`INVERSION_K`] and
+/// [`INVERSION_K_PER_M`] over the height between them. The temperatures are virtual.
+fn inverts(first: &Air, next: &Air) -> bool {
+    let rise_m = next.geopotential_height_m - first.geopotential_height_m;
+    // A falling balloon's next row is the lower one.
+    let warming_k = (next.virtual_temperature_k - first.virtual_temperature_k) * rise_m.signum();
+    warming_k > INVERSION_K + INVERSION_K_PER_M * rise_m.abs()
 }
 
 /// Whether the higher of two levels is colder than the lower one by more than

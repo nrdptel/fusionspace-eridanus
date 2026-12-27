@@ -142,8 +142,9 @@ or when one of its five values isn't in the file at all.
 
 **A level no air on Earth has is left out.** One changed bit in a file can make a wind of
 18,882 m/s (42,238 mph). So a level is left out when a number is past the Earth's records, or when its
-height or temperature doesn't fit its neighbors'. A file with half its levels or more so
-is refused. The refusal says what the numbers look like, such as pressures in hPa read as Pa
+height or temperature doesn't fit its neighbors'. A file whose ground is so, or half its
+levels or more, is refused. When one mistaken unit explains the numbers, the refusal says so, such as
+pressures in hPa read as Pa
 ([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth)).
 
 At Spaceport America, a site about 1,400 m (4,593 ft) above sea level, six levels are underground

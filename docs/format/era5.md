@@ -194,7 +194,8 @@ wind may be past the records, say, or its height or temperature may not fit the 
 levels or more are so, the file is refused
 ([the limits, and where they come from](../physics/atmosphere.md#could-these-levels-be-air-on-earth)).
 
-The usual cause is a level variable whose unit is misnamed. A file with its levels in hPa but named
+So is a file whose lowest level has a pressure its height has never had. One cause is a level variable
+whose unit is misnamed. A file with its levels in hPa but named
 Pa puts 1,000 hPa's air at 10 hPa. The refusal says that the pressures look to be in hPa.
 
 ### Against RocketPy

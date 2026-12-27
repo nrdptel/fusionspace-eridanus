@@ -45,8 +45,15 @@ PARTS = {
     "trapezoidfinset": (
         f"<instancecount>4</instancecount>{PLACE}{MATERIAL}<thickness>0.004</thickness>"
         "<rootchord>0.09</rootchord><tipchord>0.06</tipchord><sweeplength>0.02</sweeplength>"
-        "<height>0.04</height>",
-        {"tipchord": "getTipChord", "sweeplength": "getSweep", "instancecount": "getFinCount"},
+        "<height>0.04</height><tabheight>0.01</tabheight><tablength>0.03</tablength>"
+        '<tabposition relativeto="front">0.02</tabposition>',
+        {
+            "tipchord": "getTipChord",
+            "sweeplength": "getSweep",
+            "instancecount": "getFinCount",
+            "tabheight": "getTabHeight",
+            "tablength": "getTabLength",
+        },
     ),
     "tubefinset": (
         f"<instancecount>5</instancecount>{PLACE}{MATERIAL}<length>0.08</length>"
@@ -62,14 +69,20 @@ PARTS = {
         {"instancecount": "getInstanceCount"},
     ),
     "launchlug": (
-        f"<instancecount>2</instancecount>{PLACE}{MATERIAL}<length>0.03</length>"
-        "<radius>0.003</radius><thickness>0.0005</thickness>",
-        {"instancecount": "getInstanceCount"},
+        f"<instancecount>2</instancecount><instanceseparation>0.2</instanceseparation>{PLACE}"
+        f"{MATERIAL}<length>0.03</length><radius>0.003</radius><thickness>0.0005</thickness>",
+        {"instancecount": "getInstanceCount", "instanceseparation": "getInstanceSeparation"},
     ),
     "railbutton": (
-        f"<instancecount>2</instancecount>{PLACE}{MATERIAL}<outerdiameter>0.01</outerdiameter>"
-        "<innerdiameter>0.006</innerdiameter><height>0.008</height>",
-        {"instancecount": "getInstanceCount"},
+        f"<instancecount>2</instancecount><instanceseparation>0.2</instanceseparation>{PLACE}"
+        f"{MATERIAL}<outerdiameter>0.01</outerdiameter><innerdiameter>0.006</innerdiameter>"
+        "<height>0.008</height><baseheight>0.001</baseheight><flangeheight>0.001</flangeheight>",
+        {
+            "instancecount": "getInstanceCount",
+            "instanceseparation": "getInstanceSeparation",
+            "baseheight": "getBaseHeight",
+            "flangeheight": "getFlangeHeight",
+        },
     ),
     "parachute": (
         f"{PLACE}{PACKED}<diameter>0.6</diameter><linecount>8</linecount>"

@@ -178,7 +178,7 @@ What else real files do, and what the reader and writer do with each case.
 7. Point checks match `.eng`. Error on negative or decreasing `t`, and on a last `f` above half the
    curve's peak, where the file looks cut off. When other engines in the file read, that engine is
    skipped, with a warning. Warn on a lower last `f` ≠ 0, on negative thrust, on
-   [the two shapes no solid motor gives](eng.md#reader-policy-lenient-with-diagnostics), and on an
+   [the two shapes that look like a damaged file](eng.md#reader-policy-lenient-with-diagnostics), and on an
    `Itot` or `peakThrust` that disagrees with the curve by more than 1%.
    `burn-time` is not checked: files round it from the last time.
 8. Warn when `propWt` and the first point's `m` differ by more than 1%. `propWt` is the one flown.

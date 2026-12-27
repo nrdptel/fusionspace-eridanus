@@ -302,7 +302,7 @@ so it adds about one tile's memory to the file's.
 | `Unsupported` | `parse` | the file uses something HPR Sim doesn't read (the table below); the message names it and, where there is one, the GDAL command that converts it |
 | `Missing`, `Malformed` | `parse`; rarely a lookup | the file lacks a tag a GeoTIFF needs, or holds one the standard doesn't allow |
 | `TooLarge` | `parse`, `values` | a tile is larger than 256 MiB decoded; for `values`, which reads every pixel, the whole raster is past 2²⁸ pixels |
-| `NotAHeight` | `height_at` | the value is under −1,000 m (−3,281 ft) or over 9,000 m (29,528 ft), where the Earth has no ground; the message gives the value |
+| `NotAHeight` | `height_at` | the value is under −1,000 m (−3,281 ft) or over 9,000 m (29,528 ft), where the Earth has no dry land; the message gives the value |
 | `Tiff` | any | the image itself can't be decoded, such as a tile cut short, with fewer bytes than its pixels need |
 
 ### What it reads
