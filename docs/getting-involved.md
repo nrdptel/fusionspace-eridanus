@@ -37,7 +37,7 @@ Most of these take a team with a teacher or another adult. *Who* is what the org
 | United States | [American Rocketry Challenge](https://www.rocketrychallenge.org/) | Grades 6 to 12 | Register a team on its site |
 | United States | [NARTREK Junior](https://nar.org/NARTREKJunior) | NAR members under 18 | Join NAR, then work through three levels |
 | United Kingdom | [UK Rocketry Challenge](https://www.ukroc.com/) | Ages 11 to 18 | Register a team on its site |
-| United Kingdom | [Model Achievement Programme](https://ukra.org.uk/certification/model-achievement-programme/) | UKRA members of any age | Join UKRA, then fly its tasks at a club |
+| United Kingdom | [UKRA's model achievement scheme, MAP](https://ukra.org.uk/certification/model-achievement-programme/) | UKRA members of any age | Join UKRA, then fly its tasks at a club |
 | Canada | [CanSat Design Challenge](https://www.csdcms.ca/cansat.html) | Grades 6 to 12 | Register a team on its site in the fall |
 | Canada | [Launch Canada](https://www.launchcanada.org/teams) | High-school and first-year teams, in its Junior Launch class | Enter through its site |
 | Ireland | [CanSat Ireland](https://esero.ie/projects/cansat/) | Transition Year and Senior Cycle | A teacher files the interest form |

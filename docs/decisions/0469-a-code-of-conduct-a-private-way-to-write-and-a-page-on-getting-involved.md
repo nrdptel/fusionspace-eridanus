@@ -1,7 +1,7 @@
 # ADR-469: A code of conduct, a private way to write, and a page on getting involved (2026-12-27)
 
 - **Status:** accepted; carries out [ADR-275][adr-275] §7 for [M0.13b][m0-13b]
-- **Summary:** The repository has a code of conduct, the Contributor Covenant 3.0. A report about someone's conduct goes to the maintainer through GitHub's private report form, which is now switched on, or to GitHub's own staff. A new page, Getting involved, lists clubs, youth programs and mentoring in ten countries, each by its organizer's own page. It gives no fees and no single age for high power, and a test fails it a year after its rows were read. An issue form asks for barriers to access, which are answered like bugs.
+- **Summary:** The repository has a code of conduct, the Contributor Covenant (version 3.0). A report about someone's conduct goes to the maintainer through GitHub's private report form, which is now switched on, or to GitHub's own staff. A new page, Getting involved, lists clubs, youth programs and mentoring in ten countries, each by its organizer's own page. It gives no fees and no single age for high power, and a test fails it a year after its rows were read. An issue form asks for barriers to access, which are answered like bugs.
 
 [adr-275]: 0275-the-2026-10-14-awareness-and-care.md
 [m0-13b]: ../decisions-and-roadmap.md#m0-13b
@@ -19,7 +19,7 @@ private one: every way to write was a public issue.
    reporter needs a GitHub account, and GitHub words the form for security holes, so the code of
    conduct says to use it anyway. The form also gives a real security hole a private way in, which
    the project lacked.
-2. **The code of conduct is the Contributor Covenant 3.0,** changed in two places only: the ways to
+2. **The code of conduct is the Contributor Covenant, version 3.0,** changed in two places only: the ways to
    report are filled in, and the template's note to its editor is taken out. The project has one
    maintainer, so the text says so, and sends a report about the maintainer to GitHub. The file
    keeps its own license, CC BY-SA 4.0 ([third-party notices][notices]).
