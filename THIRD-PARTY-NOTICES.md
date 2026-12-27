@@ -27,6 +27,12 @@ adds a source.
   **not** covered by this repository's MIT or Apache-2.0 license. A fork that isn't a FusionSpace project removes them
   (ADR-164).
 
+- **The code of conduct** (`CODE_OF_CONDUCT.md`): the
+  [Contributor Covenant 3.0](https://www.contributor-covenant.org/version/3/0/), stewarded by the Organization for
+  Ethical Source, licensed CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>). The file keeps that
+  license, **not** this repository's MIT or Apache-2.0 license. Changed here: the ways to report were filled in, and
+  the template's note above the remedies was taken out. The text was fetched 2026-12-26.
+
 - **The FusionSpace copy icon** (`docs/images/copy.svg`, the documentation site's copy button):
   `product/icons/copy.svg` of [fusionspace-design](https://github.com/nrdptel/fusionspace-design)
   at `9e06699` (product system Rev E), its `currentColor` stroke set to `#0B0F1C` (Void, the system's darkest ink). Like the

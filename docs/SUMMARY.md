@@ -46,6 +46,8 @@
 
 [Privacy](privacy.md)
 
+[Getting involved](getting-involved.md)
+
 [Help lines](help.md)
 
 [Reading a flight log](reading-a-flight-log.md)
