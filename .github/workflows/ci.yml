@@ -36,7 +36,11 @@ jobs:
   # every platform, the `fit` jobs on Linux), but for two logs', which `validate` also runs on
   # Linux on ARM. A pull request or a push to main flies the slices of the synthetic flights and two
   # logs (`validate`) and fits the fit's slice (`fit-slice`), and leaves the rest to that night's
-  # run, as `scripts/gate.sh` does on the Mac. `notes` is true
+  # run, as `scripts/gate.sh` does on the Mac. `synthetic` is true when a changed file is one the
+  # synthetic flights' census is made from: that run flies the whole census too, on one platform
+  # (`synthetic-part`), so its report can't go stale unseen (issue #2199, ADR-468). A run whose files
+  # aren't known, or number 300 or more, flies it as well, but for the night's, whose `census` jobs
+  # do. `notes` is true
   # when every file a pull request or push changes, renamed from or to, is a research note under
   # docs/research/: `optimized`, `validate`, `reports`, `fit-slice`, `examples`, `python` and
   # `phone` then run no step and pass, and `types` and `wasm-check` skip, each still reporting by
@@ -54,6 +58,7 @@ jobs:
       full: ${{ steps.scope.outputs.full }}
       notes: ${{ steps.scope.outputs.notes }}
       apps: ${{ steps.scope.outputs.apps }}
+      synthetic: ${{ steps.scope.outputs.synthetic }}
     steps:
       - id: scope
         env:
@@ -91,10 +96,25 @@ jobs:
             && ! grep -qE '^(apps/|\.github/workflows/ci\.yml$)' <<<"$files"; then
             apps=false
           fi
+          # What the synthetic flights' census is made from: the crates that fly the flights and read
+          # their logs, the code that scores them, the designs, the report, what sets the build, and
+          # this file. A test in xtask works the list out again and fails on a file more or less.
+          census='^crates/hpr-(aero|analysis|atmos|core|design|flightdata|forensics|motor|sim)/(src/|data/|build\.rs$)'
+          census+='|^xtask/(build\.rs|src/(slice|synthetic)\.rs)$'
+          census+='|^validation/(designs/[^/]+\.json$|reports/synthetic-flights\.)'
+          census+='|^(crates/[^/]+/|xtask/(voice/)?)?Cargo\.toml$'
+          census+='|^(Cargo\.lock|rust-toolchain\.toml|\.cargo/config\.toml|\.github/workflows/ci\.yml)$'
+          synthetic=true
+          if [[ $EVENT == schedule || $notes == true ]]; then
+            synthetic=false
+          elif (( count > 0 && count < 300 )) && ! grep -qE "$census" <<<"$files"; then
+            synthetic=false
+          fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
-          echo "full=$full, notes=$notes, apps=$apps: $count changed paths"
+          echo "synthetic=$synthetic" >> "$GITHUB_OUTPUT"
+          echo "full=$full, notes=$notes, apps=$apps, synthetic=$synthetic: $count changed paths"
 
   fmt:
     name: fmt
@@ -636,9 +656,44 @@ jobs:
     env: *optimized-env
     steps: *validate-steps
 
+  # The synthetic flights' census, whole, before a change that could move it merges (`scope`;
+  # issue #2199, ADR-468): every set flown again on this platform's optimized build and held to the
+  # committed report as the night holds it off the Mac. In two jobs, each inside the 20 minutes a job
+  # may take. On one platform, whose machines are the quickest at it and none of the five Macs a run
+  # waits for; the night flies it on all six (`census`). Skipped, it takes no machine.
+  synthetic-part:
+    name: whole synthetic flights (${{ matrix.sets }})
+    needs: [scope, optimized-ubuntu-arm]
+    if: needs.scope.outputs.synthetic == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        sets: ["tuning,a", "b,calibration"]
+    runs-on: ubuntu-24.04-arm
+    env: *optimized-env
+    steps:
+      - if: env.RUN == 'true'
+        uses: actions/checkout@v7
+      - *optimized-program
+      - *optimized-may-run
+      - if: env.RUN == 'true'
+        run: '"$RUNNER_TEMP/xtask" synthetic --check --other-platform --sets ${{ matrix.sets }}'
+        shell: bash
+
+  # Passes when both parts passed, or when `scope` passed and said, in so many words, that the census
+  # isn't asked for. `validate (<os>)`, which branch protection requires, waits for it.
+  synthetic:
+    name: whole synthetic flights
+    needs: [scope, synthetic-part]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every set reproduced the census, or none was asked for
+        run: test "${{ needs.scope.result }} ${{ needs.synthetic-part.result }}" = "success ${{ needs.scope.outputs.synthetic == 'false' && 'skipped' || 'success' }}"
+
   # The checks branch protection requires are `validate (<os>)`: each passes only when every
-  # platform's build and checks passed, as `test (<os>)` does for the tests. Checks whose build
-  # failed are skipped, which is no pass here.
+  # platform's build and checks passed, as `test (<os>)` does for the tests, and the whole synthetic
+  # census where it's asked for. Checks whose build failed are skipped, which is no pass here.
   validate:
     name: validate (${{ matrix.os }})
     needs:
@@ -652,6 +707,7 @@ jobs:
       - validate-windows
       - optimized-windows-arm
       - validate-windows-arm
+      - synthetic
     if: always()
     strategy:
       matrix:
@@ -659,7 +715,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Every build and every platform's checks passed
-        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success"
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success success"
 
   # The flight censuses, whole, on every platform, each night (ADR-149, amended). The synthetic
   # flights' census (M7.2a, ADR-280): every flight flown again, held to the committed census byte
@@ -670,8 +726,9 @@ jobs:
   # ADR-312): held on two-logger and staged synthetic flights, on seeds of their own, to the
   # committed report. On every pull request they made `validate` and `examples` CI's slowest jobs, 20 to 30
   # minutes on Windows (issue #1018), so a pull request flies their slices (`validate`) and leaves
-  # the whole to that night's run, as `scripts/gate.sh` does on the Mac; two logs'
-  # alone also runs whole there, on ubuntu-24.04-arm. They run optimized (the
+  # the whole to that night's run, as `scripts/gate.sh` does on the Mac. Two logs' also runs whole
+  # there, on ubuntu-24.04-arm, and the synthetic flights' does where a change could move it
+  # (`synthetic-part`). They run optimized (the
   # `report-check` profile keeps the dev profile's assertions and overflow checks). Every set runs
   # on every platform, on one line each, on no condition but this job's, which a test in xtask
   # holds (`synthetic::tests`).

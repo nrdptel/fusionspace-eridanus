@@ -632,11 +632,34 @@ the synthetic flights and two logs on all six platforms, in the `census` job, an
 parts on Linux. A pull request leaves all of these out but one: two logs' census
 is the shortest, about 5 minutes on Linux on ARM, so a pull request runs it whole there.
 
+The synthetic flights' census also flies whole before a change that could move it merges
+([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md)).
+A pull request, or a push to main, flies it if it changes any of these:
+
+- the source or data of the log reader, of the code that makes the flights and scores them, of the
+  simulator, or of the crates those are built from;
+- a design in `validation/designs/`, or the committed report;
+- what sets the build: any `Cargo.toml` but the app's, `Cargo.lock`, the toolchain, or `ci.yml` itself.
+
+It also flies when CI can't list the changed files, or lists 300 or more. Any other change skips it.
+
+Two jobs fly it on Linux on ARM, each named for [the sets](physics/synthetic-flights.md#the-sets) it
+flies: `whole synthetic flights (tuning,a)` and `whole synthetic flights (b,calibration)`. If either
+fails, so do the `validate (<os>)` checks that a merge needs, and its log names each number that moved further than it may.
+**If you meant to move the census,** run `cargo xtask synthetic` on a Mac and commit the three
+`validation/reports/synthetic-flights.*` files it writes. **If you didn't,** the change altered a
+flight or a reading: find out why before writing the report again.
+
+These jobs allow what every platform but the Mac is allowed, as the next two paragraphs say. A change
+that moves an interval test's count by one flight, or a figure on a health card by one unit of its
+last digit, passes them and fails on the Mac that night. Two pull requests that each pass can also
+leave main stale together. Main's own run usually finds that, and the night's does if it doesn't.
+
 The synthetic census is written on macOS in `report-check` and held there byte for byte. One of
 its readings sits on the edge of an interval: set A's drogue descent rate, on 428 flights, under
 the probe that narrows each 90% interval to 0.8 of its width. macOS, both Linux runners and
 Windows on x86-64 count 313 truths inside it and 51 above; Windows on ARM, and the everyday build,
-count 312 and 52. So on the other four platforms an interval test's counts of truths below, inside
+count 312 and 52. So on the other five platforms an interval test's counts of truths below, inside
 and above may each differ by one flight, and the bands made from those counts move with them.
 Every other number is held exactly, but for a health card's figures (next paragraph)
 ([ADR-372, the interval counts](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)).
@@ -645,12 +668,12 @@ The synthetic census also keeps a [health card](physics/smoother.md#the-health-c
 logger's first smoothed flight. A card is the smoother's summary of how each sensor fared, as
 `hpr analyze` prints it. On December 6, 2026, Linux on x86-64 printed one card's mean NIS 0.707
 against the committed 0.708. Its largest test ratio read 0.676 against 0.677. Why that flight
-differs is not traced. So on the other four platforms a card's words are held exactly, and each
+differs is not traced. So on the other five platforms a card's words are held exactly, and each
 figure within one unit of its last printed digit. What this gives up: a change that moves a card
 by one unit there passes. Only the Mac's byte-for-byte check catches it, in the next full run
 ([ADR-407, the cards](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-another-platforms-health-card-within-a-digit.md)).
 
-A test fails if a set of synthetic flights is left out, or if its job runs on any
+A test fails if a set of synthetic flights is left out of the night's run, or if its job there runs on any
 condition but a full run's, nightly or started by hand ([the synthetic flights' tests](physics/synthetic-flights.md)). A
 nightly failure opens an issue that is fixed before other work. Pull requests, on all five
 platforms, and `scripts/gate.sh validate` check a slice of each instead: every 21st flight of each set,
@@ -663,7 +686,7 @@ reports; elsewhere in its words, each number masked and every other word compare
 numbers can move there but what the census counts, such as the side a truth falls on, must not) or if a flight breaks a rule the census
 holds every flight to, such as a reading past its bound. So for the synthetic flights and the fit, a pull request's pass covers one flight,
 or one fit, in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
-wait for the night. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
+wait for the night, but for the synthetic flights when a change could move them. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
 optimized one for the synthetic flights and the fit, the everyday one for two logs. So two logs'
 report has to reproduce from both builds, its slice in words; the synthetic census and the fit are
 written in the optimized build alone. `validate` is one step of the gate, `scripts/gate.sh`: the
