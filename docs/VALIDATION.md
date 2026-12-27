@@ -651,13 +651,14 @@ It also flies when CI can't list the changed files, or lists 300 or more.
 Two jobs fly it on Linux on ARM, each named for [the sets](physics/synthetic-flights.md#the-sets) it
 flies: `whole synthetic flights (tuning,a)` and `whole synthetic flights (b,calibration)`. If either
 fails, so do the `validate (<os>)` checks that a merge needs. Read the log of the job that flew the
-flights, not `validate`'s. It names one of two things:
+flights, not `validate`'s.
 
-- **A rule was broken,** such as a reading past its bound. The change needs fixing. Writing the report
-  again won't help: the command stops at the same rule and writes nothing.
-- **Numbers moved** further than they may. If you meant to move them, run `cargo xtask synthetic` on a
-  Mac with Apple silicon and commit the three `validation/reports/synthetic-flights.*` files it
-  writes. If you didn't, find out why before writing the report again.
+If a rule was broken, such as a reading past its bound, the change needs fixing. Writing the report
+again won't help: the command stops at the same rule and writes nothing.
+
+If numbers moved further than they may, and you meant to move them, run `cargo xtask synthetic` on a
+Mac with Apple silicon. Commit the three `validation/reports/synthetic-flights.*` files it writes. If
+you didn't mean to move them, find out why before writing the report again.
 
 These jobs allow what every platform but the Mac is allowed, as the next two paragraphs say. A change
 that moves an interval test's count by one flight, or a figure on a health card by one unit of its
