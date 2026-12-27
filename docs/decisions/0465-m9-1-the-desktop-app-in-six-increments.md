@@ -157,8 +157,8 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
      **Amended 2026-12-26:** each launch is set against the blank window right after it, and the
      median of the five differences is held to the 1 s. Until then the two medians were. A Mac of
      CI's that sped up halfway moved them 1.2 s apart ([run][run-16]), and the check failed on main
-     where the app had added 0.3 s. On the last 14 Macs and 15 Windows machines to run it, this one
-     included, the app added at most 0.63 and 0.38 s by the new count.
+     where the app had added 0.3 s. Counting back from that run, the last 14 Macs and 15 Windows
+     machines had the app add at most 0.63 and 0.38 s by the new count.
    - A later launch over 2 s is reported as missing it, with the blank window's time, in the log and
      on the run's page. It fails past 4 s, or with no blank window beside it, as on Linux.
    - A first launch over 10 s is reported too. It fails if more than 2 s of it came after its page
