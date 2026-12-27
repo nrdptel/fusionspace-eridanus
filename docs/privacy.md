@@ -9,8 +9,8 @@ the Rust library and the Python package. It covers this website too.
 > **How far to trust it.** This page was written on December 13, 2026, from a reading of every
 > request in the program's source.
 > [Tests in `privacy.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/privacy.rs)
-> hold the page to the program's services and to the requests they list: a new service, or a new thing
-> sent in a listed request, fails them.
+> hold the page to the program's services and to the requests they list: a new host
+> in a web address, or a new parameter or header on a listed request, fails them.
 > [Online data and the cache](online-data.md) has the technical detail.
 
 HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.

@@ -74,9 +74,8 @@ Other things go wrong there too:
 - **A full disk, or a cache folder that can't be written:** the answer is used, and the output says that it
   wasn't saved and why. `hpr motors fetch` then fails, with exit status 1, since the motor may not fly
   offline.
-- **A damaged copy** isn't used. Each copy carries a check of its own bytes, but for those that
-  release 0.2 or earlier saved. Online it's fetched again, and
-  offline the error names the file, or says that nothing is saved.
+- **A damaged copy** that carries a check of its own bytes isn't used; copies saved by release 0.2 or earlier
+  carry none. Online it's fetched again, and offline the error names the file, or says that nothing is saved.
 
 ## What it promises
 
