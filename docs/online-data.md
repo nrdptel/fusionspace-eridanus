@@ -42,9 +42,9 @@ A field's network can be slow, half there or gone, so do the fetching before you
 3. **Run the same commands again with `--offline`.** A saved copy answers the same question only. Another
    launch hour, site, forecast model or motor isn't in the cache.
 
-At the field, `HPR_OFFLINE=1` or `--offline` answers from the cache at once, in release 0.2 too. Online, a
-command ends in the time below, whatever the network does. These times, and what the rest of this section says,
-are the main branch's: no release has them yet.
+At the field, `--offline` or `HPR_OFFLINE=1` answers from the cache at once, in release 0.2 too. Online, a
+command ends in the time below, whatever the network does. These times, and much of what the
+rest of this section says, are the main branch's: no release has them yet.
 
 | the network | the longest a command waits on one service |
 |---|---|
@@ -72,8 +72,7 @@ Other things go wrong there too:
 - **A full disk, or a cache folder that can't be written:** the answer is used, and the output says that it
   wasn't saved and why. `hpr motors fetch` then fails, with exit status 1, since the motor may not fly
   offline.
-- **A damaged copy** that carries a check of its own bytes isn't used, and online it's fetched again. Copies
-  saved by release 0.2 or earlier carry none.
+- **A damaged copy** that carries a check of its own bytes isn't used. Copies saved by release 0.2 or earlier carry none.
 
 ## What it promises
 
