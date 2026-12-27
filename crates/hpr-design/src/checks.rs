@@ -159,6 +159,22 @@ pub enum Finding {
         /// How far the case reaches forward past the part's aft face, m.
         excess_m: f64,
     },
+    /// A motor's dry mass or its propellant is centered outside its own case, past either end by
+    /// more than round-off: a distance in the wrong unit, or measured from the wrong end (warning).
+    /// A center forward of the case moves the rocket's forward, and the stability margin reads
+    /// high, the side that flatters. The masses fly where the motor puts them.
+    MotorMassOutsideCase {
+        /// Configuration id.
+        configuration: String,
+        /// Mount id.
+        mount: String,
+        /// Whether it is the propellant's center, or else the dry mass's.
+        propellant: bool,
+        /// The center, m from the nozzle exit toward the forward end.
+        center_m: f64,
+        /// The case's length, m.
+        length_m: f64,
+    },
     /// An external part (fin root, tube fins, lug, rail button or pod set) doesn't overlap the body
     /// tube it is attached to at all (error). A pod set of no length touches its tube when it sits
     /// between the tube's ends, and a part on a pod's tube of no length when it spans the tube's
@@ -479,6 +495,7 @@ impl Finding {
             Self::MotorTightInMount { .. }
             | Self::MotorPastMountTop { .. }
             | Self::MotorIntoBlock { .. }
+            | Self::MotorMassOutsideCase { .. }
             | Self::AttachmentPastBodyEnd { .. }
             | Self::InternalPartPastParentEnd { .. }
             | Self::InternalPartTightInParent { .. }
@@ -584,6 +601,32 @@ impl Finding {
                 name(block),
                 mm(*block_bore_m),
                 mm(*motor_diameter_m),
+                name(configuration)
+            ),
+            Self::MotorMassOutsideCase {
+                configuration,
+                mount,
+                propellant,
+                center_m,
+                length_m,
+            } => format!(
+                "the {} of the motor in {} is centered {} {} its nozzle exit, outside its {} case \
+                 (configuration {}): a distance in the wrong unit, or from the wrong end. The \
+                 CG and margin are for the motor as stated, and a center too far forward reads \
+                 the margin high",
+                if *propellant {
+                    "propellant"
+                } else {
+                    "dry mass"
+                },
+                name(mount),
+                mm(center_m.abs()),
+                if *center_m < 0.0 {
+                    "aft of"
+                } else {
+                    "forward of"
+                },
+                mm(*length_m),
                 name(configuration)
             ),
             Self::AttachmentOffBody { component, body } => format!(
@@ -1699,6 +1742,21 @@ fn check_configuration_within(
         let Some((_, mount)) = layout.find(&motor.mount) else {
             continue;
         };
+        let length_m = motor.mounted.length_m;
+        for (propellant, center_m) in [
+            (false, motor.mounted.motor.dry().cg_m),
+            (true, motor.mounted.motor.state(0.0).propellant.cg_m),
+        ] {
+            if center_m < -LENGTH_TOLERANCE_M || center_m > length_m + LENGTH_TOLERANCE_M {
+                findings.push(Finding::MotorMassOutsideCase {
+                    configuration: configuration.id.clone(),
+                    mount: mount.id.clone(),
+                    propellant,
+                    center_m,
+                    length_m,
+                });
+            }
+        }
         if let Some(inner) = mount.part.inner_radius_m() {
             let inner_diameter = 2.0 * inner;
             let motor_diameter_m = motor.mounted.diameter_m;
@@ -2300,6 +2358,77 @@ mod tests {
         };
         assert!((excess_m - 0.04).abs() < 1e-12);
         assert!(!has_errors(&findings));
+    }
+
+    /// A motor whose dry mass or propellant is centered outside its own case, past either end, is
+    /// found: a propellant said to sit 0.5 m from the nozzle of a 0.2 m motor moves the rocket's CG
+    /// forward and its margin up, the side that flatters. A center at either end is not.
+    #[test]
+    fn a_motor_mass_centered_outside_its_case_is_found() {
+        // The sample's 0.2 m motor, its propellant and its dry mass centered at these distances
+        // from its nozzle.
+        let found = |propellant_m: f64, dry_m: f64| -> Vec<(String, Severity, String)> {
+            let mut design = three_fin_rocket();
+            let motor = &mut design.configurations[0].motors[0].motor;
+            let hpr_motor::Propellant::Column(column) = motor.propellant() else {
+                panic!("a motor from its envelope holds a column");
+            };
+            let column = hpr_motor::PropellantColumn {
+                center_m: propellant_m,
+                ..*column
+            };
+            let dry = hpr_motor::MassElement {
+                cg_m: dry_m,
+                ..motor.dry()
+            };
+            let propellant = hpr_motor::Propellant::Column(column);
+            *motor =
+                hpr_motor::SolidMotor::new(motor.curve().clone(), propellant, dry, None).unwrap();
+            check(&design)
+                .unwrap()
+                .iter()
+                .map(|finding| {
+                    let kind = serde_json::to_value(finding).unwrap()["kind"].clone();
+                    let kind = kind.as_str().unwrap().to_owned();
+                    let sentence = finding.describe(&|id: &str| format!("<{id}>"));
+                    (kind, finding.severity(), sentence)
+                })
+                .collect()
+        };
+        assert_eq!(found(0.1, 0.1), []);
+        assert_eq!(found(0.0, 0.2), []);
+        assert_eq!(found(0.2, 0.0), []);
+        for (propellant_m, dry_m, what) in [
+            (
+                0.5,
+                0.1,
+                "the propellant of the motor in <mmt> is centered 500.0 mm forward of",
+            ),
+            (
+                0.1,
+                0.5,
+                "the dry mass of the motor in <mmt> is centered 500.0 mm forward of",
+            ),
+            (
+                -0.01,
+                0.1,
+                "the propellant of the motor in <mmt> is centered 10.0 mm aft of",
+            ),
+            (
+                0.1,
+                -0.01,
+                "the dry mass of the motor in <mmt> is centered 10.0 mm aft of",
+            ),
+        ] {
+            let findings = found(propellant_m, dry_m);
+            let [(kind, severity, sentence)] = &findings[..] else {
+                panic!("one finding for {propellant_m} m and {dry_m} m: {findings:?}");
+            };
+            assert_eq!(kind, "motor_mass_outside_case");
+            assert_eq!(*severity, Severity::Warning);
+            assert!(sentence.starts_with(what), "{sentence}");
+            assert!(sentence.contains("outside its 200.0 mm case"), "{sentence}");
+        }
     }
 
     /// Issue #1261: an engine block, forward thrust ring or bulkhead attached to the mount, with a

@@ -497,6 +497,12 @@ fn parse_refuses_what_it_cannot_read() {
     };
     let (line, reason) = row(&edited(&[(ROW_557, &format!("{ROW_557},1"))]));
     assert_eq!((line, reason.as_str()), (38, "more than 13 fields, not 13"));
+    let first = "-106.7000,31.8600, 872.0";
+    let (line, reason) = row(&edited(&[(first, "4000.0000,31.8600, 872.0")]));
+    assert_eq!(
+        (line, reason.as_str()),
+        (2, "a longitude of 4000° is out of range")
+    );
     let (line, reason) = row(&edited(&[(ROW_557, &ROW_557.replacen(",200", "", 1))]));
     assert_eq!((line, reason.as_str()), (38, "12 fields, not 13"));
     let (line, reason) = row(&edited(&[(ROW_557, &ROW_557.replace("557.0", "55x.0"))]));
@@ -621,16 +627,18 @@ fn a_rows_faults_drop_it_or_are_clamped() {
             top
         ]
     );
-    // Values at the bounds are kept, and make a profile (`reasons` builds it), on the last row
-    // kept: its layer's 1 hPa rounding leaves room for any temperature. The unit tests hold each
-    // bound's edges.
+    // A wind at its bound is kept, and makes a profile (`reasons` builds it), on the last row
+    // kept. A temperature at either bound isn't: its layer's 1 hPa rounding leaves room for it, but
+    // its air would be far denser than the row's under it, or far lighter than the next row's over
+    // it. The unit tests hold each bound's edges.
     let last = |from: &str, to: &str| reasons(edited(&[(ROW_TOP, &ROW_TOP.replace(from, to))]));
-    for (from, to) in [
-        ("-40.6,", "-150.0,"),
-        ("-40.6,", " 80.0,"),
-        ("17.0", "300.0"),
-    ] {
-        assert_eq!(last(from, to), [top], "{to}");
+    assert_eq!(last("17.0", "300.0"), [top]);
+    for to in ["-150.0,", " 80.0,"] {
+        assert_eq!(
+            last("-40.6,", to),
+            [(228, DropReason::Thickness), top],
+            "{to}"
+        );
     }
     for (from, to) in [("32801,", "60001,"), ("   8.0,", "  0.09,")] {
         assert_eq!(last(from, to), [(228, DropReason::OutOfRange), top], "{to}");
@@ -735,8 +743,9 @@ fn a_bad_row_is_left_out() {
 /// Nothing before the ground checks it, so the rows after it do: a chain without it that beats
 /// every chain with it refuses the answer. So do a pressure with its decimal point misplaced
 /// (87.2 hPa for 872), a height with a digit lost (125 m for 1,252 m), a ground 8 hPa off, 52 or
-/// 80 m high, and values within the bounds that no air above fits. A ground 40 m high, or at
-/// 80 °C, fits the coded message's first layer (186 m thick) and is kept with every row.
+/// 80 m high, values within the bounds that no air above fits, and a ground at −25 °C under air at
+/// 26.8 °C, which the first layer's thickness alone would pass. A ground 40 m high, or 11.6 K
+/// too warm, fits the coded message's first layer (186 m thick) and is kept with every row.
 #[test]
 fn a_bad_ground_is_refused() {
     let parse = |from: &str, to: &str| {
@@ -751,14 +760,24 @@ fn a_bad_ground_is_refused() {
         (" 1252,", " 1304,"),
         (" 872.0,", "1200.0,"),
         (" 1252,", "-1000,"),
-        (" 28.4,", "-150.0,"),
+        (" 28.4,", " -95.0,"),
+        (" 28.4,", " -25.0,"),
+        (" 28.4,", " 80.0,"),
     ] {
         match parse(from, to) {
             Err(WyomingError::GroundMisfit { line, first }) => assert_eq!((line, first), (2, 3)),
             other => panic!("{to}: {other:?}"),
         }
     }
-    for (from, to) in [(" 1252,", " 1292,"), (" 28.4,", " 80.0,")] {
+    // A code for a missing value isn't air, nor is −95.1 °C.
+    for to in ["-999.0,", " -99.0,", " -95.1,"] {
+        let refused = parse(" 28.4,", to);
+        assert!(
+            matches!(refused, Err(WyomingError::NoGround { line: 2 })),
+            "{to}: {refused:?}"
+        );
+    }
+    for (from, to) in [(" 1252,", " 1292,"), (" 28.4,", " 40.0,")] {
         let sounding = parse(from, to).unwrap();
         assert_eq!(sounding.levels.len(), 227, "{to}");
     }
@@ -886,13 +905,23 @@ fn a_bad_ground_is_refused() {
     assert_eq!(sounding.dropped[0].line, 3);
     assert_eq!(sounding.dropped[0].reason, DropReason::Thickness);
 
-    // With a single row after it, nothing tells the ground from the row: the row is left out.
-    let text =
-        String::from_utf8(edited(&[(GROUND, &GROUND.replace(" 872.0,", "  87.2,"))])).unwrap();
-    let two: String = text.lines().take(3).map(|l| format!("{l}\n")).collect();
-    let sounding = WyomingSounding::parse(two.as_bytes()).unwrap();
+    // With a single row after it, nothing tells the ground from the row, and the row is left out;
+    // but a ground whose height has never had its pressure is refused (87.2 hPa at 1,252 m).
+    let two = |ground: &str| {
+        let text = String::from_utf8(edited(&[(GROUND, &GROUND.replace(" 872.0,", ground))]));
+        let two: String = text
+            .unwrap()
+            .lines()
+            .take(3)
+            .map(|l| format!("{l}\n"))
+            .collect();
+        WyomingSounding::parse(two.as_bytes())
+    };
+    let sounding = two(" 890.0,").unwrap();
     assert_eq!(sounding.levels.len(), 1);
     assert_eq!(sounding.dropped[0].reason, DropReason::Thickness);
+    let error = two("  87.2,").unwrap_err();
+    assert!(matches!(error, WyomingError::Column(_)), "{error:?}");
 }
 
 /// A row that fits the row before it only just, which the next row fits only through that row, is
@@ -1414,4 +1443,33 @@ fn an_answer_that_does_not_parse_is_not_cached() {
     assert!(fetched.stale_reason.unwrap().contains("refused"));
     let kept = Cache::new(dir.path()).get(&url).unwrap().unwrap();
     assert_eq!(kept.body, fixture(FM35));
+}
+
+/// An answer that stops inside its last field reads the start of a wind speed as the whole of it:
+/// 9.8 m/s cut to 9. The row is kept, as an editor can drop a file's last end of line too, and the
+/// sounding says which line it is. A row left out anyway, as the recordings' last is for its
+/// missing wind, needs no note.
+#[test]
+fn a_last_row_with_no_end_of_line_is_noted() {
+    let text = String::from_utf8(edited(&[])).unwrap();
+    let through = text.find(ROW_557).unwrap() + ROW_557.len();
+    let parse = |body: &str| WyomingSounding::parse(body.as_bytes()).unwrap();
+    let whole = parse(&text[..=through]);
+    assert_eq!(whole.unfinished_line, None);
+    let no_newline = parse(&text[..through]);
+    assert_eq!(no_newline.unfinished_line, Some(38));
+    assert_eq!(no_newline.levels, whole.levels);
+    let cut = parse(&text[..through - 2]);
+    assert_eq!(cut.unfinished_line, Some(38));
+    assert_eq!(whole.levels.last().unwrap().wind_speed_m_s, 9.8);
+    assert_eq!(cut.levels.last().unwrap().wind_speed_m_s, 9.0);
+    for name in [FM35, WINTER, BUFR] {
+        let body = String::from_utf8(fixture(name)).unwrap();
+        assert!(body.ends_with('\n'), "{name}");
+        let sounding = parse(&body);
+        assert_eq!(sounding.unfinished_line, None, "{name}");
+        assert_eq!(parse(body.trim_end_matches('\n')).levels, sounding.levels);
+    }
+    let last_left_out = parse(text.trim_end_matches('\n'));
+    assert_eq!(last_left_out.unfinished_line, None);
 }

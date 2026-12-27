@@ -30,7 +30,9 @@
 //! temperature **fits** the row before it when its height above that row is the layer's thickness
 //! by the hypsometric equation (from the two pressures and virtual temperatures, WMO-No. 8 eqs.
 //! 12.17 and 12.18), within 5% ([`THICKNESS_SHARE`]) plus what rounding the pressures can move it
-//! plus 30 m ([`THICKNESS_SLACK_M`]). Rows are kept from the longest chain from the ground in
+//! plus 30 m ([`THICKNESS_SLACK_M`]), and it isn't so cold that its air is denser than that row's
+//! ([`OVERTURNING_K_PER_M`](hpr_atmos::column::OVERTURNING_K_PER_M)), nor far warmer than it
+//! ([`INVERSION_K`](hpr_atmos::column::INVERSION_K)). Rows are kept from the longest chain from the ground in
 //! which each row fits the one before it, skipping at most [`MAX_MISFITS`] rows at a time (rows
 //! with no temperature, or one out of bounds, can't be checked, and aren't counted); of
 //! equally long chains, the one whose layers miss by the smallest total share of their
@@ -52,16 +54,16 @@
 //!
 //! A row missing a value (the last row often has no wind) is dropped, and so is one with a value
 //! no air on Earth has ([`DropReason::OutOfRange`] lists the bounds). [`WyomingSounding::dropped`]
-//! lists each row left out, with its reason.
+//! lists each row left out, with its reason. An answer that stops inside its last row may give that
+//! row the start of its wind speed only: [`WyomingSounding::unfinished_line`] says so.
 //!
 //! So a row with a bad pressure or height, a pressure missing a digit, say, is left out, not kept
 //! to hide the good rows after it; rows that fall or stay at one height, a balloon coming down, fit
 //! and are left out however many. More than [`MAX_MISFITS`] rows after the chain's end refuse the
 //! answer ([`WyomingError::Misfit`]): the end, or all of them, are wrong (a block of heights 1 km
 //! off), or a long run of rows with no temperature leaves a layer too thick for its two ends'
-//! temperatures to give. Not caught: a wrong wind, humidity or temperature (the check doesn't use
-//! the wind, humidity moves it by a few percent, and on layers under about 100 m any temperature
-//! within the bounds fits), a height error within the allowance, a row whose pressure and height
+//! temperatures to give. Not caught: a wrong wind or humidity (the check doesn't use
+//! the wind, and humidity moves it by a few percent), a height error within the allowance, a row whose pressure and height
 //! are both wrong yet fit each other, and a bad ground that fits the row after it or has only one
 //! row after it. A block of bad rows that fit their neighbors can be kept, and good rows beside
 //! them left out instead, no more than the block holds. A row, or a short block, kept a little too
@@ -107,11 +109,9 @@
 
 use std::f64::consts::TAU;
 
-use hpr_atmos::moist::{WATER_VAPOR_MOLECULAR_WEIGHT_KG_PER_KMOL, saturation_vapor_pressure_pa};
+use hpr_atmos::column::{ColumnError, ColumnLevel, ColumnRefusal, ColumnSource, check_column};
 use hpr_atmos::profile::geometric_from_wmo_geopotential_m;
-use hpr_atmos::ussa76::{DRY_AIR_GAS_CONSTANT_J_PER_KG_K, SEA_LEVEL_MOLECULAR_WEIGHT_KG_PER_KMOL};
 use hpr_atmos::{AtmosError, SoundingLevel, SoundingProfile, WindInterpolation};
-use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 use serde::{Deserialize, Serialize};
 
 use crate::civil::{date_hour, unix_day_start};
@@ -134,40 +134,16 @@ pub const YOUNG_TTL_S: u64 = 3_600;
 /// How long an answer fetched after its sounding settled stays fresh, s: 30 days.
 pub const SETTLED_TTL_S: u64 = 30 * 86_400;
 
-/// The most rows with a pressure, height and temperature within the bounds the chain of rows that
-/// fit may skip at a time, and the most that may follow its end. More after its end means the end,
-/// or all of them, are wrong (a block of heights 1 km off), and the answer is refused. In a BUFR
-/// file 10 rows are about 10 s of the balloon's climb, some 50 m; in a coded message they can span
-/// kilometers.
-pub const MAX_MISFITS: usize = 10;
-
-/// The share of a layer's hypsometric thickness a row's height may miss it by, beyond rounding
-/// and [`THICKNESS_SLACK_M`]: 5%, for a layer whose inner rows have no temperature, which the mean
-/// of its two ends' temperatures gives less well. A judgment, not a measurement: no row in the
-/// recordings needs any share.
-pub const THICKNESS_SHARE: f64 = 0.05;
-
-/// The meters a row's height may miss its layer's thickness by, beyond the share and the pressures'
-/// rounding: 30 m. A coded message's heights from 500 hPa up are rounded to 10 m; a height 30 m
-/// off misplaces its level by as much as a pressure error of 0.33% to 0.55% (the air's scale
-/// height, the climb over which pressure falls by a factor of e, is 5.5 to 9 km), so the check is
-/// for gross errors, not for these.
-pub const THICKNESS_SLACK_M: f64 = 30.0;
+pub use hpr_atmos::column::{MAX_MISFITS, THICKNESS_SHARE, THICKNESS_SLACK_M};
 
 /// The most rows an answer may have. The archive's BUFR files have about 6,000.
 pub const MAX_ROWS: usize = 100_000;
 
-/// Bounds outside which a value is impossible on Earth, and its row is dropped as out of range:
-/// pressure (the highest sea-level pressure recorded is about 1,084 hPa; 0.1 hPa is about 65 km up
-/// in the 1976 standard atmosphere, above the height bound), temperature, geopotential height (the
-/// Dead Sea's shore is at about −430 m) and wind speed.
+/// The lowest pressure and greatest height a balloon's row may have: 0.1 hPa is about 65 km up in the
+/// 1976 standard atmosphere, above the 60 km. The other bounds are every weather reader's
+/// ([`hpr_atmos::column`]).
 const MIN_PRESSURE_HPA: f64 = 0.1;
-const MAX_PRESSURE_HPA: f64 = 1_200.0;
-const MIN_TEMPERATURE_C: f64 = -150.0;
-const MAX_TEMPERATURE_C: f64 = 80.0;
-const MIN_HEIGHT_M: f64 = -1_000.0;
 const MAX_HEIGHT_M: f64 = 60_000.0;
-const MAX_WIND_M_S: f64 = 300.0;
 
 /// The most columns a header may have. The archive's has 13.
 const MAX_COLUMNS: usize = 64;
@@ -350,10 +326,10 @@ pub enum DropReason {
     /// A value is missing: the pressure, height, temperature, humidity, or either half of the
     /// wind.
     NoData,
-    /// A value is out of range: a pressure below 0.1 hPa or above 1,200 hPa, a temperature
-    /// outside −150 to 80 °C, a height outside −1 to 60 km, a wind speed below zero or above
-    /// 300 m/s, a relative humidity below zero, a direction outside 0° to 360°, or a height
-    /// with no geometric height.
+    /// A value is out of range: a pressure below 0.1 hPa or above 1,200 hPa, a temperature above
+    /// 80 °C or below −95 °C (−110 °C above 5 km and −150 °C above 30 km), a height outside −1 to 60 km, a wind speed below zero or above
+    /// 130 m/s (200 m/s above 5 km and 300 m/s above 30 km), a relative humidity below zero, a
+    /// direction outside 0° to 360°, or a height with no geometric height.
     OutOfRange,
     /// It is not the middle row of its run of rows that fit with the same pressure, or the run is
     /// at the ground's pressure.
@@ -361,8 +337,8 @@ pub enum DropReason {
     /// Its height is not above the last row kept, or its pressure not below it.
     NotAbove,
     /// It is not in the chain of rows that fit: its height above the row before is not the
-    /// thickness the two rows' pressures and temperatures give (see [`THICKNESS_SHARE`]), or a
-    /// longer or closer chain passes it by. Its pressure, height or temperature is likely wrong;
+    /// thickness the two rows' pressures and temperatures give (see [`THICKNESS_SHARE`]), one is
+    /// too cold to lie on the other or far too warm, or a longer or closer chain passes it by. Its pressure, height or temperature is likely wrong;
     /// but a good row beside bad ones that fit, within their allowances, can be passed by instead.
     Thickness,
 }
@@ -392,6 +368,13 @@ pub struct WyomingSounding {
     pub levels: Vec<WyomingLevel>,
     /// The rows left out, in order.
     pub dropped: Vec<DroppedLevel>,
+    /// The line of the last row, counting the header as line 1, when the answer stops there with no
+    /// end of line and the row is kept. Each of the archive's answers recorded here ends its last
+    /// line, so the download may have stopped inside that row's last field, the wind speed: 13.9
+    /// m/s cut to 1. An editor can also have dropped the end of the line, and nothing tells the
+    /// two apart, so the row is kept as it reads.
+    #[serde(default)]
+    pub unfinished_line: Option<usize>,
 }
 
 impl WyomingSounding {
@@ -409,6 +392,8 @@ impl WyomingSounding {
     ///   every chain with it.
     /// - [`WyomingError::Misfit`] when more than [`MAX_MISFITS`] rows follow the end of the
     ///   chain of rows that fit.
+    /// - [`WyomingError::Column`] when the ground's pressure is more than 10% past what its height
+    ///   has had.
     pub fn parse(body: &[u8]) -> Result<Self, WyomingError> {
         let text = std::str::from_utf8(body).map_err(|_| WyomingError::Missing {
             field: "header".to_owned(),
@@ -445,6 +430,12 @@ impl WyomingSounding {
         ) else {
             return Err(WyomingError::NoGround { line: first + 1 });
         };
+        if !(-180.0..=360.0).contains(&longitude_deg) {
+            return Err(WyomingError::Row {
+                line: first + 1,
+                reason: format!("a longitude of {longitude_deg}° is out of range"),
+            });
+        }
         let time = fields[col(Column::Time)];
         let release_unix_s = parse_time(time).ok_or_else(|| WyomingError::Row {
             line: first + 1,
@@ -454,7 +445,8 @@ impl WyomingSounding {
 
         // Every row read: its line, its pressure, height and temperature when it has them, and
         // its level, or why it has none.
-        let mut read: Vec<(usize, Option<Thermo>, Result<WyomingLevel, DropReason>)> = Vec::new();
+        let mut read: Vec<(usize, Option<ColumnLevel>, Result<WyomingLevel, DropReason>)> =
+            Vec::new();
         for (i, line) in rows {
             let line_no = i + 1;
             if read.len() == MAX_ROWS {
@@ -498,40 +490,28 @@ impl WyomingSounding {
                 .is_none_or(|t| t.pressure_pa < 10_000.0 || (t.pressure_pa / 100.0).fract() == 0.0)
         });
 
-        // Which rows fit: the longest chain of rows with a pressure, height and temperature from
-        // the ground, each fitting the one before it, skipping at most MAX_MISFITS at a time.
-        let with_thermo: Vec<(usize, Thermo)> = read
+        // Which rows fit, of those with a pressure, height and temperature within the bounds.
+        let (index, rows): (Vec<usize>, Vec<ColumnLevel>) = read
             .iter()
             .enumerate()
             .filter_map(|(i, (_, thermo, _))| thermo.map(|t| (i, t)))
-            .collect();
-        let rows: Vec<Thermo> = with_thermo.iter().map(|&(_, t)| t).collect();
-        let line = |k: usize| read[with_thermo[k].0].0;
-        let from_ground = chains(&rows, coarse, |k| k == 0);
-        // Nothing before the ground checks it: a better chain starting after it, among the rows it
-        // could reach, says it is the odd one out, and it can't be left out.
-        let without_ground = chains(&rows, coarse, |k| (1..=MAX_MISFITS + 1).contains(&k));
-        let last = longest(&from_ground);
-        let other = longest(&without_ground);
-        if without_ground[other].is_some_and(|link| link.beats(from_ground[last])) {
-            let first = walk(&without_ground, other)
-                .last()
-                .copied()
-                .unwrap_or(other);
-            return Err(WyomingError::GroundMisfit {
+            .unzip();
+        let line = |k: usize| read[index[k]].0;
+        let source = ColumnSource::Balloon { whole_hpa: coarse };
+        let faults = check_column(&rows, source).map_err(|error| match error.refusal {
+            ColumnRefusal::GroundMisfit { first, .. } => WyomingError::GroundMisfit {
                 line: ground_line,
                 first: line(first),
-            });
-        }
-        if rows.len() - 1 - last > MAX_MISFITS {
-            return Err(WyomingError::Misfit {
+            },
+            ColumnRefusal::Top { last, next } => WyomingError::Misfit {
                 after: line(last),
-                line: line(last + 1),
-            });
-        }
+                line: line(next),
+            },
+            _ => WyomingError::Column(error),
+        })?;
         let mut fit = vec![false; read.len()];
-        for k in walk(&from_ground, last) {
-            fit[with_thermo[k].0] = true;
+        for (&i, fault) in index.iter().zip(&faults) {
+            fit[i] = fault.is_none();
         }
 
         // Of each run of complete rows that fit with the same pressure, all but the middle one;
@@ -585,12 +565,16 @@ impl WyomingSounding {
             };
             dropped.push(DroppedLevel { line, reason });
         }
+        let last_line = read.last().map(|&(line, ..)| line);
+        let unfinished_line = last_line
+            .filter(|&line| !text.ends_with('\n') && dropped.iter().all(|d| d.line != line));
         Ok(Self {
             latitude_deg,
             longitude_deg,
             release_unix_s,
             levels,
             dropped,
+            unfinished_line,
         })
     }
 
@@ -729,159 +713,34 @@ pub enum WyomingError {
         /// The first row with a pressure, height and temperature within the bounds after it.
         line: usize,
     },
+    /// The rows fit each other, but the ground's pressure is more than 10% past what its height has had
+    /// ([`hpr_atmos::column::recorded_pressures_pa`]).
+    #[error("the Wyoming answer can't be used: {0}")]
+    Column(ColumnError),
 }
 
-/// A row's pressure, geopotential height and virtual temperature: what the thickness check needs.
-#[derive(Clone, Copy)]
-struct Thermo {
-    pressure_pa: f64,
-    geopotential_height_m: f64,
-    virtual_temperature_k: f64,
-}
-
-/// A row's [`Thermo`], when its pressure, height and temperature are within the bounds; with no
-/// humidity, or one below zero, the air is taken as dry.
+/// A row's pressure, height and temperature, when they are within the bounds; with no humidity, or
+/// one below zero, the air is taken as dry. Its wind is left out: a row whose wind alone is bad can
+/// still tell whether its neighbors fit.
 fn thermo(
     pressure_hpa: f64,
     geopotential_height_m: f64,
     temperature_c: f64,
     humidity_pct: Option<f64>,
-) -> Option<Thermo> {
-    if !(MIN_PRESSURE_HPA..=MAX_PRESSURE_HPA).contains(&pressure_hpa)
-        || !(MIN_HEIGHT_M..=MAX_HEIGHT_M).contains(&geopotential_height_m)
-        || !(MIN_TEMPERATURE_C..=MAX_TEMPERATURE_C).contains(&temperature_c)
-    {
-        return None;
-    }
-    let pressure_pa = pressure_hpa * 100.0;
-    let humidity = humidity_pct.filter(|h| *h >= 0.0).unwrap_or(0.0) / 100.0;
-    Some(Thermo {
-        pressure_pa,
+) -> Option<ColumnLevel> {
+    let row = ColumnLevel {
+        pressure_pa: pressure_hpa * 100.0,
         geopotential_height_m,
-        virtual_temperature_k: virtual_temperature_k(temperature_c + 273.15, humidity, pressure_pa),
-    })
-}
-
-/// The best chain of rows ending at a row: how many rows it holds, the sum of its layers' miss
-/// shares (see `miss_share`), and the row before, as indices into the rows checked.
-#[derive(Clone, Copy)]
-struct Link {
-    rows: usize,
-    share: f64,
-    before: Option<usize>,
-}
-
-impl Link {
-    /// Whether this chain beats `other`: more rows, or as many whose layers fit more closely.
-    fn beats(self, other: Option<Link>) -> bool {
-        other.is_none_or(|o| self.rows > o.rows || (self.rows == o.rows && self.share < o.share))
-    }
-}
-
-/// For each row, the best chain ending at it in which every row fits the one before it and at
-/// most [`MAX_MISFITS`] rows are skipped at a time, or `None` if no such chain reaches it. A chain
-/// may begin at row `k` when `start(k)`. Each row looks at most `MAX_MISFITS + 1` rows back, so
-/// this is linear in the rows.
-fn chains(rows: &[Thermo], coarse: bool, start: impl Fn(usize) -> bool) -> Vec<Option<Link>> {
-    let mut best: Vec<Option<Link>> = Vec::with_capacity(rows.len());
-    for (k, row) in rows.iter().enumerate() {
-        let mut link = start(k).then_some(Link {
-            rows: 1,
-            share: 0.0,
-            before: None,
-        });
-        for j in (k.saturating_sub(MAX_MISFITS + 1)..k).rev() {
-            let Some(from) = best[j] else { continue };
-            if !fits(&rows[j], row, coarse) {
-                continue;
-            }
-            let candidate = Link {
-                rows: from.rows + 1,
-                share: from.share + miss_share(&rows[j], row, coarse),
-                before: Some(j),
-            };
-            if candidate.beats(link) {
-                link = Some(candidate);
-            }
-        }
-        best.push(link);
-    }
-    best
-}
-
-/// The row the best of `chains` ends at: the first of the best, or 0 if none has any.
-fn longest(chains: &[Option<Link>]) -> usize {
-    let mut best: Option<(usize, Link)> = None;
-    for (k, link) in chains.iter().enumerate() {
-        if let Some(link) = *link
-            && link.beats(best.map(|(_, b)| b))
-        {
-            best = Some((k, link));
-        }
-    }
-    best.map_or(0, |(k, _)| k)
-}
-
-/// The rows of the chain ending at `k`, from `k` back to its first.
-fn walk(chains: &[Option<Link>], k: usize) -> Vec<usize> {
-    let mut rows = Vec::new();
-    let mut at = chains[k].map(|_| k);
-    while let Some(k) = at {
-        rows.push(k);
-        at = chains[k].and_then(|link| link.before);
-    }
-    rows
-}
-
-/// Whether `upper`'s geopotential height above `lower` (below it, if negative) is the thickness
-/// the hypsometric equation gives the layer between their pressures, with the layer's mean virtual
-/// temperature `T̄_v` (WMO-No. 8 (2023), Vol. I, eqs. 12.17 and 12.18):
-///
-/// ```text
-/// ΔZ = (R_d T̄_v / g₀) ln(p_bottom / p_top)
-/// ```
-///
-/// It may miss by [`THICKNESS_SHARE`] of `|ΔZ|`, plus what rounding each pressure can move it
-/// (half its step, over the pressure, times `R_d T̄_v / g₀`), plus [`THICKNESS_SLACK_M`]. The
-/// step is 1 hPa for a pressure of 100 hPa or more in a `coarse` answer (a coded message's), else
-/// 0.1 hPa.
-fn fits(lower: &Thermo, upper: &Thermo, coarse: bool) -> bool {
-    miss_share(lower, upper, coarse) <= 1.0
-}
-
-/// How far `upper`'s height misses the thickness from `lower`, as a share of what [`fits`] allows:
-/// at most 1 when it fits; infinite when it can't be worked out.
-fn miss_share(lower: &Thermo, upper: &Thermo, coarse: bool) -> f64 {
-    let scale_height_m = DRY_AIR_GAS_CONSTANT_J_PER_KG_K
-        * 0.5
-        * (lower.virtual_temperature_k + upper.virtual_temperature_k)
-        / STANDARD_GRAVITY_MPS2;
-    let thickness_m = scale_height_m * (lower.pressure_pa / upper.pressure_pa).ln();
-    let half_step_pa = |p: f64| {
-        if coarse && p >= 10_000.0 { 50.0 } else { 5.0 }
+        temperature_k: temperature_c + 273.15,
+        relative_humidity: humidity_pct.map(|h| h / 100.0),
+        wind_speed_m_s: None,
     };
-    let rounding_m = scale_height_m
-        * (half_step_pa(lower.pressure_pa) / lower.pressure_pa
-            + half_step_pa(upper.pressure_pa) / upper.pressure_pa);
-    let miss_m = upper.geopotential_height_m - lower.geopotential_height_m - thickness_m;
-    let allowance_m = THICKNESS_SHARE * thickness_m.abs() + rounding_m + THICKNESS_SLACK_M;
-    let share = miss_m.abs() / allowance_m;
-    if share.is_finite() {
-        share
-    } else {
-        f64::INFINITY
-    }
+    (in_reach(pressure_hpa, geopotential_height_m) && row.out_of_range().is_none()).then_some(row)
 }
 
-/// The virtual temperature, K, of air at `temperature_k` with relative humidity `humidity` (a
-/// fraction over liquid water, taken as at most 1) and pressure `pressure_pa`, as
-/// `hpr_atmos::moist` has it: `T_v = T / (1 − x_v (1 − M_v/M₀))`, with the vapor's share of the
-/// pressure `x_v = e/p` at most 1.
-fn virtual_temperature_k(temperature_k: f64, humidity: f64, pressure_pa: f64) -> f64 {
-    let vapor_pa = humidity.min(1.0) * saturation_vapor_pressure_pa(temperature_k);
-    let share = (vapor_pa / pressure_pa).min(1.0);
-    let ratio = WATER_VAPOR_MOLECULAR_WEIGHT_KG_PER_KMOL / SEA_LEVEL_MOLECULAR_WEIGHT_KG_PER_KMOL;
-    temperature_k / (1.0 - share * (1.0 - ratio))
+/// Whether a balloon can have reached a row's pressure and height.
+fn in_reach(pressure_hpa: f64, geopotential_height_m: f64) -> bool {
+    pressure_hpa >= MIN_PRESSURE_HPA && geopotential_height_m <= MAX_HEIGHT_M
 }
 
 /// A column the parser reads, as an index into the parser's table of column positions.
@@ -909,11 +768,16 @@ fn level(
     latitude_rad: f64,
 ) -> Result<WyomingLevel, DropReason> {
     let temperature_k = temperature_c + 273.15;
-    if !(MIN_PRESSURE_HPA..=MAX_PRESSURE_HPA).contains(&pressure_hpa)
-        || !(MIN_TEMPERATURE_C..=MAX_TEMPERATURE_C).contains(&temperature_c)
-        || !(MIN_HEIGHT_M..=MAX_HEIGHT_M).contains(&geopotential_height_m)
+    let row = ColumnLevel {
+        pressure_pa: pressure_hpa * 100.0,
+        geopotential_height_m,
+        temperature_k,
+        relative_humidity: Some(humidity_pct / 100.0),
+        wind_speed_m_s: Some(wind_speed_m_s),
+    };
+    if !in_reach(pressure_hpa, geopotential_height_m)
+        || row.out_of_range().is_some()
         || humidity_pct < 0.0
-        || !(0.0..=MAX_WIND_M_S).contains(&wind_speed_m_s)
         || !(0.0..=360.0).contains(&direction_deg)
     {
         return Err(DropReason::OutOfRange);
@@ -1049,91 +913,6 @@ fn wrap_direction(angle_rad: f64) -> f64 {
 mod tests {
     use super::*;
 
-    /// A row at `pressure_hpa`, `height_m` and `virtual_k`.
-    fn at(pressure_hpa: f64, height_m: f64, virtual_k: f64) -> Thermo {
-        Thermo {
-            pressure_pa: pressure_hpa * 100.0,
-            geopotential_height_m: height_m,
-            virtual_temperature_k: virtual_k,
-        }
-    }
-
-    /// Dry air at 288.15 K from 1000 to 900 hPa: `R_d T / g₀ = 8,434.5 m` and the thickness
-    /// 888.665 m. Rounded to 1 hPa the pressures can move it 8.903 m, so the allowance is
-    /// 44.433 + 8.903 + 30 = 83.336 m; rounded to 0.1 hPa (1000.5 to 900.5 hPa, thickness
-    /// 888.197 m), 75.300 m. Worked out by hand from the equation, not by the code.
-    #[test]
-    fn a_layer_fits_within_its_allowance() {
-        let lower = at(1_000.0, 0.0, 288.15);
-        for (thickness, allowance, coarse) in [(888.665, 83.336, true), (888.197, 75.300, false)] {
-            let (lower, upper_hpa) = if coarse {
-                (lower, 900.0)
-            } else {
-                (at(1_000.5, 0.0, 288.15), 900.5)
-            };
-            for sign in [1.0, -1.0] {
-                let height = |miss: f64| thickness + sign * miss;
-                let inside = at(upper_hpa, height(allowance - 0.01), 288.15);
-                let outside = at(upper_hpa, height(allowance + 0.01), 288.15);
-                assert!(fits(&lower, &inside, coarse), "{coarse} {sign}");
-                assert!(!fits(&lower, &outside, coarse), "{coarse} {sign}");
-            }
-        }
-        // A coarse answer's step is 1 hPa only at 100 hPa or more: at 50 to 45 hPa, 0.1 hPa.
-        let high = at(50.0, 20_000.0, 288.15);
-        let thickness = 8_434.49 * (50.0_f64 / 45.0).ln();
-        let allowance = 0.05 * thickness + 8_434.49 * (5.0 / 5_000.0 + 5.0 / 4_500.0) + 30.0;
-        let upper = at(45.0, 20_000.0 + thickness + allowance + 0.1, 288.15);
-        assert!(!fits(&high, &upper, true));
-        // The layer's mean: 288.15 K below and 278.15 K above give 8,288.16 m and 873.245 m, with
-        // an allowance of 82.411 m.
-        let cooler = |height: f64| at(900.0, height, 278.15);
-        assert!(fits(&lower, &cooler(873.245 + 82.40), true));
-        assert!(!fits(&lower, &cooler(873.245 + 82.42), true));
-        // Downward, as a falling balloon's rows are: the same layer, the other way.
-        assert!(fits(&at(900.0, 888.665, 288.15), &lower, true));
-    }
-
-    /// The guide's worked example, from the coded message's rows at 557 hPa (5,035 m, −1.7 °C,
-    /// 79%) and 549 hPa (−2.5 °C, 81%): `T_v` 272.238 and 271.420 K, `R_d T̄_v / g₀` 7,956.79 m,
-    /// thickness 115.109 m and allowance 5.755 + 14.389 + 30 = 50.145 m, by hand. Taken as dry,
-    /// the thickness would be 0.33 m less.
-    #[test]
-    fn the_guides_example_fits_as_worked() -> Result<(), &'static str> {
-        let lower = thermo(557.0, 5_035.0, -1.7, Some(79.0)).ok_or("lower")?;
-        assert!((lower.virtual_temperature_k - 272.238).abs() < 1e-3);
-        let upper = |height: f64| thermo(549.0, height, -2.5, Some(81.0)).ok_or("upper");
-        assert!((upper(0.0)?.virtual_temperature_k - 271.420).abs() < 1e-3);
-        for sign in [1.0, -1.0] {
-            let height = |miss: f64| 5_035.0 + 115.109 + sign * miss;
-            assert!(fits(&lower, &upper(height(50.135))?, true), "{sign}");
-            assert!(!fits(&lower, &upper(height(50.155))?, true), "{sign}");
-        }
-        // A 557 hPa row with a digit lost, 57 hPa at 5,035 m, misses the 570 hPa row at 4,852 m by
-        // 18.4 km.
-        let below = thermo(570.0, 4_852.0, -0.5, Some(75.0)).ok_or("below")?;
-        let lost = thermo(57.0, 5_035.0, -1.7, Some(79.0)).ok_or("lost")?;
-        assert!(!fits(&below, &lost, true));
-        Ok(())
-    }
-
-    /// Saturated air at 30 °C: `T_v` is 308.081 K at 1000 hPa and 308.638 K at 900 hPa (WMO-No. 8
-    /// eq. 12.18 with eq. 4.B.1's 4,233.8 Pa), by hand. A humidity above 100% is taken as 100%;
-    /// vapor at more than the air's pressure counts as all of it, so `T_v` stays finite.
-    #[test]
-    fn virtual_temperature_follows_the_humidity() {
-        for (pressure_pa, expected) in [(100_000.0, 308.081), (90_000.0, 308.638)] {
-            let t_v = virtual_temperature_k(303.15, 1.0, pressure_pa);
-            assert!((t_v - expected).abs() < 1e-3, "{t_v}");
-            assert_eq!(virtual_temperature_k(303.15, 1.03, pressure_pa), t_v);
-        }
-        assert_eq!(virtual_temperature_k(288.15, 0.0, 100_000.0), 288.15);
-        let ratio =
-            WATER_VAPOR_MOLECULAR_WEIGHT_KG_PER_KMOL / SEA_LEVEL_MOLECULAR_WEIGHT_KG_PER_KMOL;
-        let all_vapor = virtual_temperature_k(333.15, 1.0, 1_000.0);
-        assert!((all_vapor - 333.15 / ratio).abs() < 1e-9, "{all_vapor}");
-    }
-
     #[test]
     fn values_at_the_bounds_are_kept_and_past_them_dropped() {
         let at = |p: f64, z: f64, t: f64, speed: f64| level(p, z, t, 50.0, speed, 180.0, 0.5);
@@ -1142,10 +921,14 @@ mod tests {
             (1_200.0, 5_000.0, -10.0, 10.0),
             (500.0, -1_000.0, -10.0, 10.0),
             (500.0, 60_000.0, -10.0, 10.0),
-            (500.0, 5_000.0, -150.0, 10.0),
+            (500.0, 5_000.0, -95.0, 10.0),
+            (500.0, 5_001.0, -110.0, 10.0),
+            (500.0, 30_001.0, -150.0, 10.0),
             (500.0, 5_000.0, 80.0, 10.0),
             (500.0, 5_000.0, -10.0, 0.0),
-            (500.0, 5_000.0, -10.0, 300.0),
+            (500.0, 5_000.0, -10.0, 130.0),
+            (500.0, 5_001.0, -10.0, 200.0),
+            (500.0, 30_001.0, -10.0, 300.0),
         ] {
             assert!(at(p, z, t, speed).is_ok(), "{p} {z} {t} {speed}");
         }
@@ -1154,10 +937,14 @@ mod tests {
             (1_200.1, 5_000.0, -10.0, 10.0),
             (500.0, -1_000.1, -10.0, 10.0),
             (500.0, 60_000.1, -10.0, 10.0),
-            (500.0, 5_000.0, -150.1, 10.0),
+            (500.0, 5_000.0, -95.1, 10.0),
+            (500.0, 5_001.0, -110.1, 10.0),
+            (500.0, 30_001.0, -150.1, 10.0),
             (500.0, 5_000.0, 80.1, 10.0),
             (500.0, 5_000.0, -10.0, -0.1),
-            (500.0, 5_000.0, -10.0, 300.1),
+            (500.0, 5_000.0, -10.0, 130.1),
+            (500.0, 5_001.0, -10.0, 200.1),
+            (500.0, 30_001.0, -10.0, 300.1),
         ] {
             assert_eq!(
                 at(p, z, t, speed),

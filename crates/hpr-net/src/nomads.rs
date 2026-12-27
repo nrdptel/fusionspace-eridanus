@@ -94,6 +94,7 @@
 use std::collections::HashMap;
 use std::f64::consts::TAU;
 
+use hpr_atmos::column::{ColumnError, ColumnLevel, ColumnSource, LevelFault, check_column};
 use hpr_atmos::profile::geometric_from_wmo_geopotential_m;
 use hpr_atmos::{AtmosError, SoundingLevel, SoundingProfile, WindInterpolation};
 use hpr_io::grib2::{self, Field, Grib2Error, Grid, Projection};
@@ -427,6 +428,11 @@ pub enum DropReason {
     /// A variable is not in the cut at this level, or has no value at a grid point around the
     /// site.
     NoData,
+    /// A value no air on Earth has: [`ColumnLevel::out_of_range`] gives the limits.
+    OutOfRange,
+    /// Its height or its temperature doesn't fit the levels around it
+    /// ([`check_column`]).
+    Thickness,
 }
 
 /// A pressure level left out of the profile, and why.
@@ -550,6 +556,8 @@ impl NomadsProfile {
     /// - [`NomadsError::NoSurface`] when a ground value is not in the cut or has no value around
     ///   the site, and [`NomadsError::Height`] when a height is beyond what the geopotential
     ///   conversion takes.
+    /// - [`NomadsError::Column`] when the ground or most of the levels can't be air on Earth, such
+    ///   as pressures in hPa that the cut gives as Pa.
     pub fn parse(body: &[u8], latitude_deg: f64, longitude_deg: f64) -> Result<Self, NomadsError> {
         // A whole GFS file also holds statistics over an interval (template 4.8), such as
         // accumulated rain, which a profile doesn't use.
@@ -656,39 +664,43 @@ impl NomadsProfile {
             wind_east_m_s: east,
             wind_north_m_s: north,
         };
-        // Every isobaric level with a temperature, highest pressure first; a layer between two
-        // surfaces is not a level.
+        // Every pressure level with any of the variables read, highest pressure first: one that
+        // lacks another is listed as having no data, not passed over.
         let mut pressures: Vec<f64> = cut
             .fields
             .values()
-            .filter(|f| (f.product.category, f.product.number) == TMP)
-            .filter(|f| f.product.surface.kind == ISOBARIC && f.product.second_surface.kind == 255)
+            .filter(|f| on_a_level(f))
             .filter_map(|f| f.product.surface.value)
             .collect();
         pressures.sort_by(|a, b| b.total_cmp(a));
-        let mut levels = Vec::new();
+        pressures.dedup();
         let mut dropped = Vec::new();
+        let mut leave_out = |pressure_pa, reason| {
+            dropped.push(DroppedLevel {
+                pressure_pa,
+                reason,
+            });
+        };
+        let mut read_levels = Vec::new();
         for p in pressures {
             let read = |parameter| cut.value(parameter, ISOBARIC, p);
             let (Some(t), Some(gpm), Some(rh), Some(u), Some(v)) =
                 (read(TMP)?, read(HGT)?, read(RH)?, read(UGRD)?, read(VGRD)?)
             else {
-                dropped.push(DroppedLevel {
-                    pressure_pa: p,
-                    reason: DropReason::NoData,
-                });
+                leave_out(p, DropReason::NoData);
                 continue;
             };
-            let height_msl_m = height(gpm)?;
-            if p >= surface.pressure_pa || height_msl_m <= surface.height_msl_m {
-                dropped.push(DroppedLevel {
-                    pressure_pa: p,
-                    reason: DropReason::BelowGround,
-                });
+            if p >= surface.pressure_pa {
+                leave_out(p, DropReason::BelowGround);
                 continue;
             }
+            // A height past what the conversion takes is past the limits too.
+            let Ok(height_msl_m) = height(gpm) else {
+                leave_out(p, DropReason::OutOfRange);
+                continue;
+            };
             let (east, north) = grid.earth_relative_wind(u, v, longitude_deg);
-            levels.push(NomadsLevel {
+            read_levels.push(NomadsLevel {
                 pressure_pa: p,
                 geopotential_height_m: gpm,
                 height_msl_m,
@@ -698,6 +710,38 @@ impl NomadsProfile {
                 wind_north_m_s: north,
             });
         }
+        // The ground and the levels above it, held to what the Earth's air can be.
+        let column: Vec<ColumnLevel> = std::iter::once(ColumnLevel {
+            pressure_pa: surface.pressure_pa,
+            geopotential_height_m: surface.geopotential_height_m,
+            temperature_k: surface.temperature_k,
+            relative_humidity: Some(surface.relative_humidity),
+            wind_speed_m_s: Some(surface.wind_east_m_s.hypot(surface.wind_north_m_s)),
+        })
+        .chain(read_levels.iter().map(|l| ColumnLevel {
+            pressure_pa: l.pressure_pa,
+            geopotential_height_m: l.geopotential_height_m,
+            temperature_k: l.temperature_k,
+            relative_humidity: Some(l.relative_humidity),
+            wind_speed_m_s: Some(l.wind_east_m_s.hypot(l.wind_north_m_s)),
+        }))
+        .collect();
+        let faults = check_column(&column, ColumnSource::Model { ground: true })
+            .map_err(NomadsError::Column)?;
+        let mut levels = Vec::new();
+        for (level, fault) in read_levels.into_iter().zip(faults.into_iter().skip(1)) {
+            let reason = match fault {
+                Some(LevelFault::OutOfRange(_)) => DropReason::OutOfRange,
+                _ if level.height_msl_m <= surface.height_msl_m => DropReason::BelowGround,
+                Some(LevelFault::Misfit) => DropReason::Thickness,
+                None => {
+                    levels.push(level);
+                    continue;
+                }
+            };
+            leave_out(level.pressure_pa, reason);
+        }
+        dropped.sort_by(|a, b| b.pressure_pa.total_cmp(&a.pressure_pa));
         Ok(Self {
             latitude_deg,
             longitude_deg,
@@ -937,6 +981,9 @@ pub enum NomadsError {
         /// Why it was refused.
         reason: String,
     },
+    /// The ground or most of the levels can't be air on Earth.
+    #[error("the cut can't be used: {0}")]
+    Column(ColumnError),
     /// The fetch failed, or its answer was refused.
     #[error(transparent)]
     Net(#[from] NetError),

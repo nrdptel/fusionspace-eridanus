@@ -14,13 +14,14 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use hpr::hpr_atmos::{AtmosError, SoundingProfile, WindInterpolation};
-use hpr::hpr_io::era5::{Era5Error, Era5Profile, Era5Request, UtcTime};
+use hpr::hpr_io::era5::{self, Era5Error, Era5Profile, Era5Request, UtcTime};
 use hpr::hpr_io::netcdf::NetCdf;
 use hpr::hpr_net::nomads::{self, NomadsModel, NomadsProfile, NomadsRequest};
 use hpr::hpr_net::open_meteo::{self, OpenMeteoApi, OpenMeteoProfile, OpenMeteoRequest};
 use hpr::hpr_net::wyoming::{self, WyomingRequest, WyomingSounding, WyomingVersion};
 use hpr::hpr_net::{Cache, Client, Fetched, Freshness, Http, Mode};
 
+use crate::console::Level;
 use crate::output::{
     DropReason, DroppedLevel, ProfileLevel, ReadFrom, Weather, WeatherPosition, WeatherSource,
     WeatherSourceName,
@@ -188,6 +189,8 @@ pub(crate) struct Read {
     run_unix_s: Option<i64>,
     pub(crate) sounding: SoundingProfile,
     dropped: Vec<DroppedLevel>,
+    /// What looks odd in the answer but is kept.
+    notes: Vec<String>,
 }
 
 /// Runs `hpr weather`.
@@ -223,9 +226,13 @@ pub(crate) fn run(command: &WeatherCommand, to: &mut Out<'_>) -> Result<(), Fail
     }
     let document = document(read, output.clone());
     let (lines, headings) = text_lines(&document);
-    to.emit(&document, |out, _| {
+    to.emit(&document, |out, diagnostics| {
         out.lines(&lines, &headings)?;
-        crate::sim_text::trust_lines(&document.trust, out)
+        crate::sim_text::trust_lines(&document.trust, out)?;
+        document
+            .notes
+            .iter()
+            .try_for_each(|note| diagnostics.line(Level::Note, note))
     })
 }
 
@@ -557,7 +564,10 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
             reason: match level.reason {
                 open_meteo::DropReason::BelowGround => DropReason::BelowGround,
                 open_meteo::DropReason::NoData => DropReason::NoData,
-                open_meteo::DropReason::Humidity => DropReason::OutOfRange,
+                open_meteo::DropReason::Humidity | open_meteo::DropReason::OutOfRange => {
+                    DropReason::OutOfRange
+                }
+                open_meteo::DropReason::Thickness => DropReason::Thickness,
                 _ => DropReason::Other,
             },
         })
@@ -577,6 +587,7 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
         run_unix_s: None,
         sounding,
         dropped,
+        notes: Vec::new(),
     })
 }
 
@@ -681,6 +692,11 @@ fn wyoming(args: &WyomingArgs) -> Result<Read, Failure> {
         run_unix_s: None,
         sounding: profile,
         dropped,
+        notes: sounding
+            .unfinished_line
+            .map(unfinished_note)
+            .into_iter()
+            .collect(),
     })
 }
 
@@ -795,6 +811,8 @@ fn nomads(
             reason: match level.reason {
                 nomads::DropReason::BelowGround => DropReason::BelowGround,
                 nomads::DropReason::NoData => DropReason::NoData,
+                nomads::DropReason::OutOfRange => DropReason::OutOfRange,
+                nomads::DropReason::Thickness => DropReason::Thickness,
                 _ => DropReason::Other,
             },
         })
@@ -814,6 +832,7 @@ fn nomads(
         run_unix_s: Some(profile.cycle_unix_s),
         sounding,
         dropped,
+        notes: Vec::new(),
     })
 }
 
@@ -857,6 +876,19 @@ fn era5(args: &Era5Args) -> Result<Read, Failure> {
     let sounding = profile
         .sounding(WindInterpolation::SpeedDirection)
         .map_err(|error| sounding_failure("ERA5", &error))?;
+    let dropped = profile
+        .dropped
+        .iter()
+        .map(|level| DroppedLevel {
+            pressure_pa: Some(level.pressure_pa),
+            line: None,
+            reason: match level.reason {
+                era5::DropReason::OutOfRange => DropReason::OutOfRange,
+                era5::DropReason::Thickness => DropReason::Thickness,
+                _ => DropReason::Other,
+            },
+        })
+        .collect();
     Ok(Read {
         source: WeatherSource {
             name: WeatherSourceName::Era5,
@@ -871,8 +903,17 @@ fn era5(args: &Era5Args) -> Result<Read, Failure> {
         time_unix_s,
         run_unix_s: None,
         sounding,
-        dropped: Vec::new(),
+        dropped,
+        notes: Vec::new(),
     })
+}
+
+/// The note for a sounding whose last row, on `line`, has no end of line.
+fn unfinished_note(line: usize) -> String {
+    format!(
+        "the sounding stops at line {line} with no end of line, so its last value, that level's \
+         wind speed, may be cut short; HPR Sim keeps it as it reads"
+    )
 }
 
 /// The output document.
@@ -902,6 +943,7 @@ fn document(read: Read, profile: Option<String>) -> Weather {
         run: read.run_unix_s.map(format_utc),
         levels,
         dropped: read.dropped,
+        notes: read.notes,
         profile,
     }
 }

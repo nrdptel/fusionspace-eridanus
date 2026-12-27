@@ -2549,6 +2549,45 @@ fn a_booster_dropped_at_its_first_burnout_names_what_still_burns() {
     assert!(!text.contains("still burning"), "{text}");
 }
 
+/// The note on a split gives the time it is flown at, which comes from what the stage separates at,
+/// and not the `time_s` a `.hpr` holds beside that, which the flight doesn't read: with one edited
+/// to -1 s the note said the stack comes apart at -1.000 s.
+#[test]
+fn a_splits_note_gives_the_time_it_flies_at() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = |name: String| folder.path().join(name).to_str().unwrap().to_owned();
+    let told = |path: &str| -> String {
+        let printed = streams(&["sim", path]).err;
+        let note = printed.lines().find(|line| line.contains("comes apart"));
+        note.unwrap_or_else(|| panic!("{printed}")).to_owned()
+    };
+    for (name, ork) in [("two", two_stage_ork()), ("three", three_stage_ork())] {
+        let (from, whole, edited) = (
+            path(format!("{name}.ork")),
+            path(format!("{name}.hpr")),
+            path(format!("{name}-edited.hpr")),
+        );
+        std::fs::write(&from, ork).unwrap();
+        assert_eq!(hpr(&["convert", &from, &whole]).status.code(), Some(0));
+        let mut document: Value =
+            serde_json::from_str(&std::fs::read_to_string(&whole).unwrap()).unwrap();
+        let configuration = &mut document["motors"]["configurations"][0];
+        configuration["staging"]["time_s"] = Value::from(-1.0);
+        // Looked up, not indexed, as indexing would write the two-stage design a null.
+        if let Some(later) = configuration
+            .get_mut("later_stagings")
+            .and_then(Value::as_array_mut)
+        {
+            for staging in later {
+                staging["time_s"] = Value::from(-1.0);
+            }
+        }
+        std::fs::write(&edited, document.to_string()).unwrap();
+        assert_eq!(told(&edited), told(&whole), "{name}");
+        assert!(!told(&edited).contains("-1.000"), "{name}");
+    }
+}
+
 /// The two-stage example with a copy of its booster stage between the two as a middle stage,
 /// separating at its own burnout as the booster does: three F15s, each lit at the burnout of the
 /// one below.
@@ -4208,6 +4247,106 @@ fn sim_flies_the_profile_hpr_weather_writes() {
     assert!(
         said.contains("'--weather <FILE>' cannot be used with '--wind <M_S>'"),
         "{said}"
+    );
+}
+
+/// A `--weather` profile whose numbers no air on Earth has is warned of at the profile's file:
+/// pressures in hPa and heights in feet, each unit named, a level too warm, one whose height is off
+/// by a fifth, a wind of kilometers a second and directions in degrees. All pass
+/// `SoundingProfile`'s own checks and would otherwise fly without a word. The profile as `hpr
+/// weather` writes it gets none.
+#[test]
+fn sim_warns_of_a_profile_no_air_column_has() {
+    let scratch = tempfile::tempdir().unwrap();
+    let written = scratch.path().join("profile.json");
+    let written = written.to_str().unwrap();
+    let recording = repo_file("crates/hpr-net/tests/fixtures/replay/open-meteo-historical.json");
+    let fetched = hpr(&[
+        "weather",
+        "open-meteo",
+        "--time",
+        "2025-06-21T15:30Z",
+        "--from",
+        &recording,
+        "--output",
+        written,
+    ]);
+    assert_eq!(fetched.status.code(), Some(0));
+    let saved: Value = serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    // The warnings about the profile's numbers, with `field` of every level (or the third alone)
+    // multiplied by `factor`; the launch stands on the lowest level.
+    let warned = |field: &str, third_alone: bool, factor: f64| -> Vec<String> {
+        let mut profile = saved.clone();
+        for (index, level) in profile["levels"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .enumerate()
+        {
+            if !third_alone || index == 2 {
+                level[field] = (level[field].as_f64().unwrap() * factor).into();
+            }
+        }
+        let base_m = profile["levels"][0]["height_msl_m"].as_f64().unwrap() + 1.0;
+        let file = scratch.path().join("edited.json");
+        std::fs::write(&file, profile.to_string()).unwrap();
+        let output = hpr(&[
+            "sim",
+            &path,
+            "--no-spread",
+            "--weather",
+            file.to_str().unwrap(),
+            "--elevation",
+            &base_m.to_string(),
+            "--latitude",
+            "32.99",
+            "--longitude",
+            "-106.97",
+            "--json",
+        ]);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        let document: Value = serde_json::from_slice(&output.stdout).unwrap();
+        document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|warning| warning["at"] == "edited.json")
+            .map(|warning| warning["message"].as_str().unwrap().to_owned())
+            .filter(|message| {
+                message.contains("the Earth's air") || message.contains("more than a full turn")
+            })
+            .collect()
+    };
+    let one = |messages: Vec<String>, words: &str| {
+        assert_eq!(messages.len(), 1, "{messages:?}");
+        assert!(messages[0].contains(words), "{messages:?}");
+    };
+    assert_eq!(warned("pressure_pa", false, 1.0), Vec::<String>::new());
+    one(
+        warned("pressure_pa", false, 0.01),
+        "look to be in hPa, read as Pa",
+    );
+    one(
+        warned("height_msl_m", false, 1.0 / 0.3048),
+        "look to be in feet, read as meters",
+    );
+    one(
+        warned("temperature_k", true, 1.5),
+        "one has a temperature of",
+    );
+    one(
+        warned("height_msl_m", true, 1.2),
+        "doesn't fit the levels around it",
+    );
+    one(warned("wind_speed_m_s", true, 1000.0), "one has a wind of");
+    one(
+        warned(
+            "wind_direction_from_rad",
+            false,
+            180.0 / std::f64::consts::PI,
+        ),
+        "in radians, not degrees",
     );
 }
 
@@ -7761,9 +7900,15 @@ fn convert_fills_only_what_a_file_lacks() {
         0,
         "convert.schema.json",
     );
-    assert_eq!(
-        document["warnings"][1]["message"],
-        "a .eng maker is one word, so \"Some Maker\" is written \"Some_Maker\""
+    let said: Vec<&str> = document["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|warning| warning["message"].as_str().unwrap())
+        .collect();
+    assert!(
+        said.contains(&"a .eng maker is one word, so \"Some Maker\" is written \"Some_Maker\""),
+        "{said:?}"
     );
     let header = std::fs::read_to_string(dir.path().join("joined.eng")).unwrap();
     assert!(

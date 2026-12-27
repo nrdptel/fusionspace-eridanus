@@ -80,7 +80,13 @@ inventing values beneath high ground. A level is kept only when its pressure is 
 ground's and its height is above the ground.
 
 A level with a missing value at either hour is left out too. So is one whose relative humidity is
-outside 0 to 100%. The profile lists every level it left out, and why.
+outside 0 to 100%. So is one no air on Earth has: a number past the Earth's records, or a height
+or temperature that doesn't fit its neighbors'. The profile lists every level it left out,
+and why.
+
+An answer is refused when its ground, or half its levels or more, can't be air on Earth. When one
+mistaken unit explains the numbers, the refusal says so, such as a ground pressure in Pa read as hPa
+([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth)).
 
 **Heights.** The models give a level's height in geopotential meters. The simulator converts them
 to heights above sea level at the site's latitude. It uses the World Meteorological Organization's
@@ -227,6 +233,10 @@ service (2 October 2026, 18:00 and 19:00 UTC). No test uses the network.
 - The ground takes the 2 m (6.6 ft) temperature and humidity and the 10 m (33 ft) wind. So the
   whole launch rail sees the 10 m (33 ft) wind. A real wind is weaker close to the
   ground. How much that changes a rocket's turn into the wind off the rail isn't measured.
+- The ground's pressure can disagree with the levels above it, and the level check
+  [gives it room](physics/atmosphere.md#could-these-levels-be-air-on-earth) for that. The profile
+  keeps it as given, so the error stays in the air from the ground to the next level. A pressure that is too
+  high makes that air too dense, and the apogee read low. By how much isn't measured.
 - A relative humidity of more than 100% at the ground refuses the answer rather than trimming it.
 - When Open-Meteo refuses a request (a place or date it doesn't cover), the error names the HTTP
   status but not Open-Meteo's reason. That's because the HTTP transport drops the body of a

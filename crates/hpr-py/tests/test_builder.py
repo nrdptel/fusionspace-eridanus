@@ -377,6 +377,12 @@ def test_a_motor_file_that_looks_wrong_warns(tmp_path):
     )
     with pytest.warns(UserWarning, match="the curve ends at 70 N, not zero"):
         assert len(hpr.Motor.from_rse(rse).warnings) == 1
+    relit = rse.replace(
+        "<eng-data t='1.4' f='70'/>",
+        "<eng-data t='0.5' f='0'/><eng-data t='1.4' f='170'/><eng-data t='1.6' f='0'/>",
+    )
+    with pytest.warns(UserWarning, match="falls to zero thrust at 0.5 s and rises again"):
+        assert len(hpr.Motor.from_rse(relit).warnings) == 1
     with pytest.warns(UserWarning, match="an entry was left out"):
         hpr.Motor.from_eng(good.replace(" 0.8 120\n", " 0.8 80\n; page 2\n 0.9 75\n"))
 

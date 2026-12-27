@@ -3552,6 +3552,14 @@ The levels the model gives below the ground are listed as left out. Here the wea
 1,400 m (4,593 ft), and its pressure levels from 1,000 to 900 hPa lie beneath it. Where each value comes from, and why levels
 are left out, is on the source's page.
 
+A level no air on Earth has is listed as left out too, such as one with a wind of 18,882 m/s
+(42,238 mph) in a damaged file. If the ground is like that, or half a forecast's
+levels, `hpr weather` refuses the file and says why. It names the unit the numbers seem to be in when it
+can tell ([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth)).
+A sounding has [its own rules](soundings.md#how-the-answer-becomes-a-sounding).
+What looks odd but is kept gets a `note:` line, and an entry in `notes` with `--json`: today, a
+sounding that stops [inside its last row](soundings.md#how-the-answer-becomes-a-sounding).
+
 #### The profile file
 
 `--output` writes the profile in SI units, the way the library holds it. Its `levels` run from the
@@ -3626,6 +3634,13 @@ with no winds. The text output and `--json` give the same levels with the direct
   (5.6 mi) above sea level on a drogue falling at 25 m/s (82 ft/s) drifts about 1.3 km (0.81 mi)
   short on the way down to the top level alone; the climb adds more. That is one case, not a
   bound.
+- **Numbers no air on Earth has.** A profile edited or made by hand can hold pressures in hPa,
+  heights in feet or directions in degrees, where the file's names say Pa, m and rad. `hpr sim`,
+  `hpr mc`, `hpr fit` and `hpr compare` hold its levels to the check the weather readers use
+  ([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth)).
+  They warn of the levels that fail, and name the unit the numbers seem to be in when they can tell.
+  They also warn of a direction past a full turn. The check is for gross errors only, and the
+  flight still goes on.
 - **The site's distance from the profile.** `hpr sim` and `hpr mc` warn when the site given by
   `--latitude` and `--longitude` lies more than 100 km (62 mi) from where the profile was
   measured, along the ground. The distance is a judgment, not a measured limit. GFS, RAP and

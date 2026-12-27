@@ -79,7 +79,8 @@
 //! high. The vertical datum (`VerticalGeoKey`, NAVD88 or EGM2008, say) is reported, not applied.
 //! A value equal to the file's nodata value (GDAL's `GDAL_NODATA` tag) or a NaN reads as no
 //! height; a nodata value the sample type can't hold exactly, such as 12.5 on integers, matches
-//! nothing.
+//! nothing. A tile or strip the file doesn't store (offset and byte count 0, as GDAL's sparse files
+//! leave it) has no heights. A height outside [`HEIGHT_RANGE_M`] is refused.
 //!
 //! **Bounds on a hostile file.** A tile or strip larger than [`MAX_CHUNK_BYTES`] decoded is
 //! refused at [`ElevationRaster::parse`], and [`ElevationRaster::values`] grows the raster
@@ -137,6 +138,12 @@ const GDAL_METADATA_TAG: u16 = 42112;
 const GDAL_NODATA_TAG: u16 = 42113;
 /// EPSG's Greenwich prime meridian.
 const GREENWICH: u16 = 8901;
+/// The heights [`ElevationRaster::height_at`] gives, m: the lowest land, by the Dead Sea, lies a
+/// little over 400 m below sea level, and the highest, Everest's summit, 8,849 m above it, with
+/// room for a model's own errors. A height outside them is a mark for missing ground, such as
+/// −32,768, that the file doesn't name, or a value in another unit.
+pub const HEIGHT_RANGE_M: std::ops::RangeInclusive<f64> = -1_000.0..=9_000.0;
+
 /// The most images the reader walks looking for an internal mask; a cloud-optimized GeoTIFF has
 /// one per overview level, a handful.
 const MAX_IMAGES_WALKED: usize = 64;
@@ -233,6 +240,18 @@ pub enum GeoTiffError {
         width: u32,
         /// Its rows.
         height: u32,
+    },
+    /// A pixel's height is one no ground on Earth has ([`HEIGHT_RANGE_M`]).
+    #[error(
+        "the height at latitude {latitude_deg}° and longitude {longitude_deg}° reads as {height_m} m, which no ground on Earth has; the file may mark missing ground with that value without naming it as its nodata value"
+    )]
+    NotAHeight {
+        /// Latitude asked for, degrees.
+        latitude_deg: f64,
+        /// Longitude asked for, degrees.
+        longitude_deg: f64,
+        /// The pixel's value as a height, m.
+        height_m: f64,
     },
     /// The raster or one of its tiles is too large to decode.
     #[error("{what} of {size} is more than the {limit} decoded at once")]
@@ -488,6 +507,10 @@ pub struct ElevationRaster<'a> {
     chunk_type: ChunkType,
     chunk_width: u32,
     chunk_height: u32,
+    /// Where each tile or strip lies in the file: its first byte and how many it has.
+    stored: Vec<(u64, u64)>,
+    /// Whether the pixels are stored uncompressed.
+    raw: bool,
 }
 
 impl std::fmt::Debug for ElevationRaster<'_> {
@@ -539,7 +562,7 @@ impl<'a> ElevationRaster<'a> {
                 hint: "; its values would read inverted",
             });
         }
-        compression(&mut decoder)?;
+        let raw = compression(&mut decoder)? == CompressionMethod::None;
         let sample = sample_type(&mut decoder)?;
         let keys = GeoKeys::read(&mut decoder)?;
         let raster_type = match keys.get(RASTER_TYPE_KEY)? {
@@ -627,6 +650,14 @@ impl<'a> ElevationRaster<'a> {
                 reason: format!("{chunks} tiles"),
             });
         }
+        let (offsets, counts) = match chunk_type {
+            ChunkType::Strip => (Tag::StripOffsets, Tag::StripByteCounts),
+            ChunkType::Tile => (Tag::TileOffsets, Tag::TileByteCounts),
+        };
+        let mut listed = |tag| -> Result<Vec<u64>, GeoTiffError> {
+            Ok(decoder.find_tag_unsigned_vec(tag)?.unwrap_or_default())
+        };
+        let stored = listed(offsets)?.into_iter().zip(listed(counts)?).collect();
         no_mask(&mut decoder)?;
         Ok(ElevationRaster {
             bytes,
@@ -650,6 +681,8 @@ impl<'a> ElevationRaster<'a> {
             chunk_type,
             chunk_width,
             chunk_height,
+            stored,
+            raw,
         })
     }
 
@@ -661,28 +694,41 @@ impl<'a> ElevationRaster<'a> {
 
     /// The ground's height at a site, meters above the file's vertical datum: the value of the
     /// pixel holding the point ([`RasterInfo::pixel_of`]) through [`RasterInfo::meters`]. `None`
-    /// where that pixel is nodata.
+    /// where that pixel is nodata or its tile isn't stored.
     ///
     /// # Errors
     ///
     /// [`GeoTiffError::Location`] for a latitude outside ±90° or a longitude that is not finite,
-    /// [`GeoTiffError::Outside`] off the raster, and [`GeoTiffError::Tiff`] if the pixel's tile
-    /// will not decode.
+    /// [`GeoTiffError::Outside`] off the raster, [`GeoTiffError::NotAHeight`] for a height outside
+    /// [`HEIGHT_RANGE_M`], and [`GeoTiffError::Tiff`] or [`GeoTiffError::Malformed`] if the pixel's
+    /// tile will not decode.
     pub fn height_at(
         &self,
         latitude_deg: f64,
         longitude_deg: f64,
     ) -> Result<Option<f64>, GeoTiffError> {
-        let value = self.value_at(latitude_deg, longitude_deg)?;
-        Ok(value.map(|v| self.info.meters(v)))
+        let Some(value) = self.value_at(latitude_deg, longitude_deg)? else {
+            return Ok(None);
+        };
+        let height_m = self.info.meters(value);
+        if !HEIGHT_RANGE_M.contains(&height_m) {
+            return Err(GeoTiffError::NotAHeight {
+                latitude_deg,
+                longitude_deg,
+                height_m,
+            });
+        }
+        Ok(Some(height_m))
     }
 
     /// The raw value of the pixel holding a point, before the scale, offset and unit; `None`
-    /// where it is nodata. This is the value GDAL reads at the point.
+    /// where it is nodata or its tile isn't stored. This is the value GDAL reads at the point,
+    /// whatever ground it would be, but for a tile not stored in a file with no nodata value: GDAL
+    /// reads 0 there.
     ///
     /// # Errors
     ///
-    /// As [`ElevationRaster::height_at`].
+    /// As [`ElevationRaster::height_at`], but for the range.
     pub fn value_at(
         &self,
         latitude_deg: f64,
@@ -708,9 +754,56 @@ impl<'a> ElevationRaster<'a> {
         }
         let (index, at) = self.locate(pixel);
         let mut decoder = Decoder::new(Cursor::new(self.bytes))?;
-        let chunk = decoder.read_chunk(index)?;
+        let Some(chunk) = self.chunk(&mut decoder, index)? else {
+            return Ok(None);
+        };
         let value = chunk_sample(&chunk, index, at)?;
         Ok(self.unless_nodata(value))
+    }
+
+    /// Tile or strip `index`, decoded; `None` when the file doesn't store it.
+    ///
+    /// A tile or strip whose offset and byte count are both 0 has no storage in the file: GDAL
+    /// writes one so where every pixel is nodata, or was never written (its GeoTIFF driver's
+    /// documentation, *Sparse files*, <https://gdal.org/en/stable/drivers/raster/gtiff.html>). The
+    /// decoder would read it from the file's first byte. It also reads an uncompressed tile whole
+    /// whatever its byte count says, so one whose count is short is refused here (TIFF 6.0,
+    /// *StripByteCounts* and *TileByteCounts*: the bytes in the strip or tile).
+    fn chunk(
+        &self,
+        decoder: &mut Decoder<Cursor<&[u8]>>,
+        index: u32,
+    ) -> Result<Option<DecodingResult>, GeoTiffError> {
+        let bad = |reason: String| GeoTiffError::Malformed {
+            what: "a tile or strip",
+            reason,
+        };
+        let stored = usize::try_from(index).ok().and_then(|i| self.stored.get(i));
+        let &(offset, count) =
+            stored.ok_or_else(|| bad(format!("the file doesn't say where chunk {index} is")))?;
+        if (offset, count) == (0, 0) {
+            return Ok(None);
+        }
+        if offset == 0 {
+            return Err(bad(format!(
+                "chunk {index} starts at the file's own header"
+            )));
+        }
+        if self.raw {
+            let across = match self.chunk_type {
+                ChunkType::Strip => self.info.width,
+                ChunkType::Tile => self.chunk_width,
+            };
+            // `parse` holds a chunk's bytes under MAX_CHUNK_BYTES.
+            let rows = u64::from(decoder.chunk_data_dimensions(index).1);
+            let needed = u64::from(across) * rows * self.info.sample.bytes();
+            if count < needed {
+                return Err(GeoTiffError::Tiff(format!(
+                    "chunk {index} has {count} bytes, and its pixels take {needed}"
+                )));
+            }
+        }
+        Ok(Some(decoder.read_chunk(index)?))
     }
 
     /// The raw values at several points, decoding each tile or strip they fall in once: what
@@ -732,18 +825,21 @@ impl<'a> ElevationRaster<'a> {
         }
         wanted.sort_unstable();
         let mut decoder = Decoder::new(Cursor::new(self.bytes)).map_err(GeoTiffError::from);
-        let mut decoded: Option<(u32, Result<DecodingResult, GeoTiffError>)> = None;
+        let mut decoded: Option<(u32, Result<Option<DecodingResult>, GeoTiffError>)> = None;
         for (index, at, i) in wanted {
             if decoded.as_ref().is_none_or(|(d, _)| *d != index) {
                 let chunk = match &mut decoder {
-                    Ok(decoder) => decoder.read_chunk(index).map_err(GeoTiffError::from),
+                    Ok(decoder) => self.chunk(decoder, index),
                     Err(e) => Err(e.clone()),
                 };
                 decoded = Some((index, chunk));
             }
             if let (Some((_, chunk)), Some(slot)) = (&decoded, out.get_mut(i)) {
                 *slot = match chunk {
-                    Ok(chunk) => chunk_sample(chunk, index, at).map(|v| self.unless_nodata(v)),
+                    Ok(Some(chunk)) => {
+                        chunk_sample(chunk, index, at).map(|v| self.unless_nodata(v))
+                    }
+                    Ok(None) => Ok(None),
                     Err(e) => Err(e.clone()),
                 };
             }
@@ -798,8 +894,12 @@ impl<'a> ElevationRaster<'a> {
         (index, usize::try_from(at).unwrap_or(usize::MAX))
     }
 
-    /// Every pixel's raw value, row by row from the first; NaN where it is nodata. Each tile or
-    /// strip is decoded once.
+    /// Every pixel's raw value, row by row from the first; NaN where it is nodata or its tile isn't
+    /// stored. Each tile or strip is decoded once.
+    ///
+    /// The values take 8 bytes a pixel, whatever the file's size: a few hundred bytes can state a
+    /// raster of [`MAX_VALUES_PIXELS`], some 2 GB, with no tile stored. [`info`](Self::info) gives the
+    /// size first.
     ///
     /// # Errors
     ///
@@ -833,7 +933,7 @@ impl<'a> ElevationRaster<'a> {
         for chunk_row in 0..down {
             for chunk_col in 0..across {
                 let index = chunk_row * across + chunk_col;
-                let chunk = decoder.read_chunk(index)?;
+                let chunk = self.chunk(&mut decoder, index)?;
                 let col0 = chunk_col * chunk_width;
                 let row0 = chunk_row * self.chunk_height;
                 let data_width = chunk_width.min(width - col0);
@@ -851,6 +951,7 @@ impl<'a> ElevationRaster<'a> {
                     }
                     out.resize(rows, f64::NAN);
                 }
+                let Some(chunk) = chunk else { continue };
                 for r in 0..data_height {
                     for c in 0..data_width {
                         let at = u64::from(r) * u64::from(data_width) + u64::from(c);
@@ -899,21 +1000,21 @@ fn sample_at(chunk: &DecodingResult, at: usize) -> Option<f64> {
     }
 }
 
-/// Refuses a codec this build leaves out, naming it, before any pixel is read.
+/// The file's codec; one this build leaves out is refused, naming it, before any pixel is read.
 fn compression<R: std::io::Read + std::io::Seek>(
     decoder: &mut Decoder<R>,
-) -> Result<(), GeoTiffError> {
+) -> Result<CompressionMethod, GeoTiffError> {
     let code: u16 = decoder
         .find_tag_unsigned(Tag::Compression)?
         .unwrap_or(CompressionMethod::None.to_u16());
     let name = match CompressionMethod::from_u16(code) {
         Some(
-            CompressionMethod::None
+            method @ (CompressionMethod::None
             | CompressionMethod::LZW
             | CompressionMethod::Deflate
             | CompressionMethod::OldDeflate
-            | CompressionMethod::PackBits,
-        ) => return Ok(()),
+            | CompressionMethod::PackBits),
+        ) => return Ok(method),
         Some(CompressionMethod::ZSTD) => "zstd",
         Some(CompressionMethod::WebP) => "WebP",
         Some(CompressionMethod::JPEG | CompressionMethod::ModernJPEG) => "JPEG",

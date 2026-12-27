@@ -4,7 +4,7 @@ use hpr_atmos::wind::Wind;
 use serde_json::Value;
 
 use super::*;
-use crate::netcdf::Variable;
+use crate::netcdf::{Values, Variable};
 
 /// The extracts `validation/oracles/netcdf/era5.py` cut from RocketPy's ERA5 files.
 fn extract(id: &str) -> NetCdf {
@@ -677,4 +677,104 @@ fn the_weather_records_are_their_scripts_output() {
             record["generator"]
         );
     }
+}
+
+/// The Bella Lui extract's case at its first time, for the tests that change the file.
+fn bella_lui(change: impl FnOnce(&mut NetCdf)) -> Result<Era5Profile, Era5Error> {
+    let fixture = rocketpy();
+    let case = case(&fixture, "bella-lui");
+    let mut file = extract("bella-lui");
+    change(&mut file);
+    let first = case["readings"][0]["unix_s"].as_f64().unwrap();
+    Era5Profile::read(&file, request(case, first))
+}
+
+fn variable<'a>(file: &'a mut NetCdf, name: &str) -> &'a mut Variable {
+    file.variables.iter_mut().find(|v| v.name == name).unwrap()
+}
+
+/// Sets every value of `name`, at level index `only` when given, to `packed(value)`.
+fn repack(file: &mut NetCdf, name: &str, only: Option<u64>, packed: impl Fn(i16) -> i16) {
+    let variable = variable(file, name);
+    // Time, level, latitude, longitude.
+    let behind: u64 = variable.shape[2..].iter().product();
+    let levels = variable.shape[1];
+    let Values::Short(values) = &mut variable.values else {
+        panic!("{name} is not packed in shorts");
+    };
+    for (i, value) in values.iter_mut().enumerate() {
+        if only.is_none_or(|k| i as u64 / behind % levels == k) {
+            *value = packed(*value);
+        }
+    }
+}
+
+/// Pressures in hPa that the file calls Pa fit each other, so only the recorded pressures at their
+/// height tell them: the file is refused, and the message names the unit.
+#[test]
+fn pressures_in_another_unit_than_named_are_refused() {
+    let error = bella_lui(|file| {
+        let level = variable(file, "level");
+        let units = level
+            .attributes
+            .iter_mut()
+            .find(|a| a.name == "units")
+            .unwrap();
+        units.values = Values::Char(b"Pa".to_vec());
+    })
+    .unwrap_err();
+    assert!(matches!(error, Era5Error::Column(_)), "{error:?}");
+    let message = error.to_string();
+    assert!(
+        message.ends_with("the levels' pressures look to be in hPa, read as Pa"),
+        "{message}"
+    );
+}
+
+/// A wind no air has at every level refuses the file; at one level it leaves that level out, listed
+/// with its reason, and the rest read as before. So does one level's height that doesn't fit.
+#[test]
+fn impossible_levels_are_left_out_or_refuse_the_file() {
+    let good = bella_lui(|_| {}).unwrap();
+    assert_eq!(good.dropped, []);
+    // The winds' offset raised by 1,000 m/s, as another variable's packing would.
+    let error = bella_lui(|file| {
+        let u = variable(file, "u");
+        let offset = u
+            .attributes
+            .iter_mut()
+            .find(|a| a.name == "add_offset")
+            .unwrap();
+        offset.values = Values::Double(vec![1_000.0]);
+    })
+    .unwrap_err();
+    assert!(matches!(error, Era5Error::Column(_)), "{error:?}");
+
+    let gone = 3;
+    let file = extract("bella-lui");
+    let hpa = |file: &NetCdf| {
+        let level = file.variable("level").unwrap();
+        let stored = level.values.get(usize::try_from(gone).unwrap()).unwrap();
+        level.packing().unwrap().unpack(stored).unwrap()
+    };
+    let pressure_pa = 100.0 * hpa(&file);
+    let left_out = bella_lui(|file| repack(file, "z", Some(gone), |z| z / 2)).unwrap();
+    assert_eq!(
+        left_out.dropped,
+        [DroppedLevel {
+            pressure_pa,
+            reason: DropReason::Thickness
+        }]
+    );
+    let rest: Vec<_> = good
+        .levels
+        .iter()
+        .filter(|l| l.pressure_pa != pressure_pa)
+        .copied()
+        .collect();
+    assert_eq!(left_out.levels, rest);
+    // A profile saved before levels could be left out still reads.
+    let mut saved = serde_json::to_value(&good).unwrap();
+    saved.as_object_mut().unwrap().remove("dropped");
+    assert_eq!(serde_json::from_value::<Era5Profile>(saved).unwrap(), good);
 }

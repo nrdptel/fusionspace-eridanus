@@ -331,6 +331,9 @@ so a document can pass the schema and still be refused by the simulator:
 - no two source files share a name;
 - a name can't be `rocket.ork` or a folder's;
 - every embedded thrust curve must be among the source files;
+- `recovery.devices` lists a part once, and `recovery.separations` a stage once: a parachute listed
+  twice would open twice, and the landing would read slower than it is;
+- no object gives a key twice, in a document of either version;
 - `extensions` keeps at most 50,000 elements, attributes and pieces of text of the source file, those
   inside a kept element counted. The most in any `.ork` design at hand is 1,894. A `.ork`
   that keeps more can still be read and flown, but isn't converted to `.ork`, `.hpr` or `.hprz`;

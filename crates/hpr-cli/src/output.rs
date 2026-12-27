@@ -1974,6 +1974,9 @@ pub struct Weather {
     pub levels: Vec<ProfileLevel>,
     /// The levels the source gave but the profile leaves out, and why.
     pub dropped: Vec<DroppedLevel>,
+    /// What looks odd in the source's answer but is kept as it reads, such as a sounding that stops
+    /// inside its last row. Empty for most.
+    pub notes: Vec<String>,
     /// The file the profile was written to, as given.
     pub profile: Option<String>,
 }
@@ -2085,7 +2088,7 @@ pub enum DropReason {
     SamePressure,
     /// A sounding's row not above the last one kept.
     NotAbove,
-    /// A sounding's row whose height doesn't fit the thickness its pressure and temperature give.
+    /// A level whose height or temperature doesn't fit the levels beside it.
     Thickness,
     /// A reason this build of `hpr` doesn't name.
     Other,
@@ -2100,7 +2103,7 @@ impl DropReason {
             Self::OutOfRange => "a value is out of range",
             Self::SamePressure => "a repeat of its pressure",
             Self::NotAbove => "not above the row before",
-            Self::Thickness => "its height doesn't fit the layer's thickness",
+            Self::Thickness => "its height or temperature doesn't fit the levels beside it",
             Self::Other => "another reason",
         }
     }

@@ -302,7 +302,8 @@ so it adds about one tile's memory to the file's.
 | `Unsupported` | `parse` | the file uses something HPR Sim doesn't read (the table below); the message names it and, where there is one, the GDAL command that converts it |
 | `Missing`, `Malformed` | `parse`; rarely a lookup | the file lacks a tag a GeoTIFF needs, or holds one the standard doesn't allow |
 | `TooLarge` | `parse`, `values` | a tile is larger than 256 MiB decoded; for `values`, which reads every pixel, the whole raster is past 2²⁸ pixels |
-| `Tiff` | any | the image itself can't be decoded |
+| `NotAHeight` | `height_at` | the value is under −1,000 m (−3,281 ft) or over 9,000 m (29,528 ft), where the Earth has no dry land; the message gives the value |
+| `Tiff` | any | the image itself can't be decoded, such as a tile cut short, with fewer bytes than its pixels need |
 
 ### What it reads
 
@@ -315,7 +316,7 @@ file.
 | the pixels | one band of 8-, 16- or 32-bit integers, or 32- or 64-bit floats; tiles or strips; uncompressed, LZW, Deflate or PackBits; either byte order; BigTIFF | several bands; zstd, JPEG and other compression (`gdal_translate -co COMPRESS=DEFLATE` rewrites the file); a separate mask of missing pixels |
 | where the pixels lie | one tiepoint (a pixel tied to a longitude and latitude) with a pixel size, or a matrix without rotation; *pixel is area* or *pixel is point* (whether the tiepoint names a pixel's corner or its center); longitudes 0° to 360° as well as −180° to 180° | a rotated grid; several tiepoints (ground control points); a south-up pixel size, which GDAL and the standard read differently |
 | the heights | a scale and offset as GDAL applies them (from the file's pixel scale, or from GDAL's own metadata tag); meters, feet or US survey feet as the file states (in its keys or in GDAL's metadata tag), or as its [vertical datum](glossary.md#vertical-datum) implies; meters if it says nothing, with `vertical_unit_stated` then `false` | a vertical datum outside a short list HPR Sim knows (`VERTICAL_CRS_UNITS` in the API: EGM2008, EGM96, NAVD88 and a few more), since its unit could be feet; forms GDAL may read differently (below); a unit other than these, or two that disagree |
-| no data | the file's nodata value, and NaN, read as `None` | |
+| no data | the file's nodata value, NaN, and every pixel of a tile or strip the file leaves out (a *sparse* file), read as `None` | a value no ground has, such as −32,768 m (−107,507 ft) in a file that names no nodata value |
 
 Also refused in the heights row, as GDAL may read them differently:
 
@@ -427,7 +428,8 @@ CI checks the seven small files. The whole tile (45 MB, fetched by `cargo xtask 
 checked where it's been downloaded.
 
 The code's own tests build files to check each refusal in the table above. They also check the
-half-pixel move of pixel is point, the units, the scale and offset, and nodata. Property tests
+half-pixel move of pixel is point, the units, the scale and offset, and nodata. They check a tile
+the file leaves out, one cut short, and a height no ground has. Property tests
 check, on random strip and tile layouts, that every place reads the pixel it's placed in. They
 check, too, that a file with bytes changed is read or refused without a crash.
 
@@ -444,6 +446,9 @@ pixel's width. A coordinate typed to a few decimals never comes that close.
   vertical datum is reported. Near the rupture of a large earthquake since a datum
   was fixed, the ground has moved further, by several meters. Chile's earthquake in 2010, for
   SIRGAS 2000, is an example.
+- A sparse file that names no nodata value reads as no data where a tile is left out. GDAL reads
+  those pixels as 0 ([its GeoTIFF page](https://gdal.org/en/stable/drivers/raster/gtiff.html),
+  *Sparse files*). HPR Sim won't give sea level for ground the file says nothing about.
 - The file's accuracy is the file's. The reader gives back what's stored, and the USGS and other
   publishers state their own accuracy.
 - There's no command: a program calls the library.

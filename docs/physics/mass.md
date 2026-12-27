@@ -959,8 +959,10 @@ inferred from what OpenRocket prints, not read from its source.
 The radius is a fixed number, not the tube's bore. It's the same in bores 48 and 98 mm (3.9 in) in radius.
 OpenRocket does not shrink it to fit a bore of 8 mm (0.31 in), and neither does HPR Sim. Each number
 stands alone. So a file that writes only a length gets the 12.5 mm (0.49 in) radius. One that writes only a
-radius gets the 25 mm (0.98 in) length. HPR Sim reads a `.ork` the same way, with no warning.
-Before, it read a length of zero with no warning, and a radius of zero with one.
+radius gets the 25 mm (0.98 in) length. HPR Sim reads a `.ork` the same way. It warns of a length
+left out, since the length sets where the part balances, and
+[the margin with it](../format/ork.md#a-size-or-a-count-the-file-leaves-out). It says nothing of a
+radius, which moves only the inertia.
 
 **A mass override on a part that weighs nothing.** A parachute with no canopy, or a mass component
 of 0 g, given a 30 g override: OpenRocket spreads the 30 g over the packing. So does HPR Sim now. In

@@ -30,8 +30,9 @@ What the checks catch and miss:
   pressure or height, such as 57 hPa recorded for 557. More than 10 bad rows in a row refuse the
   answer, and so does a ground that the rows after it agree is wrong. That can refuse a good
   ground too, when the first few rows after it are a little off.
-- A wrong wind, humidity or temperature isn't caught. On layers under about 100 m (328 ft)
-  thick, the check allows any temperature within the bounds, −150 to 80 °C.
+- A wrong wind or humidity isn't caught, unless no air on Earth has it. A wrong temperature is caught
+  only when it's far off: with rows 250 m (820 ft) apart in the standard atmosphere, one row can read
+  16.9 K too cold, and the ground 49 K.
 - The archive serves two versions of most soundings, and they can disagree near the ground. In
   the example below, Calisto is 400 m (1,312 ft) from the pad in one and 552 m (1,811 ft) from
   the pad in the other, both at apogee.
@@ -126,8 +127,8 @@ So they're geopotential meters, as the column says.
 
 **Each row is checked against the row before it.** Take a row with a pressure, height and
 temperature. It *fits* the row before it when its height above that row is the layer's
-thickness, give or take an *allowance*. The allowance is 5% of the thickness, plus what rounding
-the two pressures can move it, plus 30 m (98 ft). The pressures are rounded to 1 hPa in the coded
+thickness, give or take an *allowance*. The allowance is 5% of the
+thickness, plus what rounding the two pressures can move it, plus 30 m (98 ft). The pressures are rounded to 1 hPa in the coded
 message at 100 hPa or more, and to 0.1 hPa elsewhere. For example, from the coded message's row
 at 557 hPa to the next at 549 hPa:
 
@@ -138,6 +139,11 @@ at 557 hPa to the next at 549 hPa:
 | thickness | 7,956.8 m × ln(557/549) = 115.1 m |
 | recorded | 5,151 m − 5,035 m = 116 m, a miss of 0.9 m (3.0 ft) |
 | allowance | 5% × 115.1 m + 14.4 m (rounding each pressure by 0.5 hPa) + 30 m = 50.1 m |
+
+A row also can't be colder than the row before it by more than 10 K plus 34.2 K for each kilometer (3,281 ft)
+between them, since such air would be
+[top-heavy](physics/atmosphere.md#could-these-levels-be-air-on-earth). Nor can it be warmer by more than
+45 K plus 10 K for each kilometer.
 
 **Rows are kept from a chain.** The simulator looks for the longest *chain* of rows from the ground
 in which each row fits the one before it in the chain. The chain may pass by up to 10 rows at a
@@ -192,12 +198,17 @@ It leaves out:
 - **A row with a value missing or impossible**: the last row often has no wind. An impossible
   value is any of these:
   - a pressure less than 0.1 hPa or more than 1,200 hPa;
-  - a temperature outside the range −150 to 80 °C;
+  - a temperature above 80 °C, or colder than a limit that goes by height, −95 °C near the ground
+    ([the limits, and where they come from](physics/atmosphere.md#could-these-levels-be-air-on-earth));
   - a height outside the range −1 km (−3,281 ft) to 60 km (196,850 ft);
-  - a wind speed below zero or more than 300 m/s (671 mph);
+  - a wind speed below zero, or more than 130 m/s (291 mph) up to 5 km (16,404 ft), 200 m/s
+    (447 mph) up to 30 km (98,425 ft) and 300 m/s (671 mph) past that. The fastest recorded is
+    153 m/s (342 mph), at 10 km (32,808 ft)
+    ([where the limits come from](physics/atmosphere.md#could-these-levels-be-air-on-earth));
   - a humidity below zero, or a direction of more than 360°.
 
-The profile lists every row it left out, and why. Two things refuse the answer:
+The profile lists every row it left out, and why. A first row with a missing or impossible value refuses the
+answer, and so do three things in the rows together:
 
 - **A ground the rows after it disagree with.** No row before the ground checks it. So HPR Sim also
   looks for chains each starting at one of the next 11 rows with a pressure, height and
@@ -226,11 +237,18 @@ The profile lists every row it left out, and why. Two things refuse the answer:
   then too thick for its two ends' temperatures to give. In a BUFR sounding 10 rows are about
   10 s of the balloon's rise, some 50 m (164 ft). In a coded message they can span kilometers.
 
-A refused answer names the lines and isn't cached. The other version, or the sounding 12 hours
+- **A lowest row whose pressure its height has never had**, by more than 10%. Pressures that are all
+  10 times too small still fit each other, and this is what tells them.
+
+The refusal names the lines, or the lowest row's numbers. A refused answer isn't cached. The other version, or the sounding 12 hours
 earlier, may be usable instead.
 
 In the profile:
 
+- **A last row with no end of line** is kept, with a note. Every recorded answer in the tests ends each row with one, so a
+  file without it may have stopped inside the row's last number: a wind of 13.9 m/s (31.1 mph) cut
+  to `1` still reads as a wind. An editor can strip the end of the line too, so the row may well be
+  whole. `hpr weather` prints the note, and `WyomingSounding::unfinished_line` gives the line.
 - **Humidity of more than 100%**, which radiosondes can report in cloud, is kept in the level as
   recorded and taken as 100%.
 - **Between levels** the sounding works as for any other. The temperature and humidity are
@@ -413,12 +431,15 @@ test uses the network.
     misplaced), one at 125 m (410 ft), where 1,252 m (4,108 ft) lost a digit, one 8 hPa too high
     or too low, and one 52 m (171 ft) or 80 m (262 ft) high. And a chosen BUFR ground
     34 m (112 ft) high, where the first layer of the sounding is 8 m (26 ft) thick.
-  - A ground at one of the bounds: 1,200 hPa, −1,000 m (−3,281 ft) or −150 °C. These are within
+  - A ground at one of the bounds: 1,200 hPa, −1,000 m (−3,281 ft) or −95 °C. These are within
     the bounds, but no row above fits them.
   - In the coded message, the first layer of the sounding is 186 m (610 ft) thick. A ground
-    40 m (131 ft) high there, or at 80 °C, fits it and is kept with every row.
-  - With only one row after a bad ground, the ground is kept and the row left out. A row with no
-    temperature right after a bad ground isn't counted: the refusal names the row after it.
+    40 m (131 ft) high there, or at 40 °C for 28.4 °C, fits it and is kept with every row. One at 80 °C is
+    refused, as the air above it would be too heavy. One at −25 °C is too, under air at 26.8 °C, and so is
+    one at −99 °C, such as a code for a missing value.
+  - With only one row after a bad ground, nothing outvotes the ground. A ground of 890 hPa where it
+    was 872 hPa is kept and the row left out. One of 87.2 hPa is refused, since no air at its height
+    has that pressure. A row with no temperature right after a bad ground isn't counted: the refusal names the row after it.
   - Rows after a good ground that beat it. The cases chosen are two BUFR rows raised
     31 m (102 ft), four BUFR rows lowered 35 m (115 ft), three rows of the winter coded message
     raised 45 m (148 ft), four rows of the other coded message raised 50 m (164 ft), and eleven
@@ -436,9 +457,9 @@ test uses the network.
   where a sweep of every row, run once and not in the tests, found the worst. In the BUFR file a
   change loses at most 8 other rows for one row. A block loses at most 10, about 50 m (164 ft) of
   the sounding's climb. Lowering one row, or changing its pressure by 3%, loses no other.
-- Values just past the bounds above are left out. Unit tests keep values at each bound. At the top
-  row, temperatures at the bounds, −150 and 80 °C, and a wind at its bound of 300 m/s (671 mph)
-  are kept and make a profile.
+- Values just past the bounds above are left out. Unit tests hold one row alone to each bound. At the top
+  row, a wind at its bound of 300 m/s (671 mph) is kept and makes a profile. A temperature at
+  either bound there is left out, as the rows beside it are at about −40 °C.
 - The request's address is the one recorded, so a replayed answer fills the cache. A second
   request is answered from the cache, and offline mode answers without the network. A copy saved
   while the sounding was young is fetched again once it has settled.
@@ -464,12 +485,14 @@ test uses the network.
 - The check catches a gross error in a row's pressure or height. It keeps:
   - A wrong wind or humidity. The check doesn't use the wind, and humidity moves the
     thickness by only a few percent. For saturated air at 30 °C and sea-level pressure, it's 1.6%.
-    Only a wind below zero or more than 300 m/s (671 mph) is caught.
-  - A wrong temperature that keeps the thickness within the allowance, and a height error within
-    it. On the example's layer that's 50 m (164 ft), more on thicker ones.
+    Only a wind below zero or past the limit above is caught.
+  - A wrong temperature that keeps the thickness within the allowance and doesn't cool or warm faster than
+    the limits above allow, and a height error within the allowance. On the example's layer that's 50 m (164 ft), more on
+    thicker ones.
   - A row whose pressure and height are both wrong yet fit each other.
-  - A wrong ground that fits the row after it, or has only one row after it. In the coded message
-    a ground 40 m (131 ft) high, or at the 80 °C bound instead of the air's 28.4 °C, fits.
+  - A wrong ground that fits the row after it, or has only one row after it, when its pressure is
+    one its height has had. In the coded message
+    a ground 40 m (131 ft) high, or at 40 °C instead of the air's 28.4 °C, fits.
   - Bad rows that fit their neighbors: a block of them can be kept, and good rows beside them
     passed by instead. No more good rows are passed by than the block holds, and fewer unless the
     block fits more closely. In the coded message, the chosen rows at 683 and 673 hPa, both raised

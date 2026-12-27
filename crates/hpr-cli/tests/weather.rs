@@ -676,6 +676,35 @@ fn options_a_saved_answer_cant_honor_are_refused() {
     }
 }
 
+/// A saved sounding whose last row has no end of line may stop inside its last number, so `hpr`
+/// says so and keeps the row; the same sounding saved whole gets no note.
+#[test]
+fn a_sounding_cut_inside_its_last_row_is_noted() {
+    let scratch = tempfile::tempdir().unwrap();
+    // The recording to its 60th line; its own last row has no wind, and is left out.
+    let recorded = std::fs::read_to_string(recording("wyoming-72364-fm35.csv")).unwrap();
+    let whole: String = recorded.split_inclusive('\n').take(60).collect();
+    let file = scratch.path().join("sounding.csv");
+    let path = file.to_string_lossy().into_owned();
+    let args = ["weather", "wyoming", "--from", &path];
+    let line = whole.lines().count();
+    let cut = whole.trim_end();
+    for (body, noted) in [(whole.as_str(), false), (cut, true)] {
+        std::fs::write(&file, body).unwrap();
+        let output = hpr(&args, scratch.path());
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        let errors = String::from_utf8(output.stderr).unwrap();
+        let note = format!("note: the sounding stops at line {line} with no end of line");
+        assert_eq!(errors.starts_with(&note), noted, "{errors}");
+        assert_eq!(errors.is_empty(), !noted, "{errors}");
+        let document = json(&args, scratch.path(), 0, "weather.schema.json");
+        assert_eq!(
+            document["notes"].as_array().unwrap().len(),
+            usize::from(noted)
+        );
+    }
+}
+
 /// A time outside the saved answer's hours is refused, written in UTC as it was asked.
 #[test]
 fn a_time_outside_the_answer_is_named_in_utc() {

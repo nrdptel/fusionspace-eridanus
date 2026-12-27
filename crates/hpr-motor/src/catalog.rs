@@ -2013,6 +2013,33 @@ mod tests {
         assert!(CurveLicense::PublicDomain.is_bundleable());
     }
 
+    /// The late starts `docs/format/eng.md` counts: of the 1,701 bundled files, 3 start so late that
+    /// the ramp from ignition holds over 5% of the impulse, 12% at most.
+    #[test]
+    fn three_bundled_curves_start_late() {
+        let mut files = 0;
+        let mut late = Vec::new();
+        for curve in bundled().motors.iter().flat_map(|motor| &motor.curves) {
+            let text = bundled_curve_text(&curve.file).unwrap();
+            let warnings = if curve.file.ends_with(".rse") {
+                crate::rse::parse(text).unwrap().warnings
+            } else {
+                crate::eng::parse(text).unwrap().warnings
+            };
+            files += 1;
+            late.extend(warnings.into_iter().filter_map(|warning| {
+                let (_, share) = warning.message.split_once("to there holds ")?;
+                share.split_once('%')?.0.parse::<u32>().ok()
+            }));
+        }
+        late.sort_unstable();
+        assert_eq!(
+            (files, late.len(), late.last()),
+            (1_701, 3, Some(&12)),
+            "{late:?}"
+        );
+    }
+
     /// Loft lesson L42: Loft's impulse checks allowed −8% to +8%, and a mis-sourced curve flew
     /// about 26% high until caught. Every figure the bundled index lists for a motor is its
     /// default file's own, bit for bit: `cargo xtask motor-catalog` works them out with the

@@ -1011,6 +1011,74 @@ fn an_unknown_time_unit_is_refused() {
     ));
 }
 
+/// The recorded GFS cut with one bit of a wind's reference value flipped: 700 hPa then blows at
+/// 18,882 m/s. The level is left out, listed as out of range, and the rest read as recorded.
+#[test]
+fn a_wind_no_air_has_is_left_out() {
+    let recorded = fixture("replay/nomads-gfs.grib2");
+    let read = |body: &[u8]| NomadsProfile::parse(body, LATITUDE_DEG, LONGITUDE_DEG).unwrap();
+    let good = read(&recorded);
+    // The v wind's message at 700 hPa: its reference value is section 5's bytes 11 to 14.
+    let body: Vec<u8> = split(&recorded)
+        .into_iter()
+        .flat_map(|m| {
+            let product = &m[section(&m, 4)..];
+            let is_v_700 = product[9..11] == [2, 3]
+                && product[22] == 100
+                && product[24..28] == 70_000_u32.to_be_bytes();
+            if is_v_700 { one_bit(m) } else { m }
+        })
+        .collect();
+    let changed = recorded.iter().zip(&body).filter(|(a, b)| a != b).count();
+    assert_eq!(changed, 1);
+    let profile = read(&body);
+    assert!(
+        profile
+            .dropped
+            .iter()
+            .any(|d| (d.pressure_pa, d.reason) == (70_000.0, DropReason::OutOfRange)),
+        "{:?}",
+        profile.dropped
+    );
+    assert_eq!(profile.dropped.len(), good.dropped.len() + 1);
+    let rest: Vec<_> = good
+        .levels
+        .iter()
+        .filter(|l| l.pressure_pa != 70_000.0)
+        .copied()
+        .collect();
+    assert_eq!(profile.levels, rest);
+    // Highest pressure first, as before.
+    assert!(
+        profile
+            .dropped
+            .windows(2)
+            .all(|w| w[0].pressure_pa > w[1].pressure_pa)
+    );
+}
+
+/// The recorded GFS cut with one bit of its 800 hPa temperature's field flipped reads 20 K too cold
+/// there. The check keeps that level, as `docs/physics/atmosphere.md` says under *These errors
+/// pass*: a check that finds it one day should take it off that page.
+#[test]
+fn a_temperature_20_k_too_cold_at_one_level_is_not_seen() {
+    let recorded = fixture("replay/nomads-gfs.grib2");
+    let read = |body: &[u8]| NomadsProfile::parse(body, LATITUDE_DEG, LONGITUDE_DEG).unwrap();
+    let mut body = recorded.clone();
+    body[20_000] ^= 1 << 4;
+    let (good, bad) = (read(&recorded), read(&body));
+    assert_eq!(bad.dropped, good.dropped);
+    let at_800 = |profile: &NomadsProfile| {
+        let level = profile
+            .levels
+            .iter()
+            .find(|level| level.pressure_pa == 80_000.0);
+        level.expect("the level").temperature_k
+    };
+    let error_k = at_800(&bad) - at_800(&good);
+    assert!((-20.6..=-20.4).contains(&error_k), "{error_k}");
+}
+
 /// Where section `number` of a message starts.
 fn section(m: &[u8], number: u8) -> usize {
     let mut at = 16;
@@ -1018,6 +1086,67 @@ fn section(m: &[u8], number: u8) -> usize {
         at += usize::try_from(u32::from_be_bytes(m[at..at + 4].try_into().unwrap())).unwrap();
     }
     at
+}
+
+/// The message with one bit of its reference value's exponent flipped.
+fn one_bit(mut m: Vec<u8>) -> Vec<u8> {
+    let at = section(&m, 5) + 11;
+    m[at] ^= 0x08;
+    m
+}
+
+/// The recorded GFS cut with every pressure level's scale changed, so 800 hPa reads as 8: the
+/// levels fit each other but not the ground, and the cut is refused, naming the unit.
+#[test]
+fn levels_in_another_unit_are_refused() {
+    let body: Vec<u8> = split(&fixture("replay/nomads-gfs.grib2"))
+        .into_iter()
+        .flat_map(|mut m| {
+            let at = section(&m, 4);
+            if m[at + 22] == 100 {
+                m[at + 23] = 2;
+            }
+            m
+        })
+        .collect();
+    let error = NomadsProfile::parse(&body, LATITUDE_DEG, LONGITUDE_DEG).unwrap_err();
+    assert!(matches!(error, NomadsError::Column(_)), "{error:?}");
+    let message = error.to_string();
+    assert!(
+        message.ends_with("the levels' pressures look to be in hPa, read as Pa"),
+        "{message}"
+    );
+}
+
+/// The recorded GFS cut without its temperatures from 700 to 300 hPa: those levels can't be used,
+/// and each is listed as having no data, though its other variables are there.
+#[test]
+fn a_level_without_a_temperature_is_listed() {
+    let body: Vec<u8> = split(&fixture("replay/nomads-gfs.grib2"))
+        .into_iter()
+        .filter(|m| {
+            let p = grib2::parse(m).unwrap()[0].product;
+            let gone = p
+                .surface
+                .value
+                .is_some_and(|v| (30_000.0..=70_000.0).contains(&v));
+            !((p.category, p.number, p.surface.kind) == (0, 0, 100) && gone)
+        })
+        .flatten()
+        .collect();
+    let profile = NomadsProfile::parse(&body, LATITUDE_DEG, LONGITUDE_DEG).unwrap();
+    let no_data: Vec<f64> = profile
+        .dropped
+        .iter()
+        .filter(|d| d.reason == DropReason::NoData)
+        .map(|d| d.pressure_pa / 100.0)
+        .collect();
+    assert_eq!(
+        no_data,
+        [
+            700.0, 650.0, 600.0, 550.0, 500.0, 450.0, 400.0, 350.0, 300.0
+        ]
+    );
 }
 
 /// A small file can state fields of millions of points packed in no bits, and unpacking them all

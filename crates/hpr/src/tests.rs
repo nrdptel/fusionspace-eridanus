@@ -596,7 +596,12 @@ fn motors_come_from_the_catalog_or_a_file() {
     let cut = "X175 29 200 6 0.14 0.28 A\n 0.1 180\n 1.5 20\n";
     assert_eq!(
         Motor::from_eng(cut).unwrap().warnings(),
-        ["line 1: X175: the curve ends at 20 N, not zero"]
+        [
+            "line 1: X175: the curve ends at 20 N, not zero",
+            "line 1: X175: the curve starts at 0.1 s and 180 N, and the straight ramp from zero at \
+             ignition to there holds 6% of its impulse. If the recording began before ignition, \
+             take that time off",
+        ]
     );
 
     let text = include_str!("../../hpr-motor/data/thrustcurve/curves/5f4294d20002e90000000719.rse");

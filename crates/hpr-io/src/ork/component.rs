@@ -230,6 +230,7 @@ pub(super) fn walk(document: &Document) -> (Imported<Rocket>, Walked) {
             devices: ids.devices,
             separations: ids.separations,
             read: ids.read,
+            unwritten_lengths: ids.unwritten_lengths,
         },
     )
 }
@@ -620,17 +621,9 @@ pub(super) fn stated_radius(
     auto: &mut Vec<AutoDimension>,
 ) -> (Option<f64>, f64) {
     let Some(read) = values.dimension(names) else {
-        // A tag that is there but unreadable has already said so. A tag that is not there at all
-        // is read as zero, which for a radius is a part with no width: a transition with no
-        // `foreradius` lays out as a cone growing from a point, and says nothing unless it says
-        // this (issue #131).
-        if values.element(names).is_none() {
-            let name = names.first().copied().unwrap_or("dimension").to_owned();
-            values.warn_at(
-                WarningKind::Dropped,
-                format!("no `{name}`, so it was read as zero"),
-            );
-        }
+        // Read as zero, a radius is a part with no width: a transition with no `foreradius` lays
+        // out as a cone growing from a point, and says nothing unless it says this (issue #131).
+        values.warn_if_missing(names, "zero");
         return (None, 0.0);
     };
     if read.is_automatic() {
@@ -964,11 +957,13 @@ pub fn count(root: &Element) -> usize {
     count
 }
 
-/// The children of an element's `<subcomponents>`, in file order.
+/// The children of an element's `<subcomponents>`, in file order. A part written with more than one
+/// holds what is in all of them: OpenRocket 24.12 reads each, measured on a probe design whose
+/// mass sits in a second one. OpenRocket itself writes one.
 pub(super) fn subcomponents(element: &Element) -> impl Iterator<Item = &Element> {
     element
-        .child("subcomponents")
-        .into_iter()
+        .elements()
+        .filter(|child| child.name == "subcomponents")
         .flat_map(Element::elements)
 }
 
@@ -998,6 +993,9 @@ pub(super) struct Ids {
     /// The path of every stage and component read, with the id it was given, for
     /// [`super::extensions::read`] to keep the rest and to name the part each thing kept lies on.
     pub(super) read: std::collections::BTreeMap<String, String>,
+    /// The path of every part packed into the body whose file writes no `packedlength`, in file
+    /// order, for [`super::attached::unwritten_packed_lengths`].
+    pub(super) unwritten_lengths: Vec<String>,
     /// The parallel stages read in the stage being read, each to follow it ([`stage`]).
     pub(super) parallel: Vec<Stage>,
     /// Whether parallel stages are read: on a rocket of one axial stage, where OpenRocket numbers
@@ -1016,6 +1014,8 @@ pub(super) struct Walked {
     pub separations: Vec<(String, SeparationRead)>,
     /// The path of every stage and component read, with its id.
     pub read: std::collections::BTreeMap<String, String>,
+    /// The paths of the packed parts whose file writes no `packedlength`.
+    pub unwritten_lengths: Vec<String>,
 }
 
 impl Ids {

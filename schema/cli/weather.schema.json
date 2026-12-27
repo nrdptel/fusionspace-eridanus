@@ -29,6 +29,13 @@
         "null"
       ]
     },
+    "notes": {
+      "description": "What looks odd in the source's answer but is kept as it reads, such as a sounding that stops\ninside its last row. Empty for most.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "position": {
       "description": "Where the profile is: Open-Meteo's grid point, the balloon's release, or the site the\nforecast or file was read at.",
       "$ref": "#/$defs/WeatherPosition"
@@ -97,7 +104,8 @@
     "position",
     "time",
     "levels",
-    "dropped"
+    "dropped",
+    "notes"
   ],
   "$defs": {
     "DropReason": {
@@ -129,7 +137,7 @@
           "const": "not_above"
         },
         {
-          "description": "A sounding's row whose height doesn't fit the thickness its pressure and temperature give.",
+          "description": "A level whose height or temperature doesn't fit the levels beside it.",
           "type": "string",
           "const": "thickness"
         },

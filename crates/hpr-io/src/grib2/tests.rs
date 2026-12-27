@@ -126,6 +126,54 @@ fn pack(xs: &[u32], bits: u32) -> Vec<u8> {
     out
 }
 
+/// A time no clock shows, and a forecast time marked missing, are refused: read as they are, they
+/// moved the forecast by days (hour 255) or by 243,000 years.
+#[test]
+fn an_impossible_time_is_refused() {
+    let read = |identification: Vec<u8>, product: Vec<u8>| {
+        let body = message(&[
+            identification,
+            latlon_grid(2, 2, 32_000_000, 253_000_000, 0x40, 0x30),
+            product,
+            packing(4, 1.0, 0, 0, 0),
+            section(6, &[255]),
+            section(7, &[]),
+        ]);
+        parse(&body).map(|fields| fields.len())
+    };
+    // Section 1's bytes, its length and number first: hour, minute and second are 16 to 18.
+    let at = |byte: usize, value: u8| {
+        let mut s = identification();
+        s[byte] = value;
+        s
+    };
+    let good = || product(0, 0, 100, 50_000);
+    for (byte, value) in [(16, 23), (17, 59), (18, 59)] {
+        assert_eq!(read(at(byte, value), good()), Ok(1), "{byte} {value}");
+    }
+    for (byte, value, time) in [
+        (16, 24, "24:00:00"),
+        (16, 255, "255:00:00"),
+        (17, 60, "00:60:00"),
+        (18, 60, "00:00:60"),
+    ] {
+        let reason = format!("a reference time of {time}");
+        assert_eq!(
+            read(at(byte, value), good()),
+            Err(Grib2Error::Malformed { message: 0, reason })
+        );
+    }
+    let mut missing = good();
+    missing[18..22].fill(0xFF);
+    assert_eq!(
+        read(identification(), missing),
+        Err(Grib2Error::Malformed {
+            message: 0,
+            reason: "its forecast time is missing".to_owned()
+        })
+    );
+}
+
 /// A whole message from its sections 1 onward.
 fn message(sections: &[Vec<u8>]) -> Vec<u8> {
     let body: Vec<u8> = sections.concat();

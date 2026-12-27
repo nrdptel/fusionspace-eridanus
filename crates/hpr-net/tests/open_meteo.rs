@@ -496,6 +496,26 @@ fn humidity_at_and_above_saturation() {
     }
 }
 
+/// A longitude no place has is refused, and one of a grid that runs from 0° to 360° is read.
+#[test]
+fn a_longitude_off_the_globe_is_refused() {
+    let at = |longitude: f64| {
+        let body = edited_json(|json| json["longitude"] = longitude.into());
+        OpenMeteoProfile::parse(&body, HISTORICAL_S)
+    };
+    for longitude in [-180.0, 253.03, 360.0] {
+        assert_eq!(at(longitude).unwrap().longitude_deg, longitude);
+    }
+    for longitude in [-180.1, 360.1, 4000.0] {
+        match at(longitude) {
+            Err(OpenMeteoError::OutOfRange { field, value }) => {
+                assert_eq!((field.as_str(), value), ("longitude", longitude));
+            }
+            other => panic!("{longitude}: {other:?}"),
+        }
+    }
+}
+
 /// A wind veering through north takes the shorter way, and its direction stays in `[0, 2π)`: from
 /// 350° and 10° at 5 m/s, half past is from due north at `5 cos 10°`; from 360° at both hours, it
 /// is 0, not 2π.
@@ -625,4 +645,78 @@ fn a_cached_copy_that_does_not_parse_is_fetched_again() {
     let url = half_past.url().unwrap();
     let kept = Cache::new(dir.path()).get(&url).unwrap().unwrap();
     assert_eq!(kept.body, fixture("open-meteo-historical.json"));
+}
+
+/// A ground in another unit than the answer says is air no weather makes: the answer is refused,
+/// and the message names the unit the ground looks to be in.
+#[test]
+fn a_ground_in_another_unit_is_refused() {
+    let scaled = |name: &'static str, by: fn(f64) -> f64| {
+        edited_json(move |json| {
+            for value in json["hourly"][name].as_array_mut().unwrap() {
+                *value = serde_json::json!(by(value.as_f64().unwrap()));
+            }
+        })
+    };
+    let feet = edited_json(|json| {
+        let elevation_m = json["elevation"].as_f64().unwrap();
+        json["elevation"] = serde_json::json!(elevation_m / 0.3048);
+    });
+    for (body, seems) in [
+        (
+            scaled("surface_pressure", |hpa| hpa * 100.0),
+            "the ground's pressure looks to be in Pa, read as hPa",
+        ),
+        (
+            scaled("temperature_2m", |c| c + 273.15),
+            "the ground's temperature looks to be in kelvin, read as °C",
+        ),
+        (
+            feet,
+            "the ground's height looks to be in feet, read as meters",
+        ),
+    ] {
+        let error = OpenMeteoProfile::parse(&body, HISTORICAL_S + 60).unwrap_err();
+        assert!(matches!(error, OpenMeteoError::Column(_)), "{error:?}");
+        let message = error.to_string();
+        assert!(message.ends_with(seems), "{message}");
+    }
+}
+
+/// One level with a value no air has, or a height its pressure and temperature don't give, is left
+/// out and listed; the rest read as recorded.
+#[test]
+fn one_impossible_level_is_left_out() {
+    let good = OpenMeteoProfile::parse(&edited_json(|_| {}), HISTORICAL_S + 60).unwrap();
+    for (name, values, reason) in [
+        ("wind_speed_500hPa", [250.0, 250.0], DropReason::OutOfRange),
+        ("temperature_500hPa", [260.0, 260.0], DropReason::OutOfRange),
+        (
+            "geopotential_height_500hPa",
+            [1e9, 1e9],
+            DropReason::OutOfRange,
+        ),
+        (
+            "geopotential_height_500hPa",
+            [8_850.0, 8_850.0],
+            DropReason::Thickness,
+        ),
+    ] {
+        let body = edited_json(|json| set(json, name, values));
+        let profile = OpenMeteoProfile::parse(&body, HISTORICAL_S + 60).unwrap();
+        let added: Vec<_> = profile
+            .dropped
+            .iter()
+            .filter(|d| !good.dropped.contains(d))
+            .map(|d| (d.pressure_pa, d.reason))
+            .collect();
+        assert_eq!(added, [(50_000.0, reason)], "{name}");
+        let rest: Vec<_> = good
+            .levels
+            .iter()
+            .filter(|l| l.pressure_pa != 50_000.0)
+            .copied()
+            .collect();
+        assert_eq!(profile.levels, rest, "{name}");
+    }
 }

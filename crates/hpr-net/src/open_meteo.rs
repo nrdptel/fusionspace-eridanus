@@ -74,7 +74,8 @@
 
 use std::f64::consts::TAU;
 
-use hpr_atmos::profile::geometric_from_wmo_geopotential_m;
+use hpr_atmos::column::{ColumnError, ColumnLevel, ColumnSource, LevelFault, check_column};
+use hpr_atmos::profile::{geometric_from_wmo_geopotential_m, wmo_geopotential_from_geometric_m};
 use hpr_atmos::{AtmosError, SoundingLevel, SoundingProfile, WindInterpolation};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -307,6 +308,11 @@ pub enum DropReason {
     NoData,
     /// Its relative humidity is outside 0 to 100%, which a sounding refuses.
     Humidity,
+    /// A value no air on Earth has: [`ColumnLevel::out_of_range`] gives the limits.
+    OutOfRange,
+    /// Its height or its temperature doesn't fit the levels around it
+    /// ([`check_column`]).
+    Thickness,
 }
 
 /// A pressure level left out of the profile, and why.
@@ -351,8 +357,11 @@ impl OpenMeteoProfile {
     ///   [`OpenMeteoError::Units`] when a variable is in a unit other than the one asked for.
     /// - [`OpenMeteoError::TimeOutside`] when the time is outside the response's hours.
     /// - [`OpenMeteoError::NoSurface`] when a surface value is missing at either hour, and
-    ///   [`OpenMeteoError::OutOfRange`] when the surface humidity is outside 0 to 100%.
-    /// - [`OpenMeteoError::Atmos`] when a geopotential height has no geometric height.
+    ///   [`OpenMeteoError::OutOfRange`] when the surface humidity is outside 0 to 100%, or the
+    ///   longitude outside −180° to 360°.
+    /// - [`OpenMeteoError::Atmos`] when the ground's height has no geopotential height.
+    /// - [`OpenMeteoError::Column`] when the ground or most of the levels can't be air on Earth,
+    ///   such as a surface pressure in Pa that the response gives as hPa.
     pub fn parse(body: &[u8], time_unix_s: i64) -> Result<Self, OpenMeteoError> {
         let root: Value =
             serde_json::from_slice(body).map_err(|e| OpenMeteoError::Json(e.to_string()))?;
@@ -367,6 +376,12 @@ impl OpenMeteoProfile {
         }
         let latitude_deg = number(&root, "latitude")?;
         let longitude_deg = number(&root, "longitude")?;
+        if !(-180.0..=360.0).contains(&longitude_deg) {
+            return Err(OpenMeteoError::OutOfRange {
+                field: "longitude".to_owned(),
+                value: longitude_deg,
+            });
+        }
         let elevation_m = number(&root, "elevation")?;
         let units = root
             .get("hourly_units")
@@ -408,8 +423,14 @@ impl OpenMeteoProfile {
             });
         }
 
-        let mut levels = Vec::new();
         let mut dropped = Vec::new();
+        let mut leave_out = |pressure_pa, reason| {
+            dropped.push(DroppedLevel {
+                pressure_pa,
+                reason,
+            });
+        };
+        let mut read_levels = Vec::new();
         for p in PRESSURE_LEVELS_HPA {
             let pressure_pa = f64::from(p) * 100.0;
             let name = |prefix: &str| format!("{prefix}_{p}hPa");
@@ -420,29 +441,21 @@ impl OpenMeteoProfile {
             let (Some(geopotential_height_m), Some(temperature_c), Some(humidity), Some(wind)) =
                 (geopotential, temperature, humidity, wind)
             else {
-                dropped.push(DroppedLevel {
-                    pressure_pa,
-                    reason: DropReason::NoData,
-                });
+                leave_out(pressure_pa, DropReason::NoData);
                 continue;
             };
-            let height_msl_m =
-                geometric_from_wmo_geopotential_m(geopotential_height_m, latitude_rad)?;
-            if pressure_pa >= surface.pressure_pa || height_msl_m <= surface.height_msl_m {
-                dropped.push(DroppedLevel {
-                    pressure_pa,
-                    reason: DropReason::BelowGround,
-                });
+            if pressure_pa >= surface.pressure_pa {
+                leave_out(pressure_pa, DropReason::BelowGround);
                 continue;
             }
-            if !(0.0..=100.0).contains(&humidity) {
-                dropped.push(DroppedLevel {
-                    pressure_pa,
-                    reason: DropReason::Humidity,
-                });
+            // A height past what the conversion takes is past the limits too.
+            let Ok(height_msl_m) =
+                geometric_from_wmo_geopotential_m(geopotential_height_m, latitude_rad)
+            else {
+                leave_out(pressure_pa, DropReason::OutOfRange);
                 continue;
-            }
-            levels.push(OpenMeteoLevel {
+            };
+            read_levels.push(OpenMeteoLevel {
                 pressure_pa,
                 geopotential_height_m,
                 height_msl_m,
@@ -452,6 +465,39 @@ impl OpenMeteoProfile {
                 wind_direction_from_rad: wind.1,
             });
         }
+        // The ground and the levels above it, held to what the Earth's air can be.
+        let column: Vec<ColumnLevel> = std::iter::once(ColumnLevel {
+            pressure_pa: surface.pressure_pa,
+            geopotential_height_m: wmo_geopotential_from_geometric_m(elevation_m, latitude_rad)?,
+            temperature_k: surface.temperature_k,
+            relative_humidity: Some(surface.relative_humidity),
+            wind_speed_m_s: Some(surface.wind_speed_m_s),
+        })
+        .chain(read_levels.iter().map(|l| ColumnLevel {
+            pressure_pa: l.pressure_pa,
+            geopotential_height_m: l.geopotential_height_m,
+            temperature_k: l.temperature_k,
+            relative_humidity: Some(l.relative_humidity),
+            wind_speed_m_s: Some(l.wind_speed_m_s),
+        }))
+        .collect();
+        let faults = check_column(&column, ColumnSource::Model { ground: true })
+            .map_err(OpenMeteoError::Column)?;
+        let mut levels = Vec::new();
+        for (level, fault) in read_levels.into_iter().zip(faults.into_iter().skip(1)) {
+            let reason = match fault {
+                Some(LevelFault::OutOfRange(_)) => DropReason::OutOfRange,
+                _ if level.height_msl_m <= surface.height_msl_m => DropReason::BelowGround,
+                Some(LevelFault::Misfit) => DropReason::Thickness,
+                None if !(0.0..=1.0).contains(&level.relative_humidity) => DropReason::Humidity,
+                None => {
+                    levels.push(level);
+                    continue;
+                }
+            };
+            leave_out(level.pressure_pa, reason);
+        }
+        dropped.sort_by(|a, b| b.pressure_pa.total_cmp(&a.pressure_pa));
         Ok(Self {
             latitude_deg,
             longitude_deg,
@@ -580,8 +626,8 @@ pub enum OpenMeteoError {
         /// The last hour in the response.
         last_s: i64,
     },
-    /// A surface value is outside its range at the launch time.
-    #[error("the Open-Meteo response's {field} is out of range at the launch time: {value}")]
+    /// The longitude, or a surface value at the launch time, is outside its range.
+    #[error("the Open-Meteo response's {field} is out of range: {value}")]
     OutOfRange {
         /// The variable.
         field: String,
@@ -597,6 +643,9 @@ pub enum OpenMeteoError {
     /// A height or level was refused by the atmosphere.
     #[error(transparent)]
     Atmos(#[from] AtmosError),
+    /// The ground or most of the levels can't be air on Earth.
+    #[error("the Open-Meteo response can't be used: {0}")]
+    Column(ColumnError),
 }
 
 /// The `hourly` arrays of a response, read at one time.
