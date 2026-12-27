@@ -432,7 +432,9 @@ fn unread_page(page: &str, text: &str, today: i64) -> Option<String> {
         .split("\n\n")
         .find(|block| block.contains(NOTE))
         .map(|block| {
-            let lines = block.lines().map(|line| line.trim_start_matches('>').trim());
+            let lines = block
+                .lines()
+                .map(|line| line.trim_start_matches('>').trim());
             lines.collect::<Vec<_>>().join(" ")
         });
     let Some(note) = note else {
