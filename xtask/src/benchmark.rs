@@ -836,13 +836,16 @@ fn whole_base_section(report: &Report) -> Result<String, String> {
          ([issue #633]({}633)). Flown again with the whole base \
          kept ([the flights](../benchmark/checks/hpr-sim-whole-base.json)), HPR Sim's mean \
          absolute error is {:.2}% and its mean error {}%, on {} flights. Against OpenRocket's \
-         {openrocket:.2}% that is a difference of {} points, HPR Sim's less OpenRocket's. It is \
+         {openrocket:.2}% that is a difference of {}, HPR Sim's less OpenRocket's. It is \
          then closer on {} and OpenRocket on {}.\n",
         known_issues::ISSUE_URL,
         hpr,
         signed(means.mean_error_percent, 2),
         means.flights,
-        signed(pair.difference, 2),
+        match signed(pair.difference, 2) {
+            size if size == "0.00" => "less than 0.01 points".to_owned(),
+            size => format!("{size} points"),
+        },
         pair.closer.0,
         pair.closer.1,
     ))
@@ -1023,8 +1026,8 @@ fn docs_pair(pair: &Pair) -> String {
     // A difference in words: below zero, the first's error is the smaller.
     let lead = |difference: f64| match format!("{:.1}", difference.abs()) {
         size if size == "0.0" => "level".to_owned(),
-        size if difference < 0.0 => format!("{first} {size} points closer"),
-        size => format!("{second} {size} points closer"),
+        size if difference < 0.0 => format!("{size} points in {first}'s favor"),
+        size => format!("{size} points in {second}'s"),
     };
     if let Some((low, high)) = pair.interval {
         let _ = write!(
@@ -1377,10 +1380,10 @@ mod tests {
         // The interval says who is closer at each end, whichever way it leans.
         let mut spread = apart;
         spread.interval = Some((-1.56, 0.6));
-        let ends = "runs from A 1.6 points closer to B 0.6 points closer. It holds zero";
+        let ends = "runs from 1.6 points in A's favor to 0.6 points in B's. It holds zero";
         assert!(docs_pair(&spread).contains(ends), "{}", docs_pair(&spread));
         spread.interval = Some((-1.5, -0.02));
-        let ends = "runs from A 1.5 points closer to level. It leaves out zero.";
+        let ends = "runs from 1.5 points in A's favor to level. It leaves out zero.";
         assert!(docs_pair(&spread).contains(ends), "{}", docs_pair(&spread));
     }
 

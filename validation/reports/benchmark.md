@@ -24,7 +24,7 @@ Each pair on the flights both flew.
 
 ## HPR Sim with the whole base under power
 
-While a motor burns, HPR Sim takes the motor case's area off its base drag, and OpenRocket 24.12 keeps the whole base. Measurements don't support HPR Sim's rule ([issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). Flown again with the whole base kept ([the flights](../benchmark/checks/hpr-sim-whole-base.json)), HPR Sim's mean absolute error is 9.25% and its mean error −6.06%, on 12 flights. Against OpenRocket's 9.26% that is a difference of 0.00 points, HPR Sim's less OpenRocket's. It is then closer on 4 and OpenRocket on 8.
+While a motor burns, HPR Sim takes the motor case's area off its base drag, and OpenRocket 24.12 keeps the whole base. Measurements don't support HPR Sim's rule ([issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). Flown again with the whole base kept ([the flights](../benchmark/checks/hpr-sim-whole-base.json)), HPR Sim's mean absolute error is 9.25% and its mean error −6.06%, on 12 flights. Against OpenRocket's 9.26% that is a difference of less than 0.01 points, HPR Sim's less OpenRocket's. It is then closer on 4 and OpenRocket on 8.
 
 ## Flight by flight
 

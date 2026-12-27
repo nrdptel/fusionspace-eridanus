@@ -1962,6 +1962,13 @@ mod tests {
             let refused = spoiled(spoil);
             assert!(refused.contains(&says), "{refused}");
         }
+        // A byte-order mark, which some editors put first, changes nothing.
+        let marked = format!(
+            "\u{feff}{}",
+            serde_json::to_string(&good).expect("it writes")
+        );
+        let read = read_predictions("marked.json", &marked, &cases).expect("it reads");
+        assert_eq!(read, good);
         // A key the format doesn't have is refused too, so a misspelled one can't pass unread.
         let text = serde_json::to_string(&good).expect("it writes").replacen(
             "\"apogee_m\"",

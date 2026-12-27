@@ -2046,13 +2046,15 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
 /// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
-/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1774] on the
-/// apogee predicted from the boost cut. Another tool's cells are its own model's, and aren't
+/// real flight's apogee error, public, private and past Mach 1 once measured; [#633] on the public
+/// flights' rows, where HPR Sim is set beside OpenRocket; and [#1774] on the apogee predicted from
+/// the boost cut. Another tool's cells are its own model's, and aren't
 /// covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
 /// [#676]: known_issues::NOT_HELD_OUT
+/// [#633]: known_issues::BASE_UNDER_POWER
 /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
 fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     use hpr_validate::real_flight::assumed_altimeters;
@@ -2107,6 +2109,16 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
                 "{}, whose flights include {}",
                 cells(&public),
                 known_issues::joined(&predicted)
+            ),
+        ));
+    }
+    if !public.is_empty() {
+        warnings.push(Warning::new(
+            known_issues::BASE_UNDER_POWER,
+            format!(
+                "{}, and HPR Sim's place beside OpenRocket on each: [the open benchmark's \
+                 report](benchmark.md) scores HPR Sim without this rule too",
+                cells(&public)
             ),
         ));
     }
@@ -2270,7 +2282,7 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
 mod tests {
     use super::*;
 
-    /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
+    /// M10.2b20 (ADR-420): the page warns of #633, #674, #676 and #1403 on the public flights' cells,
     /// of #676 on the collection's and the held-out flights', and of #1774 on the apogee
     /// predicted from the boost (#1979, fixed, no longer), each while its cell is measured; an unmeasured cell
     /// warns of nothing.
@@ -2310,6 +2322,14 @@ mod tests {
             Some("`accuracy.from-boost.hpr`")
         );
         assert_eq!(on(&committed, 1979), None);
+        assert_eq!(
+            on(&committed, 633).as_deref(),
+            Some(
+                "`accuracy.public.hpr` and `bias.public.hpr`, and HPR Sim's place beside \
+                 OpenRocket on each: [the open benchmark's report](benchmark.md) scores HPR Sim \
+                 without this rule too"
+            )
+        );
         let page = render(&committed);
         let section = page.find("## Known issues").expect("the section");
         assert!(section < page.find("## Accuracy").expect("the first axis"));

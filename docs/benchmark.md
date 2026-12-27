@@ -29,7 +29,7 @@ is too low. The full figures are in the [committed report][report].
 | HPR Sim 0.2.3 | 12 | 8.8 | −4.6 | 3 |
 | OpenRocket 24.12 | 12 | 9.3 | −6.0 | 4 |
 
-On the 12 flights flown by both, of 11 rockets, HPR Sim's mean absolute error is 0.4 points smaller than OpenRocket's. HPR Sim came closer on 7 and OpenRocket on 5. The 95% interval on that difference runs from HPR Sim 1.6 points closer to OpenRocket 0.6 points closer. It holds zero, so these flights don't settle which one is closer.
+On the 12 flights flown by both, of 11 rockets, HPR Sim's mean absolute error is 0.4 points smaller than OpenRocket's. HPR Sim came closer on 7 and OpenRocket on 5. The 95% interval on that difference runs from 1.6 points in HPR Sim's favor to 0.6 points in OpenRocket's. It holds zero, so these flights don't settle which one is closer.
 
 **One rule in HPR Sim's drag favors it here.** While a motor burns, HPR Sim takes the motor case's area off the drag of the rocket's base. OpenRocket keeps the whole base, and wind-tunnel tests don't support HPR Sim's rule. It makes HPR Sim's apogees higher, and most of them here are too low. Changing the rule is [open work](https://github.com/nrdptel/fusionspace-eridanus/issues/633). With the whole base kept, HPR Sim would have scored:
 
@@ -98,8 +98,10 @@ known:
   stronger than the motor it's named for.
 - No record gives Macie XL's day, its rail or its weighed mass. Its two flights are the largest
   misses, for both simulators.
+- Prometheus is flown in the air of a year after its flight.
 
-[`cases.json`][cases] lists what each flight leaves open, where somebody has sorted it.
+Seven of the 12 haven't been checked for gaps like these, so the list may not be complete.
+[`cases.json`][cases] records what was found for the other five.
 
 These are the same flights as in [Real flights](accuracy.md#real-flights), which says how each
 was chosen and what HPR Sim's misses may come from. Ten are university rockets from RocketPy's
@@ -112,8 +114,8 @@ Everything about a flight is in [`cases.json`][cases], or in a file it names:
   JSON: it can be a stand-in for the flight's.
 - **Motor:** a link to its thrust file, with the cut or the scaling the flight needs, and the
   impulse it should come to. Take only the thrust from the file. The weights at its top are often
-  not the flight's. For five flights its diameter isn't the case's `case_diameter_m`
-  ([the list][readme]).
+  not the flight's. For five flights its diameter differs from the `case_diameter_m` in
+  `cases.json`, which HPR Sim's drag uses ([the list][readme]).
 - **Mass and balance:** without the motor, at liftoff and at burnout. They say what the motor
   weighs. Check yours against them before you fly. The moments of inertia are there too, since an
   OpenRocket file has nowhere to state them.
