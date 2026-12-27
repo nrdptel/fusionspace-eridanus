@@ -898,7 +898,7 @@ impl<'a> ElevationRaster<'a> {
     /// stored. Each tile or strip is decoded once.
     ///
     /// The values take 8 bytes a pixel, whatever the file's size: a few hundred bytes can state a
-    /// raster of [`MAX_VALUES_PIXELS`], some 2 GB, with no tile stored. [`GeoTiff::info`] gives the
+    /// raster of [`MAX_VALUES_PIXELS`], some 2 GB, with no tile stored. [`info`](Self::info) gives the
     /// size first.
     ///
     /// # Errors

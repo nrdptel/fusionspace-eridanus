@@ -233,12 +233,10 @@ service (2 October 2026, 18:00 and 19:00 UTC). No test uses the network.
 - The ground takes the 2 m (6.6 ft) temperature and humidity and the 10 m (33 ft) wind. So the
   whole launch rail sees the 10 m (33 ft) wind. A real wind is weaker close to the
   ground. How much that changes a rocket's turn into the wind off the rail isn't measured.
-- The ground's pressure can be 2% off at a high site, and 6% on the coldest. Open-Meteo works it out from sea level's
-  pressure and the 2 m (6.6 ft) temperature, not from the levels above. On January 20, 2026 it was
-  1.5% below what the next level gives at Black Rock, Nevada, and 2.1% below at Alamosa, Colorado.
-  In July it was 2.4% above at Lhasa, Tibet. At Vostok, Antarctica, the ground misses the next level by
-  391 m (1,283 ft), about 6%. The profile keeps it as given, so the air below that level is as far off.
-  A pressure that is too high makes that air too dense, and the apogee read low. By how much isn't measured.
+- The ground's pressure can disagree with the levels above it, most at a high, cold site. The check
+  above [gives it room](physics/atmosphere.md#could-these-levels-be-air-on-earth) for that. The
+  profile keeps it as given, so the air below the next level is as far off. A pressure that is too
+  high makes that air too dense, and the apogee read low. By how much isn't measured.
 - A relative humidity of more than 100% at the ground refuses the answer rather than trimming it.
 - When Open-Meteo refuses a request (a place or date it doesn't cover), the error names the HTTP
   status but not Open-Meteo's reason. That's because the HTTP transport drops the body of a

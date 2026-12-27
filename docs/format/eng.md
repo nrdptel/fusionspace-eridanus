@@ -170,8 +170,8 @@ What real files do, and what the reader and writer do with each case.
      the impulse
      ([`RAMP_SHARE`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-motor/src/curve.rs)).
      In a recording that began a second before a 1.6 s burn, the ramp's share of the impulse is
-     24%. Of the bundled catalog's 1,706 files, 3 have a share of more than 5%. The largest share is
-     11.6%.
+     24%. Of the bundled catalog's 1,701 files, 3 have a share of more than 5%. The largest share is
+     12%.
 7. Delays: keep the raw token verbatim. The derived view splits on `-` or `,` and leaves out empty pieces,
    with a warning. It maps `P`/`p` → plugged and `100`/`1000` → plugged. It reads `0` as its own
    "zero or plugged" setting, with a warning (spec: no delay; files: usually plugged). It reads

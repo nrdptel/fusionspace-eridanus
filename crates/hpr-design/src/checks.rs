@@ -162,8 +162,7 @@ pub enum Finding {
     /// A motor's dry mass or its propellant is centered outside its own case, past either end by
     /// more than round-off: a distance in the wrong unit, or measured from the wrong end (warning).
     /// A center forward of the case moves the rocket's forward, and the stability margin reads
-    /// high, the side that flatters: on a rocket of 1.63 calibers, a 0.191 m motor said to balance
-    /// 0.5 m from its nozzle gave 2.72. The masses fly where the motor puts them.
+    /// high, the side that flatters. The masses fly where the motor puts them.
     MotorMassOutsideCase {
         /// Configuration id.
         configuration: String,

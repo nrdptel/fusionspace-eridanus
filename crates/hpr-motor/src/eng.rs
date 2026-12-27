@@ -483,7 +483,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::delay::Delay;
 
-    /// A zero between two thrusts, a point that lost its digits, takes 28% of this curve's
+    /// A zero between two thrusts, a point that lost its digits, takes 80 N·s from this curve's
     /// impulse; two curves joined, or a second of recording before ignition, add to it. Each is
     /// read as it stands, with a warning.
     #[test]

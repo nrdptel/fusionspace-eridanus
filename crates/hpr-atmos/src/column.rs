@@ -49,9 +49,8 @@ pub const MAX_MISFITS: usize = 10;
 /// e there, as the mean of two ends says less the further apart they are. A balloon's rows are close,
 /// so a layer that deep lost its rows' temperatures, and stays held to 5%.
 ///
-/// A judgment, held to what the air needs. Over every pair of levels of 2,128 columns of ERA5 and
-/// 7,920 hours of Open-Meteo's forecasts, 5.4% beyond the 30 m was the most needed up to a pressure
-/// ratio of 5, where this allows 8.0%, and 8.0% up to a ratio of 10, where it allows 11.5%.
+/// A judgment. The standard atmosphere's own layer from 1,000 to 100 hPa is 5.4% thinner than its
+/// two ends say, where this allows 11.5%.
 pub const THICKNESS_SHARE: f64 = 0.05;
 
 /// The fall of temperature with height, K/m, at which air is as dense as the air under it:
@@ -65,18 +64,15 @@ pub const THICKNESS_SHARE: f64 = 0.05;
 pub const OVERTURNING_K_PER_M: f64 = STANDARD_GRAVITY_MPS2 / DRY_AIR_GAS_CONSTANT_J_PER_KG_K;
 
 /// How much colder than [`OVERTURNING_K_PER_M`] allows a model's level may be than one under it, K:
-/// 5 K, a judgment. No layer above the ground of 2,128 columns of ERA5 and 7,920 hours of Open-Meteo's
-/// forecasts reached that rate: the nearest was 2 K short of it.
+/// 5 K, a judgment.
 pub const OVERTURNING_SLACK_MODEL_K: f64 = 5.0;
 
 /// The room a model's ground has on top of [`OVERTURNING_SLACK_MODEL_K`], K: 10 K, a judgment. Its
-/// temperature is the air's 2 m up, over ground the sun can heat; in the same forecasts the most any
-/// ground needed was 2.7 K.
+/// temperature is the air's 2 m up, over ground the sun can heat.
 pub const OVERTURNING_SLACK_GROUND_K: f64 = 10.0;
 
 /// The same as [`OVERTURNING_SLACK_MODEL_K`] for a balloon's row, K: 10 K, a judgment. Its rows can
-/// be meters apart, and a sensor wet from a cloud reads cold as it dries: of 367 soundings, the
-/// most any row needed was 5.2 K.
+/// be meters apart, and a sensor wet from a cloud reads cold as it dries.
 pub const OVERTURNING_SLACK_BALLOON_K: f64 = 10.0;
 
 /// The meters a level's height may miss its layer's thickness by, beyond the share and the
@@ -89,13 +85,9 @@ pub const THICKNESS_SLACK_M: f64 = 30.0;
 /// How much more a model's ground may miss the level above it by, as a share of the ground's height
 /// above sea level: 15%.
 ///
-/// A forecast service can work a site's pressure out from sea level's, with the temperature at 2 m
-/// standing for the air between. Open-Meteo's answers do: at three sites of 1,190 to 3,649 m its
-/// surface pressure is its sea-level pressure carried up at 6.5 K/km from the 2 m temperature, to
-/// 0.1 hPa. That air's temperature wrong by a share moves the ground by the same share of its
-/// height, and 40 K of 270 K is 15%. On 216 hours of its forecasts at 36 high, cold or hot sites
-/// (January, July and December 2026), the ground missed by up to 11% of its height (391 m at 3,493 m),
-/// and the levels above it missed each other by at most 0.4 of what the other two allow.
+/// A judgment. A forecast service can work a site's pressure out from sea level's, with the
+/// temperature at 2 m standing for the air between. That air's temperature wrong by a share moves
+/// the ground by the same share of its height, and 40 K of 270 K is 15%.
 pub const GROUND_SHARE: f64 = 0.15;
 
 /// The highest pressure a level may have, Pa: 1,200 hPa. The highest recorded at sea level is

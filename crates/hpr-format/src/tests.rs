@@ -1058,8 +1058,8 @@ fn an_older_document_that_does_not_migrate_is_refused() {
 }
 
 /// One part listed twice among the recovery devices, or one stage among the separations, is
-/// refused, read or written: a parachute listed twice opened twice, and the rocket landed at
-/// 3.2 m/s for 4.5.
+/// refused, read or written: a parachute listed twice opened twice, and the landing read
+/// slower than it was.
 #[test]
 fn a_part_listed_twice_in_the_recovery_is_refused() {
     let payload = PUBLIC[3];
@@ -1090,7 +1090,7 @@ fn a_part_listed_twice_in_the_recovery_is_refused() {
 
 /// A key given twice in one object is refused wherever it is, not only where a type of the format
 /// catches it: in a map, whose keys are the file's own, and anywhere in an older document. The last
-/// one used to be kept, and a design that gave its ballast twice flew at a margin of 4.28 for 3.07.
+/// one used to be kept, so a design that gave its ballast twice flew with one of the two.
 #[test]
 fn a_key_given_twice_is_refused_wherever_it_is() {
     let refused = |text: &str, path: &str| {

@@ -627,14 +627,10 @@ the last two to OpenRocket's value. Those two were measured on
 [probes of their own](../physics/mass.md#packed-parts).
 
 **A packed length left out can make the margin read high.** The length sets where the part balances.
-A 0.4 kg (0.88 lb) part 0.35 m (14 in) long, put in a small rocket, gave a margin of 1.93 calibers.
-With the tag taken out the part is 0.025 m (0.98 in) long and balances further forward, and the
-margin read 2.73. OpenRocket shows such a rocket the same way, so HPR Sim flies it, and a warning
-says what the length was read as.
-
-Of 312 different `.ork` files read, 5 leave out a tag of the rows above the packed sizes: 3 a
-parachute's lines, each on a parachute that states its own mass, and 2 a parallel stage's count. 3
-leave out a packed length and 5 a packed radius.
+Take a part 0.35 m (14 in) long whose front end is held in place. With the tag taken out it is
+0.025 m (0.98 in) long, so it balances 0.16 m (6.4 in) further forward, and the rocket with it.
+OpenRocket shows such a rocket the same way, so HPR Sim flies it, and a warning says what the length
+was read as.
 
 #### Why the size and the depth are limited
 

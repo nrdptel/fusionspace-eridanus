@@ -927,7 +927,7 @@ raises one.
 | `motor_tight_in_mount` | warning | the motor's nominal diameter is wider than the mount's bore, but its real case fits: a 29 mm motor in a 1.140&nbsp;in tube |
 | `motor_past_mount_top` | warning | the case's forward end is forward of the mount's |
 | `motor_into_block` | warning | the case reaches more than 1 mm (0.039 in), `BLOCK_OVERLAP_TOLERANCE_M` (the step most of the catalog's case lengths are stated to), past the aft face of a part attached to its mount whose bore is narrower than the case, with that face forward of the nozzle: an engine block, forward thrust ring or bulkhead. The real case stops at the aftmost such face, the one named |
-| `motor_mass_outside_case` | warning | the motor's dry mass, or its propellant at ignition, is centered past either end of its own case: a distance in the wrong unit, or measured from the wrong end. A center too far forward reads the stability margin high, the unsafe side: 2.72 calibers for 1.63 on a rocket whose motor, with a motor case 0.191 m (7.52 in) long, was said to balance 0.5 m (20 in) from its nozzle |
+| `motor_mass_outside_case` | warning | the motor's dry mass, or its propellant at ignition, is centered past either end of its own case: a distance in the wrong unit, or measured from the wrong end. A center too far forward reads the stability margin high, the unsafe side |
 | `attachment_past_body_end` | warning | an external part runs past an end of its body tube |
 | `internal_part_past_parent_end` | warning | an internal part runs past an end of its parent |
 | `internal_part_tight_in_parent` | warning | an internal part other than a packed part reaches past its parent's bore by no more than the [fit tolerance](#wider-than-its-parent): a fit to sand |

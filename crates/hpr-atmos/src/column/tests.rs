@@ -393,7 +393,7 @@ fn a_column_that_fits_itself_is_held_to_the_recorded_pressures() {
 }
 
 /// A forecast's ground may miss its levels by 15% of its height more than they may miss each other:
-/// a service's pressure for a high, cold site, worked out from sea level's, does by up to 11%. A
+/// a service can work a site's pressure out from sea level's. A
 /// balloon's ground is measured, and gets no such room.
 #[test]
 fn a_forecasts_ground_has_room_for_a_pressure_worked_out_from_sea_level() {

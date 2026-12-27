@@ -6694,9 +6694,8 @@ fn a_second_rocket_or_motor_mount_is_said_not_to_be_read() {
 }
 
 /// A part packed into the body whose file writes no packed length is packed 25 mm long, as
-/// OpenRocket packs it, and flies; it is said, since the length sets where the part balances. A
-/// 0.4 kg part 0.35 m long with its length left out moved a margin from 1.93 calibers to 2.73
-/// without a word. A packed radius left out moves no balance point, and isn't said.
+/// OpenRocket packs it, and flies; it is said, since the length sets where the part balances, and
+/// so the margin. A packed radius left out moves no balance point, and isn't said.
 #[test]
 fn a_packed_length_left_out_is_said_and_flies() {
     let packed = |tag: &str, size: &str| {
@@ -6753,7 +6752,7 @@ fn left_out_tags_fixture() -> serde_json::Value {
 
 /// A part's children may be written in more than one `<subcomponents>`: OpenRocket 24.12 reads
 /// each, and so does HPR Sim. It used to read the first alone: a tube's ballast in a second one was
-/// lost without a word, and the rocket flew at a margin of 1.63 calibers for 3.69.
+/// lost without a word.
 #[test]
 fn every_subcomponents_of_a_part_is_read() {
     let one = with_parts([0, 1, 2, 3, 4]);
@@ -6781,8 +6780,8 @@ fn every_subcomponents_of_a_part_is_read() {
 
 /// A size or a count that shapes the rocket or brings it down, left out of the file, is read as zero
 /// or one, and that is said wherever OpenRocket 24.12 reads another value there, as measured on
-/// designs with one tag taken out: the design is another rocket's then, and isn't flown. On a
-/// three-fin rocket of 1.63 calibers, no `<tipchord>` gave 1.39. Shroud lines and a shock cord only
+/// designs with one tag taken out: the design is another rocket's then, and isn't flown.
+/// Shroud lines and a shock cord only
 /// weigh, and are read as OpenRocket reads them, with nothing said.
 #[test]
 fn a_size_or_a_count_left_out_is_said() {

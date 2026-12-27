@@ -55,31 +55,28 @@ On October 31, 2026, the maintainers' `cargo xtask logs --check` cut each of the
 reads in all. Of those, 3,921 still gave a log, 5,055 were refused, and none panicked or ran past
 10 s. So 44% of the cuts read as something, which is why a read isn't a sign that a log is whole.
 
-## A wider pass, once
+## Files built to stall or mislead a reader
 
-In December 2026 each reader was also given many more damaged copies of small files, over 5 million
-in all. They had bytes, numbers, fields and lines changed, moved, repeated and cut. The build stopped
-at an integer overflow, and each read's time and memory were watched. Files built by hand to stall
-a reader or mislead it were tried too. No reader crashed. The pass found two kinds of fault:
+The tests also hold files built by hand to stall a reader or mislead it. They guard against two
+kinds of fault, both found in December 2026:
 
-- **Small files that kept a reader busy for minutes, or filled its memory.** One was a 380 KB GPX
-  file with 3,000 XML namespaces. Those reads now take time that grows with the file, or the file is
+- **Small files that kept a reader busy for minutes, or filled its memory.** One was a small GPX
+  file with thousands of XML namespaces. Those reads now take time that grows with the file, or the file is
   refused with a reason.
 - **Numbers that can't be right, read without a word.** One was a weather profile with its pressures
-  in the wrong unit. Of the weather, motor, design and terrain files, all but a few are now refused,
-  left out or warned of.
+  in the wrong unit. In weather, motor, design and terrain files, the numbers found are now
+  refused, left out or warned of.
 
 [One decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md)
 has the limits on time and memory, and
 [another](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0472-warn-of-what-cant-be-right.md)
-has the rules for numbers that can't be right. The pass isn't repeated in CI, but a test for each
-fault it fixed is.
+has the rules for numbers that can't be right.
 
 ## What it leaves out
 
 - The tests in CI don't try other damage: two bytes changed, or a stretch of bytes moved. Arbitrary
-  bytes might do either, by chance. Of files built to attack a reader, they try only those the wider
-  pass found.
+  bytes might do either, by chance. Of files built to attack a reader, they try only those
+  described above.
 - Very long files aren't tested for time or memory in the public tests, whose inputs stay small. A
   read that runs out of memory or stack ends the program. That fails the test and names no place.
 - Other readers aren't on the list: a Mach table's CSV in `hpr-aero`, and the JSON the command line

@@ -343,8 +343,7 @@ thickness, plus what the pressures' rounding hides. The mean of a layer's two en
 deeper the layer is, and a forecast's or a reanalysis's file may hold few levels. So where the
 pressure falls by more than a factor of e, 2.72, between two of them, the 5% grows with the number
 of such factors. From 1,000 to 100 hPa there are 2.3 of them, so the allowance is 11.5%. The
-standard atmosphere's own layer there is 5.4% thinner than its two ends say, and real air's up to
-8.0%.
+standard atmosphere's own layer there is 5.4% thinner than its two ends say.
 
 For example, air at 290 K between 800 and 700 hPa is 1,134 m (3,720 ft) thick. So the 700 hPa level
 may lie up to 88 m (289 ft) from that height above the 800 hPa one. The levels kept are the longest
@@ -359,21 +358,13 @@ forecast's ground gets 10 K more, as its temperature is the air's 2 m (6.6 ft) u
 sun heats. A balloon's row gets 10 K in all, as its sensor can come wet out of a cloud.
 
 This finds one level's wrong temperature, which the thickness can't when the levels are close. Say
-one bit of a file flips and the air at the 800 hPa pressure level reads 54.2 °C, not 13.3 °C, in a
-file whose next level is 250 m (820 ft) up. That makes the layer between them work out less than
-18 m (59 ft) thicker, which the 30 m (98 ft) allow. But the air above it would then cool at some 160 K/km, where the limit is
-34.2 K/km plus 5 K.
+one level of a file reads 40 K too warm, and the next is 250 m (820 ft) up. That makes the layer
+between them work out less than 18 m (59 ft) thicker, which the 30 m (98 ft) allow. But the air above
+it would then cool by some 40 K in 250 m, or 160 K/km, where the limit is 34.2 K/km plus 5 K.
 
-In 2,128 columns of ERA5 and 7,920 hours of Open-Meteo's forecasts, no layer above the ground reached
-the limiting rate of 34.2 K/km. The nearest layer's temperature was 2 K short of it. The ground needed an
-allowance of at most 2.7 K, and a balloon's row at most 5.2 K over 367 soundings.
-
-A forecast's ground may miss by 15% of its own height more. Open-Meteo works a site's pressure out
-from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between. Where that is
-40 K wrong of 270 K, the ground is off by 15% of its height. Take its forecasts for 36 high, cold or
-hot sites on three days of 2026, 216 hourly columns in all. The ground's largest miss of its next
-level is 391 m (1,283 ft), an 11% share of its height, at Vostok, Antarctica. The levels above miss
-each other by less than half of what the check allows.
+A forecast's ground may miss by 15% of its own height more. A forecast service can work a site's
+pressure out from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between.
+Where that is 40 K wrong of 270 K, the ground is off by 15% of its height.
 
 **3. The lowest level's pressure is one its height has had.** It may lie up to 10% outside the
 lowest and highest pressures recorded at its height ([310]). At 1,000 m (3,281 ft) those are 842 and
@@ -390,25 +381,21 @@ The simulator never converts a number on a guess.
 > which nearly doubles the drift. A wrong temperature, pressure or height can pass too, by as much as
 > the list below says.
 >
-> The limits of 5%, 10%, 15%, 5 K and 10 K are judgments, set wider than the real air above needed.
-> Those columns are from a few hundred places and days, not all of the Earth's extremes.
+> The limits of 5%, 10%, 15%, 5 K and 10 K are judgments, not measured limits. True air past one
+> of them would be left out or refused.
 
 These errors pass:
 
-- **Temperature.** At one ERA5 pressure level, 900 or 800 hPa, the temperature can be up to 11 to
-  16 K wrong. At the 700 hPa pressure level it can be up to 25 K wrong, and at the 300 hPa pressure
-  level up to 38 K. Where levels lie farther apart, as Open-Meteo's and GFS's do, more passes. In 216
-  of Open-Meteo's hourly forecasts, from 36 sites, the most was 22 K too warm or 37 K too cold at the
-  850 hPa pressure level, and about 40 K at 800 and 700 hPa. A ground read too cold passes at any
-  temperature, as cold ground can lie under warm air.
-- **Pressure and height.** A height 30 m (98 ft) off passes. For a forecast's ground pressure, the
-  error allowed is 3.5% at a site about 1,500 m (4,921 ft) up, and 5.4% at one 2,672 m (8,766 ft) up.
+- **Temperature.** In the standard atmosphere, with levels 250 m (820 ft) apart, one level can read
+  11.9 K too cold. More passes where levels lie farther apart, as Open-Meteo's and GFS's do. In a
+  GFS file, a temperature 20 K too cold at the 800 hPa pressure level is kept. A ground read 40 K
+  too cold can pass, as cold ground can lie under warm air.
+- **Pressure and height.** A height 30 m (98 ft) off passes. The ground of a forecast can be about
+  280 m (919 ft) off, at a site 1,500 m (4,921 ft) up whose next level is 500 m (1,640 ft) higher.
 
-An error that passes can matter, and air read too cold makes an apogee read low. In a GFS file, a
-temperature 20 K too cold at the 800 hPa pressure level is kept. It takes 36 m (118 ft) from a
-Level 1 rocket's apogee of about 1,200 m (3,900 ft). In one winter hour of Open-Meteo's, 35 K too
-cold at 850 hPa takes 57 m (187 ft) from its 1,130 m (3,710 ft). So look down the temperatures
-`hpr weather` prints before you rely on them for a waiver.
+An error that passes can matter. Air read too cold is too dense, which adds drag and makes an apogee
+read low. By how much isn't measured. So look down the temperatures `hpr weather` prints before you
+rely on them for a waiver.
 
 ## Comparison and tests
 

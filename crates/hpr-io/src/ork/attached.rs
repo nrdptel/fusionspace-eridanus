@@ -1655,8 +1655,7 @@ fn packing(values: &mut Values<'_>, auto: &mut Vec<AutoDimension>) -> Packing {
 
 /// Warns of each part read (`read`, their paths) that is packed into the body and whose file writes
 /// no `packedlength`: it is packed as OpenRocket packs it, so the rocket is the one OpenRocket shows,
-/// and flies. It is said because the length sets where the part balances ([ADR-472][adr-472]): a
-/// 0.4 kg part 0.35 m long, its length left out, moved a margin from 1.93 calibers to 2.73. A
+/// and flies. It is said because the length sets where the part balances ([ADR-472][adr-472]), and so the margin. A
 /// `packedradius` left out moves no balance point, and isn't said.
 ///
 /// [adr-472]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0472-warn-of-what-cant-be-right.md

@@ -12,14 +12,13 @@
 [i141]: https://github.com/nrdptel/fusionspace-eridanus/issues/141
 [i1813]: https://github.com/nrdptel/fusionspace-eridanus/issues/1813
 
-**Context.** Files arrive cut short, edited by hand or written in another unit. The readers were given
-over 5 million damaged copies of small files between them, and files built by hand to mislead them.
-No release build crashed. But some files read as another rocket or other weather, with no word of it:
+**Context.** Files arrive cut short, edited by hand or written in another unit. The readers were tried on
+files damaged on purpose. Some read as another rocket or other weather, with no word of it:
 
 - One changed bit in a forecast gave a wind of 18,882 m/s (42,238 mph).
-- A point of a thrust curve that lost its digits, inside the burn, took an apogee from 1,486 m
-  (4,875 ft) to 1,166 m (3,825 ft).
-- A 300 g (11 oz) nose weight in a part's second list of parts read as none.
+- A point of a thrust curve that lost its digits, inside the burn, took its share of the impulse
+  away.
+- A nose weight in a part's second list of parts read as none.
 
 Some of these make the apogee read low, the flattering side for a waiver.
 
@@ -41,22 +40,19 @@ Some of these make the apogee read low, the flattering side for a waiver.
    is a forecast's or a reanalysis's with half its levels wrong. The refusal names a mistaken unit
    where one explains it. The limits are records from a military handbook, with a margin ([where they
    come from][column]). A temperature wrong by enough shows as air denser than the air under it. One
-   20 K out can still pass, and [the page][column] says what that does to an apogee. In over 100,000
-   layers of real forecasts, none came within 2 K of that limit.
+   20 K out can still pass, and [the page][column] lists what else can.
 4. **A `.hpr` design that says a thing twice is refused.** One that gives a key twice, or lists a
    parachute twice, may mean either copy, and a parachute listed twice opened twice.
 5. **Where OpenRocket shows what a design means, `hpr` reads it that way.** A part's second
    `<subcomponents>` holds parts too, as OpenRocket 24.12 reads it.
 6. **A GeoTIFF gives no height it doesn't hold** ([what it reads][elevation]). An uncompressed tile
-   the file leaves out used to read as the file's own first bytes, 30,725 m (100,804 ft) in one made
-   file. A height no ground on Earth has is refused where it is asked for.
+   the file leaves out used to read as the file's own first bytes. A height no ground on Earth has is refused where it is asked for.
 
 **Not chosen.**
 
 - **Converting a number that looks to be in another unit.** Where the guess is wrong, `hpr` would
   have changed a true file.
-- **Refusing every file with an odd number.** `hpr` can't tell a true odd file from a wrong one. Of
-  911 sample designs and 3,059 motor files, 51 and 39 gained a warning.
+- **Refusing every file with an odd number.** `hpr` can't tell a true odd file from a wrong one.
 
 **Consequences.**
 
