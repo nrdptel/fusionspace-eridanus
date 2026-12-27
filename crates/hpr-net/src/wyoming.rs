@@ -61,9 +61,8 @@
 //! and are left out however many. More than [`MAX_MISFITS`] rows after the chain's end refuse the
 //! answer ([`WyomingError::Misfit`]): the end, or all of them, are wrong (a block of heights 1 km
 //! off), or a long run of rows with no temperature leaves a layer too thick for its two ends'
-//! temperatures to give. Not caught: a wrong wind, humidity or temperature (the check doesn't use
-//! the wind, humidity moves it by a few percent, and on layers under about 100 m any temperature
-//! within the bounds fits), a height error within the allowance, a row whose pressure and height
+//! temperatures to give. Not caught: a wrong wind or humidity (the check doesn't use
+//! the wind, and humidity moves it by a few percent), a temperature or a height error within the allowance, a row whose pressure and height
 //! are both wrong yet fit each other, and a bad ground that fits the row after it or has only one
 //! row after it. A block of bad rows that fit their neighbors can be kept, and good rows beside
 //! them left out instead, no more than the block holds. A row, or a short block, kept a little too

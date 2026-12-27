@@ -6932,7 +6932,7 @@ fn a_size_or_a_count_left_out_is_said() {
 }
 
 /// Each part with no packed length is listed as it is read. Looking each up again by its path
-/// searched the tube it lies in: 4,000 of them beside other tags took seconds to read.
+/// searched the tube it lies in, and took time that grew with the square of the file.
 #[test]
 fn many_parts_with_no_packed_length_read_in_linear_time() {
     let file = |n: usize| {

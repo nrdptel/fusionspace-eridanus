@@ -318,7 +318,7 @@ and [ERA5](../format/era5.md). It has three rules.
 |---|---|---|
 | pressure | 0.001 to 1,200 hPa | at most 1,084 hPa at sea level. The Dead Sea's shore, 430 m (1,411 ft) lower, adds about 5% |
 | geopotential height | −1 to 90 km (−3,281 to 295,276 ft) from sea level | a whole GFS file's top level is near 80 km (262,467 ft) above sea level |
-| temperature up to 5 km (16,404 ft) above sea level | −95 to 80 °C | 58 °C at the ground; −89.2 °C at Vostok in Antarctica, 1983 ([extremes]), and −68 °C at the ground elsewhere |
+| temperature up to 5 km (16,404 ft) above sea level | −95 to 80 °C | the handbook's 58 °C at the ground; −89.2 °C at Vostok in Antarctica, 1983 ([extremes]) |
 | temperature from there to 30 km (98,425 ft) above sea level | −110 to 80 °C | −88 °C, at 18 km (59,055 ft) above sea level, Antarctica left out |
 | temperature past that | −150 to 80 °C | a 1% threshold of −145 °C, at 80 km (262,467 ft) above sea level |
 | wind up to 5 km (16,404 ft) above sea level | up to 130 m/s (291 mph) | 95 m/s (213 mph) at the ground; 57 m/s (128 mph) at 2 km (6,562 ft) and 76 m/s (170 mph) at 4 km (13,123 ft) above sea level |
@@ -367,11 +367,11 @@ it would then cool at some 160 K/km, where the limit is 34.2 K/km plus 5 K.
 
 Nor may a level be warmer than one below it by more than 45 K, plus 10 K for each kilometer
 (3,281 ft) between them. Cold ground lies under warmer air, an *inversion*, but not without limit.
-Nothing lies under the ground, so this alone finds one read far too cold.
+Nothing lies under the ground, so this finds one read far too cold.
 
 A forecast's ground may miss by a further 15% share of its own height. A forecast service can work a
 site's pressure out from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between.
-If that temperature is wrong by a 15% share, such as air at a temperature of 270 K taken 40 K too warm, the ground
+If that temperature is wrong by a 15% share, the ground
 can be misplaced by a 15% share of its height above sea level.
 
 **3. The lowest level's pressure is one its height has had.** It may lie up to 10% outside the

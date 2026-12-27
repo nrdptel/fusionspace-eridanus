@@ -435,7 +435,7 @@ test uses the network.
   - In the coded message, the first layer of the sounding is 186 m (610 ft) thick. A ground
     40 m (131 ft) high there, or at 40 °C for 28.4 °C, fits it and is kept with every row. One at 80 °C is
     refused, as the air above it would be too heavy. One at −25 °C is too, under air at 26.8 °C, and so is
-    one at −99 °C, a code some files write for a missing value.
+    one at −99 °C, such as a code for a missing value.
   - With only one row after a bad ground, nothing outvotes the ground. A ground of 890 hPa where it
     was 872 hPa is kept and the row left out. One of 87.2 hPa is refused, since no air at its height
     has that pressure. A row with no temperature right after a bad ground isn't counted: the refusal names the row after it.
@@ -485,8 +485,8 @@ test uses the network.
   - A wrong wind or humidity. The check doesn't use the wind, and humidity moves the
     thickness by only a few percent. For saturated air at 30 °C and sea-level pressure, it's 1.6%.
     Only a wind below zero or past the limit above is caught.
-  - A wrong temperature that keeps the thickness within the allowance and doesn't cool faster than
-    air can, and a height error within the allowance. On the example's layer that's 50 m (164 ft), more on
+  - A wrong temperature that keeps the thickness within the allowance and doesn't cool or warm faster than
+    the limits above allow, and a height error within the allowance. On the example's layer that's 50 m (164 ft), more on
     thicker ones.
   - A row whose pressure and height are both wrong yet fit each other.
   - A wrong ground that fits the row after it, or has only one row after it, when its pressure is

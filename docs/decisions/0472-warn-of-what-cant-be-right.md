@@ -1,7 +1,7 @@
 # ADR-472: Warn of what can't be right in weather, motors and designs, and refuse what can't be told (2026-12-27)
 
 - **Status:** accepted; goes on from [ADR-462][adr-462], which bounds the work and memory a file may ask for
-- **Summary:** Weather files, motor files and designs could hold numbers that can't be right, and `hpr` flew several of them with nothing said. Such a number in a weather or motor file you choose is now flown with a warning, and a weather source's level that no air on Earth has is left out and listed. A weather file is refused where its ground or half its levels are wrong, and a design isn't flown where `hpr` can't tell what it means.
+- **Summary:** Weather files, motor files and designs could hold numbers that can't be right, and `hpr` flew several of them with nothing said. Such a number in a weather or motor file you choose is now flown with a warning, and a weather source's level that no air on Earth has is left out and listed. A weather file is refused where its ground is wrong, and a forecast or a reanalysis where half its levels are, and a design isn't flown where `hpr` can't tell what it means.
 
 [adr-061]: 0061-what-a-ork-leaves-unsaid-read-as-openrocket.md
 [adr-063]: 0063-packed-parts-read-and-weighed-as-openrocket.md
@@ -38,10 +38,10 @@ Some of these make the apogee read low, the flattering side for a waiver.
    `hpr_atmos::column`, serves Open-Meteo, the soundings, GFS, RAP and ERA5, and a `--weather`
    profile. A source's bad level is left out and listed, and a
    profile's is warned of. A column whose ground no air on Earth has is refused, and so
-   is a forecast's or a reanalysis's with half its levels wrong. The refusal names a mistaken unit
-   where one explains it. The limits are records, most from a military handbook, with a margin ([where
-   they come from][column]). A temperature wrong by enough shows as air denser than the air under it, or
-   far warmer. One 20 K out can still pass, and [the page][column] lists what else can.
+   is a forecast's or a reanalysis's with half its levels wrong. A forecast's or a reanalysis's
+   refusal names a mistaken unit where one explains it. The numbers' limits are records or judgments, and
+   [the page][column] says which. A temperature wrong by enough shows as air denser than the air under it, or
+   far warmer. One 20 K out can still pass, and the page lists what else can.
 4. **A `.hpr` design that says a thing twice is refused.** One that gives a key twice, or lists a
    parachute twice, may mean either copy, and a parachute listed twice opened twice.
 5. **Where OpenRocket shows what a design means, `hpr` reads it that way.** A part's second

@@ -27,7 +27,7 @@
 //!
 //! > **How far to trust it.** It catches gross errors only. A wrong number that stays within the
 //! > limits and the allowances is kept: a wind of 30 m/s that should be 15 m/s; a height 30 m off,
-//! > and 5% of the layer more; or a temperature. Where the levels are 250 m apart, one level of a
+//! > and 5% of the layer more; or a temperature. In the standard atmosphere, with levels 250 m apart, one level of a
 //! > model's can read 11.9 K too cold, one of a balloon's 16.9 K, and the ground of either 49 K. More
 //! > passes where they are farther apart. Nothing here looks at the wind's direction.
 
@@ -110,15 +110,13 @@ pub const MAX_PRESSURE_PA: f64 = 120_000.0;
 /// 0.01 hPa (GFS), about 80 km up; there MIL-HDBK-310 (5.3.1.13.2) gives 0.0035 to 0.015 hPa.
 pub const MIN_PRESSURE_PA: f64 = 0.1;
 
-/// The warmest a level may be, K: 80 °C. The warmest recorded is 58 °C, at the ground
+/// The warmest a level may be, K: 80 °C. The handbook's warmest recorded is 58 °C, at the ground
 /// (MIL-HDBK-310, 5.3.1.1.1).
 pub const MAX_TEMPERATURE_K: f64 = 80.0 + 273.15;
 
 /// The coldest a level may be up to [`LOW_LEVELS_TO_M`], K: −95 °C. The coldest recorded at the ground
-/// is −89.2 °C, at Vostok in Antarctica, 3.5 km up, in 1983 (the World Meteorological Organization's
-/// archive of weather extremes). Outside Antarctica it is −68 °C at sea level, and at 1 to 4 km no
-/// colder than −54 °C (MIL-HDBK-310, 5.3.1.2.1). Files that write −99 or −999 for a number they
-/// don't have are told by it.
+/// is −89.2 °C, at Vostok in Antarctica in 1983 (the World Meteorological Organization's archive of
+/// weather extremes). A code for a missing value, such as −99 or −999, is told by it.
 pub const MIN_TEMPERATURE_LOW_K: f64 = -95.0 + 273.15;
 
 /// The coldest a level may be from [`LOW_LEVELS_TO_M`] to [`RECORDS_TO_M`], K: −110 °C. The coldest
