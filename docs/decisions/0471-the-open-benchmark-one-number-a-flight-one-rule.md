@@ -92,5 +92,6 @@ follows the design.
 
 **Consequences.** `cargo xtask benchmark` writes the scores, and a test fails when they are stale.
 `--score <file>` scores anyone's file. `--cases` makes the cases again from the fetched sources. A
-change to a case raises the cases' version, and OpenRocket then has to fly them again. When a
-change to HPR Sim moves the real-flights report, `cargo xtask benchmark` runs after it.
+change to what a case is flown or scored by raises the cases' version, and OpenRocket then has to
+fly them again. When a change to HPR Sim moves the real-flights report, `cargo xtask benchmark` runs
+after it.

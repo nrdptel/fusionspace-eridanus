@@ -1829,7 +1829,7 @@ mod tests {
     }
 
     /// The fields of a case that are words about it, or where a file is kept: its hash says what
-    /// it holds. No flight and no score reads them.
+    /// it holds. No flight and no score turns on them.
     const WORDS: [&str; 10] = [
         "title",
         "source",
@@ -1855,15 +1855,15 @@ mod tests {
         }
     }
 
-    /// The SHA-256 of all that `cases` ask and are scored by: every field but the [`WORDS`], so a
-    /// field added later is in it unless it is listed there.
+    /// The SHA-256 of what `cases` ask and are scored by: the version, the rule and every field of
+    /// each case but the [`WORDS`], so a field added to a case is in it unless it is listed there.
     fn asked_sha256(cases: &Cases) -> String {
         let asked = without_words(serde_json::to_value(&cases.cases).expect("cases are JSON"));
         sha256_hex(json!([cases.version, RULE, asked]).to_string().as_bytes())
     }
 
     /// What version 1 of the cases asks of a simulator, so that a change to it can't keep the
-    /// version. If this fails, a flight's input, its logged apogee or the rule changed: raise
+    /// version. If this fails, the rule or a field of a case outside the [`WORDS`] changed: raise
     /// [`VERSION`], fly the listed simulators again, then write the new digest here.
     #[test]
     fn the_version_names_one_set_of_cases() {
