@@ -360,11 +360,11 @@ sun heats. A balloon's row gets 10 K in all, as its sensor can come wet out of a
 This finds one level's wrong temperature, which the thickness can't when the levels are close. Say
 one level of a file reads 40 K too warm, and the next is 250 m (820 ft) up. That makes the layer
 between them work out less than 18 m (59 ft) thicker, which the 30 m (98 ft) allow. But the air above
-it would then cool by some 40 K in 250 m, or 160 K/km, where the limit is 34.2 K/km plus 5 K.
+it would then cool at some 160 K/km, where the limit is 34.2 K/km plus 5 K.
 
-A forecast's ground may miss by 15% of its own height more. A forecast service can work a site's
-pressure out from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between.
-Where that is 40 K wrong of 270 K, the ground is off by 15% of its height.
+A forecast's ground may miss by a further 15% share of its own height. A forecast service can work a
+site's pressure out from sea level's, with the temperature at 2 m (6.6 ft) standing for the air between.
+Where that is 40 K wrong of 270 K, the ground's error is a 15% share of its height.
 
 **3. The lowest level's pressure is one its height has had.** It may lie up to 10% outside the
 lowest and highest pressures recorded at its height ([310]). At 1,000 m (3,281 ft) those are 842 and

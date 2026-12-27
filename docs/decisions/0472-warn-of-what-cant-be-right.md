@@ -46,7 +46,8 @@ Some of these make the apogee read low, the flattering side for a waiver.
 5. **Where OpenRocket shows what a design means, `hpr` reads it that way.** A part's second
    `<subcomponents>` holds parts too, as OpenRocket 24.12 reads it.
 6. **A GeoTIFF gives no height it doesn't hold** ([what it reads][elevation]). An uncompressed tile
-   the file leaves out used to read as the file's own first bytes. A height no ground on Earth has is refused where it is asked for.
+   the file leaves out used to read as the file's own first bytes. A height no ground on Earth has
+   is refused where it is asked for.
 
 **Not chosen.**
 
