@@ -599,7 +599,7 @@ print(f"top speed {speed['status']}: {speed['reason']}")
 ```
 
 ```text
-apogee 409.5 m above the pad, within 33.1 m
+apogee 409.5 m above the pad, within 38.5 m
 from the barometer, measured, by highest_filtered
 top speed withheld: sampled_too_slowly
 ```

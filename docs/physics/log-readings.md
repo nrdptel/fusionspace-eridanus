@@ -921,7 +921,7 @@ Three tests hold the rule to the cases that showed the walk wrong
 a drogue at 18 m/s (59 ft/s) and a main opened 750 m (2,461 ft) up.
 
 - **A swing.** Under a main at 5 m/s (16 ft/s), 40 s after it opened, the rocket holds its height
-  for 2.25 s and then falls 4.5 m/s (14.8 ft/s) faster than the main's rate for 2.5 s. The walk
+  for two and a quarter seconds, then falls 4.5 m/s (14.8 ft/s) faster than the main's rate for two and a half. The walk
   stopped at the swing. The split reads the opening and each leg's rate within its bound, on a
   smooth log at 20 Hz, one in 0.3048 m (1 ft) steps, and one at 5 Hz.
 - **A coarse log.** 732 logs at 5 Hz in 0.93 m (3.1 ft) steps, with noise within 1.7 m (5.6 ft)
@@ -1675,7 +1675,7 @@ low: the flattering side for a fin's margin.
 - The check leaves three things. First, a sea-level pressure given for a low field passes.
   Against a barometric stated elevation, that is a field up to about the threshold above sea
   level. At the threshold its corrected heights read about 1.1% low. Against a surveyed one the line moves with the
-  day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.09 inHg) day, and reads about
+  day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.1 inHg) day, and reads about
   1.6% low. Second, a log that states no ground elevation isn't checked. Third, a log whose
   stated elevation is wrong by more than the threshold can't be corrected from a pressure given.
 - A corrected reading states no bound. For a waiver's ceiling, compare the log's own apogee plus
