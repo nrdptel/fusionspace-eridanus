@@ -1292,9 +1292,9 @@ fn plain_name(name: &str) -> bool {
 /// # Errors
 ///
 /// [`BenchmarkError`] if it isn't a predictions file, answers another version of the cases, gives
-/// the simulator a name that isn't plain ASCII with single spaces, says it used the log of a flight that isn't one of
-/// them or names one twice, has words a table can't hold, or doesn't answer every case exactly once
-/// with either a height between 0 and [`HIGHEST_APOGEE_M`] or a reason.
+/// the simulator a name that isn't plain ASCII with single spaces, says it used the log of a flight
+/// that isn't one of them or names one twice, has words a table can't hold, or doesn't answer every
+/// case exactly once with either a height between 0 and [`HIGHEST_APOGEE_M`] or a reason.
 pub fn read_predictions(
     file: &str,
     text: &str,
