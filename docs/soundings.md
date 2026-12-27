@@ -207,7 +207,8 @@ It leaves out:
     ([where the limits come from](physics/atmosphere.md#could-these-levels-be-air-on-earth));
   - a humidity below zero, or a direction of more than 360°.
 
-The profile lists every row it left out, and why. Three things in the rows refuse the answer:
+The profile lists every row it left out, and why. A first row with a missing or impossible value refuses the
+answer, and so do three things in the rows together:
 
 - **A ground the rows after it disagree with.** No row before the ground checks it. So HPR Sim also
   looks for chains each starting at one of the next 11 rows with a pressure, height and

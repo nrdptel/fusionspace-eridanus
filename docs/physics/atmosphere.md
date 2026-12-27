@@ -473,7 +473,7 @@ These are findings from reading `refs/rocketpy` for the RocketPy comparison of
   - The continuation beyond the levels is hydrostatic when dry, with the humid shortfall pinned.
   - WMO geopotential values.
   - Errors (including rising pressures) and serde.
-- `column::tests`: values at and past each limit; the standard atmosphere and the recorded pressures
+- `column::tests`: values at and past the limits; the standard atmosphere and the recorded pressures
   pass, also from two levels far apart; a level too warm or too cold is left out, and a bad level
   alone; a ground far too cold is refused, and the coldest recorded kept; a file in each wrong unit is refused and the unit named.
 

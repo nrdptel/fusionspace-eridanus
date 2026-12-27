@@ -324,7 +324,7 @@ fn air_far_warmer_than_the_air_under_it_doesnt_fit() {
 
 /// The ground's temperature can't be left out, so one that can't be right refuses the file: a code for
 /// a missing value, −99 or −999 °C, and one far colder than the air above it, −60 °C under 6.9 °C. The
-/// coldest ever recorded, −89.2 °C at Vostok in Antarctica, some 3.4 km of geopotential up, is kept
+/// coldest ever recorded, −89.2 °C at Vostok in Antarctica, is kept
 /// under air 35 K warmer.
 #[test]
 fn a_ground_far_too_cold_is_refused_and_the_coldest_recorded_kept() {

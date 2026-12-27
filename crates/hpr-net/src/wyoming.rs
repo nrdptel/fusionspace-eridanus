@@ -31,7 +31,8 @@
 //! by the hypsometric equation (from the two pressures and virtual temperatures, WMO-No. 8 eqs.
 //! 12.17 and 12.18), within 5% ([`THICKNESS_SHARE`]) plus what rounding the pressures can move it
 //! plus 30 m ([`THICKNESS_SLACK_M`]), and it isn't so cold that its air is denser than that row's
-//! ([`OVERTURNING_K_PER_M`](hpr_atmos::column::OVERTURNING_K_PER_M)). Rows are kept from the longest chain from the ground in
+//! ([`OVERTURNING_K_PER_M`](hpr_atmos::column::OVERTURNING_K_PER_M)), nor far warmer than it
+//! ([`INVERSION_K`](hpr_atmos::column::INVERSION_K)). Rows are kept from the longest chain from the ground in
 //! which each row fits the one before it, skipping at most [`MAX_MISFITS`] rows at a time (rows
 //! with no temperature, or one out of bounds, can't be checked, and aren't counted); of
 //! equally long chains, the one whose layers miss by the smallest total share of their
@@ -62,7 +63,7 @@
 //! answer ([`WyomingError::Misfit`]): the end, or all of them, are wrong (a block of heights 1 km
 //! off), or a long run of rows with no temperature leaves a layer too thick for its two ends'
 //! temperatures to give. Not caught: a wrong wind or humidity (the check doesn't use
-//! the wind, and humidity moves it by a few percent), a temperature or a height error within the allowance, a row whose pressure and height
+//! the wind, and humidity moves it by a few percent), a height error within the allowance, a row whose pressure and height
 //! are both wrong yet fit each other, and a bad ground that fits the row after it or has only one
 //! row after it. A block of bad rows that fit their neighbors can be kept, and good rows beside
 //! them left out instead, no more than the block holds. A row, or a short block, kept a little too
@@ -391,7 +392,8 @@ impl WyomingSounding {
     ///   every chain with it.
     /// - [`WyomingError::Misfit`] when more than [`MAX_MISFITS`] rows follow the end of the
     ///   chain of rows that fit.
-    /// - [`WyomingError::Column`] when the ground's pressure is one its height has never had.
+    /// - [`WyomingError::Column`] when the ground's pressure is more than 10% past what its height
+    ///   has had.
     pub fn parse(body: &[u8]) -> Result<Self, WyomingError> {
         let text = std::str::from_utf8(body).map_err(|_| WyomingError::Missing {
             field: "header".to_owned(),
@@ -711,7 +713,7 @@ pub enum WyomingError {
         /// The first row with a pressure, height and temperature within the bounds after it.
         line: usize,
     },
-    /// The rows fit each other, but the ground's pressure is one its height has never had
+    /// The rows fit each other, but the ground's pressure is more than 10% past what its height has had
     /// ([`hpr_atmos::column::recorded_pressures_pa`]).
     #[error("the Wyoming answer can't be used: {0}")]
     Column(ColumnError),

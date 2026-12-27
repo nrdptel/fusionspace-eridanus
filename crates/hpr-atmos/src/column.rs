@@ -12,7 +12,8 @@
 //!    is given more room ([`GROUND_SHARE`]). Nor is the air above the ground denser than the air
 //!    under it, which would overturn ([`OVERTURNING_K_PER_M`]), nor far warmer than it
 //!    ([`INVERSION_K`]): that tells one level's wrong temperature.
-//! 3. **The lowest level's pressure is one its height has had** ([`recorded_pressures_pa`]). Levels
+//! 3. **The lowest level's pressure is one its height has had**, within 10%
+//!    ([`recorded_pressures_pa`]). Levels
 //!    whose pressures are all 100 times too small still fit each other; this is what tells them.
 //!
 //! A level that fails 1 or 2 is left out, for the reader to list. A column that fails as a whole

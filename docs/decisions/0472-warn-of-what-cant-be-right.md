@@ -1,7 +1,7 @@
 # ADR-472: Warn of what can't be right in weather, motors and designs, and refuse what can't be told (2026-12-27)
 
 - **Status:** accepted; goes on from [ADR-462][adr-462], which bounds the work and memory a file may ask for
-- **Summary:** Weather files, motor files and designs could hold numbers that can't be right, and `hpr` flew several of them with nothing said. Such a number in a weather or motor file you choose is now flown with a warning, and a weather source's level that no air on Earth has is left out and listed. A weather file is refused where its ground is wrong, and a forecast or a reanalysis where half its levels are, and a design isn't flown where `hpr` can't tell what it means.
+- **Summary:** Weather files, motor files and designs could hold numbers that can't be right, and `hpr` flew several of them with nothing said. Such a number in a weather or motor file you choose is now flown with a warning, and a weather source's level that no air on Earth has is left out and listed. A weather source's file is refused where its ground is wrong, and a forecast or a reanalysis where half its levels are, and a design isn't flown where `hpr` can't tell what it means.
 
 [adr-061]: 0061-what-a-ork-leaves-unsaid-read-as-openrocket.md
 [adr-063]: 0063-packed-parts-read-and-weighed-as-openrocket.md
@@ -47,8 +47,8 @@ Some of these make the apogee read low, the flattering side for a waiver.
 5. **Where OpenRocket shows what a design means, `hpr` reads it that way.** A part's second
    `<subcomponents>` holds parts too, as OpenRocket 24.12 reads it.
 6. **A GeoTIFF gives no height it doesn't hold** ([what it reads][elevation]). An uncompressed tile
-   the file leaves out used to read as the file's own first bytes. A height no ground on Earth has
-   is refused where it is asked for.
+   the file leaves out used to read as the file's own first bytes. A height no dry land on Earth
+   has is refused where it is asked for.
 
 **Not chosen.**
 
