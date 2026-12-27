@@ -2,7 +2,7 @@
 
 Written by `cargo xtask real-flights` ([M7.3a][m7-3a], decision [ADR-314][adr-314]). [How to read them][site].
 
-- **What is flown:** the 7 flights the [real-flights report][real] compared first, each flown to the ground in its ERA5 air and wind, on hpr's own drag, under the parachutes its example's notebook gives it.
+- **What is flown:** the 7 flights the [real-flights report][real] compared first, each flown to the ground in its ERA5 air and wind, on hpr's own drag, under the parachutes its example's notebook gives it. A flight whose log gives no liftoff is named after the rest, with the reason, and has no residuals.
 - **A residual** is the logged value less the simulated one. Positive: the log read higher, or faster upward, than the simulation. A descent's rate is a size, so there a positive residual in the readings means the log fell faster.
 - **Heights** are the log's own samples, above its pad, unsmoothed. The simulation's are read as the log's altimeter would read them. **Speeds** are the smoother's, taken from the log with any GNSS set aside, against the rate at which the same altimeter's reading would change.
 - **The clocks** are lined up by what one reader calls liftoff on each. Their bound is rounded up.
@@ -18,13 +18,13 @@ Written by `cargo xtask real-flights` ([M7.3a][m7-3a], decision [ADR-314][adr-31
 
 Open issues that bear on numbers in this report, each with what it covers. None of them changes a number here. Each says which way it may err, or that the way is not measured.
 
-- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height, none is calibrated, and the design's fin edges are guesses (evidence row [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse, and a climb's RMS may move either way. **Covers:** bella-lui, cavour, genesis and lince: each one's height and speed residuals, and its readings' differences.
-- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** all 7 flights' apogee residuals.
-- [issue #1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of meters off during the climb, on documented flights the issue cites. A trace read low makes a simulation that climbs too slowly look closer, so a climb's RMS and residuals may flatter it. They carry no band for it. **Covers:** bella-lui, ndrt-2020, prometheus-2022, juno-iii, cavour, genesis and lince: each one's ascent height and speed residuals and their RMS, and its top vertical speed's difference.
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height, none is calibrated, and the design's fin edges are guesses (evidence row [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse, and a climb's RMS may move either way. **Covers:** bella-lui, genesis and lince: each one's height and speed residuals, and its readings' differences.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** all 6 flights' apogee residuals.
+- [issue #1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of meters off during the climb, on documented flights the issue cites. A trace read low makes a simulation that climbs too slowly look closer, so a climb's RMS and residuals may flatter it. They carry no band for it. **Covers:** bella-lui, ndrt-2020, prometheus-2022, juno-iii, genesis and lince: each one's ascent height and speed residuals and their RMS, and its top vertical speed's difference.
 
 ## Bella Lui, EPFL Rocket Team, 2020 (K828FJ)
 
-Altimeter: barometric, assumed, read as a barometer. 768 log samples; clocks lined up within 2.25 s; the log reads a landing.
+Altimeter: barometric, assumed, read as a barometer. 768 log samples; clocks lined up within 3.14 s; the log reads a landing.
 
 Height:
 
@@ -44,51 +44,51 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 458.96 | 431.48 to 486.08 | measured | 464.01 | -5.06 |
+| apogee (m) | 458.96 | 416.11 to 501.52 | measured | 464.01 | -5.06 |
 | time to apogee (s) | 10.39 | none stated | measured | 10.41 | -0.02 |
 | top vertical speed (m/s) | 91.54 | 85.39 to 96.58 | derived | 85.72 | +5.82 |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | at least 1.86 | none stated | derived | at least 2.04 |  |
-| flight time (s) | 34.32 | 34.66 to 35.28 | measured | 35.22 | -0.90 |
+| flight time (s) | 34.32 | 31.97 to 37.39 | measured | 35.22 | -0.90 |
 | descent under the drogue (m/s) | withheld |  |  | withheld |  |
 | main's opening (m) | withheld |  |  | withheld |  |
 | descent under the main (m/s) | 19.16 | 18.20 to 20.10 | derived | 18.65 | +0.51 |
 
 ## NDRT 2020, Notre Dame Rocketry Team (L1395)
 
-Altimeter: barometric, read as a barometer. 1819 log samples; clocks lined up within 1.66 s; the log reads a landing.
+Altimeter: barometric, read as a barometer. 1819 log samples; clocks lined up within 1.83 s; the log reads a landing.
 
 Height:
 
 | phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 16.75 | 335 | -83.7 | 92.6 | -134.9 | 16.70 |
-| descent | 16.75 | 84.30 | 1352 | -69.4 | 83.4 | -155.9 | 19.55 |
+| ascent | 0.00 | 16.80 | 336 | -87.1 | 95.2 | -134.6 | 16.75 |
+| descent | 16.80 | 84.55 | 1356 | -67.6 | 81.9 | -154.4 | 19.60 |
 
 Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 16.75 | 335 | -8.1 | 11.2 | -42.5 | 4.25 |
-| descent | 16.75 | 84.30 | 1352 | +1.3 | 5.1 | -16.3 | 67.20 |
+| ascent | 0.00 | 16.80 | 336 | -8.1 | 11.7 | -41.6 | 4.30 |
+| descent | 16.80 | 84.55 | 1356 | +1.3 | 5.1 | -16.3 | 67.25 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 1319.68 | 1256.41 to 1382.14 | measured | 1457.46 | -137.78 |
-| time to apogee (s) | 16.75 | none stated | measured | 17.48 | -0.73 |
+| apogee (m) | 1320.36 | 1257.63 to 1382.29 | measured | 1457.46 | -137.11 |
+| time to apogee (s) | 16.80 | none stated | measured | 17.48 | -0.68 |
 | top vertical speed (m/s) | 168.48 | 152.08 to 181.91 | derived | 180.24 | -11.76 |
 | top acceleration (m/s²) | 105.91 | 70.18 to 137.05 | measured | 77.41 | +28.50 |
-| burnout (s) | at least 4.60 | none stated | derived | 3.20 |  |
-| flight time (s) | 84.30 | 85.03 to 86.37 | measured | 94.35 | -10.05 |
+| burnout (s) | at least 4.65 | none stated | derived | 3.20 |  |
+| flight time (s) | 84.55 | 85.22 to 86.44 | measured | 94.35 | -9.80 |
 | descent under the drogue (m/s) | 22.41 | 21.36 to 23.48 | derived | 27.54 | -5.13 |
-| main's opening (m) | 39.87 | none stated | derived | 137.62 | -97.75 |
-| descent under the main (m/s) | 3.62 | 3.08 to 4.14 | derived | 4.69 | -1.07 |
+| main's opening (m) | 40.55 | none stated | derived | 137.62 | -97.07 |
+| descent under the main (m/s) | 3.61 | 3.09 to 4.13 | derived | 4.69 | -1.07 |
 
 ## Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520)
 
-Altimeter: barometric, read as a barometer. 5712 log samples; clocks lined up within 1.37 s; the log reads a landing; 273 samples after the simulated flight had ended.
+Altimeter: barometric, read as a barometer. 5712 log samples; clocks lined up within 1.63 s; the log reads a landing; 273 samples after the simulated flight had ended.
 
 Height:
 
@@ -110,19 +110,19 @@ Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3892.09 | 3710.57 to 4071.32 | measured | 3536.60 | +355.49 |
+| apogee (m) | 3892.09 | 3710.24 to 4071.65 | measured | 3536.60 | +355.49 |
 | time to apogee (s) | 28.69 | none stated | measured | 27.21 | +1.48 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | 99.40 | 90.12 to 107.48 | measured | 92.99 | +6.41 |
 | burnout (s) | 4.67 | none stated | measured | 4.63 | +0.04 |
-| flight time (s) | 223.01 | 223.44 to 224.24 | measured | 202.30 | +20.71 |
+| flight time (s) | 223.01 | 223.27 to 224.37 | measured | 202.30 | +20.71 |
 | descent under the drogue (m/s) | 26.50 | 25.29 to 27.73 | derived | 26.70 | -0.20 |
 | main's opening (m) | 411.51 | none stated | derived | 418.85 | -7.34 |
 | descent under the main (m/s) | 6.50 | 6.17 to 6.84 | derived | 7.15 | -0.64 |
 
 ## Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor)
 
-Altimeter: barometric, read as a barometer. 611 log samples; clocks lined up within 2.00 s; the log ends before a landing, so the residuals stop at its end.
+Altimeter: barometric, read as a barometer. 611 log samples; clocks lined up within 2.32 s; the log ends before a landing, so the residuals stop at its end.
 
 Height:
 
@@ -150,35 +150,9 @@ Readings, the simulation read as the log is:
 | main's opening (m) | withheld |  |  | withheld |  |
 | descent under the main (m/s) | withheld |  |  | 22.69 |  |
 
-## Cavour, Politecnico di Torino, EuRoC 2023 (L995)
-
-Altimeter: barometric, assumed, read as a barometer. 404 log samples; clocks lined up within 3.44 s; the example gives no parachutes, so only the ascent is compared.
-
-Height:
-
-| phase | from (s) | to (s) | samples | mean (m) | RMS (m) | largest (m) | at (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 23.50 | 128 | -96.2 | 117.7 | -164.4 | 23.40 |
-
-Speed:
-
-| phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 23.50 | 128 | -8.4 | 22.9 | +76.3 | 2.60 |
-
-Readings, the simulation read as the log is:
-
-| reading | logged | its 90% interval | provenance | simulated | logged less simulated |
-|---|---:|---:|---|---:|---:|
-| apogee (m) | 2785.00 | 2641.34 to 2926.84 | measured | 2945.42 | -160.42 |
-| time to apogee (s) | withheld |  |  | 23.30 |  |
-| top vertical speed (m/s) | withheld |  |  | withheld |  |
-| top acceleration (m/s²) | withheld |  |  | withheld |  |
-| burnout (s) | withheld |  |  | withheld |  |
-
 ## Genesis, EuRoC 2023 (L995)
 
-Altimeter: barometric, assumed, read as a barometer. 17933 log samples; clocks lined up within 1.40 s; the log reads a landing; 157 samples after the simulated flight had ended.
+Altimeter: barometric, assumed, read as a barometer. 17933 log samples; clocks lined up within 1.90 s; the log reads a landing; 157 samples after the simulated flight had ended.
 
 Height:
 
@@ -191,26 +165,26 @@ Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 23.69 | 2369 | +78.1 | 191.9 | +705.2 | 8.24 |
-| descent | 23.69 | 175.53 | 15028 | -1.0 | 2.3 | +6.1 | 23.69 |
+| ascent | 0.00 | 23.69 | 2369 | +7.0 | 27.7 | -122.1 | 3.24 |
+| descent | 23.69 | 175.53 | 15028 | -1.0 | 3.8 | -16.1 | 104.42 |
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 2915.34 | 2779.56 to 3049.40 | measured | 2745.16 | +170.18 |
+| apogee (m) | 2915.34 | 2776.37 to 3052.59 | measured | 2745.16 | +170.18 |
 | time to apogee (s) | 23.69 | none stated | measured | 23.04 | +0.65 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | withheld |  |  | withheld |  |
-| flight time (s) | 175.53 | 175.76 to 176.18 | measured | 173.72 | +1.81 |
+| flight time (s) | 175.53 | 175.13 to 176.81 | measured | 173.72 | +1.81 |
 | descent under the drogue (m/s) | 25.68 | 24.50 to 26.87 | derived | 23.73 | +1.95 |
 | main's opening (m) | 806.18 | none stated | derived | 797.30 | +8.88 |
 | descent under the main (m/s) | 11.53 | 10.98 to 12.06 | derived | 11.60 | -0.07 |
 
 ## Lince, EuRoC 2023 (M1101)
 
-Altimeter: barometric, assumed, read as a barometer. 44454 log samples; clocks lined up within 1.32 s; the log reads a landing.
+Altimeter: barometric, assumed, read as a barometer. 44454 log samples; clocks lined up within 1.85 s; the log reads a landing.
 
 Height:
 
@@ -223,22 +197,28 @@ Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| ascent | 0.00 | 25.91 | 2591 | +3.4 | 95.4 | +376.1 | 15.11 |
-| descent | 25.91 | 430.91 | 40501 | +16.7 | 354.3 | +10210.8 | 29.09 |
+| ascent | 0.00 | 25.91 | 2591 | +158.4 | 785.9 | +5777.4 | 11.32 |
+| descent | 25.91 | 430.91 | 40501 | +4.8 | 118.2 | +2388.4 | 28.91 |
+
+Don't go by these speeds: the smoother goes wrong on this log ([issue #1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). It puts the apogee at 5776 m, past the bound of the reading below.
 
 Readings, the simulation read as the log is:
 
 | reading | logged | its 90% interval | provenance | simulated | logged less simulated |
 |---|---:|---:|---|---:|---:|
-| apogee (m) | 3586.66 | 3419.66 to 3751.55 | measured | 3728.01 | -141.34 |
+| apogee (m) | 3586.66 | 3416.55 to 3754.67 | measured | 3728.01 | -141.34 |
 | time to apogee (s) | 25.91 | none stated | measured | 27.13 | -1.22 |
 | top vertical speed (m/s) | withheld |  |  | withheld |  |
 | top acceleration (m/s²) | withheld |  |  | withheld |  |
 | burnout (s) | withheld |  |  | withheld |  |
-| flight time (s) | 430.91 | 431.32 to 432.09 | measured | 551.86 | -120.95 |
+| flight time (s) | 430.91 | 430.43 to 432.98 | measured | 551.86 | -120.95 |
 | descent under the drogue (m/s) | withheld |  |  | withheld |  |
 | main's opening (m) | 3403.33 | none stated | derived | withheld |  |
 | descent under the main (m/s) | 8.59 | 8.20 to 8.96 | derived | 7.10 | +1.49 |
+
+## Cavour, Politecnico di Torino, EuRoC 2023 (L995)
+
+Not compared, as nothing lines its log's clock up with the simulation's. The log's liftoff is withheld: only the log's first 3 samples are within the pad's 3.0 m allowance, and one or two of them may be bad, so the rocket may have left the pad before the log starts. Its apogee is still set against the simulation's in the [real-flights report](real-flights.md).
 
 ## Sources
 

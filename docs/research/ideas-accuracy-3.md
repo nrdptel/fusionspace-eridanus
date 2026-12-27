@@ -45,8 +45,8 @@ That review promoted [M2.20][m2-20], the fast flights' top speed against the acc
 
 - SOON: the apogee from the boost on the fast flights, from the accelerometer. User: a flyer whose rocket passes
   227.7 m/s (747 ft/s), who wants the apogee the boost implied, and the drag and impulse the fit reads from it for
-  the next flight, where the barometer can't be read in the boost. [The collection-boost report][boost] refuses 36
-  of the 64 logs it chooses at that mark, so the method says nothing of the fast flights. Workflow: on a log with an
+  the next flight, where the barometer can't be read in the boost. [The collection-boost report][boost] refuses 38
+  of the 66 logs it chooses at that mark, so the method says nothing of the fast flights. Workflow: on a log with an
   accelerometer channel [M2.14][m2-14]'s rule admits, the boost finder takes the climb speed from the accelerometer,
   cuts after burnout, and the fit reads the barometer only below the mark. Moves: `accuracy.from-boost`, 3.19% over
   12 flights (read December 4, 2026), by the flights it can predict. *Done when:* the count it can predict, in each half,

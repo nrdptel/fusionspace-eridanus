@@ -7,11 +7,14 @@
 [adr-417]: 0417-m10-2b11-the-height-tracks-readings-warnings.md
 [adr-457]: 0457-a-gap-in-a-flight-log-goes-in-the-bound.md
 [adr-461]: 0461-a-stopped-sensor-and-a-slowing-log.md
+[adr-463]: 0463-an-rrc3s-pad-lies-below-its-files-first-row.md
 [page]: ../physics/log-readings.md#a-logs-first-samples
 [pad]: ../physics/log-readings.md#the-pad-and-the-climb
 [i773]: https://github.com/nrdptel/fusionspace-eridanus/issues/773
 [i1103]: https://github.com/nrdptel/fusionspace-eridanus/issues/1103
 [i1073]: https://github.com/nrdptel/fusionspace-eridanus/issues/1073
+[resid]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
+[i2221]: https://github.com/nrdptel/fusionspace-eridanus/issues/2221
 
 **Context.** Every height read off a log is measured from its pad, and the pad is the log's first
 stretch at one level. Two things could move it with nothing but a warning to say so.
@@ -133,7 +136,8 @@ The same flights with no bad sample all held.
    flight time states none where liftoff doesn't. The 0.14 s of decision 7 stays out of the intervals, as no
    synthetic logger's noise calls for it (`Liftoff::unfitted_s`), so their shares don't change. What the median may lose at the top of a log that slows ([ADR-461][adr-461]) is
    held whole above the height corrected for the day's air the same way. The smoother's height takes the error as an even spread. The fit
-   doesn't carry it, so it takes no pad further off than 19.9 m. That refuses a log whose two rest levels stand
+   doesn't carry it, so it takes no pad the samples place further off than 19.9 m. An RRC3's pad, placed by its maker's
+   rule, it still takes, as [ADR-463][adr-463] decided ([#2221][i2221]). The limit refuses a log whose two rest levels stand
    further apart, as after a carry down to the pad, which it used to take. A pad the readings refuse is given to
    nothing else: `pad_altitude_m` is `None` with them, and so are the day's air over it and its height above sea level.
 9. **A word's zero takes in the first sample's noise.** Its error is
@@ -196,6 +200,15 @@ The same flights with no bad sample all held.
 - **The smoother takes 595 records, not 560.** A log written from launch gives it a liftoff to start from more often, off its first
   samples as logged: 23 of the Eggtimer CSV's 44, where 10 did. Its apogee lies past the reading's bound on 31 records, where it did on
   26 ([#1073][i1073]).
+- **`hpr compare` refuses a log whose liftoff is withheld,** as it has nothing to line the clocks up by. One public flight is
+  lost to it: Cavour's telemetry starts at launch, 0, 1, 3 and 6 m up on its first four rows. The [residuals report][resid] now names it
+  with the reason and gives the other six. Its apogee is still in the real-flights report and the benchmark, as neither reads its liftoff
+  this way.
+- **The smoothed track of two public logs moves.** Genesis's smoothed apogee was 3,360 m (11,024 ft), 445 m (1,460 ft) off its reading, and is
+  now 2,910 m (9,549 ft), within the bound. Lince's was wrong before and still is: 10,205 m (33,480 ft), now 5,776 m (18,950 ft), for a reading
+  of 3,587 m (11,767 ft) ([#1073][i1073]). The residuals report now says not to go by its speeds.
+- **The private collection's halves keep their flights.** 66 of its logs give an apogee on a barometer's track where 64 did, and 25 are cut
+  as before. The apogee from the boost still errs by 3.22% on the calibration half and 3.53% on the held-out one.
 - **Slow logs with no zero lose the most.** Of the tuning set's 171 flights written as a pressure alone, 32 to 38 are now withheld whole
   at one sample a second, and 111 to 116 at one every 2 s, as `short_pad`, where none was. Three of their samples are 3 to 6 s of the pad.
   With a zero they keep their apogee.

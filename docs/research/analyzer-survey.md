@@ -97,13 +97,13 @@ RocketPy and OpenRocket's beta [PR2][AS2][RP2][OR3]. **Inference:** a waiver or 
 ### 2. A log explained by its simulation, with fitted values and their intervals
 
 `hpr compare` sets a log beside its simulation, read as the log's altimeter would read it.
-[`flight-residuals.json`](../../validation/reports/flight-residuals.json) at `flights` holds 7 public flights, each
+[`flight-residuals.json`](../../validation/reports/flight-residuals.json) at `flights` holds 6 public flights, each
 with height and speed residuals by phase and each reading beside its simulated value. On one, the logged apogee is
-458.96 m (90% interval 431.48 to 486.08 m) against 464.01 m simulated. `hpr fit` fits drag, impulse, wind and mass. In
+458.96 m (90% interval 416.11 to 501.52 m) against 464.01 m simulated. `hpr fit` fits drag, impulse, wind and mass. In
 [`fit-intervals.json`](../../validation/reports/fit-intervals.json) at `sets[].checks`, the least-squares intervals pass
 on all five on set A and on four of five on set B. In
 [`from-boost.json`](../../validation/reports/from-boost.json) at `summary`, apogee predicted from a log cut after
-burnout missed by 2.37% on average, against 5.75% for the forward simulation, on the 2 flights it covers.
+burnout missed by 2.35% on average, against 5.75% for the forward simulation, on the 2 flights it covers.
 
 Four other tools set a log beside a simulation: RocketPy with MAE, RMSE and four events, Pocket Rocket Flight Lab event
 by event, Astraea by a tolerance band, RockSim Pro in 3D [RP1][PR4][AS4][RS2]. Four fit drag from a log:

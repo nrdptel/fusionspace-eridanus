@@ -17,10 +17,11 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 > newcomer could follow it, not that fliers want the analyzer or trust its numbers. The safety
 > code and the range safety officer (the RSO) decide whether a rocket flies.
 
-The analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
-its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and
-withheld the other's. HPR Sim's apogees missed those 6 by −9.1% to +10.4% one by one, 6.0% on
-average without signs.
+The analyzer has read 6 public teams' logs, each beside HPR Sim's flight of the team's design in
+its day's reanalyzed weather ([report][residuals]). It read the apogee from 5 of them and
+withheld the other's. HPR Sim's apogees missed those 5 by −9.1% to +10.4% one by one, 6.1% on
+average without signs. A seventh log starts at launch, too late for its
+liftoff to be read, so nothing lines its clock up with a flight.
 
 ## What it is
 

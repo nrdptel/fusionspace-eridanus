@@ -12,7 +12,7 @@ designed and, if you give it, under the launch day's weather ([Draw it](#draw-it
 > tell them apart. It says neither is right. The simulated numbers state no error here. To move the simulation onto the log, there is
 > [`hpr fit`](fitting-a-flight.md). Its drag interval fails one synthetic test
 > ([the fit's page](physics/flight-fit.md#how-well-it-holds)). The method is tested on flights with a known answer. It has
-> been run on 7 of the 12 public logged flights ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
+> been run on 6 of the 12 public logged flights ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 > Those show what it gives, not that it is right about them.
 
 ## Run it
@@ -288,9 +288,10 @@ Reading both the same way has three effects.
   [`hpr analyze`](reading-a-flight-log.md) gives it. The simulated cell has no interval or provenance, as it wasn't
   measured. In `--json` it keeps a bound, which is only the reader's.
 - **The clocks.** A log's clock has no ignition on it, so the two line up by what the reader calls liftoff on
-  each. The output gives the bound on that, from 1.32 to 3.44 s on [the 7 public flights compared along the climb](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md). That is what the reader
+  each. The output gives the bound on that, from 1.63 to 3.14 s on [the 6 public flights compared this way](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md). That is what the reader
   can promise of a liftoff, not a measured misalignment. On a log with coarse steps, the log's liftoff reads
-  late, so an ascent's height residual leans positive.
+  late, so an ascent's height residual leans positive. A log that starts at launch, too late for its
+  liftoff to be read, is refused, as one of the public flights' was.
 
 The heights are the log's own samples, not smoothed. An ejection charge's pressure spike, or a garbled row,
 shows as a residual. The speeds are [the smoother's](physics/smoother.md), each with its standard error in

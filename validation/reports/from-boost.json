@@ -211,7 +211,7 @@
       "forward_max_mach": 0.5364534365538915,
       "same_flight_m": 0.0,
       "burn_time_s": 3.433,
-      "liftoff_s": 0.495,
+      "liftoff_s": 0.445,
       "log_past_transonic": false,
       "stated_wind_m_s": [
         10.459518591911294,
@@ -222,53 +222,53 @@
         "fitted": true,
         "converged": true,
         "drift": false,
-        "rms_m": 3.2477613204284768,
-        "misfit_share": 0.007132192313933555,
-        "flown": 87,
+        "rms_m": 3.1566933031202438,
+        "misfit_share": 0.006899544895726028,
+        "flown": 86,
         "parameters": [
           {
             "name": "drag scale",
-            "value": 0.7103381129513352,
-            "standard_error": 0.07255023629598267,
+            "value": 0.7042902293678099,
+            "standard_error": 0.07025984512046098,
             "interval_90": [
-              0.6029637632332808,
-              0.8068299272249921
+              0.6003056585895277,
+              0.7977358233780231
             ]
           },
           {
             "name": "impulse scale",
-            "value": 0.9491924837395389,
-            "standard_error": 0.02392571380774154,
+            "value": 0.9508613447812119,
+            "standard_error": 0.024265079786560513,
             "interval_90": [
-              0.9137824273040814,
-              0.9869951115557706
+              0.9149490266971023,
+              0.9892001708439775
             ]
           },
           {
             "name": "burn time scale",
-            "value": 1.062058478255413,
-            "standard_error": 0.03496304831400673,
+            "value": 1.0605084148471036,
+            "standard_error": 0.03477673618966411,
             "interval_90": null
           },
           {
             "name": "wind toward the east (m/s)",
-            "value": 13.803929400435592,
-            "standard_error": 3.5872194080625635,
+            "value": 14.154982147586738,
+            "standard_error": 3.6044152288770492,
             "interval_90": null
           },
           {
             "name": "wind toward the north (m/s)",
-            "value": 8.289487528336782,
-            "standard_error": 3.770048771630375,
+            "value": 8.515158145394105,
+            "standard_error": 3.7760592359718195,
             "interval_90": null
           },
           {
             "name": "structure mass scale",
-            "value": 1.0068386589469231,
-            "standard_error": 0.010684997329171086,
+            "value": 1.0067022500794574,
+            "standard_error": 0.010690084019259742,
             "interval_90": [
-              0.9889947134072075,
-              1.0244689045400555
+              0.9888498097672935,
+              1.024340888711236
             ]
           }
         ]
@@ -286,51 +286,51 @@
             "fitted": true,
             "converged": true,
             "drift": false,
-            "rms_m": 3.3674465250025265,
-            "misfit_share": 0.013102239364937688,
-            "flown": 61,
+            "rms_m": 3.1905361167553643,
+            "misfit_share": 0.012487575068900325,
+            "flown": 59,
             "parameters": [
               {
                 "name": "drag scale",
-                "value": 0.947473903388224,
-                "standard_error": 0.10191742405759324,
+                "value": 0.9388190083596234,
+                "standard_error": 0.10180007344361637,
                 "interval_90": null
               },
               {
                 "name": "impulse scale",
-                "value": 0.9544975315885011,
-                "standard_error": 0.026242692524575947,
+                "value": 0.952434949437006,
+                "standard_error": 0.026282807806678892,
                 "interval_90": null
               },
               {
                 "name": "burn time scale",
-                "value": 1.0611188451391635,
-                "standard_error": 0.03487105940108313,
+                "value": 1.0608312396693673,
+                "standard_error": 0.03441397854014128,
                 "interval_90": null
               },
               {
                 "name": "wind toward the east (m/s)",
-                "value": 12.619364375359558,
-                "standard_error": 3.609695150209274,
+                "value": 12.496429029776102,
+                "standard_error": 3.621495281307074,
                 "interval_90": null
               },
               {
                 "name": "wind toward the north (m/s)",
-                "value": 7.589499414195177,
-                "standard_error": 3.776457513600651,
+                "value": 7.514263024667624,
+                "standard_error": 3.780732160362933,
                 "interval_90": null
               },
               {
                 "name": "structure mass scale",
-                "value": 1.0048513323790782,
-                "standard_error": 0.010788579280441565,
+                "value": 1.0050003511331738,
+                "standard_error": 0.01078977573068207,
                 "interval_90": null
               }
             ]
           },
-          "apogee_above_pad_m": 1250.1100160515423,
-          "apogee_reading_m": 1273.1777076247859,
-          "error_percent": -3.5732241747982156
+          "apogee_above_pad_m": 1250.69832803796,
+          "apogee_reading_m": 1273.7720832102214,
+          "error_percent": -3.528207897031552
         }
       }
     },
@@ -563,7 +563,7 @@
       "forward_max_mach": 0.9329611873702766,
       "same_flight_m": 0.0,
       "burn_time_s": 3.6,
-      "liftoff_s": 0.2,
+      "liftoff_s": null,
       "log_past_transonic": true,
       "stated_wind_m_s": [
         8.886683232361868,
@@ -574,59 +574,59 @@
         "fitted": true,
         "converged": true,
         "drift": true,
-        "rms_m": 10.701761168409115,
-        "misfit_share": 0.01221883512534796,
-        "flown": 230,
+        "rms_m": 9.430115322144097,
+        "misfit_share": 0.010987434767530621,
+        "flown": 261,
         "parameters": [
           {
             "name": "drag scale",
-            "value": 1.075312849626039,
-            "standard_error": 0.023809914385657813,
+            "value": 1.0876499659154915,
+            "standard_error": 0.02772198112095534,
             "interval_90": [
-              1.0253120294161575,
-              1.1057895400396809
+              1.0294338055614853,
+              1.1231341017503143
             ]
           },
           {
             "name": "impulse scale",
-            "value": 0.9720296975956835,
-            "standard_error": 0.012489457578258449,
+            "value": 0.9735176950937188,
+            "standard_error": 0.013239487333808787,
             "interval_90": [
-              0.9489242010759054,
-              0.9907638839630711
+              0.9490246435261726,
+              0.993376926094432
             ]
           },
           {
             "name": "burn time scale",
-            "value": 1.242828677350936,
-            "standard_error": 0.03670076298858821,
+            "value": 1.3135062930610586,
+            "standard_error": 0.042962969282224636,
             "interval_90": null
           },
           {
             "name": "wind toward the east (m/s)",
-            "value": 12.20691660809789,
-            "standard_error": 0.8369713282504335,
+            "value": 11.584336873230644,
+            "standard_error": 0.7971092691719724,
             "interval_90": [
-              11.077005314959806,
-              13.361937041083488
+              10.508239359848481,
+              12.684347664687966
             ]
           },
           {
             "name": "wind toward the north (m/s)",
-            "value": 4.134927661295555,
-            "standard_error": 0.6233655157632579,
+            "value": 3.700776808919289,
+            "standard_error": 0.5946929347906589,
             "interval_90": [
-              3.2185803531235653,
-              5.069975934940441
+              2.8265781947770208,
+              4.592816211105277
             ]
           },
           {
             "name": "structure mass scale",
-            "value": 1.0030110774552345,
-            "standard_error": 0.010409394415888928,
+            "value": 1.0017871078808371,
+            "standard_error": 0.010426665488122105,
             "interval_90": [
-              0.9851069190599056,
-              1.020498860073928
+              0.9838532432412671,
+              1.0193039059008824
             ]
           }
         ]
@@ -855,13 +855,13 @@
         "bella-lui",
         "ndrt-2020"
       ],
-      "prediction_mean_absolute_percent": 2.3737433526125002,
-      "prediction_mean_percent": -1.1994808221857154,
+      "prediction_mean_absolute_percent": 2.351235213729168,
+      "prediction_mean_percent": -1.1769726833023837,
       "forward_mean_absolute_percent": 5.747931400416908,
       "forward_mean_percent": 5.747931400416908,
       "stated_mean_absolute_percent": 3.8409568215407104,
       "stated_mean_percent": 3.8409568215407104,
-      "difference_points": -3.3741880478044077,
+      "difference_points": -3.3966961866877403,
       "difference_interval": [
         null,
         null
@@ -872,13 +872,13 @@
         "bella-lui",
         "ndrt-2020"
       ],
-      "prediction_mean_absolute_percent": 2.3737433526125002,
-      "prediction_mean_percent": -1.1994808221857154,
+      "prediction_mean_absolute_percent": 2.351235213729168,
+      "prediction_mean_percent": -1.1769726833023837,
       "forward_mean_absolute_percent": 5.747931400416908,
       "forward_mean_percent": 5.747931400416908,
       "stated_mean_absolute_percent": 3.8409568215407104,
       "stated_mean_percent": 3.8409568215407104,
-      "difference_points": -3.3741880478044077,
+      "difference_points": -3.3966961866877403,
       "difference_interval": [
         null,
         null

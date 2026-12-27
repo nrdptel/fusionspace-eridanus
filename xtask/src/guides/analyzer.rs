@@ -330,8 +330,8 @@ fn against_interval(it: &Readings) -> &'static str {
 pub(super) fn tour_quotes() -> Vec<Quote> {
     vec![
         Quote {
-            template: "It's one of {} public teams' logs the analyzer has read. Where it read the \
-                       apogee, HPR Sim's missed the logged one by {} on average without signs",
+            template: "It's one of {} public teams' logs set beside HPR Sim's flight. Where the \
+                       analyzer read the apogee, HPR Sim's missed the logged one by {} on average without signs",
             holes: |r| Ok(vec![flight_count(r)?.to_string(), spread(r)?.2]),
         },
         Quote {

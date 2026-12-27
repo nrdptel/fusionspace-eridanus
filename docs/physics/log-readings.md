@@ -944,7 +944,7 @@ So CI runs the two invented cases and not the real flight's.
 The real flight above is one with a logged charge time ([evidence row G10](../evidence.md#g10)).
 A second, the public Genesis flight, has a simulation beside its log: the walk read the log as
 one canopy, and the split reads the main's opening 806.18 m (2,645 ft) up, where the simulation
-opens it at 797.33 m (2,616 ft). No bound is stated for that height, and the simulation's
+opens it at 797.30 m (2,616 ft). No bound is stated for that height, and the simulation's
 drogue rate is outside the log's interval, so this shows the two agree roughly, no more
 ([the residuals report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 How the split's opening compares with a logged charge time on others hasn't been measured, and a canopy's filling time is still outside the bound

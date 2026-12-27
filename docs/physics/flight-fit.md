@@ -166,7 +166,8 @@ prints and what to do about it.
 A log with nothing to fit gives back its stated range and says so. That's any of these:
 
 - the log has no height channel, or the log reader finds no apogee or pad height in it;
-- the pad may be more than 19.9 m (65 ft) from where the log reader takes it to be;
+- the pad its samples place may be more than 19.9 m (65 ft) from where the log reader takes it to
+  be (an RRC3's pad, which the reader places by its maker's rule, is taken whatever its error);
 - its climb, from liftoff (or its first sample) to apogee, isn't positive or would run past
   1,000 s;
 - its climb fills too few bins 0.25 s long, as many as the fit's unknowns or fewer;
@@ -484,11 +485,11 @@ It predicts 2 of the 7, Bella Lui and NDRT 2020, both cut after the motor's burn
 That is too few to say at 95% whether it beats the forward simulation
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)).
 The other 5 reach the speed limit described below before a cut.
-The private collection's manifest keeps 72 flights in its apogee errors. Of them, 64 have a barometer's log
+The private collection's manifest keeps 72 flights in its apogee errors. Of them, 66 have a barometer's log
 the analyzer reads an apogee from ([the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)).
-25 are cut. 36 are refused at the speed limit and 2 as sampled under 8 Hz. 1 is refused for a top speed read across
-the pad (below), which bad readings may have read. Of those 25, the 18 whose motor's burn and log's liftoff are known are each cut after its thrust
-curve's burn. For the other 7 it isn't known.
+25 are cut. 38 are refused at the speed limit and 2 as sampled under 8 Hz. 1 is refused for a top speed read across
+the pad (below), which bad readings may have read. Of those 25, the 19 whose motor's burn and log's liftoff are known are each cut after its thrust
+curve's burn. For the other 6 it isn't known.
 Of the 25, 21 are predicted. HPR Sim's forward simulation refuses the design of 2, and 1 has no weather file for its day. There is nothing to fit or compare for those.
 One more has too little up to its cut to fit. The flights are split into two halves by a hash of each flight's id
 ([ADR-322, held-out flights](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0322-the-2026-11-05-progress-review-accuracy-before-reader-facing-work.md)).
@@ -496,7 +497,7 @@ A third is held out in expectation and the rest are the calibration half; neithe
 On the 12 in the calibration half the prediction's mean absolute apogee error is 3.2%, against the forward simulation's
 9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
-95% interval on it lies below zero: −10.09 to −2.75 and −18.87 to −7.98 points. The numbers are in
+95% interval on it lies below zero: −10.08 to −2.74 and −18.87 to −7.98 points. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).
 Both methods fly nothing deployed, and 10 of the 21 flights deployed something before apogee. Without them (8 and 3
@@ -793,16 +794,16 @@ receiver's channels beside its barometer. Letting the prediction read half a sec
 it. A channel on a clock of its own is cut at its first time past the cut or out of order; the samples before that are read wherever the file puts them. Run
 `cargo test -p fusionspace-hpr-forensics boost`.
 
-**A worked example.** NDRT 2020's motor burns 3.43 s. Its barometer's log is cut 6.90 s after
+**A worked example.** NDRT 2020's motor burns 3.43 s. Its barometer's log is cut 6.94 s after
 liftoff, its climb speed at least 10% below its 168.5 m/s (553 ft/s) top for 0.75 s. That top
 is 1.4 s into the coast, a reading above the speed at burnout. So the cut comes about 3.5 s after the burn ends. The fit to the log
 up to there flies on to 1,270 m (4,170 ft), as the barometer reads it. The log's apogee is 1,320 m
-(4,332 ft): the prediction is 3.6% low. The forward simulation, nothing fitted, reads 1,460 m
+(4,332 ft): the prediction is 3.5% low. The forward simulation, nothing fitted, reads 1,460 m
 (4,790 ft), 10.4% high. ERA5's wind, averaged and held constant with height as the fit holds it,
 moves it down 3.8 points: the rocket reaches 1,410 m (4,630 ft), 6.6% high. Fitting the boost
-moves it down further, past the log, to the 3.6% low. The log up to the cut says
-little of the drag, so the fit leaves it at 0.95, near the 1 it was told. It reads the impulse
-as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. Each percentage is the report's, from the heights before they are rounded. The other flights are in
+moves it down further, past the log, to the 3.5% low. The log up to the cut says
+little of the drag, so the fit leaves it at 0.94, near the 1 it was told. It reads the impulse
+as a factor of 0.952. The whole log reads the impulse 0.95 and the drag 0.70. Each percentage is the report's, from the heights before they are rounded. The other flights are in
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)).
 
 ### What a moved cut does

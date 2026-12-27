@@ -292,8 +292,8 @@ pub fn observations_as(log: &FlightLog, read: &Readings, kind: HeightKind) -> Op
 /// A log's height and any horizontal track, on `read`'s pad, from a second before `read`'s
 /// liftoff up to `to_s` (not including it), its heights of `kind`; `None` where the reader
 /// withheld the pad, the log holds no height track, the climb from liftoff to `to_s` (to its last
-/// whole bin, with `whole_bins`) is empty or longer than [`MAX_WINDOW_S`], the pad may lie further
-/// than [`readings::PAD_ZERO_M`] from where it is read, or too few bins hold a sample to fit. With
+/// whole bin, with `whole_bins`) is empty or longer than [`MAX_WINDOW_S`], the pad its
+/// samples place may lie further than [`readings::PAD_ZERO_M`] from where it is read, or too few bins hold a sample to fit. With
 /// `whole_bins` the window ends at the last edge of a whole [`BIN_S`] bin at or before `to_s`: a
 /// bin is read at its middle, and a part bin's samples, all early in it, would be read late, as
 /// they are on a climb cut short (at apogee the height barely moves, so the whole log needs none).
@@ -306,10 +306,12 @@ pub(crate) fn observations_until(
 ) -> Option<Observations> {
     let pad_m = read.pad_altitude_m?;
     // Every height rests on the pad, and the fit carries no error of it: it takes one no further off
-    // than a mapped column's zero may be.
-    if read
-        .pad_bound_m
-        .is_some_and(|off_m| off_m > readings::PAD_ZERO_M)
+    // than a mapped column's zero may be. A pad placed by its format's rule, as an RRC3's is, is
+    // taken whatever its range (ADR-463, #2221).
+    if read.pad_placed_within_m.is_none()
+        && read
+            .pad_bound_m
+            .is_some_and(|off_m| off_m > readings::PAD_ZERO_M)
     {
         return None;
     }
@@ -2400,6 +2402,21 @@ mod tests {
         let read = readings::read(&jumped);
         assert!(matches!(read.apogee, Reading::Read(_)), "{:?}", read.apogee);
         assert!(observations(&jumped, &read).is_none());
+    }
+
+    /// The fit carries no error of the pad, so it takes none the log's samples place more than
+    /// 19.9 m off (ADR-473). One its format's rule places, as an RRC3's, it takes whatever its
+    /// range (ADR-463).
+    #[test]
+    fn a_pad_too_far_off_says_nothing_unless_its_format_places_it() {
+        let plain = jumping_log(0.0);
+        let mut read = readings::read(&plain);
+        read.pad_bound_m = Some(readings::PAD_ZERO_M);
+        assert!(observations(&plain, &read).is_some());
+        read.pad_bound_m = Some(readings::PAD_ZERO_M.next_up());
+        assert!(observations(&plain, &read).is_none());
+        read.pad_placed_within_m = read.pad_bound_m;
+        assert!(observations(&plain, &read).is_some());
     }
 
     /// A clock that jumps can't ask for bins beyond memory; the window's bound is what stops it.

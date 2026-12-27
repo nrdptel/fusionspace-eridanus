@@ -16,10 +16,9 @@ covers it in full.
 > invented from a simulation with its heights read low, so it shows the reading, not a real
 > flight.
 >
-> The tour ends on a public flight. It's one of 7 public teams' logs the analyzer has read. Where
-> it read the apogee, HPR Sim's missed the logged one by 6.0% on average without signs
-> ([report][residuals]). A miss is one flight against one simulation: it doesn't say which is
-> wrong. The safety code and the range safety officer (the
+> The tour ends on a public flight. It's one of 6 public teams' logs set beside HPR Sim's flight.
+> Where the analyzer read the apogee, HPR Sim's missed the logged one by 6.1% on average without signs
+> ([report][residuals]). A miss doesn't say which is wrong. The safety code and the range safety officer (the
 > RSO) decide whether a rocket flies.
 
 ## Read a log
@@ -320,7 +319,7 @@ That's Genesis, EuRoC 2023, the report's case *genesis*. EuRoC is the European R
 the middle, the tour moves to the new one.
 
 Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
-bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,049 m (10,003 ft).
+bound is 218 m (715 ft), and its interval runs from 2,776 m (9,108 ft) to 3,053 m (10,016 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
 That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
 wider than the gap between them. A barometer's port or vent can also read the climb's heights off by
@@ -333,12 +332,13 @@ below zero. The report's residuals go the other way, the logged value less the s
 page gives each reading's interval where it states one, and its JSON file also gives the
 bound.
 
-One flight says little alone, so here it is beside the rest. Of the report's 7 logs, the analyzer
-read the apogee from 6. It withheld the other's: that log's top is a spike, such as a charge's,
-so which sample is the apogee can't be told. On those 6, HPR Sim's apogee missed by −9.1% to
-+10.4% one by one, 6.0% on average without signs and +1.0% with them. Its known issues
-say the altimeters are taken as barometric without evidence, and the designs' fin edges are
-guesses.
+One flight says little alone, so here it is beside the rest. Of the report's 6 logs, the analyzer
+read the apogee from 5. It withheld the other's: that log's top is a spike, such as a charge's,
+so which sample is the apogee can't be told. On those 5, HPR Sim's apogee missed by −9.1% to
++10.4% one by one, 6.1% on average without signs and +0.1% with them. A seventh log, Cavour's, isn't
+among them. It starts at launch, too late for its liftoff to be read, so the report can't set it beside a
+flight. [The report on the flights' apogees][real] still scores it. The report's known issues say the
+altimeters are taken as barometric without evidence, and the designs' fin edges are guesses.
 
 **Sources.** The public flights are among those RocketPy's documentation flies against their
 teams' logs. The reanalysis is ERA5, generated using Copernicus Climate Change Service information
@@ -359,3 +359,4 @@ European Commission nor ECMWF is responsible for any use made of it. The
 - To simulate a flight first, take [A tour of HPR Sim](simulator-tour.md).
 
 [residuals]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
+[real]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md

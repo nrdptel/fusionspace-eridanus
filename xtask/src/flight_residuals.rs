@@ -12,9 +12,12 @@ use std::fs;
 use std::path::Path;
 
 use hpr_flightdata::log::FlightLog;
+use hpr_flightdata::smoother::{self, SmootherIssue};
 use hpr_flightdata::timeline::{Cell, What};
 use hpr_flightdata::{custom, import, readings};
-use hpr_forensics::residuals::{self, Comparison, HeightKind, Phase, Row, Speed, Summary, Track};
+use hpr_forensics::residuals::{
+    self, Comparison, HeightKind, Phase, ResidualsError, Row, Speed, Summary, Track,
+};
 use hpr_sim::{Device, DeviceDrag, FlightSettings, Simulation, Trigger};
 use hpr_validate::known_issues::{self, Warning};
 use hpr_validate::real_flight::{
@@ -63,19 +66,35 @@ pub struct FlightResiduals {
     pub speed_m_s: Option<Vec<Summary>>,
     /// Why the smoother doesn't read it.
     pub speed_withheld: Option<String>,
+    /// The smoothed apogee, m above the pad, where it lies past the reading's own bound (#1073):
+    /// the smoothed track, and so its speeds, have gone wrong somewhere.
+    pub smoothed_apogee_past_bound_m: Option<f64>,
     /// Each reading beside the simulation's.
     pub rows: Vec<Row>,
+}
+
+/// A flight whose log gives no liftoff to line the clocks up by, and so no residuals.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct NotCompared {
+    /// The flight's id, as in `real-flights`.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// Why the log's liftoff is withheld, in the reader's words.
+    pub detail: String,
 }
 
 /// The report.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Report {
-    /// The flights.
+    /// The flights compared.
     pub flights: Vec<FlightResiduals>,
+    /// Those flown and not compared.
+    pub not_compared: Vec<NotCompared>,
 }
 
-/// Flies `flight` to the ground and sets its log against it.
-fn fly(root: &Path, flight: &RealFlight) -> Result<FlightResiduals, String> {
+/// Flies `flight` to the ground and sets its log against it, or says why its log can't be.
+fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCompared>, String> {
     let failed = |error: &dyn std::fmt::Display| format!("{}: {error}", flight.id);
     let mut files = Vec::new();
     let mut read = |relative: String, what: &'static str| -> Result<Vec<u8>, String> {
@@ -133,9 +152,32 @@ fn fly(root: &Path, flight: &RealFlight) -> Result<FlightResiduals, String> {
         Altimeter::Height(_) => HeightKind::Geometric,
         Altimeter::Barometric(_) | Altimeter::AssumedBarometric(_) => HeightKind::Barometric,
     };
-    let comparison = residuals::compare(&log, &read_log, &simulated, Some(height_read_as))
-        .map_err(|error| failed(&error))?;
-    Ok(row(flight, files, log.time_s.len(), comparison))
+    match residuals::compare(&log, &read_log, &simulated, Some(height_read_as)) {
+        Ok(comparison) => {
+            let past_bound_m = smoother::smooth(&log)
+                .ok()
+                .filter(|smoothed| {
+                    smoothed
+                        .issues()
+                        .contains(&SmootherIssue::ApogeePastReadingBound)
+                })
+                .and_then(|smoothed| Some(smoothed.at(smoothed.apogee_time_s)?.height_m));
+            Ok(Ok(row(
+                flight,
+                files,
+                log.time_s.len(),
+                past_bound_m,
+                comparison,
+            )))
+        }
+        // ADR-473: a log written from launch may show no pad but its own first samples.
+        Err(ResidualsError::LogLiftoff(detail)) => Ok(Err(NotCompared {
+            id: flight.id.to_owned(),
+            title: flight.title.to_owned(),
+            detail,
+        })),
+        Err(error) => Err(failed(&error)),
+    }
 }
 
 /// The example's parachutes, as its notebook adds them: a name, its `C_d S` in m², its trigger
@@ -243,6 +285,7 @@ fn row(
     flight: &RealFlight,
     files: Vec<FileRead>,
     log_rows: usize,
+    smoothed_apogee_past_bound_m: Option<f64>,
     comparison: Comparison,
 ) -> FlightResiduals {
     let descent_flown = !chutes(flight.id).is_empty();
@@ -274,6 +317,7 @@ fn row(
         height_m: ascent(comparison.height_m.phases),
         speed_m_s,
         speed_withheld,
+        smoothed_apogee_past_bound_m,
         rows: comparison
             .rows
             .into_iter()
@@ -424,7 +468,8 @@ impl Report {
              - **What is flown:** the 7 flights the [real-flights report][real] compared \
              first, each flown \
              to the ground in its ERA5 air and wind, on hpr's own drag, under the parachutes \
-             its example's notebook gives it.\n\
+             its example's notebook gives it. A flight whose log gives no liftoff is named after \
+             the rest, with the reason, and has no residuals.\n\
              - **A residual** is the logged value less the simulated one. Positive: the log read \
              higher, or faster upward, than the simulation. A descent's rate is a size, so there a \
              positive residual in the readings means the log fell faster.\n\
@@ -482,6 +527,14 @@ impl Report {
                 (Some(phases), _) => {
                     page.push_str("Speed:\n\n");
                     phase_table(&mut page, "m/s", phases);
+                    if let Some(top_m) = flight.smoothed_apogee_past_bound_m {
+                        let _ = writeln!(
+                            page,
+                            "\nDon't go by these speeds: the smoother goes wrong on this log \
+                             ([issue #1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). \
+                             It puts the apogee at {top_m:.0} m, past the bound of the reading below."
+                        );
+                    }
                 }
                 (None, Some(detail)) => {
                     let _ = writeln!(page, "Speed: withheld. {detail}");
@@ -506,6 +559,15 @@ impl Report {
                         .map_or(String::new(), |difference| format!("{difference:+.2}"))
                 );
             }
+        }
+        for flight in &self.not_compared {
+            let _ = writeln!(
+                page,
+                "\n## {}\n\nNot compared, as nothing lines its log's clock up with the simulation's. \
+                 The log's liftoff is withheld: {}. Its apogee is still set against the \
+                 simulation's in the [real-flights report](real-flights.md).",
+                flight.title, flight.detail
+            );
         }
         let _ = write!(page, "\n## Sources\n\n{ERA5_CREDIT}\n");
         page
@@ -548,7 +610,22 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         .iter()
         .map(|flight| fly(root, flight))
         .collect::<Result<Vec<_>, _>>()?;
-    let report = Report { flights };
+    let mut report = Report {
+        flights: Vec::new(),
+        not_compared: Vec::new(),
+    };
+    for flight in flights {
+        match flight {
+            Ok(compared) => report.flights.push(compared),
+            Err(not) => {
+                println!(
+                    "flight-residuals: {:<16} not compared: {}",
+                    not.id, not.detail
+                );
+                report.not_compared.push(not);
+            }
+        }
+    }
     for flight in &report.flights {
         let (rms, samples) = flight
             .height_m
@@ -619,15 +696,15 @@ mod tests {
         assert_eq!(
             on(&report, 674).as_deref(),
             Some(
-                "bella-lui, cavour, genesis and lince: each one's height and speed residuals, and \
+                "bella-lui, genesis and lince: each one's height and speed residuals, and \
                  its readings' differences"
             )
         );
         assert_eq!(
             on(&report, 676).as_deref(),
-            Some("all 7 flights' apogee residuals")
+            Some("all 6 flights' apogee residuals")
         );
-        let ascents = on(&report, 1344).expect("seven barometers");
+        let ascents = on(&report, 1344).expect("six barometers");
         assert!(ascents.starts_with("bella-lui, ndrt-2020, "), "{ascents}");
         assert!(
             ascents.ends_with(
@@ -646,7 +723,7 @@ mod tests {
         }
         known.flights[0].altimeter = Altimeter::Height("").kind().to_owned();
         assert_eq!(on(&known, 674), None);
-        let ascents = on(&known, 1344).expect("six barometers");
+        let ascents = on(&known, 1344).expect("five barometers");
         assert!(ascents.starts_with("ndrt-2020, "), "{ascents}");
         known.flights.clear();
         assert!(known.known_issues().is_empty());
@@ -665,11 +742,23 @@ mod tests {
         );
     }
 
-    /// Every flight in the report, each with residuals, its logged readings keeping a provenance.
+    /// Every flight in the report: Cavour's named with the reason it has no residuals (its log
+    /// starts at launch, so only its first three samples are within the pad's allowance, ADR-473),
+    /// and each other with residuals, its logged readings keeping a provenance.
     #[test]
     fn the_report_holds_all_seven_flights() {
-        let (report, _) = committed();
-        assert_eq!(report.flights.len(), 7);
+        let (report, page) = committed();
+        assert_eq!(report.flights.len() + report.not_compared.len(), 7);
+        let [cavour] = report.not_compared.as_slice() else {
+            panic!("{:?}", report.not_compared);
+        };
+        assert_eq!(cavour.id, "cavour");
+        assert!(
+            cavour.detail.contains("only the log's first 3 samples"),
+            "{}",
+            cavour.detail
+        );
+        assert!(page.contains(&cavour.detail) && page.contains(&cavour.title));
         for flight in &report.flights {
             assert!(
                 flight.height_m.iter().map(|s| s.samples).sum::<usize>() > 0,
@@ -714,6 +803,25 @@ mod tests {
                 simulated.value
             );
         }
+    }
+
+    /// The page says so where a log's smoothed track goes wrong (#1073), and only there: Lince's
+    /// does, as its charge's pulses reach far under the track, and its speeds are thousands of
+    /// meters a second off.
+    #[test]
+    fn the_page_warns_of_speeds_off_a_smoothed_track_gone_wrong() {
+        let (report, page) = committed();
+        let wrong: Vec<&str> = report
+            .flights
+            .iter()
+            .filter(|flight| flight.smoothed_apogee_past_bound_m.is_some())
+            .map(|flight| flight.id.as_str())
+            .collect();
+        assert_eq!(wrong, ["lince"]);
+        let mut sections = page.split("\n## ");
+        assert!(sections.all(|section| {
+            section.contains("Don't go by these speeds") == section.starts_with("Lince")
+        }));
     }
 
     /// `--check` fails on a changed number: a report that can't fail checks nothing.

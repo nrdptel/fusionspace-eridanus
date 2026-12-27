@@ -157,10 +157,12 @@ committed report, sets the analyzer's readings or fits beside another tool's on 
 tool's documentation, not a measured win.
 
 What has been compared is the analyzer's readings with HPR Sim's flights, and its bounds with
-synthetic logs. It has read 7 public teams' logs, each beside HPR Sim's flight of the
-team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.0%
+synthetic logs. It has read 6 public teams' logs, each beside HPR Sim's flight of the
+team's design. Where it read the apogee, HPR Sim's simulated apogee missed the logged one by 6.1%
 on average without signs. That's the simulator's error against the logs, not the analyzer's
 ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
+A seventh log starts at launch, too late for its
+liftoff to be read, so nothing lines its clock up with a flight.
 Its bounds were set and checked on synthetic flights. No real flight with a truth apart from its
 log has checked them yet
 ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)).

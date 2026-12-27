@@ -5,19 +5,19 @@
   "excluded": 11,
   "logs": 241,
   "logs_read": 199,
-  "logs_with_apogee": 114,
+  "logs_with_apogee": 123,
   "no_log_read": 3,
-  "no_apogee": 5,
-  "chosen": 64,
-  "chosen_past_gap": 2,
+  "no_apogee": 3,
+  "chosen": 66,
+  "chosen_past_gap": 3,
   "refused": {
     "a log slower than 8 Hz": 2,
     "a top read across the pad that its window's later half or the next window doesn't bear out": 1,
-    "the transonic limit before a cut": 36
+    "the transonic limit before a cut": 38
   },
   "cut": 25,
   "cut_in_burn": 0,
-  "cut_burn_unknown": 7,
+  "cut_burn_unknown": 6,
   "predictions": {
     "resamples": 10000,
     "seed": 329,
@@ -38,38 +38,38 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 12,
-          "prediction_mean_absolute_percent": 3.21713272740687,
-          "prediction_mean_percent": 0.21059519574787067,
+          "prediction_mean_absolute_percent": 3.2178892209052683,
+          "prediction_mean_percent": 0.20983870224947246,
           "forward_mean_absolute_percent": 9.37229801349114,
           "forward_mean_percent": 8.920914440467394,
-          "up_to_cut_mean_points": 8.710319244719523,
+          "up_to_cut_mean_points": 8.71107573821792,
           "mostly_up_to_cut": 9,
-          "difference_points": -6.1551652860842685,
+          "difference_points": -6.15440879258587,
           "bootstrap_interval": [
-            -10.080415165188471,
-            -2.7513507596533056
+            -10.079710355460827,
+            -2.7491329629288646
           ],
           "sign_flip_interval": [
             -10.628272615160295,
-            -2.070182988525888
+            -2.068670001529091
           ]
         },
         "without_early": {
           "flights": 8,
-          "prediction_mean_absolute_percent": 3.09664301914464,
-          "prediction_mean_percent": -0.8116993700061713,
+          "prediction_mean_absolute_percent": 3.0977002337361075,
+          "prediction_mean_percent": -0.8127565845976391,
           "forward_mean_absolute_percent": 10.11108382601876,
           "forward_mean_percent": 9.434008466483142,
-          "up_to_cut_mean_points": 10.245707836489313,
+          "up_to_cut_mean_points": 10.24676505108078,
           "mostly_up_to_cut": 6,
-          "difference_points": -7.014440806874119,
+          "difference_points": -7.0133835922826515,
           "bootstrap_interval": [
             -12.64106608794962,
-            -2.269191741232133
+            -2.2681345266406656
           ],
           "sign_flip_interval": [
             -13.754615596082672,
-            -0.7981639639404392
+            -0.7953447250298588
           ]
         }
       },
@@ -88,31 +88,31 @@
         "other_logs_apart": 0,
         "every": {
           "flights": 9,
-          "prediction_mean_absolute_percent": 3.529608037359733,
-          "prediction_mean_percent": 1.407081619607062,
+          "prediction_mean_absolute_percent": 3.5319532385027133,
+          "prediction_mean_percent": 1.4036045596569924,
           "forward_mean_absolute_percent": 16.758933335136916,
           "forward_mean_percent": 15.731726227489386,
-          "up_to_cut_mean_points": 14.324644607882322,
+          "up_to_cut_mean_points": 14.328121667832391,
           "mostly_up_to_cut": 9,
-          "difference_points": -13.229325297777182,
+          "difference_points": -13.2269800966342,
           "bootstrap_interval": [
-            -18.864137799800584,
-            -7.982698298893611
+            -18.862220612639913,
+            -7.980581462429664
           ],
           "sign_flip_interval": [
             -20.364695955778775,
-            -6.526447722719428
+            -6.5198976789897465
           ]
         },
         "without_early": {
           "flights": 3,
-          "prediction_mean_absolute_percent": 3.039775935449621,
-          "prediction_mean_percent": -1.4989855031428903,
+          "prediction_mean_absolute_percent": 3.0494469307494523,
+          "prediction_mean_percent": -1.5086564984427209,
           "forward_mean_absolute_percent": 10.406127485267161,
           "forward_mean_percent": 10.406127485267161,
-          "up_to_cut_mean_points": 11.905112988410048,
+          "up_to_cut_mean_points": 11.914783983709881,
           "mostly_up_to_cut": 3,
-          "difference_points": -7.36635154981754,
+          "difference_points": -7.356680554517706,
           "bootstrap_interval": null,
           "sign_flip_interval": [
             null,
@@ -128,21 +128,21 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.015646311690647,
-          "sd": 0.04917485573768591
+          "mean": 1.0156654695533545,
+          "sd": 0.0491416274786304
         },
         {
           "name": "impulse scale",
-          "mean": 0.957814126310845,
-          "sd": 0.03395733235756931
+          "mean": 0.9578157007611919,
+          "sd": 0.03395717007886509
         },
         {
           "name": "structure mass scale",
-          "mean": 1.0035005992118253,
-          "sd": 0.0022510885062508603
+          "mean": 1.0035003143819228,
+          "sd": 0.0022509212111178336
         }
       ],
-      "rms_mean_m": 2.6322937748052544
+      "rms_mean_m": 2.6330218910461545
     },
     "calibration_log_implied": {
       "half": "calibration",
@@ -154,12 +154,12 @@
       "converged": 12,
       "impulse_scale": {
         "name": "impulse scale, the log alone",
-        "mean": 0.9372867747930808,
-        "sd": 0.04982609737457266
+        "mean": 0.9372900672171794,
+        "sd": 0.04982653106620039
       },
-      "impulse_scale_mean_standard_error": 0.014383555365939016,
-      "standard_error_mean": 0.035463423764304794,
-      "drag_standard_error_mean": 0.10854991225338444,
+      "impulse_scale_mean_standard_error": 0.014383680561928024,
+      "standard_error_mean": 0.03546074855905997,
+      "drag_standard_error_mean": 0.1085498134091377,
       "below_rated": 11,
       "flagged": 1
     },
@@ -170,21 +170,21 @@
       "parameters": [
         {
           "name": "drag scale",
-          "mean": 1.0450436789291115,
-          "sd": 0.0468612854947258
+          "mean": 1.0449342685543428,
+          "sd": 0.046818110624456497
         },
         {
           "name": "impulse scale",
-          "mean": 0.9341258416283458,
-          "sd": 0.04488394473445624
+          "mean": 0.9341060211651406,
+          "sd": 0.04489593638424773
         },
         {
           "name": "structure mass scale",
-          "mean": 1.0051304536128822,
-          "sd": 0.003185376568478922
+          "mean": 1.0051330458782748,
+          "sd": 0.0031873330260882853
         }
       ],
-      "rms_mean_m": 2.89926829849835
+      "rms_mean_m": 2.911092898450588
     },
     "correction": {
       "resamples": 10000,
