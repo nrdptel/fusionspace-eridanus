@@ -24,8 +24,9 @@
 //! would bring its own air into the score.
 //!
 //! [`build`] makes the cases from the flights the real-flights report compares
-//! ([`crate::real_flight::FLIGHTS`], [`crate::public_predictions`]) and the files under `refs/`;
-//! everything else here reads only committed files.
+//! ([`crate::real_flight::FLIGHTS`], [`crate::public_predictions`]) and the files under `refs/`,
+//! and [`whole_base_predictions`] flies them again from the same files. Everything else here reads
+//! only committed files.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;

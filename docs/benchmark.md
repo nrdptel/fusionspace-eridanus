@@ -117,7 +117,7 @@ Everything about a flight is in [`cases.json`][cases], or in a file it names:
   not the flight's. For five flights its diameter differs from the `case_diameter_m` in
   `cases.json`, which HPR Sim's drag uses ([the list][readme]).
 - **Mass and balance:** without the motor, at liftoff and at burnout. They say what the motor
-  weighs. Check yours against them before you fly. The moments of inertia are there too, since an
+  adds. Check yours against them before you fly. The moments of inertia are there too, since an
   OpenRocket file has nowhere to state them.
 - **Weather:** a table of pressure, temperature and wind by height, from the
   [ERA5](format/era5.md) record. For nine flights it's the day and hour their example gives.

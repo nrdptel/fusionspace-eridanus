@@ -40,7 +40,7 @@ pub struct ReportIssue {
 }
 
 /// [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): HPR Sim's base drag while a
-/// motor burns, on every apogee error a page scores HPR Sim by.
+/// motor burns, beside HPR Sim's apogee errors on the scoreboard and in the open benchmark.
 pub const BASE_UNDER_POWER: ReportIssue = ReportIssue {
     number: 633,
     text: "issue #633: while a motor burns, HPR Sim takes the motor case's whole cross-section off \

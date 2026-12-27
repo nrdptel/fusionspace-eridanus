@@ -28,7 +28,7 @@ from, clockwise from north. Lengths along a rocket run aft from the nose tip.
 | `motor.reshaped_to` | the curve is stretched to this burn time in seconds, then scaled to this impulse in newton seconds |
 | `motor.total_impulse_ns` | the impulse as flown, after the cut or the scaling. A negative thrust in the file reads as zero, which leaves Juno III 2.6 N·s over its 8,800 |
 | `mass.without_motor_kg` | the rocket less the motor. Where a team weighed the empty motor with the rocket, it's in here |
-| `motor.propellant_mass_kg` | what burns. The motor weighs `liftoff_kg` less `without_motor_kg`. Take these over the weights in the thrust file's header, which are often not the flight's |
+| `motor.propellant_mass_kg` | what burns. The motor adds `liftoff_kg` less `without_motor_kg`. Take these over the weights in the thrust file's header, which are often not the flight's |
 | `motor.case_diameter_m` | the motor case's diameter as HPR Sim flies it. Only HPR Sim's drag uses it (*What was filled in*, below) |
 | `launch.time_utc` | the hour the weather is read at. For Prometheus it isn't the flight's |
 | `launch.elevation_m` | the pad above sea level |
@@ -79,7 +79,7 @@ each kilometer down, from that level's temperature and pressure, and the wind st
 **Licenses.** Each file in `cases.json` has its own `license` line, with who says so. In short:
 
 - the designs made here and `cases.json` are this repository's, MIT or Apache-2.0, made from inputs in
-  RocketPy's examples (MIT);
+  RocketPy's examples and, for Macie XL, in its flyer's files (both MIT);
 - the weather tables are modified Copernicus Climate Change Service information, CC BY 4.0, and
   each says so in its first lines;
 - the logs, and RocketPy's thrust files, are not here. Each is a link at a pinned commit, with its
