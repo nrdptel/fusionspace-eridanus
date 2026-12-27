@@ -10,7 +10,7 @@
 //!   barometric without evidence, on its apogee error and on any mean that includes it.
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
-//! - [`BASE_UNDER_POWER`] (#633): HPR Sim's apogee error beside another simulator's.
+//! - [`BASE_UNDER_POWER`] (#633): HPR Sim's apogee error on a scoreboard or a benchmark.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
 //! - [`BOOST_CUT_LONG_RUN`] (#1774): every apogee predicted from the boost cut, and every mean
 //!   of them.
@@ -40,7 +40,7 @@ pub struct ReportIssue {
 }
 
 /// [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): HPR Sim's base drag while a
-/// motor burns, beside another simulator's errors on the same flights.
+/// motor burns, on every apogee error a page scores HPR Sim by.
 pub const BASE_UNDER_POWER: ReportIssue = ReportIssue {
     number: 633,
     text: "issue #633: while a motor burns, HPR Sim takes the motor case's whole cross-section off \
