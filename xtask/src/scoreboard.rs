@@ -2045,11 +2045,10 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
-/// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
-/// real flight's apogee error, public, private and past Mach 1 once measured; [#633] on those
-/// of them flown from the pad, through the motor's burn; and [#1774] on the apogee predicted from
-/// the boost cut. Another tool's cells are its own model's, and aren't
-/// covered.
+/// include ones whose altimeter is assumed, compared first and predicted first; [#676] and
+/// [#633] on every real flight's apogee error, public, private and past Mach 1 once measured; and
+/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
+/// and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
@@ -2097,9 +2096,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
             ),
         ));
     }
-    // Each flown from the pad, so through its motor's burn.
-    let from_the_pad: Vec<String> = [public.clone(), collection, supersonic].concat();
-    let every: Vec<String> = [from_the_pad.clone(), boost.clone()].concat();
+    let every: Vec<String> = [public.clone(), collection, supersonic, boost.clone()].concat();
     if !every.is_empty() {
         warnings.push(Warning::new(known_issues::NOT_HELD_OUT, cells(&every)));
     }
@@ -2114,13 +2111,14 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
             ),
         ));
     }
-    if !from_the_pad.is_empty() {
+    if !every.is_empty() {
         warnings.push(Warning::new(
             known_issues::BASE_UNDER_POWER,
             format!(
-                "{}, and HPR Sim's place beside OpenRocket on each. For the public flights, [the \
-                 open benchmark's report](benchmark.md) scores HPR Sim without this rule too",
-                cells(&from_the_pad)
+                "{}, and HPR Sim's place beside OpenRocket wherever both have a number. For the \
+                 public flights, [the open benchmark's report](benchmark.md) scores HPR Sim without \
+                 this rule too",
+                cells(&every)
             ),
         ));
     }
@@ -2284,11 +2282,10 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
 mod tests {
     use super::*;
 
-    /// M10.2b20 (ADR-420), and M2.6 for #633: the page warns of #674 and #1403 on the public flights'
-    /// cells, of #633 on every flight from the pad, of #676 on the public flights' too,
-    /// of #676 on the collection's and the held-out flights', and of #1774 on the apogee
-    /// predicted from the boost (#1979, fixed, no longer), each while its cell is measured; an unmeasured cell
-    /// warns of nothing.
+    /// M10.2b20 (ADR-420), and M2.6 for #633: the page warns of #674 and #1403 on the public
+    /// flights' cells, of #676 and #633 on those, the collection's, the held-out flights' and the
+    /// apogee predicted from the boost, and of #1774 on that last (#1979, fixed, no longer), each
+    /// while its cell is measured; an unmeasured cell warns of nothing.
     #[test]
     fn the_page_warns_of_each_issue_on_hpr_s_measured_cells() {
         let (_, _, committed) = committed();
@@ -2329,9 +2326,10 @@ mod tests {
             on(&committed, 633).as_deref(),
             Some(
                 "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
-                 `accuracy.held-out.hpr`, `bias.collection.hpr` and `bias.held-out.hpr`, and HPR \
-                 Sim's place beside OpenRocket on each. For the public flights, [the open \
-                 benchmark's report](benchmark.md) scores HPR Sim without this rule too"
+                 `accuracy.held-out.hpr`, `bias.collection.hpr`, `bias.held-out.hpr` and \
+                 `accuracy.from-boost.hpr`, and HPR Sim's place beside OpenRocket wherever both have \
+                 a number. For the public flights, [the open benchmark's report](benchmark.md) \
+                 scores HPR Sim without this rule too"
             )
         );
         let page = render(&committed);
@@ -2362,7 +2360,7 @@ mod tests {
             .iter()
             .map(|warning| warning.issue.number)
             .collect();
-        assert_eq!(numbers, [676, 1774]);
+        assert_eq!(numbers, [676, 633, 1774]);
     }
 
     /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee
