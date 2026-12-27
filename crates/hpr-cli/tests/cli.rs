@@ -8412,7 +8412,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         "the logger states: apogee 390.4 m (1281 ft)",
         "readings from the logger's barometric altitude, sampled every 0.050 s in steps of \
          0.305 m, after a 0.30 s running median",
-        "liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s",
+        "liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s",
         "apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval \
          369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
          10.57 s, 9.47 s after liftoff",
@@ -8421,7 +8421,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
          82.8 m/s (239 to 272 ft/s), at 2.20 s",
         "top acceleration  withheld: the log has no accelerometer",
-        "flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s",
+        "flight time       45.00 s, within 3.06 s, 90% interval 45.39 to 46.12 s",
         "landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from \
          apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to \
          12.0 m/s (32 to 40 ft/s)",
@@ -9077,11 +9077,11 @@ fn analyze_reads_rocketpys_two_logger_flight_side_by_side() {
         interval["high"].as_f64().unwrap(),
     );
     for (figure, printed, digit) in [
-        ((value - by_utc).abs(), 0.08, 0.0051),
-        (value, -0.05, 0.0051),
-        (bound, 1.53, 0.0051),
-        (low, -0.129, 0.00051),
-        (high, 0.03, 0.0051),
+        ((value - by_utc).abs(), 0.05, 0.0051),
+        (value, -0.08, 0.0051),
+        (bound, 1.64, 0.0051),
+        (low, -0.22, 0.0051),
+        (high, 0.06, 0.0051),
         (
             document["logs"][0]["liftoff"]["time_s"].as_f64().unwrap(),
             0.23,
@@ -9089,7 +9089,7 @@ fn analyze_reads_rocketpys_two_logger_flight_side_by_side() {
         ),
         (
             document["logs"][1]["liftoff"]["time_s"].as_f64().unwrap(),
-            0.18,
+            0.15,
             0.0051,
         ),
     ] {
@@ -9931,18 +9931,18 @@ fn analyze_reads_the_public_pnut_log_as_it_states() {
     assert_eq!(document["liftoff"]["time_s"], 0.4);
     assert_eq!(feet(&document["max_speed"]["speed_m_s"]), 264.0);
     assert_eq!(document["landing"]["status"], "read");
-    // The bounds the readings page quotes, rounded up as the text prints them, and the pad a
-    // foot above the altimeter's zero.
+    // The bounds the readings page quotes, rounded up as the text prints them, and the pad at the
+    // altimeter's zero, as the log's 0.4 s of it can't place it.
     let up = |value: &Value, places: i32| {
         let scale = 10_f64.powi(places);
         (value.as_f64().unwrap() * scale * (1.0 - 1e-9)).ceil() / scale
     };
-    assert_eq!(up(&document["apogee"]["bound_m"], 1), 27.4);
+    assert_eq!(up(&document["apogee"]["bound_m"], 1), 26.0);
     assert_eq!(up(&document["max_speed"]["bound_m_s"], 1), 29.7);
-    assert_eq!(up(&document["liftoff"]["bound_s"], 2), 0.98);
-    assert_eq!(document["landing"]["time_s"], 72.7);
-    assert_eq!(up(&document["landing"]["bound_s"], 2), 3.25);
-    assert_eq!(feet(&document["method"]["pad_altitude_m"]), 1.0);
+    assert_eq!(up(&document["liftoff"]["bound_s"], 2), 0.94);
+    assert_eq!(document["landing"]["time_s"], 72.75);
+    assert_eq!(up(&document["landing"]["bound_s"], 2), 2.84);
+    assert_eq!(feet(&document["method"]["pad_altitude_m"]), 0.0);
 
     // Debrief's Hampel filter, 0.3 s at threshold 4, keeps the pulse: its highest is the pulse's.
     let log = perfectflite::read(&std::fs::read_to_string(&path).unwrap()).unwrap();
@@ -15692,7 +15692,7 @@ fn analyze_warns_of_the_readings_known_issues() {
     assert_eq!(
         listed_issues(&document, &["reading_issues"]),
         [
-            701, 725, 761, 773, 774, 779, 872, 876, 958, 1052, 1056, 1062, 1070, 1103, 1281, 1301
+            701, 725, 761, 774, 779, 872, 876, 958, 1052, 1056, 1062, 1070, 1281, 1301
         ]
     );
     let met = read.issues();
@@ -15740,14 +15740,12 @@ fn analyze_warns_of_the_readings_known_issues() {
     assert_eq!(
         numbers(0.05, "fast"),
         [
-            701, 725, 761, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1103, 1281, 1299, 1301
+            701, 725, 761, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1281, 1299, 1301
         ]
     );
     assert_eq!(
         numbers(0.2, "slow"),
-        [
-            701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1103, 1299, 1301
-        ]
+        [701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1299, 1301]
     );
 
     // A log with no height track read has no reading, and no issue of one.
@@ -15887,9 +15885,7 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
     assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
     assert_eq!(
         listed_issues(&analyzed, &["reading_issues"]),
-        [
-            701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1103, 1299, 1301
-        ]
+        [701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1299, 1301]
     );
     let check = |command: &str, schema: &str, parts: &[Part], numbers: &[u64]| {
         let names: Vec<Value> = parts
@@ -15944,13 +15940,13 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         "compare",
         "compare.schema.json",
         &timeline::READING_PARTS,
-        &[701, 725, 761, 774, 779, 958, 1052, 1062, 1103, 1299, 1301],
+        &[701, 725, 761, 774, 779, 958, 1052, 1062, 1299, 1301],
     );
     check(
         "fit",
         "fit.schema.json",
         &hpr::fit::READING_PARTS,
-        &[701, 761, 774, 1103, 1301],
+        &[701, 761, 774, 1301],
     );
 }
 

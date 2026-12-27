@@ -119,6 +119,7 @@ fn clock_offset(offset: &Offset) -> ClockOffset {
     ClockOffset {
         offset_s: offset.offset_s,
         bound_s: offset.bound_s,
+        unfitted_s: offset.unfitted_s,
         interval_s: offset.interval_s.map(interval),
     }
 }

@@ -24,18 +24,23 @@
 //!   track, from below at the start or from above at the climb. One or two of the log's first three
 //!   samples that stand more than that rise and three times the noise above the second lowest of
 //!   the samples after them are bad, unless the track stays at their level again before a top well above it,
-//!   and the readings leave them out;
+//!   and the readings leave them out. Others can look like the pad or the climb, so no reading rests
+//!   on one or two of the three: the pad is placed without them too, and how far off they may leave
+//!   it enters its error, or withholds the readings (#1103);
 //! - the **pad** is the median of the samples to the last within half that of the start before the
 //!   climb, or of the last rest before the climb where the track falls to it and it lies more than
 //!   the rise from the start, the gap entering the pad's error (#1158). A rocket that leaves the pad
-//!   at [`LIFTOFF_ACCELERATION_M_S2`] or more, moving at `v` when the log starts, climbs
-//!   `v t + A t²/2` while the track stays near its start, so its samples bound `v`, and with it
-//!   how far up the rocket may already be, `v²/(2A)`: that much enters the bounds. Where it could
-//!   pass the allowance, the pad is short ([`Reason::ShortPad`]): a track on a zero, the logger's
-//!   own or one only a mapping's or a column's word vouches for, reads its heights from that zero,
-//!   the zero's possible error entering the bounds, and any other withholds them. An RRC3's zero is usually in
-//!   the climb, so its pad is placed below that by its maker's rule ([`crate::rrc3`]). A track that is
-//!   above the pad only by a word must start within [`PAD_ZERO_M`] of its zero;
+//!   at [`LIFTOFF_ACCELERATION_M_S2`] or more climbs no more than one and a half times that rise
+//!   while the filtered track stays near its start, the pad's noise at both ends counted (#773). So
+//!   how long it stays bounds the rocket's speed, and with it how far up it may already be. How
+//!   high the stay's median may then stand above the pad enters the bounds. Where the climb could
+//!   pass the allowance, or the stay may be a coast's, the pad is short ([`Reason::ShortPad`]) on a
+//!   track with a zero, the logger's own or one only a mapping's or a column's word vouches for: it
+//!   reads its heights from that zero, whose possible error enters the bounds. An RRC3's zero is usually in
+//!   the climb, so its pad is placed below that by its maker's rule ([`crate::rrc3`]). Any other track reads
+//!   from its samples, and is withheld where they may be a coast's or may leave the pad further off
+//!   than the rest of the apogee's bound. A track that is above the pad only by a word must start
+//!   within [`PAD_ZERO_M`] of its zero;
 //! - **liftoff** is the last sample before apogee within the pad's allowance: how far the filtered
 //!   pad strays from its median, at least [`LIFTOFF_ALLOWANCE_M`], and a step;
 //! - **apogee** is the filtered track's highest value, at the middle of the run of samples that
@@ -291,6 +296,9 @@ pub const NOISE_M: f64 = 3.0;
 pub const DRIFT_M_PER_S: f64 = 0.015;
 /// What the barometer's noise adds to a derived speed, m/s, tuned on the tuning set.
 pub const SPEED_NOISE_M_S: f64 = 5.0;
+/// How far the speed must rise to its peak to show that a log that starts in the air starts before
+/// that peak, m/s: the noise of three fits. HPR Sim's choice.
+const CLIMB_RISE_M_S: f64 = 3.0 * SPEED_NOISE_M_S;
 /// How long before its top the track is checked, s. A coast loses `g t²/2` in the last `t` before
 /// its top, 78 m in 4 s, gravity slowing it and drag only adding, and a flight whose motor burns
 /// into those 4 s less; a track on a clock read a thousand times too slow, as milliseconds read as
@@ -515,7 +523,7 @@ pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
 };
-pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S};
+pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S, saved_issues};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
     PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air, standard_gravity_shortfall,
@@ -531,12 +539,14 @@ with_all! {
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum Reason {
-    /// The track has fewer than three samples.
+    /// The track has fewer than three samples, or its top stands within the median's reach of the
+    /// log's first three, one or two of which may be bad.
     TooShort,
     /// The altitude never climbs twice [`LIFTOFF_ALLOWANCE_M`] and the step above where the log
     /// starts, or [`LIFTOFF_HEIGHT_M`] above the pad, or the pad's allowance and a step if that is
-    /// higher; or, for landing, falls too little past its step and noise for the descent's rate to
-    /// be measured.
+    /// higher; or does so only by the log's first three samples, one or two of which may be bad;
+    /// or, for landing, falls too little past its step and noise for the descent's rate to be
+    /// measured.
     NoClimb,
     /// A track whose heights are above the pad only by a mapping's or a column's word starts more
     /// than [`PAD_ZERO_M`] from its zero: the log didn't start on the pad, or its heights aren't
@@ -587,7 +597,12 @@ pub enum Reason {
     /// its zero and then the climb, or holds too little of the pad to tell liftoff by. A track on
     /// the logger's own zero, or one a mapping or a header calls above the ground, still gives its
     /// heights from that zero, with the zero's possible error in their bounds, and withholds
-    /// liftoff unless a sample sits within the allowance of it.
+    /// liftoff unless a sample after its first three sits within the allowance of it. A track with
+    /// no zero still gives its heights from its samples, but where they may be a coast's, or may
+    /// leave the pad further off than the rest of the apogee's bound. So is every reading withheld
+    /// where the pad rests on the first three samples, one or two of which may be bad, and the
+    /// logger's own zero stands more than [`PAD_ZERO_M`] from them, or the track climbs to their
+    /// height later and stays there, as a sensor that sticks does.
     ShortPad,
     /// The height track's clock doesn't increase, so no time can be read off it.
     ClockOutOfOrder,
@@ -744,10 +759,19 @@ pub struct Liftoff {
     /// The last sample on the pad, s on the track's clock: the filtered track was within the
     /// pad's allowance then, and never again before apogee.
     pub time_s: f64,
-    /// The bound on its error, s: the time to climb twice the allowance at
-    /// [`LIFTOFF_ACCELERATION_M_S2`], `√(4a/A)`, and the longer interval either side of the
-    /// sample, twice; the one after it runs to the next sample that holds a height.
+    /// The bound on its error, s: the time to climb three times the allowance at
+    /// [`LIFTOFF_ACCELERATION_M_S2`], `√(6a/A)`, more on a pad with an error of its own
+    /// ([`Readings::pad_bound_m`]), and the longer interval either side of the sample, twice; the one
+    /// after it runs to the next sample that holds a height. It reaches the last sample the rocket
+    /// may still sit on a pad that has drifted, and the reading taken without the log's first samples, with its
+    /// own bound.
     pub bound_s: f64,
+    /// What of the bound the interval's shares leave out, s, as no synthetic logger's pad calls for
+    /// it (#773): noise that swings across the whole allowance, up on the pad and down in the climb,
+    /// `√(6a/A) − √(4a/A)`, less where the pad's own samples or its error reach further; and how much further off a pad that drifted, or the log's first samples
+    /// (#1103), may put liftoff.
+    #[serde(default)]
+    pub unfitted_s: f64,
     /// Its 90% interval, s on the track's clock ([`interval::LIFTOFF_SHARES`]), its upper end no
     /// earlier than the end of a gap after the sample; `None` on a
     /// disturbed pad ([`Reason::DisturbedPad`]), whose bound reaches back over the fall.
@@ -758,6 +782,14 @@ pub struct Liftoff {
     pub provenance: Provenance,
     /// How it was read.
     pub method: Method,
+}
+
+impl Liftoff {
+    /// The earliest the rocket left a pad that held still, s on the track's clock: what stands
+    /// before it is the pad's.
+    pub(crate) fn earliest_s(&self) -> f64 {
+        self.time_s - (self.bound_s - self.unfitted_s)
+    }
 }
 
 /// The highest point.
@@ -784,7 +816,8 @@ pub struct Apogee {
     /// barometer's gain ([`barometer_gain_share`], growing with the height) as shares of the
     /// height, then its noise
     /// ([`NOISE_M`]), drift ([`DRIFT_M_PER_S`]) since the log began, a step at the pad and one
-    /// at the peak, and the median's [`peak_bound_m`]. Beside a gap in the heights, also how much
+    /// at the peak, the median's [`peak_bound_m`], or more where the log slows down by its top, and the
+    /// pad's own error whole ([`Readings::pad_bound_m`]). Beside a gap in the heights, also how much
     /// higher a coast through the gap's two ends could have been, up to `g G²/8` over `G` seconds. A
     /// sensor that stays at one height through the top adds the same.
     pub bound_m: f64,
@@ -943,6 +976,9 @@ pub struct FlightTime {
     pub time_s: f64,
     /// The bound on its error, s: liftoff's and landing's.
     pub bound_s: f64,
+    /// What of the bound the interval's shares leave out, s ([`Liftoff::unfitted_s`]).
+    #[serde(default)]
+    pub unfitted_s: f64,
     /// Its 90% interval, s ([`interval::FLIGHT_TIME_SHARES`]).
     pub interval_s: Option<Interval>,
     /// The track it came from.
@@ -1075,13 +1111,13 @@ pub enum GravityBy {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Landing {
     /// The first sample after apogee back within the pad's allowance, at least
-    /// [`LANDING_HEIGHT_M`], s on the track's clock: before touchdown by the time the last meters
-    /// took.
+    /// [`LANDING_HEIGHT_M`] and, however deep the pad dips, no more than the rise and a step, s on the
+    /// track's clock: before touchdown by the time the last meters took.
     pub time_s: f64,
     /// The bound on its error, s: the time the descent takes to fall the pad's allowance, the
     /// barometer's noise and drift, a step and the logger's height on the pad
-    /// ([`PAD_ABOVE_GROUND_M`]), at its rate near the ground taken slow by its step and noise,
-    /// and the longer interval either side of the sample, twice.
+    /// ([`PAD_ABOVE_GROUND_M`]) and the pad's own error ([`Readings::pad_bound_m`]), at its rate near the
+    /// ground taken slow by its step and noise, and the longer interval either side of the sample, twice.
     pub bound_s: f64,
     /// Its 90% interval, s on the track's clock ([`interval::LANDING_SHARES`]).
     pub interval_s: Option<Interval>,
@@ -1122,9 +1158,14 @@ pub struct Readings {
     /// The pad, m on the track's own scale: the median of the samples surely before liftoff, or,
     /// in a log that starts after liftoff, the logger's zero, or below it where the format counts from
     /// its file's first row in the climb, as an RRC3's does; `None` when every reading is
-    /// withheld before it is found. After a fall to a second level, the last rest's (#1158): the
+    /// withheld before it is found, or for where it may be. After a fall to a second level, the last rest's (#1158): the
     /// start's level may have been the pad, and the gap enters the bounds, not this value.
     pub pad_altitude_m: Option<f64>,
+    /// How far the pad may stand from [`Self::pad_altitude_m`], m, either way: what of it enters
+    /// the bounds. 0 for a zero the logger set on the pad, and where the pad's samples hold it for
+    /// long enough; `None` with no pad.
+    #[serde(default)]
+    pub pad_bound_m: Option<f64>,
     /// Whether the track's top lies at the log's end, within half the filter's window, so the log
     /// may have stopped before the rocket did, or it stays at that height to the end longer than a
     /// flight can: the apogee and the top speed are then floors, and
@@ -1172,20 +1213,6 @@ pub struct Readings {
     /// Left out of a record written before the field was.
     #[serde(default)]
     pub stated_ground_elevation_m: Option<f64>,
-    /// Whether the log holds less of its pad than rules out a climb already under way once the
-    /// pad's noise is budgeted in full (#773). The pad's check bounds how far up the rocket may
-    /// be when the log starts from how long the track stays within half the rise of its start,
-    /// `v ≤ (r − A t²/2)/t`. The stay's two ends may each carry the noise the rise `r` was sized
-    /// for, a difference of up to `r`, and the track moves up to `r/2` more, so the climb is
-    /// held only under `3r/2`: the flag holds where `3r/2 − A t²/2 > 0`, a stay under
-    /// `√(3r/A)`, 0.78 s at the least rise of 4 m and longer on a coarser step. It holds too on
-    /// a short pad whose zero only a mapping's or a header's word vouches for, whose first
-    /// sample's noise the zero's error leaves out. A short pad on the logger's own zero takes no
-    /// error from its samples, and the flag is `false` there. The bounds are as the check gives
-    /// them; [`ReadingsIssue::PadNoise`] warns where this holds.
-    /// `false` in a record written before the field was.
-    #[serde(default)]
-    pub pad_noise_half_budgeted: bool,
     /// The altimeter's own temperature from the pad to apogee, where the log holds one and the
     /// apogee is read: whether it moved further or faster than the lines at which a research
     /// note on public logs asks for a note beside the apogee (#871). `None` where the log has
@@ -1213,6 +1240,17 @@ pub struct Readings {
     /// record written before the field was.
     #[serde(default)]
     pub pad_placed_within_m: Option<f64>,
+    /// Liftoff as the log's first samples alone give it, where the reading is withheld as one or two of them may
+    /// be bad. The smoother starts from it on the pad it assumes, and sets such samples aside itself. It isn't
+    /// saved ([`smoother::smooth_with`](crate::smoother::smooth_with)).
+    #[serde(skip)]
+    pub(crate) first_liftoff: Option<Liftoff>,
+    /// Where the log slows before its top ([`gaps::about_a_slow_top`]), what the interval on its height corrected for the
+    /// day's air is made of, m: the bound its shares are taken of, and how far below and above the reading it holds whole
+    /// besides. All that the median may lose there is above, as the shares were fitted on logs that don't slow. It isn't
+    /// saved: from a saved record they are worked out from the interval ([`interval::Shares::part_of`]).
+    #[serde(skip)]
+    pub(crate) slow_apogee: Option<(f64, f64, f64)>,
 }
 
 /// The height track the readings take.
@@ -1342,16 +1380,31 @@ pub fn read(log: &FlightLog) -> Readings {
     readings
 }
 
-/// What the 90% interval on a time read beside a gap is made of: its shares were fitted on logs
-/// with none, so they are taken of the bound such a log would have, and the gaps stretch it from there.
+/// What the 90% interval on a time is made of: its shares were fitted on logs with a sure pad and no
+/// gap, so they are taken of the bound such a log would have. The pad's error, a pad that drifted and
+/// the gaps stretch it from there.
 #[derive(Debug, Clone, Copy, Default)]
 struct Beside {
-    /// The bound with no gap, s.
+    /// The bound on a sure pad with no gap, s.
     own_bound_s: f64,
-    /// How much earlier than that interval's lower end the gaps let the truth lie, s.
+    /// How much earlier than that interval's lower end the rest lets the truth lie, s.
     early_s: f64,
     /// And how much later than its upper end.
     late_s: f64,
+    /// How much earlier and later than the reading more does, s ([`Fitted::reach_s`]); else none.
+    reach_s: Option<(f64, f64)>,
+}
+
+/// A time's bound, but for the gaps in the log, s: what its interval's shares were fitted on, and
+/// what they weren't.
+struct Fitted {
+    /// The part the shares are taken of.
+    own_bound_s: f64,
+    /// What the pad's error adds, which the interval holds whole, as it may lie either way.
+    pad_s: f64,
+    /// How much earlier and later than the reading the truth may lie, where the pad drifted or the log's
+    /// first samples move the reading; else none.
+    reach_s: Option<(f64, f64)>,
 }
 
 impl Beside {
@@ -1362,25 +1415,31 @@ impl Beside {
     fn interval(
         shares: interval::Shares,
         time_s: f64,
-        own_bound_s: f64,
+        fitted: &Fitted,
         (gaps, opening): (&[Gap], Option<&Gap>),
     ) -> (Self, Option<Interval>) {
-        let Some(own) = shares.interval(time_s, own_bound_s) else {
+        let Some(own) = shares.interval(time_s, fitted.own_bound_s) else {
             return (Self::default(), None);
         };
-        let early_s = gaps::met_s(gaps, time_s, (own.low - time_s).min(0.0));
-        let opens_s = opening.map_or(0.0, |gap| gap.to_s - own.high);
-        let late_s = gaps::met_s(gaps, time_s, (own.high - time_s).max(0.0)).max(opens_s);
+        let whole = own.widened(fitted.pad_s);
+        let whole = fitted.reach_s.map_or(whole, |(early_s, late_s)| {
+            whole.reaching(time_s - early_s, time_s + late_s)
+        });
+        let met_early_s = gaps::met_s(gaps, time_s, (whole.low - time_s).min(0.0));
+        let opens_s = opening.map_or(0.0, |gap| gap.to_s - whole.high);
+        let met_late_s = gaps::met_s(gaps, time_s, (whole.high - time_s).max(0.0)).max(opens_s);
+        let stated = Interval {
+            low: whole.low - met_early_s,
+            high: whole.high + met_late_s,
+        };
         (
             Self {
-                own_bound_s,
-                early_s,
-                late_s,
+                own_bound_s: fitted.own_bound_s,
+                early_s: own.low - stated.low,
+                late_s: stated.high - own.high,
+                reach_s: fitted.reach_s,
             },
-            Some(Interval {
-                low: own.low - early_s,
-                high: own.high + late_s,
-            }),
+            Some(stated),
         )
     }
 }
@@ -1388,8 +1447,8 @@ impl Beside {
 /// The flight time, from liftoff and landing; withheld as the first of them withheld is. `jump_s`
 /// is the time of the gaps between them the log's clock isn't borne out over: a clock that jumps
 /// only makes the flight read long, so the bound and the interval's lower end take it, and a flight
-/// time it could move by more than its bound is withheld. Its interval takes what the gaps beside
-/// liftoff and beside landing add to theirs.
+/// time it could move by more than its bound is withheld. Its interval takes what the pad's error and
+/// the gaps beside liftoff and beside landing add to theirs.
 fn flight_time(readings: &Readings, jump_s: f64, [up, down]: [Beside; 2]) -> Reading<FlightTime> {
     match (&readings.liftoff, &readings.landing) {
         (Reading::Read(liftoff), Reading::Read(landing)) => {
@@ -1411,11 +1470,28 @@ fn flight_time(readings: &Readings, jump_s: f64, [up, down]: [Beside; 2]) -> Rea
             Reading::Read(FlightTime {
                 time_s,
                 bound_s: bound_s + jump_s,
-                interval_s: interval::FLIGHT_TIME_SHARES
-                    .interval(time_s, up.own_bound_s + down.own_bound_s)
+                unfitted_s: liftoff.unfitted_s,
+                // Liftoff states none where the rocket may have left at any time in a fall.
+                interval_s: liftoff
+                    .interval_s
+                    .and_then(|_| {
+                        interval::FLIGHT_TIME_SHARES
+                            .interval(time_s, up.own_bound_s + down.own_bound_s)
+                    })
                     .map(|own| Interval {
-                        low: own.low - jump_s - up.late_s - down.early_s,
+                        low: own.low - up.late_s - down.early_s,
                         high: own.high + up.early_s + down.late_s,
+                    })
+                    // The rocket may have left that much later, on a flight as much shorter, or earlier.
+                    .map(|stated| match up.reach_s {
+                        Some((early_s, late_s)) => {
+                            stated.reaching(time_s - late_s, time_s + early_s)
+                        }
+                        None => stated,
+                    })
+                    .map(|stated| Interval {
+                        low: stated.low - jump_s,
+                        ..stated
                     }),
                 source: landing.source,
                 provenance: Provenance::Measured,
@@ -1457,19 +1533,30 @@ impl Readings {
                 one
             }
         };
+        let wider_liftoff = |one: Liftoff, other: Liftoff| {
+            if other.bound_s > one.bound_s {
+                other
+            } else {
+                one
+            }
+        };
         Self {
             ends_on_the_climb: self.ends_on_the_climb || other.ends_on_the_climb,
             sensor_temperature: self
                 .sensor_temperature
                 .filter(|_| other.sensor_temperature.is_some()),
             pad_s: self.pad_s.filter(|_| other.pad_s.is_some()),
-            liftoff: self.liftoff.and_as(other.liftoff, |one, other| {
-                if other.bound_s > one.bound_s {
-                    other
-                } else {
-                    one
+            liftoff: self.liftoff.and_as(other.liftoff, wider_liftoff),
+            first_liftoff: self
+                .first_liftoff
+                .zip(other.first_liftoff)
+                .map(|(one, other)| wider_liftoff(one, other)),
+            slow_apogee: match (self.slow_apogee, other.slow_apogee) {
+                (Some(one), Some(other)) => {
+                    Some((one.0.max(other.0), one.1.max(other.1), one.2.max(other.2)))
                 }
-            }),
+                (one, other) => one.or(other),
+            },
             apogee: self.apogee.and_as(other.apogee, |one, other| Apogee {
                 time_after_liftoff_s: one
                     .time_after_liftoff_s
@@ -1533,6 +1620,7 @@ fn all_withheld(log: &FlightLog, source: Option<Source>, reason: Reason, detail:
         median_window_s: None,
         peak_bound_m: None,
         pad_altitude_m: None,
+        pad_bound_m: None,
         ends_on_the_climb: false,
         liftoff: Reading::withheld(reason, detail),
         apogee: Reading::withheld(reason, detail),
@@ -1551,11 +1639,12 @@ fn all_withheld(log: &FlightLog, source: Option<Source>, reason: Reason, detail:
             .stated
             .ground_elevation_msl_m
             .filter(|height_m| height_m.is_finite()),
-        pad_noise_half_budgeted: false,
         sensor_temperature: None,
         log_format: Some(log.format),
         pad_s: None,
         pad_placed_within_m: None,
+        first_liftoff: None,
+        slow_apogee: None,
     }
 }
 
@@ -1678,252 +1767,60 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // the pad's allowance and step, which the pad's noise doesn't reach (the allowance is the
     // most it lifts the filtered pad), from below at the start or from above at the climb.
     let rise = 2.0 * (LIFTOFF_ALLOWANCE_M + step);
-    // The log starts for the readings after any bad first samples, or they would take them for
-    // the pad, and after any first rows with no height, or their time would count as time on it.
-    let kept = without_bad_start(&track.height_m, time, half, rise);
-    let heights = kept.as_deref().unwrap_or(&track.height_m);
-    let head = heights.iter().take_while(|h| !h.is_finite()).count();
-    // The gaps in the heights: samples lost, blank cells or a clock that jumped. The holes are those
-    // and where the log goes from a slow rate to a fast one, or back. The median doesn't reach across
-    // a long one of either, which would mix the heights either side of it.
-    let gaps = gaps::gaps(time, heights, SPEED_WINDOW_S);
-    let holes = gaps::holes(time, heights, SPEED_WINDOW_S);
-    let long: Vec<Gap> = gaps.iter().copied().filter(Gap::is_long).collect();
-    let cuts: Vec<Gap> = holes.iter().copied().filter(Gap::is_long).collect();
-    let filtered = gaps::median_between(time, heights, (half, interval), &cuts);
-    let start = filtered[head..]
-        .iter()
-        .copied()
-        .find(|h| h.is_finite())
-        .unwrap_or(f64::NAN);
-    let Some(apogee_index) = arg_max(&filtered[head..]).map(|index| index + head) else {
-        return no_climb(readings, rise);
-    };
-    // A log that slows down before its top spans seconds with the median's count of samples there,
-    // and would read the top low: its windows about the top are then a steady log's at that rate.
-    let from_top = (head, start + rise, apogee_index);
-    let slowed = gaps::about_a_slow_top(time, heights, &filtered, from_top, half);
-    let slows = slowed.is_some();
-    let filtered = slowed.unwrap_or(filtered);
-    let apogee_index = arg_max(&filtered[head..]).map_or(apogee_index, |index| index + head);
-    let Some(climb) = filtered[head..=apogee_index]
-        .iter()
-        .position(|h| *h >= start + rise)
-        .map(|index| index + head)
-    else {
-        return no_climb(readings, rise);
-    };
-    let before_climb = before_climb(&filtered, time, (head, climb), start, rise, &gaps);
-    // After a fall to a level the track rests at: the medians of the stay at the start and of the
-    // last rest. Within the rise of each other they are one level, the start's pad: a noisy pad's
-    // lowest filtered heights can stand the rise below its first. Further apart, the last rest is
-    // the pad, and the other may have been it (#1158): a logger carried down to the pad and a
-    // level the pressure moved to before liftoff look alike, so the gap enters the pad's error.
-    let (before_climb, level_gap_m) = match before_climb {
-        BeforeClimb::Rests {
-            from,
-            last,
-            level_m,
-            before_end,
-            ..
-        } => {
-            let (pad_from, on_pad) = last_rest_samples(&filtered, (from, last), level_m, rise);
-            let level = |range: &[f64]| {
-                let mut finite: Vec<f64> =
-                    range.iter().copied().filter(|h| h.is_finite()).collect();
-                median(&mut finite)
-            };
-            match (
-                level(&heights[pad_from..on_pad]),
-                level(&heights[head..before_end]),
-            ) {
-                (Some(last_m), Some(start_m)) if (last_m - start_m).abs() > rise => {
-                    (before_climb, (last_m - start_m).abs())
-                }
-                _ => (BeforeClimb::AtStart, 0.0),
-            }
+    let settled = match settle_start(log, track, (half, interval), rise) {
+        Ok(settled) => settled,
+        Err(NoStart::NoClimb) => return no_climb(readings, rise),
+        Err(NoStart::Withheld { reason, detail }) => {
+            return withhold_heights(readings, reason, &detail);
         }
-        other => (other, 0.0),
     };
-    let pad_fall = match before_climb {
-        BeforeClimb::Falls(fall) => Some(fall),
-        BeforeClimb::Rests { then_falls, .. } => then_falls,
-        BeforeClimb::AtStart => None,
-    };
-    // The pad: the median of the samples to the last within half the rise of the start before
-    // the climb, the allowance and a step, so that the pad's noise doesn't end it early and the
-    // climb lends it few samples; before a fall into the climb, those before the fall; after a
-    // fall to a level the track rests at, the last rest before the climb (#1158): back from its
-    // last sample within half the rise of where it ends, for as long as the samples rest.
-    let (pad_from, on_pad) = match before_climb {
-        BeforeClimb::Falls(fall) => (head, fall.begin.max(head + 1)),
-        BeforeClimb::AtStart => (
-            head,
-            filtered[head..climb]
-                .iter()
-                .rposition(|h| *h <= start + 0.5 * rise)
-                .map_or(head + 1, |last| head + last + 1),
-        ),
-        BeforeClimb::Rests {
-            from,
-            last,
-            level_m,
-            ..
-        } => last_rest_samples(&filtered, (from, last), level_m, rise),
-    };
-    // How high the rocket may already be when the log starts. The track stays within half the rise
-    // of its start, or rests at the last rest's level, for `stay_s`; a rocket that left the pad at
-    // [`LIFTOFF_ACCELERATION_M_S2`] or more, moving at `v` at the start, climbs `v t + A t²/2` in
-    // that time, no more than the rise with the noise at either end, so
-    // `v ≤ (rise − A stay²/2)/stay`, and it had climbed `v²/(2A)`. A log that may start further up
-    // than the allowance has no pad to tell liftoff by: a logger that records from launch writes
-    // its zero, then climbs.
-    let stay_s = time[on_pad - 1] - time[pad_from];
-    let start_speed = if stay_s > 0.0 {
-        ((rise - 0.5 * LIFTOFF_ACCELERATION_M_S2 * stay_s * stay_s) / stay_s).max(0.0)
-    } else {
-        f64::INFINITY
-    };
-    let pad_error_m = start_speed * start_speed / (2.0 * LIFTOFF_ACCELERATION_M_S2);
-    // Before a fall into the climb, the samples are the pad only if they rest there.
-    let short_pad = pad_error_m > LIFTOFF_ALLOWANCE_M
-        || pad_fall
-            .as_ref()
-            .is_some_and(|fall| stay_s < fall.resting_s);
-    // A file that starts in the climb by its format's own rule holds no pad, however near its first
-    // rows come to where that may lie.
-    let short_pad = short_pad || track.pad_below.is_some();
-    if let Some(broken) = track.pad_below.and_then(|below| below.broken) {
-        let how = match broken {
-            Broken::TooSoon => {
-                "Its samples pass that too soon, so its start is a disturbance, such as a surge of \
-                 pressure in the bay, and can't place the pad"
-            }
-            Broken::Clock => {
-                "Its first samples aren't 0.05 s apart, as an RRC3 writes them, so some are missing \
-                 or the clock is wrong, and they can't place the pad"
-            }
-        };
-        let detail = format!(
-            "the file starts in the climb, {} samples up to the one that passed the altimeter's \
-             arming altitude, {:.0} m at most. {how}",
-            rrc3::SAMPLES_TO_ARMING,
-            rrc3::ARMING_ALTITUDE_M
-        );
-        return with_track_of(&readings, every(source, Reason::DisturbedPad, &detail));
-    }
-    // With no pad, the log's first sample stands for it: the zero a logger that records from
-    // launch writes first, or the climb's first height in one that writes none.
-    let measured_pad = if short_pad {
-        heights
-            .iter()
-            .copied()
-            .find(|h| h.is_finite())
-            .unwrap_or(start)
-    } else {
-        let mut before: Vec<f64> = heights[pad_from..on_pad]
-            .iter()
-            .copied()
-            .filter(|h| h.is_finite())
-            .collect();
-        median(&mut before).unwrap_or(start)
-    };
-    let by_word = zero_by_word(log, track);
-    if by_word && measured_pad.abs() > PAD_ZERO_M {
-        let detail = format!(
-            "the log starts {measured_pad:.2} m from the logger's zero. That is more than the \
-             {PAD_ZERO_M:.1} m the weather and the noise move a zero on the pad. It didn't \
-             start on the pad, or its heights aren't above the pad. An altitude above sea \
-             level mapped as one above the ground reads so: map it as altitude_msl"
-        );
-        readings.liftoff = Reading::withheld(Reason::StartsOffThePad, detail.clone());
-        readings.apogee = Reading::withheld(Reason::StartsOffThePad, detail.clone());
-        readings.max_speed = Reading::withheld(Reason::StartsOffThePad, detail.clone());
-        readings.landing = Reading::withheld(Reason::StartsOffThePad, detail);
-        return readings;
-    }
-    let short_detail = format!(
-        "the track stays within {:.1} m of its start for {stay_s:.2} s, so the rocket may have \
-         climbed {pad_error_m:.1} m before the log starts. That is more than the pad's {:.0} m \
-         allowance. Either the log starts after liftoff, as a logger recording from launch \
-         does, or it holds too little of the pad to tell liftoff",
-        0.5 * rise,
-        LIFTOFF_ALLOWANCE_M
-    );
-    let fall_detail = pad_fall.as_ref().map(|fall| {
-        let below = if fall.after_rest {
-            "the level it rests at last"
-        } else {
-            "its start"
-        };
-        format!(
-            "the track falls {:.1} m below {below} before the climb, and climbs from the fall \
-             without resting again for {:.2} s: a disturbance on the pad, such as a pressure \
-             pulse at ignition",
-            fall.depth_m, fall.resting_s
-        )
-    });
-    // With no pad, a track whose heights stand on a zero reads from that zero; one with no such
-    // zero, as a pressure track, can't place the pad.
-    if short_pad && !track.zeroed {
-        let (reason, detail) = match &fall_detail {
-            Some(detail) => (
-                Reason::DisturbedPad,
-                format!(
-                    "{detail}; and before the fall the track stays within {:.1} m of its start \
-                     for only {stay_s:.2} s, with no zero to place the pad by",
-                    0.5 * rise
-                ),
-            ),
-            None => (Reason::ShortPad, short_detail.clone()),
-        };
-        return with_track_of(&readings, every(source, reason, &detail));
-    }
-    // A short pad read from a zero is as far off as the zero. A zero the logger set on the pad is
-    // the pad's. A word's zero (#646) sits within `PAD_ZERO_M` of the pad, as a zero set on the
-    // pad drifts, and the first sample reads `s` above it after a climb `c` of up to `pad_error_m`,
-    // so the zero stands `c − s` above the pad: as far as `s` below it, or, the rocket having
-    // climbed before the log, up to `pad_error_m − s` above it, no more than `PAD_ZERO_M`. A pad
-    // of samples is as far off as the rocket may have climbed before them. A file that starts in the
-    // climb by its format's own rule has its pad below its zero, as far as the rule says.
-    let from_the_climb = track.pad_below.is_some();
-    let (pad, pad_error_m) = if let Some(below) = track.pad_below {
-        (0.0 - below.likely_m, below.error_m())
-    } else if short_pad {
-        let zero_error_m = if by_word {
-            measured_pad
-                .abs()
-                .max((pad_error_m - measured_pad).min(PAD_ZERO_M))
-        } else {
-            0.0
-        };
-        (0.0, zero_error_m)
-    } else {
-        (measured_pad, pad_error_m)
-    };
-    let pad_error_m = pad_error_m + level_gap_m;
+    let Settled {
+        start,
+        pad:
+            Pad {
+                height_m: pad,
+                error_m: samples_error_m,
+                gap_m: level_gap_m,
+            },
+        later,
+        first_rows,
+        rest_above_m,
+        leaves_above_m,
+    } = settled;
+    let Start {
+        heights,
+        filtered,
+        gaps,
+        long,
+        holes,
+        cuts,
+        slows,
+        head,
+        apogee_index,
+        climb,
+        pad_from,
+        on_pad,
+        stay_s,
+        climbed_m,
+        short_pad,
+        start_m,
+        pad_fall,
+        ..
+    } = start;
+    let pad_error_m = samples_error_m + level_gap_m;
+    let heights = &heights;
+    let short_detail = short_pad_detail(rise, stay_s, climbed_m);
+    let fall_detail = pad_fall.as_ref().map(fall_detail);
     readings.pad_altitude_m = Some(pad);
-    // The stay's inequality above leaves room for half the noise the rise was sized for (#773):
-    // with it at both ends the climb is held only under `3 rise/2`. Written so that a stay that
-    // isn't a number counts as too short. A short pad on the logger's own zero takes no error
-    // from its samples; one on a word's zero leaves the first sample's noise out.
-    readings.pad_noise_half_budgeted = if short_pad {
-        by_word
-    } else {
-        !matches!(
-            (1.5 * rise - 0.5 * LIFTOFF_ACCELERATION_M_S2 * stay_s * stay_s).partial_cmp(&0.0),
-            Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
-        )
-    };
+    readings.pad_bound_m = Some(pad_error_m);
     // The day's air over the span the pad was taken from; a short pad's, at the log's start.
     let pad_span_s = if short_pad {
         (time[head], time[head])
     } else {
         (time[pad_from], time[on_pad - 1])
     };
-    // The intervals' shares were fitted on pads the log holds. One placed by its format's rule may lie
-    // anywhere in its range, so that enters the height's interval whole.
-    let placed_within_m = if from_the_climb { pad_error_m } else { 0.0 };
+    // Whether the file starts in the climb by its format's own rule, which then places the pad.
+    let from_the_climb = track.pad_below.is_some();
     readings.pad_placed_within_m = from_the_climb.then_some(pad_error_m);
     // The log's start stands above the pad where its file starts in the climb.
     let above_m = if from_the_climb { -pad } else { 0.0 };
@@ -1953,11 +1850,53 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // pad short, starts above its zero's allowance: after liftoff, and its climb is searched from
     // its start.
     let level = pad + allowance;
-    let on_the_pad = filtered[..apogee_index]
-        .iter()
-        .rposition(|h| *h <= level)
-        .filter(|_| !from_the_climb);
+    // The filter's first windows are cut short and lean to the climb, so there a sample that has stood
+    // within the allowance since the track's first counts too. A file that starts in the climb by its
+    // format's own rule has none.
+    let last_on_the_pad = |heights: &[f64], filtered: &[f64], head: usize| {
+        if from_the_climb {
+            return None;
+        }
+        let read = filtered[..apogee_index]
+            .iter()
+            .rposition(|h| *h <= level)
+            .filter(|k| *k >= head);
+        let held = heights[..apogee_index.min(head + half)]
+            .iter()
+            .enumerate()
+            .skip(head)
+            .take_while(|(_, h)| h.is_nan() || **h <= level)
+            .filter(|(_, h)| h.is_finite())
+            .last()
+            .map(|(k, _)| k);
+        read.max(held)
+    };
+    let on_the_pad = last_on_the_pad(heights, &filtered, head);
+    // The same read without the log's first samples.
+    let later_on_the_pad = later
+        .as_ref()
+        .and_then(|later| last_on_the_pad(&later.heights, &later.filtered, later.head));
+    // Nor is there one where only the log's first samples are within it: they may be bad.
+    let by_first_alone = on_the_pad.is_some() && later.is_some() && later_on_the_pad.is_none();
+    let first_on_the_pad = on_the_pad.filter(|_| by_first_alone);
+    let on_the_pad = on_the_pad.filter(|_| !by_first_alone);
     let first = on_the_pad.unwrap_or(head);
+
+    // A top whose window reaches the log's first samples may be a bad one's. Next to a long gap the line
+    // reaches further than the median does, so there it is one that isn't the top without them.
+    let moved = |later: &Start| {
+        later.apogee_index != apogee_index
+            || later.filtered[apogee_index].total_cmp(&top).is_ne()
+            || apogee_index < first_rows + half
+    };
+    if later.as_ref().is_some_and(moved) {
+        let detail = format!(
+            "the track's top, at {:.2} s, stands within reach of the log's first {FIRST_SAMPLES} \
+             samples, one or two of which may be bad",
+            time[apogee_index]
+        );
+        return withhold_heights(readings, Reason::TooShort, &detail);
+    }
 
     // The track's step leaves the peak flat over a run of samples: the apogee is the run's
     // middle.
@@ -1999,9 +1938,15 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     let held = gaps::held(time, heights, &filtered);
     let top_place = held.partition_point(|(k, ..)| *k < apogee_index);
     // The last sample before the top that the pad and its noise may hold. Every one after is in flight.
+    // Another level the track rests at too, above the pad read, counts only where the zero bears it out: a sensor may have
+    // stuck there in the climb. And a bad first sample can lift the median of a good one, so one that stands on the pad as
+    // logged, and without the first ones, counts too.
+    let on_pad_m = pad + leaves_above_m + stirs_m;
+    let later_on = later_on_the_pad.filter(|k| heights[*k] <= on_pad_m);
+    let on_the_pad_at = |k: usize, h: f64| h <= on_pad_m || later_on.is_some_and(|last| k <= last);
     let on_pad_place = held[..top_place]
         .iter()
-        .rposition(|(.., h)| *h <= pad + stirs_m)
+        .rposition(|(k, _, h)| on_the_pad_at(*k, *h))
         .filter(|_| !from_the_climb);
     let in_flight = on_pad_place
         .map_or_else(
@@ -2012,13 +1957,47 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // Where the track stays at one height longer than a flight can. If the log ends in such a stay, the
     // rocket may have gone on up, and the apogee is a floor. So it is where the median's count of samples
     // reaches the log's end, even if the log's rate there asks for fewer.
-    let stays = gaps::stays(
+    let mut stays = gaps::stays(
         time,
         &gaps::as_sampled(&held, heights, &cuts, half),
         (in_flight, top_place),
         &gaps,
         (stay_step, stirs_m),
     );
+    // A bad first sample may stand at the very height the sensor sticks at later, and hide that it does. So the track is
+    // asked without the first samples too. The last of them stands for the pad there, at no height of its own, so a stay may
+    // begin right after it. Where no sample after them is on the pad, as where the log's zero shows that the level they are
+    // followed by isn't it, the whole of that track is in flight.
+    if n > first_rows && !from_the_climb {
+        let (heights, filtered, cuts) =
+            later.as_ref().map_or((heights, &filtered, &cuts), |later| {
+                (&later.heights, &later.filtered, &later.cuts)
+            });
+        let pad_at = first_rows - 1;
+        let mut seen = vec![(pad_at, time[pad_at], f64::NEG_INFINITY)];
+        seen.extend(gaps::held(time, heights, filtered));
+        let top_place = seen.partition_point(|(k, ..)| *k < apogee_index);
+        let in_flight = seen[..top_place]
+            .iter()
+            .rposition(|(k, _, h)| on_the_pad_at(*k, *h))
+            .map_or(0, |place| place + 1)
+            .min(top_place);
+        let further = gaps::stays(
+            time,
+            &gaps::as_sampled(&seen, heights, cuts, half),
+            (in_flight, top_place),
+            &gaps,
+            (stay_step, stirs_m),
+        );
+        for stay in further {
+            let known = |known: &gaps::Stay| {
+                known.gap.from_s < stay.gap.to_s && stay.gap.from_s < known.gap.to_s
+            };
+            if !stays.iter().any(known) {
+                stays.push(stay);
+            }
+        }
+    }
     let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);
     readings.ends_on_the_climb = is_floor;
     // The rocket flew on through a stay that ends, so it hides a speed as it hides a top.
@@ -2030,6 +2009,41 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     still.sort_by(|a, b| a.from_s.total_cmp(&b.from_s));
     let apogee_s = 0.5 * (time[apogee_index] + time[run_end]);
     let height = top - pad;
+    let bound_but_pad = (TEMPERATURE_SHARE + barometer_gain_share(height)) * height.abs()
+        + NOISE_M
+        + DRIFT_M_PER_S * (apogee_s - time[0])
+        + step
+        + top_step
+        + bound;
+    // With no zero, the samples are all there is to place the pad by. Where they may leave it
+    // further off than the rest of the apogee's bound, they don't. Two levels the track rests at
+    // are each a pad's own, so the gap between them isn't counted.
+    if !track.zeroed && samples_error_m > bound_but_pad {
+        let detail = format!(
+            "the log's first samples may stand {} m from the pad, more than the rest \
+             of the apogee's bound, {} m, and the track has no zero to place the \
+             pad by. Either the log starts after liftoff, as a logger recording from launch does, or \
+             it holds too little of the pad",
+            meters(samples_error_m),
+            meters(bound_but_pad)
+        );
+        // No reading stands on this pad, so none is given for a fit to stand on, nor the air over it for a
+        // correction to.
+        readings.pad_altitude_m = None;
+        readings.pad_bound_m = None;
+        readings.day_air = None;
+        readings.pad_pressure_altitude = None;
+        return withhold_heights(readings, Reason::ShortPad, &detail);
+    }
+    let own_bound = bound_but_pad + pad_error_m;
+    // What the first samples or another level add to the pad's error says nothing of a climb the log doesn't hold. So the
+    // checks for one, which ask for half the bound, take only the pad's own noise, or the drift of a word's zero.
+    let of_the_pad_m = if zero_by_word(log, track) {
+        PAD_ZERO_M
+    } else {
+        0.5 * rise
+    };
+    let hiding_bound = bound_but_pad + samples_error_m.min(of_the_pad_m);
 
     // A coast loses g t²/2 in the last t before its top, and a track on a clock a thousand times
     // too slow next to nothing: a track must lose more than twice its noise and step.
@@ -2063,6 +2077,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 every(source, Reason::SlowerThanFreeCoast, &detail),
             );
             withheld.pad_altitude_m = readings.pad_altitude_m;
+            withheld.pad_bound_m = readings.pad_bound_m;
             return withheld;
         }
     }
@@ -2147,6 +2162,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
 
     // Liftoff is read late by the time the rocket takes to climb out of the pad's reach, once
     // above it and once below, at the least acceleration off the pad, and by a sample either side.
+    // The pad's own level may stand as high by its noise again, unless its error holds that.
     // Before a fall into the climb, the rocket may have left the pad at any time from the last
     // sample within the pad's allowance before the fall, read so, to the climb's: the bound
     // reaches back over the fall. A log with no such sample may have started off the pad.
@@ -2155,12 +2171,27 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // height for a while as the rocket climbs. The next sample then stands high above the pad. Where that
     // same least acceleration takes longer to climb there than all that, the bound reaches back by the longest
     // climb there: a boost at it, and then a coast.
-    let climbs_out_s = (4.0 * (allowance + pad_error_m) / LIFTOFF_ACCELERATION_M_S2).sqrt();
+    let climb_s = |reach_m: f64| (4.0 * reach_m / LIFTOFF_ACCELERATION_M_S2).sqrt();
+    // What the pad's error alone adds.
+    let lifted_pad_s = climb_s(allowance + pad_error_m) - climb_s(allowance);
+    let swing_s =
+        climb_s(allowance + pad_error_m.max(0.25 * rise)) - climb_s(allowance + pad_error_m);
+    // It is read early where the pad's noise lifts the track out of that reach while the rocket is
+    // still on the pad: the level was read with its noise the other way, or the barometer has
+    // drifted since. So the rocket may leave as late as the last sample within the rise, the noise
+    // at both ends, and the drift.
+    let pad_time_s = time[pad_from];
+    let still_m = |t: f64| rise + rest_above_m + DRIFT_M_PER_S * (t - pad_time_s);
+    let still_at = filtered[..apogee_index]
+        .iter()
+        .zip(time)
+        .rposition(|(h, t)| *h <= pad + still_m(*t));
     let usual_s = |liftoff: usize| {
         let after_s =
             gaps::opening(&gaps, liftoff, half).map_or(0.0, |gap| gap.to_s - time[liftoff]);
-        climbs_out_s + 2.0 * local_interval(time, liftoff).max(after_s)
+        climb_s(allowance + pad_error_m) + 2.0 * local_interval(time, liftoff).max(after_s)
     };
+    let climbed_out_s = |liftoff: usize| usual_s(liftoff) + swing_s;
     let jumped_s = |liftoff: usize| {
         let (_, next_s, next_m) = held.iter().find(|(index, ..)| *index > liftoff)?;
         let climbed_m = (next_m - pad + step).max(0.0);
@@ -2170,9 +2201,55 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         let share = 1.0 / LIFTOFF_ACCELERATION_M_S2 + 1.0 / STANDARD_GRAVITY_MPS2;
         (boosts_s > usual_s(liftoff)).then(|| (2.0 * climbed_m * share).sqrt() - over_s)
     };
-    let lifted = on_the_pad.and_then(|liftoff| {
-        let bound_s = usual_s(liftoff);
-        let bound_s = jumped_s(liftoff).map_or(bound_s, |back_s| bound_s.max(back_s));
+    // Where only the first samples stand on the pad, liftoff is worked out from them all the same, for the smoother.
+    let stood = on_the_pad.or(first_on_the_pad);
+    // To the sample after one. An interval passes over a gap there itself ([`Beside::interval`]).
+    let beside_s = |index: usize| gaps::interval_beside(time, &gaps, index, interval);
+    // How long past the reading that is, where it is past the bound of a pad that holds still.
+    let late_s = stood.zip(still_at).and_then(|(liftoff, still)| {
+        let past_s = time[still] - time[liftoff];
+        let late_s = past_s + local_interval(time, still);
+        (late_s > climbed_out_s(liftoff)).then_some((late_s, past_s + beside_s(still)))
+    });
+    // The first samples may be bad, so where liftoff reads elsewhere without them, it may be there.
+    let apart = on_the_pad
+        .zip(later_on_the_pad)
+        .filter(|(liftoff, without)| liftoff != without)
+        .map(|(liftoff, without)| {
+            (
+                time[without] - time[liftoff],
+                climbed_out_s(without),
+                beside_s(without),
+            )
+        });
+    // How far past the reading the two let the truth lie, before it and after, and the bound they need.
+    let reach_s = (late_s.is_some() || apart.is_some()).then(|| {
+        let (early_s, later_s) = match apart {
+            Some((by_s, bound_s, _)) if by_s < 0.0 => (bound_s - by_s, 0.0),
+            Some((by_s, _, next_s)) => (0.0, by_s + next_s),
+            None => (0.0, 0.0),
+        };
+        (
+            early_s,
+            late_s.map_or(later_s, |(_, reach_s)| later_s.max(reach_s)),
+        )
+    });
+    let further_s = apart
+        .map_or(0.0, |(by_s, bound_s, _)| by_s.abs() + bound_s)
+        .max(late_s.map_or(0.0, |(late_s, _)| late_s));
+    let lifted = stood.and_then(|liftoff| {
+        // With no sample after the first ones on the pad, the rocket had left it by the next.
+        let left_by_s = if by_first_alone {
+            later
+                .as_ref()
+                .map_or(0.0, |later| time[later.head] - time[liftoff])
+        } else {
+            0.0
+        };
+        let bound_s = climbed_out_s(liftoff)
+            .max(further_s)
+            .max(left_by_s)
+            .max(jumped_s(liftoff).unwrap_or(0.0));
         // A shorter gap in that time before it counts whole: the clock may have jumped by it.
         let bound_s = bound_s + gaps::met_s(&gaps, time[liftoff], -bound_s);
         // A longer interval that starts in that time after it may hold it.
@@ -2181,43 +2258,63 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             .filter(|hole| (0.0..bound_s).contains(&(hole.from_s - time[liftoff])))
             .map(|hole| hole.to_s - time[liftoff])
             .fold(bound_s, f64::max);
-        // The bound of a log with no gap there, which the intervals' shares are taken of.
-        let own_s = climbs_out_s + 2.0 * gaps::interval_beside(time, &gaps, liftoff, interval);
         match &pad_fall {
-            None => Some((liftoff, bound_s, own_s)),
+            None => Some((liftoff, bound_s)),
             Some(fall) => filtered[head..fall.begin]
                 .iter()
                 .rposition(|h| (h - pad).abs() <= allowance)
-                .map(|rested| {
-                    let back = |bound_s: f64| bound_s + time[liftoff] - time[head + rested];
-                    (liftoff, back(bound_s), back(own_s))
-                }),
+                .map(|rested| (liftoff, bound_s + time[liftoff] - time[head + rested])),
         }
     });
+    // What of the bound the interval's shares leave out: they were fitted on pads that hold still.
+    // A height held into the climb is no such pad's: the rocket may have left that much before the reading,
+    // so the pad it stood on ends there.
+    let left_out_s = |liftoff: usize| {
+        let (climbs_s, back_s) = (climbed_out_s(liftoff), jumped_s(liftoff).unwrap_or(0.0));
+        climbs_s.max(further_s).max(back_s) - (climbs_s - swing_s).max(back_s)
+    };
     // A long gap within the bound of it may hold it: lost samples hide it, and a clock that jumped
     // on leaves the truth on the gap's far side.
-    let left_in_gap = lifted.and_then(|(liftoff, bound_s, _)| {
+    let left_in_gap = lifted.and_then(|(liftoff, bound_s)| {
         long.iter()
             .find(|gap| gap.from_s < time[liftoff] + bound_s && gap.to_s > time[liftoff] - bound_s)
     });
     let lifted = lifted.filter(|_| left_in_gap.is_none());
+    let first_lifted = lifted.filter(|_| by_first_alone);
+    let lifted = lifted.filter(|_| !by_first_alone);
+    // Its interval, which none is given of where the pad falls into the climb.
     let (beside_liftoff, lifted_within_s) =
-        lifted.map_or_else(Default::default, |(index, _, own_s)| {
-            let opening = gaps::opening(&gaps, index, half);
-            let (mut beside, mut within) = Beside::interval(
-                interval::LIFTOFF_SHARES,
-                time[index],
-                own_s,
-                (&gaps, opening),
-            );
-            // No share was fitted on a pad's height held into the climb: the interval reaches as far as the bound.
-            if let (Some(back_s), Some(within)) = (jumped_s(index), within.as_mut()) {
-                let low = within.low.min(time[index] - back_s);
-                beside.early_s += within.low - low;
-                within.low = low;
-            }
-            (beside, within)
-        });
+        lifted
+            .filter(|_| pad_fall.is_none())
+            .map_or_else(Default::default, |(index, _)| {
+                // No share was fitted on a pad's height held into the climb: the interval reaches as far as the bound.
+                let reach_s = jumped_s(index).map_or(reach_s, |back_s| {
+                    let (early_s, late_s) = reach_s.unwrap_or_default();
+                    Some((early_s.max(back_s), late_s))
+                });
+                let fitted = Fitted {
+                    // The bound of a log with a sure, still pad and no gap there.
+                    own_bound_s: climb_s(allowance) + 2.0 * beside_s(index),
+                    pad_s: lifted_pad_s,
+                    reach_s,
+                };
+                let opening = gaps::opening(&gaps, index, half);
+                Beside::interval(
+                    interval::LIFTOFF_SHARES,
+                    time[index],
+                    &fitted,
+                    (&gaps, opening),
+                )
+            });
+    let liftoff_of = |(index, bound_s): (usize, f64)| Liftoff {
+        time_s: time[index],
+        bound_s,
+        unfitted_s: left_out_s(index),
+        interval_s: None,
+        source: track.source,
+        provenance: Provenance::Measured,
+        method: Method::LastOnThePad,
+    };
     readings.liftoff = match lifted {
         None if left_in_gap.is_some() => Reading::withheld(
             Reason::TrackGap,
@@ -2244,15 +2341,12 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 fall_detail.clone().unwrap_or_default()
             ),
         ),
-        Some((liftoff, bound_s, _)) => Reading::Read(Liftoff {
-            time_s: time[liftoff],
-            bound_s,
+        Some(lifted) => Reading::Read(Liftoff {
             // The shares were fitted on liftoffs off a resting pad, not on a bound reaching back
-            // over a fall, where the truth can lie at its far end.
-            interval_s: lifted_within_s.filter(|_| pad_fall.is_none()),
-            source: track.source,
-            provenance: Provenance::Measured,
-            method: Method::LastOnThePad,
+            // over a fall, where the truth can lie at its far end, nor on the pad's error, which
+            // can lie either way of them.
+            interval_s: lifted_within_s,
+            ..liftoff_of(lifted)
         }),
         None if track.pad_below.is_some_and(|below| !below.says) => Reading::withheld(
             Reason::ShortPad,
@@ -2270,18 +2364,27 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 -pad
             ),
         ),
+        None if by_first_alone => Reading::withheld(
+            Reason::ShortPad,
+            format!(
+                "only the log's first {FIRST_SAMPLES} samples are within the pad's {allowance:.1} m \
+                 allowance, and one or two of them may be bad, so the rocket may have left the pad \
+                 before the log starts"
+            ),
+        ),
         None => Reading::withheld(
             Reason::ShortPad,
             format!(
                 "{short_detail}; the track starts {:.2} m above the logger's zero, past the \
                  pad's {allowance:.1} m allowance",
-                start - pad
+                start_m - pad
             ),
         ),
     };
     if let Reading::Read(liftoff) = &readings.liftoff {
-        readings.pad_s = Some(liftoff.time_s - liftoff.bound_s - time[head]);
+        readings.pad_s = Some(liftoff.earliest_s() - time[head]);
     }
+    readings.first_liftoff = first_lifted.map(liftoff_of);
     // The gaps beside the top, as one: the apogee may lie anywhere in it, and its time's bound holds it.
     let within_s = beside
         .iter()
@@ -2307,32 +2410,84 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         readings.landing = Reading::withheld(Reason::DisturbedTop, detail);
         return readings;
     }
-    readings.max_speed = max_speed(
-        time,
-        (heights, &filtered),
-        (first, apogee_index),
-        pad,
-        interval,
-        track.source,
-        is_floor,
-        (&gaps, &holes, &still),
-        beside
-            .iter()
-            .filter(|gap| gap.before >= apogee_index)
-            .chain(still.iter().filter(|stay| stay.after > apogee_index))
-            .max_by(|a, b| a.to_s.total_cmp(&b.to_s)),
-    );
-    // A log that starts after liftoff may have missed a faster climb before its first samples.
-    if let (None, Some(speed)) = (on_the_pad, readings.max_speed.value())
-        && speed.time_s - time[head] < SPEED_WINDOW_S
+    let speed_from =
+        |heights: &[f64], filtered: &[f64], (gaps, holes): (&[Gap], &[Gap]), from: usize| {
+            max_speed(
+                time,
+                (heights, filtered),
+                (from, apogee_index),
+                pad,
+                interval,
+                track.source,
+                is_floor,
+                (gaps, holes, &still),
+                beside
+                    .iter()
+                    .filter(|gap| gap.before >= apogee_index)
+                    .chain(still.iter().filter(|stay| stay.after > apogee_index))
+                    .max_by(|a, b| a.to_s.total_cmp(&b.to_s)),
+            )
+        };
+    readings.max_speed = speed_from(heights, &filtered, (&gaps, &holes), first);
+    // The climb's first fits may reach medians the log's first samples are in: the top speed
+    // stands only as far as the climb without them bears it out. Next to a long gap the filter's line
+    // reaches further than its medians do, but no fit is taken that close to one.
+    let last_reached = (first_rows + half - 1).min(n - 1);
+    if let Some(later) = later
+        .as_ref()
+        .filter(|_| time[first] - 0.5 * SPEED_WINDOW_S <= time[last_reached])
+        && readings.max_speed.value().is_some()
     {
-        readings.max_speed = Reading::withheld(
-            Reason::ShortPad,
-            format!(
-                "the climb's speed peaks within {SPEED_WINDOW_S} s of the log's start, and the log \
-                 holds no pad. The rocket may have climbed faster before the log's first sample"
-            ),
+        let without = speed_from(
+            &later.heights,
+            &later.filtered,
+            (&later.gaps, &later.holes),
+            first.max(first_rows),
         );
+        readings.max_speed = borne_out(&readings.max_speed, without);
+    }
+    // A log that starts after liftoff may have missed a faster climb before its first samples. So may one
+    // whose pad dips by more than the rise: the climb is searched from as far up as the dip is deep. It
+    // shows that it didn't where the speed rises to its peak by more than the noise of three fits: the
+    // peak and the slowest are each the extreme of many, and in a coast two fits' noise passes for a rise. A coast only
+    // slows, so with no pad the rise is from the first fit, which only noise puts under a later one.
+    // Those fits rest neither on the first samples nor on medians whose windows the log's start cuts
+    // short, which read a steady climb slow.
+    if let Some(speed) = readings.max_speed.value()
+        && (on_the_pad.is_none() || reach > rise)
+    {
+        let (clear, starts) = later
+            .as_ref()
+            .map_or((&filtered, head), |later| (&later.filtered, later.head));
+        let (starts, clear_s) = if on_the_pad.is_none() {
+            (
+                starts,
+                time[(starts + half).min(n - 1)] + 0.5 * SPEED_WINDOW_S,
+            )
+        } else {
+            (starts.max(first), time[first])
+        };
+        let mut before = (starts..n)
+            .skip_while(|k| time[*k] < clear_s)
+            .take_while(|k| time[*k] < speed.time_s)
+            .filter_map(|k| slope(time, clear, k));
+        let from_m_s = if on_the_pad.is_none() {
+            before.next()
+        } else {
+            before.min_by(f64::total_cmp)
+        };
+        let rises = from_m_s.is_some_and(|from| speed.speed_m_s - from > CLIMB_RISE_M_S);
+        if speed.time_s - time[starts] < SPEED_WINDOW_S || !rises {
+            readings.max_speed = Reading::withheld(
+                Reason::ShortPad,
+                format!(
+                    "the climb's speed peaks within {SPEED_WINDOW_S} s of where the climb is searched from, or \
+                     doesn't rise to its peak by more than the noise of three fits, {CLIMB_RISE_M_S:.0} m/s, and \
+                     the log holds no pad, one that dips, or one in its first {FIRST_SAMPLES} samples alone, which may \
+                     be bad. The rocket may have climbed faster before"
+                ),
+            );
+        }
     }
     if let Some(detail) = &fall_detail {
         readings.max_speed = Reading::withheld(
@@ -2341,36 +2496,44 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         );
     }
     let highest = arg_max(heights).unwrap_or(apogee_index);
-    let own_bound = (TEMPERATURE_SHARE + barometer_gain_share(height)) * height.abs()
-        + NOISE_M
-        + pad_error_m
-        + DRIFT_M_PER_S * (apogee_s - time[0])
-        + step
-        + top_step
-        + bound;
     // A sensor at the end of its range, or stuck, stays at one height through the top. That says no
     // more of it than a gap as long, so it counts as one. But the smoother takes those heights for the
     // rocket's, so the apogee goes sooner: past half its bound, which the smoothed one's interval passes.
     let on_pad_at = on_pad_place.map(|place| held[place].0);
+    // The first samples may be bad, and slow the climb into the stay, so the speed is asked without them too, as at a
+    // gap below. Where the stay begins at one of them, only the fall after it binds.
+    let top_while_stuck_m = |gap: &Gap| {
+        let from = |heights: &[f64], filtered: &[f64]| {
+            gaps::top_while_stuck_m(time, heights, filtered, gap, stay_step, on_pad_at)
+        };
+        let with_m = if gap.before < head {
+            gaps::fell_from_m(&filtered, gap)
+        } else {
+            from(heights, &filtered)
+        };
+        later.as_ref().map_or(with_m, |later| {
+            with_m.max(if gap.before < later.head {
+                gaps::fell_from_m(&filtered, gap)
+            } else {
+                from(&later.heights, &later.filtered)
+            })
+        })
+    };
     let stuck: Vec<(gaps::Stay, f64)> = stays
         .iter()
         .filter(|stay| !stay.to_the_end)
-        .map(|stay| {
-            let top_m =
-                gaps::top_while_stuck_m(time, heights, &filtered, &stay.gap, stay_step, on_pad_at);
-            (*stay, (top_m - top).max(0.0))
-        })
+        .map(|stay| (*stay, (top_while_stuck_m(&stay.gap) - top).max(0.0)))
         .collect();
     let stuck_m = stuck.iter().map(|(_, past_m)| *past_m).fold(0.0, f64::max);
     let hides = stuck
         .iter()
-        .find(|(_, past_m)| *past_m >= stuck_m && stuck_m > 0.5 * own_bound)
+        .find(|(_, past_m)| *past_m >= stuck_m && stuck_m > 0.5 * hiding_bound)
         .map(|(stay, _)| {
             format!(
                 "the track stays at one height, {:.1} m above the pad, from {:.2} s to {:.2} s, longer \
                  than a flight does. The sensor may have reached the end of its range, or stuck. The \
                  rocket could have coasted {stuck_m:.0} m above the track's top in that time, more than \
-                 half the apogee's {own_bound:.1} m bound",
+                 half the apogee's {hiding_bound:.1} m bound",
                 stay.altitude_m - pad,
                 stay.gap.from_s,
                 stay.gap.to_s
@@ -2415,7 +2578,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             let ((_, from_s, from_m), (_, to_s, to_m)) = (held[place], *held.get(place + 1)?);
             let climbed_m = to_m - from_m - stirs_m;
             let coasts_s = gaps::least_coast_s(climbed_m.max(0.0), stirs_m);
-            let hides = climbed_m > 0.0 && to_m - from_m > 0.5 * own_bound;
+            let hides = climbed_m > 0.0 && to_m - from_m > 0.5 * hiding_bound;
             (hides && to_s - from_s < coasts_s).then(|| {
                 let detail = format!(
                     "the track climbs {:.1} m in {:.2} s, to its top at {to_s:.2} s. A coast takes {coasts_s:.2} s or \
@@ -2436,6 +2599,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         if off_the_pad {
             readings.liftoff = Reading::withheld(Reason::TrackGap, detail.clone());
             readings.pad_s = None;
+            readings.first_liftoff = None;
         }
     }
     // A log may also hold the pad's height for part of the climb alone, and its top is then seen. By a sample at the
@@ -2458,12 +2622,33 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             )
         })
     });
+    // Nor does such a jump leave the pad, where the level is further from the logger's own zero than a zero stands from its
+    // pad: the log may have started in the climb, with a sensor that stuck there.
+    let own_zero = track.zeroed && !zero_by_word(log, track);
+    if let Some(detail) = leapt
+        .as_ref()
+        .filter(|_| own_zero && pad.abs() > PAD_ZERO_M)
+    {
+        let detail = format!(
+            "{detail}. That level is {} m from the logger's zero, further than a zero stands from its pad, so \
+             the log may start in the climb, with a sensor that stuck there",
+            meters(pad.abs())
+        );
+        readings.pad_s = None;
+        readings.first_liftoff = None;
+        readings.pad_altitude_m = None;
+        readings.pad_bound_m = None;
+        readings.day_air = None;
+        readings.pad_pressure_altitude = None;
+        return withhold_heights(readings, Reason::ShortPad, &detail);
+    }
     if let Some(detail) = &leapt {
         if no_climb_seen.is_none() {
             readings.max_speed = Reading::withheld(Reason::TrackGap, detail.clone());
         }
         readings.liftoff = Reading::withheld(Reason::TrackGap, detail.clone());
         readings.pad_s = None;
+        readings.first_liftoff = None;
     }
     let lifted = lifted.filter(|_| leapt.is_none());
     let hides = hides.or(no_climb_seen);
@@ -2478,8 +2663,20 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // What a gap beside the top could hide goes in the bound, and withholds the apogee where it is
     // more than the bound itself.
     let (mut gap_m, mut hides) = (0.0, None);
+    // The first samples may be bad, so it is asked without them too; where the gap opens at one of them, only
+    // the fall after it binds.
+    let top_in_m = |gap: &Gap| {
+        let with_m = gaps::top_in_m(time, heights, &filtered, gap);
+        later.as_ref().map_or(with_m, |later| {
+            with_m.max(if gap.before < later.head {
+                gaps::fell_from_m(&filtered, gap)
+            } else {
+                gaps::top_in_m(time, &later.heights, &later.filtered, gap)
+            })
+        })
+    };
     for gap in &beside {
-        let past_m = gaps::top_in_m(time, heights, &filtered, gap) - top;
+        let past_m = top_in_m(gap) - top;
         if past_m > gap_m {
             (gap_m, hides) = (past_m, Some(gap));
         }
@@ -2495,6 +2692,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             readings.max_speed = Reading::withheld(Reason::TrackGap, no_climb.clone());
             readings.liftoff = Reading::withheld(Reason::TrackGap, no_climb);
             readings.pad_s = None;
+            readings.first_liftoff = None;
         }
         readings.apogee = Reading::withheld(Reason::TrackGap, detail.clone());
         readings.landing = Reading::withheld(
@@ -2530,7 +2728,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         time_s: apogee_s,
         time_after_liftoff_s: lifted
             .filter(|_| clock.holds(within_s.0))
-            .map(|(index, ..)| apogee_s - time[index]),
+            .map(|(index, _)| apogee_s - time[index]),
         time_bound_s: time_bound,
         time_interval_s: stated(interval::APOGEE_TIME_SHARES, apogee_s, own_time_bound).map(
             |stated| {
@@ -2542,15 +2740,19 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         ),
         height_m: height,
         bound_m: height_bound,
-        height_interval_m: stated(
-            interval::APOGEE_HEIGHT_SHARES,
-            height,
-            own_bound - placed_within_m,
-        )
-        .map(|stated| Interval {
-            low: stated.low - placed_within_m,
-            high: stated.high.max(height + lost_m) + gap_m + placed_within_m,
-        }),
+        height_interval_m: stated(interval::APOGEE_HEIGHT_SHARES, height, bound_but_pad).map(
+            |stated| {
+                let own = Interval {
+                    high: stated.high.max(height + lost_m),
+                    ..stated
+                }
+                .widened(pad_error_m);
+                Interval {
+                    high: own.high + gap_m,
+                    ..own
+                }
+            },
+        ),
         altitude_m: top,
         is_floor,
         highest_sample: Sample {
@@ -2561,6 +2763,11 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         provenance: Provenance::Measured,
         method: Method::HighestFiltered,
     });
+    readings.slow_apogee = (lost_m > 0.0).then_some((
+        bound_but_pad - lost_m,
+        pad_error_m,
+        lost_m + pad_error_m + gap_m,
+    ));
     readings.sensor_temperature = sensor_temperature::read(log, pad_span_s, apogee_s);
     // The descent began somewhere in the stays of a stuck sensor too.
     let within_s = beside.iter().fold(within_s, |(low, high), gap| {
@@ -2601,7 +2808,9 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         &filtered,
         ground,
         &apex,
-        (allowance, ground_error_m),
+        // A pad that dips hundreds of meters doesn't raise the mark by as much: the main may open under it, and the
+        // rate the bound takes from the fall there isn't the main's.
+        (reach.min(rise) + step, ground_error_m),
         &gaps,
         (half, interval),
     );
@@ -2672,12 +2881,17 @@ fn with_track_of(read: &Readings, mut withheld: Readings) -> Readings {
 }
 
 /// The readings of a track that never climbs `climb_height` above the pad.
-fn no_climb(mut readings: Readings, climb_height: f64) -> Readings {
+fn no_climb(readings: Readings, climb_height: f64) -> Readings {
     let detail = format!("the altitude never climbs {climb_height:.1} m above the pad");
-    readings.liftoff = Reading::withheld(Reason::NoClimb, detail.clone());
-    readings.apogee = Reading::withheld(Reason::NoClimb, detail.clone());
-    readings.max_speed = Reading::withheld(Reason::NoClimb, detail.clone());
-    readings.landing = Reading::withheld(Reason::NoClimb, detail);
+    withhold_heights(readings, Reason::NoClimb, &detail)
+}
+
+/// `readings` with each reading of the height track withheld for one reason.
+fn withhold_heights(mut readings: Readings, reason: Reason, detail: &str) -> Readings {
+    readings.liftoff = Reading::withheld(reason, detail);
+    readings.apogee = Reading::withheld(reason, detail);
+    readings.max_speed = Reading::withheld(reason, detail);
+    readings.landing = Reading::withheld(reason, detail);
     readings
 }
 
@@ -2691,33 +2905,23 @@ fn local_interval(time: &[f64], index: usize) -> f64 {
     gap(index.wrapping_sub(1), index).max(gap(index, index + 1))
 }
 
-/// Where a file that starts in the climb by its format's own rule is smoothed from.
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct ClimbStart {
-    /// Its first sample, in the place of a liftoff it doesn't hold, which it takes that long to reach
-    /// at the least acceleration off the pad.
-    pub(crate) liftoff: Liftoff,
-    /// How far the pad may lie from where it is placed, m.
-    pub(crate) pad_error_m: f64,
-}
-
-/// The start of such a file, whose pad `read` has placed; `None` of any other.
-pub(crate) fn from_the_climb(track: &Track, read: &Readings) -> Option<ClimbStart> {
+/// Where a file that starts in the climb by its format's own rule is smoothed from, its pad placed by `read`: its first
+/// sample, in the place of a liftoff it doesn't hold, which it takes the bound to reach at the least acceleration off the
+/// pad. `None` of any other file.
+pub(crate) fn from_the_climb(track: &Track, read: &Readings) -> Option<Liftoff> {
     let below = track.pad_below.filter(|below| below.broken.is_none())?;
     let pad_m = read.pad_altitude_m?;
     let held = |(t, h): &(&f64, &f64)| t.is_finite() && h.is_finite();
     let (time_s, _) = track.time_s.iter().zip(&track.height_m).find(held)?;
     let climbed_m = below.error_m() - pad_m;
-    Some(ClimbStart {
-        liftoff: Liftoff {
-            time_s: *time_s,
-            bound_s: (2.0 * climbed_m.max(0.0) / LIFTOFF_ACCELERATION_M_S2).sqrt(),
-            interval_s: None,
-            source: track.source,
-            provenance: Provenance::Derived,
-            method: Method::LastOnThePad,
-        },
-        pad_error_m: below.error_m(),
+    Some(Liftoff {
+        time_s: *time_s,
+        bound_s: (2.0 * climbed_m.max(0.0) / LIFTOFF_ACCELERATION_M_S2).sqrt(),
+        unfitted_s: 0.0,
+        interval_s: None,
+        source: track.source,
+        provenance: Provenance::Derived,
+        method: Method::LastOnThePad,
     })
 }
 
@@ -3126,6 +3330,34 @@ fn slope_over(times: &[f64], heights: &[f64], center: usize, window_s: f64) -> O
     (den > 0.0).then(|| num / den)
 }
 
+/// The top speed read with the log's first samples, as far as `later`, read without them, bears
+/// it out (#1103): its bound holds `later`'s, or it is withheld where the two lie further apart
+/// than that.
+fn borne_out(with: &Reading<MaxSpeed>, later: Reading<MaxSpeed>) -> Reading<MaxSpeed> {
+    let (Reading::Read(with), Reading::Read(later)) = (with, &later) else {
+        return later;
+    };
+    let apart_m_s = (with.speed_m_s - later.speed_m_s).abs();
+    if apart_m_s > later.bound_m_s {
+        return Reading::withheld(
+            Reason::ShortPad,
+            format!(
+                "the climb's speed peaks at {:.1} m/s, but at {:.1} m/s once the log's first \
+                 {FIRST_SAMPLES} samples are left out, and one or two of them may be bad",
+                with.speed_m_s, later.speed_m_s
+            ),
+        );
+    }
+    let bound_m_s = with.bound_m_s.max(later.bound_m_s + apart_m_s);
+    Reading::Read(MaxSpeed {
+        bound_m_s,
+        interval_m_s: (!with.is_floor)
+            .then(|| interval::TOP_SPEED_SHARES.interval(with.speed_m_s, bound_m_s))
+            .flatten(),
+        ..*with
+    })
+}
+
 /// The top vertical speed from liftoff to apogee, or why it is withheld, given the log's gaps, its holes and
 /// the gap the climb may run on into past the track's top.
 #[expect(
@@ -3520,8 +3752,1073 @@ fn before_climb(
     }
 }
 
+/// Where a log's start puts the pad, and the heights the readings are then taken from.
+struct Start {
+    /// The heights, with any bad first samples taken out.
+    heights: Vec<f64>,
+    /// Their running median, cut at each long hole: across one it would mix the heights either side.
+    filtered: Vec<f64>,
+    /// The gaps in the heights: samples lost, blank cells or a clock that jumped.
+    gaps: Vec<Gap>,
+    /// Those longer than the bounds were checked at.
+    long: Vec<Gap>,
+    /// The gaps, and where the log goes from a slow rate to a fast one, or back ([`gaps::holes`]).
+    holes: Vec<Gap>,
+    /// The long ones of those, which the median doesn't reach across.
+    cuts: Vec<Gap>,
+    /// Whether the log slows down before its top, and the median about it goes by the rate there
+    /// ([`gaps::about_a_slow_top`]).
+    slows: bool,
+    /// The first sample kept that holds a height.
+    head: usize,
+    /// The highest filtered sample.
+    apogee_index: usize,
+    /// Where the filtered track first stands the rise above its start.
+    climb: usize,
+    /// The pad's samples, `pad_from..on_pad`.
+    pad_from: usize,
+    on_pad: usize,
+    /// How long the track stays at the pad's level, s.
+    stay_s: f64,
+    /// How far up the stay lets the rocket be when it begins, m.
+    climbed_m: f64,
+    /// How far the median of its samples may stand from the pad, m.
+    level_error_m: f64,
+    /// Whether the samples are no pad: that is too far, or the stay may be a coast's, or a fall
+    /// into the climb leaves too little rest. The pad is then the track's zero, if it has one.
+    short_pad: bool,
+    /// The pad's samples' median, m.
+    level_m: f64,
+    /// The first height, m: on a short pad, the zero a logger that records from launch writes first,
+    /// or the climb's first height in one that writes none.
+    first_m: f64,
+    /// The gap from an earlier level that may have been the pad instead, m (#1158).
+    level_gap_m: f64,
+    /// The filtered height the log starts at, m.
+    start_m: f64,
+    /// A fall into the climb.
+    pad_fall: Option<Fall>,
+}
+
+/// The pad's height on the track, m, and how far off it may be.
+#[derive(Clone, Copy)]
+struct Pad {
+    height_m: f64,
+    /// How far the samples or the zero it is read from may stand from it, m.
+    error_m: f64,
+    /// How far off another level stands that may be the pad instead, m: the track rests at both, or its own zero and
+    /// its samples bear each out. The error is beside it.
+    gap_m: f64,
+}
+
+/// Why a log's start gives no pad.
+enum NoStart {
+    /// The track never climbs the rise above its start.
+    NoClimb,
+    /// Every reading of the height track is withheld.
+    Withheld { reason: Reason, detail: String },
+}
+
+/// A height for a withheld reading's detail, to a tenth of a meter; one no flight reaches, as a bad sample can give, by its
+/// power of ten.
+fn meters(height_m: f64) -> String {
+    if height_m.abs() < 1e6 {
+        format!("{height_m:.1}")
+    } else {
+        format!("{height_m:.1e}")
+    }
+}
+
+/// Why a short pad's samples aren't one, for a withheld reading's detail.
+fn short_pad_detail(rise: f64, stay_s: f64, climbed_m: f64) -> String {
+    if climbed_m <= LIFTOFF_ALLOWANCE_M {
+        return format!(
+            "the track stays within {:.1} m of its start for {stay_s:.2} s, and its top stands no \
+             higher above that than a coast through it could climb. So the log may start in the \
+             coast, and not on the pad",
+            0.5 * rise
+        );
+    }
+    // One sample alone says nothing of how fast the rocket was climbing.
+    let climbed = if climbed_m.is_finite() {
+        format!("{} m", meters(climbed_m))
+    } else {
+        "any height".to_owned()
+    };
+    format!(
+        "the track stays within {:.1} m of its start for {stay_s:.2} s, so the rocket may have \
+         climbed {climbed} before the log starts. That is more than the pad's {:.0} m \
+         allowance. Either the log starts after liftoff, as a logger recording from launch \
+         does, or it holds too little of the pad to tell liftoff",
+        0.5 * rise,
+        LIFTOFF_ALLOWANCE_M
+    )
+}
+
+/// The fall into the climb, for a withheld reading's detail.
+fn fall_detail(fall: &Fall) -> String {
+    let below = if fall.after_rest {
+        "the level it rests at last"
+    } else {
+        "its start"
+    };
+    format!(
+        "the track falls {:.1} m below {below} before the climb, and climbs from the fall \
+         without resting again for {:.2} s: a disturbance on the pad, such as a pressure \
+         pulse at ignition",
+        fall.depth_m, fall.resting_s
+    )
+}
+
+/// When a stay at the pad's level was seen: on the log's clock, s.
+///
+/// The stay is told by the filtered track, whose first samples are medians of windows the log's
+/// start cuts short. On a climb such a median is the height at its window's middle, later than
+/// the sample it stands for, so a short stay shows less of the climb than its samples span.
+struct Stay {
+    /// The first raw sample.
+    first_s: f64,
+    /// When the filter reads the first filtered sample, and the last.
+    seen_s: (f64, f64),
+    /// How much of a climb at [`LIFTOFF_ACCELERATION_M_S2`] the filter's bend hides at the two, m
+    /// ([`seen_by_the_filter`]).
+    bend_m: f64,
+    /// The stay's middle sample, or its middle two: its median, on a climb.
+    middle_s: (f64, f64),
+}
+
+/// When the filter reads its sample `k`, s, and how far above the climb's own height then it puts it, m, on
+/// a climb at [`LIFTOFF_ACCELERATION_M_S2`].
+///
+/// It is told by filtering the clock itself, and the climb `A t²/2`, over the rows about `k` that hold a
+/// height. A median of an odd count is one of its samples: that sample's time, with nothing off. One of an
+/// even count is the mean of two samples `d` apart: the time between them, and `A d²/8` above. The line read next
+/// to a gap ([`gaps::median_between`]) is a chord of the climb read at its end: that sample's own time, and
+/// below.
+fn seen_by_the_filter(
+    time: &[f64],
+    heights: &[f64],
+    k: usize,
+    (half, interval): (usize, f64),
+    cuts: &[Gap],
+) -> (f64, f64) {
+    // Past the median's window and the line's, what the rows hold doesn't reach `k`.
+    let rows = k.saturating_sub(2 * half + 5)..(k + 2 * half + 6).min(time.len());
+    let from = rows.start;
+    let from_s = time[from];
+    let cuts: Vec<Gap> = cuts
+        .iter()
+        .filter(|gap| rows.start <= gap.before && gap.after < rows.end)
+        .map(|gap| Gap {
+            before: gap.before - from,
+            after: gap.after - from,
+            ..*gap
+        })
+        .collect();
+    let at_k = |of: &dyn Fn(f64) -> f64| {
+        let values: Vec<f64> = rows
+            .clone()
+            .map(|j| {
+                if heights[j].is_finite() {
+                    of(time[j] - from_s)
+                } else {
+                    f64::NAN
+                }
+            })
+            .collect();
+        gaps::median_between(&time[rows.clone()], &values, (half, interval), &cuts)[k - from]
+    };
+    let climb_m = |t: f64| 0.5 * LIFTOFF_ACCELERATION_M_S2 * t * t;
+    let seen_s = at_k(&|t| t);
+    (seen_s + from_s, at_k(&climb_m) - climb_m(seen_s))
+}
+
+impl Stay {
+    /// The stay `range` of a track, filtered over `half` samples either side of a log that samples
+    /// every `interval` s, its windows cut at `cuts`.
+    fn new(
+        time: &[f64],
+        heights: &[f64],
+        range: Range<usize>,
+        filter: (usize, f64),
+        cuts: &[Gap],
+    ) -> Option<Self> {
+        let held: Vec<f64> = range
+            .clone()
+            .filter(|k| heights[*k].is_finite())
+            .map(|k| time[k])
+            .collect();
+        let last = held.len().checked_sub(1)?;
+        let (from_s, above_m) = seen_by_the_filter(time, heights, range.start, filter, cuts);
+        let (to_s, above_end_m) = seen_by_the_filter(time, heights, range.end - 1, filter, cuts);
+        Some(Self {
+            first_s: time[range.start],
+            seen_s: (from_s, to_s),
+            // Read high at its start, or low at its end, the stay shows less of a climb than it holds.
+            bend_m: above_m.max(0.0) + (-above_end_m).max(0.0),
+            middle_s: (held[last / 2], held[last.div_ceil(2)]),
+        })
+    }
+
+    /// How long the filtered track shows it to be, s.
+    fn shown_s(&self) -> f64 {
+        self.seen_s.1 - self.seen_s.0
+    }
+
+    /// The most the stay hides of a climb, m: `3r/2` ([`Self::climbing_s`]), and the filter's bend.
+    fn hidden_m(&self, rise: f64) -> f64 {
+        1.5 * rise + self.bend_m
+    }
+
+    /// The most the stay hides of a climb over how long it is shown to be: the rocket's mean speed in
+    /// it at most, m/s.
+    fn mean_speed_m_s(&self, rise: f64) -> f64 {
+        let shown_s = self.shown_s();
+        if shown_s > 0.0 {
+            self.hidden_m(rise) / shown_s
+        } else {
+            f64::INFINITY
+        }
+    }
+
+    /// How long a rocket may have been climbing by `at_s`, s: nothing or less where it hadn't
+    /// left the pad.
+    ///
+    /// It leaves the pad at `A`, [`LIFTOFF_ACCELERATION_M_S2`], or more. The track stays within
+    /// half the rise `r` of its start, or rests at the last rest's level. The noise the rise is sized
+    /// for, `r/2` at each end, can hide `r` of a climb, and the track itself moves up to `r/2`
+    /// (#773): the stay hides a climb of `3r/2`, and a little more by the filter
+    /// ([`Self::hidden_m`]). From rest at `A` that takes `x = √(3r/A)`. So a
+    /// stay shown for `x` or longer holds the pad's last sample, and the rocket left it at most `x`
+    /// before the stay's end. In a shorter one, shown for `t`, it climbs at `3r/(2t)` on the
+    /// mean, its speed at the middle, `3r/(2 A t)` after it left.
+    fn climbing_s(&self, rise: f64, at_s: f64) -> f64 {
+        let (from_s, to_s) = self.seen_s;
+        let hidden_s = (2.0 * self.hidden_m(rise) / LIFTOFF_ACCELERATION_M_S2).sqrt();
+        if self.shown_s() < hidden_s {
+            self.mean_speed_m_s(rise) / LIFTOFF_ACCELERATION_M_S2 + at_s - 0.5 * (from_s + to_s)
+        } else {
+            hidden_s + at_s - to_s
+        }
+    }
+
+    /// How far up a rocket may be at `at_s`, m.
+    fn up_m(&self, rise: f64, at_s: f64) -> f64 {
+        0.5 * LIFTOFF_ACCELERATION_M_S2 * self.climbing_s(rise, at_s).max(0.0).powi(2)
+    }
+
+    /// How far up a rocket may already be at the stay's first sample, m.
+    fn climbed_m(&self, rise: f64) -> f64 {
+        self.up_m(rise, self.first_s)
+    }
+
+    /// How far the median of the stay's samples may stand from the pad, m.
+    ///
+    /// It is the climb's height at the stay's middle sample, or the mean of its heights at the
+    /// middle two. That is nothing where they are the pad's, as in a stay of `2x` or longer at an
+    /// even rate. So short a stay can't average the pad's noise out either, so half the rise, the
+    /// noise it is sized for, is added (#773).
+    fn median_error_m(&self, rise: f64) -> f64 {
+        let (low_s, high_s) = self.middle_s;
+        let lifted_m = 0.5 * (self.up_m(rise, low_s) + self.up_m(rise, high_s));
+        if lifted_m > 0.0 {
+            lifted_m + 0.5 * rise
+        } else {
+            0.0
+        }
+    }
+
+    /// Whether the stay may be a coast's, on a track whose top stands `top_m` above its median.
+    ///
+    /// A log that starts in a coast, however high, has a stay too. The rocket moves through it at
+    /// [`Self::mean_speed_m_s`] at most, and a coast at `v` climbs `v²/(2g)` more. A coast whose
+    /// top lies within the stay falls no more than `3r/2` either side of it, and half of the
+    /// samples lie within a quarter of that. It spends no longer there than `2 √(3r/g)`, so a longer stay
+    /// is no such coast's, however low the hop after it. A top no higher than either, and the rise for the
+    /// noise, may be a coast's.
+    fn may_be_a_coast(&self, rise: f64, top_m: f64) -> bool {
+        let (from_s, to_s) = self.seen_s;
+        let early_s = (0.5 * (from_s + to_s) - self.middle_s.0).max(0.0);
+        let speed_m_s = self.mean_speed_m_s(rise) + STANDARD_GRAVITY_MPS2 * early_s;
+        let over_the_top_s = 2.0 * (2.0 * self.hidden_m(rise) / STANDARD_GRAVITY_MPS2).sqrt();
+        let past_its_top_m = if self.shown_s() <= over_the_top_s {
+            0.375 * rise
+        } else {
+            0.0
+        };
+        let coast_m = (speed_m_s * speed_m_s / (2.0 * STANDARD_GRAVITY_MPS2)).max(past_its_top_m);
+        // A height that isn't a number may be.
+        top_m.is_nan() || top_m <= coast_m + rise
+    }
+}
+
+/// Where `heights` put the pad, or `None` if they never climb the rise above their start.
+fn place_start(
+    time: &[f64],
+    heights: Vec<f64>,
+    zeroed: bool,
+    (half, interval): (usize, f64),
+    rise: f64,
+) -> Option<Start> {
+    // Rows with no height at the log's start aren't time on the pad.
+    let head = heights.iter().take_while(|h| !h.is_finite()).count();
+    let gaps = gaps::gaps(time, &heights, SPEED_WINDOW_S);
+    let long: Vec<Gap> = gaps.iter().copied().filter(Gap::is_long).collect();
+    let holes = gaps::holes(time, &heights, SPEED_WINDOW_S);
+    let cuts: Vec<Gap> = holes.iter().copied().filter(Gap::is_long).collect();
+    let filtered = gaps::median_between(time, &heights, (half, interval), &cuts);
+    let start = filtered[head..]
+        .iter()
+        .copied()
+        .find(|h| h.is_finite())
+        .unwrap_or(f64::NAN);
+    let apogee_index = arg_max(&filtered[head..])? + head;
+    // A log that slows down before its top spans seconds with the median's count of samples there,
+    // and would read the top low: its windows about the top are then a steady log's at that rate.
+    let from_top = (head, start + rise, apogee_index);
+    let slowed = gaps::about_a_slow_top(time, &heights, &filtered, from_top, half);
+    let slows = slowed.is_some();
+    let filtered = slowed.unwrap_or(filtered);
+    let apogee_index = arg_max(&filtered[head..]).map_or(apogee_index, |index| index + head);
+    let climb = filtered[head..=apogee_index]
+        .iter()
+        .position(|h| *h >= start + rise)?
+        + head;
+    let before_climb = before_climb(&filtered, time, (head, climb), start, rise, &gaps);
+    // After a fall to a level the track rests at: the medians of the stay at the start and of the
+    // last rest. Within the rise of each other they are one level, the start's pad: a noisy pad's
+    // lowest filtered heights can stand the rise below its first. Further apart, the last rest is
+    // the pad, and the other may have been it (#1158): a logger carried down to the pad and a
+    // level the pressure moved to before liftoff look alike, so the gap enters the pad's error.
+    let mut one_level_m = None;
+    let (before_climb, level_gap_m) = match before_climb {
+        BeforeClimb::Rests {
+            from,
+            last,
+            level_m,
+            before_end,
+            ..
+        } => {
+            let (pad_from, on_pad) = last_rest_samples(&filtered, (from, last), level_m, rise);
+            let level = |range: &[f64]| {
+                let mut finite: Vec<f64> =
+                    range.iter().copied().filter(|h| h.is_finite()).collect();
+                median(&mut finite)
+            };
+            match (
+                level(&heights[pad_from..on_pad]),
+                level(&heights[head..before_end]),
+            ) {
+                (Some(last_m), Some(start_m)) if (last_m - start_m).abs() > rise => {
+                    (before_climb, (last_m - start_m).abs())
+                }
+                (last_m, _) => {
+                    one_level_m = last_m;
+                    (BeforeClimb::AtStart, 0.0)
+                }
+            }
+        }
+        other => (other, 0.0),
+    };
+    let pad_fall = match before_climb {
+        BeforeClimb::Falls(fall) => Some(fall),
+        BeforeClimb::Rests { then_falls, .. } => then_falls,
+        BeforeClimb::AtStart => None,
+    };
+    // The pad: the median of the samples to the last within half the rise of the start before
+    // the climb, the allowance and a step, so that the pad's noise doesn't end it early and the
+    // climb lends it few samples; before a fall into the climb, those before the fall; after a
+    // fall to a level the track rests at, the last rest before the climb (#1158): back from its
+    // last sample within half the rise of where it ends, for as long as the samples rest.
+    let (pad_from, on_pad) = match before_climb {
+        BeforeClimb::Falls(fall) => (head, fall.begin.max(head + 1)),
+        BeforeClimb::AtStart => (
+            head,
+            filtered[head..climb]
+                .iter()
+                .rposition(|h| *h <= start + 0.5 * rise)
+                .map_or(head + 1, |last| head + last + 1),
+        ),
+        BeforeClimb::Rests {
+            from,
+            last,
+            level_m,
+            ..
+        } => last_rest_samples(&filtered, (from, last), level_m, rise),
+    };
+    // A log that may start further up than the allowance has no pad to tell liftoff by: a logger
+    // that records from launch writes its zero, then climbs.
+    let stay_s = time[on_pad - 1] - time[pad_from];
+    let stay = Stay::new(time, &heights, pad_from..on_pad, (half, interval), &cuts)?;
+    let climbed_m = stay.climbed_m(rise);
+    let finite =
+        |range: &[f64]| -> Vec<f64> { range.iter().copied().filter(|h| h.is_finite()).collect() };
+    // Between two rests at one level the track fell away from it, for longer, maybe, than it rested: the
+    // samples in that fall are no pad's.
+    let mut level = finite(&heights[pad_from..on_pad]);
+    if let Some(one_level_m) = one_level_m {
+        level.retain(|h| (h - one_level_m).abs() <= rise);
+    }
+    let level_m = median(&mut level).unwrap_or(start);
+    // A track on a zero has it to read from, so its samples are the pad only where the rocket
+    // can't be past the allowance. Nor are they where they may be a coast's, or where they don't
+    // rest before a fall into the climb.
+    let short_pad = zeroed && climbed_m > LIFTOFF_ALLOWANCE_M
+        || stay.may_be_a_coast(rise, filtered[apogee_index] - level_m)
+        || pad_fall
+            .as_ref()
+            .is_some_and(|fall| stay_s < fall.resting_s);
+    let first_m = heights[head];
+    Some(Start {
+        heights,
+        filtered,
+        gaps,
+        long,
+        holes,
+        cuts,
+        slows,
+        head,
+        apogee_index,
+        climb,
+        pad_from,
+        on_pad,
+        stay_s,
+        climbed_m,
+        level_error_m: stay.median_error_m(rise),
+        short_pad,
+        level_m,
+        first_m,
+        level_gap_m,
+        start_m: start,
+        pad_fall,
+    })
+}
+
+/// How far a zero that is the pad's only by a word may stand from it, m, by a first sample `s`
+/// above it (#646).
+///
+/// The zero sits within [`PAD_ZERO_M`] of the pad, as a zero set on the pad drifts. The sample
+/// reads `s = c − z + n` after a climb `c` of up to `climbed_m` before the log, `z` the zero's
+/// height above the pad and `n` the barometer's noise, up to [`NOISE_M`] (#773). So the zero
+/// stands `c + n − s` above the pad: as far as `s` below it or `climbed_m − s` above it, the noise
+/// more either way.
+fn word_zero_error_m(first_m: f64, climbed_m: f64) -> f64 {
+    (first_m.abs().max(climbed_m - first_m) + NOISE_M).min(PAD_ZERO_M)
+}
+
+impl Start {
+    /// The pad this start gives, or why it gives none: the samples that rest on it, else the
+    /// track's zero.
+    fn pad(&self, track: &Track, by_word: bool, rise: f64) -> Result<Pad, NoStart> {
+        let start_m = if self.short_pad {
+            self.first_m
+        } else {
+            self.level_m
+        };
+        if by_word && start_m.abs() > PAD_ZERO_M {
+            return Err(NoStart::Withheld {
+                reason: Reason::StartsOffThePad,
+                detail: format!(
+                    "the log starts {start_m:.2} m from the logger's zero. That is more than the \
+                     {PAD_ZERO_M:.1} m the weather and the noise move a zero on the pad. It didn't \
+                     start on the pad, or its heights aren't above the pad. An altitude above sea \
+                     level mapped as one above the ground reads so: map it as altitude_msl"
+                ),
+            });
+        }
+        // With no pad, a track whose heights stand on a zero reads from that zero; one with no
+        // such zero, as a pressure track, can't place the pad.
+        if self.short_pad && !track.zeroed {
+            let (reason, detail) = match &self.pad_fall {
+                Some(fall) => (
+                    Reason::DisturbedPad,
+                    format!(
+                        "{}; and before the fall the track stays within {:.1} m of its start \
+                         for only {:.2} s, with no zero to place the pad by",
+                        fall_detail(fall),
+                        0.5 * rise,
+                        self.stay_s
+                    ),
+                ),
+                None => (
+                    Reason::ShortPad,
+                    format!(
+                        "the track stays within {:.1} m of its start for {:.2} s, too short to \
+                         show that the rocket wasn't already climbing, and it has no zero to place \
+                         the pad by. Either the log starts after liftoff, as a logger recording \
+                         from launch does, or it holds too little of the pad",
+                        0.5 * rise,
+                        self.stay_s
+                    ),
+                ),
+            };
+            return Err(NoStart::Withheld { reason, detail });
+        }
+        // A short pad read from a zero is as far off as the zero: a zero the logger set on the
+        // pad is the pad's. A pad of samples is as far off as their median may stand from it, and
+        // no further than it stands from such a zero.
+        let (height_m, error_m) = if !self.short_pad {
+            let error_m = self.level_error_m;
+            let own_zero = track.zeroed && !by_word;
+            (
+                self.level_m,
+                if own_zero {
+                    error_m.min(self.level_m.abs())
+                } else {
+                    error_m
+                },
+            )
+        } else if by_word {
+            (0.0, word_zero_error_m(self.first_m, self.climbed_m))
+        } else {
+            (0.0, 0.0)
+        };
+        Ok(Pad {
+            height_m,
+            error_m,
+            gap_m: self.level_gap_m,
+        })
+    }
+
+    /// The heights the pad may lie between, m, by a start too short to be a pad: the logger's own
+    /// zero, a word's give or take how far off it may be, or, with no zero, from half the rise
+    /// above its samples' median, for their noise, down to as far as it may stand above the pad.
+    fn pad_range(&self, track: &Track, by_word: bool, rise: f64) -> (f64, f64) {
+        if by_word {
+            let error_m = if self.first_m.abs() > PAD_ZERO_M {
+                PAD_ZERO_M
+            } else {
+                word_zero_error_m(self.first_m, self.climbed_m)
+            };
+            (-error_m, error_m)
+        } else if track.zeroed {
+            (0.0, 0.0)
+        } else {
+            (self.level_m - self.level_error_m, self.level_m + 0.5 * rise)
+        }
+    }
+}
+
+/// A log's start, settled on.
+struct Settled {
+    start: Start,
+    pad: Pad,
+    /// The start without the log's first [`FIRST_SAMPLES`] samples, where `start` holds any of them.
+    later: Option<Start>,
+    /// The rows those samples take, with any blank ones among them.
+    first_rows: usize,
+    /// How far above the pad another level that may be the pad instead stands, m: the rocket may leave from either.
+    rest_above_m: f64,
+    /// How far above the pad the highest level stands that is no height a sensor may have stuck at in the climb, m: the
+    /// pad's own, or one the log's zero bears out. Below 0 where the pad read may be such a height itself.
+    leaves_above_m: f64,
+}
+
+/// Settles where the pad is without trusting the log's first samples (#1103).
+///
+/// One or two of a log's first [`FIRST_SAMPLES`] samples may be bad, and no log shows that they
+/// aren't. So the start is placed twice: with those samples, less any that
+/// [`without_bad_start`] takes out, and without any of them, which holds no bad one.
+///
+/// - **The pad stands without them.** Where both starts place it alike, within half the rise, the
+///   first stands. Else some of them are bad, and the start is the one without them. They aren't, and
+///   the first start stands, where it is a level of the track's own: where all three are off the
+///   later level and stand together, as at least one of them is good; or where the track rests at
+///   that level again, below the later one or after a jump no rocket makes. Another
+///   higher level may be one a sensor stuck at in the climb, with one or two bad samples at the same
+///   height. The first start stands
+///   too where all three are off and the later pad's error holds it, as where the climb takes them
+///   apart. Where all three are off and the first start doesn't stand, any that a zero
+///   bears out may be the pad, or with no zero any at all, so the pad's error holds the farthest. Whichever stands, where the track rests again at the level of one
+///   of the three away from the pad, that may be the pad, so the gap between the two enters the pad's error.
+/// - **The pad rests on them.** Without them the log holds too little of the pad, and places it
+///   no better than [`Start::pad_range`]. The pad's error takes in that range. On the logger's own
+///   zero the readings are withheld where it passes [`PAD_ZERO_M`], the most they let a zero stand
+///   from the pad. On a word's zero it may be twice that, as the samples and the zero may each
+///   stand that far off. With no zero, [`heights`] weighs it against the rest of the apogee's bound.
+/// - **The climb rests on them**: the readings are withheld.
+///
+/// A file that starts in the climb by its format's own rule holds no pad to read, so the rule alone places it
+/// ([`start_in_the_climb`]).
+fn settle_start(
+    log: &FlightLog,
+    track: &Track,
+    (half, interval): (usize, f64),
+    rise: f64,
+) -> Result<Settled, NoStart> {
+    let time = &track.time_s;
+    // The rows of the log's first samples that hold a height.
+    let first_rows = track
+        .height_m
+        .iter()
+        .enumerate()
+        .filter(|(_, h)| h.is_finite())
+        .nth(FIRST_SAMPLES - 1)
+        .map_or(track.height_m.len(), |(row, _)| row + 1);
+    let mut later = track.height_m.clone();
+    later[..first_rows].fill(f64::NAN);
+    // The log starts for the readings after any bad first samples, or they would take them for
+    // the pad.
+    let heights = without_bad_start(&track.height_m, time, half, rise)
+        .unwrap_or_else(|| track.height_m.clone());
+    if let Some(below) = track.pad_below {
+        return start_in_the_climb(time, heights, below, (half, interval), rise);
+    }
+    let by_word = zero_by_word(log, track);
+    let with = place_start(time, heights, track.zeroed, (half, interval), rise);
+    let without = place_start(time, later, track.zeroed, (half, interval), rise);
+    let Some(without) = without else {
+        return Err(match with {
+            None => NoStart::NoClimb,
+            Some(_) => NoStart::Withheld {
+                reason: Reason::NoClimb,
+                detail: format!(
+                    "the altitude never climbs {rise:.1} m above where the log starts once its \
+                     first {FIRST_SAMPLES} samples are left out, and one or two of them may be bad"
+                ),
+            },
+        });
+    };
+    let first: Vec<f64> = track.height_m[..first_rows]
+        .iter()
+        .copied()
+        .filter(|h| h.is_finite())
+        .collect();
+    if !without.short_pad {
+        let later_pad = without.pad(track, by_word, rise)?;
+        let pad = with
+            .as_ref()
+            .ok_or(NoStart::NoClimb)
+            .and_then(|start| start.pad(track, by_word, rise));
+        let level_m = without.level_m;
+        let off: Vec<f64> = first
+            .iter()
+            .copied()
+            .filter(|h| (h - level_m).abs() > rise)
+            .collect();
+        // Two bad ones can make a level, so all three are the track's own only where they stand
+        // together, or where the climb takes them apart by no more than the later pad's error.
+        let together = off.iter().copied().fold(f64::MIN, f64::max)
+            - off.iter().copied().fold(f64::MAX, f64::min)
+            <= rise;
+        let held = |pad: &Pad| {
+            let (low_m, high_m) = (level_m - later_pad.error_m, level_m + 0.5 * rise);
+            (pad.height_m - low_m).max(high_m - pad.height_m) <= later_pad.error_m
+        };
+        // A higher level the track rests at again may be a sensor's that stuck in the climb, unless the track gets there faster
+        // than a rocket.
+        let own = off.len() == FIRST_SAMPLES && (together || pad.as_ref().is_ok_and(held))
+            || off.iter().any(|h| {
+                (*h < level_m || !climbs_to(&without, time, *h, rise))
+                    && rests_from(&without, time, 0, *h, rise)
+                    && !pad
+                        .as_ref()
+                        .is_ok_and(|pad| (h - pad.height_m).abs() > rise)
+            });
+        let alike = pad
+            .as_ref()
+            .is_ok_and(|pad| (pad.height_m - level_m).abs() <= 0.5 * rise);
+        let all_off = off.len() == FIRST_SAMPLES && !together && !pad.as_ref().is_ok_and(held);
+        // A sensor that stuck as the rocket climbed makes a level as well, and then the three are good, and in the climb.
+        let from_a_climb =
+            !alike && !own && sticks_in_a_climb(&first, &track.height_m, &without, time, rise);
+        let (start, mut pad, later) = if alike || own {
+            match (with, pad) {
+                (Some(start), Ok(pad)) => {
+                    let pad = Pad {
+                        error_m: pad.error_m.max(later_pad.error_m),
+                        gap_m: pad.gap_m.max(later_pad.gap_m),
+                        ..pad
+                    };
+                    (start, pad, Some(without))
+                }
+                (None, _) => return Err(NoStart::NoClimb),
+                (_, Err(why)) => return Err(why),
+            }
+        } else {
+            // Where all three stand on the level and the start with them is no pad, it is none without them.
+            if off.is_empty()
+                && with.is_some()
+                && let Err(why) = pad
+            {
+                return Err(why);
+            }
+            // On the logger's own zero that shows where neither the level nor any of them is as near it as a zero stands to
+            // its pad. With no zero it shows where they climb to the level.
+            let own_zero = track.zeroed && !by_word;
+            let far = |h: &f64| h.abs() > PAD_ZERO_M;
+            let why = if own_zero && far(&level_m) && first.iter().all(far) {
+                Some(format!(
+                    "stands within {PAD_ZERO_M:.1} m of the logger's zero"
+                ))
+            } else if !track.zeroed && from_a_climb {
+                Some("shows that the rocket wasn't climbing by then".to_owned())
+            } else {
+                None
+            };
+            if let Some(why) = why {
+                return Err(NoStart::Withheld {
+                    reason: Reason::ShortPad,
+                    detail: format!(
+                        "the log stays at {level_m:.1} m after its first {FIRST_SAMPLES} samples, but neither that \
+                         level nor any of the three {why}. The log may start in the climb, with a sensor \
+                         that then stuck"
+                    ),
+                });
+            }
+            (without, later_pad, None)
+        };
+        let seen = later.as_ref().unwrap_or(&start);
+        let mut above = rests_again(&first, seen, time, &start, &pad, rise);
+        let mut may_leave_above_m: f64 = 0.0;
+        // Those a zero bears out: it stands within [`PAD_ZERO_M`] of the pad.
+        let by_zero = off
+            .iter()
+            .filter(|h| h.abs() <= PAD_ZERO_M)
+            .map(|h| h - pad.height_m);
+        if all_off && track.zeroed {
+            // One of the three at least is good, and the pad has moved since or the climb has begun: any the zero bears
+            // out may be the pad.
+            above.extend(by_zero);
+            if above.is_empty() {
+                return Err(NoStart::Withheld {
+                    reason: Reason::ShortPad,
+                    detail: format!(
+                        "none of the log's first {FIRST_SAMPLES} samples stands on the level after them, or \
+                         within {PAD_ZERO_M:.1} m of the logger's zero, and one or two of them may be bad"
+                    ),
+                });
+            }
+        } else if all_off {
+            // And with no zero, any at all, whether or not the track rests at its level again.
+            above.clear();
+            let from_pad = off.iter().map(|h| h - pad.height_m);
+            let farthest_m = from_pad.clone().map(f64::abs).fold(0.0, f64::max);
+            pad.error_m = pad.error_m.max(farthest_m + 0.5 * rise);
+            may_leave_above_m = from_pad.fold(0.0, f64::max);
+        } else if track.zeroed && !by_word && level_m.abs() > PAD_ZERO_M {
+            // A pad further from the logger's own zero than one drifts, and samples of the three on that zero: either
+            // may be right.
+            above.extend(by_zero);
+        }
+        if track.zeroed && from_a_climb {
+            // Nearer the zero than that, the zero may be the pad.
+            above.push(-pad.height_m);
+        }
+        // Nor can a level so far above the logger's own zero be the pad where one of the three stands by that zero.
+        let past_the_zero = track.zeroed
+            && !by_word
+            && level_m > PAD_ZERO_M
+            && first.iter().any(|h| h.abs() <= PAD_ZERO_M);
+        let leaves_above_m = if past_the_zero || track.zeroed && from_a_climb {
+            // The level may be a height the sensor stuck at, and then the rocket left from the zero.
+            -pad.height_m
+        } else {
+            highest_pad_m(&above, track, seen, time, &pad, rise)
+        };
+        let mut settled = Settled::new(
+            start,
+            pad,
+            later,
+            first_rows,
+            (&above, leaves_above_m),
+            rise,
+        );
+        settled.rest_above_m = settled.rest_above_m.max(may_leave_above_m);
+        return Ok(settled);
+    }
+    let with = with.ok_or(NoStart::NoClimb)?;
+    let pad = with.pad(track, by_word, rise)?;
+    let (low_m, high_m) = without.pad_range(track, by_word, rise);
+    let far_m = (pad.height_m - low_m)
+        .abs()
+        .max((pad.height_m - high_m).abs());
+    // The logger's own zero bears the samples out where they are no farther from it than the pad's
+    // noise moves them.
+    let borne_out = track.zeroed && !by_word && far_m <= 0.5 * rise;
+    let most_m = if track.zeroed { PAD_ZERO_M } else { f64::MAX };
+    if !by_word && far_m > most_m {
+        let elsewhere = if track.zeroed {
+            format!("the logger's zero is {far_m:.1} m from them")
+        } else {
+            "the rest of the log is a climb, which can't place the pad".to_owned()
+        };
+        return Err(NoStart::Withheld {
+            reason: Reason::ShortPad,
+            detail: format!(
+                "the log's pad rests on its first {FIRST_SAMPLES} samples, one or two of which may \
+                 be bad, and {elsewhere}"
+            ),
+        });
+    }
+    // A pad read from the logger's own zero is as far off as the lowest of the samples stands below it. No climb takes the
+    // rocket down, so where that sample is good the pad is there, or lower still where the track never comes back so low, as it
+    // may be in the climb. Below what a zero drifts by, and the pad's noise under that, it is a bad one.
+    let under_m = if with.short_pad && track.zeroed && !by_word {
+        let near = 0.5 * rise;
+        let below = || {
+            first
+                .iter()
+                .map(|h| -h)
+                .filter(|m| (near..=PAD_ZERO_M + near).contains(m))
+        };
+        let lowest_m = below().fold(0.0, f64::max);
+        let so_low = below().filter(|m| lowest_m - m <= near).count();
+        let comes_back = without.heights[..without.apogee_index]
+            .iter()
+            .any(|h| *h <= near - lowest_m);
+        if so_low == 1 && !comes_back {
+            PAD_ZERO_M
+        } else {
+            lowest_m.min(PAD_ZERO_M)
+        }
+    } else {
+        0.0
+    };
+    let error_m = if borne_out {
+        pad.error_m.max(under_m)
+    } else {
+        pad.error_m.max(far_m).max(under_m)
+    };
+    let above = rests_again(&first, &without, time, &with, &pad, rise);
+    // Two bad samples may have placed the pad at a height the sensor sticks at later, with the good one below it. So where the
+    // rest of the log allows no pad that high, the rocket left from as high as it does allow.
+    let highest_m = if track.zeroed { 0.0 } else { high_m };
+    let too_high = pad.height_m > highest_m + rise;
+    let one_below = first.iter().any(|h| *h < pad.height_m - 0.5 * rise);
+    if too_high
+        && one_below
+        && rests_from(&without, time, 0, pad.height_m, rise)
+        && climbs_to(&without, time, pad.height_m, rise)
+    {
+        return Err(NoStart::Withheld {
+            reason: Reason::ShortPad,
+            detail: format!(
+                "the log's pad rests on its first {FIRST_SAMPLES} samples, one or two of which may be bad, and the \
+                 track climbs to their height, {:.1} m, and stays there. The sensor may have stuck in the climb",
+                pad.height_m
+            ),
+        });
+    }
+    let above_m = highest_pad_m(&above, track, &without, time, &pad, rise);
+    let leaves_above_m = if above_m > 0.0 || too_high && !one_below {
+        above_m
+    } else {
+        (highest_m - pad.height_m).min(0.0)
+    };
+    let pad = Pad { error_m, ..pad };
+    Ok(Settled::new(
+        with,
+        pad,
+        Some(without),
+        first_rows,
+        (&above, leaves_above_m),
+        rise,
+    ))
+}
+
+/// The start of a file that begins in the climb by its format's own rule, as an RRC3's does: it holds no pad, however near
+/// its first rows come to where that may lie, and the pad is as far `below` its zero as the rule says.
+fn start_in_the_climb(
+    time: &[f64],
+    heights: Vec<f64>,
+    below: PadBelow,
+    filter: (usize, f64),
+    rise: f64,
+) -> Result<Settled, NoStart> {
+    let start = place_start(time, heights, true, filter, rise).ok_or(NoStart::NoClimb)?;
+    if let Some(broken) = below.broken {
+        let how = match broken {
+            Broken::TooSoon => {
+                "Its samples pass that too soon, so its start is a disturbance, such as a surge of \
+                 pressure in the bay, and can't place the pad"
+            }
+            Broken::Clock => {
+                "Its first samples aren't 0.05 s apart, as an RRC3 writes them, so some are missing \
+                 or the clock is wrong, and they can't place the pad"
+            }
+        };
+        return Err(NoStart::Withheld {
+            reason: Reason::DisturbedPad,
+            detail: format!(
+                "the file starts in the climb, {} samples up to the one that passed the altimeter's \
+                 arming altitude, {:.0} m at most. {how}",
+                rrc3::SAMPLES_TO_ARMING,
+                rrc3::ARMING_ALTITUDE_M
+            ),
+        });
+    }
+    Ok(Settled {
+        start: Start {
+            short_pad: true,
+            ..start
+        },
+        pad: Pad {
+            height_m: 0.0 - below.likely_m,
+            error_m: below.error_m(),
+            gap_m: 0.0,
+        },
+        later: None,
+        first_rows: 0,
+        rest_above_m: 0.0,
+        leaves_above_m: 0.0,
+    })
+}
+
+/// Whether the level a log rests at `without` its `first` samples may be a sensor's that stuck as the rocket climbed, not
+/// the pad's. Two things show it:
+///
+/// - The first samples climb to it: the lowest, more than `rise` under it, comes first, none falls by more than the
+///   heights' noise or passes the level by more than half the rise, and none climbs faster than
+///   [`FASTEST_CLIMB_M_S`], as the step up from a bad sample can.
+/// - The track reaches its top no later after the level begins than a rocket that climbs there could. With `H` from the
+///   level to the top and `v` its mean speed from the first sample to the first on the level, it takes no more than `H/v`
+///   while its motor burns, as that only makes it faster, and `√(2H/g)` for the coast, as drag only shortens it. A second
+///   more is allowed for the noise in `v`. A level that lasts longer is the pad's. Where the track goes no higher
+///   above the level than twice its noise and steps, the sensor may have let go after the top, so the time says nothing.
+fn sticks_in_a_climb(
+    first: &[f64],
+    heights: &[f64],
+    without: &Start,
+    time: &[f64],
+    rise: f64,
+) -> bool {
+    let finite = || heights.iter().zip(time).filter(|(h, _)| h.is_finite());
+    let climbs = finite()
+        .zip(finite().skip(1))
+        .take(first.len().saturating_sub(1))
+        .all(|((h1, t1), (h2, t2))| {
+            (-NOISE_M..=FASTEST_CLIMB_M_S * (t2 - t1)).contains(&(h2 - h1))
+        });
+    let level_m = without.level_m;
+    let on_level = finite().find(|(h, _)| **h >= level_m - 0.5 * rise);
+    let (Some((first_m, first_s)), Some((begins_m, begins_s))) = (finite().next(), on_level) else {
+        return false;
+    };
+    let above_m = without.filtered[without.apogee_index] - level_m;
+    let stirs_m = rise + 2.0 * (NOISE_M - LIFTOFF_ALLOWANCE_M);
+    let no_longer = above_m <= stirs_m || {
+        let speed_m_s = (begins_m - first_m) / (begins_s - first_s);
+        let climbs_s = above_m / speed_m_s + (2.0 * above_m / STANDARD_GRAVITY_MPS2).sqrt() + 1.0;
+        time[without.apogee_index] - begins_s <= climbs_s
+    };
+    climbs
+        && *first_m < level_m - rise
+        && first.iter().all(|h| *h <= level_m + 0.5 * rise)
+        && no_longer
+}
+
+/// Whether the track rests at `level_m` from its sample `from` on, before its top.
+fn rests_from(start: &Start, time: &[f64], from: usize, level_m: f64, rise: f64) -> bool {
+    let top = start.apogee_index;
+    from < top
+        && stays_as_a_pad(
+            &start.filtered[from..],
+            &time[from..],
+            top - from,
+            level_m,
+            rise,
+        )
+}
+
+/// How far above a start's pad the levels of the log's `first` samples stand that the track, seen `without` them,
+/// rests at again once it has left that pad, m.
+fn rests_again(
+    first: &[f64],
+    without: &Start,
+    time: &[f64],
+    start: &Start,
+    pad: &Pad,
+    rise: f64,
+) -> Vec<f64> {
+    first
+        .iter()
+        .filter(|h| rests_from(without, time, start.on_pad, **h, rise))
+        .map(|h| h - pad.height_m)
+        .collect()
+}
+
+/// How far above the pad the highest of the levels `above` it stands that the rocket may have left from, m, or 0. One or two
+/// bad samples may stand at a height where the sensor then stuck in the climb, so that the track rests there again shows
+/// nothing by itself. The log's zero must stand within half the `rise` of the level, as a pad's noise does, and the track, seen
+/// `without` its first samples, get there faster than a rocket ([`climbs_to`]).
+fn highest_pad_m(
+    above: &[f64],
+    track: &Track,
+    without: &Start,
+    time: &[f64],
+    pad: &Pad,
+    rise: f64,
+) -> f64 {
+    above
+        .iter()
+        .copied()
+        .filter(|m| {
+            let level_m = pad.height_m + m;
+            track.zeroed && level_m.abs() <= 0.5 * rise && !climbs_to(without, time, level_m, rise)
+        })
+        .fold(0.0, f64::max)
+}
+
+/// Whether a rocket may have climbed from a start's pad to a higher level at `level_m`, each time the track gets there before its
+/// top: it takes no less time than one that leaves at [`FASTEST_BOOST_M_S2`] does, from half the `rise` up at the last sample
+/// on the pad. A pad's level that comes back after a dip jumps there sooner, between two samples.
+fn climbs_to(start: &Start, time: &[f64], level_m: f64, rise: f64) -> bool {
+    let (on_pad_m, there_m) = (start.level_m + 0.5 * rise, level_m - rise);
+    let (mut left_s, mut below) = (f64::NEG_INFINITY, true);
+    for (h, t) in start.filtered[..start.apogee_index].iter().zip(time) {
+        if *h <= on_pad_m {
+            left_s = *t;
+        }
+        if below && *h >= there_m {
+            let over_s = t - left_s;
+            let fastest_m =
+                over_s * ((FASTEST_BOOST_M_S2 * rise).sqrt() + 0.5 * FASTEST_BOOST_M_S2 * over_s);
+            if h - on_pad_m <= fastest_m {
+                return true;
+            }
+        }
+        if h.is_finite() {
+            below = *h < there_m;
+        }
+    }
+    false
+}
+
+impl Settled {
+    /// The start and its pad, and what the levels `above` the pad that may be the pad instead add, as those the track
+    /// rests at again ([`rests_again`]). So past the rise the farthest is the pad's gap, unless that
+    /// is wider already, and the rocket may leave from the highest. [`Settled::leaves_above_m`] is given beside them.
+    fn new(
+        start: Start,
+        pad: Pad,
+        later: Option<Start>,
+        first_rows: usize,
+        (above, leaves_above_m): (&[f64], f64),
+        rise: f64,
+    ) -> Self {
+        let gap_m = above
+            .iter()
+            .map(|m| m.abs())
+            .filter(|m| *m > rise)
+            .fold(pad.gap_m, f64::max);
+        Self {
+            start,
+            pad: Pad { gap_m, ..pad },
+            later,
+            first_rows,
+            rest_above_m: above.iter().copied().fold(0.0, f64::max),
+            leaves_above_m,
+        }
+    }
+}
+
 /// How many of a log's first samples are looked at for being bad.
 const FIRST_SAMPLES: usize = 3;
+
+/// The fastest a rocket is taken to climb where its log starts, m/s: Mach 3.5, the fastest HPR Sim is checked to, at
+/// 20 °C.
+const FASTEST_CLIMB_M_S: f64 = 1_200.0;
 
 /// The log's heights with its bad first samples taken out, or `None` if it starts well (#1076).
 ///
@@ -3529,8 +4826,9 @@ const FIRST_SAMPLES: usize = 3;
 /// noise above the second lowest of the samples after them. A raw sample carries the noise the
 /// filtered track doesn't, and the second lowest leaves out a low sample among them, the second of
 /// two bad ones. Those samples span the median's window, and at least five, so that the slowest
-/// logs' short window sees past two bad samples. A sample low on the start is left: a logger that
-/// writes its zero and then the climb from some meters up looks the same (#1103).
+/// logs' short window sees past two bad samples. A sample low on the start is left, and so is one
+/// the climb reaches among those samples: a logger that writes its zero and then the climb from
+/// some meters up looks the same. [`settle_start`] answers for both (#1103).
 ///
 /// All three standing apart is a fall of the track's own, a pressure pulse on the pad at ignition
 /// by its look (#1101), and Juno III's dip of 8.5 m stays under the margin. A level the filtered
@@ -3564,11 +4862,18 @@ fn without_bad_start(heights: &[f64], time: &[f64], half: usize, rise: f64) -> O
     }
     let filtered = running_median(&kept, half);
     let top = arg_max(&filtered)?;
-    let start_level = heights[first];
+    (!stays_as_a_pad(&filtered, time, top, heights[first], rise)).then_some(kept)
+}
+
+/// Whether the filtered track stays within `rise` of `level_m`, before its top, as a pad does and
+/// a flight doesn't: for as long as a rocket at [`LIFTOFF_ACCELERATION_M_S2`] from rest takes to
+/// leave that band, and further below the top than a coast through it reaches
+/// ([`without_bad_start`]).
+fn stays_as_a_pad(filtered: &[f64], time: &[f64], top: usize, level_m: f64, rise: f64) -> bool {
     let mut stay_from = None;
     let mut longest_s: f64 = 0.0;
     for (h, t) in filtered[..top].iter().zip(time) {
-        if (h - start_level).abs() <= rise {
+        if (h - level_m).abs() <= rise {
             let from = *stay_from.get_or_insert(*t);
             longest_s = longest_s.max(t - from);
         } else {
@@ -3576,12 +4881,10 @@ fn without_bad_start(heights: &[f64], time: &[f64], half: usize, rise: f64) -> O
         }
     }
     let leaving_s = (4.0 * rise / LIFTOFF_ACCELERATION_M_S2).sqrt();
-    let is_pad = longest_s > 0.0 && longest_s >= leaving_s && {
+    longest_s > 0.0 && longest_s >= leaving_s && {
         let crossing_m_s = 2.0 * rise / longest_s;
-        filtered[top]
-            > start_level + rise + crossing_m_s * crossing_m_s / (2.0 * STANDARD_GRAVITY_MPS2)
-    };
-    (!is_pad).then_some(kept)
+        filtered[top] > level_m + rise + crossing_m_s * crossing_m_s / (2.0 * STANDARD_GRAVITY_MPS2)
+    }
 }
 
 /// The first sample from `from` on whose height is under `mark` and from which the heights stay
@@ -3761,6 +5064,8 @@ fn landing(
         + PAD_ABOVE_GROUND_M
         + track.step_m
         + DRIFT_M_PER_S * (time[index] - time[0]);
+    // What the pad's error alone adds.
+    let pad_s = pad_error_m / rate;
     let before_s = down_in.map_or(0.0, |gap| time[index] - gap.from_s);
     let beside_s = 2.0 * local_interval(time, index).max(before_s);
     let bound_s = early_m / rate + beside_s;
@@ -3852,12 +5157,17 @@ fn landing(
         interval_s,
     );
     let jump_s = clock.unexplained_s();
-    let own_s = early_m / rate + 2.0 * gaps::interval_beside(time, gaps, index, interval_s);
+    let fitted = Fitted {
+        own_bound_s: early_m / rate - pad_s
+            + 2.0 * gaps::interval_beside(time, gaps, index, interval_s),
+        pad_s,
+        reach_s: None,
+    };
     let opening = gaps::opening(gaps, index, half);
     let (beside, within_s) = Beside::interval(
         interval::LANDING_SHARES,
         time[index],
-        own_s,
+        &fitted,
         (gaps, opening),
     );
     let landed = Some(Landed {
@@ -3883,6 +5193,8 @@ fn landing(
     let faster = drop / (descent_time_s - jump_s) - mean_rate;
     let rate_bound = (apex.height_bound_m + early_m + mean_rate * (apex.time_bound_s + bound_s))
         / descent_time_s;
+    // What the pad's error alone adds: in the apogee's height, in the landing's and in its time.
+    let pad_rate_m_s = (2.0 * pad_error_m + mean_rate * pad_s) / descent_time_s;
     let landing = Reading::Read(Landing {
         time_s: time[index],
         bound_s,
@@ -3891,7 +5203,8 @@ fn landing(
         mean_descent_rate_m_s: mean_rate,
         mean_descent_rate_bound_m_s: rate_bound + faster,
         mean_descent_rate_interval_m_s: interval::DESCENT_RATE_SHARES
-            .interval(mean_rate, rate_bound)
+            .interval(mean_rate, rate_bound - pad_rate_m_s)
+            .map(|stated| stated.widened(pad_rate_m_s))
             .map(|stated| Interval {
                 high: stated.high + faster,
                 ..stated
@@ -4120,7 +5433,8 @@ mod tests {
     }
 
     /// Each reading of the height track states the 90% interval its own shares make of its own
-    /// value and bound, no other's ([ADR-308](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md)).
+    /// value and bound, less what no synthetic pad calls for ([`Liftoff::unfitted_s`]), no other's
+    /// ([ADR-308](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md)).
     #[test]
     fn each_reading_states_the_interval_its_own_shares_make() {
         use interval::*;
@@ -4135,7 +5449,7 @@ mod tests {
                 liftoff.interval_s,
                 LIFTOFF_SHARES,
                 liftoff.time_s,
-                liftoff.bound_s,
+                liftoff.bound_s - liftoff.unfitted_s,
             ),
             (
                 apogee.height_interval_m,
@@ -4165,7 +5479,7 @@ mod tests {
                 flight_time.interval_s,
                 FLIGHT_TIME_SHARES,
                 flight_time.time_s,
-                flight_time.bound_s,
+                flight_time.bound_s - flight_time.unfitted_s,
             ),
             (
                 landing.mean_descent_rate_interval_m_s,
@@ -4851,14 +6165,22 @@ mod tests {
 
     /// A log that starts 0.1 s before a fast liftoff, as a logger that records from launch writes
     /// its pad: its samples can't rule out that the rocket had climbed 52 m before the log, so the
-    /// pad is the logger's zero, and liftoff is read at the last sample within its allowance.
+    /// pad is the logger's zero. Its first three samples alone lie within the allowance, and two of
+    /// them may be bad, so liftoff isn't read (#773). On a 0.2 s pad it is, at the last sample
+    /// within the allowance.
     #[test]
     fn a_short_pad_is_the_loggers_zero() {
         let (flight, down) = hop(300.0, 0.1, 1.0);
+        let short = read(&log(down + 3.0, flight));
+        assert_eq!(short.pad_altitude_m, Some(0.0));
+        assert_eq!(short.liftoff.reason(), Some(Reason::ShortPad));
+        let apogee = short.apogee.value().unwrap();
+        assert!(apogee.time_after_liftoff_s.is_none());
+        let (flight, down) = hop(300.0, 0.2, 1.0);
         let read = read(&log(down + 3.0, flight));
         assert_eq!(read.pad_altitude_m, Some(0.0));
         let liftoff = read.liftoff.value().unwrap();
-        assert!((liftoff.time_s - 0.1).abs() < 1e-9, "{}", liftoff.time_s);
+        assert!((liftoff.time_s - 0.2).abs() < 1e-9, "{}", liftoff.time_s);
         let apogee = read.apogee.value().unwrap();
         assert!(apogee.time_after_liftoff_s.is_some());
 
@@ -4926,11 +6248,11 @@ mod tests {
     /// The pad is short where its samples can't rule out a rocket already past the allowance: a
     /// PerfectFlite's track 1 m off its zero, on the pad for `pad_s`, then climbing at 10 g for a
     /// second and coasting at gravity, sampled at 500 Hz, stays within half the 4.61 m rise of its
-    /// start until 0.216 s after liftoff. A rocket at 2 g moving at `v` at the start would climb the rise in that time unless
-    /// `v ≤ (rise − g stay²)/stay`, so it may have climbed `v²/(4g)`: 1.70 m after a 0.17 s pad,
-    /// within the 2 m allowance, so the pad is its samples' and the apogee's bound grows by that;
-    /// 2.51 m after 0.13 s, past it, so the pad is the zero. The climb's first samples lend the
-    /// median 26 mm, within the eighth of the rise a constant acceleration can lend it.
+    /// start until 0.216 s after liftoff. The filter's first window is cut to 0.15 s, so the stay
+    /// shows from 0.075 s on. It hides a climb of up to 6.91 m, once and a half the rise, at
+    /// `6.91/shown` on the mean, so a rocket at 2 g had left the pad `6.91/(2 g shown)` before its
+    /// middle and may have climbed 1.88 m before a 0.33 s pad, within the 2 m allowance, so the pad
+    /// is its samples'; 2.49 m before 0.30 s, past it, so the pad is the zero.
     #[test]
     fn the_pad_is_short_where_the_rocket_may_have_left_it() {
         let g = STANDARD_GRAVITY_MPS2;
@@ -4941,38 +6263,577 @@ mod tests {
                 1.0 + 5.0 * g * c * c + 10.0 * g * coast - 0.5 * g * coast * coast
             }
         };
-        let after = read(&log_every(MIN_INTERVAL_S, 14.0, climb(0.17)));
-        let step = after.step_m.unwrap();
+        let after = log_every(MIN_INTERVAL_S, 14.0, climb(0.33));
+        let read_after = read(&after);
+        let step = read_after.step_m.unwrap();
         let rise = 2.0 * (LIFTOFF_ALLOWANCE_M + step);
-        let lent = after.pad_altitude_m.unwrap() - 1.0;
-        assert!(lent > 0.0 && lent <= rise / 8.0, "{lent}");
-        let before = read(&log_every(MIN_INTERVAL_S, 14.0, climb(0.13)));
+        assert_eq!(read_after.pad_altitude_m, Some(1.0));
+        let before = read(&log_every(MIN_INTERVAL_S, 14.0, climb(0.30)));
         assert_eq!(before.pad_altitude_m, Some(0.0));
-
-        // The bound's share, against the same flight after a 2 s pad, whose samples rule it out;
-        // the lent pad shortens the height, and its share of the bound, by under 3 mm.
-        let long = read(&log_every(MIN_INTERVAL_S, 16.0, climb(2.0)));
         // The stay ends at the last sample within half the rise: the median of a rising track
         // is its sample.
-        let stay = (0..)
+        let samples = |pad_s: f64, rise: f64| {
+            (0_u32..)
+                .take_while(|k| climb(pad_s)(f64::from(*k) * MIN_INTERVAL_S) <= 1.0 + 0.5 * rise)
+                .count()
+        };
+        // How long before `at_s` a rocket at 2 g had left the pad at most, for a stay shown from
+        // `from_s` to `to_s`.
+        // The filter's first window holds an even count of samples, 0.002 s apart: the mean of its
+        // middle two hides 2 g · (0.002 s)²/8 more.
+        let left_s = |rise: f64, from_s: f64, to_s: f64, at_s: f64| {
+            (1.5 * rise + 2.0 * g * MIN_INTERVAL_S.powi(2) / 8.0) / (2.0 * g * (to_s - from_s))
+                - (0.5 * (from_s + to_s) - at_s)
+        };
+        let times: Vec<f64> = (0_u32..7_000)
             .map(|k| f64::from(k) * MIN_INTERVAL_S)
-            .take_while(|t| climb(0.17)(*t) <= 1.0 + 0.5 * rise)
-            .last()
-            .unwrap();
-        let speed = (rise - g * stay * stay) / stay;
-        let pad_error = speed * speed / (4.0 * g);
+            .collect();
+        for (pad_s, climbed_m) in [(0.33, 1.88), (0.30, 2.49)] {
+            let end = samples(pad_s, rise);
+            let by_hand = g * left_s(rise, 0.075, times[end - 1], 0.0).powi(2);
+            assert!((by_hand - climbed_m).abs() < 0.01, "{by_hand}");
+            let half = half_window(MIN_INTERVAL_S);
+            let filter = (half, MIN_INTERVAL_S);
+            let stay = Stay::new(&times, &vec![1.0; times.len()], 0..end, filter, &[]).unwrap();
+            assert!((stay.climbed_m(rise) - by_hand).abs() < 1e-9);
+        }
+
+        // The bound's share, against the same flight after a 3 s pad, whose samples rule it out.
+        // The logger's zero is the pad's, so the samples are no further off than they stand from it:
+        // 1 m. With no zero, their median may stand as high as the climb at their middle, and half
+        // the rise more, read without the log's first three samples: 6.06 m, as a mapped column of
+        // unrounded heights has no step, so a rise of 4 m.
+        let long = log_every(MIN_INTERVAL_S, 17.0, climb(3.0));
+        let above_sea = |log: &FlightLog| as_channel(log, Quantity::AltitudeMsl, |h| h + 200.0);
+        let rise = 2.0 * (LIFTOFF_ALLOWANCE_M + read(&above_sea(&after)).step_m.unwrap());
+        assert!((rise - 4.0).abs() < 0.01, "{rise}");
+        let end_s = times[samples(0.33, rise) - 1];
+        let first_s = 3.0 * MIN_INTERVAL_S;
+        let level_m = g * left_s(rise, first_s + 0.075, end_s, 0.5 * (first_s + end_s)).powi(2);
+        let pad_error_m = level_m + 0.5 * rise;
+        assert!((pad_error_m - 6.06).abs() < 0.01, "{pad_error_m}");
+        let bound = |log: &FlightLog| read(log).apogee.value().unwrap().bound_m;
+        let drift = DRIFT_M_PER_S * (0.33 - 3.0);
+        for (after, long, error_m) in [
+            (after.clone(), long.clone(), 1.0),
+            (above_sea(&after), above_sea(&long), pad_error_m),
+        ] {
+            let more_m = bound(&after) - bound(&long);
+            assert!(
+                (more_m - (error_m + drift)).abs() < 3e-3,
+                "{more_m} {error_m}"
+            );
+        }
+        // Shorter still, the pad's error passes the rest of the apogee's bound. The readings are
+        // withheld, and with them the pad, or a fit would stand on it (#773).
+        // So is the day's air over it, or a correction would stand on it.
+        let (mut given, mut refused) = (0, 0);
+        for pad_s in (-15..=33).map(|k| f64::from(k) * 0.01) {
+            let mut short = above_sea(&log_every(MIN_INTERVAL_S, 14.0, climb(pad_s)));
+            let time_s = short.channels[0].time_s.clone();
+            let warm = vec![300.0; time_s.len()];
+            short.channels.push(Channel::new(
+                "temperature",
+                Quantity::Temperature,
+                time_s,
+                warm,
+            ));
+            let short = read(&short);
+            match short.apogee.value() {
+                Some(apogee) => {
+                    given += 1;
+                    assert!(short.day_air.is_some(), "{pad_s}");
+                    assert!(short.pad_pressure_altitude.is_some(), "{pad_s}");
+                    let off_m = short.pad_bound_m.unwrap();
+                    assert!(off_m <= 0.5 * apogee.bound_m, "{pad_s}: {off_m} {apogee:?}");
+                }
+                None => {
+                    refused += 1;
+                    assert_eq!(short.apogee.reason(), Some(Reason::ShortPad), "{pad_s}");
+                    assert_eq!(short.pad_altitude_m, None, "{pad_s}");
+                    assert_eq!(short.pad_bound_m, None, "{pad_s}");
+                    assert!(short.day_air.is_none(), "{pad_s}");
+                    assert!(short.pad_pressure_altitude.is_none(), "{pad_s}");
+                }
+            }
+        }
+        assert!(given > 5 && refused > 5, "{given} {refused}");
+    }
+
+    /// What a bad sample or a single one makes of the pad's size prints short, and never as `inf`.
+    #[test]
+    fn a_refused_pads_reason_prints_no_infinity_and_no_long_number() {
+        let g = STANDARD_GRAVITY_MPS2;
+        // One sample a second, off the pad's 2 m allowance from the first.
+        let climb = [
+            10.0, 60.0, 150.0, 250.0, 330.0, 390.0, 430.0, 450.0, 450.0, 430.0, 400.0,
+        ];
+        let alone = read(&log_every(1.0, 10.0, |t| climb[t.round() as usize]));
+        let mut reads = vec![alone];
+        // Above sea level, the first two samples at 1e300 m and the third on a pad of 8 s or 30 m off it. Off it, none
+        // of the three says which is good, so the pad may be as far off as the farthest.
+        for (dt, third_m) in [(0.1, 200.0), (0.1, 230.0), (1.0, 200.0), (1.0, 230.0)] {
+            let log = log_every(dt, 28.0, |t| {
+                let up = (t - 8.0).max(0.0);
+                match (t / dt).round() as u32 {
+                    0 | 1 => 1e300,
+                    2 => third_m,
+                    _ => (200.0 + 80.0 * up - 0.5 * g * up * up).max(200.0),
+                }
+            });
+            reads.push(read(&as_channel(&log, Quantity::AltitudeMsl, |h| h)));
+        }
+        let detail = |withheld: &Withheld| withheld.detail.clone();
+        let mut details = Vec::new();
+        for read in &reads {
+            if let Reading::Withheld(why) = &read.liftoff {
+                details.push(detail(why));
+            }
+            if let Reading::Withheld(why) = &read.apogee {
+                details.push(detail(why));
+            }
+            if let Reading::Withheld(why) = &read.max_speed {
+                details.push(detail(why));
+            }
+        }
+        assert!(details.len() > 2, "{details:?}");
+        for detail in &details {
+            assert!(!detail.contains("inf m"), "{detail}");
+            assert!(detail.split(' ').all(|word| word.len() < 40), "{detail}");
+        }
+        for reached in [
+            "climbed any height before",
+            "may stand 1.0e300 m from the pad",
+        ] {
+            assert!(
+                details.iter().any(|detail| detail.contains(reached)),
+                "{reached}: {details:?}"
+            );
+        }
+        assert_eq!(meters(1e300), "1.0e300");
+        assert_eq!(meters(5.44), "5.4");
+        assert!(short_pad_detail(4.0, 0.0, 1e300).contains("climbed 1.0e300 m before"));
+    }
+
+    /// The pad's error against the climb a stay can hide, worked out sample by sample and through
+    /// the filter (#773): the median of a stay stands no higher above the pad than
+    /// [`Stay::median_error_m`] less the noise's half rise, whenever the rocket leaves at 2 g, and
+    /// somewhere it stands about that high. The first sample stands no higher than
+    /// [`Stay::climbed_m`]. Taken over the samples' span, without the filter's cut windows, the
+    /// error doesn't hold.
+    #[test]
+    fn a_stays_median_stands_no_higher_than_the_pads_error() {
+        let a = LIFTOFF_ACCELERATION_M_S2;
+        let mut span_missed = 0;
+        for (rise, dt) in [4.0, 4.61, 12.0]
+            .into_iter()
+            .flat_map(|rise| [0.01, 0.05, 0.1, 0.2, 0.5, 2.0].map(|dt| (rise, dt)))
+        {
+            let half = half_window(dt);
+            let hidden_s = (3.0 * rise / a).sqrt();
+            for samples in (2..60).filter(|n| f64::from(*n) * dt < 3.5 * hidden_s + 4.0 * dt) {
+                let times: Vec<f64> = (0_u32..samples + 40).map(|k| f64::from(k) * dt).collect();
+                let stay_in = 0..samples as usize;
+                let stay = Stay::new(
+                    &times,
+                    &vec![0.0; times.len()],
+                    stay_in.clone(),
+                    (half, dt),
+                    &[],
+                )
+                .unwrap();
+                let span_s = f64::from(samples - 1) * dt;
+                let (mut highest, mut first): (f64, f64) = (0.0, 0.0);
+                for k in -1_600..=400 {
+                    // The rocket leaves this long after the stay begins, 16 s before it at most.
+                    let left_s = f64::from(k) * if k < 0 { 0.01 } else { 0.02 };
+                    let heights: Vec<f64> = times
+                        .iter()
+                        .map(|t| 0.5 * a * (t - left_s).max(0.0).powi(2))
+                        .collect();
+                    let shown = running_median(&heights[..samples as usize + half], half);
+                    if shown[samples as usize - 1] - shown[0] <= 1.5 * rise {
+                        highest =
+                            highest.max(median(&mut heights[stay_in.clone()].to_vec()).unwrap());
+                        first = first.max(heights[0]);
+                    }
+                }
+                let what = format!("{rise} m, {samples} every {dt} s");
+                let error_m = stay.median_error_m(rise);
+                let lifted_m = (error_m - 0.5 * rise).max(0.0);
+                assert!(highest <= lifted_m + 1e-9, "{what}: {highest} {lifted_m}");
+                assert!(first <= stay.climbed_m(rise) + 1e-9, "{what}: {first}");
+                // Samples 2 s apart leave more: a rocket that left between the first two hides less than
+                // the whole of `A d²/8`.
+                let spare_m = if dt > 1.0 { 1.0 } else { 0.5 };
+                assert!(
+                    highest >= 0.8 * lifted_m - spare_m || lifted_m > 1_000.0,
+                    "{what}: {highest} {lifted_m}"
+                );
+                if span_s >= 2.0 * hidden_s + half as f64 * dt {
+                    assert!(error_m.abs() < f64::EPSILON, "{what}: {error_m}");
+                }
+                // What the samples' span alone would give.
+                let speed_m_s = 1.5 * rise / span_s;
+                span_missed += u32::from(
+                    span_s < hidden_s && highest > speed_m_s * speed_m_s / (2.0 * a) + 0.5 * rise,
+                );
+            }
+        }
+        assert!(span_missed > 5, "{span_missed}");
+        // A stay of one sample shows nothing.
+        let one = Stay::new(&[0.0, 9.0], &[0.0, 9.0], 0..1, (0, 9.0), &[]).unwrap();
+        assert!(one.median_error_m(4.0).is_infinite() && one.may_be_a_coast(4.0, 1e6));
+    }
+
+    /// Noise that swings from one end of the stay to the other, up to the 2 m the rise is sized for
+    /// at each, leaves liftoff and the apogee within their bounds on a rocket leaving at 2 g, the
+    /// log starting from 1 s before liftoff to 2.8 s after (#773). The check before budgeted half
+    /// that noise, `v ≤ (r − A t²/2)/t`, and took the pad's error as `v²/(2A)`: on the same logs it
+    /// put liftoff outside its bound.
+    #[test]
+    fn noise_at_both_ends_of_the_pad_holds_liftoff() {
+        let a = LIFTOFF_ACCELERATION_M_S2;
+        let g = STANDARD_GRAVITY_MPS2;
+        let (burnt_s, burnt_m, burnt_m_s) = (3.0, 4.5 * a, 3.0 * a);
+        let apogee_s = burnt_s + burnt_m_s / g;
+        let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * g);
+        let truth = move |t: f64| {
+            if t <= 0.0 {
+                0.0
+            } else if t <= burnt_s {
+                0.5 * a * t * t
+            } else if t <= apogee_s {
+                burnt_m + burnt_m_s * (t - burnt_s) - 0.5 * g * (t - burnt_s).powi(2)
+            } else {
+                top_m - 0.5 * g * (t - apogee_s).powi(2)
+            }
+        };
+        let swings: [fn(f64) -> f64; 4] = [
+            |x| 1.0 - 2.0 * x,
+            |x| 2.0 * x - 1.0,
+            |x| if x < 0.5 { 1.0 } else { -1.0 },
+            |x| if x < 0.5 { -1.0 } else { 1.0 },
+        ];
+        let (mut held, mut old_missed) = (0, 0);
+        for dt in [0.01, 0.05, 0.1] {
+            for (from, over_s, noise_m) in (-20..=56).flat_map(|k| {
+                [0.2, 0.4, 0.6, 0.8, 1.0, 1.3]
+                    .into_iter()
+                    .flat_map(move |over| [1.0, 1.5, 2.0].map(|n| (f64::from(k) * 0.05, over, n)))
+            }) {
+                for swing in swings {
+                    let own = log_every(dt, apogee_s - from + 3.0, |t| {
+                        truth(t + from) + noise_m * swing((t / over_s).min(1.0))
+                    });
+                    let noisy = as_channel(&own, Quantity::AltitudeMsl, |h| h + 200.0);
+                    let got = read(&noisy);
+                    let what = format!("{dt} s, from {from:.2} s, {noise_m} m over {over_s} s");
+                    if let Some(apogee) = got.apogee.value() {
+                        let off_m = (apogee.height_m - top_m).abs();
+                        assert!(
+                            off_m <= apogee.bound_m,
+                            "{what}: {off_m} {}",
+                            apogee.bound_m
+                        );
+                    }
+                    let Some(liftoff) = got.liftoff.value() else {
+                        continue;
+                    };
+                    held += 1;
+                    let off_s = (liftoff.time_s + from).abs();
+                    assert!(
+                        off_s <= liftoff.bound_s,
+                        "{what}: {off_s} {}",
+                        liftoff.bound_s
+                    );
+
+                    // The old check's bound on the same stay.
+                    let track = track(&noisy).unwrap();
+                    let rise = 2.0 * (LIFTOFF_ALLOWANCE_M + track.step_m);
+                    let start = place_start(
+                        &track.time_s,
+                        track.height_m,
+                        true,
+                        (half_window(dt), dt),
+                        rise,
+                    )
+                    .unwrap();
+                    let stay_s = start.stay_s;
+                    let speed_m_s = ((rise - 0.5 * a * stay_s * stay_s) / stay_s).max(0.0);
+                    let old_error_m = speed_m_s * speed_m_s / (2.0 * a);
+                    let reach_m = start.filtered[start.pad_from..start.on_pad]
+                        .iter()
+                        .map(|h| (h - start.level_m).abs())
+                        .fold(LIFTOFF_ALLOWANCE_M, f64::max);
+                    let old_bound_s =
+                        (4.0 * (reach_m + track.step_m + old_error_m) / a).sqrt() + 2.0 * dt;
+                    old_missed += u32::from(off_s > old_bound_s);
+                }
+            }
+        }
+        assert!(held > 1_000 && old_missed > 20, "{held} {old_missed}");
+    }
+
+    /// Noise of 2 m that swings about liftoff on a pad of 3 s, up on the pad and down in the climb or
+    /// the other way: liftoff stays in its bound at rates from 500 samples a second to 10, and
+    /// wouldn't without [`Liftoff::unfitted_s`] (#773).
+    #[test]
+    fn noise_that_swings_at_liftoff_stays_in_its_bound() {
+        let a = LIFTOFF_ACCELERATION_M_S2;
+        let mut without_missed = 0;
+        for dt in [0.002, 0.01, 0.05, 0.1] {
+            for (swings_s, noise_m) in
+                (-10..=20).flat_map(|k| [2.0, -2.0].map(|n| (f64::from(k) * 0.05, n)))
+            {
+                let noisy = log_every(dt, 20.0, |t| {
+                    let up_s = t - 3.0;
+                    let climb = 0.5 * a * up_s.clamp(0.0, 2.0).powi(2);
+                    let coast_s = (up_s - 2.0).max(0.0);
+                    climb + 2.0 * a * coast_s - 0.5 * STANDARD_GRAVITY_MPS2 * coast_s * coast_s
+                        + if up_s < swings_s { noise_m } else { -noise_m }
+                });
+                let liftoff = read(&noisy).liftoff;
+                let liftoff = liftoff.value().unwrap();
+                let off_s = (liftoff.time_s - 3.0).abs();
+                assert!(
+                    off_s <= liftoff.bound_s,
+                    "{noise_m} m until {swings_s:.2} s after, every {dt} s: {off_s} {}",
+                    liftoff.bound_s
+                );
+                without_missed += u32::from(off_s > liftoff.bound_s - liftoff.unfitted_s);
+            }
+        }
+        assert!(without_missed > 5, "{without_missed}");
+    }
+
+    /// A word's zero is placed by the log's first sample, which carries the barometer's noise
+    /// (#773): the error holds a zero up to 16.9 m either side of the pad, the noise's 3 m short of
+    /// [`PAD_ZERO_M`], whatever the climb before the log and the noise. Without the noise in it,
+    /// it doesn't.
+    #[test]
+    fn a_words_zero_error_holds_the_first_samples_noise() {
+        let most_m = PAD_ZERO_M - NOISE_M;
+        let mut without_missed = 0;
+        for climbed_m in [0.0, 1.0, 2.5, 6.0, 12.0, 40.0] {
+            for (zero, climb) in (-20..=20).flat_map(|z| (0..=10).map(move |c| (z, c))) {
+                let zero_m = f64::from(zero) / 20.0 * most_m;
+                for noise_m in [-NOISE_M, 0.0, NOISE_M] {
+                    let first_m = f64::from(climb) / 10.0 * climbed_m + noise_m - zero_m;
+                    let error_m = word_zero_error_m(first_m, climbed_m);
+                    assert!(
+                        zero_m.abs() <= error_m + 1e-9,
+                        "{zero_m} {first_m} {climbed_m}: {error_m}"
+                    );
+                    let without_m = first_m.abs().max((climbed_m - first_m).min(PAD_ZERO_M));
+                    without_missed += u32::from(zero_m.abs() > without_m + 1e-9);
+                }
+            }
+        }
+        assert!(without_missed > 100, "{without_missed}");
+
+        // The same on logs read: a mapped table's bound over the logger's own, whose zero is the
+        // pad, is the zero's error. From 0.3 s after liftoff, 500 times a second.
+        let (flight, down) = hop(60.0, -0.3, 1.0);
+        for noise_m in [0.0, -NOISE_M] {
+            let own = log_every(MIN_INTERVAL_S, down + 3.0, |t| flight(t) + noise_m);
+            let mut mapped = own.clone();
+            mapped.format = LogFormat::GenericTable;
+            let bound = |log: &FlightLog| super::read(log).apogee.value().unwrap().bound_m;
+            let error_m = bound(&mapped) - bound(&own);
+            assert!(
+                error_m > flight(0.0) + noise_m + NOISE_M && error_m <= PAD_ZERO_M + 1e-9,
+                "{noise_m}: {error_m}"
+            );
+        }
+    }
+
+    /// Which of the two starts a log is read from, one case for each rule of [`settle_start`] (#1103).
+    /// The flight climbs at 5 g for 2 s and coasts, on a pad of 10 s at 10 samples a second.
+    #[test]
+    fn each_rule_for_a_logs_first_samples_settles_its_own_case() {
+        let g = STANDARD_GRAVITY_MPS2;
+        let climb = |pad_s: f64, t: f64| {
+            let up_s = (t - pad_s).max(0.0);
+            let (burn_s, coast_s) = (up_s.min(2.0), (up_s - 2.0).max(0.0));
+            2.5 * g * burn_s * burn_s + 10.0 * g * coast_s - 0.5 * g * coast_s * coast_s
+        };
+        let logged = |pad_s: f64, extra: &dyn Fn(f64) -> f64| {
+            log_every(0.1, pad_s + 14.0, |t| climb(pad_s, t) + extra(t))
+        };
+        let above_sea = |log: &FlightLog| as_channel(log, Quantity::AltitudeMsl, |h| h + 200.0);
+        let top_m = climb(0.0, 12.0);
+        // Two bad samples: the log is read without them, on the pad after them.
+        let two_bad = above_sea(&logged(10.0, &|t| if t < 0.15 { 15.0 } else { 0.0 }));
+        let got = read(&two_bad);
+        assert_eq!(got.pad_altitude_m, Some(200.0));
+        assert!(got.pad_bound_m.unwrap() < 1e-9, "{:?}", got.pad_bound_m);
+        // All three at a level of their own: it may be the pad, so the gap from it goes in the error.
+        let three = above_sea(&logged(10.0, &|t| if t < 0.25 { 15.0 } else { 0.0 }));
+        let got = read(&three);
+        assert!(got.pad_bound_m.unwrap() > 14.0, "{:?}", got.pad_bound_m);
+        // Two at a level the track comes back to and rests at: that is the pad, and the stretch between is
+        // the disturbance.
+        let back = |t: f64| if (0.15..4.0).contains(&t) { -15.0 } else { 0.0 };
+        let got = read(&above_sea(&logged(10.0, &back)));
+        assert_eq!(got.pad_altitude_m, Some(200.0));
+        let apogee = got.apogee.value().unwrap();
         assert!(
-            (pad_error - 1.70).abs() < 0.01,
-            "pad error {pad_error}, stay {stay}"
+            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "{apogee:?}"
         );
-        let bound = |read: &Readings| read.apogee.value().unwrap().bound_m;
-        let drift = DRIFT_M_PER_S * (0.17 - 2.0);
+        // Two at the logger's own zero, and the rest of the pad well off it: the heights are read from where the
+        // track stands, as they are with all three samples there.
+        let own = logged(10.0, &|t| if t < 0.15 { 0.0 } else { 30.0 });
+        assert_eq!(read(&own).pad_altitude_m, Some(30.0));
+        // Two at one level, the third at another that the track rests at again after a dip below both: that or the dip's
+        // may be the pad, so the gap between them is in the error, and liftoff reaches the last rest.
+        let dip = |t: f64| match t {
+            t if t < 0.15 => -20.0,
+            t if (0.25..2.5).contains(&t) => -30.0,
+            _ => 0.0,
+        };
+        let got = read(&logged(10.0, &dip));
+        assert_eq!(got.pad_altitude_m, Some(-30.0));
         assert!(
-            (bound(&after) - bound(&long) - (pad_error + drift)).abs() < 3e-3,
-            "{} against {}",
-            bound(&after) - bound(&long),
-            pad_error + drift
+            (got.pad_bound_m.unwrap() - 30.0).abs() < 1e-9,
+            "{:?}",
+            got.pad_bound_m
         );
+        let liftoff = got.liftoff.value().unwrap();
+        assert!(
+            (liftoff.time_s - 10.0).abs() <= liftoff.bound_s,
+            "{liftoff:?}"
+        );
+        // A pad long enough with its first three samples and too short without them: its error is the
+        // larger, the one without. By hand, with none of the climb in the filter's windows: 1.3 s of the pad
+        // and 0.2 s of the climb are left, so the middle sample may be 0.03 s into the climb, and 2 m for the noise.
+        let short = above_sea(&logged(1.6, &|_| 0.0));
+        let whole = track(&short).unwrap();
+        let rise = 2.0 * (LIFTOFF_ALLOWANCE_M + whole.step_m);
+        let error_m = |heights: Vec<f64>| {
+            let filter = (half_window(0.1), 0.1);
+            place_start(&whole.time_s, heights, false, filter, rise)
+                .unwrap()
+                .level_error_m
+        };
+        let mut later = whole.height_m.clone();
+        later[..FIRST_SAMPLES].fill(f64::NAN);
+        let (with_m, without_m) = (error_m(whole.height_m.clone()), error_m(later));
+        assert!(with_m < 1e-9 && without_m > 2.0, "{with_m} {without_m}");
+        let got = read(&short).pad_bound_m.unwrap();
+        assert!((got - without_m).abs() < 1e-9, "{got} {without_m}");
+        // A pad longer than a coast spends about its top is one before a low hop: 5 m off the logger's
+        // zero for 3 s, before a hop of 6 m in steps of a foot. Before a shorter one the stay may be a coast's.
+        let low_hop = |pad_s: f64| {
+            let (hop, down) = hop(6.0, pad_s, 1.0);
+            let feet = move |h: f64| {
+                (h / crate::perfectflite::FOOT_M).round() * crate::perfectflite::FOOT_M
+            };
+            read(&log(down + 5.0, move |t| feet(5.0 + hop(t))))
+        };
+        let long = low_hop(3.0);
+        assert!(
+            (long.pad_altitude_m.unwrap() - 5.0).abs() < 0.16,
+            "{:?}",
+            long.pad_altitude_m
+        );
+        let apogee = long.apogee.value().unwrap();
+        assert!((apogee.height_m - 6.0).abs() < 0.4, "{apogee:?}");
+        assert_eq!(low_hop(1.6).pad_altitude_m, Some(0.0));
+    }
+
+    /// The top speed read with a log's first samples stands as far as the climb without them bears it
+    /// out: further apart than the later reading's bound it is withheld, and nearer its bound reaches
+    /// as far as the later one's (#1103).
+    #[test]
+    fn a_top_speed_is_borne_out_without_the_first_samples() {
+        let (flight, down) = hop(300.0, 3.0, 1.0);
+        let read = read(&log(down + 3.0, flight)).max_speed;
+        let speed = *read.value().unwrap();
+        let slower = |by_m_s: f64| {
+            Reading::Read(MaxSpeed {
+                speed_m_s: speed.speed_m_s - by_m_s,
+                ..speed
+            })
+        };
+        let near = borne_out(&read, slower(0.9 * speed.bound_m_s));
+        let near = near.value().unwrap();
+        assert_eq!(near.speed_m_s, speed.speed_m_s);
+        assert!((near.bound_m_s - 1.9 * speed.bound_m_s).abs() < 1e-9);
+        let far = borne_out(&read, slower(1.1 * speed.bound_m_s));
+        assert_eq!(far.reason(), Some(Reason::ShortPad));
+        let gone = borne_out(&read, Reading::withheld(Reason::TrackGap, ""));
+        assert_eq!(gone.reason(), Some(Reason::TrackGap));
+    }
+
+    /// When the filter reads a sample, and how far off it puts a climb there, against the medians worked
+    /// out by hand: at a log's start, inside it, and next to a gap, at 0.5 and 2 s between samples.
+    #[test]
+    fn the_filter_is_seen_where_its_windows_are() {
+        let a = LIFTOFF_ACCELERATION_M_S2;
+        for dt in [0.5, 2.0] {
+            let half = half_window(dt);
+            let time: Vec<f64> = (0_u32..40).map(|k| 7.0 + f64::from(k) * dt).collect();
+            let heights = vec![0.0; time.len()];
+            let filter = (half, dt);
+            let count = f64::from(u32::try_from(half).unwrap());
+            // The first window holds `half + 1` samples: its middle, and the mean of two if it's even.
+            let (seen_s, above_m) = seen_by_the_filter(&time, &heights, 0, filter, &[]);
+            assert!((seen_s - (7.0 + 0.5 * count * dt)).abs() < 1e-9, "{seen_s}");
+            let even = (half + 1).is_multiple_of(2);
+            let by_hand_m = if even { a * dt * dt / 8.0 } else { 0.0 };
+            assert!((above_m - by_hand_m).abs() < 1e-9, "{above_m} {by_hand_m}");
+            let (seen_s, above_m) = seen_by_the_filter(&time, &heights, 20, filter, &[]);
+            assert!((seen_s - time[20]).abs() < 1e-9 && above_m.abs() < 1e-9);
+            // Before a gap, the line is read at the sample, below a climb that bends up.
+            let mut after = time.clone();
+            for t in &mut after[21..] {
+                *t += 30.0;
+            }
+            let gap = Gap {
+                before: 20,
+                after: 21,
+                from_s: after[20],
+                to_s: after[21],
+                hides: gaps::Hides::Lost,
+            };
+            let (seen_s, above_m) = seen_by_the_filter(&after, &heights, 20, filter, &[gap]);
+            assert!((seen_s - after[20]).abs() < 1e-9, "{seen_s}");
+            assert!(above_m < 0.0, "{above_m}");
+            // So a stay that ends there hides that much more of the climb.
+            let stay = Stay::new(&after, &heights, 10..21, filter, &[gap]).unwrap();
+            assert!((stay.bend_m + above_m).abs() < 1e-9, "{above_m}");
+            // The rows it looks at are enough: the whole log filtered says the same.
+            let clock: Vec<f64> = after.iter().map(|t| t - 7.0).collect();
+            for k in 0..after.len() {
+                let whole = gaps::median_between(&after, &clock, filter, &[gap])[k];
+                let (seen_s, _) = seen_by_the_filter(&after, &heights, k, filter, &[gap]);
+                assert!((seen_s - 7.0 - whole).abs() < 1e-9, "{k}: {seen_s} {whole}");
+            }
+        }
+    }
+
+    /// A time's 90% interval holds the pad's error whole, beside its shares of the rest of the bound, and reaches
+    /// what a drift or the log's first samples add.
+    #[test]
+    fn a_times_interval_holds_the_pads_error_whole() {
+        let of = |pad_s: f64, reach_s: Option<(f64, f64)>| {
+            let fitted = Fitted {
+                own_bound_s: 1.0,
+                pad_s,
+                reach_s,
+            };
+            let (_, stated) =
+                Beside::interval(interval::LIFTOFF_SHARES, 10.0, &fitted, (&[], None));
+            stated.unwrap()
+        };
+        let (still, lifted) = (of(0.0, None), of(0.3, None));
+        assert!((still.low - lifted.low - 0.3).abs() < 1e-12, "{lifted:?}");
+        assert!((lifted.high - still.high - 0.3).abs() < 1e-12, "{lifted:?}");
+        let further = of(0.3, Some((2.0, 3.0)));
+        assert!((further.low - 8.0).abs() < 1e-12, "{further:?}");
+        assert!((further.high - 13.0).abs() < 1e-12, "{further:?}");
     }
 
     /// A noisy pad sampled slowly is still a pad: its first samples wobble by more than a meter,

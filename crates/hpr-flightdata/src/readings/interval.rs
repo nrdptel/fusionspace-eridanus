@@ -66,9 +66,18 @@ pub struct Interval {
 }
 
 impl Interval {
+    /// It widened by `by` each way, for an error that may lie either way and
+    /// that the synthetic flights it was fitted on don't have: the pad's, on a short stay.
+    pub(super) fn widened(self, by: f64) -> Self {
+        Self {
+            low: self.low - by,
+            high: self.high + by,
+        }
+    }
+
     /// The interval stretched, where it falls short, to hold `low` and `high`: the ends of a gap in
     /// the log the truth may lie anywhere in, which the synthetic flights' logs don't have.
-    pub(super) fn reaching(self, low: f64, high: f64) -> Self {
+    pub(crate) fn reaching(self, low: f64, high: f64) -> Self {
         Self {
             low: self.low.min(low),
             high: self.high.max(high),
@@ -86,6 +95,25 @@ pub struct Shares {
 }
 
 impl Shares {
+    /// The part of a reading's `bound` its `stated` interval takes shares of, and how much further
+    /// below and above the reading it reaches whole, for what the synthetic flights don't have: the
+    /// pad's error, a gap in the log.
+    ///
+    /// These shares of the part `B` put the interval's ends at `reading − high · B − below` and
+    /// `reading − low · B + above`, and the bound is `B + above`, `above` holding all of `below`. So
+    /// `B = (bound − (stated.high − reading)) / (1 + low)`. A reading with neither keeps its bound, and
+    /// one whose interval reaches all the bound holds it whole, with next to nothing for `B`.
+    pub(crate) fn part_of(self, reading: f64, bound: f64, stated: Interval) -> (f64, f64, f64) {
+        let part = (bound - (stated.high - reading)) / (1.0 + self.low);
+        if part.is_nan() || part >= bound * (1.0 - 1e-9) {
+            return (bound, 0.0, 0.0);
+        }
+        let part = part.max(1e-9 * bound);
+        let below = (reading - self.high * part - stated.low).max(0.0);
+        let above = (stated.high - reading + self.low * part).max(0.0);
+        (part, below, above)
+    }
+
     /// The 90% interval on `reading` with its `bound`: from `reading − high · bound` to
     /// `reading − low · bound`. `None` when either isn't finite, or the bound isn't positive.
     pub fn interval(self, reading: f64, bound: f64) -> Option<Interval> {
@@ -446,6 +474,34 @@ mod tests {
             high: 0.3,
         },
     };
+
+    /// A bound's part that an interval takes shares of comes back out of the two, with what the
+    /// interval holds whole beside them: the pad's error both ways, and a gap's height above.
+    #[test]
+    fn an_intervals_part_of_the_bound_comes_back_out_of_it() {
+        for shares in [APOGEE_HEIGHT_SHARES, LIFTOFF_SHARES, DESCENT_RATE_SHARES] {
+            for (part, pad, gap) in [(30.0, 0.0, 0.0), (30.0, 9.0, 0.0), (0.8, 0.2, 25.0)] {
+                let stated = shares.interval(400.0, part).unwrap().widened(pad);
+                let stated = Interval {
+                    high: stated.high + gap,
+                    ..stated
+                };
+                let (got, below, above) = shares.part_of(400.0, part + pad + gap, stated);
+                assert!((got - part).abs() < 1e-9, "{part} {pad} {gap}: {got}");
+                assert!((below - pad).abs() < 1e-9 && (above - pad - gap).abs() < 1e-9);
+            }
+            let plain = shares.interval(400.0, 30.0).unwrap();
+            assert_eq!(shares.part_of(400.0, 30.0, plain), (30.0, 0.0, 0.0));
+            // One that reaches as far as the bound, and past the reading's own shares below.
+            let whole = plain.reaching(400.0, 700.0);
+            let (part, below, above) = shares.part_of(400.0, 300.0, whole);
+            assert!(
+                part < 1e-6 && (above - 300.0).abs() < 1e-6,
+                "{part} {above}"
+            );
+            assert!((400.0 - below - whole.low).abs() < 1e-6, "{below}");
+        }
+    }
 
     /// Away from a band's edge a day takes its band's shares; within the thermometer's reach of
     /// one it takes the lower of the two bands' low shares and the higher of their high ones.

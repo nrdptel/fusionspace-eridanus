@@ -31,7 +31,7 @@ $ hpr compare validation/fixtures/logs/compare/level-1-flown.csv validation/fixt
 level-1-flown.csv against its simulation
   flown: level-1.ork, [H170M-10]
   as designed: the 1976 standard atmosphere and no wind, at the site
-  clocks: a shared liftoff, within 1.73 s; the log's at 10.10 s, the simulation's 0.10 s after ignition
+  clocks: a shared liftoff, within 2.03 s; the log's at 10.10 s, the simulation's 0.10 s after ignition
   the simulation's height is read as a barometer on the pad would read it, as the log's is
 
 Residuals, logged less simulated
@@ -56,7 +56,7 @@ Readings, the simulation read as the log is
     simulated  1064.4 m (3492 ft)
     logged less simulated  -48.9 m (-160 ft)
   apogee's time, after liftoff
-    logged     11.55 s (measured), within 1.81 s
+    logged     11.55 s (measured), within 1.97 s
     simulated  11.50 s
     logged less simulated  +0.05 s
   top speed
@@ -66,7 +66,7 @@ Readings, the simulation read as the log is
   burnout, after liftoff
     withheld on both: burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)
   flight time
-    logged     243.90 s (measured), within 4.95 s, 90% interval 244.56 to 245.80 s
+    logged     243.90 s (measured), within 5.10 s, 90% interval 244.56 to 245.80 s
     simulated  245.20 s
     logged less simulated  -1.30 s
   drogue descent
@@ -96,7 +96,6 @@ warning: readings, issue #805: the descent reads as one canopy's, and so does on
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
 warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: comparison, issue #1262: the log's liftoff is read less closely than the simulation's, whose track has no noise and no gaps. Noise or height steps on the pad can time the log's liftoff late, and a climb the simulation over-predicts then shows smaller height residuals than it has. A gap in the log's samples at liftoff can time it early, and a climb the simulation under-predicts then shows smaller ones too

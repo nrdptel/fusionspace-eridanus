@@ -160,4 +160,6 @@ fn ci_restores_the_logs_before_it_fetches_them() {
     assert!(parts.find(fetch).expect("the fetch") < saved && saved < tested);
     assert_eq!(ci.matches(fetch).count(), 2);
     assert_eq!(ci.matches("actions/cache/save").count(), 1);
+    // `actions/cache` itself saves after its job: the Python jobs' one log would take the key.
+    assert!(!ci.contains("actions/cache@"));
 }

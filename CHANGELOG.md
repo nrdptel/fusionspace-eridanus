@@ -432,6 +432,17 @@ tables below keep them, since those releases have them:
   bytes of each answer it saves, says when a copy is old, and refuses a name that isn't written as a motor's is
   ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
 
+- **The readings are held to the log without its first three samples,** as one or two of them can be bad. In 0.2.0 one or two bad ones at the
+  height the climb is about to pass can read the apogee low, past its bound
+  ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)).
+- **The pad's error takes in the noise at both ends of a short pad.** In 0.2.0 a short pad that drifts by up to 2 m (6.6 ft) either
+  way can read liftoff outside its bound ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773)).
+- **A log that starts high in the coast no longer takes that for the pad.** In 0.2.0 a log that
+  starts within seconds of the top can read an apogee of 3 to 50 m (10 to 164 ft), and one that starts
+  earlier in the coast a top speed too low, past its bound.
+- **Liftoff's bound reaches a pad that drifted.** In 0.2.0 a pad of several minutes can read liftoff many seconds
+  early, against a bound under one second.
+
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.

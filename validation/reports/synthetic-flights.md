@@ -65,58 +65,58 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 
 | Log | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| imu-500hz | 38, 0.504 | 38, 0.677 | 38, 0.267 | 14, 0.263 | 38, 0.382 | 38, 0.404 | 38, 0.549 |
-| 500 Hz, altitude, no step | 171, 0.603 | 171, 0.705 | 171, 0.387 | 54, 0.296 | 170, 0.402 | 170, 0.481 | 170, 0.578 |
-| 500 Hz, altitude in 0.3048 m steps | 171, 0.577 | 171, 0.703 | 171, 0.486 | 54, 0.296 | 171, 0.404 | 171, 0.474 | 171, 0.576 |
-| 500 Hz, altitude in 10 m steps | 171, 0.599 | 171, 0.645 | 171, 0.127 | 54, 0.372 | 171, 0.431 | 171, 0.491 | 171, 0.467 |
-| 500 Hz, pressure alone in 1 Pa steps | 171, 0.594 | 171, 0.704 | 171, 0.393 | 54, 0.296 | 171, 0.409 | 171, 0.486 | 171, 0.587 |
-| 500 Hz, pressure alone in 10 Pa steps | 171, 0.554 | 171, 0.7 | 171, 0.618 | 54, 0.297 | 171, 0.476 | 171, 0.511 | 171, 0.568 |
-| 500 Hz, pressure alone in 100 Pa steps | 171, 0.506 | 171, 0.648 | 171, 0.283 | 54, 0.327 | 171, 0.549 | 171, 0.505 | 171, 0.472 |
-| 100 Hz, altitude, no step | 171, 0.597 | 171, 0.704 | 171, 0.44 | 54, 0.326 | 171, 0.451 | 171, 0.447 | 171, 0.582 |
-| 100 Hz, altitude in 0.3048 m steps | 171, 0.576 | 171, 0.703 | 171, 0.567 | 54, 0.334 | 171, 0.43 | 171, 0.435 | 171, 0.574 |
-| 100 Hz, altitude in 10 m steps | 171, 0.592 | 171, 0.645 | 171, 0.317 | 54, 0.353 | 171, 0.433 | 171, 0.493 | 171, 0.462 |
-| 100 Hz, pressure alone in 1 Pa steps | 171, 0.589 | 171, 0.704 | 171, 0.421 | 54, 0.327 | 171, 0.444 | 171, 0.439 | 171, 0.578 |
-| 100 Hz, pressure alone in 10 Pa steps | 171, 0.594 | 171, 0.7 | 171, 0.419 | 54, 0.335 | 171, 0.407 | 171, 0.462 | 171, 0.578 |
-| 100 Hz, pressure alone in 100 Pa steps | 171, 0.487 | 171, 0.648 | 171, 0.588 | 53, 0.378 | 171, 0.538 | 171, 0.501 | 171, 0.47 |
-| 20 Hz, altitude, no step | 171, 0.552 | 171, 0.71 | 171, 0.335 | 54, 0.353 | 170, 0.386 | 170, 0.376 | 170, 0.576 |
-| 20 Hz, altitude in 0.3048 m steps | 171, 0.508 | 171, 0.708 | 171, 0.32 | 54, 0.354 | 171, 0.371 | 171, 0.379 | 171, 0.57 |
-| 20 Hz, altitude in 10 m steps | 171, 0.56 | 171, 0.67 | 171, 0.482 | 52, 0.496 | 171, 0.425 | 171, 0.449 | 171, 0.466 |
-| 20 Hz, pressure alone in 1 Pa steps | 171, 0.542 | 171, 0.71 | 171, 0.329 | 54, 0.355 | 171, 0.372 | 171, 0.37 | 171, 0.574 |
-| 20 Hz, pressure alone in 10 Pa steps | 171, 0.492 | 171, 0.702 | 171, 0.653 | 54, 0.328 | 171, 0.406 | 171, 0.408 | 171, 0.57 |
-| 20 Hz, pressure alone in 100 Pa steps | 171, 0.48 | 171, 0.648 | 171, 0.562 | 53, 0.547 | 171, 0.496 | 171, 0.469 | 171, 0.47 |
-| 5 Hz, altitude, no step | 171, 0.372 | 171, 0.708 | 171, 0.538 | 0 | 170, 0.408 | 170, 0.304 | 170, 0.573 |
-| 5 Hz, altitude in 0.3048 m steps | 171, 0.356 | 171, 0.706 | 171, 0.518 | 0 | 170, 0.405 | 170, 0.29 | 170, 0.567 |
-| 5 Hz, altitude in 10 m steps | 171, 0.49 | 171, 0.669 | 171, 0.187 | 0 | 171, 0.408 | 171, 0.394 | 171, 0.46 |
-| 5 Hz, pressure alone in 1 Pa steps | 171, 0.367 | 171, 0.707 | 171, 0.53 | 0 | 170, 0.407 | 170, 0.302 | 170, 0.571 |
-| 5 Hz, pressure alone in 10 Pa steps | 171, 0.369 | 171, 0.7 | 171, 0.689 | 0 | 171, 0.399 | 171, 0.289 | 171, 0.558 |
-| 5 Hz, pressure alone in 100 Pa steps | 171, 0.415 | 171, 0.646 | 171, 0.216 | 0 | 171, 0.572 | 171, 0.491 | 171, 0.487 |
-| 1 Hz, altitude, no step | 171, 0.314 | 171, 0.694 | 171, 0.366 | 0 | 171, 0.47 | 171, 0.296 | 171, 0.512 |
-| 1 Hz, altitude in 0.3048 m steps | 171, 0.301 | 171, 0.692 | 171, 0.358 | 0 | 171, 0.469 | 171, 0.294 | 171, 0.512 |
-| 1 Hz, altitude in 10 m steps | 171, 0.208 | 171, 0.64 | 171, 0.248 | 0 | 171, 0.44 | 171, 0.304 | 171, 0.443 |
-| 1 Hz, pressure alone in 1 Pa steps | 171, 0.304 | 171, 0.693 | 171, 0.362 | 0 | 171, 0.469 | 171, 0.295 | 171, 0.51 |
-| 1 Hz, pressure alone in 10 Pa steps | 171, 0.291 | 171, 0.685 | 171, 0.334 | 0 | 171, 0.467 | 171, 0.288 | 171, 0.498 |
-| 1 Hz, pressure alone in 100 Pa steps | 171, 0.212 | 171, 0.638 | 171, 0.258 | 0 | 171, 0.442 | 171, 0.296 | 171, 0.45 |
-| 0.5 Hz, altitude, no step | 171, 0.385 | 171, 0.631 | 171, 0.422 | 0 | 152, 0.382 | 152, 0.347 | 152, 0.448 |
-| 0.5 Hz, altitude in 0.3048 m steps | 171, 0.382 | 171, 0.63 | 171, 0.415 | 0 | 153, 0.378 | 153, 0.344 | 153, 0.445 |
-| 0.5 Hz, altitude in 10 m steps | 170, 0.278 | 170, 0.585 | 170, 0.312 | 0 | 168, 0.334 | 168, 0.245 | 168, 0.378 |
-| 0.5 Hz, pressure alone in 1 Pa steps | 171, 0.385 | 171, 0.63 | 171, 0.421 | 0 | 152, 0.382 | 152, 0.347 | 152, 0.447 |
-| 0.5 Hz, pressure alone in 10 Pa steps | 171, 0.375 | 171, 0.626 | 171, 0.399 | 0 | 158, 0.352 | 158, 0.307 | 158, 0.433 |
-| 0.5 Hz, pressure alone in 100 Pa steps | 170, 0.275 | 170, 0.584 | 170, 0.31 | 0 | 167, 0.335 | 167, 0.246 | 167, 0.379 |
-| its accelerometer at 500 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
-| its accelerometer at 100 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
-| its accelerometer at 20 Hz | 71, 0.575 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.404 | 71, 0.577 |
-| its accelerometer set to ±8 g | 38, 0.504 | 38, 0.677 | 38, 0.267 | 14, 0.263 | 38, 0.382 | 38, 0.404 | 38, 0.549 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 171, 0.555 | 171, 0.705 | 171, 0.32 | 54, 0.354 | 171, 0.414 | 171, 0.431 | 171, 0.571 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 135, 0.381 | 171, 0.687 | 171, 0.32 | 54, 0.354 | 171, 0.245 | 135, 0.28 | 171, 0.545 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | 0 | 171, 0.666 | 171, 0.32 | 54, 0.354 | 171, 0.172 | 0 | 171, 0.506 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 168, 0.555 | 168, 0.7 | 168, 0.653 | 54, 0.328 | 168, 0.436 | 168, 0.435 | 168, 0.574 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| altos | 33, 0.575 | 33, 0.681 | 33, 0.571 | 9, 0.327 | 33, 0.538 | 33, 0.337 | 33, 0.577 |
+| imu-500hz | 38, 0.415 | 38, 0.677 | 38, 0.267 | 14, 0.263 | 38, 0.382 | 38, 0.36 | 38, 0.549 |
+| 500 Hz, altitude, no step | 171, 0.493 | 171, 0.705 | 171, 0.387 | 54, 0.296 | 170, 0.402 | 170, 0.43 | 170, 0.578 |
+| 500 Hz, altitude in 0.3048 m steps | 171, 0.476 | 171, 0.703 | 171, 0.486 | 54, 0.296 | 171, 0.404 | 171, 0.426 | 171, 0.576 |
+| 500 Hz, altitude in 10 m steps | 171, 0.526 | 171, 0.645 | 171, 0.127 | 54, 0.372 | 171, 0.431 | 171, 0.458 | 171, 0.467 |
+| 500 Hz, pressure alone in 1 Pa steps | 171, 0.487 | 171, 0.704 | 171, 0.393 | 54, 0.296 | 171, 0.409 | 171, 0.436 | 171, 0.587 |
+| 500 Hz, pressure alone in 10 Pa steps | 171, 0.469 | 171, 0.7 | 171, 0.618 | 54, 0.297 | 171, 0.476 | 171, 0.46 | 171, 0.568 |
+| 500 Hz, pressure alone in 100 Pa steps | 171, 0.442 | 171, 0.648 | 171, 0.283 | 54, 0.327 | 171, 0.549 | 171, 0.462 | 171, 0.472 |
+| 100 Hz, altitude, no step | 171, 0.492 | 171, 0.704 | 171, 0.44 | 54, 0.326 | 171, 0.451 | 171, 0.399 | 171, 0.582 |
+| 100 Hz, altitude in 0.3048 m steps | 171, 0.473 | 171, 0.703 | 171, 0.567 | 54, 0.334 | 171, 0.43 | 171, 0.388 | 171, 0.574 |
+| 100 Hz, altitude in 10 m steps | 171, 0.519 | 171, 0.645 | 171, 0.317 | 54, 0.353 | 171, 0.433 | 171, 0.459 | 171, 0.462 |
+| 100 Hz, pressure alone in 1 Pa steps | 171, 0.484 | 171, 0.704 | 171, 0.421 | 54, 0.327 | 171, 0.444 | 171, 0.391 | 171, 0.578 |
+| 100 Hz, pressure alone in 10 Pa steps | 171, 0.487 | 171, 0.7 | 171, 0.419 | 54, 0.335 | 171, 0.407 | 171, 0.412 | 171, 0.578 |
+| 100 Hz, pressure alone in 100 Pa steps | 171, 0.427 | 171, 0.648 | 171, 0.588 | 53, 0.378 | 171, 0.538 | 171, 0.488 | 171, 0.47 |
+| 20 Hz, altitude, no step | 171, 0.463 | 171, 0.71 | 171, 0.335 | 54, 0.353 | 170, 0.386 | 170, 0.354 | 170, 0.576 |
+| 20 Hz, altitude in 0.3048 m steps | 171, 0.435 | 171, 0.708 | 171, 0.32 | 54, 0.354 | 171, 0.371 | 171, 0.344 | 171, 0.57 |
+| 20 Hz, altitude in 10 m steps | 171, 0.494 | 171, 0.67 | 171, 0.482 | 52, 0.496 | 171, 0.425 | 171, 0.421 | 171, 0.466 |
+| 20 Hz, pressure alone in 1 Pa steps | 171, 0.454 | 171, 0.71 | 171, 0.329 | 54, 0.355 | 171, 0.372 | 171, 0.348 | 171, 0.574 |
+| 20 Hz, pressure alone in 10 Pa steps | 171, 0.411 | 171, 0.702 | 171, 0.653 | 54, 0.328 | 171, 0.406 | 171, 0.377 | 171, 0.57 |
+| 20 Hz, pressure alone in 100 Pa steps | 171, 0.42 | 171, 0.648 | 171, 0.562 | 53, 0.547 | 171, 0.496 | 171, 0.442 | 171, 0.47 |
+| 5 Hz, altitude, no step | 171, 0.327 | 171, 0.708 | 171, 0.538 | 0 | 170, 0.408 | 170, 0.295 | 170, 0.573 |
+| 5 Hz, altitude in 0.3048 m steps | 171, 0.312 | 171, 0.706 | 171, 0.518 | 0 | 170, 0.405 | 170, 0.281 | 170, 0.567 |
+| 5 Hz, altitude in 10 m steps | 171, 0.439 | 171, 0.669 | 171, 0.187 | 0 | 171, 0.408 | 171, 0.372 | 171, 0.46 |
+| 5 Hz, pressure alone in 1 Pa steps | 171, 0.322 | 171, 0.707 | 171, 0.53 | 0 | 170, 0.407 | 170, 0.292 | 170, 0.571 |
+| 5 Hz, pressure alone in 10 Pa steps | 171, 0.322 | 171, 0.7 | 171, 0.689 | 0 | 171, 0.399 | 171, 0.28 | 171, 0.558 |
+| 5 Hz, pressure alone in 100 Pa steps | 171, 0.371 | 171, 0.646 | 171, 0.216 | 0 | 171, 0.5 | 171, 0.417 | 171, 0.487 |
+| 1 Hz, altitude, no step | 158, 0.298 | 171, 0.694 | 171, 0.366 | 0 | 171, 0.441 | 158, 0.257 | 171, 0.512 |
+| 1 Hz, altitude in 0.3048 m steps | 159, 0.284 | 171, 0.692 | 171, 0.358 | 0 | 171, 0.44 | 159, 0.252 | 171, 0.512 |
+| 1 Hz, altitude in 10 m steps | 168, 0.195 | 171, 0.619 | 171, 0.248 | 0 | 171, 0.415 | 168, 0.295 | 171, 0.443 |
+| 1 Hz, pressure alone in 1 Pa steps | 133, 0.288 | 133, 0.693 | 133, 0.362 | 0 | 133, 0.428 | 133, 0.256 | 133, 0.51 |
+| 1 Hz, pressure alone in 10 Pa steps | 135, 0.274 | 135, 0.676 | 135, 0.334 | 0 | 135, 0.42 | 135, 0.242 | 135, 0.491 |
+| 1 Hz, pressure alone in 100 Pa steps | 139, 0.198 | 139, 0.609 | 139, 0.232 | 0 | 139, 0.394 | 139, 0.288 | 139, 0.45 |
+| 0.5 Hz, altitude, no step | 88, 0.356 | 171, 0.607 | 171, 0.422 | 0 | 152, 0.349 | 79, 0.249 | 152, 0.392 |
+| 0.5 Hz, altitude in 0.3048 m steps | 88, 0.316 | 171, 0.605 | 171, 0.415 | 0 | 153, 0.349 | 79, 0.244 | 153, 0.39 |
+| 0.5 Hz, altitude in 10 m steps | 94, 0.249 | 170, 0.566 | 170, 0.312 | 0 | 168, 0.326 | 93, 0.197 | 168, 0.334 |
+| 0.5 Hz, pressure alone in 1 Pa steps | 55, 0.307 | 55, 0.607 | 55, 0.421 | 0 | 50, 0.349 | 50, 0.248 | 50, 0.38 |
+| 0.5 Hz, pressure alone in 10 Pa steps | 56, 0.308 | 56, 0.598 | 56, 0.385 | 0 | 52, 0.348 | 52, 0.235 | 52, 0.37 |
+| 0.5 Hz, pressure alone in 100 Pa steps | 59, 0.201 | 59, 0.531 | 59, 0.238 | 0 | 58, 0.327 | 58, 0.168 | 58, 0.279 |
+| its accelerometer at 500 Hz | 71, 0.472 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.36 | 71, 0.577 |
+| its accelerometer at 100 Hz | 71, 0.472 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.36 | 71, 0.577 |
+| its accelerometer at 20 Hz | 71, 0.472 | 71, 0.681 | 71, 0.571 | 23, 0.327 | 71, 0.538 | 71, 0.36 | 71, 0.577 |
+| its accelerometer set to ±8 g | 38, 0.415 | 38, 0.677 | 38, 0.267 | 14, 0.263 | 38, 0.382 | 38, 0.36 | 38, 0.549 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 171, 0.309 | 171, 0.679 | 171, 0.32 | 54, 0.354 | 171, 0.225 | 171, 0.248 | 171, 0.526 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 49, 0.183 | 171, 0.648 | 171, 0.32 | 54, 0.354 | 171, 0.172 | 49, 0.143 | 171, 0.471 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | 0 | 171, 0.648 | 171, 0.32 | 54, 0.354 | 171, 0.172 | 0 | 171, 0.471 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 171, 0.274 | 171, 0.667 | 171, 0.653 | 54, 0.328 | 171, 0.194 | 171, 0.227 | 171, 0.51 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 18, 0.143 | 18, 0.525 | 18, 0.353 | 5, 0.261 | 18, 0.0961 | 18, 0.12 | 18, 0.307 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 1, 0.142 | 1, 0.462 | 1, 0.109 | 0 | 1, 0.0613 | 1, 0.0955 | 1, 0.234 |
+| altos | 33, 0.472 | 33, 0.681 | 33, 0.571 | 9, 0.327 | 33, 0.538 | 33, 0.305 | 33, 0.577 |
 | gnss-tracker | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| eggtimer | 39, 0.508 | 39, 0.679 | 39, 0.294 | 14, 0.296 | 39, 0.371 | 39, 0.37 | 39, 0.538 |
-| perfectflite | 31, 0.493 | 31, 0.708 | 31, 0.298 | 10, 0.314 | 31, 0.351 | 31, 0.362 | 31, 0.57 |
-| rrc3 | 30, 0.418 | 30, 0.625 | 30, 0.416 | 7, 0.193 | 30, 0.364 | 30, 0.368 | 30, 0.502 |
+| eggtimer | 39, 0.435 | 39, 0.679 | 39, 0.294 | 14, 0.296 | 39, 0.371 | 39, 0.34 | 39, 0.538 |
+| perfectflite | 31, 0.412 | 31, 0.708 | 31, 0.298 | 10, 0.314 | 31, 0.351 | 31, 0.326 | 31, 0.57 |
+| rrc3 | 30, 0.358 | 30, 0.625 | 30, 0.416 | 7, 0.193 | 30, 0.364 | 30, 0.329 | 30, 0.502 |
 
 ### The accelerometer's readings and the canopies'
 
@@ -152,7 +152,7 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 1 Hz, altitude in 10 m steps | 0 | 0 | 76, 0.583 | 76, 0.618 | 96, 0.566 |
 | 1 Hz, pressure alone in 1 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | 1 Hz, pressure alone in 10 Pa steps | 0 | 0 | 0 | 0 | 0 |
-| 1 Hz, pressure alone in 100 Pa steps | 0 | 0 | 75, 0.595 | 75, 0.617 | 95, 0.57 |
+| 1 Hz, pressure alone in 100 Pa steps | 0 | 0 | 65, 0.595 | 65, 0.617 | 83, 0.57 |
 | 0.5 Hz, altitude, no step | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, altitude in 0.3048 m steps | 0 | 0 | 0 | 0 | 0 |
 | 0.5 Hz, altitude in 10 m steps | 0 | 0 | 46, 0.493 | 46, 0.586 | 46, 0.44 |
@@ -166,9 +166,9 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.633 | 171, 0.677 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 86, 0.674 | 86, 0.636 | 168, 0.674 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 0 | 0 | 0 | 0 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 0 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 87, 0.674 | 87, 0.636 | 171, 0.674 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | 0 | 5, 0 | 4, 0.508 | 4, 0.552 | 18, 0.674 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | 0 | 0 | 0 | 0 | 1, 0.679 |
 | altos | 33, 0.69 | 31, 0.0682 | 20, 0.637 | 20, 0.621 | 33, 0.661 |
 | gnss-tracker | 0 | 0 | 0 | 0 | 0 |
 | eggtimer | 0 | 14, 0 | 23, 0.625 | 23, 0.585 | 39, 0.664 |
@@ -334,19 +334,25 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 5 Hz, pressure alone in 100 Pa steps | burnout | `sampled_too_slowly` | 171 |
 | 5 Hz, pressure alone in 100 Pa steps | drogue rate | none to read | 84 |
 | 5 Hz, pressure alone in 100 Pa steps | main opening | none to read | 84 |
+| 1 Hz, altitude, no step | liftoff | `short_pad` | 13 |
 | 1 Hz, altitude, no step | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, altitude, no step | flight time | `short_pad` | 13 |
 | 1 Hz, altitude, no step | top acceleration | `no_accelerometer` | 171 |
 | 1 Hz, altitude, no step | burnout | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude, no step | drogue rate | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude, no step | main opening | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude, no step | main rate | `sampled_too_slowly` | 171 |
+| 1 Hz, altitude in 0.3048 m steps | liftoff | `short_pad` | 12 |
 | 1 Hz, altitude in 0.3048 m steps | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, altitude in 0.3048 m steps | flight time | `short_pad` | 12 |
 | 1 Hz, altitude in 0.3048 m steps | top acceleration | `no_accelerometer` | 171 |
 | 1 Hz, altitude in 0.3048 m steps | burnout | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude in 0.3048 m steps | drogue rate | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude in 0.3048 m steps | main opening | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude in 0.3048 m steps | main rate | `sampled_too_slowly` | 171 |
+| 1 Hz, altitude in 10 m steps | liftoff | `short_pad` | 3 |
 | 1 Hz, altitude in 10 m steps | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, altitude in 10 m steps | flight time | `short_pad` | 3 |
 | 1 Hz, altitude in 10 m steps | top acceleration | `no_accelerometer` | 171 |
 | 1 Hz, altitude in 10 m steps | burnout | `sampled_too_slowly` | 171 |
 | 1 Hz, altitude in 10 m steps | drogue rate | `sampled_too_slowly` | 75 |
@@ -354,29 +360,64 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 1 Hz, altitude in 10 m steps | main opening | `sampled_too_slowly` | 75 |
 | 1 Hz, altitude in 10 m steps | main opening | none to read | 20 |
 | 1 Hz, altitude in 10 m steps | main rate | `sampled_too_slowly` | 75 |
-| 1 Hz, pressure alone in 1 Pa steps | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, pressure alone in 1 Pa steps | liftoff | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | apogee height | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | apogee time | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | top speed | `sampled_too_slowly` | 133 |
+| 1 Hz, pressure alone in 1 Pa steps | top speed | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | landing | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | flight time | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | descent rate | `short_pad` | 38 |
 | 1 Hz, pressure alone in 1 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 1 Hz, pressure alone in 1 Pa steps | burnout | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 1 Pa steps | drogue rate | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 1 Pa steps | main opening | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 1 Pa steps | main rate | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 10 Pa steps | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, pressure alone in 1 Pa steps | burnout | `sampled_too_slowly` | 133 |
+| 1 Hz, pressure alone in 1 Pa steps | burnout | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | drogue rate | `sampled_too_slowly` | 133 |
+| 1 Hz, pressure alone in 1 Pa steps | drogue rate | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | main opening | `sampled_too_slowly` | 133 |
+| 1 Hz, pressure alone in 1 Pa steps | main opening | `short_pad` | 38 |
+| 1 Hz, pressure alone in 1 Pa steps | main rate | `sampled_too_slowly` | 133 |
+| 1 Hz, pressure alone in 1 Pa steps | main rate | `short_pad` | 38 |
+| 1 Hz, pressure alone in 10 Pa steps | liftoff | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | apogee height | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | apogee time | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | top speed | `sampled_too_slowly` | 135 |
+| 1 Hz, pressure alone in 10 Pa steps | top speed | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | landing | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | flight time | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | descent rate | `short_pad` | 36 |
 | 1 Hz, pressure alone in 10 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 1 Hz, pressure alone in 10 Pa steps | burnout | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 10 Pa steps | drogue rate | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 10 Pa steps | main opening | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 10 Pa steps | main rate | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 100 Pa steps | top speed | `sampled_too_slowly` | 171 |
+| 1 Hz, pressure alone in 10 Pa steps | burnout | `sampled_too_slowly` | 135 |
+| 1 Hz, pressure alone in 10 Pa steps | burnout | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | drogue rate | `sampled_too_slowly` | 135 |
+| 1 Hz, pressure alone in 10 Pa steps | drogue rate | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | main opening | `sampled_too_slowly` | 135 |
+| 1 Hz, pressure alone in 10 Pa steps | main opening | `short_pad` | 36 |
+| 1 Hz, pressure alone in 10 Pa steps | main rate | `sampled_too_slowly` | 135 |
+| 1 Hz, pressure alone in 10 Pa steps | main rate | `short_pad` | 36 |
+| 1 Hz, pressure alone in 100 Pa steps | liftoff | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | apogee height | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | apogee time | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | top speed | `sampled_too_slowly` | 139 |
+| 1 Hz, pressure alone in 100 Pa steps | top speed | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | landing | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | flight time | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | descent rate | `short_pad` | 32 |
 | 1 Hz, pressure alone in 100 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 1 Hz, pressure alone in 100 Pa steps | burnout | `sampled_too_slowly` | 171 |
-| 1 Hz, pressure alone in 100 Pa steps | drogue rate | `sampled_too_slowly` | 76 |
-| 1 Hz, pressure alone in 100 Pa steps | drogue rate | none to read | 20 |
-| 1 Hz, pressure alone in 100 Pa steps | main opening | `sampled_too_slowly` | 76 |
-| 1 Hz, pressure alone in 100 Pa steps | main opening | none to read | 20 |
-| 1 Hz, pressure alone in 100 Pa steps | main rate | `sampled_too_slowly` | 76 |
+| 1 Hz, pressure alone in 100 Pa steps | burnout | `sampled_too_slowly` | 139 |
+| 1 Hz, pressure alone in 100 Pa steps | burnout | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | drogue rate | `sampled_too_slowly` | 56 |
+| 1 Hz, pressure alone in 100 Pa steps | drogue rate | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | drogue rate | none to read | 18 |
+| 1 Hz, pressure alone in 100 Pa steps | main opening | `sampled_too_slowly` | 56 |
+| 1 Hz, pressure alone in 100 Pa steps | main opening | `short_pad` | 32 |
+| 1 Hz, pressure alone in 100 Pa steps | main opening | none to read | 18 |
+| 1 Hz, pressure alone in 100 Pa steps | main rate | `sampled_too_slowly` | 56 |
+| 1 Hz, pressure alone in 100 Pa steps | main rate | `short_pad` | 32 |
+| 0.5 Hz, altitude, no step | liftoff | `short_pad` | 83 |
 | 0.5 Hz, altitude, no step | top speed | `sampled_too_slowly` | 171 |
 | 0.5 Hz, altitude, no step | landing | `ends_before_landing` | 19 |
-| 0.5 Hz, altitude, no step | flight time | `ends_before_landing` | 19 |
+| 0.5 Hz, altitude, no step | flight time | `ends_before_landing` | 9 |
+| 0.5 Hz, altitude, no step | flight time | `short_pad` | 83 |
 | 0.5 Hz, altitude, no step | descent rate | `ends_before_landing` | 19 |
 | 0.5 Hz, altitude, no step | top acceleration | `no_accelerometer` | 171 |
 | 0.5 Hz, altitude, no step | burnout | `sampled_too_slowly` | 171 |
@@ -386,9 +427,11 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 0.5 Hz, altitude, no step | main opening | `sampled_too_slowly` | 152 |
 | 0.5 Hz, altitude, no step | main rate | `ends_before_landing` | 19 |
 | 0.5 Hz, altitude, no step | main rate | `sampled_too_slowly` | 152 |
+| 0.5 Hz, altitude in 0.3048 m steps | liftoff | `short_pad` | 83 |
 | 0.5 Hz, altitude in 0.3048 m steps | top speed | `sampled_too_slowly` | 171 |
 | 0.5 Hz, altitude in 0.3048 m steps | landing | `ends_before_landing` | 18 |
-| 0.5 Hz, altitude in 0.3048 m steps | flight time | `ends_before_landing` | 18 |
+| 0.5 Hz, altitude in 0.3048 m steps | flight time | `ends_before_landing` | 9 |
+| 0.5 Hz, altitude in 0.3048 m steps | flight time | `short_pad` | 83 |
 | 0.5 Hz, altitude in 0.3048 m steps | descent rate | `ends_before_landing` | 18 |
 | 0.5 Hz, altitude in 0.3048 m steps | top acceleration | `no_accelerometer` | 171 |
 | 0.5 Hz, altitude in 0.3048 m steps | burnout | `sampled_too_slowly` | 171 |
@@ -399,14 +442,16 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 0.5 Hz, altitude in 0.3048 m steps | main rate | `ends_before_landing` | 18 |
 | 0.5 Hz, altitude in 0.3048 m steps | main rate | `sampled_too_slowly` | 153 |
 | 0.5 Hz, altitude in 10 m steps | liftoff | `step_too_coarse` | 1 |
+| 0.5 Hz, altitude in 10 m steps | liftoff | `short_pad` | 76 |
 | 0.5 Hz, altitude in 10 m steps | apogee height | `step_too_coarse` | 1 |
 | 0.5 Hz, altitude in 10 m steps | apogee time | `step_too_coarse` | 1 |
 | 0.5 Hz, altitude in 10 m steps | top speed | `sampled_too_slowly` | 170 |
 | 0.5 Hz, altitude in 10 m steps | top speed | `step_too_coarse` | 1 |
 | 0.5 Hz, altitude in 10 m steps | landing | `ends_before_landing` | 2 |
 | 0.5 Hz, altitude in 10 m steps | landing | `step_too_coarse` | 1 |
-| 0.5 Hz, altitude in 10 m steps | flight time | `ends_before_landing` | 2 |
+| 0.5 Hz, altitude in 10 m steps | flight time | `ends_before_landing` | 1 |
 | 0.5 Hz, altitude in 10 m steps | flight time | `step_too_coarse` | 1 |
+| 0.5 Hz, altitude in 10 m steps | flight time | `short_pad` | 76 |
 | 0.5 Hz, altitude in 10 m steps | descent rate | `ends_before_landing` | 2 |
 | 0.5 Hz, altitude in 10 m steps | descent rate | `step_too_coarse` | 1 |
 | 0.5 Hz, altitude in 10 m steps | top acceleration | `no_accelerometer` | 171 |
@@ -421,53 +466,86 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 0.5 Hz, altitude in 10 m steps | main rate | `ends_before_landing` | 2 |
 | 0.5 Hz, altitude in 10 m steps | main rate | `sampled_too_slowly` | 122 |
 | 0.5 Hz, altitude in 10 m steps | main rate | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 1 Pa steps | top speed | `sampled_too_slowly` | 171 |
-| 0.5 Hz, pressure alone in 1 Pa steps | landing | `ends_before_landing` | 19 |
-| 0.5 Hz, pressure alone in 1 Pa steps | flight time | `ends_before_landing` | 19 |
-| 0.5 Hz, pressure alone in 1 Pa steps | descent rate | `ends_before_landing` | 19 |
+| 0.5 Hz, pressure alone in 1 Pa steps | liftoff | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | apogee height | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | apogee time | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | top speed | `sampled_too_slowly` | 55 |
+| 0.5 Hz, pressure alone in 1 Pa steps | top speed | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | landing | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | landing | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | flight time | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | flight time | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | descent rate | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | descent rate | `short_pad` | 116 |
 | 0.5 Hz, pressure alone in 1 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 0.5 Hz, pressure alone in 1 Pa steps | burnout | `sampled_too_slowly` | 171 |
-| 0.5 Hz, pressure alone in 1 Pa steps | drogue rate | `ends_before_landing` | 19 |
-| 0.5 Hz, pressure alone in 1 Pa steps | drogue rate | `sampled_too_slowly` | 152 |
-| 0.5 Hz, pressure alone in 1 Pa steps | main opening | `ends_before_landing` | 19 |
-| 0.5 Hz, pressure alone in 1 Pa steps | main opening | `sampled_too_slowly` | 152 |
-| 0.5 Hz, pressure alone in 1 Pa steps | main rate | `ends_before_landing` | 19 |
-| 0.5 Hz, pressure alone in 1 Pa steps | main rate | `sampled_too_slowly` | 152 |
-| 0.5 Hz, pressure alone in 10 Pa steps | top speed | `sampled_too_slowly` | 171 |
-| 0.5 Hz, pressure alone in 10 Pa steps | landing | `ends_before_landing` | 13 |
-| 0.5 Hz, pressure alone in 10 Pa steps | flight time | `ends_before_landing` | 13 |
-| 0.5 Hz, pressure alone in 10 Pa steps | descent rate | `ends_before_landing` | 13 |
+| 0.5 Hz, pressure alone in 1 Pa steps | burnout | `sampled_too_slowly` | 55 |
+| 0.5 Hz, pressure alone in 1 Pa steps | burnout | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | drogue rate | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | drogue rate | `sampled_too_slowly` | 50 |
+| 0.5 Hz, pressure alone in 1 Pa steps | drogue rate | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main opening | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main opening | `sampled_too_slowly` | 50 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main opening | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main rate | `ends_before_landing` | 5 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main rate | `sampled_too_slowly` | 50 |
+| 0.5 Hz, pressure alone in 1 Pa steps | main rate | `short_pad` | 116 |
+| 0.5 Hz, pressure alone in 10 Pa steps | liftoff | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | apogee height | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | apogee time | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | top speed | `sampled_too_slowly` | 56 |
+| 0.5 Hz, pressure alone in 10 Pa steps | top speed | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | landing | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | landing | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | flight time | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | flight time | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | descent rate | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | descent rate | `short_pad` | 115 |
 | 0.5 Hz, pressure alone in 10 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 0.5 Hz, pressure alone in 10 Pa steps | burnout | `sampled_too_slowly` | 171 |
-| 0.5 Hz, pressure alone in 10 Pa steps | drogue rate | `ends_before_landing` | 13 |
-| 0.5 Hz, pressure alone in 10 Pa steps | drogue rate | `sampled_too_slowly` | 158 |
-| 0.5 Hz, pressure alone in 10 Pa steps | main opening | `ends_before_landing` | 13 |
-| 0.5 Hz, pressure alone in 10 Pa steps | main opening | `sampled_too_slowly` | 158 |
-| 0.5 Hz, pressure alone in 10 Pa steps | main rate | `ends_before_landing` | 13 |
-| 0.5 Hz, pressure alone in 10 Pa steps | main rate | `sampled_too_slowly` | 158 |
+| 0.5 Hz, pressure alone in 10 Pa steps | burnout | `sampled_too_slowly` | 56 |
+| 0.5 Hz, pressure alone in 10 Pa steps | burnout | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | drogue rate | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | drogue rate | `sampled_too_slowly` | 52 |
+| 0.5 Hz, pressure alone in 10 Pa steps | drogue rate | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main opening | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main opening | `sampled_too_slowly` | 52 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main opening | `short_pad` | 115 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main rate | `ends_before_landing` | 4 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main rate | `sampled_too_slowly` | 52 |
+| 0.5 Hz, pressure alone in 10 Pa steps | main rate | `short_pad` | 115 |
 | 0.5 Hz, pressure alone in 100 Pa steps | liftoff | `step_too_coarse` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | liftoff | `short_pad` | 111 |
 | 0.5 Hz, pressure alone in 100 Pa steps | apogee height | `step_too_coarse` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | apogee height | `short_pad` | 111 |
 | 0.5 Hz, pressure alone in 100 Pa steps | apogee time | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | top speed | `sampled_too_slowly` | 170 |
+| 0.5 Hz, pressure alone in 100 Pa steps | apogee time | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | top speed | `sampled_too_slowly` | 59 |
 | 0.5 Hz, pressure alone in 100 Pa steps | top speed | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | landing | `ends_before_landing` | 3 |
+| 0.5 Hz, pressure alone in 100 Pa steps | top speed | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | landing | `ends_before_landing` | 1 |
 | 0.5 Hz, pressure alone in 100 Pa steps | landing | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | flight time | `ends_before_landing` | 3 |
+| 0.5 Hz, pressure alone in 100 Pa steps | landing | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | flight time | `ends_before_landing` | 1 |
 | 0.5 Hz, pressure alone in 100 Pa steps | flight time | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | descent rate | `ends_before_landing` | 3 |
+| 0.5 Hz, pressure alone in 100 Pa steps | flight time | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | descent rate | `ends_before_landing` | 1 |
 | 0.5 Hz, pressure alone in 100 Pa steps | descent rate | `step_too_coarse` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | descent rate | `short_pad` | 111 |
 | 0.5 Hz, pressure alone in 100 Pa steps | top acceleration | `no_accelerometer` | 171 |
-| 0.5 Hz, pressure alone in 100 Pa steps | burnout | `sampled_too_slowly` | 170 |
+| 0.5 Hz, pressure alone in 100 Pa steps | burnout | `sampled_too_slowly` | 59 |
 | 0.5 Hz, pressure alone in 100 Pa steps | burnout | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `ends_before_landing` | 3 |
-| 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `sampled_too_slowly` | 167 |
+| 0.5 Hz, pressure alone in 100 Pa steps | burnout | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `ends_before_landing` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `sampled_too_slowly` | 58 |
 | 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | main opening | `ends_before_landing` | 3 |
-| 0.5 Hz, pressure alone in 100 Pa steps | main opening | `sampled_too_slowly` | 167 |
+| 0.5 Hz, pressure alone in 100 Pa steps | drogue rate | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main opening | `ends_before_landing` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main opening | `sampled_too_slowly` | 58 |
 | 0.5 Hz, pressure alone in 100 Pa steps | main opening | `step_too_coarse` | 1 |
-| 0.5 Hz, pressure alone in 100 Pa steps | main rate | `ends_before_landing` | 3 |
-| 0.5 Hz, pressure alone in 100 Pa steps | main rate | `sampled_too_slowly` | 167 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main opening | `short_pad` | 111 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main rate | `ends_before_landing` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main rate | `sampled_too_slowly` | 58 |
 | 0.5 Hz, pressure alone in 100 Pa steps | main rate | `step_too_coarse` | 1 |
+| 0.5 Hz, pressure alone in 100 Pa steps | main rate | `short_pad` | 111 |
 | its accelerometer at 500 Hz | top speed | `transonic` | 48 |
 | its accelerometer at 500 Hz | drogue rate | none to read | 35 |
 | its accelerometer at 500 Hz | main opening | none to read | 35 |
@@ -487,9 +565,9 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | burnout | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | drogue rate | none to read | 84 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | main opening | none to read | 84 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | liftoff | `short_pad` | 36 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | liftoff | `short_pad` | 122 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | top speed | `transonic` | 117 |
-| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | flight time | `short_pad` | 36 |
+| 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | flight time | `short_pad` | 122 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | top acceleration | `no_accelerometer` | 171 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | burnout | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | drogue rate | none to read | 84 |
@@ -501,46 +579,43 @@ Each reading withheld, by reason; beside them, a drogue or a main's opening that
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | burnout | `transonic` | 117 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | drogue rate | none to read | 84 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.5 s after liftoff, its zero first | main opening | none to read | 84 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | liftoff | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | apogee height | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | apogee time | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | top speed | `transonic` | 114 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | top speed | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | landing | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | flight time | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | descent rate | `short_pad` | 3 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | top speed | `transonic` | 117 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | top acceleration | `no_accelerometer` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | burnout | `transonic` | 114 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | burnout | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | drogue rate | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | drogue rate | none to read | 82 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | main opening | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | main opening | none to read | 82 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | main rate | `short_pad` | 3 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | liftoff | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | apogee height | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | apogee time | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | top speed | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | landing | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | flight time | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | descent rate | `short_pad` | 171 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | burnout | `transonic` | 117 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | drogue rate | none to read | 84 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff | main opening | none to read | 84 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | liftoff | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | apogee height | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | apogee time | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | top speed | `transonic` | 13 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | top speed | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | landing | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | flight time | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | descent rate | `short_pad` | 153 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | top acceleration | `no_accelerometer` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | burnout | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | drogue rate | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | main opening | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | main rate | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | liftoff | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | apogee height | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | apogee time | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | top speed | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | landing | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | flight time | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | descent rate | `short_pad` | 171 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | burnout | `transonic` | 13 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | burnout | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | drogue rate | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | drogue rate | none to read | 14 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | main opening | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | main opening | none to read | 14 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff | main rate | `short_pad` | 153 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | liftoff | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | apogee height | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | apogee time | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | top speed | `transonic` | 1 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | top speed | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | landing | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | flight time | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | descent rate | `short_pad` | 170 |
 | 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | top acceleration | `no_accelerometer` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | burnout | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | drogue rate | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | main opening | `short_pad` | 171 |
-| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | main rate | `short_pad` | 171 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | burnout | `transonic` | 1 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | burnout | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | drogue rate | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | drogue rate | none to read | 1 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | main opening | `short_pad` | 170 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | main opening | none to read | 1 |
+| 20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first | main rate | `short_pad` | 170 |
 | altos | top speed | `transonic` | 24 |
 | altos | burnout | `transonic` | 2 |
 | altos | drogue rate | none to read | 13 |
@@ -579,20 +654,20 @@ Each reading's errors, the reading less the truth, over every tuning flight and 
 
 | Reading | Given | Mean error | Least | Most | Mean bound |
 |---|---:|---:|---:|---:|---:|
-| liftoff | 7050 | 0.12 s | -1.79 s | 1.21 s | 2.03 s |
-| apogee height | 7257 | 0 m | -178 m | 198 m | 203 m |
-| apogee time | 7257 | 0.04 s | -1.06 s | 1.18 s | 1.54 s |
-| top speed | 1321 | 2.2 m/s | -9.49 m/s | 28.2 m/s | 38.5 m/s |
-| landing | 7178 | -0.6 s | -4.4 s | 2.21 s | 3.83 s |
-| flight time | 6971 | -0.74 s | -5.06 s | 3.36 s | 5.8 s |
-| descent rate | 7178 | 0 m/s | -12.4 m/s | 5.62 m/s | 4.08 m/s |
+| liftoff | 6268 | 0.21 s | -1.79 s | 1.21 s | 2.11 s |
+| apogee height | 6831 | 1 m | -178 m | 198 m | 207 m |
+| apogee time | 6831 | 0.04 s | -1.06 s | 1.18 s | 1.45 s |
+| top speed | 1326 | 2.2 m/s | -9.49 m/s | 28.2 m/s | 38.5 m/s |
+| landing | 6777 | -0.64 s | -4.4 s | 2.21 s | 4.35 s |
+| flight time | 6234 | -0.9 s | -5.06 s | 2.98 s | 6.2 s |
+| descent rate | 6777 | 0 m/s | -12.4 m/s | 5.62 m/s | 4.16 m/s |
 | top acceleration | 290 | 0.6 m/s² | -13.7 m/s² | 13 m/s² | 16.3 m/s² |
 | top acceleration, a floor | 32 | -48.1 m/s² | -75.9 m/s² | -1.59 m/s² | 12.9 m/s² |
 | burnout | 296 | -0.0103 s | -0.0943 s | 0.0476 s | 0.551 s |
-| burnout, a floor | 1236 | -0.24 s | -1.33 s | 0.718 s | 1.3 s |
-| drogue rate | 2843 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
-| main opening | 2843 | 0.73 s | -0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5439 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.75 m/s |
+| burnout, a floor | 1241 | -0.24 s | -1.33 s | 0.718 s | 1.3 s |
+| drogue rate | 2838 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
+| main opening | 2838 | 0.73 s | -0.00484 s | 5.3 s | 2.04 s |
+| main rate | 5449 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.75 m/s |
 
 No tuning flight's true top acceleration reaches the range its own part clips at: the nearest, flight 57's on its imu-500hz logger, comes to 0.492 of it. With its accelerometer set to ±8 g, 28 of the 38 flights logged so have a true top that reaches that range, and 10 don't. Tops read as floors: 32; clipped at the part's range, 28; held flat at the top, 4; where the accelerometer holds the thrust only in part, with no start or no end to it, 0.
 
@@ -1073,7 +1148,7 @@ Below / inside / above, and in bold where a band's counts fail the test.
 
 | Set | Reading | Compared | Below / inside / above | colder than −10 K | −10 to +10 K | warmer than +10 K | Withheld | Result |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| A | apogee height | 820 | 28 / 760 / 32 | 0 / 126 / 6 | 20 / 511 / 23 | 8 / 123 / 3 | 180 | holds |
+| A | apogee height | 820 | 29 / 759 / 32 | 0 / 126 / 6 | 20 / 511 / 23 | 9 / 122 / 3 | 180 | holds |
 | A | top speed | 269 | 8 / 251 / 10 | 0 / 33 / 1 | 8 / 173 / 9 | 0 / 45 / 0 | 731 | holds |
 | A | descent rate | 820 | 30 / 759 / 31 | 0 / 127 / 5 | 21 / 511 / 22 | 9 / 121 / 4 | 180 | holds |
 | B | apogee height | 845 | 33 / 777 / 35 | 3 / 151 / 6 | 21 / 488 / 26 | 9 / 138 / 3 | 155 | holds |
@@ -1092,6 +1167,6 @@ The probes on sets A and B together, their counts summed: a set's top speeds num
 
 | Reading | narrowed to 0.8 | widened to 1.25 | shifted down one standard error |
 |---|---:|---:|---:|
-| apogee height | 191 / 1355 / 119, fails | 9 / 1626 / 30, fails | 0 / 1351 / 314, fails |
+| apogee height | 191 / 1356 / 118, fails | 9 / 1626 / 30, fails | 0 / 1351 / 314, fails |
 | top speed | 36 / 458 / 45, fails | 9 / 520 / 10, fails | 0 / 383 / 156, fails |
 | descent rate | 198 / 1354 / 113, fails | 10 / 1626 / 29, fails | 0 / 1376 / 289, fails |

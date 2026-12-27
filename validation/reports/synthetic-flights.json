@@ -216,8 +216,8 @@
       "worst": {
         "flight": 24,
         "error": 0.345,
-        "bound": 0.686,
-        "share": 0.504
+        "bound": 0.832,
+        "share": 0.415
       }
     },
     {
@@ -281,10 +281,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": -0.474,
-        "bound": 1.17,
-        "share": 0.404
+        "flight": 108,
+        "error": -0.552,
+        "bound": 1.53,
+        "share": 0.36
       }
     },
     {
@@ -374,8 +374,8 @@
       "worst": {
         "flight": 33,
         "error": 0.387,
-        "bound": 0.643,
-        "share": 0.603
+        "bound": 0.786,
+        "share": 0.493
       }
     },
     {
@@ -445,8 +445,8 @@
       "worst": {
         "flight": 61,
         "error": -0.557,
-        "bound": 1.16,
-        "share": 0.481
+        "bound": 1.29,
+        "share": 0.43
       }
     },
     {
@@ -543,8 +543,8 @@
       "worst": {
         "flight": 33,
         "error": 0.409,
-        "bound": 0.709,
-        "share": 0.577
+        "bound": 0.86,
+        "share": 0.476
       }
     },
     {
@@ -610,8 +610,8 @@
       "worst": {
         "flight": 61,
         "error": -0.603,
-        "bound": 1.27,
-        "share": 0.474
+        "bound": 1.41,
+        "share": 0.426
       }
     },
     {
@@ -700,8 +700,8 @@
       "worst": {
         "flight": 195,
         "error": 1.21,
-        "bound": 2.02,
-        "share": 0.599
+        "bound": 2.31,
+        "share": 0.526
       }
     },
     {
@@ -767,8 +767,8 @@
       "worst": {
         "flight": 33,
         "error": -1.9,
-        "bound": 3.87,
-        "share": 0.491
+        "bound": 4.15,
+        "share": 0.458
       }
     },
     {
@@ -857,8 +857,8 @@
       "worst": {
         "flight": 33,
         "error": 0.395,
-        "bound": 0.665,
-        "share": 0.594
+        "bound": 0.811,
+        "share": 0.487
       }
     },
     {
@@ -924,8 +924,8 @@
       "worst": {
         "flight": 61,
         "error": -0.585,
-        "bound": 1.2,
-        "share": 0.486
+        "bound": 1.34,
+        "share": 0.436
       }
     },
     {
@@ -1014,8 +1014,8 @@
       "worst": {
         "flight": 42,
         "error": 0.483,
-        "bound": 0.871,
-        "share": 0.554
+        "bound": 1.03,
+        "share": 0.469
       }
     },
     {
@@ -1081,8 +1081,8 @@
       "worst": {
         "flight": 61,
         "error": -0.731,
-        "bound": 1.43,
-        "share": 0.511
+        "bound": 1.59,
+        "share": 0.46
       }
     },
     {
@@ -1171,8 +1171,8 @@
       "worst": {
         "flight": 191,
         "error": 0.964,
-        "bound": 1.91,
-        "share": 0.506
+        "bound": 2.18,
+        "share": 0.442
       }
     },
     {
@@ -1236,10 +1236,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 149,
-        "error": -1.88,
-        "bound": 3.73,
-        "share": 0.505
+        "flight": 70,
+        "error": -4.69,
+        "bound": 10.2,
+        "share": 0.462
       }
     },
     {
@@ -1328,8 +1328,8 @@
       "worst": {
         "flight": 195,
         "error": 0.396,
-        "bound": 0.664,
-        "share": 0.597
+        "bound": 0.807,
+        "share": 0.492
       }
     },
     {
@@ -1395,8 +1395,8 @@
       "worst": {
         "flight": 122,
         "error": -0.532,
-        "bound": 1.19,
-        "share": 0.447
+        "bound": 1.33,
+        "share": 0.399
       }
     },
     {
@@ -1485,8 +1485,8 @@
       "worst": {
         "flight": 122,
         "error": 0.407,
-        "bound": 0.706,
-        "share": 0.576
+        "bound": 0.86,
+        "share": 0.473
       }
     },
     {
@@ -1552,8 +1552,8 @@
       "worst": {
         "flight": 122,
         "error": -0.552,
-        "bound": 1.27,
-        "share": 0.435
+        "bound": 1.42,
+        "share": 0.388
       }
     },
     {
@@ -1642,8 +1642,8 @@
       "worst": {
         "flight": 195,
         "error": 1.21,
-        "bound": 2.04,
-        "share": 0.592
+        "bound": 2.32,
+        "share": 0.519
       }
     },
     {
@@ -1709,8 +1709,8 @@
       "worst": {
         "flight": 33,
         "error": -1.92,
-        "bound": 3.9,
-        "share": 0.493
+        "bound": 4.18,
+        "share": 0.459
       }
     },
     {
@@ -1799,8 +1799,8 @@
       "worst": {
         "flight": 195,
         "error": 0.396,
-        "bound": 0.673,
-        "share": 0.589
+        "bound": 0.82,
+        "share": 0.484
       }
     },
     {
@@ -1866,8 +1866,8 @@
       "worst": {
         "flight": 122,
         "error": -0.532,
-        "bound": 1.21,
-        "share": 0.439
+        "bound": 1.36,
+        "share": 0.391
       }
     },
     {
@@ -1956,8 +1956,8 @@
       "worst": {
         "flight": 122,
         "error": 0.467,
-        "bound": 0.785,
-        "share": 0.594
+        "bound": 0.958,
+        "share": 0.487
       }
     },
     {
@@ -2023,8 +2023,8 @@
       "worst": {
         "flight": 122,
         "error": -0.652,
-        "bound": 1.41,
-        "share": 0.462
+        "bound": 1.58,
+        "share": 0.412
       }
     },
     {
@@ -2113,8 +2113,8 @@
       "worst": {
         "flight": 191,
         "error": 0.936,
-        "bound": 1.92,
-        "share": 0.487
+        "bound": 2.19,
+        "share": 0.427
       }
     },
     {
@@ -2180,8 +2180,8 @@
       "worst": {
         "flight": 159,
         "error": -5.06,
-        "bound": 10.1,
-        "share": 0.501
+        "bound": 10.4,
+        "share": 0.488
       }
     },
     {
@@ -2270,8 +2270,8 @@
       "worst": {
         "flight": 78,
         "error": 0.408,
-        "bound": 0.739,
-        "share": 0.552
+        "bound": 0.882,
+        "share": 0.463
       }
     },
     {
@@ -2339,10 +2339,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 92,
-        "error": -0.513,
-        "bound": 1.36,
-        "share": 0.376
+        "flight": 82,
+        "error": -1.33,
+        "bound": 3.77,
+        "share": 0.354
       }
     },
     {
@@ -2439,8 +2439,8 @@
       "worst": {
         "flight": 37,
         "error": 0.431,
-        "bound": 0.848,
-        "share": 0.508
+        "bound": 0.991,
+        "share": 0.435
       }
     },
     {
@@ -2506,8 +2506,8 @@
       "worst": {
         "flight": 78,
         "error": -0.55,
-        "bound": 1.45,
-        "share": 0.379
+        "bound": 1.6,
+        "share": 0.344
       }
     },
     {
@@ -2596,8 +2596,8 @@
       "worst": {
         "flight": 195,
         "error": 1.19,
-        "bound": 2.12,
-        "share": 0.56
+        "bound": 2.4,
+        "share": 0.494
       }
     },
     {
@@ -2663,8 +2663,8 @@
       "worst": {
         "flight": 195,
         "error": -1.92,
-        "bound": 4.26,
-        "share": 0.449
+        "bound": 4.55,
+        "share": 0.421
       }
     },
     {
@@ -2753,8 +2753,8 @@
       "worst": {
         "flight": 78,
         "error": 0.408,
-        "bound": 0.753,
-        "share": 0.542
+        "bound": 0.9,
+        "share": 0.454
       }
     },
     {
@@ -2818,10 +2818,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -0.516,
-        "bound": 1.39,
-        "share": 0.37
+        "flight": 159,
+        "error": -1.29,
+        "bound": 3.71,
+        "share": 0.348
       }
     },
     {
@@ -2908,10 +2908,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 42,
-        "error": 0.429,
-        "bound": 0.872,
-        "share": 0.492
+        "flight": 191,
+        "error": 0.456,
+        "bound": 1.11,
+        "share": 0.411
       }
     },
     {
@@ -2977,8 +2977,8 @@
       "worst": {
         "flight": 154,
         "error": -0.746,
-        "bound": 1.83,
-        "share": 0.408
+        "bound": 1.98,
+        "share": 0.377
       }
     },
     {
@@ -3065,10 +3065,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 42,
-        "error": 0.979,
-        "bound": 2.04,
-        "share": 0.48
+        "flight": 191,
+        "error": 0.956,
+        "bound": 2.27,
+        "share": 0.42
       }
     },
     {
@@ -3132,10 +3132,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 149,
-        "error": -1.84,
-        "bound": 3.93,
-        "share": 0.469
+        "flight": 70,
+        "error": -4.61,
+        "bound": 10.4,
+        "share": 0.442
       }
     },
     {
@@ -3224,8 +3224,8 @@
       "worst": {
         "flight": 195,
         "error": 0.386,
-        "bound": 1.04,
-        "share": 0.372
+        "bound": 1.18,
+        "share": 0.327
       }
     },
     {
@@ -3290,8 +3290,8 @@
       "worst": {
         "flight": 29,
         "error": -1.31,
-        "bound": 4.3,
-        "share": 0.304
+        "bound": 4.43,
+        "share": 0.295
       }
     },
     {
@@ -3383,8 +3383,8 @@
       "worst": {
         "flight": 195,
         "error": 0.386,
-        "bound": 1.09,
-        "share": 0.356
+        "bound": 1.24,
+        "share": 0.312
       }
     },
     {
@@ -3449,8 +3449,8 @@
       "worst": {
         "flight": 29,
         "error": -1.31,
-        "bound": 4.51,
-        "share": 0.29
+        "bound": 4.66,
+        "share": 0.281
       }
     },
     {
@@ -3542,8 +3542,8 @@
       "worst": {
         "flight": 195,
         "error": 1.19,
-        "bound": 2.42,
-        "share": 0.49
+        "bound": 2.7,
+        "share": 0.439
       }
     },
     {
@@ -3604,8 +3604,8 @@
       "worst": {
         "flight": 195,
         "error": -1.92,
-        "bound": 4.86,
-        "share": 0.394
+        "bound": 5.15,
+        "share": 0.372
       }
     },
     {
@@ -3689,8 +3689,8 @@
       "worst": {
         "flight": 195,
         "error": 0.386,
-        "bound": 1.05,
-        "share": 0.367
+        "bound": 1.2,
+        "share": 0.322
       }
     },
     {
@@ -3755,8 +3755,8 @@
       "worst": {
         "flight": 29,
         "error": -1.31,
-        "bound": 4.34,
-        "share": 0.302
+        "bound": 4.47,
+        "share": 0.292
       }
     },
     {
@@ -3848,8 +3848,8 @@
       "worst": {
         "flight": 60,
         "error": 0.43,
-        "bound": 1.16,
-        "share": 0.369
+        "bound": 1.33,
+        "share": 0.322
       }
     },
     {
@@ -3910,8 +3910,8 @@
       "worst": {
         "flight": 159,
         "error": -1.44,
-        "bound": 4.99,
-        "share": 0.289
+        "bound": 5.14,
+        "share": 0.28
       }
     },
     {
@@ -3995,8 +3995,8 @@
       "worst": {
         "flight": 191,
         "error": 0.956,
-        "bound": 2.3,
-        "share": 0.415
+        "bound": 2.57,
+        "share": 0.371
       }
     },
     {
@@ -4042,10 +4042,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 58,
-        "error": -3.89,
-        "bound": 6.8,
-        "share": 0.572
+        "flight": 7,
+        "error": -3.47,
+        "bound": 6.95,
+        "share": 0.5
       }
     },
     {
@@ -4055,10 +4055,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 58,
-        "error": -4.27,
-        "bound": 8.7,
-        "share": 0.491
+        "flight": 7,
+        "error": -3.85,
+        "bound": 9.23,
+        "share": 0.417
       }
     },
     {
@@ -4136,14 +4136,16 @@
     {
       "log": "1 Hz, altitude, no step",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 158,
+      "withheld": {
+        "short_pad": 13
+      },
       "absent": 0,
       "worst": {
         "flight": 175,
         "error": -0.831,
-        "bound": 2.64,
-        "share": 0.314
+        "bound": 2.79,
+        "share": 0.298
       }
     },
     {
@@ -4191,21 +4193,23 @@
       "worst": {
         "flight": 87,
         "error": 0.967,
-        "bound": 2.06,
-        "share": 0.47
+        "bound": 2.19,
+        "share": 0.441
       }
     },
     {
       "log": "1 Hz, altitude, no step",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 158,
+      "withheld": {
+        "short_pad": 13
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 1.39,
-        "bound": 4.7,
-        "share": 0.296
+        "flight": 100,
+        "error": 1.52,
+        "bound": 5.91,
+        "share": 0.257
       }
     },
     {
@@ -4274,14 +4278,16 @@
     {
       "log": "1 Hz, altitude in 0.3048 m steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 159,
+      "withheld": {
+        "short_pad": 12
+      },
       "absent": 0,
       "worst": {
         "flight": 108,
         "error": -0.807,
-        "bound": 2.69,
-        "share": 0.301
+        "bound": 2.84,
+        "share": 0.284
       }
     },
     {
@@ -4329,21 +4335,23 @@
       "worst": {
         "flight": 87,
         "error": 0.967,
-        "bound": 2.06,
-        "share": 0.469
+        "bound": 2.2,
+        "share": 0.44
       }
     },
     {
       "log": "1 Hz, altitude in 0.3048 m steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 159,
+      "withheld": {
+        "short_pad": 12
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 1.39,
-        "bound": 4.75,
-        "share": 0.294
+        "flight": 100,
+        "error": 1.52,
+        "bound": 6.04,
+        "share": 0.252
       }
     },
     {
@@ -4412,14 +4420,16 @@
     {
       "log": "1 Hz, altitude in 10 m steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 168,
+      "withheld": {
+        "short_pad": 3
+      },
       "absent": 0,
       "worst": {
         "flight": 33,
         "error": 0.837,
-        "bound": 4.02,
-        "share": 0.208
+        "bound": 4.3,
+        "share": 0.195
       }
     },
     {
@@ -4429,10 +4439,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -157.0,
-        "bound": 246.0,
-        "share": 0.64
+        "flight": 39,
+        "error": -163.0,
+        "bound": 264.0,
+        "share": 0.619
       }
     },
     {
@@ -4467,21 +4477,23 @@
       "worst": {
         "flight": 87,
         "error": 0.967,
-        "bound": 2.2,
-        "share": 0.44
+        "bound": 2.33,
+        "share": 0.415
       }
     },
     {
       "log": "1 Hz, altitude in 10 m steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 168,
+      "withheld": {
+        "short_pad": 3
+      },
       "absent": 0,
       "worst": {
         "flight": 159,
         "error": -3.84,
-        "bound": 12.6,
-        "share": 0.304
+        "bound": 13.0,
+        "share": 0.295
       }
     },
     {
@@ -4565,21 +4577,25 @@
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
         "flight": 108,
         "error": -0.807,
-        "bound": 2.65,
-        "share": 0.304
+        "bound": 2.8,
+        "share": 0.288
       }
     },
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "apogee_height",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
         "flight": 43,
@@ -4591,8 +4607,10 @@
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "apogee_time",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
         "flight": 153,
@@ -4606,7 +4624,8 @@
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 133,
+        "short_pad": 38
       },
       "absent": 0,
       "worst": null
@@ -4614,34 +4633,40 @@
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 0.967,
-        "bound": 2.06,
-        "share": 0.469
+        "flight": 196,
+        "error": 0.91,
+        "bound": 2.13,
+        "share": 0.428
       }
     },
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 1.39,
-        "bound": 4.73,
-        "share": 0.295
+        "flight": 100,
+        "error": 1.52,
+        "bound": 5.95,
+        "share": 0.256
       }
     },
     {
       "log": "1 Hz, pressure alone in 1 Pa steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 133,
+      "withheld": {
+        "short_pad": 38
+      },
       "absent": 0,
       "worst": {
         "flight": 43,
@@ -4665,7 +4690,8 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 133,
+        "short_pad": 38
       },
       "absent": 0,
       "worst": null
@@ -4675,7 +4701,8 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 133,
+        "short_pad": 38
       },
       "absent": 0,
       "worst": null
@@ -4685,7 +4712,8 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 133,
+        "short_pad": 38
       },
       "absent": 0,
       "worst": null
@@ -4695,7 +4723,8 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 133,
+        "short_pad": 38
       },
       "absent": 0,
       "worst": null
@@ -4703,34 +4732,40 @@
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
         "flight": 100,
         "error": -0.807,
-        "bound": 2.77,
-        "share": 0.291
+        "bound": 2.95,
+        "share": 0.274
       }
     },
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "apogee_height",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
         "flight": 43,
         "error": -154.0,
-        "bound": 225.0,
-        "share": 0.685
+        "bound": 228.0,
+        "share": 0.676
       }
     },
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "apogee_time",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
         "flight": 153,
@@ -4744,7 +4779,8 @@
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 135,
+        "short_pad": 36
       },
       "absent": 0,
       "worst": null
@@ -4752,40 +4788,46 @@
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 0.967,
-        "bound": 2.07,
-        "share": 0.467
+        "flight": 196,
+        "error": 0.91,
+        "bound": 2.17,
+        "share": 0.42
       }
     },
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 1.39,
-        "bound": 4.85,
-        "share": 0.288
+        "flight": 100,
+        "error": 1.52,
+        "bound": 6.28,
+        "share": 0.242
       }
     },
     {
       "log": "1 Hz, pressure alone in 10 Pa steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 135,
+      "withheld": {
+        "short_pad": 36
+      },
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -0.623,
-        "bound": 1.25,
-        "share": 0.498
+        "flight": 161,
+        "error": 0.371,
+        "bound": 0.756,
+        "share": 0.491
       }
     },
     {
@@ -4803,7 +4845,8 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 135,
+        "short_pad": 36
       },
       "absent": 0,
       "worst": null
@@ -4813,7 +4856,8 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 135,
+        "short_pad": 36
       },
       "absent": 0,
       "worst": null
@@ -4823,7 +4867,8 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 135,
+        "short_pad": 36
       },
       "absent": 0,
       "worst": null
@@ -4833,7 +4878,8 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 135,
+        "short_pad": 36
       },
       "absent": 0,
       "worst": null
@@ -4841,40 +4887,46 @@
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
         "flight": 33,
         "error": 0.837,
-        "bound": 3.95,
-        "share": 0.212
+        "bound": 4.23,
+        "share": 0.198
       }
     },
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "apogee_height",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -158.0,
-        "bound": 247.0,
-        "share": 0.638
+        "flight": 39,
+        "error": -162.0,
+        "bound": 266.0,
+        "share": 0.609
       }
     },
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "apogee_time",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
-        "flight": 163,
-        "error": 0.728,
-        "bound": 2.82,
-        "share": 0.258
+        "flight": 198,
+        "error": 0.663,
+        "bound": 2.86,
+        "share": 0.232
       }
     },
     {
@@ -4882,7 +4934,8 @@
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 139,
+        "short_pad": 32
       },
       "absent": 0,
       "worst": null
@@ -4890,34 +4943,40 @@
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "landing",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 0.967,
-        "bound": 2.19,
-        "share": 0.442
+        "flight": 15,
+        "error": -3.54,
+        "bound": 8.99,
+        "share": 0.394
       }
     },
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "flight_time",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
         "flight": 193,
         "error": -3.63,
-        "bound": 12.3,
-        "share": 0.296
+        "bound": 12.6,
+        "share": 0.288
       }
     },
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "descent_rate",
-      "given": 171,
-      "withheld": {},
+      "given": 139,
+      "withheld": {
+        "short_pad": 32
+      },
       "absent": 0,
       "worst": {
         "flight": 161,
@@ -4941,7 +5000,8 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 139,
+        "short_pad": 32
       },
       "absent": 0,
       "worst": null
@@ -4949,11 +5009,12 @@
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "drogue_rate",
-      "given": 75,
+      "given": 65,
       "withheld": {
-        "sampled_too_slowly": 76
+        "sampled_too_slowly": 56,
+        "short_pad": 32
       },
-      "absent": 20,
+      "absent": 18,
       "worst": {
         "flight": 43,
         "error": -0.971,
@@ -4964,11 +5025,12 @@
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "main_opening",
-      "given": 75,
+      "given": 65,
       "withheld": {
-        "sampled_too_slowly": 76
+        "sampled_too_slowly": 56,
+        "short_pad": 32
       },
-      "absent": 20,
+      "absent": 18,
       "worst": {
         "flight": 83,
         "error": 3.09,
@@ -4979,9 +5041,10 @@
     {
       "log": "1 Hz, pressure alone in 100 Pa steps",
       "quantity": "main_rate",
-      "given": 95,
+      "given": 83,
       "withheld": {
-        "sampled_too_slowly": 76
+        "sampled_too_slowly": 56,
+        "short_pad": 32
       },
       "absent": 0,
       "worst": {
@@ -4994,14 +5057,16 @@
     {
       "log": "0.5 Hz, altitude, no step",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 88,
+      "withheld": {
+        "short_pad": 83
+      },
       "absent": 0,
       "worst": {
-        "flight": 193,
-        "error": -1.79,
-        "bound": 4.65,
-        "share": 0.385
+        "flight": 11,
+        "error": -1.7,
+        "bound": 4.79,
+        "share": 0.356
       }
     },
     {
@@ -5013,8 +5078,8 @@
       "worst": {
         "flight": 39,
         "error": -174.0,
-        "bound": 277.0,
-        "share": 0.631
+        "bound": 287.0,
+        "share": 0.607
       }
     },
     {
@@ -5049,25 +5114,26 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 188,
-        "error": 1.93,
-        "bound": 5.05,
-        "share": 0.382
+        "flight": 50,
+        "error": 1.43,
+        "bound": 4.08,
+        "share": 0.349
       }
     },
     {
       "log": "0.5 Hz, altitude, no step",
       "quantity": "flight_time",
-      "given": 152,
+      "given": 79,
       "withheld": {
-        "ends_before_landing": 19
+        "ends_before_landing": 9,
+        "short_pad": 83
       },
       "absent": 0,
       "worst": {
-        "flight": 188,
-        "error": 3.36,
-        "bound": 9.7,
-        "share": 0.347
+        "flight": 47,
+        "error": 2.87,
+        "bound": 11.5,
+        "share": 0.249
       }
     },
     {
@@ -5079,10 +5145,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 127,
-        "error": -1.48,
-        "bound": 3.3,
-        "share": 0.448
+        "flight": 139,
+        "error": -12.4,
+        "bound": 31.7,
+        "share": 0.392
       }
     },
     {
@@ -5141,14 +5207,16 @@
     {
       "log": "0.5 Hz, altitude in 0.3048 m steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 88,
+      "withheld": {
+        "short_pad": 83
+      },
       "absent": 0,
       "worst": {
         "flight": 193,
         "error": -1.79,
-        "bound": 4.69,
-        "share": 0.382
+        "bound": 5.66,
+        "share": 0.316
       }
     },
     {
@@ -5160,8 +5228,8 @@
       "worst": {
         "flight": 39,
         "error": -175.0,
-        "bound": 277.0,
-        "share": 0.63
+        "bound": 288.0,
+        "share": 0.605
       }
     },
     {
@@ -5196,25 +5264,26 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 188,
-        "error": 1.93,
-        "bound": 5.1,
-        "share": 0.378
+        "flight": 50,
+        "error": 1.43,
+        "bound": 4.09,
+        "share": 0.349
       }
     },
     {
       "log": "0.5 Hz, altitude in 0.3048 m steps",
       "quantity": "flight_time",
-      "given": 153,
+      "given": 79,
       "withheld": {
-        "ends_before_landing": 18
+        "ends_before_landing": 9,
+        "short_pad": 83
       },
       "absent": 0,
       "worst": {
-        "flight": 188,
-        "error": 3.36,
-        "bound": 9.79,
-        "share": 0.344
+        "flight": 47,
+        "error": 2.87,
+        "bound": 11.8,
+        "share": 0.244
       }
     },
     {
@@ -5226,10 +5295,10 @@
       },
       "absent": 0,
       "worst": {
-        "flight": 127,
-        "error": -1.48,
-        "bound": 3.32,
-        "share": 0.445
+        "flight": 139,
+        "error": -12.4,
+        "bound": 31.8,
+        "share": 0.39
       }
     },
     {
@@ -5288,16 +5357,17 @@
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "liftoff",
-      "given": 170,
+      "given": 94,
       "withheld": {
-        "step_too_coarse": 1
+        "step_too_coarse": 1,
+        "short_pad": 76
       },
       "absent": 0,
       "worst": {
-        "flight": 157,
-        "error": -1.54,
-        "bound": 5.56,
-        "share": 0.278
+        "flight": 132,
+        "error": -1.52,
+        "bound": 6.11,
+        "share": 0.249
       }
     },
     {
@@ -5311,8 +5381,8 @@
       "worst": {
         "flight": 39,
         "error": -173.0,
-        "bound": 297.0,
-        "share": 0.585
+        "bound": 306.0,
+        "share": 0.566
       }
     },
     {
@@ -5353,24 +5423,25 @@
       "worst": {
         "flight": 50,
         "error": 1.43,
-        "bound": 4.27,
-        "share": 0.334
+        "bound": 4.38,
+        "share": 0.326
       }
     },
     {
       "log": "0.5 Hz, altitude in 10 m steps",
       "quantity": "flight_time",
-      "given": 168,
+      "given": 93,
       "withheld": {
-        "ends_before_landing": 2,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "step_too_coarse": 1,
+        "short_pad": 76
       },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 2.39,
-        "bound": 9.77,
-        "share": 0.245
+        "flight": 183,
+        "error": 2.05,
+        "bound": 10.4,
+        "share": 0.197
       }
     },
     {
@@ -5385,8 +5456,8 @@
       "worst": {
         "flight": 161,
         "error": 0.377,
-        "bound": 0.995,
-        "share": 0.378
+        "bound": 1.13,
+        "share": 0.334
       }
     },
     {
@@ -5464,34 +5535,40 @@
     {
       "log": "0.5 Hz, pressure alone in 1 Pa steps",
       "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
+      "given": 55,
+      "withheld": {
+        "short_pad": 116
+      },
       "absent": 0,
       "worst": {
-        "flight": 193,
-        "error": -1.79,
-        "bound": 4.65,
-        "share": 0.385
+        "flight": 31,
+        "error": -1.72,
+        "bound": 5.61,
+        "share": 0.307
       }
     },
     {
       "log": "0.5 Hz, pressure alone in 1 Pa steps",
       "quantity": "apogee_height",
-      "given": 171,
-      "withheld": {},
+      "given": 55,
+      "withheld": {
+        "short_pad": 116
+      },
       "absent": 0,
       "worst": {
         "flight": 39,
         "error": -174.0,
-        "bound": 277.0,
-        "share": 0.63
+        "bound": 287.0,
+        "share": 0.607
       }
     },
     {
       "log": "0.5 Hz, pressure alone in 1 Pa steps",
       "quantity": "apogee_time",
-      "given": 171,
-      "withheld": {},
+      "given": 55,
+      "withheld": {
+        "short_pad": 116
+      },
       "absent": 0,
       "worst": {
         "flight": 40,
@@ -5505,7 +5582,8 @@
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 171
+        "sampled_too_slowly": 55,
+        "short_pad": 116
       },
       "absent": 0,
       "worst": null
@@ -5513,350 +5591,378 @@
     {
       "log": "0.5 Hz, pressure alone in 1 Pa steps",
       "quantity": "landing",
-      "given": 152,
+      "given": 50,
       "withheld": {
-        "ends_before_landing": 19
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 188,
-        "error": 1.93,
-        "bound": 5.05,
-        "share": 0.382
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "flight_time",
-      "given": 152,
-      "withheld": {
-        "ends_before_landing": 19
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 188,
-        "error": 3.36,
-        "bound": 9.7,
-        "share": 0.347
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "descent_rate",
-      "given": 152,
-      "withheld": {
-        "ends_before_landing": 19
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 127,
-        "error": -1.48,
-        "bound": 3.3,
-        "share": 0.447
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "top_acceleration",
-      "given": 0,
-      "withheld": {
-        "no_accelerometer": 171
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "burnout",
-      "given": 0,
-      "withheld": {
-        "sampled_too_slowly": 171
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "drogue_rate",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "main_opening",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 1 Pa steps",
-      "quantity": "main_rate",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 19,
-        "sampled_too_slowly": 152
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "liftoff",
-      "given": 171,
-      "withheld": {},
-      "absent": 0,
-      "worst": {
-        "flight": 193,
-        "error": -1.79,
-        "bound": 4.77,
-        "share": 0.375
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "apogee_height",
-      "given": 171,
-      "withheld": {},
-      "absent": 0,
-      "worst": {
-        "flight": 39,
-        "error": -175.0,
-        "bound": 279.0,
-        "share": 0.626
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "apogee_time",
-      "given": 171,
-      "withheld": {},
-      "absent": 0,
-      "worst": {
-        "flight": 109,
-        "error": 1.17,
-        "bound": 2.93,
-        "share": 0.399
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "top_speed",
-      "given": 0,
-      "withheld": {
-        "sampled_too_slowly": 171
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "landing",
-      "given": 158,
-      "withheld": {
-        "ends_before_landing": 13
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 177,
-        "error": 1.81,
-        "bound": 5.14,
-        "share": 0.352
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "flight_time",
-      "given": 158,
-      "withheld": {
-        "ends_before_landing": 13
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 136,
-        "error": 3.08,
-        "bound": 10.0,
-        "share": 0.307
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "descent_rate",
-      "given": 158,
-      "withheld": {
-        "ends_before_landing": 13
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 148,
-        "error": -0.638,
-        "bound": 1.47,
-        "share": 0.433
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "top_acceleration",
-      "given": 0,
-      "withheld": {
-        "no_accelerometer": 171
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "burnout",
-      "given": 0,
-      "withheld": {
-        "sampled_too_slowly": 171
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "drogue_rate",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 13,
-        "sampled_too_slowly": 158
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "main_opening",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 13,
-        "sampled_too_slowly": 158
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 10 Pa steps",
-      "quantity": "main_rate",
-      "given": 0,
-      "withheld": {
-        "ends_before_landing": 13,
-        "sampled_too_slowly": 158
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 100 Pa steps",
-      "quantity": "liftoff",
-      "given": 170,
-      "withheld": {
-        "step_too_coarse": 1
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 132,
-        "error": -1.52,
-        "bound": 5.53,
-        "share": 0.275
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 100 Pa steps",
-      "quantity": "apogee_height",
-      "given": 170,
-      "withheld": {
-        "step_too_coarse": 1
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 39,
-        "error": -174.0,
-        "bound": 298.0,
-        "share": 0.584
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 100 Pa steps",
-      "quantity": "apogee_time",
-      "given": 170,
-      "withheld": {
-        "step_too_coarse": 1
-      },
-      "absent": 0,
-      "worst": {
-        "flight": 109,
-        "error": 1.17,
-        "bound": 3.78,
-        "share": 0.31
-      }
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 100 Pa steps",
-      "quantity": "top_speed",
-      "given": 0,
-      "withheld": {
-        "sampled_too_slowly": 170,
-        "step_too_coarse": 1
-      },
-      "absent": 0,
-      "worst": null
-    },
-    {
-      "log": "0.5 Hz, pressure alone in 100 Pa steps",
-      "quantity": "landing",
-      "given": 167,
-      "withheld": {
-        "ends_before_landing": 3,
-        "step_too_coarse": 1
+        "ends_before_landing": 5,
+        "short_pad": 116
       },
       "absent": 0,
       "worst": {
         "flight": 50,
         "error": 1.43,
-        "bound": 4.26,
-        "share": 0.335
+        "bound": 4.08,
+        "share": 0.349
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "flight_time",
+      "given": 50,
+      "withheld": {
+        "ends_before_landing": 5,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 47,
+        "error": 2.87,
+        "bound": 11.6,
+        "share": 0.248
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "descent_rate",
+      "given": 50,
+      "withheld": {
+        "ends_before_landing": 5,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 148,
+        "error": -0.64,
+        "bound": 1.69,
+        "share": 0.38
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "top_acceleration",
+      "given": 0,
+      "withheld": {
+        "no_accelerometer": 171
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "burnout",
+      "given": 0,
+      "withheld": {
+        "sampled_too_slowly": 55,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "drogue_rate",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 5,
+        "sampled_too_slowly": 50,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "main_opening",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 5,
+        "sampled_too_slowly": 50,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 1 Pa steps",
+      "quantity": "main_rate",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 5,
+        "sampled_too_slowly": 50,
+        "short_pad": 116
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "liftoff",
+      "given": 56,
+      "withheld": {
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 193,
+        "error": -1.79,
+        "bound": 5.81,
+        "share": 0.308
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "apogee_height",
+      "given": 56,
+      "withheld": {
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 39,
+        "error": -175.0,
+        "bound": 292.0,
+        "share": 0.598
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "apogee_time",
+      "given": 56,
+      "withheld": {
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 31,
+        "error": 1.13,
+        "bound": 2.93,
+        "share": 0.385
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "top_speed",
+      "given": 0,
+      "withheld": {
+        "sampled_too_slowly": 56,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "landing",
+      "given": 52,
+      "withheld": {
+        "ends_before_landing": 4,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 50,
+        "error": 1.43,
+        "bound": 4.1,
+        "share": 0.348
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "flight_time",
+      "given": 52,
+      "withheld": {
+        "ends_before_landing": 4,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 47,
+        "error": 2.87,
+        "bound": 12.2,
+        "share": 0.235
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "descent_rate",
+      "given": 52,
+      "withheld": {
+        "ends_before_landing": 4,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 148,
+        "error": -0.638,
+        "bound": 1.73,
+        "share": 0.37
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "top_acceleration",
+      "given": 0,
+      "withheld": {
+        "no_accelerometer": 171
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "burnout",
+      "given": 0,
+      "withheld": {
+        "sampled_too_slowly": 56,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "drogue_rate",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 4,
+        "sampled_too_slowly": 52,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "main_opening",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 4,
+        "sampled_too_slowly": 52,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 10 Pa steps",
+      "quantity": "main_rate",
+      "given": 0,
+      "withheld": {
+        "ends_before_landing": 4,
+        "sampled_too_slowly": 52,
+        "short_pad": 115
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 100 Pa steps",
+      "quantity": "liftoff",
+      "given": 59,
+      "withheld": {
+        "step_too_coarse": 1,
+        "short_pad": 111
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 56,
+        "error": -1.5,
+        "bound": 7.48,
+        "share": 0.201
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 100 Pa steps",
+      "quantity": "apogee_height",
+      "given": 59,
+      "withheld": {
+        "step_too_coarse": 1,
+        "short_pad": 111
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 1,
+        "error": -151.0,
+        "bound": 284.0,
+        "share": 0.531
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 100 Pa steps",
+      "quantity": "apogee_time",
+      "given": 59,
+      "withheld": {
+        "step_too_coarse": 1,
+        "short_pad": 111
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 132,
+        "error": 0.923,
+        "bound": 3.88,
+        "share": 0.238
+      }
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 100 Pa steps",
+      "quantity": "top_speed",
+      "given": 0,
+      "withheld": {
+        "sampled_too_slowly": 59,
+        "step_too_coarse": 1,
+        "short_pad": 111
+      },
+      "absent": 0,
+      "worst": null
+    },
+    {
+      "log": "0.5 Hz, pressure alone in 100 Pa steps",
+      "quantity": "landing",
+      "given": 58,
+      "withheld": {
+        "ends_before_landing": 1,
+        "step_too_coarse": 1,
+        "short_pad": 111
+      },
+      "absent": 0,
+      "worst": {
+        "flight": 50,
+        "error": 1.43,
+        "bound": 4.36,
+        "share": 0.327
       }
     },
     {
       "log": "0.5 Hz, pressure alone in 100 Pa steps",
       "quantity": "flight_time",
-      "given": 167,
+      "given": 58,
       "withheld": {
-        "ends_before_landing": 3,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": {
-        "flight": 87,
-        "error": 2.39,
-        "bound": 9.73,
-        "share": 0.246
+        "flight": 183,
+        "error": 2.05,
+        "bound": 12.2,
+        "share": 0.168
       }
     },
     {
       "log": "0.5 Hz, pressure alone in 100 Pa steps",
       "quantity": "descent_rate",
-      "given": 167,
+      "given": 58,
       "withheld": {
-        "ends_before_landing": 3,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": {
-        "flight": 161,
-        "error": 0.375,
-        "bound": 0.989,
-        "share": 0.379
+        "flight": 148,
+        "error": -0.592,
+        "bound": 2.12,
+        "share": 0.279
       }
     },
     {
@@ -5874,8 +5980,9 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "sampled_too_slowly": 170,
-        "step_too_coarse": 1
+        "sampled_too_slowly": 59,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": null
@@ -5885,9 +5992,10 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 3,
-        "sampled_too_slowly": 167,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 58,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": null
@@ -5897,9 +6005,10 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 3,
-        "sampled_too_slowly": 167,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 58,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": null
@@ -5909,9 +6018,10 @@
       "quantity": "main_rate",
       "given": 0,
       "withheld": {
-        "ends_before_landing": 3,
-        "sampled_too_slowly": 167,
-        "step_too_coarse": 1
+        "ends_before_landing": 1,
+        "sampled_too_slowly": 58,
+        "step_too_coarse": 1,
+        "short_pad": 111
       },
       "absent": 0,
       "worst": null
@@ -5925,8 +6035,8 @@
       "worst": {
         "flight": 122,
         "error": 0.387,
-        "bound": 0.672,
-        "share": 0.575
+        "bound": 0.818,
+        "share": 0.472
       }
     },
     {
@@ -5990,10 +6100,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": -0.474,
-        "bound": 1.17,
-        "share": 0.404
+        "flight": 108,
+        "error": -0.552,
+        "bound": 1.53,
+        "share": 0.36
       }
     },
     {
@@ -6083,8 +6193,8 @@
       "worst": {
         "flight": 122,
         "error": 0.387,
-        "bound": 0.672,
-        "share": 0.575
+        "bound": 0.818,
+        "share": 0.472
       }
     },
     {
@@ -6148,10 +6258,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": -0.474,
-        "bound": 1.17,
-        "share": 0.404
+        "flight": 108,
+        "error": -0.552,
+        "bound": 1.53,
+        "share": 0.36
       }
     },
     {
@@ -6243,8 +6353,8 @@
       "worst": {
         "flight": 122,
         "error": 0.387,
-        "bound": 0.672,
-        "share": 0.575
+        "bound": 0.818,
+        "share": 0.472
       }
     },
     {
@@ -6308,10 +6418,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": -0.474,
-        "bound": 1.17,
-        "share": 0.404
+        "flight": 108,
+        "error": -0.552,
+        "bound": 1.53,
+        "share": 0.36
       }
     },
     {
@@ -6403,8 +6513,8 @@
       "worst": {
         "flight": 24,
         "error": 0.345,
-        "bound": 0.686,
-        "share": 0.504
+        "bound": 0.832,
+        "share": 0.415
       }
     },
     {
@@ -6468,10 +6578,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 40,
-        "error": -0.474,
-        "bound": 1.17,
-        "share": 0.404
+        "flight": 108,
+        "error": -0.552,
+        "bound": 1.53,
+        "share": 0.36
       }
     },
     {
@@ -6561,8 +6671,8 @@
       "worst": {
         "flight": 33,
         "error": 0.437,
-        "bound": 0.788,
-        "share": 0.555
+        "bound": 1.42,
+        "share": 0.309
       }
     },
     {
@@ -6572,10 +6682,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 43,
-        "error": -151.0,
-        "bound": 214.0,
-        "share": 0.705
+        "flight": 195,
+        "error": -152.0,
+        "bound": 223.0,
+        "share": 0.679
       }
     },
     {
@@ -6615,8 +6725,8 @@
       "worst": {
         "flight": 105,
         "error": -0.242,
-        "bound": 0.586,
-        "share": 0.414
+        "bound": 1.08,
+        "share": 0.225
       }
     },
     {
@@ -6626,10 +6736,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -0.616,
-        "bound": 1.43,
-        "share": 0.431
+        "flight": 33,
+        "error": -0.582,
+        "bound": 2.35,
+        "share": 0.248
       }
     },
     {
@@ -6641,8 +6751,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 2.01,
-        "share": 0.571
+        "bound": 2.18,
+        "share": 0.526
       }
     },
     {
@@ -6712,16 +6822,16 @@
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "liftoff",
-      "given": 135,
+      "given": 49,
       "withheld": {
-        "short_pad": 36
+        "short_pad": 122
       },
       "absent": 0,
       "worst": {
-        "flight": 33,
-        "error": 0.387,
-        "bound": 1.02,
-        "share": 0.381
+        "flight": 78,
+        "error": 0.408,
+        "bound": 2.23,
+        "share": 0.183
       }
     },
     {
@@ -6731,10 +6841,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
+        "flight": 43,
         "error": -151.0,
-        "bound": 220.0,
-        "share": 0.687
+        "bound": 233.0,
+        "share": 0.648
       }
     },
     {
@@ -6772,25 +6882,25 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 191,
-        "error": -0.179,
-        "bound": 0.732,
-        "share": 0.245
+        "flight": 103,
+        "error": 0.045,
+        "bound": 0.261,
+        "share": 0.172
       }
     },
     {
       "log": "20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff",
       "quantity": "flight_time",
-      "given": 135,
+      "given": 49,
       "withheld": {
-        "short_pad": 36
+        "short_pad": 122
       },
       "absent": 0,
       "worst": {
-        "flight": 33,
-        "error": -0.482,
-        "bound": 1.72,
-        "share": 0.28
+        "flight": 78,
+        "error": -0.55,
+        "bound": 3.84,
+        "share": 0.143
       }
     },
     {
@@ -6800,10 +6910,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -1.15,
-        "bound": 2.1,
-        "share": 0.545
+        "flight": 161,
+        "error": 0.377,
+        "bound": 0.8,
+        "share": 0.471
       }
     },
     {
@@ -6887,10 +6997,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
+        "flight": 43,
         "error": -151.0,
-        "bound": 227.0,
-        "share": 0.666
+        "bound": 233.0,
+        "share": 0.648
       }
     },
     {
@@ -6951,10 +7061,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 195,
-        "error": -1.15,
-        "bound": 2.26,
-        "share": 0.506
+        "flight": 161,
+        "error": 0.377,
+        "bound": 0.8,
+        "share": 0.471
       }
     },
     {
@@ -7024,40 +7134,34 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "liftoff",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
         "error": 0.486,
-        "bound": 0.877,
-        "share": 0.555
+        "bound": 1.77,
+        "share": 0.274
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "apogee_height",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
         "error": -152.0,
-        "bound": 217.0,
-        "share": 0.7
+        "bound": 228.0,
+        "share": 0.667
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "apogee_time",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 65,
@@ -7071,8 +7175,7 @@
       "quantity": "top_speed",
       "given": 54,
       "withheld": {
-        "transonic": 114,
-        "short_pad": 3
+        "transonic": 117
       },
       "absent": 0,
       "worst": {
@@ -7085,46 +7188,40 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "landing",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 105,
-        "error": -0.292,
-        "bound": 0.67,
-        "share": 0.436
+        "flight": 40,
+        "error": -0.241,
+        "bound": 1.24,
+        "share": 0.194
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "flight_time",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 33,
         "error": -0.682,
-        "bound": 1.57,
-        "share": 0.435
+        "bound": 3.0,
+        "share": 0.227
       }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "descent_rate",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.05,
-        "share": 0.574
+        "bound": 2.31,
+        "share": 0.51
       }
     },
     {
@@ -7142,8 +7239,7 @@
       "quantity": "burnout",
       "given": 54,
       "withheld": {
-        "transonic": 114,
-        "short_pad": 3
+        "transonic": 117
       },
       "absent": 0,
       "worst": {
@@ -7156,11 +7252,9 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "drogue_rate",
-      "given": 86,
-      "withheld": {
-        "short_pad": 3
-      },
-      "absent": 82,
+      "given": 87,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 43,
         "error": -0.935,
@@ -7171,11 +7265,9 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "main_opening",
-      "given": 86,
-      "withheld": {
-        "short_pad": 3
-      },
-      "absent": 82,
+      "given": 87,
+      "withheld": {},
+      "absent": 84,
       "worst": {
         "flight": 59,
         "error": 0.702,
@@ -7186,10 +7278,8 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.3 s before liftoff",
       "quantity": "main_rate",
-      "given": 168,
-      "withheld": {
-        "short_pad": 3
-      },
+      "given": 171,
+      "withheld": {},
       "absent": 0,
       "worst": {
         "flight": 195,
@@ -7201,72 +7291,108 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "liftoff",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 67,
+        "error": 0.539,
+        "bound": 3.76,
+        "share": 0.143
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "apogee_height",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 171,
+        "error": -146.0,
+        "bound": 279.0,
+        "share": 0.525
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "apogee_time",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 98,
+        "error": -0.352,
+        "bound": 0.997,
+        "share": 0.353
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "top_speed",
-      "given": 0,
+      "given": 5,
       "withheld": {
-        "short_pad": 171
+        "transonic": 13,
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 127,
+        "error": -7.98,
+        "bound": 30.5,
+        "share": 0.261
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "landing",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 67,
+        "error": -0.366,
+        "bound": 3.81,
+        "share": 0.0961
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "flight_time",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 67,
+        "error": -0.905,
+        "bound": 7.57,
+        "share": 0.12
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "descent_rate",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 171,
+        "error": -1.06,
+        "bound": 3.44,
+        "share": 0.307
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
@@ -7281,79 +7407,116 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "burnout",
-      "given": 0,
+      "given": 5,
       "withheld": {
-        "short_pad": 171
+        "transonic": 13,
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 40,
+        "error": -0.509,
+        "bound": 1.32,
+        "share": 0.0
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "drogue_rate",
-      "given": 0,
+      "given": 4,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
-      "absent": 0,
-      "worst": null
+      "absent": 14,
+      "worst": {
+        "flight": 98,
+        "error": 1.1,
+        "bound": 2.16,
+        "share": 0.508
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "main_opening",
-      "given": 0,
+      "given": 4,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
-      "absent": 0,
-      "worst": null
+      "absent": 14,
+      "worst": {
+        "flight": 83,
+        "error": 0.642,
+        "bound": 1.16,
+        "share": 0.552
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.1 s after liftoff",
       "quantity": "main_rate",
-      "given": 0,
+      "given": 18,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 153
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -1.16,
+        "bound": 1.72,
+        "share": 0.674
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "liftoff",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": 0.736,
+        "bound": 5.2,
+        "share": 0.142
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "apogee_height",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -158.0,
+        "bound": 342.0,
+        "share": 0.462
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "apogee_time",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -0.107,
+        "bound": 0.978,
+        "share": 0.109
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "top_speed",
       "given": 0,
       "withheld": {
-        "short_pad": 171
+        "transonic": 1,
+        "short_pad": 170
       },
       "absent": 0,
       "worst": null
@@ -7361,32 +7524,47 @@
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "landing",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -0.429,
+        "bound": 7.01,
+        "share": 0.0613
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "flight_time",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -1.17,
+        "bound": 12.2,
+        "share": 0.0955
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "descent_rate",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -1.18,
+        "bound": 5.06,
+        "share": 0.234
+      }
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
@@ -7403,7 +7581,8 @@
       "quantity": "burnout",
       "given": 0,
       "withheld": {
-        "short_pad": 171
+        "transonic": 1,
+        "short_pad": 170
       },
       "absent": 0,
       "worst": null
@@ -7413,9 +7592,9 @@
       "quantity": "drogue_rate",
       "given": 0,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
-      "absent": 0,
+      "absent": 1,
       "worst": null
     },
     {
@@ -7423,20 +7602,25 @@
       "quantity": "main_opening",
       "given": 0,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
-      "absent": 0,
+      "absent": 1,
       "worst": null
     },
     {
       "log": "20 Hz, pressure alone in 10 Pa steps, from 0.5 s after liftoff, its zero first",
       "quantity": "main_rate",
-      "given": 0,
+      "given": 1,
       "withheld": {
-        "short_pad": 171
+        "short_pad": 170
       },
       "absent": 0,
-      "worst": null
+      "worst": {
+        "flight": 195,
+        "error": -1.17,
+        "bound": 1.72,
+        "share": 0.679
+      }
     },
     {
       "log": "altos",
@@ -7447,8 +7631,8 @@
       "worst": {
         "flight": 122,
         "error": 0.387,
-        "bound": 0.672,
-        "share": 0.575
+        "bound": 0.818,
+        "share": 0.472
       }
     },
     {
@@ -7514,8 +7698,8 @@
       "worst": {
         "flight": 122,
         "error": -0.472,
-        "bound": 1.4,
-        "share": 0.337
+        "bound": 1.55,
+        "share": 0.305
       }
     },
     {
@@ -7727,8 +7911,8 @@
       "worst": {
         "flight": 37,
         "error": 0.431,
-        "bound": 0.848,
-        "share": 0.508
+        "bound": 0.991,
+        "share": 0.435
       }
     },
     {
@@ -7792,10 +7976,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 37,
-        "error": -0.552,
-        "bound": 1.49,
-        "share": 0.37
+        "flight": 82,
+        "error": -1.33,
+        "bound": 3.93,
+        "share": 0.34
       }
     },
     {
@@ -7884,8 +8068,8 @@
       "worst": {
         "flight": 33,
         "error": 0.387,
-        "bound": 0.786,
-        "share": 0.493
+        "bound": 0.94,
+        "share": 0.412
       }
     },
     {
@@ -7951,8 +8135,8 @@
       "worst": {
         "flight": 42,
         "error": -0.509,
-        "bound": 1.41,
-        "share": 0.362
+        "bound": 1.56,
+        "share": 0.326
       }
     },
     {
@@ -8041,8 +8225,8 @@
       "worst": {
         "flight": 36,
         "error": 0.395,
-        "bound": 0.945,
-        "share": 0.418
+        "bound": 1.1,
+        "share": 0.358
       }
     },
     {
@@ -8108,8 +8292,8 @@
       "worst": {
         "flight": 149,
         "error": -0.542,
-        "bound": 1.48,
-        "share": 0.368
+        "bound": 1.65,
+        "share": 0.329
       }
     },
     {
@@ -8194,40 +8378,40 @@
     {
       "quantity": "liftoff",
       "floor": false,
-      "given": 7050,
+      "given": 6268,
       "spread": {
-        "mean_error": 0.12,
+        "mean_error": 0.21,
         "least_error": -1.79,
         "most_error": 1.21,
-        "mean_bound": 2.03
+        "mean_bound": 2.11
       }
     },
     {
       "quantity": "apogee_height",
       "floor": false,
-      "given": 7257,
+      "given": 6831,
       "spread": {
-        "mean_error": 0.0,
+        "mean_error": 1.0,
         "least_error": -178.0,
         "most_error": 198.0,
-        "mean_bound": 203.0
+        "mean_bound": 207.0
       }
     },
     {
       "quantity": "apogee_time",
       "floor": false,
-      "given": 7257,
+      "given": 6831,
       "spread": {
         "mean_error": 0.04,
         "least_error": -1.06,
         "most_error": 1.18,
-        "mean_bound": 1.54
+        "mean_bound": 1.45
       }
     },
     {
       "quantity": "top_speed",
       "floor": false,
-      "given": 1321,
+      "given": 1326,
       "spread": {
         "mean_error": 2.2,
         "least_error": -9.49,
@@ -8238,34 +8422,34 @@
     {
       "quantity": "landing",
       "floor": false,
-      "given": 7178,
+      "given": 6777,
       "spread": {
-        "mean_error": -0.6,
+        "mean_error": -0.64,
         "least_error": -4.4,
         "most_error": 2.21,
-        "mean_bound": 3.83
+        "mean_bound": 4.35
       }
     },
     {
       "quantity": "flight_time",
       "floor": false,
-      "given": 6971,
+      "given": 6234,
       "spread": {
-        "mean_error": -0.74,
+        "mean_error": -0.9,
         "least_error": -5.06,
-        "most_error": 3.36,
-        "mean_bound": 5.8
+        "most_error": 2.98,
+        "mean_bound": 6.2
       }
     },
     {
       "quantity": "descent_rate",
       "floor": false,
-      "given": 7178,
+      "given": 6777,
       "spread": {
         "mean_error": 0.0,
         "least_error": -12.4,
         "most_error": 5.62,
-        "mean_bound": 4.08
+        "mean_bound": 4.16
       }
     },
     {
@@ -8304,7 +8488,7 @@
     {
       "quantity": "burnout",
       "floor": true,
-      "given": 1236,
+      "given": 1241,
       "spread": {
         "mean_error": -0.24,
         "least_error": -1.33,
@@ -8315,7 +8499,7 @@
     {
       "quantity": "drogue_rate",
       "floor": false,
-      "given": 2843,
+      "given": 2838,
       "spread": {
         "mean_error": 0.04,
         "least_error": -1.6,
@@ -8326,18 +8510,18 @@
     {
       "quantity": "main_opening",
       "floor": false,
-      "given": 2843,
+      "given": 2838,
       "spread": {
         "mean_error": 0.73,
         "least_error": -0.00484,
         "most_error": 5.3,
-        "mean_bound": 2.05
+        "mean_bound": 2.04
       }
     },
     {
       "quantity": "main_rate",
       "floor": false,
-      "given": 5439,
+      "given": 5449,
       "spread": {
         "mean_error": 0.04,
         "least_error": -5.77,
@@ -16623,17 +16807,17 @@
               "test": {
                 "counts": {
                   "given": 820,
-                  "below": 28,
-                  "inside": 760,
+                  "below": 29,
+                  "inside": 759,
                   "above": 32
                 },
                 "below": {
-                  "low": 0.0169,
-                  "high": 0.0602
+                  "low": 0.0178,
+                  "high": 0.0618
                 },
                 "inside": {
-                  "low": 0.892,
-                  "high": 0.953
+                  "low": 0.891,
+                  "high": 0.952
                 },
                 "above": {
                   "low": 0.0204,
@@ -16729,8 +16913,8 @@
                 },
                 "rocketpy-genesis": {
                   "given": 89,
-                  "below": 1,
-                  "inside": 82,
+                  "below": 2,
+                  "inside": 81,
                   "above": 6
                 },
                 "rocketpy-juno-iii": {
@@ -16767,8 +16951,8 @@
               "by_logger": {
                 "altos": {
                   "given": 185,
-                  "below": 7,
-                  "inside": 171,
+                  "below": 8,
+                  "inside": 170,
                   "above": 7
                 },
                 "eggtimer": {
@@ -16811,8 +16995,8 @@
                 },
                 "warm": {
                   "given": 134,
-                  "below": 8,
-                  "inside": 123,
+                  "below": 9,
+                  "inside": 122,
                   "above": 3
                 }
               },
@@ -19983,20 +20167,20 @@
                   "counts": {
                     "given": 845,
                     "below": 96,
-                    "inside": 685,
-                    "above": 64
+                    "inside": 686,
+                    "above": 63
                   },
                   "below": {
                     "low": 0.0807,
                     "high": 0.154
                   },
                   "inside": {
-                    "low": 0.763,
-                    "high": 0.853
+                    "low": 0.764,
+                    "high": 0.854
                   },
                   "above": {
-                    "low": 0.0491,
-                    "high": 0.11
+                    "low": 0.0481,
+                    "high": 0.109
                   }
                 },
                 "widened": {

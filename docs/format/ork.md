@@ -122,7 +122,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   OpenRocket's own default of 25 mm (0.98 in). It also gets a warning
   ([when an automatic radius has nothing to take](#when-an-automatic-radius-has-nothing-to-take)).
 - **A written file flies in OpenRocket as its original does.** Of 151 configurations OpenRocket
-  flies both ways, all 151 reach the original's apogee within 0.002%, and 142 exactly. This
+  flies both ways, all 151 reach the original's apogee within 0.002%, and 143 exactly. This
   checks the file, not HPR Sim's physics ([checked in OpenRocket](#checked-in-openrocket)).
 
 ## Opening a file today

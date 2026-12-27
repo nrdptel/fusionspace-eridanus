@@ -1231,7 +1231,7 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G35"
 surface = "Two logs of one flight on one timeline"
-claim = "A shared liftoff recovers the clock offset between two logs of one flight, within a bound that held on the synthetic flights. On one real pair, RocketPy's Prometheus flight, it lies about 0.08 s from what the boards' GPS time gives, where an offset of zero would miss by 0.13 s"
+claim = "A shared liftoff recovers the clock offset between two logs of one flight, within a bound that held on the synthetic flights. On one real pair, RocketPy's Prometheus flight, it lies about 0.05 s from what the boards' GPS time gives, where an offset of zero would miss by 0.13 s"
 pages = ["reading-a-flight-log.md#two-logs-of-one-flight", "physics/log-readings.md#two-logs-on-one-timeline", "accuracy.md#where-each-model-stands"]
 kind = "calibration"
 wanted = "real"

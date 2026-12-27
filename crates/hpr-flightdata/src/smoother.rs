@@ -684,7 +684,8 @@ pub struct Smoothed {
     pub speed_m_s: Vec<f64>,
     /// Its standard error, m/s.
     pub speed_sd_m_s: Vec<f64>,
-    /// Liftoff.
+    /// Liftoff. Where the reading is withheld because only the log's first three samples stand at the pad, it is read off
+    /// those, and its bound holds only if they are good.
     pub liftoff: Liftoff,
     /// The smoothed apogee: when the smoothed height after liftoff is highest, s on the log's
     /// clock.
@@ -771,6 +772,10 @@ pub fn smooth(log: &FlightLog) -> Result<Smoothed, Withheld> {
 }
 
 /// Smooths a flight log whose readings are already taken.
+///
+/// Give it readings as [`readings::read`] returned them. A log from launch, whose liftoff is withheld as its first
+/// samples may be bad, is smoothed from a liftoff that saved readings don't keep: loaded again, they give
+/// [`Reason::NoLiftoff`] here.
 ///
 /// The climb's port coefficient isn't learned ([`PORT_PRIOR_SD`]): the log is smoothed at its
 /// prior mean and again a standard deviation off, and each standard error `σ` becomes
@@ -901,8 +906,9 @@ struct Inputs {
     assumed_pad: bool,
     /// Whether the log's accelerometer was set aside ([`Health::accelerometer_set_aside`]).
     accelerometer_set_aside: bool,
-    /// How far the zero the heights stand on may be from the pad on an assumed pad, 1σ, m; 0 where
-    /// the zero is the logger's own or the pad's samples set it.
+    /// How far the zero the heights stand on may be from the pad, 1σ, m; 0 where the zero is the
+    /// logger's own or the pad's samples hold it for long enough. On an assumed pad it goes on the
+    /// drift, on the log's own it widens the height's standard error whole.
     zero_sd_m: f64,
     accel: Vec<Accel>,
     /// The accelerometer's noise on the pad, 1σ, m/s².
@@ -1071,15 +1077,17 @@ impl Inputs {
                 ),
             ));
         }
+        // One off the log's first samples alone does: the pad is then assumed, and a bad one is set aside.
+        // A file that starts in the climb by its format's own rule is smoothed from its first row, on the
+        // pad placed below that, where only that keeps its liftoff from being read.
         let from_the_climb = readings::from_the_climb(&track, readings);
-        let read_liftoff = match (&readings.liftoff, from_the_climb) {
-            (Reading::Read(liftoff), _) => *liftoff,
-            // A file that starts in the climb by its format's own rule is smoothed from its first row,
-            // on the pad placed below that, where only that keeps its liftoff from being read.
-            (Reading::Withheld(w), Some(start)) if w.reason == readings::Reason::ShortPad => {
-                start.liftoff
+        let read_liftoff = match (&readings.liftoff, readings.first_liftoff, from_the_climb) {
+            (Reading::Read(liftoff), ..) => *liftoff,
+            (Reading::Withheld(w), _, Some(first)) if w.reason == readings::Reason::ShortPad => {
+                first
             }
-            (Reading::Withheld(w), _) => {
+            (Reading::Withheld(_), Some(liftoff), None) => liftoff,
+            (Reading::Withheld(w), ..) => {
                 return Err(withheld(
                     Reason::NoLiftoff,
                     format!("the readings found no liftoff: {}", w.detail),
@@ -1135,7 +1143,7 @@ impl Inputs {
                 a.smoothed_m_s2 = m;
             }
             mark_clipped(&mut accel, top, range, settled.step_m_s2);
-            let pad_until = read_liftoff.time_s - read_liftoff.bound_s - 0.2;
+            let pad_until = read_liftoff.earliest_s() - 0.2;
             let on_pad: Vec<f64> = accel
                 .iter()
                 .filter(|s| s.time_s <= pad_until && !s.clipped)
@@ -1158,7 +1166,7 @@ impl Inputs {
 
         let found_pad_end_s = match liftoff.from {
             LiftoffFrom::Accelerometer => liftoff.time_s,
-            LiftoffFrom::Barometer => liftoff.time_s - liftoff.bound_s,
+            LiftoffFrom::Barometer => read_liftoff.earliest_s(),
         };
         let on_pad: Vec<f64> = baro
             .iter()
@@ -1195,16 +1203,16 @@ impl Inputs {
             found_pad_end_s
         };
         // A zero the logger set is the pad's; one that is the pad's only by a mapping's or a
-        // column's word sits within `PAD_ZERO_M` of it ([`readings::PAD_ZERO_M`]), which the
-        // readings' bounds hold and the height's standard error must too. A pad placed below the
-        // zero by its format's rule is anywhere in its range.
-        let zero_sd_m = if let Some(start) = from_the_climb {
-            start.pad_error_m / 3_f64.sqrt()
-        } else if assumed_pad && readings::zero_by_word(log, &track) {
-            readings::PAD_ZERO_M / 3_f64.sqrt()
+        // column's word sits within `PAD_ZERO_M` of it ([`readings::PAD_ZERO_M`]), and a pad its
+        // samples place only roughly within `Readings::pad_bound_m`. The readings' bounds hold
+        // either, and the height's standard error must too.
+        let read_off_m = readings.pad_bound_m.unwrap_or(0.0);
+        let zero_off_m = if assumed_pad && readings::zero_by_word(log, &track) {
+            read_off_m.max(readings::PAD_ZERO_M)
         } else {
-            0.0
+            read_off_m
         };
+        let zero_sd_m = zero_off_m / 3_f64.sqrt();
 
         let mut gnss: Vec<(f64, f64)> = Vec::new();
         // A receiver that logs past the barometer's last sample would leave the track there to
@@ -1620,7 +1628,7 @@ fn accel_liftoff(
     read: &readings::Liftoff,
 ) -> Option<Liftoff> {
     let rise = (5.0 * sd + step).max(3.0);
-    let from = read.time_s - read.bound_s - 1.0;
+    let from = read.earliest_s() - 1.0;
     let to = read.time_s + read.bound_s + 1.0;
     let above = |s: &Accel| s.clipped || s.value_m_s2 - level > rise;
     let start = accel.iter().position(|s| s.time_s >= from)?;
@@ -2170,6 +2178,13 @@ fn run(
         p[A][A] = ASSUMED_ACCELERATION_SD_M_S2 * ASSUMED_ACCELERATION_SD_M_S2;
         p[DRIFT][DRIFT] = p[DRIFT][DRIFT].max(inputs.zero_sd_m * inputs.zero_sd_m);
     }
+    // On the log's own pad the height is held at 0 there, which would settle the drift at once: a
+    // pad that may be another level stays so, and the height's standard error takes it at the end.
+    let own_zero_var_m2 = if inputs.assumed_pad {
+        0.0
+    } else {
+        inputs.zero_sd_m * inputs.zero_sd_m
+    };
     let mut held = [false; N];
     held[AIR] = !has_gnss;
     if has_accel {
@@ -2563,7 +2578,7 @@ fn run(
             let gain = 1.0 - xs[AIR] * slope;
             speed_m_s[k] = xs[V] * gain;
             if spread {
-                height_sd_m[k] = along(H, 1.0, -psi).max(0.0).sqrt();
+                height_sd_m[k] = (along(H, 1.0, -psi).max(0.0) + own_zero_var_m2).sqrt();
                 speed_sd_m_s[k] = along(V, gain, -slope * xs[V]).max(0.0).sqrt();
             } else {
                 height_sd_m[k] = f64::NAN;
@@ -3623,6 +3638,26 @@ mod tests {
         assert_eq!(withheld.reason, Reason::NoLiftoff);
     }
 
+    /// A slow log written from launch holds the pad in its first three samples alone. Two of them may be bad, so the
+    /// readings withhold liftoff; the smoother sets bad ones aside itself, so it still starts from them.
+    #[test]
+    fn a_log_whose_first_samples_alone_hold_the_pad_is_still_smoothed() {
+        for every in [4, 8] {
+            let slow = thinned(&from_launch(log()), every);
+            let read = readings::read(&slow);
+            let reason = read.liftoff.reason();
+            assert_eq!(reason, Some(readings::Reason::ShortPad), "every {every}");
+            let got = smoothed(&slow, Options::default());
+            assert!(got.health.assumed_pad);
+            assert!(got.issues().contains(&SmootherIssue::ShorterPad));
+            let off_s = got.liftoff.time_s - LIFTOFF_S;
+            assert!(off_s.abs() <= got.liftoff.bound_s, "{:?}", got.liftoff);
+            for t in [20.0, 40.0, 60.0] {
+                holds_at(&got, t, 80.0, 25.0);
+            }
+        }
+    }
+
     /// A public `.pf2` log's second sample read −65,535 ft, and its first rate, taken over the few
     /// samples at the log's edge, set the track off at 29 km/s until the prior left the rate out.
     #[test]
@@ -3754,16 +3789,12 @@ mod tests {
         thin
     }
 
-    /// Two bad samples at the start, on a log from launch or one that holds its pad, at 20, 10, 5
-    /// and 2.5 samples a second, on this rocket: the apogee reading holds its bound of the truth,
-    /// where the slower rates' short median used to let them through (#1076). Bad levels sweep the
+    /// Two bad samples at the start, on a log from launch or one that holds its pad, at six rates
+    /// from 20 samples a second to 0.5, the slowest the readings take: the apogee reading holds
+    /// its bound of the truth or is withheld with a reason (#1076, #1103). Bad levels sweep the
     /// stretch under the top where the arc lingers, which isn't a pad.
-    ///
-    /// Low ones aren't set aside: at 5 and 2.5 samples a second the reading errs high, the safe
-    /// side for a waiver, never low. At 2.5 from launch a first pair the climb itself reaches among
-    /// the samples they are judged by, 53 to 75 m on this rocket, is left out (#1103).
     #[test]
-    fn bad_first_samples_hold_the_apogee_at_four_rates() {
+    fn bad_first_samples_hold_the_apogee_at_six_rates() {
         let truth_m = (0..2_000)
             .map(|i| truth(f64::from(i) * 0.05).0)
             .fold(0.0, f64::max);
@@ -3774,62 +3805,38 @@ mod tests {
             .collect();
         // Every bad level from the pad's margin up, as the first samples' own heights.
         let levels: Vec<f64> = (15..700).map(f64::from).collect();
-        for every in [1, 2, 4, 8] {
+        for every in [1, 2, 4, 8, 16, 40] {
             for (start, launch) in [(log(), false), (from_launch(log()), true)] {
                 let clean = thinned(&start, every);
-                for &error in &errors {
-                    for at in [vec![0, 1], vec![0, 2], vec![1, 2]] {
-                        let mut bad = clean.clone();
-                        for &k in &at {
-                            bad.altitude_m[k] += error;
-                        }
-                        let what = format!("every {every}, from launch {launch}, {at:?} {error}");
-                        let read = readings::read(&bad);
-                        let apogee = read
-                            .apogee
-                            .value()
-                            .unwrap_or_else(|| panic!("{what}: {:?}", read.apogee));
-                        let off_m = apogee.height_m - truth_m;
-                        let high_allowed = error < 0.0 && every >= 4;
+                let (mut given, mut all) = (0_u32, 0_u32);
+                let mut hold = |at: &[usize], what: &str, bad: &dyn Fn(f64) -> f64| {
+                    let mut log = clean.clone();
+                    for &k in at {
+                        log.altitude_m[k] = bad(log.altitude_m[k]);
+                    }
+                    all += 1;
+                    if let Some(apogee) = readings::read(&log).apogee.value() {
+                        given += 1;
                         assert!(
-                            off_m >= -apogee.bound_m && (high_allowed || off_m <= apogee.bound_m),
-                            "{what}: {} within {} of {truth_m}",
+                            (apogee.height_m - truth_m).abs() <= apogee.bound_m,
+                            "every {every}, from launch {launch}, {at:?} {what}: {} within {} of \
+                             {truth_m}",
                             apogee.height_m,
                             apogee.bound_m
                         );
+                    }
+                };
+                for &error in &errors {
+                    for at in [[0, 1], [0, 2], [1, 2]] {
+                        hold(&at, &format!("off by {error}"), &|h| h + error);
                     }
                 }
                 for &level in &levels {
-                    for at in [
-                        vec![0],
-                        vec![1],
-                        vec![2],
-                        vec![0, 1],
-                        vec![0, 2],
-                        vec![1, 2],
-                    ] {
-                        if launch && every == 8 && at == [0, 1] && (53.0..=75.0).contains(&level) {
-                            continue;
-                        }
-                        let mut bad = clean.clone();
-                        for &k in &at {
-                            bad.altitude_m[k] = level;
-                        }
-                        let read = readings::read(&bad);
-                        let what =
-                            format!("every {every}, from launch {launch}, {at:?} at {level}");
-                        let apogee = read
-                            .apogee
-                            .value()
-                            .unwrap_or_else(|| panic!("{what}: {:?}", read.apogee));
-                        assert!(
-                            (apogee.height_m - truth_m).abs() <= apogee.bound_m,
-                            "{what}: {} within {} of {truth_m}",
-                            apogee.height_m,
-                            apogee.bound_m
-                        );
+                    for at in [&[0][..], &[1], &[2], &[0, 1], &[0, 2], &[1, 2]] {
+                        hold(at, &format!("at {level}"), &|_| level);
                     }
                 }
+                println!("every {every}, from launch {launch}: {given} of {all} given");
             }
         }
     }
@@ -4037,6 +4044,32 @@ mod tests {
             "{widened} against {expected}"
         );
         assert!((word_state.speed_sd_m_s / own_state.speed_sd_m_s - 1.0).abs() < 0.02);
+    }
+
+    /// A logger carried 30 m down to its pad may have been switched on at either level: the readings
+    /// hold the gap in their bounds, and the height's standard error holds it as an even spread, on a
+    /// log's own pad, whose samples hold the drift. The speed's doesn't change.
+    #[test]
+    fn a_pad_of_two_levels_reaches_the_heights_standard_error() {
+        let whole = log();
+        let mut carried = whole.clone();
+        for (h, t) in carried.altitude_m.iter_mut().zip(&whole.time_s) {
+            if *t < 2.0 {
+                *h += 30.0;
+            }
+        }
+        let read = readings::read(&carried);
+        let off_m = read.pad_bound_m.unwrap();
+        assert!(off_m > 29.0, "{off_m}");
+        let one = smoothed(&whole, Options::default());
+        let two = smoothed(&carried, Options::default());
+        assert!(!two.health.assumed_pad);
+        for t in [10.0, 17.0, 40.0] {
+            let (one, two) = (one.at(t).unwrap(), two.at(t).unwrap());
+            assert!(two.height_sd_m >= off_m / 3_f64.sqrt(), "{two:?}");
+            assert!(two.height_sd_m < 1.1 * one.height_sd_m.hypot(off_m / 3_f64.sqrt()));
+            assert!((two.speed_sd_m_s / one.speed_sd_m_s - 1.0).abs() < 0.05);
+        }
     }
 
     #[test]

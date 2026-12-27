@@ -768,7 +768,7 @@ pub struct Comparison {
     /// sets the clock the residuals are on ([`Readings::issues_on`] over
     /// [`timeline::READING_PARTS`]), in the order of their numbers; empty in a record saved
     /// before they were kept.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "readings::saved_issues")]
     pub reading_issues: Vec<readings::ReadingsIssue>,
     /// Each reading beside the simulation's.
     pub rows: Vec<Row>,
@@ -1370,9 +1370,9 @@ mod tests {
     fn a_log_with_a_gap_at_its_liftoff_warns_of_it() {
         let environment = environment(None);
         let simulation = simulated(&environment, flown);
-        // The flight lifts off at 3 s; the samples kept are those `kept` holds for.
-        let against = |kept: &dyn Fn(f64) -> bool| {
-            let mut log = logged(3.0, |t| (flown(t).0 / 0.01).round() * 0.01);
+        // The flight lifts off at `pad_s`; the samples kept are those `kept` holds for.
+        let against_after = |pad_s: f64, kept: &dyn Fn(f64) -> bool| {
+            let mut log = logged(pad_s, |t| (flown(t).0 / 0.01).round() * 0.01);
             let held: Vec<bool> = log.time_s.iter().map(|&t| kept(t)).collect();
             let mut at = held.iter();
             log.time_s.retain(|_| *at.next().unwrap());
@@ -1386,8 +1386,9 @@ mod tests {
             )
             .unwrap()
         };
-        let slow_pad = |t: f64| t > 3.49 || (t - (t - 0.5).round() - 0.5).abs() < 1e-6;
-        let warned = against(&slow_pad);
+        let against = |kept: &dyn Fn(f64) -> bool| against_after(3.0, kept);
+        let slow_pad = |t: f64| t > 9.49 || (t - (t - 0.5).round() - 0.5).abs() < 1e-6;
+        let warned = against_after(9.0, &slow_pad);
         assert_eq!(warned.issues(), [ComparisonIssue::Liftoffs]);
         assert!((warned.simulated_interval_s - 0.05).abs() < 1e-9);
         let dropout = |t: f64| !(2.81..=3.29).contains(&t);
@@ -1433,10 +1434,12 @@ mod tests {
         let lost = |t: f64| (t - 3.25).abs() > 1e-6;
         assert_eq!(against(&lost).issues(), []);
         // A pad sampled once a second, and the flight's rate from the last sample on it: the gap is
-        // before a liftoff read as closely as the simulation's.
+        // before a liftoff read as closely as the simulation's. The pad lasts 6 s longer here, as no pad is read
+        // from the first three samples alone.
+        let on_time = on_time + 6.0;
         let until =
             |t: f64| t > on_time - 0.01 || (t - t.round()).abs() < 1e-6 && t < on_time - 0.5;
-        assert_eq!(against(&until).issues(), []);
+        assert_eq!(against_after(9.0, &until).issues(), []);
     }
 
     /// The comparing guide links each of the smoother's issues a comparison's speeds can carry, in
@@ -1489,6 +1492,12 @@ mod tests {
             }
             assert_eq!(comparison.height_m.past_simulation, 0);
             assert!(comparison.reaches_landing);
+            // One saved while the readings' issues had others in them, since fixed, still loads.
+            let mut saved = serde_json::to_value(&comparison).unwrap();
+            let issues = saved["reading_issues"].as_array_mut().unwrap();
+            issues.extend(["pad_noise", "first_samples"].map(serde_json::Value::from));
+            let loaded: Comparison = serde_json::from_value(saved).unwrap();
+            assert_eq!(loaded.reading_issues, comparison.reading_issues);
             let apogee = row(&comparison, What::ApogeeHeight);
             assert!(
                 apogee.logged_minus_simulated.unwrap().abs() < 1.0,

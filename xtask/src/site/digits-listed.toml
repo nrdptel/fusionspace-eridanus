@@ -1014,7 +1014,7 @@ why = "The product the sentence works out from the physics page's invented examp
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
-figure = "0.81 s"
+figure = "0.96 s"
 near = "Liftoff"
 is = "worked"
 why = "The bound `hpr analyze` prints after its reading of the liftoff time on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
@@ -1042,7 +1042,7 @@ why = "The bound `hpr analyze` prints after its reading of the landing time on t
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
-figure = "2.91 s"
+figure = "3.06 s"
 near = "flight time"
 is = "worked"
 why = "The bound `hpr analyze` prints after its reading of the flight time on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
@@ -1083,9 +1083,9 @@ why = "The apogee the analyzer read from the TeleMetrum's log of RocketPy's Prom
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
-figure = "3,894.7 m"
+figure = "3,895.1 m"
 is = "worked"
-why = "The apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+why = "The apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth and read again with the pad ADR-473 gives it, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
@@ -1095,9 +1095,9 @@ why = "The smoothed apogee the analyzer read from the TeleMetrum's log of Rocket
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
-figure = "4,015.4 m"
+figure = "4,016.1 m"
 is = "worked"
-why = "The smoothed apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+why = "The smoothed apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth and read again with the pad ADR-473 gives it, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
 
 # --- docs/comparing-a-flight.md ---
 
@@ -3623,13 +3623,6 @@ why = "The largest of those three 5th-percentile gaps, the note's own statement 
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "2.5"
-near = "At 5 and 2.5 samples a second"
-is = "chosen"
-why = "A logging rate, samples a second, that the tests read the logs at; a setting of the tests, not a result."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
 figure = "98.1 m"
 is = "chosen"
 why = "The true apogee the test the_pad_is_the_last_rest_before_the_climb builds its synthetic log to, 10 g in meters (98.07 m); an input of the test, not a predicted height."
@@ -3853,15 +3846,15 @@ why = "The US conversion of the bound HPR Sim states for its top speed read off 
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "0.98 s"
+figure = "0.94 s"
 near = "0.40 s, within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim states for its liftoff time read off the public Pnut log, computed from the log; not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "3.25 s"
-near = "72.70 s, within"
+figure = "2.84 s"
+near = "72.75 s, within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim states for its landing time read off the public Pnut log, computed from the log; not two codes' agreement, which the word 'within' would make it."
 
@@ -3902,8 +3895,8 @@ why = "The ADXL375 accelerometer's sensitivity tolerance as Analog Devices' data
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "0.643 s"
-near = "0.387 s within"
+figure = "2.31 s"
+near = "1.21 s within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim stated for its liftoff time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
@@ -3944,15 +3937,15 @@ why = "The US conversion of the bound HPR Sim stated for its top speed on the sy
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "6.8 s"
-near = "−3.89 s within"
+figure = "1.78 s"
+near = "−0.975 s within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim stated for its landing time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.43 s"
-near = "−0.731 s within"
+figure = "10.4 s"
+near = "−5.06 s within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim stated for its flight time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 

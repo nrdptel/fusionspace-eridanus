@@ -190,7 +190,7 @@ pub fn said(logs: &TwoLogs) -> Said {
             match offset.interval_s {
                 Some(interval) => Ok(Compared {
                     reading: offset.offset_s,
-                    bound: offset.bound_s,
+                    bound: offset.bound_s - offset.unfitted_s,
                     interval,
                     truth: logs.true_offset_s,
                 }),

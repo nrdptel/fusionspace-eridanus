@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -155,11 +155,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
         "\"issue #761: a charge's pressure transient that climbs into the track's top no \\",
     ),
     (
-        773,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #773: the log holds less of the pad than rules out a climb already under \\",
-    ),
-    (
         774,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #774: the top speed lies within its bound of 227.7 m/s, the speed from \\",
@@ -208,11 +203,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 100] = [
         1070,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #1070: the top acceleration's 90% interval is fitted over the two \\",
-    ),
-    (
-        1103,
-        "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #1103: one or two bad samples at a log's start can pass for the pad or \\",
     ),
     (
         1281,

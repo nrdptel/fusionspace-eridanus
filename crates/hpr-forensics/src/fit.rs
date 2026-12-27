@@ -292,8 +292,9 @@ pub fn observations_as(log: &FlightLog, read: &Readings, kind: HeightKind) -> Op
 /// A log's height and any horizontal track, on `read`'s pad, from a second before `read`'s
 /// liftoff up to `to_s` (not including it), its heights of `kind`; `None` where the reader
 /// withheld the pad, the log holds no height track, the climb from liftoff to `to_s` (to its last
-/// whole bin, with `whole_bins`) is empty or longer than [`MAX_WINDOW_S`], or too few bins hold a
-/// sample to fit. With `whole_bins` the window ends at the last edge of a whole [`BIN_S`] bin at or before `to_s`: a
+/// whole bin, with `whole_bins`) is empty or longer than [`MAX_WINDOW_S`], the pad may lie further
+/// than [`readings::PAD_ZERO_M`] from where it is read, or too few bins hold a sample to fit. With
+/// `whole_bins` the window ends at the last edge of a whole [`BIN_S`] bin at or before `to_s`: a
 /// bin is read at its middle, and a part bin's samples, all early in it, would be read late, as
 /// they are on a climb cut short (at apogee the height barely moves, so the whole log needs none).
 pub(crate) fn observations_until(
@@ -304,6 +305,14 @@ pub(crate) fn observations_until(
     whole_bins: bool,
 ) -> Option<Observations> {
     let pad_m = read.pad_altitude_m?;
+    // Every height rests on the pad, and the fit carries no error of it: it takes one no further off
+    // than a mapped column's zero may be.
+    if read
+        .pad_bound_m
+        .is_some_and(|off_m| off_m > readings::PAD_ZERO_M)
+    {
+        return None;
+    }
     let (times, heights) = readings::height_track(log)?;
     let apogee_s = to_s;
     let liftoff_s = match &read.liftoff {

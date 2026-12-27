@@ -74,7 +74,7 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 > unnoticed can read the apogee low, past its bound.
 
 One real flight's log is public, but it isn't committed here, so it isn't checked in CI. On it,
-the analyzer reads the apogee as 1,009 ft above the pad, as the altimeter states it. Those are
+the analyzer reads the apogee as 1,010 ft above the altimeter's zero, where the altimeter states 1,009 ft. Those are
 two readings of one pressure trace, not a measurement of the height
 ([the analyzer's evidence row](evidence.md#g10)).
 
@@ -326,7 +326,7 @@ below reads 7.2 ft/s here and 8 ft/s there. It rounds each descent rate up as we
 that doesn't flatter a landing. So the mean descent rate below, 10.9 m/s (36 ft/s) here, prints as
 11.0 m/s (36 ft/s) there, and the drogue's 21.7 m/s (71 ft/s) as 21.8 m/s (72 ft/s).
 
-- **Liftoff**, 0.80 s, within 0.81 s: the last sample before the altitude climbs out of the pad's
+- **Liftoff**, 0.80 s, within 0.96 s: the last sample before the altitude climbs out of the pad's
   noise allowance. The allowance is at least 2 m (6.6 ft) and a step. The rocket left the pad at
   0.50 s; it took 0.30 s to climb that far.
 - **Apogee**, 390.1 m (1,280 ft) from the barometer at 10.28 s, which is 10.275 s rounded. The top is flat over
@@ -353,7 +353,7 @@ that doesn't flatter a landing. So the mean descent rate below, 10.9 m/s (36 ft/
   ([Checked against](physics/log-readings.md#checked-against)).
 - **Landing**, 45.80 s, within 2.11 s: the first sample back within the pad's allowance. The
   rocket touches down 0.34 s later, descending under its main at 6 m/s (20 ft/s).
-- **The flight time**, 45.00 s, within 2.91 s: landing's time less liftoff's. The true flight time
+- **The flight time**, 45.00 s, within 3.06 s: landing's time less liftoff's. The true flight time
   is 45.64 s: liftoff is read 0.30 s late and landing 0.34 s early.
 - **The mean descent rate**, 10.9 m/s (36 ft/s), within 2.1 m/s (6.9 ft/s). It's the height lost
   from apogee to landing over the time taken, drogue and main together.
@@ -382,6 +382,7 @@ has `height_is_floor`, for a height that a gap in the log makes a floor. That on
 
 Every code a reading can be withheld with is in
 [the table of reasons](physics/log-readings.md#when-a-reading-is-withheld), with when it applies.
+
 Among them are those that came with the accelerometer and the canopies:
 
 - `axis_unstated` (no accelerometer named along the rocket)
@@ -402,6 +403,13 @@ Two more can take a reading from a log that looks whole:
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.
+
+One more, `short_pad`, comes from how the log starts, and you may be able to avoid it. Set the altimeter to
+record at least three seconds before liftoff, or ten samples if that is longer, if it can. In steps coarser than a
+foot it takes a little more. Every height is measured
+from that stretch. With less of it the bounds can widen, or readings are withheld. A logger's first sample or two can
+also be bad. So the readings are checked against the log without its first three
+([a log's first samples](physics/log-readings.md#a-logs-first-samples)).
 
 ### A hot or cold day
 
@@ -562,19 +570,18 @@ Prometheus flight carried a TeleMetrum and a TeleMega, each with its own GPS rec
 
 | Reading | TeleMetrum | TeleMega | Spread |
 |---|--:|--:|--:|
-| Apogee, above its own pad | 3,892.1 m (12,769 ft) | 3,894.7 m (12,778 ft) | 2.6 m (9 ft) |
-| Smoothed apogee | 3,985.7 m (13,076 ft) | 4,015.4 m (13,174 ft) | 29.7 m (98 ft) |
-| Flight time | 223.01 s | 222.83 s | 0.18 s |
+| Apogee, above its own pad | 3,892.1 m (12,769 ft) | 3,895.1 m (12,779 ft) | 3.0 m (10 ft) |
+| Smoothed apogee | 3,985.7 m (13,076 ft) | 4,016.1 m (13,176 ft) | 30.4 m (100 ft) |
+| Flight time | 223.01 s | 222.86 s | 0.15 s |
 | Under the drogue | 26.5 m/s (87 ft/s) | 26.5 m/s (87 ft/s) | 0.0 m/s (0 ft/s) |
 | Under the main | 6.5 m/s (21 ft/s) | 6.5 m/s (21 ft/s) | 0.0 m/s (0 ft/s) |
 
-Their liftoffs read 0.23 s and 0.18 s, each on its own clock. The TeleMega's clock less the
-TeleMetrum's comes to −0.05 s, within 1.53 s, 90% interval −0.13 to 0.04 s. The two receivers' UTC
+Their liftoffs read 0.23 s and 0.15 s, each on its own clock. The TeleMega's clock less the
+TeleMetrum's comes to −0.08 s, within 1.64 s, 90% interval −0.22 to 0.07 s. The two receivers' UTC
 seconds, taken where each second ticks in each log, put it at −0.13 s: the ticks stay within about
 0.02 s of that where the logs run at 100 samples a second, and any fixed difference between the
-receivers' delays can't be seen. So this offset is about 0.08 s away, and the interval's low end, −0.129 s
-unrounded, is too close to that figure to say which side it falls. Both logs start at the boost, so
-their clocks hardly differ: an offset of zero would miss by 0.13 s, against this offset's 0.08 s.
+receivers' delays can't be seen. So this offset is about 0.05 s away, inside the interval. Both logs start at the boost, so
+their clocks hardly differ: an offset of zero would miss by 0.13 s, against this offset's 0.05 s.
 That's one flight: it can't show whether the interval holds nine times in ten, and it says nothing
 of clocks that differ by minutes, as the synthetic flights' do.
 

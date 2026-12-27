@@ -166,6 +166,7 @@ prints and what to do about it.
 A log with nothing to fit gives back its stated range and says so. That's any of these:
 
 - the log has no height channel, or the log reader finds no apogee or pad height in it;
+- the pad may be more than 19.9 m (65 ft) from where the log reader takes it to be;
 - its climb, from liftoff (or its first sample) to apogee, isn't positive or would run past
   1,000 s;
 - its climb fills too few bins 0.25 s long, as many as the fit's unknowns or fewer;

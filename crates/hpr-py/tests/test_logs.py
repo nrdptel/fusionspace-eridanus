@@ -131,6 +131,7 @@ METHOD = [
     "median_window_s",
     "peak_bound_m",
     "pad_altitude_m",
+    "pad_bound_m",
     "accelerometer",
 ]
 
@@ -203,11 +204,9 @@ def test_the_readings_are_the_commands(repo, hpr_cli):
 
 
 def test_the_readings_list_the_known_issues_they_meet(repo):
-    # The invented flight is a mapped altitude sampled 5 times a second, with a pad long enough
-    # to rule out a climb under way, under a drogue and then a main. It meets the first samples'
-    # issue (#1103), as every apogee does, and the main opening's (#779). It doesn't meet the
-    # short pad's (#773) or one canopy's (#805), and with no top speed at that rate, not the top
-    # speed's (#872, #1281). A charge's transient (#761) bears on the rates measured from the
+    # The invented flight is a mapped altitude sampled 5 times a second, under a drogue and then a
+    # main. It meets the main opening's issue (#779). It doesn't meet one canopy's (#805), and with
+    # no top speed at that rate, not the top speed's (#872, #1281). A charge's transient (#761) bears on the rates measured from the
     # apogee: the mean and the drogue's, not a main's that starts at its opening. Its intervals
     # were judged on synthetic logs (#725), a barometer's (#958) and with no real flight's truth
     # (#1052), and its 1.2 s before liftoff is shorter than any synthetic log's (#876), which
@@ -218,7 +217,6 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
         repo / OWN_LOGGER / "flight.csv", mapping=repo / OWN_LOGGER / "flight.mapping.json"
     ).readings()
     assert readings["max_speed"]["reason"] == "sampled_too_slowly"
-    assert readings["pad_noise_half_budgeted"] is False
     # The intervals of a flight's whole: those #1052 names, the readings no real flight has held
     # to an independent truth.
     INTERVALS = [
@@ -267,18 +265,6 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
         1052: INTERVALS,
         1056: ["apogee_time_interval"],
         1062: ["liftoff_interval", "landing_interval", "flight_time_interval"],
-        1103: [
-            "liftoff",
-            "liftoff_interval",
-            "apogee_height",
-            "apogee_height_interval",
-            "landing",
-            "landing_interval",
-            "descent_rate",
-            "flight_time",
-            "flight_time_interval",
-            "main_opening",
-        ],
         1299: INTERVALS + ["drogue_rate", "main_opening", "main_rate"],
         1301: [
             "apogee_height",

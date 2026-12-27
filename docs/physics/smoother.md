@@ -187,11 +187,10 @@ the smoother's vertical speed reads <speed> m/s at <time> s, past Earth's escape
 
 That row takes the place of the smoothed apogee and the health card. The
 [readings](log-readings.md) above it (liftoff, apogee, top speed, landing) are read from the
-log, not from the smoothed track. Go by those. Of the [sample logs' 1,058 records][survey], 3
-are withheld so: one `altos-csv` log and two `held-table` logs (`altos-csv` and `held-table`
-are log families in that survey). Why those three run away isn't traced yet
+log, not from the smoothed track. Go by those. Of the [sample logs' 1,058 records][survey], 1
+is withheld so, an `altos-csv` log (a log family in that survey). Why it runs away isn't traced yet
 ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). It doesn't by
-itself mean a sensor is broken. Before the bound, `hpr analyze` printed those three tracks, so
+itself mean a sensor is broken. Before the bound, `hpr analyze` printed such tracks, so
 output saved earlier for such a log shows a runaway track.
 
 **How the check's wrong setting runs away.** Each sample passes a gate: one that misses the
@@ -321,37 +320,42 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the
-[1,058 records of the sample logs][survey], 560 are smoothed: 410 on an assumed pad and 150 on their
-own. A log with no zero to stand on, such as a track of pressures alone with no pad, gives no
-liftoff and is still withheld. With fewer than five barometer samples on the pad, the smoother
+[1,058 records of the sample logs][survey], 595 are smoothed: 447 on an assumed pad and 148 on their
+own. A log with no zero and no pad to stand on, such as a track of pressures that starts well after
+liftoff, gives no liftoff and is still withheld. Where only the log's first three samples stand at the pad, [the readings
+withhold liftoff](log-readings.md#a-logs-first-samples), as one or two of them may be bad. The smoother still starts
+from them, because it sets such samples aside itself. With fewer than five barometer samples on the pad, the smoother
 assumes it:
 
 - **The height** stands on the same zero as [the readings](log-readings.md): the logger's own, or
   whatever pad samples the log does hold. A zero that is the pad's only by a column's name may be
   off by up to 19.9 m (65 ft) either way. The height's standard error carries it as an even spread
-  over that range, 11.5 m (38 ft). An RRC3's
+  over that range, 11.5 m (38 ft). A pad the log's samples place only roughly is carried the same
+  way, over how far off [the readings](log-readings.md#the-pad-and-the-climb) take it to be. An RRC3's
   zero is usually in the climb, so the heights stand on [the pad the readings place](log-readings.md#before-the-first-sample),
   and the standard error carries that pad's error the same way. From that error alone, the smoothed apogee's 90% interval would
   reach only about 95% as far. So on a low flight it can just miss the true height on an RRC3 armed at 100 ft (30 m) whose file starts almost on the pad.
+  A log's own pad can be off too, where the track rests at two levels before the climb, and its standard error holds that as well.
 - **The barometer's noise** comes from the flight's own scatter past apogee.
 - **Nothing is held still.** The height, speed and acceleration start with wide priors, HPR Sim's
   choices: 100 m (328 ft), 100 m/s (328 ft/s) and about 30 g. Priors that wide would take a bad sample as
   the truth. So for the first second, or the first ten samples if that is longer, each sample fused
-  is the median of the five about it, and the first two aren't weighed. The readings set aside one or
-  two bad samples that stand high, so they don't move the readings' zero, except for the cases
-  [the climb](log-readings.md#the-pad-and-the-climb) names, on the slowest logs among them.
+  is the median of the five about it, and the first two aren't weighed. How far one or two bad
+  samples may move the readings' zero is in the pad's error, or the readings are withheld
+  ([a log's first samples](log-readings.md#a-logs-first-samples)).
 - **The accelerometer is set aside** if it has too little of the pad to take its level from.
 
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
 logger's true zero, so the test holds no error in that zero. The simulated RRC3's logs are cut at
 liftoff too, but the readings take one as starting in the climb unless its rows show the pad. Its pad is
 then placed below the true one, with a wide standard error. That doesn't test the RRC3's pad rule.
-On the [report][launch]'s sets A and B, every cell holds, overall and per logger (the command fails
-otherwise): 95.5% to 99.8% of truths lie inside the 90% intervals overall. Real logs have no such
-truth ([evidence row G33](../evidence.md#g33)). Their smoothed apogee falls outside the reading's
-bound on 11 of the 410 on an assumed pad and 15 of the 150 on their own. A log's own pad doesn't
-prevent it ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card
-then says so, and the reading is the one to go by.
+On the [report][launch]'s sets A and B, every cell
+holds, overall and per logger (the command fails otherwise): 95.6% to 99.8% of truths lie inside the
+90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
+smoothed apogee falls outside the reading's bound on 17 of the 447 on an assumed pad and 14 of the
+148 on their own. A log's own pad doesn't prevent it
+([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says
+so, and the reading is the one to go by.
 
 [launch]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#logs-written-from-launch
 [survey]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#the-smoother
