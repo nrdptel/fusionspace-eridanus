@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Fetches the real flight logs in RocketPy's data that hpr's tests read, at the commit
 `validation/refs.lock.toml` pins RocketPy to, checks each file's SHA-256 and writes them under the
-folder given, laid out as RocketPy's `data/rockets` folder is. Every file is fetched and checked
-before any is written, so a mismatch leaves the folder as it was.
+folder given, laid out as RocketPy's `data/rockets` folder is. A file already there with the right
+SHA-256 is kept and not fetched, so a folder that holds them all asks the network for nothing: CI
+keeps the folder in its cache (issue #2226). Every file missing is fetched and checked before any is
+written, so a mismatch leaves the folder as it was.
 
 A machine with RocketPy's checkout under `refs/` has them there; CI has no `refs/`, so its Linux
 test jobs fetch these files and name the folder in `HPR_ROCKETPY_ROCKETS` and NDRT 2020's log in
@@ -60,9 +62,9 @@ FILES = {
     "polito/altimeter_cavour.csv": "f912724676eea0ca9ba031c3779e48f861538814170b050b7bda2887c31f29a8",
     "valkyrie/flightInfo_merged.csv": "0c7808a84fb39c83908ba9caa1d2d3ccb609d6db46c3d660b85977e6917795bc",
 }
-# Seconds to wait before each further attempt. GitHub's file server has answered 503 for longer than
-# the 15 s two short waits gave it, so the later ones are minutes.
-WAITS_S = (5, 15, 60, 120)
+# Seconds to wait before each further attempt: over seven minutes for one file. GitHub's file server
+# has answered 503 for one through waits of 200 s in all (main's night of 2026-12-27, issue #2250).
+WAITS_S = (5, 15, 60, 120, 240)
 
 
 def pinned_commit() -> str:
@@ -87,6 +89,11 @@ def fetch(url: str) -> bytes:
     raise AssertionError("unreachable: the last attempt returns or exits")
 
 
+def holds(path: pathlib.Path, digest: str) -> bool:
+    """Whether the file at `path` is there with this SHA-256."""
+    return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest
+
+
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
@@ -98,8 +105,11 @@ def main() -> int:
         print(f"not among the files this script fetches: {', '.join(unknown)}", file=sys.stderr)
         return 2
     commit = pinned_commit()
+    kept = [name for name in names if holds(out / name, FILES[name])]
     fetched = {}
     for name in names:
+        if name in kept:
+            continue
         url = f"https://raw.githubusercontent.com/RocketPy-Team/RocketPy/{commit}/{FOLDER}/{name}"
         data = fetch(url)
         digest = hashlib.sha256(data).hexdigest()
@@ -113,8 +123,7 @@ def main() -> int:
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    total = sum(len(data) for data in fetched.values())
-    print(f"{out}: {len(fetched)} files, {total} bytes, each SHA-256 checked")
+    print(f"{out}: {len(kept)} files kept, {len(fetched)} fetched, each SHA-256 checked")
     return 0
 
 

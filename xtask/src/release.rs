@@ -24,7 +24,7 @@
 //!   release's title, its archives, the site's title and the README's heading say FusionSpace HPR.
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::collections::{BTreeMap, BTreeSet};
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -1374,9 +1374,9 @@ mod tests {
         );
     }
 
-    /// Python 3.10 or later (`write_text(newline=...)`), as `python3` or `python`.
-    fn python() -> Command {
-        let probe = ["-c", "import sys; sys.exit(sys.version_info < (3, 10))"];
+    /// Python 3.11 or later (`tomllib`), as `python3` or `python`.
+    pub(crate) fn python() -> Command {
+        let probe = ["-c", "import sys; sys.exit(sys.version_info < (3, 11))"];
         for program in ["python3", "python"] {
             let works = Command::new(program)
                 .args(probe)
@@ -1387,7 +1387,7 @@ mod tests {
             }
         }
         panic!(
-            "neither python3 nor python is Python 3.10 or later, which package_managers.py needs"
+            "neither python3 nor python is Python 3.11 or later, which the scripts tested here need"
         );
     }
 
