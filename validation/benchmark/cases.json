@@ -34,7 +34,8 @@
         "cut_at_s": 2.43,
         "reshaped_to": null,
         "total_impulse_ns": 2070.99,
-        "propellant_mass_kg": 0.8238
+        "propellant_mass_kg": 0.8238,
+        "case_diameter_m": 0.0889
       },
       "mass": {
         "without_motor_kg": 18.226,
@@ -70,7 +71,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/EPFL_Bella_Lui/bella_lui_flight_data_filtered.csv",
           "sha256": "ccf8bcecd91d5b912e8f8b3bcf9efe13248453e1a81dc79d2b4daea4e985de2d",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2020 (bella_lui_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2020 (bella_lui_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 458.971,
         "apogee_rule": "the highest reading of the log's height column, column 4 from 1, in meters",
@@ -111,7 +112,8 @@
         "cut_at_s": 3.433,
         "reshaped_to": null,
         "total_impulse_ns": 4894.91,
-        "propellant_mass_kg": 2.475
+        "propellant_mass_kg": 2.475,
+        "case_diameter_m": 0.066
       },
       "mass": {
         "without_motor_kg": 18.998,
@@ -147,7 +149,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/NDRT_2020/ndrt_2020_flight_data.csv",
           "sha256": "5e64b446199988ac183b2f3965d76da27e57496bb2a33f78df73aa23fd18d7b8",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2020 (ndrt_2020_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2020 (ndrt_2020_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 1320.357,
         "apogee_rule": "the highest reading of the log's height column, column 5 from 1, times 0.3048 m",
@@ -188,7 +190,8 @@
         "cut_at_s": 4.897,
         "reshaped_to": null,
         "total_impulse_ns": 7579.08,
-        "propellant_mass_kg": 3.737
+        "propellant_mass_kg": 3.737,
+        "case_diameter_m": 0.128
       },
       "mass": {
         "without_motor_kg": 13.93,
@@ -224,7 +227,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/prometheus/2022-06-24-serial-5115-flight-0001-TeleMetrum.csv",
           "sha256": "9fe8d17a25e7944267b34a45ed955303afd5818b3f18479a5f7ffb31a574cecf",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (prometheus_2022_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (prometheus_2022_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3895.83,
         "apogee_rule": "the highest reading of the log's height column, column 11 from 1, in meters, up to 29.58 s",
@@ -268,7 +271,8 @@
           8800.0
         ],
         "total_impulse_ns": 8802.62,
-        "propellant_mass_kg": 8.1694
+        "propellant_mass_kg": 8.1694,
+        "case_diameter_m": 0.093
       },
       "mass": {
         "without_motor_kg": 24.05,
@@ -304,7 +308,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/juno3/cots_altimeter.csv",
           "sha256": "eef81b3bcc4c285667727c1e2c9ca502a67cb374f5e31bc4f87ed76b8a04c1ee",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2023 (juno3_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2023 (juno3_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3151.507,
         "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 24.6 s",
@@ -345,7 +349,8 @@
         "cut_at_s": 3.8,
         "reshaped_to": null,
         "total_impulse_ns": 3617.98,
-        "propellant_mass_kg": 1.913
+        "propellant_mass_kg": 1.913,
+        "case_diameter_m": 0.067
       },
       "mass": {
         "without_motor_kg": 8.219,
@@ -381,7 +386,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/polito/altimeter_cavour.csv",
           "sha256": "f912724676eea0ca9ba031c3779e48f861538814170b050b7bda2887c31f29a8",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (cavour_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (cavour_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 2785.0,
         "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 23.6 s",
@@ -422,7 +427,8 @@
         "cut_at_s": 3.8,
         "reshaped_to": null,
         "total_impulse_ns": 3617.98,
-        "propellant_mass_kg": 1.7735
+        "propellant_mass_kg": 1.7735,
+        "case_diameter_m": 0.08471
       },
       "mass": {
         "without_motor_kg": 9.214,
@@ -458,7 +464,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/genesis/flight_data_faraday.csv",
           "sha256": "d88a7fc53cbd55d1dafeed5d5c6fcfcad27c7cf8e0a15221e67aae97eaa05a74",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (genesis_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (genesis_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 2916.692,
         "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters",
@@ -499,7 +505,8 @@
         "cut_at_s": 4.736,
         "reshaped_to": null,
         "total_impulse_ns": 5199.6,
-        "propellant_mass_kg": 3.083
+        "propellant_mass_kg": 3.083,
+        "case_diameter_m": 0.07
       },
       "mass": {
         "without_motor_kg": 10.6851,
@@ -535,7 +542,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/lince/main_data.csv",
           "sha256": "a9cf47fe2b2e5be03168d36b1c41f0a5651a0c3b6db4ed091e1afc274bd7473e",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (lince_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (lince_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3587.724,
         "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 26.8 s",
@@ -576,7 +583,8 @@
         "cut_at_s": 3.284,
         "reshaped_to": null,
         "total_impulse_ns": 4280.17,
-        "propellant_mass_kg": 2.0238
+        "propellant_mass_kg": 2.0238,
+        "case_diameter_m": 0.075
       },
       "mass": {
         "without_motor_kg": 10.6462,
@@ -612,12 +620,12 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/astra/flight_data.csv",
           "sha256": "dd5287b375e84be8961a7c867dc9af764a42752af3109c25086d228978e4acae",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (astra_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (astra_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3249.46,
         "apogee_rule": "the highest reading of the log's `alt` column, in meters, the log read whole",
         "altimeter": "barometric, assumed",
-        "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), this log's highest reading. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, so it isn't the position fix's. No line names the sensor: barometric assumed, as hobby altimeters are"
+        "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), within 1 m of this log's highest reading, 3249.46 m. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, which points away from the position fix. No line names the sensor: barometric assumed, as hobby altimeters are"
       },
       "untraced": [],
       "note": ""
@@ -653,7 +661,8 @@
         "cut_at_s": 3.76,
         "reshaped_to": null,
         "total_impulse_ns": 9866.67,
-        "propellant_mass_kg": 4.3463
+        "propellant_mass_kg": 4.3463,
+        "case_diameter_m": 0.075
       },
       "mass": {
         "without_motor_kg": 20.9767,
@@ -689,7 +698,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/andromeda/flight_data.csv",
           "sha256": "ebd3b757555b564c63937b69d2c222d6596355fc6e938d49537af293a9d48d14",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (andromeda_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (andromeda_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3438.549,
         "apogee_rule": "the highest reading of the log's `alt(m)` column, the log read whole",
@@ -733,7 +742,8 @@
         "cut_at_s": 3.657,
         "reshaped_to": null,
         "total_impulse_ns": 2418.21,
-        "propellant_mass_kg": 1.1757
+        "propellant_mass_kg": 1.1757,
+        "case_diameter_m": 0.054
       },
       "mass": {
         "without_motor_kg": 5.82,
@@ -769,7 +779,7 @@
           "path": null,
           "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/erebus11/flight_data_filtered.csv",
           "sha256": "045f5b9ed473b80095805d3ca7b831ca4b67c5afbe9156d58d1e91df9fc0b4a9",
-          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (erebus_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave permission to use the flight data in 2024 (erebus_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
         },
         "apogee_m": 3001.751,
         "apogee_rule": "the highest reading of the log's `alt` column, in meters, the log read whole",
@@ -805,7 +815,8 @@
         "cut_at_s": null,
         "reshaped_to": null,
         "total_impulse_ns": 599.54,
-        "propellant_mass_kg": 0.31
+        "propellant_mass_kg": 0.31,
+        "case_diameter_m": 0.038
       },
       "mass": {
         "without_motor_kg": 3.7221,
@@ -846,7 +857,7 @@
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
-        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
       "note": "the stored simulation's wind carries a turbulence of a tenth of its speed, which is not flown: the wind here is steady. The parachutes are not flown either; the file opens one at apogee and the other lower, on the way down, so neither moves it"
     },
@@ -876,7 +887,8 @@
         "cut_at_s": null,
         "reshaped_to": null,
         "total_impulse_ns": 600.83,
-        "propellant_mass_kg": 0.3285
+        "propellant_mass_kg": 0.3285,
+        "case_diameter_m": 0.038
       },
       "mass": {
         "without_motor_kg": 3.7221,
@@ -917,7 +929,7 @@
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
-        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
       "note": "the stored simulation's wind carries a turbulence of a tenth of its speed, which is not flown: the wind here is steady. The parachutes are not flown either; the file opens one at apogee and the other lower, on the way down, so neither moves it"
     }

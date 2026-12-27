@@ -192,6 +192,7 @@ design file and logs.
 On the open benchmark OpenRocket's apogee missed on the same flights by 9.3% on average without
 signs. With their signs, HPR Sim's mean apogee error is −4.6% and OpenRocket's is −6.0%, where
 minus is too low. HPR Sim came out closer on average, but the flights are too few to settle it.
+HPR Sim was also developed with these flights in view, and one rule in its drag favors it on them.
 Every simulator is scored there by one rule, and you can score another
 ([The open benchmark](benchmark.md)). RocketPy hasn't been scored yet
 ([the other tools' cells](decisions-and-roadmap.md#m2-9)).

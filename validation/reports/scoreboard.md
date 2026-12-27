@@ -9,7 +9,7 @@ HPR Sim against OpenRocket 24.12 and RocketPy 1.13.0, axis by axis, by the proje
 ## Reading it
 
 - **A cell's id** is its row's and its tool's, such as `accuracy.public.hpr`: the name a decision record uses to accept a worse number.
-- **Ahead** compares two printed numbers and says nothing of chance. On the few public flights a lead may be luck: [the open benchmark's report](benchmark.md) gives the interval on it.
+- **Ahead** compares two printed numbers and says nothing of chance. On the few public flights a lead may be luck: [the open benchmark's report](benchmark.md) gives the interval on the lead in mean absolute error.
 - **Not measured** means no committed report measures the cell yet; its link names the milestone that will. Those milestones, and the cells each fills:
   - [M2.3c7, published flights past Mach 1](https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-3c7): `accuracy.supersonic.hpr`.
   - [M2.9, the other tools' cells](https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-9): `accuracy.public.rocketpy`, `accuracy.collection.rocketpy`, `accuracy.held-out.rocketpy`, `accuracy.supersonic.openrocket`, `accuracy.supersonic.rocketpy`, `bias.public.rocketpy`, `bias.collection.rocketpy`, `bias.held-out.rocketpy`, `uncertainty.range-50.openrocket`, `uncertainty.range-50.rocketpy`, `uncertainty.range-90.openrocket`, `uncertainty.range-90.rocketpy`, `speed.flight.hpr`, `speed.flight.openrocket`, `speed.flight.rocketpy`, `interop.changed.rocketpy`, `interop.failed.rocketpy`, `interop.largest.rocketpy`.

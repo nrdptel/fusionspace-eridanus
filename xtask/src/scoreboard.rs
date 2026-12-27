@@ -2169,7 +2169,7 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
         page,
         "- **Ahead** compares two printed numbers and says nothing of chance. On the few public \
          flights a lead may be luck: [the open benchmark's report](benchmark.md) gives the \
-         interval on it."
+         interval on the lead in mean absolute error."
     );
     let _ = writeln!(
         page,

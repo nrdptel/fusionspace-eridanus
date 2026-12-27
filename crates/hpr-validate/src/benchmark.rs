@@ -1,5 +1,5 @@
 //! The open benchmark: public real flights that any simulator can be scored on, by one rule
-//! (M2.6, [ADR-209][adr-209] §9).
+//! ([the plan's decision for it, ADR-209 §9][adr-209]).
 //!
 //! **Guide:** [The open benchmark][guide] says what the flights are, how to enter a simulator and
 //! what a score means.
@@ -7,13 +7,13 @@
 //! [guide]: https://hpr.fusionspace.co/benchmark.html
 //! [adr-209]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0209-the-2026-10-08-best-on-the-market-measured.md
 //!
-//! Three kinds of file make it up, all under [`DIR`]:
+//! It is made of these, the files all under [`DIR`] but for those a case links or names elsewhere:
 //!
 //! - [`CASES`]: each flight's design, motor, launch, weather, log and logged apogee, with every
 //!   file's source, SHA-256 and license ([`Cases`]). The air at the site is a table of its
 //!   own ([`weather_table`]), and the airframe a `.ork` without a motor.
 //! - A predictions file for each simulator ([`Predictions`]): one height a flight, or why it
-//!   wasn't flown. Nothing else about a simulator is read.
+//!   wasn't flown. Nothing else about a simulator enters its score.
 //! - The score ([`score`]): each height becomes the reading the flight's altimeter would give at
 //!   it in the case's own air, and that is held to the logged apogee.
 //!
@@ -40,13 +40,14 @@ use hpr_io::ork;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::correction::Variant;
 use crate::public_predictions::{
     DESIGN_FILE_FLIGHTS, DesignFileFlight, NEW_FLIGHTS, PredictedFlight, StoredLaunch,
-    checked_conversion, stored_launch,
+    checked_conversion, stored_launch, varied_apogees,
 };
 use crate::real_flight::{
-    Altimeter, FLIGHTS, ROCKETPY, RealFlight, RealFlightError, example_thrust_of, launch_day_at,
-    parse_thrust, read_bytes, rocket_with_curve, sha256_hex,
+    Altimeter, FLIGHTS, ROCKETPY, RealFlight, RealFlightError, example_thrust_of, fly_varied,
+    launch_day_at, parse_thrust, read_bytes, rocket_with_curve, sha256_hex,
 };
 
 /// Where the benchmark's files are, from the repository root.
@@ -68,9 +69,13 @@ pub const PREDICTIONS_FORMAT: &str = "fusionspace-hpr-benchmark-predictions";
 /// predictions file answers one version: scores of different versions don't compare.
 pub const VERSION: u32 = 1;
 
-/// The largest apogee a predictions file may give, m: a height in the wrong unit, or a flight
-/// that never came down, is refused rather than scored. The highest log here reads 3,896 m.
+/// The largest apogee a predictions file may give, m: a height above it, such as one given in
+/// millimeters, is refused rather than scored. The highest log here reads 3,896 m, so a height in
+/// feet is not caught.
 pub const HIGHEST_APOGEE_M: f64 = 100_000.0;
+
+/// HPR Sim's flights with the whole base's drag under power ([`whole_base_predictions`]).
+pub const WHOLE_BASE_FILE: &str = "validation/benchmark/checks/hpr-sim-whole-base.json";
 
 /// How the score is worked out, as the cases file and the report say it.
 pub const RULE: &str = "A simulator gives one number a flight: the greatest height its rocket's \
@@ -134,6 +139,9 @@ pub struct CaseMotor {
     pub total_impulse_ns: f64,
     /// The propellant, kg.
     pub propellant_mass_kg: f64,
+    /// The motor case's diameter as HPR Sim flies it, m. It takes that area off its base drag while
+    /// the motor burns. It isn't always the linked file's (the folder's README has the list).
+    pub case_diameter_m: f64,
 }
 
 /// What the rocket weighs and where it balances, so that an entrant can check theirs.
@@ -253,8 +261,9 @@ pub struct Case {
     pub weather: CaseWeather,
     /// The log.
     pub log: CaseLog,
-    /// What moves the apogee and no record states; empty when every input is traced to one, and
-    /// `None` for a flight taken in before its inputs were sorted so.
+    /// What moves the apogee and no record states, beyond the values filled in for the designs made
+    /// here; empty when nothing else was found, and `None` for a flight taken in before its inputs
+    /// were sorted so.
     pub untraced: Option<Vec<String>>,
     /// What else an entrant should know; may be empty.
     pub note: String,
@@ -328,7 +337,7 @@ pub struct CaseScore {
     pub reading_m: Option<f64>,
     /// The reading less the logged apogee, per cent of the logged apogee.
     pub error_percent: Option<f64>,
-    /// The same with the log taken as a true height, for a log whose altimeter is assumed.
+    /// The same with the log taken as a true height, whether its altimeter is known or assumed.
     pub error_as_height_percent: Option<f64>,
     /// Why the simulator didn't fly it.
     pub not_flown: Option<String>,
@@ -372,7 +381,7 @@ pub struct Score {
     pub cases: Vec<CaseScore>,
 }
 
-/// The SHA-256 of `text` as the file `path` made here, under this repository's own license.
+/// The SHA-256 of `text` as the file `path` made here, under `license`.
 fn made_here(path: &str, text: &str, license: &str) -> SourceFile {
     SourceFile {
         path: Some(path.to_owned()),
@@ -465,7 +474,7 @@ fn log_license(root: &Path, id: &str) -> Result<String, BenchmarkError> {
         ));
     }
     Ok(format!(
-        "In RocketPy's MIT-licensed repository, whose notebook records that the team gave \
+        "In RocketPy's MIT-licensed repository, whose notebook records that a person it names gave \
          permission to use the flight data in {year} ({notebook}:{line}). It states no terms for \
          anyone else, so the log is linked here, not copied."
     ))
@@ -823,7 +832,7 @@ fn real_flight_report(root: &Path) -> Result<crate::real_flight::RealFlightRepor
 }
 
 /// The masses of `rocket` in its motor configuration `configuration`, and its motor's table, if it
-/// carries one motor lit at launch.
+/// carries one motor.
 fn weighed(
     id: &str,
     rocket: &Rocket,
@@ -849,7 +858,7 @@ fn weighed(
     let mut masses_kg = Vec::new();
     for &t in curve.times_s() {
         let whole = placed.mass_properties(t);
-        // A motor whose record gives it no dry mass has a billionth of a gram left at burnout,
+        // A motor whose record gives it no dry mass has next to nothing left at burnout,
         // whose place means nothing: the last propellant's place is kept.
         let aft_m = -whole.cg_m.z - placed.fore_station_m();
         let aft_m = match cg_from_front_m.last() {
@@ -922,6 +931,7 @@ fn build_example(
         .map_err(|error| wrong(&design_path, error.to_string()))?;
     let rocket = rocket_with_curve(id, &design, &design_path, &thrust_path, &curve)?;
     let (mass, motor, total_impulse_ns, propellant_mass_kg) = weighed(id, &rocket, "example")?;
+    let case_diameter_m = rounded(motor.diameter_m, 5);
 
     let ork_path = format!("{DIR}/designs/{id}.ork");
     let ork_text = airframe_ork(id, &rocket)?;
@@ -975,6 +985,7 @@ fn build_example(
             reshaped_to,
             total_impulse_ns,
             propellant_mass_kg,
+            case_diameter_m,
         },
         mass,
         launch: CaseLaunch {
@@ -1062,8 +1073,9 @@ fn build_design_file(
     let design = ork::design(&file.value).value;
     let launch: StoredLaunch<'_> =
         stored_launch(&design, flight.simulation, &design_path).map_err(|what| wrong(id, what))?;
-    let (mass, _, total_impulse_ns, propellant_mass_kg) =
+    let (mass, motor, total_impulse_ns, propellant_mass_kg) =
         weighed(id, &design.rocket, launch.configuration_id)?;
+    let case_diameter_m = rounded(motor.diameter_m, 5);
 
     let curve_path = ["eng", "rse"]
         .iter()
@@ -1099,6 +1111,7 @@ fn build_design_file(
             reshaped_to: None,
             total_impulse_ns,
             propellant_mass_kg,
+            case_diameter_m,
         },
         mass,
         launch: CaseLaunch {
@@ -1131,9 +1144,11 @@ fn build_design_file(
     })
 }
 
-/// The SHA-256 of what a simulator flies in `case`: its design, motor, launch, air and wind, but
-/// not its log or its words. A predictions file a script writes records it, so that one flown on
-/// an older case is found out.
+/// The SHA-256 of what a simulator flies in `case`: its design, thrust file and how that is cut or
+/// scaled, launch, air and wind, but not its log or its words. The masses and the motor case's
+/// diameter are left out: OpenRocket's run is held to the masses on its own, and its drag doesn't
+/// use the diameter. A predictions file a script writes records it, so that one flown on an older
+/// case is found out.
 #[must_use]
 pub fn flown_sha256(case: &Case) -> String {
     let weather = match &case.weather {
@@ -1253,7 +1268,7 @@ fn check_cases(root: &Path, cases: &Cases) -> Result<(), BenchmarkError> {
     Ok(())
 }
 
-/// Refuses words a report's table can't hold: a `|`, a line break or an HTML comment's opening.
+/// Refuses words a report's table can't hold: a `|`, a `<` or a line break.
 fn printable(file: &str, what: &str, value: &str) -> Result<(), BenchmarkError> {
     if value.contains(['|', '<']) || value.contains(char::is_control) {
         return Err(wrong(
@@ -1264,19 +1279,29 @@ fn printable(file: &str, what: &str, value: &str) -> Result<(), BenchmarkError> 
     Ok(())
 }
 
+/// Whether `name` is printable ASCII with single spaces, inside it only. An invisible character, or
+/// a letter of another alphabet that looks like a Latin one, would let two names look the same.
+fn plain_name(name: &str) -> bool {
+    name.trim() == name
+        && !name.contains("  ")
+        && name.chars().all(|c| c == ' ' || c.is_ascii_graphic())
+}
+
 /// Reads one predictions file's text and checks that it answers `cases`.
 ///
 /// # Errors
 ///
-/// [`BenchmarkError`] if it isn't a predictions file, answers another version of the cases, says
-/// it used the log of a flight that isn't one of them, has words a table can't hold, or doesn't
-/// answer every case exactly once with either a height between 0 and [`HIGHEST_APOGEE_M`] or a
-/// reason.
+/// [`BenchmarkError`] if it isn't a predictions file, answers another version of the cases, gives
+/// the simulator a name [`plain_name`] refuses, says it used the log of a flight that isn't one of
+/// them or names one twice, has words a table can't hold, or doesn't answer every case exactly once
+/// with either a height between 0 and [`HIGHEST_APOGEE_M`] or a reason.
 pub fn read_predictions(
     file: &str,
     text: &str,
     cases: &Cases,
 ) -> Result<Predictions, BenchmarkError> {
+    // Some editors on Windows open a file with a byte-order mark, which JSON has no place for.
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let predictions: Predictions =
         serde_json::from_str(text).map_err(|error| wrong(file, error.to_string()))?;
     if predictions.format != PREDICTIONS_FORMAT {
@@ -1305,6 +1330,14 @@ pub fn read_predictions(
         }
         printable(file, what, value)?;
     }
+    if !plain_name(&predictions.simulator) {
+        return Err(wrong(
+            file,
+            "`simulator` starts or ends with a space, has two in a row, or holds a character that \
+             isn't plain ASCII: two names could look the same"
+                .to_owned(),
+        ));
+    }
     let known: BTreeSet<&str> = cases.cases.iter().map(|case| case.id.as_str()).collect();
     if let Some(unknown) = predictions
         .logs_used
@@ -1315,6 +1348,11 @@ pub fn read_predictions(
             file,
             format!("`logs_used` names `{unknown}`, which is not a case"),
         ));
+    }
+    // The report says "all 12" by the count, so a case named twice would hide one left out.
+    let mut used = BTreeSet::new();
+    if let Some(twice) = predictions.logs_used.iter().find(|id| !used.insert(*id)) {
+        return Err(wrong(file, format!("`logs_used` names `{twice}` twice")));
     }
     let mut answered = BTreeSet::new();
     for answer in &predictions.predictions {
@@ -1561,6 +1599,91 @@ pub fn hpr_predictions(root: &Path, cases: &Cases) -> Result<Predictions, Benchm
         logs_used: cases.cases.iter().map(|case| case.id.clone()).collect(),
         predictions,
         record: None,
+    })
+}
+
+/// Each case's flight flown as `variant`: its greatest true height above the pad, m, by id.
+fn varied_heights_m(
+    root: &Path,
+    variant: Variant,
+) -> Result<BTreeMap<String, f64>, BenchmarkError> {
+    let mut heights = BTreeMap::new();
+    for flight in &FLIGHTS {
+        let flown = fly_varied(root, flight, variant)?;
+        heights.insert(flight.id.to_owned(), flown.height_apogee_m);
+    }
+    for (id, flown) in varied_apogees(root, variant)? {
+        heights.insert(id, flown?.height_apogee_m);
+    }
+    Ok(heights)
+}
+
+/// The heights `predictions` answers, by case: what a file of [`whole_base_predictions`] records of
+/// the flights it was made beside.
+pub fn beside_apogees_m(predictions: &Predictions) -> BTreeMap<String, Option<f64>> {
+    predictions
+        .predictions
+        .iter()
+        .map(|answer| (answer.case.clone(), answer.apogee_m))
+        .collect()
+}
+
+/// HPR Sim's flights again with the whole base's drag kept while the motor burns
+/// ([`Variant::WHOLE_BASE`]), as OpenRocket 24.12 keeps it. Its own rule, which
+/// [`hpr_predictions`] flies, takes the motor case off the base, and issue
+/// [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633) plans to change that. The
+/// report scores this file beside the simulators', to say how much of HPR Sim's score rests on the
+/// rule. It is no simulator's entry.
+///
+/// # Errors
+///
+/// [`BenchmarkError`] if a file under `refs/` is missing, a flight doesn't fly, or one flown the
+/// same way without the change doesn't give HPR Sim's own height.
+pub fn whole_base_predictions(root: &Path, cases: &Cases) -> Result<Predictions, BenchmarkError> {
+    let own = hpr_predictions(root, cases)?;
+    // The control: flown the same way without the change, each gives HPR Sim's own height, so what
+    // the change moves is the base's drag and nothing else.
+    let again = varied_heights_m(root, Variant::TIP_OFF)?;
+    for answer in &own.predictions {
+        let same = again.get(&answer.case).map(|height| rounded(*height, 3));
+        if same != answer.apogee_m {
+            return Err(wrong(
+                WHOLE_BASE_FILE,
+                format!(
+                    "{}: flown again unchanged it reaches {same:?} m, not {:?} m",
+                    answer.case, answer.apogee_m
+                ),
+            ));
+        }
+    }
+    let heights = varied_heights_m(root, Variant::WHOLE_BASE)?;
+    let predictions = cases
+        .cases
+        .iter()
+        .map(|case| {
+            let height = heights
+                .get(&case.id)
+                .ok_or_else(|| wrong(WHOLE_BASE_FILE, format!("no flight of {}", case.id)))?;
+            Ok(Prediction {
+                case: case.id.clone(),
+                apogee_m: Some(rounded(*height, 3)),
+                not_flown: None,
+            })
+        })
+        .collect::<Result<Vec<_>, BenchmarkError>>()?;
+    Ok(Predictions {
+        format: PREDICTIONS_FORMAT.to_owned(),
+        cases_version: VERSION,
+        simulator: "HPR Sim".to_owned(),
+        simulator_version: "with the whole base under power".to_owned(),
+        how: "`cargo xtask benchmark --cases`: HPR Sim's own flights, with the whole base's drag \
+              kept while the motor burns"
+            .to_owned(),
+        drag: "its own, from the design, with the whole base's drag under power".to_owned(),
+        logs_used: cases.cases.iter().map(|case| case.id.clone()).collect(),
+        predictions,
+        // The flights these stand beside: the report refuses the file once HPR Sim's have moved.
+        record: Some(json!({ "beside_apogees_m": beside_apogees_m(&own) })),
     })
 }
 
@@ -1814,6 +1937,27 @@ mod tests {
                 &|file| file.logs_used = vec!["my-own".to_owned()],
                 "`logs_used` names `my-own`".to_owned(),
             ),
+            (
+                &|file| file.logs_used = vec![first.clone(), first.clone()],
+                format!("`logs_used` names `{first}` twice"),
+            ),
+            (
+                &|file| file.simulator = "OpenRocket ".to_owned(),
+                "two names could look the same".to_owned(),
+            ),
+            (
+                &|file| file.simulator = "Open  Rocket".to_owned(),
+                "two names could look the same".to_owned(),
+            ),
+            (
+                // A zero-width space, and a Cyrillic letter that looks like a Latin one.
+                &|file| file.simulator = "Open\u{200b}Rocket".to_owned(),
+                "two names could look the same".to_owned(),
+            ),
+            (
+                &|file| file.simulator = "\u{41e}penRocket".to_owned(),
+                "two names could look the same".to_owned(),
+            ),
         ] {
             let refused = spoiled(spoil);
             assert!(refused.contains(&says), "{refused}");
@@ -1916,9 +2060,9 @@ mod tests {
         }
     }
 
-    /// Scored by this rule, HPR Sim's heights give the real-flights report's errors: the two read
-    /// the altimeter in code of their own (that report from the flight's own start and its ERA5
-    /// file, this one from the pad and the committed table), so they check each other.
+    /// Scored by this rule, HPR Sim's heights give the real-flights report's errors. The two feed one
+    /// barometer from inputs of their own: that report from the flight's own start and its ERA5
+    /// file, this one from the pad and the committed table.
     #[test]
     fn hpr_sims_score_is_the_real_flights_reports() {
         let (root, cases) = (root(), cases());

@@ -20,7 +20,11 @@ Written by `cargo xtask benchmark` from the [cases](../benchmark/cases.json) and
 
 Each pair on the flights both flew.
 
-- **HPR Sim and OpenRocket**, 12 flights of 11 rockets: mean absolute error 8.83% and 9.26%, a difference of −0.43 points. Its 95% interval, a paired bootstrap that draws whole rockets (10,000 resamples, seed 26), runs from −1.56 to +0.60 points, which holds zero: these flights don't settle which is closer. HPR Sim was closer on 7, OpenRocket on 5.
+- **HPR Sim and OpenRocket**, 12 flights of 11 rockets: mean absolute error 8.83% and 9.26%. The first less the second is −0.43 points. Its 95% interval, a paired bootstrap that draws whole rockets (10,000 resamples, seed 26), runs from −1.56 to +0.60 points, which holds zero: these flights don't settle which is closer. HPR Sim was closer on 7, OpenRocket on 5.
+
+## HPR Sim with the whole base under power
+
+While a motor burns, HPR Sim takes the motor case's area off its base drag, and OpenRocket 24.12 keeps the whole base. Measurements don't support HPR Sim's rule ([issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)). Flown again with the whole base kept ([the flights](../benchmark/checks/hpr-sim-whole-base.json)), HPR Sim's mean absolute error is 9.25% and its mean error −6.06%, on 12 flights. Against OpenRocket's 9.26% that is a difference of 0.00 points, HPR Sim's less OpenRocket's. It is then closer on 4 and OpenRocket on 8.
 
 ## Flight by flight
 
@@ -45,6 +49,7 @@ What each altimeter logged, and what it would read at each simulator's apogee.
 
 Open issues that bear on numbers in this report, each with what it covers. None of them changes a number here. Each says which way it may err, or that the way is not measured.
 
+- [issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): while a motor burns, HPR Sim takes the motor case's whole cross-section off its base drag. The wind-tunnel tests the issue cites don't support that, and too little drag raises HPR Sim's apogees. **Covers:** HPR Sim's error on every flight, its means, and its lead over any simulator that keeps the whole base (sized above).
 - [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height, none is calibrated, and the design's fin edges are guesses (evidence row [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse, and a climb's RMS may move either way. **Covers:** bella-lui, cavour, genesis and lince: every simulator's error on each, and every mean that includes it (what is said of HPR Sim's heights holds for any simulator's).
 - [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** every score: the logged apogees are public.
 - [issue #1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): the altimeter is taken as barometric without evidence of its make or sensor, and the prediction is read the same way (evidence row [G39](../../docs/evidence.md#g39)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse. **Covers:** astra, andromeda and erebus-11: every simulator's error on each, and every mean that includes it (what is said of HPR Sim's heights holds for any simulator's).

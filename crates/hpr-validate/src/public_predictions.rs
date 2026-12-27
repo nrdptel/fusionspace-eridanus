@@ -322,10 +322,10 @@ pub const NEW_FLIGHTS: [PredictedFlight; 3] = [
             rule: "the highest reading of the log's `alt` column, in meters, the log read whole",
             altimeter: Altimeter::AssumedBarometric(
                 "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) \
-                 and gives the official apogee as 3250 m (:17), this log's highest reading. Three \
-                 rows, at t = 4, 25 and 45, hold no position, and the height reads on through \
-                 them, so it isn't the position fix's. No line names the sensor: barometric \
-                 assumed, as hobby altimeters are",
+                 and gives the official apogee as 3250 m (:17), within 1 m of this log's highest \
+                 reading, 3249.46 m. Three rows, at t = 4, 25 and 45, hold no position, and the \
+                 height reads on through them, which points away from the position fix. No line \
+                 names the sensor: barometric assumed, as hobby altimeters are",
             ),
         },
         untraced: &[],
@@ -480,7 +480,7 @@ const MACIE_XL_MASS_UNTRACED: &str = "no record says the rocket was weighed as f
 /// The same, for the motor's curve.
 const MACIE_XL_CURVE_UNTRACED: &str = "the reader warns that the motor's curve file disagrees \
     with ThrustCurve.org's record of the motor (the figures are in the flight's \
-    `reader_warnings` in the JSON); the file the design's digest names is flown";
+    `reader_warnings` in public-predictions.json); the file the design's digest names is flown";
 /// What the page says of how both are flown.
 const MACIE_XL_NOTE: &str = "the stored simulation's wind carries a turbulence of a tenth of \
     its speed, which is not flown: the wind here is steady. The parachutes are not flown \

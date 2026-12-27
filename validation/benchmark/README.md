@@ -9,6 +9,7 @@ to enter, is [The open benchmark](https://hpr.fusionspace.co/benchmark.html).
 | `designs/*.ork` | the airframes of the ten flights from RocketPy's examples: no motor, no parachute | the same |
 | `weather/*.csv` | the air above each site at the day and hour the flight's example gives, but for Prometheus, whose example reads the air of a year later | the same |
 | `predictions/hpr-sim.json` | HPR Sim's apogees, from the committed real-flights report | `cargo xtask benchmark` |
+| `checks/hpr-sim-whole-base.json` | HPR Sim's apogees with the whole base's drag kept while the motor burns, as OpenRocket keeps it. It's no simulator's entry: the report uses it to say how much of HPR Sim's score rests on its own rule ([issue #633](https://github.com/nrdptel/fusionspace-eridanus/issues/633)) | `cargo xtask benchmark --cases` |
 | `predictions/openrocket.json` | OpenRocket 24.12's | `validation/oracles/openrocket/benchmark.py`, after `cargo xtask benchmark --cases` has written its inputs. That needs RocketPy's files and Macie XL's, fetched under `refs/` |
 
 The scores go to [`validation/reports/benchmark.md`](../reports/benchmark.md) and the JSON beside it.
@@ -28,6 +29,7 @@ from, clockwise from north. Lengths along a rocket run aft from the nose tip.
 | `motor.total_impulse_ns` | the impulse as flown, after the cut or the scaling. A negative thrust in the file reads as zero, which leaves Juno III 2.6 N·s over its 8,800 |
 | `mass.without_motor_kg` | the rocket less the motor. Where a team weighed the empty motor with the rocket, it's in here |
 | `motor.propellant_mass_kg` | what burns. The motor weighs `liftoff_kg` less `without_motor_kg`. Take these over the weights in the thrust file's header, which are often not the flight's |
+| `motor.case_diameter_m` | the motor case's diameter as HPR Sim flies it. Only HPR Sim's drag uses it (*What was filled in*, below) |
 | `launch.time_utc` | the hour the weather is read at. For Prometheus it isn't the flight's |
 | `launch.elevation_m` | the pad above sea level |
 | `launch.rail_inclination_deg` | the rail from the horizontal: 90 is upright |
@@ -50,6 +52,22 @@ curve, and not what a drag model needs besides. So in the ten designs made here:
   mirror-smooth. Their examples' drag curves are labeled as RASAero's, whose default finish is that.
 
 Both listed simulators fly the same values.
+
+**The motor case's diameter isn't always the real motor's.** In the ten designs made here it comes
+from the size RocketPy's example gives its grains and nozzle, and in five of them it isn't the one
+at the top of the linked thrust file:
+
+| flight | `case_diameter_m`, in mm (in) | thrust file, mm (in) |
+|---|---:|---:|
+| Prometheus | 128 (5.04) | 98 (3.86) |
+| Bella Lui | 88.9 (3.50) | 54 (2.13) |
+| Genesis | 84.7 (3.33) | 75 (2.95) |
+| Cavour | 67 (2.64) | 75 (2.95) |
+| NDRT 2020 | 66 (2.60) | 75 (2.95) |
+
+Astra's match, and the other four files made for these examples state no diameter. HPR Sim takes the
+case's area off its base drag while the motor burns, so a case too wide raises its
+apogee and one too narrow lowers it. OpenRocket's drag doesn't use the diameter.
 
 **Reading a weather table.** Heights are geometric. Between two levels the temperature is linear
 in geopotential height, and the pressure is the one that balances it. The wind is taken by its

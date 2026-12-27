@@ -12,8 +12,8 @@ same way. HPR Sim's own claims about its accuracy can be checked here, and beate
 > flights are few, so a small gap between two simulators may be luck. Seven of the 12 altimeters
 > are assumed to be barometric (evidence rows [G21](evidence.md#g21) and [G39](evidence.md#g39)),
 > and none is calibrated. The logged apogees are public, so a score can't show how a simulator does
-> on a flight nobody has seen. HPR Sim was developed with these flights in view, and at least
-> [one choice in it rests on them](#scores). That favors it. Only the apogee is scored. No score
+> on a flight nobody has seen. HPR Sim was developed with these flights in view, which favors it,
+> and so does [one rule in its drag](#scores). Some inputs [aren't known](#the-flights). No score
 > says a rocket is safe to fly: that's for the safety code and your range safety officer.
 
 ## Scores
@@ -29,7 +29,16 @@ is too low. The full figures are in the [committed report][report].
 | HPR Sim 0.2.3 | 12 | 8.8 | −4.6 | 3 |
 | OpenRocket 24.12 | 12 | 9.3 | −6.0 | 4 |
 
-On the 12 flights flown by both, of 11 rockets, HPR Sim's mean absolute error is 0.4 points smaller than OpenRocket's. HPR Sim came closer on 7 and OpenRocket on 5. The 95% interval on that difference runs from −1.6 to +0.6 points. It holds zero, so these flights don't settle which one is closer.
+On the 12 flights flown by both, of 11 rockets, HPR Sim's mean absolute error is 0.4 points smaller than OpenRocket's. HPR Sim came closer on 7 and OpenRocket on 5. The 95% interval on that difference runs from HPR Sim 1.6 points closer to OpenRocket 0.6 points closer. It holds zero, so these flights don't settle which one is closer.
+
+**One rule in HPR Sim's drag favors it here.** While a motor burns, HPR Sim takes the motor case's area off the drag of the rocket's base. OpenRocket keeps the whole base, and wind-tunnel tests don't support HPR Sim's rule. It makes HPR Sim's apogees higher, and most of them here are too low. Changing the rule is [open work](https://github.com/nrdptel/fusionspace-eridanus/issues/633). With the whole base kept, HPR Sim would have scored:
+
+| With the whole base kept | Mean absolute apogee error, % | Mean apogee error, % | Flights it came closer on |
+|---|---:|---:|---:|
+| HPR Sim | 9.3 | −6.1 | 4 |
+| OpenRocket, as above | 9.3 | −6.0 | 8 |
+
+The two are then level, so that rule is all of HPR Sim's lead.
 
 <!-- benchmark: scores end -->
 
@@ -38,9 +47,11 @@ The interval comes from a paired bootstrap. It draws the rockets again at random
 of one rocket share whatever its design file gets wrong
 ([why by rocket][adr-279]). With 11 rockets it's approximate, and may be too narrow.
 
-Each simulator flew its own drag, from the design. OpenRocket can't take a measured column of
-air, only the standard atmosphere set to the pad's temperature and pressure. It also works out its
-own moments of inertia. So its errors include both differences, as they would for you.
+HPR Sim and OpenRocket each flew their own drag, from the design. OpenRocket can't take a measured
+column of air, only the standard atmosphere set to the pad's temperature and pressure. It also
+works out its own moments of inertia. So its errors include both differences, as they would for
+you. OpenRocket read the `.ork` files. HPR Sim read the same airframes in its own format, but for
+Macie XL's `.ork`.
 
 HPR Sim has had these logs' help. A correction fitted to other flights, a 0.94 scale on every
 motor's impulse, was turned down because these flights got worse with it. It would have taken HPR
@@ -58,6 +69,8 @@ Simulators are listed by flights flown, then by mean absolute error. One that fl
 can't pass one that flew more.
 
 ## The flights
+
+EuRoC is the European Rocketry Challenge, held in Portugal.
 
 <!-- benchmark: flights; written by `cargo xtask benchmark` from validation/reports/benchmark.json; do not edit -->
 
@@ -78,6 +91,16 @@ can't pass one that flew more.
 
 <!-- benchmark: flights end -->
 
+**Some of these misses may be the inputs', not the simulators'.** Not everything about a flight is
+known:
+
+- Andromeda flew with air brakes, and no record says when they opened. Its motor file is also
+  stronger than the motor it's named for.
+- No record gives Macie XL's day, its rail or its weighed mass. Its two flights are the largest
+  misses, for both simulators.
+
+[`cases.json`][cases] lists what each flight leaves open, where somebody has sorted it.
+
 These are the same flights as in [Real flights](accuracy.md#real-flights), which says how each
 was chosen and what HPR Sim's misses may come from. Ten are university rockets from RocketPy's
 documentation. The other two are one flyer's rocket, from its public OpenRocket file.
@@ -89,7 +112,8 @@ Everything about a flight is in [`cases.json`][cases], or in a file it names:
   JSON: it can be a stand-in for the flight's.
 - **Motor:** a link to its thrust file, with the cut or the scaling the flight needs, and the
   impulse it should come to. Take only the thrust from the file. The weights at its top are often
-  not the flight's.
+  not the flight's, and for five flights neither is the diameter
+  ([the list][readme]).
 - **Mass and balance:** without the motor, at liftoff and at burnout. They say what the motor
   weighs. Check yours against them before you fly. The moments of inertia are there too, since an
   OpenRocket file has nowhere to state them.
@@ -103,8 +127,8 @@ Everything about a flight is in [`cases.json`][cases], or in a file it names:
 
 Each file is listed with its source, its SHA-256 hash and what it may be used under. RocketPy's
 thrust files state no license, and neither do its logs, so they're linked and not copied. Its
-notebooks record each team's permission to use its log. That permission was given to RocketPy, so
-ask the team before you republish one. The weather is Copernicus data under CC BY 4.0.
+notebooks each name a person who gave permission to use the log. That permission was given to
+RocketPy, so ask the team before you republish one. The weather is Copernicus data under CC BY 4.0.
 
 ## The rule
 
@@ -136,10 +160,11 @@ reported its own pressure altitude would bring its own atmosphere into the score
 You need a copy of [the repository][repo] and [Rust](https://rustup.rs). No account, and nothing
 is sent anywhere.
 
-1. Fly each case from [`cases.json`][cases], with its wind and its rail. Leave the recovery
-   closed until the apogee. What a case doesn't state is your simulator's to choose.
-2. Write the heights to a predictions file, as below. Answer every case: with `apogee_m`, or with
-   `not_flown` and the reason.
+1. Fly each case from [`cases.json`][cases]: its design, motor, mass, site and rail, in its
+   weather. Leave the recovery closed until the apogee. What a case doesn't state is your
+   simulator's to choose.
+2. Write the heights to a predictions file, as below. Answer every case, by its `id` in
+   `cases.json`: with `apogee_m`, or with `not_flown` and the reason.
 3. Score it:
 
    ```text
