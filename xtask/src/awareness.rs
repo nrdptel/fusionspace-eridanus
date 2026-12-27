@@ -8,6 +8,10 @@
 //! mark. `cargo xtask awareness` writes the checked rows into the script, each window already
 //! parsed, so the script reads no window text of its own; a test fails a script whose rows
 //! aren't the table's.
+//!
+//! Two pages go stale the same way: [`READ_PAGES`] list outside services and programs, each read
+//! on its organizer's own page on a day the page's note names. [`unread_pages`] fails a page a
+//! year after that day (ADR-469 §4).
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -33,6 +37,9 @@ const BANNER_MAX: usize = 90;
 const FOOTER_MAX: usize = 120;
 /// How long a row stays true after the day it was checked (ADR-275 §5: a year).
 const STALE_AFTER_DAYS: i64 = 365;
+/// The pages that list outside services or programs, under the repository's root. Each one's note,
+/// `How far to trust it.`, names the day its rows were read.
+const READ_PAGES: [&str; 2] = ["docs/getting-involved.md", "docs/help.md"];
 /// The regions a row may name.
 const REGIONS: [&str; 5] = ["INTL", "US", "CA", "UK", "AU"];
 /// The groups a row may be in, the nearest the project first: the order breaks a tie between
@@ -417,6 +424,51 @@ fn today() -> Result<i64, String> {
     crate::evidence::day_number(&today).ok_or_else(|| format!("today, `{today}`, isn't a day"))
 }
 
+/// What is wrong with the day `page`'s note names, from its `text`: `None` when the note names one
+/// day, written as prose writes it (`December 14, 2026`), and it is in the year up to `today`. A
+/// second day fails: rows read again in part would hide the age of the rest.
+fn unread_page(page: &str, text: &str, today: i64) -> Option<String> {
+    const NOTE: &str = "**How far to trust it.**";
+    let text = text.replace("\r\n", "\n");
+    let note = text
+        .split("\n\n")
+        .find(|block| block.contains(NOTE))
+        .map(|block| {
+            let lines = block
+                .lines()
+                .map(|line| line.trim_start_matches('>').trim());
+            lines.collect::<Vec<_>>().join(" ")
+        });
+    let Some(note) = note else {
+        return Some(format!("{page} has no note `{NOTE}`"));
+    };
+    let days = note.matches(", 20").count();
+    if days != 1 {
+        return Some(format!(
+            "{page}: its note names {days} days, not the one day that all its rows were read"
+        ));
+    }
+    let read = (today - STALE_AFTER_DAYS..=today)
+        .filter_map(|day| u64::try_from(day).ok())
+        .filter_map(|day| crate::evidence::prose_date(&crate::refs::download::civil_date(day)).ok())
+        .any(|date| note.contains(&format!("on {date}.")));
+    (!read).then(|| {
+        format!(
+            "{page}: its note names no day in the past year that its rows were read (`on December \
+             14, 2026.`): read each row's own page again, then write the day"
+        )
+    })
+}
+
+/// [`unread_page`] over [`READ_PAGES`] at `root`.
+fn unread_pages(root: &Path, today: i64) -> Vec<String> {
+    let check = |page: &&str| match fs::read_to_string(root.join(page)) {
+        Ok(text) => unread_page(page, &text, today),
+        Err(err) => Some(format!("could not read {page}: {err}")),
+    };
+    READ_PAGES.iter().filter_map(check).collect()
+}
+
 /// `cargo xtask awareness`: check the table and write its rows into the script.
 pub(crate) fn run(args: &[String]) -> Result<(), String> {
     if let Some(arg) = args.first() {
@@ -428,6 +480,10 @@ pub(crate) fn run(args: &[String]) -> Result<(), String> {
     found.extend(missing_pages(&rows, &root));
     if !found.is_empty() {
         return Err(format!("{TABLE} isn't true:\n  {}", found.join("\n  ")));
+    }
+    let unread = unread_pages(&root, today()?);
+    if !unread.is_empty() {
+        return Err(unread.join("\n"));
     }
     let path = root.join(SCRIPT);
     let script = fs::read_to_string(&path)
@@ -488,6 +544,40 @@ mod tests {
             found.join("\n  ")
         );
         assert!(rows.len() >= 12, "the table has {} rows", rows.len());
+    }
+
+    #[test]
+    fn the_pages_of_outside_rows_were_read_this_year() {
+        let root = crate::designs::root().unwrap_or_else(|err| panic!("{err}"));
+        let today = today().unwrap_or_else(|err| panic!("{err}"));
+        assert_eq!(unread_pages(&root, today), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_page_goes_stale_a_year_after_its_rows_were_read() {
+        // The date wraps over two quoted lines, as it does on the help page.
+        let page = "# Rows\n\n> **How far to trust it.** Each row was read on December 21,\n> 2026. Go look.\n\nRead on December 21, 2027.\n";
+        assert_eq!(unread_page("p", page, DAY), None);
+        assert_eq!(unread_page("p", page, DAY + STALE_AFTER_DAYS), None);
+        for day in [DAY + STALE_AFTER_DAYS + 1, DAY - 1] {
+            let found = unread_page("p", page, day).unwrap_or_default();
+            assert!(found.contains("no day in the past year"), "{day}: {found}");
+        }
+        // A note that names a second day fails, whatever that day is.
+        for more in [
+            "A row was read again on May 1, 2027.",
+            "It is due on May 1, 2028.",
+        ] {
+            let page = page.replace("Go look.", more);
+            let found = unread_page("p", &page, DAY).unwrap_or_default();
+            assert!(found.contains("names 2 days"), "{more}: {found}");
+        }
+        // With Windows line endings the note still ends where its block does.
+        let stale = page.replace('\n', "\r\n");
+        let found = unread_page("p", &stale, DAY + STALE_AFTER_DAYS + 1).unwrap_or_default();
+        assert!(found.contains("no day in the past year"), "{found}");
+        let found = unread_page("p", "Read on December 21, 2026.\n", DAY).unwrap_or_default();
+        assert!(found.contains("has no note"), "{found}");
     }
 
     #[test]

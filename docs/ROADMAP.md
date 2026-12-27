@@ -22,53 +22,53 @@ Open work only; done work is [archived](roadmap-done.md) unchanged by `cargo xta
 
 ## Queue
 
-The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377, ADR-452): lines
-`N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
+The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377, ADR-452,
+ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
 
-1. M0.13 Awareness and care on the sites
+1. M2.6 An open benchmark
 2. M1.14 Accuracy inside the envelope
 3. M2.3c2 Logged traces
-4. M2.12 Descent rates against the logs
-5. M2.13 Landing points against the tracked landings
-6. M2.14 Speed off the rail against the accelerometer logs
-7. M2.15 Drag in the coast against the logs
-8. M2.16 The next flight from the last one's log
-9. M2.17 Time to apogee against the logs
-10. M2.18 The top speed against the logs
-11. M2.19 The pitch wavelength against the gyro logs
-12. M2.20 The fast flights' top speed against the accelerometer logs
-13. M2.3d4 A stage's override that adds to its parts
-14. M2.3c9 Every flight OpenRocket flies
-15. M7.3 A flight against its simulation
-16. M2.3c3 OpenRocket's newest release
-17. M2.6 An open benchmark
-18. M7.4a Fault diagnosis: the common faults
-19. M2.11 Fin flutter held to measurement
-20. M2.3c7 Faster than sound: published flights
-21. M6.3 Challenge specs and presets
-22. M6.6 Submission packs
-23. M6.7 Ejection charges
-24. M3.5 RASAero `.CDX1` import/export
-25. M3.6 RocketPy interop
-26. M0.7b Rocketry explained: recovery, wind and motors
-27. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
-28. M10.4 Release 0.4, folded into release 0.3
-29. M5.6a A catalog of hpr's own: format, search and a parts list
-30. M8.2 Edit model for UIs
-31. M9.1 Desktop app shell
-32. M9.2a 3D replay: the ghost, a time scrubber and one camera
-33. M0.7c Rocketry explained: live figures
-34. M10.5 The app's beta download
-35. M10.6 Release 1.0: the app
-36. M6.4 Airbrakes
-37. M5.6b Parachutes and recovery hardware
-38. M8.1 Design assistant
-39. M5.6c Motor hardware and rail buttons
-40. M6.8 Field kit: checklists, the settings check and the ground-test log
-41. M10.7 Release 1.1: the competition season
-42. M9.2b 3D replay: terrain, the wind and more cameras
-43. M7.4b Fault diagnosis: the rarer faults
-44. M9.3 Web PWA
+4. M2.3d4 A stage's override that adds to its parts
+5. M2.3c9 Every flight OpenRocket flies
+6. M2.11 Fin flutter held to measurement
+7. M7.4a Fault diagnosis: the common faults
+8. M6.3 Challenge specs and presets
+9. M6.6 Submission packs
+10. M3.5 RASAero `.CDX1` import/export
+11. M3.6 RocketPy interop
+12. M2.3c7 Faster than sound: published flights
+13. M2.12 Descent rates against the logs
+14. M2.13 Landing points against the tracked landings
+15. M2.14 Speed off the rail against the accelerometer logs
+16. M2.15 Drag in the coast against the logs
+17. M2.16 The next flight from the last one's log
+18. M2.17 Time to apogee against the logs
+19. M2.18 The top speed against the logs
+20. M2.19 The pitch wavelength against the gyro logs
+21. M2.20 The fast flights' top speed against the accelerometer logs
+22. M7.3 A flight against its simulation
+23. M2.3c3 OpenRocket's newest release
+24. M6.7 Ejection charges
+25. M0.7b Rocketry explained: recovery, wind and motors
+26. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
+27. M10.4 Release 0.4, folded into release 0.3
+28. M5.6a A catalog of hpr's own: format, search and a parts list
+29. M8.2 Edit model for UIs
+30. M9.1 Desktop app shell
+31. M9.2a 3D replay: the ghost, a time scrubber and one camera
+32. M0.7c Rocketry explained: live figures
+33. M10.5 The app's beta download
+34. M10.6 Release 1.0: the app
+35. M6.4 Airbrakes
+36. M5.6b Parachutes and recovery hardware
+37. M8.1 Design assistant
+38. M5.6c Motor hardware and rail buttons
+39. M6.8 Field kit: checklists, the settings check and the ground-test log
+40. M10.7 Release 1.1: the competition season
+41. M9.2b 3D replay: terrain, the wind and more cameras
+42. M7.4b Fault diagnosis: the rarer faults
+43. M9.3 Web PWA
+44. M9.9 One design, edited together
 45. M3.4 RockSim `.rkt` import/export
 46. M5.6d More makers and electronics
 47. M2.9 The other tools' cells
@@ -113,14 +113,6 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   device's safe area. From 0.2 on, each release's checklist needs its guide (Phase 8).
 - [ ] **M0.9 One name, one design** (ADR-205). Every surface says FusionSpace
   HPR as ADR-199 §1 has it, and follows the pinned design system rule by rule, each checked.
-- [ ] **M0.13 Awareness and care on the sites** (ADR-275; VISION V53). A thin
-  banner and a footer line that change through the year (heritage and awareness months, health,
-  access, science and space days, rocketry safety), from a dated, sourced table
-  ([calendar](research/awareness-calendar.md), [practice](research/awareness-practice.md)).
-  - [ ] **M0.13b Beyond the banner.** *Done when:* a code of conduct with a way to reach the
-    maintainer, a page on getting involved (youth programs, clubs, mentoring, each linked to its
-    organizer), and an issue template for a barrier to access are in the repository and linked from
-    the site's landing page.
 ## Phase 1: Physics core (the heart), with validation interleaved
 
 - **M1.8** is done; its entry: [archive](roadmap-done.md#phase-1-physics-core-the-heart-with-validation-interleaved).
@@ -598,6 +590,10 @@ signing by M10.5; M9.1's shell is built once, ADR-452.)
     and 10,000 users.
   - Sign-in, save, sync and delete-my-data are tested end to end, and edits made offline merge on
     reconnect without loss (a property test).
+
+- [ ] **M9.9 One design, edited together** (ADR-470; VISION V57), after M9.3. A school team opens one
+  rocket by a shared link, each in a browser, with no account. *Done when:* the six checks in
+  [its note](research/live-collaboration.md) pass.
 
 - [ ] **M9.6 The four web tools, rebuilt** (ADR-191; VISION V42). Charge, Window
   and Muster move into the library and the app; Motor Finder's pages become the app's motor picker,

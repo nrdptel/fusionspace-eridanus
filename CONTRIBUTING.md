@@ -5,6 +5,10 @@ the roadmap and any deadline. The docs site, [hpr.fusionspace.co](https://hpr.fu
 [`docs/ROADMAP.md`](docs/ROADMAP.md) holds the open work and [`docs/DECISIONS.md`](docs/DECISIONS.md) the design
 decisions.
 
+The [code of conduct](CODE_OF_CONDUCT.md) holds for everyone who takes part, and says how to reach the maintainer in
+private. Something that keeps you from using the pages, the program or the app is a bug:
+[report a barrier to access](https://github.com/nrdptel/fusionspace-eridanus/issues/new?template=a-barrier-to-access.md).
+
 ## The rules
 
 ### 1. Correct physics first

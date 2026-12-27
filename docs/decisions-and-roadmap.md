@@ -497,6 +497,8 @@ until someone rewrites it in plainer words.
 | [ADR-466: Every part past the tube is the rail's aft end, and a run counts its known issues][adr-466] | Four issues. The rail's travel runs from the aft-most point of every rigid part, so a motor mount past the tube no longer makes the rail-exit speed read high (#1494), and its warning goes. A tube's mass override that covers its parts keeps the center those parts lay out. OpenRocket moves it to the tube's middle: 190 mm (7.5 in) forward or 167 mm (6.6 in) aft on two invented rockets (#1486). `hpr mc` and Python's `MonteCarlo` count each known issue over the scattered flights (#1264). A motor service's address that refuses is asked at most twice, and the message says how to fly without it (#880). |  |
 | [ADR-467: On a bad network a fetch ends in a stated time and loses nothing][adr-467] | `hpr`'s online commands were run against a server that stalls, trickles, signs in, cuts short and redirects, with a full, read-only, damaged or shared cache and a wrong clock. A command now waits on one service for two minutes at most (`hpr motors update` 11). An answer that can't be saved is used and says so. A saved answer is one file with a check of its bytes. A request over HTTPS is never redirected out of it. Only text written as a motor's or a maker's name is goes to ThrustCurve.org, so a path such as `~/motors/H128W` isn't sent. |  |
 | [ADR-468: The whole synthetic census before a change that could move it merges][adr-468] | The synthetic flights' census is a committed report of 4,200 invented flights and how well the log reader reads them. Until now only the nightly run flew it whole, so a change to the log reader could merge and leave the report stale, and one did. A pull request that changes a file the census is made from now flies all of it first, on one Linux platform, and can't merge until it passes. It takes none of the five Macs a run waits for: of 26 runs made since the shared build, played back, one ends 0.8 minutes later. Seven in ten of December's changes would have skipped it. |  |
+| [ADR-469: A code of conduct, a private way to write, and a page on getting involved][adr-469] | The repository has a code of conduct, the Contributor Covenant (version 3.0). A report about someone's conduct goes to the maintainer through GitHub's private report form, which is now switched on, or to GitHub's own staff. A new page, Getting involved, lists club finders, youth programs in ten countries, and mentoring, each by its organizer's own page. It gives no fees and no single age for high power, and a test fails it a year after its rows were read. An issue form asks for barriers to access, which are answered like bugs. |  |
+| [ADR-470: Work that is ready goes first in the queue][adr-470] | Many entries of the queue have parts that are written and tested but not merged, and they go stale as `main` moves. They now go ahead of the nine checks of the simulator against logged flights that aren't begun, [M2.12](#m2-12) to [M2.20](#m2-20). The nine still come before release 0.3, in the same order, each with its predictions merged before its errors. They will judge the physics and the log reader that release 0.3 ships, not an older version that the waiting changes replace. No milestone's place in the queue moves across a release, and the months estimated for the releases aren't made again. A new milestone after release 1.0 lets several people edit one design together. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -673,9 +675,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-10"></a>[M0.10][done-0] | The scoreboard | done |
 | <a id="m0-11"></a>[M0.11][done-0] | Steps to a first answer | done |
 | <a id="m0-12"></a>[M0.12][done-0] | Typeset equations | done |
-| <a id="m0-13"></a>[M0.13][phase-0] | Awareness and care on the sites | not yet done |
+| <a id="m0-13"></a>[M0.13][done-0] | Awareness and care on the sites | done |
 | <a id="m0-13a"></a>[M0.13a][done-0] | The banner, the footer line and the help page | done |
-| <a id="m0-13b"></a>[M0.13b][phase-0] | Beyond the banner | not yet done |
+| <a id="m0-13b"></a>[M0.13b][done-0] | Beyond the banner | done |
 | <a id="m0-14"></a>[M0.14][done-0] | The maintainer's own voice | done |
 | <a id="m0-14a"></a>[M0.14a][done-0] | The guide and the check | done |
 | <a id="m0-14b"></a>[M0.14b][done-0] | The front doors | done |
@@ -1133,6 +1135,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m9-8"></a>[M9.8][done-7] | fusionspace.co, rebuilt | done |
 | <a id="m9-8a"></a>[M9.8a][done-7] | The page and its checks | done |
 | <a id="m9-8b"></a>[M9.8b][done-7] | The maintainer's use | done |
+| <a id="m9-9"></a>[M9.9][phase-7] | One design, edited together | not yet done |
 | <a id="m10-1"></a>[M10.1][done-8] | Release 0.1: the simulator | done |
 | <a id="m10-1a"></a>[M10.1a][done-8] | The flight and design fixes | done |
 | <a id="m10-1b"></a>[M10.1b][done-8] | The data, network and Python fixes | done |
@@ -1774,6 +1777,8 @@ is the milestone that added or will add that test.
 [adr-466]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0466-every-part-past-the-tube-is-the-rails-aft-end.md
 [adr-467]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0467-a-bad-networks-fetch-ends-and-loses-nothing.md
 [adr-468]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md
+[adr-469]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0469-a-code-of-conduct-a-private-way-to-write-and-a-page-on-getting-involved.md
+[adr-470]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0470-work-that-is-ready-goes-first-in-the-queue.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

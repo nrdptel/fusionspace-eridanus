@@ -879,6 +879,14 @@ at the top of a page opens its source in GitHub's editor, where you can propose 
 Under each page's title, one sentence in larger gray type says what the page covers. Each of its
 two to six sections starts under a thick rule in the text's color.
 
+### Taking part
+
+[Getting involved](getting-involved.md) helps you find a club, a youth program or a mentor, and
+lists the ways to take part in this project. The [code of conduct][conduct] holds for everyone who
+does, and says [how to reach the maintainer in private][report-conduct]. If something here is hard for you to use,
+with a screen reader, a keyboard, large text or any other way, [report a barrier to
+access][barrier]. It's answered like a bug.
+
 ### The header and the theme switch
 
 The theme switch, Auto, Light, Dark and Field, sits in the header before the print and edit
@@ -941,6 +949,9 @@ family of tools it belongs to: Achernar, the simulator's internal name, then sof
 
 </div>
 
+[barrier]: https://github.com/nrdptel/fusionspace-eridanus/issues/new?template=a-barrier-to-access.md
+[report-conduct]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/CODE_OF_CONDUCT.md#reporting-an-issue
+[conduct]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/CODE_OF_CONDUCT.md
 [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0011-rigid-body-flight-equations-of-motion.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md

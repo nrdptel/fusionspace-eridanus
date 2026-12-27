@@ -139,7 +139,9 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.17b Field ([Phase 0](#phase-0-foundations))
 - M0.17b1 Field in the theme switch ([Phase 0](#phase-0-foundations))
 - M0.17b2 The restyle's acceptance pass ([Phase 0](#phase-0-foundations))
+- M0.13 Awareness and care on the sites ([Phase 0](#phase-0-foundations))
 - M0.13a The banner, the footer line and the help page ([Phase 0](#phase-0-foundations))
+- M0.13b Beyond the banner ([Phase 0](#phase-0-foundations))
 - M1.1 Core math, frames, Earth ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.2 Atmosphere and wind ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M1.3 Solid motors ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
@@ -934,7 +936,10 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.17b2 The restyle's acceptance pass** (#1364; ADR-345). *Done when:* ADR-344
       decision 1's for M0.17b2.
 
-- **M0.13** is open; its entry: [roadmap](ROADMAP.md#phase-0-foundations).
+- [x] **M0.13 Awareness and care on the sites** (ADR-275; VISION V53). A thin
+  banner and a footer line that change through the year (heritage and awareness months, health,
+  access, science and space days, rocketry safety), from a dated, sourced table
+  ([calendar](research/awareness-calendar.md), [practice](research/awareness-practice.md)).
   - [x] **M0.13a The banner, the footer line and the help page.** *Done when:* the pattern is in
     the product system first; the docs site and fusionspace.co show at most one banner and one
     footer line, picked in the reader's browser by ADR-275's rule, with no location lookup and
@@ -943,6 +948,10 @@ One line per milestone or increment, in the order it was archived within its pha
     month, fails a clipped, overlapping or unlabeled banner at every width in both themes; a help
     page lists checked crisis lines with their date; its acceptance pass is in its PR (ADR-282).
 
+  - [x] **M0.13b Beyond the banner.** *Done when:* a code of conduct with a way to reach the
+    maintainer, a page on getting involved (youth programs, clubs, mentoring, each linked to its
+    organizer), and an issue template for a barrier to access are in the repository and linked from
+    the site's landing page.
 ## Phase 1: Physics core (the heart), with validation interleaved
 
 - [x] **M1.1 Core math, frames, Earth.** `hpr-core`: vectors and quaternions (glam f64) and
