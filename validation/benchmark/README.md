@@ -66,9 +66,9 @@ the one at the top of the linked thrust file:
 | NDRT 2020 | 66 (2.60) | 75 (2.95) |
 
 Astra's match, and the other four thrust files state no diameter. Lince flies 70 mm (2.76 in), and
-the bundled ThrustCurve.org record of the M1101 it is named for says 75 mm (2.95 in). HPR Sim takes
-the case's area off its base drag while the motor burns, so a case too wide raises its apogee and
-one too narrow lowers it. OpenRocket's drag doesn't use the diameter.
+the bundled ThrustCurve.org record of the M1101 its thrust file is named for says 75 mm (2.95 in).
+HPR Sim takes the case's area off its base drag while the motor burns, so a case too wide raises
+its apogee and one too narrow lowers it. OpenRocket's drag doesn't use the diameter.
 
 **Reading a weather table.** Heights are geometric. Between two levels the temperature is linear
 in geopotential height, and the pressure is the one that balances it. The wind is taken by its
