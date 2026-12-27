@@ -27,7 +27,7 @@ test('time the app itself adds fails on any machine, a quick one too', () => {
 });
 
 test('a machine that changes speed halfway is judged launch by launch', () => {
-  // CI's Mac on 2026-12-27: the medians were 1193 ms apart, and the app added 307.
+  // CI's Mac on 2026-12-26: the medians were 1193 ms apart, and the app added 307.
   const sped = { later: [1_805, 2_769, 1_992, 688, 855], blank: [1_583, 1_707, 612, 522, 548] };
   expect(judge({ first: quick, ...sped })).toEqual({ failures: [], missed: [] });
   // An app that adds 1.15 s or more to four of five fails, though the medians here are the same.

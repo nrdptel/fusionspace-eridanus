@@ -19,7 +19,7 @@
 [run-13]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51976921286
 [run-14]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51978472608
 [run-15]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51549388500
-[run-16]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/52040713687
+[run-16]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/52040713687/attempts/1
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -158,7 +158,7 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
      median of the five differences is held to the 1 s. Until then the two medians were. A Mac of
      CI's that sped up halfway moved them 1.2 s apart ([run][run-16]), and the check failed on main
      where the app had added 0.3 s. Counting back from that run, the last 14 Macs and 15 Windows
-     machines had the app add at most 0.63 and 0.38 s by the new count.
+     machines had the app add at most 0.64 and 0.38 s by the new count.
    - A later launch over 2 s is reported as missing it, with the blank window's time, in the log and
      on the run's page. It fails past 4 s, or with no blank window beside it, as on Linux.
    - A first launch over 10 s is reported too. It fails if more than 2 s of it came after its page

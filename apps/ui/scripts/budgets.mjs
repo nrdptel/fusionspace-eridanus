@@ -41,9 +41,9 @@ export function judge({ first, later, blank }) {
   }
   const app = median(later);
   const empty = blank.length > 0 ? median(blank) : null;
-  // Each launch against the blank window right after it. A machine that speeds up halfway moves the
-  // two medians apart with no change in the app: 1805 and 612 ms on one of CI's Macs, where the app
-  // added 307. A launch or a window that gave no time counts as over the limit.
+  // Each launch against the blank window right after it. A machine that speeds up halfway can move
+  // the two medians apart with no change in the app: 1805 and 612 ms on one of CI's Macs, where the
+  // app added 307. A launch or a window that gave no time counts as over the limit.
   const added = median(blank.map((ms, i) => (Number.isFinite(ms) ? later[i] - ms : Infinity)));
   if (empty !== null && !(added <= ADDED_MS)) {
     failures.push(`the app added ${added} ms to the blank window beside it: it may add ${ADDED_MS}`);
