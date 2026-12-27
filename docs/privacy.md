@@ -7,8 +7,10 @@ This page covers every release of FusionSpace HPR's simulator, HPR Sim: the `hpr
 the Rust library and the Python package. It covers this website too.
 
 > **How far to trust it.** This page was written on December 13, 2026, from a reading of every
-> request in the program's source. Tests hold the services it names, and what each request carries,
-> to the program: a new service, or a new thing sent to one, fails them until this page says so.
+> request in the program's source.
+> [Tests in `privacy.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/privacy.rs)
+> hold the page to the program's services and to the requests they list: a new service, or a new thing
+> sent in a listed request, fails them.
 > [Online data and the cache](online-data.md) has the technical detail.
 
 HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.
@@ -53,7 +55,7 @@ key or other identifier.
 
 - [Open-Meteo](https://open-meteo.com) gives weather and ground elevation. For weather, HPR Sim
   sends the site's latitude and longitude, rounded to 5 decimal places: about 1 m (3.3 ft). When
-  the site comes from your flight log, that's your launch pad to within the GPS's own error. It also
+  the site comes from your flight log, that can be your launch pad to within the GPS's own error. It also
   sends the day, the first and last hour wanted, which weather values, and the weather model's name if you
   gave one. With `--historical` or `--launch-time` the request goes to
   `historical-forecast-api.open-meteo.com`, and otherwise to `api.open-meteo.com`. For elevation,

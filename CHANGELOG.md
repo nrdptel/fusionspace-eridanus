@@ -423,12 +423,13 @@ tables below keep them, since those releases have them:
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
   ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
-- **A command on a bad network ends in a stated time, and keeps what it has.** 0.2.0 could wait a minute on
-  each of up to four requests for a motor, and threw an answer away when the disk was full. A saved answer that was
+- **A command on a bad network ends in a stated time, and keeps what it has.** 0.2.0 put no
+  limit on a command's requests together, and a server that trickled an encrypted answer could hold one request far
+  past its minute ([#2239](https://github.com/nrdptel/fusionspace-eridanus/issues/2239)). It also threw an answer away when the disk was full. A saved answer that was
   cut short or damaged could be read as whole. `hpr compare` and `hpr fit` flew a motor from an old copy and
   didn't say so. A path typed as a motor's name was sent to ThrustCurve.org. Now a command waits two minutes
   at most on one service (`hpr motors update` 11), and uses an answer it couldn't save. It checks the
-  bytes of each answer it saves, says when a copy is old, and refuses such a name
+  bytes of each answer it saves, says when a copy is old, and refuses a name that isn't written as a motor's is
   ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
 
 One more closed without removing its error, and its warning still prints

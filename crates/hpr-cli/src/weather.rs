@@ -332,7 +332,6 @@ pub(crate) fn client(offline: bool, command: &str) -> Result<Client<Waiting<Http
 /// How long a command waits on one server in all before it asks it nothing more. A request takes a
 /// minute at most ([`hpr::hpr_net::HttpConfig::timeout`]), and the one that passes this is let
 /// finish, so a command waits on one server for two minutes at most, however slowly it answers.
-/// One that can't be reached it waits on for 40 s at most, and then not again.
 const PATIENCE: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// [`client`], with no limit on how long it waits on a server in all.

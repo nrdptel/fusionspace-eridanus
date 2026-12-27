@@ -245,7 +245,7 @@ impl<T: Transport> Client<T> {
     ///   URL of it meanwhile gets a stale copy, or the same refusal.
     /// - Any other status, such as a 404 or a 410, is about the one URL, and the next is asked.
     ///
-    /// Nor is one that can't be reached ([`TransportError::Unreached`]): for [`UNREACHED_S`] after,
+    /// A server that can't be reached ([`TransportError::Unreached`]) is left alone too: for [`UNREACHED_S`] after,
     /// every URL of it gets a stale copy, or the same reason, without a wait. The client measures
     /// how long a request took with the system's own steady clock, never by the date.
     ///
@@ -552,7 +552,7 @@ const CUT_SHORT: &str =
     "the answer stops where the saved copy goes on, so it may have been cut short";
 
 /// Whether `body` is the start of `copy`, an earlier answer of the same URL, and no more. An answer
-/// sent without its length ends wherever its connection does, so the part looks whole.
+/// that ends only where its connection does looks whole when it's a part.
 fn cut_short(body: &[u8], copy: &[u8]) -> bool {
     body.len() < copy.len() && copy.starts_with(body)
 }

@@ -19,8 +19,8 @@ pub struct HttpConfig {
     /// reading the body. It holds whatever the server does: a request that hasn't ended by then is
     /// given up on. Longer than [`Http::MAX_TIMEOUT`] counts as that. Default 60 s.
     pub timeout: Duration,
-    /// The time finding the host may take, and then the time connecting to it may take, the
-    /// encryption's handshake included, each inside [`HttpConfig::timeout`]. Default 20 s: where the
+    /// The time finding the host may take, and then the time connecting to it may take,
+    /// each inside [`HttpConfig::timeout`]. Default 20 s: where the
     /// network is gone, a request gives up here and not after the whole request's time. A host with
     /// several addresses shares it among them, the first getting the most, so much less would fail
     /// a slow connection whose first address leads nowhere.
@@ -170,7 +170,7 @@ impl Http {
 pub const SOCKS_REFUSED: &str = "is SOCKS, which HPR Sim can't use";
 
 /// The words a [`Transport::get`] failure holds when the server's certificate isn't one this
-/// transport trusts: `reason.contains(CERTIFICATE_UNTRUSTED)`. The site itself seldom causes it. A
+/// transport trusts: `reason.contains(CERTIFICATE_UNTRUSTED)`. A
 /// network that wants its users to sign in answers in every site's place, and one that inspects
 /// encrypted traffic does so for good.
 pub const CERTIFICATE_UNTRUSTED: &str = "the certificate it sent isn't one HPR Sim trusts";

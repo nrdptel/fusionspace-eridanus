@@ -257,6 +257,18 @@ fn a_motor_fetched_and_not_saved_is_a_failure() {
     let all = format!("{}{}", ran.out, ran.err);
     assert!(!all.contains("offline too"), "{all}");
 
+    // A file asked for and not taken is still said.
+    let mut other = args.to_vec();
+    other.extend(["--file", "f00000000000000000000000"]);
+    let ran = hpr(&other, &blocked(folder.path()), working());
+    assert_eq!(ran.exit, Exit::Failure, "{}", ran.err);
+    let all = format!("{}{}", ran.out, ran.err);
+    assert!(
+        all.contains("f00000000000000000000000 was not taken"),
+        "{all}"
+    );
+    assert!(!all.contains("offline too"), "{all}");
+
     // In JSON, one document with the motor and why, and the same exit status.
     let ran = hpr(
         &["motors", "fetch", "Z20-INVENTED", "--json"],
@@ -410,7 +422,7 @@ fn a_command_with_the_network_gone_asks_once_and_uses_its_copy() {
     }
 }
 
-/// `hpr fit` and `hpr mc` fly their motor many times over, and say once that its copy is old, or that
+/// `hpr fit` and `hpr mc` fly their motor many times over, and say that its copy is old, or that
 /// it couldn't be saved.
 #[test]
 fn a_fit_and_a_monte_carlo_say_their_motors_age_too() {
@@ -482,8 +494,8 @@ fn a_search_in_stock_is_answered_by_the_whole_lists_copy() {
     assert!(ran.asked[0].ends_with("/in-stock.json"), "{:?}", ran.asked);
 }
 
-/// A path or an option typed where a motor's name goes is refused here, and never sent to
-/// ThrustCurve.org: a path can hold a person's name, and no motor has one. Every name the bundled
+/// The paths and options below, typed where a motor's name goes, are refused here, and never sent to
+/// ThrustCurve.org: a path can hold a person's name. Every name the bundled
 /// catalog has still goes.
 #[test]
 fn a_path_given_as_a_motor_is_never_sent() {
@@ -579,8 +591,7 @@ fn a_path_given_as_a_motor_is_never_sent() {
         }
     }
 
-    // Every name there is still goes: the bundled catalog's, all of ThrustCurve.org's as recorded, and
-    // the ones OpenRocket's database gives a design file.
+    // Every name in these still goes: the bundled catalog's and all of ThrustCurve.org's as recorded.
     use crate::motor_fetch::{no_makers_name, no_motors_name};
     let catalog = crate::motors::catalog().unwrap();
     for motor in &catalog.motors {

@@ -1,7 +1,8 @@
 //! Holds [the privacy page](https://hpr.fusionspace.co/privacy.html) to what this crate sends: the
-//! hosts it can reach (#1996), and what each request carries. The page is the program's privacy
-//! policy, so a new data source, a new field of a request or a new header fails here until the page
-//! says so and the table below says where.
+//! hosts it can reach (#1996), and what each request in the table below carries. The page is the
+//! program's privacy policy, so a new host, or a new field or header of a request in the table, fails
+//! here. A new kind of request to a host the page has isn't seen until the table lists it, nor is a
+//! host written with no scheme before it.
 
 #![allow(
     clippy::disallowed_methods,
@@ -36,24 +37,34 @@ fn what_it_sends() -> String {
     section.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The host of each web address in `text`.
+/// The host of each web address in `text`, or [`UNREAD`] for one that is put together elsewhere.
 fn hosts(text: &str) -> BTreeSet<String> {
     ["https://", "http://"]
         .into_iter()
         .flat_map(|scheme| text.split(scheme).skip(1))
+        // `"https://"` alone, a scheme that http.rs compares with, names none.
+        .filter(|rest| !rest.starts_with("\"))"))
         .map(|rest| {
             let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || ".-:".contains(c)));
-            rest[..end.unwrap_or(rest.len())].to_ascii_lowercase()
+            match &rest[..end.unwrap_or(rest.len())] {
+                "" => UNREAD.to_owned(),
+                host => host.to_ascii_lowercase(),
+            }
         })
-        // `"https://"` alone names none.
-        .filter(|host| !host.is_empty())
         .collect()
 }
 
-/// The hosts this crate's source names outside its comments and its unit tests, but for those of
-/// links its credits only show.
+/// What [`hosts`] gives for an address whose host isn't written after its scheme, as in
+/// `format!("https://{HOST}/")`: no page names it, so it fails the check.
+const UNREAD: &str = "a host that isn't written out";
+
+/// The hosts this crate's source names outside its comments and its unit tests, but for the
+/// two links it only shows, in its `User-Agent` line and in a credit.
 fn hosts_in_the_source() -> BTreeSet<String> {
-    const LINKS: [&str; 2] = ["creativecommons.org", "hpr.fusionspace.co"];
+    const LINKS: [&str; 2] = [
+        "\" (+https://hpr.fusionspace.co)\"",
+        "(https://creativecommons.org/licenses/by/4.0/). It is",
+    ];
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut found = BTreeSet::new();
     for entry in std::fs::read_dir(source).unwrap() {
@@ -69,9 +80,9 @@ fn hosts_in_the_source() -> BTreeSet<String> {
             .filter(|line| !line.trim_start().starts_with("//"))
             .flat_map(|line| [line, "\n"])
             .collect();
+        let code = LINKS.iter().fold(code, |code, link| code.replace(link, ""));
         found.extend(hosts(&code));
     }
-    found.retain(|host| !LINKS.contains(&host.as_str()));
     found
 }
 
@@ -289,6 +300,25 @@ fn requests() -> Vec<Request> {
         ],
     });
     all
+}
+
+/// A host put together from a constant is one no page names, so it can't pass unseen; the bare scheme
+/// that `http.rs` compares with is none.
+#[test]
+fn an_address_whose_host_isnt_written_out_fails_the_check() {
+    let unread = BTreeSet::from([UNREAD.to_owned()]);
+    for code in [
+        "format!(\"https://{HOST}/x\")",
+        "\"https://\".to_owned() + HOST",
+    ] {
+        assert_eq!(hosts(code), unread, "{code}");
+    }
+    assert_eq!(
+        hosts("eq_ignore_ascii_case(\"https://\"))"),
+        BTreeSet::new()
+    );
+    let page = what_it_sends();
+    assert!(!hosts(&page).contains(UNREAD) && !page.contains(UNREAD));
 }
 
 /// Every host the crate's source names is on the page, among what is sent and to whom; every one is

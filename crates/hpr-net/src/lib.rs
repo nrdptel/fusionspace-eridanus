@@ -151,10 +151,10 @@ pub enum NetError {
         /// The underlying error.
         source: std::io::Error,
     },
-    /// A cache entry's metadata did not parse.
+    /// A cache entry is corrupt.
     #[error("cache entry {path} is corrupt: {reason}")]
     CorruptEntry {
-        /// The metadata file.
+        /// The file.
         path: std::path::PathBuf,
         /// What was wrong.
         reason: String,

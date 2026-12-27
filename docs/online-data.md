@@ -5,7 +5,7 @@ those answers working offline.
 
 This page covers `hpr-net`, the one crate that uses the network, and the cache that makes its
 answers work offline. It's for anyone who will pull weather, elevation or motor data into a
-flight.
+flight. At the field, start with [At a launch site](#at-a-launch-site).
 
 **Today the crate holds the cache, the offline rule and an HTTP client**
 ([the online layer](decisions-and-roadmap.md#m5-1)), **and six data sources:**
@@ -23,7 +23,7 @@ flight.
 > **How far to trust it.** What the crate returns is a copy of what each source served, not a
 > measurement by HPR Sim. Each answer says how fresh it is. The crate's tests replay answers recorded from
 > each of the six sources and a few written by hand. They come from a folder and from a web server on the
-> test machine, over HTTP and encrypted HTTPS, never the network.
+> test machine, never the network.
 >
 > HTTPS to the real services was checked by hand, not in CI: against Open-Meteo, then through
 > [`hpr weather`](cli.md#hpr-weather) against its four online sources. When it matters, rely on the source
@@ -34,12 +34,16 @@ flight.
 A field's network can be slow, half there or gone, so do the fetching before you leave:
 
 1. **Save the forecast to a file,** with `hpr weather … --output day.json`. `hpr sim --weather day.json`
-   then flies it with no network. The file doesn't keep the date it was fetched
+   then flies it with no network. Give it `--elevation` too, your pad's height, which must lie within the
+   forecast's heights. The file doesn't keep the date it was fetched
    ([#1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)), so put that in its name.
 2. **Fly the design once online,** with each motor you may fly. That saves any thrust curve the bundled
    catalog lacks.
 3. **Run the same commands again with `--offline`.** A saved copy answers the same question only. Another
    launch hour, site, forecast model or motor isn't in the cache.
+
+The times below are the program's limits on the main branch, and no release has them yet. With release 0.2, use
+`--offline`.
 
 At the field, `--offline` or `HPR_OFFLINE=1` answers from the cache at once. Online, a command ends in the
 time below, whatever the network does:
@@ -47,12 +51,12 @@ time below, whatever the network does:
 | the network | the longest a command waits on one service |
 |---|---|
 | gone, or can't reach the service | 40 s: 20 s to find it and 20 s to connect. The service isn't asked again for 30 s |
-| connects, then goes quiet or sends a byte at a time | 60 s, and the service isn't asked again for 30 s. Two minutes, if the answers before it were slow |
+| connects, then goes quiet or sends a byte at a time | 60 s, and the service isn't asked again for 30 s. If the answers before it were slow, the next row's time |
 | slow, but each request is answered | two minutes: after 60 s in all it asks for nothing more, and lets the request under way finish |
 | the same, for `hpr motors update`, which makes many requests | 11 minutes. What it read is saved for a day, so running it again goes on from there |
 
 `hpr compare` and `hpr fit` can ask two services: ThrustCurve.org for a motor and, with `--launch-time`,
-Open-Meteo for that day's weather. Each has its own time. `hpr sim` fetches a motor only. After any of
+Open-Meteo for that day's weather. Each has its own time, so the two can add up. `hpr sim` fetches a motor only. After any of
 these, a saved copy answers, marked stale with its date and the reason. With no copy, the command fails and
 says why.
 
@@ -61,18 +65,18 @@ Other things go wrong there too:
 - **A network that wants you to sign in** answers in the service's place. Its certificate is refused, and
   the help says to sign in from a browser. Nothing it sent is saved or used.
 - **An answer cut short** is an error, not the part that came, with one exception. A service may send an
-  answer without its length. A University of Wyoming sounding sent so, and cut exactly at the end of a
+  answer that ends only where its connection does. A University of Wyoming sounding sent so, and cut exactly at the end of a
   line, is accepted with its top missing, unless it's only the start of a copy you saved. Then the
   copy stays and answers. So check the highest level it prints.
-- **A wrong clock** makes every site's certificate look out of date, and the help says to set the date and
+- **A wrong clock,** far enough off, makes a site's certificate fail the check of its dates, and the help says to set the date and
   time. A saved copy dated after the clock says that one of the two dates is wrong. A clock that is only
   days slow makes an old copy look newer than it is, and nothing can tell.
 - **A full disk, or a cache folder that can't be written:** the answer is used, and the output says that it
   wasn't saved and why. `hpr motors fetch` then fails, with exit status 1, since the motor may not fly
   offline.
-- **A damaged copy** isn't used. Each copy carries a check of its own bytes. Online it's fetched again, and
-  offline the error names the file, or says that nothing is saved. Copies saved by release 0.2 or earlier have no such check, so fetch
-  those again before you leave.
+- **A damaged copy** isn't used. Each copy carries a check of its own bytes, but for those that
+  release 0.2 or earlier saved. Online it's fetched again, and
+  offline the error names the file, or says that nothing is saved.
 
 ## What it promises
 
@@ -348,7 +352,7 @@ sees only connections that obey those variables, and the one way `hpr` fetches d
   is asked over HTTPS, and a request sent so is never redirected out of it.
 - The 60 s limit covers the whole transfer, so a large answer on a slow connection can time
   out. Raise it in `HttpConfig`.
-- An answer that gives no length, encrypted or not, can't be told from a whole one when it's cut short. Its
+- An answer that ends only where its connection does, encrypted or not, can't be told from a whole one when it's cut short. Its
   source's own check may still refuse it, and one that is only the start of the saved copy never replaces it.
   Should a service shorten an answer for good, delete the saved file.
 - Freshness comes only from the source's TTL: a server's cache headers are ignored, and the cache

@@ -90,7 +90,7 @@ fn update<T: Transport>(
     let now = now_s();
     let checked = match catalog_update::update(client, bundle, now) {
         Ok(found) => {
-            // With answers that couldn't be saved, no command would find a newer motor or file in
+            // With answers that couldn't be saved, a later command may not find a newer motor or file in
             // the cache: they are named with none, and not looked up again.
             let not_saved = found.fetched.iter().find_map(|one| one.not_saved.clone());
             let kept = not_saved.is_none().then_some(client);

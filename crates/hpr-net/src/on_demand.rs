@@ -13,7 +13,7 @@
 //! With no RASP file that reads, it does the same with the RockSim (`.rse`) files. A file the
 //! caller names ([`Wanted::prefer`]) goes ahead of that order when it reads, the RockSim files
 //! read too when the RASP ones lack it. Where that answer can't be had (offline with no copy, the
-//! server refusing, the network gone), the RASP files are taken as if none were named, and
+//! server refusing, the network gone), the RASP files are taken as if none were named. Online,
 //! [`Found::preferred_refused`] or [`Found::preferred_failed`] keeps the reason. [`find_with`]
 //! takes the caller's own reading of a file instead, so the file taken is the first the caller
 //! can use: a simulator that builds a motor from the file's masses refuses more than
@@ -119,7 +119,7 @@ pub struct Found {
     /// RockSim files, when the server refused that list and the cache has no copy: [`Found::file`]
     /// is then another file, the first in the usual order.
     pub preferred_refused: Option<ServerRefusal>,
-    /// The same, when that list couldn't be fetched or its answer couldn't be used: why, in words.
+    /// The same, when that list couldn't be fetched online or its answer couldn't be used: why, in words.
     pub preferred_failed: Option<String>,
 }
 

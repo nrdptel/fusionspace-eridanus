@@ -1,15 +1,14 @@
 # ADR-467: On a bad network a fetch ends in a stated time and loses nothing (2026-12-25)
 
 - **Status:** accepted; replaces [ADR-117][adr-117]'s decision 4, the cache's two files for a URL; amends [ADR-118][adr-118]'s decision 1, on redirects and the time allowed; extends [ADR-466][adr-466]'s decision 4, which leaves alone a service that refuses, to one that can't be reached
-- **Summary:** `hpr`'s online commands were run against a server that stalls, trickles, signs in, cuts short and redirects, with a full, read-only, damaged or shared cache and a wrong clock. A command now waits on one service for two minutes at most (`hpr motors update` 11). An answer that can't be saved is used and says so. A saved answer is one file with a check of its bytes. A request over HTTPS is never redirected out of it. Only text written as a motor's or a maker's name is goes to ThrustCurve.org, so a path typed there doesn't.
+- **Summary:** `hpr`'s online commands were run against a server that stalls, trickles, signs in, cuts short and redirects, with a full, read-only, damaged or shared cache and a wrong clock. A command now waits on one service for two minutes at most (`hpr motors update` 11). An answer that can't be saved is used and says so. A saved answer is one file with a check of its bytes. A request over HTTPS is never redirected out of it. Only text written as a motor's or a maker's name is goes to ThrustCurve.org, so a path such as `~/motors/H128W` isn't sent.
 
 [adr-117]: 0117-m5-1-split-the-cache-and-offline-mode.md
 [adr-118]: 0118-m5-1b-http-over-the-cache.md
 [adr-466]: 0466-every-part-past-the-tube-is-the-rails-aft-end.md
 [page]: ../online-data.md#at-a-launch-site
 
-**Context.** A launch site is where HPR Sim is used and where the network is worst. The offline rule was
-tested with no network at all, never with half of one. Two faults were known from reading. A fetched
+**Context.** A launch site is where HPR Sim is used and where the network is worst. Two faults were known from reading. A fetched
 answer was lost when the cache couldn't be written. Each request could take 60 s, with up to four in
 turn for one motor.
 
@@ -68,10 +67,10 @@ turn for one motor.
     typed alone passes too, and so would a folder and file in capitals that spell such a form (`K54MM/ME`):
     nothing tells them from a motor's.
 11. **Four tests hold the privacy page to the code** ([#1996](https://github.com/nrdptel/fusionspace-eridanus/issues/1996)):
-    every host the crate's source names is on the page, every parameter and every header of every request is
+    every host the crate's source names is on the page, every parameter and header of every request they list is
     either a constant or in the page's words, and the site is rounded as the page says.
-12. **An answer that is only the start of the saved copy doesn't replace it.** An answer sent without its
-    length ends wherever its connection does. A sounding cut exactly between two lines read as one that stops
+12. **An answer that is only the start of the saved copy doesn't replace it.** An answer that ends only
+    where its connection does looks whole when it's a part. A sounding cut exactly between two lines read as one that stops
     lower, and took the whole one's place. The copy answers, marked stale with the reason. This compares
     bytes, so it misses a part of a sounding whose earlier lines the archive changed after the copy was saved.
     Should a service ever shorten an answer for good, the old copy stays until its file is deleted.
@@ -84,7 +83,7 @@ or earlier doesn't read what this one saves: on a shared cache it fetches again,
 **Left.** A forecast saved with `hpr weather --output` keeps no date, so `hpr sim --weather` can't say how old
 it is. It warns on every such flight that the file keeps no time
 ([#1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). The time to find a host isn't tested,
-as no test may ask a real resolver. An answer sent without its length and cut short can't be told from a whole
+as no test may ask a real resolver. An answer that ends only where its connection does, cut short, can't be told from a whole
 one by the transport, encrypted or not: `ureq` takes a connection closed with no goodbye for the end. So each
 reader has to refuse a part. The Wyoming reader now refuses one that stops inside a line. One cut exactly
 between two lines reads as a sounding that stops lower, unless it's only the start of a saved copy.

@@ -56,7 +56,7 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     // motor with one of them missing may not fly offline, so nothing says that it does.
     let not_saved = client.not_saved();
     if not_saved.is_some() {
-        flies.clear();
+        flies.retain(|(level, _)| matches!(level, Level::Note));
         fetched.not_saved.clone_from(&not_saved);
     }
     let document = MotorFetch {
@@ -330,7 +330,7 @@ fn no_name(name: &str, whose: &str, marked: impl Fn(&str) -> bool, help: &str) -
 /// - two propellants, a letter or two each: `F27R/L`, `F23FJ/L`, `7521-M840-WH/LB-P`, whose first
 ///   number is its maker's.
 ///
-/// A delay can follow each: two digits at most, then a letter or none. From class H up a thrust has two digits, as
+/// A delay can follow each: two digits at most, then a letter or none. From class H up a thrust has at least two digits, as
 /// every one in ThrustCurve.org's catalog has, so the folder of an `L3-HP/AB` is no motor.
 fn marked_designation(word: &str) -> bool {
     let capitals =

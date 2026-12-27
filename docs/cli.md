@@ -2355,7 +2355,7 @@ motor it can fly, not that its curve is right.
 - **When ThrustCurve.org refuses.** It may want a key, or have had too many requests. The message
   says which, and how to fly without it. An address that refuses is asked once, or twice after a 429 or a 503 that asks for a wait of ten
   seconds or less. After a wanted key or too many requests, the command asks it nothing more until any wait it asked for is over ([When a service refuses](online-data.md#when-a-service-refuses)).
-- **A path isn't sent.** `hpr sim --motor` reads a path that ends in `.eng` or `.rse` from your disk. Any
+- **What goes to ThrustCurve.org.** `hpr sim --motor` reads a path that ends in `.eng` or `.rse` from your disk. Any
   other text goes to ThrustCurve.org only if it's written as a motor's name is, since a path can hold your
   name. A motor's name has a slash only in a fraction (`1/2A3`), between two propellants in capitals (`F27R/L`)
   or in its maker's name (`AMW/ProX`), and no ending such as `.txt`. A maker's name, typed or in a design, has a
@@ -2363,7 +2363,7 @@ motor it can fly, not that its curve is right.
   the quotes (`"H128W --delay 14"`). Plain words, such as a folder's name typed alone, are
   sent, and so are a folder and file in capitals that spell a motor (`K54MM/AB`). `hpr motors fetch`
   has the same rule.
-- **If it can't be saved,** `hpr motors fetch` shows the motor and fails with exit status 1, as it may not
+- **If the motor can't be saved,** `hpr motors fetch` shows the motor and fails with exit status 1, as it may not
   fly offline. With `--json` it still prints the motor's document, whose `not_saved` says why. `hpr sim` flies it, and says so on a line under the motor's.
 
 Printed online on October 4, 2026, pasted by hand (not run in CI) and edited to today's format:
