@@ -61,6 +61,8 @@ pub(crate) const SCOREBOARD_MD: &str = "validation/reports/scoreboard.md";
 
 /// The public real flights (M2.3b).
 const REAL_FLIGHTS: &str = "validation/reports/real-flights.json";
+/// The same flights by every simulator on the open benchmark (M2.6, ADR-471).
+const BENCHMARK: &str = crate::benchmark::REPORT_JSON;
 /// The private collection's flights, as aggregates (M2.3c1).
 const FIXTURE_FLIGHTS: &str = "validation/reports/fixture-flights.json";
 /// Its page, which names the OpenRocket release its record came from.
@@ -756,6 +758,7 @@ fn rounded(value: f64, decimals: u32) -> f64 {
 /// The reports' data the scoreboard reads.
 pub(crate) struct Reports {
     pub real_flights: Value,
+    pub benchmark: Value,
     pub fixture_flights: Value,
     pub fixture_flights_page: String,
     pub apogee_ranges: Value,
@@ -772,6 +775,7 @@ impl Reports {
     pub(crate) fn read(root: &Path) -> Result<Self, String> {
         Ok(Self {
             real_flights: report(root, REAL_FLIGHTS)?,
+            benchmark: report(root, BENCHMARK)?,
             fixture_flights: report(root, FIXTURE_FLIGHTS)?,
             fixture_flights_page: fs::read_to_string(root.join(FIXTURE_FLIGHTS_MD))
                 .map_err(|error| format!("reading {FIXTURE_FLIGHTS_MD}: {error}"))?,
@@ -826,6 +830,30 @@ fn later(tool: Tool, milestone: &str) -> Cell {
     }
 }
 
+/// `tool`'s place among the benchmark's scores, by the name its predictions file gives.
+fn benchmark_score(reports: &Reports, name: &str) -> Result<usize, String> {
+    reports
+        .benchmark
+        .pointer("/scores")
+        .and_then(Value::as_array)
+        .and_then(|scores| scores.iter().position(|score| score["simulator"] == name))
+        .ok_or_else(|| format!("{BENCHMARK} has no score for {name}"))
+}
+
+/// OpenRocket's cell on the public flights, from its score on the open benchmark: the mean `field`
+/// over the flights it flew.
+fn benchmark_cell(reports: &Reports, field: &str) -> Result<Cell, String> {
+    let flown = format!("/scores/{}/flown", benchmark_score(reports, "OpenRocket")?);
+    let pointer = format!("{flown}/{field}");
+    Ok(measured(
+        Tool::Openrocket,
+        number(&reports.benchmark, BENCHMARK, &pointer)?,
+        2,
+        whole(&reports.benchmark, BENCHMARK, &format!("{flown}/flights"))?,
+        format!("{BENCHMARK} {pointer}"),
+    ))
+}
+
 /// Each tool's release, read from the reports, with the OpenRocket release checked to be the
 /// same in every report an OpenRocket cell reads.
 fn tools(reports: &Reports) -> Result<BTreeMap<Tool, String>, String> {
@@ -838,6 +866,19 @@ fn tools(reports: &Reports) -> Result<BTreeMap<Tool, String>, String> {
     if export != openrocket {
         return Err(format!(
             "{EXPORT_FLIGHTS} flew OpenRocket {export}, {OPENROCKET_FLIGHTS} {openrocket}"
+        ));
+    }
+    let benchmark = text(
+        &reports.benchmark,
+        BENCHMARK,
+        &format!(
+            "/scores/{}/simulator_version",
+            benchmark_score(reports, "OpenRocket")?
+        ),
+    )?;
+    if benchmark != openrocket {
+        return Err(format!(
+            "{BENCHMARK} scores OpenRocket {benchmark}, {OPENROCKET_FLIGHTS} {openrocket}"
         ));
     }
     let fixture = reports
@@ -1306,7 +1347,7 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             Worse::Higher,
             vec![
                 public_cell("/summary/mean_absolute_apogee_error_percent")?,
-                later(Openrocket, "M2.6"),
+                benchmark_cell(reports, "mean_absolute_error_percent")?,
                 later(Rocketpy, "M2.9"),
             ],
         ),
@@ -1371,7 +1412,7 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             Worse::FartherFromZero,
             vec![
                 public_cell("/summary/mean_apogee_error_percent")?,
-                later(Openrocket, "M2.6"),
+                benchmark_cell(reports, "mean_error_percent")?,
                 later(Rocketpy, "M2.9"),
             ],
         ),
@@ -1710,7 +1751,6 @@ fn milestone_words(milestone: &str) -> Option<&'static str> {
     Some(match milestone {
         "M0.8a" => "the simulator's guide",
         "M2.3c7" => "published flights past Mach 1",
-        "M2.6" => "an open benchmark",
         "M2.7" => "held-out flights",
         "M2.8" => "honest uncertainty",
         "M2.9" => "the other tools' cells",
@@ -2124,6 +2164,12 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
         page,
         "- **A cell's id** is its row's and its tool's, such as `accuracy.public.hpr`: the name a \
          decision record uses to accept a worse number."
+    );
+    let _ = writeln!(
+        page,
+        "- **Ahead** compares two printed numbers and says nothing of chance. On the few public \
+         flights a lead may be luck: [the open benchmark's report](benchmark.md) gives the \
+         interval on it."
     );
     let _ = writeln!(
         page,
@@ -3079,7 +3125,7 @@ mod tests {
     fn an_unmeasured_cell_needs_an_open_milestone() {
         let (_, reports, _) = committed();
         let scoreboard = scoreboard(&reports).expect("the scoreboard");
-        let open = "- [ ] **M0.8a x\n  - [ ] **M2.3c7 x\n- [ ] **M2.6 x\n\
+        let open = "- [ ] **M0.8a x\n  - [ ] **M2.3c7 x\n\
                     - [ ] **M2.7 x\n- [ ] [blocked] **M2.9 x\n- [ ] **M9.1 x\n";
         check_milestones(&scoreboard, open).expect("all open");
         // A cell a tool can't fill needs no milestone, but a measured one can't say it can't.

@@ -976,6 +976,21 @@ impulse. Four of the five predicted first are outside 5% too, with no explanatio
 of the 12 altimeters' kinds are assumed barometric (evidence rows [G21](evidence.md#g21) and
 [G39](evidence.md#g39)). With those seven read as heights instead, the mean is 9.0%.
 
+### The open benchmark
+
+`cargo xtask benchmark [--check]` scores every simulator's predictions file on the same 12 flights
+by one rule, and writes `validation/reports/benchmark.{json,md}`
+([the guide](benchmark.md), [the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0471-the-open-benchmark-one-number-a-flight-one-rule.md)).
+It reads only committed files, so CI holds the report on every platform. The flights and what
+each rests on are in `validation/benchmark/`. A simulator gives one true height a flight, and the
+scorer reads it as the altimeter would, in the case's own air.
+
+`cargo xtask benchmark --cases` makes the cases again from `refs/`, and
+`validation/oracles/openrocket/benchmark.py` flies them in OpenRocket 24.12. The scorer refuses
+OpenRocket's file when that script has changed since, or when a rocket it flew doesn't weigh and
+balance as the case says. HPR Sim's file is written from the real-flights report. A test scores it
+again and holds each error to that report's.
+
 ### Public flights predicted first
 
 `cargo xtask public-predictions [--check]` flies the listed public real flights whose predictions

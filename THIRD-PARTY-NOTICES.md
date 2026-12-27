@@ -196,6 +196,9 @@ adds a source.
   `validation/designs/rocketpy-*.json` by `cargo xtask designs`. RocketPy's motor thrust files carry
   their own terms and are **not** committed; the fixture pairs each example with a bundled
   public-domain curve instead (ADR-007). RocketPy's license, quoted under Ported, applies.
+  `validation/benchmark/designs/*.ork` (ADR-471) are ten of those designs' airframes, written as
+  OpenRocket files with no motor. `validation/benchmark/cases.json` links RocketPy's thrust files
+  and flight logs at a pinned commit, with each one's SHA-256, and commits none of them.
 - **Whole flights on RocketPy's own drag** (ADR-023): `flight.py --own-drag` flies the Calisto,
   Valetudo and Juno III curves from the `refs/rocketpy` checkout and commits only the flights'
   results, each curve's path and sha256, to
@@ -271,6 +274,11 @@ adds a source.
   (bilinear in latitude and longitude, the geopotential turned into a height: modified). The
   record says so in its `notice`: "Contains modified Copernicus Climate Change
   Service information 2022".
+  The open benchmark's weather tables (`validation/benchmark/weather/*.csv`, ADR-471) are the air
+  and wind at each of ten flights' sites, at the time its example flies it (for Prometheus, a year
+  after the flight), read from RocketPy's ERA5 files (the EuRoC 2022 one converted, as above) and
+  rounded: modified. Each table opens with the credit and the license, and
+  `validation/benchmark/cases.json` repeats them.
   The real-flight and flight-residual reports (`validation/reports/real-flights.md` and
   `validation/reports/flight-residuals.md`) publish results computed in that weather, a product
   derived from the dataset: the real-flights report in RocketPy's full ERA5 files (its seven

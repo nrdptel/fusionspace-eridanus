@@ -444,7 +444,7 @@
       "id": "astra",
       "title": "Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350)",
       "altimeter": "barometric, assumed",
-      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385), one row a second beside a latitude and a longitude, and records no more: barometric assumed, as hobby altimeters are",
+      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), this log's highest reading. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, so it isn't the position fix's. No line names the sensor: barometric assumed, as hobby altimeters are",
       "era5_weather": true,
       "design": "the design built from RocketPy's example, `rocketpy-astra`",
       "weather": "the ERA5 weather of 2022-10-13T15:00Z",

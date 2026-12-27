@@ -1,0 +1,925 @@
+{
+  "format": "fusionspace-hpr-benchmark-cases",
+  "version": 1,
+  "rule": "A simulator gives one number a flight: the greatest height its rocket's center of mass reaches above where it started on the pad, in meters, as a true height. The scorer turns it into what the flight's altimeter would read there: the pressure of the case's own air at that height, as an altitude in the 1976 US Standard Atmosphere, in its geopotential meters, less the same at the pad. The error is that reading less the logged apogee, over the logged apogee.",
+  "cases": [
+    {
+      "id": "bella-lui",
+      "title": "Bella Lui, EPFL Rocket Team, 2020 (K828FJ)",
+      "rocket": "Bella Lui",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/bella-lui.ork",
+          "url": null,
+          "sha256": "4616da5b7e84f73162e510ab854efba2f55da4e3fa2e0dc573944ba27aa433c4",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-bella-lui.json",
+          "url": null,
+          "sha256": "9452ee3fea7edb2b0beb7b03587740bbd0ac9d6c284b6d983be2b5c34fdc33b9",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/bella_lui_flight_sim.ipynb:109-111 (rail), :139-153 (site, date), :761-765 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's AeroTech_K828FJ.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/aerotech/AeroTech_K828FJ.eng",
+          "sha256": "ba778b6add25bb0d866ca22b68eb63a0bac93313f4ed65afc5a720f396073d1b",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 2.43,
+        "reshaped_to": null,
+        "total_impulse_ns": 2070.99,
+        "propellant_mass_kg": 0.8238
+      },
+      "mass": {
+        "without_motor_kg": 18.226,
+        "without_motor_cg_aft_m": 1.542,
+        "without_motor_pitch_inertia_kg_m2": 0.78267,
+        "without_motor_roll_inertia_kg_m2": 0.064244,
+        "liftoff_kg": 19.0508,
+        "liftoff_cg_aft_m": 1.5782,
+        "burnout_kg": 18.227,
+        "burnout_cg_aft_m": 1.542
+      },
+      "launch": {
+        "latitude_deg": 47.213476,
+        "longitude_deg": 9.003336,
+        "elevation_m": 407.0,
+        "time_utc": "2020-02-22T13:00Z",
+        "rail_length_m": 4.2,
+        "rail_inclination_deg": 89.0,
+        "rail_heading_deg": 45.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/bella-lui.csv",
+          "url": null,
+          "sha256": "2259e1ed31eca86301c1363842d06d7af5441ba5c32db1ae426ea3923fb2f316",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/EPFL_Bella_Lui/bella_lui_flight_data_filtered.csv",
+          "sha256": "ccf8bcecd91d5b912e8f8b3bcf9efe13248453e1a81dc79d2b4daea4e985de2d",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2020 (bella_lui_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 458.971,
+        "apogee_rule": "the highest reading of the log's height column, column 4 from 1, in meters",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "the team's own avionics, filtered by a method the example doesn't record: barometric assumed, as hobby altimeters are"
+      },
+      "untraced": null,
+      "note": ""
+    },
+    {
+      "id": "ndrt-2020",
+      "title": "NDRT 2020, Notre Dame Rocketry Team (L1395)",
+      "rocket": "NDRT 2020",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/ndrt-2020.ork",
+          "url": null,
+          "sha256": "37b401eb3d4b3eb928f5168408049b6aa9038badde455d02982acc6d547c2986",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-ndrt-2020-nose-to-tail.json",
+          "url": null,
+          "sha256": "f3b3eb71a9d1f7cb344607d0441740d3d01be08de2b7ba8c2bfac392b2bfb03a",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/ndrt_2020_flight_sim.ipynb:115-117 (rail), :148-153 (site, date), :679-683 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's Cesaroni_4895L1395-P.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_4895L1395-P.eng",
+          "sha256": "eb09768c01f3c5f7290e77e93ee5fc307ca282c079558cf7195b5a17c7bb9784",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.433,
+        "reshaped_to": null,
+        "total_impulse_ns": 4894.91,
+        "propellant_mass_kg": 2.475
+      },
+      "mass": {
+        "without_motor_kg": 18.998,
+        "without_motor_cg_aft_m": 1.3,
+        "without_motor_pitch_inertia_kg_m2": 73.316,
+        "without_motor_roll_inertia_kg_m2": 0.15982,
+        "liftoff_kg": 23.321,
+        "liftoff_cg_aft_m": 1.6227,
+        "burnout_kg": 20.846,
+        "burnout_cg_aft_m": 1.4543
+      },
+      "launch": {
+        "latitude_deg": 41.775447,
+        "longitude_deg": -86.572467,
+        "elevation_m": 206.0,
+        "time_utc": "2020-02-23T16:00Z",
+        "rail_length_m": 3.353,
+        "rail_inclination_deg": 90.0,
+        "rail_heading_deg": 181.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/ndrt-2020.csv",
+          "url": null,
+          "sha256": "bced3f02b9eaf5ccb39a66bb5082ebfdb0cbbab14eb401b66b37519544dccb1b",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/NDRT_2020/ndrt_2020_flight_data.csv",
+          "sha256": "5e64b446199988ac183b2f3965d76da27e57496bb2a33f78df73aa23fd18d7b8",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2020 (ndrt_2020_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 1320.357,
+        "apogee_rule": "the highest reading of the log's height column, column 5 from 1, times 0.3048 m",
+        "altimeter": "barometric",
+        "altimeter_evidence": "a Featherweight Raven (RocketPy's tests/acceptance/test_ndrt_2020_rocket.py:190), a barometric altimeter, in feet above the pad"
+      },
+      "untraced": null,
+      "note": ""
+    },
+    {
+      "id": "prometheus-2022",
+      "title": "Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520)",
+      "rocket": "Prometheus",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/prometheus-2022.ork",
+          "url": null,
+          "sha256": "99ab73382ebd0f687320ececdee8fef1a41e9f848b6f7ec171c2e67915dd1432",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-prometheus-2022-generic-motor.json",
+          "url": null,
+          "sha256": "079b7b6d8ee71e24e219a882c2990ea291661791a08868393748f1d9fa0d2622",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/prometheus_2022_flight_sim.ipynb:65-70 (site, date), :401-406 (rail), :508-526 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's Cesaroni_7579M1520-P.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_7579M1520-P.eng",
+          "sha256": "f38ad06972a07e4ef04164a60718f099d732de6e433185e211dd87083f89e4ca",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 4.897,
+        "reshaped_to": null,
+        "total_impulse_ns": 7579.08,
+        "propellant_mass_kg": 3.737
+      },
+      "mass": {
+        "without_motor_kg": 13.93,
+        "without_motor_cg_aft_m": 1.2741,
+        "without_motor_pitch_inertia_kg_m2": 4.87,
+        "without_motor_roll_inertia_kg_m2": 0.05,
+        "liftoff_kg": 20.648,
+        "liftoff_cg_aft_m": 1.4956,
+        "burnout_kg": 16.911,
+        "burnout_cg_aft_m": 1.3941
+      },
+      "launch": {
+        "latitude_deg": 32.939377,
+        "longitude_deg": -106.911986,
+        "elevation_m": 1401.0,
+        "time_utc": "2023-06-24T15:00Z",
+        "rail_length_m": 5.18,
+        "rail_inclination_deg": 80.0,
+        "rail_heading_deg": 75.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/prometheus-2022.csv",
+          "url": null,
+          "sha256": "11f43f17b2e5d98b91a2a32e0ed087378159e48e650b87d4e33978631e483888",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": false
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/prometheus/2022-06-24-serial-5115-flight-0001-TeleMetrum.csv",
+          "sha256": "9fe8d17a25e7944267b34a45ed955303afd5818b3f18479a5f7ffb31a574cecf",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (prometheus_2022_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3895.83,
+        "apogee_rule": "the highest reading of the log's height column, column 11 from 1, in meters, up to 29.58 s",
+        "altimeter": "barometric",
+        "altimeter_evidence": "an Altus Metrum TeleMetrum: its height column is the standard atmosphere's altitude of its pressure column less the first row's (the gap is below)"
+      },
+      "untraced": null,
+      "note": "flown in the weather of 24 June 2023, a year after the flight, as RocketPy's example flies it: RocketPy has no ERA5 file of the day. The log is read to 29.58 s: a pressure transient then drops the reading 600 m and returns it 8 m above the highest reading before"
+    },
+    {
+      "id": "juno-iii",
+      "title": "Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor)",
+      "rocket": "Juno III",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/juno-iii.ork",
+          "url": null,
+          "sha256": "820b97e76b11671b7d5bde90c2b3520eae37625e33f64def3cd2893809779598",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-juno-iii.json",
+          "url": null,
+          "sha256": "4a31096f5f5f4169a7aadbe559a1c1e7ac44bda5102da9aeac511fe24e167d4e",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/juno3_flight_sim.ipynb:54-67 (site, date), :448-456 (rail), :543-553 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's mandioca_thrust_curve.csv",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/projeto-jupiter/mandioca_thrust_curve.csv",
+          "sha256": "25e9cd7a80fa346df7575ce466400426abe8f37990ebe268491d5fbb3245ec44",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": null,
+        "reshaped_to": [
+          5.8,
+          8800.0
+        ],
+        "total_impulse_ns": 8802.62,
+        "propellant_mass_kg": 8.1694
+      },
+      "mass": {
+        "without_motor_kg": 24.05,
+        "without_motor_cg_aft_m": 1.477,
+        "without_motor_pitch_inertia_kg_m2": 15.07,
+        "without_motor_roll_inertia_kg_m2": 0.067,
+        "liftoff_kg": 32.2194,
+        "liftoff_cg_aft_m": 1.6502,
+        "burnout_kg": 24.05,
+        "burnout_cg_aft_m": 1.477
+      },
+      "launch": {
+        "latitude_deg": 32.939377,
+        "longitude_deg": -106.911986,
+        "elevation_m": 1480.0,
+        "time_utc": "2023-06-23T23:00Z",
+        "rail_length_m": 5.2,
+        "rail_inclination_deg": 85.0,
+        "rail_heading_deg": 105.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/juno-iii.csv",
+          "url": null,
+          "sha256": "5ab630a6db97d8cd54a79c793766fc64967c89fbc2a233e37fafdc9c45318e99",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/juno3/cots_altimeter.csv",
+          "sha256": "eef81b3bcc4c285667727c1e2c9ca502a67cb374f5e31bc4f87ed76b8a04c1ee",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2023 (juno3_flight_sim.ipynb:11). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3151.507,
+        "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 24.6 s",
+        "altimeter": "barometric",
+        "altimeter_evidence": "a Missile Works RRC3 (juno3/README.txt:21): its height column is the standard atmosphere's altitude of its pressure column less the first row's (the gap is below)"
+      },
+      "untraced": null,
+      "note": "the log is read to 24.60 s, as it levels off: a pressure transient there dips the reading by 94 m, then lifts it 62 m above the level within 0.3 s, to the 3213.4 m the team reports as its apogee, and the record's last two rows are corrupt. At the cut the log's own velocity column still reads 17.5 m/s up, so its apogee may be 10 m to 20 m low. The thrust file's last five points are negative (-6.8 to -47.3 N); hpr, which refuses a negative thrust, reads them as zero, and RocketPy's flight holds its thrust at zero too"
+    },
+    {
+      "id": "cavour",
+      "title": "Cavour, Politecnico di Torino, EuRoC 2023 (L995)",
+      "rocket": "Cavour",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/cavour.ork",
+          "url": null,
+          "sha256": "218e7f7d3b4bf78709af19ca6e3198d9592f64eba4a8dcedaf6f048eac33d203",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-cavour.json",
+          "url": null,
+          "sha256": "a86c9be1f9cf7aed8354eca352df30a49cd5bc4152f5898b691192529b9bf10f",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/cavour_flight_sim.ipynb:125-132 (site, date), :314-315 (rail), :379-389 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's Cesaroni_3618L995-P.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_3618L995-P.eng",
+          "sha256": "efc04492a3527bdb626d8ec0c18bbbd51f02012393d3b82e00b11d167b2dad2b",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.8,
+        "reshaped_to": null,
+        "total_impulse_ns": 3617.98,
+        "propellant_mass_kg": 1.913
+      },
+      "mass": {
+        "without_motor_kg": 8.219,
+        "without_motor_cg_aft_m": 1.523,
+        "without_motor_pitch_inertia_kg_m2": 4.449,
+        "without_motor_roll_inertia_kg_m2": 0.014634,
+        "liftoff_kg": 10.132,
+        "liftoff_cg_aft_m": 1.7118,
+        "burnout_kg": 8.219,
+        "burnout_cg_aft_m": 1.523
+      },
+      "launch": {
+        "latitude_deg": 39.388692,
+        "longitude_deg": -8.287814,
+        "elevation_m": 150.0,
+        "time_utc": "2023-10-13T12:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/cavour.csv",
+          "url": null,
+          "sha256": "bdbf294612963ac16ab6426b77e22cd26ce72afc6b73e8a64877ce76a0c2f48c",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/polito/altimeter_cavour.csv",
+          "sha256": "f912724676eea0ca9ba031c3779e48f861538814170b050b7bda2887c31f29a8",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (cavour_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 2785.0,
+        "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 23.6 s",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "the CATS Vega EuRoC 2023 required, its radio telemetry: the Kalman filter's height from a barometer and an accelerometer, sent in whole meters cut toward zero (as matched on its sister flights' logs), with no pressure; barometric assumed"
+      },
+      "untraced": null,
+      "note": "the log is read to 23.6 s, the first row the team's ground-station log tags Drogue: past it, the radio telemetry's filtered height rises 8 m in 0.2 s, to 2789 m, faster than the rocket can climb and about 2 s before the drogue channel's continuity is first lost (25.6 s); the coast's peak before it is 2785 m"
+    },
+    {
+      "id": "genesis",
+      "title": "Genesis, EuRoC 2023 (L995)",
+      "rocket": "Genesis",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/genesis.ork",
+          "url": null,
+          "sha256": "abe272b6a160c497b439d68390b1cc81dfc1eec540adcef0e35a48ae28101d6a",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-genesis.json",
+          "url": null,
+          "sha256": "031ae8f647f8e81472ed14527f98f18d72f4166b186daf31311516e3398742e7",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/genesis_flight_sim.ipynb:124-131 (site, date), :326-327 (rail), :391-406 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's Cesaroni_3618L995-P.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_3618L995-P.eng",
+          "sha256": "efc04492a3527bdb626d8ec0c18bbbd51f02012393d3b82e00b11d167b2dad2b",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.8,
+        "reshaped_to": null,
+        "total_impulse_ns": 3617.98,
+        "propellant_mass_kg": 1.7735
+      },
+      "mass": {
+        "without_motor_kg": 9.214,
+        "without_motor_cg_aft_m": 1.477,
+        "without_motor_pitch_inertia_kg_m2": 7.5046,
+        "without_motor_roll_inertia_kg_m2": 0.042241,
+        "liftoff_kg": 10.9875,
+        "liftoff_cg_aft_m": 1.5822,
+        "burnout_kg": 9.214,
+        "burnout_cg_aft_m": 1.477
+      },
+      "launch": {
+        "latitude_deg": 39.38895,
+        "longitude_deg": -8.28837,
+        "elevation_m": 160.0,
+        "time_utc": "2023-10-12T13:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/genesis.csv",
+          "url": null,
+          "sha256": "e1e4040f9bc927e34dfae91f4ccada00d006637717677a8e5a29be4333b8ff2f",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/genesis/flight_data_faraday.csv",
+          "sha256": "d88a7fc53cbd55d1dafeed5d5c6fcfcad27c7cf8e0a15221e67aae97eaa05a74",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (genesis_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 2916.692,
+        "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "a filtered estimate (`filtered_altitude_AGL`), probably the CATS Vega's barometer and accelerometer Kalman filter: barometric assumed"
+      },
+      "untraced": null,
+      "note": ""
+    },
+    {
+      "id": "lince",
+      "title": "Lince, EuRoC 2023 (M1101)",
+      "rocket": "Lince",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/lince.ork",
+          "url": null,
+          "sha256": "8b5d028d4f86f5e21a83d38f0ec7c9d9a78a6819b34a94b0c059e266921e5277",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-lince.json",
+          "url": null,
+          "sha256": "860ca414f18ea7b017fb56cf652ae9abb1c73a9befa38b6117f4785f1553435f",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/lince_flight_sim.ipynb:123-129 (site, date), :432-437 (rail), :609-619 (log)"
+      },
+      "motor": {
+        "name": "RocketPy's Cesaroni_M1101.eng",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_M1101.eng",
+          "sha256": "8ebd097ec531581451f170380d7258029b61d0a36f37444f9329a8dc4e936d50",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 4.736,
+        "reshaped_to": null,
+        "total_impulse_ns": 5199.6,
+        "propellant_mass_kg": 3.083
+      },
+      "mass": {
+        "without_motor_kg": 10.6851,
+        "without_motor_cg_aft_m": 1.0484,
+        "without_motor_pitch_inertia_kg_m2": 4.99395,
+        "without_motor_roll_inertia_kg_m2": 0.0213204,
+        "liftoff_kg": 13.7682,
+        "liftoff_cg_aft_m": 1.2153,
+        "burnout_kg": 10.6851,
+        "burnout_cg_aft_m": 1.0484
+      },
+      "launch": {
+        "latitude_deg": 39.3897,
+        "longitude_deg": -8.288964,
+        "elevation_m": 158.0,
+        "time_utc": "2023-10-12T10:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/lince.csv",
+          "url": null,
+          "sha256": "747f67a53f1883f7e405ed94ccbff2f08cd014b29e2d4e21068ead279892ae24",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/lince/main_data.csv",
+          "sha256": "a9cf47fe2b2e5be03168d36b1c41f0a5651a0c3b6db4ed091e1afc274bd7473e",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (lince_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3587.724,
+        "apogee_rule": "the highest reading of the log's height column, column 2 from 1, in meters, up to 26.8 s",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "a filtered estimate (`filtered_altitude_AGL`, as Genesis's) from a computer the example doesn't name: barometric assumed"
+      },
+      "untraced": null,
+      "note": "the log is read to 26.80 s: past it, as the recovery fires, the filtered height swings by hundreds of meters, up to 3668.5 m; its highest reading before is the 3587 m the team reports as its apogee"
+    },
+    {
+      "id": "astra",
+      "title": "Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350)",
+      "rocket": "Astra",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/astra.ork",
+          "url": null,
+          "sha256": "ed3ee00d50beebf250517f555eee19cbcd0d23aa68a6ff3cc92c5585d48acaf9",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-astra.json",
+          "url": null,
+          "sha256": "a06537df68b5782899556133ff359092e351ea7be6420f72c10d6c74b5092380",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/astra_flight_sim.ipynb:123-131 (site, date), :247-280 (rocket, rail buttons, motor position, nose, fins), :316-318 (rail)"
+      },
+      "motor": {
+        "name": "Cesaroni 4263L1350-P",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/motors/cesaroni/Cesaroni_4263L1350-P.eng",
+          "sha256": "8399eae18641308e5a302f40bfcb97572093368891ba69a80eb85a46d3775c2e",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.284,
+        "reshaped_to": null,
+        "total_impulse_ns": 4280.17,
+        "propellant_mass_kg": 2.0238
+      },
+      "mass": {
+        "without_motor_kg": 10.6462,
+        "without_motor_cg_aft_m": 1.1257,
+        "without_motor_pitch_inertia_kg_m2": 6.6986,
+        "without_motor_roll_inertia_kg_m2": 0.040824,
+        "liftoff_kg": 12.67,
+        "liftoff_cg_aft_m": 1.1957,
+        "burnout_kg": 10.6462,
+        "burnout_cg_aft_m": 1.1257
+      },
+      "launch": {
+        "latitude_deg": 39.3897,
+        "longitude_deg": -8.2889639,
+        "elevation_m": 160.0,
+        "time_utc": "2022-10-13T15:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/astra.csv",
+          "url": null,
+          "sha256": "a9046080b7ca9465738b1d0e7f32dfa1fdc4f8038041c17ce3e0e5bc8d9c3ef5",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/astra/flight_data.csv",
+          "sha256": "dd5287b375e84be8961a7c867dc9af764a42752af3109c25086d228978e4acae",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (astra_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3249.46,
+        "apogee_rule": "the highest reading of the log's `alt` column, in meters, the log read whole",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), this log's highest reading. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, so it isn't the position fix's. No line names the sensor: barometric assumed, as hobby altimeters are"
+      },
+      "untraced": [],
+      "note": ""
+    },
+    {
+      "id": "andromeda",
+      "title": "Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 (the team's curve)",
+      "rocket": "Andromeda",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/andromeda.ork",
+          "url": null,
+          "sha256": "4019a64beca3f2497daf751aeae18e44ffbe1fd37094214b5458cb85b1a4b20a",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-andromeda.json",
+          "url": null,
+          "sha256": "5eda637e03cb18f05eeb3e6c910c7e1e004a89e6b1b44d9b33c396513320c972",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/andromeda_flight_sim.ipynb:123-131 (site, date), :244-277 (rocket, rail buttons, motor position, nose, fins), :388-390 (rail)"
+      },
+      "motor": {
+        "name": "the team's thrust file, flown in the notebook under the name of a Cesaroni M2020",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/andromeda/thrust_curve.csv",
+          "sha256": "5ffd815f0f2a259e98cecbf6186af58d45feded84d0cc6a2d5ef4abbc8b913dd",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.76,
+        "reshaped_to": null,
+        "total_impulse_ns": 9866.67,
+        "propellant_mass_kg": 4.3463
+      },
+      "mass": {
+        "without_motor_kg": 20.9767,
+        "without_motor_cg_aft_m": 1.0998,
+        "without_motor_pitch_inertia_kg_m2": 11.249,
+        "without_motor_roll_inertia_kg_m2": 0.12377,
+        "liftoff_kg": 25.323,
+        "liftoff_cg_aft_m": 1.2437,
+        "burnout_kg": 20.9767,
+        "burnout_cg_aft_m": 1.0998
+      },
+      "launch": {
+        "latitude_deg": 39.388692,
+        "longitude_deg": -8.287814,
+        "elevation_m": 160.0,
+        "time_utc": "2022-10-14T13:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/andromeda.csv",
+          "url": null,
+          "sha256": "9807bf60854885ed9f8c7e8f28a2cc6b91e1ac3b2052057589cc6921fd65f4f0",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/andromeda/flight_data.csv",
+          "sha256": "ebd3b757555b564c63937b69d2c222d6596355fc6e938d49537af293a9d48d14",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (andromeda_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3438.549,
+        "apogee_rule": "the highest reading of the log's `alt(m)` column, the log read whole",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "the notebook calls it a COTS altimeter (andromeda_flight_sim.ipynb:459-461), logged in feet and in meters with a vertical speed, and records no more: barometric assumed, as hobby altimeters are"
+      },
+      "untraced": [
+        "the flight carried the team's air brakes, and no record says when or how far they opened: none is flown here, so any opening leaves this prediction high",
+        "the thrust file holds more impulse than the Cesaroni M2020 reload it is named for is certified at, so the notebook does not settle which motor the logged flight burned"
+      ],
+      "note": "both tags are the research note's findings (docs/research/andromeda-impulse.md), written down before this flight was flown"
+    },
+    {
+      "id": "erebus-11",
+      "title": "Erebus 11, BME Suborbitals, EuRoC 2022 (a Cesaroni Pro54 K)",
+      "rocket": "Erebus 11",
+      "design": {
+        "ork": {
+          "path": "validation/benchmark/designs/erebus-11.ork",
+          "url": null,
+          "sha256": "0d6fc3addf72e9a5c1400e64080e56d8803f3ff6b5214071a2a179bc0032bc6b",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "ork_simulation": null,
+        "json": {
+          "path": "validation/designs/rocketpy-erebus-11.json",
+          "url": null,
+          "sha256": "db6c69fa5dfb751fc4eb5f0a6b5d5b7e471bf0f8e863b82c417ec9c291332262",
+          "license": "MIT OR Apache-2.0, as this repository, with RocketPy's MIT notice (THIRD-PARTY-NOTICES.md): the rocket's numbers are its example's."
+        },
+        "source": "RocketPy 1.13.0's docs/examples/erebus_flight_sim.ipynb:123-131 (site, date), :251-284 (rocket, rail buttons, motor position, nose, fins, tail), :320-322 (rail)"
+      },
+      "motor": {
+        "name": "a Cesaroni Pro54 K-class motor, as the notebook says; the example's thrust file",
+        "thrust_file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/erebus11/thrust_source.csv",
+          "sha256": "c8e9c18faead7844db42cc733f4aa2516b8e806136041e0d282b2eaf3f63c53f",
+          "license": "In RocketPy's MIT-licensed repository. The file itself names no license and no author, so it is linked here, not copied."
+        },
+        "cut_at_s": 3.657,
+        "reshaped_to": null,
+        "total_impulse_ns": 2418.21,
+        "propellant_mass_kg": 1.1757
+      },
+      "mass": {
+        "without_motor_kg": 5.82,
+        "without_motor_cg_aft_m": 1.1921,
+        "without_motor_pitch_inertia_kg_m2": 2.571,
+        "without_motor_roll_inertia_kg_m2": 0.0056233,
+        "liftoff_kg": 6.9957,
+        "liftoff_cg_aft_m": 1.3064,
+        "burnout_kg": 5.82,
+        "burnout_cg_aft_m": 1.1921
+      },
+      "launch": {
+        "latitude_deg": 39.3897,
+        "longitude_deg": -8.2889639,
+        "elevation_m": 160.0,
+        "time_utc": "2022-10-15T15:00Z",
+        "rail_length_m": 12.0,
+        "rail_inclination_deg": 84.0,
+        "rail_heading_deg": 133.0
+      },
+      "weather": {
+        "kind": "table",
+        "file": {
+          "path": "validation/benchmark/weather/erebus-11.csv",
+          "url": null,
+          "sha256": "ecc4b2757a4c7c1325d4732c00965f50c970b71d93898f877c4e289c8693722c",
+          "license": "CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it."
+        },
+        "own_day": true
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/RocketPy-Team/RocketPy/blob/9bd6ad3af8f97bafa3201d4e70eba2877e66e040/data/rockets/erebus11/flight_data_filtered.csv",
+          "sha256": "045f5b9ed473b80095805d3ca7b831ca4b67c5afbe9156d58d1e91df9fc0b4a9",
+          "license": "In RocketPy's MIT-licensed repository, whose notebook records that the team gave permission to use the flight data in 2024 (erebus_flight_sim.ipynb:10). It states no terms for anyone else, so the log is linked here, not copied."
+        },
+        "apogee_m": 3001.751,
+        "apogee_rule": "the highest reading of the log's `alt` column, in meters, the log read whole",
+        "altimeter": "barometric, assumed",
+        "altimeter_evidence": "the notebook calls it a COTS altimeter (erebus_flight_sim.ipynb:390-392), a file named filtered, and records no more: barometric assumed, as hobby altimeters are"
+      },
+      "untraced": [],
+      "note": ""
+    },
+    {
+      "id": "macie-xl-1",
+      "title": "Macie XL, flight 1 (AeroTech I284W)",
+      "rocket": "Macie XL",
+      "design": {
+        "ork": {
+          "path": null,
+          "url": "https://github.com/rlhatcher/rocketry-files/blob/2ddcaf8858a71f9b4d910877c603ed95fe0a9769/macie/macie-xl.ork",
+          "sha256": "824e4a7b10f64de65aa65bdeaa65262e79879518a7f14eb5f70a6a1bdbf05bdb",
+          "license": "MIT: its repository's license, which covers every file in it."
+        },
+        "ork_simulation": "maciexl-1-or",
+        "json": null,
+        "source": "macie/index.md (the two flights; the file names that pair `maciexl-1-or` with flight 1) and macie/macie-xl.ork, read whole as OpenRocket 24.12 saved it"
+      },
+      "motor": {
+        "name": "AeroTech I284W",
+        "thrust_file": {
+          "path": "crates/hpr-motor/data/thrustcurve/curves/5f4294d20002e9000000003b.eng",
+          "url": "http://www.thrustcurve.org/simfiles/5f4294d20002e9000000003b/",
+          "sha256": "a5ffd8ceb70933298f078969f1522e42803093387ad769a2df45dc53faec26b5",
+          "license": "Public domain, as its record on ThrustCurve.org says."
+        },
+        "cut_at_s": null,
+        "reshaped_to": null,
+        "total_impulse_ns": 599.54,
+        "propellant_mass_kg": 0.31
+      },
+      "mass": {
+        "without_motor_kg": 3.7221,
+        "without_motor_cg_aft_m": 0.8683,
+        "without_motor_pitch_inertia_kg_m2": 0.31317,
+        "without_motor_roll_inertia_kg_m2": 0.0024084,
+        "liftoff_kg": 4.2772,
+        "liftoff_cg_aft_m": 0.944,
+        "burnout_kg": 3.9672,
+        "burnout_cg_aft_m": 0.9043
+      },
+      "launch": {
+        "latitude_deg": 28.61,
+        "longitude_deg": -80.6,
+        "elevation_m": 0.0,
+        "time_utc": null,
+        "rail_length_m": 1.0,
+        "rail_inclination_deg": 90.0,
+        "rail_heading_deg": 90.0
+      },
+      "weather": {
+        "kind": "standard_atmosphere",
+        "wind_speed_m_s": 2.0,
+        "wind_from_deg": 90.0
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/rlhatcher/rocketry-files/blob/2ddcaf8858a71f9b4d910877c603ed95fe0a9769/macie/flights/MRC%20Summer%2026/maciexl-1-sl.pf2",
+          "sha256": "98499304445b8d97e3de8049c82ad500c324546b267b3042ed31f7935c560d86",
+          "license": "MIT: its repository's license, which covers every file in it."
+        },
+        "apogee_m": 842.772,
+        "apogee_rule": "the apogee the altimeter worked out, in the log's header (its `Apogee:` line, in feet above the pad, 0.3048 m to the foot), which leaves out the ejection spike among the samples; never the highest sample",
+        "altimeter": "barometric",
+        "altimeter_evidence": "the log's first line names a PerfectFlite altimeter, `PerfectFlite SLCF`, and a PerfectFlite has a barometer and no accelerometer (docs/format/pf2.md)"
+      },
+      "untraced": [
+        "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
+        "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+      ],
+      "note": "the stored simulation's wind carries a turbulence of a tenth of its speed, which is not flown: the wind here is steady. The parachutes are not flown either; the file opens one at apogee and the other lower, on the way down, so neither moves it"
+    },
+    {
+      "id": "macie-xl-2",
+      "title": "Macie XL, flight 2 (Cesaroni 601I350-16A)",
+      "rocket": "Macie XL",
+      "design": {
+        "ork": {
+          "path": null,
+          "url": "https://github.com/rlhatcher/rocketry-files/blob/2ddcaf8858a71f9b4d910877c603ed95fe0a9769/macie/macie-xl.ork",
+          "sha256": "824e4a7b10f64de65aa65bdeaa65262e79879518a7f14eb5f70a6a1bdbf05bdb",
+          "license": "MIT: its repository's license, which covers every file in it."
+        },
+        "ork_simulation": "maciexl-2-or",
+        "json": null,
+        "source": "macie/index.md (the two flights; the file names that pair `maciexl-2-or` with flight 2) and macie/macie-xl.ork, read whole as OpenRocket 24.12 saved it"
+      },
+      "motor": {
+        "name": "Cesaroni 601I350-16A",
+        "thrust_file": {
+          "path": "crates/hpr-motor/data/thrustcurve/curves/5f4294d20002e90000000575.rse",
+          "url": "http://www.thrustcurve.org/simfiles/5f4294d20002e90000000575/",
+          "sha256": "7083f4dbd6954c20e4758c78e482eff80fe7ab5a7a5554f4591051c8d1009c95",
+          "license": "Its record on ThrustCurve.org names no license. It is bundled as a published fact about the motor (THIRD-PARTY-NOTICES.md)."
+        },
+        "cut_at_s": null,
+        "reshaped_to": null,
+        "total_impulse_ns": 600.83,
+        "propellant_mass_kg": 0.3285
+      },
+      "mass": {
+        "without_motor_kg": 3.7221,
+        "without_motor_cg_aft_m": 0.8683,
+        "without_motor_pitch_inertia_kg_m2": 0.31317,
+        "without_motor_roll_inertia_kg_m2": 0.0024084,
+        "liftoff_kg": 4.3384,
+        "liftoff_cg_aft_m": 0.9467,
+        "burnout_kg": 4.0099,
+        "burnout_cg_aft_m": 0.9079
+      },
+      "launch": {
+        "latitude_deg": 28.61,
+        "longitude_deg": -80.6,
+        "elevation_m": 0.0,
+        "time_utc": null,
+        "rail_length_m": 1.0,
+        "rail_inclination_deg": 90.0,
+        "rail_heading_deg": 90.0
+      },
+      "weather": {
+        "kind": "standard_atmosphere",
+        "wind_speed_m_s": 2.0,
+        "wind_from_deg": 90.0
+      },
+      "log": {
+        "file": {
+          "path": null,
+          "url": "https://github.com/rlhatcher/rocketry-files/blob/2ddcaf8858a71f9b4d910877c603ed95fe0a9769/macie/flights/MRC%20Summer%2026/maciexl-2-sl.pf2",
+          "sha256": "2a59964bbe5015d0227049f8f113f1304831e99722dc6228c3fb08d9735f3062",
+          "license": "MIT: its repository's license, which covers every file in it."
+        },
+        "apogee_m": 977.798,
+        "apogee_rule": "the apogee the altimeter worked out, in the log's header (its `Apogee:` line, in feet above the pad, 0.3048 m to the foot); never the highest sample",
+        "altimeter": "barometric",
+        "altimeter_evidence": "the log's first line names a PerfectFlite altimeter, `PerfectFlite SLCF`, and a PerfectFlite has a barometer and no accelerometer (docs/format/pf2.md)"
+      },
+      "untraced": [
+        "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
+        "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+      ],
+      "note": "the stored simulation's wind carries a turbulence of a tenth of its speed, which is not flown: the wind here is steady. The parachutes are not flown either; the file opens one at apogee and the other lower, on the way down, so neither moves it"
+    }
+  ]
+}

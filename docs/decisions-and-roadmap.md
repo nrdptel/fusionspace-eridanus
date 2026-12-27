@@ -499,6 +499,7 @@ until someone rewrites it in plainer words.
 | [ADR-468: The whole synthetic census before a change that could move it merges][adr-468] | The synthetic flights' census is a committed report of 4,200 invented flights and how well the log reader reads them. Until now only the nightly run flew it whole, so a change to the log reader could merge and leave the report stale, and one did. A pull request that changes a file the census is made from now flies all of it first, on one Linux platform, and can't merge until it passes. It takes none of the five Macs a run waits for: of 26 runs made since the shared build, played back, one ends 0.8 minutes later. Seven in ten of December's changes would have skipped it. |  |
 | [ADR-469: A code of conduct, a private way to write, and a page on getting involved][adr-469] | The repository has a code of conduct, the Contributor Covenant (version 3.0). A report about someone's conduct goes to the maintainer through GitHub's private report form, which is now switched on, or to GitHub's own staff. A new page, Getting involved, lists club finders, youth programs in ten countries, and mentoring, each by its organizer's own page. It gives no fees and no single age for high power, and a test fails it a year after its rows were read. An issue form asks for barriers to access, which are answered like bugs. |  |
 | [ADR-470: Work that is ready goes first in the queue][adr-470] | Many entries of the queue have parts that are written and tested but not merged, and they go stale as `main` moves. They now go ahead of the nine checks of the simulator against logged flights that aren't begun, [M2.12](#m2-12) to [M2.20](#m2-20). The nine still come before release 0.3, in the same order, each with its predictions merged before its errors. They will judge the physics and the log reader that release 0.3 ships, not an older version that the waiting changes replace. No milestone's place in the queue moves across a release, and the months estimated for the releases aren't made again. A new milestone after release 1.0 lets several people edit one design together. |  |
+| [ADR-471: The open benchmark: one number a flight, one rule][adr-471] | Twelve public real flights are now published as cases any rocket simulator can be scored on, each with its design, motor, launch, weather, log and every file's license. A simulator answers with one true height a flight, and the scorer, not the simulator, turns it into the altimeter's reading in the case's own air. HPR Sim's apogees miss the logs by 8.8% on average and OpenRocket 24.12's by 9.3%, a gap 12 flights are too few to settle. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -879,7 +880,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-3d13"></a>[M2.3d13][phase-1] | Flights that move, release or part | not yet done |
 | <a id="m2-3d14"></a>[M2.3d14][phase-1] | The rocket's inertia beside a parallel stage's covering override | not yet done |
 | <a id="m2-4"></a>[M2.4][done-1] | A summary of accuracy for the README, and CI that fails on any regression ([ADR-084][adr-084], [Accuracy: the census](accuracy.md#the-census)) | done |
-| <a id="m2-6"></a>[M2.6][phase-1] | An open benchmark | not yet done |
+| <a id="m2-6"></a>[M2.6][done-1] | An open benchmark: 12 public flights any simulator can be scored on ([ADR-471][adr-471], [The open benchmark](benchmark.md)) | done |
 | <a id="m2-7"></a>[M2.7][done-1] | Held-out flights, predictions first | done |
 | <a id="m2-7a"></a>[M2.7a][done-1] | The halves and the fits' guard | done |
 | <a id="m2-7b"></a>[M2.7b][done-1] | New flights predicted first | done |
@@ -1779,6 +1780,7 @@ is the milestone that added or will add that test.
 [adr-468]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md
 [adr-469]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0469-a-code-of-conduct-a-private-way-to-write-and-a-page-on-getting-involved.md
 [adr-470]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0470-work-that-is-ready-goes-first-in-the-queue.md
+[adr-471]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0471-the-open-benchmark-one-number-a-flight-one-rule.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

@@ -34,7 +34,7 @@
       "reference_log_sha256": "dd5287b375e84be8961a7c867dc9af764a42752af3109c25086d228978e4acae",
       "reference_rule": "the highest reading of the log's `alt` column, in meters, the log read whole",
       "altimeter": "barometric, assumed",
-      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385), one row a second beside a latitude and a longitude, and records no more: barometric assumed, as hobby altimeters are",
+      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), this log's highest reading. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, so it isn't the position fix's. No line names the sensor: barometric assumed, as hobby altimeters are",
       "all_inputs_traced": true,
       "untraced": [],
       "predicted_apogee_m": 3037.0918723809427,
@@ -64,7 +64,7 @@
           "sha256": "dd5287b375e84be8961a7c867dc9af764a42752af3109c25086d228978e4acae"
         }
       ],
-      "inputs_sha256": "95251e9590a47b2d007cf523f2252400bfbb9d77e3349425b1e6f5ff9beecb06",
+      "inputs_sha256": "1c6d4fdefe3866c9a8fd8e46515913e7cb0b72cd8bb476ae0a0fe1c4da067767",
       "note": ""
     },
     {

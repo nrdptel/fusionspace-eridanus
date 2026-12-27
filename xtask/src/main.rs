@@ -32,6 +32,7 @@ mod aero_override;
 mod aero_roll;
 mod apogee_ranges;
 mod awareness;
+mod benchmark;
 mod bias_sensitivity;
 mod bindings;
 mod census;
@@ -173,6 +174,7 @@ Commands:
 {DESCENT_WIND}
 {APOGEE_RANGES}
 {PUBLIC_PREDICTIONS}
+{BENCHMARK}
 {MAPLEAF_FLIGHTS}
 {RECORDS}
 {AWARENESS}
@@ -223,6 +225,7 @@ fn usage() -> String {
         .replace("{DESCENT_WIND}", descent_wind::USAGE)
         .replace("{APOGEE_RANGES}", apogee_ranges::USAGE)
         .replace("{PUBLIC_PREDICTIONS}", public_predictions::USAGE)
+        .replace("{BENCHMARK}", benchmark::USAGE)
         .replace("{MAPLEAF_FLIGHTS}", mapleaf_flights::USAGE)
         .replace("{RECORDS}", records::USAGE)
         .replace("{AWARENESS}", awareness::USAGE)
@@ -270,6 +273,7 @@ fn main() -> ExitCode {
         Some("descent-wind") => descent_wind::run(&args.collect::<Vec<_>>()),
         Some("apogee-ranges") => apogee_ranges::run(&args.collect::<Vec<_>>()),
         Some("public-predictions") => public_predictions::run(&args.collect::<Vec<_>>()),
+        Some("benchmark") => benchmark::run(&args.collect::<Vec<_>>()),
         Some("mapleaf-flights") => mapleaf_flights::run(&args.collect::<Vec<_>>()),
         Some("logs") => logs::run(&args.collect::<Vec<_>>()),
         Some("fit") => fit::run(&args.collect::<Vec<_>>()),

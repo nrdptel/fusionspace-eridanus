@@ -1,0 +1,283 @@
+{
+  "generated_by": "cargo xtask benchmark",
+  "cases_version": 1,
+  "cases_sha256": "41671780efe71da56510f0e1a4010a4a352622eff54636b102de34e65f15843a",
+  "rule": "A simulator gives one number a flight: the greatest height its rocket's center of mass reaches above where it started on the pad, in meters, as a true height. The scorer turns it into what the flight's altimeter would read there: the pressure of the case's own air at that height, as an altitude in the 1976 US Standard Atmosphere, in its geopotential meters, less the same at the pad. The error is that reading less the logged apogee, over the logged apogee.",
+  "flights": 12,
+  "scores": [
+    {
+      "simulator": "HPR Sim",
+      "simulator_version": "0.2.3",
+      "drag": "its own, from the design",
+      "how": "`cargo xtask real-flights`: each flight on the case's design, motor, launch and weather, with HPR Sim's default settings. A correction fitted to other flights, a 0.94 scale on every motor's impulse, was turned down because it made these flights worse (decision record ADR-348). So every log here is named as used.",
+      "logs_used": [
+        "bella-lui",
+        "ndrt-2020",
+        "prometheus-2022",
+        "juno-iii",
+        "cavour",
+        "genesis",
+        "lince",
+        "astra",
+        "andromeda",
+        "erebus-11",
+        "macie-xl-1",
+        "macie-xl-2"
+      ],
+      "flown": {
+        "flights": 12,
+        "mean_absolute_error_percent": 8.828725166666667,
+        "mean_error_percent": -4.611542833333334,
+        "within_5_percent": 3,
+        "mean_absolute_error_as_heights_percent": 7.999066250000001
+      },
+      "day_air": {
+        "flights": 9,
+        "mean_absolute_error_percent": 5.703669333333334,
+        "mean_error_percent": -0.08075955555555561,
+        "within_5_percent": 3,
+        "mean_absolute_error_as_heights_percent": 5.340245555555556
+      },
+      "cases": [
+        {
+          "case": "bella-lui",
+          "apogee_m": 464.761,
+          "reading_m": 464.061866,
+          "error_percent": 1.109191,
+          "error_as_height_percent": 1.261518,
+          "not_flown": null
+        },
+        {
+          "case": "ndrt-2020",
+          "apogee_m": 1432.677,
+          "reading_m": 1457.537513,
+          "error_percent": 10.389653,
+          "error_as_height_percent": 8.50679,
+          "not_flown": null
+        },
+        {
+          "case": "prometheus-2022",
+          "apogee_m": 3796.408,
+          "reading_m": 3536.63137,
+          "error_percent": -9.22008,
+          "error_as_height_percent": -2.552011,
+          "not_flown": null
+        },
+        {
+          "case": "juno-iii",
+          "apogee_m": 3231.387,
+          "reading_m": 2976.671821,
+          "error_percent": -5.547669,
+          "error_as_height_percent": 2.53466,
+          "not_flown": null
+        },
+        {
+          "case": "cavour",
+          "apogee_m": 3051.561,
+          "reading_m": 2945.473811,
+          "error_percent": 5.762076,
+          "error_as_height_percent": 9.571311,
+          "not_flown": null
+        },
+        {
+          "case": "genesis",
+          "apogee_m": 2874.456,
+          "reading_m": 2745.175863,
+          "error_percent": -5.880502,
+          "error_as_height_percent": -1.448079,
+          "not_flown": null
+        },
+        {
+          "case": "lince",
+          "apogee_m": 3893.976,
+          "reading_m": 3728.043041,
+          "error_percent": 3.911088,
+          "error_as_height_percent": 8.536108,
+          "not_flown": null
+        },
+        {
+          "case": "astra",
+          "apogee_m": 3155.335,
+          "reading_m": 3037.094058,
+          "error_percent": -6.535423,
+          "error_as_height_percent": -2.896635,
+          "not_flown": null
+        },
+        {
+          "case": "andromeda",
+          "apogee_m": 3729.148,
+          "reading_m": 3580.598426,
+          "error_percent": 4.131086,
+          "error_as_height_percent": 8.45121,
+          "not_flown": null
+        },
+        {
+          "case": "erebus-11",
+          "apogee_m": 2855.989,
+          "reading_m": 2759.619668,
+          "error_percent": -8.066336,
+          "error_as_height_percent": -4.855899,
+          "not_flown": null
+        },
+        {
+          "case": "macie-xl-1",
+          "apogee_m": 706.084,
+          "reading_m": 706.00558,
+          "error_percent": -16.228164,
+          "error_as_height_percent": -16.218859,
+          "not_flown": null
+        },
+        {
+          "case": "macie-xl-2",
+          "apogee_m": 692.714,
+          "reading_m": 692.638521,
+          "error_percent": -29.163434,
+          "error_as_height_percent": -29.155715,
+          "not_flown": null
+        }
+      ]
+    },
+    {
+      "simulator": "OpenRocket",
+      "simulator_version": "24.12",
+      "drag": "its own, from the design",
+      "how": "`validation/oracles/openrocket/benchmark.py`: each flight on the case's design, motor, launch and wind, in OpenRocket's standard atmosphere set through the pad's temperature and pressure. Its settings are its defaults on the WGS 84 ellipsoid, or, for Macie XL, the ones stored in the rocket's own file. This project flew it, and used no log to set it up. What OpenRocket's developers used isn't known here.",
+      "logs_used": [],
+      "flown": {
+        "flights": 12,
+        "mean_absolute_error_percent": 9.25675425,
+        "mean_error_percent": -6.02002475,
+        "within_5_percent": 4,
+        "mean_absolute_error_as_heights_percent": 8.04962975
+      },
+      "day_air": {
+        "flights": 9,
+        "mean_absolute_error_percent": 5.888884,
+        "mean_error_percent": -1.5732446666666666,
+        "within_5_percent": 4,
+        "mean_absolute_error_as_heights_percent": 4.999487666666666
+      },
+      "cases": [
+        {
+          "case": "bella-lui",
+          "apogee_m": 462.548,
+          "reading_m": 461.852246,
+          "error_percent": 0.627762,
+          "error_as_height_percent": 0.779352,
+          "not_flown": null
+        },
+        {
+          "case": "ndrt-2020",
+          "apogee_m": 1401.177,
+          "reading_m": 1425.752272,
+          "error_percent": 7.982331,
+          "error_as_height_percent": 6.121072,
+          "not_flown": null
+        },
+        {
+          "case": "prometheus-2022",
+          "apogee_m": 3665.269,
+          "reading_m": 3413.443747,
+          "error_percent": -12.382118,
+          "error_as_height_percent": -5.918148,
+          "not_flown": null
+        },
+        {
+          "case": "juno-iii",
+          "apogee_m": 3078.122,
+          "reading_m": 2833.12168,
+          "error_percent": -10.102637,
+          "error_as_height_percent": -2.328569,
+          "not_flown": null
+        },
+        {
+          "case": "cavour",
+          "apogee_m": 3016.908,
+          "reading_m": 2911.744112,
+          "error_percent": 4.550956,
+          "error_as_height_percent": 8.327038,
+          "not_flown": null
+        },
+        {
+          "case": "genesis",
+          "apogee_m": 2828.042,
+          "reading_m": 2700.628896,
+          "error_percent": -7.407814,
+          "error_as_height_percent": -3.039402,
+          "not_flown": null
+        },
+        {
+          "case": "lince",
+          "apogee_m": 3838.037,
+          "reading_m": 3674.549715,
+          "error_percent": 2.420078,
+          "error_as_height_percent": 6.97693,
+          "not_flown": null
+        },
+        {
+          "case": "astra",
+          "apogee_m": 3146.628,
+          "reading_m": 3028.750093,
+          "error_percent": -6.792203,
+          "error_as_height_percent": -3.164587,
+          "not_flown": null
+        },
+        {
+          "case": "andromeda",
+          "apogee_m": 3718.658,
+          "reading_m": 3570.563501,
+          "error_percent": 3.83925,
+          "error_as_height_percent": 8.14614,
+          "not_flown": null
+        },
+        {
+          "case": "erebus-11",
+          "apogee_m": 2818.275,
+          "reading_m": 2723.280826,
+          "error_percent": -9.276925,
+          "error_as_height_percent": -6.112299,
+          "not_flown": null
+        },
+        {
+          "case": "macie-xl-1",
+          "apogee_m": 704.385,
+          "reading_m": 704.306957,
+          "error_percent": -16.429716,
+          "error_as_height_percent": -16.420455,
+          "not_flown": null
+        },
+        {
+          "case": "macie-xl-2",
+          "apogee_m": 691.679,
+          "reading_m": 691.603747,
+          "error_percent": -29.269261,
+          "error_as_height_percent": -29.261565,
+          "not_flown": null
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "simulators": [
+        "HPR Sim",
+        "OpenRocket"
+      ],
+      "flights": 12,
+      "rockets": 11,
+      "mean_absolute_error_percent": [
+        8.828725166666667,
+        9.256754250000002
+      ],
+      "difference": -0.42802908333333534,
+      "interval": [
+        -1.5598879090909092,
+        0.595478615384615
+      ],
+      "closer": [
+        7,
+        5
+      ]
+    }
+  ]
+}

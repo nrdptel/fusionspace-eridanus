@@ -274,6 +274,9 @@ The census doesn't count 60 more real flights, from a private collection. On tho
 apogees are +8.0% above their logs on average and OpenRocket's +6.7%, both outside the 5% target
 ([private collection](docs/accuracy.md#real-flights-of-the-private-collection)).
 
+OpenRocket has flown the 12 public flights too, and any other simulator can be scored on them by
+the same rule ([the open benchmark](docs/benchmark.md)).
+
 The census doesn't count three flights against MAPLEAF, a third open-source simulator, either:
 subsonic, straight up in calm air. When both codes fly the same drag and gravity, their apogees
 agree within 0.02&nbsp;m (0.07&nbsp;ft). With each code's own drag they differ by −0.22% to +7.63%.

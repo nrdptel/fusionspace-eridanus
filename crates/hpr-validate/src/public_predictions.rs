@@ -321,9 +321,11 @@ pub const NEW_FLIGHTS: [PredictedFlight; 3] = [
             log: "astra/flight_data.csv",
             rule: "the highest reading of the log's `alt` column, in meters, the log read whole",
             altimeter: Altimeter::AssumedBarometric(
-                "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385), \
-                 one row a second beside a latitude and a longitude, and records no more: \
-                 barometric assumed, as hobby altimeters are",
+                "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) \
+                 and gives the official apogee as 3250 m (:17), this log's highest reading. Three \
+                 rows, at t = 4, 25 and 45, hold no position, and the height reads on through \
+                 them, so it isn't the position fix's. No line names the sensor: barometric \
+                 assumed, as hobby altimeters are",
             ),
         },
         untraced: &[],
