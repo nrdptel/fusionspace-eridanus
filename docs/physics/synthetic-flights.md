@@ -399,6 +399,8 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   also checks that set B's three changes reach its flights' inputs while set A's keep HPR Sim's.
 - `cargo xtask synthetic --check`, in CI on every platform each night
   ([ADR-149's amendment, the time budget for CI](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)),
+  on Linux on ARM before a change that could move the census merges
+  ([ADR-468, the whole census first](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md)),
   and by hand: the census reproduced, byte for byte on macOS, where it is written. On the other
   platforms an interval test's counts may each differ by one flight, and the bands made from them
   move with them; a health card's words are held exactly and each figure within one unit of its
@@ -411,8 +413,11 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   run from the everyday build, `cargo xtask synthetic` starts itself again in `report-check`. CI's `census` job flies the sets in
   two steps, `--sets tuning,a` and `--sets b,calibration`. Each compares what its sets make with
   their sections of the committed report, so every flight is flown and compared on every platform.
-  A test reads `ci.yml` and fails if a set isn't on exactly one line of a job that runs on all five
+  A test reads `ci.yml` and fails if a set isn't on exactly one line of a job that runs on all six
   platforms, or if that job runs on any condition but a full run's, nightly or started by hand.
+  Others hold the two jobs that fly before a merge, and the list of files that asks for them. One
+  alters a number in the committed report, or one in each job's sets, and checks that the job flying
+  that set fails and names it.
 - `cargo xtask synthetic --slice`, on pull requests on all five platforms and in
   `scripts/gate.sh validate`: every 21st flight of each set (202 of 4,200) flown again, held to the
   census's rules for one flight and to the `synthetic-flights.slice.json` the whole run writes, by

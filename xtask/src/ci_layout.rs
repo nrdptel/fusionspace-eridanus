@@ -6,6 +6,10 @@
 //! (<os>)`, the names branch protection requires, pass only when all of them did. [`layout`] reads
 //! the file by hand, since the workspace takes no YAML reader, and a test breaks it one way at a
 //! time to see each caught.
+//!
+//! One check runs for some changes alone: the synthetic flights' whole census, for a change to a file
+//! it is made from (issue #2199, ADR-468). The tests at the end work those files out from the code and
+//! hold `scope`'s list to them, and run `scope`'s own script on changes of each kind.
 
 use crate::ci_budget::tests::{CI_PLATFORMS, PLATFORM_IDS, committed_ci, workflow_job};
 
@@ -112,10 +116,58 @@ const SCOPE_STEPS: &str = r#"    steps:
             && ! grep -qE '^(apps/|\.github/workflows/ci\.yml$)' <<<"$files"; then
             apps=false
           fi
+          # What the synthetic flights' census is made from: the crates that fly the flights and read
+          # their logs, the code that scores them, the designs, the report, what sets the build, and
+          # this file. A test in xtask works the list out again and fails where the two differ.
+          census='^crates/hpr-(aero|analysis|atmos|core|design|flightdata|forensics|motor|sim)/(src/|data/|build\.rs$)'
+          census+='|^xtask/(build\.rs|src/(slice|synthetic)\.rs)$'
+          census+='|^validation/(designs/[^/]+\.json$|reports/synthetic-flights\.)'
+          census+='|^(crates/[^/]+/|xtask/(voice/)?)?Cargo\.toml$'
+          census+='|^(Cargo\.lock|rust-toolchain\.toml|\.cargo/config\.toml|\.github/workflows/ci\.yml)$'
+          synthetic=true
+          if [[ $EVENT == schedule || $notes == true ]]; then
+            synthetic=false
+          elif (( count > 0 && count < 300 )) && ! grep -qE "$census" <<<"$files"; then
+            synthetic=false
+          fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           echo "notes=$notes" >> "$GITHUB_OUTPUT"
-          echo "full=$full, notes=$notes, apps=$apps: $count changed paths"
+          echo "synthetic=$synthetic" >> "$GITHUB_OUTPUT"
+          echo "full=$full, notes=$notes, apps=$apps, synthetic=$synthetic: $count changed paths"
+"#;
+
+/// The jobs that fly the synthetic flights' whole census before a change that could move it merges
+/// (issue #2199, ADR-468), word for word. The first is skipped, taking no machine, where `scope`
+/// says nothing the census is made from changed; the second passes for that only when `scope` passed
+/// and said so in so many words, so a part that failed, was stopped or had no program to run fails it.
+const SYNTHETIC_PART: &str = r#"  synthetic-part:
+    name: whole synthetic flights (${{ matrix.sets }})
+    needs: [scope, optimized-ubuntu-arm]
+    if: needs.scope.outputs.synthetic == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        sets: ["tuning,a", "b,calibration"]
+    runs-on: ubuntu-24.04-arm
+    env: *optimized-env
+    steps:
+      - if: env.RUN == 'true'
+        uses: actions/checkout@v7
+      - *optimized-program
+      - *optimized-may-run
+      - if: env.RUN == 'true'
+        run: '"$RUNNER_TEMP/xtask" synthetic --check --other-platform --sets ${{ matrix.sets }}'
+        shell: bash
+"#;
+const SYNTHETIC: &str = r#"  synthetic:
+    name: whole synthetic flights
+    needs: [scope, synthetic-part]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every set reproduced the census, or none was asked for
+        run: test "${{ needs.scope.result }} ${{ needs.synthetic-part.result }}" = "success ${{ needs.scope.outputs.synthetic == 'false' && 'skipped' || 'success' }}"
 "#;
 
 /// Panics unless `ci` builds the app's window on the three systems (ADR-465): Linux's on every code
@@ -180,8 +232,10 @@ fn app(ci: &str) {
 /// each check that takes it on every platform, from that build.
 fn layout(ci: &str) {
     let scope = workflow_job(ci, "scope");
-    assert!(scope.contains("      notes: ${{ steps.scope.outputs.notes }}\n"));
-    assert!(scope.contains("      apps: ${{ steps.scope.outputs.apps }}\n"));
+    for output in ["notes", "apps", "synthetic"] {
+        let line = format!("      {output}: ${{{{ steps.scope.outputs.{output} }}}}\n");
+        assert!(scope.contains(&line), "{output}");
+    }
     assert!(scope.ends_with(&format!("{SCOPE_STEPS}\n")), "{scope}");
     app(ci);
     let mut test_needs = Vec::new();
@@ -309,6 +363,11 @@ fn layout(ci: &str) {
             );
         }
     }
+    // The whole census of a change that could move it, which `validate (<os>)` waits for.
+    for (id, text) in [("synthetic-part", SYNTHETIC_PART), ("synthetic", SYNTHETIC)] {
+        assert_eq!(workflow_job(ci, id), format!("{text}\n"), "{id}");
+    }
+    validate_needs.push("synthetic".to_owned());
     required_check(ci, "test", "test", &test_needs);
     required_check(ci, "validate", "validate", &validate_needs);
     required_check(ci, "fit-slice", "fit slice", &slice_needs);
@@ -520,6 +579,42 @@ fn a_shared_build_s_check_dropped_or_weakened_is_caught() {
             ),
         ),
         (
+            "`validate (<os>)` not waiting for the whole census",
+            in_job("validate", "      - synthetic\n", ""),
+        ),
+        (
+            "a set of the whole census left out",
+            in_job("synthetic-part", "\"b,calibration\"]", "\"b\"]"),
+        ),
+        (
+            "the slice in place of the whole census",
+            in_job("synthetic-part", "synthetic --check ", "synthetic --slice "),
+        ),
+        (
+            "the whole census passing though a part of it failed",
+            in_job(
+                "synthetic",
+                " && 'skipped' || 'success' }}",
+                " && 'skipped' || 'failure' }}",
+            ),
+        ),
+        (
+            "the whole census passing for a `scope` that said nothing",
+            in_job("synthetic", "synthetic == 'false'", "synthetic != 'true'"),
+        ),
+        (
+            "the whole census never asked for",
+            in_job(
+                "scope",
+                "      synthetic: ${{ steps.scope.outputs.synthetic }}\n",
+                "",
+            ),
+        ),
+        (
+            "the whole census not flown for a change to the simulator",
+            in_job("scope", "|motor|sim)/", "|motor)/"),
+        ),
+        (
             "the site deployed after a failure",
             in_job("deploy", "!contains(needs.*.result, 'failure') && ", ""),
         ),
@@ -543,4 +638,384 @@ fn a_shared_build_s_check_dropped_or_weakened_is_caught() {
         let caught = std::panic::catch_unwind(|| layout(&broken)).is_err();
         assert!(caught, "{what} passed");
     }
+}
+
+/// What the census's own code takes from the rest of xtask that isn't its to be held by: the
+/// repository's root, and the commas in a page's number, which every pull request's tests hold by
+/// rendering the committed page
+/// (`synthetic::tests::the_committed_report_reads_back_to_its_own_bytes_and_page`).
+#[cfg(unix)]
+const HELPERS: [&str; 2] = ["designs::root", "collection_errors::grouped"];
+
+/// The files that set how the census is built, but for the `Cargo.toml`s, and the one that says when
+/// it flies.
+#[cfg(unix)]
+const BUILD: [&str; 5] = [
+    ".cargo/config.toml",
+    ".github/workflows/ci.yml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "xtask/build.rs",
+];
+
+/// The code of a Rust file: its lines but for comments, up to its tests.
+#[cfg(unix)]
+fn code(text: &str) -> String {
+    let text = text.replace("\r\n", "\n");
+    let code = text.split("\nmod tests {").next();
+    code.unwrap_or_default()
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// The names that follow `prefix` in `code`: small letters, digits, `_` and the characters of `more`.
+#[cfg(unix)]
+fn named(code: &str, prefix: &str, more: &str) -> std::collections::BTreeSet<String> {
+    code.split(prefix)
+        .skip(1)
+        .map(|after| {
+            let end = after.find(|c: char| {
+                !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || more.contains(c))
+            });
+            after[..end.unwrap_or(after.len())].to_owned()
+        })
+        .collect()
+}
+
+/// The files of `tracked` that the synthetic flights' census is made from, worked out from the code
+/// and not from `ci.yml`: xtask's modules that make it, from `synthetic` on; every workspace crate
+/// they name or that one of those is built from, with the data it embeds; the designs it flies; its
+/// committed report; and what sets the build, every `Cargo.toml` with it, since a crate there can turn
+/// on another's features. The app's aren't among them: `apps/` is a workspace of its own (ADR-456).
+#[cfg(unix)]
+fn made_from(tracked: &[String]) -> std::collections::BTreeSet<String> {
+    let root = crate::designs::root().unwrap();
+    let mut modules = vec!["synthetic".to_owned()];
+    let mut crates = std::collections::BTreeSet::new();
+    let mut at = 0;
+    while let Some(module) = modules.get(at).cloned() {
+        at += 1;
+        let text = std::fs::read_to_string(root.join(format!("xtask/src/{module}.rs"))).unwrap();
+        let code = code(&text);
+        // The two ways to name a file of the census that aren't read here.
+        for unread in ["hpr::", "super::"] {
+            assert!(!code.contains(unread), "xtask/src/{module}.rs: `{unread}`");
+        }
+        crates.extend(named(&code, "hpr_", "").iter().map(|n| n.replace('_', "-")));
+        for path in named(&code, "crate::", ":") {
+            let first = path.split("::").next().unwrap_or_default().to_owned();
+            if !HELPERS.contains(&path.as_str()) && !modules.contains(&first) {
+                modules.push(first);
+            }
+        }
+    }
+    // Every workspace crate those are built from. A package is its folder's name after a prefix.
+    let workspace = crate::workspace::load(&root).unwrap();
+    let mut reached: Vec<String> = crates
+        .iter()
+        .map(|name| format!("fusionspace-hpr-{name}"))
+        .collect();
+    let mut at = 0;
+    while let Some(name) = reached.get(at).cloned() {
+        at += 1;
+        let package = workspace.packages.iter().find(|p| p.name == name);
+        for dependency in &package.expect(&name).dependencies {
+            let ours = workspace.packages.iter().any(|p| p.name == *dependency);
+            if ours && !reached.contains(dependency) {
+                reached.push(dependency.clone());
+            }
+        }
+    }
+    let designs: Vec<String> = hpr_forensics::synthetic::designs::DESIGNS
+        .iter()
+        .map(|design| format!("validation/designs/{}.json", design.name))
+        .collect();
+    let needed = |file: &str| {
+        let of_a_crate = reached.iter().any(|name| {
+            let folder = name.trim_start_matches("fusionspace-");
+            let inside = file.strip_prefix(&format!("crates/{folder}/"));
+            inside
+                .is_some_and(|f| f == "build.rs" || f.starts_with("src/") || f.starts_with("data/"))
+        });
+        let of_xtask = modules.iter().any(|module| {
+            let inside = file.strip_prefix(&format!("xtask/src/{module}"));
+            inside.is_some_and(|f| f == ".rs" || f.starts_with('/'))
+        });
+        of_a_crate
+            || of_xtask
+            || designs.iter().any(|d| d == file)
+            || file.starts_with("validation/reports/synthetic-flights.")
+            || (file.rsplit('/').next() == Some("Cargo.toml") && !file.starts_with("apps/"))
+            || BUILD.contains(&file)
+    };
+    tracked.iter().filter(|f| needed(f)).cloned().collect()
+}
+
+/// `scope`'s list of the files a whole census flies for: the shell lines that set it.
+#[cfg(unix)]
+fn census_lines(ci: &str) -> String {
+    let scope = workflow_job(ci, "scope");
+    let lines: Vec<&str> = scope
+        .lines()
+        .map(str::trim_start)
+        .filter(|l| l.starts_with("census=") || l.starts_with("census+="))
+        .collect();
+    lines.join("\n")
+}
+
+/// The files of `tracked` that the list set by `lines` takes, by the `grep` that `scope` runs.
+#[cfg(unix)]
+fn chosen(lines: &str, tracked: &[String]) -> std::collections::BTreeSet<String> {
+    use std::io::Write as _;
+    let mut grep = std::process::Command::new("bash")
+        .args(["-c", &format!("{lines}\ngrep -E \"$census\"")])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = grep.stdin.take().unwrap();
+    let list = tracked.join("\n") + "\n";
+    let feed = std::thread::spawn(move || stdin.write_all(list.as_bytes()).unwrap());
+    let out = grep.wait_with_output().unwrap();
+    feed.join().unwrap();
+    assert!(out.status.success(), "grep: {}", out.status);
+    let out = String::from_utf8(out.stdout).unwrap();
+    out.lines().map(str::to_owned).collect()
+}
+
+/// The whole census flies for a change to every file it is made from, and for no other but a design
+/// it doesn't fly: over every file git tracks, `scope`'s list and the files worked out from the code
+/// are the same. A crate left out of the list, or one too many, is caught.
+#[cfg(unix)]
+#[test]
+fn the_whole_census_flies_for_every_file_it_is_made_from_and_no_other() {
+    let root = crate::designs::root().unwrap();
+    let out = std::process::Command::new("git")
+        .args(["ls-files", "-z"])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "git ls-files failed");
+    let tracked: Vec<String> = String::from_utf8(out.stdout)
+        .unwrap()
+        .split('\0')
+        .filter(|f| !f.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let needed = made_from(&tracked);
+    // The files the list misses, and those it takes for nothing.
+    let apart = |lines: &str| {
+        let chosen = chosen(lines, &tracked);
+        let missed: Vec<String> = needed.difference(&chosen).cloned().collect();
+        let extra: Vec<String> = chosen
+            .difference(&needed)
+            .filter(|f| !(f.starts_with("validation/designs/") && f.ends_with(".json")))
+            .cloned()
+            .collect();
+        (missed, extra)
+    };
+    let lines = census_lines(&committed_ci());
+    assert_eq!(apart(&lines), (Vec::new(), Vec::new()));
+    // The log reader and the simulator are there, and a page, the program and a test aren't.
+    for file in [
+        "crates/hpr-flightdata/src/readings.rs",
+        "crates/hpr-flightdata/src/readings/canopies.rs",
+        "crates/hpr-forensics/src/synthetic/logger.rs",
+        "crates/hpr-sim/src/flight.rs",
+        "xtask/src/synthetic.rs",
+        "validation/reports/synthetic-flights.json",
+    ] {
+        assert!(needed.contains(file), "{file}");
+    }
+    for file in [
+        "docs/VALIDATION.md",
+        "crates/hpr-cli/src/analyze.rs",
+        "crates/hpr-flightdata/tests/main.rs",
+        "xtask/src/fit.rs",
+        "apps/Cargo.toml",
+        "apps/engine/Cargo.toml",
+        "validation/reports/latest.json",
+    ] {
+        assert!(tracked.iter().any(|f| f == file), "{file}");
+        assert!(!needed.contains(file), "{file}");
+    }
+    // What the crates embed is their own data, which the list takes, or a design.
+    for file in needed
+        .iter()
+        .filter(|f| f.starts_with("crates/") && f.ends_with(".rs"))
+    {
+        let code = code(&std::fs::read_to_string(root.join(file)).unwrap());
+        for embeds in ["include_str!", "include_bytes!"] {
+            for after in code.split(embeds).skip(1) {
+                let path = after.split('"').nth(1).unwrap_or_default();
+                let listed = path.contains("/data/") || path.contains("validation/designs/");
+                assert!(listed, "{file} embeds {path}");
+            }
+        }
+    }
+    // Each name in the list is needed, and a file more is seen.
+    let folders = [
+        "aero",
+        "analysis",
+        "atmos",
+        "core",
+        "design",
+        "flightdata",
+        "forensics",
+        "motor",
+        "sim",
+    ];
+    for folder in folders {
+        let without = lines.replacen(folder, "none", 1);
+        assert_ne!(without, lines, "{folder}");
+        let (missed, extra) = apart(&without);
+        let file = format!("crates/hpr-{folder}/src/lib.rs");
+        assert!(missed.contains(&file), "{folder}: {missed:?}");
+        assert_eq!(extra, Vec::<String>::new());
+    }
+    for (name, file) in [
+        ("slice", "xtask/src/slice.rs"),
+        ("build\\.rs|src", "xtask/build.rs"),
+        ("data/", "crates/hpr-motor/data/openrocket-curves.json"),
+        ("Cargo\\.toml", "crates/hpr-io/Cargo.toml"),
+        ("rust-toolchain", "rust-toolchain.toml"),
+        (
+            "reports/synthetic-flights",
+            "validation/reports/synthetic-flights.md",
+        ),
+        ("designs/", "validation/designs/rocketpy-valetudo.json"),
+    ] {
+        let without = lines.replacen(name, "none", 1);
+        assert_ne!(without, lines, "{name}");
+        assert!(apart(&without).0.iter().any(|f| f == file), "{name}");
+    }
+    let wider = lines.replacen("(aero|", "(aero|cli|", 1);
+    let (missed, extra) = apart(&wider);
+    assert_eq!(missed, Vec::<String>::new());
+    assert!(extra.iter().any(|f| f == "crates/hpr-cli/src/analyze.rs"));
+}
+
+/// `scope`'s script, run as a Linux runner runs it, on changes of each kind: what it says of `full`,
+/// `apps`, `notes` and `synthetic`. A stand-in for `gh` prints the changed files, or fails.
+#[cfg(unix)]
+#[test]
+fn scope_asks_for_the_whole_census_when_it_could_move() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let ci = committed_ci();
+    let script = workflow_job(&ci, "scope")
+        .split_once("        run: |\n")
+        .unwrap()
+        .1;
+    let script: String = script
+        .lines()
+        .map(|l| format!("{}\n", l.strip_prefix("          ").unwrap_or(l)))
+        .collect();
+    let scratch = tempfile::tempdir().unwrap();
+    let dir = scratch.path();
+    std::fs::write(dir.join("step.sh"), script).unwrap();
+    let gh = dir.join("gh");
+    std::fs::write(&gh, "#!/bin/sh\ntest -f \"$LIST\" && cat \"$LIST\"\n").unwrap();
+    std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let path = format!(
+        "{}:{}",
+        dir.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    // The four outputs, for an event and the files GitHub lists; no list is one it can't give.
+    let says = |event: &str, full: bool, before: &str, files: Option<&[&str]>| {
+        let (list, output) = (dir.join("list"), dir.join("output"));
+        let _ = std::fs::remove_file(&list);
+        let _ = std::fs::remove_file(&output);
+        if let Some(files) = files {
+            let text: String = files.iter().map(|f| format!("{f}\n")).collect();
+            std::fs::write(&list, text).unwrap();
+        }
+        let out = std::process::Command::new("bash")
+            .args(["-e".as_ref(), dir.join("step.sh").as_os_str()])
+            .env("PATH", &path)
+            .env("LIST", &list)
+            .env("GITHUB_OUTPUT", &output)
+            .env("GITHUB_REPOSITORY", "owner/repository")
+            .env("GITHUB_SHA", "c0")
+            .env("EVENT", event)
+            .env("FULL", full.to_string())
+            .env("BASE", "a0")
+            .env("HEAD", "b0")
+            .env("BEFORE", before)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        std::fs::read_to_string(&output).unwrap()
+    };
+    let expect = |full, apps, notes, synthetic| {
+        format!("full={full}\napps={apps}\nnotes={notes}\nsynthetic={synthetic}\n")
+    };
+    let reader = "crates/hpr-flightdata/src/readings/gaps.rs";
+    let page = "docs/perf.md";
+    let note = "docs/research/gps.md";
+    let pull = |files: Option<&[&str]>| says("pull_request", false, "", files);
+    assert_eq!(pull(Some(&[reader])), expect(false, false, false, true));
+    assert_eq!(
+        pull(Some(&[page, reader, note])),
+        expect(false, false, false, true)
+    );
+    assert_eq!(pull(Some(&[page])), expect(false, false, false, false));
+    assert_eq!(pull(Some(&[note])), expect(false, false, true, false));
+    // Under research notes alone the census's jobs would run no step, so none is asked for.
+    assert_eq!(
+        pull(Some(&["docs/research/probe/Cargo.toml"])),
+        expect(false, false, true, false)
+    );
+    assert_eq!(
+        pull(Some(&["crates/hpr-cli/src/analyze.rs"])),
+        expect(false, false, false, false)
+    );
+    // The app is a workspace of its own: its files and manifests ask for its windows, not the census.
+    // This workflow's file asks for both.
+    assert_eq!(
+        pull(Some(&["apps/Cargo.toml", "apps/engine/src/lib.rs"])),
+        expect(false, true, false, false)
+    );
+    assert_eq!(
+        pull(Some(&[".github/workflows/ci.yml"])),
+        expect(false, true, false, true)
+    );
+    // A file moved away: `scope` asks GitHub for its old name after its new one, and takes either.
+    assert_eq!(
+        pull(Some(&["crates/hpr-cli/src/gaps.rs", reader])),
+        expect(false, false, false, true)
+    );
+    // No list, an empty one and one as long as GitHub gives: the census flies, whatever is in it.
+    assert_eq!(pull(None), expect(false, true, false, true));
+    assert_eq!(pull(Some(&[])), expect(false, true, false, true));
+    assert_eq!(pull(Some(&[page; 299])), expect(false, false, false, false));
+    assert_eq!(pull(Some(&[page; 300])), expect(false, true, false, true));
+    // A push to main is read as a pull request is; a branch's first push has no commit before it.
+    let push = |before: &str, files: &[&str]| says("push", false, before, Some(files));
+    assert_eq!(push("a0", &[reader]), expect(false, false, false, true));
+    assert_eq!(push("a0", &[page]), expect(false, false, false, false));
+    assert_eq!(
+        push("0000000000", &[page]),
+        expect(false, true, false, true)
+    );
+    // The night's run flies it in `census`. One started by hand flies it here, a full one too: that
+    // one's `census` jobs also do, but `validate` doesn't wait for them.
+    assert_eq!(
+        says("schedule", false, "", None),
+        expect(true, true, false, false)
+    );
+    assert_eq!(
+        says("workflow_dispatch", true, "", None),
+        expect(true, true, false, true)
+    );
+    assert_eq!(
+        says("workflow_dispatch", false, "", None),
+        expect(false, true, false, true)
+    );
 }

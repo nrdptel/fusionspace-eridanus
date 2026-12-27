@@ -653,33 +653,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
         print!("{}", smoother_table(set, &smoothed::tally(&checks)));
         return Ok(());
     }
-    let json_path = root.join(format!("{REPORT}.json"));
-    let page_path = root.join(format!("{REPORT}.md"));
     let partial = sets.is_some();
     let flown = sets.unwrap_or_else(|| EVERY_SET.to_vec());
     // A partial check reads the committed report and slice before it flies anything, so a damaged
     // file fails in a moment rather than at the end.
-    let committed_slice = if partial {
-        let path = slice_path(&root);
-        let committed =
-            fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
-        let committed: crate::slice::Slice = serde_json::from_str(&committed)
-            .map_err(|error| format!("{}: {error}", path.display()))?;
-        Some(committed)
+    let (mut report, committed_slice) = if partial {
+        let (report, slice) = read_committed(&root)?;
+        (report, Some(slice))
     } else {
-        None
-    };
-    let mut report = if partial {
-        let committed = fs::read_to_string(&json_path)
-            .map_err(|error| format!("{}: {error}", json_path.display()))?;
-        let committed: Report = serde_json::from_str(&committed)
-            .map_err(|error| format!("{}: {error}", json_path.display()))?;
-        if let Some(problem) = committed.order_problem() {
-            return Err(problem);
-        }
-        committed
-    } else {
-        Report::blank()
+        (Report::blank(), None)
     };
     let made = fly_sets(&flown, &files)?;
     for set in &made.census {
@@ -700,8 +682,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
             pooled.join("\n")
         ));
     }
-    let json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
-    let page = markdown(&report);
     // The slice's flights of the sets flown, which the whole run holds the committed slice to,
     // and writes.
     let (slice, broken) = make_slice(&flown, &files)?;
@@ -716,69 +696,112 @@ pub fn run(args: &[String]) -> Result<(), String> {
         None => slice,
     };
     if check {
-        let mut problems = Vec::new();
-        // The whole check runs each night on every platform, in the optimized build: the slice's
-        // words, its numbers aside (`Held::Words`). The gate's `--slice` holds them exactly.
-        problems.extend(crate::slice::compare(
-            &slice_path(&root),
-            &slice,
-            crate::slice::Held::Words,
-        ));
-        if other_platform {
-            problems.extend(held_off_platform(&json_path, &page_path, &json)?);
-        } else {
-            for (path, made) in [(&json_path, &json), (&page_path, &page)] {
-                match fs::read_to_string(path) {
-                    Ok(committed) if committed.replace("\r\n", "\n") == *made => {}
-                    Ok(committed) => problems.push(difference(path, &committed, made)),
-                    Err(error) => problems.push(format!("{}: {error}", path.display())),
-                }
-            }
-        }
-        if !problems.is_empty() && other_platform {
-            return Err(format!(
-                "the synthetic flights don't reproduce the committed census as another platform \
-                 may (ADR-372, ADR-407). The census is written on macOS, so don't write it here: a \
-                 count more than one flight off, a card's figure more than a digit off, or any \
-                 other number moved, is new and needs a look:\n{}",
-                problems.join("\n")
-            ));
-        }
-        if !problems.is_empty() {
-            return Err(format!(
-                "the synthetic flights don't reproduce the committed census; run \
-                 `cargo xtask synthetic` and commit what it writes:\n{}",
-                problems.join("\n")
-            ));
-        }
-        if other_platform {
-            println!(
-                "the sets {} reproduce their sections of {REPORT}.json as another platform may \
-                 (ADR-372) and of .slice.json in its words, and .md renders from the committed \
-                 .json",
-                flown
-                    .iter()
-                    .map(|set| set.name())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            );
-        } else if partial {
-            let names: Vec<&str> = flown.iter().map(|set| set.name()).collect();
-            println!(
-                "the sets {} reproduce their sections of {REPORT}.json and .slice.json, and .md \
-                 renders from it",
-                names.join(", ")
-            );
-        } else {
-            println!("the synthetic flights reproduce {REPORT}.json, .md and .slice.json");
-        }
+        println!(
+            "{}",
+            check_made(&root, &report, &slice, &flown, partial, other_platform)?
+        );
         return Ok(());
     }
-    write(&json_path, &json)?;
-    write(&page_path, &page)?;
+    let (json, page) = written(&report)?;
+    write(&root.join(format!("{REPORT}.json")), &json)?;
+    write(&root.join(format!("{REPORT}.md")), &page)?;
     write(&slice_path(&root), &crate::slice::json(&slice)?)?;
     println!("wrote {REPORT}.json, .md and .slice.json");
     Ok(())
+}
+
+/// The committed report and its slice under `root`, as a check of some of the sets reads them: a
+/// report whose sections are out of order, or one missing, is refused.
+fn read_committed(root: &Path) -> Result<(Report, crate::slice::Slice), String> {
+    let path = slice_path(root);
+    let slice =
+        fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let slice: crate::slice::Slice =
+        serde_json::from_str(&slice).map_err(|error| format!("{}: {error}", path.display()))?;
+    let path = root.join(format!("{REPORT}.json"));
+    let report =
+        fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let report: Report =
+        serde_json::from_str(&report).map_err(|error| format!("{}: {error}", path.display()))?;
+    match report.order_problem() {
+        Some(problem) => Err(problem),
+        None => Ok((report, slice)),
+    }
+}
+
+/// `report` as its two files hold it: the JSON and the page.
+fn written(report: &Report) -> Result<(String, String), String> {
+    let json = serde_json::to_string_pretty(report).map_err(|e| e.to_string())? + "\n";
+    Ok((json, markdown(report)))
+}
+
+/// `--check`'s verdict on `report` and `slice`, what the sets `flown` made in place of their
+/// sections of the committed ones: what to say if the committed files under `root` are these, as
+/// `other_platform` holds them, and each difference if not. `partial` says that a list of sets was
+/// given.
+fn check_made(
+    root: &Path,
+    report: &Report,
+    slice: &crate::slice::Slice,
+    flown: &[Set],
+    partial: bool,
+    other_platform: bool,
+) -> Result<String, String> {
+    let json_path = root.join(format!("{REPORT}.json"));
+    let page_path = root.join(format!("{REPORT}.md"));
+    let (json, page) = written(report)?;
+    let mut problems = Vec::new();
+    // The whole check runs in the optimized build, each night on every platform and before a change
+    // to what the census is made from merges (ADR-468): the slice's words, its numbers aside
+    // (`Held::Words`). The gate's `--slice` holds them exactly.
+    problems.extend(crate::slice::compare(
+        &slice_path(root),
+        slice,
+        crate::slice::Held::Words,
+    ));
+    if other_platform {
+        problems.extend(held_off_platform(&json_path, &page_path, &json)?);
+    } else {
+        for (path, made) in [(&json_path, &json), (&page_path, &page)] {
+            match fs::read_to_string(path) {
+                Ok(committed) if committed.replace("\r\n", "\n") == *made => {}
+                Ok(committed) => problems.push(difference(path, &committed, made)),
+                Err(error) => problems.push(format!("{}: {error}", path.display())),
+            }
+        }
+    }
+    let names: Vec<&str> = flown.iter().map(|set| set.name()).collect();
+    let names = names.join(", ");
+    if !problems.is_empty() && other_platform {
+        return Err(format!(
+            "the synthetic flights don't reproduce the committed census as another platform \
+             may (ADR-372, ADR-407). The census is written on macOS, so don't write it here. If \
+             this change is meant to move it, run `cargo xtask synthetic` on a Mac and commit \
+             what it writes. If not, a count more than one flight off, a card's figure more than \
+             a digit off, or any other number moved, is new and needs a look:\n{}",
+            problems.join("\n")
+        ));
+    }
+    if !problems.is_empty() {
+        return Err(format!(
+            "the synthetic flights don't reproduce the committed census; run \
+             `cargo xtask synthetic` and commit what it writes:\n{}",
+            problems.join("\n")
+        ));
+    }
+    Ok(if other_platform {
+        format!(
+            "the sets {names} reproduce their sections of {REPORT}.json as another platform may \
+             (ADR-372) and of .slice.json in its words, and .md renders from the committed .json"
+        )
+    } else if partial {
+        format!(
+            "the sets {names} reproduce their sections of {REPORT}.json and .slice.json, and .md \
+             renders from it"
+        )
+    } else {
+        format!("the synthetic flights reproduce {REPORT}.json, .md and .slice.json")
+    })
 }
 
 /// How far a count of an interval's test made on another platform may stand from the committed
@@ -4054,6 +4077,124 @@ mod tests {
         }
     }
 
+    /// The sets each of CI's two jobs flies before a change that could move the census merges
+    /// (`synthetic-part`, ADR-468), as `ci.yml` lists them.
+    fn sets_before_a_merge() -> Vec<Vec<Set>> {
+        let ci = crate::ci_budget::tests::committed_ci();
+        let job = crate::ci_budget::tests::workflow_job(&ci, "synthetic-part");
+        let list = job.split_once("        sets: [\"").unwrap().1;
+        let list = list.split_once("\"]\n").unwrap().0;
+        list.split("\", \"")
+            .map(|sets| parse_sets(sets).unwrap())
+            .collect()
+    }
+
+    /// The two jobs fly every set, each once.
+    #[test]
+    fn the_whole_census_before_a_merge_flies_every_set_once() {
+        let flown: Vec<Set> = sets_before_a_merge().concat();
+        assert_eq!(flown.len(), EVERY_SET.len(), "{flown:?}");
+        for set in EVERY_SET {
+            assert!(flown.contains(&set), "{}", set.name());
+        }
+    }
+
+    /// A stale report fails the check a pull request runs (issue #2199). The flights make what is
+    /// committed; the report beside them, its page rendered from it, is older by one number,
+    /// or by two that different jobs fly. The job that flies a number's set fails and
+    /// names it, off the Mac as it runs in CI, and doesn't name the other job's; a job none of whose
+    /// numbers moved passes. The first report is checked as the Mac holds it too. The numbers are read
+    /// back and compared by the functions the command calls.
+    #[test]
+    fn a_stale_report_fails_the_check_before_a_merge() {
+        let (truth, _) = committed();
+        let root = crate::designs::root().unwrap();
+        let slice = fs::read_to_string(slice_path(&root)).unwrap();
+        type Older = (&'static str, Set, fn(&mut Report));
+        let stale: [&[Older]; 5] = [
+            &[
+                ("/sets/1/drawn", Set::A, |r| r.sets[1].drawn -= 1),
+                ("/smoother/2/gnss_rerun", Set::B, |r| {
+                    r.smoother[2].gnss_rerun += 1;
+                }),
+            ],
+            &[
+                ("/readings/0/given", Set::Tuning, |r| {
+                    r.readings[0].given -= 1;
+                }),
+                (
+                    "/intervals/sets/1/checks/0/check/test/counts/above",
+                    Set::B,
+                    |r| r.intervals.sets[1].checks[0].check.test.counts.above += 2,
+                ),
+            ],
+            &[
+                ("/errors/0/given", Set::Tuning, |r| r.errors[0].given -= 1),
+                ("/intervals/calibration_flights", Set::Calibration, |r| {
+                    r.intervals.calibration_flights -= 1;
+                }),
+            ],
+            &[("/tops/reaching", Set::Tuning, |r| r.tops.reaching += 1)],
+            &[(
+                "/intervals/sets/0/checks/0/check/test/counts/inside",
+                Set::A,
+                |r| r.intervals.sets[0].checks[0].check.test.counts.inside -= 2,
+            )],
+        ];
+        // What each of the two jobs says when `report` is what's committed.
+        let jobs = sets_before_a_merge();
+        let said = |report: &Report, other_platform: bool| -> Vec<Result<String, String>> {
+            let scratch = tempfile::tempdir().unwrap();
+            let dir = scratch.path();
+            fs::create_dir_all(dir.join(REPORT).parent().unwrap()).unwrap();
+            let (json, page) = written(report).unwrap();
+            fs::write(dir.join(format!("{REPORT}.json")), json).unwrap();
+            fs::write(dir.join(format!("{REPORT}.md")), page).unwrap();
+            fs::write(slice_path(dir), &slice).unwrap();
+            jobs.iter()
+                .map(|sets| {
+                    let (mut made, slice) = read_committed(dir)?;
+                    for &set in sets {
+                        made_as(&truth, set).onto(&mut made);
+                    }
+                    check_made(dir, &made, &slice, sets, true, other_platform)
+                })
+                .collect()
+        };
+        for (other_platform, reports) in [(true, &stale[..]), (false, &stale[..1])] {
+            for one in said(&truth, other_platform) {
+                assert!(
+                    one.as_ref().is_ok_and(|t| t.contains("reproduce")),
+                    "{one:?}"
+                );
+            }
+            for &older in reports {
+                let mut report = truth.clone();
+                for (_, _, make) in older {
+                    make(&mut report);
+                }
+                for (sets, one) in jobs.iter().zip(said(&report, other_platform)) {
+                    if !older.iter().any(|(_, owner, _)| sets.contains(owner)) {
+                        assert!(one.is_ok(), "{}: {one:?}", older[0].0);
+                        continue;
+                    }
+                    let error = one.expect_err(older[0].0);
+                    assert!(error.contains("don't reproduce the committed census"));
+                    for (number, owner, _) in older {
+                        // Off the Mac a number is named by its place in the report; on it, by its line.
+                        let named = if other_platform {
+                            error.contains(&format!("\n{number}: "))
+                        } else {
+                            let key = number.rsplit('/').next().unwrap();
+                            error.contains(&format!("\"{key}\""))
+                        };
+                        assert_eq!(named, sets.contains(owner), "{number}: {error}");
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_full_run_fills_the_report_in_the_order_a_partial_check_needs() {
         let (truth, text) = committed();
@@ -4251,7 +4392,7 @@ mod tests {
     /// a run started by hand with `full` (ADR-149, amended 2026-11-03).
     const NIGHTLY: &str = "if: needs.scope.outputs.full == 'true'";
 
-    /// What's wrong with how a CI file checks the synthetic flights: each set must be on exactly
+    /// What's wrong with how a CI file checks the synthetic flights each night: each set must be on exactly
     /// one `synthetic --check` line, of its own step with no condition, in a job on every platform
     /// that runs on no condition but the nightly one, from the optimized build. The file's text is
     /// read by hand since the workspace takes no YAML reader.
@@ -4275,6 +4416,11 @@ mod tests {
                 continue;
             };
             let job = lines[start].trim().trim_end_matches(':');
+            // The job before a merge isn't the night's: `ci_layout` holds it word for word, and
+            // `the_whole_census_before_a_merge_flies_every_set_once` its sets.
+            if job == "synthetic-part" {
+                continue;
+            }
             let end = (at..lines.len())
                 .find(|&i| indent(lines[i]) == 2 && !lines[i].trim().is_empty())
                 .unwrap_or(lines.len());
