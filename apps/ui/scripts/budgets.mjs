@@ -8,7 +8,10 @@
 // from the page's start on a first launch, a median of 2.7 s, and a first launch of 30.3 s.
 export const FIRST_MS = 10_000;
 export const LATER_MS = 2_000;
-/** What the app may add to a blank window's time, by their medians, on every machine that has one. */
+/**
+ * What the app may add to the blank window timed right after a launch: the median of the five
+ * differences, on every machine that has such windows.
+ */
 export const ADDED_MS = 1_000;
 /** What a first launch may take from the start of its page, which is when the app's own page runs. */
 export const FIRST_PAGE_MS = 2_000;
@@ -38,8 +41,12 @@ export function judge({ first, later, blank }) {
   }
   const app = median(later);
   const empty = blank.length > 0 ? median(blank) : null;
-  if (empty !== null && !(app - empty <= ADDED_MS)) {
-    failures.push(`the app took ${app} ms and a blank window ${empty}: it may add ${ADDED_MS}`);
+  // Each launch against the blank window right after it. A machine that speeds up halfway can move
+  // the two medians apart with no change in the app: 1805 and 612 ms on one of CI's Macs, where the
+  // app added 307. A launch or a window that gave no time counts as over the limit.
+  const added = median(blank.map((ms, i) => (Number.isFinite(ms) ? later[i] - ms : Infinity)));
+  if (empty !== null && !(added <= ADDED_MS)) {
+    failures.push(`the app added ${added} ms to the blank window beside it: it may add ${ADDED_MS}`);
   }
   if (!(app <= LATER_MS)) {
     const what = `launches after the first showed an apogee after ${app} ms, over their ${LATER_MS}`;
