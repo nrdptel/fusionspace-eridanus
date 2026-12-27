@@ -1877,20 +1877,23 @@ mod tests {
         );
     }
 
+    /// A change planted in a case.
+    type Change = fn(&mut Case);
+
     /// The digest behind the version moves with each input one simulator flies and another
     /// doesn't, and with what sorts a flight in the scores, but not with a case's words.
     #[test]
     fn the_versions_digest_holds_what_a_flight_is_scored_by() {
         let committed = cases();
         let digest = asked_sha256(&committed);
-        let changed = |change: fn(&mut Case)| {
+        let changed = |change: Change| {
             let mut cases = committed.clone();
             // Cavour: a design made here, with a table of its own day's air.
             let cavour = cases.cases.iter_mut().find(|case| case.id == "cavour");
             change(cavour.expect("Cavour is a case"));
             asked_sha256(&cases) != digest
         };
-        let scored: [(&str, fn(&mut Case)); 9] = [
+        let scored: [(&str, Change); 9] = [
             ("motor case", |case| case.motor.case_diameter_m = 0.098),
             ("design", |case| {
                 let json = case.design.json.as_mut().expect("made here");
@@ -1912,7 +1915,7 @@ mod tests {
         for (what, change) in scored {
             assert!(changed(change), "a changed {what} kept the version");
         }
-        let words: [fn(&mut Case); 3] = [
+        let words: [Change; 3] = [
             |case| case.title.push('.'),
             |case| case.note.push('.'),
             |case| case.log.file.license.push('.'),
