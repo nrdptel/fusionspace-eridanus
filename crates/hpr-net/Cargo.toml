@@ -31,12 +31,14 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 ureq = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
 
 [features]
 # The HTTP transport. Off by default: the cache, the offline mode and `Replay` need no network code.
-http = ["dep:ureq"]
+http = ["dep:ureq", "dep:rustls"]
 
 [dev-dependencies]
 # The loopback server in `tests/http.rs` gzips a response.
 flate2 = { workspace = true, features = ["rust_backend"] }
+rcgen.workspace = true
 tempfile.workspace = true

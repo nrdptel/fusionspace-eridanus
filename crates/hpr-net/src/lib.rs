@@ -98,9 +98,12 @@ pub mod thrustcurve;
 pub mod wyoming;
 
 pub use cache::{Cache, CacheEntry};
-pub use client::{Client, Fetched, Freshness, Mode, RETRY_WITHIN_S, Replay, Source, Transport};
+pub use client::{
+    Client, Fetched, Freshness, Mode, RETRY_WITHIN_S, Replay, Source, Transport, UNREACHED_S,
+    WEB_PAGE,
+};
 #[cfg(feature = "http")]
-pub use http::{Http, HttpConfig, SOCKS_REFUSED};
+pub use http::{CERTIFICATE_DATE, CERTIFICATE_UNTRUSTED, Http, HttpConfig, SOCKS_REFUSED};
 pub use refusal::{RetryAfter, ServerRefusal, TransportError};
 
 /// Why a fetch failed.
@@ -148,10 +151,10 @@ pub enum NetError {
         /// The underlying error.
         source: std::io::Error,
     },
-    /// A cache entry's metadata did not parse.
+    /// A cache entry is corrupt.
     #[error("cache entry {path} is corrupt: {reason}")]
     CorruptEntry {
-        /// The metadata file.
+        /// The file.
         path: std::path::PathBuf,
         /// What was wrong.
         reason: String,

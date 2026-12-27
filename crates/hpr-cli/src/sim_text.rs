@@ -18,7 +18,7 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, ReadFrom,
+    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch,
     ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight,
     SimIssue, SimMotor, SimMotorSource, SimReference, Termination,
 };
@@ -189,17 +189,10 @@ pub(crate) fn motor_lines(motors: &[SimMotor], out: &mut dyn Write) -> io::Resul
             "motor: {} × {} ({source}) in `{mount}`, lit {}{unlit}",
             motor.count, motor.designation, motor.ignition
         )?;
-        if let SimMotorSource::ThrustCurve(fetched) = &motor.source
-            && matches!(fetched.read_from, ReadFrom::StaleCache { .. })
-        {
-            writeln!(
-                out,
-                "motor: ThrustCurve.org's {} rests on an answer {}",
-                crate::printable(&fetched.designation),
-                crate::printable(&crate::compare::lowercase_first(
-                    &crate::weather::read_from_line(&fetched.read_from)
-                ))
-            )?;
+        if let SimMotorSource::ThrustCurve(fetched) = &motor.source {
+            for words in crate::motor_fetch::age_words(fetched) {
+                writeln!(out, "motor: {words}")?;
+            }
         }
     }
     Ok(())

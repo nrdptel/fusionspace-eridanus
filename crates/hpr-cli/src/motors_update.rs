@@ -12,7 +12,7 @@ use hpr::hpr_motor::catalog::bundled_size_bytes;
 use hpr::hpr_net::catalog_update::{self, Bundle, Newer};
 use hpr::hpr_net::on_demand::{self, Wanted};
 use hpr::hpr_net::thrustcurve::{self, Format, ThrustCurveError};
-use hpr::hpr_net::{Client, NetError, Transport};
+use hpr::hpr_net::{Client, Http, NetError, Transport};
 
 use crate::compare::lowercase_first;
 use crate::console::Level;
@@ -20,7 +20,8 @@ use crate::motor_fetch::{build, command, refusal_words, shell_word};
 use crate::output::{
     BundledCatalog, CatalogCheck, FileFormat, MotorsUpdate, NewerFile, NewerMotor, ReadFrom,
 };
-use crate::weather::{client, now_s, read_from_any, read_from_line};
+use crate::waiting::Waiting;
+use crate::weather::{not_saved_line, now_s, read_from_any, read_from_line, unhurried_client};
 use crate::{Failure, Out, printable};
 
 /// `hpr motors update`'s arguments.
@@ -32,10 +33,16 @@ pub struct UpdateArgs {
     pub offline: bool,
 }
 
+/// How long the update waits on ThrustCurve.org in all before it stops. It asks for two files of each
+/// motor that may be newer, one after another, so on a slow connection it takes far longer than any
+/// other command. What it read is kept for a day, so an update that stops here goes on from there
+/// when it's run again.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(600);
+
 /// Runs `hpr motors update`.
 pub(crate) fn run(args: &UpdateArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let catalog = crate::motors::catalog()?;
-    let client = client(args.offline, "hpr motors update")?;
+    let client = update_client(args.offline)?;
     let document = update(&client, catalog, &Bundle::of(catalog))?;
     to.emit(&document, |out, diagnostics| {
         out.lines(&bundle_lines(&document.bundle), &[])?;
@@ -54,6 +61,11 @@ pub(crate) fn run(args: &UpdateArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         }
         writeln!(out, "{}", document.attribution.join(" "))
     })
+}
+
+/// A client with the update's own patience.
+pub(crate) fn update_client(offline: bool) -> Result<Client<Waiting<Http>>, Failure> {
+    Ok(unhurried_client(offline, "hpr motors update")?.with_patience(PATIENCE))
 }
 
 /// The document for `catalog`, compared with ThrustCurve.org through `client` as `bundle`. Each
@@ -77,20 +89,32 @@ fn update<T: Transport>(
     };
     let now = now_s();
     let checked = match catalog_update::update(client, bundle, now) {
-        Ok(found) => Some(CatalogCheck {
-            read_from: read_from_any(&found.fetched, found.fetched.first())
-                .ok_or_else(|| Failure::helped("the update read no answer", crate::BUG_HELP))?,
-            listed: found.listed,
-            looked_at: found.looked_at,
-            newer: found
+        Ok(found) => {
+            // With answers that couldn't be saved, a later command may not find a newer motor or file in
+            // the cache: they are named with none, and not looked up again.
+            let not_saved = found.fetched.iter().find_map(|one| one.not_saved.clone());
+            let kept = not_saved.is_none().then_some(client);
+            let newer = found
                 .newer
                 .iter()
-                .map(|newer| newer_motor(client, catalog, newer, now))
-                .collect(),
-            unlisted: found.unlisted,
-        }),
+                .map(|newer| newer_motor(kept, catalog, newer, now))
+                .collect();
+            Some(CatalogCheck {
+                read_from: read_from_any(&found.fetched, found.fetched.first())
+                    .ok_or_else(|| Failure::helped("the update read no answer", crate::BUG_HELP))?,
+                not_saved: not_saved.or_else(|| client.not_saved()),
+                listed: found.listed,
+                looked_at: found.looked_at,
+                newer,
+                unlisted: found.unlisted,
+            })
+        }
         Err(ThrustCurveError::Net(NetError::NotCached { .. })) => None,
-        Err(error) => return Err(refused(&error, &bundled.captured)),
+        Err(error) => {
+            // What is saved is there for the next update, unless some of it couldn't be.
+            let goes_on = client.saved() > 0 && client.not_saved().is_none();
+            return Err(refused(&error, &bundled.captured, goes_on));
+        }
     };
     Ok(MotorsUpdate {
         attribution: vec![thrustcurve::ATTRIBUTION.to_owned()],
@@ -103,9 +127,10 @@ fn update<T: Transport>(
 /// motor the bundle lacks, `hpr motors fetch` by its designation where that finds it alone and the
 /// bundled catalog has no motor by that name ([`flies_by_name`]), with the `hpr sim` command that
 /// then flies it, else `hpr motors fetch` with its maker; for a newer file of a bundled motor,
-/// `hpr motors fetch` with its maker and the file. Looking it up caches what those commands read.
+/// `hpr motors fetch` with its maker and the file. Looking it up through `client` caches what those
+/// commands read; with `None`, as when nothing can be cached, it is listed with no command.
 fn newer_motor<T: Transport>(
-    client: &Client<T>,
+    client: Option<&Client<T>>,
     catalog: &Catalog,
     newer: &Newer,
     now: u64,
@@ -116,9 +141,11 @@ fn newer_motor<T: Transport>(
         .clone()
         .unwrap_or_else(|| record.manufacturer.clone());
     let finds = |wanted: &Wanted| {
-        on_demand::find_with(client, wanted, now, build)
+        on_demand::find_with(client?, wanted, now, build)
             .ok()
             .filter(|(found, _)| found.record.motor_id == record.motor_id)
+            // The commands say "offline too".
+            .filter(|(found, _)| found.fetched.iter().all(|one| one.not_saved.is_none()))
             .map(|(found, _)| found.file.simfile_id)
     };
     let files: Vec<NewerFile> = newer
@@ -189,8 +216,8 @@ fn flies_by_name(catalog: &Catalog, name: &str) -> bool {
 }
 
 /// Why ThrustCurve.org couldn't be checked, with the bundle's date: the bundled catalog flies as
-/// it is.
-fn refused(error: &ThrustCurveError, captured: &str) -> Failure {
+/// it is. `goes_on` when this update saved what it read, for the next to go on from.
+fn refused(error: &ThrustCurveError, captured: &str, goes_on: bool) -> Failure {
     let (why, mut help) = match error {
         // The update asks for the same lists every time, so a refusal isn't about its options.
         ThrustCurveError::Net(NetError::Status { refusal, .. }) => (
@@ -200,7 +227,17 @@ fn refused(error: &ThrustCurveError, captured: &str) -> Failure {
                 crate::run_later(refusal)
             )],
         ),
-        ThrustCurveError::Net(net) => (error.to_string(), vec![crate::fetch_help(net)]),
+        ThrustCurveError::Net(net) => (
+            error.to_string(),
+            goes_on
+                .then(|| {
+                    "what this update read is saved for a day, so the next one goes on from there"
+                        .to_owned()
+                })
+                .into_iter()
+                .chain([crate::fetch_help(net)])
+                .collect(),
+        ),
         _ => (error.to_string(), Vec::new()),
     };
     help.push(format!(
@@ -248,7 +285,7 @@ fn megabytes(bytes: usize) -> String {
 fn check_lines(checked: &CatalogCheck) -> Vec<String> {
     let read = lowercase_first(&read_from_line(&checked.read_from));
     let listed = checked.listed;
-    // One stale answer among several: it may be a motor's files and not the list of motors.
+    // One answer among several: it may be a motor's files and not the list of motors.
     let mut lines = if matches!(checked.read_from, ReadFrom::StaleCache { .. }) {
         vec![
             format!("ThrustCurve.org lists {listed} solid motors"),
@@ -259,6 +296,9 @@ fn check_lines(checked: &CatalogCheck) -> Vec<String> {
             "ThrustCurve.org lists {listed} solid motors ({read})"
         )]
     };
+    if let Some(why) = &checked.not_saved {
+        lines.push(format!("  {}", lowercase_first(&not_saved_line(why))));
+    }
     if checked.newer.is_empty() {
         lines.push("  none newer than the bundle, and no newer file".to_owned());
     }
@@ -455,6 +495,70 @@ mod tests {
             !answered.is_empty() && answered.iter().all(|(url, _)| url.contains("/search.json")),
             "{answered:?}"
         );
+    }
+
+    /// With a cache that can't be written, the update still names the new motor and the newer file,
+    /// says that nothing was saved, gives no command for either, as none would find it offline, and
+    /// asks for each answer once.
+    #[test]
+    fn an_update_that_cant_be_saved_gives_no_commands() {
+        let catalog = Catalog::bundled().unwrap();
+        let mut bundle = Bundle::of(catalog);
+        assert!(bundle.remove_motor("6aa672715eabcd0002df9b36"));
+        assert!(bundle.remove_file("5f4294d20002e90000000397"));
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a-file");
+        std::fs::write(&file, "in the way").unwrap();
+        let transport = Noting::new(false);
+        let client = Client::new(&transport, Cache::new(file.join("cache")), Mode::Online);
+        let checked = update(&client, catalog, &bundle).unwrap().checked.unwrap();
+        assert_eq!(checked.newer.len(), 2);
+        assert!(checked.not_saved.is_some());
+        let said = check_lines(&checked).join("\n");
+        assert!(
+            said.contains("ROS-40-5, a motor the bundle lacks")
+                && said.contains("  not saved for later or offline: ")
+                && !said.contains('`'),
+            "{said}"
+        );
+        let answered = transport.answered.borrow();
+        let mut once: Vec<&String> = answered.iter().map(|(url, _)| url).collect();
+        once.sort();
+        once.dedup();
+        assert_eq!(once.len(), answered.len(), "{once:?}");
+    }
+
+    /// An update that runs out of time says that the next goes on from what this one saved, only if
+    /// it saved it.
+    #[test]
+    fn an_update_cut_off_says_whether_the_next_goes_on() {
+        let catalog = Catalog::bundled().unwrap();
+        let mut bundle = Bundle::of(catalog);
+        assert!(bundle.remove_file("5f4294d20002e90000000397"));
+        /// Answers the search and then can't be reached.
+        struct Dropping(Replay);
+        impl Transport for Dropping {
+            fn get(&self, url: &str) -> Result<Vec<u8>, TransportError> {
+                if url.contains("/download.json") {
+                    return Err(TransportError::Unreached("timeout".to_owned()));
+                }
+                self.0.get(url)
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a-file");
+        std::fs::write(&file, "in the way").unwrap();
+        for (cache, goes_on) in [
+            (dir.path().join("cache"), true),
+            (file.join("cache"), false),
+        ] {
+            let client = Client::new(Dropping(replay()), Cache::new(cache), Mode::Online);
+            let Err(Failure::Helped { help, .. }) = update(&client, catalog, &bundle) else {
+                panic!("the files can't be had");
+            };
+            let said = help.iter().any(|line| line.contains("goes on from there"));
+            assert_eq!(said, goes_on, "{help:?}");
+        }
     }
 
     /// With a catalog that has no motor by the new motor's name, the update prints `hpr motors

@@ -13,7 +13,8 @@
 //!
 //! Every command prints text for a person, or, with `--json`, exactly one JSON document on
 //! standard output. That document is the command's own output type ([`output`]) when it succeeds,
-//! and an [`output::ErrorDocument`] when it doesn't. [`schemas`] generates the published JSON
+//! and an [`output::ErrorDocument`] when it doesn't. A command that has a result to give and still
+//! fails ([`Failure::Printed`]) gives its own, which says why. [`schemas`] generates the published JSON
 //! Schema of each, which `cargo xtask cli` writes to `schema/cli/`. The text puts the result alone
 //! on standard output and every `error:`, `warning:`, `note:` and `help:` line on standard error
 //! ([`console`]).
@@ -46,6 +47,8 @@ pub mod fit;
 pub mod fs_style;
 mod help;
 mod launch_notes;
+#[cfg(test)]
+mod launch_site;
 pub mod mc;
 mod mc_text;
 mod motor_cg;
@@ -252,6 +255,15 @@ pub(crate) enum Failure {
         /// What to do, the most useful last.
         help: Vec<String>,
     },
+    /// The command printed its whole result and has still failed. In text this is told as
+    /// [`Failure::Helped`] is. With `--json` the document printed already says why, and one more
+    /// would leave two on standard output, so the exit status alone is left to add.
+    Printed {
+        /// What went wrong.
+        message: String,
+        /// What to do, the most useful last.
+        help: Vec<String>,
+    },
     /// The command's milestone hasn't come yet.
     NotAvailable {
         /// The command.
@@ -336,7 +348,7 @@ pub(crate) fn run_later(refusal: &hpr::hpr_net::ServerRefusal) -> &'static str {
 
 /// What to do about a fetch that failed, as its refusal's `help:` line, by why it failed.
 pub(crate) fn fetch_help(error: &hpr::hpr_net::NetError) -> String {
-    use hpr::hpr_net::NetError;
+    use hpr::hpr_net::{CERTIFICATE_DATE, CERTIFICATE_UNTRUSTED, NetError, WEB_PAGE};
     match error {
         NetError::NotCached { .. } => format!(
             "run it again without --offline, and with {} unset, to fetch it; offline, HPR Sim \
@@ -363,9 +375,28 @@ pub(crate) fn fetch_help(error: &hpr::hpr_net::NetError) -> String {
              fetched before"
                 .to_owned()
         }
+        // A sign-in page can't show itself on an encrypted connection: its network's certificate is
+        // refused first.
+        NetError::Transport { reason, .. } if reason.contains(CERTIFICATE_UNTRUSTED) => {
+            "the network answered in the site's place, as one does that wants you to sign in or \
+             that inspects encrypted traffic: open a web page in a browser and sign in, or use \
+             another connection, then run it again. With --offline, HPR Sim answers from what it \
+             fetched before"
+                .to_owned()
+        }
+        NetError::Transport { reason, .. } if reason.contains(CERTIFICATE_DATE) => {
+            "set this computer's date and time, then run it again; with --offline, HPR Sim answers \
+             from what it fetched before"
+                .to_owned()
+        }
         NetError::Transport { .. } => "check the connection and run it again; with --offline, \
              HPR Sim answers from what it fetched before"
             .to_owned(),
+        NetError::Refused { reason, .. } if reason.contains(WEB_PAGE) => {
+            "if this network wants you to sign in, open a web page in a browser and do so, then run \
+             it again. If not, the source is out of order: run it again later"
+                .to_owned()
+        }
         NetError::Refused { .. } => "the source answered with something HPR Sim can't use; run \
              it again later, and if it stays refused, report it at \
              https://github.com/nrdptel/fusionspace-eridanus/issues"
@@ -723,7 +754,8 @@ fn report(
     err: &mut dyn Write,
 ) -> Exit {
     let (document, exit) = match failure {
-        Failure::Helped { message, mut help } => {
+        Failure::Printed { .. } if json => return Exit::Failure,
+        Failure::Helped { message, mut help } | Failure::Printed { message, mut help } => {
             debug_assert!(
                 help.iter().any(|line| !line.trim().is_empty()),
                 "a refusal says what to do: {message}"

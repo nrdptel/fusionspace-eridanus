@@ -28,7 +28,7 @@ use crate::output::{
 use crate::trust::{self, Kind};
 use crate::units::{bearing_figure, bracketed, fahrenheit_figure, feet_figure, fixed, mph_figure};
 use crate::waiting::Waiting;
-use crate::{Failure, Out};
+use crate::{Failure, Out, printable};
 
 /// The credit ERA5's license (CC BY 4.0) asks for, as `docs/format/era5.md` gives it.
 const ERA5_ATTRIBUTION: &str = "Contains modified Copernicus Climate Change Service information \
@@ -181,6 +181,8 @@ pub struct Era5Args {
 pub(crate) struct Read {
     pub(crate) source: WeatherSource,
     pub(crate) read_from: ReadFrom,
+    /// Why the answer couldn't be saved in the cache, if it couldn't.
+    pub(crate) not_saved: Option<String>,
     pub(crate) position: WeatherPosition,
     pub(crate) time_unix_s: i64,
     run_unix_s: Option<i64>,
@@ -294,8 +296,9 @@ pub(crate) fn with_offline_cache<R>(cache: &std::path::Path, f: impl FnOnce() ->
     with_cache(cache, Mode::Offline, f)
 }
 
-/// Runs `f` with every client on this thread online over `cache`, whatever `--offline` and
-/// [`OFFLINE_VARIABLE`] say: for a test whose transport never reaches the network.
+/// Runs `f` with every client on this thread over `cache`, and online unless its command asks for an
+/// offline one, whatever [`OFFLINE_VARIABLE`] says: for a test whose transport never reaches the
+/// network.
 #[cfg(test)]
 pub(crate) fn with_online_cache<R>(cache: &std::path::Path, f: impl FnOnce() -> R) -> R {
     with_cache(cache, Mode::Online, f)
@@ -320,9 +323,24 @@ fn with_cache<R>(cache: &std::path::Path, mode: Mode, f: impl FnOnce() -> R) -> 
 /// A client over the network and the platform's cache, or the cache alone `offline` (or with
 /// [`OFFLINE_VARIABLE`] set), for the command named `command` (`hpr weather`); offline over its
 /// cache within [`with_offline_cache`]. A fetch that goes on past the command's wait says on
-/// the terminal what it waits for ([`Waiting`]).
+/// the terminal what it waits for ([`Waiting`]). It asks a server it has waited on for [`PATIENCE`]
+/// nothing more.
 pub(crate) fn client(offline: bool, command: &str) -> Result<Client<Waiting<Http>>, Failure> {
+    Ok(unhurried_client(offline, command)?.with_patience(PATIENCE))
+}
+
+/// How long a command waits on one server in all before it asks it nothing more. A request takes a
+/// minute at most ([`hpr::hpr_net::HttpConfig::timeout`]), and the one that passes this is let
+/// finish, so a command waits on one server for two minutes at most, however slowly it answers.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// [`client`], with no limit on how long it waits on a server in all.
+pub(crate) fn unhurried_client(
+    offline: bool,
+    command: &str,
+) -> Result<Client<Waiting<Http>>, Failure> {
     if let Some((cache, mode)) = OFFLINE_CACHE.with(|slot| slot.borrow().clone()) {
+        let mode = if offline { Mode::Offline } else { mode };
         return Ok(Client::new(
             Waiting::http(Http::new()),
             Cache::new(cache),
@@ -372,6 +390,11 @@ pub(crate) fn read_from(fetched: &Fetched) -> ReadFrom {
             reason: fetched.stale_reason.clone(),
         },
     }
+}
+
+/// The output's line for an answer that couldn't be saved, for this reason.
+pub(crate) fn not_saved_line(why: &str) -> String {
+    printable(&format!("Not saved for later or offline: {why}"))
 }
 
 /// Where a result made from several answers was read from: the first stale copy among `fetched`,
@@ -488,7 +511,7 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
             ),
         )
     };
-    let (profile, read_from) = match &args.fetching.from {
+    let (profile, read_from, not_saved) = match &args.fetching.from {
         Some(path) => (
             OpenMeteoProfile::parse(&read_file(path)?, time).map_err(|error| {
                 let help = match &error {
@@ -507,6 +530,7 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
                 )
             })?,
             ReadFrom::File { path: path.clone() },
+            None,
         ),
         None => {
             let (latitude, longitude) = site(args.latitude, args.longitude)?;
@@ -518,7 +542,7 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
                 now_s(),
             )
             .map_err(refused)?;
-            (profile, read_from(&fetched))
+            (profile, read_from(&fetched), fetched.not_saved)
         }
     };
     let sounding = profile
@@ -544,6 +568,7 @@ pub(crate) fn open_meteo(args: &OpenMeteoArgs) -> Result<Read, Failure> {
             attribution: open_meteo::ATTRIBUTION.to_owned(),
         },
         read_from,
+        not_saved,
         position: WeatherPosition {
             latitude_deg: profile.latitude_deg,
             longitude_deg: profile.longitude_deg,
@@ -574,7 +599,7 @@ fn open_meteo_reason(error: &open_meteo::OpenMeteoError) -> String {
 }
 
 fn wyoming(args: &WyomingArgs) -> Result<Read, Failure> {
-    let (sounding, read_from) = match &args.fetching.from {
+    let (sounding, read_from, not_saved) = match &args.fetching.from {
         Some(path) => (
             WyomingSounding::parse(&read_file(path)?).map_err(|error| {
                 Failure::library(
@@ -584,6 +609,7 @@ fn wyoming(args: &WyomingArgs) -> Result<Read, Failure> {
                 )
             })?,
             ReadFrom::File { path: path.clone() },
+            None,
         ),
         None => {
             // Clap requires both unless `--from` is given.
@@ -618,7 +644,7 @@ fn wyoming(args: &WyomingArgs) -> Result<Read, Failure> {
                     None,
                 )
             })?;
-            (sounding, read_from(&fetched))
+            (sounding, read_from(&fetched), fetched.not_saved)
         }
     };
     let profile = sounding
@@ -646,6 +672,7 @@ fn wyoming(args: &WyomingArgs) -> Result<Read, Failure> {
             attribution: wyoming::ATTRIBUTION.to_owned(),
         },
         read_from,
+        not_saved,
         position: WeatherPosition {
             latitude_deg: sounding.latitude_deg,
             longitude_deg: sounding.longitude_deg,
@@ -665,7 +692,7 @@ fn nomads(
         (Some(cycle), Some(hour)) => Some((parse_utc(cycle)?, hour)),
         _ => None,
     };
-    let (profile, read_from) = match (&args.fetching.from, run) {
+    let (profile, read_from, not_saved) = match (&args.fetching.from, run) {
         (Some(path), _) => {
             let profile = NomadsProfile::parse(&read_file(path)?, args.latitude, args.longitude)
                 .map_err(|error| {
@@ -716,7 +743,7 @@ fn nomads(
                     ));
                 }
             }
-            (profile, ReadFrom::File { path: path.clone() })
+            (profile, ReadFrom::File { path: path.clone() }, None)
         }
         (None, Some((cycle, hour))) => {
             let request = NomadsRequest::new(args.latitude, args.longitude, model, cycle, hour);
@@ -745,7 +772,7 @@ fn nomads(
                     ),
                 )
             })?;
-            (profile, read_from(&fetched))
+            (profile, read_from(&fetched), fetched.not_saved)
         }
         (None, None) => {
             // Clap requires both unless `--from` is given.
@@ -778,6 +805,7 @@ fn nomads(
             attribution: nomads::ATTRIBUTION.to_owned(),
         },
         read_from,
+        not_saved,
         position: WeatherPosition {
             latitude_deg: profile.latitude_deg,
             longitude_deg: profile.longitude_deg,
@@ -835,6 +863,7 @@ fn era5(args: &Era5Args) -> Result<Read, Failure> {
             attribution: ERA5_ATTRIBUTION.to_owned(),
         },
         read_from: ReadFrom::File { path: path.clone() },
+        not_saved: None,
         position: WeatherPosition {
             latitude_deg: args.latitude,
             longitude_deg: args.longitude,
@@ -867,6 +896,7 @@ fn document(read: Read, profile: Option<String>) -> Weather {
         kind,
         trust,
         read_from: read.read_from,
+        not_saved: read.not_saved,
         position: read.position,
         time: format_utc(read.time_unix_s),
         run: read.run_unix_s.map(format_utc),
@@ -910,9 +940,9 @@ fn text_lines(document: &Weather) -> (Vec<String>, Vec<usize>) {
             document.time
         ),
         read_from_line(&document.read_from),
-        document.source.attribution.clone(),
-        String::new(),
     ];
+    lines.extend(document.not_saved.as_deref().map(not_saved_line));
+    lines.extend([document.source.attribution.clone(), String::new()]);
     // The table's names and units: its first two lines ([`levels_table`]).
     let headings = vec![lines.len(), lines.len() + 1];
     lines.extend(levels_table(&document.levels));

@@ -146,6 +146,13 @@ wasm-bindgen = "0.2.129"
 # `hpr-net`'s HTTP transport, behind its `http` feature: blocking HTTP/1.1 over rustls with the
 # ring provider and Mozilla's roots (webpki-roots), so no OpenSSL or platform TLS library.
 ureq = { version = "3.4.2", default-features = false, features = ["rustls", "gzip"] }
+# `ureq`'s own TLS, named so that `hpr-net` can tell a refused certificate by its type and not by
+# its message, and can stand up an encrypted server on the test machine. No feature of its own: ureq
+# picks them.
+rustls = { version = "0.23.46", default-features = false }
+# Certificates made by `hpr-net`'s tests for an encrypted server on the test machine: untrusted,
+# expired and not valid yet. A test dependency alone; ring signs them, as `ureq` has it already.
+rcgen = { version = "0.14.12", default-features = false, features = ["ring"] }
 # `.ork` designs are zip archives. Read-only, no encryption and no compression method but deflate,
 # which is all OpenRocket writes; the default features pull bzip2, lzma, zstd and AES.
 zip = { version = "9.0.3", default-features = false, features = ["deflate-flate2"] }
