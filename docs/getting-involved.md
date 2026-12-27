@@ -32,7 +32,7 @@ through one of them.
 ## Youth programs
 
 Most of these take a team with a teacher or another adult. *Who* is what the organizer's page says.
-Each runs by the season, so this year's sign-up may have closed.
+The team contests run by the season, so this year's sign-up may have closed.
 
 | Where | Program | Who | How to start |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Each runs by the season, so this year's sign-up may have closed.
 | New Zealand | [Wonder Project Rocket Challenge](https://wonderproject.nz/programmes/rocket-challenge/) | School years 5 and 6, with water rockets | A teacher registers the class |
 | New Zealand | [Waikato CanSat Challenge](https://www.waikato.ac.nz/about/faculties-schools/engineering/waikato-cansat-challenge/) | Secondary-school and home-school teams | Register a team on its page |
 | France | [Rockets for young people, by the space agency CNES](https://cnes.fr/education/fusees) | From age 7 | Through a school or a club, in French |
-| Japan | [Space Koshien](https://space-koshien.com/) | Junior-high and high-school teams | Enter a regional or online round, on its site in Japanese; its rules ask for a model rocket license |
+| Japan | [Space Koshien](https://space-koshien.com/) | Junior-high and high-school teams | Enter a regional or online round, on its site in Japanese; its rocket division asks for a model rocket license |
 | South Korea | [National Aerospace Science Competition](https://www.yakedu.or.kr/competition/overview/overview.asp) | Elementary to high school | Enter through its regional offices, in Korean |
 | Brazil | [Brazilian Rocket Olympiad](https://site.oba.org.br/o-que-e-a-obafog) | School year 1 to the end of secondary | A teacher registers the school, in Portuguese |
 | Europe and Canada | [CanSat, by the European Space Agency](https://cansat.esa.int/national-competitions/) | Ages 14 to 19 | Pick your country from its list |
@@ -56,14 +56,14 @@ In a *CanSat* contest a team builds a working model of a satellite the size of a
 rocket or a drone then lifts it, and it takes readings on the way down.
 
 NAR keeps a page of [grants and scholarships](https://nar.org/GrantsandScholarships): grants for
-teachers and after-school programs, and scholarships for its members aged 17 to 22 who go on to
-college or trade school. All were due on June 1 when the page was read.
+teachers and after-school programs, and scholarships for members of two years' standing, aged
+17 to 22, in college or trade school. All were due on June 1 when the page was read.
 
 ## Mentors, and high power before 18
 
-High power starts at an H motor for the bodies below. Each lets some members under 18 fly one, with
-an adult who buys the motor or handles it. No single age holds: the law, the body and the club can
-each have a rule, and they differ. Ask the club before buying anything.
+Each body below lets some members under 18 fly an H motor, where its Level 1 certification starts,
+with an adult who buys the motor or handles it. No single age holds: the law, the body and the club
+can each have a rule, and they differ. Ask the club before buying anything.
 
 - [Tripoli's mentoring program](https://www.tripoli.org/content.aspx?page_id=22&club_id=795696&module_id=468986)
   pairs a member aged 12 to 17 with a certified adult member, for a flight on an H or I motor. The
@@ -76,12 +76,13 @@ each have a rule, and they differ. Ask the club before buying anything.
 
 For model rockets, below high power, [the South Australian Rocketry
 Club](https://sarocketry.tidyhq.com/public/pages/rocketry-mentoring-program) pairs under-18s with
-mentors, each of whom holds a Working with Children Check. It asks for Tripoli's junior membership.
+mentors, each of whom holds a Working with Children Check. It asks for Tripoli's junior membership and the
+club's own.
 
 If your child is the one flying, meet the mentor first, ask what checks they've had, and go along.
 
-If you're certified for high power, you may be able to mentor. Each program's own page
-says who can.
+If you're certified for high power, you may be able to mentor. Each program's own rules
+say who can.
 
 For the flying itself, [Check stability for a certification
 flight](stability-for-certification.md) shows what HPR Sim can work out beforehand. Your club's
