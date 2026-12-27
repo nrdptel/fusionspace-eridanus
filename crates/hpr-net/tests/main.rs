@@ -8,11 +8,13 @@ mod catalog_update;
 mod elevation;
 #[cfg(feature = "http")]
 mod http;
+mod launch_site;
 mod motor_finder;
 mod nomads;
 mod offline;
 mod on_demand;
 mod open_meteo;
+mod privacy;
 #[cfg(feature = "http")]
 mod refusals;
 mod thrustcurve;

@@ -127,6 +127,10 @@ pub struct MotorSearch {
     pub attribution: Vec<String>,
     /// Where the list was read from.
     pub read_from: ReadFrom,
+    /// Why an answer it rests on couldn't be saved in the cache, so that a later run offline won't
+    /// have it; absent when all were.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_saved: Option<String>,
     /// When motor.fusionspace.co built the list, ISO 8601 UTC as the site writes it.
     pub generated_at: String,
     /// The motors that pass the filters, cheapest first: by one motor's price at the cheapest
@@ -191,6 +195,10 @@ pub struct CatalogCheck {
     /// Where its answers were read from: the first stale copy among them, when there is one, else
     /// its search, fetched now or from the cache.
     pub read_from: ReadFrom,
+    /// Why an answer it rests on couldn't be saved in the cache, so that a later run offline won't
+    /// have it; absent when all were.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_saved: Option<String>,
     /// The solid motors (single-use and reload) it lists.
     pub listed: usize,
     /// The motors whose files were downloaded: the bundle lacks the motor, holds another number of
@@ -274,6 +282,10 @@ pub struct ThrustCurveMotor {
     /// Where the answers that gave it were read from: the first stale copy among them, when there
     /// is one, else the file, fetched now or from the cache.
     pub read_from: ReadFrom,
+    /// Why an answer it rests on couldn't be saved in the cache, so that a later run offline won't
+    /// have it; absent when all were.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_saved: Option<String>,
 }
 
 /// One motor that passed `hpr motors search`'s filters, as motor.fusionspace.co lists it. The
@@ -1945,6 +1957,10 @@ pub struct Weather {
     pub trust: String,
     /// Where the source's answer was read from.
     pub read_from: ReadFrom,
+    /// Why an answer it rests on couldn't be saved in the cache, so that a later run offline won't
+    /// have it; absent when all were.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub not_saved: Option<String>,
     /// Where the profile is: Open-Meteo's grid point, the balloon's release, or the site the
     /// forecast or file was read at.
     pub position: WeatherPosition,
@@ -1996,7 +2012,7 @@ pub enum ReadFrom {
         /// The path as given.
         path: String,
     },
-    /// Fetched now, and saved in the cache.
+    /// Fetched now, and saved in the cache unless the document's `not_saved` says why not.
     Network {
         /// When, in seconds since the Unix epoch.
         fetched_at_unix_s: u64,
@@ -2010,7 +2026,8 @@ pub enum ReadFrom {
     StaleCache {
         /// When the copy was fetched, in seconds since the Unix epoch.
         fetched_at_unix_s: u64,
-        /// Online, why the fetch failed or its answer was refused.
+        /// Online, why the fetch failed or its answer was refused. In either mode, that the copy is
+        /// dated after this computer's clock, when it is.
         reason: Option<String>,
     },
 }

@@ -10,10 +10,15 @@ use crate::civil;
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum TransportError {
-    /// No answer came (no connection, a timeout), or one that can't be used (too long, cut off):
-    /// a short reason.
+    /// An answer that can't be used (too long, cut off): a short reason. It is about the one URL,
+    /// so the next is asked for.
     #[error("{0}")]
     Failed(String),
+    /// The server couldn't be reached, or stopped answering (no connection, a certificate refused, a
+    /// timeout): a short reason. It is about every URL of that server, so a
+    /// [`Client`](crate::Client) leaves it alone for [`UNREACHED_S`](crate::UNREACHED_S).
+    #[error("{0}")]
+    Unreached(String),
     /// The server answered with an HTTP status other than a success, 2xx
     /// ([RFC 9110 §15](https://www.rfc-editor.org/rfc/rfc9110#section-15)).
     #[error("http status: {status}")]

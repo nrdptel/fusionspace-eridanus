@@ -181,7 +181,7 @@ fn a_corrupt_entry_is_refetched_online_and_an_error_offline() {
     online.fetch(&source(), URL, 1_000).unwrap();
     for entry in std::fs::read_dir(dir.path()).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_some_and(|e| e == "json") {
+        if path.extension().is_some_and(|e| e == "answer") {
             std::fs::write(path, b"").unwrap();
         }
     }

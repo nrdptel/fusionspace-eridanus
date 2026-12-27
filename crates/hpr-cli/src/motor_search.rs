@@ -16,7 +16,9 @@ use hpr::hpr_net::{NetError, thrustcurve};
 use crate::motors::class_label;
 use crate::output::{FoundMotor, FoundOffer, MotorKind, MotorSearch, ReadFrom};
 use crate::units::{bracketed, inches_figure};
-use crate::weather::{client, format_utc, now_s, read_file, read_from, read_from_line};
+use crate::weather::{
+    client, format_utc, not_saved_line, now_s, read_file, read_from, read_from_line,
+};
 use crate::{Failure, Out, printable};
 
 /// The currency `--max-price` is in.
@@ -132,7 +134,7 @@ impl Filters {
 /// Runs `hpr motors search`.
 pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let filters = Filters::new(args)?;
-    let (list, read_from) = match &args.from {
+    let (list, read_from, not_saved) = match &args.from {
         Some(path) => (
             motor_finder::parse_motors(&read_file(path)?).map_err(|error| {
                 Failure::helped(
@@ -142,6 +144,7 @@ pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 )
             })?,
             ReadFrom::File { path: path.clone() },
+            None,
         ),
         None => {
             // In-stock motors have a file of their own, under two-thirds the size of the whole;
@@ -150,10 +153,11 @@ pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             let now = now_s();
             let (list, fetched) = if filters.only_in_stock() {
                 match motor_finder::fetch_in_stock(&client, now) {
-                    // Offline with no copy of the in-stock list, the whole list's copy answers
-                    // the same search; with neither, the refusal names the one asked for.
-                    Err(not_cached @ MotorFinderError::Net(NetError::NotCached { .. })) => {
-                        motor_finder::fetch_motors(&client, now).map_err(|_| not_cached)
+                    // With no copy of the in-stock list, offline or with the network gone, the whole
+                    // list's copy answers the same search; with neither, the refusal names the one
+                    // asked for.
+                    Err(error @ MotorFinderError::Net(_)) => {
+                        motor_finder::fetch_motors(&client, now).map_err(|_| error)
                     }
                     other => other,
                 }
@@ -177,7 +181,7 @@ pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 };
                 Failure::helped(format!("motor.fusionspace.co: {error}"), help)
             })?;
-            (list, read_from(&fetched))
+            (list, read_from(&fetched), fetched.not_saved)
         }
     };
     let mut motors: Vec<&Motor> = list
@@ -192,6 +196,7 @@ pub(crate) fn run(args: &SearchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             thrustcurve::ATTRIBUTION.to_owned(),
         ],
         read_from,
+        not_saved,
         generated_at: list.generated_at.clone(),
         motors: motors.into_iter().map(found).collect::<Result<_, _>>()?,
     };
@@ -528,6 +533,7 @@ fn text_lines(document: &MotorSearch, filters: &[String]) -> (Vec<String>, Vec<u
         format!("{count}{which} in motor.fusionspace.co's list built {built}."),
         read_from_line(&document.read_from),
     ];
+    lines.extend(document.not_saved.as_deref().map(not_saved_line));
     lines.extend(document.attribution.iter().cloned());
     if document.motors.is_empty() {
         return (lines, Vec::new());

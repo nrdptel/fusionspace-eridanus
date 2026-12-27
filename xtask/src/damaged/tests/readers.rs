@@ -47,7 +47,7 @@ const THRUSTCURVE_DOWNLOAD: &[u8] = include_bytes!(
 );
 /// A table with the columns of the committed `two-flights.xlsx`.
 const TWO_FLIGHTS_TABLE: &str = "Time (s),Baro Alt AGL (m)\n0,0\n0.05,0.2\n";
-/// The URL a cached entry is stored under; long enough for a metadata file over 64 bytes.
+/// The URL a cached entry is stored under; long enough for a file over 64 bytes.
 const CACHED_URL: &str =
     "https://example.invalid/api/v1/an-answer-kept-in-the-cache.json?for=damage";
 
@@ -230,13 +230,19 @@ fn data_file(bytes: &[u8]) -> DataFile {
     file
 }
 
-/// The metadata file in a cache's folder.
-fn metadata_file(dir: &Path) -> Option<PathBuf> {
-    std::fs::read_dir(dir)
+/// What [`cached`] stores, and when it was fetched.
+const CACHED: (&[u8], u64) = (b"an answer kept in the cache", 1_750_000_000);
+
+/// A cache that holds [`CACHED`] under [`CACHED_URL`], and the file it's in.
+fn cached(dir: &Path) -> Option<(Cache, PathBuf)> {
+    let cache = Cache::new(dir);
+    cache.put(CACHED_URL, CACHED.0, CACHED.1).ok()?;
+    let file = std::fs::read_dir(dir)
         .ok()?
         .flatten()
         .map(|entry| entry.path())
-        .find(|path| path.extension().is_some_and(|e| e == "json"))
+        .find(|path| path.extension().is_some_and(|e| e == "answer"))?;
+    Some((cache, file))
 }
 
 /// One row for each public function named `read…` or `parse…` in [`CRATES`](super::CRATES), exactly.
@@ -1311,26 +1317,50 @@ pub(super) const EXTRA_READERS: &[Reader] = &[
         Sample::File("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork"),
         |bytes| hpr_format::DesignFile::from_ork(bytes).is_ok()
     ),
+    // A file that reads has to be the one saved: its hash finds any damage.
     row!(
         "hpr-net",
         "cache.rs",
         "get",
         Sample::Built(
-            built::cache_metadata,
-            "the cache writes its metadata when it stores an answer; no copy is committed"
+            built::cached_answer,
+            "the cache writes its file when it stores an answer; no copy is committed"
         ),
         |bytes| {
             let Ok(dir) = tempfile::tempdir() else {
                 return false;
             };
-            let cache = Cache::new(dir.path());
-            if cache.put(CACHED_URL, b"body", 1_750_000_000).is_err() {
-                return false;
-            }
-            let Some(path) = metadata_file(dir.path()) else {
+            let Some((cache, file)) = cached(dir.path()) else {
                 return false;
             };
-            std::fs::write(path, bytes).is_ok()
+            let Some(entry) = std::fs::write(file, bytes)
+                .ok()
+                .and_then(|()| cache.get(CACHED_URL).ok().flatten())
+            else {
+                return false;
+            };
+            assert_eq!((entry.body.as_slice(), entry.fetched_at_s), CACHED);
+            true
+        }
+    ),
+    row!(
+        "hpr-net",
+        "cache.rs",
+        "get, of the two files release 0.2 wrote",
+        Sample::Built(
+            built::older_metadata,
+            "no release's own copy is committed, and the cache no longer writes one"
+        ),
+        |bytes| {
+            let Ok(dir) = tempfile::tempdir() else {
+                return false;
+            };
+            let Some((cache, file)) = cached(dir.path()) else {
+                return false;
+            };
+            std::fs::write(file.with_extension("bin"), CACHED.0).is_ok()
+                && std::fs::write(file.with_extension("json"), bytes).is_ok()
+                && std::fs::remove_file(file).is_ok()
                 && cache.get(CACHED_URL).is_ok_and(|entry| entry.is_some())
         }
     ),

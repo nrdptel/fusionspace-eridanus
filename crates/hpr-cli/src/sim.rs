@@ -518,6 +518,29 @@ pub(crate) struct Setup {
 }
 
 impl Setup {
+    /// What there is to say of the age of each motor fetched from ThrustCurve.org, and of one that
+    /// couldn't be saved ([`crate::motor_fetch::age_words`]): for a command with no list of motors to
+    /// say it in, as notes.
+    pub(crate) fn fetched_notes(&self) -> Vec<String> {
+        let given = match &self.motor_source {
+            SimMotorSource::ThrustCurve(motor) => Some(&**motor),
+            _ => None,
+        };
+        let of_the_file = self.read.fetched.iter().map(|fetched| &fetched.motor);
+        let mut notes = Vec::new();
+        for words in given
+            .into_iter()
+            .chain(of_the_file)
+            .flat_map(crate::motor_fetch::age_words)
+        {
+            // Two mounts can share one fetched motor.
+            if !notes.contains(&words) {
+                notes.push(words);
+            }
+        }
+        notes
+    }
+
     /// Reads `flight`'s design, chooses its configuration and motor, checks the design, and
     /// makes the rocket, its devices and the launch site. Everything that can be refused before
     /// a flight is refused here.

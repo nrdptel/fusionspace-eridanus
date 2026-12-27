@@ -4,7 +4,6 @@
 use std::io::{Cursor, Read, Write};
 
 use hpr_format::container::{self, Entry, Hprz};
-use hpr_net::Cache;
 use serde_json::Value;
 
 use super::super::root;
@@ -431,16 +430,21 @@ pub(super) fn motor_finder_in_stock() -> Vec<u8> {
     few_motors("crates/hpr-net/tests/fixtures/replay/motor-finder-in-stock.json")
 }
 
-/// The metadata file [`Cache::put`] writes.
-pub(super) fn cache_metadata() -> Vec<u8> {
+/// The file that [`Cache::put`](hpr_net::Cache::put) writes.
+pub(super) fn cached_answer() -> Vec<u8> {
     let dir = tempfile::tempdir().expect("a temporary folder");
-    let cache = Cache::new(dir.path());
-    cache
-        .put(CACHED_URL, b"body", 1_750_000_000)
-        .expect("a write");
-    super::metadata_file(dir.path())
-        .and_then(|path| std::fs::read(path).ok())
-        .expect("the metadata written")
+    super::cached(dir.path())
+        .and_then(|(_, file)| std::fs::read(file).ok())
+        .expect("the answer written")
+}
+
+/// The metadata file that release 0.2 and earlier wrote beside an answer's bytes.
+pub(super) fn older_metadata() -> Vec<u8> {
+    format!(
+        r#"{{"url":"{CACHED_URL}","fetched_at_s":{}}}"#,
+        super::CACHED.1
+    )
+    .into_bytes()
 }
 
 /// Why [`thrustcurve_data`] is built.

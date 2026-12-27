@@ -7,7 +7,10 @@ This page covers every release of FusionSpace HPR's simulator, HPR Sim: the `hpr
 the Rust library and the Python package. It covers this website too.
 
 > **How far to trust it.** This page was written on December 13, 2026, from a reading of every
-> request in the program's source. No test holds it to the code yet.
+> request in the program's source.
+> [Tests in `privacy.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/privacy.rs)
+> hold the page to the program's services and to the requests they list: a new host
+> in a web address, or a new parameter or header on a listed request, fails them.
 > [Online data and the cache](online-data.md) has the technical detail.
 
 HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.
@@ -17,9 +20,20 @@ ran, and then it asks a public data service for what that answer needs and nothi
 ## When it goes online
 
 HPR Sim goes online when a command needs data it doesn't have yet. That's a launch day's weather,
-a site's elevation, or a motor's thrust curve, stock or price. `hpr weather` fetches weather,
-`hpr motors` fetches motor data, and `hpr sim` fetches a thrust curve the bundled catalog lacks.
-The simulation itself never touches the network.
+a site's elevation, or a motor's thrust curve, stock or price. The simulation itself never touches
+the network. These commands can:
+
+- `hpr weather` fetches weather, unless it reads a file you name.
+- `hpr motors search`, `hpr motors fetch` and `hpr motors update` fetch motor data.
+- `hpr sim`, `hpr mc`, `hpr compare` and `hpr fit` fetch a thrust curve when neither your design file
+  nor the bundled catalog has it. They send the motor's maker and name, as you gave them or as your
+  design file has them.
+- `hpr compare` and `hpr fit` also fetch the launch day's weather when you give `--launch-time`. If
+  you don't type the launch site, they take it from the GPS fixes in your flight log. With
+  `--launch-time log` they take the hour from the log too. So the place you launched from, and
+  the day and hour, are sent. The log itself isn't.
+
+No command asks for a site's elevation. Only a program that uses the Rust library can.
 
 Nothing runs in the background. HPR Sim doesn't check for updates, and it doesn't report errors or
 usage.
@@ -40,21 +54,25 @@ shows the service your IP address, or your proxy's if you set one. It carries no
 key or other identifier.
 
 - [Open-Meteo](https://open-meteo.com) gives weather and ground elevation. For weather, HPR Sim
-  sends the site's latitude and longitude, rounded to 5 decimal places: about 1 m (3.3 ft). It
-  also sends the first and last hour wanted, and which weather values. Past days go to
-  `historical-forecast-api.open-meteo.com`, and the rest to `api.open-meteo.com`. For elevation,
+  sends the site's latitude and longitude, rounded to 5 decimal places: about 1 m (3.3 ft). When
+  the site comes from your flight log, that can be your launch pad to within the GPS's own error. It also
+  sends the day, the first and last hour wanted, which weather values, and the weather model's name if you
+  gave one. With `--historical` or `--launch-time` the request goes to
+  `historical-forecast-api.open-meteo.com`, and otherwise to `api.open-meteo.com`. For elevation,
   it sends the latitude and longitude alone.
 - The US National Weather Service's [NOMADS server](https://nomads.ncep.noaa.gov) gives NOAA's GFS
   and RAP forecasts. HPR Sim sends the edges of a box around the site, 0.6° of latitude and of
-  longitude across. It also sends the forecast's run and hour.
+  longitude across. The box is centered on the site, so its edges give the site to about
+  1 km (0.6 mi). It also sends the forecast's run and hour.
 - The [University of Wyoming](https://weather.uwyo.edu/upperair/sounding.shtml) gives
   weather-balloon soundings. HPR Sim sends a launch station's number, the date and hour, and the
   sounding's format. A launch station is a public weather station, not your site.
 - [motor.fusionspace.co](https://motor.fusionspace.co), FusionSpace's own service, gives motor
-  stock and prices. HPR Sim asks for the list of motors in stock, or for one motor's maker and
-  designation.
+  stock and prices. HPR Sim asks for its list of motors, all of them or those in stock. The Rust
+  library can also ask for one motor by its maker and designation.
 - [ThrustCurve.org](https://www.thrustcurve.org) gives motor records and thrust curves. HPR Sim
-  sends a search by maker, designation or impulse class, or a motor's ThrustCurve.org ID.
+  sends a search by maker and name, a request for the whole list, or a motor's ThrustCurve.org ID.
+  The Rust library can also search by impulse class.
 
 HPR Sim sends these requests for one purpose: to answer the command you ran. They go straight to
 each service, and FusionSpace sees only the ones made to motor.fusionspace.co. Cloudflare hosts
@@ -138,7 +156,7 @@ policy. They tell FusionSpace how many times a release was downloaded, never who
 A release that changes what HPR Sim sends or keeps changes this page in the same release. The
 page's history is its
 [source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
-It last changed on December 24, 2026.
+It last changed on December 26, 2026.
 
 Questions about privacy go in an
 [issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).

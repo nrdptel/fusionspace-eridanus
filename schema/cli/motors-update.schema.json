@@ -142,6 +142,13 @@
             "$ref": "#/$defs/NewerMotor"
           }
         },
+        "not_saved": {
+          "description": "Why an answer it rests on couldn't be saved in the cache, so that a later run offline won't\nhave it; absent when all were.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "read_from": {
           "description": "Where its answers were read from: the first stale copy among them, when there is one, else\nits search, fetched now or from the cache.",
           "$ref": "#/$defs/ReadFrom"
@@ -295,7 +302,7 @@
           ]
         },
         {
-          "description": "Fetched now, and saved in the cache.",
+          "description": "Fetched now, and saved in the cache unless the document's `not_saved` says why not.",
           "type": "object",
           "properties": {
             "fetched_at_unix_s": {
@@ -349,7 +356,7 @@
               "const": "stale_cache"
             },
             "reason": {
-              "description": "Online, why the fetch failed or its answer was refused.",
+              "description": "Online, why the fetch failed or its answer was refused. In either mode, that the copy is\ndated after this computer's clock, when it is.",
               "type": [
                 "string",
                 "null"

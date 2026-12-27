@@ -2355,6 +2355,16 @@ motor it can fly, not that its curve is right.
 - **When ThrustCurve.org refuses.** It may want a key, or have had too many requests. The message
   says which, and how to fly without it. An address that refuses is asked once, or twice after a 429 or a 503 that asks for a wait of ten
   seconds or less. After a wanted key or too many requests, the command asks it nothing more until any wait it asked for is over ([When a service refuses](online-data.md#when-a-service-refuses)).
+- **What goes to ThrustCurve.org.** `hpr sim --motor` reads a path that ends in `.eng` or `.rse` from your disk. Any
+  other text goes to ThrustCurve.org only if it's written as a motor's name is, since a path can hold your
+  name. A motor's name has a slash only in a fraction (`1/2A3`), between two propellants in capitals (`F27R/L`)
+  or in its maker's name (`AMW/ProX`), and no ending such as `.txt`. A maker's name, typed or in a design, has a
+  rule of its own like it. So `~/motors/H128W` and `H128W.txt` are refused, as are a blank name and an option in
+  the quotes (`"H128W --delay 14"`). Plain words, such as a folder's name typed alone, are
+  sent, and so are a folder and file in capitals that spell a motor (`K54MM/AB`). `hpr motors fetch`
+  has the same rule.
+- **If the motor can't be saved,** `hpr motors fetch` shows the motor and fails with exit status 1, as it may not
+  fly offline. With `--json` it still prints the motor's document, whose `not_saved` says why. `hpr sim` flies it, and says so on a line under the motor's.
 
 Printed online on October 4, 2026, pasted by hand (not run in CI) and edited to today's format:
 
@@ -2419,7 +2429,8 @@ commands that find it there are printed:
   cover it.
 
 A file swapped for another under the same motor, with the file count and date unchanged, isn't
-found. `--json` prints the same as one document. Online with the network down, it reads the
+found. `--json` prints the same as one document. On a slow network it stops after 11 minutes at most.
+What it read is saved for a day, so running it again goes on from there. Online with the network down, it reads the
 answers an earlier update cached, or fails with help naming the bundle's date if one is missing.
 With `--offline` it never asks the network: it reads what an earlier update cached, or with any
 answer missing names the bundle's date and succeeds:
@@ -3452,7 +3463,8 @@ The first time you ask, `hpr weather` fetches the answer over HTTPS. It keeps a 
 simulator's cache folder ([Where the cache lives](online-data.md#where-the-cache-lives);
 `HPR_CACHE_DIR` moves it). Ask again and it reads the copy while that is fresh
 ([How long a copy stays fresh](online-data.md#how-long-a-copy-stays-fresh)). If the network fails,
-it falls back to an older copy, and the output says so.
+it falls back to an older copy, and the output says so. On a slow network it waits two minutes at
+most ([At a launch site](online-data.md#at-a-launch-site)).
 
 - `--offline` never goes online. It answers from the cache, fresh or not. With no copy it fails,
   with exit status 1, and names what it would have fetched.
@@ -3792,6 +3804,9 @@ $ echo $?
 ```
 
 <!-- cli: end -->
+
+One failure has a result to give: `hpr motors fetch` prints the motor it couldn't save, with exit status 1.
+Its document is then the motor's, and `not_saved` says why.
 
 ### Exit codes
 

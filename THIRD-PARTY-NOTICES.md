@@ -611,7 +611,9 @@ crates that use them named by folder (`hpr-core` is the package `fusionspace-hpr
 | `rand_core` | MIT OR Apache-2.0 | `hpr-core` (tests only) | the generator traits `rand_xoshiro` implements |
 | `rand_xoshiro` | MIT OR Apache-2.0 | `hpr-core` (tests only) | an independent xoshiro256++ and SplitMix64 that `hpr_core::random` is checked against, bit for bit |
 | `rayon` | MIT OR Apache-2.0 | `hpr-analysis` (its `parallel` feature) | Monte Carlo samples on a work-stealing thread pool; `collect` keeps them in order, so a run is the same on any number of threads (ADR-134) |
+| `rcgen` | MIT OR Apache-2.0 | `hpr-net` (tests only) | makes the certificates of an HTTPS server on the test machine: trusted, unknown, out of date (ADR-467) |
 | `roxmltree` | MIT OR Apache-2.0 | `hpr-motor`, `hpr-io`; `hpr-sim` (tests only) | a strict, read-only XML 1.0 parser for `.rse` motor files and `.ork` designs |
+| `rustls` | Apache-2.0 OR ISC OR MIT | `hpr-net` (its `http` feature) | tells an untrusted certificate from one out of date by type; already a dependency of `ureq` (ADR-467) |
 | `schemars` | MIT | `hpr-cli` | generates the published JSON Schema of each `hpr --json` output from its output type (ADR-105) |
 | `serde_json` | MIT OR Apache-2.0 | `xtask`, `hpr-cli`, `hpr-motor`, `hpr-sim` (JSON and GeoJSON exports); `hpr-core`, `hpr-atmos` (tests only) | reads `cargo metadata` output and the bundled motor catalog index; serde round-trip tests and JSON fixtures |
 | `serde` | MIT OR Apache-2.0 | `xtask`, `hpr-cli`, `hpr-core`, `hpr-atmos`, `hpr-motor` | derives the `validation/refs.lock.toml` types and the public data types |
@@ -622,6 +624,7 @@ crates that use them named by folder (`hpr-core` is the package `fusionspace-hpr
 | `toml` | MIT OR Apache-2.0 | `xtask` | reads `validation/refs.lock.toml` |
 | `tempfile` | MIT OR Apache-2.0 | `xtask`, `hpr-cli` (tests only) | temporary directories for the `refs` tests and `hpr motors show`'s files |
 | `unicode-normalization` | MIT OR Apache-2.0 | `hpr-format` | compares a `.hprz` container's attachment names in canonical decomposition (NFD), as macOS does, so two spellings of one accented letter are refused as one name; pure Rust, no I/O, builds for wasm32 (its one dependency, `tinyvec`, is Zlib OR Apache-2.0 OR MIT) |
+| `ureq` | MIT OR Apache-2.0 | `hpr-net` (its `http` feature) | the HTTP client, blocking, over `rustls` (ADR-118) |
 | `zip` | MIT | `hpr-io`, `hpr-format`, `hpr-flightdata`, `xtask` | reads the zip archive a `.ork` design is packed in, and the example designs inside the OpenRocket jar; writes and reads the `.hprz` design container; unpacks zip archives of a flight's logs, in memory. Stored and deflated files only, the methods OpenRocket and the sample logs' archives use: the default features would pull bzip2, lzma, zstd and AES |
 
 ## The app's dependencies

@@ -174,6 +174,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         "the fitted flight",
     ));
     let mut notes = setup.read.notes.clone();
+    notes.extend(setup.fetched_notes());
     // The fit states the log's apogee: the note of its altimeter's own temperature goes with it.
     notes.extend(
         read.sensor_temperature

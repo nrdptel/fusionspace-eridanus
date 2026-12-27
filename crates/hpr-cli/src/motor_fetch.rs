@@ -10,11 +10,15 @@ use std::io::Write;
 use hpr::Motor;
 use hpr::hpr_net::on_demand::{self, FindError, Found, Wanted};
 use hpr::hpr_net::thrustcurve::{self, DataFile, Format, ThrustCurveError};
-use hpr::hpr_net::{Client, NetError, ServerRefusal, Transport};
+use hpr::hpr_net::{
+    CERTIFICATE_DATE, CERTIFICATE_UNTRUSTED, Client, NetError, ServerRefusal, Transport,
+};
 
 use crate::compare::lowercase_first;
 use crate::console::Level;
-use crate::output::{FileFormat, InputWarning, MotorFetch, ThrustCurveMotor, WarningKind};
+use crate::output::{
+    FileFormat, InputWarning, MotorFetch, ReadFrom, ThrustCurveMotor, WarningKind,
+};
 use crate::units::inches_figure;
 use crate::weather::{client, now_s, read_from_any, read_from_line};
 use crate::{Failure, Out, printable};
@@ -46,8 +50,15 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         wanted = wanted.preferring(file);
     }
     let client = client(args.offline, "hpr motors fetch")?;
-    let (motor, fetched, warnings) = fetch_with(&client, &wanted)?;
-    let flies = sim_lines(&args.motor, &wanted, &fetched, &client);
+    let (motor, mut fetched, warnings) = fetch_with(&client, &wanted)?;
+    let mut flies = sim_lines(&args.motor, &wanted, &fetched, &client);
+    // Any answer of these: the search, the files, or the search by the name `hpr sim` would use. A
+    // motor with one of them missing may not fly offline, so nothing says that it does.
+    let not_saved = client.not_saved();
+    if not_saved.is_some() {
+        flies.retain(|(level, _)| matches!(level, Level::Note));
+        fetched.not_saved.clone_from(&not_saved);
+    }
     let document = MotorFetch {
         attribution: vec![thrustcurve::ATTRIBUTION.to_owned()],
         motor: fetched,
@@ -81,6 +92,21 @@ pub(crate) fn run(args: &FetchArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .iter()
             .try_for_each(|(level, line)| diagnostics.line(*level, line))?;
         writeln!(out, "{}", document.attribution.join(" "))
+    })?;
+    // The command is run to have the motor at the field, so without that it has failed, whatever it
+    // printed: a script that fills a field laptop's cache has the exit code to go by.
+    not_saved.map_or(Ok(()), |why| {
+        Err(Failure::Printed {
+            message: printable(&format!(
+                "{} was fetched but not all of it was saved, so it may not fly offline: {why}",
+                document.motor.designation
+            )),
+            help: vec![
+                "make room on the disk, or set HPR_CACHE_DIR to a folder that can be written to, \
+                 then fetch it again"
+                    .to_owned(),
+            ],
+        })
     })
 }
 
@@ -185,11 +211,16 @@ pub(crate) fn fetch(
 }
 
 /// As [`fetch`], through `client`. A command that looks for several motors asks through one client,
-/// which stops asking a server that refuses ([`Client::fetch`]).
+/// which stops asking a server that refuses or can't be reached ([`Client::fetch`]). A name that is a
+/// path is refused before anything is asked ([`no_motors_name`]).
 pub(crate) fn fetch_with<T: Transport>(
     client: &Client<T>,
     wanted: &Wanted,
 ) -> Result<(Motor, ThrustCurveMotor, Vec<InputWarning>), Failure> {
+    let maker = wanted.manufacturer.as_deref();
+    if let Some(refused) = no_motors_name(&wanted.name).or_else(|| maker.and_then(no_makers_name)) {
+        return Err(refused);
+    }
     let (found, motor) = on_demand::find_with(client, wanted, now_s(), build)
         .map_err(|error| refused(wanted, &error))?;
     let read = motor
@@ -199,12 +230,17 @@ pub(crate) fn fetch_with<T: Transport>(
     let not_looked_for = wanted
         .prefer
         .as_ref()
-        .zip(found.preferred_refused.as_ref())
-        .map(|(asked, refusal)| {
+        .zip(
+            found
+                .preferred_refused
+                .as_ref()
+                .map(|refusal| refusal_words("ThrustCurve.org", refusal))
+                .or_else(|| found.preferred_failed.clone()),
+        )
+        .map(|(asked, why)| {
             format!(
-                "file {asked} couldn't be looked for: {}. HPR Sim takes the motor's file {} \
+                "file {asked} couldn't be looked for: {why}. HPR Sim takes the motor's file {} \
                  instead, whose curve may differ",
-                refusal_words("ThrustCurve.org", refusal),
                 found.file.simfile_id
             )
         });
@@ -220,6 +256,155 @@ pub(crate) fn fetch_with<T: Transport>(
         })
         .collect();
     Ok((motor, described(&found)?, warnings))
+}
+
+/// The refusal of a motor's name that isn't written as one is ([`no_name`]): it may be a file's path,
+/// and asking ThrustCurve.org for it would send the path there and find nothing. A blank one is
+/// refused too, as it names nothing.
+pub(crate) fn no_motors_name(name: &str) -> Option<Failure> {
+    no_name(
+        name,
+        "motor",
+        |word| marked_designation(word) || joined_makers(word) || initials(word),
+        "a motor is named by its designation alone, in capitals, such as H128W or F27R/L, and a motor \
+         file by its path, which ends in .eng or .rse and which `hpr sim --motor` reads",
+    )
+}
+
+/// The same for a maker's name. A blank one passes, since a design can leave its motor's maker out.
+pub(crate) fn no_makers_name(name: &str) -> Option<Failure> {
+    if name.trim().is_empty() {
+        return None;
+    }
+    no_name(
+        name,
+        "maker",
+        |word| joined_makers(word) || initials(word),
+        "a maker is named by its name or its abbreviation alone, such as AeroTech or Cesaroni",
+    )
+}
+
+/// The refusal of `name`, unless it's written as a `whose` ("motor", "maker") name is, or if an option
+/// was run into it. A name starts with a letter or a digit, and has only letters, digits, spaces and
+/// the marks that real ones have. A word of it with a slash, or a dot before its end (`Inc.`), passes
+/// only if the whole word is a form that real names have one in, which `marked` tells: whatever stands
+/// before or after such a form makes it a path. `help` says how a name is written.
+fn no_name(name: &str, whose: &str, marked: impl Fn(&str) -> bool, help: &str) -> Option<Failure> {
+    let name = name.trim();
+    let shown = printable(name);
+    let refused = |what: String, help: &str| {
+        let unasked = "HPR Sim hasn't asked ThrustCurve.org for this one";
+        Some(Failure::helped(what, format!("{help}. {unasked}")))
+    };
+    if name.is_empty() {
+        return refused(format!("the {whose}'s name is blank"), help);
+    }
+    if name.starts_with('-') || name.contains(" --") {
+        return refused(
+            format!("{shown}: this holds an option, so it is no {whose}'s name"),
+            "give the name and the option apart: quotes around both make them one name",
+        );
+    }
+    let marks = |c: char| c.is_alphanumeric() || " -_.,+()/&'".contains(c);
+    let written = |word: &str| {
+        let word = word.trim_end_matches(',');
+        !word.strip_suffix('.').unwrap_or(word).contains(['/', '.']) || marked(word)
+    };
+    if name.starts_with(char::is_alphanumeric)
+        && name.chars().all(marks)
+        && name.split(' ').all(written)
+    {
+        return None;
+    }
+    refused(
+        format!("{shown}: this isn't written as a {whose}'s name is, and may be a file's path"),
+        help,
+    )
+}
+
+/// Whether the whole of `word` is a motor's designation of a kind that has a slash or a dot in it:
+///
+/// - half, a quarter or an eighth of an A, in either case, with the T of a thin motor or none:
+///   `1/2A3T`, `1/8A0.2`, `1/4A3-3T`;
+/// - a thrust in tenths of a newton, below 10 N: `A0.6`, `D2.3T`;
+/// - two propellants, a letter or two each: `F27R/L`, `F23FJ/L`, `7521-M840-WH/LB-P`, whose first
+///   number is its maker's.
+///
+/// A delay can follow each: two digits at most, then a letter or none. From class H up a thrust has at least two digits, as
+/// every one in ThrustCurve.org's catalog has, so the folder of an `L3-HP/AB` is no motor.
+fn marked_designation(word: &str) -> bool {
+    let capitals =
+        |text: &str| (1..=2).contains(&text.len()) && text.bytes().all(|c| c.is_ascii_uppercase());
+    let delay = |text: &str| {
+        let letter = text.trim_start_matches(|c: char| c.is_ascii_digit());
+        !text.is_empty()
+            && text.len() - letter.len() <= 2
+            && (letter.is_empty() || letter.len() == 1 && letter.as_bytes()[0].is_ascii_uppercase())
+    };
+    let part_of_an_a = ["1/2", "1/4", "1/8"]
+        .iter()
+        .find_map(|part| word.strip_prefix(part));
+    let whole = part_of_an_a.map_or_else(|| word.to_owned(), str::to_ascii_uppercase);
+    let whole = match whole.split_once('-') {
+        Some((number, after))
+            if part_of_an_a.is_none()
+                && !number.is_empty()
+                && number.bytes().all(|c| c.is_ascii_digit()) =>
+        {
+            after
+        }
+        _ => whole.as_str(),
+    };
+    let Some(class) = whole.chars().next().filter(char::is_ascii_uppercase) else {
+        return false;
+    };
+    let digits = whole[1..]
+        .bytes()
+        .take_while(|c| c.is_ascii_digit())
+        .count();
+    let after = &whole[1 + digits..];
+    let least = if class < 'H' { 1 } else { 2 };
+    if !(least..=5).contains(&digits) || (part_of_an_a.is_some() && (class != 'A' || digits > 2)) {
+        return false;
+    }
+    if part_of_an_a.is_none()
+        && let Some((first, second)) = after.split_once('/')
+    {
+        let (second, ends) = second
+            .split_once('-')
+            .map_or((second, None), |(second, ends)| (second, Some(ends)));
+        return capitals(first.strip_prefix('-').unwrap_or(first))
+            && capitals(second)
+            && ends.is_none_or(delay);
+    }
+    let after = match after.strip_prefix('.') {
+        Some(tenths) if digits == 1 && tenths.starts_with(|c: char| c.is_ascii_digit()) => {
+            &tenths[1..]
+        }
+        Some(_) => return false,
+        None => after,
+    };
+    let after = after.strip_prefix('T').unwrap_or(after);
+    after.is_empty() || after.strip_prefix('-').is_some_and(delay)
+}
+
+/// Whether `word` is two makers or brands joined by a slash, as OpenRocket's `AMW/ProX` and `AT/RCS`.
+fn joined_makers(word: &str) -> bool {
+    const JOINED: [&str; 8] = [
+        "AeroTech", "AMW", "AT", "Cesaroni", "CTI", "Kosdon", "ProX", "RCS",
+    ];
+    let known = |side: &str| JOINED.iter().any(|maker| maker.eq_ignore_ascii_case(side));
+    word.split_once('/')
+        .is_some_and(|(before, after)| known(before) && known(after))
+}
+
+/// Whether `word` is initials, each letter with its dot, as in `R.A.T.T.` and `a.s.`.
+fn initials(word: &str) -> bool {
+    word.strip_suffix('.').is_some_and(|letters| {
+        letters
+            .split('.')
+            .all(|letter| letter.chars().count() == 1 && letter.chars().all(char::is_alphabetic))
+    })
 }
 
 /// The motor HPR Sim flies from a ThrustCurve.org file: [`on_demand::find_with`]'s reading of each
@@ -241,8 +426,13 @@ pub(crate) fn build(file: &DataFile) -> Result<Motor, String> {
 /// What HPR Sim's cache of ThrustCurve.org says about `name`, read with no network, as a `help:`
 /// line for a command that didn't find it elsewhere: the motors ThrustCurve.org answered it
 /// with, or the one it found, or the command that fetches it. `None` when the cache can't be
-/// read, or ThrustCurve.org answered that no motor has the name.
+/// read, ThrustCurve.org answered that no motor has the name, or it isn't written as a motor's
+/// is ([`no_motors_name`]).
 pub(crate) fn cached_answer(name: &str) -> Option<String> {
+    // A path is never fetched, so no command that fetches it is offered.
+    if no_motors_name(name).is_some() {
+        return None;
+    }
     let wanted = Wanted::named(name);
     let client = client(true, "hpr motors show").ok()?;
     let line = match on_demand::find(&client, &wanted, now_s()) {
@@ -339,6 +529,15 @@ fn without_thrustcurve(refusal: &ServerRefusal) -> Vec<String> {
 /// that fetches it; ThrustCurve.org refusing says how to fly without it; any other refusal says
 /// what to do about it. ThrustCurve's words and the file's reach the terminal as [`printable`] text.
 pub(crate) fn refused(wanted: &Wanted, error: &FindError) -> Failure {
+    // A certificate refused has a cause of its own, and a cure: a sign-in page, or the clock.
+    let certificate = match error {
+        FindError::ThrustCurve(ThrustCurveError::Net(net @ NetError::Transport { reason, .. }))
+            if reason.contains(CERTIFICATE_UNTRUSTED) || reason.contains(CERTIFICATE_DATE) =>
+        {
+            Some(crate::fetch_help(net))
+        }
+        _ => None,
+    };
     let hint = || match command(wanted) {
         Some(command) => {
             format!("with a network connection, `{command}` fetches it into the cache")
@@ -365,7 +564,13 @@ pub(crate) fn refused(wanted: &Wanted, error: &FindError) -> Failure {
         FindError::ThrustCurve(ThrustCurveError::Net(net @ NetError::Transport { .. }))
             if !crate::refused_for_socks(net)
     ) {
-        Failure::helped(printable(&format!("{words}: {error}")), printable(&hint()))
+        Failure::Helped {
+            message: printable(&format!("{words}: {error}")),
+            help: certificate
+                .into_iter()
+                .chain([printable(&hint())])
+                .collect(),
+        }
     } else if let Some(refusal) = error.refusal() {
         if refusal.status == 400 {
             // ThrustCurve.org answers a search with 400 when it reads the name as no motor's name
@@ -432,7 +637,28 @@ fn described(found: &Found) -> Result<ThrustCurveMotor, Failure> {
         license: found.file.license.clone(),
         page: found.file.source_url.clone(),
         read_from,
+        not_saved: found.fetched.iter().find_map(|one| one.not_saved.clone()),
     })
+}
+
+/// What there is to say of the answers that gave `motor`, each a sentence with no full stop: that
+/// it rests on an old copy, with its date and why, and that it couldn't be saved. Every command
+/// that flies a fetched motor says these; none for a motor fetched and saved now, or whose copy is
+/// fresh.
+pub(crate) fn age_words(motor: &ThrustCurveMotor) -> Vec<String> {
+    let name = printable(&motor.designation);
+    let stale = matches!(motor.read_from, ReadFrom::StaleCache { .. }).then(|| {
+        let read = lowercase_first(&read_from_line(&motor.read_from));
+        printable(&format!(
+            "ThrustCurve.org's {name} rests on an answer {read}"
+        ))
+    });
+    let unsaved = motor.not_saved.as_ref().map(|why| {
+        printable(&format!(
+            "ThrustCurve.org's {name} was not saved for later or offline: {why}"
+        ))
+    });
+    stale.into_iter().chain(unsaved).collect()
 }
 
 /// A curve file in words, as [`printable`] text: `5f42…, RockSim (.rse), from a user, public
@@ -932,6 +1158,7 @@ mod tests {
             read_from: crate::output::ReadFrom::Network {
                 fetched_at_unix_s: 0,
             },
+            not_saved: None,
         };
         assert!(!file_words(&motor).chars().any(char::is_control));
     }

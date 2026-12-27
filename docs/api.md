@@ -194,7 +194,8 @@ and the recovery settings, into the flight:
 
 ### Online data
 
-`hpr_net`'s cache, offline mode and HTTP work today; HTTPS is checked by hand but not in CI
+`hpr_net`'s cache, offline mode and HTTP work today; HTTPS is tested in CI against a local server,
+and the real services were checked by hand
 ([Online data and the cache](online-data.md)). It has six sources:
 
 - Open-Meteo's weather ([Launch-day weather](weather.md)).
