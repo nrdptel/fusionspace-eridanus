@@ -498,6 +498,7 @@ until someone rewrites it in plainer words.
 | [ADR-467: On a bad network a fetch ends in a stated time and loses nothing][adr-467] | `hpr`'s online commands were run against a server that stalls, trickles, signs in, cuts short and redirects, with a full, read-only, damaged or shared cache and a wrong clock. A command now waits on one service for two minutes at most (`hpr motors update` 11). An answer that can't be saved is used and says so. A saved answer is one file with a check of its bytes. A request over HTTPS is never redirected out of it. Only text written as a motor's or a maker's name is goes to ThrustCurve.org, so a path such as `~/motors/H128W` isn't sent. |  |
 | [ADR-468: The whole synthetic census before a change that could move it merges][adr-468] | The synthetic flights' census is a committed report of 4,200 invented flights and how well the log reader reads them. Until now only the nightly run flew it whole, so a change to the log reader could merge and leave the report stale, and one did. A pull request that changes a file the census is made from now flies all of it first, on one Linux platform, and can't merge until it passes. It takes none of the five Macs a run waits for: of 26 runs made since the shared build, played back, one ends 0.8 minutes later. Seven in ten of December's changes would have skipped it. |  |
 | [ADR-469: A code of conduct, a private way to write, and a page on getting involved][adr-469] | The repository has a code of conduct, the Contributor Covenant 3.0. A report about someone's conduct goes to the maintainer through GitHub's private report form, which is now switched on, or to GitHub's own staff. A new page, Getting involved, lists clubs, youth programs and mentoring in ten countries, each by its organizer's own page. It gives no fees and no single age for high power, and a test fails it a year after its rows were read. An issue form asks for barriers to access, which are answered like bugs. |  |
+| [ADR-470: Work that is ready goes first in the queue][adr-470] | Many entries of the queue have parts that are written and tested but not merged, and they go stale as `main` moves. They now go ahead of the nine checks of the simulator against logged flights that aren't begun, [M2.12](#m2-12) to [M2.20](#m2-20). The nine still come before release 0.3, in the same order, each with its predictions merged before its errors. They will judge the physics and the log reader that release 0.3 ships, not an older version that the waiting changes replace. No milestone moves across a release, so the months estimated for the releases stay. A new milestone after release 1.0 lets several people edit one design together. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1134,6 +1135,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m9-8"></a>[M9.8][done-7] | fusionspace.co, rebuilt | done |
 | <a id="m9-8a"></a>[M9.8a][done-7] | The page and its checks | done |
 | <a id="m9-8b"></a>[M9.8b][done-7] | The maintainer's use | done |
+| <a id="m9-9"></a>[M9.9][phase-7] | One design, edited together | not yet done |
 | <a id="m10-1"></a>[M10.1][done-8] | Release 0.1: the simulator | done |
 | <a id="m10-1a"></a>[M10.1a][done-8] | The flight and design fixes | done |
 | <a id="m10-1b"></a>[M10.1b][done-8] | The data, network and Python fixes | done |
@@ -1776,6 +1778,7 @@ is the milestone that added or will add that test.
 [adr-467]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0467-a-bad-networks-fetch-ends-and-loses-nothing.md
 [adr-468]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md
 [adr-469]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0469-a-code-of-conduct-a-private-way-to-write-and-a-page-on-getting-involved.md
+[adr-470]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0470-work-that-is-ready-goes-first-in-the-queue.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

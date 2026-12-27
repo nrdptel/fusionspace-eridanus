@@ -22,33 +22,33 @@ Open work only; done work is [archived](roadmap-done.md) unchanged by `cargo xta
 
 ## Queue
 
-The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377, ADR-452): lines
-`N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
+The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377, ADR-452,
+ADR-470): lines `N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
 
-1. M1.14 Accuracy inside the envelope
-2. M2.3c2 Logged traces
-3. M2.12 Descent rates against the logs
-4. M2.13 Landing points against the tracked landings
-5. M2.14 Speed off the rail against the accelerometer logs
-6. M2.15 Drag in the coast against the logs
-7. M2.16 The next flight from the last one's log
-8. M2.17 Time to apogee against the logs
-9. M2.18 The top speed against the logs
-10. M2.19 The pitch wavelength against the gyro logs
-11. M2.20 The fast flights' top speed against the accelerometer logs
-12. M2.3d4 A stage's override that adds to its parts
-13. M2.3c9 Every flight OpenRocket flies
-14. M7.3 A flight against its simulation
-15. M2.3c3 OpenRocket's newest release
-16. M2.6 An open benchmark
-17. M7.4a Fault diagnosis: the common faults
-18. M2.11 Fin flutter held to measurement
-19. M2.3c7 Faster than sound: published flights
-20. M6.3 Challenge specs and presets
-21. M6.6 Submission packs
-22. M6.7 Ejection charges
-23. M3.5 RASAero `.CDX1` import/export
-24. M3.6 RocketPy interop
+1. M2.6 An open benchmark
+2. M1.14 Accuracy inside the envelope
+3. M2.3c2 Logged traces
+4. M2.3d4 A stage's override that adds to its parts
+5. M2.3c9 Every flight OpenRocket flies
+6. M2.11 Fin flutter held to measurement
+7. M7.4a Fault diagnosis: the common faults
+8. M6.3 Challenge specs and presets
+9. M6.6 Submission packs
+10. M3.5 RASAero `.CDX1` import/export
+11. M3.6 RocketPy interop
+12. M2.3c7 Faster than sound: published flights
+13. M2.12 Descent rates against the logs
+14. M2.13 Landing points against the tracked landings
+15. M2.14 Speed off the rail against the accelerometer logs
+16. M2.15 Drag in the coast against the logs
+17. M2.16 The next flight from the last one's log
+18. M2.17 Time to apogee against the logs
+19. M2.18 The top speed against the logs
+20. M2.19 The pitch wavelength against the gyro logs
+21. M2.20 The fast flights' top speed against the accelerometer logs
+22. M7.3 A flight against its simulation
+23. M2.3c3 OpenRocket's newest release
+24. M6.7 Ejection charges
 25. M0.7b Rocketry explained: recovery, wind and motors
 26. M10.3 Release 0.3: accuracy, diagnosis and the competition kit
 27. M10.4 Release 0.4, folded into release 0.3
@@ -68,20 +68,21 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
 41. M9.2b 3D replay: terrain, the wind and more cameras
 42. M7.4b Fault diagnosis: the rarer faults
 43. M9.3 Web PWA
-44. M3.4 RockSim `.rkt` import/export
-45. M5.6d More makers and electronics
-46. M2.9 The other tools' cells
-47. M6.2e Robust mode
-48. M0.7d Rocketry explained: the rest of the hobby
-49. M11.1 A motor of your own
-50. M11.2 Experimental solids
-51. M12.1 Parachute gores
-52. M12.2 Opening loads
-53. M9.4 Mobile
-54. M9.6 The four web tools, rebuilt
-55. M6.5 Roll control: tail-fin tabs and canards
-56. M13.3 Flight computer logic
-57. M13.1 Ground station
+44. M9.9 One design, edited together
+45. M3.4 RockSim `.rkt` import/export
+46. M5.6d More makers and electronics
+47. M2.9 The other tools' cells
+48. M6.2e Robust mode
+49. M0.7d Rocketry explained: the rest of the hobby
+50. M11.1 A motor of your own
+51. M11.2 Experimental solids
+52. M12.1 Parachute gores
+53. M12.2 Opening loads
+54. M9.4 Mobile
+55. M9.6 The four web tools, rebuilt
+56. M6.5 Roll control: tail-fin tabs and canards
+57. M13.3 Flight computer logic
+58. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -589,6 +590,10 @@ signing by M10.5; M9.1's shell is built once, ADR-452.)
     and 10,000 users.
   - Sign-in, save, sync and delete-my-data are tested end to end, and edits made offline merge on
     reconnect without loss (a property test).
+
+- [ ] **M9.9 One design, edited together** (ADR-470; VISION V57), after M9.3. A school team opens one
+  rocket by a shared link, each in a browser, with no account. *Done when:* the six checks in
+  [its note](research/live-collaboration.md) pass.
 
 - [ ] **M9.6 The four web tools, rebuilt** (ADR-191; VISION V42). Charge, Window
   and Muster move into the library and the app; Motor Finder's pages become the app's motor picker,
