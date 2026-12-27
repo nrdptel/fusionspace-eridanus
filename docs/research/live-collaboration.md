@@ -23,7 +23,7 @@ messages on. It needs no simulator, so it stays cheap to run.
 
 ## What has to be built
 
-The edit model ([M8.2][m8-2]) makes each change a command on one part, named by an id that never
+The planned edit model ([M8.2][m8-2]) will make each change a command on one part, named by an id that never
 changes. Two people who change different values don't clash. What is missing is the rest:
 
 - One order for changes that do clash. When two people change one value, everyone ends with the same

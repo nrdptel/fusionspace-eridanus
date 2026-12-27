@@ -10,6 +10,7 @@ or name a condition: what got in the way is enough.
 
 This issue is public. To write privately instead, open a report only the maintainer can read:
 https://github.com/nrdptel/fusionspace-eridanus/security/advisories/new
+GitHub calls that form a vulnerability report. Use it anyway.
 -->
 
 ## What you were trying to do

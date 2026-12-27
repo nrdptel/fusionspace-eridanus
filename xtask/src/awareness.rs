@@ -424,10 +424,12 @@ fn today() -> Result<i64, String> {
     crate::evidence::day_number(&today).ok_or_else(|| format!("today, `{today}`, isn't a day"))
 }
 
-/// What is wrong with the day `page`'s note names, from its `text`: `None` when the note names a
-/// day in the year up to `today`, written as prose writes it (`December 14, 2026`).
+/// What is wrong with the day `page`'s note names, from its `text`: `None` when the note names one
+/// day, written as prose writes it (`December 14, 2026`), and it is in the year up to `today`. A
+/// second day fails: rows read again in part would hide the age of the rest.
 fn unread_page(page: &str, text: &str, today: i64) -> Option<String> {
     const NOTE: &str = "**How far to trust it.**";
+    let text = text.replace("\r\n", "\n");
     let note = text
         .split("\n\n")
         .find(|block| block.contains(NOTE))
@@ -440,6 +442,12 @@ fn unread_page(page: &str, text: &str, today: i64) -> Option<String> {
     let Some(note) = note else {
         return Some(format!("{page} has no note `{NOTE}`"));
     };
+    let days = note.matches(", 20").count();
+    if days != 1 {
+        return Some(format!(
+            "{page}: its note names {days} days, not the one day that all its rows were read"
+        ));
+    }
     let read = (today - STALE_AFTER_DAYS..=today)
         .filter_map(|day| u64::try_from(day).ok())
         .filter_map(|day| crate::evidence::prose_date(&crate::refs::download::civil_date(day)).ok())
@@ -555,6 +563,19 @@ mod tests {
             let found = unread_page("p", page, day).unwrap_or_default();
             assert!(found.contains("no day in the past year"), "{day}: {found}");
         }
+        // A note that names a second day fails, whatever that day is.
+        for more in [
+            "A row was read again on May 1, 2027.",
+            "It is due on May 1, 2028.",
+        ] {
+            let page = page.replace("Go look.", more);
+            let found = unread_page("p", &page, DAY).unwrap_or_default();
+            assert!(found.contains("names 2 days"), "{more}: {found}");
+        }
+        // With Windows line endings the note still ends where its block does.
+        let stale = page.replace('\n', "\r\n");
+        let found = unread_page("p", &stale, DAY + STALE_AFTER_DAYS + 1).unwrap_or_default();
+        assert!(found.contains("no day in the past year"), "{found}");
         let found = unread_page("p", "Read on December 21, 2026.\n", DAY).unwrap_or_default();
         assert!(found.contains("has no note"), "{found}");
     }

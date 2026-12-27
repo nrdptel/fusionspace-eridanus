@@ -883,7 +883,7 @@ two to six sections starts under a thick rule in the text's color.
 
 [Getting involved](getting-involved.md) helps you find a club, a youth program or a mentor, and
 lists the ways to take part in this project. The [code of conduct][conduct] holds for everyone who
-does, and says how to reach the maintainer in private. If something here is hard for you to use,
+does, and says [how to reach the maintainer in private][report-conduct]. If something here is hard for you to use,
 with a screen reader, a keyboard, large text or any other way, [report a barrier to
 access][barrier]. It's answered like a bug.
 
@@ -950,6 +950,7 @@ family of tools it belongs to: Achernar, the simulator's internal name, then sof
 </div>
 
 [barrier]: https://github.com/nrdptel/fusionspace-eridanus/issues/new?template=a-barrier-to-access.md
+[report-conduct]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/CODE_OF_CONDUCT.md#reporting-an-issue
 [conduct]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/CODE_OF_CONDUCT.md
 [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0011-rigid-body-flight-equations-of-motion.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md

@@ -327,7 +327,7 @@ same pages read here on GitHub:
 - Each model's page gives its equations and sources.
 - [The changelog](CHANGELOG.md) says what each release changed.
 - [Getting involved](docs/getting-involved.md) finds a club, a youth program or a mentor, and says how to take part here.
-  The [code of conduct](CODE_OF_CONDUCT.md) says how to reach the maintainer in private.
+  The [code of conduct](CODE_OF_CONDUCT.md) says [how to reach the maintainer in private](CODE_OF_CONDUCT.md#reporting-an-issue).
 
 `cargo xtask site` builds the site on your machine.
 

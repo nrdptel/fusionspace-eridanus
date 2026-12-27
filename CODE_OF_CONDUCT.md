@@ -49,10 +49,10 @@ Tensions can occur between community members even when they are trying their bes
 
 When an incident does occur, it is important to report it promptly. To report a possible violation, use the first of these that fits:
 
-- **Privately, to the maintainer.** Open a [private report](https://github.com/nrdptel/fusionspace-eridanus/security/advisories/new) and start its title with "Conduct". GitHub calls the form a vulnerability report, and it's the private form this project has. Leave the fields that don't apply empty, or put "none" in them. It needs a GitHub account. The report isn't public: it's between you and the maintainer.
-- **To GitHub**, when the report is about the maintainer, or when you'd rather not write to the maintainer. GitHub's [abuse form](https://support.github.com/contact/report-abuse) goes to GitHub's own staff.
+- **Privately, to the maintainer.** Open a [private report](https://github.com/nrdptel/fusionspace-eridanus/security/advisories/new) and start its title with "Conduct". GitHub calls the form a vulnerability report, and it's the private form this project has. If the form insists on a field that doesn't apply, put "none" in it. It needs a GitHub account. The report isn't public: it's between you and the maintainer.
+- **To GitHub**, when the report is about the maintainer, or when you'd rather not write to the maintainer. GitHub's [abuse form](https://support.github.com/contact/report-abuse) goes to GitHub's own staff. GitHub applies its own rules, not this code of conduct.
 
-This project has one maintainer, who is the only Community Moderator this text speaks of.
+This project has one maintainer. Where this text says Community Moderators, it means that one person.
 
 Community Moderators take reports of violations seriously and will make every effort to respond in a timely manner. They will investigate all reports of code of conduct violations, reviewing messages, logs, and recordings, or interviewing witnesses and other participants. Community Moderators will keep investigation and enforcement actions as transparent as possible while prioritizing safety and confidentiality. In order to honor these values, enforcement actions are carried out in private with the involved parties, but communicating to the whole community may be part of a mutually agreed upon resolution.
 

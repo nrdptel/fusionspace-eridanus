@@ -1,7 +1,7 @@
 # ADR-470: Work that is ready goes first in the queue (2026-12-26)
 
 - **Status:** accepted; amends the [queue][queue]'s order from [ADR-322][adr-322] §1 and the places that nine reviews gave [M2.12][m2-12] to [M2.20][m2-20], from [ADR-338][adr-338] §2 to [ADR-401][adr-401] §2; amends [ADR-452][adr-452] §7, app work after release 0.3's milestones, for parts that are ready; adds [M9.9][m9-9]; changes no *done when*
-- **Summary:** Many entries of the queue have parts that are written and tested but not merged, and they go stale as `main` moves. They now go ahead of the nine checks of the simulator against logged flights that aren't begun, M2.12 to M2.20. The nine still come before release 0.3, in the same order, each with its predictions merged before its errors. They will judge the physics and the log reader that release 0.3 ships, not an older version that the waiting changes replace. No milestone moves across a release, so the months estimated for the releases stay. A new milestone after release 1.0 lets several people edit one design together.
+- **Summary:** Many entries of the queue have parts that are written and tested but not merged, and they go stale as `main` moves. They now go ahead of the nine checks of the simulator against logged flights that aren't begun, M2.12 to M2.20. The nine still come before release 0.3, in the same order, each with its predictions merged before its errors. They will judge the physics and the log reader that release 0.3 ships, not an older version that the waiting changes replace. No milestone's place in the queue moves across a release, and the months estimated for the releases aren't made again. A new milestone after release 1.0 lets several people edit one design together.
 
 [queue]: ../ROADMAP.md#queue
 [estimates]: ../research/release-estimates.md
@@ -72,8 +72,8 @@ and the competition kit ([M6.3][m6-3], [M6.6][m6-6]). Two things argue for mergi
 
 5. **One milestone joins after release 1.0:** [M9.9][m9-9], one design edited by several people at the same
    time, right after the web app ([M9.3][m9-3]) that it runs in. A school team passes one design file
-   around, and two members' changes to it can't be put together today. The edit model that the app is
-   built on ([M8.2][m8-2]) makes each change a command on one part, so nothing before release 1.0 has
+   around, and two members' changes to it can't be put together today. The edit model planned for the
+   app ([M8.2][m8-2]) will make each change a command on one part, so nothing before release 1.0 has
    to wait for it. [Its note][m9-9-note] has the workflow, the checks and what it might cost.
 
 **What is loosened, and what isn't.** Only the order, and one new milestone. No open milestone's *done when*, test, tolerance or validation
@@ -84,7 +84,7 @@ gate, reviews and CI as any other change.
 
 - The next comparisons with logged flights come later than planned. Until then the accuracy pages
   stand on the ones already made.
-- The months estimated for releases 0.3 and 1.0 stay. Each release has the same entries ahead of it
-  as before ([the estimates][estimates]).
+- The months estimated for releases 0.3 and 1.0 aren't made again. Each release has the same entries
+  ahead of it in the queue as before ([the estimates][estimates]).
 - Older records give the nine checks the places they had then. The roadmap's [queue][queue] is the
   order in force.
