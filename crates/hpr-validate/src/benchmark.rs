@@ -11,7 +11,7 @@
 //!
 //! - [`CASES`]: each flight's design, motor, launch, weather, log and logged apogee, with every
 //!   file's source, SHA-256 and license ([`Cases`]). The air at the site is a table of its
-//!   own ([`weather_table`]), and the airframe a `.ork` without a motor.
+//!   own ([`weather_table`]), and an airframe made here a `.ork` without a motor.
 //! - A predictions file for each simulator ([`Predictions`]): one height a flight, or why it
 //!   wasn't flown. Nothing else about a simulator enters its score.
 //! - The score ([`score`]): each height becomes the reading the flight's altimeter would give at

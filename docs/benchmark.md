@@ -112,7 +112,7 @@ Everything about a flight is in [`cases.json`][cases], or in a file it names:
   JSON: it can be a stand-in for the flight's.
 - **Motor:** a link to its thrust file, with the cut or the scaling the flight needs, and the
   impulse it should come to. Take only the thrust from the file. The weights at its top are often
-  not the flight's, and for five flights neither is the diameter
+  not the flight's. For five flights its diameter isn't the case's `case_diameter_m`
   ([the list][readme]).
 - **Mass and balance:** without the motor, at liftoff and at burnout. They say what the motor
   weighs. Check yours against them before you fly. The moments of inertia are there too, since an

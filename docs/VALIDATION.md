@@ -1180,8 +1180,8 @@ The flight logs, motor data, recovery tests, design formats and weather sources 
 
 ### Real flight data
 
-Most of it lives in the RocketPy repo (MIT; its notebooks record each team's permission), under
-`data/rockets/`.
+Most of it lives in the RocketPy repo (MIT; its notebooks record a permission for each flight's
+data), under `data/rockets/`.
 
 | flight | files | notes |
 |---|---|---|

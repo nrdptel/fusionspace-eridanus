@@ -54,8 +54,8 @@ curve, and not what a drag model needs besides. So in the ten designs made here:
 Both listed simulators fly the same values.
 
 **The motor case's diameter isn't always the real motor's.** In the ten designs made here it comes
-from the size RocketPy's example gives its grains and nozzle, and in five of them it isn't the one
-at the top of the linked thrust file:
+from the size RocketPy's example gives its grains, nozzle or chamber, and in five of them it isn't
+the one at the top of the linked thrust file:
 
 | flight | `case_diameter_m`, in mm (in) | thrust file, mm (in) |
 |---|---:|---:|
@@ -65,9 +65,9 @@ at the top of the linked thrust file:
 | Cavour | 67 (2.64) | 75 (2.95) |
 | NDRT 2020 | 66 (2.60) | 75 (2.95) |
 
-Astra's match, and the other four files made for these examples state no diameter. HPR Sim takes the
-case's area off its base drag while the motor burns, so a case too wide raises its
-apogee and one too narrow lowers it. OpenRocket's drag doesn't use the diameter.
+Astra's match, and the other four thrust files state no diameter. HPR Sim takes the case's area off
+its base drag while the motor burns, so a case too wide raises its apogee and one too narrow lowers
+it. OpenRocket's drag doesn't use the diameter.
 
 **Reading a weather table.** Heights are geometric. Between two levels the temperature is linear
 in geopotential height, and the pressure is the one that balances it. The wind is taken by its
