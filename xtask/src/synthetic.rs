@@ -4100,8 +4100,8 @@ mod tests {
     }
 
     /// A stale report fails the check a pull request runs (issue #2199). The flights make what is
-    /// committed; the report beside them, its page rendered from it, is older by one number of each
-    /// kind and set, or by two that different jobs fly. The job that flies a number's set fails and
+    /// committed; the report beside them, its page rendered from it, is older by one number,
+    /// or by two that different jobs fly. The job that flies a number's set fails and
     /// names it, off the Mac as it runs in CI, and doesn't name the other job's; a job none of whose
     /// numbers moved passes. The first report is checked as the Mac holds it too. The numbers are read
     /// back and compared by the functions the command calls.

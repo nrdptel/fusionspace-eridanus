@@ -98,7 +98,7 @@ jobs:
           fi
           # What the synthetic flights' census is made from: the crates that fly the flights and read
           # their logs, the code that scores them, the designs, the report, what sets the build, and
-          # this file. A test in xtask works the list out again and fails on a file more or less.
+          # this file. A test in xtask works the list out again and fails where the two differ.
           census='^crates/hpr-(aero|analysis|atmos|core|design|flightdata|forensics|motor|sim)/(src/|data/|build\.rs$)'
           census+='|^xtask/(build\.rs|src/(slice|synthetic)\.rs)$'
           census+='|^validation/(designs/[^/]+\.json$|reports/synthetic-flights\.)'
@@ -659,8 +659,8 @@ jobs:
   # The synthetic flights' census, whole, before a change that could move it merges (`scope`;
   # issue #2199, ADR-468): every set flown again on this platform's optimized build and held to the
   # committed report as the night holds it off the Mac. In two jobs, each inside the 20 minutes a job
-  # may take. On one platform, whose machines are the quickest at it and none of the five Macs a run
-  # waits for; the night flies it on all six (`census`). Skipped, it takes no machine.
+  # may take. On one platform, not one of the five Macs a run waits
+  # for; the night flies it on all six (`census`). Skipped, it takes no machine.
   synthetic-part:
     name: whole synthetic flights (${{ matrix.sets }})
     needs: [scope, optimized-ubuntu-arm]

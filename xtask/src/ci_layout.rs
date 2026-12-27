@@ -9,7 +9,7 @@
 //!
 //! One check runs for some changes alone: the synthetic flights' whole census, for a change to a file
 //! it is made from (issue #2199, ADR-468). The tests at the end work those files out from the code and
-//! hold `scope`'s list to them, a file more or less, and run `scope`'s own script on changes of each kind.
+//! hold `scope`'s list to them, and run `scope`'s own script on changes of each kind.
 
 use crate::ci_budget::tests::{CI_PLATFORMS, PLATFORM_IDS, committed_ci, workflow_job};
 
@@ -118,7 +118,7 @@ const SCOPE_STEPS: &str = r#"    steps:
           fi
           # What the synthetic flights' census is made from: the crates that fly the flights and read
           # their logs, the code that scores them, the designs, the report, what sets the build, and
-          # this file. A test in xtask works the list out again and fails on a file more or less.
+          # this file. A test in xtask works the list out again and fails where the two differ.
           census='^crates/hpr-(aero|analysis|atmos|core|design|flightdata|forensics|motor|sim)/(src/|data/|build\.rs$)'
           census+='|^xtask/(build\.rs|src/(slice|synthetic)\.rs)$'
           census+='|^validation/(designs/[^/]+\.json$|reports/synthetic-flights\.)'

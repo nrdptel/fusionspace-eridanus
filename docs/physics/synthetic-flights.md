@@ -416,8 +416,8 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   A test reads `ci.yml` and fails if a set isn't on exactly one line of a job that runs on all six
   platforms, or if that job runs on any condition but a full run's, nightly or started by hand.
   Others hold the two jobs that fly before a merge, and the list of files that asks for them. One
-  makes the committed report stale by a number, or by one for each job, and sees the job that flies
-  that number's set fail and name it.
+  alters a number in the committed report, or one in each job's sets, and checks that the job flying
+  that set fails and names it.
 - `cargo xtask synthetic --slice`, on pull requests on all five platforms and in
   `scripts/gate.sh validate`: every 21st flight of each set (202 of 4,200) flown again, held to the
   census's rules for one flight and to the `synthetic-flights.slice.json` the whole run writes, by

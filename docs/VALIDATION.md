@@ -629,26 +629,35 @@ and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them wh
 main
 ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
 the synthetic flights and two logs on all six platforms, in the `census` job, and the fit in
-parts on Linux. A pull request leaves all of these out but one: two logs' census
-is the shortest, about 5 minutes on Linux on ARM, so a pull request runs it whole there.
+parts on Linux. A pull request leaves the fit's out. Two logs' census
+is the shortest, about 5 minutes on Linux on ARM, so a pull request runs it whole there. The
+synthetic flights' runs whole on a pull request that could move it, as follows.
 
 The synthetic flights' census also flies whole before a change that could move it merges
 ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0468-the-whole-synthetic-census-before-a-change-that-could-move-it.md)).
 A pull request, or a push to main, flies it if it changes any of these:
 
-- the source or data of the log reader, of the code that makes the flights and scores them, of the
-  simulator, or of the crates those are built from;
-- a design in `validation/designs/`, or the committed report;
-- what sets the build: any `Cargo.toml` but the app's, `Cargo.lock`, the toolchain, or `ci.yml` itself.
+- `src/`, `data/` or `build.rs` of the log reader (`crates/hpr-flightdata/`), of the code that makes
+  the flights and scores them (`crates/hpr-forensics/`), of the simulator (`crates/hpr-sim/`), or of the
+  crates those are built from: `hpr-aero`, `hpr-analysis`, `hpr-atmos`, `hpr-core`, `hpr-design` and
+  `hpr-motor`, in the same folder;
+- the command itself: `xtask/src/synthetic.rs`, `xtask/src/slice.rs` or `xtask/build.rs`;
+- a design in `validation/designs/`, or the committed report, `validation/reports/synthetic-flights.*`;
+- what sets the build: any `Cargo.toml` outside `apps/`, `Cargo.lock`, `rust-toolchain.toml`,
+  `.cargo/config.toml`, or `ci.yml` itself.
 
-It also flies when CI can't list the changed files, or lists 300 or more. Any other change skips it.
+It also flies when CI can't list the changed files, or lists 300 or more.
 
 Two jobs fly it on Linux on ARM, each named for [the sets](physics/synthetic-flights.md#the-sets) it
 flies: `whole synthetic flights (tuning,a)` and `whole synthetic flights (b,calibration)`. If either
-fails, so do the `validate (<os>)` checks that a merge needs, and its log names each number that moved further than it may.
-**If you meant to move the census,** run `cargo xtask synthetic` on a Mac and commit the three
-`validation/reports/synthetic-flights.*` files it writes. **If you didn't,** the change altered a
-flight or a reading: find out why before writing the report again.
+fails, so do the `validate (<os>)` checks that a merge needs. Read the log of the job that flew the
+flights, not `validate`'s. It names one of two things:
+
+- **A rule was broken,** such as a reading past its bound. The change needs fixing. Writing the report
+  again won't help: the command stops at the same rule and writes nothing.
+- **Numbers moved** further than they may. If you meant to move them, run `cargo xtask synthetic` on a
+  Mac with Apple silicon and commit the three `validation/reports/synthetic-flights.*` files it
+  writes. If you didn't, find out why before writing the report again.
 
 These jobs allow what every platform but the Mac is allowed, as the next two paragraphs say. A change
 that moves an interval test's count by one flight, or a figure on a health card by one unit of its
@@ -684,9 +693,9 @@ the census's digits. `--slice` flies them
 again and fails, naming the flight, if a line differs (byte for byte on the build that writes the
 reports; elsewhere in its words, each number masked and every other word compared, since a flight's
 numbers can move there but what the census counts, such as the side a truth falls on, must not) or if a flight breaks a rule the census
-holds every flight to, such as a reading past its bound. So for the synthetic flights and the fit, a pull request's pass covers one flight,
-or one fit, in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
-wait for the night, but for the synthetic flights when a change could move them. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
+holds every flight to, such as a reading past its bound. So for the fit, and for the synthetic flights where a change doesn't fly them whole, a pull request's pass covers
+one in 21; the rest, and what only a whole set shows, its ranges, coverage tests and fitted shares,
+wait for the night. Two logs' census is held whole on Linux on ARM, and by its slice elsewhere. `scripts/gate.sh validate` runs the slices in the build that writes each report: the
 optimized one for the synthetic flights and the fit, the everyday one for two logs. So two logs'
 report has to reproduce from both builds, its slice in words; the synthetic census and the fit are
 written in the optimized build alone. `validate` is one step of the gate, `scripts/gate.sh`: the
