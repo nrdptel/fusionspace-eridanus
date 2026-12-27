@@ -1,6 +1,6 @@
 # ADR-465: M9.1: the desktop app in six increments, and how the first is built (2026-12-22)
 
-- **Status:** accepted; carries out [M9.1][m9-1] on [ADR-456][adr-456], and amends its §2 on the oldest macOS
+- **Status:** accepted; carries out [M9.1][m9-1] on [ADR-456][adr-456], and amends its §2 on the oldest macOS; amended 2026-12-26 (decision 11: how the app's own share of a launch is counted)
 - **Summary:** M9.1 ships in six increments, and each one is a window that does something whole: open a file and read its first result (M9.1a), edit and save (b), the flight screen (c), motors and parts (d), logs (e), and the whole app by keyboard and by name (f). Every line of M9.1's *done when* and each of ADR-456's twelve tasks has one increment that must show it. The first increment's engine is a small crate over `hpr::request`, the same one in the window and in a browser, with one suite of checks that runs on both.
 
 [run-1]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51525168487
@@ -19,6 +19,7 @@
 [run-13]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51976921286
 [run-14]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51978472608
 [run-15]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/51549388500
+[run-16]: https://github.com/nrdptel/fusionspace-eridanus/actions/runs/52040713687
 [m9-1]: ../decisions-and-roadmap.md#m9-1
 [m4-4]: ../decisions-and-roadmap.md#m4-4
 [m5-6]: ../decisions-and-roadmap.md#m5-6
@@ -153,6 +154,11 @@ toolkit and wrote twelve tasks. That is several sessions' work, so it is split o
    - On the Mac and on Windows a blank window, made with the same crates as the app's, is timed
      beside each launch. The app may add 1 s to it, on a quick machine too. A quick machine had
      nothing to stop an app that grew from 0.4 s to 1.9.
+     **Amended 2026-12-26:** each launch is set against the blank window right after it, and the
+     median of the five differences is held to the 1 s. Until then the two medians were. A Mac of
+     CI's that sped up halfway moved them 1.2 s apart ([run][run-16]), and the check failed on main
+     where the app had added 0.3 s. On the last 14 Macs and 15 Windows machines to run it, this one
+     included, the app added at most 0.63 and 0.38 s by the new count.
    - A later launch over 2 s is reported as missing it, with the blank window's time, in the log and
      on the run's page. It fails past 4 s, or with no blank window beside it, as on Linux.
    - A first launch over 10 s is reported too. It fails if more than 2 s of it came after its page
