@@ -71,10 +71,11 @@ HPR Sim takes the case's area off its base drag while the motor burns, so a case
 its apogee and one too narrow lowers it. OpenRocket's drag doesn't use the diameter.
 
 **Reading a weather table.** Heights are geometric. Between two levels the temperature is linear
-in geopotential height, and the pressure is the one that balances it. The wind is taken by its
-north and east parts. Four pads (Cavour, Lince, Astra and Andromeda) stand 13 to 37 m (43 to 121 ft)
-below their table's lowest level. There the air goes on as the standard atmosphere, 6.5 K warmer for
-each kilometer down, from that level's temperature and pressure, and the wind stays that level's.
+in geopotential height, and the pressure passes through both levels' values on a curve shaped as dry
+air at rest would give. The tables hold no humidity. The wind is taken by its north and east parts.
+Four pads (Cavour, Lince, Astra and Andromeda) stand 13 to 37 m (43 to 121 ft) below their table's
+lowest level. There the air goes on as the standard atmosphere, 6.5 K warmer for each kilometer
+down, from that level's temperature and pressure, and the wind stays that level's.
 
 **Licenses.** Each file in `cases.json` has its own `license` line, with who says so. In short:
 

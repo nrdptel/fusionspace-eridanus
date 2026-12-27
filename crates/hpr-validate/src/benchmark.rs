@@ -1828,33 +1828,98 @@ mod tests {
         assert_eq!(score.logs_used, file.logs_used);
     }
 
+    /// The fields of a case that are words about it, or where a file is kept: its hash says what
+    /// it holds. No flight and no score reads them.
+    const WORDS: [&str; 10] = [
+        "title",
+        "source",
+        "name",
+        "path",
+        "url",
+        "license",
+        "apogee_rule",
+        "altimeter_evidence",
+        "untraced",
+        "note",
+    ];
+
+    /// `value` without the [`WORDS`], however deep.
+    fn without_words(value: Value) -> Value {
+        match value {
+            Value::Object(fields) => (fields.into_iter())
+                .filter(|(name, _)| !WORDS.contains(&name.as_str()))
+                .map(|(name, value)| (name, without_words(value)))
+                .collect(),
+            Value::Array(items) => items.into_iter().map(without_words).collect(),
+            other => other,
+        }
+    }
+
+    /// The SHA-256 of all that `cases` ask and are scored by: every field but the [`WORDS`], so a
+    /// field added later is in it unless it is listed there.
+    fn asked_sha256(cases: &Cases) -> String {
+        let asked = without_words(serde_json::to_value(&cases.cases).expect("cases are JSON"));
+        sha256_hex(json!([cases.version, RULE, asked]).to_string().as_bytes())
+    }
+
     /// What version 1 of the cases asks of a simulator, so that a change to it can't keep the
     /// version. If this fails, a flight's input, its logged apogee or the rule changed: raise
     /// [`VERSION`], fly the listed simulators again, then write the new digest here.
     #[test]
     fn the_version_names_one_set_of_cases() {
-        let cases = cases();
-        let asked: Vec<_> = (cases.cases.iter())
-            .map(|case| {
-                json!([
-                    case.id,
-                    flown_sha256(case),
-                    case.mass,
-                    case.motor.total_impulse_ns,
-                    case.motor.propellant_mass_kg,
-                    case.log.apogee_m
-                ])
-            })
-            .collect();
-        let digest = sha256_hex(json!([cases.version, RULE, asked]).to_string().as_bytes());
         assert_eq!(
-            (VERSION, digest.as_str()),
+            (VERSION, asked_sha256(&cases()).as_str()),
             (
                 1,
-                "982371369ba5265639b2fc3b3f00cb5e97c7c6bd8ffcde54f9be2e4b5ea8f938"
+                "96c291b001ed193c90e7b26aee03a9c8d09520268af40d58f1bf6ef996051eb9"
             ),
             "the cases changed and kept their version"
         );
+    }
+
+    /// The digest behind the version moves with each input one simulator flies and another
+    /// doesn't, and with what sorts a flight in the scores, but not with a case's words.
+    #[test]
+    fn the_versions_digest_holds_what_a_flight_is_scored_by() {
+        let committed = cases();
+        let digest = asked_sha256(&committed);
+        let changed = |change: fn(&mut Case)| {
+            let mut cases = committed.clone();
+            // Cavour: a design made here, with a table of its own day's air.
+            let cavour = cases.cases.iter_mut().find(|case| case.id == "cavour");
+            change(cavour.expect("Cavour is a case"));
+            asked_sha256(&cases) != digest
+        };
+        let scored: [(&str, fn(&mut Case)); 9] = [
+            ("motor case", |case| case.motor.case_diameter_m = 0.098),
+            ("design", |case| {
+                let json = case.design.json.as_mut().expect("made here");
+                json.sha256 = "0".repeat(64);
+            }),
+            ("day", |case| match &mut case.weather {
+                CaseWeather::Table { own_day, .. } => *own_day = !*own_day,
+                CaseWeather::StandardAtmosphere { .. } => panic!("Cavour's air is a table"),
+            }),
+            ("hour", |case| case.launch.time_utc = None),
+            ("rocket", |case| case.rocket = "Another".to_owned()),
+            ("altimeter", |case| {
+                case.log.altimeter = "another".to_owned()
+            }),
+            ("log", |case| case.log.file.sha256 = "0".repeat(64)),
+            ("logged apogee", |case| case.log.apogee_m += 1.0),
+            ("mass", |case| case.mass.liftoff_kg += 0.001),
+        ];
+        for (what, change) in scored {
+            assert!(changed(change), "a changed {what} kept the version");
+        }
+        let words: [fn(&mut Case); 3] = [
+            |case| case.title.push('.'),
+            |case| case.note.push('.'),
+            |case| case.log.file.license.push('.'),
+        ];
+        for change in words {
+            assert!(!changed(change), "words alone moved the version");
+        }
     }
 
     /// Words a table can't hold are refused wherever a page prints them.

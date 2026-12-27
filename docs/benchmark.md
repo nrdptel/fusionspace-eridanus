@@ -61,9 +61,9 @@ names all 12 logs as used. OpenRocket's file names none: this project flew it an
 them. What its developers used isn't known here.
 
 How the flights are counted matters too. The report also scores the nine flights flown in their own
-day's air, and every log read as a true height. HPR Sim's average miss is the smaller on each of
-those, by no more than 0.2 points. With both changes at once, OpenRocket's is, by 0.3 points
-([the scores table][report]).
+day's air, and every log read as a true height. HPR Sim flies its own base-drag rule in all of
+these. HPR Sim's average miss is the smaller on each of those, by no more than 0.2 points. With both
+changes at once, OpenRocket's is, by 0.3 points ([the scores table][report]).
 
 Simulators are listed by flights flown, then by mean absolute error. One that flew fewer flights
 can't pass one that flew more.
@@ -183,7 +183,7 @@ Two of the 12 answers are shown here. A file that leaves any out is refused.
   "cases_version": 1,
   "simulator": "My simulator",
   "simulator_version": "2.1",
-  "how": "each .ork opened in its window, with the case's weather typed in",
+  "how": "each airframe and motor typed in by hand, with the case's weather table",
   "drag": "its own, from the design",
   "logs_used": [],
   "predictions": [
