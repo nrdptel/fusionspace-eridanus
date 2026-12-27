@@ -226,20 +226,28 @@ jobs:
       # checked; the folder is named in HPR_ROCKETPY_ROCKETS and NDRT 2020's log in
       # HPR_NDRT_2020_LOG, so the tests that read them (`hpr fit`, `hpr compare`, `hpr analyze`)
       # run on the Linux rows; a Linux run here without the variables fails them (issues #1648,
-      # #1657). The macOS and Windows rows pass over the logs. The folder is kept in the cache under
-      # the script's list and the pin, so the network is asked only when either changed: GitHub's
-      # file server has answered 503 for minutes and failed main's night (issue #2226). The script
-      # checks a cached file's SHA-256 as it does a fetched one's.
+      # #1657). The macOS and Windows rows pass over the logs. The folder is kept in the cache, as
+      # GitHub's file server has answered 503 for minutes and failed main's night (issue #2226). The
+      # script checks a cached file's SHA-256 as it does a fetched one's and fetches only what is
+      # missing or changed, so a folder kept under an older script or lock serves too. It is saved
+      # as soon as it is whole, whatever the tests do after.
       - if: runner.os == 'Linux'
-        uses: actions/cache@v6
+        id: flight-logs
+        uses: actions/cache/restore@v6
         with:
           path: target/rocketpy-rockets
           key: rocketpy-logs-${{ hashFiles('scripts/fetch-rocketpy-logs.py', 'validation/refs.lock.toml') }}
+          restore-keys: rocketpy-logs-
       - if: runner.os == 'Linux'
         run: |
           python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets
           echo "HPR_ROCKETPY_ROCKETS=$PWD/target/rocketpy-rockets" >> "$GITHUB_ENV"
           echo "HPR_NDRT_2020_LOG=$PWD/target/rocketpy-rockets/NDRT_2020/ndrt_2020_flight_data.csv" >> "$GITHUB_ENV"
+      - if: runner.os == 'Linux' && steps.flight-logs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: target/rocketpy-rockets
+          key: ${{ steps.flight-logs.outputs.cache-primary-key }}
       - uses: actions/download-artifact@v8
         with:
           name: tests-${{ runner.os }}-${{ runner.arch }}
@@ -458,6 +466,7 @@ jobs:
         with:
           path: target/rocketpy-rockets
           key: rocketpy-logs-${{ hashFiles('scripts/fetch-rocketpy-logs.py', 'validation/refs.lock.toml') }}
+          restore-keys: rocketpy-logs-
       - if: env.RUN == 'true' && startsWith(matrix.os, 'ubuntu')
         run: |
           python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets NDRT_2020/ndrt_2020_flight_data.csv

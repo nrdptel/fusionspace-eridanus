@@ -132,33 +132,32 @@ fn a_cold_fetch_outlasts_a_busy_server_and_names_what_it_could_not_get() {
 }
 
 /// Each job that fetches the logs restores the folder first, under a key made from the script, which
-/// lists each file's SHA-256, and from the lock, which pins the commit. The test parts save it too;
-/// the Python jobs fetch one log of it, so they only read.
+/// lists each file's SHA-256, and from the lock, which pins the commit, or else the newest folder kept
+/// under an older one. The test parts save the folder straight after the fetch; the Python jobs fetch
+/// one log of it, so they only read.
 #[test]
 fn ci_restores_the_logs_before_it_fetches_them() {
     let ci = committed_ci();
-    let cached = |action: &str| {
-        format!(
-            "        uses: {action}@v6\n        with:\n          path: target/rocketpy-rockets\n          \
-             key: rocketpy-logs-${{{{ hashFiles('scripts/fetch-rocketpy-logs.py', \
-             'validation/refs.lock.toml') }}}}\n"
-        )
-    };
-    for (id, action) in [
-        ("test-part-ubuntu", "actions/cache"),
-        ("python", "actions/cache/restore"),
-    ] {
+    let restore = "        uses: actions/cache/restore@v6\n        with:\n          \
+                   path: target/rocketpy-rockets\n          \
+                   key: rocketpy-logs-${{ hashFiles('scripts/fetch-rocketpy-logs.py', \
+                   'validation/refs.lock.toml') }}\n          restore-keys: rocketpy-logs-\n";
+    let fetch = "python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets";
+    let save = "      - if: runner.os == 'Linux' && steps.flight-logs.outputs.cache-hit != 'true'\n        \
+                uses: actions/cache/save@v6\n        with:\n          \
+                path: target/rocketpy-rockets\n          \
+                key: ${{ steps.flight-logs.outputs.cache-primary-key }}\n";
+    for id in ["test-part-ubuntu", "python"] {
         let job = workflow_job(&ci, id);
-        let restored = job.find(&cached(action)).expect(id);
-        let fetched = job
-            .find("scripts/fetch-rocketpy-logs.py target/rocketpy-rockets")
-            .expect(id);
+        let restored = job.find(restore).expect(id);
+        let fetched = job.find(fetch).expect(id);
         assert!(restored < fetched, "{id}");
-        assert_eq!(job.matches("rocketpy-logs-").count(), 1, "{id}");
     }
-    assert_eq!(
-        ci.matches("scripts/fetch-rocketpy-logs.py target/rocketpy-rockets")
-            .count(),
-        2
-    );
+    let parts = workflow_job(&ci, "test-part-ubuntu");
+    assert!(parts.contains(&format!("        id: flight-logs\n{restore}")));
+    let saved = parts.find(save).expect("the parts save the folder");
+    let tested = parts.find("cargo nextest run").expect("the parts' tests");
+    assert!(parts.find(fetch).expect("the fetch") < saved && saved < tested);
+    assert_eq!(ci.matches(fetch).count(), 2);
+    assert_eq!(ci.matches("actions/cache/save").count(), 1);
 }

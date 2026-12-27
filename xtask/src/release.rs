@@ -1374,9 +1374,9 @@ pub(crate) mod tests {
         );
     }
 
-    /// Python 3.10 or later (`write_text(newline=...)`), as `python3` or `python`.
+    /// Python 3.11 or later (`tomllib`), as `python3` or `python`.
     pub(crate) fn python() -> Command {
-        let probe = ["-c", "import sys; sys.exit(sys.version_info < (3, 10))"];
+        let probe = ["-c", "import sys; sys.exit(sys.version_info < (3, 11))"];
         for program in ["python3", "python"] {
             let works = Command::new(program)
                 .args(probe)
@@ -1387,7 +1387,7 @@ pub(crate) mod tests {
             }
         }
         panic!(
-            "neither python3 nor python is Python 3.10 or later, which the scripts tested here need"
+            "neither python3 nor python is Python 3.11 or later, which the scripts tested here need"
         );
     }
 
