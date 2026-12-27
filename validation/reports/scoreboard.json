@@ -26,10 +26,10 @@
         },
         {
           "tool": "openrocket",
-          "value": null,
-          "count": null,
-          "source": null,
-          "milestone": "M2.6",
+          "value": 9.26,
+          "count": 12,
+          "source": "validation/reports/benchmark.json /scores/1/flown/mean_absolute_error_percent",
+          "milestone": null,
           "cannot": null
         },
         {
@@ -216,10 +216,10 @@
         },
         {
           "tool": "openrocket",
-          "value": null,
-          "count": null,
-          "source": null,
-          "milestone": "M2.6",
+          "value": -6.02,
+          "count": 12,
+          "source": "validation/reports/benchmark.json /scores/1/flown/mean_error_percent",
+          "milestone": null,
           "cannot": null
         },
         {

@@ -66,6 +66,8 @@ What has been checked so far:
   past Mach 1 included.
 - Twelve public real flights, ten of them flown in ERA5 weather, nine in their own day's. Their apogees are
   compared with their altitude logs, and for seven the climb too ([real flights](#real-flights)).
+- Those public flights by OpenRocket, scored by the same rule as HPR Sim's
+  ([the open benchmark](benchmark.md)).
 - 60 more real flights of a private collection, flown by HPR Sim and OpenRocket in the weather of
   their day. They're compared with their logged apogees as aggregates
   ([private collection](#real-flights-of-the-private-collection), [report][fixture-report]).

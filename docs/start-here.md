@@ -719,6 +719,10 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   aren't compared yet
   ([real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
+- **OpenRocket's apogees miss the same 12 flights by 9.3% on average.** That's too close to HPR
+  Sim's for 12 flights to say which is better. HPR Sim was also developed with these flights in
+  view, which favors it. Their designs and weather are published, with links to their logs. Any
+  simulator can be scored on them by the same rule ([The open benchmark](benchmark.md)).
 - **Against 60 more real flights, from a private collection, HPR Sim and OpenRocket both
   over-predict the logged apogee.** HPR Sim reads 8.0% above the logs on average and OpenRocket 6.7%, and
   they agree with each other within 5% on 59 of them. Neither meets the 5% target. Each flight was

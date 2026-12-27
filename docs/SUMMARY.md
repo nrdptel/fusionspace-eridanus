@@ -64,6 +64,8 @@
 
 [Accuracy](accuracy.md)
 
+[The open benchmark](benchmark.md)
+
 # Product guides
 
 - [HPR Sim](the-simulator.md)

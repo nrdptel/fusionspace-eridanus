@@ -7,6 +7,7 @@
 //! the scoreboard, which reads them from theirs.
 
 use super::{FIXTURE, Quote, REAL, Reports, above, fixed, percent, set_count, set_number};
+use crate::benchmark::REPORT_JSON as BENCHMARK;
 use crate::scoreboard::SCOREBOARD_JSON as SCOREBOARD;
 
 /// The pointer of `tool`'s cell in the scoreboard's row `id`, found by reading the rows' and the
@@ -38,6 +39,17 @@ fn value(r: &Reports, id: &str, tool: &str) -> Result<f64, String> {
 /// The count beside it: of how many capabilities, configurations or designs.
 fn count(r: &Reports, id: &str, tool: &str) -> Result<usize, String> {
     r.count(SCOREBOARD, &format!("{}/count", cell(r, id, tool)?))
+}
+
+/// The number at `field` of `simulator`'s means on the open benchmark.
+fn benchmark(r: &Reports, simulator: &str, field: &str) -> Result<f64, String> {
+    let scores = (r.get(BENCHMARK, "/scores")?.as_array()).map_or(0, Vec::len);
+    for at in 0..scores {
+        if r.text(BENCHMARK, &format!("/scores/{at}/simulator"))? == simulator {
+            return r.number(BENCHMARK, &format!("/scores/{at}/flown/{field}"));
+        }
+    }
+    Err(format!("{BENCHMARK} has no score for {simulator}"))
 }
 
 /// The page's quotes.
@@ -107,6 +119,27 @@ pub(super) fn quotes() -> Vec<Quote> {
                         super::MEAN_DECIMALS,
                     ),
                     percent(r.number(REAL, "/summary/target_percent")?, 0),
+                ])
+            },
+        },
+        Quote {
+            template: "On the open benchmark OpenRocket's apogee missed on the same flights by {}",
+            holes: |r| {
+                Ok(vec![percent(
+                    benchmark(r, "OpenRocket", "mean_absolute_error_percent")?,
+                    super::MEAN_DECIMALS,
+                )])
+            },
+        },
+        Quote {
+            template: "With their signs, HPR Sim's mean apogee error is {} and OpenRocket's is {}, where \
+                       minus is too low",
+            holes: |r| {
+                let hpr = benchmark(r, "HPR Sim", "mean_error_percent")?;
+                let openrocket = benchmark(r, "OpenRocket", "mean_error_percent")?;
+                Ok(vec![
+                    super::signed_percent(hpr, super::MEAN_DECIMALS),
+                    super::signed_percent(openrocket, super::MEAN_DECIMALS),
                 ])
             },
         },

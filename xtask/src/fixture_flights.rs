@@ -770,18 +770,31 @@ fn collection_cause<'a>(
 /// The weather OpenRocket is given: the pad's temperature and pressure, and the wind every
 /// [`WIND_STEP_M`] above the pad, blowing from a direction clockwise from north.
 fn openrocket_weather(entry: &Entry, weather: &Weather) -> Result<Value, String> {
-    let at = &entry.flight_id;
-    let pad = weather
-        .sounding
-        .air(entry.elevation_m)
+    openrocket_day(
+        &entry.flight_id,
+        entry.elevation_m,
+        &weather.sounding,
+        &weather.wind,
+    )
+}
+
+/// [`openrocket_weather`] for the flight `at`, from a pad `elevation_m` above sea level in the air
+/// `sounding` and the wind `wind`: the open benchmark's cases are given theirs by it too.
+pub(crate) fn openrocket_day(
+    at: &str,
+    elevation_m: f64,
+    sounding: &SoundingProfile,
+    wind: &LayeredWind,
+) -> Result<Value, String> {
+    let pad = sounding
+        .air(elevation_m)
         .map_err(|error| format!("{at}: {error}"))?
         .air;
     let mut levels = Vec::new();
     let mut height_m = 0.0;
     while height_m <= WIND_TOP_M {
-        let velocity = weather
-            .wind
-            .wind(entry.elevation_m + height_m)
+        let velocity = wind
+            .wind(elevation_m + height_m)
             .map_err(|error| format!("{at}: {error}"))?
             .velocity_enu_m_s;
         let speed = velocity.x.hypot(velocity.y);

@@ -1,0 +1,17 @@
+# The air above 47.213476 N, 9.003336 E at 2020-02-22T13:00Z, for the flight `bella-lui`.
+# CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it.
+height_msl_m,pressure_pa,temperature_k,wind_speed_m_s,wind_from_deg
+240.469,100000,287.748,1.29,212.22
+453.157,97500,286.317,1.253,213.48
+670.353,95000,285.255,1.118,212.56
+892.432,92500,283.44,1.711,207.06
+1119.155,90000,281.664,3.189,216.51
+1351.414,87500,280.789,5.638,232.39
+1589.521,85000,279.752,7.203,243.44
+1834.165,82500,279.163,8.689,252.59
+2085.415,80000,277.932,10.053,258.18
+2343.518,77500,276.69,10.678,261.01
+2608.866,75000,275.367,10.509,263.2
+3163.002,70000,272.465,9.189,269.36
+3751.179,65000,268.842,10.698,286.03
+4377.557,60000,264.95,14.555,295.8

@@ -51,9 +51,10 @@ const REAL: &str = "validation/reports/real-flights.json";
 const RANGES: &str = crate::apogee_ranges::REPORT_JSON;
 
 /// The reports a quote or a figure may read, as JSON.
-const REPORTS: [&str; 10] = [
+const REPORTS: [&str; 11] = [
     FIXTURE,
     REAL,
+    crate::benchmark::REPORT_JSON,
     RANGES,
     crate::scoreboard::SCOREBOARD_JSON,
     stability::REPORT,

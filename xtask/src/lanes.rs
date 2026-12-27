@@ -21,7 +21,7 @@ fn root() -> PathBuf {
 }
 
 /// The checks the `refs` step runs, each as the lane the step's line must name.
-const REFS_CHECKS: [&str; 22] = [
+const REFS_CHECKS: [&str; 23] = [
     "'$XTASK ork-flights --check'",
     "'$XTASK roll-drev --check'",
     "'$XTASK check-cases --check'",
@@ -29,6 +29,7 @@ const REFS_CHECKS: [&str; 22] = [
     "'$XTASK ork-flights --library --check'",
     "'$XTASK real-flights --check'",
     "'$XTASK public-predictions --check'",
+    "'$XTASK benchmark --cases --check'",
     "'$XTASK tip-off-flights --check'",
     "'$XTASK descent-wind --check'",
     "'$XTASK ghost --check'",

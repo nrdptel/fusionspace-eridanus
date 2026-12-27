@@ -48,6 +48,8 @@
 # `public-predictions --check` (M2.3d3, ADR-334: the predicted flights reproduce, on the converted
 # EuRoC 2022 weather file `validation/oracles/netcdf/euroc_2022.py` writes under refs/; M2.3d5,
 # ADR-337: the two Macie XL flights too, from the pinned checkout under refs/public-flights/),
+# `benchmark --cases --check` (M2.6, ADR-471: the open benchmark's designs, tables of air and case
+# file made again from the same checkouts, and OpenRocket's predictions flown on these inputs),
 # `roll-drev --check` (#763: the Basic Finner's roll damping against DREV-TM-9703's cached range fits),
 # `check-cases --check` (M1.14b3, M1.14b4: NASA's check cases 1 to 3 and 6 to 10 against each
 # code's history, read from the pinned archive; it writes nothing),
@@ -392,7 +394,7 @@ cmd_for() {
     python) echo "scripts/python-tests.sh" ;;
     python-refs) echo "scripts/python-tests.sh --refs" ;;
     ego) echo "cargo bench --locked -p fusionspace-hpr-analysis --bench ego_hartmann6" ;;
-    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check' 'scripts/python-tests.sh --refs'" ;;
+    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK benchmark --cases --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check' 'scripts/python-tests.sh --refs'" ;;
     *) return 1 ;;
   esac
 }

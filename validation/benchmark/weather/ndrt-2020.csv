@@ -1,0 +1,17 @@
+# The air above 41.775447 N, -86.572467 E at 2020-02-23T16:00Z, for the flight `ndrt-2020`.
+# CC BY 4.0. Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), read at the site from the file RocketPy's example reads. Neither the European Commission nor ECMWF is responsible for any use made of it.
+height_msl_m,pressure_pa,temperature_k,wind_speed_m_s,wind_from_deg
+132.556,100000,278.49,4.461,206.29
+338.911,97500,277.194,7.834,209.83
+549.497,95000,275.954,11.275,225.42
+766.01,92500,277.599,12.367,246.35
+989.666,90000,277.906,12.323,243.57
+1218.988,87500,276.555,14.261,241.3
+1453.704,85000,275.051,16.058,245.47
+1694.263,82500,273.973,16.763,255.08
+1941.413,80000,273.495,16.22,267.01
+2195.811,77500,273.035,15.331,276.19
+2457.998,75000,272.401,15.194,278.2
+3006.751,70000,269.806,15.345,273.89
+3588.595,65000,265.569,15.834,268.68
+4206.669,60000,260.856,17.531,271.7

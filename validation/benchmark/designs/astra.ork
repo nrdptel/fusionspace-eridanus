@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openrocket version="1.10" creator="FusionSpace HPR">
+  <rocket>
+    <name>RocketPy example: astra</name>
+    <referencetype>maximum</referencetype>
+    <subcomponents>
+      <stage>
+        <name>Rocket</name>
+        <id>39512116-a376-87e8-ab19-946e2faea823</id>
+        <overridemass>10.6462</overridemass>
+        <overridecg>1.1257</overridecg>
+        <overridesubcomponentsmass>true</overridesubcomponentsmass>
+        <overridesubcomponentscg>true</overridesubcomponentscg>
+        <subcomponents>
+          <nosecone>
+            <name>nose</name>
+            <id>f40e176f-ccc9-816c-a2ad-866a96e1d3b1</id>
+            <length>0.27</length>
+            <aftradius>0.047</aftradius>
+            <thickness>0.002</thickness>
+            <shape>haack</shape>
+            <shapeparameter>0</shapeparameter>
+            <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+            <isflipped>false</isflipped>
+            <finish>smooth</finish>
+          </nosecone>
+          <bodytube>
+            <name>body tube 1</name>
+            <id>5653ef51-53b9-8924-af73-2e99047114a3</id>
+            <length>1.5379999999999998</length>
+            <radius>0.047</radius>
+            <thickness>0.002</thickness>
+            <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+            <finish>smooth</finish>
+            <subcomponents>
+              <innertube>
+                <name>motor mount</name>
+                <id>415b5c6e-10ac-8db3-af10-0a9624b4cf0f</id>
+                <axialoffset method="bottom">-0.0012163948999999175</axialoffset>
+                <length>0.486</length>
+                <outerradius>0.039</outerradius>
+                <thickness>0.0015</thickness>
+                <radialposition>0</radialposition>
+                <radialdirection>0</radialdirection>
+                <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+                <motormount>
+                  <ignitionevent>automatic</ignitionevent>
+                  <ignitiondelay>0</ignitiondelay>
+                  <overhang>0</overhang>
+                </motormount>
+              </innertube>
+              <trapezoidfinset>
+                <name>fins 1</name>
+                <id>af192e22-4b72-89f1-a65a-af6b54d3f0d5</id>
+                <axialoffset method="absolute">1.6079999999999999</axialoffset>
+                <instancecount>4</instancecount>
+                <radiusoffset>0</radiusoffset>
+                <angleoffset>0</angleoffset>
+                <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+                <thickness>0.003</thickness>
+                <crosssection>square</crosssection>
+                <cant>0</cant>
+                <rootchord>0.2</rootchord>
+                <tipchord>0.118</tipchord>
+                <sweeplength>0.08200000000000002</sweeplength>
+                <height>0.117</height>
+                <finish>smooth</finish>
+              </trapezoidfinset>
+              <railbutton>
+                <name>rail buttons</name>
+                <id>b7fb44fa-80f5-8302-a703-b446b8c03e29</id>
+                <axialoffset method="absolute">0.9257</axialoffset>
+                <instancecount>2</instancecount>
+                <instanceseparation>0.3999999999999999</instanceseparation>
+                <angleoffset>45</angleoffset>
+                <material type="bulk" density="1420">Acetal (POM, Delrin)</material>
+                <outerdiameter>0.0113</outerdiameter>
+                <innerdiameter>0.0064</innerdiameter>
+                <height>0.0081</height>
+                <baseheight>0.002</baseheight>
+                <flangeheight>0.002</flangeheight>
+                <screwheight>0</screwheight>
+                <finish>smooth</finish>
+              </railbutton>
+            </subcomponents>
+          </bodytube>
+        </subcomponents>
+      </stage>
+    </subcomponents>
+  </rocket>
+</openrocket>

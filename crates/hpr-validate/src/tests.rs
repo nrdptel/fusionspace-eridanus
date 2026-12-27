@@ -5667,6 +5667,9 @@ fn the_validated_range_is_the_fastest_public_reference() {
         // (M2.8a): counts of flights and shares of apogees over sets of the flights
         // `fixture-flights.json` already holds: no Mach number in it.
         "apogee-ranges.json",
+        // The open benchmark's scores (M2.6): each simulator's apogee on the flights
+        // `real-flights.json` already holds, and its error: no Mach number in it.
+        "benchmark.json",
     ];
     // Only committed files: `latest-fast.json` is a local partial run, never committed.
     let listed = std::process::Command::new("git")
@@ -5758,7 +5761,11 @@ fn the_validated_range_is_the_fastest_public_reference() {
         ["top_mach"],
         "synthetic-flights.json: hpr's flights alone; a reference's key belongs above"
     );
-    for name in ["openrocket-export-flights.json", "ork-cli-flights.json"] {
+    for name in [
+        "openrocket-export-flights.json",
+        "ork-cli-flights.json",
+        "benchmark.json",
+    ] {
         assert_eq!(mach_keys(&read(name)), Vec::<String>::new(), "{name}");
     }
     // The base drag's measured reference (M1.14i2) is a part's drag below Mach 0.8, not a whole

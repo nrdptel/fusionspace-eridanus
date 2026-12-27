@@ -61,6 +61,8 @@ pub(crate) const SCOREBOARD_MD: &str = "validation/reports/scoreboard.md";
 
 /// The public real flights (M2.3b).
 const REAL_FLIGHTS: &str = "validation/reports/real-flights.json";
+/// The same flights by every simulator on the open benchmark (M2.6, ADR-471).
+const BENCHMARK: &str = crate::benchmark::REPORT_JSON;
 /// The private collection's flights, as aggregates (M2.3c1).
 const FIXTURE_FLIGHTS: &str = "validation/reports/fixture-flights.json";
 /// Its page, which names the OpenRocket release its record came from.
@@ -756,6 +758,7 @@ fn rounded(value: f64, decimals: u32) -> f64 {
 /// The reports' data the scoreboard reads.
 pub(crate) struct Reports {
     pub real_flights: Value,
+    pub benchmark: Value,
     pub fixture_flights: Value,
     pub fixture_flights_page: String,
     pub apogee_ranges: Value,
@@ -772,6 +775,7 @@ impl Reports {
     pub(crate) fn read(root: &Path) -> Result<Self, String> {
         Ok(Self {
             real_flights: report(root, REAL_FLIGHTS)?,
+            benchmark: report(root, BENCHMARK)?,
             fixture_flights: report(root, FIXTURE_FLIGHTS)?,
             fixture_flights_page: fs::read_to_string(root.join(FIXTURE_FLIGHTS_MD))
                 .map_err(|error| format!("reading {FIXTURE_FLIGHTS_MD}: {error}"))?,
@@ -826,6 +830,30 @@ fn later(tool: Tool, milestone: &str) -> Cell {
     }
 }
 
+/// `tool`'s place among the benchmark's scores, by the name its predictions file gives.
+fn benchmark_score(reports: &Reports, name: &str) -> Result<usize, String> {
+    reports
+        .benchmark
+        .pointer("/scores")
+        .and_then(Value::as_array)
+        .and_then(|scores| scores.iter().position(|score| score["simulator"] == name))
+        .ok_or_else(|| format!("{BENCHMARK} has no score for {name}"))
+}
+
+/// OpenRocket's cell on the public flights, from its score on the open benchmark: the mean `field`
+/// over the flights it flew.
+fn benchmark_cell(reports: &Reports, field: &str) -> Result<Cell, String> {
+    let flown = format!("/scores/{}/flown", benchmark_score(reports, "OpenRocket")?);
+    let pointer = format!("{flown}/{field}");
+    Ok(measured(
+        Tool::Openrocket,
+        number(&reports.benchmark, BENCHMARK, &pointer)?,
+        2,
+        whole(&reports.benchmark, BENCHMARK, &format!("{flown}/flights"))?,
+        format!("{BENCHMARK} {pointer}"),
+    ))
+}
+
 /// Each tool's release, read from the reports, with the OpenRocket release checked to be the
 /// same in every report an OpenRocket cell reads.
 fn tools(reports: &Reports) -> Result<BTreeMap<Tool, String>, String> {
@@ -838,6 +866,19 @@ fn tools(reports: &Reports) -> Result<BTreeMap<Tool, String>, String> {
     if export != openrocket {
         return Err(format!(
             "{EXPORT_FLIGHTS} flew OpenRocket {export}, {OPENROCKET_FLIGHTS} {openrocket}"
+        ));
+    }
+    let benchmark = text(
+        &reports.benchmark,
+        BENCHMARK,
+        &format!(
+            "/scores/{}/simulator_version",
+            benchmark_score(reports, "OpenRocket")?
+        ),
+    )?;
+    if benchmark != openrocket {
+        return Err(format!(
+            "{BENCHMARK} scores OpenRocket {benchmark}, {OPENROCKET_FLIGHTS} {openrocket}"
         ));
     }
     let fixture = reports
@@ -1306,7 +1347,7 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             Worse::Higher,
             vec![
                 public_cell("/summary/mean_absolute_apogee_error_percent")?,
-                later(Openrocket, "M2.6"),
+                benchmark_cell(reports, "mean_absolute_error_percent")?,
                 later(Rocketpy, "M2.9"),
             ],
         ),
@@ -1371,7 +1412,7 @@ pub(crate) fn scoreboard(reports: &Reports) -> Result<Scoreboard, String> {
             Worse::FartherFromZero,
             vec![
                 public_cell("/summary/mean_apogee_error_percent")?,
-                later(Openrocket, "M2.6"),
+                benchmark_cell(reports, "mean_error_percent")?,
                 later(Rocketpy, "M2.9"),
             ],
         ),
@@ -1710,7 +1751,6 @@ fn milestone_words(milestone: &str) -> Option<&'static str> {
     Some(match milestone {
         "M0.8a" => "the simulator's guide",
         "M2.3c7" => "published flights past Mach 1",
-        "M2.6" => "an open benchmark",
         "M2.7" => "held-out flights",
         "M2.8" => "honest uncertainty",
         "M2.9" => "the other tools' cells",
@@ -2005,14 +2045,15 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
-/// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
-/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1774] on the
-/// apogee predicted from the boost cut. Another tool's cells are its own model's, and aren't
-/// covered.
+/// include ones whose altimeter is assumed, compared first and predicted first; [#676] and
+/// [#633] on every real flight's apogee error, public, private and past Mach 1 once measured; and
+/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
+/// and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
 /// [#676]: known_issues::NOT_HELD_OUT
+/// [#633]: known_issues::BASE_UNDER_POWER
 /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
 fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     use hpr_validate::real_flight::assumed_altimeters;
@@ -2070,6 +2111,18 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
             ),
         ));
     }
+    if !every.is_empty() {
+        warnings.push(Warning::new(
+            known_issues::BASE_UNDER_POWER,
+            format!(
+                "{}, and HPR Sim's place beside OpenRocket wherever both have a number. On \
+                 `accuracy.from-boost.hpr`, fitted to the boost's log, which way the rule moves it \
+                 isn't measured. For the public flights, [the open benchmark's report](benchmark.md) scores HPR Sim without \
+                 this rule too",
+                cells(&every)
+            ),
+        ));
+    }
     if !boost.is_empty() {
         warnings.push(Warning::new(
             known_issues::BOOST_CUT_LONG_RUN,
@@ -2124,6 +2177,12 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
         page,
         "- **A cell's id** is its row's and its tool's, such as `accuracy.public.hpr`: the name a \
          decision record uses to accept a worse number."
+    );
+    let _ = writeln!(
+        page,
+        "- **Ahead** compares two printed numbers and says nothing of chance. On the few public \
+         flights a lead may be luck: [the open benchmark's report](benchmark.md) gives the \
+         interval on the lead in mean absolute error."
     );
     let _ = writeln!(
         page,
@@ -2224,10 +2283,10 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
 mod tests {
     use super::*;
 
-    /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
-    /// of #676 on the collection's and the held-out flights', and of #1774 on the apogee
-    /// predicted from the boost (#1979, fixed, no longer), each while its cell is measured; an unmeasured cell
-    /// warns of nothing.
+    /// M10.2b20 (ADR-420), and M2.6 for #633: the page warns of #674 and #1403 on the public
+    /// flights' cells, of #676 and #633 on those, the collection's, the held-out flights' and the
+    /// apogee predicted from the boost, and of #1774 on that last (#1979, fixed, no longer), each
+    /// while its cell is measured; an unmeasured cell warns of nothing.
     #[test]
     fn the_page_warns_of_each_issue_on_hpr_s_measured_cells() {
         let (_, _, committed) = committed();
@@ -2264,6 +2323,17 @@ mod tests {
             Some("`accuracy.from-boost.hpr`")
         );
         assert_eq!(on(&committed, 1979), None);
+        assert_eq!(
+            on(&committed, 633).as_deref(),
+            Some(
+                "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
+                 `accuracy.held-out.hpr`, `bias.collection.hpr`, `bias.held-out.hpr` and \
+                 `accuracy.from-boost.hpr`, and HPR Sim's place beside OpenRocket wherever both have \
+                 a number. On `accuracy.from-boost.hpr`, fitted to the boost's log, which way the \
+                 rule moves it isn't measured. For the public flights, [the open benchmark's report](benchmark.md) \
+                 scores HPR Sim without this rule too"
+            )
+        );
         let page = render(&committed);
         let section = page.find("## Known issues").expect("the section");
         assert!(section < page.find("## Accuracy").expect("the first axis"));
@@ -2292,7 +2362,7 @@ mod tests {
             .iter()
             .map(|warning| warning.issue.number)
             .collect();
-        assert_eq!(numbers, [676, 1774]);
+        assert_eq!(numbers, [676, 633, 1774]);
     }
 
     /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee
@@ -3079,7 +3149,7 @@ mod tests {
     fn an_unmeasured_cell_needs_an_open_milestone() {
         let (_, reports, _) = committed();
         let scoreboard = scoreboard(&reports).expect("the scoreboard");
-        let open = "- [ ] **M0.8a x\n  - [ ] **M2.3c7 x\n- [ ] **M2.6 x\n\
+        let open = "- [ ] **M0.8a x\n  - [ ] **M2.3c7 x\n\
                     - [ ] **M2.7 x\n- [ ] [blocked] **M2.9 x\n- [ ] **M9.1 x\n";
         check_milestones(&scoreboard, open).expect("all open");
         // A cell a tool can't fill needs no milestone, but a measured one can't say it can't.

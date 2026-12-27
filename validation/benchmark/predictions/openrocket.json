@@ -1,0 +1,167 @@
+{
+  "format": "fusionspace-hpr-benchmark-predictions",
+  "cases_version": 1,
+  "simulator": "OpenRocket",
+  "simulator_version": "24.12",
+  "how": "`validation/oracles/openrocket/benchmark.py`: each flight on the case's design, motor, launch and wind, in OpenRocket's standard atmosphere set through the pad's temperature and pressure. Its settings are its defaults on the WGS 84 ellipsoid, or, for Macie XL, the ones stored in the rocket's own file. This project flew it, and used no log to set it up. What OpenRocket's developers used isn't known here.",
+  "drag": "its own, from the design",
+  "logs_used": [],
+  "predictions": [
+    {
+      "case": "bella-lui",
+      "apogee_m": 462.548
+    },
+    {
+      "case": "ndrt-2020",
+      "apogee_m": 1401.177
+    },
+    {
+      "case": "prometheus-2022",
+      "apogee_m": 3665.269
+    },
+    {
+      "case": "juno-iii",
+      "apogee_m": 3078.122
+    },
+    {
+      "case": "cavour",
+      "apogee_m": 3016.908
+    },
+    {
+      "case": "genesis",
+      "apogee_m": 2828.042
+    },
+    {
+      "case": "lince",
+      "apogee_m": 3838.037
+    },
+    {
+      "case": "astra",
+      "apogee_m": 3146.628
+    },
+    {
+      "case": "andromeda",
+      "apogee_m": 3718.658
+    },
+    {
+      "case": "erebus-11",
+      "apogee_m": 2818.275
+    },
+    {
+      "case": "macie-xl-1",
+      "apogee_m": 704.385
+    },
+    {
+      "case": "macie-xl-2",
+      "apogee_m": 691.679
+    }
+  ],
+  "record": {
+    "scripts_sha256": {
+      "validation/oracles/openrocket/benchmark.py": "80c7b39718138d63b404cada1cb90e5e28c087c349582b8a1addd0ffaba62c32",
+      "validation/oracles/openrocket/automatic_radius.py": "71c7eaafeebb0d076714f773ad72aa2ca8484dbd5b0a596c4e270aca82836da3",
+      "validation/oracles/openrocket/events.py": "313b72db4daae061e476be01cd429db7c2f34432ae45d314f1bbb1586e1f585d",
+      "validation/oracles/openrocket/fixture_flights.py": "7a063f04b581e67a5ad56f0c4b5c2e8873d926cb4842b311375ca3979cb29581",
+      "validation/oracles/rocketserializer/geometry.py": "d410d9327f1fec89911cf3f597d7cde62559ccc2936106a48f1fc3c4184cc072"
+    },
+    "inputs_sha256": "b9a10e9cd857aecfdd4a4647e72afeeffc43248d0341cd49144ee741783c32c2",
+    "jar_sha256": "4959b72f52f5f607941e9722abbb7b7f0c4a38ebbbf84204a329db9f31c4f897",
+    "java": "17.0.20.1",
+    "jpype": "1.7.1",
+    "seed": 1,
+    "wind_probe": {
+      "wind_from_east_5_m_s_landed_east_m": [
+        -48.4437,
+        -48.4437
+      ]
+    },
+    "flown_sha256": {
+      "bella-lui": "fd13ce4a82a385668336a699aa16ee1352ddc8d2c2fa54d6bee148776836c44f",
+      "ndrt-2020": "5ab9e126a49e4aec48f77e98fcea43476ecdf3811d921a76ea70cdc8e4da0927",
+      "prometheus-2022": "1aaa312d68f9b56916834ab129e23c354346f6c0739a238d98c98706af1a402e",
+      "juno-iii": "f4a0c9e0461fb69b002c76680a133918e9fb53b2a146504a2a84bf153241cc02",
+      "cavour": "9abcf02db297664580959472c36fedefb31640027b9f44598dc634f80f011e09",
+      "genesis": "eca2a92832e8db9d9f52af4e1f2d663e7fb637ab903c82d4263edc8853250a2c",
+      "lince": "b72b3bc648587a59f3f0c1865626ac6f9ee4c728550a35a0cd8d8143c9fa9baf",
+      "astra": "a7514cd7ff6a95e40cf335dc11b5e874c64fd0620f9ea69a6f24063aef78827a",
+      "andromeda": "6e72fb2b8db376317bda864180569e1e7a0e68c7536401f9870f0d9ec384de5e",
+      "erebus-11": "d94e987d007db9e7cb0e7e17479717b58489c1586720499d6cfa809a74dd6a46",
+      "macie-xl-1": "9b08a09931a94db243db724f5cdd9a1f4583196b7bf4dd4b8c29bb3c78b7e03f",
+      "macie-xl-2": "fbe21829decbd2b8992dc992b94ebb46ca53ead9584ec78e2ccdb340183e377c"
+    },
+    "weighed": {
+      "bella-lui": {
+        "liftoff_kg": 19.0508,
+        "liftoff_cg_aft_m": 1.5782,
+        "burnout_kg": 18.227,
+        "burnout_cg_aft_m": 1.542
+      },
+      "ndrt-2020": {
+        "liftoff_kg": 23.321,
+        "liftoff_cg_aft_m": 1.6227,
+        "burnout_kg": 20.846,
+        "burnout_cg_aft_m": 1.4543
+      },
+      "prometheus-2022": {
+        "liftoff_kg": 20.648,
+        "liftoff_cg_aft_m": 1.4956,
+        "burnout_kg": 16.911,
+        "burnout_cg_aft_m": 1.3941
+      },
+      "juno-iii": {
+        "liftoff_kg": 32.2194,
+        "liftoff_cg_aft_m": 1.6502,
+        "burnout_kg": 24.05,
+        "burnout_cg_aft_m": 1.477
+      },
+      "cavour": {
+        "liftoff_kg": 10.132,
+        "liftoff_cg_aft_m": 1.7118,
+        "burnout_kg": 8.219,
+        "burnout_cg_aft_m": 1.523
+      },
+      "genesis": {
+        "liftoff_kg": 10.9875,
+        "liftoff_cg_aft_m": 1.5822,
+        "burnout_kg": 9.214,
+        "burnout_cg_aft_m": 1.477
+      },
+      "lince": {
+        "liftoff_kg": 13.7682,
+        "liftoff_cg_aft_m": 1.2153,
+        "burnout_kg": 10.6851,
+        "burnout_cg_aft_m": 1.0484
+      },
+      "astra": {
+        "liftoff_kg": 12.67,
+        "liftoff_cg_aft_m": 1.1957,
+        "burnout_kg": 10.6462,
+        "burnout_cg_aft_m": 1.1257
+      },
+      "andromeda": {
+        "liftoff_kg": 25.323,
+        "liftoff_cg_aft_m": 1.2437,
+        "burnout_kg": 20.9767,
+        "burnout_cg_aft_m": 1.0998
+      },
+      "erebus-11": {
+        "liftoff_kg": 6.9957,
+        "liftoff_cg_aft_m": 1.3064,
+        "burnout_kg": 5.82,
+        "burnout_cg_aft_m": 1.1921
+      },
+      "macie-xl-1": {
+        "liftoff_kg": 4.2772,
+        "liftoff_cg_aft_m": 0.9439,
+        "burnout_kg": 3.9672,
+        "burnout_cg_aft_m": 0.9043
+      },
+      "macie-xl-2": {
+        "liftoff_kg": 4.3384,
+        "liftoff_cg_aft_m": 0.947,
+        "burnout_kg": 4.0099,
+        "burnout_cg_aft_m": 0.908
+      }
+    }
+  }
+}

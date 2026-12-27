@@ -444,7 +444,7 @@
       "id": "astra",
       "title": "Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350)",
       "altimeter": "barometric, assumed",
-      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385), one row a second beside a latitude and a longitude, and records no more: barometric assumed, as hobby altimeters are",
+      "altimeter_evidence": "the notebook calls it a COTS altimeter's flight (astra_flight_sim.ipynb:383-385) and gives the official apogee as 3250 m (:17), within 1 m of this log's highest reading, 3249.46 m. Three rows, at t = 4, 25 and 45, hold no position, and the height reads on through them, which points away from the position fix. No line names the sensor: barometric assumed, as hobby altimeters are",
       "era5_weather": true,
       "design": "the design built from RocketPy's example, `rocketpy-astra`",
       "weather": "the ERA5 weather of 2022-10-13T15:00Z",
@@ -561,7 +561,7 @@
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
-        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
       "hpr_max_mach": 0.35417576466498446,
       "catalog_curve": null,
@@ -598,7 +598,7 @@
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
-        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in public-predictions.json); the file the design's digest names is flown"
       ],
       "hpr_max_mach": 0.36163660960980065,
       "catalog_curve": null,

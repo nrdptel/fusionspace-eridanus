@@ -312,6 +312,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M2.8 Honest uncertainty ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.8a The ranges' coverage ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M2.8b The spread on the readout and the plot ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
+- M2.6 An open benchmark ([Phase 1](#phase-1-physics-core-the-heart-with-validation-interleaved))
 - M4.1 Facade API ([Phase 2](#phase-2-library-surfaces-and-interop))
 - M4.1a The builder ([Phase 2](#phase-2-library-surfaces-and-interop))
 - M4.1b Custom models and the rustdoc guide ([Phase 2](#phase-2-library-surfaces-and-interop))
@@ -1708,6 +1709,9 @@ One line per milestone or increment, in the order it was archived within its pha
   - [x] **M2.8b The spread on the readout and the plot** (#401; ADR-386; ADR-387). *Done when:* #401
     closed, that spread beside each flight's apogee and as the plot's band, each with the share
     of logs its range held (M2.8a's report) beside it; its acceptance pass (ADR-282).
+- [x] **M2.6 An open benchmark** (ADR-209 §9). *Done when:* public cases with design, log and
+  weather, each file's license recorded; a runner scores any simulator's predictions file the same
+  way; HPR Sim's and OpenRocket's scores on a docs page from a committed report. Moves: accuracy.
 ## Phase 2: Library surfaces and interop
 
 - [x] **M4.1 Facade API.** The `hpr` crate offers a RocketPy-like builder (`Environment`, `Motor`,

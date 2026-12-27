@@ -187,9 +187,15 @@ open their `.ork` files.
 On the 12 public flights HPR Sim's apogee missed by 8.8% on average without signs, outside the
 project's own 5% target ([report][real-report]). They're university rockets that RocketPy's
 documentation flies against their teams' logs, and one other rocket's two flights, from its public
-design file and logs. OpenRocket and RocketPy haven't flown them here yet
-(see the planned milestones [an open benchmark](decisions-and-roadmap.md#m2-6) and
-[the other tools' cells](decisions-and-roadmap.md#m2-9)).
+design file and logs.
+
+On the open benchmark OpenRocket's apogee missed on the same flights by 9.3% on average without
+signs. With their signs, HPR Sim's mean apogee error is −4.6% and OpenRocket's is −6.0%, where
+minus is too low. HPR Sim came out closer on average, but the flights are too few to settle it.
+HPR Sim was also developed with these flights in view, and one rule in its drag favors it on them.
+Every simulator is scored there by one rule, and you can score another
+([The open benchmark](benchmark.md)). RocketPy hasn't been scored yet
+([the other tools' cells](decisions-and-roadmap.md#m2-9)).
 
 MAPLEAF, another open-source simulator, has flown three public designs beside HPR Sim, subsonic
 and straight up in calm air. That compares how the two codes fly a rocket, not how close either

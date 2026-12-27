@@ -291,6 +291,13 @@ impl FlightInputs {
         self.dry_mass == MASS_DESIGN_FILE
     }
 
+    /// Whether the flight is flown in a reanalysis of its own hour, not in another day's air or the
+    /// standard atmosphere.
+    #[must_use]
+    pub fn air_is_its_days(&self) -> bool {
+        self.air == AIR_REANALYSIS
+    }
+
     /// The five inputs, each under the name the report lists it by, with the drawn number that
     /// stands for it (the first of two, for the wind and the rail).
     #[must_use]

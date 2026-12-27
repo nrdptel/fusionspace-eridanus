@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openrocket version="1.10" creator="FusionSpace HPR">
+  <rocket>
+    <name>RocketPy example: bella-lui</name>
+    <referencetype>maximum</referencetype>
+    <subcomponents>
+      <stage>
+        <name>Rocket</name>
+        <id>ab1368df-7e65-836f-afb4-f51f64cb4cad</id>
+        <overridemass>18.226</overridemass>
+        <overridecg>1.542</overridecg>
+        <overridesubcomponentsmass>true</overridesubcomponentsmass>
+        <overridesubcomponentscg>true</overridesubcomponentscg>
+        <subcomponents>
+          <nosecone>
+            <name>nose</name>
+            <id>0c7f5909-37c3-8d43-ae8c-64969a00c2d0</id>
+            <length>0.242</length>
+            <aftradius>0.078</aftradius>
+            <thickness>0.002</thickness>
+            <shape>ogive</shape>
+            <shapeparameter>1</shapeparameter>
+            <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+            <isflipped>false</isflipped>
+            <finish>smooth</finish>
+          </nosecone>
+          <bodytube>
+            <name>body tube 1</name>
+            <id>f1793d8a-0592-8644-a996-f2f272072ee2</id>
+            <length>2.3856</length>
+            <radius>0.078</radius>
+            <thickness>0.002</thickness>
+            <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+            <finish>smooth</finish>
+            <subcomponents>
+              <innertube>
+                <name>motor mount</name>
+                <id>53009c93-3f98-8e16-a7ec-af43254d75d3</id>
+                <axialoffset method="bottom">0</axialoffset>
+                <length>0.5316000000000001</length>
+                <outerradius>0.045950000000000005</outerradius>
+                <thickness>0.0015</thickness>
+                <radialposition>0</radialposition>
+                <radialdirection>0</radialdirection>
+                <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+                <motormount>
+                  <ignitionevent>automatic</ignitionevent>
+                  <ignitiondelay>0</ignitiondelay>
+                  <overhang>0.04999999999999982</overhang>
+                </motormount>
+              </innertube>
+              <trapezoidfinset>
+                <name>fins 1</name>
+                <id>6663731b-d6c7-80f8-aea0-007dd82a927f</id>
+                <axialoffset method="absolute">2.292</axialoffset>
+                <instancecount>3</instancecount>
+                <radiusoffset>0</radiusoffset>
+                <angleoffset>0</angleoffset>
+                <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+                <thickness>0.003</thickness>
+                <crosssection>square</crosssection>
+                <cant>0</cant>
+                <rootchord>0.28</rootchord>
+                <tipchord>0.125</tipchord>
+                <sweeplength>0.15500000000000003</sweeplength>
+                <height>0.2</height>
+                <finish>smooth</finish>
+              </trapezoidfinset>
+              <railbutton>
+                <name>rail buttons</name>
+                <id>823971cf-114d-8a23-a50e-e4077770bb3d</id>
+                <axialoffset method="absolute">1.442</axialoffset>
+                <instancecount>2</instancecount>
+                <instanceseparation>0.5999999999999999</instanceseparation>
+                <angleoffset>45</angleoffset>
+                <material type="bulk" density="1420">Acetal (POM, Delrin)</material>
+                <outerdiameter>0.0113</outerdiameter>
+                <innerdiameter>0.0064</innerdiameter>
+                <height>0.0081</height>
+                <baseheight>0.002</baseheight>
+                <flangeheight>0.002</flangeheight>
+                <screwheight>0</screwheight>
+                <finish>smooth</finish>
+              </railbutton>
+            </subcomponents>
+          </bodytube>
+          <transition>
+            <name>tail 1</name>
+            <id>d1ef5ad6-f19d-80e1-a528-964c57984760</id>
+            <length>0.05</length>
+            <foreradius>0.078</foreradius>
+            <aftradius>0.0675</aftradius>
+            <thickness>0.002</thickness>
+            <shape>conical</shape>
+            <shapeclipped>false</shapeclipped>
+            <material type="bulk" density="1800">Fiberglass laminate (G10/FR-4)</material>
+            <finish>smooth</finish>
+          </transition>
+        </subcomponents>
+      </stage>
+    </subcomponents>
+  </rocket>
+</openrocket>

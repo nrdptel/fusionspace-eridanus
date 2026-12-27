@@ -716,6 +716,7 @@ pages = [
   "start-here.md#accuracy-so-far",
   "accuracy.md#accuracy",
   "VALIDATION.md#real-flights",
+  "benchmark.md#the-open-benchmark",
 ]
 kind = "reasoning"
 wanted = "real"
@@ -1547,6 +1548,7 @@ pages = [
   "accuracy.md#predicted-before-compared",
   "start-here.md#accuracy-so-far",
   "VALIDATION.md#real-flights",
+  "benchmark.md#the-open-benchmark",
 ]
 kind = "reasoning"
 wanted = "real"
