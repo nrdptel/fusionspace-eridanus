@@ -291,7 +291,8 @@ Reading both the same way has three effects.
   each. The output gives the bound on that, from 1.63 to 3.14 s on [the 6 public flights compared this way](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md). That is what the reader
   can promise of a liftoff, not a measured misalignment. On a log with coarse steps, the log's liftoff reads
   late, so an ascent's height residual leans positive. A log that starts at launch, too late for its
-  liftoff to be read, is refused, as one of the public flights' was.
+  liftoff to be read, is refused, as one of the public flights' was: nothing would line the clocks up. Set the logger to keep a few
+  seconds from before liftoff, if it can.
 
 The heights are the log's own samples, not smoothed. An ejection charge's pressure spike, or a garbled row,
 shows as a residual. The speeds are [the smoother's](physics/smoother.md), each with its standard error in

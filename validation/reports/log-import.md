@@ -609,7 +609,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | odf | 3 | 3 pressure | 3 given | 3 given | 0 given, 3 `transonic` | 1 given, 2 `ends_before_landing` | 1 given, 2 `ends_before_landing` |
 | perfectflite-csv | 15 | 15 barometer | 12 given, 3 `short_pad` | 13 given, 2 `disturbed_top` | 10 given, 2 `disturbed_top`, 3 `transonic` | 11 given, 2 `disturbed_top`, 2 `ends_before_landing` | 10 given, 2 `disturbed_top`, 3 `short_pad` |
 | perfectflite-txt | 6 | 6 barometer | 5 given, 1 `short_pad` | 5 given, 1 `disturbed_top` | 5 given, 1 `disturbed_top` | 5 given, 1 `disturbed_top` | 4 given, 1 `disturbed_top`, 1 `short_pad` |
-| pf2 | 175 | 175 barometer | 151 given, 2 `disturbed_pad`, 20 `short_pad`, 2 `track_gap` | 158 given, 15 `disturbed_top`, 2 `track_gap` | 115 given, 3 `disturbed_pad`, 15 `disturbed_top`, 3 `track_gap`, 39 `transonic` | 150 given, 15 `disturbed_top`, 8 `ends_before_landing`, 2 `track_gap` | 133 given, 2 `disturbed_pad`, 13 `disturbed_top`, 5 `ends_before_landing`, 20 `short_pad`, 2 `track_gap` |
+| pf2 | 175 | 175 barometer | 150 given, 2 `disturbed_pad`, 21 `short_pad`, 2 `track_gap` | 158 given, 14 `disturbed_top`, 1 `short_pad`, 2 `track_gap` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 150 given, 14 `disturbed_top`, 8 `ends_before_landing`, 1 `short_pad`, 2 `track_gap` | 133 given, 2 `disturbed_pad`, 12 `disturbed_top`, 5 `ends_before_landing`, 21 `short_pad`, 2 `track_gap` |
 | pfa | 25 | 25 barometer | 3 given, 21 `short_pad`, 1 `slower_than_free_coast` | 17 given, 1 `slower_than_free_coast`, 7 `track_gap` | 3 given, 17 `short_pad`, 1 `slower_than_free_coast`, 4 `track_gap` | 17 given, 1 `slower_than_free_coast`, 7 `track_gap` | 2 given, 21 `short_pad`, 1 `slower_than_free_coast`, 1 `track_gap` |
 | phone-launch-csv | 27 | 7 barometer, 19 none, 1 pressure | 6 given, 19 `no_height_track`, 2 `short_pad` | 4 given, 3 `disturbed_top`, 19 `no_height_track`, 1 `short_pad` | 0 given, 3 `disturbed_top`, 19 `no_height_track`, 1 `short_pad`, 4 `transonic` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` | 2 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 2 `short_pad` |
 | radio-packets-rtf | 2 | 2 pressure | 2 given | 2 given | 0 given, 2 `sampled_too_slowly` | 0 given, 2 `ends_before_landing` | 0 given, 2 `ends_before_landing` |
@@ -624,7 +624,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | rtx-txt | 4 | 4 gnss | 0 given, 4 `receiver_dropout` | 0 given, 4 `receiver_lag` | 0 given, 4 `receiver_lag` | 0 given, 4 `needs` | 0 given, 4 `receiver_dropout` |
 | table-csv | 31 | 2 altitude_channel, 18 none, 11 pressure | 8 given, 3 `clock_out_of_order`, 4 `no_height_track`, 4 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` | 9 given, 3 `clock_out_of_order`, 4 `no_height_track`, 3 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` | 3 given, 3 `clock_out_of_order`, 4 `no_height_track`, 1 `sampled_too_slowly`, 3 `short_pad`, 1 `slower_than_free_coast`, 5 `transonic`, 11 `unstated_sensor` | 6 given, 3 `clock_out_of_order`, 3 `ends_before_landing`, 4 `no_height_track`, 3 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` | 6 given, 3 `clock_out_of_order`, 2 `ends_before_landing`, 4 `no_height_track`, 4 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` |
 | teensy-named-txt | 1 | 1 pressure | 1 given | 1 given | 1 given | 1 given | 1 given |
-| teensy-tabs-txt | 7 | 7 pressure | 6 given, 1 `short_pad` | 6 given, 1 `short_pad` | 4 given, 1 `short_pad`, 2 `transonic` | 6 given, 1 `short_pad` | 6 given, 1 `short_pad` |
+| teensy-tabs-txt | 7 | 7 pressure | 6 given, 1 `short_pad` | 6 given, 1 `short_pad` | 3 given, 2 `short_pad`, 2 `transonic` | 6 given, 1 `short_pad` | 6 given, 1 `short_pad` |
 | workbook-xlsx | 21 | 5 barometer, 2 gnss, 14 none | 4 given, 9 `no_height_track`, 2 `receiver_dropout`, 1 `short_pad`, 5 `unstated_sensor` | 4 given, 1 `disturbed_top`, 9 `no_height_track`, 2 `receiver_lag`, 5 `unstated_sensor` | 2 given, 1 `disturbed_top`, 9 `no_height_track`, 2 `receiver_lag`, 2 `transonic`, 5 `unstated_sensor` | 4 given, 1 `disturbed_top`, 2 `needs`, 9 `no_height_track`, 5 `unstated_sensor` | 4 given, 9 `no_height_track`, 2 `receiver_dropout`, 1 `short_pad`, 5 `unstated_sensor` |
 
 ### The accelerometer's readings and the canopies'
@@ -669,7 +669,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | odf | 3 | 3 given | 3 given | 1 given, 2 `ends_before_landing` | 1 given, 2 `ends_before_landing` |
 | perfectflite-csv | 15 | 0 given, 15 `no_accelerometer` | 10 given, 2 `disturbed_top`, 3 `transonic` | 9 given, 2 `disturbed_top`, 2 `ends_before_landing`, 2 `one_canopy` | 11 given, 2 `disturbed_top`, 2 `ends_before_landing` |
 | perfectflite-txt | 6 | 0 given, 6 `no_accelerometer` | 5 given, 1 `disturbed_top` | 2 given, 1 `disturbed_top`, 3 `one_canopy` | 5 given, 1 `disturbed_top` |
-| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 15 `disturbed_top`, 3 `track_gap`, 39 `transonic` | 96 given, 15 `disturbed_top`, 8 `ends_before_landing`, 51 `one_canopy`, 2 `short_leg`, 3 `track_gap` | 150 given, 15 `disturbed_top`, 8 `ends_before_landing`, 2 `track_gap` |
+| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 96 given, 14 `disturbed_top`, 8 `ends_before_landing`, 51 `one_canopy`, 2 `short_leg`, 1 `short_pad`, 3 `track_gap` | 150 given, 14 `disturbed_top`, 8 `ends_before_landing`, 1 `short_pad`, 2 `track_gap` |
 | pfa | 25 | 0 given, 25 `no_accelerometer` | 3 given, 17 `short_pad`, 1 `slower_than_free_coast`, 4 `track_gap` | 1 given, 13 `one_canopy`, 2 `short_leg`, 1 `slower_than_free_coast`, 8 `track_gap` | 16 given, 1 `slower_than_free_coast`, 8 `track_gap` |
 | phone-launch-csv | 27 | 0 given, 6 `axis_unstated`, 21 `no_accelerometer` | 0 given, 3 `disturbed_top`, 19 `no_height_track`, 1 `short_pad`, 4 `transonic` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` |
 | radio-packets-rtf | 2 | 0 given, 2 `no_accelerometer` | 0 given, 2 `sampled_too_slowly` | 0 given, 2 `ends_before_landing` | 0 given, 2 `ends_before_landing` |
@@ -684,7 +684,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | rtx-txt | 4 | 0 given, 4 `no_accelerometer` | 0 given, 4 `receiver_lag` | 0 given, 4 `needs` | 0 given, 4 `needs` |
 | table-csv | 31 | 0 given, 18 `axis_unstated`, 13 `no_accelerometer` | 3 given, 3 `clock_out_of_order`, 4 `no_height_track`, 1 `sampled_too_slowly`, 3 `short_pad`, 1 `slower_than_free_coast`, 5 `transonic`, 11 `unstated_sensor` | 2 given, 3 `clock_out_of_order`, 3 `ends_before_landing`, 4 `no_height_track`, 3 `one_canopy`, 1 `short_leg`, 3 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` | 6 given, 3 `clock_out_of_order`, 3 `ends_before_landing`, 4 `no_height_track`, 3 `short_pad`, 1 `slower_than_free_coast`, 11 `unstated_sensor` |
 | teensy-named-txt | 1 | 0 given, 1 `axis_unstated` | 1 given | 0 given, 1 `one_canopy` | 1 given |
-| teensy-tabs-txt | 7 | 0 given, 7 `axis_unstated` | 4 given, 1 `short_pad`, 2 `transonic` | 0 given, 6 `one_canopy`, 1 `short_pad` | 6 given, 1 `short_pad` |
+| teensy-tabs-txt | 7 | 0 given, 7 `axis_unstated` | 3 given, 2 `short_pad`, 2 `transonic` | 0 given, 6 `one_canopy`, 1 `short_pad` | 6 given, 1 `short_pad` |
 | workbook-xlsx | 21 | 0 given, 2 `axis_unstated`, 19 `no_accelerometer` | 2 given, 1 `disturbed_top`, 9 `no_height_track`, 2 `receiver_lag`, 2 `transonic`, 5 `unstated_sensor` | 2 given, 1 `disturbed_top`, 2 `needs`, 9 `no_height_track`, 1 `one_canopy`, 1 `track_gap`, 5 `unstated_sensor` | 4 given, 1 `disturbed_top`, 2 `needs`, 9 `no_height_track`, 5 `unstated_sensor` |
 
 Each reason with its case: the records the corpus withholds a reading of for it, and the first of their files by id; where the corpus has none, the invented sample under `validation/fixtures/logs/readings` that a test reads to it.
@@ -710,9 +710,9 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `receiver_lag` | 108 | `055206ce7e9a2fae` | none |
 | `receiver_dropout` | 108 | `055206ce7e9a2fae` | none |
 | `slower_than_free_coast` | 4 | `027872c09dded351` | none |
-| `short_pad` | 181 | `00d315962a4eccb3` | none |
+| `short_pad` | 183 | `00d315962a4eccb3` | none |
 | `clock_out_of_order` | 7 | `4ea3b7a8a4d4119c` | none |
-| `disturbed_top` | 78 | `073f4a6678b4bb0b` | none |
+| `disturbed_top` | 77 | `073f4a6678b4bb0b` | none |
 | `disturbed_pad` | 11 | `0bbedeb8c6dd59cc` | none |
 | `axis_unstated` | 136 | `02edef1d0ad13443` | none |
 | `gravity_unstated` | 10 | `3126596d71a32b10` | none |
@@ -774,7 +774,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | odf | 0 | 0 | 3 | 1 | 3 | none |
 | perfectflite-csv | 0 | 0 | 14 | 0 | 0 | 1 `no_liftoff` |
 | perfectflite-txt | 0 | 0 | 6 | 0 | 0 | none |
-| pf2 | 2 | 1 | 164 | 3 | 0 | 7 `no_liftoff`, 2 `track_gap` |
+| pf2 | 2 | 1 | 163 | 3 | 0 | 8 `no_liftoff`, 2 `track_gap` |
 | pfa | 0 | 0 | 7 | 0 | 0 | 11 `no_liftoff`, 7 `track_gap` |
 | phone-launch-csv | 6 | 3 | 1 | 0 | 0 | 19 `no_barometer`, 1 `no_liftoff` |
 | radio-packets-rtf | 0 | 0 | 2 | 0 | 0 | none |
@@ -791,7 +791,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | teensy-named-txt | 1 | 0 | 0 | 0 | 0 | none |
 | teensy-tabs-txt | 6 | 2 | 0 | 0 | 0 | 1 `no_liftoff` |
 | workbook-xlsx | 4 | 0 | 0 | 0 | 0 | 16 `no_barometer`, 1 `no_liftoff` |
-| **Every family** | 148 | 14 | 447 | 17 | 133 | 1 `diverged`, 329 `no_barometer`, 117 `no_liftoff`, 16 `track_gap` |
+| **Every family** | 148 | 14 | 446 | 17 | 133 | 1 `diverged`, 329 `no_barometer`, 118 `no_liftoff`, 16 `track_gap` |
 
 The 16 Excel workbooks (M7.1c14): each sheet's cells written out as text, as the workbook stores them, and read as a file of its own; a sheet's outcome is the layout it reads as, or why it doesn't (*no-data* for a sheet with no value, such as one holding only a chart). In all, 28 sheets: 6 Blue Raven CSV, 1 Eggtimer CSV, 2 Featherweight GPS CSV, 2 Featherweight summary CSV, 10 a table read by its header, 3 no-data, 1 syntax, 3 unrecognized.
 

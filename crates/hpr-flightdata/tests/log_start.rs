@@ -1716,3 +1716,259 @@ fn a_slow_tops_loss_is_whole_in_the_corrected_heights_interval() {
     }
     assert!(widened.iter().all(|n| *n >= 6), "{widened:?}");
 }
+
+/// A pad further below the logger's own zero than a zero drifts, too short to be read as one: two samples at rest or more, or
+/// the climb's first. At most two of the first three can be bad, so where the log's start stands down there the zero places no
+/// pad, and the apogee may not be read from it, low by the whole gap.
+#[test]
+fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
+    let mut tally = Tally::default();
+    for (dt, flown) in [0.05, 0.1, 0.2, 0.4]
+        .into_iter()
+        .flat_map(|dt| FLIGHTS.map(|flown| (dt, flown)))
+    {
+        for (samples, below_m) in [0.0, 1.0, 2.0, 3.0, 6.0, 10.0]
+            .into_iter()
+            .flat_map(|samples| [23.0, 30.0, 60.0, 200.0].map(|below_m| (samples, below_m)))
+        {
+            let pad_s = samples * dt;
+            let (mut heights, truth) = flight_under(flown, pad_s, dt, 0.1, |_| 0.0);
+            for height in &mut heights {
+                *height -= below_m;
+            }
+            let log = log_of(Zero::Own, LIFTOFF_S - pad_s, dt, heights);
+            tally.take(&log, &truth, &|| {
+                format!(
+                    "{flown:?} every {dt} s, {samples} intervals of pad {below_m} m below the zero"
+                )
+            });
+        }
+    }
+    tally.hold("a short pad far below the logger's zero");
+}
+
+/// A disturbed pressure that starts a log far below the logger's zero and falls further before it comes back. No climb goes below
+/// its own first samples, so the zero still places the pad, and the apogee is read from it.
+#[test]
+fn a_pulse_that_falls_on_from_a_logs_start_keeps_the_loggers_zero() {
+    for flown in FLIGHTS {
+        let pulse = |t: f64| match t - LIFTOFF_S {
+            since if since < 0.4 => -270.0 - 70.0 * since / 0.4,
+            since if since < 1.2 => -340.0 * (1.2 - since) / 0.8,
+            _ => 0.0,
+        };
+        let (heights, truth) = flight_under(flown, 0.0, 0.05, 0.1, pulse);
+        let read = readings::read(&log_of(Zero::Own, LIFTOFF_S, 0.05, heights));
+        let apogee = read.apogee.value().expect("an apogee off the zero");
+        assert!(
+            (apogee.height_m - truth.top_m).abs() <= apogee.bound_m,
+            "{flown:?}: {apogee:?}"
+        );
+    }
+}
+
+/// With no zero, one bad first sample beside one on the pad, and a sensor that sticks in the climb from the third sample on. The
+/// level it sticks at is no pad, though the three no longer climb to it.
+#[test]
+fn one_bad_first_sample_hides_no_height_stuck_in_the_climb() {
+    let mut tally = Tally::default();
+    for (dt, flown) in [0.3, 0.5, 0.8, 1.0, 1.5, 2.0]
+        .into_iter()
+        .flat_map(|dt| FLIGHTS.map(|flown| (dt, flown)))
+    {
+        for (at, bad_m, stuck) in [0_usize, 1].into_iter().flat_map(|at| {
+            [-900.0, -150.0, -40.0, 60.0, 150.0, 900.0]
+                .into_iter()
+                .flat_map(move |bad_m| [3_usize, 4, 6].map(move |stuck| (at, bad_m, stuck)))
+        }) {
+            // The pad's last sample is the first or the second, and the climb's first the third.
+            let pad_s = 1.2 * dt;
+            let (mut heights, truth) = flight_under(flown, pad_s, dt, 0.1, |_| 0.0);
+            let held_m = heights[2];
+            for height in heights.iter_mut().skip(3).take(stuck) {
+                *height = held_m;
+            }
+            heights[at] = bad_m;
+            // One that lets go past the top hides it whatever the log's start is: the page says so.
+            #[expect(clippy::cast_precision_loss, reason = "a few samples")]
+            if LIFTOFF_S - pad_s + (2 + stuck) as f64 * dt > truth.apogee_s - 1.0 {
+                continue;
+            }
+            let log = log_of(Zero::None, LIFTOFF_S - pad_s, dt, heights);
+            tally.take(&log, &truth, &|| {
+                format!("{flown:?} every {dt} s, sample {at} at {bad_m} m, stuck for {stuck}")
+            });
+        }
+    }
+    tally.hold("one bad first sample and a stuck sensor");
+}
+
+/// On the logger's own zero, a sensor that sticks in the climb over [`readings::PAD_ZERO_M`] up, with a good sample or two by
+/// the zero before it. Liftoff isn't read off the height it stuck at.
+#[test]
+fn no_liftoff_is_read_off_a_height_stuck_far_above_the_loggers_zero() {
+    let mut tally = Tally::default();
+    for (dt, flown) in [0.4, 0.8, 1.0, 2.0]
+        .into_iter()
+        .flat_map(|dt| FLIGHTS.map(|flown| (dt, flown)))
+    {
+        for (stuck_at, stuck) in [1_usize, 2, 3]
+            .into_iter()
+            .flat_map(|at| [3_usize, 6, 10].map(|stuck| (at, stuck)))
+        {
+            let pad_s = 0.5 * dt;
+            let (mut heights, truth) = flight_under(flown, pad_s, dt, 0.1, |_| 0.0);
+            let held_m = heights[stuck_at];
+            for height in heights.iter_mut().skip(stuck_at).take(stuck) {
+                *height = held_m;
+            }
+            let log = log_of(Zero::Own, LIFTOFF_S - pad_s, dt, heights);
+            tally.take(&log, &truth, &|| {
+                format!("{flown:?} every {dt} s, stuck at sample {stuck_at} for {stuck}")
+            });
+        }
+    }
+    tally
+        .missed
+        .retain(|missed| missed.contains(": liftoff off"));
+    tally.hold("a height stuck far above the logger's zero");
+}
+
+/// On the logger's own zero, a short pad that dips far below it for half a second and comes back as the rocket leaves. The jump
+/// back is no climb, so the top speed isn't read off it.
+#[test]
+fn a_short_pads_deep_dip_is_no_top_speed() {
+    let mut tally = Tally::default();
+    for (dt, flown) in [0.02, 0.05, 0.1]
+        .into_iter()
+        .flat_map(|dt| FLIGHTS.map(|flown| (dt, flown)))
+    {
+        for (down_m, held) in [15.0, 40.0, 120.0]
+            .into_iter()
+            .flat_map(|down_m| [6_usize, 11, 20].map(|held| (down_m, held)))
+        {
+            #[expect(clippy::cast_precision_loss, reason = "a few samples")]
+            let pad_s = (held + 1) as f64 * dt;
+            let (mut heights, truth) = flight_under(flown, pad_s, dt, 0.1, |_| 0.0);
+            for height in heights.iter_mut().skip(1).take(held) {
+                *height -= down_m;
+            }
+            let log = log_of(Zero::Own, LIFTOFF_S - pad_s, dt, heights);
+            tally.take(&log, &truth, &|| {
+                format!("{flown:?} every {dt} s, {held} samples {down_m} m down")
+            });
+        }
+    }
+    tally
+        .missed
+        .retain(|missed| missed.contains(": top speed off"));
+    tally.hold("a short pad's deep dip");
+}
+
+/// Samples lost near the end of a pad that drifted are counted once in liftoff's 90% interval, so it stays within the bound.
+#[test]
+fn a_gap_on_a_drifting_pad_keeps_liftoffs_interval_within_its_bound() {
+    let mut stated = 0;
+    for (pad_s, lost_from_s) in [210.0, 300.0, 600.0]
+        .into_iter()
+        .flat_map(|pad_s| [2.0, 3.0, 6.0].map(|from_s| (pad_s, from_s)))
+    {
+        for (zero, way) in [Zero::Own, Zero::None]
+            .into_iter()
+            .flat_map(|zero| [(zero, 1.0), (zero, -1.0)])
+        {
+            let drift = |t: f64| way * 0.015 * (t - LIFTOFF_S).min(0.0);
+            let (heights, _) = flight_under((49.03, 2.4), pad_s, 0.05, 0.5, drift);
+            let mut log = log_of(zero, LIFTOFF_S - pad_s, 0.05, heights);
+            let lost =
+                |t: f64| (LIFTOFF_S - lost_from_s..LIFTOFF_S - lost_from_s + 1.0).contains(&t);
+            if let Some(channel) = log.channels.first_mut() {
+                for (t, h) in channel.time_s.iter().zip(&mut channel.values) {
+                    if lost(*t) {
+                        *h = f64::NAN;
+                    }
+                }
+            } else {
+                for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                    if lost(*t) {
+                        *h = f64::NAN;
+                    }
+                }
+            }
+            let read = readings::read(&log);
+            let Some(liftoff) = read.liftoff.value() else {
+                continue;
+            };
+            let what = format!(
+                "{pad_s} s, lost {lost_from_s} s before liftoff, {zero:?}, {way}: {liftoff:?}"
+            );
+            assert!(
+                (liftoff.time_s - LIFTOFF_S).abs() <= liftoff.bound_s,
+                "{what}"
+            );
+            let Some(interval) = liftoff.interval_s else {
+                continue;
+            };
+            stated += 1;
+            assert!(
+                interval.low >= liftoff.time_s - liftoff.bound_s - 1e-9,
+                "{what}"
+            );
+            assert!(
+                interval.high <= liftoff.time_s + liftoff.bound_s + 1e-9,
+                "{what}"
+            );
+        }
+    }
+    assert!(stated > 20, "{stated}");
+}
+
+/// A record saved and loaded again gives the same height corrected for the day's air, with the same interval, on a log that slows
+/// before its top: what its median may lose there is saved with it.
+#[test]
+fn a_saved_record_of_a_slow_top_gives_the_same_corrected_heights() {
+    let given = GivenAir {
+        pad_temperature_k: 303.15,
+        pad_pressure_pa: Some(101_325.0),
+    };
+    let mut apart = 0;
+    for before_s in [2.0, 4.0, 6.0] {
+        let (heights, truth) = flight(49.03, 2.0, 12.0, 0.1);
+        let mut log = log_of(Zero::Own, LIFTOFF_S - 12.0, 0.1, heights);
+        let slows_s = truth.apogee_s - before_s;
+        let mut place = 0;
+        let kept: Vec<bool> = log
+            .time_s
+            .iter()
+            .map(|t| {
+                place += usize::from(*t >= slows_s);
+                *t < slows_s || place % 10 == 0
+            })
+            .collect();
+        let mut keep = kept.iter();
+        log.time_s.retain(|_| *keep.next().unwrap());
+        let mut keep = kept.iter();
+        log.altitude_m.retain(|_| *keep.next().unwrap());
+        let read = readings::read(&log);
+        let saved = serde_json::to_string(&read).unwrap();
+        let loaded: Readings = serde_json::from_str(&saved).unwrap();
+        let heights = [&read, &loaded].map(|read| {
+            let air = known_air(read, given).unwrap();
+            air.apogee_height_m.value_and_interval().unwrap()
+        });
+        assert_eq!(
+            heights[0].0.to_bits(),
+            heights[1].0.to_bits(),
+            "{heights:?}"
+        );
+        assert_eq!(heights[0].1, heights[1].1, "{before_s} s");
+        // One saved before the field was still loads.
+        let mut old: serde_json::Value = serde_json::from_str(&saved).unwrap();
+        old.as_object_mut().unwrap().remove("slow_apogee").unwrap();
+        let old: Readings = serde_json::from_value(old).unwrap();
+        let old = known_air(&old, given).unwrap();
+        let (_, without) = old.apogee_height_m.value_and_interval().unwrap();
+        apart += u32::from(without != heights[0].1);
+    }
+    assert_eq!(apart, 3);
+}

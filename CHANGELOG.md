@@ -438,10 +438,14 @@ tables below keep them, since those releases have them:
 - **The pad's error takes in the noise at both ends of a short pad.** In 0.2.0 a short pad that drifts by up to 2 m (6.6 ft) either
   way can read liftoff outside its bound ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773)).
 - **A log that starts high in the coast no longer takes that for the pad.** In 0.2.0 a log that
-  starts within seconds of the top can read an apogee of 3 to 50 m (10 to 164 ft), and one that starts
+  starts within seconds of the top can read a far too low apogee, and one that starts
   earlier in the coast a top speed too low, past its bound.
-- **Liftoff's bound reaches a pad that drifted.** In 0.2.0 a pad of several minutes can read liftoff many seconds
-  early, against a bound under one second.
+- **Liftoff's bound reaches a pad that drifted slowly.** In 0.2.0 a pad of several minutes can read liftoff early,
+  past its bound. Now it holds for a drift of up to 0.015 m/s (0.05 ft/s). A faster one can still read liftoff minutes early
+  ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
+- **More readings are withheld, and more bounds are wider.** `hpr compare` now refuses a log whose liftoff can't be read, as one
+  that starts at launch. The library loses `ReadingsIssue::PadNoise`, `ReadingsIssue::FirstSamples` and
+  `Readings::pad_noise_half_budgeted`, whose warnings no longer print.
 
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
