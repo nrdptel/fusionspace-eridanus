@@ -1834,7 +1834,7 @@ fn no_liftoff_is_read_off_a_height_stuck_far_above_the_loggers_zero() {
     tally.hold("a height stuck far above the logger's zero");
 }
 
-/// On the logger's own zero, a short pad that dips far below it for half a second and comes back as the rocket leaves. The jump
+/// On the logger's own zero, a short pad that dips far below it and comes back as the rocket leaves. The jump
 /// back is no climb, so the top speed isn't read off it.
 #[test]
 fn a_short_pads_deep_dip_is_no_top_speed() {

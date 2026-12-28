@@ -4532,7 +4532,8 @@ fn settle_start(
             // Nearer the zero than that, the zero may be the pad.
             above.push(-pad.height_m);
         }
-        // Nor can a level so far above the logger's own zero be the pad where one of the three stands by that zero.
+        // Nor is a rest at a level so far above the logger's own zero cleared of being a stuck sensor's where one of the three
+        // stands by that zero.
         let past_the_zero = track.zeroed
             && !by_word
             && level_m > PAD_ZERO_M
@@ -4658,8 +4659,7 @@ fn settle_start(
 }
 
 /// Whether a log on its logger's own zero starts further below it than a zero drifts from its pad, [`PAD_ZERO_M`], with half the
-/// `rise` for the pad's noise, and climbs on from there. A bad sample's track jumps back to a pad instead, and so does a
-/// disturbance's.
+/// `rise` for the pad's noise, and climbs on from there. A bad sample's track jumps back to a pad instead.
 ///
 /// So a run of samples down there, from one of the log's first, is looked at where it ends. The next sample is a climb's where
 /// a rocket that left when the run began gets to it at [`FASTEST_BOOST_M_S2`]; or, where the run holds more samples

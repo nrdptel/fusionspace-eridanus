@@ -47,7 +47,7 @@ stretch at one level. Two things could move it with nothing but a warning to say
      apogee would read low by its height. So the three are left out only where the level can be a pad. On the logger's own
      zero, it or one of the three must stand within 19.9 m (65 ft) of the zero. With no zero, it isn't where the three
      climb to it and the track then reaches its top no later than a rocket climbing there could. Every reading is then withheld
-     (`short_pad`). One of the three alone may show that climb, as the others may be bad, unless one stands on the level with none off it after. Nearer a zero, the same two signs put the gap to the zero in the pad's error, and the rest at the level still counts as a stuck sensor's. So does
+     (`short_pad`). One of the three alone may show that climb, as the others may be bad, unless the first or second of the three stands on the level. Nearer a zero, the same two signs put the gap to the zero in the pad's error, and the rest at the level still counts as a stuck sensor's. So does
      a level further than that above the logger's own zero with one of the three by the zero, as no zero drifts so far, and liftoff is withheld there, as the rocket may have left before it. A track that jumps off a level
      further than 19.9 m (65 ft) from the logger's own zero, as [ADR-461][adr-461] tells a held height, is withheld too. So is a log whose
      three samples stand on the level but, read with them, holds no pad.
@@ -100,7 +100,7 @@ stretch at one level. Two things could move it with nothing but a warning to say
 5. **With no zero, a rough pad is still a pad.** A pressure or an altitude above sea level has only
    its samples to place the pad by. [ADR-281][adr-281] withheld every reading where the rocket could
    be 2 m (6.6 ft) up. With decisions 1 and 3 that would have withheld more of the
-   sample logs' apogees, above all from the Raven `.FIPa` records, whose pads hold 0.3 to 0.5 s. So
+   sample logs' apogees. So
    the pad's error goes in the bounds instead. The readings are withheld only where it is more than
    the rest of the apogee's bound, the test [ADR-457][adr-457] puts to a gap. The gap between two
    levels the track rests at before the climb isn't counted there: it stays in the bound, as before.

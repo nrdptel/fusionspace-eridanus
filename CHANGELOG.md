@@ -443,7 +443,7 @@ tables below keep them, since those releases have them:
 - **Liftoff's bound reaches a pad that drifted slowly.** In 0.2.0 a pad of several minutes can read liftoff early,
   past its bound. Now it holds for a drift of up to 0.015 m/s (0.05 ft/s). A faster one can still read liftoff minutes early
   ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
-- **More readings are withheld, and more bounds are wider.** `hpr compare` now refuses a log whose liftoff can't be read, as one
+- **More readings are withheld, and more bounds are wider.** So `hpr compare` now refuses more logs, such as one
   that starts at launch. The library loses `ReadingsIssue::PadNoise`, `ReadingsIssue::FirstSamples` and
   `Readings::pad_noise_half_budgeted`, whose warnings no longer print.
 
