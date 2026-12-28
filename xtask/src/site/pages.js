@@ -74,8 +74,8 @@
   }
 
   // How far right of its start a letter's ink starts, and how far past its width it ends, in em.
-  // Read off the pixels of the letter drawn large: `measureText` rounds a letter's edges outward on
-  // Linux, where at 1,000 px it still put a d, which ends inside its width, over 0.01 em past it.
+  // Read off the pixels of the letter drawn large: on Linux `measureText`, asked at 1,000 px, put
+  // the ink of a d, which ends inside the letter's width, over 0.01 em past it.
   // The site has one math face, so a letter read on one page is not drawn again on the next.
   const inks = new Map();
   function letterInk(doc, weight, family, letter) {
@@ -446,8 +446,8 @@
     });
     if (mathFace) {
       // Where the ink of a token's text starts and ends, from the window's left edge: its first
-      // letter's from the box's left, and its last one's from the box's right, as Linux rounds a
-      // letter's width to whole pixels.
+      // letter's from the box's left, and its last one's from the box's right, whatever width the
+      // browser gave the box.
       const inkOf = function (el) {
         const s = style(el);
         const written = el.textContent.trim();

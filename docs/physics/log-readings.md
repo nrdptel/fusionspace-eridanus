@@ -286,8 +286,8 @@ with. The tuning set's slowest rocket averages 30 m/s² over its first 5 m (16 f
 **A worked example.** The public Pnut log [below](#checked-against) moves in steps of a foot, so its
 rise is 4.61 m (15.1 ft). It stays on the pad for 0.40 s. The filter shows 0.325 s of that, with its
 middle 0.2375 s after the first sample. So
-$\tau = 6.91/(19.61 \times 0.325) =$ 1.085 s, and the rocket may already be
-$c = \tfrac12 \times 19.61 \times (1.085 - 0.2375)^2$, 7.0 m (23 ft), up when the log starts. That is past the
+$\tau = 6.91/(19.61 \times 0.325) =$ 1.085 s, and the rocket may already be 7.0 m (23 ft) up when
+the log starts: $c = \tfrac12 \times 19.61 \times (1.085 - 0.2375)^2$. That is past the
 2 m (6.6 ft) allowance, so the pad is short, as below. The heights are read from the logger's own zero.
 
 On a track with no zero the same stay would still place the pad. Its error is 10.8 m (35 ft) for the climb and

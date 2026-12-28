@@ -54,7 +54,7 @@
    last letters pass the end of its box. It holds the ink to the formula's box, not to the next word,
    so the whole space between them is kept. A superscript whose own ink starts left of its box, a slanted
    *p*, say, is read from the box. The browser's own text measurement won't do: on Linux, asked at 1,000 px,
-   it put a *d* over 0.01 em past its width, and the font ends it 0.004 em inside.
+   it put a *d*'s ink over 0.01 em past the letter's width, though the font ends that ink 0.004 em inside.
 4. **After a jump up, the menu bar is stuck to the window's top or out of the window, never
    between.** mdBook's script picks which: a jump past the place where the bar was last parked or hidden shows it,
    and a shorter one leaves it out until the next scroll up. Both are kept, because the page's scroll padding
@@ -64,7 +64,7 @@
 5. **Every figure's zoom is opened with its figure in the middle of the window,** as a reader who taps
    it has it. The zoom must cover the window's four corners and its middle, alone or with its bar.
    The check now runs Chrome with scrollbars that take 15 px of the window on every machine, as on Linux and
-   Windows. A Mac draws them over the page, and there the check couldn't see a page laid out as if there were none.
+   Windows. A Mac draws them over the page, so there the check missed a page laid out for the wider window.
 6. **Boxes are read for cuts too, not only text.** A box is read against every part of the page that
    clips what passes its edge. One that paints something (a border, a fill or a picture) is read
    against any box around it that hides what reaches past, unless that box scrolls. The issue asked
@@ -84,10 +84,11 @@
 **How far to trust it.** The page check runs in Chrome only. A test page in the site's font was looked at by
 hand in two more browsers on December 27, 2026: *V*, *V*², *V* with both scripts, and *V* = 1.
 WebKit 27.2, Safari's engine, leaves out the room as Chrome does, and draws the build's spaces as Chrome does.
-Firefox 157 adds the room itself: with the build's spaces it came out twice, and with them taken out it draws
-those four as it did before the build added any. A letter alone in a script or in half a fraction still gets a row of its own there,
+Firefox 157 adds the room itself: with the build's spaces the room came out twice, and with them taken out Firefox
+draws those four as it did before the build added any. A letter alone in a script or in half a fraction still gets a row of its own there,
 and can move a little for it. Nothing in the build repeats that look. If Chrome or Safari starts to add the
-room itself, the spaces have to be taken out there too, and no check would say so. A formula grows by the room it's given, and one
+room itself, the spaces have to be taken out there too. For Chrome the page check would say so, as it holds two
+formulas without the spaces that must be found at fault; for Safari no check would. A formula grows by the room it's given, and one
 that then doesn't fit its column fails the page check as before.
 
 **Consequences.** In Chrome and Safari a formula is up to 0.26 em wider for each leaning letter. A new
