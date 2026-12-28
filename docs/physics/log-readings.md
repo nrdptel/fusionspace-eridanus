@@ -464,11 +464,11 @@ a bad one.
   No climb takes a rocket down, so if it is a good one the pad is there. If only one stands so low that the track never comes back to it, the rocket may be in the climb already. Then
   the whole 19.9 m (65 ft) goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
   below the logger's own zero than 19.9 m (65 ft) and half the rise. If it climbs on from there, it is withheld too (`short_pad`). The
-  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, that is no climb, and the
-  zero stands. One or two bad ones among the three can hide such a start, where the good
+  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, by more than the rise, that is no climb, and the
+  zero stands. One or two bad ones among the three can hide a start that far below the zero, where the good
   ones hold too little of it. The apogee then reads low. In a slow log on a short pad, a
   bad low sample can look like such a start, and a sound log is then withheld. On a word's
-  zero, that zero's error is given whole. The pad's may be twice that, as the samples and the zero
+  zero, the pad's error is given whole, not withheld. It may be twice 19.9 m (65 ft), as the samples and the zero
   may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. On any track, the pad the three give may also stand
   too high. That is more than the rise above the zero or, with no zero, above what the rest of the log allows. If one of them is then below it, and the
   track climbs to it and stays there, every reading is withheld (`short_pad`). The sensor may have stuck there, with one or two bad samples at the same height.
@@ -1374,7 +1374,7 @@ probes. It is the 95% point less the median, times the bound, over 1.645, as an 
 over twice 1.645. Lowering by one isn't enough to fail on a few hundred floors: of 211, a band still
 holds 5% with 2 truths below.
 
-| floor | floors fitted | 95% point $q_{95}$ (share of the bound) | median, share of the bound | where the lower end falls |
+| floor | floors fitted | 95% point $q_{95}$ (share of the bound) | median (share of the bound) | where the lower end falls |
 |---|---:|---:|---:|---|
 | burnout, from the top speed's peak | 438 | −0.0335 | −0.193 | just after the reading |
 | top acceleration, clipped | 348 | 0.259 | −0.124 | just below the reading |
