@@ -1230,8 +1230,8 @@ The page check fails, at every width:
   scrolls up;
 - a header left inside the window by one scroll step, anywhere but at its top. On a page long
   enough, the check scrolls down in one step. Then it scrolls up, far enough that mdBook's script
-  would park the header mid-window, up again and down a little. A link to an earlier heading makes
-  such a step. After it the header is at the window's top, or out of it until the next scroll up;
+  would park the header mid-window, up again and down a little. A link to an earlier heading can
+  make such a step. After it the header is at the window's top, or out of it until the next scroll up;
 - a table of contents hidden at 720 px or wider on a first visit. That's read with scripts on
   and off, and after a narrower window is widened past 720 px. With scripts on, the check first
   lets the table's slide end, and waits up to 2 s for one the page shows late. One still hidden

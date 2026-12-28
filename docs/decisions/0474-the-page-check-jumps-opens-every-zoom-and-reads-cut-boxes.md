@@ -1,7 +1,7 @@
 # ADR-474: Room after a slanted letter, and a page check that jumps, opens every zoom and reads cut boxes (2026-12-24)
 
 - **Status:** accepted; amends [ADR-264][adr-264] decision 2 (the build now adds space to math-core's MathML) and decision 4 (the page check reads a letter's ink inside a formula), [ADR-345][adr-345] (the menu bar's place after a jump is decided here) and [ADR-394][adr-394] decision 6 (every figure's zoom is opened, not only a shrunk one's); closes [#892][i892], [#1416][i1416], [#541][i541] and [#544][i544]
-- **Summary:** In the site's equations a superscript sat on the arm of the letter before it, and an inline *V* ran into the next word: Chrome leaves out the room the math font asks for after a slanted letter. The build now adds it, except in Firefox, which leaves the room itself. The page check now reads four faults it missed, at every width: a letter drawn over its superscript or past its formula's end, a menu bar left mid-window by one long scroll, a zoom that doesn't cover the window, and a box with no text cut by the box around it. After a jump up the page the menu bar is at the window's top or out of sight.
+- **Summary:** In the site's equations a superscript sat on the arm of the letter before it, and an inline *V* ran into the next word: Chrome leaves out the room the math font asks for after a slanted letter. The build now adds it, except in Firefox, which leaves the room itself. The page check reads four faults it missed, at every width: a letter drawn over its superscript or past an inline formula's end, a menu bar left mid-window by one long scroll, a zoom that doesn't cover the window, and a box with no text cut by the box around it. After a jump up the page the menu bar is at the window's top or out of sight.
 
 [adr-264]: 0264-typeset-equations.md
 [adr-345]: 0345-the-restyle-s-acceptance-pass-and-its-fixes.md
@@ -61,7 +61,7 @@
    It fails a bar found inside the window anywhere but at its top.
 5. **Every figure's zoom is opened with its figure in the middle of the window,** as a reader who taps
    it has it. The zoom must cover the window's four corners and its middle, alone or with its bar.
-6. **A box cut off fails, not only text.** A box is read against every part of the page that
+6. **Boxes are read for cuts, not only text.** A box is read against every part of the page that
    clips what passes its edge. One that paints something (a border, a fill or a picture) is read
    against any box around it that hides what reaches past, unless that box scrolls. The issue asked
    for the first; the second passed on every page as it stood, so nothing was in the way.
@@ -81,8 +81,8 @@
 hand in two more browsers on December 27, 2026: *V*, *V*², *V* with both scripts, and *V* = 1.
 WebKit 27.2, Safari's engine, leaves out the room as Chrome does, and draws the build's spaces as Chrome does.
 Firefox 157 leaves the room itself: with the build's spaces it left it twice, and with them taken out it draws
-those four as it did before. A letter alone in a script or in half a fraction is the exception: it still gets a
-row of its own, and one such letter moved by about 0.05 em there. Nothing in the build repeats that look. If Chrome or Safari starts to leave the
+those four as it did before. A letter alone in a script or in half a fraction still gets a row of its own there,
+and can move a little for it. Nothing in the build repeats that look. If Chrome or Safari starts to leave the
 room itself, the spaces have to be taken out there too. A formula grows by the room it's given, and one
 that then doesn't fit its column fails the page check as before.
 
