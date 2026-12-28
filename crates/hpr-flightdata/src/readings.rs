@@ -2209,13 +2209,14 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     };
     // Where only the first samples stand on the pad, liftoff is worked out from them all the same, for the smoother.
     let stood = on_the_pad.or(first_on_the_pad);
-    // To the sample after one. An interval passes over a gap there itself ([`Beside::interval`]).
+    // To the sample after one. An interval passes over a gap by the reading itself ([`Beside::interval`]).
     let beside_s = |index: usize| gaps::interval_beside(time, &gaps, index, interval);
-    // How long past the reading that is, where it is past the bound of a pad that holds still.
+    // How long past the reading that is, where it is past the bound of a pad that holds still. The rocket may leave in a gap
+    // after that sample, so it is passed over here.
     let late_s = stood.zip(still_at).and_then(|(liftoff, still)| {
         let past_s = time[still] - time[liftoff];
         let late_s = past_s + local_interval(time, still);
-        (late_s > climbed_out_s(liftoff)).then_some((late_s, past_s + beside_s(still)))
+        (late_s > climbed_out_s(liftoff)).then_some(late_s)
     });
     // The first samples may be bad, so where liftoff reads elsewhere without them, it may be there.
     let apart = on_the_pad
@@ -2225,7 +2226,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             (
                 time[without] - time[liftoff],
                 climbed_out_s(without),
-                beside_s(without),
+                local_interval(time, without),
             )
         });
     // How far past the reading the two let the truth lie, before it and after, and the bound they need.
@@ -2237,12 +2238,12 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         };
         (
             early_s,
-            late_s.map_or(later_s, |(_, reach_s)| later_s.max(reach_s)),
+            late_s.map_or(later_s, |late_s| later_s.max(late_s)),
         )
     });
     let further_s = apart
         .map_or(0.0, |(by_s, bound_s, _)| by_s.abs() + bound_s)
-        .max(late_s.map_or(0.0, |(late_s, _)| late_s));
+        .max(late_s.unwrap_or(0.0));
     let lifted = stood.and_then(|liftoff| {
         // With no sample after the first ones on the pad, the rocket had left it by the next.
         let left_by_s = if by_first_alone {
@@ -4661,79 +4662,76 @@ fn settle_start(
 /// Whether a log on its logger's own zero starts further below it than a zero drifts from its pad, [`PAD_ZERO_M`], with half the
 /// `rise` for the pad's noise, and climbs on from there. A bad sample's track jumps back to a pad instead.
 ///
-/// So a run of samples down there, from one of the log's first, is looked at where it ends. The next sample is a climb's where
-/// a rocket that left when the run began gets to it at [`FASTEST_BOOST_M_S2`]; or, where the run holds more samples
-/// than may be bad and never falls, where one at the speed it already has does. After fewer than [`FIRST_SAMPLES`],
-/// which may all be bad, the track must also go on at half that step's mean speed or more, as a rocket does and a pad doesn't.
+/// Any of the log's first samples may be bad, but not all, and the ones after them are good. So the climb is looked for from a
+/// first sample down there to a good one no longer so low, however the first ones lie. A rocket that left at the first such one
+/// must get there at [`FASTEST_BOOST_M_S2`].
+/// - Where the first good sample is far below too, that one climb is enough, or one from the speed the good ones already have
+///   where none of them falls.
+/// - Where it isn't, the low ones may all be bad. The track must also go on at half that climb's mean speed or more, as a
+///   rocket does and a pad doesn't.
 ///
-/// One of the log's first samples at least is good, and no climb goes below it. So a later one that stands below them all, by more
-/// than the noise, shows a disturbance of the pressure instead, and the zero stands.
+/// No climb goes below the good one of the first samples. So a later one that stands below them all, by more than the noise at
+/// both, shows a disturbance of the pressure instead, and the zero stands.
 fn starts_far_below(track: &Track, first_rows: usize, rise: f64) -> bool {
     let near = 0.5 * rise;
     let far = |h: f64| -h > PAD_ZERO_M + near;
-    let mut samples = (track.height_m.iter().zip(&track.time_s).enumerate())
-        .filter(|(_, (h, _))| h.is_finite())
-        .map(|(row, (h, t))| (row, *h, *t))
-        .peekable();
-    let first = track.height_m.iter().take(first_rows).copied();
-    let lowest_first_m = first.filter(|h| h.is_finite()).fold(f64::MAX, f64::min);
-    /// The run so far.
-    struct Run {
-        from_s: f64,
-        samples: usize,
-        /// The mean speed of its last step, m/s.
-        speed_m_s: f64,
-        falls: bool,
-        /// Its last sample, m and s.
-        last: (f64, f64),
+    let samples = || {
+        (track.height_m.iter().zip(&track.time_s).enumerate())
+            .filter(|(_, (h, _))| h.is_finite())
+            .map(|(row, (h, t))| (row, *h, *t))
+    };
+    let first = || samples().take_while(|(row, ..)| *row < first_rows);
+    let low = || first().filter(|(_, h, _)| far(*h));
+    let Some((.., from_s)) = low().next() else {
+        return false;
+    };
+    // How far a rocket that left with the first low sample climbs from one time to another at most, m.
+    let boosts_m = |last_s: f64, t: f64| {
+        0.5 * FASTEST_BOOST_M_S2 * ((t - from_s).powi(2) - (last_s - from_s).powi(2))
+    };
+    let mut good = samples().skip_while(|(row, ..)| *row < first_rows);
+    let Some((_, mut last_m, mut last_s)) = good.next() else {
+        return false;
+    };
+    if !far(last_m) {
+        // Others of the first may be bad, so the climb is looked for without one of them, too, and without those no climb off the
+        // zero passes through.
+        let climbs_on = |bad: &dyn Fn(usize, f64) -> bool| {
+            let kept = || samples().filter(|(row, h, _)| *row >= first_rows || !bad(*row, *h));
+            (kept().zip(kept().skip(1)).zip(kept().skip(2)))
+                .take_while(|(((row, ..), _), _)| *row < first_rows)
+                .any(|(((_, h, t), (_, on_m, on_s)), (_, next_m, next_s))| {
+                    let (climbed_m, over_s) = (on_m - h, on_s - t);
+                    far(h)
+                        && !far(on_m)
+                        && climbed_m <= boosts_m(t, on_s) + near
+                        && (next_m - on_m) / (next_s - on_s) >= 0.5 * climbed_m / over_s
+                })
+        };
+        let off_the_zero =
+            |at: usize| climbs_on(&|row, h| row != at && (far(h) || h > last_m + near));
+        return climbs_on(&|_, _| false)
+            || first().any(|(at, ..)| climbs_on(&|row, _| row == at))
+            || first().any(|(at, ..)| off_the_zero(at));
     }
-    let mut run: Option<Run> = None;
-    while let Some((row, h, t)) = samples.next() {
-        match run {
-            _ if row >= first_rows && far(h) && h < lowest_first_m - near => return false,
-            _ if far(h) => {
-                run = match run {
-                    None if row >= first_rows => return false,
-                    None => Some(Run {
-                        from_s: t,
-                        samples: 1,
-                        speed_m_s: 0.0,
-                        falls: false,
-                        last: (h, t),
-                    }),
-                    Some(run) => Some(Run {
-                        samples: run.samples + 1,
-                        speed_m_s: (h - run.last.0) / (t - run.last.1),
-                        falls: run.falls || h < run.last.0 - near,
-                        last: (h, t),
-                        ..run
-                    }),
-                };
-            }
-            Some(Run {
-                from_s,
-                samples: n,
-                speed_m_s,
-                falls,
-                last: (last_m, last_s),
-            }) => {
-                let (climbed_m, over_s) = (h - last_m, t - last_s);
-                let boosts_m =
-                    0.5 * FASTEST_BOOST_M_S2 * ((t - from_s).powi(2) - (last_s - from_s).powi(2));
-                let flies_on_m = speed_m_s * over_s + FASTEST_BOOST_M_S2 * over_s * over_s;
-                let climbs = climbed_m <= boosts_m + near
-                    || n >= FIRST_SAMPLES && !falls && climbed_m <= flies_on_m + near;
-                let goes_on = samples.peek().is_some_and(|(_, next_m, next_s)| {
-                    (next_m - h) / (next_s - t) >= 0.5 * climbed_m / over_s
-                });
-                if climbs && (n >= FIRST_SAMPLES || goes_on) {
-                    return true;
-                }
-                run = None;
-            }
-            None if row >= first_rows => return false,
-            None => {}
+    let lowest_first_m = first().map(|(_, h, _)| h).fold(f64::MAX, f64::min);
+    let (mut speed_m_s, mut falls) = (0.0, false);
+    if last_m < lowest_first_m - rise {
+        return false;
+    }
+    for (_, h, t) in good {
+        let (climbed_m, over_s) = (h - last_m, t - last_s);
+        if !far(h) {
+            let flies_on_m = speed_m_s * over_s + FASTEST_BOOST_M_S2 * over_s * over_s;
+            return climbed_m <= boosts_m(last_s, t) + near
+                || !falls && climbed_m <= flies_on_m + near;
         }
+        if h < lowest_first_m - rise {
+            return false;
+        }
+        falls |= climbed_m < -near;
+        speed_m_s = climbed_m / over_s;
+        (last_m, last_s) = (h, t);
     }
     false
 }

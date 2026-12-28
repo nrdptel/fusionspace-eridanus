@@ -329,6 +329,8 @@ def test_an_altimeter_whose_temperature_moved_gets_the_commands_note(tmp_path, h
     hot_day_table(path)
     readings = hpr.FlightLog.read(path).readings()
     sensor = readings["sensor_temperature"]
+    # The library's own working for the corrected height stays out of the dict.
+    assert "slow_apogee" not in readings
     assert sensor["column"] == "Temperature (C)"
     assert abs(sensor["pad_k"] - 307.15) < 0.01
     assert abs(sensor["largest_move_k"] + 5.55) < 0.1

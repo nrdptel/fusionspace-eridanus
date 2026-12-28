@@ -1719,7 +1719,7 @@ fn a_slow_tops_loss_is_whole_in_the_corrected_heights_interval() {
 
 /// A pad further below the logger's own zero than a zero drifts, too short to be read as one: two samples at rest or more, or
 /// the climb's first. At most two of the first three can be bad, so where the log's start stands down there the zero places no
-/// pad, and the apogee may not be read from it, low by the whole gap.
+/// pad, and the apogee may not be read from it, low by the whole gap. Nor may a bad one or two among them hide that.
 #[test]
 fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
     let mut tally = Tally::default();
@@ -1742,6 +1742,34 @@ fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
                     "{flown:?} every {dt} s, {samples} intervals of pad {below_m} m below the zero"
                 )
             });
+            // One or two of the first three bad besides.
+            for (at, bad_m) in [&[0_usize][..], &[1], &[2], &[0, 1], &[0, 2], &[1, 2]]
+                .into_iter()
+                .flat_map(|at| [-300.0, -15.0, 0.0, 60.0, 400.0].map(|bad_m| (at, bad_m)))
+            {
+                let (mut heights, truth) = flight_under(flown, pad_s, dt, 0.1, |_| 0.0);
+                for height in &mut heights {
+                    *height -= below_m;
+                }
+                // One good sample left down there of the three can't always show it beside two bad ones, nor can none. The page
+                // says so.
+                let shown = (0..3)
+                    .filter(|row| !at.contains(row) && heights[*row] < -22.0)
+                    .count();
+                if shown < at.len() {
+                    continue;
+                }
+                for row in at {
+                    heights[*row] = bad_m;
+                }
+                let log = log_of(Zero::Own, LIFTOFF_S - pad_s, dt, heights);
+                tally.take(&log, &truth, &|| {
+                    format!(
+                        "{flown:?} every {dt} s, {samples} intervals of pad {below_m} m below the zero, \
+                         {at:?} at {bad_m} m"
+                    )
+                });
+            }
         }
     }
     tally.hold("a short pad far below the logger's zero");
@@ -1863,6 +1891,50 @@ fn a_short_pads_deep_dip_is_no_top_speed() {
         .missed
         .retain(|missed| missed.contains(": top speed off"));
     tally.hold("a short pad's deep dip");
+}
+
+/// Samples lost across liftoff itself, on a pad that drifted: the 90% interval passes over them, as the rocket may have left there.
+#[test]
+fn a_gap_that_holds_liftoff_after_a_drifting_pad_stays_in_its_interval() {
+    let mut stated = 0;
+    for (pad_s, lost_from_s, dt) in [210.0, 300.0, 600.0].into_iter().flat_map(|pad_s| {
+        [0.2, 0.4, 0.6]
+            .into_iter()
+            .flat_map(move |from_s| [0.05, 0.2].map(move |dt| (pad_s, from_s, dt)))
+    }) {
+        let drift = |t: f64| 0.015 * (t - LIFTOFF_S).min(0.0);
+        let (heights, _) = flight_under((196.0, 0.5), pad_s, dt, 0.1, drift);
+        let mut log = log_of(Zero::Own, LIFTOFF_S - pad_s, dt, heights);
+        let from_s = LIFTOFF_S - lost_from_s;
+        for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+            if (from_s..from_s + 1.0).contains(t) {
+                *h = f64::NAN;
+            }
+        }
+        let read = readings::read(&log);
+        let Some((liftoff, interval)) = read
+            .liftoff
+            .value()
+            .and_then(|liftoff| Some((liftoff, liftoff.interval_s?)))
+        else {
+            continue;
+        };
+        stated += 1;
+        let what = format!("{pad_s} s every {dt} s, lost from {from_s} s: {liftoff:?}");
+        assert!(
+            interval.low <= LIFTOFF_S && LIFTOFF_S <= interval.high,
+            "{what}"
+        );
+        assert!(
+            (liftoff.time_s - LIFTOFF_S).abs() <= liftoff.bound_s,
+            "{what}"
+        );
+        assert!(
+            interval.high <= liftoff.time_s + liftoff.bound_s + 1e-9,
+            "{what}"
+        );
+    }
+    assert!(stated >= 6, "{stated}");
 }
 
 /// Samples lost near the end of a pad that drifted are counted once in liftoff's 90% interval, so it stays within the bound.

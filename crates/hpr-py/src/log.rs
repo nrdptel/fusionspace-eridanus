@@ -378,6 +378,8 @@ impl FlightLog {
             "issues",
             reading_issues(py, &read, &read.issues(), Part::ALL)?,
         )?;
+        // What the library saves for its own height corrections is no reading.
+        dict.del_item("slow_apogee")?;
         if let (Some(sensor), Some(held)) = (
             &read.sensor_temperature,
             dict.get_item("sensor_temperature")?,

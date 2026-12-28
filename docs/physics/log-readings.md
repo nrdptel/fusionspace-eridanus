@@ -233,7 +233,7 @@ may already be moving when its first sample is taken. How far up it may be follo
 track stays within half the rise of its start.
 
 Take a rocket that leaves the pad at $A = 2g$ or more. Noise can hide some of its climb. The rise $r$
-is twice the allowance and a step. A stay stays within half of it, and noise at each end can hide half of it more. So
+is twice the allowance and a step. The track keeps within half of it through the stay, and noise at each end can hide half of it more. So
 the stay hides a climb of up to $\tfrac32 r$. From rest at $A$ that climb takes the time
 $x = \sqrt{3r/A}$.
 
@@ -246,7 +246,7 @@ A first window of an even count has no middle sample, so its median is the mean 
 On a climb that mean stands $A d^2/8$ above the height midway between them. The stay then hides that much more
 than $\tfrac32 r$: 6 mm (0.24 in) at 20 samples a second, 0.4 m (1.3 ft) at 2.5. Where the stay ends at a
 [long gap](#a-gap-in-the-heights), its last height is read off a line instead, below a climb that bends up. That
-hides more too: 0.12 m (5 in) at 20 samples a second, and more than the $\tfrac32 r$ itself at two or fewer. The formulas below leave out both of these. The reader adds them.
+hides more too: 0.12 m (5 in) at 20 samples a second, and more than the $\tfrac32 r$ itself at two or fewer. The formulas below leave out both of these. HPR Sim adds them.
 
 - **Before the stay,** $t' < x$. It climbs through the stay at $\tfrac32 r/t'$ at most, on the mean,
   its speed at the middle at a steady $A$. So by then it has been climbing for
@@ -374,7 +374,7 @@ What happens next depends on the track's zero:
 - **Any other track**, a pressure or an altitude above sea level, has only its samples to place the
   pad by. If they may be a coast's, every reading is withheld. Otherwise they place it, with the pad's error in
   the bounds. If that error is larger than the rest of the apogee's bound, every reading is withheld. On a 1,000 m
-  (3,281 ft) flight that allows a stay of about 0.19 s at 500 samples a second and 0.35 s at 20, counted from the log's
+  (3,281 ft) flight the stay must then last about 0.19 s or more at 500 samples a second and 0.35 s at 20, counted from the log's
   first sample. A lower flight needs a longer one. A gap between *two
   levels* (below) isn't counted there. The top acceleration is withheld with the rest, as it is searched for up to
   apogee.
@@ -462,10 +462,12 @@ a bad one.
   are borne out, and nothing widens. Further than 19.9 m (65 ft) from it, every reading is withheld
   (`short_pad`). Where the pad is read from that zero, one of the three that stands below it, by up to 19.9 m (65 ft), goes in the pad's error.
   No climb takes a rocket down, so if it is a good one the pad is there. If only one stands so low that the track never comes back to it, the rocket may be in the climb already. Then
-  the whole of that goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
+  the whole 19.9 m (65 ft) goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
   below the logger's own zero than 19.9 m (65 ft) and half the rise. If it climbs on from there, it is withheld too (`short_pad`). The
-  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, that is no climb, and the zero stands. On a word's zero the error is given whole. It may be twice that, as the samples and the zero
-  may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. The pad they give may also stand
+  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, that is no climb, and the
+  zero stands. One or two bad ones among the three can hide such a start, where the good ones hold too little of it. The apogee then reads
+  low by about the gap. On a word's zero the error is given whole. It may be twice that, as the samples and the zero
+  may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. On any track, the pad the three give may also stand
   too high. That is more than the rise above the zero or, with no zero, above what the rest of the log allows. If one of them is then below it, and the
   track climbs to it and stays there, every reading is withheld (`short_pad`). The sensor may have stuck there, with one or two bad samples at the same height.
 - **The track rests again at the level of one of the three, off the pad read.** A dip just after a log's start does this, where the
