@@ -19,10 +19,8 @@
   The site's math font lists how much room each needs, its *italics correction*: 0.214 em for
   *V*, 0.148 for *T*, 0.106 for *N*. The issue suspected that cutting the font down to the site's
   characters had dropped the table. It hadn't: the file served has the table, with 406 corrections.
-  Chrome doesn't apply it to a letter. There, by a look on December 24, 2026 that no committed check
-  repeats, the 2 of
-  `$V^2$` started 0.153 em inside the *V*'s ink and that of `$M^2$` 0.040 em, and an inline `$V$`
-  ran 0.187 em into the space before the next word: 3.3 px, in text 16 px tall.
+  Chrome doesn't apply it to a letter. There the 2 of `$V^2$` started inside the *V*'s ink, and an
+  inline `$V$` ran into the space before the next word.
 - **The menu bar (#1416).** On a scroll up, mdBook's script parks a hidden bar 50 px plus its own
   height above where the page just was, so that slow scrolling meets it. One long step up put that
   place inside the window, over the text. [ADR-345][adr-345]'s rule, which holds a bar that isn't
@@ -79,11 +77,12 @@
 - **Always showing the bar after a jump, or always hiding it.** Either would need a script of the
   site's own in place of mdBook's, for a difference that covers no heading.
 
-**How far to trust it.** The page check runs in Chrome only. The site was looked at by hand in two more
-browsers on December 27, 2026, with *V*, *V*², *V* with both scripts, and *V* = 1, in the site's font.
+**How far to trust it.** The page check runs in Chrome only. A test page in the site's font was looked at by
+hand in two more browsers on December 27, 2026: *V*, *V*², *V* with both scripts, and *V* = 1.
 WebKit 27.2, Safari's engine, leaves out the room as Chrome does, and draws the build's spaces as Chrome does.
 Firefox 157 leaves the room itself: with the build's spaces it left it twice, and with them taken out it draws
-what it drew before. Nothing in the build repeats that look. If Chrome or Safari starts to leave the
+those four as it did before. A letter alone in a script or in half a fraction is the exception: it still gets a
+row of its own, and one such letter moved by about 0.05 em there. Nothing in the build repeats that look. If Chrome or Safari starts to leave the
 room itself, the spaces have to be taken out there too. A formula grows by the room it's given, and one
 that then doesn't fit its column fails the page check as before.
 

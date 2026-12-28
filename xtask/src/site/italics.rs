@@ -19,8 +19,8 @@
 //! - after a letter that an operator, a bracket, an upright letter or the formula's end follows.
 //!
 //! Firefox leaves the room itself, so there the site's stylesheet takes these spaces out by their
-//! class. The letters themselves stay as they were, in no row of their own, so that what Firefox
-//! then draws is what it would have drawn without them.
+//! class. A letter that carries scripts stays in no row of its own, so that Firefox places them as
+//! it would have without the spaces. One alone in a script or half a fraction takes a row.
 //!
 //! Only letters in an `mi` are read. Words in an `mtext`, upright, get no room; one that ends in
 //! an *f* leans 0.05 em past its width.
