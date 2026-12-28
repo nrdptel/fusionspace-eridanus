@@ -119,7 +119,10 @@ The rocket's angles to the airflow, its attitude, and the launch angles used for
   and side forces are
 
   $$
-  q A_{\mathrm{ref}} \left( C_N \hat{\mathbf{w}} + C_Y\, (\hat{\mathbf{z}}_B \times \hat{\mathbf{w}}) \right):
+  \begin{aligned}
+  q A_{\mathrm{ref}} ( & C_N \hat{\mathbf{w}} \\
+  &\quad + C_Y (\hat{\mathbf{z}}_B \times \hat{\mathbf{w}}) ):
+  \end{aligned}
   $$
 
   $C_N$ is positive along $\hat{\mathbf{w}}$, the way the

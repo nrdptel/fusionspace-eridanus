@@ -13,7 +13,8 @@
 //! [math-core](https://github.com/tmke8/math-core) (MIT), which writes MathML Core, the subset
 //! every current browser draws. Anything it can't convert fails the build, with the page and the
 //! line, as does a formula it warns about, math in a heading (the sidebar and the anchor would
-//! carry it), and a display equation sharing its paragraph with text.
+//! carry it), and a display equation sharing its paragraph with text. A slanted letter then gets the
+//! room its ink needs after it ([`super::italics`], #892), which Chrome leaves out.
 //!
 //! It also writes a quote mark straight after inline code, emphasis or a link as a closing one
 //! ([`super::quotes::closing_quotes`], #932), which mdBook's smart punctuation would turn into
@@ -278,8 +279,15 @@ pub(crate) fn typeset(markdown: &str, converter: &LatexToMathML) -> Result<Strin
                     ));
                     continue;
                 }
+                let spaced = match super::italics::space(&result.mathml) {
+                    Ok(spaced) => spaced,
+                    Err(err) => {
+                        problems.push(format!("{line}: `{}`: {err}", formula.latex));
+                        continue;
+                    }
+                };
+                let mathml = inert(&spaced);
                 out.push_str(&markdown[at..formula.range.start]);
-                let mathml = inert(&result.mathml);
                 if formula.display {
                     out.push_str(&format!("<div class=\"{EQUATION_CLASS}\">{mathml}</div>"));
                 } else {

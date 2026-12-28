@@ -97,6 +97,9 @@ pulldown-cmark = { version = "0.13.4", default-features = false }
 # xtask only: the documentation site's equations, LaTeX to MathML Core when the site builds (MIT;
 # the converter rustdoc's own math support is built on). Pure Rust, no script engine.
 math-core = "=0.8.2"
+# The math font's own table of the room each slanted letter needs, which Chrome doesn't use
+# (#892): the site serves the font as WOFF2, packed with Brotli, and this unpacks it. Pure Rust.
+brotli-decompressor = "6.4.2"
 # A streaming XML reader for the parts of an `.xlsx` workbook that grow with the data, its sheets
 # and shared strings (M7.1c14): a 60 MB sheet is read without holding a tree of it. No default
 # features, so no `encoding_rs` or `serde`; it expands no entity but XML's predefined ones.
