@@ -102,19 +102,37 @@
 //! **Rows.** Lines end in CR, LF or both. A cell is trimmed of spaces, and of double quotes
 //! around it (a quoted cell may hold the separator; `""` in it is one quote). The file's decimal
 //! mark is settled once: a point, unless the separator isn't a comma, no number below the header
-//! is written with a point, and one is written with a comma before other than three digits, as
-//! `0,05`, which no thousands separator is. A cell in the other mark, such as `1,250` in a file
-//! of points or in one whose commas all stand before three digits, isn't a number: a gap,
-//! counted in a note, so a thousands separator is never read as a decimal mark. A row must have as many cells as the header names, and a number in the
-//! clock's cell: a row that doesn't is refused on its line. Blank lines and lines starting `#`
-//! are skipped. The clock may step back, as a logger's clock does when it restarts; a note counts
-//! the steps back, and every channel keeps the rows in the file's order.
+//! shows a decimal point, and one shows a decimal comma. A number shows its mark unless the mark
+//! may stand for thousands: one to three digits, the first not 0, before it, and exactly three
+//! after, as `1,250`. A cell in the other mark, such as `12,5` in a file of points, isn't a
+//! number: a gap, counted in a note.
 //!
-//! **The record.** Every column but the clock is a channel on the clock, in the file's order; the
-//! clock is the logger's own, its zero unstated, so times are kept as the file writes them,
-//! converted to seconds. The record has no primary track ([`FlightLog::time_s`] and
-//! [`FlightLog::altitude_m`] are empty): which column is a barometric altitude above the pad isn't
-//! stated, so the readings that need one wait for [M7.2][roadmap] to take them from the channels.
+//! A column read as a quantity that holds a number with its thousands marked, `1,250` among points
+//! or `1.250` among decimal commas, refuses the file on that line: a gap there would stop a column
+//! of heights at 999. In a column kept as written it is a gap, counted in a note.
+//!
+//! A column of whole numbers under 1,000 with a `1.250` in it may mean 1.25 or 1250, unless a cell
+//! of its own shows which: another point, as `0.5`, or `1500` with no mark. Where the separator
+//! isn't a comma and no cell of the file shows a point, that refuses the file too. Otherwise the
+//! column is read as decimals, with a note: where the separator is a comma, where another column
+//! shows a point, and by a mapping, which states the mark. The note is on the first such column
+//! only. A column with three decimals on every row, `3.987`, is read as decimals, with a note only
+//! where the separator isn't a comma and nothing in the file shows a point. A `1,250` in a file of
+//! decimal commas is read as 1.25 with no note, and rows of lists or behind stamps aren't checked.
+//!
+//! A row must have as many cells as the header names, and a number in the clock's cell: a row that
+//! doesn't is refused on its line. Blank lines and lines starting `#` are skipped. A last line with
+//! no line end that is shorter than the row before it is noted by [`crate::import::read`] and by
+//! [`read_with`], as the file may have been cut off there; [`read`] leaves that to its caller. The
+//! clock may step back, as a logger's clock does when it restarts; a note counts the steps back,
+//! and every channel keeps the rows in the file's order.
+//!
+//! **The record.** Every column but the clock is a channel on the clock, in the file's order, with
+//! a note where two that are read share a name. The clock is the logger's own, its zero unstated,
+//! so times are kept as the file writes them, converted to seconds. The record has no primary
+//! track ([`FlightLog::time_s`] and [`FlightLog::altitude_m`] are empty): which column is a
+//! barometric altitude above the pad isn't stated, so the readings that need one wait for
+//! [M7.2][roadmap] to take them from the channels.
 //! A mapping can state it ([`Mapping::primary`]): that column, an
 //! [`Quantity::AltitudeAboveGround`], becomes the primary track on the clock, and stays a channel
 //! too. Its clock must go forward, as the track's must; a mapping is refused if it doesn't, or if
@@ -125,6 +143,14 @@
 //! same checks. A mapping can name the columns of a file with no header row, state a unit the
 //! header leaves out, or keep a column as written; a unit it states must measure what its
 //! quantity does, or the mapping is refused ([`LogError::Mapping`]).
+//!
+//! The columns are read by their place, and their names are held to the header the mapping points
+//! to, as a mapping saved for one export of a logger may be given another. A mapping whose
+//! column's name isn't the header's there is refused if the header has that name at another
+//! place, or states a unit other than the mapping's for the column, as `Alt (m)` where the
+//! mapping has `Alt (ft)`. Any other difference in the names is a note. A mapping with the
+//! header's own names may state other units: that is a choice. A column left out isn't compared,
+//! and neither are stamped rows.
 //!
 //! A mapping can also say what a header can't, about how the logger writes its rows:
 //!
@@ -216,13 +242,14 @@
 //! [roadmap]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md
 
 use std::borrow::Cow;
+use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::error::LogError;
 use crate::log::{Channel, Event, FlightLog, LogFormat, Quantity, Stated};
-use crate::table::{self, numbered_lines, short};
+use crate::table::{self, DecimalMark, numbered_lines, short};
 
 /// The format's name in messages.
 const FORMAT: &str = "table read by its header";
@@ -935,17 +962,23 @@ fn number(cell: &str, decimal_comma: bool) -> Option<f64> {
     table::number_in_mark(cell, decimal_comma)
 }
 
-/// Whether the file's numbers are written with a decimal comma: only where the separator isn't a
-/// comma, no number below the header is written with a point, and one is written with a comma
-/// followed by other than three digits, which no thousands separator is (module docs, *Rows*).
-fn decimal_comma(text: &str, header_line: usize, separator: char) -> bool {
-    if separator == ',' {
-        return false;
-    }
-    table::decimal_comma_shown(
+/// The file's decimal mark, by the cells below the header (module docs, *Rows*).
+fn decimal_mark(text: &str, header_line: usize, separator: char) -> DecimalMark {
+    table::decimal_mark(
         numbered_lines(text)
             .filter(|(n, l)| *n > header_line && !skipped(l))
-            .flat_map(|(_, line)| cells(line, separator, MAX_COLUMNS + 1)),
+            .map(|(n, line)| (n, cells(line, separator, MAX_COLUMNS))),
+        MAX_COLUMNS,
+        separator,
+    )
+}
+
+/// The note on a column whose points may mark thousands, in a file read with a point as its
+/// decimal mark.
+fn doubt_note(mark: &DecimalMark, columns: &[ColumnMapping]) -> Option<String> {
+    mark.note(
+        |index| columns.get(index).map(|c| c.name.as_str()),
+        |line| line,
     )
 }
 
@@ -966,8 +999,10 @@ fn sep_line(line: &str) -> Option<char> {
 }
 
 /// The header the reader finds, and the mapping it states, with a note on each column kept as
-/// written; `None` if the file isn't in this layout (module docs, *Recognition*).
-fn find_header(text: &str) -> Option<(Mapping, Vec<String>)> {
+/// written, and the file's decimal mark; `None` if the file isn't in this layout (module docs,
+/// *Recognition*). Without `doubts` a comma-separated file's rows aren't searched for a column
+/// whose points may mark thousands, as its mark is a point whatever they hold.
+fn find_header(text: &str, doubts: bool) -> Option<(Mapping, Vec<String>, DecimalMark)> {
     let mut named: Option<char> = None;
     let mut lines = numbered_lines(text)
         .take(HEAD_LINES)
@@ -1026,9 +1061,13 @@ fn find_header(text: &str) -> Option<(Mapping, Vec<String>)> {
     let (_, first) = numbered_lines(text)
         .skip_while(|(number, _)| *number <= line)
         .find(|(_, l)| !skipped(l))?;
-    let decimal_comma = decimal_comma(text, line, separator);
+    let mark = if separator == ',' && !doubts {
+        DecimalMark::default()
+    } else {
+        decimal_mark(text, line, separator)
+    };
     let first = cells(first, separator, MAX_COLUMNS + 1);
-    number(first.get(clock)?, decimal_comma)?;
+    number(first.get(clock)?, mark.comma)?;
     if let Some(column) = columns.get_mut(clock) {
         column.quantity = None;
     }
@@ -1036,7 +1075,7 @@ fn find_header(text: &str) -> Option<(Mapping, Vec<String>)> {
         Mapping {
             header_line: Some(line),
             separator,
-            decimal_comma,
+            decimal_comma: mark.comma,
             clock,
             primary: None,
             columns,
@@ -1044,12 +1083,13 @@ fn find_header(text: &str) -> Option<(Mapping, Vec<String>)> {
             rows: RowForm::Cells,
         },
         notes,
+        mark,
     ))
 }
 
 /// Whether the text is in this layout, judged from its first lines, never the file's name.
 pub fn recognizes(text: &str) -> bool {
-    find_header(text).is_some()
+    find_header(text, false).is_some()
 }
 
 /// What the reader takes from the file's header: its line, the separator and each column's
@@ -1059,19 +1099,24 @@ pub fn recognizes(text: &str) -> bool {
 ///
 /// [`LogError::NotThisFormat`] if the file isn't in this layout (module docs, *Recognition*).
 pub fn mapping(text: &str) -> Result<Mapping, LogError> {
-    find_header(text)
-        .map(|(mapping, _)| mapping)
+    find_header(text, false)
+        .map(|(mapping, ..)| mapping)
         .ok_or_else(not_this_format)
 }
 
 /// [`mapping`], with a note on each column the header leaves kept as written, saying why, as
-/// [`read`] gives them.
+/// [`read`] gives them, and one on a column whose points may mark thousands, those [`read`]
+/// refuses among them: the mapping reads them as decimals.
 ///
 /// # Errors
 ///
 /// As [`mapping`].
 pub fn header_reading(text: &str) -> Result<(Mapping, Vec<String>), LogError> {
-    find_header(text).ok_or_else(not_this_format)
+    let (mapping, mut notes, mark) = find_header(text, true).ok_or_else(not_this_format)?;
+    if !mark.comma {
+        notes.extend(doubt_note(&mark, &mapping.columns));
+    }
+    Ok((mapping, notes))
 }
 
 fn not_this_format() -> LogError {
@@ -1089,9 +1134,28 @@ fn not_this_format() -> LogError {
 ///
 /// # Errors
 ///
-/// [`LogError::NotThisFormat`] if the file isn't in this layout; otherwise as [`read_with`].
+/// [`LogError::NotThisFormat`] if the file isn't in this layout; [`LogError::Syntax`] for a column
+/// of whole numbers under 1000 that also holds a cell such as `1.234`, where nothing in the file
+/// shows whether that is 1.234 or 1234 (module docs, *Rows*); otherwise as [`read_with`].
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
-    let (mapping, notes) = find_header(text).ok_or_else(not_this_format)?;
+    let (mapping, mut notes, mark) = find_header(text, true).ok_or_else(not_this_format)?;
+    if let Some(doubt) = mark.refused() {
+        let name = mapping
+            .columns
+            .get(doubt.column)
+            .map_or("", |c| c.name.as_str());
+        return Err(LogError::Syntax {
+            format: FORMAT,
+            line: doubt.line,
+            message: format!(
+                "{}, or if they are decimals, read it by a column mapping",
+                table::doubted(doubt, name)
+            ),
+        });
+    }
+    if !mark.comma {
+        notes.extend(doubt_note(&mark, &mapping.columns));
+    }
     read_mapped(text, &mapping, notes)
 }
 
@@ -1101,15 +1165,103 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
 ///
 /// [`LogError::Mapping`] for a mapping of no column or more than [`MAX_COLUMNS`], whose clock
 /// isn't one of its columns, isn't in a unit of time or is left out, whose turn isn't a count
-/// above 0, whose stamped rows' clock isn't column 0 in `s` with no turn, or a column whose unit
-/// the reader doesn't know or doesn't measure what its quantity does; [`LogError::Syntax`] for a
+/// above 0, whose stamped rows' clock isn't column 0 in `s` with no turn, a column whose unit
+/// the reader doesn't know or doesn't measure what its quantity does, or one the file's header
+/// names at another place or states another unit for; [`LogError::Syntax`] for a
 /// row of other than the mapping's width, a row of lists not between `[` and `]`, a stamp with no
 /// valid date and time (a leap second's `23:59:60` among them), a clock cell that isn't a number,
-/// or a reading its unit's conversion makes infinite, naming the line; [`LogError::Unit`] for a
-/// clock that never steps forward or whose median step, in its unit, lies outside 0.1 ms to
-/// 60 s; [`LogError::NoData`] if no row follows the header.
+/// a cell with its thousands marked in a column read as a quantity, or a reading its unit's conversion
+/// makes infinite, naming the line; [`LogError::Unit`] for a clock that never steps forward or
+/// whose median step, in its unit, lies outside 0.1 ms to 60 s; [`LogError::NoData`] if no row
+/// follows the header.
 pub fn read_with(text: &str, mapping: &Mapping) -> Result<FlightLog, LogError> {
-    read_mapped(text, mapping, Vec::new())
+    let mut notes: Vec<String> = held_to_header(text, mapping)?.into_iter().collect();
+    // The mapping states the decimal mark, so a doubt the header's reading is refused for is a
+    // note here.
+    if !mapping.decimal_comma && mapping.rows == RowForm::Cells {
+        let mark = decimal_mark(text, mapping.header_line.unwrap_or(0), mapping.separator);
+        notes.extend(doubt_note(&mark, &mapping.columns));
+    }
+    notes.extend(table::unfinished(text));
+    read_mapped(text, mapping, notes)
+}
+
+/// The most columns [`held_to_header`]'s note names, the rest counted.
+const NAMES_QUOTED: usize = 5;
+
+/// Holds a mapping to the header it names (module docs, *A column mapping*): refused where the
+/// file plainly has the mapping's column elsewhere or states another unit for it, and a note
+/// where the names only differ. Rows behind a stamp have no header to name their columns.
+fn held_to_header(text: &str, mapping: &Mapping) -> Result<Option<String>, LogError> {
+    if mapping.rows == RowForm::Stamped {
+        return Ok(None);
+    }
+    let Some((line, header)) = mapping
+        .header_line
+        .and_then(|line| numbered_lines(text).find(|(number, _)| *number == line))
+    else {
+        return Ok(None);
+    };
+    let header = header.trim();
+    let header = match mapping.rows {
+        RowForm::List => header
+            .strip_prefix('[')
+            .and_then(|h| h.strip_suffix(']'))
+            .unwrap_or(header),
+        _ => header,
+    };
+    let width = mapping.columns.len();
+    let names = cells(header, mapping.separator, width + 1);
+    if names.len() != width {
+        return Ok(Some(format!(
+            "the header, line {line}, doesn't name as many columns as the mapping, {width}, so \
+             the mapping's names weren't compared with it"
+        )));
+    }
+    let mut differ = Vec::new();
+    for (index, (name, column)) in names.iter().zip(&mapping.columns).enumerate() {
+        let mapped = column.name.trim();
+        if column.skip || name == mapped {
+            continue;
+        }
+        let both = format!(
+            "column {index} is {} in the mapping and {} in the file",
+            quoted(mapped),
+            quoted(name)
+        );
+        if let Some(at) = names.iter().position(|n| n == mapped && !mapped.is_empty()) {
+            return Err(mapping_error(format!(
+                "{both}, whose {} is column {at}. Columns count from 0",
+                quoted(mapped)
+            )));
+        }
+        let mapped_unit = column.unit.as_deref().and_then(unit_of);
+        if let (_, Some(stated)) = split_name(name)
+            && mapped_unit.is_some_and(|unit| unit_of(&stated) != Some(unit))
+        {
+            return Err(mapping_error(format!(
+                "{both}: the file states {stated}, and the mapping reads it in {}. If the mapping \
+                 is right, give it the file's name for the column",
+                column.unit.as_deref().unwrap_or_default()
+            )));
+        }
+        differ.push(both);
+    }
+    if differ.is_empty() {
+        return Ok(None);
+    }
+    let more = differ.len().saturating_sub(NAMES_QUOTED);
+    differ.truncate(NAMES_QUOTED);
+    Ok(Some(format!(
+        "the mapping's names aren't the header's, on line {line}: {}{}. The columns are read by \
+         their place, counted from 0; check that the mapping was made for this file",
+        differ.join("; "),
+        if more > 0 {
+            format!("; and {more} more")
+        } else {
+            String::new()
+        }
+    )))
 }
 
 fn mapping_error(message: String) -> LogError {
@@ -1257,6 +1409,9 @@ struct Rows {
     values: Vec<Vec<f64>>,
     /// Each column's cells that aren't numbers: how many, and the first, as a note quotes it.
     text: Vec<(usize, Option<String>)>,
+    /// Each column's first cell with its thousands marked, which isn't a number: its line, and
+    /// the cell as an error quotes it.
+    grouped: Vec<Option<(usize, String)>>,
     /// For each column whose name says it holds events, its word at each change: the row's index
     /// and the word, the first [`MAX_EVENTS_PER_COLUMN`] of them.
     changes: Vec<Vec<(usize, String)>>,
@@ -1281,6 +1436,7 @@ fn read_rows(text: &str, mapping: &Mapping) -> Result<Rows, LogError> {
         clock: Vec::new(),
         values: vec![Vec::new(); width],
         text: vec![(0, None); width],
+        grouped: vec![None; width],
         changes: vec![Vec::new(); width],
         last_word: vec![(None, 0); width],
         marks: Vec::new(),
@@ -1381,6 +1537,9 @@ fn read_rows(text: &str, mapping: &Mapping) -> Result<Rows, LogError> {
                 *count += 1;
                 if first.is_none() {
                     *first = Some(short(cell));
+                }
+                if rows.grouped[index].is_none() && table::marks_thousands(cell) {
+                    rows.grouped[index] = Some((line_number, short(cell)));
                 }
                 if event_columns[index] {
                     let word = short(cell);
@@ -1655,6 +1814,18 @@ fn read_mapped(
             quoted(clock_name)
         ));
     }
+    let mut named: BTreeMap<&str, usize> = BTreeMap::new();
+    for (index, column) in mapping.columns.iter().enumerate() {
+        if index != mapping.clock && !column.skip && column.quantity.is_some() {
+            *named.entry(column.name.trim()).or_default() += 1;
+        }
+    }
+    for (name, count) in named.into_iter().filter(|(_, count)| *count > 1) {
+        notes.push(format!(
+            "{count} columns are named {}: each is a channel, and a reading takes the first",
+            quoted(name)
+        ));
+    }
     let mut channels = Vec::new();
     let mut primary_channel = None;
     let mut changes: Vec<(usize, &str)> = Vec::new();
@@ -1688,6 +1859,24 @@ fn read_mapped(
                 ));
             }
             continue;
+        }
+        // A gap there would take out the column's greatest values, such as every height from
+        // 1,000 up, and leave a flight that seems to stop below. In a column nothing reads it is
+        // a gap like any other.
+        if let Some((line, cell)) = &rows.grouped[index]
+            && column.quantity.is_some_and(|q| q != Quantity::Unrecognized)
+        {
+            return Err(LogError::Syntax {
+                format: FORMAT,
+                line: *line,
+                message: format!(
+                    "the column {} holds {cell:?}, whose {} may mark thousands or a decimal the \
+                     rest of the file doesn't show. The reader reads neither: save the file again \
+                     with decimal points and no thousands separator",
+                    quoted(&column.name),
+                    table::group_mark(cell)
+                ),
+            });
         }
         if *text > 0 {
             notes.push(format!(
@@ -2168,26 +2357,38 @@ mod tests {
         assert_eq!(channel(&log, "pressure").values, [100_000.0, 90_000.0]);
     }
 
-    /// A thousands separator is never read as a decimal mark: the file's mark is settled once,
-    /// and a cell in the other is a gap.
+    /// A cell in the other mark is never read by it: the file's mark is settled once,
+    /// and a column of numbers with thousands marked is refused, as gaps there would stop the
+    /// column at 999.
     #[test]
     fn a_thousands_separator_is_never_a_decimal_mark() {
-        // Tabs, a point in the clock: `1,250` is no number.
+        let thousands = |log: Result<FlightLog, LogError>, cell: &str| {
+            let said = match log {
+                Err(LogError::Syntax {
+                    line: 3, message, ..
+                }) => message,
+                other => panic!("{cell}: {other:?}"),
+            };
+            let mark = if cell.contains('.') { "point" } else { "comma" };
+            assert!(
+                said.contains(&format!(
+                    "{cell}, whose {mark} may mark thousands or a decimal"
+                )),
+                "{said}"
+            );
+        };
+        // Tabs, a point in the clock: `1,250` marks thousands.
         let text = "Time (s)\tAlt (ft)\n0.00\t0\n0.05\t1,250\n0.10\t980\n";
-        let altitude = channel(&read(text).expect("reads"), "Alt (ft)")
-            .values
-            .clone();
+        thousands(read(text), "\"1,250\"");
+        // Any other cell in the other mark is a gap.
+        let log = read(&text.replace("1,250", "12,5")).expect("reads");
+        let altitude = &channel(&log, "Alt (ft)").values;
         assert!(altitude[1].is_nan());
         assert_eq!(altitude[2], 980.0 * FOOT_M);
-        // No point anywhere, and every comma before three digits: as likely thousands, so a gap.
+        assert!(log.notes.iter().any(|n| n.contains("\"12,5\": gaps")));
+        // No point anywhere, and every comma before three digits: thousands too.
         let text = "Time (ms);Alt (ft)\n0;0\n50;1,250\n100;2,500\n";
-        let log = read(text).expect("reads");
-        assert!(
-            channel(&log, "Alt (ft)").values[1..]
-                .iter()
-                .all(|v| v.is_nan())
-        );
-        assert!(log.notes.iter().any(|n| n.contains("\"1,250\": gaps")));
+        thousands(read(text), "\"1,250\"");
         // A comma before other than three digits shows a decimal comma.
         let text = "Time (s);Alt (ft)\n0;0\n0,05;1250\n0,10;2,5\n";
         let mut by_header = mapping(text).expect("a header");
@@ -2196,18 +2397,206 @@ mod tests {
             .values
             .clone();
         assert_eq!(altitude[1..], [1250.0 * FOOT_M, 2.5 * FOOT_M]);
-        // With a decimal comma, a point is no number: `1.250` is a gap, not 1.25.
-        let text = "Time (s);Alt (ft)\n0;0\n0,05;1.250\n0,10;2,5\n";
-        assert!(matches!(read(text), Err(LogError::Syntax { line: 3, .. })));
-        by_header.header_line = Some(1);
-        let altitude = channel(&read_with(text, &by_header).expect("reads"), "Alt (ft)")
+        // So does one after a 0, as three decimals write a clock's start.
+        let text = "Time (s);Alt (ft)\n0,000;0\n0,050;2,125\n";
+        let altitude = channel(&read(text).expect("reads"), "Alt (ft)")
             .values
             .clone();
-        assert!(altitude[1].is_nan());
-        assert_eq!(altitude[2], 2.5 * FOOT_M);
-        // A comma-separated file reads points only; a quoted `"1,250"` is no number.
+        assert_eq!(altitude[1], 2.125 * FOOT_M);
+        // With a decimal comma, `1.250` marks thousands, by the header's reading or a mapping's.
+        let text = "Time (s);Alt (ft)\n0;0\n0,05;1.250\n0,10;2,5\n";
+        thousands(read(text), "\"1.250\"");
+        by_header.header_line = Some(1);
+        thousands(read_with(text, &by_header), "\"1.250\"");
+        // A comma-separated file reads points only; a quoted `"1,250"` marks thousands.
         let text = "Time (s),Alt (ft)\n0,0\n1,\"1,250\"\n";
-        assert!(channel(&read(text).expect("reads"), "Alt (ft)").values[1].is_nan());
+        thousands(read(text), "\"1,250\"");
+        // A column the mapping leaves out isn't read.
+        let mut left_out = mapping(text).expect("a header");
+        left_out.columns[1].skip = true;
+        assert!(read_with(text, &left_out).is_ok());
+        // Nor is one no quantity is known for, such as a count of packets: a gap, with a note.
+        for text in [
+            "Time (ms)\tPacket\tAlt (ft)\n0\t999\t0\n50\t1,000\t980\n100\t1,001\t1250\n",
+            "Time (ms),Packet,Alt (ft)\n0,999,0\n50,\"1,000\",980\n100,\"1,001\",1250\n",
+        ] {
+            let log = read(text).expect("reads");
+            let packets = channel(&log, "Packet");
+            assert_eq!(packets.values[0], 999.0);
+            assert!(packets.values[1..].iter().all(|v| v.is_nan()));
+            assert_eq!(channel(&log, "Alt (ft)").values[2], 1250.0 * FOOT_M);
+            let gaps = "\"Packet\" holds 2 cells that aren't numbers, such as \"1,000\": gaps";
+            assert!(
+                log.notes.iter().any(|n| n.contains(gaps)),
+                "{:?}",
+                log.notes
+            );
+        }
+    }
+
+    /// `1.250` beside whole numbers, where no cell shows the decimal mark, is refused, not read as
+    /// 1.25; a mapping states the mark.
+    #[test]
+    fn a_point_that_may_mark_thousands_refuses_the_file() {
+        let text = "Time (ms);Alt (ft)\n0;0\n50;980\n100;1.250\n";
+        let refused = read(text);
+        assert!(
+            matches!(
+                &refused,
+                Err(LogError::Syntax { line: 4, message, .. })
+                    if message.starts_with("the column \"Alt (ft)\" holds \"1.250\" beside whole")
+            ),
+            "{refused:?}"
+        );
+        assert!(recognizes(text));
+        let doubt = "\"1.250\", on line 4. Its point is read as the decimal mark";
+        let (by_header, notes) = header_reading(text).expect("a header");
+        assert!(notes.iter().any(|n| n.contains(doubt)), "{notes:?}");
+        let log = read_with(text, &by_header).expect("reads");
+        assert_eq!(channel(&log, "Alt (ft)").values[2], 1.25 * FOOT_M);
+        assert!(log.notes.iter().any(|n| n.contains(doubt)));
+        // A decimal point in another column, or a comma as the separator, shows that the file's
+        // mark is a point, but not that this column's points are: it is read, with a note.
+        let noted = |text: &str| {
+            let log = read(text).expect("reads");
+            assert_eq!(channel(&log, "Alt (ft)").values[2], 1.25 * FOOT_M);
+            assert_eq!(log.notes.len(), 1, "{:?}", log.notes);
+            assert!(
+                log.notes[0].starts_with("the column \"Alt (ft)\" holds \"1.250\", on line 4.")
+                    && log.notes[0].contains("may mark thousands"),
+                "{:?}",
+                log.notes
+            );
+        };
+        noted(&text.replace("50;980", "50.5;980"));
+        noted(&text.replace(';', ","));
+        // So does a mapping's reading of the comma-separated file.
+        let commas = text.replace(';', ",");
+        let by_header = mapping(&commas).expect("a header");
+        let log = read_with(&commas, &by_header).expect("reads");
+        assert!(
+            log.notes.iter().any(|n| n.contains(doubt)),
+            "{:?}",
+            log.notes
+        );
+        // A cell of the column's own with a decimal point settles it, or 1000 with no mark.
+        for own in ["980.5", "1980"] {
+            for separator in [";", ","] {
+                let text = text.replace("980", own).replace(';', separator);
+                let log = read(&text).expect("reads");
+                assert_eq!(channel(&log, "Alt (ft)").values[2], 1.25 * FOOT_M);
+                assert!(log.notes.is_empty(), "{:?}", log.notes);
+            }
+        }
+        // Three decimals on every row of a comma-separated file are a logger's own.
+        let log = read("Time (ms),Volts (V)\n0,3.987\n50,3.986\n").expect("reads");
+        assert!(log.notes.is_empty(), "{:?}", log.notes);
+        // Three decimals on every row read, with a note.
+        let log = read("Time (ms);Volts (V)\n0;3.987\n50;3.986\n").expect("reads");
+        assert_eq!(channel(&log, "Volts (V)").values, [3.987, 3.986]);
+        assert!(
+            log.notes.iter().any(|n| n.contains("\"3.987\", on line 2")),
+            "{:?}",
+            log.notes
+        );
+    }
+
+    /// A file cut off in its last line is noted when it is read by a mapping.
+    #[test]
+    fn a_mapping_notes_a_cut_last_line() {
+        let text = "Time (s),Alt (ft)\n0,0\n1,810\n2,8";
+        let by_header = mapping(text).expect("a header");
+        let cut = |text: &str| {
+            let log = read_with(text, &by_header).expect("reads");
+            log.notes.iter().filter(|n| n.contains("cut off")).count()
+        };
+        assert_eq!(cut(text), 1);
+        assert_eq!(cut(&format!("{text}\n")), 0);
+        assert_eq!(cut(&format!("{text}\n# end")), 0);
+    }
+
+    /// A mapping made for another file is refused where the header contradicts it, and noted
+    /// where the names only differ: read by its places alone, meters came out as feet.
+    #[test]
+    fn a_mapping_is_held_to_the_headers_names() {
+        let feet = "Time (s),Baro Alt AGL (ft),GPS Alt (ft)\n0,0,900\n1,1000,1895\n";
+        let mut saved = mapping(feet).expect("a header");
+        saved.primary = Some(1);
+        let log = read_with(feet, &saved).expect("reads");
+        assert_eq!(log.altitude_m, [0.0, 1000.0 * FOOT_M]);
+        assert!(log.notes.is_empty(), "{:?}", log.notes);
+        let refusal = |text: &str, mapping: &Mapping| match read_with(text, mapping) {
+            Err(LogError::Mapping { message }) => message,
+            other => panic!("{other:?}"),
+        };
+        // The same logger's export in meters.
+        let meters = feet.replace("(ft)", "(m)");
+        assert_eq!(
+            refusal(&meters, &saved),
+            "column 1 is \"Baro Alt AGL (ft)\" in the mapping and \"Baro Alt AGL (m)\" in the \
+             file: the file states m, and the mapping reads it in ft. If the mapping is right, \
+             give it the file's name for the column"
+        );
+        // Its columns in another order.
+        let swapped = "Time (s),GPS Alt (ft),Baro Alt AGL (ft)\n0,900,0\n1,1895,1000\n";
+        assert_eq!(
+            refusal(swapped, &saved),
+            "column 1 is \"Baro Alt AGL (ft)\" in the mapping and \"GPS Alt (ft)\" in the file, \
+             whose \"Baro Alt AGL (ft)\" is column 2. Columns count from 0"
+        );
+        // The clock too.
+        let milliseconds = feet.replace("Time (s)", "Time (ms)");
+        assert!(refusal(&milliseconds, &saved).contains("the file states ms"));
+        // The header's own names with other units are the caller's choice.
+        let mut chosen = mapping(&meters).expect("a header");
+        chosen.columns[1].unit = Some("ft".to_owned());
+        let log = read_with(&meters, &chosen).expect("reads");
+        assert_eq!(channel(&log, "Baro Alt AGL (m)").values[1], 1000.0 * FOOT_M);
+        assert!(log.notes.is_empty(), "{:?}", log.notes);
+        // A name that states no unit, and one spelled otherwise, read with one note.
+        let renamed = feet.replace("Baro Alt AGL (ft),GPS Alt (ft)", "Height,GPS alt (feet)");
+        let log = read_with(&renamed, &saved).expect("reads");
+        assert_eq!(log.altitude_m, [0.0, 1000.0 * FOOT_M]);
+        assert_eq!(log.notes.len(), 1, "{:?}", log.notes);
+        assert!(
+            log.notes[0].starts_with(
+                "the mapping's names aren't the header's, on line 1: column 1 is \"Baro Alt AGL \
+                 (ft)\" in the mapping and \"Height\" in the file; column 2 is"
+            ),
+            "{:?}",
+            log.notes
+        );
+        // A column left out isn't compared, nor a file with no header row.
+        saved.columns[2].skip = true;
+        let log = read_with(&feet.replace("GPS Alt (ft)", "x"), &saved).expect("reads");
+        assert_eq!(log.notes.len(), 1, "{:?}", log.notes);
+        assert!(log.notes[0].contains("leaves out 1 of the 3"));
+        saved.header_line = None;
+        assert!(read_with("0,0,1\n1,2,3\n", &saved).is_ok());
+        // A header of another width is noted; the rows are held to the mapping's own.
+        saved.header_line = Some(1);
+        let log = read_with("Time (s),Alt\n0,0,1\n1,2,3\n", &saved).expect("reads");
+        assert!(log.notes[0].contains("doesn't name as many columns as the mapping, 3"));
+    }
+
+    /// Two columns of one name are two channels, and a note says so.
+    #[test]
+    fn two_columns_of_one_name_are_noted() {
+        let text = "Time (s),Baro Alt AGL (m),Baro Alt AGL (m),x,x\n0,7,0,1,1\n1,7,500,1,1\n";
+        let log = read(text).expect("reads");
+        assert_eq!(log.channels.len(), 4);
+        let shared: Vec<&String> = log
+            .notes
+            .iter()
+            .filter(|n| n.contains("columns are named"))
+            .collect();
+        assert_eq!(
+            shared,
+            [
+                "2 columns are named \"Baro Alt AGL (m)\": each is a channel, and a reading takes \
+              the first"
+            ]
+        );
     }
 
     /// Every column's note is kept, however wide the table: the cap on notes about single lines

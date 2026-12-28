@@ -188,6 +188,21 @@ and a misspelled key, such as `primry`, is refused rather than left out. One the
 is refused naming the column: a primary track on the clock's column, or a unit that doesn't
 measure its column's quantity.
 
+A mapping reads columns by their place, so one saved for another file can point at the wrong
+column. HPR Sim holds each `name` to the file's header. A mapping is refused where the header has
+its column at another place. It is refused too where the header states another unit under another
+name: `Alt (m)` where the mapping reads `Alt (ft)` in feet. Read by place alone, 1,000 m
+(3,281 ft) would come out as 304.8 m (1,000 ft). Any other difference, such as `Height` for `Alt`,
+is a note naming both. To read a column in a unit its header gets wrong, keep the header's own name
+in the mapping and state the right unit. Columns you skip, stamped rows and a file with no header
+row aren't compared.
+
+A mapping also states the decimal mark. With `decimal_comma` false, the point in `1.234` is
+read as a decimal one, even in a column of whole numbers under 1,000, where the cell may mean
+1,234. A note then names the first such column, the cell and its line
+([a thousands mark](format/flight-logs.md#tables-read-by-their-headers)). With `decimal_comma` true,
+the comma in `1,234` is read as a decimal one, with no note.
+
 ### The log, read by it
 
 <!-- cli: example `hpr analyze validation/fixtures/logs/own-logger/flight.csv --mapping validation/fixtures/logs/own-logger/flight.mapping.json`; written by `cargo xtask cli`; do not edit -->

@@ -1058,6 +1058,10 @@ Units no header states, as each file's reader decided them, or kept the column a
 | odf | `Acc(HI)` read in m/s², along the board's axis with the pad's reading taken out | 3 |
 | odf | `Acc/Baro(LO)` and `State` kept as written | 3 |
 | odf | `Baro(HI)` read in pascals, by the MPX4100A's nominal transfer function | 3 |
+| perfectflite-csv | `Altitude` read in feet and `Velocity` in feet per second, assumed from the column names | 14 |
+| perfectflite-csv | `Altitude` read in feet, assumed from the column names | 1 |
+| perfectflite-txt | `Altitude` read in feet, assumed from the column names | 2 |
+| perfectflite-txt | `Altitude` read in feet, assumed from the layout | 4 |
 | pfa | `Data` read in feet, 0.1 s apart, from the manual | 25 |
 | phone-launch-csv | `AltitudeMSLGPS` and `AltitudeMSLMaxGPS` kept as written, in a unit no second check settles | 27 |
 | phone-launch-csv | `AltitudeRelativeBarometer` kept as written, holding no reading | 19 |

@@ -28,6 +28,10 @@
 //! does, a row's last cell, empty, after the semicolon it ends with, is dropped. Its rows were
 //! sorted by their time's text, `10,05` before `2`, so it is refused where the time goes back.
 //!
+//! A column of whole numbers under 1000 with a `1.234` in it may mean 1.234 or 1234. Where the
+//! separator isn't a comma and no cell of the file shows a point, that refuses the file. Otherwise
+//! it is read as 1.234, with a note, unless the column's own cells show which.
+//!
 //! **Units.** Most exports name none; some name each in brackets, as `Time [s],Altitude
 //! [ft],Pressure [mbar],Velocity [ft/s],Temperature [F],Events,Voltages [V]`. A bracketed unit is
 //! taken as written, and one the reader doesn't know is refused ([`LogError::Unit`]). A unit the
@@ -500,11 +504,42 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
     };
     let units = header_units(&columns, header_line)?;
     let mut notes = Notes::default();
-    let rows = read_rows(lines, separator, trailing, &columns, &mut notes)?;
+    let mark = table::decimal_mark(
+        numbered_lines(text)
+            .filter(|(number, _)| *number > header_line)
+            .map(|(number, line)| (number, line.split(separator))),
+        columns.len(),
+        separator,
+    );
+    let name_at = |index: usize| columns.get(index).map(|c| c.written.as_str());
+    if let Some(doubt) = mark.refused() {
+        let name = name_at(doubt.column).unwrap_or_default();
+        return Err(syntax(doubt.line, table::doubted(doubt, name)));
+    }
+    let decimal_comma = mark.comma;
+    if !decimal_comma && let Some(note) = mark.note(name_at, |line| line) {
+        notes.push(note);
+    }
+    let layout = Layout {
+        separator,
+        trailing,
+        decimal_comma,
+    };
+    let rows = read_rows(lines, layout, &columns, &mut notes)?;
     if rows.time_s.is_empty() {
         return Err(LogError::NoData { format: FORMAT });
     }
     build(&columns, &units, rows, header_line, notes)
+}
+
+/// How the file writes its rows.
+#[derive(Clone, Copy)]
+struct Layout {
+    separator: char,
+    /// Whether the header ends with a semicolon.
+    trailing: bool,
+    /// Whether the decimal mark is a comma, settled once for the file.
+    decimal_comma: bool,
 }
 
 /// Reads the data rows (module docs, *Short rows*). Under a header that ends with a semicolon
@@ -512,12 +547,15 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
 /// a row that is full or short as it stands, its last real cell empty, is read as written.
 fn read_rows<'a>(
     lines: impl Iterator<Item = (usize, &'a str)>,
-    separator: char,
-    trailing: bool,
+    layout: Layout,
     columns: &[Column],
     notes: &mut Notes,
 ) -> Result<Rows, LogError> {
-    let decimal_comma = separator != ',';
+    let Layout {
+        separator,
+        trailing,
+        decimal_comma,
+    } = layout;
     let width = columns.len();
     // The columns a short row holds, in order.
     let fast: Vec<usize> = (0..width).filter(|&i| !columns[i].kind.is_slow()).collect();
@@ -636,7 +674,7 @@ fn read_row(
                 values.push(f64::NAN);
             }
             _ => {
-                let value = table::number(cell, decimal_comma).ok_or_else(|| {
+                let value = table::number_in_mark(cell, decimal_comma).ok_or_else(|| {
                     syntax(
                         number,
                         format!(
@@ -1840,6 +1878,74 @@ mod tests {
             read(&extra),
             Err(LogError::Syntax { line: 2, .. })
         ));
+    }
+
+    /// The decimal mark is settled once for the file, so a thousands mark is refused, never read
+    /// as a decimal one.
+    #[test]
+    fn a_height_with_its_thousands_marked_is_refused() {
+        let points = flight(300.0, 60.0, FOOT_M, 3.2808, 0).replace(',', ";");
+        assert!(read(&points).is_ok());
+        for (text, marked) in [
+            (points.clone(), "1,001"),
+            (points.replace('.', ","), "1.001"),
+        ] {
+            let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+            let mut cells: Vec<&str> = lines[9].split(';').collect();
+            cells[1] = marked;
+            lines[9] = cells.join(";");
+            let refused = read(&lines.join("\n"));
+            assert!(
+                matches!(
+                    &refused,
+                    Err(LogError::Syntax { line: 10, message, .. })
+                        if message.starts_with(&format!("{marked:?} under"))
+                ),
+                "{refused:?}"
+            );
+        }
+    }
+
+    /// An altitude of whole numbers with a `1.001` among them: refused where nothing in the file
+    /// shows its mark, and otherwise read with a note.
+    #[test]
+    fn a_point_that_may_mark_thousands_is_refused_or_noted() {
+        let table = |altitude: &str, pressure: &str| {
+            let mut text = "Time;Altitude [ft];Pressure [mbar];Velocity [ft/s]\n".to_owned();
+            for (time, height) in ["0", "998", altitude, "999"].iter().enumerate() {
+                text.push_str(&format!("{time};{height};{pressure};0\n"));
+            }
+            text
+        };
+        let refused = read(&table("1.001", "977"));
+        assert!(
+            matches!(
+                &refused,
+                Err(LogError::Syntax { line: 4, message, .. }) if message.starts_with(
+                    "the column \"Altitude [ft]\" holds \"1.001\" beside whole numbers"
+                )
+            ),
+            "{refused:?}"
+        );
+        let doubts = |text: &str| -> Vec<String> {
+            let log = read(text).unwrap();
+            let doubts = log.notes.into_iter();
+            doubts
+                .filter(|n| n.contains("may mark thousands"))
+                .collect()
+        };
+        for text in [
+            table("1.001", "977.5"),
+            table("1.001", "977").replace(';', ","),
+        ] {
+            let noted = doubts(&text);
+            assert_eq!(noted.len(), 1, "{noted:?}");
+            assert!(
+                noted[0].starts_with("the column \"Altitude [ft]\" holds \"1.001\", on line 4."),
+                "{noted:?}"
+            );
+        }
+        assert!(doubts(&table("1001", "977.5").replace(';', ",")).is_empty());
     }
 
     #[test]

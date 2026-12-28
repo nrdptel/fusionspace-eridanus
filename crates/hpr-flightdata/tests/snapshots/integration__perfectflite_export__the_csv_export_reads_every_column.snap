@@ -442,6 +442,7 @@ expression: log
   ],
   "events": [],
   "notes": [
+    "`Altitude` read in feet and `Velocity` in feet per second, assumed from the column names. The file names no logger and no unit for them; PerfectFlite's exports write feet. Check the heights against a known one",
     "the column \"acceleration (calculated)\" isn't one this reader knows, and was kept as written"
   ]
 }

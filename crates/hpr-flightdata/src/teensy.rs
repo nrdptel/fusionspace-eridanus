@@ -91,7 +91,7 @@ use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 
 use crate::error::LogError;
 use crate::log::{Channel, FlightLog, LogFormat, Quantity, Stated};
-use crate::table::{finite, number, numbered_lines, short};
+use crate::table::{finite, number, numbered_lines, short, unfinished};
 
 /// The two layouts' names in errors.
 const TABS: &str = "Teensy data logger, tab-separated";
@@ -482,6 +482,8 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
     }
     if dropped_last {
         notes.push(DROPPED_LAST.to_owned());
+    } else {
+        notes.extend(unfinished(text));
     }
     Ok(record(LogFormat::TeensyTabs, channels, notes))
 }
@@ -637,6 +639,8 @@ pub fn read_named(text: &str) -> Result<FlightLog, LogError> {
     }
     if dropped_last {
         notes.push(DROPPED_LAST.to_owned());
+    } else {
+        notes.extend(unfinished(text));
     }
     Ok(record(LogFormat::TeensyNamed, channels, notes))
 }
@@ -792,6 +796,15 @@ mod tests {
         let log = read(whole).unwrap();
         assert_eq!(channel(&log, "HG 1").values.len(), 2);
         assert!(!log.notes.iter().any(|n| n == DROPPED_LAST));
+        assert!(!log.notes.iter().any(|n| n.contains("no line end")));
+        // One cut inside its last number still reads, so it is noted.
+        let log = read(&whole[..whole.len() - 1]).unwrap();
+        assert_eq!(channel(&log, "HG 1").values.len(), 2);
+        assert!(
+            log.notes.iter().any(|n| n.contains("no line end")),
+            "{:?}",
+            log.notes
+        );
     }
 
     #[test]

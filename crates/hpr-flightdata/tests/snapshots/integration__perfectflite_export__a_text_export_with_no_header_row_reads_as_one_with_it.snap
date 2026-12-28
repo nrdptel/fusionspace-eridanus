@@ -300,6 +300,7 @@ expression: log
   ],
   "events": [],
   "notes": [
-    "the file has no header row. Its four columns are taken as a text export's, `Time`, `Altitude`, `Temp.`, `Voltage`, by the unit letter of its temperatures"
+    "the file has no header row. Its four columns are taken as a text export's, `Time`, `Altitude`, `Temp.`, `Voltage`, by the unit letter of its temperatures",
+    "`Altitude` read in feet, assumed from the layout. The file names no logger and no unit for them; PerfectFlite's exports write feet. Check the heights against a known one"
   ]
 }

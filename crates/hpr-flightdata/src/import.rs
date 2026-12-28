@@ -68,7 +68,7 @@ use crate::{
     altos_telem, altos_telem_csv, archive, arts2, arts2_raw, blueraven, blueraven_usb, capture,
     eggtimer, entacore, entacore_raw, fluctus, fwgps, fwsummary, generic, gpx, kml, marsa, nmea,
     packets, perfectflite, phone_launch, raven, raven_fipa, rdas, rrc3, rrc3_rff, rtx, sillygoose,
-    teensy, workbook, xls,
+    table, teensy, workbook, xls,
 };
 
 /// The formats [`read`] recognizes, in the order it tries them.
@@ -358,7 +358,8 @@ pub fn read(bytes: &[u8]) -> Result<FlightLog, LogError> {
     } else {
         decode(bytes)
     };
-    match binary.or_else(|| detect_text(&text)) {
+    let format = binary.or_else(|| detect_text(&text));
+    let log = match format {
         Some(LogFormat::PerfectFlitePf2) => perfectflite::read(&text),
         Some(LogFormat::PerfectFlitePfa) => perfectflite::read_pfa(&text),
         Some(LogFormat::PerfectFliteCsv | LogFormat::PerfectFliteText) => {
@@ -431,7 +432,40 @@ pub fn read(bytes: &[u8]) -> Result<FlightLog, LogError> {
                 ),
             })
         }
-    }
+    };
+    log.map(|mut log| {
+        if format.is_some_and(may_end_unfinished) {
+            log.notes.extend(table::unfinished(&text));
+        }
+        log
+    })
+}
+
+/// Whether a layout's reader takes a last row cut off inside its last number as it takes a whole
+/// one, so that the file's end is checked here ([`table::unfinished`]). Most of the others drop
+/// such a line, note it or refuse it, by a check of their own. MARSA's does none of these: a last
+/// row cut inside its last number is taken as whole, with no note.
+fn may_end_unfinished(format: LogFormat) -> bool {
+    matches!(
+        format,
+        LogFormat::PerfectFlitePf2
+            | LogFormat::PerfectFlitePfa
+            | LogFormat::PerfectFliteCsv
+            | LogFormat::PerfectFliteText
+            | LogFormat::AltosCsv
+            | LogFormat::RavenFipCsv
+            | LogFormat::BlueRavenCsv
+            | LogFormat::EggtimerCsv
+            | LogFormat::AltimeterCloudCsv
+            | LogFormat::FluctusCsv
+            | LogFormat::Arts2Csv
+            | LogFormat::FeatherweightGpsCsv
+            | LogFormat::PhoneLaunchCsv
+            | LogFormat::RtxCsv
+            | LogFormat::RtxText
+            | LogFormat::RdasText
+            | LogFormat::GenericTable
+    )
 }
 
 /// Reads one record of a file that may hold several: the sheet `sheet` of a spreadsheet's workbook
@@ -755,6 +789,40 @@ mod tests {
             inner.extend(unit.to_le_bytes());
         }
         assert_eq!(decode(&inner), "Time\u{ef}\u{bb}\u{bf}");
+    }
+
+    /// A last row cut inside its last number is noted for the layouts whose readers take it as
+    /// whole, and the same row with a line end isn't.
+    #[test]
+    fn a_cut_last_row_is_noted_whatever_the_layout() {
+        for (format, cut) in [
+            (
+                LogFormat::EggtimerCsv,
+                "T,Alt,Veloc,LDA\n0,0,0,0\n0.05,810,20,0\n0.1,8",
+            ),
+            (
+                LogFormat::FluctusCsv,
+                "sep=;\ntime (ms);deltaTime (ms);baro-altitude (m)\n1000;20;0\n1020;20;810\n\
+                 1040;20;8",
+            ),
+            (
+                LogFormat::GenericTable,
+                "Time (s),Baro Alt AGL (m)\n0,0\n1,810\n2,8",
+            ),
+            (
+                LogFormat::PerfectFlitePf2,
+                "PerfectFlite Pnut\nData: (time, altitude)\n0,0\n1,810\n2,8",
+            ),
+        ] {
+            assert_eq!(detect(cut.as_bytes()), Some(format));
+            let notes = |text: &str| {
+                let log = read(text.as_bytes()).unwrap();
+                let cut = log.notes.iter().filter(|n| n.contains("cut off there"));
+                cut.count()
+            };
+            assert_eq!(notes(cut), 1, "{format:?}");
+            assert_eq!(notes(&format!("{cut}\n")), 0, "{format:?}");
+        }
     }
 
     #[test]

@@ -3882,6 +3882,69 @@ fn a_light_rocket_hanging_in_lift_never_reads_low() {
     assert!(tops > 150, "{tops} of {all}");
 }
 
+/// A log whose first samples are in the climb, at one or two a second: a median seconds wide levels them,
+/// and they aren't the pad. One log's apogee read 29 m within 17 of 304.
+#[test]
+fn a_slow_log_that_starts_in_the_climb_holds_no_pad() {
+    let rocket = Rocket {
+        burns: &[(0.0, 0.6, 133.6)],
+        terminal_m_s: 159.0,
+        drogue_m_s: 23.0,
+        main_m_s: 7.0,
+        main_m: 120.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let mut given = 0;
+    for every_s in [0.5, 1.0] {
+        for late in 1..14 {
+            let from_s = LIFTOFF_S + 0.5 * f64::from(late);
+            let log = flown.log(every_s, 60.0, (-1.0, from_s), 1.0, |k, _| 0.5 * noise_m(k));
+            let read = readings::read(&log);
+            let what = format!("{every_s} s apart from {from_s} s: {:?}", read.apogee);
+            let apogee = read.apogee.value().map(|a| (a.height_m, a.bound_m));
+            given += usize::from(holds(&what, apogee, apogee.is_none(), flown.apogee_m));
+            let liftoff = read.liftoff.value().map(|l| (l.time_s, l.bound_s));
+            holds(&what, liftoff, liftoff.is_none(), LIFTOFF_S);
+        }
+    }
+    println!("{given} of 26 apogees given");
+    assert!(given > 10, "{given}");
+}
+
+/// A log that starts after burnout never saw the top speed. With noise the speed it starts at isn't its
+/// highest fit, which came half a second in: it read 50 m/s within 16 of 137.
+#[test]
+fn a_log_that_starts_after_the_top_speed_gives_none() {
+    let rocket = Rocket {
+        burns: &[(0.0, 1.4, 116.9)],
+        terminal_m_s: 76.0,
+        drogue_m_s: 15.0,
+        main_m_s: 7.5,
+        main_m: 100.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    for (every_s, seed) in [
+        (0.05, 0),
+        (0.1, 0),
+        (0.1, 5_000),
+        (0.1, 10_000),
+        (0.1, 15_000),
+    ] {
+        for late in 0..40 {
+            let from_s = LIFTOFF_S + 1.5 + 0.1 * f64::from(late);
+            let log = flown.log(every_s, 60.0, (-1.0, from_s), 1.0, |k, _| {
+                3.0 * noise_m(k + seed)
+            });
+            let read = readings::read(&log);
+            let what = format!("{every_s} s apart from {from_s} s: {:?}", read.max_speed);
+            let speed = read.max_speed.value().map(|v| (v.speed_m_s, v.bound_m_s));
+            holds(&what, speed, speed.is_none(), flown.top_speed_m_s);
+        }
+    }
+}
+
 /// The whole flight's log with its sensor stopped from `from_s` for `held_s`: it holds the height it had, or wanders
 /// off it by up to `wander_m`.
 fn stopped(

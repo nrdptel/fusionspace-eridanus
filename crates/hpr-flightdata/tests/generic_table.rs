@@ -226,3 +226,45 @@ fn list_rows_on_a_clock_that_turns_over() {
     assert_eq!(log.format, LogFormat::GenericTable);
     insta::assert_json_snapshot!(log);
 }
+
+/// The files under a folder, in its subfolders too.
+#[cfg(test)]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "the test reads the project's committed sample files"
+)]
+fn files(folder: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            files(&path, found);
+        } else {
+            found.push(path);
+        }
+    }
+}
+
+/// The note that a column's points may mark thousands is for a column of whole numbers under 1,000
+/// with a `1.234` among them. No sample log has one, so none may gain the note.
+#[test]
+#[allow(
+    clippy::disallowed_methods,
+    reason = "the test reads the project's committed sample files"
+)]
+fn no_sample_log_is_said_to_have_its_thousands_marked() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut found = Vec::new();
+    files(&root.join("tests/samples"), &mut found);
+    files(&root.join("../../validation/fixtures/logs"), &mut found);
+    let (mut read, mut noted) = (0, Vec::new());
+    for path in &found {
+        if let Ok(log) = import::read_one(&std::fs::read(path).unwrap(), None, None) {
+            read += 1;
+            let doubts = log.notes.iter().filter(|n| n.contains("mark thousands"));
+            noted.extend(doubts.map(|n| format!("{}: {n}", path.display())));
+        }
+    }
+    println!("{read} of {} files read", found.len());
+    assert!(read >= 80, "{read} of {} files read", found.len());
+    assert!(noted.is_empty(), "{noted:#?}");
+}

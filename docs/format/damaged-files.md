@@ -19,8 +19,9 @@ A reader stops with an error that says what it couldn't read. If that happens, c
 card again, or export it again from the logger's own software.
 
 Some damage doesn't stop it: a log cut in half often still holds a shorter flight, so it reads as
-that flight. Check a log's end before you trust its landing, and its top before you trust its apogee.
-Compare them with what the logger reported on the pad.
+that flight. Where the last line looks cut, many readers
+[add a note](flight-logs.md#files-cut-off-or-joined). Check a log's end before you trust its landing,
+and its top before you trust its apogee. Compare them with what the logger reported on the pad.
 
 ## How it is tested
 
@@ -64,13 +65,15 @@ kinds of fault, both found in December 2026:
   file with thousands of XML namespaces. Those reads now take time that grows with the file, or the file is
   refused with a reason.
 - **Numbers that can't be right, read without a word.** One was a weather profile with its pressures
-  in the wrong unit. In weather, motor, design and terrain files, the cases found are now
-  refused, left out or warned of. Others can still pass.
+  in the wrong unit. The cases found are now refused, left out or warned of, all but a few in
+  flight logs. Others can still pass.
 
 [One decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md)
-has the limits on time and memory, and
+has the limits on time and memory,
 [another](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0472-warn-of-what-cant-be-right.md)
-has the rules for numbers that can't be right.
+has the rules for numbers that can't be right, and
+[a third](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0475-a-flight-logs-text-read-as-it-shows.md)
+has those for a flight log's text.
 
 ## What it leaves out
 

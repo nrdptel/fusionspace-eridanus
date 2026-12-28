@@ -33,6 +33,54 @@ fn channel<'a>(log: &'a FlightLog, column: &str) -> &'a [f64] {
         .map_or(&[], |c| c.values.as_slice())
 }
 
+/// A log with one axis of a sensor taken out: the other two have no unit the file settles, so
+/// they are kept as written, with a note, not called m/s² or degrees per second.
+#[test]
+fn a_sensor_missing_an_axis_is_kept_as_written() {
+    let whole = include_str!("samples/sillygoose-spaces.txt");
+    let without = |name: &str| {
+        let header: Vec<&str> = whole.lines().next().unwrap().split_whitespace().collect();
+        let at = header.iter().position(|n| *n == name).unwrap();
+        let text: String = whole
+            .lines()
+            .map(|line| {
+                let mut cells: Vec<&str> = line.split_whitespace().collect();
+                cells.remove(at);
+                cells.join(" ") + "\n"
+            })
+            .collect();
+        import::read(text.as_bytes()).unwrap()
+    };
+    let kept = |log: &FlightLog, columns: [&str; 2]| {
+        for name in columns {
+            let found = log.channels.iter().find(|c| c.column == name).unwrap();
+            assert_eq!(found.quantity, Quantity::Unrecognized, "{name}");
+        }
+        let start = format!("`{}` and `{}` kept as written: ", columns[0], columns[1]);
+        assert!(note(log, &start).ends_with("the file has 2 of them"));
+    };
+    let log = without("accelX");
+    kept(&log, ["accelY", "accelZ"]);
+    // 1 at rest, as the file writes it: standard gravities, which nothing now shows.
+    assert_eq!(channel(&log, "accelZ")[0], 1.0);
+    note(&log, "`gyroX`, `gyroY` and `gyroZ` kept as written: ");
+    kept(&without("gyroY"), ["gyroX", "gyroZ"]);
+}
+
+/// Two logs joined end to end are refused at the second's header: by time, their rows would mix.
+#[test]
+fn a_second_log_in_the_file_is_refused() {
+    let whole = include_str!("samples/sillygoose-board.txt");
+    let refused = import::read(format!("{whole}{whole}").as_bytes())
+        .unwrap_err()
+        .to_string();
+    let line = format!("line {}", whole.lines().count() + 1);
+    assert!(
+        refused.contains(&line) && refused.contains("the header comes again"),
+        "{refused}"
+    );
+}
+
 /// The board's log: every column in its unit, the gyroscope's radians per second decided by the
 /// board's turning, the fired flags' rises as events.
 #[test]

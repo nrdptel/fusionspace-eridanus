@@ -561,10 +561,36 @@ An altitude headed only `Altitude` says nothing of its sensor. So it gives none
 at `,`, `;`, a tab or `|`, whichever gives the most cells. One column must be the clock: a time
 word such as `time` or `t` with a unit of time. A unit is read from brackets at a name's end,
 `Alt AGL (ft)`, or from an underscored ending, `acc_y__m_s2`. The
-[API reference](../api/hpr_flightdata/generic/index.html) lists every spelling. A decimal comma
-is read only where the separator isn't a comma and no number has a point. It is read only where
-some comma also stands before other than three digits (`0,05`). A cell in the other mark, as
-`1,250` among points, is a gap, never a number a thousand times too small.
+[API reference](../api/hpr_flightdata/generic/index.html) lists every spelling.
+
+**The decimal mark** is a point or a comma, settled once for the file. It is a comma only where
+the separator isn't one, some number shows a decimal comma (`0,05`) and none shows a decimal
+point. A number such as `1,250` or `1.250` shows neither, as its mark may stand for thousands. A
+cell in the other mark, as `12,5` among points, is a gap.
+
+**A thousands mark** can make a height read a thousand times too small, so a column that may hold
+one is refused or noted. Save the log again with no thousands separator if either happens.
+
+- **Refused: a mark that can't be a decimal one.** A column with `1,250` among points, or `1.250`
+  among decimal commas, refuses the file on that line. A gap there would end a climb to 1,250 ft at
+  the last reading under 1,000 ft. In a column that is kept as written, such as a count of
+  packets, it is a gap with a note.
+- **Refused: a mark nothing explains.** A column of whole numbers under 1,000 may also hold a
+  `1.250`, and nothing in that column tells `1.25` from `1250`. A `1250` or a `0.5` in it would. The
+  file is refused where its separator isn't a comma and no other column shows a decimal point. If
+  the points are decimals, read it by [a column mapping](../your-own-logger.md), which states the
+  mark.
+- **Read with a note: the same column in any other file.** The separator is a comma, another column
+  shows a decimal point, or a mapping states the mark. None of these says what this column's point
+  means. So `1.250` is read as `1.25`, and a note names the column, the cell and its line. If the
+  note names your height column, check the apogee against the logger's own.
+- **Not seen.** Only the first such column in a file is noted. A column with three decimals on every
+  row, as `3.987`, is read as decimals. It gets a note only where nothing in the file shows a point
+  and the separator isn't a comma. A `1,250` in a file of decimal commas is read as `1.25`, with no
+  note. Rows written as lists or behind a stamp aren't checked.
+
+The Eggtimer, RRC3 and Fluctus readers look for the same column. The readers of other makers' files
+don't.
 
 **What a column is.** A column is kept as written, with a note saying why, when its name says
 one of three things:
@@ -654,6 +680,9 @@ doesn't map, such as a latitude, is kept as written. Each unit still goes throug
 check above, and none of the six files' columns fails it.
 
 The survey refuses a mapping on a file whose header doesn't name the mapping's columns in order.
+The reader is less strict with your own. It refuses only a column the header has elsewhere or
+states another unit for, and notes any other difference
+([Reading your own logger](../your-own-logger.md#the-mapping-edited)).
 It refuses one on a file a reader reads on its own. A mapping can't stand in for a reader that
 takes the file. The survey also refuses a file of this family with none stated. A mapping is only
 as right as its publisher's statement. The values' check catches a unit far off, a pressure over
@@ -1897,6 +1926,26 @@ never reaches a channel as an infinite value. Every reader applies this rule, so
 values or gaps and nothing else ([ADR-258, the rule for infinite values](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0258-aerospacenus-board-and-a-phone-apps-csv-before-the-rest.md),
 §3).
 
+### Files cut off or joined
+
+A download broken off ends in the middle of a line, and its last number may be only the first
+digits: a height of 810 ft reads as 8 ft. Many good files end without a line end too. So HPR Sim
+keeps the last line, and adds a note only where that line is also shorter than the row before it.
+The note quotes the line. A MARSA file cut inside its last number gets no such note.
+
+A last line with no digit in it, or one starting with `#`, gets no note, as it has no number to be
+wrong. A cut that leaves the last number as long as the one above goes unseen. Some readers instead
+hold the line to their logger's layout, and drop or refuse one that isn't whole.
+
+Two flights saved into one file would be mixed by their times. A second header among the rows
+refuses the file, as do AltOS rows whose serial or flight number changes. A flight of 0 before the
+first number isn't a change. Save each flight as a file of its own.
+
+A header that names a column twice refuses the file where nothing shows which is the logger's, as a
+second `height` in an AltOS export does. In a [table read by its header](#tables-read-by-their-headers)
+each is a channel, the readings take the first, and a note says so. A Blue Raven's own files repeat
+some names, and are read.
+
 ### Units no source states
 
 Most units come from the file's own column names or from the maker's manual. A few don't:
@@ -2014,12 +2063,14 @@ decisions over the sample logs:
   saves the CSV download with semicolons between the cells. It may write its numbers with a
   decimal comma, the mark between a number's whole part and its fraction (`0,05` for 0.05). A
   header that reads as an Eggtimer's only when split on semicolons is split on them. The reader
-  then uses a decimal comma only if two conditions hold. No number has a point. And some number has
-  a comma before anything but three digits (`0,05`). A cell in the other mark, such as `1,250` in a
-  file of points, is refused on its line. The table reader takes the same cell as a gap. Here a
-  cell the manuals write as a number can't be left out, so a thousands separator is never read as a
-  decimal mark. Two of the sample downloads, from the European Rocketry Challenge (EuRoC), are
-  semicolon-separated. One has decimal points, and is read. The other has none at all, as a
+  then settles the decimal mark once for the file, as
+  [the table reader](#tables-read-by-their-headers) does. A cell in the other mark, such as `1,250`
+  in a file of points, is refused on its line. A `1.250` in a column of whole numbers under 1,000
+  is refused too, where no cell of the file shows a decimal point. In any other file, as in every
+  comma-separated one, it is read as `1.25` with a note, as it may mean `1250`. The table
+  reader takes other cells in the other mark, such as `12,5`, as gaps. Here a cell the manuals write
+  as a number can't be left out. Two of the sample downloads, from the European Rocketry Challenge
+  (EuRoC), are semicolon-separated. One has decimal points, and is read. The other has none at all, as a
   spreadsheet took them out, and is refused (above). Decimal commas are tested on invented files
   only ([evidence row G2](../evidence.md#g2)).
 - **A Blue Raven's speeds, inertial positions, rates of turn and accelerations, from the
@@ -2131,6 +2182,8 @@ decisions over the sample logs:
   - *Gyroscope:* rad/s or °/s. While the board reads about 1 g, the reader compares how far its
     rates say it turned. It compares that with how far gravity's direction turned in the
     accelerometer. A log too short to show a turn keeps the gyroscope as written.
+  - *A missing axis:* both checks need all three axes. A file with one or two of a sensor's axes
+    keeps them as written, with a note.
   - *Temperatures:* kelvin where every value lies within 233.15 to 333.15 K (−40 to 60 °C). That is
     the range the project takes for an electronics bay. Otherwise the column is kept as written.
   - *Heights:* `altitudeM` must climb within 25% of what the pressure gives in the standard
@@ -2141,8 +2194,10 @@ decisions over the sample logs:
     publishes, are kept as numbers.
 - **A Fluctus's GPS altitude, worked out from the file.** Silicdyne's Fluctus writes each unit in
   brackets in its header, such as `baro-altitude (m)`, with a decimal comma (*Fluctus – Full
-  Documentation* v1.7b, p27, p58). But `gpsAltMSL` has none, in the header or the manual. It is
-  read in meters only where the barometric altitude bears it out at the GPS's fresh fixes, the
+  Documentation* v1.7b, p27, p58). The mark is settled once for the file. A thousands mark
+  refuses it, or gets a note where it may be a decimal one, as in
+  [a table](#tables-read-by-their-headers). But `gpsAltMSL` has no unit, in the header or the manual.
+  It is read in meters only where the barometric altitude bears it out at the GPS's fresh fixes, the
   rows where its reading changes. That takes at least 10 fixes, spanning at least 120 m (394 ft) of
   the barometric altitude. The fixes must lie along a straight line, with scatter within 10% of
   that span. The line's slope must be within 10% of 1. In feet the slope would be 3.28. The 120 m
@@ -2559,7 +2614,10 @@ the point keeps its place with its time a gap.
     Bee's BeeLine and two unnamed files styled after AltOS's write each point's time in an XML
     comment beside it instead. The reader takes that time. The rest give no time. They are
     fw2kml's paths (from a converter of Featherweight's logs), Missile Works' RTx and GPS
-    Visualizer. The survey reads 43 sample KML logs. When 42 were read, 9 timed their points and
+    Visualizer. A time of day with no date goes on past midnight, from one track into the next too.
+    A second tracker of the same flight starts on its own day: its times, taken a day earlier, must
+    begin within the first tracker's or up to an hour before them.
+    The survey reads 43 sample KML logs. When 42 were read, 9 timed their points and
     33 read as paths without times. The survey doesn't count them yet
     ([#929](https://github.com/nrdptel/fusionspace-eridanus/issues/929)).
 - **NMEA 0183**, the sentences a GPS receiver sends, in the format the National Marine
@@ -2820,7 +2878,13 @@ columns. The record's notes say that its columns were taken, not read. That is a
 column is which, made from the layout alone.
 
 The units are a `.pf2`'s: seconds, feet and feet per second. The header doesn't state the
-altitude's unit, and the sample logs bear out feet. Of the 21 exports among them, 16 peak at
+altitude's unit, so every such record notes that feet were assumed. Another program may write
+heights in meters under the same names, which read in feet come out 3.28 times too low. The
+exports write whole feet. So a height with a fraction, such as `12.3`, is refused.
+[A column mapping](../your-own-logger.md) reads such a file by the unit you state. Whole meters
+under these names can't be told from feet, so check the heights against a known one.
+
+The sample logs bear out feet. Of the 21 exports among them, 16 peak at
 exactly the height of the `.pf2` saved beside them, which states feet. Read in feet, those 16
 climb in 0.94 to 1.05 times as long as a fall in vacuum from their peak would take. The other 5
 climb in 0.63 to 1.07 times, read in feet. They would climb in 0.35 to 0.59 times read in meters
