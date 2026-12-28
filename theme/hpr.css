@@ -285,7 +285,9 @@ html { scroll-padding-bottom: 8px; }
    away at any width), mdBook's script lets the header scroll away and sticks it to the window's top when the reader scrolls up. Turning down again, it sets the
    header's `top` to where the page then was, and the header stayed there, a band over the page's
    text and its arrows, until scrolled out; at a page's end it couldn't be. A header that isn't
-   stuck stays at the page's top, so it leaves the window at once and comes back stuck. */
+   stuck stays at the page's top, so it leaves the window at once and comes back stuck. After one
+   long step up, as a link to an earlier heading makes, the script's place for it could be
+   mid-window: held here, it is out of the window, or stuck (#1416, ADR-474). */
 #mdbook-menu-bar:not(.sticky) { top: 0 !important; }
 /* The menu button's tap, a phone reader's first (#462, #504). mdBook takes a sidebar put away out
    of the page (`display: none`) when its slide ends, so the tap that opens it lays out the whole

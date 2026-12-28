@@ -26,6 +26,11 @@
   const SLACK_PX = 0.5;
   // A box this small or smaller hides its contents on purpose (text for screen readers only).
   const HIDDEN_BOX_PX = 2;
+  // How much of a box a clip edge may take before it counts, in pixels, as for text.
+  const CUT_PX = 1;
+  // How far a letter's ink may pass where its superscript's starts, or its formula's box ends, as
+  // a share of the letter's size: the rounding of the font's own numbers.
+  const INK_SLACK_EM = 0.01;
   // How many examples of each problem a width reports.
   const EXAMPLES = 3;
   // The product system's rules and the code that measures them (`fusionspace-check.js`, copied
@@ -47,6 +52,22 @@
   }
   window.addEventListener('error', function (event) { fail(event.message); });
   window.addEventListener('unhandledrejection', function (event) { fail(event.reason); });
+
+  // One letter as an `mi` draws it, in math italic (MathML Core's *italic mappings*); a longer name
+  // is drawn as written.
+  function mathItalic(text) {
+    if (Array.from(text).length !== 1) return text;
+    const odd = {
+      h: 0x210E, '\u0131': 0x1D6A4, '\u0237': 0x1D6A5, '\u03F4': 0x1D6F3, '\u2207': 0x1D6FB, '\u2202': 0x1D715,
+      '\u03F5': 0x1D716, '\u03D1': 0x1D717, '\u03F0': 0x1D718, '\u03D5': 0x1D719, '\u03F1': 0x1D71A, '\u03D6': 0x1D71B,
+    };
+    if (odd[text]) return String.fromCodePoint(odd[text]);
+    for (const [from, to, italic] of [['A', 'Z', 0x1D434], ['a', 'z', 0x1D44E], ['\u0391', '\u03A9', 0x1D6E2],
+      ['\u03B1', '\u03C9', 0x1D6FC]]) {
+      if (text >= from && text <= to) return String.fromCodePoint(italic + text.charCodeAt(0) - from.charCodeAt(0));
+    }
+    return text;
+  }
 
   function snippet(text) {
     const words = String(text).replace(/\s+/g, ' ').trim();
@@ -152,36 +173,57 @@
       return value;
     }
 
-    // The nearest ancestor an absolutely positioned element is placed in.
-    function containingBlock(el) {
+    // Whether a box holds what is placed inside it, fixed boxes too, as a transform and layout or
+    // paint containment do.
+    function holdsPlaced(s) {
+      return s.transform !== 'none' || /\btransform\b/.test(s.willChange)
+        || /\b(layout|paint|strict|content)\b/.test(s.contain) || s.contentVisibility === 'auto';
+    }
+
+    // The nearest ancestor an absolutely positioned element is placed in, or a fixed one (null:
+    // the window).
+    function containingBlock(el, fixed) {
       for (let e = el.parentElement; e; e = e.parentElement) {
         const s = style(e);
-        if (s.position !== 'static' || s.transform !== 'none') return e;
+        if ((!fixed && s.position !== 'static') || holdsPlaced(s)) return e;
       }
       return null;
     }
 
+    // Whether an element paints something of its own besides text.
+    function paintsItself(el) {
+      if (/^(img|svg|canvas|video|input|button|select|textarea|hr)$/.test(el.localName)) return true;
+      const s = style(el);
+      return s.backgroundImage !== 'none' || !/^(transparent|rgba\(.*,\s*0\))$/.test(s.backgroundColor)
+        || ['Top', 'Right', 'Bottom', 'Left'].some(function (side) {
+          return parseFloat(s['border' + side + 'Width']) > 0
+            && !/^(none|hidden)$/.test(s['border' + side + 'Style']);
+        });
+    }
+
+    // What clips an element itself: what clips the contents of the box it is placed in.
+    function clipAround(el) {
+      const position = style(el).position;
+      // The overflow of a box that holds the page is the window's, not a box's.
+      if (holdsPage(el)) return NONE;
+      if (position === 'fixed' || position === 'absolute') {
+        return clipOf(containingBlock(el, position === 'fixed'));
+      }
+      return clipOf(el.parentElement);
+    }
+
     // What clips the contents of an element: `all`, every box with overflow other than visible
-    // (what a reader sees without scrolling a box), `scroll`, only the boxes that scroll (what a
-    // reader can reach), and whether any box that scrolls sideways is among them.
+    // (what a reader sees without scrolling a box), `paint`, only the boxes with paint
+    // containment, `scroll`, only the boxes that scroll (what a reader can reach), and whether any
+    // box that scrolls sideways is among them.
     const clips = new Map();
-    const NONE = { all: INFINITE, scroll: INFINITE, sideways: false };
+    const NONE = { all: INFINITE, paint: INFINITE, scroll: INFINITE, sideways: false };
     function clipOf(el) {
       if (!el || el.nodeType !== 1) return NONE;
       let value = clips.get(el);
       if (value) return value;
       const s = style(el);
-      let base;
-      if (holdsPage(el)) {
-        // Their overflow is the window's, not a box's.
-        base = NONE;
-      } else if (s.position === 'fixed') {
-        base = NONE;
-      } else if (s.position === 'absolute') {
-        base = clipOf(containingBlock(el));
-      } else {
-        base = clipOf(el.parentElement);
-      }
+      const base = clipAround(el);
       value = base;
       if (!holdsPage(el)) {
         const x = s.overflowX, y = s.overflowY;
@@ -210,6 +252,7 @@
           };
           value = {
             all: tiny ? { x0: 0, x1: 0, y0: 0, y1: 0 } : intersect(base.all, box),
+            paint: paints ? intersect(base.paint, box) : base.paint,
             scroll: intersect(base.scroll, reach),
             sideways: base.sideways || scrollsX,
           };
@@ -273,12 +316,32 @@
 
     // Boxes past the right or the left edge, outside any box that scrolls sideways and any
     // drawer put away: the first of each chain (whose parent is inside), farthest out first.
+    // And boxes cut, with or without text (#544): any box by the edge of one with paint
+    // containment, out to its clip margin, as a sheet that skips its drawing off screen cuts a
+    // figure or a table's rule that reaches past it; and one that paints something, a border, a
+    // fill or a picture, by any box around it that clips and doesn't scroll. The first of each
+    // chain here too.
     const boxes = [];
     const beyond = new Set();
+    const lopped = new Set();
     for (const el of body.querySelectorAll('*')) {
       if (skip.has(el.tagName)) continue;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 && r.height <= 0) continue;
+      const clip = r.width > 0 && r.height > 0 ? clipAround(el) : NONE;
+      if (clip.all !== INFINITE && clip.all.x1 - clip.all.x0 > HIDDEN_BOX_PX
+        && clip.all.y1 - clip.all.y0 > HIDDEN_BOX_PX) {
+        const reach = intersect({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }, clip.scroll);
+        const seen = intersect(reach, paintsItself(el) ? clip.all : clip.paint);
+        const lost = Math.max(seen.x0 - reach.x0, reach.x1 - seen.x1, seen.y0 - reach.y0, reach.y1 - seen.y1);
+        if (reach.x1 - reach.x0 > SLACK_PX && reach.y1 - reach.y0 > SLACK_PX && lost > CUT_PX
+          && style(el).visibility === 'visible' && drawn(el)) {
+          lopped.add(el);
+          if (!lopped.has(el.parentElement)) {
+            cut.push({ selector: selector(el), text: snippet(el.textContent || 'no text'), lost: Math.round(lost) });
+          }
+        }
+      }
       const right = r.right > view + SLACK_PX;
       if (!right && r.left >= -SLACK_PX) continue;
       if (style(el).visibility !== 'visible' || !drawn(el)) continue;
@@ -333,6 +396,77 @@
       open.push(r);
     }
 
+    // A formula's letters against its scripts and the words after it (#892). A slanted letter's ink
+    // runs past the width the font gives it, which is what its box and every rectangle above
+    // measure: so the ink is read from the font itself, by a canvas. A superscript's ink must start
+    // past the ink of the letter it stands on, and no letter's ink may pass the end of an inline
+    // formula's box, which keeps the space before the next word whole. Read on a page that
+    // declares the math face, as each of the site's does.
+    const mathFace = Array.from(doc.fonts).some(function (f) {
+      return f.family.replace(/["']/g, '') === MATH_FACE && f.status === 'loaded';
+    });
+    if (mathFace) {
+      const pen = doc.createElement('canvas').getContext('2d');
+      const inks = new Map();
+      // Where the ink of a token's text starts and ends, from the window's left edge.
+      const inkOf = function (el) {
+        const s = style(el);
+        const written = el.textContent.trim();
+        const text = el.localName === 'mi' && el.getAttribute('mathvariant') !== 'normal'
+          ? mathItalic(written) : written;
+        const key = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+        let ink = inks.get(key + '|' + text);
+        if (!ink) {
+          pen.font = key;
+          const m = pen.measureText(text);
+          ink = { from: -m.actualBoundingBoxLeft, to: m.actualBoundingBoxRight, past: m.actualBoundingBoxRight - m.width };
+          inks.set(key + '|' + text, ink);
+        }
+        const left = el.getBoundingClientRect().left;
+        return { from: left + ink.from, to: left + ink.to, past: ink.past, slack: INK_SLACK_EM * parseFloat(s.fontSize) };
+      };
+      // The letter a superscript's base ends in, the one under an accent or over a line too, or
+      // null: a base that ends in something upright, a bracket say, leans over nothing.
+      const lastLetter = function (base) {
+        if (base.matches('mi')) return base;
+        if (base.matches('mover, munder, munderover')) return lastLetter(base.firstElementChild);
+        const parts = Array.from(base.children).filter(function (el) { return el.localName !== 'mspace'; });
+        if (base.matches('mrow, mstyle') && parts.length) return lastLetter(parts[parts.length - 1]);
+        const letters = base.querySelectorAll('mi');
+        const letter = letters[letters.length - 1];
+        return letter && base.textContent.trim().endsWith(letter.textContent.trim()) ? letter : null;
+      };
+      const runs = function (a, b, wide, tall) {
+        count += 1;
+        const found = { a: snippet(a), b: snippet(b), width: Math.round(wide * 10) / 10, height: Math.round(tall) };
+        // First among the examples, as the rest are of another kind.
+        overlaps.unshift(found);
+        if (overlaps.length > EXAMPLES) overlaps.pop();
+      };
+      for (const math of main.querySelectorAll('math')) {
+        const box = math.getBoundingClientRect();
+        // A formula with no box is in something not drawn now, as a table's heads copied for a
+        // phone are on a wide window.
+        if (box.width <= 0 || style(math).visibility !== 'visible' || !drawn(math)) continue;
+        for (const pair of math.querySelectorAll('msup, msubsup')) {
+          const letter = lastLetter(pair.firstElementChild);
+          const over = pair.lastElementChild;
+          const script = over.matches('mi, mn, mo, mtext') ? over : over.querySelector('mi, mn, mo, mtext');
+          if (!letter || !script) continue;
+          const a = inkOf(letter), b = inkOf(script);
+          if (a.to - b.from > a.slack) runs(letter.textContent, script.textContent, a.to - b.from, letter.getBoundingClientRect().height);
+        }
+        if (math.getAttribute('display') === 'block') continue;
+        const end = box.right;
+        for (const letter of math.querySelectorAll('mi')) {
+          const ink = inkOf(letter);
+          if (ink.past <= ink.slack || ink.to - end <= ink.slack) continue;
+          const after = math.nextSibling && math.nextSibling.textContent.trim();
+          runs(letter.textContent, after || 'the end of its formula', ink.to - end, letter.getBoundingClientRect().height);
+        }
+      }
+    }
+
     // What is wrong with an open zoom once the sidebar opens too, or null. Under 620 px mdBook
     // moves the page aside by a `transform` for an open sidebar, which would make the page, not
     // the window, what the zoom is placed in. The page's own slide is held off while the check
@@ -359,7 +493,11 @@
       return why;
     }
 
-    // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
+    // What is wrong with a figure's zoom, or null (#1698). The figure is scrolled to the middle of
+    // the window first, as a reader who taps it has it (#541): a zoom placed in the page, not the
+    // window, then opens away from it. Ticked, the zoom must cover the window, all four corners
+    // and the middle, by itself or by the bar on the figure's label. And of a figure shown smaller
+    // than drawn, `shrunk`, the rest is read too:
     // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
     // wider than a phone's window reads barely larger than on the page; it must lie inside the
     // window; a
@@ -369,7 +507,14 @@
     // go no further; the figure's label must have an `::after` with content, the words the theme
     // turns on to say it opens larger, since a shrunk figure looks like any other; and the zoom
     // must stay over the window with the sidebar open too. The box is left as it was found.
-    function zoomFault(label, box, img, natural) {
+    function zoomFault(label, box, img, natural, shrunk) {
+      const scrolled = [];
+      for (let el = label; el; el = el.parentElement) scrolled.push([el, el.scrollLeft, el.scrollTop]);
+      // The page's own scrollbar is put away for the reading: where it is drawn over the page, it
+      // shows after a scroll, and a point on it finds the page and not the zoom under it.
+      const bars = root.style.scrollbarWidth;
+      root.style.scrollbarWidth = 'none';
+      img.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
         return other !== img && other.getAttribute('src') === img.getAttribute('src');
       });
@@ -410,12 +555,21 @@
       doc.body.removeEventListener('keydown', seen);
       const moved = holder.scrollLeft > 0;
       holder.scrollLeft = 0;
+      const wide = root.clientWidth - 2, high = win.innerHeight - 2;
+      const bare = [[2, 2], [wide, 2], [2, high], [wide, high], [wide / 2, high / 2]].filter(function (at) {
+        const top = doc.elementFromPoint(at[0], at[1]);
+        return !top || !label.contains(top);
+      });
       let why = null;
-      if (!(shown >= natural - 1)) {
+      if (!shrunk) {
+        if (bare.length) why = 'a zoom that doesn\'t cover the window';
+      } else if (!(shown >= natural - 1)) {
         why = 'a zoom that shows it ' + Math.round(shown) + ' px wide';
       } else if (h.left < -1 || h.top < -1 || h.right > win.innerWidth + 1
         || h.bottom > win.innerHeight + 1) {
         why = 'a zoom that reaches past the window';
+      } else if (bare.length) {
+        why = 'a zoom that doesn\'t cover the window';
       } else if (c.left < h.left - 1 || c.top < h.top - 1
         || (c.right > h.left + holder.clientWidth + 1 && !scrolls(hs.overflowX))
         || (c.bottom > h.top + holder.clientHeight + 1 && !scrolls(hs.overflowY))) {
@@ -434,6 +588,9 @@
       }
       box.checked = was;
       for (const el of freed) el.setAttribute(SHOWN, '');
+      root.style.scrollbarWidth = bars;
+      if (!root.getAttribute('style')) root.removeAttribute('style');
+      for (const place of scrolled) { place[0].scrollLeft = place[1]; place[0].scrollTop = place[2]; }
       return why;
     }
 
@@ -441,7 +598,8 @@
     // it reads smaller (12 px text in a 960 px figure shown 750 px wide reads at 9.4 px). Where
     // the box holding the page has room for a figure, up to the system's widest content, it must
     // be shown at its size; where it hasn't, the reader must be able to open it at its size:
-    // mdBook's zoom, a checkbox in the figure's label that shows it over the page.
+    // mdBook's zoom, a checkbox in the figure's label that shows it over the page. A figure shown
+    // as drawn opens at a tap too, so its zoom must cover the window as well.
     const shrunk = [];
     const holder = main.parentElement && main.parentElement !== root ? main.parentElement : body;
     const hs = style(holder);
@@ -462,20 +620,22 @@
         });
         continue;
       }
-      if (r.width >= natural - SLACK_PX) continue;
+      const label = img.closest('label');
+      const box = label && label.querySelector('input[type=checkbox]');
+      const big = label && Array.from(label.querySelectorAll('img')).some(function (other) {
+        return other !== img && other.getAttribute('src') === src;
+      });
       let why = null;
       // A pixel's slack: `clientWidth` is a whole number of pixels, and Chrome sizes a scaled
       // image from its height snapped to 1/64 px, which a wide figure's aspect ratio multiplies.
-      if (r.width < Math.min(natural, room) - 1) {
+      if (r.width >= natural - SLACK_PX) {
+        if (box && big) why = zoomFault(label, box, img, natural, false);
+      } else if (r.width < Math.min(natural, room) - 1) {
         why = 'room for ' + Math.round(Math.min(natural, room)) + ' px';
+      } else if (!box || !big) {
+        why = 'no zoom to see it at its size';
       } else {
-        const label = img.closest('label');
-        const box = label && label.querySelector('input[type=checkbox]');
-        const big = label && Array.from(label.querySelectorAll('img')).some(function (other) {
-          return other !== img && other.getAttribute('src') === src;
-        });
-        if (!box || !big) why = 'no zoom to see it at its size';
-        else why = zoomFault(label, box, img, natural);
+        why = zoomFault(label, box, img, natural, true);
       }
       if (why) {
         shrunk.push({
@@ -1515,8 +1675,38 @@
       }
     }
 
-    // The bars, against the padding that keeps what is scrolled to out from under them.
     const scroller = doc.scrollingElement || doc.documentElement;
+    // The menu bar after one scroll step, however long (#1416). On a step up mdBook's script parks
+    // a bar that is out of the window its own height and 50 px above where the page just was, so
+    // that slow scrolling meets it; after one long step that place is inside the window. Four
+    // steps down the page and up it, each a scroll event the script reads as the reader's: down,
+    // up by the length that would park the bar in the window's middle, up again, and down by half
+    // the bar. After each the bar is stuck to the window's top or out of the window.
+    if (menuBar !== null) {
+      const barTall = menuBar.offsetHeight;
+      const step = Math.round(barTall + 50 + tall / 2);
+      const from = 3 * step;
+      const started = scroller.scrollTop;
+      if (barTall > 0 && scroller.scrollHeight - scroller.clientHeight >= from) {
+        const goTo = function (y) {
+          scroller.scrollTop = y;
+          doc.dispatchEvent(new win.Event('scroll'));
+        };
+        goTo(0);
+        for (const [words, y] of [['one step down of ' + from + ' px', from], ['one step up of ' + step + ' px', from - step],
+          ['a second step up of ' + step + ' px', from - 2 * step], ['a step down again', from - 2 * step + Math.round(barTall / 2)]]) {
+          goTo(y);
+          const r = menuBar.getBoundingClientRect();
+          if (r.bottom > SLACK_PX && r.top < tall - SLACK_PX && Math.abs(r.top) > SLACK_PX) {
+            note('sticky', menuBar, null, 'place', Math.round(r.top) + ' px down the window after ' + words);
+          }
+        }
+        // As a page just loaded has it: at the top, turned from down to up there, so not stuck.
+        for (const y of [0, 10, 0, started]) goTo(y);
+      }
+    }
+
+    // The bars, against the padding that keeps what is scrolled to out from under them.
     const padding = parseFloat(win.getComputedStyle(scroller).scrollPaddingTop) || 0;
     for (const [el, reach] of bars) {
       if (padding + SLACK_PX < reach) {

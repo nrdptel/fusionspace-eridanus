@@ -17,12 +17,18 @@
 //!   figure wider than the column, to the box around it, which is measured in turn. Only
 //!   boxes within `main`, a code block or a table's wrapper, may scroll sideways here; a table
 //!   that does fails the frame check below, and a code block the code rule (ADR-345).
-//! - **Text cut off.** Text that a box which doesn't scroll (`overflow: hidden` or `clip`,
-//!   `text-overflow: ellipsis`) cuts by more than 1 px, so part of it can never be seen. Boxes of
-//!   2 px or less hide their text on purpose, for screen readers only, and are skipped.
+//! - **Text or a box cut off.** Text that a box which doesn't scroll (`overflow: hidden` or `clip`,
+//!   `text-overflow: ellipsis`) cuts by more than 1 px, so part of it can never be seen. So with a
+//!   box that paints something, a border, a fill or a picture, text or none; and any box at all
+//!   that one with paint containment, as each part of a page has, cuts past its clip margin
+//!   (#544). Boxes of 2 px or less hide what they hold on purpose, for screen readers only, and
+//!   are skipped.
 //! - **Text over text.** Two runs of visible text whose rectangles overlap more than 2 px sideways
 //!   and more than a quarter of the shorter one's height: a label drawn over another. Two lines of
-//!   a tight line height, or two runs that touch, don't count.
+//!   a tight line height, or two runs that touch, don't count. Inside a formula, where a script
+//!   sits close by design, ink is measured instead (#892), by a canvas in the math font: a slanted
+//!   letter's may not reach the superscript on it, nor pass the end of an inline formula's box
+//!   ([`super::italics`] gives each letter its room).
 //! - **A figure shown smaller than drawn** (#382). A figure's text is drawn at its size, so a
 //!   figure shown smaller reads smaller: the plot's 12 px text, in its 960 px figure shown in a
 //!   750 px column, read at 9.4 px. Where the box holding the page's `main` has room for a
@@ -35,7 +41,10 @@
 //!   further, since mdBook's script turns the page on it; the zoom must stay so with the sidebar
 //!   opened over it, which under 620 px moves the page by a `transform`; and the label must have
 //!   an `::after` with content, the words under the figure that say it opens at its size (the
-//!   check reads that there are words, not what they say). mdBook's own zoom holds the
+//!   check reads that there are words, not what they say). Every figure's zoom, shrunk or not, is
+//!   opened with the figure scrolled to the middle of the window, and must cover the window's
+//!   corners and middle (#541): one placed in a box of the page opens wherever that box is.
+//!   mdBook's own zoom holds the
 //!   copy to the window, so an 820 px drawing's 12 px words read at under 5 px on a phone, open
 //!   or not.
 //!   The column runs to that width and a figure takes the column, as the prose does
@@ -201,7 +210,9 @@
 //!     its own colors (a mask of gradients alone, a fade, shapes no icon);
 //!   - **a sticky bar that can hide what is focused**: a bar fixed or stuck to the window's top,
 //!     at least half its width and under half its height, reaching further down than the root's
-//!     `scroll-padding-top` (2.4.11);
+//!     `scroll-padding-top` (2.4.11). The menu bar is also read after each of four scroll steps,
+//!     down the page and up it, one long enough that mdBook's script parks it mid-window (#1416):
+//!     it must be stuck to the window's top or out of the window;
 //!   - and, as motion, a smooth scroll a script asks for when the menu bar's title is clicked, as
 //!     mdBook's does.
 //! - **A link to a heading that lands away from it**, read once a run, at its narrowest width,
@@ -222,7 +233,7 @@
 //! own fonts (a face that fails to load fails the page), measures, and posts the results back to
 //! the server. Same origin is why
 //! there is a server: a page opened from `file://` can't be measured from another. Scrollbars stay
-//! on, as a reader sees them.
+//! on, as a reader sees them, but for the page's own while a figure's zoom is read.
 //!
 //! **Canaries.** Every run also loads pages built to fail ([`CANARIES`]), laid out as mdBook lays
 //! a page, its `main` in a content box that scrolls: a label moved past the right edge, outside
@@ -558,12 +569,15 @@ impl Part {
 enum Kind {
     /// It scrolls sideways, or something reaches past the window's edge.
     Wide,
-    /// Text cut off by a box that doesn't scroll.
+    /// Text cut off by a box that doesn't scroll, a box that paints something cut by one, or any box
+    /// cut at the edge of one with paint containment (#544).
     Cut,
-    /// Text drawn over other text.
+    /// Text drawn over other text, or a slanted letter's ink over its superscript or past the end
+    /// of its formula (#892).
     Overlap,
     /// A figure shown smaller than drawn, with room to show it at its size or no zoom that
-    /// shows it so, reaches every edge of it and is named under it.
+    /// shows it so, reaches every edge of it and is named under it; or any figure's zoom that,
+    /// opened with the figure in the middle of the window, doesn't cover the window (#541).
     Shrunk,
     /// A color that is not one of the product system's roles in the page's theme (#383).
     Color,
@@ -608,7 +622,8 @@ enum Kind {
     /// Something forced colors would erase: a box set apart only by its fill, an icon not in its
     /// text color, or one painted through a mask with its colors forced (#383).
     Forced,
-    /// A bar stuck to the top of the window taller than the page's `scroll-padding-top` (#383),
+    /// A bar stuck to the top of the window taller than the page's `scroll-padding-top` (#383), the
+    /// menu bar left inside the window by one scroll step, over the text (#1416),
     /// or something fixed to the window inside a box whose transform or `will-change` carries it
     /// with the page instead, as the page's own layer on a phone would (ADR-232).
     Sticky,
@@ -704,9 +719,11 @@ impl Kind {
     fn describe(self) -> &'static str {
         match self {
             Kind::Wide => "wider than the window",
-            Kind::Cut => "text cut off by its box",
-            Kind::Overlap => "text over text",
-            Kind::Shrunk => "a figure shown smaller than drawn",
+            Kind::Cut => "text or a box cut off by the box around it",
+            Kind::Overlap => {
+                "text over text, or a formula's letter over its superscript or past its end"
+            }
+            Kind::Shrunk => "a figure shown smaller than drawn, or its zoom not over the window",
             Kind::Color => "a color off the system's roles",
             Kind::Shape => "a rounded corner or a shadow",
             Kind::Motion => "motion off the system's durations",
@@ -1464,8 +1481,38 @@ macro_rules! mono_faces {
     };
 }
 
+/// Text with the site's math face declared, from the built site's file (#892).
+macro_rules! math_face {
+    ($text:literal) => {
+        concat!(
+            "<style>@font-face { font-family: 'NewCM Math Subset'; src: \
+             url('../fonts/NewCMMathSubset-Book.woff2') format('woff2'); }</style>",
+            $text
+        )
+    };
+}
+
+/// A menu bar at the top of a tall page, held there while it isn't stuck, and a script that parks
+/// it on a step up the page with `$priority` (#1416).
+macro_rules! parked_bar {
+    ($priority:literal) => {
+        concat!(
+            "<style>@media print { #mdbook-menu-bar { display: none; } } \
+             #mdbook-menu-bar:not(.sticky) { top: 0 !important; }</style><div \
+             style=\"height: 4000px\"></div><div id=\"mdbook-menu-bar\" style=\"position: absolute; \
+             left: 0; top: 0; width: 100%; height: 40px; background: #F3F4F7\"></div><script>\
+             (function () { var bar = document.getElementById('mdbook-menu-bar'), was = 0; \
+             document.addEventListener('scroll', function () { var now = \
+             document.scrollingElement.scrollTop; if (now < was) bar.style.setProperty('top', \
+             (was - 90) + 'px', ",
+            $priority,
+            "); was = now; }); })();</script>"
+        )
+    };
+}
+
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 247] = [
+static CANARIES: [Canary; 260] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -1511,6 +1558,41 @@ static CANARIES: [Canary; 247] = [
         after: "",
     },
     Canary {
+        file: "canary-cut-box.html",
+        what: "a box with no text, cut at the clip margin of the box with paint containment \
+               around it",
+        expect: &[Kind::Cut],
+        inside: "<div style=\"contain: paint; overflow-clip-margin: 16px; width: 100px\">\
+                 <div style=\"width: 176px; height: 20px; border: 2px solid\"></div></div>",
+        after: "",
+    },
+    Canary {
+        file: "canary-cut-unpainted.html",
+        what: "the same box with nothing drawn in it, which that edge cuts all the same",
+        expect: &[Kind::Cut],
+        inside: "<div style=\"contain: paint; overflow-clip-margin: 16px; width: 100px\">\
+                 <div style=\"width: 176px; height: 20px\"></div></div>",
+        after: "",
+    },
+    Canary {
+        file: "canary-cut-picture.html",
+        what: "a picture cut by a box around it that hides what reaches past it",
+        expect: &[Kind::Cut],
+        inside: "<div style=\"overflow: hidden; width: 60px\"><img style=\"max-width: none\" \
+                 src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' \
+                 height='20'%3E%3C/svg%3E\" alt=\"A picture\"></div>",
+        after: "",
+    },
+    Canary {
+        file: "canary-cut-box-within.html",
+        what: "a box with no text that reaches into the clip margin of the box around it and no \
+               further, which must pass",
+        expect: &[],
+        inside: "<div style=\"contain: paint; overflow-clip-margin: 16px; width: 100px\">\
+                 <div style=\"width: 108px; height: 20px; border: 2px solid\"></div></div>",
+        after: "",
+    },
+    Canary {
         file: "canary-overlap.html",
         what: "two labels drawn over each other",
         expect: &[Kind::Overlap],
@@ -1518,6 +1600,43 @@ static CANARIES: [Canary; 247] = [
                  <span style=\"position: absolute; left: 0; top: 0\">Apogee 1,234 m</span>\
                  <span style=\"position: absolute; left: 1em; top: 0.2em\">Top speed 210 m/s</span>\
                  </div>",
+        after: "",
+    },
+    // The site's math face, with the spaces `italics.rs` puts after a letter and without them.
+    Canary {
+        file: "canary-math-script.html",
+        what: "a superscript over the arm of the slanted letter it stands on",
+        expect: &[Kind::Overlap],
+        inside: math_face!(
+            "<p>The speed <math><msup><mi>V</mi><mn>2</mn></msup></math> grows.</p>"
+        ),
+        after: "",
+    },
+    Canary {
+        file: "canary-math-accent.html",
+        what: "a superscript over the arm of a slanted letter that has a dot over it",
+        expect: &[Kind::Overlap],
+        inside: math_face!(
+            "<p>The rate <math><msup><mover accent=\"true\"><mi>V</mi><mo>˙</mo></mover>\
+             <mn>2</mn></msup></math> grows.</p>"
+        ),
+        after: "",
+    },
+    Canary {
+        file: "canary-math-end.html",
+        what: "an inline formula whose last letter runs into the space before the next word",
+        expect: &[Kind::Overlap],
+        inside: math_face!("<p>The speed <math><mi>V</mi></math> the log holds.</p>"),
+        after: "",
+    },
+    Canary {
+        file: "canary-math-spaced.html",
+        what: "the same two formulas with room after their letters, which must pass",
+        expect: &[],
+        inside: math_face!(
+            "<p>The speeds <math><msup><mrow><mi>V</mi><mspace width=\"0.214em\"/></mrow><mn>2</mn>\
+             </msup></math> and <math><mi>V</mi><mspace width=\"0.214em\"/></math> the log holds.</p>"
+        ),
         after: "",
     },
     Canary {
@@ -1636,6 +1755,36 @@ static CANARIES: [Canary; 247] = [
                  #mdbook-sidebar-toggle-anchor:checked ~ .canary-cover { display: block; \
                  position: fixed; top: 0; left: 0; width: 300px; height: 100%; z-index: 1003; \
                  background: #FFFFFF; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-layer.html",
+        what: "a figure wider than any window whose zoom opens over its paragraph, not the \
+               window, as in a box drawn on a layer of its own",
+        expect: &[Kind::Shrunk],
+        inside: "<style>p:has(> .checkbox-label) { will-change: transform; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-contained.html",
+        what: "a figure wider than any window whose zoom a box with layout containment holds, far \
+               down the page: from the page's top, where the box starts, it looks right",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.content { contain: layout; } .checkbox-img:checked ~ .img-wrapper { \
+                 width: 100vw; height: 100vh; } main > h1 { margin-bottom: 3000px; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-drawn-zoom.html",
+        what: "a figure shown as drawn whose zoom opens over its paragraph, not the window",
+        expect: &[Kind::Shrunk],
+        inside: concat!(
+            "<p style=\"contain: layout\"><label class=\"checkbox-label\"><input class=\"checkbox-img\" ",
+            "type=\"checkbox\"><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' ",
+            "width='200' height='40'%3E%3C/svg%3E\" alt=\"A figure\"><span class=\"img-wrapper\"><img ",
+            "src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' ",
+            "height='40'%3E%3C/svg%3E\" alt=\"A figure\"></span></label></p>"
+        ),
         after: "",
     },
     Canary {
@@ -2565,7 +2714,7 @@ static CANARIES: [Canary; 247] = [
     Canary {
         file: "canary-lockup-cut.html",
         what: "a lockup cut by a box 60 px wide",
-        expect: &[Kind::Header],
+        expect: &[Kind::Header, Kind::Cut],
         inside: "",
         after: frame!(
             "",
@@ -2663,6 +2812,24 @@ static CANARIES: [Canary; 247] = [
                  #mdbook-menu-bar:not(.sticky) { top: 0 !important; }</style><div \
                  id=\"mdbook-menu-bar\" style=\"position: relative; height: 40px; background: \
                  #F3F4F7\"></div>",
+        after: "",
+    },
+    // A page tall enough to jump up, under a script that parks the bar as mdBook's does: its height
+    // and 50 px above where the page was. Where the parked place is `!important` it outranks the
+    // stylesheet's hold, which a reading of the stylesheet alone wouldn't see.
+    Canary {
+        file: "canary-menu-parked.html",
+        what: "a menu bar left in the middle of the window by one long step up the page",
+        expect: &[Kind::Sticky],
+        inside: parked_bar!("'important'"),
+        after: "",
+    },
+    Canary {
+        file: "canary-menu-parked-held.html",
+        what: "a menu bar the same script parks, held at the page's top while it isn't stuck, \
+               which must pass",
+        expect: &[],
+        inside: parked_bar!("''"),
         after: "",
     },
     Canary {
@@ -4019,7 +4186,6 @@ pub(super) fn check(
         .map(|canary| format!("{CHECK_PREFIX}{}", canary.file))
         .collect();
     queue.extend(sized.into_iter().map(|(_, page)| page));
-    let total = queue.len();
 
     let chrome = find_chrome()?;
     let tabs = thread::available_parallelism()
@@ -4034,6 +4200,7 @@ pub(super) fn check(
     })
     .to_string();
     let (sender, receiver) = mpsc::channel();
+    let named = queue.clone();
     let server = Server::start(output.to_path_buf(), plan, queue, sender)?;
     let scratch = Scratch::new()?;
     let urls: Vec<String> = (0..tabs)
@@ -4045,7 +4212,7 @@ pub(super) fn check(
         })
         .collect();
     let mut browser = Browser::launch(&chrome, &scratch, &urls)?;
-    let collected = collect(&receiver, &mut browser, total, tabs, &checked);
+    let collected = collect(&receiver, &mut browser, &named, tabs, &checked);
     browser.stop();
     drop(server);
     let results = collected.map_err(|err| {
@@ -4611,11 +4778,27 @@ enum News {
     Failed(String),
 }
 
+/// How far a check that stopped had got: how many of `pages` are done, and the first few that
+/// aren't, as one of them is where it stopped.
+fn progress(done: &BTreeMap<String, Vec<Measured>>, pages: &[String]) -> String {
+    let left: Vec<&str> = pages
+        .iter()
+        .filter(|page| !done.contains_key(*page))
+        .map(String::as_str)
+        .collect();
+    let missing = match left.len() {
+        0 => String::new(),
+        1..=5 => format!(", not {}", left.join(", ")),
+        _ => format!(", not {} and more", left[..5].join(", ")),
+    };
+    format!("{} of {} pages done{missing}", done.len(), pages.len())
+}
+
 /// Waits for every tab to finish, gathering each page's results.
 fn collect(
     receiver: &Receiver<News>,
     browser: &mut Browser,
-    pages: usize,
+    pages: &[String],
     tabs: usize,
     checked: &[u32],
 ) -> Result<BTreeMap<String, Vec<Measured>>, String> {
@@ -4626,9 +4809,9 @@ fn collect(
     while done < tabs {
         if started.elapsed() > DEADLINE {
             return Err(format!(
-                "not finished in {} minutes ({} of {pages} pages done)",
+                "not finished in {} minutes ({})",
                 DEADLINE.as_secs() / 60,
-                results.len()
+                progress(&results, pages)
             ));
         }
         match receiver.recv_timeout(Duration::from_secs(1)) {
@@ -4646,24 +4829,24 @@ fn collect(
             Err(RecvTimeoutError::Timeout) => {
                 if let Some(status) = browser.exited() {
                     return Err(format!(
-                        "the browser exited ({status}) with {} of {pages} pages done",
-                        results.len()
+                        "the browser exited ({status}) with {}",
+                        progress(&results, pages)
                     ));
                 }
                 if last_news.elapsed() > STALL {
                     return Err(format!(
-                        "no news from the browser for {} s ({} of {pages} pages done)",
+                        "no news from the browser for {} s ({})",
                         STALL.as_secs(),
-                        results.len()
+                        progress(&results, pages)
                     ));
                 }
             }
         }
     }
-    if results.len() != pages {
+    if results.len() != pages.len() {
         return Err(format!(
-            "results for {} of {pages} pages; the tabs finished without the rest",
-            results.len()
+            "the tabs finished with {}",
+            progress(&results, pages)
         ));
     }
     Ok(results)
@@ -5260,6 +5443,18 @@ mod tests {
     }
 
     #[test]
+    fn a_check_that_stopped_names_the_pages_it_was_waiting_for() {
+        let pages: Vec<String> = (1..=7).map(|n| format!("{n}.html")).collect();
+        let done = |n: usize| pages[..n].iter().map(|p| (p.clone(), Vec::new())).collect();
+        assert_eq!(progress(&done(7), &pages), "7 of 7 pages done");
+        assert_eq!(progress(&done(6), &pages), "6 of 7 pages done, not 7.html");
+        assert_eq!(
+            progress(&done(1), &pages),
+            "1 of 7 pages done, not 2.html, 3.html, 4.html, 5.html, 6.html and more"
+        );
+    }
+
+    #[test]
     fn paths_stay_inside_the_site() {
         assert_eq!(site_path("/"), Some("index.html".to_owned()));
         assert_eq!(site_path("/a.html?x=1#y"), Some("a.html".to_owned()));
@@ -5371,11 +5566,12 @@ mod tests {
         assert_eq!(problems.len(), 3, "{problems:#?}");
         assert!(problems[0].starts_with("guide.html: wider than the window at 320 to 400, 480 px; at 320 px, the page is 395 px wide in a 305 px window; `main>p` (\"Apogee\") reaches 2400 px"), "{}", problems[0]);
         assert!(
-            problems[1].starts_with("guide.html: text cut off by its box at 1920 px"),
+            problems[1]
+                .starts_with("guide.html: text or a box cut off by the box around it at 1920 px"),
             "{}",
             problems[1]
         );
-        assert!(problems[2].contains("text over text at 1920 px; at 1920 px, \"Apogee\" and \"Top speed\" overlap 40 by 12 px"), "{}", problems[2]);
+        assert!(problems[2].contains("text over text, or a formula's letter over its superscript or past its end at 1920 px; at 1920 px, \"Apogee\" and \"Top speed\" overlap 40 by 12 px"), "{}", problems[2]);
     }
 
     #[test]
@@ -5748,7 +5944,7 @@ mod tests {
         assert_eq!(problems.len(), 1, "{problems:#?}");
         assert!(
             problems[0].starts_with(
-                "cli.html: a figure shown smaller than drawn at 1320 to 1920 px; at 1320 px, \
+                "cli.html: a figure shown smaller than drawn, or its zoom not over the window at 1320 to 1920 px; at 1320 px, \
                  `main>p>label>img` (\"images/sim-plot.svg\") drawn 960 px wide, shown 750 px, \
                  with room for 960 px"
             ),
@@ -5773,7 +5969,10 @@ mod tests {
                 "canary-figure-zoom-keys.html",
                 "canary-figure-zoom-unsaid.html",
                 "canary-figure-zoom-sidebar.html",
-                "canary-figure-zoom-sidebar-covers.html"
+                "canary-figure-zoom-sidebar-covers.html",
+                "canary-figure-zoom-layer.html",
+                "canary-figure-zoom-contained.html",
+                "canary-figure-drawn-zoom.html",
             ]
         );
         assert!(canary_html(&CANARIES[0]).contains("class=\"checkbox-img\""));
@@ -5959,14 +6158,17 @@ mod tests {
         let (_, measured) = parse_results(&missed, &widths()).unwrap();
         let err = canary_verdict(overlap, &measured).unwrap_err();
         assert!(
-            err.contains("at 760 px: `text over text` was not found"),
+            err.contains("at 760 px: `text over text, or a formula's letter over its superscript or past its end` was not found"),
             "{err}"
         );
         // Found with another problem: broken too.
         let extra = page_json("x", |w| width_json(w, w - 15, 0, 1, 1));
         let (_, measured) = parse_results(&extra, &widths()).unwrap();
         let err = canary_verdict(overlap, &measured).unwrap_err();
-        assert!(err.contains("`text cut off by its box` was found"), "{err}");
+        assert!(
+            err.contains("`text or a box cut off by the box around it` was found"),
+            "{err}"
+        );
         // The ordinary page passes only with nothing found.
         let ordinary = canary("canary-ordinary.html");
         let clean = page_json("x", |w| width_json(w, w - 15, 0, 0, 0));
