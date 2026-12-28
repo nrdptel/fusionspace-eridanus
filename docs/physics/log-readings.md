@@ -254,17 +254,22 @@ hides more too: 0.12 m (5 in) at 20 samples a second, and more than the $\tfrac3
 - **Within it,** $t' \ge x$. It left $x$ before the stay's end at most.
 
 That gives how far up the rocket may be at the first sample, $c$, and at the stay's middle sample,
-$h$. The pad is the median of the stay's samples, and on a climb that is its middle one:
+$h$. The pad is the median of the stay's samples, and on a climb that is its middle one. Where $t' < x$:
 
 $$
 \begin{aligned}
-c &= \tfrac12 A\,(\tau - m)^2 && (t' < x), \\
-h &= \tfrac12 A\,(\tau - m + \tfrac12 t)^2 && (t' < x), \\
-h &= \tfrac12 A\,(x - \tfrac12 t)^2 && (x \le t',\ t < 2x)
+c &= \tfrac12 A\,(\tau - m)^2, \\
+h &= \tfrac12 A\,(\tau - m + \tfrac12 t)^2
 \end{aligned}
 $$
 
-Each is 0 where its bracket is negative, and $c$ is 0 where $t' \ge x$. From $t = 2x$ up, half the samples or more are the pad's. At
+Where $t' \ge x$, $c$ is 0, and
+
+$$
+h = \tfrac12 A\,(x - \tfrac12 t)^2
+$$
+
+Each is 0 where its bracket is negative. From $t = 2x$ up, half the samples or more are the pad's. At
 the least rise, 4 m (13 ft), $2x$ is 1.56 s. The pad's error is $h$ and half the rise more, for the
 noise a short stay can't average out, or 0 where $h$ is. On a zero the logger set on the pad, it is no more than the
 samples stand from that zero. That much enters the liftoff, apogee and landing bounds.
