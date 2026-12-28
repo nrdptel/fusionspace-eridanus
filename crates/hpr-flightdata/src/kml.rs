@@ -227,6 +227,11 @@ pub const MAX_MIDNIGHTS: i64 = 7;
 /// day its times of day are given: an hour, ns. The hour is this reader's choice.
 const EARLIER_TRACKER_NS: i64 = 3_600 * NS_PER_S;
 
+/// How long before the last time read a track may start and still be taken as another tracker's,
+/// beside a track earlier than the last: six hours, ns, so that a later day's flight at an hour
+/// one was flown the day before keeps its day. The six hours are this reader's choice.
+const SAME_OUTING_NS: i64 = 6 * 3_600 * NS_PER_S;
+
 /// Spans of time, ns, joined where they meet, so that one is looked up without reading them all.
 #[derive(Default)]
 struct Spans(std::collections::BTreeMap<i64, i64>);
@@ -679,6 +684,8 @@ enum AltosTime {
 struct Midnights {
     /// The days added.
     days: usize,
+    /// The tracks taken as another tracker's, and so placed a day earlier.
+    shared: usize,
     /// The times of day made gaps past [`MAX_MIDNIGHTS`].
     dropped: usize,
 }
@@ -1527,9 +1534,10 @@ impl<'a> Reader<'a> {
     /// A later track goes on from the one before it in the same way, but for a second tracker of
     /// the same flight, heard before the midnight the first one passed. That is taken to be a track
     /// whose first time is over 12 h after the last one before it, and a day earlier lies within
-    /// any track before it, or up to [`EARLIER_TRACKER_NS`] before one. So a tracker's second flight
-    /// of the evening, between the two, hides nothing. A flight of the next morning is
-    /// neither, and keeps its day.
+    /// the track before, or up to [`EARLIER_TRACKER_NS`] before it. It may lie so in a track earlier
+    /// than that where it is within [`SAME_OUTING_NS`] of the last time read: a tracker's second
+    /// flight of the evening, between the two, hides nothing. Times of day alone can't tell such a
+    /// track from a later day's flight at the same hours, so each is counted, for a note.
     fn pass_midnight(&mut self) -> Midnights {
         let mut days: i64 = 0;
         let mut previous: Option<i64> = None;
@@ -1554,15 +1562,17 @@ impl<'a> Reader<'a> {
             // A time of day is under 24 h and 61 s, and `days` at most `MAX_MIDNIGHTS` and no lower
             // than one for each track, so no sum here comes near overflowing.
             let mut ns = read.ns + days * DAY_NS;
-            if first && let Some((start, latest)) = last.take() {
-                before.add(start - EARLIER_TRACKER_NS, latest);
-            }
-            if first
-                && previous.is_some_and(|previous| ns > previous + DAY_NS / 2)
-                && before.hold(ns - DAY_NS)
-            {
-                days -= 1;
-                ns -= DAY_NS;
+            if first && let (Some((start, latest)), Some(previous)) = (last.take(), previous) {
+                let (earlier, from) = (ns - DAY_NS, start - EARLIER_TRACKER_NS);
+                if ns > previous + DAY_NS / 2
+                    && ((from..=latest).contains(&earlier)
+                        || earlier >= previous - SAME_OUTING_NS && before.hold(earlier))
+                {
+                    days -= 1;
+                    ns = earlier;
+                    passed.shared += 1;
+                }
+                before.add(from, latest);
             }
             if previous.is_some_and(|previous| ns < previous - DAY_NS / 2) {
                 if days >= MAX_MIDNIGHTS {
@@ -1645,6 +1655,13 @@ impl<'a> Reader<'a> {
             notes.push(format!(
                 "the time of day steps back past midnight {} times: a day is added at each",
                 midnights.days
+            ));
+        }
+        if midnights.shared > 0 {
+            notes.push(format!(
+                "{} tracks are taken as another tracker's of the same day, by their times of day, \
+                 which have no date: a later day's flight at those hours would read a day early",
+                midnights.shared
             ));
         }
         if midnights.dropped > 0 {
@@ -2558,25 +2575,30 @@ mod tests {
         path("<altitudeMode>absolute</altitudeMode>", &coordinates)
     }
 
+    /// A BeeLine file of paths, each with these times of day.
+    fn beeline_tracks(tracks: &[&[&str]]) -> String {
+        let paths: String = tracks
+            .iter()
+            .map(|times| {
+                let coordinates: String = times
+                    .iter()
+                    .map(|time| format!("-100,40,740 <!-- 1 sats:9 UTC {time} -->\n"))
+                    .collect();
+                format!(
+                    "<Placemark><LineString><altitudeMode>absolute</altitudeMode><coordinates>\
+                     {coordinates}</coordinates></LineString></Placemark>"
+                )
+            })
+            .collect();
+        format!("<kml>{paths}</kml>")
+    }
+
     /// Two trackers of one flight across one midnight share its days, and a path cut in two at
     /// midnight goes on into the next day.
     #[test]
     fn a_second_tracker_shares_the_first_ones_days() {
         let times = |tracks: &[&[&str]]| -> Vec<Vec<f64>> {
-            let paths: String = tracks
-                .iter()
-                .map(|times| {
-                    let coordinates: String = times
-                        .iter()
-                        .map(|time| format!("-100,40,740 <!-- 1 sats:9 UTC {time} -->\n"))
-                        .collect();
-                    format!(
-                        "<Placemark><LineString><altitudeMode>absolute</altitudeMode><coordinates>\
-                         {coordinates}</coordinates></LineString></Placemark>"
-                    )
-                })
-                .collect();
-            let log = read(&format!("<kml>{paths}</kml>")).unwrap();
+            let log = read(&beeline_tracks(tracks)).unwrap();
             log.channels
                 .iter()
                 .filter(|channel| channel.quantity == Quantity::Latitude)
@@ -2621,6 +2643,32 @@ mod tests {
             [vec![0.0, 1_200.0], vec![51_000.0]]
         );
         assert_eq!(times(&[&["09:00:00"], &["22:30:00"]]), [[0.0], [48_600.0]]);
+        // An evening's flight, the next morning's and the next evening's, at an hour the first
+        // evening's covers: each keeps its own day.
+        assert_eq!(
+            times(&[&["20:00:00", "20:05:00"], &["07:00:00"], &["19:30:00"]]),
+            [vec![0.0, 300.0], vec![39_600.0], vec![84_600.0]]
+        );
+        assert_eq!(
+            times(&[&["22:00:00", "22:10:00"], &["09:00:00"], &["22:05:00"]]),
+            [vec![0.0, 600.0], vec![39_600.0], vec![86_700.0]]
+        );
+    }
+
+    /// A track placed a day earlier, as another tracker's, is noted: its times of day don't settle
+    /// it. One that keeps its day has no such note.
+    #[test]
+    fn a_track_taken_as_a_second_trackers_is_noted() {
+        let noted = |tracks: &[&[&str]]| {
+            let log = read(&beeline_tracks(tracks)).unwrap();
+            log.notes
+                .iter()
+                .any(|note| note.starts_with("1 tracks are taken as another tracker's"))
+        };
+        let night: &[&str] = &["23:59:58", "00:00:01"];
+        assert!(noted(&[night, night]));
+        assert!(!noted(&[night, &["14:00:00"]]));
+        assert!(!noted(&[&["20:00:00"], &["07:00:00"], &["19:30:00"]]));
     }
 
     #[test]
