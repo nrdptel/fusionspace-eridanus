@@ -1751,12 +1751,12 @@ fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
                 for height in &mut heights {
                     *height -= below_m;
                 }
-                // One good sample left down there of the three can't always show it beside two bad ones, nor can none. The page
-                // says so.
+                // The good ones of the three show nothing where none stands down there, and one beside two bad ones shows too
+                // little where the pad ends before the log's third sample. The page says so.
                 let shown = (0..3)
                     .filter(|row| !at.contains(row) && heights[*row] < -22.0)
                     .count();
-                if shown < at.len() {
+                if shown == 0 || at.len() == 2 && samples < 2.0 {
                     continue;
                 }
                 for row in at {
