@@ -588,7 +588,8 @@ one is refused or noted. Save the log again with no thousands separator if eithe
   note names your height column, check the apogee against the logger's own.
 - **Not seen.** Only the first such column in a file is noted, so a note that names another column
   doesn't clear your heights. A column with three decimals on every row, as `3.987`, is read as
-  decimals. So are heights above sea level that are all `1.191` and up, though they may mean 1,191 m.
+  decimals. So are heights above sea level that are all `1.191` and up, though they may mean 1,191 m
+  (3,907 ft).
   Such a column gets a note only where nothing in the file shows a point and the separator isn't a
   comma. A `1,250` in a file of decimal commas is read as `1.25`, with no
   note. Rows written as lists or behind a stamp aren't checked.
