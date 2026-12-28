@@ -26,7 +26,8 @@ reason spoke of the logger, not of the thousands mark, and the record still held
 
 1. **A log is refused where the reader sees that nothing in it says which thing it means.** That covers a
    table of two flights, told by a second header or by an AltOS serial or flight number that changes; an
-   AltOS or PerfectFlite file that names a column twice; and a table whose `1.250`, beside whole numbers,
+   AltOS or PerfectFlite file that names twice a column its reader knows, other than AltOS's two `altitude`
+   columns; and a table whose `1.250`, beside whole numbers,
    nothing tells from 1,250. A whole number as long with no mark, `1500`, tells it. A `9950` tells nothing
    of a `10.250`, as some locales mark thousands from five digits up only. A comma between the
    cells, or a decimal point in another column, is taken as a reason to read the point as a decimal one,

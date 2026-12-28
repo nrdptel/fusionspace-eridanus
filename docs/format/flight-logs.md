@@ -1949,8 +1949,9 @@ two downloads reads the first, with a note. AltOS rows whose serial or flight nu
 the file too. A flight of 0 before the
 first number isn't a change. Save each flight as a file of its own.
 
-An AltOS or a PerfectFlite file whose header names twice a column the reader reads is refused, as
-nothing shows which is the logger's. In a [table read by its header](#tables-read-by-their-headers)
+An AltOS or a PerfectFlite file whose header names twice a column the reader knows is refused, as
+nothing shows which is the logger's. AltOS's own two `altitude` columns, the barometer's and the GPS
+receiver's, are read. In a [table read by its header](#tables-read-by-their-headers)
 each is a channel and the readings take the first. A note says so where both are read as quantities.
 Some other readers keep both with no note, the Eggtimer's among them.
 
