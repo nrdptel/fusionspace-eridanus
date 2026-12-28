@@ -293,8 +293,14 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
         .iter()
         .map(|&quantity| {
             let part = match quantity {
+                // The shares are of the bound without what no synthetic pad calls for.
                 Quantity::Liftoff => of(&read.liftoff, |l| {
-                    Part::of(l.time_s, l.bound_s, l.interval_s, pad_s + events.liftoff_s)
+                    Part::of(
+                        l.time_s,
+                        l.bound_s - l.unfitted_s,
+                        l.interval_s,
+                        pad_s + events.liftoff_s,
+                    )
                 }),
                 Quantity::ApogeeHeight => of(&read.apogee, |a| {
                     Part::of(
@@ -326,7 +332,7 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
                 Quantity::FlightTime => of(&read.flight_time, |f| {
                     Part::of(
                         f.time_s,
-                        f.bound_s,
+                        f.bound_s - f.unfitted_s,
                         f.interval_s,
                         events.landing_s - events.liftoff_s,
                     )

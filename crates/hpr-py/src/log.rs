@@ -343,9 +343,10 @@ impl FlightLog {
     ///
     /// Beside the readings, the dict says how they were taken: the track's ``source``,
     /// ``sample_interval_s`` and ``step_m``, and the running median's ``median_window_s`` and
-    /// ``peak_bound_m``. It gives ``pad_altitude_m`` too, and the axial ``accelerometer`` the top
-    /// acceleration and burnout came from, or ``None``. ``pad_placed_within_m`` is how far the pad may lie from
-    /// ``pad_altitude_m``, in meters, where the format's rule places it, as it does most RRC3s'; else it is ``None``.
+    /// ``peak_bound_m``. It gives ``pad_altitude_m`` too, with ``pad_bound_m``, how far the pad may
+    /// be from it, which is in the bounds already; and the axial ``accelerometer`` the top
+    /// acceleration and burnout came from, or ``None``. ``pad_placed_within_m`` is the same distance, in
+    /// meters, where the format's rule places the pad, as it does most RRC3s'; else it is ``None``.
     ///
     /// ``day_air`` compares the log's temperature at the pad with the standard atmosphere's at the
     /// pad's height above sea level, or is ``None`` where the log has no temperature, no such
@@ -359,8 +360,7 @@ impl FlightLog {
     /// interval is known to lean, or isn't checked. Each is a dict of its ``issue`` number, its
     /// ``message``, its ``url`` and ``bears_on``. ``bears_on`` names the readings it bears on,
     /// such as ``"apogee_height"``, ``"top_speed"`` or ``"burnout"``. A log with no reading off
-    /// its height track or its accelerometer lists none. ``pad_noise_half_budgeted`` says the log holds too little of its pad to rule out a
-    /// climb already under way. One of the issues warns of that. ``pad_s`` is how long the log
+    /// its height track or its accelerometer lists none. ``pad_s`` is how long the log
     /// holds before liftoff's earliest time, in seconds, or ``None`` where no liftoff is read,
     /// and ``log_format`` the format it was read as. Another issue warns of a pad under 2 s.
     ///
@@ -378,6 +378,8 @@ impl FlightLog {
             "issues",
             reading_issues(py, &read, &read.issues(), Part::ALL)?,
         )?;
+        // What the library saves for its own height corrections is no reading.
+        dict.del_item("slow_apogee")?;
         if let (Some(sensor), Some(held)) = (
             &read.sensor_temperature,
             dict.get_item("sensor_temperature")?,

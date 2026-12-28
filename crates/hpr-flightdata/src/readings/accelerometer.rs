@@ -339,10 +339,12 @@ pub(super) fn read(
     // where liftoff is withheld: a rocket at rest reads 1 g, so anything more before it moves is
     // the pad's, a knock or a bump.
     let end = boost.last().copied().unwrap_or(0);
+    // The noise that swings about liftoff may read it later still, so the search starts that much
+    // earlier: a peak left out would read the load low. A pad that drifted reads it early.
     let earliest_s = heights
         .liftoff
         .value()
-        .map(|liftoff| liftoff.time_s - liftoff.bound_s);
+        .map(|liftoff| liftoff.earliest_s() - liftoff.unfitted_s.min(LONGEST_SWING_S));
     let from = earliest_s.map_or(0, |earliest_s| {
         time[..=end].partition_point(|t| *t < earliest_s).min(end)
     });
@@ -838,6 +840,10 @@ const TIE_SHARE: f64 = 1e-9;
 /// The longest stretch with no sample that is still the accelerometer's rate and not a gap in it, s,
 /// HPR Sim's choice: an ignition spike lasts about a tenth of a second.
 const GAP_S: f64 = 0.1;
+
+/// The most of [`Liftoff::unfitted_s`] the search for the thrust starts earlier by, s: more than the
+/// noise that swings about liftoff adds on any step read (0.14 s at the least rise).
+const LONGEST_SWING_S: f64 = 0.5;
 
 /// The samples either side of a window `span_s` long holds, at `interval`: half the span in
 /// intervals, rounded, a tie up, at an interval no shorter than [`MIN_INTERVAL_S`].
@@ -2361,6 +2367,63 @@ mod tests {
         assert!(
             (burnout.time_s - 4.1).abs() <= burnout.bound_s,
             "{burnout:?}"
+        );
+    }
+
+    /// An ignition peak is the top even where the pad's noise reads liftoff later than the climb
+    /// alone could: 1.95 m up on the pad, then falling as the rocket climbs until it is as far down, at 2 g off
+    /// the pad (#773). The peak ends before [`Liftoff::earliest_s`], so a search from there alone would read the load low.
+    #[test]
+    fn a_peak_before_a_liftoff_read_late_by_noise_is_the_top() {
+        let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+            let value = if t < 3.0 || t >= 9.0 {
+                G
+            } else if t < 3.08 {
+                20.0 * G
+            } else if t < 5.0 {
+                3.0 * G
+            } else {
+                -0.6 * G * (9.0 - t) / 4.0
+            };
+            value + jitter(k, 0.3)
+        });
+        let times: Vec<f64> = (0..3_000).map(|i| f64::from(i) * 0.01).collect();
+        let heights = times
+            .iter()
+            .map(|t| {
+                let c = t - 3.0;
+                if c < 0.0 {
+                    1.95
+                } else if c < 2.0 {
+                    (G * c * c - 1.95).max(1.95)
+                } else if c < 6.0 {
+                    12.0 * G - 0.5 * G * (6.0 - c).powi(2) - 1.95
+                } else {
+                    (12.0 * G - 10.0 * (c - 6.0)).max(0.0) - 1.95
+                }
+            })
+            .collect();
+        // Above sea level, so the pad's level is the samples' own.
+        log.channels.push(Channel::new(
+            "Altitude",
+            Quantity::AltitudeMsl,
+            times,
+            heights,
+        ));
+        log.time_s.clear();
+        log.altitude_m.clear();
+        let readings = read_all(&log);
+        let liftoff = readings.liftoff.value().unwrap();
+        assert!(liftoff.earliest_s() > 3.08, "{liftoff:?}");
+        assert!(
+            (liftoff.time_s - 3.0).abs() <= liftoff.bound_s,
+            "{liftoff:?}"
+        );
+        let top = readings.max_acceleration.value().unwrap();
+        assert!(!top.is_floor, "{top:?}");
+        assert!(
+            (top.acceleration_m_s2 - 20.0 * G).abs() <= top.bound_m_s2,
+            "{top:?}"
         );
     }
 

@@ -74,6 +74,10 @@ pub struct Placed {
     pub zero_s: f64,
     /// The bound on that, s.
     pub bound_s: f64,
+    /// What of the bound the interval's shares leave out, s
+    /// ([`Liftoff::unfitted_s`](crate::readings::Liftoff::unfitted_s)).
+    #[serde(default)]
+    pub unfitted_s: f64,
     /// Its 90% interval, s on its own clock.
     pub interval_s: Option<Interval>,
 }
@@ -85,8 +89,12 @@ pub struct Offset {
     pub offset_s: f64,
     /// The bound on its error, s: the sum of the two liftoffs' bounds.
     pub bound_s: f64,
-    /// Its 90% interval, s ([`OFFSET_SHARES`]); beside a gap in a log's heights at liftoff, wide enough
-    /// for every pair of times the two logs' own intervals hold.
+    /// What of the bound the interval's shares leave out, s: the sum of the two liftoffs'.
+    #[serde(default)]
+    pub unfitted_s: f64,
+    /// Its 90% interval, s ([`OFFSET_SHARES`]); `None` where either liftoff states none. Where a gap in
+    /// a log's heights, a pad that drifted or the log's first samples may put liftoff further off one way than
+    /// the other, it is wide enough for every pair of times the two logs' own intervals hold.
     pub interval_s: Option<Interval>,
 }
 
@@ -94,24 +102,39 @@ pub struct Offset {
 pub fn offset(first: &Placed, other: &Placed) -> Offset {
     let offset_s = other.zero_s - first.zero_s;
     let bound_s = first.bound_s + other.bound_s;
-    let interval_s = OFFSET_SHARES.interval(offset_s, bound_s);
-    // A gap beside liftoff lets the truth lie further off than the share, so the interval there takes in
-    // every pair of times the two logs' own hold.
-    let shared = |place: &Placed| {
-        place.interval_s == interval::LIFTOFF_SHARES.interval(place.zero_s, place.bound_s)
+    // What each liftoff's interval holds whole, for its pad's error or a gap, this one does too.
+    let part = |placed: &Placed, stated: Interval| {
+        let bound_s = placed.bound_s - placed.unfitted_s;
+        interval::LIFTOFF_SHARES.part_of(placed.zero_s, bound_s, stated)
     };
-    let interval_s = match (first.interval_s, other.interval_s) {
-        (Some(first_s), Some(other_s)) if !(shared(first) && shared(other)) => {
-            interval_s.map(|own| Interval {
-                low: own.low.min(other_s.low - first_s.high),
-                high: own.high.max(other_s.high - first_s.low),
-            })
-        }
-        _ => interval_s,
-    };
+    let interval_s = first
+        .interval_s
+        .zip(other.interval_s)
+        .and_then(|(first_in, other_in)| {
+            let (first_s, first_below, first_above) = part(first, first_in);
+            let (other_s, other_below, other_above) = part(other, other_in);
+            let own = OFFSET_SHARES.interval(offset_s, first_s + other_s)?;
+            let whole = Interval {
+                low: own.low - other_below - first_above,
+                high: own.high + other_above + first_below,
+            };
+            // The pad's error reaches as far either way. A gap beside liftoff, or a pad that drifted, doesn't,
+            // so there the interval takes in every pair of times the two logs' own hold.
+            // The two parts carry the clocks' rounding, which grows with the time since their zero.
+            let rounding_s = 1e-9 + 8.0 * f64::EPSILON * first.zero_s.abs().max(other.zero_s.abs());
+            let even = |below: f64, above: f64| (below - above).abs() <= rounding_s;
+            Some(
+                if even(first_below, first_above) && even(other_below, other_above) {
+                    whole
+                } else {
+                    whole.reaching(other_in.low - first_in.high, other_in.high - first_in.low)
+                },
+            )
+        });
     Offset {
         offset_s,
         bound_s,
+        unfitted_s: first.unfitted_s + other.unfitted_s,
         interval_s,
     }
 }
@@ -229,6 +252,7 @@ pub fn place(read: &Readings) -> Reading<Placed> {
         Reading::Read(liftoff) => Reading::Read(Placed {
             zero_s: liftoff.time_s,
             bound_s: liftoff.bound_s,
+            unfitted_s: liftoff.unfitted_s,
             interval_s: liftoff.interval_s,
         }),
         Reading::Withheld(withheld) => Reading::Withheld(withheld.clone()),
@@ -549,15 +573,11 @@ mod tests {
             side.placed[1].value().unwrap(),
         );
         assert_eq!(offset.bound_s, first.bound_s + second.bound_s);
+        assert_eq!(offset.unfitted_s, first.unfitted_s + second.unfitted_s);
         let interval = offset.interval_s.unwrap();
-        assert_eq!(
-            interval.low,
-            offset.offset_s - OFFSET_SHARES.high * offset.bound_s
-        );
-        assert_eq!(
-            interval.high,
-            offset.offset_s - OFFSET_SHARES.low * offset.bound_s
-        );
+        let part_s = (first.bound_s - first.unfitted_s) + (second.bound_s - second.unfitted_s);
+        assert_eq!(interval.low, offset.offset_s - OFFSET_SHARES.high * part_s);
+        assert_eq!(interval.high, offset.offset_s - OFFSET_SHARES.low * part_s);
     }
 
     #[test]
@@ -747,6 +767,59 @@ mod tests {
             .interval(offset.offset_s, offset.bound_s)
             .unwrap();
         assert!(alone.low > 100.0 || alone.high < 100.0, "{offset:?}");
+    }
+
+    /// A liftoff that may lie further off one way than the other, as on a pad that drifted: the offset's interval
+    /// holds every pair of times the two logs' own do. One the pad's error widens evenly keeps its shares.
+    #[test]
+    fn an_uneven_liftoff_gives_the_offset_every_pair_of_times() {
+        let placed = |zero_s: f64, early_s: f64, late_s: f64| {
+            let own = interval::LIFTOFF_SHARES.interval(zero_s, 1.0).unwrap();
+            Placed {
+                zero_s,
+                bound_s: 1.0 + late_s,
+                unfitted_s: late_s,
+                interval_s: Some(Interval {
+                    low: own.low - early_s,
+                    high: own.high + late_s,
+                }),
+            }
+        };
+        let (still, drifted) = (placed(3.0, 0.0, 0.0), placed(103.0, 0.0, 3.0));
+        for (first, other) in [(still, drifted), (drifted, still)] {
+            let (first_in, other_in) = (first.interval_s.unwrap(), other.interval_s.unwrap());
+            let stated = offset(&first, &other).interval_s.unwrap();
+            assert!(
+                stated.low <= other_in.low - first_in.high,
+                "{stated:?} {first_in:?} {other_in:?}"
+            );
+            assert!(
+                stated.high >= other_in.high - first_in.low,
+                "{stated:?} {first_in:?} {other_in:?}"
+            );
+        }
+        let stated = offset(&still, &placed(103.0, 0.0, 0.0)).interval_s.unwrap();
+        let own = OFFSET_SHARES.interval(100.0, 2.0).unwrap();
+        assert!((stated.low - own.low).abs() < 1e-9, "{stated:?} {own:?}");
+        assert!((stated.high - own.high).abs() < 1e-9, "{stated:?} {own:?}");
+        // So on clocks that count from 1970, whose times are rounded to a fraction of a microsecond.
+        for (k, early_s) in (0..200).flat_map(|k| [(k, 0.0), (k, 0.4)]) {
+            let since_s = 1.7e9 + 0.37 * f64::from(k);
+            let even = |zero_s: f64| Placed {
+                bound_s: 1.0 + early_s,
+                unfitted_s: 0.0,
+                ..placed(zero_s, early_s, early_s)
+            };
+            let small = offset(&even(3.0), &even(103.0)).interval_s.unwrap();
+            let large = offset(&even(since_s), &even(since_s + 100.0))
+                .interval_s
+                .unwrap();
+            assert!((small.low - large.low).abs() < 1e-5, "{small:?} {large:?}");
+            assert!(
+                (small.high - large.high).abs() < 1e-5,
+                "{small:?} {large:?}"
+            );
+        }
     }
 
     #[test]

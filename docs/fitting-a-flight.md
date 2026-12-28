@@ -50,7 +50,7 @@ level-1-flown.csv, its simulation fitted to it
   each simulated height is read as a barometer on the pad would read it, as the log's is
 
 Read from the log
-  liftoff  10.10 s, within 0.89 s
+  liftoff  10.10 s, within 1.04 s
            measured, from the logger's barometric altitude
   apogee   1015.6 m (3332 ft), within 77.2 m (253 ft), at 21.65 s, within 0.93 s
            measured, from the logger's barometric altitude
@@ -94,7 +94,6 @@ More: https://hpr.fusionspace.co/fitting-a-flight.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
 warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: fit, issue #725: the fit's 90% intervals were counted on synthetic flights whose loggers' noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
 warning: fit, issue #958: the synthetic barometers the fit's intervals were counted on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to it is drawn on every synthetic logger, and how that moves the intervals isn't measured

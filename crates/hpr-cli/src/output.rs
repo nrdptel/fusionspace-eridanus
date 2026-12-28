@@ -2502,8 +2502,9 @@ pub struct LoggerStated {
 /// How the readings were taken. `source` is `null` for a log with no height track, or one
 /// withheld whole as `bad_record`; the other fields but `altitude_resolution_m` are `null` too
 /// for a track too short to read, a GNSS track, or one withheld whole for its sampling or its
-/// step, but for the interval or the step that withheld it; and `pad_altitude_m` for one
-/// withheld as `no_climb`.
+/// step, but for the interval or the step that withheld it; and `pad_altitude_m` and
+/// `pad_bound_m` for one whose start gives no pad, withheld whole as `no_climb`, `short_pad`,
+/// `starts_off_the_pad` or `disturbed_pad`.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct AnalyzeMethod {
     /// The height track the readings were taken from.
@@ -2520,9 +2521,11 @@ pub struct AnalyzeMethod {
     pub peak_bound_m: Option<f64>,
     /// The altitude's resolution in the log's format, m: a PerfectFlite writes whole feet.
     pub altitude_resolution_m: f64,
-    /// The pad, on the track's own scale: the median of the track before it first rises 1 m,
-    /// m.
+    /// The pad, on the track's own scale, m: the median of the samples on it, or the track's
+    /// zero where they hold too little of it.
     pub pad_altitude_m: Option<f64>,
+    /// How far the pad may stand from there, m, either way. The readings' bounds hold it already.
+    pub pad_bound_m: Option<f64>,
     /// The axial accelerometer the top acceleration and burnout came from; `null` when the log
     /// has none, or none settled.
     pub accelerometer: Option<AnalyzedAccelerometer>,
@@ -3024,6 +3027,8 @@ pub struct ClockOffset {
     pub offset_s: f64,
     /// The bound on its error, s: the sum of the two liftoffs' bounds.
     pub bound_s: f64,
+    /// What of the bound the interval leaves out, s: the two liftoffs'.
+    pub unfitted_s: f64,
     /// Its 90% interval, s.
     pub interval_s: Option<ReadingInterval>,
 }
@@ -3327,6 +3332,9 @@ pub struct LiftoffReading {
     pub time_s: f64,
     /// The bound on its error, s.
     pub bound_s: f64,
+    /// What of the bound the interval leaves out, s, as no synthetic log calls for it: noise that
+    /// swings as the rocket leaves, and a pad that drifted.
+    pub unfitted_s: f64,
     /// Its 90% interval, s.
     pub interval_s: Option<ReadingInterval>,
     /// Where it came from.
@@ -3481,6 +3489,8 @@ pub struct FlightTimeReading {
     pub time_s: f64,
     /// The bound on its error, s: liftoff's and landing's.
     pub bound_s: f64,
+    /// What of the bound the interval leaves out, s: liftoff's.
+    pub unfitted_s: f64,
     /// Its 90% interval, s.
     pub interval_s: Option<ReadingInterval>,
     /// Where it came from.

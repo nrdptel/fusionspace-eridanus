@@ -75,7 +75,7 @@ not (
   | test(=cli::fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach)
   | test(=cli::mc_bounds_its_flags_and_shares)
   | test(=rrc3::tests::a_velocity_smoothed_around_each_sample_keeps_its_unit_on_this_grid)
-  | test(=smoother::tests::bad_first_samples_hold_the_apogee_at_four_rates)
+  | test(=smoother::tests::bad_first_samples_hold_the_apogee_at_six_rates)
   | test(=boost::tests::a_dip_in_the_boost_is_not_burnout)
   | test(=boost::tests::a_low_run_on_the_pad_is_moved_back_to_it_on_any_noise_draw)
   | test(=boost::tests::a_moved_cut_moves_the_predicted_apogee_little_and_the_bad_readings_more)

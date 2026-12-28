@@ -170,7 +170,7 @@
       ]
     },
     "AnalyzeMethod": {
-      "description": "How the readings were taken. `source` is `null` for a log with no height track, or one\nwithheld whole as `bad_record`; the other fields but `altitude_resolution_m` are `null` too\nfor a track too short to read, a GNSS track, or one withheld whole for its sampling or its\nstep, but for the interval or the step that withheld it; and `pad_altitude_m` for one\nwithheld as `no_climb`.",
+      "description": "How the readings were taken. `source` is `null` for a log with no height track, or one\nwithheld whole as `bad_record`; the other fields but `altitude_resolution_m` are `null` too\nfor a track too short to read, a GNSS track, or one withheld whole for its sampling or its\nstep, but for the interval or the step that withheld it; and `pad_altitude_m` and\n`pad_bound_m` for one whose start gives no pad, withheld whole as `no_climb`, `short_pad`,\n`starts_off_the_pad` or `disturbed_pad`.",
       "type": "object",
       "properties": {
         "accelerometer": {
@@ -198,7 +198,15 @@
           "format": "double"
         },
         "pad_altitude_m": {
-          "description": "The pad, on the track's own scale: the median of the track before it first rises 1 m,\nm.",
+          "description": "The pad, on the track's own scale, m: the median of the samples on it, or the track's\nzero where they hold too little of it.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "pad_bound_m": {
+          "description": "How far the pad may stand from there, m, either way. The readings' bounds hold it already.",
           "type": [
             "number",
             "null"
@@ -840,11 +848,17 @@
           "description": "From liftoff to landing, s.",
           "type": "number",
           "format": "double"
+        },
+        "unfitted_s": {
+          "description": "What of the bound the interval leaves out, s: liftoff's.",
+          "type": "number",
+          "format": "double"
         }
       },
       "required": [
         "time_s",
         "bound_s",
+        "unfitted_s",
         "source",
         "provenance",
         "method"
@@ -1262,11 +1276,17 @@
           "description": "The last sample before apogee within the pad's allowance, s.",
           "type": "number",
           "format": "double"
+        },
+        "unfitted_s": {
+          "description": "What of the bound the interval leaves out, s, as no synthetic log calls for it: noise that\nswings as the rocket leaves, and a pad that drifted.",
+          "type": "number",
+          "format": "double"
         }
       },
       "required": [
         "time_s",
         "bound_s",
+        "unfitted_s",
         "source",
         "provenance",
         "method"

@@ -2823,12 +2823,12 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 4 channels: Altitude (altitude above ground), Velocity (speed), Temperature (F) (temperature), Voltage (voltage)
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
-liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
+liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s
 apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.57 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
 top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
 landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
-flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s
+flight time       45.00 s, within 3.06 s, 90% interval 45.39 to 46.12 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
@@ -2850,7 +2850,6 @@ More: https://hpr.fusionspace.co/reading-a-flight-log.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
 warning: readings, issue #725: the 90% intervals and lower ends were fitted and judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says
 warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
-warning: readings, issue #773: the log holds less of the pad than rules out a climb already under way, and the check that bounds how far up the rocket then was budgets half the pad noise its rise allows (on a zero only a mapping's or a header's word vouches for, none of the first sample's); a pad that drifts within that noise can read liftoff outside its bound, as a synthetic climb showed, and the readings that carry the same pad error, the apogee's height, landing, the mean descent rate, the flight time and the main's opening height, were never checked against it
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
 warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
@@ -2860,7 +2859,6 @@ warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's heigh
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
@@ -2897,11 +2895,11 @@ no primary track: each channel on its own clock
 readings from the barometric altitude channel, sampled every 0.010 s in steps of 0.010 m, after a 0.30 s running median
 2 channels: Baro Alt AGL (m) (altitude above ground), Axial accel (g) (acceleration)
 
-liftoff           2.30 s, within 0.67 s, 90% interval 1.98 to 2.17 s
+liftoff           2.30 s, within 0.81 s, 90% interval 1.98 to 2.17 s
 apogee            272.3 m (893 ft) above the pad, within 22.8 m (75 ft), 90% interval 257.8 to 286.5 m (845 to 940 ft); at 9.91 s, within 0.80 s, 90% interval 9.72 to 10.18 s, 7.61 s after liftoff
 top speed         68.9 m/s (226 ft/s), within 20.7 m/s (68 ft/s), 90% interval 63.4 to 73.5 m/s (208 to 241 ft/s), at 3.48 s, 55.9 m (183 ft) up: derived from the heights
 landing           40.77 s, within 1.82 s, 90% interval 40.54 to 41.38 s; 30.87 s from apogee, at 8.8 m/s (29 ft/s) on average, within 1.8 m/s (6 ft/s), 90% interval 7.8 to 9.6 m/s (25 to 32 ft/s)
-flight time       38.47 s, within 2.48 s, 90% interval 38.80 to 39.43 s
+flight time       38.47 s, within 2.63 s, 90% interval 38.80 to 39.43 s
 drogue descent    19.4 m/s (64 ft/s), within 2.4 m/s (8 ft/s), 90% interval 17.9 to 20.9 m/s (58 to 69 ft/s), from apogee at 9.91 s to the main's opening at 16.26 s, 272.3 m (893 ft) to 149.0 m (489 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 main descent      6.0 m/s (20 ft/s), within 0.7 m/s (3 ft/s), 90% interval 5.5 to 6.4 m/s (18 to 21 ft/s), from the main's opening at 16.26 s, within 0.98 s, 90% interval 15.71 to 16.13 s, to landing at 40.77 s, 149.0 m (489 ft) to 2.0 m (6 ft) up
 top acceleration  65.4 m/s² (6.7 g), within 7.1 m/s², 90% interval 61.3 to 68.9 m/s², at 2.59 s
@@ -2934,7 +2932,6 @@ warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's heigh
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
@@ -2955,7 +2952,7 @@ The top acceleration, 6.7 g, is the specific force, gravity's 1 g in. The rocket
 was about 5.7 g. Burnout, 3.45 s within 0.07 s, is where the thrust's fall ends, the end of the
 motor's burn ([Flight-log readings](physics/log-readings.md#the-accelerometer)).
 
-Liftoff is read at 2.30 s, within 0.67 s, later than the motor's start. So burnout's 1.15 s after liftoff is less
+Liftoff is read at 2.30 s, within 0.81 s, later than the motor's start. So burnout's 1.15 s after liftoff is less
 than the motor's 1.45 s burn. Its time on the log's clock is the one to compare.
 
 #### A file of several records
@@ -2992,8 +2989,8 @@ no primary track: each channel on its own clock
 readings from the barometric altitude channel, sampled every 0.200 s in steps of 0.020 m, after a 0.40 s running median
 1 channel: Baro Alt AGL (m) (altitude above ground)
 
-liftoff           1.20 s, within 1.05 s, 90% interval 0.69 to 0.99 s
-apogee            547.8 m (1797 ft) above the pad, within 43.1 m (142 ft), 90% interval 520.5 to 574.7 m (1707 to 1886 ft); at 13.10 s, within 0.99 s, 90% interval 12.88 to 13.44 s, 11.90 s after liftoff
+liftoff           1.20 s, within 1.63 s, 90% interval 0.11 to 1.58 s
+apogee            547.8 m (1797 ft) above the pad, within 48.5 m (159 ft), 90% interval 515.1 to 580.1 m (1690 to 1904 ft); at 13.10 s, within 0.99 s, 90% interval 12.88 to 13.44 s, 11.90 s after liftoff
 top speed         withheld: the track's samples come every 0.200 s, too far apart for a 0.5 s fit of 5 samples. That fit needs them at most 0.125 s apart
 landing           withheld: the log ends at 40.00 s, 280.8 m above the pad. It ends before the altitude comes within 2.0 m of the pad and stays under 5.0 m for 1 s
 flight time       withheld: the flight time needs landing, which is withheld above
@@ -3025,7 +3022,6 @@ warning: readings, issue #958: the synthetic barometers the intervals were judge
 warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
@@ -3070,12 +3066,12 @@ $ hpr analyze validation/fixtures/logs/two-logs/first-board.csv validation/fixtu
 2 logs of one flight on one timeline, by a shared liftoff: read side by side, never averaged
 log 1  first-board.csv: unknown
        readings from the barometric altitude channel
-       liftoff 41.20 s on its clock, within 0.76 s, 90% interval 40.83 to 41.05 s
+       liftoff 41.20 s on its clock, within 0.91 s, 90% interval 40.83 to 41.05 s
 log 2  second-board.csv: unknown
        readings from the barometric altitude channel
-       liftoff -12.30 s on its clock, within 0.86 s, 90% interval -12.72 to -12.47 s
+       liftoff -12.30 s on its clock, within 1.01 s, 90% interval -12.72 to -12.47 s
 
-log 2's clock less log 1's: -53.50 s, within 1.61 s, 90% interval -53.59 to -53.41 s
+log 2's clock less log 1's: -53.50 s, within 1.91 s, 90% interval -53.59 to -53.41 s
 
 apogee, above each log's own pad
   log 1  989.8 m (3247 ft), within 74.8 m (246 ft), 90% interval 942.4 to 1036.6 m (3092 to 3401 ft)
@@ -3083,8 +3079,8 @@ apogee, above each log's own pad
   spread 11.5 m (38 ft)
 
 apogee's time, after each log's liftoff
-  log 1  10.72 s, within 1.60 s
-  log 2  10.65 s, within 1.75 s
+  log 1  10.72 s, within 1.75 s
+  log 2  10.65 s, within 1.90 s
   spread 0.07 s
 
 smoothed apogee
@@ -3102,12 +3098,12 @@ top acceleration
   log 2  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 
 burnout, after each log's liftoff
-  log 1  1.90 s, within 2.08 s, a floor: the true value may lie any amount above it
-  log 2  2.00 s, within 2.23 s, a floor: the true value may lie any amount above it
+  log 1  1.90 s, within 2.23 s, a floor: the true value may lie any amount above it
+  log 2  2.00 s, within 2.38 s, a floor: the true value may lie any amount above it
 
 flight time
-  log 1  61.70 s, within 1.37 s, 90% interval 61.88 to 62.23 s
-  log 2  61.70 s, within 1.56 s, 90% interval 61.90 to 62.30 s
+  log 1  61.70 s, within 1.51 s, 90% interval 61.88 to 62.23 s
+  log 2  61.70 s, within 1.71 s, 90% interval 61.90 to 62.30 s
   spread 0.00 s
 
 drogue descent
@@ -3144,7 +3140,6 @@ warning: log 1, readings, issue #1052: the 90% intervals of liftoff, the apogee'
 warning: log 1, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 1, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 1, readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
-warning: log 1, readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: log 1, readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
 warning: log 1, readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: log 1, readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
@@ -3165,7 +3160,6 @@ warning: log 2, readings, issue #1052: the 90% intervals of liftoff, the apogee'
 warning: log 2, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 2, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 2, readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
-warning: log 2, readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: log 2, readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
 warning: log 2, readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: log 2, readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
@@ -3296,12 +3290,12 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 4 channels: Altitude (altitude above ground), Velocity (speed), Temperature (F) (temperature), Voltage (voltage)
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
-liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
+liftoff           0.80 s, within 0.96 s, 90% interval 0.41 to 0.64 s
 apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.57 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
 top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
 landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
-flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s
+flight time       45.00 s, within 3.06 s, 90% interval 45.39 to 46.12 s
 drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
@@ -3328,7 +3322,6 @@ More: https://hpr.fusionspace.co/reading-a-flight-log.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
 warning: readings, issue #725: the 90% intervals and lower ends were fitted and judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says
 warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
-warning: readings, issue #773: the log holds less of the pad than rules out a climb already under way, and the check that bounds how far up the rocket then was budgets half the pad noise its rise allows (on a zero only a mapping's or a header's word vouches for, none of the first sample's); a pad that drifts within that noise can read liftoff outside its bound, as a synthetic climb showed, and the readings that carry the same pad error, the apogee's height, landing, the mean descent rate, the flight time and the main's opening height, were never checked against it
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
 warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
@@ -3338,7 +3331,6 @@ warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's heigh
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say

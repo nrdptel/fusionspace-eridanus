@@ -13,6 +13,8 @@
 # sort, on its 30 rows; before_audit: the record's sort where the audit's rule changed it.
 # closed: an issue a merged fix closed has no row. Where it is one of the audit's 30, its entry
 # keeps the record's sort and the audit's, so the sample and its agreements stay the audit's.
+# listed_as: the sort of a fixed issue's row when release 0.2.0's changelog listed it, since that
+# release keeps its gaps whatever main fixes later.
 
 [population]
 day = "2026-12-08"
@@ -60,6 +62,8 @@ closed = [
   { number = 1494, by = "ADR-466: the rail's travel runs from the aft-most point of every part, a part inside the body, an aft shoulder and a fin's tab with it", fixed = true, listed_as = "flattering" },
   { number = 1486, by = "ADR-466: HPR Sim keeps the center a covering mass override's parts lay out, with OpenRocket's reading recorded beside it and a test on both", fixed = false },
   { number = 1264, by = "ADR-466: hpr mc and Python's MonteCarlo count each known issue over the scattered flights; the streamer's and the motor's errors stay, and their warning still prints", fixed = false },
+  { number = 773, by = "ADR-473's pull request: a stay on the pad is taken to hide the noise at both its ends, and the pad's error holds how high its median may stand in the climb and that noise; a word's zero takes its first sample's noise. Tests swing the noise across the stay, and the old inequality fails them", fixed = true, listed_as = "flattering" },
+  { number = 1103, by = "ADR-473's pull request: the readings place the pad with the log's first three samples and without them, and widen or withhold where the two disagree; a sweep of bad first samples at six rates holds every reading given to its bound", fixed = true, listed_as = "mixed" },
 ]
 
 [audit]
@@ -1215,16 +1219,6 @@ side = "-"
 evidence = "Probe shows the recovery gaps come from RocketPy's added mass: without it all 30 descent comparisons fall within 0.36%. Oracle-side cause, documentation and test work."
 
 [[issue]]
-number = 773
-title = "Readings: the pad error budgets half the pad noise its rise allows"
-sort = "flattering"
-bears_on = "log liftoff reading's bound"
-side = "bound too narrow with correlated pad noise"
-evidence = "A physics review's synthetic probe: correlated pad noise of ±1.5 to ±2 m, within the allowance, puts liftoff at up to 1.22 of its bound; the issue names the flattering side."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::PadNoise (hpr analyze, hpr compare, hpr fit and Python, on a pad too short to rule out a climb under way, or a liftoff taken on a zero by its column's word; M10.2b11)"
-
-[[issue]]
 number = 774
 title = "Readings: four method points from review (transonic margin, coarse steps high up"
 sort = "flattering"
@@ -1837,16 +1831,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Feature request: add a simulated track to ghost files; nothing printed is wrong."
-
-[[issue]]
-number = 1103
-title = "Readings: low first samples, and high ones the climb reaches at slow rates, more"
-sort = "mixed"
-bears_on = "log apogee reading"
-side = "high first samples read apogee low at slow rates; low ones read high"
-evidence = "Low bad first samples read about +999 m vs 75 m bound (safe); high samples the climb reaches read up to 318 m low at 0.5 to 5 samples/s (flattering)."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::FirstSamples (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track; M10.2b11)"
 
 [[issue]]
 number = 1108

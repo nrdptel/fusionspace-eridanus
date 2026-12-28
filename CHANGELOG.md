@@ -432,6 +432,21 @@ tables below keep them, since those releases have them:
   bytes of each answer it saves, says when a copy is old, and refuses a name that isn't written as a motor's is
   ([At a launch site](https://hpr.fusionspace.co/online-data.html#at-a-launch-site)).
 
+- **The readings are held to the log without its first three samples,** as one or two of them can be bad. In 0.2.0 one or two bad ones at the
+  height the climb is about to pass can read the apogee low, past its bound
+  ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)).
+- **The pad's error takes in the noise at both ends of a short pad.** In 0.2.0 a short pad that drifts by up to 2 m (6.6 ft) either
+  way can read liftoff outside its bound ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773)).
+- **A log that starts high in the coast no longer takes that for the pad.** In 0.2.0 a log that
+  starts within seconds of the top can read a far too low apogee, and one that starts
+  earlier in the coast a top speed too low, past its bound.
+- **Liftoff's bound reaches a pad that drifted slowly.** In 0.2.0 a pad of several minutes can read liftoff early,
+  past its bound. Now it holds for a drift of up to 0.015 m/s (0.05 ft/s). A faster one can still read liftoff minutes early
+  ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
+- **More readings are withheld, and more bounds are wider.** So `hpr compare` now refuses more logs, such as one
+  that starts at launch. The library loses `ReadingsIssue::PadNoise`, `ReadingsIssue::FirstSamples` and
+  `Readings::pad_noise_half_budgeted`, whose warnings no longer print.
+
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.

@@ -1,6 +1,6 @@
 # ADR-417: M10.2b11: the height track's readings' warnings (2026-12-09)
 
-- **Status:** accepted; meets M10.2b11 ([ADR-414][adr-414]); changes no sort, tolerance or reference
+- **Status:** accepted; meets M10.2b11 ([ADR-414][adr-414]); changes no sort, tolerance or reference; the warnings of #773 and #1103 retired with their fix by [ADR-473](0473-a-logs-start-read-without-its-first-samples.md)
 - **Summary:** M10.2b11 holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note: under its apogee in `hpr analyze`, and among the notes of `hpr compare` and `hpr fit`.
 
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md

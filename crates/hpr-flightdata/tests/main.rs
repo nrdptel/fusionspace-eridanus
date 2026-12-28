@@ -30,6 +30,7 @@ mod gaps;
 mod generic_table;
 mod gpx;
 mod kml;
+mod log_start;
 mod marsa;
 mod nmea;
 mod packets;

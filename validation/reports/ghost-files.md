@@ -24,5 +24,5 @@ Written by `cargo xtask ghost`. Each of the 22 real flight logs in RocketPy's re
 | `juno3/cots_GNSS.csv` | mapping | own clock | 390 | GNSS altitude | 3369 m | -26 m | 1481 m | 390 of 444 | 0 | 0 | 0 | first fix |
 | `juno3/srad_telemetry.csv` | mapping | own clock | 44859 | GNSS altitude | 3401 m | -28 m | 2660 m | 51224 of 72709 | 0 | 3400 | 2965 | first fix |
 | `lince/main_data.csv` | mapping | liftoff | 44397 | the log's altitude | 3629 m | -8 m | none | 0 of 0 | 57 | 0 | 0 | not known |
-| `polito/altimeter_cavour.csv` | mapping | liftoff | 404 | the log's altitude | 2789 m | 0 m | 815 m | 404 of 404 | 0 | 0 | 0 | fixes before liftoff |
+| `polito/altimeter_cavour.csv` | mapping | own clock | 404 | the log's altitude | 2789 m | 0 m | 815 m | 404 of 404 | 0 | 0 | 0 | first fix |
 | `valkyrie/flightInfo_merged.csv` | mapping | liftoff | 12578 | the log's altitude | 2059 m | 0 m | none | 0 of 0 | 0 | 0 | 0 | not known |

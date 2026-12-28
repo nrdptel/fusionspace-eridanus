@@ -431,8 +431,7 @@ pub enum KnownAirError {
     /// Neither the log nor the flyer gives the pad's pressure altitude: the log has no pressure
     /// and no barometric altitude above sea level, or no pad was found in it.
     #[error(
-        "the log gives no pressure or altitude above sea level at its pad: give the pad's \
-         pressure too"
+        "no pressure altitude for the pad can be read from the log: give the pad's pressure too"
     )]
     NoPadAltitude,
     /// The log's pad pressure altitude, m, lies outside the heights a pad's pressure may give
@@ -543,40 +542,23 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
     let apogee = readings
         .apogee
         .value()
-        .filter(|a| a.height_interval_m.is_some());
+        .and_then(|a| Some((a, a.height_interval_m?)));
     let below_tropopause = |height_m: f64| correction.top_geopotential_m(height_m) <= TROPOPAUSE_M;
     let apogee_height_m = match apogee {
         None => Corrected::Uncorrected(Uncorrected::NotRead),
-        Some(a) if !below_tropopause(a.height_m) => {
+        Some((a, _)) if !below_tropopause(a.height_m) => {
             Corrected::Uncorrected(Uncorrected::AboveTropopause)
         }
-        Some(a) => {
-            // The shares were fitted on pads the log holds. A pad placed by its format's rule may lie
-            // anywhere in its range, so that enters whole, scaled as the height is, as it does the reading's own.
-            let placed_m = readings.pad_placed_within_m.unwrap_or(0.0);
-            let value = correction.height_m(a.height_m);
-            let held = corrected(
-                interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES.for_offset(offset_k),
-                a.height_m,
-                a.bound_m - placed_m,
-                value,
-            );
-            match held {
-                Corrected::Read { value, interval } if placed_m > 0.0 => {
-                    let placed_m = placed_m * (value / a.height_m).abs();
-                    Corrected::Read {
-                        value,
-                        interval: Interval {
-                            low: interval.low - placed_m,
-                            high: interval.high + placed_m,
-                        },
-                    }
-                }
-                other => other,
-            }
-        }
+        Some((a, stated)) => corrected(
+            interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES.for_offset(offset_k),
+            a.height_m,
+            readings.slow_apogee.unwrap_or_else(|| {
+                interval::APOGEE_HEIGHT_SHARES.part_of(a.height_m, a.bound_m, stated)
+            }),
+            correction.height_m(a.height_m),
+        ),
     };
-    let climb_below = apogee.is_none_or(|a| below_tropopause(a.height_m));
+    let climb_below = apogee.is_none_or(|(a, _)| below_tropopause(a.height_m));
     let top_speed_m_s = match readings
         .max_speed
         .value()
@@ -594,7 +576,7 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
                 corrected(
                     interval::KNOWN_AIR_TOP_SPEED_SHARES.for_offset(offset_k),
                     s.speed_m_s,
-                    s.bound_m_s,
+                    (s.bound_m_s, 0.0, 0.0),
                     value,
                 )
             }
@@ -605,15 +587,19 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
     let landing = readings
         .landing
         .value()
-        .filter(|l| l.mean_descent_rate_interval_m_s.is_some());
+        .and_then(|l| Some((l, l.mean_descent_rate_interval_m_s?)));
     let descent_rate_m_s = match (landing, readings.apogee.value()) {
         (Some(_), Some(a)) if !below_tropopause(a.height_m) => {
             Corrected::Uncorrected(Uncorrected::AboveTropopause)
         }
-        (Some(l), Some(a)) if a.height_m > 0.0 => corrected(
+        (Some((l, stated)), Some(a)) if a.height_m > 0.0 => corrected(
             interval::KNOWN_AIR_DESCENT_RATE_SHARES.for_offset(offset_k),
             l.mean_descent_rate_m_s,
-            l.mean_descent_rate_bound_m_s,
+            interval::DESCENT_RATE_SHARES.part_of(
+                l.mean_descent_rate_m_s,
+                l.mean_descent_rate_bound_m_s,
+                stated,
+            ),
             l.mean_descent_rate_m_s * correction.height_m(a.height_m) / a.height_m,
         ),
         _ => Corrected::Uncorrected(Uncorrected::NotRead),
@@ -633,15 +619,28 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
 
 /// A reading's corrected value with its interval: the known air's `shares` of the reading's
 /// own bound, scaled by the correction as the value is, `bound · value/reading`. The bound serves
-/// as the reading's scale; the shares are fitted to it on the calibration set.
-fn corrected(shares: Shares, reading: f64, bound: f64, value: f64) -> Corrected {
-    let scale = if reading == 0.0 {
-        bound
+/// as the reading's scale; the shares are fitted to it on the calibration set. What the reading's
+/// own interval holds whole beside its shares, for the pad's error or a gap in the log, this one does
+/// too ([`Shares::part_of`]).
+fn corrected(
+    shares: Shares,
+    reading: f64,
+    (bound, below, above): (f64, f64, f64),
+    value: f64,
+) -> Corrected {
+    let turned = if reading == 0.0 {
+        1.0
     } else {
-        bound * (value / reading).abs()
+        (value / reading).abs()
     };
-    match shares.interval(value, scale) {
-        Some(interval) => Corrected::Read { value, interval },
+    match shares.interval(value, bound * turned) {
+        Some(stated) => Corrected::Read {
+            value,
+            interval: Interval {
+                low: stated.low - below * turned,
+                high: stated.high + above * turned,
+            },
+        },
         None => Corrected::Uncorrected(Uncorrected::NotRead),
     }
 }
@@ -754,7 +753,9 @@ mod tests {
     /// pad alone.
     fn flight_log(offset_k: f64, pad_m: f64, pressure: bool) -> (FlightLog, f64) {
         let g = STANDARD_GRAVITY_MPS2;
-        let flight = |t: f64| {
+        // A 3 s pad: a shorter one has an error of its own in the bounds (#773).
+        let flight = |at: f64| {
+            let t = at - 2.0;
             if t <= 1.0 {
                 0.0
             } else if t < 2.0 {
@@ -767,7 +768,7 @@ mod tests {
             }
         };
         let air = day(offset_k, 101_325.0);
-        let time_s: Vec<f64> = (0..=600).map(|i| f64::from(i) * 0.05).collect();
+        let time_s: Vec<f64> = (0..=640).map(|i| f64::from(i) * 0.05).collect();
         let pressures: Vec<f64> = time_s
             .iter()
             .map(|t| air.sample(pad_m + flight(*t)).unwrap().air.pressure_pa)
@@ -884,7 +885,7 @@ mod tests {
                 // By about the day's offset over the pad's temperature.
                 let share = value / reading - 1.0;
                 assert!((share.abs() - 14.0 / 281.65).abs() < 0.003, "{share}");
-                let scale = bound * value / reading;
+                let scale = bound * (value / reading);
                 assert_eq!(
                     interval,
                     shares.interval(value, scale).unwrap(),

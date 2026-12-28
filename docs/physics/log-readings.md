@@ -26,8 +26,8 @@ withholds one instead of guessing.
   Another source is the National Weather Service's rate for a rapid change of pressure. Another is
   the drag that sets a canopy's rate and slows its fall after it opens. The last is the 1976 standard
   atmosphere's density scale height ([References](#references)). The rest are HPR Sim's choices,
-  recorded in [ADR-281, readings on every logger][adr-281], and [ADR-283, the rest of the
-  readings][adr-283].
+  recorded in [ADR-281, readings on every logger][adr-281], [ADR-283, the rest of the
+  readings][adr-283], and [ADR-473, a log's start][adr-473].
 - **How well it is validated:** on the synthetic flights' [tuning
   set](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#readings-within-their-bounds),
   every reading given stayed within its bound. The set is 171 flights logged by a barometer. Each
@@ -39,7 +39,7 @@ withholds one instead of guessing.
   every reading lands within its bound. Each but burnout's floor also lands within the tighter
   one its test works out ([evidence row G10](../evidence.md#g10)). A real log has no truth beside
   it. The 1,058 records of the project's sample logs show which readings each logger gives (an
-  apogee from 574 of them), not how right they are. All twelve readings' 90% intervals pass the
+  apogee from 582 of them), not how right they are. All twelve readings' 90% intervals pass the
   two-sided test of [ADR-257, calibrated intervals][adr-257] on the synthetic sets A and B, after
   their points were fitted on 2,000 flights of their own, and a floor's lower end passes that
   test's lower tail, a clipped top's on tops written near an imposed clip
@@ -62,7 +62,7 @@ withholds one instead of guessing.
   bound ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)). A top clipped at
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
-  out](#what-it-leaves-out)). Twenty-two known issues of these readings print a warning on a log
+  out](#what-it-leaves-out)). Twenty known issues of these readings print a warning on a log
   that meets them, five of them on the accelerometer's top acceleration and burnout (#787, #789,
   #1070, #1829 and #1936) and five on the synthetic logs the bounds and intervals were judged on
   ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
@@ -187,7 +187,8 @@ is the longest time that $K + 2$ samples in a row span at the top. A log at fewe
 smallest window already, $K = 1$. Its peak bound is also $g s^2/8$ where that is the larger.
 
 The top's time can be off by as much as those samples reach, as any of them may hold the highest median. So the
-time's 90% interval goes at least $r$, or $s/2$, either side of the reading. Take an invented flight with its top at
+time's 90% interval goes at least $r$, or $s/2$, either side of the reading. The height's 90% interval reaches as high as the median may lose. The one [with the
+day's air given](#with-the-days-air-given) holds that loss whole, beside its shares of the rest of the bound. Take an invented flight with its top at
 28.32 s, logged 100 times a second until 0.3 s before it and 10 times after. Its
 top reads 27.96 s. The interval ended at 28.24 s, short of the top. It now ends at 28.63 s.
 
@@ -200,7 +201,7 @@ what the public Pnut log shows. Around its ejection pulse the trace dips below i
 the pulse and stays lower after it. Those samples sit in the pulse's own window and widen its scale
 $S_k$. So the Hampel filter keeps the pulse. The result's highest value is the pulse's 1,028 ft above the
 altimeter's zero, against the 1,009 ft apogee the altimeter states. After the running median, the
-apogee reads 1,010 ft above the zero, which is 1,009 ft above the pad.
+apogee reads 1,010 ft above the zero, a foot from what the altimeter states.
 
 ### The pad and the climb
 
@@ -219,67 +220,103 @@ taken before the rocket moved. Three rules do it, each with a number set from th
    the log starts. That is 4.61 m (15.1 ft) on a PerfectFlite, whose step is a foot. The pad's
    noise lifts the filtered track by at most the allowance, from below at the start or from above
    at the climb. So twice that is out of its reach.
-   Bad samples at the log's very start would lift that start, so the first three are judged first.
-   One or two of them are bad, and the readings leave them out, if they stand more than this rise
-   and 9 m (30 ft, three times the barometer's noise) above the second lowest of the samples after
-   those three, over the median's window and at least five. Two cases are left alone:
-
-   - All three stand that far above. That is a fall of the track's own, which reads like a pressure
-     pulse on the pad at ignition.
-   - The track stays at their level again, for at least as long as a rocket at 2 g takes to leave
-     that band, before a top further above it than a coast through the band reaches. That level is
-     the pad. A low stretch far below it counts in the pad's reach, so the apogee is withheld as
-     `no_climb`.
-
-   Eight sample logs have good first samples and then fall 31 to 654 m (102 to 2,146 ft) into the
-   climb: a disturbed pad, below.
-
-   Samples low at the start are not left out, as a logger's zero before the climb looks the same.
-   At 5 and 2.5 samples a second they read the apogee high. On a log from launch, two high
-   samples at a level the climb itself soon reaches can read it low, past its bound. The issue
-   lists that at those rates, and a test pins it at 10 samples a second on a low flight
-   ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1103),
-   [its warning](#warnings-that-name-an-issue)).
+   Bad samples at the log's very start would move that start, so the first three are held to
+   account separately ([below](#a-logs-first-samples)).
 3. **The pad** is the median of the samples up to the last one within half that rise of the start,
    before the climb. Half the rise is 2.30 m (7.6 ft) on a PerfectFlite. The median means that no
-   one sample's jitter sets the pad, and the half rise means the climb lends it few samples. A
+   one sample's jitter sets the pad, and the half rise means the climb lends it few samples. Where the
+   track dips between two rests at one level, the samples further than the rise from that level are left out. A
    track that rests at two levels before the climb is read as *two levels*, below.
 
 **The pad's error.** A log that starts just before liftoff holds little of the pad, and a rocket
-may already be moving when its first sample is taken. Take a rocket that leaves the pad at $A = 2g$ or
-more and is moving at $v$ when the log starts. It climbs $v t + \tfrac12 A t^2$ in the time $t$ the track
-stays within half the rise of its start. That climb can't pass the rise $r$, the noise allowed at
-either end. So its samples bound $v$, and with it how far up the rocket may already be:
+may already be moving when its first sample is taken. How far up it may be follows from how long the
+track stays within half the rise of its start.
+
+Take a rocket that leaves the pad at $A = 2g$ or more. Noise can hide some of its climb. The rise $r$
+is twice the allowance and a step. The track keeps within half of it through the stay, and noise at each end can hide half of it more. So
+the stay hides a climb of up to $\tfrac32 r$. From rest at $A$ that climb takes the time
+$x = \sqrt{3r/A}$.
+
+The stay also shows less of the climb than its samples span. It is seen through the running median, and the
+log's start cuts the first windows short. A cut window's median is the height at its middle, 0.075 s
+later than the first sample on a fast log. So a stay whose samples span $t$ shows from $0.075\,\mathrm{s}$ to $t$, which
+is $t'$ long with its middle at $m$. When did the rocket leave the pad?
+
+A first window of an even count has no middle sample, so its median is the mean of two heights a time $d$ apart.
+On a climb that mean stands $A d^2/8$ above the height midway between them. The stay then hides that much more
+than $\tfrac32 r$: 6 mm (0.24 in) at 20 samples a second, 0.4 m (1.3 ft) at 2.5. Where the stay ends at a
+[long gap](#a-gap-in-the-heights), its last height is read off a line instead, below a climb that bends up. That
+hides more too: 0.12 m (5 in) at 20 samples a second, and more than the $\tfrac32 r$ itself at two or fewer. The formulas below leave out both of these. HPR Sim adds them.
+
+- **Before the stay,** $t' < x$. It climbs through the stay at $\tfrac32 r/t'$ at most, on the mean,
+  its speed at the middle at a steady $A$. So by then it has been climbing for
+  $\tau = \tfrac32 r/(A t')$ at most.
+- **Within it,** $t' \ge x$. It left $x$ before the stay's end at most.
+
+That gives how far up the rocket may be at the first sample, $c$, and at the stay's middle sample,
+$h$. The pad is the median of the stay's samples, and on a climb that is its middle one. Where $t' < x$:
 
 $$
 \begin{aligned}
-v &\le (r - \tfrac12 A t^2)/t, \\
-e_{\mathrm{pad}} &= v^2/(2A)
+c &= \tfrac12 A\,(\tau - m)^2, \\
+h &= \tfrac12 A\,(\tau - m + \tfrac12 t)^2
 \end{aligned}
 $$
 
-That much enters the liftoff, apogee and landing bounds. The acceleration is the least the safety
-codes allow. The NAR's high-power code asks that a rocket weigh no more than a third of its motor's
-certified average thrust. Tripoli's allows less than 3:1 only with an active stability system.
-Thrust three times the weight leaves twice gravity to climb with. The tuning set's slowest rocket
-averages 30 m/s² over its first 5 m (16 ft).
+Where $t' \ge x$, $c$ is 0, and
 
-On the public Pnut log, for example, the filtered track stays within 2.30 m (7.6 ft) of its start
-for 0.40 s. Suppose a rocket at $A = 19.6\,\mathrm{m/s^2}$ climbed no more than the 4.61 m (15.1 ft) rise in
-that time. It was moving at no more than 7.60 m/s (24.9 ft/s) when the log started, from
-$(4.61 - 19.6 \times 0.40^2/2)/0.40$. So it can't have been more than $7.60^2/(2 \times 19.6)$, or
-1.47 m (4.8 ft), up. That is within the allowance, so the pad stands, and the 1.47 m (4.8 ft) is part of
-the apogee's 27.4 m (90 ft) bound.
+$$
+h = \tfrac12 A\,(x - \tfrac12 t)^2
+$$
 
-<a id="before-the-first-sample"></a>**A short pad.** Where the pad's error could pass the 2 m (6.6 ft) allowance, the pad is short
-(`short_pad`). Either the log starts after liftoff, as a logger that records from launch writes its
-zero and then the climb. Or it holds too little of the pad to tell liftoff by. What happens next depends on
-the track's zero:
+Each is 0 where its bracket is negative. From $t = 2x$ up, half the samples or more are the pad's. At
+the least rise, 4 m (13 ft), $2x$ is 1.56 s. The pad's error is $h$ and half the rise more, for the
+noise a short stay can't average out, or 0 where $h$ is. On a zero the logger set on the pad, it is no more than the
+samples stand from that zero. That much enters the liftoff, apogee and landing bounds.
+
+The log's first three samples are set aside in this ([below](#a-logs-first-samples)). So a log in
+steps of a foot or finer has no pad error once it holds three seconds of its pad, or ten samples if that is
+longer.
+
+The acceleration is the least the safety codes allow. The NAR's high-power code asks that a rocket
+weigh no more than a third of its motor's certified average thrust. Tripoli's allows less than 3:1
+only with an active stability system. Thrust three times the weight leaves twice gravity to climb
+with. The tuning set's slowest rocket averages 30 m/s² over its first 5 m (16 ft).
+
+**A worked example.** The public Pnut log [below](#checked-against) moves in steps of a foot, so its
+rise is 4.61 m (15.1 ft). It stays on the pad for 0.40 s. The filter shows 0.325 s of that, with its
+middle 0.2375 s after the first sample. So
+$\tau = 6.91/(19.61 \times 0.325) =$ 1.085 s, and the rocket may already be
+$c = \tfrac12 \times 19.61 \times (1.085 - 0.2375)^2 =$ 7.0 m (23 ft) up when the log starts. That is past the
+2 m (6.6 ft) allowance, so the pad is short, as below. The heights are read from the logger's own zero.
+
+On a track with no zero the same stay would still place the pad. Its error is 10.8 m (35 ft) for the climb and
+2.3 m (7.6 ft) for the noise, 13.1 m (43 ft) in all. Without the log's first three samples
+([below](#a-logs-first-samples)) the stay runs from 0.15 to 0.45 s and shows 0.225 s of it. That leaves
+22.9 m (75 ft) for the climb, and 25.2 m (83 ft) in all, the pad's error. So the same heights written above sea level
+give the apogee to within 51.2 m (168 ft). From the logger's zero it is within 26.0 m (85 ft).
+
+<a id="before-the-first-sample"></a>**A short pad.** Some logs start after liftoff, as a logger that records from launch writes its zero
+and then the climb. Others hold too little of the pad to place it by. The pad is then short
+(`short_pad`). On a track with a zero it is short where the rocket could already be past the 2 m
+(6.6 ft) allowance, $c$ over it.
+
+On any track it is also short where its samples may be a coast's. A log that starts near the top of the
+flight holds a level stretch too. A coast that climbs through the stay at $\tfrac32 r/t'$ on the mean was faster
+earlier. At the stay's middle sample, $\delta$ before the middle of what the filter shows, it went at
+$v = \tfrac32 r/t' + g\,\delta$. It then goes $v^2/(2g)$ higher, or no more than $\tfrac38 r$ if its top lies in the stay. A coast whose top lies in the stay
+spends no longer than $2\sqrt{3r/g}$ in it, 2.4 s on a PerfectFlite, so a longer stay can't hold one. So the track's top must
+stand higher above the stay than the larger of those, and the rise more for the noise.
+
+What happens next depends on the track's zero:
 
 - **A zero set on the pad**, the logger's own altitude as its format's reader reads it: the
   heights are read from that zero. Liftoff is withheld unless a sample before apogee sits
   within the allowance of the zero. The top speed is withheld too if it peaks within 0.5 s of the
-  log's start. A faster climb may have come before the first sample there.
+  log's start. So it is where it doesn't rise from the first fit to its peak by more than the noise of three fits, 15 m/s (49 ft/s). The fits
+  whose medians the log's start cuts short don't count, as they read a steady climb slow. A
+  faster climb may have come before the first sample there. The same goes for any pad that dips by more than the rise,
+  since the climb is searched from as far above the pad as the dip is deep. There the slowest fit takes the first one's place.
 - **An RRC3's zero, usually in the climb.** Once the rocket passes the arming altitude $H$, an RRC3 writes the
   second before, 20 samples, then the rest (*RRC3+/RRC3 User Manual*, version 1.71, p. 23). Its CSV
   export counts heights from the first of those rows, where the rocket is usually some way up. HPR Sim
@@ -329,13 +366,18 @@ the track's zero:
   it above the ground ([#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a
   wrong unit or a wrong zero in a mapping). Such a zero may sit anywhere within 19.9 m (65 ft) of
   the pad ([below](#before-any-reading)). With no pad of samples, nothing places it better
-  than the first sample does. That sample reads `s` above the zero after a climb of up to the
-  pad's error `C`. So the zero stands between `s` below the pad and `C − s` above it. The heights
-  are read from it, as from a zero set on the pad. The larger distance,
-  `max(|s|, min(19.9 m, C − s))`, enters the liftoff, apogee and landing bounds as the pad's
-  error. A log too sparse to bound the climb before it takes the whole 19.9 m (65 ft).
-- **Any other track**, a pressure or an altitude above sea level: no zero places the pad, so
-  every reading is withheld. The top acceleration is withheld too, as it is searched for up to apogee.
+  than the first sample does. That sample reads $s$ above the zero after a climb of up to $c$, give
+  or take the barometer's 3 m (9.8 ft) of noise, $N$. So the zero stands between $s + N$ below the
+  pad and $c - s + N$ above it. The heights are read from it, as from a zero set on the pad. The
+  larger distance, and no more than 19.9 m (65 ft), enters the liftoff, apogee and landing bounds as
+  the pad's error. A log too sparse to bound the climb before it takes the whole 19.9 m (65 ft).
+- **Any other track**, a pressure or an altitude above sea level, has only its samples to place the
+  pad by. If they may be a coast's, every reading is withheld. Otherwise they place it, with the pad's error in
+  the bounds. If that error is larger than the rest of the apogee's bound, every reading is withheld. For the readings to be given on a 1,000 m
+  (3,281 ft) flight, the stay must last about 0.19 s or more at 500 samples a second and 0.35 s at 20, counted from the log's
+  first sample. A lower flight needs a longer one. A gap between *two
+  levels* (below) isn't counted there. The top acceleration is withheld with the rest, as it is searched for up to
+  apogee.
 
 **A disturbed pad.** A rocket on the pad doesn't sink below it. Yet some logs fall tens to hundreds
 of meters straight into the climb, by its look a pressure pulse at ignition
@@ -346,7 +388,7 @@ the top speed is withheld (`disturbed_pad`). To rest is to stay within half the 
 for as long as a rocket at $A$ takes to cross the rise, 0.69 s on a PerfectFlite; a fall to a level
 the track holds is no disturbance. The apogee is still read, from the samples resting before the
 fall, else the logger's zero; with no zero, nothing is. Liftoff's bound reaches back over the fall
-to the last sample on the pad, with no 90% interval; with none, liftoff is withheld. On the two such
+to the last sample on the pad, and with no such sample it is withheld. Neither it nor the flight time has a 90% interval. On the two such
 records that state their apogee, the reading comes within about 0.3 m (1 ft) of it; the first sample as the pad
 reads up to 268.8 m (882 ft) high, the fall's end up to 339.9 m (1,115 ft)
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#disturbed-pads-against-stated-apogees)).
@@ -363,6 +405,105 @@ level alone ([#1158](https://github.com/nrdptel/fusionspace-eridanus/issues/1158
 (321 ft) on the logger's zero, with a bound of 40.9 m (134 ft)
 (`the_pad_is_the_last_rest_before_the_climb`). The climb is still found from the log's start. A
 fall from the last rest into the climb is a pulse, as one from the start is.
+
+### A log's first samples
+
+A logger's first sample or two can be bad: a register not yet filled, or a sensor still settling. No
+log shows that its own are good. A bad pair at the height the climb is about to pass looks just like
+a pad there. An apogee measured from it reads low. So the readings are held to the log without its first three
+samples too. At most two of the three are taken to be bad, which is HPR Sim's choice. All three together at a level of their own
+are taken for the track's.
+
+First, one or two of the three are left out if they stand far above the samples after them. The samples after are the
+median's window, and at least five. Far is more than the rise and 9 m (30 ft) above the second lowest of those,
+three times the barometer's noise. Two cases are left alone:
+
+- All three stand that far above. That is a fall of the track's own, which reads like a pressure
+  pulse on the pad at ignition. Eight sample logs do this, then fall 31 to 654 m (102 to 2,146 ft)
+  into the climb: a disturbed pad, above.
+- The track stays at their level again, for at least as long as a rocket at 2 g takes to leave
+  that band. Its top then stands further above it than a coast through the band reaches. That level is
+  the pad. A low stretch far below it counts in the pad's reach, so the apogee is withheld as
+  `no_climb`.
+
+Then the pad is placed twice, once with those left of the three and once without any of them. The second never holds
+a bad one.
+
+- **The pad stands without them.** Where both place it alike, within half the rise, the log is read
+  whole, on the larger of the two pad errors. Where they don't, one or two are bad. The
+  log is then read without all three. They aren't bad where the first start is a level of the track's own. That is so where all three
+  stand off the later pad within the rise of each other, as before a fall on the pad: one of them at least is good. It is so too where the
+  track rests at that level again and a pad can lie there. A pad can lie there if that level is below the later pad, or if the track
+  jumps back to it faster than a rocket at 100 g could climb. Any other level above the later pad may be one where the sensor stuck in the climb. And where a climb takes all three off the later pad by no more than its error, the log is read
+  whole as well.
+  Where all three stand off the later pad and none of that holds, one at least is still good, so the pad has moved since. On a zero,
+  each within 19.9 m (65 ft) of it may be the pad, and with no zero each of the three. The farthest goes in the pad's error. Where a zero
+  bears out none, every reading is withheld (`short_pad`). A long pad further than that from the logger's own zero is
+  treated so too, where one of the three stands on the zero.
+- **A sensor stuck in the climb makes a level too.** Take a log that starts in the air and climbs for three samples before its
+  sensor sticks for a second or two. The level looks like a pad, and the three good samples like bad ones. The apogee would then read
+  low by the level's height. So before the three are left out,
+  the level is asked for a sign that it is the pad. On the logger's own zero, either it or one of the three must stand within
+  19.9 m (65 ft) of the zero. With no zero, two signs together say that it isn't the pad. One is that the three climb to it. They start more than
+  the rise below it, never fall by more than the noise and never pass it by more than half the rise. They climb no faster than
+  1,200 m/s (3,937 ft/s), about Mach 3.5. The other is that the level lasts no longer than a rocket's climb from there. With $H$ from the level to the
+  top and $v$ the mean speed from the first sample to the first on the level, the track reaches its top within $H/v + \sqrt{2H/g}$
+  and 1 s of when the level begins. A pad lasts longer. A top no higher above the level than twice the noise and two steps says nothing of the
+  time: the sensor may have let go after the rocket's own top. Every reading is then withheld (`short_pad`). One of the
+  three alone may show such a climb, as the others may be bad. That is withheld too, unless the first or second of the
+  three stands on the level. Where the level is within 19.9 m (65 ft) of a zero, those two signs put the gap to it in the pad's error. The rest at the level still counts as a stuck sensor's. So does any level more than 19.9 m (65 ft) above the logger's own zero, where one
+  of the three stands within that much of it. No zero drifts so far. Liftoff is withheld there too, as the rocket may have left before
+  the level. A log with no zero, a low bad sample and only a short pad
+  after it is withheld with them. So is one whose three samples stand on the level but, read with them, holds no pad.
+- **The pad rests on them.** After its third sample the log holds too little of the pad to place it by. What
+  is left places the pad only roughly: at the logger's own zero, or at a word's zero give or take its
+  error. With neither, it is what the samples allow, as above. The pad's
+  error takes in the farthest of those. On the logger's own zero, samples within half the rise of it
+  are borne out, and nothing widens. Further than 19.9 m (65 ft) from it, every reading is withheld
+  (`short_pad`). Where the pad is read from that zero, one of the three that stands below it, by up to 19.9 m (65 ft), goes in the pad's error.
+  No climb takes a rocket down, so if it is a good one the pad is there. If only one stands so low that the track never comes back to it, the rocket may be in the climb already. Then
+  the whole 19.9 m (65 ft) goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
+  below the logger's own zero than 19.9 m (65 ft) and half the rise. If it climbs on from there, it is withheld too (`short_pad`). The
+  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, by more than the rise, that is no climb, and the
+  zero stands. One or two bad ones among the three can hide a start that far below the zero, where the good
+  ones hold too little of it. The apogee then reads low. In a slow log on a short pad, a
+  bad low sample can look like such a start, and a sound log is then withheld. On a word's
+  zero, the pad's error is given whole, not withheld. It may be twice 19.9 m (65 ft), as the samples and the zero
+  may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. On any track, the pad the three give may also stand
+  too high. That is more than the rise above the zero or, with no zero, above what the rest of the log allows. If one of them is then below it, and the
+  track climbs to it and stays there, every reading is withheld (`short_pad`). The sensor may have stuck there, with one or two bad samples at the same height.
+- **The track rests again at the level of one of the three, off the pad read.** A dip just after a log's start does this, where the
+  bad samples hide which level came first. Either level may be the pad. So the gap between them goes in the pad's error, and liftoff's
+  bound reaches the last rest at either. The level may also be a height where the sensor stuck in the climb, with a bad sample at
+  the same height, such as the end of its range. So a long rest there still counts as [a sensor that stays at one
+  height](#a-sensor-that-stays-at-one-height), and hides the top. The one exception is a level within half the rise of the log's zero that the track
+  jumps to faster than a rocket at 100 g could climb. Three cases can still make the apogee read low. One is a sensor that
+  fails on the pad, at a height two bad samples also stand at, and reads on after the top. Another is a pad more than half
+  the rise below the zero, with a bad first sample at the zero and a sensor that sticks just there. The third is a word's zero with two bad first
+  samples, where a sensor sticks near them. The drift a word's zero may have hides the jump that ends it (1 of 294 invented logs). On a slow log, two bad samples a few meters above the pad widen its allowance. If the
+  sensor then sticks within it, the apogee is withheld, but liftoff can read late past its bound.
+- **The climb or the top rests on them.** Every reading is withheld where the track doesn't climb
+  without them (`no_climb`). So it is where the top's own median window reaches them, or the top without them
+  isn't the same one (`too_short`). A long gap beside the top is asked [how high the rocket may have gone in
+  it](#a-gap-in-the-heights) without them too, and the higher answer is taken. So is a stretch where [the sensor stays at one
+  height](#a-sensor-that-stays-at-one-height). Whether there is such a stretch is asked without them as well, and one that either answer finds counts.
+  A bad sample at the same height would hide it.
+
+**Liftoff** is withheld (`short_pad`, or `track_gap` beside a long gap) where only those three are within the pad's allowance. A logger that
+writes its zero first and then the climb looks the same as one that reads its first samples wrong. Where it reads
+elsewhere without them, its bound and its interval hold both. The median's first windows are cut short, and lean to the climb. So
+a sample there still counts as on the pad where it, and each before it, stands no higher than the allowance as logged.
+
+The **top speed** is held to the climb without them too. Its first fits, over 0.5 s, can hold them on a
+log written from launch. The speed is read again without them. Its bound then takes in the second
+reading's, and it is withheld (`short_pad`) where the two lie further apart than that. It is withheld too where its fit
+holds a dip below the pad by more than the rise. The jump back up is no climb.
+
+On release 0.2.1's rules, bad samples like these could read an apogee outside its bound. Tests now sweep five invented flights, to between
+86 m (282 ft) and 1,214 m (3,983 ft). Their logs run from 20 samples a second to one every 2 s. One or two of the first three samples are
+set to heights from −1,000 to 800 m (−3,280 to 2,625 ft), every 17 to 29 m (56 to 95 ft). A coarser sweep, every 307 m (1,007 ft), does the
+same at 50 to 500 samples a second. Every reading must hold its bound or be withheld ([ADR-473][adr-473]). A bound isn't always given: with no zero and few samples of the pad, the
+tests let every apogee be withheld.
 
 ### Each reading
 
@@ -410,7 +551,7 @@ pressure behind an ogive's shoulder jumps on its way to Mach 1.0 ([the Mach erro
 So a speed derived from the heights there can be far off. Debrief's two refusals stay (`implausible_speed` and `noisy_speed`; [When a reading is
 withheld](#when-a-reading-is-withheld)).
 
-**Landing** is the first sample within the pad's allowance, at least Debrief's 2 m (6.6 ft), that
+**Landing** is the first sample within the pad's allowance, at least Debrief's 2 m (6.6 ft) and no more than the rise and a step, that
 meets one more test. From it, the track stays under the allowance and 3 m (9.8 ft) more, and a
 step, for Debrief's second. So it comes before touchdown by the time the last few meters took. That is about 0.4 s
 under a main at 6 m/s (20 ft/s) on a PerfectFlite's log. A barometer drifts during a flight, so the ground
@@ -525,7 +666,7 @@ isn't searched, and a canopy's shock, however large, comes after the thrust.
 **A worked example.** On the tests' short burn, gravity in, the part reads 40 g for 0.3 s. Then a drag of −8 g eases to
 nothing by 6 s. The drag's span holds past 2 g for about 1.7 s and the burn's for 0.3 s, but the
 burn's comes first. So the thrust says nothing. The pad's 1 g says nose up, and the top reads 40 g.
-Turned by the drag's span alone, as an earlier rule turned it, the top read 7.9 g. Seven sample
+Turned by the drag's span alone, as an earlier rule turned it, the top read 7.9 g. Eight sample
 logs are withheld as `direction_unstated`; [Checked against](#checked-against) says why.
 
 A sample that isn't a number or has no time is left out. So is one that repeats the time of the
@@ -794,7 +935,7 @@ Three tests hold the rule to the cases that showed the walk wrong
 a drogue at 18 m/s (59 ft/s) and a main opened 750 m (2,461 ft) up.
 
 - **A swing.** Under a main at 5 m/s (16 ft/s), 40 s after it opened, the rocket holds its height
-  for 2.25 s and then falls 4.5 m/s (14.8 ft/s) faster than the main's rate for 2.5 s. The walk
+  for two and a quarter seconds, then falls 4.5 m/s (14.8 ft/s) faster than the main's rate for two and a half. The walk
   stopped at the swing. The split reads the opening and each leg's rate within its bound, on a
   smooth log at 20 Hz, one in 0.3048 m (1 ft) steps, and one at 5 Hz.
 - **A coarse log.** 732 logs at 5 Hz in 0.93 m (3.1 ft) steps, with noise within 1.7 m (5.6 ft)
@@ -817,7 +958,7 @@ So CI runs the two invented cases and not the real flight's.
 The real flight above is one with a logged charge time ([evidence row G10](../evidence.md#g10)).
 A second, the public Genesis flight, has a simulation beside its log: the walk read the log as
 one canopy, and the split reads the main's opening 806.18 m (2,645 ft) up, where the simulation
-opens it at 797.33 m (2,616 ft). No bound is stated for that height, and the simulation's
+opens it at 797.30 m (2,616 ft). No bound is stated for that height, and the simulation's
 drogue rate is outside the log's interval, so this shows the two agree roughly, no more
 ([the residuals report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 How the split's opening compares with a logged charge time on others hasn't been measured, and a canopy's filling time is still outside the bound
@@ -945,12 +1086,17 @@ is the day's air.
   $\sqrt{2 (n + \Delta_a)/g}$. Plus the longer interval either side of the peak's flat run, or the
   time to the far end of a gap beside it. In [a log that slows](#a-log-that-slows-before-its-top) it is no less than the
   reach of the samples about the top.
-- **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
-  once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
+- **Liftoff.** The time a rocket at $A = 2g$ takes to climb out of the pad's reach, $\sqrt{2H/A}$, with
+  $H = 2a + \max(2 e_{\mathrm{pad}}, \tfrac12 r)$. That is the allowance once above the pad and once below. It is also
+  half the rise for the noise in the pad's own level, or twice the pad's error if that is more. Plus the longer interval
   either side of the sample, twice. A gap that opens just after the sample counts as the one after it.
   A [hole](#a-gap-in-the-heights) that starts within the bound also stretches it to the hole's end. Where the next sample
   stands high above the pad, the bound can reach back further, by the longest climb there
   ([a pad's height held](#a-sensor-that-stays-at-one-height)).
+  A long pad can drift up out of the allowance while the rocket still sits on it, and liftoff then reads
+  early. So the bound also reaches the last sample before apogee within the rise of the pad and the drift since
+  the pad's first sample, at the drift rate $d$ below. Where liftoff reads elsewhere without the log's first three samples,
+  the bound reaches that reading's own too.
 - **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's share is its
   slope, $G \exp(h/H_p)$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
   below). The port's error (the
@@ -1003,8 +1149,8 @@ standard day, the synthetic flights' MS5607 barometer chip reads 0.26%, 0.29% an
 | $n$, the noise | 3 m (9.8 ft) | the fast and slow correlated noise, the part's white noise, the pad's median and the port's error at apogee's sideways speed, added and tuned on the tuning set |
 | $d$, the drift | 0.015 m/s (0.049 ft/s) | the synthetic flights' fastest drift, 3 Pa in 30 s ([ADR-280][adr-280] §3), at the density of air 5 km (3.1 mi) up, 0.74 kg/m³ |
 | $\Delta$, a step | the track's step | the rounding of the logger's numbers; a pressure's step at the height it is read at |
-| $b_{\mathrm{med}}$, the median's peak bound | 0.077 m (0.25 ft) at 20 samples a second | gravity's bend over the median's reach ([The running median](#the-running-median)) |
-| $e_{\mathrm{pad}}$, the pad's error | up to 2 m (6.6 ft) | how far up the rocket may be when the log starts ([The pad and the climb](#the-pad-and-the-climb)) |
+| $b_{\mathrm{med}}$, the median's peak bound | 0.077 m (0.25 ft) at 20 samples a second; more where the log slows down by its top | gravity's bend over the median's reach ([The running median](#the-running-median)) |
+| $e_{\mathrm{pad}}$, the pad's error | 0 on a long pad; up to 19.9 m (65 ft) on a zero, twice that where a word's zero and the first samples may both be off; with none, up to the rest of the apogee's bound; and any gap between two levels | how far the pad may stand from where it is read ([The pad and the climb](#the-pad-and-the-climb)) |
 | $a$, the allowance | at least 2 m (6.6 ft), and a step | four times the fast correlated noise, HPR Sim's choice |
 | the logger above the ground | 3 m (9.8 ft) | a tall rocket's electronics bay on a rail, HPR Sim's choice: it lands lower than it started by as much |
 | the port, while accelerating | a pressure coefficient of 0.02 | the ogive-cylinder's measured −0.02 one caliber behind its shoulder below Mach 0.9 ([the Mach error note][mach] §1–2), the largest the synthetic flights draw |
@@ -1026,8 +1172,8 @@ The two tuned terms are the noise's setting, 3 m (9.8 ft), and the speed noise's
 The invented PerfectFlite log is the one the command line's own example reads
 ([`hpr analyze`](../cli.md#hpr-analyze) prints it). HPR Sim reads the log's apogee as 390.1 m (1,280 ft), 10.275 s into the
 log, on a track in one-foot steps sampled 20 times a second. The log's filtered track stays within
-2.30 m (7.6 ft) of its start for 0.80 s. That is longer than the 0.69 s a rocket at rest would need to
-climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound adds up so:
+2.30 m (7.6 ft) of its start for 0.80 s. That is shorter than the 1.68 s that would settle the pad by its
+samples alone. But the samples' median stands on the logger's own zero, so the pad's error is zero. The bound adds up so:
 
 | term | worked out, in m, m/s or s | bound term, m |
 |---|---:|---:|
@@ -1084,7 +1230,14 @@ speeds. Each tail then misses about 5% on average over flights drawn as those ar
 opening, where the split and the walk differ, takes the interval about each of the two places
 ([The canopies](#the-canopies)).
 
-| reading | 5% point $q_{05}$, share of the bound | 95% point $q_{95}$, share of the bound |
+Those flights' logs hold at least 2 s of the pad. So the pad's error, where a log has one, isn't in
+the shares. The interval takes its shares of the rest of the bound, and then widens by the pad's part
+each way. Nor do those pads swing by the whole allowance as the rocket leaves. Liftoff's bound allows for that,
+with 0.14 s at the least rise and 0.15 s in steps of a foot. The shares of liftoff, the flight time and the offset between two logs leave
+it out. The readings corrected for the day's air and the offset between two logs do the same.
+Where liftoff's bound reaches a later sample because the pad drifted, its interval reaches it too.
+
+| reading | 5% point $q_{05}$ (share of the bound) | 95% point $q_{95}$ (share of the bound) |
 |---|---:|---:|
 | liftoff | 0.203 | 0.482 |
 | apogee height | −0.625 | 0.633 |
@@ -1114,7 +1267,8 @@ xtask synthetic` fits the points again and fails unless they equal the library's
 of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval is worked from the reading and the bound before they are rounded. The interval runs from 390.144 − 0.633 × 31.858 =
 369.98 m to 390.144 + 0.625 × 31.858 = 410.06 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
-log's flight time reads 45.00 s with a bound of 2.91 s, so its interval runs from
+log's flight time reads 45.00 s with a bound of 3.06 s. The interval leaves out the 0.15 s of it that is
+the swing of the pad's noise, and takes shares of the other 2.91 s. So it runs from
 45.00 + 0.135 × 2.91 = 45.39 s to 45.00 + 0.384 × 2.91 = 46.12 s. It doesn't hold the reading:
 the flight time reads short, so the interval says the flight most likely lasted a little longer.
 
@@ -1220,7 +1374,7 @@ probes. It is the 95% point less the median, times the bound, over 1.645, as an 
 over twice 1.645. Lowering by one isn't enough to fail on a few hundred floors: of 211, a band still
 holds 5% with 2 truths below.
 
-| floor | floors fitted | 95% point $q_{95}$, share of the bound | median, share of the bound | where the lower end falls |
+| floor | floors fitted | 95% point $q_{95}$ (share of the bound) | median (share of the bound) | where the lower end falls |
 |---|---:|---:|---:|---|
 | burnout, from the top speed's peak | 438 | −0.0335 | −0.193 | just after the reading |
 | top acceleration, clipped | 348 | 0.259 | −0.124 | just below the reading |
@@ -1456,7 +1610,7 @@ fitted on its own flights. The counts below are by that band.
 **How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
 [ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)). For the
-apogee height on set A, the truth lay below the interval 28 times, inside 760 and above 32 of 820.
+apogee height on set A, the truth lay below the interval 29 times, inside 759 and above 32 of 820.
 On days warmer than +10 K it lay above 3 times in 134. On days colder than −10 K it lay above 6
 times in 132, and on set B 6 in 160. That is 12 of the two sets' 292 cold days, under 1 time
 in 20. It is not an independent test (*The cold band's upper limit*, above).
@@ -1535,7 +1689,7 @@ low: the flattering side for a fin's margin.
 - The check leaves three things. First, a sea-level pressure given for a low field passes.
   Against a barometric stated elevation, that is a field up to about the threshold above sea
   level. At the threshold its corrected heights read about 1.1% low. Against a surveyed one the line moves with the
-  day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.09 inHg) day, and reads about
+  day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.1 inHg) day, and reads about
   1.6% low. Second, a log that states no ground elevation isn't checked. Third, a log whose
   stated elevation is wrong by more than the threshold can't be corrected from a pressure given.
 - A corrected reading states no bound. For a waiver's ceiling, compare the log's own apogee plus
@@ -1970,7 +2124,9 @@ high the rocket could have been. The speed it climbs in at is used, except in tw
 motor still burned: the track still speeds up into the stay, or ends it higher than a coast could. In the other the speed is taken from
 a sample still at the pad's level, as the motor may have lit since. How far that is above the track's top is added to the bound.
 
-If it is more than half the bound, the apogee is withheld as `track_gap`, with all that needs it. That is
+If it is more than half the bound, the apogee is withheld as `track_gap`, with all that needs it. The bound
+that half is of leaves out most of what the log's first samples add for the pad: no more of it counts than half the rise, or a word's
+zero's 19.9 m (65 ft). A pad that may stand elsewhere says nothing of a hidden climb. The check is
 sooner than for a gap, because [the smoother](smoother.md) takes the level heights for the rocket's own. A sensor
 that stays at one height to the log's end gives a floor instead: the rocket went at least that high.
 
@@ -1997,15 +2153,17 @@ $$
 0.6 \left( \sqrt{\frac{2 D}{g}} - \sqrt{\frac{2 s}{g}} \right)
 $$
 
-between the two, where $D$ is more than half the apogee's bound. A charge at the top can make a smaller jump. A larger one
+between the two, where $D$ is more than half of that same bound. A charge at the top can make a smaller jump. A larger one
 costs a sound log its apogee. The factor of 0.6 is HPR Sim's choice, for the drag of a rocket whose $v$ is 30 m/s (98 ft/s) or more. A motor still burning would only have made the climb there slower. A track that
 jumps to its top sooner has its apogee and top speed withheld. Its liftoff is too, if it jumps from the pad's level. Neither
 question is asked of a log that ends on the climb, as its apogee is a floor already.
 
 A logger that holds the pad's height for part of the climb alone still shows the top. But its track then leaves the pad in
-one jump, faster than a rocket at 100 g could. The apogee still reads, and liftoff and the top speed are withheld. Take a height
-held until 1.5 s after a true liftoff. Without this rule, it read a top speed of
-58.4 m/s (192 ft/s) as 197.9 m/s (649 ft/s). Air that speeds up over the altimeter's port can hide the climb too, on a fast flight. The climb there reads as if the pad's height were held.
+one jump, faster than a rocket at 100 g could. The apogee still reads, and liftoff and the top speed are withheld. On the
+logger's own zero a pad further than 19.9 m (65 ft) from it has every reading withheld (`short_pad`): the log may start in
+the climb, with a sensor that [stuck there](#a-logs-first-samples). Take a height held until 1.5 s after a true liftoff. Without
+this rule, it read a top speed of 58.4 m/s (192 ft/s) as 197.9 m/s (649 ft/s). Air that speeds up over the altimeter's port can hide
+the climb too, on a fast flight. The climb there reads as if the pad's height were held.
 
 From a slower jump liftoff still reads. Its bound then reaches back by the longest a rocket takes to climb that far. That is
 $\sqrt{3 D/g}$, for a boost at 2 g and a coast that just reaches $D$. It does so where the boost alone would take longer than
@@ -2045,11 +2203,17 @@ canopy's leg, that rate is withheld as `track_gap`, as the drogue's is with the 
 it may hide another.
 
 **On the sample logs**, no truth stands beside the readings. The rules here and for
-[a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574. Those with a liftoff went from 549 to 533.
+[a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574 when they were added, and those with
+a liftoff from 549 to 533. Later rules moved both ([the counts now](#checked-against)).
 Some of those may be sound flights: a light rocket near its top, or a barometer jolted at ignition. 
 
-**What it leaves out.** A sensor that stays at one height for less than the time above isn't told from a top. Coarser steps and fewer samples make that
-time longer, so they hide more. On a low flight that can be more than the bound. A sensor whose value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either.
+**What it leaves out.** A sensor that stays at one height for less than the time above isn't told from a top. Coarser steps
+and fewer samples make that time longer, so they hide more. On a low flight that can be more than the bound. A sensor whose
+value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either. Two more aren't told on a track with no zero, in a log that starts in the air or
+whose climb begins within its first three samples. One sticks by the log's third sample, the other before the track has climbed by the
+rise. Such a height reads as the pad, and the apogee low by it. On a zero, the logger's own or a word's, that is told only where the level stands more than
+19.9 m (65 ft) from it. On the logger's own the jump off it must also be as fast as above. Nor is one always told that sticks
+in the climb of a log whose first samples are bad too, or that takes a sample a second or fewer. An apogee, a landing or a liftoff can then pass its bound.
 
 Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
 noise, the more often. A sensor stuck within a few meters of the pad can't be told from the pad and its noise. The top speed can then
@@ -2081,24 +2245,20 @@ accelerometer's own samples makes the top acceleration a floor, and withholds it
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
 whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that drops its sample rate in the descent, with no gap,
 can read as one canopy, with the main's rate too fast. An accelerometer that samples a few times a second can miss a spike with no gap at all.
-A log that starts in the air, seconds before the top, can take its first heights for the pad, whether it holds
-pressures, altitudes above sea level or heights above the logger's own zero. Every reading is then of the flight above that height. The apogee is about the climb since the log began, or less,
-and the landing is when the rocket falls back to where the log began.
 
 ### When a reading is withheld
 
 A withheld reading has a code and a sentence with the log's own numbers. Only the readings that
-need what is missing go. Take a log that starts in the air on the logger's own altitude. Unless its
-first heights pass for the pad ([what the rules leave out](#a-gap-in-the-heights)), it loses its liftoff, and with it
-the flight time. It usually keeps its apogee, top speed and landing. There are 30
+need what is missing go. A log that starts in the air on the logger's own altitude loses its
+liftoff, and with it the flight time. It usually keeps its apogee, top speed and landing. There are 30
 reasons:
 
 | code | when | readings withheld |
 |---|---|---|
-| `too_short` | the track has fewer than 3 samples; or the accelerometer has fewer than 3 before apogee | all; or the top acceleration, and burnout from the accelerometer |
-| `no_climb` | the filtered track never climbs twice the allowance and a step above its start, or 3 m (9.8 ft) above the pad, or the allowance and a step if that is higher; or, for landing, falls too little past its step and noise to time the descent | all, or landing |
+| `too_short` | the track has fewer than 3 samples, or its top stands within the median's reach of its first 3; or the accelerometer has fewer than 3 before apogee | all; or the top acceleration, and burnout from the accelerometer |
+| `no_climb` | the filtered track never climbs twice the allowance and a step above its start, or 3 m (9.8 ft) above the pad, or the allowance and a step if that is higher, or does so only by the log's first 3 samples; or, for landing, falls too little past its step and noise to time the descent | all, or landing |
 | `starts_off_the_pad` | a track above the pad only by a mapping's or a column's word starts more than 19.9 m (65 ft) from its zero | all |
-| `short_pad` | the first samples can't rule out a rocket already more than 2 m (6.6 ft) up | liftoff, and a top speed at the log's start, on a track with a zero, the logger's own or a word's; liftoff on an RRC3's CSV that starts in the climb; all on any other track |
+| `short_pad` | the first samples can't rule out a rocket already more than 2 m (6.6 ft) up, only the first 3 are within the allowance, or, with no zero, leave the pad further off than the rest of the apogee's bound, or can't be told from a coast's; or the log may start in the climb, with [a sensor that then stuck](#a-logs-first-samples) | On a track with a zero, the logger's own or a word's: liftoff, and a top speed at the log's start. On an RRC3's CSV that starts in the climb: liftoff. On any other track: all. On any track: all in some cases ([a log's first samples](#a-logs-first-samples) gives them), such as where the sensor may have stuck in the climb, or where the log's first 3 samples hold the pad and stand more than 19.9 m (65 ft) from the logger's own zero; and the top speed alone, where it moves by more than its bound without the first 3 or its fit holds a dip in the pad |
 | `ends_before_landing` | the log ends before the track is back within the pad's allowance and stays down for a second; or an RRC3's file doesn't end at rest within its pad's error | landing, the flight time and each canopy's descent |
 | `faster_than_free_fall` | the track comes down to the landing sample sooner after apogee than a fall from rest in vacuum could lose that height, $\sqrt{2h/g}$, allowing a step in $h$ and a sample for the apogee's time | landing, the flight time and each canopy's descent |
 | `implausible_speed` | the top speed is above 4,000 m/s (13,120 ft/s), Debrief's ceiling | the top speed, and burnout from its time |
@@ -2149,21 +2309,24 @@ offset is the second's liftoff less the first's:
 $$\Delta t = t_{2} - t_{1}, \qquad B_{\Delta t} = B_{1} + B_{2},$$
 
 with $t_{i}$ each log's [liftoff](#the-method) and $B_{i}$ its bound. $B_{\Delta t}$ is the most the
-two errors can add to. Its 90% interval runs from $\Delta t - 0.0515\,B_{\Delta t}$ to
-$\Delta t + 0.0526\,B_{\Delta t}$, the two shares the 5% and 95% points of the error over the bound on
+two errors can add to. Take from it what each bound holds for its pad's noise and error, about 0.14 s a log or more, and call the rest $B'$. The
+90% interval runs from $\Delta t - 0.0515\,B'$ to $\Delta t + 0.0526\,B'$, and holds each pad's error whole beside that. The two shares are the 5% and 95% points of the error over the bound on
 two-logger flights of their own ([ADR-257, calibrated intervals,](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md)
 §1, and [ADR-312, two logs on one timeline](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0312-two-logs-on-one-timeline.md)).
+A [gap in the heights](#a-gap-in-the-heights), a pad that drifted or a log's first samples may put one log's liftoff further off one way than the
+other. The interval then runs at least from the earliest to the latest offset that the two liftoffs' own 90% intervals allow.
 
-**A worked example, RocketPy's Prometheus flight.** The TeleMetrum reads liftoff at 0.23 s within
-0.71 s, the TeleMega at 0.18 s within 0.83 s. So $\Delta t$ = 0.18 − 0.23 = −0.05 s, within about
-1.53 s (the command adds the unrounded bounds). The interval is −0.05 − 0.0515 × 1.53 = −0.13 s to
-−0.05 + 0.0526 × 1.53 = 0.03 s; the command, from the unrounded figures, prints −0.13 to 0.04 s. Each
+**A worked example, RocketPy's Prometheus flight.** The TeleMetrum reads liftoff at 0.23 s and the TeleMega at
+0.15 s, each within 0.82 s. So $\Delta t$ = 0.15 − 0.23 = −0.08 s, within 1.64 s. The interval takes its shares of
+1.34 s of that, as 0.15 s in each bound is for the pad's noise and error. The TeleMetrum's pad stands 0.47 m
+(1.5 ft) above its zero, which may put its liftoff 0.07 s off, and the interval holds that whole. So it runs from
+−0.08 − 0.0515 × 1.34 − 0.07 = −0.22 s to −0.08 + 0.0526 × 1.34 + 0.07 = 0.06 s. The command rounds outward, and
+prints −0.22 to 0.07 s. Each
 receiver's UTC second, taken where it ticks in its log, puts the TeleMega's clock less the
 TeleMetrum's at −0.13 s. Over all 238 paired ticks that scatters from −0.24 to −0.03 s, and over the
 72 at 100 samples a second from −0.15 to −0.11 s. A fixed difference between the receivers' delays
-can't be seen. So this offset is about 0.08 s away, and the interval's low end, −0.129 s, is too close
-to that figure to say which side it falls. Both logs start at the boost, so an offset of zero would
-miss by 0.13 s, against this offset's 0.08 s: a weak check, and one flight can't show the interval's
+can't be seen. So this offset is about 0.05 s away, inside the interval. Both logs start at the boost, so an offset of zero would
+miss by 0.13 s, against this offset's 0.05 s: a weak check, and one flight can't show the interval's
 coverage.
 
 **Checked against.** On two-logger synthetic flights
@@ -2207,12 +2370,12 @@ and its JSON:
 
 | reading | largest share (of the bound) | on the log | its error, against its bound |
 |---|---:|---|---|
-| liftoff | 0.603 | 500 samples a second, heights with no step | 0.387 s within 0.643 s |
+| liftoff | 0.526 | 500 samples a second, heights in 10 m (33 ft) steps | 1.21 s within 2.31 s |
 | apogee height | 0.71 | 20 samples a second, heights with no step | −151 m (−495 ft) within 212 m (696 ft) |
 | apogee time | 0.689 | 5 samples a second, pressure in 10 Pa steps | −0.779 s within 1.13 s |
 | top speed | 0.547 | 20 samples a second, pressure in 100 Pa steps | 13.8 m/s (45.3 ft/s) within 25.1 m/s (82.3 ft/s) |
-| landing | 0.572 | 5 samples a second, pressure in 100 Pa steps | −3.89 s within 6.8 s |
-| flight time | 0.511 | 500 samples a second, pressure in 10 Pa steps | −0.731 s within 1.43 s |
+| landing | 0.549 | 500 samples a second, pressure in 100 Pa steps | −0.975 s within 1.78 s |
+| flight time | 0.488 | 100 samples a second, pressure in 100 Pa steps | −5.06 s within 10.4 s |
 | descent rate | 0.587 | 500 samples a second, pressure in 1 Pa steps | −1.16 m/s (−3.8 ft/s) within 1.97 m/s (6.5 ft/s) |
 | top acceleration | 0.737 | its accelerometer at 20 samples a second | −13.7 m/s² within 18.6 m/s² |
 | burnout | 0.544 | 20 samples a second, pressure in 100 Pa steps, a floor from the top speed | 0.718 s within 1.32 s |
@@ -2233,14 +2396,14 @@ error's third figure, the digits every platform shares:
 
 | reading | given readings | mean error | least | most | mean bound |
 |---|---:|---:|---:|---:|---:|
-| flight time | 6,971 | −0.74 s | −5.06 s | 3.36 s | 5.8 s |
+| flight time | 6,234 | −0.9 s | −5.06 s | 2.98 s | 6.2 s |
 | top acceleration | 290 | 0.6 m/s² | −13.7 m/s² | 13 m/s² | 16.3 m/s² |
 | top acceleration, a floor | 32 | −48.1 m/s² | −75.9 m/s² | −1.59 m/s² | 12.9 m/s² |
 | burnout, from the accelerometer | 296 | −0.0103 s | −0.0943 s | 0.0476 s | 0.551 s |
-| burnout, a floor | 1,236 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
-| drogue rate | 2,843 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
-| main opening | 2,843 | 0.73 s | −0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5,439 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.75 m/s (5.74 ft/s) |
+| burnout, a floor | 1,241 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
+| drogue rate | 2,838 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
+| main opening | 2,838 | 0.73 s | −0.00484 s | 5.3 s | 2.04 s |
+| main rate | 5,449 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.75 m/s (5.74 ft/s) |
 
 Burnout from the accelerometer lands within 0.0943 s of the truth, to three figures, against a mean
 bound of 0.551 s. Without it, the top speed's time comes 0.24 s before burnout on average, as a
@@ -2265,19 +2428,22 @@ its bound. On no log was a main named on a flight that opened one canopy or none
 counted as none to read. On logs sampled once a second or slower, the
 canopies are read only where coarse steps widen the descent's fit enough to hold 5 samples.
 Elsewhere they are withheld, most as `sampled_too_slowly`, some as `ends_before_landing` (up to 19
-of 171 at half a sample a second) and one a log, on two logs, as `step_too_coarse`.
+of 171 at half a sample a second) and one a log, on two logs, as `step_too_coarse`. On pressures alone,
+`short_pad` withholds them with the rest of the flight, on up to 116 of 171 (below).
 
 The same report counts each reading withheld, by reason. At 20 samples a second and faster, the top
 speed is withheld as `transonic` on 117, 118 or 119 of the 171 flights. At 5 samples a second and
 slower, it is withheld as
-`sampled_too_slowly` on all of them but a flight withheld whole, below. At half a sample a second, up to 19 flights end before their
+`sampled_too_slowly` on all of them but the flights withheld whole, below. At half a sample a second, up to 19 flights end before their
 landing is seen. At half a sample a second in 10 m (33 ft) steps one flight's track is withheld whole as
 `step_too_coarse`, and in 100 Pa steps one is too. The logs written again are read as tables a column mapping states, so their
 heights are above the pad only by the mapping's word. Of the cuts, heights from 0.1 s after liftoff
-withhold liftoff as `short_pad` on 36 flights. Heights from 0.5 s after, the zero first, withhold it on all
+withhold liftoff as `short_pad` on 122 flights. Heights from 0.5 s after, the zero first, withhold it on all
 171. Both give the apogee on all 171, within its bound with the zero's possible error in it, at up
-to 0.693 and 0.672 of it. A pressure has no zero set on the pad, so a pressure cut after liftoff withholds every
-reading on all 171. A pressure cut from 0.3 s before liftoff does so on 3. No tuning flight is withheld as
+to 0.648 of it. A pressure has no zero set on the pad. So a pressure cut 0.1 s after liftoff withholds every
+reading on 153 of the 171, and one cut 0.5 s after on 170. A pressure cut from 0.3 s before liftoff does so on none.
+Slow pressures lose the most to [the log's first samples](#a-logs-first-samples), as three of them are a long stretch of the pad.
+Every reading is withheld as `short_pad` on 32 to 38 flights at one sample a second, and on 111 to 116 at one every 2 s. No tuning flight is withheld as
 `disturbed_top` or `slower_than_free_coast`.
 
 The tuning set shows the bounds hold on the flights they were tuned on. It doesn't show how often
@@ -2297,12 +2463,12 @@ hold each within its stated bound, and within a tighter one worked out beside it
 
 | reading | true | HPR Sim reads off the log | its bound | the test's tighter bound |
 |---|---|---|---:|---|
-| liftoff | 0.50 s | 0.80 s | 0.81 s | from 0.50 s to 0.814 s, once the rocket has climbed 2 m (6.6 ft), a foot and the half foot that rounds it up |
+| liftoff | 0.50 s | 0.80 s | 0.96 s | from 0.50 s to 0.814 s, once the rocket has climbed 2 m (6.6 ft), a foot and the half foot that rounds it up |
 | apogee | 390.31 m (1,280.5 ft) | 390.1 m (1,280 ft) | 31.9 m (105 ft) | 0.23 m (0.75 ft): half a foot of rounding and the median's 0.077 m (0.25 ft) |
 | apogee time | 10.258 s | 10.275 s | 0.88 s | one sample, 0.05 s: the middle of the flat run at the top |
 | top speed | 80.0 m/s (262 ft/s) at 2.10 s | 78.3 m/s (257 ft/s) at 2.20 s | 20.6 m/s (68 ft/s) | no higher than the truth, and no lower by more than the fit's cut across burnout, 3.7 m/s (12 ft/s), and half a foot a second |
 | landing | 46.14 s, touchdown | 45.80 s | 2.11 s | up to 0.38 s early: 2 m (6.6 ft) at 6 m/s (20 ft/s) is 0.33 s, and a sample more |
-| flight time | 45.64 s | 45.00 s | 2.91 s | follows from liftoff and landing |
+| flight time | 45.64 s | 45.00 s | 3.06 s | follows from liftoff and landing |
 | mean descent rate | 10.93 m/s (35.9 ft/s) over HPR Sim's span, 10.275 s to 45.80 s | 10.92 m/s (35.8 ft/s) | 2.1 m/s (6.9 ft/s) | the two heights' bounds over the span |
 | burnout | 2.10 s | no sooner than 0.88 s: the top speed's time, 2.20 s, less its bound | 1.32 s | none tighter: a floor, no more than its bound after the truth |
 | drogue rate | 21.74 m/s (71.3 ft/s) over HPR Sim's span, 10.275 s to 21.40 s, the fall from rest at apogee in it | 21.7 m/s (71 ft/s) | 2.2 m/s (7.2 ft/s) | the two heights' bounds over the span |
@@ -2325,11 +2491,11 @@ its bound:
 
 | | the altimeter states | HPR Sim reads |
 |---|---|---|
-| apogee | 1,009 ft above the pad | 1,009 ft (307.5 m) above the pad, within 27.4 m (90 ft); 1,010 ft above the altimeter's zero, its pad a foot above it |
+| apogee | 1,009 ft above the pad | 1,010 ft (307.8 m) above the altimeter's zero, within 26.0 m (85 ft): the log holds too little of the pad to place it better |
 | highest sample | | 1,028 ft above the zero, the ejection pulse, set aside |
 | top speed | | 264 ft/s (80.4 m/s), within 29.7 m/s (98 ft/s), derived from the heights |
-| liftoff | | 0.40 s, within 0.98 s |
-| landing | | 72.70 s, within 3.25 s |
+| liftoff | | 0.40 s, within 0.94 s |
+| landing | | 72.75 s, within 2.84 s |
 
 The altimeter's apogee comes from the same pressure trace. So the agreement shows that HPR Sim
 reads the trace as the altimeter does, not that either is the true height. A Featherweight Raven
@@ -2339,10 +2505,10 @@ flew on the same flight, and Debrief reports it agreeing at about 1,009 ft.
 logs hold. Those are other flyers' files kept outside the repository. The command counts each reading given or
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
-Of the 1,058 records, summed over the report's families, an apogee is given from 574, liftoff from
-520 and the top speed from 346. Landing is given from 461, the flight time from 383 and burnout
-from 415. The top acceleration is given from 154, the drogue's descent from 271 and the main's
-from 451. Each of the 30
+Of the 1,058 records, summed over the report's families, an apogee is given from 582, liftoff from
+506 and the top speed from 320. Landing is given from 462, the flight time from 372 and burnout
+from 400. The top acceleration is given from 157, the drogue's descent from 276 and the main's
+from 454. Each of the 30
 reasons has a case. For 25, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `implausible_speed`, `starts_off_the_pad` and
@@ -2352,20 +2518,20 @@ A test reads it to its reason. The invented fall, for one, drops at 15 m/s (49 f
 after apogee, then at 300 m/s (984 ft/s) to the ground. These counts show what each logger can give. They don't show how
 right a reading is: none of the sample logs has a truth beside it.
 
-Four reasons stand out. The top speed is withheld as `transonic` on 182 records: many of these
-flights are fast. Liftoff is withheld as `short_pad` on 169, 84 of them from loggers whose files
-start close to liftoff or after it. Those are 50 of 51 RRC3 CSV records and 34 of 44 Eggtimer CSV records. And the
-apogee, top speed and landing are withheld as `disturbed_top` on 76. The top speed is withheld as
+Four reasons stand out. The top speed is withheld as `transonic` on 197 records: many of these
+flights are fast. Liftoff is withheld as `short_pad` on 182, 86 of them from loggers whose files
+start close to liftoff. Those are 50 of 51 RRC3 CSV records and 36 of 44 Eggtimer CSV records. And the
+apogee, top speed and landing are withheld as `disturbed_top` on 77. The top speed is withheld as
 `disturbed_pad` on 11, liftoff on 5. A gap, or [a sensor that stays at one height](#a-sensor-that-stays-at-one-height), withholds the apogee
-of 17, liftoff of 17 and the top speed of 24. Landing on ground above the pad withholds
+of 16, liftoff of 16 and the top speed of 22. Landing on ground above the pad withholds
 the landing of 2.
 
 The new readings' reasons follow the loggers. The top acceleration is withheld as `no_accelerometer`
 on 682 records, 17 of them the AltOS files above. It is withheld as
 `axis_unstated` on 136, whose boards or tables don't say which accelerometer lies along the rocket.
-It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 7. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
+It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 8. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
 the others the pad says nothing. Their thrust says nothing either, or speaks alone in a log whose liftoff is withheld. The drogue's descent is withheld
-as `short_leg` on 10, and as `one_canopy` on 167, where the descent showed no drogue's leg. With no
+as `short_leg` on 11, and as `one_canopy` on 163, where the descent showed no drogue's leg. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
 ### What it leaves out
@@ -2381,20 +2547,39 @@ truth beside the logs, that doesn't say how each rocket came down.
 - **Loggers unlike the tuning set's.** The bounds hold on the tuning set's
   [six simulated logger profiles](synthetic-flights.md#the-loggers), at their noise. A logger
   noisier than they are, or a rocket slower off the pad than 2 g, can be read outside its bound.
-  A pad that drifts within the 2 m (6.6 ft) allowance, early one way and late the other, can read
-  liftoff outside its bound. A review measured up to 1.22 times the bound at ±2 m (6.6 ft) on a
-  synthetic climb. On a short pad, a zero only a word vouches for is placed by the first sample
-  unfiltered. So its error can be understated by that sample's noise, up to 3 m (9.8 ft)
-  ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773), the pad error's noise
-  budget).
+  Nor does the pad's error budget noise that sits to one side for most of a pad longer than $2x$
+  ([above](#the-pad-and-the-climb)) and then swings by more than the allowance at liftoff.
+- **More than two bad samples at a log's start,** or a bad one after its third. A dip that starts within the first three samples and lasts
+  through liftoff can also read a wrong pad.
+- **A log that starts below its pad.** A pressure pulse can hold a log's first second or more below the level it then rests
+  at. At a slow rate it can hold a second or two soon after the start. The step up to the pad looks like a climb there, so the lower level is taken for the pad. The apogee then reads high by the step,
+  and liftoff can read early. A pad that dips just after the start, then rests above where it began, reads liftoff early the same way.
+- **A long wait on the pad under a falling pressure.** The height drifts up as the pressure falls, so liftoff can read minutes or
+  hours early ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)). Its bound reaches the true liftoff where the
+  drift is no faster than 0.015 m/s (0.05 ft/s). Past that rate it may not: 20 m (66 ft) in 5 minutes read liftoff 4 minutes early,
+  with a bound of about one.
+- **A log that starts between two motors' burns.** Its top speed is the second motor's, though the rocket may have gone faster
+  on the first. Looking for a slowing before the peak would tell such a log, but it withheld the top speed of
+  more of the sample logs.
+- **A pad that moves within the log's first three samples** and stays there until liftoff. The first one or two then look like bad ones.
+  Every height is then off by the move, which can be past its bound.
 - **Rockets slow off the pad.** The liftoff bound and the pad's error assume at least 2 g off the
   pad. A rocket slower than that is read later than its liftoff bound. It may already be further
   up, when a log starts, than its pad's error allows.
+- **A noisy log that starts in the coast.** With 2 m (6.6 ft) of noise at 10 samples a second, noise alone can pass for a climb.
+  A top speed can then read low, past its bound.
 - **Fast flights' top speeds.** The top speed is withheld from 227.7 m/s (747 ft/s), and so is a
   burnout taken from its time where no accelerometer gives one. The heights
   aren't checked for the port's error near the speed of sound. The apogee, read near the top where
   the rocket is slow, stays within its bound on the tuning set, whose fastest flight reaches Mach
   1.12.
+- **Noise of the whole allowance, at the pad and again at the top.** Take noise nearly 2 m (6.6 ft) high all along the pad
+  and as low again over the top. On a day as warm as the bound allows for, it can read an apogee a little further below
+  the true one than its bound reaches. Noise like that
+  would have to last through both medians, one on the pad and one at the top.
+- **A hop whose motor burns out inside the stay.** The pad's error takes the rocket to be still
+  speeding up through the stay. A hop whose apogee is under about 25 m (82 ft) may already be coasting there. It is then further up than that error
+  allows, so its apogee can read low, past its bound. That was reasoned, not measured.
 - **A short stay on the pad.** The climb's first rise counts toward a rest, so a short stay on
   the pad after a carry down is read as a pulse from the higher level. After a 30 m (98 ft) carry
   and before a 4 g climb, that is up to 0.2 s from the stay's first sample to its last at 20
@@ -2469,16 +2654,16 @@ truth beside the logs, that doesn't say how each rocket came down.
   time may pass the apogee's time bound. A transient that only climbs in fast, or only falls out
   fast, is read as the top. That is because an early parachute and a charge make those shapes
   on a good top. A spike that climbs in no faster than a coast is read as the apogee, however high it stands. The other way, a brief dip in the coast in the last 4 s before the top
-  withholds a good apogee. How many such tops in the sample logs are good isn't measured
+  withholds a good apogee. How many of the sample logs' 77 such tops are good isn't measured
   ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)). The synthetic flights
   model no charge's transient, so the bounds aren't tested against one
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
 
 ### Warnings that name an issue
 
-Twelve known issues bear on the readings off the height track, five on the accelerometer's top
+Ten known issues bear on the readings off the height track, five on the accelerometer's top
 acceleration and burnout, and five on the synthetic logs the bounds and intervals were judged on.
-A log that meets one gets a warning naming it. They give twenty-three warnings, because #774 gives
+A log that meets one gets a warning naming it. They give twenty-one warnings, because #774 gives
 two: the top speed's and the apogee time's. A warning withdraws nothing. It says which reading to trust less, and which way
 it may lean where the issue's evidence gives a side. A lean no issue records still goes unsaid.
 
@@ -2495,7 +2680,6 @@ interval. The library gives them as `Readings::issues`, and Python as
 | [#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701) | The heights are the altitude the log's record holds, and nothing checks it against the height a logged pressure gives. Public logs' height columns have read above their own pressure's height. A pad reading taken off inside the logger can carry a step | The track is the record's own altitude or an altitude channel, not a pressure turned into a height here | The apogee's height, the top speed, every descent rate, the main's opening |
 | [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The intervals and lower ends were fitted and judged on synthetic loggers whose noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says | Every interval and lower end | Those intervals and lower ends |
 | [#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761) | A charge's pressure transient that climbs into the track's top no faster than a coast reads as the apogee. No synthetic logger writes one, so the bounds were never held against one | Every apogee | The apogee's height, its time and the time's interval. The rates of descent measured from the apogee: the mean rate, the drogue's, and the main's where the descent reads as one canopy's |
-| [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | The pad's check budgets half the pad noise its rise allows. A pad that drifts within that noise can read liftoff outside its bound, as a synthetic climb showed. The other readings that carry the pad's error were never checked against it | A log that holds less of the pad than rules out a climb already under way (below). Or a liftoff at the log's start whose zero only a mapping's or a header's word vouches for | Liftoff, the apogee's height, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The top speed's fit cuts a peak, by more the harder the boost and the drag, so the top reads low. The true top may have passed [the transonic cut](#each-reading) with the reading still given | A top speed within its bound of 227.7 m/s (747 ft/s), the speed from which the readings withhold one | The top speed |
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The apogee time's bound counts the track's noise once, where the other bounds count it at both ends. It may be too narrow | Every apogee time | The apogee's time and its interval. The mean descent rate, whose bound carries the time's |
 | [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779) | The opening's bound takes the canopy as full the moment it opens. A real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher | Every main opening | The main's opening |
@@ -2509,8 +2693,7 @@ interval. The library gives them as `Readings::issues`, and Python as
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
 | [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, the AltOS and 500 Hz IMU logs, and leans by logger. On the AltOS logs the truth lay above it in 22 of 185 on set A and 20 of 186 on set B, more often than 1 time in 10, the flattering side for a load ([the counts](#the-90-intervals)). Burnout's interval, a clipped top's lower end and a burnout floor's [lower end](#a-floors-lower-end) lean too | Every interval and lower end of the top acceleration and burnout. A log with no accelerometer and a top speed read gets it once, on the lower end of burnout's floor from the speed's peak | Those intervals and lower ends |
-| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound | Every apogee | The apogee's height, the top speed, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
-| [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known. | Every top speed | The top speed |
+| [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
 | [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families an interval was judged on samples up to ten times as dense as a real file's | A log that may be a Blue Raven's (below): every interval and lower end off its barometric track. An Eggtimer's: those from the apogee down | Those intervals and lower ends |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
 | [#1829](https://github.com/nrdptel/fusionspace-eridanus/issues/1829) | The top acceleration's bound takes the part's scale error as a tenth of the reading, the ADXL375's ±10% sensitivity. That 10% is a share of the truth, so a part 10% low errs by 0.111 of its reading, and the term covers a part up to 9.1% low. By the issue's hand estimate, a quiet part 10% low under a true 50 g top reads 441.3 m/s² (1,448 ft/s²), and the reading plus its bound comes to about 488.6 m/s² (1,603 ft/s²), 0.35% under the truth: the flattering side for a load. The bound's other terms have covered it so far, and no flight has shown such a miss | Every top acceleration | The top acceleration |
@@ -2520,23 +2703,16 @@ A warning bears on its own reading and on the readings built from it. The mean d
 bound carries the apogee's bounds and the pad's error. A canopy's leg that starts at the apogee
 is measured from the apogee's own sample. A height above the pad stands on the pad.
 
-Thirteen of the twenty-three warnings print on every reading of their kind, because no log can
-show the condition is absent. A record doesn't say whether a transient stood in its top, how fast
-its canopy filled, how its port reads, whether its first samples are good, how its logger's
+Twelve of the twenty-one warnings print on every reading of their kind, because no log can show
+the condition is absent. A record doesn't say whether a transient stood in its top, how fast
+its canopy filled, how its port reads, how its logger's
 accelerometer leans or how far off its scale is, how its noise differs from the synthetic
-loggers', or whether its readings would pass a truth taken apart from the log. The other ten
+loggers', or whether its readings would pass a truth taken apart from the log. The other nine
 have a condition the log does show:
 
 - **The record's own heights** ([#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701)). A log read from its pressure channel is turned into
   heights here and gets no warning. A record can't say whether its altitude is the logger's own
   column or its reader's conversion of a pressure, so every record's own altitude warns.
-- **A short pad** ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773)). The pad's check measures the stay $t$: how long the track stays within half
-  the rise of its start. It holds the rocket's speed at the log's first sample under
-  $(r - \tfrac12 A t^2)/t$. Here $r$ is the rise the pad's noise was sized for, and $A$ is the
-  least acceleration off the pad, twice gravity's ([The pad and the climb](#the-pad-and-the-climb)).
-  With that noise at both ends of the stay, and half the rise more, the speed is held only under
-  $(\tfrac32 r - \tfrac12 A t^2)/t$. So the warning comes where $\tfrac32 r - \tfrac12 A t^2 > 0$:
-  a stay under $\sqrt{3r/A}$. The rise is never under 4 m (13 ft), where that stay is 0.78 s.
 - **Near the transonic cut** ([#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774)). The top speed plus its bound reaches 227.7 m/s
   (747 ft/s). Where the bound holds, a true top past the cut leaves the reading within its bound
   of the cut. The issue estimates how far the fit cuts a peak: for example, about 20 m/s
@@ -2573,17 +2749,6 @@ have a condition the log does show:
   on any log, but on a log that starts in the coast it can be a shock. A log whose liftoff is read
   gets none, nor one with more than one span, which warns of #789 instead.
 
-Bad first samples ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)) warn on every apogee, whatever the sample rate. The issue
-lists its cases at 5 samples a second and slower. A test here pins the same misreading at 10
-a second, which the issue doesn't list. An invented flight to 86 m (282 ft), written from
-launch, has its first two samples set to 16 m (52 ft). It then reads its apogee low by more
-than its bound. Another test pins the top speed at the same rate. The top speed is the fastest
-of the climb's fits over 0.5 s, centered on its samples from liftoff on, and on a log written
-from launch the first of them hold its first samples. A flight that tops out at 40 m/s
-(131 ft/s), its first two samples set to −20 m (−66 ft), reads its top speed high by more than
-its bound: those fits take the step up to the real track as speed. No rate has been shown
-clear across rockets, and no log shows that its first samples are good.
-
 The choices are recorded in
 [the decision on the height track's warnings](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md)
 and [the accelerometer's](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md).
@@ -2598,7 +2763,10 @@ The sign each issue's evidence gives is in
   from a pressure channel, an altitude channel above sea level and the logger's own track. A
   GNSS altitude withheld by name. Each withheld code on a log built to trigger it, only the
   readings that need it going. The pad's rules, with a jitter in the first samples, noise up to the
-  allowance and a slow noisy pad. A pad short by its samples and one read from the logger's zero.
+  allowance and a slow noisy pad. Noise at both ends of the pad, up to the allowance, on stays
+  from 0.1 s to 10 s. Liftoff is held or withheld there, where the bound before this rule missed. A word's
+  zero with 3 m (9.8 ft) of noise in the first samples. A pad short by its samples and one read from the
+  logger's zero.
   A vacuum fall rounded to feet landing at 10 to 100 samples a second and one at 1.3 g refused.
   [#646](https://github.com/nrdptel/fusionspace-eridanus/issues/646), a wrong unit or a wrong zero
   in a mapping, both ways. A mapped track's short pad read from its zero within the allowance, its
@@ -2635,6 +2803,14 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   slow pad with a sample lost.
 - `hpr_flightdata::readings::gaps`: the parabola's top, and 3,600 gaps about a top with drag by its
   closed form, none higher than the gap allows. One bad sample beside a gap passed over. The speed a fall from rest settles to.
+- `crates/hpr-flightdata/tests/log_start.rs`: five invented rockets logged at 20 to 0.5 samples
+  a second, with one or two of the first three samples bad ([A log's first
+  samples](#a-logs-first-samples)). Every reading holds its bound or is withheld with a reason,
+  and the share still given is pinned. The same rockets on logs that start anywhere from liftoff to
+  the top, with up to 0.5 m (1.6 ft) and 2 m (6.6 ft) of noise. No zero, coast or later speed is taken for
+  one it isn't. Pads of 10 to 300 s that drift or step while the rocket sits on them, liftoff and
+  its interval holding it. Pads that stand up to a second and a half into the climb, with every
+  interval holding their error whole.
 - `hpr_flightdata::readings::accelerometer`: a noisy axial trace's top and burnout read within
   their bounds, burnout within a sample of the thrust's end. A part mounted nose down, with
   gravity taken out, read alike. A dip, and a knock with its rebound first, on the pad not
@@ -2667,10 +2843,8 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   none at 70 °F; the pad's pressure altitude named as such; and the drogue's line calling its
   rate the mean from apogee.
 - `hpr_flightdata::readings::issues`: a plain flight's list of issues, and none where nothing is
-  read. The record's own heights warning and a pressure's not. A pad on each side of the stay's
-  line, and a short pad on a word's zero. A top speed on each side of the cut. One canopy and two.
-  Bad first samples warned on every apogee, with their misreading pinned at 10 samples a second
-  and at 2.5, and on the top speed at 10. Each issue's readings pinned whole. Each interval's
+  read. The record's own heights warning and a pressure's not. A top speed on each side of the cut.
+  One canopy and two. Each issue's readings pinned whole. Each interval's
   issue only where the interval is given. The accelerometer's three, in
   `hpr_flightdata::readings::accelerometer`'s tests: burnout off the accelerometer and off the
   speed's peak; one span, a spike the filter takes out, a canopy's shock and a sustainer's burn;
@@ -2746,6 +2920,7 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
 [adr-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
 [adr-281]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0281-readings-on-every-logger.md
 [adr-283]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0283-the-rest-of-the-readings.md
+[adr-473]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0473-a-logs-start-read-without-its-first-samples.md
 [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
 [adr-461]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0461-a-stopped-sensor-and-a-slowing-log.md
 [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md

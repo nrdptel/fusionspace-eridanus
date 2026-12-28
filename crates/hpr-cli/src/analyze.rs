@@ -507,6 +507,7 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
             peak_bound_m: read.peak_bound_m,
             altitude_resolution_m: log.format.altitude_resolution_m(),
             pad_altitude_m: read.pad_altitude_m,
+            pad_bound_m: read.pad_bound_m,
             accelerometer: read
                 .accelerometer
                 .as_ref()
@@ -523,6 +524,7 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
         liftoff: reading(&read.liftoff, |liftoff| LiftoffReading {
             time_s: liftoff.time_s,
             bound_s: liftoff.bound_s,
+            unfitted_s: liftoff.unfitted_s,
             interval_s: liftoff.interval_s.map(interval),
             source: source(liftoff.source),
             provenance: provenance(liftoff.provenance),
@@ -598,6 +600,7 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
         flight_time: reading(&read.flight_time, |flight| FlightTimeReading {
             time_s: flight.time_s,
             bound_s: flight.bound_s,
+            unfitted_s: flight.unfitted_s,
             interval_s: flight.interval_s.map(interval),
             source: source(flight.source),
             provenance: provenance(flight.provenance),

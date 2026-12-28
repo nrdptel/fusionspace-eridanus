@@ -24,7 +24,7 @@
       ],
       "log_rows": 768,
       "height_read_as": "barometric",
-      "clock_bound_s": 2.2463670292404228,
+      "clock_bound_s": 3.1368854092697167,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -73,16 +73,17 @@
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": null,
       "rows": [
         {
           "what": "apogee_height",
           "logged": {
             "status": "read",
             "value": 458.957,
-            "bound": 43.40221887894819,
+            "bound": 56.15113847585104,
             "interval": {
-              "low": 431.4833954496258,
-              "high": 486.08338679934263
+              "low": 416.10510567263634,
+              "high": 501.5189925475602
             },
             "is_floor": false,
             "source": "barometer",
@@ -104,7 +105,7 @@
           "logged": {
             "status": "read",
             "value": 10.395,
-            "bound": 2.3595277164859967,
+            "bound": 3.106397013485794,
             "interval": null,
             "is_floor": false,
             "source": "barometer",
@@ -113,7 +114,7 @@
           "simulated": {
             "status": "read",
             "value": 10.41000000000001,
-            "bound": 1.6017731301081282,
+            "bound": 1.7454222131376254,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -163,7 +164,7 @@
           "logged": {
             "status": "read",
             "value": 1.8599999999999999,
-            "bound": 2.816918120718392,
+            "bound": 3.5637874177181894,
             "interval": null,
             "is_floor": true,
             "source": "barometer",
@@ -172,7 +173,7 @@
           "simulated": {
             "status": "read",
             "value": 2.0400000000000027,
-            "bound": 2.0888813344778874,
+            "bound": 2.232530417507385,
             "interval": null,
             "is_floor": true,
             "source": null,
@@ -185,10 +186,10 @@
           "logged": {
             "status": "read",
             "value": 34.32,
-            "bound": 2.5021718452274744,
+            "bound": 3.9277367317938494,
             "interval": {
-              "low": 34.65779319910571,
-              "high": 35.28083398856735
+              "low": 31.97261874254886,
+              "high": 37.3900283862475
             },
             "is_floor": false,
             "source": "barometer",
@@ -197,7 +198,7 @@
           "simulated": {
             "status": "read",
             "value": 35.22000000000003,
-            "bound": 1.3515359800526525,
+            "bound": 1.49518506308215,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -280,7 +281,7 @@
       ],
       "log_rows": 1819,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.6582242615056173,
+      "clock_bound_s": 1.827795480138683,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -288,57 +289,58 @@
         {
           "phase": "ascent",
           "start_s": 0.0,
-          "end_s": 16.749999999999996,
-          "samples": 335,
-          "mean": -83.74658206192176,
-          "rms": 92.5788258046848,
-          "largest": -134.894578580813,
-          "largest_at_s": 16.7
+          "end_s": 16.799999999999997,
+          "samples": 336,
+          "mean": -87.14409280731707,
+          "rms": 95.22185229717698,
+          "largest": -134.57455636276563,
+          "largest_at_s": 16.75
         },
         {
           "phase": "descent",
-          "start_s": 16.749999999999996,
-          "end_s": 84.3,
-          "samples": 1352,
-          "mean": -69.42116384678444,
-          "rms": 83.41345321979598,
-          "largest": -155.86867333668715,
-          "largest_at_s": 19.55
+          "start_s": 16.799999999999997,
+          "end_s": 84.55000000000001,
+          "samples": 1356,
+          "mean": -67.63666705287648,
+          "rms": 81.86858215728391,
+          "largest": -154.37789733777367,
+          "largest_at_s": 19.6
         }
       ],
       "speed_m_s": [
         {
           "phase": "ascent",
           "start_s": 0.0,
-          "end_s": 16.749999999999996,
-          "samples": 335,
-          "mean": -8.119655512105506,
-          "rms": 11.21021714653304,
-          "largest": -42.53291500265297,
-          "largest_at_s": 4.25
+          "end_s": 16.799999999999997,
+          "samples": 336,
+          "mean": -8.086367919183946,
+          "rms": 11.69104334672358,
+          "largest": -41.599787707969256,
+          "largest_at_s": 4.3
         },
         {
           "phase": "descent",
-          "start_s": 16.749999999999996,
-          "end_s": 84.3,
-          "samples": 1352,
-          "mean": 1.3163998527831984,
-          "rms": 5.062043613396049,
-          "largest": -16.308203902241083,
-          "largest_at_s": 67.19999999999999
+          "start_s": 16.799999999999997,
+          "end_s": 84.55000000000001,
+          "samples": 1356,
+          "mean": 1.3277181373409657,
+          "rms": 5.06281908328588,
+          "largest": -16.308326150728952,
+          "largest_at_s": 67.25
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": null,
       "rows": [
         {
           "what": "apogee_height",
           "logged": {
             "status": "read",
-            "value": 1319.67771624,
-            "bound": 99.94406684563019,
+            "value": 1320.3570240000001,
+            "bound": 99.09542564630132,
             "interval": {
-              "low": 1256.4131219267163,
-              "high": 1382.142758018519
+              "low": 1257.6296195658915,
+              "high": 1382.2916650289385
             },
             "is_floor": false,
             "source": "barometer",
@@ -353,14 +355,14 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -137.78456167410468
+          "logged_minus_simulated": -137.10525391410465
         },
         {
           "what": "apogee_time",
           "logged": {
             "status": "read",
-            "value": 16.749999999999996,
-            "bound": 1.7945711231111732,
+            "value": 16.799999999999997,
+            "bound": 1.8206068016077572,
             "interval": null,
             "is_floor": false,
             "source": "barometer",
@@ -369,23 +371,23 @@
           "simulated": {
             "status": "read",
             "value": 17.475000000000016,
-            "bound": 1.5708553672607186,
+            "bound": 1.7143909073972,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.7250000000000192
+          "logged_minus_simulated": -0.6750000000000185
         },
         {
           "what": "top_speed",
           "logged": {
             "status": "read",
             "value": 168.47847709090908,
-            "bound": 61.89625368991077,
+            "bound": 61.89630260409016,
             "interval": {
-              "low": 152.07596986308272,
-              "high": 181.90996414161972
+              "low": 152.0759569008252,
+              "high": 181.90997475599664
             },
             "is_floor": false,
             "source": "barometer",
@@ -431,8 +433,8 @@
           "what": "burnout",
           "logged": {
             "status": "read",
-            "value": 4.6,
-            "bound": 2.2392805609214257,
+            "value": 4.6499999999999995,
+            "bound": 2.2653162394180097,
             "interval": null,
             "is_floor": true,
             "source": "barometer",
@@ -441,7 +443,7 @@
           "simulated": {
             "status": "read",
             "value": 3.200000000000003,
-            "bound": 0.888659913562121,
+            "bound": 1.0321954536986024,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -453,11 +455,11 @@
           "what": "flight_time",
           "logged": {
             "status": "read",
-            "value": 84.3,
-            "bound": 5.3897615205947655,
+            "value": 84.55000000000001,
+            "bound": 5.086422956497131,
             "interval": {
-              "low": 85.02761780528029,
-              "high": 86.3696684239084
+              "low": 85.21571908216451,
+              "high": 86.44360094482347
             },
             "is_floor": false,
             "source": "barometer",
@@ -466,23 +468,23 @@
           "simulated": {
             "status": "read",
             "value": 94.35000000000008,
-            "bound": 3.5718086605237755,
+            "bound": 3.715344200660257,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -10.050000000000082
+          "logged_minus_simulated": -9.800000000000068
         },
         {
           "what": "drogue_rate",
           "logged": {
             "status": "read",
             "value": 22.413454654991245,
-            "bound": 1.7540539273704705,
+            "bound": 1.7540613185575071,
             "interval": {
-              "low": 21.357514190714223,
-              "high": 23.47641133497775
+              "low": 21.357509741219626,
+              "high": 23.476415814037093
             },
             "is_floor": false,
             "source": "barometer",
@@ -503,7 +505,7 @@
           "what": "main_opening",
           "logged": {
             "status": "read",
-            "value": 39.869455439999996,
+            "value": 40.548763199999996,
             "bound": null,
             "interval": null,
             "is_floor": false,
@@ -519,17 +521,17 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -97.74792768617175
+          "logged_minus_simulated": -97.06861992617175
         },
         {
           "what": "main_rate",
           "logged": {
             "status": "read",
-            "value": 3.618287800191386,
-            "bound": 0.9133519763398238,
+            "value": 3.6145985870422512,
+            "bound": 0.901093254967622,
             "interval": {
-              "low": 3.083976894032589,
-              "high": 4.137985074728745
+              "low": 3.0874590328861924,
+              "high": 4.127320649118828
             },
             "is_floor": false,
             "source": "barometer",
@@ -544,7 +546,7 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -1.0680015298454344
+          "logged_minus_simulated": -1.0716907429945692
         }
       ]
     },
@@ -572,7 +574,7 @@
       ],
       "log_rows": 5712,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.363483095617967,
+      "clock_bound_s": 1.6205045776022957,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 273,
@@ -641,16 +643,17 @@
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": null,
       "rows": [
         {
           "what": "apogee_height",
           "logged": {
             "status": "read",
             "value": 3892.09,
-            "bound": 286.76314696198654,
+            "bound": 287.0168234069505,
             "interval": {
-              "low": 3710.5689279730627,
-              "high": 4071.316966851242
+              "low": 3710.2358607834008,
+              "high": 4071.651764629344
             },
             "is_floor": false,
             "source": "barometer",
@@ -672,7 +675,7 @@
           "logged": {
             "status": "read",
             "value": 28.69,
-            "bound": 1.507794929563857,
+            "bound": 1.6212805586059407,
             "interval": null,
             "is_floor": false,
             "source": "barometer",
@@ -681,7 +684,7 @@
           "simulated": {
             "status": "read",
             "value": 27.205000000000002,
-            "bound": 1.4508578955083729,
+            "bound": 1.5943937484506183,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -731,7 +734,7 @@
           "logged": {
             "status": "read",
             "value": 4.669999999999997,
-            "bound": 0.9748217902298171,
+            "bound": 1.0883074192719004,
             "interval": null,
             "is_floor": false,
             "source": "accelerometer",
@@ -740,7 +743,7 @@
           "simulated": {
             "status": "read",
             "value": 4.630000000000001,
-            "bound": 0.7286613053881534,
+            "bound": 0.8721971583303988,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -753,10 +756,10 @@
           "logged": {
             "status": "read",
             "value": 223.01000000000002,
-            "bound": 3.1981775758366533,
+            "bound": 3.3612350276063943,
             "interval": {
-              "low": 223.44175397273796,
-              "high": 224.2381001891213
+              "low": 223.26995531849596,
+              "high": 224.3708290046935
             },
             "is_floor": false,
             "source": "barometer",
@@ -765,7 +768,7 @@
           "simulated": {
             "status": "read",
             "value": 202.29999999999998,
-            "bound": 2.5648601036456267,
+            "bound": 2.708395956587872,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -871,7 +874,7 @@
       ],
       "log_rows": 611,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.9986949156353693,
+      "clock_bound_s": 2.313044424565909,
       "reaches_landing": false,
       "descent_flown": true,
       "past_simulation": 0,
@@ -900,6 +903,7 @@
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": null,
       "rows": [
         {
           "what": "apogee_height",
@@ -927,7 +931,7 @@
           "simulated": {
             "status": "read",
             "value": 26.72500000000038,
-            "bound": 1.5708553672607222,
+            "bound": 1.7143909073972035,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -980,7 +984,7 @@
           "simulated": {
             "status": "read",
             "value": 157.80000000000226,
-            "bound": 1.3606781154561562,
+            "bound": 1.5042136555926375,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1032,140 +1036,6 @@
       ]
     },
     {
-      "id": "cavour",
-      "title": "Cavour, Politecnico di Torino, EuRoC 2023 (L995)",
-      "altimeter": "barometric, assumed",
-      "files": [
-        {
-          "path": "refs/rocketpy/data/rockets/polito/altimeter_cavour.csv",
-          "sha256": "f912724676eea0ca9ba031c3779e48f861538814170b050b7bda2887c31f29a8"
-        },
-        {
-          "path": "refs/rocketpy/data/motors/cesaroni/Cesaroni_3618L995-P.eng",
-          "sha256": "efc04492a3527bdb626d8ec0c18bbbd51f02012393d3b82e00b11d167b2dad2b"
-        },
-        {
-          "path": "validation/designs/rocketpy-cavour.json",
-          "sha256": "a86c9be1f9cf7aed8354eca352df30a49cd5bc4152f5898b691192529b9bf10f"
-        },
-        {
-          "path": "refs/rocketpy/data/weather/euroc_2023_all_windows.nc",
-          "sha256": "a3d9e08eb3bb4480d1b8ef03b06878a1a1f76397fdc9dcc929fe5cc856f61d56"
-        }
-      ],
-      "log_rows": 404,
-      "height_read_as": "barometric",
-      "clock_bound_s": 3.43865991356212,
-      "reaches_landing": false,
-      "descent_flown": false,
-      "past_simulation": 0,
-      "height_m": [
-        {
-          "phase": "ascent",
-          "start_s": 0.0,
-          "end_s": 23.5,
-          "samples": 128,
-          "mean": -96.15925935874768,
-          "rms": 117.69737755691091,
-          "largest": -164.42064653295938,
-          "largest_at_s": 23.400000000000002
-        }
-      ],
-      "speed_m_s": [
-        {
-          "phase": "ascent",
-          "start_s": 0.0,
-          "end_s": 23.5,
-          "samples": 128,
-          "mean": -8.372006105651874,
-          "rms": 22.916898428180925,
-          "largest": 76.34349130650384,
-          "largest_at_s": 2.5999999999999996
-        }
-      ],
-      "speed_withheld": null,
-      "rows": [
-        {
-          "what": "apogee_height",
-          "logged": {
-            "status": "read",
-            "value": 2785.0,
-            "bound": 226.9437990696477,
-            "interval": {
-              "low": 2641.344575188913,
-              "high": 2926.8398744185297
-            },
-            "is_floor": false,
-            "source": "barometer",
-            "provenance": "measured"
-          },
-          "simulated": {
-            "status": "read",
-            "value": 2945.420646532959,
-            "bound": 216.91441291381832,
-            "interval": null,
-            "is_floor": false,
-            "source": null,
-            "provenance": null
-          },
-          "logged_minus_simulated": -160.42064653295893
-        },
-        {
-          "what": "apogee_time",
-          "logged": {
-            "status": "withheld",
-            "detail": "the log's clock may have jumped in a gap in the heights since liftoff: the speeds either side of it don't bear out its length"
-          },
-          "simulated": {
-            "status": "read",
-            "value": 23.30000000000033,
-            "bound": 1.7208553672607207,
-            "interval": null,
-            "is_floor": false,
-            "source": null,
-            "provenance": null
-          },
-          "logged_minus_simulated": null
-        },
-        {
-          "what": "top_speed",
-          "logged": {
-            "status": "withheld",
-            "detail": "the climb's speed reaches 307.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
-          },
-          "simulated": {
-            "status": "withheld",
-            "detail": "the climb's speed reaches 302.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
-          },
-          "logged_minus_simulated": null
-        },
-        {
-          "what": "top_acceleration",
-          "logged": {
-            "status": "withheld",
-            "detail": "the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g"
-          },
-          "simulated": {
-            "status": "withheld",
-            "detail": "the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g"
-          },
-          "logged_minus_simulated": null
-        },
-        {
-          "what": "burnout",
-          "logged": {
-            "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 307.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
-          },
-          "simulated": {
-            "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 302.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
-          },
-          "logged_minus_simulated": null
-        }
-      ]
-    },
-    {
       "id": "genesis",
       "title": "Genesis, EuRoC 2023 (L995)",
       "altimeter": "barometric, assumed",
@@ -1189,7 +1059,7 @@
       ],
       "log_rows": 17933,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.3935869360110253,
+      "clock_bound_s": 1.899359190256892,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 157,
@@ -1221,33 +1091,34 @@
           "start_s": 0.0,
           "end_s": 23.69,
           "samples": 2369,
-          "mean": 78.07783642642302,
-          "rms": 191.9025589703663,
-          "largest": 705.192766976234,
-          "largest_at_s": 8.24
+          "mean": 6.997647667763704,
+          "rms": 27.68867946229662,
+          "largest": -122.14095114494484,
+          "largest_at_s": 3.24
         },
         {
           "phase": "descent",
           "start_s": 23.69,
           "end_s": 175.53,
           "samples": 15028,
-          "mean": -0.9975938351758117,
-          "rms": 2.286435277074047,
-          "largest": 6.149008575037411,
-          "largest_at_s": 23.69
+          "mean": -0.9755222739080874,
+          "rms": 3.756636314060169,
+          "largest": -16.10240433513121,
+          "largest_at_s": 104.42
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": null,
       "rows": [
         {
           "what": "apogee_height",
           "logged": {
             "status": "read",
             "value": 2915.3383255004883,
-            "bound": 214.5056746660062,
+            "bound": 217.6887196463641,
             "interval": {
-              "low": 2779.5562334369065,
-              "high": 3049.404372166742
+              "low": 2776.3731884565486,
+              "high": 3052.5874171471
             },
             "is_floor": false,
             "source": "barometer",
@@ -1269,7 +1140,7 @@
           "logged": {
             "status": "read",
             "value": 23.69,
-            "bound": 1.5271528507512537,
+            "bound": 1.8893894619746572,
             "interval": null,
             "is_floor": false,
             "source": "barometer",
@@ -1278,7 +1149,7 @@
           "simulated": {
             "status": "read",
             "value": 23.035000000000007,
-            "bound": 1.4508561988349533,
+            "bound": 1.5943918418574166,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1327,10 +1198,10 @@
           "logged": {
             "status": "read",
             "value": 175.53,
-            "bound": 1.6920158598545747,
+            "bound": 2.3216630304279184,
             "interval": {
-              "low": 175.75842214108036,
-              "high": 176.17973409018416
+              "low": 175.128774970507,
+              "high": 176.8093812607575
             },
             "is_floor": false,
             "source": "barometer",
@@ -1339,7 +1210,7 @@
           "simulated": {
             "status": "read",
             "value": 173.72,
-            "bound": 1.741069451783047,
+            "bound": 1.8846050948055102,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1445,7 +1316,7 @@
       ],
       "log_rows": 44454,
       "height_read_as": "barometric",
-      "clock_bound_s": 1.3173396726817304,
+      "clock_bound_s": 1.843630205053942,
       "reaches_landing": true,
       "descent_flown": true,
       "past_simulation": 0,
@@ -1477,33 +1348,34 @@
           "start_s": 0.0,
           "end_s": 25.91,
           "samples": 2591,
-          "mean": 3.36450939226586,
-          "rms": 95.43922924316111,
-          "largest": 376.0518062556581,
-          "largest_at_s": 15.11
+          "mean": 158.3678802175151,
+          "rms": 785.863251682423,
+          "largest": 5777.374662220834,
+          "largest_at_s": 11.32
         },
         {
           "phase": "descent",
           "start_s": 25.91,
           "end_s": 430.90999999999997,
           "samples": 40501,
-          "mean": 16.70545369968284,
-          "rms": 354.254535965546,
-          "largest": 10210.807258081883,
-          "largest_at_s": 29.09
+          "mean": 4.834098930430532,
+          "rms": 118.23442912208029,
+          "largest": 2388.4342601008193,
+          "largest_at_s": 28.91
         }
       ],
       "speed_withheld": null,
+      "smoothed_apogee_past_bound_m": 5776.061034953942,
       "rows": [
         {
           "what": "apogee_height",
           "logged": {
             "status": "read",
             "value": 3586.6632766723633,
-            "bound": 263.8212041023429,
+            "bound": 266.9368586007294,
             "interval": {
-              "low": 3419.66445447558,
-              "high": 3751.5515292363275
+              "low": 3416.5487999771935,
+              "high": 3754.667183734714
             },
             "is_floor": false,
             "source": "barometer",
@@ -1525,7 +1397,7 @@
           "logged": {
             "status": "read",
             "value": 25.91,
-            "bound": 1.4508907709624999,
+            "bound": 1.8336456833011856,
             "interval": null,
             "is_floor": false,
             "source": "barometer",
@@ -1534,7 +1406,7 @@
           "simulated": {
             "status": "read",
             "value": 27.134999999999994,
-            "bound": 1.4508560130272419,
+            "bound": 1.5943916330607675,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1583,10 +1455,10 @@
           "logged": {
             "status": "read",
             "value": 430.90999999999997,
-            "bound": 3.062353373733897,
+            "bound": 3.9580786189163417,
             "interval": {
-              "low": 431.32341770545406,
-              "high": 432.0859436955138
+              "low": 430.42769246027166,
+              "high": 432.9816689406962
             },
             "is_floor": false,
             "source": "barometer",
@@ -1595,7 +1467,7 @@
           "simulated": {
             "status": "read",
             "value": 551.86,
-            "bound": 3.7593476520703506,
+            "bound": 3.902883272103876,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1658,6 +1530,13 @@
           "logged_minus_simulated": 1.4855927024968985
         }
       ]
+    }
+  ],
+  "not_compared": [
+    {
+      "id": "cavour",
+      "title": "Cavour, Politecnico di Torino, EuRoC 2023 (L995)",
+      "detail": "only the log's first 3 samples are within the pad's 3.0 m allowance, and one or two of them may be bad, so the rocket may have left the pad before the log starts"
     }
   ]
 }

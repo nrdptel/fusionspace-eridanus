@@ -1118,7 +1118,7 @@ pub(super) fn top_in_m(time: &[f64], heights: &[f64], filtered: &[f64], gap: &Ga
     };
     let speed = entry.speed_m_s;
     if entry.speeds_up || pushed(filtered, gap, speed) {
-        return coast_m.max(h2 + 0.5 * g * length_s * length_s);
+        return coast_m.max(fell_from_m(filtered, gap));
     }
     let coasting = (h2 - h1) / length_s + 0.5 * g * length_s;
     if speed > coasting + 2.0 * SPEED_NOISE_M_S {
@@ -1128,6 +1128,13 @@ pub(super) fn top_in_m(time: &[f64], heights: &[f64], filtered: &[f64], gap: &Ga
     } else {
         coast_m
     }
+}
+
+/// The highest a body could have been in `gap`, however it climbed in: nothing falls faster than from rest at
+/// `g`, so `g G²/2` above the height it ends at, m on the filtered track.
+pub(super) fn fell_from_m(filtered: &[f64], gap: &Gap) -> f64 {
+    let length_s = gap.length_s();
+    filtered[gap.after] + 0.5 * STANDARD_GRAVITY_MPS2 * length_s * length_s
 }
 
 /// The highest a body could have been between heights `h1` and `h2`, `length_s` apart, that starts

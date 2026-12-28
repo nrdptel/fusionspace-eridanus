@@ -629,7 +629,7 @@ pub struct LogFit {
     /// ([`hpr_flightdata::readings::Readings::issues_on`] over [`READING_PARTS`]), in the order
     /// of their numbers: the window the fit takes starts and ends by them. Empty in a record
     /// saved before they were kept.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "readings::saved_issues")]
     pub reading_issues: Vec<ReadingsIssue>,
     /// The log's file format, which names the logger's family ([`FitIssue::SyntheticRates`]);
     /// `None` in a record saved before it was kept.
@@ -1209,11 +1209,11 @@ pub fn fit(
         None => least_squares::observations(log, &read),
     }
     .ok_or_else(|| {
-        Refused::Log(
-            "its climb can't be read: the pad's height is withheld, it holds no heights, or its \
-             climb is too short or too long"
-                .to_owned(),
-        )
+        Refused::Log(format!(
+            "its climb can't be read: no pad placed within {:.1} m, no heights, or a climb too \
+             short or too long",
+            readings::PAD_ZERO_M
+        ))
     })?;
     let mut inputs = launch.inputs()?;
     if !inputs.separations.is_empty() {

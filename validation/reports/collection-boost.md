@@ -17,17 +17,17 @@ Written by `cargo xtask fixture-flights`; do not edit. It is the third of four s
 | in the collection's manifest | 83 |
 | left out of the apogee errors by the manifest | 11 |
 | no file reads on its own | 3 |
-| a file read, but none gives an apogee on a barometer's track | 5 |
-| a log chosen | 64 |
-| chosen, then refused a cut | 39 |
+| a file read, but none gives an apogee on a barometer's track | 3 |
+| a log chosen | 66 |
+| chosen, then refused a cut | 41 |
 | … refused: a log slower than 8 Hz | 2 |
 | … refused: a top read across the pad that its window's later half or the next window doesn't bear out | 1 |
-| … refused: the transonic limit before a cut | 36 |
+| … refused: the transonic limit before a cut | 38 |
 | chosen and cut | 25 |
 | … cut less than the motor's burn after liftoff | 0 |
-| … cut, the motor's burn or the log's liftoff not known | 7 |
+| … cut, the motor's burn or the log's liftoff not known | 6 |
 
-Of the flights not left out, 241 files were tried, 199 read on their own and 114 gave an apogee on a barometer's track. Of the chosen logs, 2 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
+Of the flights not left out, 241 files were tried, 199 read on their own and 123 gave an apogee on a barometer's track. Of the chosen logs, 3 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
 
 **The refusals.** The finder refuses a log whose fitted climb speed reaches 227.7 m/s (747 ft/s), Mach 0.8 in the coldest air, before its cut: nearer the [speed of sound](../../docs/glossary.md#transonic-and-supersonic) a barometer's reading may follow the airflow, not the height. A log in which no half second holds 5 samples (under 8 a second) is too sparse to follow the climb.
 
@@ -60,22 +60,22 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 | … … the logs' apogees more than 2% apart | 0 | 0 |
 | **every flight predicted** | **12** | **9** |
 | prediction from the boost: mean absolute error | 3.22% | 3.53% |
-| … mean error with its sign | +0.21% | +1.41% |
+| … mean error with its sign | +0.21% | +1.40% |
 | forward simulation, same flights: mean absolute error | 9.37% | 16.76% |
 | … mean error with its sign | +8.92% | +15.73% |
-| forward error made up to the cut, forward less prediction (points) | +8.71 | +14.32 |
+| forward error made up to the cut, forward less prediction (points) | +8.71 | +14.33 |
 | … flights where it is the larger share | 9 | 9 |
-| absolute errors' difference, prediction less forward (points) | -6.16 | -13.23 |
-| … paired bootstrap 95% interval | -10.09 to -2.75 | -18.87 to -7.98 |
-| … exact sign-flip 95% interval | -10.63 to -2.07 | -20.37 to -6.52 |
+| absolute errors' difference, prediction less forward (points) | -6.15 | -13.23 |
+| … paired bootstrap 95% interval | -10.08 to -2.74 | -18.87 to -7.98 |
+| … exact sign-flip 95% interval | -10.63 to -2.06 | -20.37 to -6.51 |
 | **without a deployment before apogee** | **8** | **3** |
-| prediction from the boost: mean absolute error | 3.10% | 3.04% |
-| … mean error with its sign | -0.81% | -1.50% |
+| prediction from the boost: mean absolute error | 3.10% | 3.05% |
+| … mean error with its sign | -0.81% | -1.51% |
 | forward simulation, same flights: mean absolute error | 10.11% | 10.41% |
 | … mean error with its sign | +9.43% | +10.41% |
 | forward error made up to the cut, forward less prediction (points) | +10.25 | +11.91 |
 | … flights where it is the larger share | 6 | 3 |
-| absolute errors' difference, prediction less forward (points) | -7.01 | -7.37 |
+| absolute errors' difference, prediction less forward (points) | -7.01 | -7.36 |
 | … paired bootstrap 95% interval | -12.65 to -2.26 | too few flights to resample |
 | … exact sign-flip 95% interval | -13.76 to -0.79 | unbounded |
 
@@ -91,7 +91,7 @@ Both methods fly nothing deployed, and the fit reads the log only up to its cut,
 | impulse scale | 0.958 | 0.034 |
 | structure mass scale | 1.004 | 0.002 |
 
-**The held-out half's fits,** kept private until the correction below was chosen on the calibration half alone, are published with it: 9 fits, 9 of them converged; their residuals' RMS averages 2.90 m. Their file still matches the SHA-256 committed in [`held-out-fits.sha256`](held-out-fits.sha256) before the correction was fitted.
+**The held-out half's fits,** kept private until the correction below was chosen on the calibration half alone, are published with it: 9 fits, 9 of them converged; their residuals' RMS averages 2.91 m. Their file still matches the SHA-256 committed in [`held-out-fits.sha256`](held-out-fits.sha256) before the correction was fitted.
 
 | | mean | standard deviation |
 |---|---:|---:|

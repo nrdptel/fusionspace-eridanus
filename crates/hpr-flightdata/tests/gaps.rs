@@ -1340,7 +1340,8 @@ fn a_boost_lost_after_a_slow_pad_withholds_the_top_speed() {
                     continue;
                 }
                 let (from_s, to_s) = (LIFTOFF_S - waited * pad_s, LIFTOFF_S + past_s);
-                let pad = (0..4).rev().map(|k| (from_s - f64::from(k) * pad_s, 0.0));
+                // Four samples of it past the log's first three, which no reading rests on (#1103).
+                let pad = (0..7).rev().map(|k| (from_s - f64::from(k) * pad_s, 0.0));
                 let climb = |blank: bool| {
                     let first_s = if blank { from_s } else { to_s };
                     (1..)
@@ -1872,7 +1873,8 @@ fn a_liftoff_read_early_on_a_slow_pad_reaches_across_a_lost_sample() {
         ground_m: 0.0,
     };
     let flown = rocket.flown();
-    let pad = (0..2).map(|k| 1.63 + 3.0 * f64::from(k));
+    // Four samples of it past the log's first three, which no reading rests on (#1103).
+    let pad = (0..7).rev().map(|k| 4.63 - 3.0 * f64::from(k));
     let climb = (0..2_400).map(|k| 10.48 + 0.05 * f64::from(k));
     let track: Vec<(f64, f64)> = pad.chain(climb).map(|t| (t, flown.at(t))).collect();
     let mut early = 0;
@@ -1886,6 +1888,128 @@ fn a_liftoff_read_early_on_a_slow_pad_reaches_across_a_lost_sample() {
     }
     println!("{early} of 60 liftoffs read a slow sample early");
     assert!(early > 0, "{early}");
+}
+
+/// A pulse on the pad that takes it far down for a second or two, on a flight that comes down fast to its main: the pad's reach is as
+/// deep as the pulse, and a landing marked that high read seconds early, on a bound at the drogue's rate.
+#[test]
+fn a_deep_dip_on_the_pad_times_no_landing_by_its_depth() {
+    let flown = Rocket {
+        burns: &[(0.0, 1.5, 98.07)],
+        terminal_m_s: 1_000.0,
+        drogue_m_s: 25.0,
+        main_m_s: 5.0,
+        main_m: 150.0,
+        ground_m: 0.0,
+    }
+    .flown();
+    let mut timed = 0;
+    for dip_m in [0.0, 30.0, 100.0, 300.0] {
+        for (from_s, to_s) in [(3.0, 4.5), (5.0, 6.0)] {
+            let dipped = |t: f64| {
+                flown.at(t)
+                    - if (from_s..to_s).contains(&t) {
+                        dip_m
+                    } else {
+                        0.0
+                    }
+            };
+            let times = (0..4_000)
+                .map(|k| 0.1 * f64::from(k))
+                .take_while(|t| *t < flown.landing_s + 20.0);
+            let read = readings::read(&log(times.map(|t| (t, dipped(t))))).landing;
+            let Some(landing) = read.value() else {
+                continue;
+            };
+            timed += 1;
+            assert!(
+                (landing.time_s - flown.landing_s).abs() <= landing.bound_s,
+                "{dip_m} m from {from_s} s: {} {landing:?}",
+                flown.landing_s
+            );
+        }
+    }
+    assert!(timed > 2, "{timed}");
+}
+
+/// The same pad of two slow samples alone: they may both be bad, so liftoff isn't read, but the smoother still starts
+/// from them. Its liftoff reaches across the lost sample too. And with samples lost by liftoff on a fast log, where the
+/// clock may have jumped, it starts from none.
+#[test]
+fn a_smoother_started_from_two_slow_samples_reaches_across_a_lost_one() {
+    let rocket = Rocket {
+        burns: &[(0.0, 1.4, 90.0)],
+        terminal_m_s: 75.0,
+        drogue_m_s: 20.0,
+        main_m_s: 6.0,
+        main_m: 100.0,
+        ground_m: 0.0,
+    };
+    let flown = rocket.flown();
+    let climb = |from_s: f64| (0..2_400).map(move |k| from_s + 0.05 * f64::from(k));
+    let made = |times: Vec<f64>, turn: u32, noise_m: f64| {
+        let rows = (97 * turn..).zip(times);
+        log(rows.map(|(k, t)| (t, flown.at(t) + noise(k, noise_m))))
+    };
+    let mut early = 0;
+    for turn in [0, 32, 52] {
+        let log = made(
+            [1.63, 4.63].into_iter().chain(climb(10.48)).collect(),
+            turn,
+            2.5,
+        );
+        let read = readings::read(&log).liftoff;
+        assert_eq!(read.reason(), Some(readings::Reason::ShortPad), "{read:?}");
+        let liftoff = smoother::smooth(&log).unwrap().liftoff;
+        assert!(
+            (liftoff.time_s - LIFTOFF_S).abs() <= liftoff.bound_s,
+            "{turn}: {liftoff:?}"
+        );
+        early += u32::from(liftoff.time_s < 4.0);
+    }
+    assert!(early > 0, "{early}");
+    // Three slow pad samples, unevenly spaced, and one every 2 s in the climb: the second reads above the allowance, so
+    // liftoff reads at the first. The rocket had left the pad by the fourth, so the liftoff reaches there.
+    let mut early = 0;
+    for (pad, next_s) in [
+        ([(-10.73, -0.97), (-6.0, 2.31), (-1.1, 1.73)], 2.11),
+        ([(-11.21, -2.06), (-6.27, 2.37), (-1.41, 1.97)], 2.52),
+        ([(-9.65, -1.65), (-5.64, 2.32), (-1.03, 1.49)], 2.06),
+        ([(-12.43, -1.23), (-7.76, 2.32), (-1.17, 2.02)], 2.52),
+    ] {
+        let pad = pad.map(|(t, h)| (LIFTOFF_S + t, h));
+        let up = (0..40).map(|k| LIFTOFF_S + next_s + 2.0 * f64::from(k));
+        let uneven = log(pad.into_iter().chain(up.map(|t| (t, flown.at(t)))));
+        let read = readings::read(&uneven).liftoff;
+        assert_eq!(read.reason(), Some(readings::Reason::ShortPad), "{read:?}");
+        let liftoff = smoother::smooth(&uneven).unwrap().liftoff;
+        let off_s = LIFTOFF_S - liftoff.time_s;
+        assert!(off_s.abs() <= liftoff.bound_s, "{next_s}: {liftoff:?}");
+        early += u32::from(off_s > 8.8);
+        // With the fourth sample lost, its row blank, the liftoff reaches to the fifth.
+        let up = (0..40).map(|k| LIFTOFF_S + next_s + 2.0 * f64::from(k));
+        let blank = (LIFTOFF_S - 0.1, f64::NAN);
+        let uneven = log(pad
+            .into_iter()
+            .chain([blank])
+            .chain(up.map(|t| (t, flown.at(t)))));
+        let liftoff = smoother::smooth(&uneven).unwrap().liftoff;
+        let off_s = LIFTOFF_S - liftoff.time_s;
+        assert!(
+            off_s.abs() <= liftoff.bound_s,
+            "{next_s}, blank: {liftoff:?}"
+        );
+    }
+    assert!(early > 0, "{early}");
+    let lost = made(
+        [9.85, 9.9, 9.95].into_iter().chain(climb(12.95)).collect(),
+        0,
+        0.2,
+    );
+    let read = readings::read(&lost).liftoff;
+    assert_eq!(read.reason(), Some(readings::Reason::TrackGap), "{read:?}");
+    let withheld = smoother::smooth(&lost).unwrap_err();
+    assert_eq!(withheld.reason, smoother::Reason::NoLiftoff);
 }
 
 /// Gaps close together just before touchdown leave stretches under half a second between them, over which
@@ -2893,7 +3017,7 @@ fn liftoffs_bound_takes_in_a_pad_height_held_a_while() {
                     assert!(past_s.abs() <= liftoff.bound_s, "{what}: {liftoff:?}");
                     let interval = liftoff.interval_s.unwrap();
                     // A bound no wider than a resting pad's keeps the share of it that such logs were found to need.
-                    let widened = liftoff.bound_s > 1.3;
+                    let widened = liftoff.bound_s - liftoff.unfitted_s > 1.3;
                     assert!(!widened || interval.low <= 10.0, "{what}: {liftoff:?}");
                     given += 1;
                     late += u32::from(past_s > 1.1);
@@ -3430,10 +3554,11 @@ fn a_whole_top_keeps_its_bound() {
                         continue;
                     };
                     let least = page_bound_m(&read, every_s);
-                    // The pad's error, of up to 2 m, is the log's own.
+                    // The pad's error is the log's own.
+                    let pad_m = read.pad_bound_m.unwrap();
                     assert!(
-                        apogee.bound_m > least - 1e-6 && apogee.bound_m < least + 2.0 + 1e-6,
-                        "{what}: {} of {least}",
+                        (least - 1e-6..least + pad_m + 1e-6).contains(&apogee.bound_m),
+                        "{what}: {} of {least}, with {pad_m} of the pad's",
                         apogee.bound_m
                     );
                     if top_m.is_finite() {

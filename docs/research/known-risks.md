@@ -60,10 +60,8 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   measured at every air pressure, warn (#1264, M10.2b24), and `hpr mc` counts each over its flights; so does a nozzle's test stand taken to be at sea level, which no file records (#2073).
 - Log readings (M7.2b, ADR-281): bounds held only on the six synthetic logger profiles, none with a
   charge's transient; a spike rising no faster than a coast (16.42 m in its last second at 20 Hz)
-  reads as the top (#761); some `disturbed_top` withholdings are true tops (#762); a pad drifting
-  within the allowance can put liftoff past its bound, up to 1.22×, and a word's zero on a short
-  pad is placed by one unfiltered sample ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773),
-  the pad error's noise budget); no reading from GNSS.
+  reads as the top (#761); some `disturbed_top` withholdings are true tops (#762); no
+  reading rests on one or two of a log's first three samples, two taken to be bad at most (ADR-473); no reading from GNSS.
   [M7.2c, the rest of the readings](../decisions-and-roadmap.md#m7-2c)
   ([ADR-283](../decisions/0283-the-rest-of-the-readings.md), its rules): no tuning flight's top
   reaches its own part's range (0.492 of it at most), so clipping is held on a ±8 g log of the

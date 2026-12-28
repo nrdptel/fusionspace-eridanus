@@ -356,6 +356,14 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
     // It reads back as it was written.
     let json = serde_json::to_string(&fitted).unwrap();
     assert_eq!(serde_json::from_str::<LogFit>(&json).unwrap(), fitted);
+    // So does one saved while the readings' issues had others in them, since fixed.
+    let older = json.replacen(
+        "\"reading_issues\":[",
+        "\"reading_issues\":[\"pad_noise\",\"first_samples\",",
+        1,
+    );
+    assert_ne!(older, json);
+    assert_eq!(serde_json::from_str::<LogFit>(&older).unwrap(), fitted);
     // Read as a barometer's, the same log fits too, with a barometer's unknowns open.
     let by_barometer = fit::fit(&launch, &log, None).unwrap();
     assert_eq!(by_barometer.height_read_as, HeightKind::Barometric);

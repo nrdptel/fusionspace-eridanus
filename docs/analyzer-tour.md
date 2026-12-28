@@ -16,10 +16,9 @@ covers it in full.
 > invented from a simulation with its heights read low, so it shows the reading, not a real
 > flight.
 >
-> The tour ends on a public flight. It's one of 7 public teams' logs the analyzer has read. Where
-> it read the apogee, HPR Sim's missed the logged one by 6.0% on average without signs
-> ([report][residuals]). A miss is one flight against one simulation: it doesn't say which is
-> wrong. The safety code and the range safety officer (the
+> The tour ends on a public flight. It's one of 6 public teams' logs set beside HPR Sim's flight.
+> Where the analyzer read the apogee, HPR Sim's missed the logged one by 6.1% on average without signs
+> ([report][residuals]). A miss doesn't say which is wrong. The safety code and the range safety officer (the
 > RSO) decide whether a rocket flies.
 
 ## Read a log
@@ -67,11 +66,11 @@ level-1-flown.csv: read by the mapping level-1.mapping.json
 readings from the logger's barometric altitude, sampled every 0.100 s in steps of 0.305 m, after a 0.40 s running median
 1 channel: Altitude (ft) (altitude above ground)
 
-liftoff           10.10 s, within 0.89 s, 90% interval 9.67 to 9.93 s
+liftoff           10.10 s, within 1.04 s, 90% interval 9.67 to 9.93 s
 apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 966.7 to 1063.8 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.96 s, 11.55 s after liftoff
 top speed         withheld: the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose
 landing           254.00 s, within 4.06 s, 90% interval 253.49 to 255.36 s; 232.35 s from apogee, at 4.4 m/s (15 ft/s) on average, within 0.5 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16 ft/s)
-flight time       243.90 s, within 4.95 s, 90% interval 244.56 to 245.80 s
+flight time       243.90 s, within 5.10 s, 90% interval 244.56 to 245.80 s
 drogue descent    withheld: the descent shows no drogue's leg, which at the ground's density falls faster than 7.2 m/s up to the main's opening. That mark is 1.6 times the rate near the ground, 4.2 m/s, or 3 m/s more if that is more. A drogue's leg would also fall on median faster than 1.4 times the rate near the ground. So the rocket came down under one canopy, or under a drogue no faster than the mark, which reads as one. The main's descent is then the whole descent's, from apogee
 main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15 ft/s), from apogee at 21.65 s to landing at 254.00 s, 1015.6 m (3332 ft) to 1.8 m (6 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
@@ -99,7 +98,6 @@ warning: readings, issue #958: the synthetic barometers the intervals were judge
 warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
@@ -127,7 +125,7 @@ $ hpr compare validation/fixtures/logs/compare/level-1-flown.csv validation/fixt
 level-1-flown.csv against its simulation
   flown: level-1.ork, [H170M-10]
   as designed: the 1976 standard atmosphere and no wind, at the site
-  clocks: a shared liftoff, within 1.73 s; the log's at 10.10 s, the simulation's 0.10 s after ignition
+  clocks: a shared liftoff, within 2.03 s; the log's at 10.10 s, the simulation's 0.10 s after ignition
   the simulation's height is read as a barometer on the pad would read it, as the log's is
 
 Residuals, logged less simulated
@@ -152,7 +150,7 @@ Readings, the simulation read as the log is
     simulated  1064.4 m (3492 ft)
     logged less simulated  -48.9 m (-160 ft)
   apogee's time, after liftoff
-    logged     11.55 s (measured), within 1.81 s
+    logged     11.55 s (measured), within 1.97 s
     simulated  11.50 s
     logged less simulated  +0.05 s
   top speed
@@ -162,7 +160,7 @@ Readings, the simulation read as the log is
   burnout, after liftoff
     withheld on both: burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)
   flight time
-    logged     243.90 s (measured), within 4.95 s, 90% interval 244.56 to 245.80 s
+    logged     243.90 s (measured), within 5.10 s, 90% interval 244.56 to 245.80 s
     simulated  245.20 s
     logged less simulated  -1.30 s
   drogue descent
@@ -192,7 +190,6 @@ warning: readings, issue #805: the descent reads as one canopy's, and so does on
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
 warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
-warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
 warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: comparison, issue #1262: the log's liftoff is read less closely than the simulation's, whose track has no noise and no gaps. Noise or height steps on the pad can time the log's liftoff late, and a climb the simulation over-predicts then shows smaller height residuals than it has. A gap in the log's samples at liftoff can time it early, and a climb the simulation under-predicts then shows smaller ones too
@@ -322,7 +319,7 @@ That's Genesis, EuRoC 2023, the report's case *genesis*. EuRoC is the European R
 the middle, the tour moves to the new one.
 
 Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
-bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,049 m (10,003 ft).
+bound is 218 m (715 ft), and its interval runs from 2,776 m (9,108 ft) to 3,053 m (10,016 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
 That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
 wider than the gap between them. A barometer's port or vent can also read the climb's heights off by
@@ -335,12 +332,13 @@ below zero. The report's residuals go the other way, the logged value less the s
 page gives each reading's interval where it states one, and its JSON file also gives the
 bound.
 
-One flight says little alone, so here it is beside the rest. Of the report's 7 logs, the analyzer
-read the apogee from 6. It withheld the other's: that log's top is a spike, such as a charge's,
-so which sample is the apogee can't be told. On those 6, HPR Sim's apogee missed by −9.1% to
-+10.4% one by one, 6.0% on average without signs and +1.0% with them. Its known issues
-say the altimeters are taken as barometric without evidence, and the designs' fin edges are
-guesses.
+One flight says little alone, so here it is beside the rest. Of the report's 6 logs, the analyzer
+read the apogee from 5. It withheld the other's: that log's top is a spike, such as a charge's,
+so which sample is the apogee can't be told. On those 5, HPR Sim's apogee missed by −9.1% to
++10.4% one by one, 6.1% on average without signs and +0.1% with them. A seventh log, Cavour's, isn't
+among them. It starts at launch, too late for its liftoff to be read, so the report can't set it beside a
+flight. [The report on the flights' apogees][real] still scores it. The report's known issues say the
+altimeters are taken as barometric without evidence, and the designs' fin edges are guesses.
 
 **Sources.** The public flights are among those RocketPy's documentation flies against their
 teams' logs. The reanalysis is ERA5, generated using Copernicus Climate Change Service information
@@ -361,3 +359,4 @@ European Commission nor ECMWF is responsible for any use made of it. The
 - To simulate a flight first, take [A tour of HPR Sim](simulator-tour.md).
 
 [residuals]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
+[real]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md
