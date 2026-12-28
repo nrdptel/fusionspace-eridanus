@@ -516,7 +516,7 @@ fn read_twice<'a>(names: &'a [String], columns: &[Column]) -> Option<&'a str> {
         .find(|name| !seen.insert(name.to_ascii_lowercase()))
 }
 
-/// Each header cell's column; refuses a header without `time`, or with a column twice.
+/// Each header cell's column; refuses a header without `time`, or with a column twice ([`read_twice`]).
 fn header_columns(names: &[String], number: usize) -> Result<Vec<Column>, LogError> {
     let mut after_longitude = false;
     let mut altitudes = 0;

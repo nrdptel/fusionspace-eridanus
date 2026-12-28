@@ -156,7 +156,7 @@ impl TemperatureUnit {
 /// [`LogError::NotThisFormat`] if the first line doesn't name PerfectFlite;
 /// [`LogError::Syntax`] for a row that isn't numbers, a time that doesn't increase, a
 /// temperature too large to convert to kelvin, or a `Data:` line without a time or an altitude
-/// column or naming a column twice; [`LogError::Unit`] for a stated height that isn't
+/// column or naming twice a column the reader knows; [`LogError::Unit`] for a stated height that isn't
 /// in feet; [`LogError::NoData`] if there are no rows.
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -370,7 +370,7 @@ pub(crate) fn is_headerless_row(line: &str) -> bool {
 /// [`LogError::Unit`] for an altitude that isn't a whole number, naming its line;
 /// [`LogError::Syntax`] for a cell that isn't a number, a temperature in a unit other than its
 /// column's or too large to convert to kelvin, a row with more cells than the header, a column
-/// named twice, or a time that doesn't increase;
+/// the reader knows named twice, or a time that doesn't increase;
 /// [`LogError::NoData`] if there are no rows.
 pub fn read_export(text: &str) -> Result<FlightLog, LogError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
