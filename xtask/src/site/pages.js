@@ -31,6 +31,8 @@
   // How far a letter's ink may pass where its superscript's starts, or its formula's box ends, as
   // a share of the letter's size: a tenth of a pixel or two in the text's size.
   const INK_SLACK_EM = 0.01;
+  // The size a letter's ink is measured at, in pixels: the font's own units to the em.
+  const INK_READ_PX = 1000;
   // How many examples of each problem a width reports.
   const EXAMPLES = 3;
   // The product system's rules and the code that measures them (`fusionspace-check.js`, copied
@@ -414,16 +416,18 @@
         const written = el.textContent.trim();
         const text = el.localName === 'mi' && el.getAttribute('mathvariant') !== 'normal'
           ? mathItalic(written) : written;
-        const key = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+        // Measured large and scaled down: at a text's size, Linux rounds what a canvas reads, and a
+        // letter's width too, to whole pixels. So the ink's end is placed from the box's own end.
+        const key = s.fontWeight + ' ' + INK_READ_PX + 'px ' + s.fontFamily;
         let ink = inks.get(key + '|' + text);
         if (!ink) {
           pen.font = key;
           const m = pen.measureText(text);
-          ink = { from: -m.actualBoundingBoxLeft, to: m.actualBoundingBoxRight, past: m.actualBoundingBoxRight - m.width };
+          ink = { from: -m.actualBoundingBoxLeft / INK_READ_PX, past: (m.actualBoundingBoxRight - m.width) / INK_READ_PX };
           inks.set(key + '|' + text, ink);
         }
-        const left = el.getBoundingClientRect().left;
-        return { from: left + ink.from, to: left + ink.to, past: ink.past, slack: INK_SLACK_EM * parseFloat(s.fontSize) };
+        const size = parseFloat(s.fontSize), at = el.getBoundingClientRect();
+        return { from: at.left + ink.from * size, to: at.right + ink.past * size, past: ink.past * size, slack: INK_SLACK_EM * size };
       };
       // The letter a superscript's base ends in, the one under an accent or over a line too, or
       // null: a base that ends in something upright, a bracket say, leans over nothing.
@@ -512,10 +516,6 @@
     function zoomFault(label, box, img, natural, shrunk) {
       const scrolled = [];
       for (let el = label; el; el = el.parentElement) scrolled.push([el, el.scrollLeft, el.scrollTop]);
-      // The page's own scrollbar is put away for the reading: where it is drawn over the page, it
-      // shows after a scroll, and a point on it finds the page and not the zoom under it.
-      const bars = root.style.scrollbarWidth;
-      root.style.scrollbarWidth = 'none';
       img.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
         return other !== img && other.getAttribute('src') === img.getAttribute('src');
@@ -590,8 +590,6 @@
       }
       box.checked = was;
       for (const el of freed) el.setAttribute(SHOWN, '');
-      root.style.scrollbarWidth = bars;
-      if (!root.getAttribute('style')) root.removeAttribute('style');
       for (const place of scrolled) { place[0].scrollLeft = place[1]; place[0].scrollTop = place[2]; }
       return why;
     }

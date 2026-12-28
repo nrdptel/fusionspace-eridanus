@@ -233,7 +233,7 @@
 //! own fonts (a face that fails to load fails the page), measures, and posts the results back to
 //! the server. Same origin is why
 //! there is a server: a page opened from `file://` can't be measured from another. Scrollbars stay
-//! on, as a reader sees them, but for the page's own while a figure's zoom is read.
+//! on, each taking its 15 px of the window on every machine, as a reader on Windows or Linux has them.
 //!
 //! **Canaries.** Every run also loads pages built to fail ([`CANARIES`]), laid out as mdBook lays
 //! a page, its `main` in a content box that scrolls: a label moved past the right edge, outside
@@ -5055,6 +5055,9 @@ fn launch_with(
         // A light system, on every machine: mdBook picks a page's first theme by it, and a page
         // read without scripts is read in that one only, so the check would differ by host.
         .arg("--blink-settings=preferredColorScheme=1")
+        // Scrollbars that take their 15 px of the window, on every machine, as on Windows and Linux:
+        // on a Mac they're drawn over the page, which hides a page laid out for the wider window.
+        .arg("--disable-features=OverlayScrollbar,FluentOverlayScrollbar")
         .arg(format!("--user-data-dir={}", profile.display()));
     if cfg!(target_os = "macos") {
         // No prompt for the keychain from a fresh profile.

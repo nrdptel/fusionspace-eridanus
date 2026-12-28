@@ -18,7 +18,7 @@
 //!   under the letter;
 //! - after a letter that an operator, a bracket, an upright letter or the formula's end follows.
 //!
-//! Firefox leaves the room itself, so there the site's stylesheet takes these spaces out by their
+//! Firefox adds the room itself, so there the site's stylesheet takes these spaces out by their
 //! class. A letter that carries scripts stays in no row of its own, so that Firefox places them as
 //! it would have without the spaces. One alone in a script or half a fraction takes a row.
 //!
@@ -27,7 +27,7 @@
 //!
 //! The corrections are read from the font file the site serves, compiled into this program, so
 //! they can't fall behind it. The page check measures the drawn result in Chrome: a letter's
-//! ink against its superscript's, and against the end of its formula.
+//! ink against its superscript's, and against the end of an inline formula.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -75,7 +75,7 @@ fn children<'a, 'i>(node: Node<'a, 'i>) -> Vec<Node<'a, 'i>> {
 }
 
 /// The class of every space added here, by which the stylesheet takes them out in a browser that
-/// leaves the room itself.
+/// adds the room itself.
 const CLASS: &str = "lean";
 
 /// An `<mspace>` `em` wide.
@@ -478,7 +478,7 @@ mod tests {
     }
 
     #[test]
-    fn firefox_which_leaves_the_room_itself_gets_none_of_these_spaces() {
+    fn firefox_which_adds_the_room_itself_gets_none_of_these_spaces() {
         let css = include_str!("../../../theme/hpr.css");
         let rule =
             format!("@supports (-moz-appearance: none) {{ mspace.{CLASS} {{ display: none; }} }}");
