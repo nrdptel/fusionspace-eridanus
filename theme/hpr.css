@@ -230,6 +230,9 @@ pre > .buttons .fa-svg svg { width: 24px; height: 24px; }
         .content main .fs-part:has(.checkbox-img:checked) { content-visibility: visible; }
     }
 }
+/* The room the build puts after a slanted letter (#892, ADR-474), for the browsers that leave none.
+   Firefox leaves it itself, and nothing a stylesheet can ask tells which do, so it is named here. */
+@supports (-moz-appearance: none) { mspace.lean { display: none; } }
 /* The system's mdBook theme draws the rule on the `h2` itself; here the part draws it. */
 .content main .fs-part > h2 { margin: 0 0 16px; padding-top: 0; border-top: 0; }
 @media print { .content main .fs-part > h2 { break-after: avoid; } }

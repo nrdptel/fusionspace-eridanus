@@ -29,7 +29,7 @@
   // How much of a box a clip edge may take before it counts, in pixels, as for text.
   const CUT_PX = 1;
   // How far a letter's ink may pass where its superscript's starts, or its formula's box ends, as
-  // a share of the letter's size: the rounding of the font's own numbers.
+  // a share of the letter's size: a tenth of a pixel or two in the text's size.
   const INK_SLACK_EM = 0.01;
   // How many examples of each problem a width reports.
   const EXAMPLES = 3;
@@ -453,8 +453,10 @@
           const over = pair.lastElementChild;
           const script = over.matches('mi, mn, mo, mtext') ? over : over.querySelector('mi, mn, mo, mtext');
           if (!letter || !script) continue;
-          const a = inkOf(letter), b = inkOf(script);
-          if (a.to - b.from > a.slack) runs(letter.textContent, script.textContent, a.to - b.from, letter.getBoundingClientRect().height);
+          // A script whose own ink starts left of its box, a slanted p, say, is read from its box:
+          // the font places it there, whatever stands before it.
+          const a = inkOf(letter), from = Math.max(inkOf(script).from, script.getBoundingClientRect().left);
+          if (a.to - from > a.slack) runs(letter.textContent, script.textContent, a.to - from, letter.getBoundingClientRect().height);
         }
         if (math.getAttribute('display') === 'block') continue;
         const end = box.right;

@@ -6,23 +6,27 @@
 //! ([the `MATH` table](https://learn.microsoft.com/en-us/typography/opentype/spec/math),
 //! *MathItalicsCorrectionInfo table*): after a run of slanted letters that something upright
 //! follows, and before a letter's superscript.
-//! [MathML Core](https://www.w3.org/TR/mathml-core/) (section 3.4.1.3) asks a browser for the
-//! second and says nothing of the first. Chrome does neither: it draws `$V^2$` with the 2 over the
-//! *V*'s arm, and an inline `$V$` runs into the word after it. The site's font keeps its
-//! corrections; Chrome doesn't use them there.
+//! [MathML Core](https://www.w3.org/TR/mathml-core/) (sections 3.3.1.2 and 3.4.1.3) asks a
+//! browser for both. Chrome gives neither: it draws `$V^2$` with the 2 over the *V*'s arm, and an
+//! inline `$V$` runs into the word after it. The site's font keeps its corrections; Chrome doesn't
+//! use them there.
 //!
 //! So the build does. [`space`] takes a formula's MathML and puts an `<mspace>` as wide as the
 //! correction:
 //!
-//! - between a letter and its superscript, and not its subscript, which tucks under the letter;
+//! - before a letter's superscript, in a row with it, and not before its subscript, which tucks
+//!   under the letter;
 //! - after a letter that an operator, a bracket, an upright letter or the formula's end follows.
 //!
-//! A letter with a superscript goes in a row that ends in a space, never last itself, so that a
-//! browser that follows the specification finds no correction left to add and the room isn't
-//! given twice.
+//! Firefox leaves the room itself, so there the site's stylesheet takes these spaces out by their
+//! class. The letters themselves stay as they were, in no row of their own, so that what Firefox
+//! then draws is what it would have drawn without them.
+//!
+//! Only letters in an `mi` are read. Words in an `mtext`, upright, get no room; one that ends in
+//! an *f* leans 0.05 em past its width.
 //!
 //! The corrections are read from the font file the site serves, compiled into this program, so
-//! they can't fall behind it. The page check measures the drawn result in a browser: a letter's
+//! they can't fall behind it. The page check measures the drawn result in Chrome: a letter's
 //! ink against its superscript's, and against the end of its formula.
 
 use std::collections::HashMap;
@@ -70,9 +74,16 @@ fn children<'a, 'i>(node: Node<'a, 'i>) -> Vec<Node<'a, 'i>> {
     node.children().filter(Node::is_element).collect()
 }
 
+/// The class of every space added here, by which the stylesheet takes them out in a browser that
+/// leaves the room itself.
+const CLASS: &str = "lean";
+
 /// An `<mspace>` `em` wide.
 fn mspace(em: f64) -> String {
-    format!("<mspace width=\"{}em\"/>", (em * 1000.0).round() / 1000.0)
+    format!(
+        "<mspace class=\"{CLASS}\" width=\"{}em\"/>",
+        (em * 1000.0).round() / 1000.0
+    )
 }
 
 /// The character an `mi` draws last. One letter alone is drawn in math italic, unless it says
@@ -189,19 +200,12 @@ impl Corrections {
                         out.push_str(&mspace(self.after(child)));
                     }
                 }
+                // The base as it stands: a subscript stays under its letter, and a superscript
+                // brings the room itself (below).
                 "msub" | "msup" | "msubsup" if i == 0 => {
-                    let base = self.element(child, source, true);
-                    let em = self.after_base(child);
-                    if name == "msub" || em <= 0.0 {
-                        out.push_str(&base);
-                    } else {
-                        // With a subscript too the row's own space is 0 wide, so the subscript
-                        // stays under the letter, and the superscript brings its room (below).
-                        let em = if name == "msup" { em } else { 0.0 };
-                        out.push_str(&format!("<mrow>{base}{}</mrow>", mspace(em)));
-                    }
+                    out.push_str(&self.element(child, source, true));
                 }
-                "msubsup" if i == 2 && self.after_base(inner[0]) > 0.0 => {
+                "msup" | "msubsup" if i + 1 == inner.len() && self.after_base(inner[0]) > 0.0 => {
                     // The space is the superscript's own, so its em is the smaller one.
                     let lead = mspace(self.after_base(inner[0]) / self.script_scale);
                     let script = unspaced(self.alone(child, source), tag(child));
@@ -417,13 +421,20 @@ impl Tables {
             if transformed {
                 length = base_128(file, &mut at).ok_or_else(short)?;
             }
-            places.push((tag, end..end + length));
-            end += length;
+            let start = end;
+            end = usize::checked_add(end, length).ok_or_else(short)?;
+            places.push((tag, start..end));
         }
-        let mut bytes = Vec::with_capacity(end);
+        let mut bytes = Vec::new();
         let mut packed = file.get(at..).ok_or_else(short)?;
         brotli_decompressor::BrotliDecompress(&mut packed, &mut bytes)
             .map_err(|err| format!("the math font's tables don't unpack: {err}"))?;
+        if bytes.len() != end {
+            return Err(format!(
+                "the math font's tables are {} bytes, not the {end} its directory says",
+                bytes.len()
+            ));
+        }
         Ok(Tables { bytes, places })
     }
 
@@ -454,8 +465,24 @@ fn base_128(file: &[u8], at: &mut usize) -> Option<usize> {
 mod tests {
     use super::*;
 
+    /// [`space`]'s answer with the class left off each space, once it's sure each has it.
     fn spaced(mathml: &str) -> String {
-        space(mathml).unwrap_or_else(|err| panic!("{err}"))
+        let spaced = space(mathml).unwrap_or_else(|err| panic!("{err}"));
+        let marked = format!("<mspace class=\"{CLASS}\" ");
+        assert_eq!(
+            spaced.matches("<mspace").count(),
+            spaced.matches(&marked).count(),
+            "{spaced}"
+        );
+        spaced.replace(&marked, "<mspace ")
+    }
+
+    #[test]
+    fn firefox_which_leaves_the_room_itself_gets_none_of_these_spaces() {
+        let css = include_str!("../../../theme/hpr.css");
+        let rule =
+            format!("@supports (-moz-appearance: none) {{ mspace.{CLASS} {{ display: none; }} }}");
+        assert!(css.contains(&rule), "theme/hpr.css holds `{rule}`");
     }
 
     #[test]
@@ -496,7 +523,7 @@ mod tests {
         let v = glyphs.glyph(italic('V')).expect("an italic V");
         assert_eq!(values.get(&v), Some(&214));
         assert_eq!(glyphs.glyph('\u{10FFFF}'), None);
-        // A table cut anywhere is refused or read short, never a panic.
+        // A table cut at any of its first 4,000 bytes is refused or read short, never a panic.
         for tag in ["MATH", "cmap"] {
             let table = tables.get(tag).unwrap();
             for end in 0..table.len().min(4000) {
@@ -529,7 +556,7 @@ mod tests {
     fn a_superscript_clears_a_letter_that_leans() {
         assert_eq!(
             spaced("<math><msup><mi>V</mi><mn>2</mn></msup></math>"),
-            "<math><msup><mrow><mi>V</mi><mspace width=\"0.214em\"/></mrow><mn>2</mn></msup></math>"
+            "<math><msup><mi>V</mi><mrow><mspace width=\"0.306em\"/><mn>2</mn></mrow></msup></math>"
         );
         // One that doesn't lean past its width, and one upright by its attribute.
         for same in [
@@ -546,16 +573,16 @@ mod tests {
         // 0.214 em of the base's size is 0.306 of the superscript's, at 0.7 of it.
         assert_eq!(
             spaced("<math><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup></math>"),
-            "<math><msubsup><mrow><mi>V</mi><mspace width=\"0em\"/></mrow><mn>0</mn><mrow>\
-             <mspace width=\"0.306em\"/><mn>2</mn></mrow></msubsup></math>"
+            "<math><msubsup><mi>V</mi><mn>0</mn><mrow><mspace width=\"0.306em\"/><mn>2</mn></mrow>\
+             </msubsup></math>"
         );
         // A base two rows deep takes its room once.
         assert_eq!(
             spaced(
                 "<math><msup><mrow><mn>2</mn><mrow><mi>V</mi></mrow></mrow><mn>2</mn></msup></math>"
             ),
-            "<math><msup><mrow><mrow><mn>2</mn><mrow><mi>V</mi></mrow></mrow>\
-             <mspace width=\"0.214em\"/></mrow><mn>2</mn></msup></math>"
+            "<math><msup><mrow><mn>2</mn><mrow><mi>V</mi></mrow></mrow>\
+             <mrow><mspace width=\"0.306em\"/><mn>2</mn></mrow></msup></math>"
         );
         // Under a root the room is the root's, with a script on it or not.
         assert_eq!(
@@ -630,7 +657,9 @@ mod tests {
             );
             assert_eq!(
                 spaced(&format!("<math><msup>{marked}<mn>2</mn></msup></math>")),
-                format!("<math><msup><mrow>{marked}{room}</mrow><mn>2</mn></msup></math>")
+                format!(
+                    "<math><msup>{marked}<mrow><mspace width=\"0.306em\"/><mn>2</mn></mrow></msup></math>"
+                )
             );
         }
         // A sum's sign has none, whatever its limits.

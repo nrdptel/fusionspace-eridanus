@@ -1634,7 +1634,7 @@ static CANARIES: [Canary; 260] = [
         what: "the same two formulas with room after their letters, which must pass",
         expect: &[],
         inside: math_face!(
-            "<p>The speeds <math><msup><mrow><mi>V</mi><mspace width=\"0.214em\"/></mrow><mn>2</mn>\
+            "<p>The speeds <math><msup><mi>V</mi><mrow><mspace width=\"0.306em\"/><mn>2</mn></mrow>\
              </msup></math> and <math><mi>V</mi><mspace width=\"0.214em\"/></math> the log holds.</p>"
         ),
         after: "",

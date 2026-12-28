@@ -1,7 +1,7 @@
 # ADR-474: Room after a slanted letter, and a page check that jumps, opens every zoom and reads cut boxes (2026-12-24)
 
 - **Status:** accepted; amends [ADR-264][adr-264] decision 2 (the build now adds space to math-core's MathML) and decision 4 (the page check reads a letter's ink inside a formula), [ADR-345][adr-345] (the menu bar's place after a jump is decided here) and [ADR-394][adr-394] decision 6 (every figure's zoom is opened, not only a shrunk one's); closes [#892][i892], [#1416][i1416], [#541][i541] and [#544][i544]
-- **Summary:** In the site's equations a superscript sat on the arm of the letter before it, and an inline *V* ran into the next word: Chrome leaves out the room the math font asks for after a slanted letter. The build now adds it. The page check now reads three faults it missed, at every width: a menu bar left in the middle of the window by one long scroll, a figure's zoom that opens anywhere but over the window, and a box with no text cut by the box around it. After a jump up the page the menu bar is at the window's top or out of sight, and either way clear of the heading jumped to.
+- **Summary:** In the site's equations a superscript sat on the arm of the letter before it, and an inline *V* ran into the next word: Chrome leaves out the room the math font asks for after a slanted letter. The build now adds it, and the stylesheet takes it out in Firefox, which leaves the room itself. The page check now reads four faults it missed, at every width: a letter drawn over its superscript or past the end of its inline formula, a menu bar left in the middle of the window by one long scroll, a figure's zoom that opens anywhere but over the window, and a box with no text cut by the box around it. After a jump up the page the menu bar is at the window's top or out of sight.
 
 [adr-264]: 0264-typeset-equations.md
 [adr-345]: 0345-the-restyle-s-acceptance-pass-and-its-fixes.md
@@ -13,21 +13,21 @@
 [ot-math]: https://learn.microsoft.com/en-us/typography/opentype/spec/math
 [mathml-core]: https://www.w3.org/TR/mathml-core/
 
-**Context.** Four issues about how a page looks were open, each asking for a check as well as a fix.
+**Context.** Four issues about how a page looks were open, each asking the page check to catch the fault.
 
 - **Letters in equations (#892).** An italic letter's ink can lean past the width the font gives it.
   The site's math font lists how much room each needs, its *italics correction*: 0.214 em for
   *V*, 0.148 for *T*, 0.106 for *N*. The issue suspected that cutting the font down to the site's
   characters had dropped the table. It hadn't: the file served has the table, with 406 corrections.
-  Chrome doesn't apply it to a letter. There, on the site as built on December 24, 2026, the 2 of
+  Chrome doesn't apply it to a letter. There, by a look on December 24, 2026 that no committed check
+  repeats, the 2 of
   `$V^2$` started 0.153 em inside the *V*'s ink and that of `$M^2$` 0.040 em, and an inline `$V$`
   ran 0.187 em into the space before the next word: 3.3 px, in text 16 px tall.
 - **The menu bar (#1416).** On a scroll up, mdBook's script parks a hidden bar 50 px plus its own
   height above where the page just was, so that slow scrolling meets it. One long step up put that
   place inside the window, over the text. [ADR-345][adr-345]'s rule, which holds a bar that isn't
-  stuck at the page's top, already ends that: on the `.ork` format page, one step up of 60, 100, 200,
-  400 or 3,000 px leaves the bar out of the window at 320 and 412 px. But no check made the jump, and
-  nobody had decided whether a jump should show the bar.
+  stuck at the page's top, already ends that. But no check made the jump, and nobody had decided
+  whether a jump should show the bar.
 - **A figure's zoom (#541).** [ADR-394][adr-394] made the zoom open over the window. The page check
   opened only figures shown smaller than drawn, wherever they stood on the page, and passed a zoom that
   lay inside the window without covering it.
@@ -37,14 +37,14 @@
 **Decision.**
 
 1. **The build adds the room.** `xtask/src/site/italics.rs` puts an `<mspace>` as wide as the font's
-   correction between a letter and its superscript, and after a letter that something upright follows:
+   correction before a letter's superscript, and after a letter that something upright follows:
    an operator, a bracket, a name, or the formula's end. A subscript stays where it was, under the
    letter, and a slanted letter after another gets nothing, as both lean the same way. That is the
-   OpenType specification's rule ([the `MATH` table][ot-math]). [MathML Core][mathml-core]
-   (section 3.4.1.3) asks a browser for the room before a superscript, which Chrome leaves out, and
-   says nothing of the room before upright text. A browser that adds the first would give it twice, so
-   the build puts a letter with a superscript in a row that ends in a space: the specification takes a
-   row's correction from its last child, and a space has none.
+   OpenType specification's rule ([the `MATH` table][ot-math]). [MathML Core][mathml-core] asks a browser
+   for the same room (sections 3.3.1.2 and 3.4.1.3), so one that follows it would leave the room twice.
+   Firefox leaves it, so there the stylesheet takes the build's spaces out by their class. The room before a
+   superscript goes in a row with the superscript, never with its letter: with the letter in a row
+   of its own, Firefox moved the subscript out from under it.
 2. **The corrections come from the font file itself,** compiled into the build, so a new font can't
    leave an old table behind. `brotli-decompressor` unpacks the WOFF2 file, and the build reads the three
    tables it needs itself. Corrections of 0.028 em or less are left out. This font sets
@@ -57,14 +57,13 @@
    so the whole space between them is kept.
 4. **After a jump up, the menu bar is stuck to the window's top or out of the window, never
    between.** mdBook's script picks which: a jump past the place where the bar was last parked or hidden shows it,
-   and a shorter one leaves it out until the next scroll up. Both are kept, because neither covers what the
-   reader asked for: a heading lands 95 px down the window when a script jumps to it and 190 px when a link does, under a stuck
-   bar's 81. That was seen both ways on `format/ork.html` at 412 px. The page check scrolls each page down in one step,
-   up by the length that would park the bar in the middle of the window, up again and down a little.
+   and a shorter one leaves it out until the next scroll up. Both are kept, because the page's scroll padding
+   lands a heading below where a stuck bar ends. The page check scrolls each page long enough for it down in one
+   step, up by the length that would park the bar in the middle of the window, up again and down a little.
    It fails a bar found inside the window anywhere but at its top.
 5. **Every figure's zoom is opened with its figure in the middle of the window,** as a reader who taps
    it has it. The zoom must cover the window's four corners and its middle, alone or with its bar.
-6. **Any box cut off fails, not only text.** A box is read against every part of the page that
+6. **A box cut off fails, not only text.** A box is read against every part of the page that
    clips what passes its edge. One that paints something (a border, a fill or a picture) is read
    against any box around it that hides what reaches past, unless that box scrolls. The issue asked
    for the first; the second passed on every page as it stood, so nothing was in the way.
@@ -75,16 +74,19 @@
   letters that don't lean, *x* and most Greek, or be too small for *V*.
 - **A table of corrections in the source,** written by a script. It could fall behind the font.
 - **A crate that reads fonts,** `ttf-parser`. Its author no longer maintains it, and the dependency check
-  refuses such a crate ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192)). It gave
-  the same correction for each of the 163 letters the build spaces.
+  refuses such a crate ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192)).
+- **The room in a row with the letter,** for every browser. It doubled the room in Firefox.
 - **Always showing the bar after a jump, or always hiding it.** Either would need a script of the
   site's own in place of mdBook's, for a difference that covers no heading.
 
-**How far to trust it.** The numbers above are Chrome's, on a Mac. The page check runs in Chrome only.
-Firefox and Safari draw `<mspace>` too, by the same specification, but no check here has looked at
-them. A formula grows by the room it's given, and one that then doesn't fit its column fails the page
-check as before.
+**How far to trust it.** The page check runs in Chrome only. The site was looked at by hand in two more
+browsers on December 27, 2026, with *V*, *V*², *V* with both scripts, and *V* = 1, in the site's font.
+WebKit 27.2, Safari's engine, leaves out the room as Chrome does, and draws the build's spaces as Chrome does.
+Firefox 157 leaves the room itself: with the build's spaces it left it twice, and with them taken out it draws
+what it drew before. Nothing in the build repeats that look. If Chrome or Safari starts to leave the
+room itself, the spaces have to be taken out there too. A formula grows by the room it's given, and one
+that then doesn't fit its column fails the page check as before.
 
-**Consequences.** Formulas with leaning letters are up to a quarter of an em wider for each. A new
+**Consequences.** In Chrome and Safari a formula is up to 0.26 em wider for each leaning letter. A new
 font for the equations changes the spacing by itself. A page that jumps, zooms or clips wrongly
 fails the build at the width where it does.

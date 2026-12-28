@@ -82,12 +82,13 @@ build does. It notes any formula long enough to risk a phone's column.
   $$
   ```
 
-- **The room after a slanted letter** is the build's. An italic *V* leans past its own width. So
-  Chrome draws the 2 of $V^2$ over its arm, and an inline $V$ into the next word. The math font
-  lists the room each letter needs, and the build adds it before a superscript and before anything
-  upright ([ADR-474](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0474-the-page-check-jumps-opens-every-zoom-and-reads-cut-boxes.md)).
-  Never write a `\,` for it. The page check fails a letter drawn over its superscript or past its
-  formula's end.
+- **The room after a slanted letter** is the build's. An italic *V* leans past its own width, and
+  Chrome leaves no room for it: the 2 of $V^2$ would sit on its arm, and an inline $V$ would run
+  into the next word. The math font lists the room each letter needs, and the build adds it before
+  a superscript and before anything upright ([the decision on that room](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0474-the-page-check-jumps-opens-every-zoom-and-reads-cut-boxes.md)).
+  Never write a `\,` for it. The page check fails a letter drawn over its superscript, or past the
+  end of an inline formula. Some script capitals (`\mathcal`) lean further than the font says; if
+  one fails, use another symbol.
 - **Notation,** after ISO 80000-2. One-letter variables are italic (the default). Words, names of
   more than one letter, units and the differential d are upright: `\mathrm{Re}`, `\mathrm{d}t`,
   `9.81\,\mathrm{m/s^2}`. Vectors are bold, `\mathbf{v}`, never `\vec`, whose arrow browsers
@@ -986,7 +987,7 @@ stays on the page beside it, for a reader to copy or search
 ## Nothing cut off
 
 Nothing on this site may be clipped by an edge or a corner. That means no text, number, mark or
-button, in a figure or on a page, at any window width. Three checks fail the build when something
+button, in a figure or on a page, at any window width. These checks fail the build when something
 is ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0204-the-no-clipping-checks.md)
 has the rules in full):
 
@@ -1003,8 +1004,9 @@ has the rules in full):
   the shorter one's height. Two lines set tightly, or two runs that touch, pass.
 - **No page wider than the window.** `cargo xtask site` opens every page in headless Chrome at
   each width from 320 to 1,920 px, 40 px apart. A page fails if it scrolls sideways, or if text
-  or a box passes the window's left or right edge. It also fails if a box cuts short its own text,
-  a picture, or anything with a border or a fill, unless it scrolls. A code block wraps its long
+  or a box passes the window's left or right edge. It also fails a box that doesn't scroll and cuts
+  short its own text, a picture, or anything with a border or a fill. Each part of a page cuts what
+  reaches more than 8 px past it, so nothing at all may. A code block wraps its long
   lines at any character, at every width, and the check fails one that scrolls sideways
   ([the decision on the restyle's acceptance pass](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0345-the-restyle-s-acceptance-pass-and-its-fixes.md)).
   A wrapped line breaks where it reaches the box's side, which spoils code laid out in columns,
@@ -1013,7 +1015,7 @@ has the rules in full):
 - **Every figure opens over the whole window.** A tap on a figure opens it at the size it was drawn.
   The page check scrolls each one to the middle of the window and opens it. It fails one that leaves
   a corner of the window uncovered, or that shows a shrunk figure any smaller than drawn
-  ([ADR-394](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0394-a-figures-zoom-shows-it-as-drawn.md)).
+  ([the decision on a figure's zoom](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0394-a-figures-zoom-shows-it-as-drawn.md)).
 - **No table scrolling sideways** ([ADR-297](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0297-a-table-too-wide-stacks-its-rows.md)).
   Under 720 px the theme gives a table's cells 8 px a side and none at its edges. A table still
   too wide for its column stacks its rows (`theme/hpr.js`): each cell is labeled by a copy of its
@@ -1226,11 +1228,10 @@ The page check fails, at every width:
   scrolls up; turning down again, it left the header where the page was, over the text.
   `theme/hpr.css` holds it at the page's top, so it goes at once and comes back when the reader
   scrolls up;
-- a header left inside the window by one scroll step, anywhere but at its top. The check scrolls the
-  page down in one step, then up by a step long enough to have left it mid-window. Then it scrolls up
-  again and down a little. A link to an earlier heading makes one long step up. After it, mdBook's
-  script either sticks the header to the top or leaves it out until the next scroll up. The heading
-  lands clear of it both ways;
+- a header left inside the window by one scroll step, anywhere but at its top. On a page long
+  enough, the check scrolls down in one step, then up far enough that mdBook's script would park the
+  header mid-window, then up again and down a little. A link to an earlier heading makes such a
+  step: after it the header is at the window's top, or out of the window until the next scroll up;
 - a table of contents hidden at 720 px or wider on a first visit. That's read with scripts on
   and off, and after a narrower window is widened past 720 px. With scripts on, the check first
   lets the table's slide end, and waits up to 2 s for one the page shows late. One still hidden
