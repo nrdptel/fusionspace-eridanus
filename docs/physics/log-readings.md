@@ -373,8 +373,8 @@ What happens next depends on the track's zero:
   the pad's error. A log too sparse to bound the climb before it takes the whole 19.9 m (65 ft).
 - **Any other track**, a pressure or an altitude above sea level, has only its samples to place the
   pad by. If they may be a coast's, every reading is withheld. Otherwise they place it, with the pad's error in
-  the bounds. If that error is larger than the rest of the apogee's bound, every reading is withheld. On a 1,000 m
-  (3,281 ft) flight the stay must then last about 0.19 s or more at 500 samples a second and 0.35 s at 20, counted from the log's
+  the bounds. If that error is larger than the rest of the apogee's bound, every reading is withheld. For the readings to be given on a 1,000 m
+  (3,281 ft) flight, the stay must last about 0.19 s or more at 500 samples a second and 0.35 s at 20, counted from the log's
   first sample. A lower flight needs a longer one. A gap between *two
   levels* (below) isn't counted there. The top acceleration is withheld with the rest, as it is searched for up to
   apogee.
@@ -464,9 +464,10 @@ a bad one.
   No climb takes a rocket down, so if it is a good one the pad is there. If only one stands so low that the track never comes back to it, the rocket may be in the climb already. Then
   the whole 19.9 m (65 ft) goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
   below the logger's own zero than 19.9 m (65 ft) and half the rise. If it climbs on from there, it is withheld too (`short_pad`). The
-  zero may be wrong, or the air at the sensor's port disturbed. If a later sample falls below all three first, that is no climb, and the
-  zero stands. One or two bad ones among the three can hide such a start, where the good ones hold too little of it. The apogee then reads
-  low by about the gap. On a word's zero the error is given whole. It may be twice that, as the samples and the zero
+  zero may be wrong, or the air at the sensor's port disturbed. One or two bad ones among the three can hide such a start, where the good
+  ones hold too little of it. The apogee then reads low by about how far below the zero the log starts. In a slow log on a short pad, a
+  bad low sample can look like such a start, and a sound log is then withheld. If a later sample falls below all three first, that is no climb, and the
+  zero stands. On a word's zero the error is given whole. It may be twice that, as the samples and the zero
   may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. On any track, the pad the three give may also stand
   too high. That is more than the rise above the zero or, with no zero, above what the rest of the log allows. If one of them is then below it, and the
   track climbs to it and stays there, every reading is withheld (`short_pad`). The sensor may have stuck there, with one or two bad samples at the same height.

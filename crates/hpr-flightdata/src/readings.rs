@@ -4667,7 +4667,7 @@ fn settle_start(
 /// must get there at [`FASTEST_BOOST_M_S2`].
 /// - Where the first good sample is far below too, that one climb is enough, or one from the speed the good ones already have
 ///   where none of them falls.
-/// - Where it isn't, the low ones may all be bad. The track must also go on at half that climb's mean speed or more, as a
+/// - Where it isn't, and stands clear of the low ones, they may all be bad. The track must also go on at half that climb's mean speed or more, as a
 ///   rocket does and a pad doesn't.
 ///
 /// No climb goes below the good one of the first samples. So a later one that stands below them all, by more than the noise at
@@ -4693,7 +4693,8 @@ fn starts_far_below(track: &Track, first_rows: usize, rise: f64) -> bool {
     let Some((_, mut last_m, mut last_s)) = good.next() else {
         return false;
     };
-    if !far(last_m) {
+    // The pad's noise alone can lift a sample over the limit, so one that has left it stands clear of the low ones as well.
+    if !far(last_m) && low().all(|(_, h, _)| last_m - h > near) {
         // Others of the first may be bad, so the climb is looked for without one of them, too, and without those no climb off the
         // zero passes through.
         let climbs_on = |bad: &dyn Fn(usize, f64) -> bool| {

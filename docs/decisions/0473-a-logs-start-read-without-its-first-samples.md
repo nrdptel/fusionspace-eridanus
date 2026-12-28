@@ -59,7 +59,8 @@ stretch at one level. Two things could move it with nothing but a warning to say
      below it, by up to 19.9 m (65 ft), as no climb takes a rocket down; where one alone is so low that the track never comes back to it, it may be in the climb already, and
      the whole of that goes in. A log that starts further below that zero than 19.9 m (65 ft) and half the rise, and climbs on from there as a
      rocket does, is withheld, as the zero may be wrong. One that falls below all three first is a disturbed pressure, not a climb, and keeps the zero.
-     The climb is looked for without any one of the three as well, and without those no climb off the zero passes through. Two bad ones
+     The climb is looked for with any one of the three left out, as well. It is also looked for with one of the three kept and the others left out where a climb off the zero
+     couldn't pass through them: that far below the zero, or well above the first sample after the three. One or two bad ones
      beside a single good one down there can still hide it, and so can any that leave no good one there. One that has climbed to the zero by then shows no gap. The checks for a climb the log doesn't hold, which ask for half the
      apogee's bound, take no more of what the first samples add to it than half the rise, or a word's zero's 19.9 m (65 ft), or a wide error would hide a stuck sensor. Where the pad they give stands more than the rise above the zero or, with no zero, above what the rest of the log
      allows, with one of them below it, and the track climbs to it and stays there, every reading is withheld too: the sensor may have stuck there.

@@ -1719,8 +1719,8 @@ fn a_slow_tops_loss_is_whole_in_the_corrected_heights_interval() {
 
 /// A pad further below the logger's own zero than a zero drifts, too short to be read as one: two samples at rest or more, or
 /// the climb's first. At most two of the first three can be bad, so where the log's start stands down there the zero places no
-/// pad, and the apogee may not be read from it, low by the whole gap. Nor may one bad one among them hide that, or
-/// two where the pad lasts to the log's third sample.
+/// pad, and the apogee may not be read from it, low by the whole gap. At 2.5 samples a second or faster, nor may one bad one
+/// among them hide that, or two where the pad lasts to the log's third sample.
 #[test]
 fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
     let mut tally = Tally::default();
@@ -1774,6 +1774,29 @@ fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
         }
     }
     tally.hold("a short pad far below the logger's zero");
+}
+
+/// The same at the very limit, where the pad's noise alone lifts the fourth sample over it and the rest of the pad stays below.
+/// That sample hasn't left the pad, so the climb off it is still found and the zero places nothing.
+#[test]
+fn a_sample_lifted_over_the_limit_by_noise_hides_no_far_off_zero() {
+    for lifted_m in [0.05, 0.1, 0.15, 0.2] {
+        let (mut heights, truth) = flight_under((30.0, 1.0), 0.04, 0.02, 0.0, |_| 0.0);
+        for height in &mut heights {
+            *height -= 22.25;
+        }
+        for height in heights.iter_mut().take(3) {
+            *height -= 0.05;
+        }
+        heights[3] += lifted_m;
+        let log = log_of(Zero::Own, LIFTOFF_S - 0.04, 0.02, heights);
+        if let Some(apogee) = readings::read(&log).apogee.value() {
+            assert!(
+                (apogee.height_m - truth.top_m).abs() <= apogee.bound_m,
+                "lifted {lifted_m} m: {apogee:?}"
+            );
+        }
+    }
 }
 
 /// A disturbed pressure that starts a log far below the logger's zero and falls further before it comes back. No climb goes below
@@ -1935,7 +1958,7 @@ fn a_gap_that_holds_liftoff_after_a_drifting_pad_stays_in_its_interval() {
             "{what}"
         );
     }
-    assert!(stated >= 6, "{stated}");
+    assert!(stated >= 18, "{stated}");
 }
 
 /// Samples lost near the end of a pad that drifted are counted once in liftoff's 90% interval, so it stays within the bound.
