@@ -31,8 +31,10 @@
   // How far a letter's ink may pass where its superscript's starts, or its formula's box ends, as
   // a share of the letter's size: a tenth of a pixel or two in the text's size.
   const INK_SLACK_EM = 0.01;
-  // The size a letter's ink is measured at, in pixels: the font's own units to the em.
-  const INK_READ_PX = 1000;
+  // The size a letter is drawn at to find its ink's edges, in pixels: a quarter of `INK_SLACK_EM` a pixel.
+  const INK_DRAWN_PX = 400;
+  // The least alpha, of 255, of a pixel the ink reaches.
+  const INK_ALPHA = 64;
   // How many examples of each problem a width reports.
   const EXAMPLES = 3;
   // The product system's rules and the code that measures them (`fusionspace-check.js`, copied
@@ -69,6 +71,41 @@
       if (text >= from && text <= to) return String.fromCodePoint(italic + text.charCodeAt(0) - from.charCodeAt(0));
     }
     return text;
+  }
+
+  // How far right of its start a letter's ink starts, and how far past its width it ends, in em.
+  // Read off the pixels of the letter drawn large: `measureText` rounds a letter's edges outward on
+  // Linux, where at 1,000 px it still put a d, which ends inside its width, over 0.01 em past it.
+  // The site has one math face, so a letter read on one page is not drawn again on the next.
+  const inks = new Map();
+  function letterInk(doc, weight, family, letter) {
+    const key = weight + ' ' + family + '|' + letter;
+    let ink = inks.get(key);
+    if (ink) return ink;
+    const size = INK_DRAWN_PX;
+    const pen = doc.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const font = weight + ' ' + size + 'px ' + family;
+    pen.font = font;
+    const width = pen.measureText(letter).width;
+    // Half an em on each side of the letter's width, one and a half above its line and one below.
+    const wide = Math.ceil(width) + size, tall = 2.5 * size;
+    pen.canvas.width = wide;
+    pen.canvas.height = tall;
+    // Sizing a canvas clears its font.
+    pen.font = font;
+    pen.fillText(letter, size / 2, 1.5 * size);
+    const alpha = pen.getImageData(0, 0, wide, tall).data;
+    const inked = function (x) {
+      for (let y = 0; y < tall; y++) if (alpha[4 * (y * wide + x) + 3] >= INK_ALPHA) return true;
+      return false;
+    };
+    let from = 0, to = wide;
+    while (from < wide && !inked(from)) from++;
+    while (to > from && !inked(to - 1)) to--;
+    // A letter with no ink, an invisible operator, say, reaches nowhere.
+    ink = to > from ? { from: (from - size / 2) / size, past: (to - size / 2 - width) / size } : { from: 0, past: 0 };
+    inks.set(key, ink);
+    return ink;
   }
 
   function snippet(text) {
@@ -400,7 +437,7 @@
 
     // A formula's letters against its scripts and the words after it (#892). A slanted letter's ink
     // runs past the width the font gives it, which is what its box and every rectangle above
-    // measure: so the ink is read from the font itself, by a canvas. A superscript's ink must start
+    // measure: so the ink is read from the letter drawn on a canvas. A superscript's ink must start
     // past the ink of the letter it stands on, and no letter's ink may pass the end of an inline
     // formula's box, which keeps the space before the next word whole. Read on a page that
     // declares the math face, as each of the site's does.
@@ -408,26 +445,19 @@
       return f.family.replace(/["']/g, '') === MATH_FACE && f.status === 'loaded';
     });
     if (mathFace) {
-      const pen = doc.createElement('canvas').getContext('2d');
-      const inks = new Map();
-      // Where the ink of a token's text starts and ends, from the window's left edge.
+      // Where the ink of a token's text starts and ends, from the window's left edge: its first
+      // letter's from the box's left, and its last one's from the box's right, as Linux rounds a
+      // letter's width to whole pixels.
       const inkOf = function (el) {
         const s = style(el);
         const written = el.textContent.trim();
-        const text = el.localName === 'mi' && el.getAttribute('mathvariant') !== 'normal'
-          ? mathItalic(written) : written;
-        // Measured large and scaled down: at a text's size, Linux rounds what a canvas reads, and a
-        // letter's width too, to whole pixels. So the ink's end is placed from the box's own end.
-        const key = s.fontWeight + ' ' + INK_READ_PX + 'px ' + s.fontFamily;
-        let ink = inks.get(key + '|' + text);
-        if (!ink) {
-          pen.font = key;
-          const m = pen.measureText(text);
-          ink = { from: -m.actualBoundingBoxLeft / INK_READ_PX, past: (m.actualBoundingBoxRight - m.width) / INK_READ_PX };
-          inks.set(key + '|' + text, ink);
-        }
+        const text = Array.from(el.localName === 'mi' && el.getAttribute('mathvariant') !== 'normal'
+          ? mathItalic(written) : written);
         const size = parseFloat(s.fontSize), at = el.getBoundingClientRect();
-        return { from: at.left + ink.from * size, to: at.right + ink.past * size, past: ink.past * size, slack: INK_SLACK_EM * size };
+        if (!text.length) return { from: at.left, to: at.right, past: 0, slack: INK_SLACK_EM * size };
+        const from = letterInk(doc, s.fontWeight, s.fontFamily, text[0]).from * size;
+        const past = letterInk(doc, s.fontWeight, s.fontFamily, text[text.length - 1]).past * size;
+        return { from: at.left + from, to: at.right + past, past: past, slack: INK_SLACK_EM * size };
       };
       // The letter a superscript's base ends in, the one under an accent or over a line too, or
       // null: a base that ends in something upright, a bracket say, leans over nothing.

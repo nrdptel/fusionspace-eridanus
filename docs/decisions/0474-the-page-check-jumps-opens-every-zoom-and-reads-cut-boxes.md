@@ -49,12 +49,12 @@
    each serif italic letter's correction 0.028 em past its ink, so those keep their ink inside their own
    width. Some of its script capitals reach further than their corrections; the guide uses none, and the page
    check would fail one that touched its superscript.
-3. **The page check measures the drawn ink,** with the browser's own text measurement in the site's
-   font. It fails a superscript that starts inside the ink of its letter, and an inline formula whose
+3. **The page check measures the drawn ink:** it draws a letter 400 px large in the site's font and finds
+   the edges of its pixels. It fails a superscript that starts inside the ink of its letter, and an inline formula whose
    last letters pass the end of its box. It holds the ink to the formula's box, not to the next word,
    so the whole space between them is kept. A superscript whose own ink starts left of its box, a slanted
-   *p*, say, is read from the box. Ink is measured at 1,000 px and scaled down, and a letter's is placed from its box's
-   right edge. On Linux, Chrome rounds what it measures at the text's size, and that failed a *v* that touches nothing.
+   *p*, say, is read from the box. The browser's own text measurement won't do: on Linux, asked at 1,000 px,
+   it put a *d* over 0.01 em past its width, and the font ends it 0.004 em inside.
 4. **After a jump up, the menu bar is stuck to the window's top or out of the window, never
    between.** mdBook's script picks which: a jump past the place where the bar was last parked or hidden shows it,
    and a shorter one leaves it out until the next scroll up. Both are kept, because the page's scroll padding

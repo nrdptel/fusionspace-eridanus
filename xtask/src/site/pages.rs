@@ -26,7 +26,7 @@
 //! - **Text over text.** Two runs of visible text whose rectangles overlap more than 2 px sideways
 //!   and more than a quarter of the shorter one's height: a label drawn over another. Two lines of
 //!   a tight line height, or two runs that touch, don't count. Inside a formula, where a script
-//!   sits close by design, ink is measured instead (#892), by a canvas in the math font: a slanted
+//!   sits close by design, ink is measured instead (#892), off the letter drawn large in the math font: a slanted
 //!   letter's may not reach the superscript on it, nor pass the end of an inline formula's box
 //!   ([`super::italics`] gives each letter its room).
 //! - **A figure shown smaller than drawn** (#382). A figure's text is drawn at its size, so a
