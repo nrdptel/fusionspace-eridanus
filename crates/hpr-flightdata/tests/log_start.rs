@@ -1719,8 +1719,8 @@ fn a_slow_tops_loss_is_whole_in_the_corrected_heights_interval() {
 
 /// A pad further below the logger's own zero than a zero drifts, too short to be read as one: two samples at rest or more, or
 /// the climb's first. At most two of the first three can be bad, so where the log's start stands down there the zero places no
-/// pad, and the apogee may not be read from it, low by the whole gap. At 2.5 samples a second or faster, nor may one bad one
-/// among them hide that, or two where the pad lasts to the log's third sample.
+/// pad, and the apogee may not be read from it, low by the whole gap. At the rates swept here, nor may one bad one
+/// among them hide that where a good one of the three stands down there, or two where the pad lasts to the log's third sample.
 #[test]
 fn a_short_pad_far_below_the_loggers_zero_reads_nothing_off_the_zero() {
     let mut tally = Tally::default();

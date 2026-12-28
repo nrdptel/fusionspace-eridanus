@@ -465,7 +465,7 @@ a bad one.
   the whole 19.9 m (65 ft) goes in. One that has climbed to the zero by then shows no gap, and a low flight can read low by it. A short pad that far above the zero can still read the apogee high by the gap between them. A log may start further
   below the logger's own zero than 19.9 m (65 ft) and half the rise. If it climbs on from there, it is withheld too (`short_pad`). The
   zero may be wrong, or the air at the sensor's port disturbed. One or two bad ones among the three can hide such a start, where the good
-  ones hold too little of it. The apogee then reads low by about how far below the zero the log starts. In a slow log on a short pad, a
+  ones hold too little of it. The apogee then reads low. In a slow log on a short pad, a
   bad low sample can look like such a start, and a sound log is then withheld. If a later sample falls below all three first, that is no climb, and the
   zero stands. On a word's zero the error is given whole. It may be twice that, as the samples and the zero
   may each stand that far off. With no zero, the coast's check and the apogee bound's, above, apply. On any track, the pad the three give may also stand
