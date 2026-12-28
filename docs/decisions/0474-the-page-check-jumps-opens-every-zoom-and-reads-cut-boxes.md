@@ -46,8 +46,8 @@
    the build puts a letter with a superscript in a row that ends in a space: the specification takes a
    row's correction from its last child, and a space has none.
 2. **The corrections come from the font file itself,** compiled into the build, so a new font can't
-   leave an old table behind. Two small crates read it: `brotli-decompressor` unpacks the WOFF2 file and
-   `ttf-parser` reads the table. Corrections of 0.028 em or less are left out. This font sets
+   leave an old table behind. `brotli-decompressor` unpacks the WOFF2 file, and the build reads the three
+   tables it needs itself. Corrections of 0.028 em or less are left out. This font sets
    each serif italic letter's correction 0.028 em past its ink, so those keep their ink inside their own
    width. Some of its script capitals reach further than their corrections; the guide uses none, and the page
    check would fail one that touched its superscript.
@@ -74,6 +74,9 @@
 - **A fixed gap from the stylesheet,** the same before every superscript. It would push apart the
   letters that don't lean, *x* and most Greek, or be too small for *V*.
 - **A table of corrections in the source,** written by a script. It could fall behind the font.
+- **A crate that reads fonts,** `ttf-parser`. Its author no longer maintains it, and the dependency check
+  refuses such a crate ([RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192)). It gave
+  the same correction for each of the 163 letters the build spaces.
 - **Always showing the bar after a jump, or always hiding it.** Either would need a script of the
   site's own in place of mdBook's, for a difference that covers no heading.
 

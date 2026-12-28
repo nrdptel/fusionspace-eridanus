@@ -29,7 +29,6 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use roxmltree::Node;
-use ttf_parser::{Face, RawFaceTables};
 
 /// The math font, as the site serves it.
 const FONT: &[u8] = include_bytes!("../../../theme/fonts/NewCMMathSubset-Book.woff2");
@@ -249,28 +248,13 @@ fn unspaced(written: String, tag: &str) -> String {
 /// Reads the corrections from a WOFF2 font file.
 fn read(woff2: &[u8]) -> Result<Corrections, String> {
     let tables = Tables::unpack(woff2)?;
-    let raw = RawFaceTables {
-        head: tables.get("head")?,
-        hhea: tables.get("hhea")?,
-        maxp: tables.get("maxp")?,
-        cmap: Some(tables.get("cmap")?),
-        math: Some(tables.get("MATH")?),
-        ..RawFaceTables::default()
-    };
-    let face = Face::from_raw_tables(raw).map_err(|err| format!("the math font: {err}"))?;
-    let math = face
-        .tables()
-        .math
-        .ok_or("the math font has no MATH table")?;
-    let info = math
-        .glyph_info
-        .and_then(|info| info.italic_corrections)
-        .ok_or("the math font's MATH table has no italics corrections")?;
-    let scale = math
-        .constants
-        .ok_or("the math font's MATH table has no constants")?
-        .script_percent_scale_down();
-    let em = f64::from(face.units_per_em());
+    let head = tables.get("head")?;
+    let em = u16_at(head, 18).filter(|em| *em > 0);
+    let em = f64::from(em.ok_or("the math font's head table gives no size")?);
+    let (scale, values) = corrections(tables.get("MATH")?)
+        .ok_or("the math font's MATH table has no italics corrections this can read")?;
+    let glyphs = Glyphs::of(tables.get("cmap")?)
+        .ok_or("the math font's cmap table has no list of characters this can read")?;
     // The letters a formula is written in: Latin, Greek, the letterlike symbols and the
     // mathematical alphabets.
     let letters = ('A'..='\u{24F}')
@@ -280,8 +264,7 @@ fn read(woff2: &[u8]) -> Result<Corrections, String> {
         .filter(|c| c.is_alphabetic());
     let by_char: HashMap<char, f64> = letters
         .filter_map(|c| {
-            let value = info.get(face.glyph_index(c)?)?.value;
-            let value = f64::from(value) / em;
+            let value = f64::from(*values.get(&glyphs.glyph(c)?)?) / em;
             (value > LEAST_EM).then_some((c, value))
         })
         .collect();
@@ -294,6 +277,97 @@ fn read(woff2: &[u8]) -> Result<Corrections, String> {
     })
 }
 
+/// The big-endian number `at` bytes into a table.
+fn u16_at(table: &[u8], at: usize) -> Option<u16> {
+    let bytes = table.get(at..at.checked_add(2)?)?;
+    Some(u16::from_be_bytes([bytes[0], bytes[1]]))
+}
+
+/// [`u16_at`], signed: the format's `int16` and `FWORD`.
+fn i16_at(table: &[u8], at: usize) -> Option<i16> {
+    u16_at(table, at).map(u16::cast_signed)
+}
+
+/// [`u16_at`], four bytes long.
+fn u32_at(table: &[u8], at: usize) -> Option<u32> {
+    let high = u32::from(u16_at(table, at)?);
+    Some(high << 16 | u32::from(u16_at(table, at.checked_add(2)?)?))
+}
+
+/// The part of a table that the 16-bit offset `at` bytes into it points to; an offset of 0 says
+/// the part isn't there.
+fn part(table: &[u8], at: usize) -> Option<&[u8]> {
+    let offset = usize::from(u16_at(table, at)?);
+    (offset > 0).then(|| table.get(offset..))?
+}
+
+/// A superscript's size against its base's, in percent, and each glyph's italics correction in the
+/// font's units, from [the `MATH` table](https://learn.microsoft.com/en-us/typography/opentype/spec/math)
+/// (*MATH Header*, *MathConstants*, *MathGlyphInfo* and *MathItalicsCorrectionInfo*).
+fn corrections(math: &[u8]) -> Option<(i16, HashMap<u32, i16>)> {
+    let scale = i16_at(part(math, 4)?, 0)?;
+    let info = part(part(math, 6)?, 0)?;
+    let glyphs = covered(part(info, 0)?)?;
+    if glyphs.len() != usize::from(u16_at(info, 2)?) {
+        return None;
+    }
+    let values = glyphs.into_iter().enumerate();
+    let values = values.map(|(i, glyph)| Some((u32::from(glyph), i16_at(info, 4 + 4 * i)?)));
+    Some((scale, values.collect::<Option<_>>()?))
+}
+
+/// The glyphs a [coverage table](https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2#coverage-table)
+/// lists, in its order.
+fn covered(table: &[u8]) -> Option<Vec<u16>> {
+    let count = usize::from(u16_at(table, 2)?);
+    match u16_at(table, 0)? {
+        1 => (0..count).map(|i| u16_at(table, 4 + 2 * i)).collect(),
+        2 => {
+            let mut glyphs = Vec::new();
+            for i in 0..count {
+                let (from, to) = (u16_at(table, 4 + 6 * i)?, u16_at(table, 6 + 6 * i)?);
+                // Ranges come in the order of their glyphs, so a damaged one can't grow the list.
+                if from > to || glyphs.last().is_some_and(|last| *last >= from) {
+                    return None;
+                }
+                glyphs.extend(from..=to);
+            }
+            Some(glyphs)
+        }
+        _ => None,
+    }
+}
+
+/// The glyph each character is drawn with, from [the `cmap` table](https://learn.microsoft.com/en-us/typography/opentype/spec/cmap):
+/// its subtable of format 12, the one that reaches the mathematical alphabets past U+FFFF.
+struct Glyphs {
+    /// The first and last character of each run, and the first one's glyph.
+    runs: Vec<(u32, u32, u32)>,
+}
+
+impl Glyphs {
+    fn of(cmap: &[u8]) -> Option<Glyphs> {
+        let table = (0..usize::from(u16_at(cmap, 2)?)).find_map(|i| {
+            let table = cmap.get(usize::try_from(u32_at(cmap, 8 + 8 * i)?).ok()?..)?;
+            (u16_at(table, 0)? == 12).then_some(table)
+        })?;
+        let count = usize::try_from(u32_at(table, 12)?).ok()?;
+        // Read before it is counted on: a run is 12 bytes of the table.
+        let runs = table.get(16..count.checked_mul(12)?.checked_add(16)?)?;
+        let runs = runs.as_chunks::<12>().0.iter();
+        let runs = runs.map(|run| Some((u32_at(run, 0)?, u32_at(run, 4)?, u32_at(run, 8)?)));
+        Some(Glyphs {
+            runs: runs.collect::<Option<_>>()?,
+        })
+    }
+
+    fn glyph(&self, c: char) -> Option<u32> {
+        let c = u32::from(c);
+        let run = self.runs.iter().find(|run| (run.0..=run.1).contains(&c))?;
+        run.2.checked_add(c - run.0)
+    }
+}
+
 /// A WOFF2 file's tables ([the format](https://www.w3.org/TR/WOFF2/), sections 4 and 5).
 struct Tables {
     /// Every table's bytes, one after another.
@@ -304,13 +378,7 @@ struct Tables {
 
 impl Tables {
     /// The tables of the format's list of known tags that this reads, by their numbers there.
-    const KNOWN: [(u8, &'static str); 5] = [
-        (0, "cmap"),
-        (1, "head"),
-        (2, "hhea"),
-        (4, "maxp"),
-        (31, "MATH"),
-    ];
+    const KNOWN: [(u8, &'static str); 3] = [(0, "cmap"), (1, "head"), (31, "MATH")];
 
     fn unpack(file: &[u8]) -> Result<Tables, String> {
         let short = || "the math font's file ends early".to_owned();
@@ -416,6 +484,45 @@ mod tests {
         // An italic d's is 0.024 em: its ink stays inside its own width.
         assert_eq!(font.by_char.get(&italic('d')), None);
         assert_eq!(font.script_scale, 0.7);
+    }
+
+    #[test]
+    fn the_font_s_tables_are_read_whole() {
+        let tables = Tables::unpack(FONT).expect("the committed font unpacks");
+        // fontTools 4.60.2 counts 406 corrections in this file too.
+        let (scale, values) = corrections(tables.get("MATH").unwrap()).expect("a MATH table");
+        assert_eq!((scale, values.len()), (70, 406));
+        let glyphs = Glyphs::of(tables.get("cmap").unwrap()).expect("a list of characters");
+        let v = glyphs.glyph(italic('V')).expect("an italic V");
+        assert_eq!(values.get(&v), Some(&214));
+        assert_eq!(glyphs.glyph('\u{10FFFF}'), None);
+        // A table cut anywhere is refused or read short, never a panic.
+        for tag in ["MATH", "cmap"] {
+            let table = tables.get(tag).unwrap();
+            for end in 0..table.len().min(4000) {
+                let _ = (corrections(&table[..end]), Glyphs::of(&table[..end]));
+            }
+        }
+    }
+
+    #[test]
+    fn a_coverage_table_lists_glyphs_or_ranges_of_them() {
+        let words = |words: &[u16]| -> Vec<u8> {
+            words.iter().flat_map(|word| word.to_be_bytes()).collect()
+        };
+        assert_eq!(covered(&words(&[1, 3, 4, 7, 9])), Some(vec![4, 7, 9]));
+        assert_eq!(
+            covered(&words(&[2, 2, 4, 6, 0, 9, 9, 3])),
+            Some(vec![4, 5, 6, 9])
+        );
+        for damaged in [
+            &[1, 3, 4, 7][..],         // ends early
+            &[2, 1, 6, 4, 0],          // a range that ends before it starts
+            &[2, 2, 4, 6, 0, 6, 9, 3], // two that overlap
+            &[3, 1, 4],                // a format there isn't
+        ] {
+            assert_eq!(covered(&words(damaged)), None, "{damaged:?}");
+        }
     }
 
     #[test]
