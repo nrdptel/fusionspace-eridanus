@@ -4,9 +4,10 @@
 //! Lines end in CR, LF or both. A cell is trimmed of spaces. A number is written with a point, or,
 //! in a file whose cells are separated by something other than a comma, with a comma, as a
 //! European locale writes `1,5` for 1.5: the comma can't be both a separator and a decimal mark.
-//! Which it is, is settled once for the file ([`decimal_mark`]). A column of whole numbers under
-//! 1000 that also holds `1.234` may mean 1234 by it: the file is refused where nothing in it shows
-//! its mark, and otherwise read as 1.234 with a note ([`DecimalMark::note`]).
+//! Which it is, is settled once for the file ([`decimal_mark`]). A column of whole numbers that
+//! also holds `1.234`, and none as long written with no mark, may mean 1234 by it: the file is
+//! refused where nothing in it shows its mark, and otherwise read as 1.234 with a note
+//! ([`DecimalMark::note`]).
 
 use crate::error::LogError;
 
@@ -156,8 +157,9 @@ pub(crate) struct Doubt {
     pub(crate) line: usize,
     /// The cell, as an error or note quotes it.
     pub(crate) cell: String,
-    /// Whether the column also holds whole numbers under 1000 and none above: what a column of
-    /// whole numbers with their thousands grouped looks like. A logger that writes three
+    /// Whether the column also holds whole numbers, each with fewer digits than the cell: what a
+    /// column of whole numbers with their thousands grouped looks like. Some locales, Spanish among
+    /// them, group five digits but not four, `9999` then `10.001`. A logger that writes three
     /// decimals writes them on every row, and one that drops closing zeros writes other counts.
     beside_whole: bool,
 }
@@ -168,14 +170,14 @@ enum Shown {
     Point,
     /// One whose comma is: `0,5`, `0,125`, `1.234,5`.
     Comma,
-    /// One whose point may be either: `1.234`.
-    Either,
+    /// One whose point may be either: `1.234`, with the digits before it, one to three.
+    Either(usize),
     /// Thousands marked by points: `1.234.567`.
     Thousands,
     /// A whole number under 1000, which no thousands mark is due in.
     Small,
-    /// A whole number from 1000 up, written without one.
-    Large,
+    /// A whole number from 1000 up, written without one, and how large it is.
+    Large(f64),
     /// Nothing: not a number, or one such as `1,234`, whose comma may mark thousands.
     Nothing,
 }
@@ -184,10 +186,13 @@ fn shown(cell: &str) -> Shown {
     let cell = cell.trim();
     if let Some(value) = number(cell, false) {
         return match cell.contains('.') {
-            true if is_grouped(cell, '.') => Shown::Either,
+            true if is_grouped(cell, '.') => {
+                let whole = cell.split('.').next().unwrap_or_default();
+                Shown::Either(whole.bytes().filter(u8::is_ascii_digit).count())
+            }
             true => Shown::Point,
             false if value.abs() < 1000.0 => Shown::Small,
-            false => Shown::Large,
+            false => Shown::Large(value.abs()),
         };
     }
     let comma_groups = is_grouped(cell, ',');
@@ -228,15 +233,19 @@ fn is_grouped(cell: &str, mark: char) -> bool {
         && decimals.is_none_or(digits)
 }
 
-/// What a column shows: the first cell that may be either, and whether it holds a point that is a
-/// decimal mark, small whole numbers, large ones without a thousands mark, and thousands marked by
-/// points.
+/// The least whole number with as many digits as a cell that may be either, by the digits before
+/// its point: `1.234` against 1000, `12.345` against 10,000.
+const AS_LONG: [f64; 3] = [1e3, 1e4, 1e5];
+
+/// What a column shows: the first cell that may be either, by the digits before its point, the
+/// largest whole number from 1000 up without a thousands mark, 0 if there is none, and whether it
+/// holds a point that is a decimal mark, small whole numbers, and thousands marked by points.
 #[derive(Default)]
 struct ColumnShows {
-    either: Option<(usize, String)>,
+    either: [Option<(usize, String)>; 3],
     point: bool,
     small: bool,
-    large: bool,
+    large: f64,
     thousands: bool,
 }
 
@@ -245,10 +254,11 @@ struct ColumnShows {
 /// `1,234` doesn't, as its comma may mark thousands.
 ///
 /// A cell such as `1.234` shows neither. It is a doubt unless its own column shows a point, or
-/// writes 1000 or more without a mark: another column's points say nothing of this one's, as a
-/// spreadsheet groups the columns it is told to. A column with three decimals on every row is a
+/// writes a whole number of as many digits or more without a mark, as `1500` does for `1.234`.
+/// `9999` says nothing of `10.001`, as some locales group five digits but not four. Another
+/// column's points say nothing of this one's, as a spreadsheet groups the columns it is told to. A column with three decimals on every row is a
 /// doubt only where nothing in the file shows a point, as loggers write such columns. Of several
-/// doubts, the first column's whose other cells are small whole numbers, or else the first's. Only
+/// doubts, the first column's whose other cells are whole numbers, or else the first's. Only
 /// the first `width` cells of a row are looked at.
 pub(crate) fn decimal_mark<S: AsRef<str>, R: IntoIterator<Item = S>>(
     rows: impl IntoIterator<Item = (usize, R)>,
@@ -275,21 +285,29 @@ pub(crate) fn decimal_mark<S: AsRef<str>, R: IntoIterator<Item = S>>(
                     points = true;
                 }
                 Shown::Comma => comma = true,
-                Shown::Either if column.either.is_none() => {
-                    column.either = Some((line, short(cell.trim())));
+                Shown::Either(before) => {
+                    if let Some(first) = column.either.get_mut(before.saturating_sub(1))
+                        && first.is_none()
+                    {
+                        *first = Some((line, short(cell.trim())));
+                    }
                 }
                 Shown::Thousands => column.thousands = true,
                 Shown::Small => column.small = true,
-                Shown::Large => column.large = true,
-                Shown::Either | Shown::Nothing => {}
+                Shown::Large(value) => column.large = column.large.max(value),
+                Shown::Nothing => {}
             }
         }
     }
     let mut doubt: Option<Doubt> = None;
     for (index, shows) in columns.into_iter().enumerate() {
-        let settled = shows.point || (shows.large && !shows.thousands);
-        let beside_whole = shows.thousands || shows.small;
-        let Some((line, cell)) = shows.either.filter(|_| !settled) else {
+        let beside_whole = shows.thousands || shows.small || shows.large > 0.0;
+        let unsettled = shows
+            .either
+            .into_iter()
+            .zip(AS_LONG)
+            .filter(|(_, as_long)| !shows.point && (shows.thousands || shows.large < *as_long));
+        let Some((line, cell)) = unsettled.filter_map(|(cell, _)| cell).min() else {
             continue;
         };
         if points && !beside_whole {
@@ -315,8 +333,8 @@ pub(crate) fn decimal_mark<S: AsRef<str>, R: IntoIterator<Item = S>>(
 }
 
 impl DecimalMark {
-    /// The doubt a file with no stated mark is refused for: a column of whole numbers under
-    /// 1000 that also holds a cell such as `1.234`, where nothing in the file shows that its mark
+    /// The doubt a file with no stated mark is refused for: a column of whole numbers that also
+    /// holds a cell such as `1.234`, and none as long with no mark, where nothing in the file shows that its mark
     /// is a point. `None` if a comma is the mark, as that cell then isn't a number.
     pub(crate) fn refused(&self) -> Option<&Doubt> {
         self.doubt
@@ -335,7 +353,7 @@ impl DecimalMark {
         Some(format!(
             "the column {:?} holds {:?}, on line {}. Its point is read as the decimal mark, and \
              may mark thousands: nothing in the column shows which. If it marks thousands, the \
-             column's numbers from 1000 up are read a thousand times too small",
+             column's numbers written so are read a thousand times too small",
             short(name(doubt.column).unwrap_or_default()),
             doubt.cell,
             file_line(doubt.line)
@@ -360,7 +378,7 @@ pub(crate) fn group_mark(cell: &str) -> &'static str {
 /// Why a file is refused for a [`DecimalMark::refused`] doubt.
 pub(crate) fn doubted(doubt: &Doubt, column: &str) -> String {
     format!(
-        "the column {:?} holds {:?} beside whole numbers under 1000. Its point may mark \
+        "the column {:?} holds {:?} beside whole numbers. Its point may mark \
          thousands or a decimal, and nothing in the file shows which. Save the file again with no \
          thousands separator",
         short(column),
@@ -580,9 +598,19 @@ mod tests {
             noted.unwrap(),
             "the column \"B\" holds \"1.001\", on line 13. Its point is read as the decimal mark, \
              and may mark thousands: nothing in the column shows which. If it marks thousands, the \
-             column's numbers from 1000 up are read a thousand times too small"
+             column's numbers written so are read a thousand times too small"
         );
         assert!(doubt(';', &whole).0);
+        // Four digits with no mark say nothing of five, which some locales alone group. Five do.
+        let five = |own| [(2, ["0", "9950"]), (3, ["1", "10.250"]), (4, ["2", own])];
+        for own in ["900", "9990"] {
+            assert!(doubt(';', &five(own)).0, "{own}");
+            let (refused, noted) = doubt(',', &five(own));
+            assert!(!refused && noted.unwrap().contains("\"10.250\", on line 13"));
+        }
+        for own in ["10500", "9990.5"] {
+            assert_eq!(doubt(';', &five(own)), (false, None), "{own}");
+        }
         for point in ["0.5", "1.2", "0.000"] {
             let (refused, noted) = doubt(';', &[(2, [point, "999"]), (3, ["1", "1.001"])]);
             assert!(!refused && noted.is_some(), "{point}");

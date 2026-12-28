@@ -3883,7 +3883,7 @@ fn a_light_rocket_hanging_in_lift_never_reads_low() {
 }
 
 /// A log whose first samples are in the climb, at one or two a second: a median seconds wide levels them,
-/// and they aren't the pad. One log's apogee read 29 m within 17 of 304.
+/// and they aren't the pad.
 #[test]
 fn a_slow_log_that_starts_in_the_climb_holds_no_pad() {
     let rocket = Rocket {
@@ -3913,7 +3913,7 @@ fn a_slow_log_that_starts_in_the_climb_holds_no_pad() {
 }
 
 /// A log that starts after burnout never saw the top speed. With noise the speed it starts at isn't its
-/// highest fit, which came half a second in: it read 50 m/s within 16 of 137.
+/// highest fit, which comes later.
 #[test]
 fn a_log_that_starts_after_the_top_speed_gives_none() {
     let rocket = Rocket {

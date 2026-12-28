@@ -224,8 +224,34 @@ pub const MAX_DEPTH: usize = 64;
 pub const MAX_MIDNIGHTS: i64 = 7;
 
 /// How long before a track's first time a second tracker of the same flight may start, for the
-/// day its times of day are given: an hour, ns. Trackers are switched on together, before launch.
+/// day its times of day are given: an hour, ns. The hour is this reader's choice.
 const EARLIER_TRACKER_NS: i64 = 3_600 * NS_PER_S;
+
+/// Spans of time, ns, joined where they meet, so that one is looked up without reading them all.
+#[derive(Default)]
+struct Spans(std::collections::BTreeMap<i64, i64>);
+
+impl Spans {
+    /// Adds the span from `from` to `to`, both in it.
+    fn add(&mut self, mut from: i64, mut to: i64) {
+        while let Some((&start, &end)) = self.0.range(..=to).next_back()
+            && end >= from
+        {
+            self.0.remove(&start);
+            from = from.min(start);
+            to = to.max(end);
+        }
+        self.0.insert(from, to);
+    }
+
+    /// Whether a span holds `at`.
+    fn hold(&self, at: i64) -> bool {
+        self.0
+            .range(..=at)
+            .next_back()
+            .is_some_and(|(_, &end)| at <= end)
+    }
+}
 
 /// The steps between a track's AltOS `time` values, in seconds, whose median shows the `time` is
 /// in seconds: a GPS receiver reporting once a second steps by 1 s, where a time in tenths would
@@ -1501,13 +1527,16 @@ impl<'a> Reader<'a> {
     /// A later track goes on from the one before it in the same way, but for a second tracker of
     /// the same flight, heard before the midnight the first one passed. That is taken to be a track
     /// whose first time is over 12 h after the last one before it, and a day earlier lies within
-    /// the track before, or up to [`EARLIER_TRACKER_NS`] before it. A flight of the next morning is
+    /// any track before it, or up to [`EARLIER_TRACKER_NS`] before one. So a tracker's second flight
+    /// of the evening, between the two, hides nothing. A flight of the next morning is
     /// neither, and keeps its day.
     fn pass_midnight(&mut self) -> Midnights {
         let mut days: i64 = 0;
         let mut previous: Option<i64> = None;
-        // The first time of day of the last track that has one.
-        let mut start: Option<i64> = None;
+        // The first and the latest time of day of the last track that has one, and the spans of
+        // those before it.
+        let mut last: Option<(i64, i64)> = None;
+        let mut before = Spans::default();
         let mut passed = Midnights::default();
         let of_day = |stamp: &&mut Option<Stamp<'_>>| {
             stamp.is_some_and(|stamp| stamp.clock == Clock::TimeOfDay)
@@ -1525,10 +1554,12 @@ impl<'a> Reader<'a> {
             // A time of day is under 24 h and 61 s, and `days` at most `MAX_MIDNIGHTS` and no lower
             // than one for each track, so no sum here comes near overflowing.
             let mut ns = read.ns + days * DAY_NS;
+            if first && let Some((start, latest)) = last.take() {
+                before.add(start - EARLIER_TRACKER_NS, latest);
+            }
             if first
-                && let (Some(previous), Some(start)) = (previous, start)
-                && ns > previous + DAY_NS / 2
-                && ns - DAY_NS >= start - EARLIER_TRACKER_NS
+                && previous.is_some_and(|previous| ns > previous + DAY_NS / 2)
+                && before.hold(ns - DAY_NS)
             {
                 days -= 1;
                 ns -= DAY_NS;
@@ -1543,9 +1574,7 @@ impl<'a> Reader<'a> {
                 ns += DAY_NS;
                 passed.days += 1;
             }
-            if first {
-                start = Some(ns);
-            }
+            last = Some(last.map_or((ns, ns), |(start, latest)| (start, latest.max(ns))));
             read.ns = ns;
             previous = Some(ns);
         }
@@ -2569,6 +2598,21 @@ mod tests {
         assert_eq!(
             times(&[&["00:00:01", "00:00:02"], &["23:59:58", "00:00:03"]]),
             [[0.0, 1.0], [-3.0, 2.0]]
+        );
+        // Two flights of one evening from each of two trackers, one tracker after the other.
+        assert_eq!(
+            times(&[
+                &["23:50:00", "00:05:00"],
+                &["01:30:00"],
+                &["23:50:05", "00:05:05"],
+                &["01:30:05"],
+            ]),
+            [
+                vec![0.0, 900.0],
+                vec![6_000.0],
+                vec![5.0, 905.0],
+                vec![6_005.0]
+            ]
         );
         // An evening's flight across midnight UTC, then the next day's: a day later, or the same
         // day where the evening's passed no midnight.

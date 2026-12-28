@@ -571,22 +571,26 @@ cell in the other mark, as `12,5` among points, is a gap.
 **A thousands mark** can make a height read a thousand times too small, so a column that may hold
 one is refused or noted. Save the log again with no thousands separator if either happens.
 
-- **Refused: a mark that can't be a decimal one.** A column with `1,250` among points, or `1.250`
-  among decimal commas, refuses the file on that line. A gap there would end a climb to 1,250 ft at
-  the last reading under 1,000 ft. In a column that is kept as written, such as a count of
-  packets, it is a gap with a note.
-- **Refused: a mark nothing explains.** A column of whole numbers under 1,000 may also hold a
-  `1.250`, and nothing in that column tells `1.25` from `1250`. A `1250` or a `0.5` in it would. The
-  file is refused where its separator isn't a comma and no other column shows a decimal point. If
+- **Refused: a mark that isn't the file's decimal mark.** A column with `1,250` among points, or
+  `1.250` among decimal commas, refuses the file on that line. A gap there would end a climb to
+  1,250 ft at the last reading under 1,000 ft. In a column that is kept as written, such as a count of
+  packets, it is a gap with a note. A column where no cell is a number in the file's mark, such as
+  heights that are all `4,200` and up, is left out as text, with a note.
+- **Refused: a mark nothing explains.** A column of whole numbers may also hold a `1.250`, and
+  nothing in that column tells `1.25` from `1250`. A `0.5` in it would, or a whole number as long
+  with no mark, such as `1500`. A `9950` says nothing of a `10.250`, as Spanish number formatting,
+  for one, marks thousands from five digits up only. The file is refused where its separator isn't a comma and no other column shows a decimal point. If
   the points are decimals, read it by [a column mapping](../your-own-logger.md), which states the
   mark.
 - **Read with a note: the same column in any other file.** The separator is a comma, another column
   shows a decimal point, or a mapping states the mark. None of these says what this column's point
   means. So `1.250` is read as `1.25`, and a note names the column, the cell and its line. If the
   note names your height column, check the apogee against the logger's own.
-- **Not seen.** Only the first such column in a file is noted. A column with three decimals on every
-  row, as `3.987`, is read as decimals. It gets a note only where nothing in the file shows a point
-  and the separator isn't a comma. A `1,250` in a file of decimal commas is read as `1.25`, with no
+- **Not seen.** Only the first such column in a file is noted, so a note that names another column
+  doesn't clear your heights. A column with three decimals on every row, as `3.987`, is read as
+  decimals. So are heights above sea level that are all `1.191` and up, though they may mean 1,191 m.
+  Such a column gets a note only where nothing in the file shows a point and the separator isn't a
+  comma. A `1,250` in a file of decimal commas is read as `1.25`, with no
   note. Rows written as lists or behind a stamp aren't checked.
 
 The Eggtimer, RRC3 and Fluctus readers look for the same column. The readers of other makers' files
@@ -680,11 +684,9 @@ doesn't map, such as a latitude, is kept as written. Each unit still goes throug
 check above, and none of the six files' columns fails it.
 
 The survey refuses a mapping on a file whose header doesn't name the mapping's columns in order.
-The reader is less strict with your own. It refuses only a column the header has elsewhere or
-states another unit for, and notes any other difference
-([Reading your own logger](../your-own-logger.md#the-mapping-edited)).
-It refuses one on a file a reader reads on its own. A mapping can't stand in for a reader that
-takes the file. The survey also refuses a file of this family with none stated. A mapping is only
+The survey also refuses one on a file a reader reads on its own, as a mapping there can't stand in
+for that reader. `hpr analyze --mapping` is less strict with a mapping of your own
+([Reading your own logger](../your-own-logger.md#the-mapping-edited)). The survey refuses too a file of this family with none stated. A mapping is only
 as right as its publisher's statement. The values' check catches a unit far off, a pressure over
 110 kPa or a length beyond 150 km (93 mi). It doesn't catch feet read as meters. A seventh
 RocketPy table, a GPS log, is loaded by no notebook. Since
@@ -1916,7 +1918,8 @@ A channel's unit follows from what it measures:
 
 A foot is 0.3048 m (1.000 ft), a g 9.80665 m/s² and an atmosphere 101,325 Pa, each exactly. A
 cell the file leaves empty, or fills with something that isn't a number, is a gap. A gap is `NaN`
-("not a number") in the record, and `null` in its JSON, which reads back as a gap. A channel's time
+("not a number") in the record, and `null` in its JSON, which reads back as a gap. Some readers
+refuse the file instead, as the table reader does for [a thousands mark](#tables-read-by-their-headers). A channel's time
 is a gap in the same way where the file gives a sample no time, as a KML path without times does.
 
 A cell can be a valid number and still overflow when it is converted to SI. `1.7e308` read as g
@@ -1931,20 +1934,24 @@ values or gaps and nothing else ([ADR-258, the rule for infinite values](https:/
 A download broken off ends in the middle of a line, and its last number may be only the first
 digits: a height of 810 ft reads as 8 ft. Many good files end without a line end too. So HPR Sim
 keeps the last line, and adds a note only where that line is also shorter than the row before it.
-The note quotes the line. A MARSA file cut inside its last number gets no such note.
+The note quotes the line. Some readers give no such note, so a last number cut short there is read
+as it stands: those for MARSA, RRC3, Entacore's AIM CSV and AerospaceNU's flight computer are
+among them.
 
 A last line with no digit in it, or one starting with `#`, gets no note, as it has no number to be
-wrong. A cut that leaves the last number as long as the one above goes unseen. Some readers instead
+wrong. A cut that leaves the last number as long as the one above goes unseen. Other readers
 hold the line to their logger's layout, and drop or refuse one that isn't whole.
 
-Two flights saved into one file would be mixed by their times. A second header among the rows
-refuses the file, as do AltOS rows whose serial or flight number changes. A flight of 0 before the
+Two flights saved into one file would be mixed by their times. A second header among a table's rows
+refuses the file, though the message may only say that a cell isn't a number. An Eggtimer's RTF of
+two downloads reads the first, with a note. AltOS rows whose serial or flight number changes refuse
+the file too. A flight of 0 before the
 first number isn't a change. Save each flight as a file of its own.
 
-A header that names a column twice refuses the file where nothing shows which is the logger's, as a
-second `height` in an AltOS export does. In a [table read by its header](#tables-read-by-their-headers)
-each is a channel, the readings take the first, and a note says so. A Blue Raven's own files repeat
-some names, and are read.
+An AltOS or a PerfectFlite file whose header names twice a column the reader reads is refused, as
+nothing shows which is the logger's. In a [table read by its header](#tables-read-by-their-headers)
+each is a channel and the readings take the first. A note says so where both are read as quantities.
+Some other readers keep both with no note, the Eggtimer's among them.
 
 ### Units no source states
 
@@ -2065,7 +2072,7 @@ decisions over the sample logs:
   header that reads as an Eggtimer's only when split on semicolons is split on them. The reader
   then settles the decimal mark once for the file, as
   [the table reader](#tables-read-by-their-headers) does. A cell in the other mark, such as `1,250`
-  in a file of points, is refused on its line. A `1.250` in a column of whole numbers under 1,000
+  in a file of points, is refused on its line. A `1.250` in a column of whole numbers, none as long,
   is refused too, where no cell of the file shows a decimal point. In any other file, as in every
   comma-separated one, it is read as `1.25` with a note, as it may mean `1250`. The table
   reader takes other cells in the other mark, such as `12,5`, as gaps. Here a cell the manuals write
@@ -2615,8 +2622,8 @@ the point keeps its place with its time a gap.
     comment beside it instead. The reader takes that time. The rest give no time. They are
     fw2kml's paths (from a converter of Featherweight's logs), Missile Works' RTx and GPS
     Visualizer. A time of day with no date goes on past midnight, from one track into the next too.
-    A second tracker of the same flight starts on its own day: its times, taken a day earlier, must
-    begin within the first tracker's or up to an hour before them.
+    A second tracker of the same flight keeps the first one's day: its times, taken a day earlier,
+    must begin within an earlier track's or up to an hour before them.
     The survey reads 43 sample KML logs. When 42 were read, 9 timed their points and
     33 read as paths without times. The survey doesn't count them yet
     ([#929](https://github.com/nrdptel/fusionspace-eridanus/issues/929)).
@@ -2881,7 +2888,8 @@ The units are a `.pf2`'s: seconds, feet and feet per second. The header doesn't 
 altitude's unit, so every such record notes that feet were assumed. Another program may write
 heights in meters under the same names, which read in feet come out 3.28 times too low. The
 exports write whole feet. So a height with a fraction, such as `12.3`, is refused.
-[A column mapping](../your-own-logger.md) reads such a file by the unit you state. Whole meters
+[A column mapping](../your-own-logger.md) reads such a file by the unit you state. Write it by
+hand, as `--print-mapping` refuses a file whose `Time` states no unit. Whole meters
 under these names can't be told from feet, so check the heights against a known one.
 
 The sample logs bear out feet. Of the 21 exports among them, 16 peak at

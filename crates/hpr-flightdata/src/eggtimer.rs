@@ -123,7 +123,7 @@
 //! write its numbers with a decimal comma: the mark is settled once for the file, a comma only if
 //! no number shows a decimal point and one shows a decimal comma, as `0,05` does and `1,250`,
 //! whose comma may mark thousands, doesn't. A cell in the other mark is no number. A note says
-//! which mark. A column of whole numbers under 1,000 with a `1.250` in it may mean 1.25 or 1250.
+//! which mark. A column of whole numbers with a `1.250` in it may mean 1.25 or 1250.
 //! That refuses a semicolon-separated file where no cell shows a point. Any other file, as every
 //! comma-separated one, reads it as 1.25 with a note, as [`crate::generic`] does. A row whose every
 //! cell is empty, as some downloads end with hundreds of, is skipped and counted in a note. An

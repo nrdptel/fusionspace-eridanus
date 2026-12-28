@@ -1598,8 +1598,8 @@ mod tests {
         assert_eq!(log.altitude_m, [-3.0 * FOOT_M, FOOT_M]);
     }
 
-    /// A `Data:` line of very many columns is read in time that grows with the line. Each name
-    /// was once compared with every one before it, 7 billion comparisons here.
+    /// A `Data:` line of very many columns is read in time that grows with the line, not with its
+    /// square, as comparing each name with every one before it would take.
     #[test]
     #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
     fn many_columns_are_read_in_time_that_grows_with_them() {

@@ -111,8 +111,9 @@
 //! or `1.250` among decimal commas, refuses the file on that line: a gap there would stop a column
 //! of heights at 999. In a column kept as written it is a gap, counted in a note.
 //!
-//! A column of whole numbers under 1,000 with a `1.250` in it may mean 1.25 or 1250, unless a cell
-//! of its own shows which: another point, as `0.5`, or `1500` with no mark. Where the separator
+//! A column of whole numbers with a `1.250` in it may mean 1.25 or 1250, unless a cell of its own
+//! shows which: another point, as `0.5`, or a whole number as long with no mark, as `1500`. A
+//! `9950` says nothing of `10.250`, as some locales mark thousands from five digits up only. Where the separator
 //! isn't a comma and no cell of the file shows a point, that refuses the file too. Otherwise the
 //! column is read as decimals, with a note: where the separator is a comma, where another column
 //! shows a point, and by a mapping, which states the mark. The note is on the first such column
@@ -145,7 +146,8 @@
 //! quantity does, or the mapping is refused ([`LogError::Mapping`]).
 //!
 //! The columns are read by their place, and their names are held to the header the mapping points
-//! to, as a mapping saved for one export of a logger may be given another. A mapping whose
+//! to, as a mapping saved for one export of a logger may be given another. A header of another
+//! width isn't compared, which a note says. A mapping whose
 //! column's name isn't the header's there is refused if the header has that name at another
 //! place, or states a unit other than the mapping's for the column, as `Alt (m)` where the
 //! mapping has `Alt (ft)`. Any other difference in the names is a note. A mapping with the
@@ -1135,7 +1137,7 @@ fn not_this_format() -> LogError {
 /// # Errors
 ///
 /// [`LogError::NotThisFormat`] if the file isn't in this layout; [`LogError::Syntax`] for a column
-/// of whole numbers under 1000 that also holds a cell such as `1.234`, where nothing in the file
+/// of whole numbers that also holds a cell such as `1.234`, where nothing in the file
 /// shows whether that is 1.234 or 1234 (module docs, *Rows*); otherwise as [`read_with`].
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
     let (mapping, mut notes, mark) = find_header(text, true).ok_or_else(not_this_format)?;
@@ -1211,7 +1213,11 @@ fn held_to_header(text: &str, mapping: &Mapping) -> Result<Option<String>, LogEr
         _ => header,
     };
     let width = mapping.columns.len();
-    let names = cells(header, mapping.separator, width + 1);
+    let mut names = cells(header, mapping.separator, width + 1);
+    // A separator that ends the header names no column.
+    if names.len() > width && names.last().is_some_and(|name| name.trim().is_empty()) {
+        names.pop();
+    }
     if names.len() != width {
         return Ok(Some(format!(
             "the header, line {line}, doesn't name as many columns as the mapping, {width}, so \
@@ -2577,6 +2583,10 @@ mod tests {
         saved.header_line = Some(1);
         let log = read_with("Time (s),Alt\n0,0,1\n1,2,3\n", &saved).expect("reads");
         assert!(log.notes[0].contains("doesn't name as many columns as the mapping, 3"));
+        // A separator at the header's end names no column, so the units are still compared.
+        saved.columns[2].skip = false;
+        let trailing = meters.replacen('\n', ",\n", 1);
+        assert!(refusal(&trailing, &saved).contains("the file states m"));
     }
 
     /// Two columns of one name are two channels, and a note says so.

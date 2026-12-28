@@ -32,7 +32,7 @@
 //! refuses the file on its line, as a gap there would take out the greatest heights, but in a
 //! column kept as written it is a gap. When `sep=,` names the comma, numbers take a point only.
 //!
-//! A column of whole numbers under 1000 with a `1.234` in it may mean 1.234 or 1234. Where the
+//! A column of whole numbers with a `1.234` in it may mean 1.234 or 1234. Where the
 //! separator isn't a comma and no cell of the file shows a point, that refuses the file too.
 //! Otherwise it is read as 1.234, with a note, unless the column's own cells show which.
 //!

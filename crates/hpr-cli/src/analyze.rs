@@ -450,8 +450,8 @@ pub(crate) fn read_log(args: &AnalyzeArgs) -> Result<FlightLog, Failure> {
                 "save the sheet as CSV and read that by a column mapping (--mapping)"
             }
             _ => {
-                "download the log from the logger again with its maker's software, and give that \
-                 file as it was saved"
+                "if the message above says what to do, do that. Otherwise download the log from the \
+                 logger again with its maker's software, and give that file as it was saved"
             }
         };
         Failure::helped(format!("{path}: {error}"), help)

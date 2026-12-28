@@ -19,7 +19,7 @@ A reader stops with an error that says what it couldn't read. If that happens, c
 card again, or export it again from the logger's own software.
 
 Some damage doesn't stop it: a log cut in half often still holds a shorter flight, so it reads as
-that flight. Where the last line looks cut, many readers
+that flight. Where the last line looks cut, some readers
 [add a note](flight-logs.md#files-cut-off-or-joined). Check a log's end before you trust its landing,
 and its top before you trust its apogee. Compare them with what the logger reported on the pad.
 
@@ -66,7 +66,9 @@ kinds of fault, both found in December 2026:
   refused with a reason.
 - **Numbers that can't be right, read without a word.** One was a weather profile with its pressures
   in the wrong unit. The cases found are now refused, left out or warned of, all but a few in
-  flight logs. Others can still pass.
+  flight logs: [a thousands mark](flight-logs.md#tables-read-by-their-headers) and
+  [a cut last line](flight-logs.md#files-cut-off-or-joined) can still go unseen. Others can still
+  pass.
 
 [One decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0462-what-a-file-from-outside-may-ask-for.md)
 has the limits on time and memory,

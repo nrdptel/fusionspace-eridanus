@@ -442,9 +442,10 @@ pub fn read(bytes: &[u8]) -> Result<FlightLog, LogError> {
 }
 
 /// Whether a layout's reader takes a last row cut off inside its last number as it takes a whole
-/// one, so that the file's end is checked here ([`table::unfinished`]). Most of the others drop
-/// such a line, note it or refuse it, by a check of their own. MARSA's does none of these: a last
-/// row cut inside its last number is taken as whole, with no note.
+/// one, so that the file's end is checked here ([`table::unfinished`]). Some of the others drop
+/// such a line, note it or refuse it, by a check of their own. Others do none of these, MARSA's,
+/// RRC3's, Entacore's AIM CSV's and AerospaceNU's flight computer's among them: a last row cut
+/// inside its last number is taken as whole, with no note.
 fn may_end_unfinished(format: LogFormat) -> bool {
     matches!(
         format,
@@ -791,10 +792,10 @@ mod tests {
         assert_eq!(decode(&inner), "Time\u{ef}\u{bb}\u{bf}");
     }
 
-    /// A last row cut inside its last number is noted for the layouts whose readers take it as
-    /// whole, and the same row with a line end isn't.
+    /// A last row cut inside its last number is noted, in four of the layouts [`may_end_unfinished`]
+    /// lists, and the same row with a line end isn't.
     #[test]
-    fn a_cut_last_row_is_noted_whatever_the_layout() {
+    fn a_cut_last_row_is_noted_in_four_layouts() {
         for (format, cut) in [
             (
                 LogFormat::EggtimerCsv,

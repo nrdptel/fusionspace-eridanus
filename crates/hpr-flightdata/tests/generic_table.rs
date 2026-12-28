@@ -244,8 +244,8 @@ fn files(folder: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
     }
 }
 
-/// The note that a column's points may mark thousands is for a column of whole numbers under 1,000
-/// with a `1.234` among them. No sample log has one, so none may gain the note.
+/// The note that a column's points may mark thousands is for a column such as whole numbers with a
+/// `1.234` among them. No sample log is taken for one, so none may gain the note.
 #[test]
 #[allow(
     clippy::disallowed_methods,

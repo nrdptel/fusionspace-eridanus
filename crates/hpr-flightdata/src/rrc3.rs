@@ -28,7 +28,7 @@
 //! does, a row's last cell, empty, after the semicolon it ends with, is dropped. Its rows were
 //! sorted by their time's text, `10,05` before `2`, so it is refused where the time goes back.
 //!
-//! A column of whole numbers under 1000 with a `1.234` in it may mean 1.234 or 1234. Where the
+//! A column of whole numbers with a `1.234` in it may mean 1.234 or 1234. Where the
 //! separator isn't a comma and no cell of the file shows a point, that refuses the file. Otherwise
 //! it is read as 1.234, with a note, unless the column's own cells show which.
 //!
