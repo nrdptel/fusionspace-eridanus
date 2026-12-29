@@ -1087,7 +1087,7 @@ The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before 
 ([what it leaves out](#what-it-leaves-out)).
 
 A gust down can cost a sound main its rate too. We tried air that lifts the rocket, then sinks it, on the logs of
-60 synthetic flights. At 2 m/s (6.6 ft/s) for the last 2 s it cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. At 3 m/s (9.8 ft/s) for 3 s it cost most of them theirs.
+60 synthetic flights. At 2 m/s (6.6 ft/s) for the last 2 s it cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. Air sinking 3 m/s (9.8 ft/s) for 3 s cost most of them theirs.
 The test `a_gust_and_a_swing_keep_a_mains_rate` holds this.
 
 A leg from apogee starts
