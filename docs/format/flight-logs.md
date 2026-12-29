@@ -2626,7 +2626,7 @@ the point keeps its place with its time a gap.
     Visualizer.
 
     Times of day with no date are carried past midnight, from one track into the next too. Where the time
-    steps back by more than 12 hours, a day is added, up to 7 times; the times after that are gaps. A
+    steps back by more than 12 hours, a day is added, up to 7 days past the first; times beyond those are gaps. A
     later day's flight that steps back less, or not at all, is read on the same day, with no note.
     Examples are a flight at 19:50 after one at 20:05, or at 14:00 after one at 08:00.
 

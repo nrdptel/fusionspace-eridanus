@@ -1544,8 +1544,8 @@ impl<'a> Reader<'a> {
     ///
     /// A second tracker's track never turns the day back for the next one, which goes on from the
     /// last time read before it, where that is later. But a next track that a day earlier starts
-    /// between the two is taken as the second tracker's next flight, and shares its day. Tracks after
-    /// that one are held to the hours the tracks cover.
+    /// between the two is taken as the second tracker's next flight, and shares its day. That
+    /// ends at the first track that keeps its own day.
     fn pass_midnight(&mut self) -> Midnights {
         let mut passed = Midnights::default();
         // The last time read, on the log's own days, and the days added by then. A second tracker's
@@ -2719,8 +2719,8 @@ mod tests {
             starts(&[evening, night, &["20:05:00"], &["21:30:00"]]),
             [0.0, 13_800.0, 300.0, 5_400.0]
         );
-        // Only the next track may start between the two trackers' last times: a later one is held
-        // to the hours the tracks cover.
+        // Once a track keeps its own day, a later one that starts between the two trackers' last
+        // times is no longer taken as the second tracker's.
         assert_eq!(
             starts(&[evening, night, &["20:05:00"], &["00:40:00"], &["21:30:00"]]),
             [0.0, 13_800.0, 300.0, 16_800.0, 91_800.0]
