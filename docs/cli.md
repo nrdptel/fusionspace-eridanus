@@ -2830,7 +2830,7 @@ logger's family states, its line says "clipped at the part's range of …". Wher
 that range, or none is stated, the line says "held flat at its top, so it may have been clipped".
 Where the accelerometer holds the thrust only in part, with no start to it, no end or a gap in it,
 the line says that. Where it took less than about 100 samples a second over the burn, a motor's peak can
-lie between two of them, and the line says how often it was sampled, beside the thrust held in part if both hold
+lie between two of them. The line then says how often it was sampled
 ([an accelerometer sampled too seldom](physics/log-readings.md#an-accelerometer-sampled-too-seldom)).
 
 The JSON marks each `is_floor`, and gives the clip's cause in `clip`, `range` or `flat`. `clip` is
