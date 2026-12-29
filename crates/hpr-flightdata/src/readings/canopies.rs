@@ -671,8 +671,8 @@ fn faster_at_the_end(
 
 /// The sample at which the fall that `to` ends stops: `to` itself, or a later one while the track goes on losing
 /// more than `noise_m`, what the heights can be off by, in the time ahead. That is [`DESCENT_TAIL_S`], or longer
-/// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`. It is never less than the next
-/// sample, which a slow log can write later than that.
+/// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`. It looks to the first sample at or
+/// past that time, however late: one short of it may have lost little more than the noise.
 ///
 /// On ground below the pad the landing is read early, at the pad's level, and the rocket may fall fastest after
 /// it. Where the fall runs on, the sample before the one returned is still more than `noise_m` above a later one,
@@ -686,7 +686,7 @@ fn end_of_the_fall(
     let ahead_s = DESCENT_TAIL_S.max(2.0 * noise_m / rate_m_s);
     let (mut end, mut ahead) = (to, to);
     loop {
-        while ahead + 1 < time.len() && (ahead == end || time[ahead + 1] - time[end] <= ahead_s) {
+        while ahead + 1 < time.len() && time[ahead] - time[end] < ahead_s {
             ahead += 1;
         }
         if ahead == end || filtered[end] - filtered[ahead] <= noise_m {
@@ -1344,8 +1344,8 @@ mod tests {
         }
     }
 
-    /// A log written less often than every 2 s near the ground still shows a main that failed 3.5 s or more before
-    /// landing, on ground level with the pad and below it: the next sample is always looked at, however late.
+    /// The invented logs here, slowed to a sample every 2.1 to 3 s, give no rate for a main that failed 3.5 s or more
+    /// before landing, on ground level with the pad and below it: the next sample is always looked at, however late.
     #[test]
     fn a_canopy_that_fails_in_a_slow_log_gives_no_landing_speed() {
         let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
@@ -1383,13 +1383,70 @@ mod tests {
                 }
             }
         }
-        // The rest are withheld as landing is, past a gap that long.
+        // The rest are withheld for another reason.
         assert!(faster >= 45, "{faster} of 54");
+    }
+
+    /// `log` with Box and Muller's normal deviates (Ann. Math. Stat. 29:610, 1958) of `size_m` on its heights.
+    fn with_noise(mut log: FlightLog, size_m: f64, seed: u64) -> FlightLog {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64.wrapping_mul(seed);
+        let mut draw = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX)
+        };
+        for h in &mut log.altitude_m {
+            let size = (-2.0 * (1.0 - draw()).max(1e-12).ln()).sqrt();
+            *h += size_m * size * (std::f64::consts::TAU * draw()).cos();
+        }
+        log
+    }
+
+    /// Below the pad's level, a sample that falls just past the time a slow fall needs to lose the heights' noise is
+    /// not the last one looked at: noise on it would pass for a rocket at rest. Mains of 3 to 6 m/s that fail 5 to 7 s
+    /// before landing 60 m or 100 m down are withheld at the sample intervals where that showed.
+    #[test]
+    fn a_canopy_that_fails_far_below_the_pad_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 150.0) / 25.0;
+        for (main, before_s, ground_m, noise_m, every_s) in [
+            (4.0, 5.0, -60.0, 0.3, 1.69),
+            (5.0, 5.0, -60.0, 0.3, 1.34),
+            (6.0, 7.0, -100.0, 0.3, 1.13),
+            (3.0, 7.0, -60.0, 0.3, 2.25),
+            (4.0, 7.0, -100.0, 0.6, 1.69),
+        ] {
+            let climb = flight(25.0, 150.0, main);
+            let fails_m = ground_m + 2.0 * main * before_s;
+            let fails_s = opens_s + (150.0 - fails_m) / main;
+            let flown = |t: f64| {
+                if t < opens_s {
+                    climb(t)
+                } else if t < fails_s {
+                    150.0 - main * (t - opens_s)
+                } else {
+                    (fails_m - 2.0 * main * (t - fails_s)).max(ground_m)
+                }
+            };
+            for slows_m in [5.0, 10.0, 20.0] {
+                for seed in 1..=10 {
+                    let noisy = with_noise(log(0.05, 0.0, flown), noise_m, seed);
+                    let slow = slowed(noisy, opens_s, slows_m, (every_s, f64::INFINITY));
+                    let given = read_all(&slow).main_descent;
+                    assert!(
+                        given.value().is_none(),
+                        "{main} m/s to {ground_m} m, every {every_s} s from {slows_m} m, seed {seed}: \
+                         {given:?}"
+                    );
+                }
+            }
+        }
     }
 
     /// Noise can take the leg's own end past the fall, to the first sample at rest. The sample before it is tried
     /// too: with 1.5 m of noise and a logger that slows at 6 m, a main that failed 2.7 s before landing reads in none
-    /// of 30 logs.
+    /// of the logs here.
     #[test]
     fn a_canopy_that_fails_under_noise_gives_no_landing_speed() {
         let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
@@ -1405,25 +1462,13 @@ mod tests {
         };
         for every_s in [1.0, 1.5, 1.9] {
             for seed in 1..=30_u64 {
-                let mut state = 0x9e37_79b9_7f4a_7c15_u64.wrapping_mul(seed);
-                let mut draw = || {
-                    state ^= state << 13;
-                    state ^= state >> 7;
-                    state ^= state << 17;
-                    f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX)
-                };
                 let slow = slowed(
                     log(0.05, 0.0, flown),
                     opens_s,
                     6.0,
                     (every_s, f64::INFINITY),
                 );
-                let mut noisy = slow;
-                for h in &mut noisy.altitude_m {
-                    // Box and Muller's normal deviate (Ann. Math. Stat. 29:610, 1958).
-                    let size = (-2.0 * (1.0 - draw()).max(1e-12).ln()).sqrt();
-                    *h += 1.5 * size * (std::f64::consts::TAU * draw()).cos();
-                }
+                let noisy = with_noise(slow, 1.5, seed);
                 let given = read_all(&noisy).main_descent;
                 assert!(
                     given.value().is_none(),

@@ -610,8 +610,8 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   ([the accelerometer](physics/log-readings.md#the-accelerometer)).
 - Allow for a canopy's filling time in the main opening's bound
   ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)).
-- Show that a canopy held to the ground. A main's rate is a mean, and one that is given can still hide a failure in about
-  the last 2 s, or a small one ([what the readings leave out](physics/log-readings.md#what-it-leaves-out)).
+- Show that a canopy held to the ground. A main's rate is a mean, and one that is given can still hide a late failure,
+  or a small one ([what the readings leave out](physics/log-readings.md#what-it-leaves-out)).
 - Tell a fall under no canopy from one under a canopy: it's read as one canopy's descent
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
 - Take a reading from a GPS track: a receiver's altitude lags the climb, so no bound can be
