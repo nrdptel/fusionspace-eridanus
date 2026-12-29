@@ -3727,7 +3727,7 @@ mod tests {
 
     /// A motor's peak that lies whole between two samples: 12 g for 0.03 s in a 5 g thrust. At 100
     /// samples a second the reading holds it within its bound. At 20, started so that it falls
-    /// between two samples, the reading is 5 g low, past its bound, and the jump beside it is
+    /// between two samples, the reading is past its bound, and the jump beside it is
     /// nothing. So a top sampled that seldom is a floor, with no interval.
     #[test]
     fn a_peak_that_falls_between_two_slow_samples_leaves_a_floor() {

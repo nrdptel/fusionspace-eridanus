@@ -686,7 +686,7 @@ pub enum Reason {
     DownAboveThePad,
     /// The last seconds before landing fell faster than the leg's rate and its bound allow, by more than
     /// the heights' noise and step: a canopy that failed, tore or tangled on the way down, or rising air that
-    /// held the rocket up before. The leg's mean would read far under how fast the rocket landed, so the main's descent is withheld, and the reason
+    /// held the rocket up before. The leg's mean would read under how fast the rocket landed, so the main's descent is withheld, and the reason
     /// gives the rate of those seconds.
     LandsFaster,
 }

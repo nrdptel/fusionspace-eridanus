@@ -669,6 +669,23 @@ fn faster_at_the_end(
         .map(|(_, over_s, lost_m)| (over_s, lost_m))
 }
 
+/// The sample at which the fall that `to` ends stops: `to` itself on ground no lower than the pad, where the
+/// landing is read, or a later one while the track goes on losing more than `noise_m` in the next
+/// [`DESCENT_TAIL_S`]. On ground below the pad the landing is read early, at the pad's level, and the
+/// rocket may fall fastest after it.
+fn end_of_the_fall(time: &[f64], filtered: &[f64], to: usize, noise_m: f64) -> usize {
+    let (mut end, mut ahead) = (to, to);
+    loop {
+        while ahead + 1 < time.len() && time[ahead + 1] - time[end] <= DESCENT_TAIL_S {
+            ahead += 1;
+        }
+        if ahead == end || filtered[end] - filtered[ahead] <= noise_m {
+            return end;
+        }
+        end += 1;
+    }
+}
+
 /// One leg's rate, or why it is too short to read, a gap in it moves its rate too far, or it lands
 /// faster than its rate says.
 fn descent(
@@ -804,17 +821,24 @@ fn descent(
             ),
         );
     }
+    let noise_m =
+        2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
+    let end = if leg.lands {
+        end_of_the_fall(time, filtered, leg.to, noise_m)
+    } else {
+        leg.to
+    };
     // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
     let most_m_s = if leg.from == apex.index {
-        fall_lands_by_m_s(drop, bound_m, span).max(rate_m_s + bound_m_s)
+        let whole_m = filtered[leg.from] - filtered[end];
+        let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
+        fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s).max(rate_m_s + bound_m_s)
     } else {
         rate_m_s + bound_m_s
     } + moved.abs();
-    let noise_m =
-        2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
     if leg.lands
         && let Some((over_s, lost_m)) =
-            faster_at_the_end(time, filtered, (leg.from, leg.to), (most_m_s, noise_m))
+            faster_at_the_end(time, filtered, (leg.from, end), (most_m_s, noise_m))
     {
         // Rounded up, the cautious side of a landing speed, but for the float's last bits.
         let landed_m_s = (10.0 * lost_m / over_s - 1e-6).ceil() / 10.0;
@@ -824,11 +848,16 @@ fn descent(
                 opening.time_s, opening.height_m
             )
         });
+        let lower = if end > leg.to {
+            format!(", going on below the pad's level to {:.2} s", time[end])
+        } else {
+            String::new()
+        };
         return Reading::withheld(
             Reason::LandsFaster,
             format!(
                 "the track falls {lost_m:.0} m in the last {over_s:.1} s before landing, {landed_m_s:.1} \
-                 m/s, and the rocket may have landed faster still. The leg from {:.2} s falls at \
+                 m/s{lower}, and the rocket may have landed faster still. The leg from {:.2} s falls at \
                  {rate_m_s:.1} m/s on the whole, within {bound_m_s:.1} m/s, so its rate is no landing \
                  speed. A canopy may have failed or tangled on the way down, or rising air held the rocket up \
                  before{opened}",
@@ -1117,8 +1146,8 @@ mod tests {
     }
 
     /// A canopy that fails on the way down: a main at 6 m/s torn at 40 m or 100 m to let the rocket down at 12, or
-    /// one canopy at 8 m/s lost at 60 m to land at 20. The leg's mean read 7.1 m/s within 0.8, 9.1 within 1.1 and
-    /// 9.1 within 0.8, each far under how fast it landed, with no word. The rates are the flight's own.
+    /// one canopy at 8 m/s lost at 60 m to land at 20. Each leg's mean read far under how fast it landed, with no
+    /// word. The rates are the flight's own.
     #[test]
     fn a_canopy_that_fails_gives_no_landing_speed() {
         for (drogue, main_m, main, fails_m, lands) in [
@@ -1167,8 +1196,103 @@ mod tests {
         }
     }
 
+    /// On ground below the pad the landing is read at the pad's level, and the fall goes on. A main at 6 m/s that
+    /// fails 15 m above the pad to fall at 12 is withheld on ground 20 to 60 m down, its last seconds the fall's
+    /// own. A sound main keeps its rate there, and so does a fall under no canopy.
+    #[test]
+    fn a_canopy_that_fails_over_lower_ground_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let (main_m, main) = (200.0, 6.0);
+        let opens_s = 11.0 + (top - main_m) / 25.0;
+        let climb = flight(25.0, main_m, main);
+        for ground_m in [-20.0, -30.0, -60.0] {
+            for (fails_m, lands) in [(15.0, 12.0), (15.0, 15.0), (5.0, 15.0), (-99.0, 6.0)] {
+                let fails_s = opens_s + (main_m - fails_m) / main;
+                let flown = |t: f64| {
+                    if t < opens_s {
+                        climb(t)
+                    } else if t < fails_s {
+                        (main_m - main * (t - opens_s)).max(ground_m)
+                    } else {
+                        (fails_m - lands * (t - fails_s)).max(ground_m)
+                    }
+                };
+                for (dt, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.1, 0.3048)] {
+                    let what = format!("{fails_m} m, {lands} m/s to {ground_m}, {dt}, {step_m}");
+                    let read = read_all(&log(dt, step_m, flown));
+                    if fails_m < ground_m {
+                        assert!(
+                            read.main_descent.value().is_some(),
+                            "{what}: {:?}",
+                            read.main_descent
+                        );
+                        continue;
+                    }
+                    let Reading::Withheld(withheld) = &read.main_descent else {
+                        panic!("{what}: {:?}", read.main_descent)
+                    };
+                    assert_eq!(withheld.reason, Reason::LandsFaster, "{what}");
+                    assert!(
+                        withheld.detail.contains("below the pad's level to"),
+                        "{what}"
+                    );
+                    let stated = withheld.detail.split("before landing, ").nth(1).unwrap();
+                    let stated: f64 = stated.split(" m/s").next().unwrap().parse().unwrap();
+                    // Faster than the leg's mean by more than its bound, and no faster than it fell.
+                    assert!(
+                        (main + 1.0..lands + 1.0).contains(&stated),
+                        "{what}: {}",
+                        withheld.detail
+                    );
+                }
+            }
+            for v in [35.0_f64, 90.0] {
+                let bare = |t: f64| {
+                    if t < 11.0 {
+                        climb(t)
+                    } else {
+                        (top - v * v / G * (G * (t - 11.0) / v).cosh().ln()).max(ground_m)
+                    }
+                };
+                let read = read_all(&log(0.05, 0.3048, bare));
+                assert_ne!(
+                    read.main_descent.reason(),
+                    Some(Reason::LandsFaster),
+                    "{v} m/s to {ground_m}: {:?}",
+                    read.main_descent
+                );
+            }
+        }
+    }
+
+    /// Where a gust starts to cost a sound main its rate: 4 m/s more for the last second is under the heights'
+    /// noise, and for the last 3 s it isn't. The track can't tell it from a canopy that failed.
+    #[test]
+    fn a_long_gust_down_withholds_a_sound_main() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let (main_m, main) = (150.0, 6.0);
+        let calm = flight(25.0, main_m, main);
+        let opens_s = 11.0 + (top - main_m) / 25.0;
+        for (gust_s, reads) in [(1.0, true), (3.0, false)] {
+            let gust_from_s = opens_s + (main_m - (main + 4.0) * gust_s) / main;
+            let flown = |t: f64| {
+                if t < gust_from_s {
+                    calm(t)
+                } else {
+                    ((main + 4.0) * (gust_from_s + gust_s - t)).max(0.0)
+                }
+            };
+            let read = read_all(&log(0.05, 0.3048, flown));
+            let given = read.main_descent.value().is_some();
+            assert_eq!(given, reads, "{gust_s} s: {:?}", read.main_descent);
+            if !reads {
+                assert_eq!(read.main_descent.reason(), Some(Reason::LandsFaster));
+            }
+        }
+    }
+
     /// Descents that land no faster than their rate says still give it: a main slower than its drogue, one canopy
-    /// all the way, a gust of 4 m/s for the last second, noise of 1 m, and a fall under no canopy, which gathers
+    /// all the way, a gust of 4 m/s for the last second, a wobble of 1 m, and a fall under no canopy, which gathers
     /// speed from rest: `(v²/g) ln cosh(g t/v)` (#780 is that it reads as a canopy's).
     #[test]
     fn a_steady_canopy_keeps_its_rate() {
@@ -1245,9 +1369,8 @@ mod tests {
 
     /// A fall under no canopy whose drag drops as the nose comes down: from 2,452 m, side-on toward 60 m/s for 9 s
     /// and then toward 220, or toward 80 for 11 s and then 180. Each lands faster than any fall of one drag that
-    /// loses the same height in the time, and past that by more than the mean's own bound. Its rate still reads, as
-    /// the height it lost can be off: two of the synthetic flights fall so (#780 is that such a fall reads as a
-    /// canopy's). One that stays side-on for 12 s, toward 50 m/s, is withheld.
+    /// loses the same height in the time, and past that by more than the mean's own bound. Its rate still reads
+    /// (#780 is that such a fall reads as a canopy's). One that stays side-on for 12 s, toward 50 m/s, is withheld.
     #[test]
     fn a_fall_that_turns_nose_down_keeps_its_rate() {
         let top = 10.0 * G * 25.0;
@@ -1269,7 +1392,7 @@ mod tests {
                 }
             };
             let climb = high_flight(6.0, 100.0, 6.0, |_| 0.0);
-            // A warm day's altimeter reads 1.2% low, as on one of the two.
+            // A warm day's altimeter reads 1.2% low.
             let flown = move |t: f64| {
                 0.988
                     * if t < 26.0 {

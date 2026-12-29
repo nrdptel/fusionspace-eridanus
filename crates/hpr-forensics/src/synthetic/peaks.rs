@@ -251,11 +251,11 @@ fn with_drag_a_few_motors_are_missed_at_100_samples_a_second() {
     }
 }
 
-/// The reader itself, on each motor's worst phase. At 100 samples a second, the tops it gives as
-/// whole hold but for the few motors listed. Every top at 50, 20 and 10 is a floor, and many are far
-/// under the truth.
+/// The reader itself, on the worst phase of every fourth motor, and of each past its bound at 100. At 100
+/// samples a second, the tops it gives as whole hold but for the few motors listed. Every top read at 50, 20
+/// and 10 is a floor, and some are far under the truth.
 #[test]
-fn a_slow_accelerometers_top_is_a_floor_on_every_motor() {
+fn a_slow_accelerometers_top_reads_as_a_floor() {
     let traces = Trace::all(None);
     let mut past = Vec::new();
     let mut low = [0; 3];

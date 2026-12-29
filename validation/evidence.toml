@@ -1208,7 +1208,7 @@ claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
-not_checked = "a real flight's readings against a truth taken apart from the log, such as a second logger's. The rules for a stuck sensor, a slowing log, a failed parachute and a slow accelerometer met invented logs only"
+not_checked = "a real flight's readings against a truth taken apart from the log, such as a second logger's. The rules for a stuck sensor, a slowing log, a failed parachute and a slow accelerometer have been held to a truth on invented logs only"
 issue = 1052
 
 [[row.searched]]

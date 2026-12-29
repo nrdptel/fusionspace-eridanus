@@ -12,7 +12,6 @@
 [flutter]: ../when-fins-flutter.md
 [pick]: ../pick-a-motor.md
 [metrics]: ../physics/metrics.md
-[adr-280]: 0280-m7-2-in-seven-the-synthetic-flights-first.md
 [adr-430]: 0430-m10-2b16-in-three-and-the-flutter-readings-warnings.md
 [adr-453]: 0453-the-speed-with-one-rail-guide-left.md
 [adr-458]: 0458-the-simulated-flight-is-read-at-the-climbs-rate.md
@@ -69,8 +68,7 @@ a log that slows before its top.
     were flown as thrust over a falling mass, from 64 starting instants each, with no drag. At 100 samples a
     second, none of the 607 whose curve peaks where their record says misses its bound in more than one
     log of ten. At 75, four do, at 50, ten, at 20, 35 ([the table][floor]). With drag, two or three of the
-    607 still do at 100, and the page says so: a limit that caught them would make a floor of nearly
-    every log. The rate is taken over the
+    607 still do at 100, and the page says so. The rate is taken over the
     burn, so a logger that is slow only on the pad isn't marked. It is the slower of the median's and the
     mean's: a clock written to 0.01 s hides 70 samples a second from the median. Steps over 2.5 medians are
     left out of the mean, as samples lost, unless two follow one another or they cover over a tenth of the
@@ -81,12 +79,13 @@ a log that slows before its top.
     `hpr analyze` on one log said its bounds were too narrow. On two logs, and in `hpr compare` and
     `hpr fit`, the same bounds stood alone ([a day past 15 K][hot]).
 15. **A main that lands faster than its mean rate allows is withheld as `lands_faster`.** The rate is
-    a mean over the leg, and hid a canopy that failed near the ground. One that landed at 12 m/s
-    (39 ft/s) read 7.1 m/s (23 ft/s) within 0.8 m/s (2.6 ft/s). The reason gives the rate of the last
+    a mean over the leg, and hid a canopy that failed near the ground. The reason gives the rate of the last
     seconds ([the rule][fails]). A canopy that fails in the last 2 s or so can still pass. A leg from
     apogee starts at rest, so it is held to the steady speed of a fall from rest that far and that
     long, with the height lost taken at the top of its bound. A fall under no canopy mostly keeps its
-    mean, as before ([#780][i780]), and one that turns nose down late is withheld. On the sample logs
+    mean, as before ([#780][i780]), and one that turns nose down late can be withheld. On ground below the pad the
+    last seconds run on past the landing read, at the pad's level, to where the fall stops. A gust down of a few seconds can withhold a sound
+    main's rate too ([how strong][fails]). On the sample logs
     the rule withholds 26 of the 454 main rates read without it, and nothing beside them says how many were
     canopies that failed.
 
@@ -97,7 +96,7 @@ a log that slows before its top.
   have to change. It is its own piece of work, and the words are needed until then.
 - **A wider bound in place of a floor,** for the slow accelerometer. The miss depends on the motor:
   over half the true top at worst, nothing on most. A bound for the worst would say nothing about the
-  rest, and [ADR-280][adr-280]'s bounds were set on synthetic motors that hold no short spike.
+  rest.
 - **Working out the true peak from the motor's curve.** The number would be the catalog's, not the
   log's.
 - **A limit at 50 samples a second.** Ten of the 607 motors miss there, AeroTech's M1850W

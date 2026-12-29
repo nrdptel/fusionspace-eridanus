@@ -499,8 +499,7 @@ impl ReadingsIssue {
                  bay's lag reads it low, and which of the two a log's climb shows hasn't been \
                  read on the logs that read low in the climb; which way this top speed leans \
                  isn't known. A logger that smooths its heights before it logs them reads it low \
-                 too: on invented boosts of 10 to 30 g, a filter with a lag of 1 s read it 7 to \
-                 35 m/s (23 to 115 ft/s) past its bound, and no log says it was smoothed"
+                 too, and no log says it was smoothed"
             }
             Self::SyntheticRates => {
                 "issue #1299: the synthetic flights the intervals were judged on write a Blue \

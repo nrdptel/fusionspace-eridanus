@@ -919,6 +919,71 @@ mod tests {
         );
     }
 
+    /// A gust and a swing under a sound canopy don't cost it its rate, on the tuning flights' own logs (#2214). The
+    /// gust sinks the rocket 2 m/s faster for its last 2 s, after air that lifted it as far; the swing moves the
+    /// logger 2 m either way every 4 s, from four phases. At 3 m/s for 3 s the same gust withholds most, which
+    /// the page says. Let down 8 m/s faster for the last 5 s, as under a canopy that failed, each is withheld, or
+    /// its whole descent read as one canopy's, at far more than the main's rate: so the logs can show a fault.
+    #[test]
+    fn a_gust_and_a_swing_keep_a_mains_rate() {
+        let mut flyer = Flyer::new(DesignFiles::committed());
+        let (mut mains, mut long_gusts) = (0, 0);
+        for index in 0..60 {
+            let Ok(flight) = flyer.flight(Set::Tuning, index) else {
+                continue;
+            };
+            let calm = readings::read(&flight.log);
+            let (Some(main), Some(landing)) = (calm.main_descent.value(), calm.landing.value())
+            else {
+                continue;
+            };
+            // A main's own leg, not a whole descent's under one canopy or none.
+            let Some(opening) = main.opening else {
+                continue;
+            };
+            let (from_s, to_s) = (opening.time_s, landing.time_s);
+            let moved = |by_m: &dyn Fn(f64) -> f64| {
+                let mut log = flight.log.clone();
+                for (t, height_m) in log.time_s.iter().zip(&mut log.altitude_m) {
+                    if (from_s..to_s).contains(t) {
+                        *height_m += by_m(*t);
+                    }
+                }
+                readings::read(&log).main_descent
+            };
+            // Lifted over the first half of the leg, then let down at `faster_m_s` for the last `over_s`.
+            let let_down = |faster_m_s: f64, over_s: f64| {
+                let lifted = move |t: f64| ((t - from_s) / (0.5 * (to_s - from_s))).min(1.0);
+                moved(&move |t| faster_m_s * (to_s - t).min(over_s) * lifted(t))
+            };
+            mains += 1;
+            let gust = let_down(2.0, 2.0);
+            assert!(gust.value().is_some(), "{index}: a gust: {gust:?}");
+            for quarter in 0..4 {
+                let turned = f64::from(quarter) * 0.25;
+                let swung = moved(&move |t| {
+                    2.0 * (std::f64::consts::TAU * ((t - from_s) / 4.0 + turned)).sin()
+                });
+                assert_ne!(
+                    swung.reason(),
+                    Some(Reason::LandsFaster),
+                    "{index}: a swing from {turned} of its turn: {swung:?}"
+                );
+            }
+            long_gusts += usize::from(let_down(3.0, 3.0).reason() == Some(Reason::LandsFaster));
+            match let_down(8.0, 5.0) {
+                Reading::Read(whole) => {
+                    assert!(whole.rate_m_s > main.rate_m_s + 5.0, "{index}: {whole:?}");
+                }
+                Reading::Withheld(why) => {
+                    assert_eq!(why.reason, Reason::LandsFaster, "{index}: {why:?}");
+                }
+            }
+        }
+        assert!(mains >= 20, "{mains}");
+        assert!(2 * long_gusts > mains, "{long_gusts} of {mains}");
+    }
+
     /// A tuning flight's readings hold on its own log and every grid log; a reading pushed past
     /// its bound is counted as not holding.
     #[test]

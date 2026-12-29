@@ -821,11 +821,12 @@ slows a burn's end, so the top is more often the ignition's short spike. Take a 
 AMW's 2245K1075-P is, in about half of its logs or more, and Cesaroni's 159G125-14A, in a quarter. At the top of that range so is Cesaroni's
 2304K815-P, in a seventh. Over all 607 it is about 1 log in 500 to 750. At 20 samples a second it is 40 to 42 motors. The test
 `with_drag_a_few_motors_are_missed_at_100_samples_a_second` holds the counts at 100. For a load, take the motor's own peak
-thrust as well as the log's top.
+thrust over the rocket's liftoff mass, as well as the log's top.
 
 **What it can't see.** A logger may write its rows faster than its accelerometer reads, each value repeated until the
 next. The rows then look fast enough, and the top reads as whole when the part's own rate would make it a floor.
-Look in the log's file for values that repeat in runs through the burn.
+Look in the log's file for values that repeat in runs through the burn. Nor is a burn's slow start seen where its steps
+are less than 2.5 times the rest's: they count only in the mean, so a peak between them can be missed.
 
 **Burnout from the accelerometer.** In the climb the reading is $(T - D)/m$, the thrust $T$ less the
 drag $D$ over the mass $m$. It is above zero while the thrust beats the drag, below zero once it doesn't,
@@ -1068,7 +1069,7 @@ what the heights could be wrong by. That is 6 m (20 ft) of noise, 3 m (9.8 ft) a
 
 If the rest still falls faster than the leg's rate and bound together, the main's descent is withheld as
 `lands_faster`. The reason gives the height lost, the seconds it took and the rate that makes. It also gives the
-leg's mean, and when and how high the main opened. The rocket may have landed faster still, as the stretch can
+leg's mean, and when and how high the main opened where that is read. The rocket may have landed faster still, as the stretch can
 start before the canopy failed.
 
 An invented main falls at 6 m/s (20 ft/s) and tears 40 m (131 ft) up, so the rocket lands at 12 m/s (39 ft/s).
@@ -1078,9 +1079,15 @@ The track can't tell a failed canopy from rising air. A light rocket that hangs 
 faster than its mean, and its rate is withheld the same way. On the project's sample logs the rule withholds 26 of the
 454 main rates read without it. No truth stands beside those logs, so how many were canopies that failed isn't known.
 
-The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass. Torn 20 m (66 ft) up, the invented
-main above lands almost as fast. It still reads about 6.5 m/s (21 ft/s)
+On ground below the pad the landing is read early, at the pad's level. So the last seconds run on to where the track
+stops falling, and the reason says so.
+
+The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
 ([what it leaves out](#what-it-leaves-out)).
+
+A gust down can cost a sound main its rate too. On the synthetic flights' own logs, air that sinks 2 m/s (6.6 ft/s) for the last 2 s
+cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. Air that sinks 3 m/s (9.8 ft/s) for 3 s cost most of them theirs.
+The test `a_gust_and_a_swing_keep_a_mains_rate` holds this.
 
 A leg from apogee starts
 at rest, so its mean is always below its end. Its last seconds are held to the steady speed a body from rest
@@ -1089,8 +1096,7 @@ under quadratic drag (Taylor, *Classical Mechanics*, 2005, §2.4). The height pu
 be off by, as near free fall a little more height lost means a clearly faster landing. No fall is let past $g t$, read high by the same share.
 
 So a rocket that comes down under no canopy at all mostly [still reads as one canopy's](#what-it-leaves-out). One that falls slowly side-on,
-then turns its nose down, can land faster than any fall of one drag, and its rate is withheld too. In invented falls from
-1,000 m (3,281 ft) to 6,000 m (19,685 ft), side-on toward 50 m/s (164 ft/s) at first, that took a turn after about 8 s to 10 s.
+then turns its nose down, can land faster than any fall of one drag. Its rate may then be withheld too.
 
 **The opening's bound.** A fit centered half a window before the opening sees only the drogue's
 descent, faster than the mark. So the run starts no sooner than half a window and a sample
@@ -2333,8 +2339,8 @@ whole burn. The top acceleration and burnout are then the first motor's, and not
 can read as one canopy, with the main's rate too fast.
 
 An accelerometer can miss a motor's peak with no gap at all. Under 100 samples a second its top
-is a floor. At 100 and over a very short peak can still fall between two samples. On a flight with drag, logged 100 times a second,
-about 1 log in 500 to 750 does so
+is a floor. At 100 and over a very short peak can still fall between two samples. Over 607 bundled motors flown with drag and logged 100 times a second,
+about 1 log in 500 to 750 did so
 ([an accelerometer sampled too seldom](#an-accelerometer-sampled-too-seldom)).
 
 ### When a reading is withheld
@@ -2510,8 +2516,7 @@ the part's range set to ±8 g. The BMX160 and the MPU-6000 offer that full scale
 that range, and 10 don't. Of the 99 tops read as floors, 28 are clipped at the range, all on that
 log, each a floor that holds. The floors' mean error, −15.4 m/s², is mostly how far those clipped tops
 lie below their truth, as a floor may by any amount. Another 67 are read at 20 samples a second, [too seldom to be sure
-of the motor's peak](#an-accelerometer-sampled-too-seldom). These motors have no such short peak, so those tops lie as near their truth as
-the rest. The other 4 are held flat at their top, all on
+of the motor's peak](#an-accelerometer-sampled-too-seldom). As floors, they aren't held to how far they read low, which the shares above leave out. The other 4 are held flat at their top, all on
 the AltOS-like profile's ADXL375-class part read at 20 Hz. That is consistent with its noise there,
 19.8 mg by the synthetic flights' noise model, being under half its 49 mg step. So it writes
 most of a thrust's plateau as one value. But no test pins a quiet part that reads as flat
@@ -2600,9 +2605,9 @@ logs hold. Those are other flyers' files kept outside the repository. The comman
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
 Of the 1,058 records, summed over the report's families, an apogee is given from 582, liftoff from
-511 and the top speed from 321. Landing is given from 461, the flight time from 373 and burnout
-from 401. The top acceleration is given from 157, the drogue's descent from 276 and the main's
-from 427. Each of the 31
+506 and the top speed from 320. Landing is given from 462, the flight time from 372 and burnout
+from 400. The top acceleration is given from 157, the drogue's descent from 276 and the main's
+from 428. Each of the 31
 reasons has a case. For 26, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `implausible_speed`, `starts_off_the_pad` and
@@ -2625,7 +2630,7 @@ on 682 records, 17 of them the AltOS files above. It is withheld as
 `axis_unstated` on 136, whose boards or tables don't say which accelerometer lies along the rocket.
 It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 8. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
 the others the pad says nothing. Their thrust says nothing either, or speaks alone in a log whose liftoff is withheld. The drogue's descent is withheld
-as `short_leg` on 11, and as `one_canopy` on 162, where the descent showed no drogue's leg. The main's is withheld
+as `short_leg` on 11, and as `one_canopy` on 163, where the descent showed no drogue's leg. The main's is withheld
 as `lands_faster` on 26. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
@@ -2695,12 +2700,11 @@ truth beside the logs, that doesn't say how each rocket came down.
   ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)).
 - **A fall under no canopy.** A rocket that came down under no canopy mostly has its fall read as one
   canopy's `main_descent`: the rate alone doesn't tell a canopy from none. That rate is a mean, far under how fast the rocket
-  lands: two of the calibration set's flights read 110 m/s (361 ft/s) and 107 m/s (351 ft/s), and lose their last 2 s of
-  height at 192 m/s (630 ft/s) and 184 m/s (604 ft/s). The tuning set's flights
+  lands. The tuning set's flights
   of Cavour, a design with no parachute, read that way too
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
-- **A canopy that fails late, or by little.** A failure in the last 2 s before landing isn't looked for. Nor is one the noise can hide.
-  In steps of 0.3048 m (1 ft), over the last 5 s, that is one less than about 1.3 m/s (4.3 ft/s) faster than the bound
+- **A canopy that fails late, or by little.** A failure in the last 2 s or so before landing can pass. So can one the noise can hide.
+  In steps of 0.3048 m (1 ft), over the last 5 s, that is a landing less than about 1.3 m/s (4.3 ft/s) past what the bound
   allows. Over the last 2 s it is 3.3 m/s (10.8 ft/s). The rate then given is the leg's mean, which reads slow, the flattering side.
 - **A descent from far above the tropopause.** The scaling to the ground's density slows a rate read
   high up and never quickens it. The exception is about 1% in a surface inversion ([The
@@ -2896,7 +2900,8 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. Logs that slow just off the
   pad. 432 low flights
-  that hang in rising air, no apogee or landing rate read low past its bound.
+  that hang in rising air, no apogee read low past its bound. A landing rate given, with its bound, reaches the rate landed at but for the
+  heights' noise and steps.
   A noisy drogue near the main's mark. A clock that jumps
   by the top, or below one that is withheld. A logger that slows for a stretch of the descent, or as the rocket lands. An opening
   a gap may hide under a fast drogue, its height a floor no more than 5 m (16 ft) above the true one. A liftoff read early on a

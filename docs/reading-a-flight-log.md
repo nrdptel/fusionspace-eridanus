@@ -401,7 +401,8 @@ Three more can take a reading from a log that looks whole:
   the highest altitude its maker states. The altimeter's own apogee comes from the same sensor, so it may be as low. Or the log holds none of the climb, as
   when it samples too slowly for a low flight.
 - `lands_faster`: the last seconds before landing fell faster than the main's mean rate allows. The canopy may have
-  torn or tangled, or rising air held the rocket up before. The reason gives the rate of those seconds: the rocket landed at least about that fast.
+  torn or tangled, or moving air held the rocket up before or pushed it down after. The reason gives the mean rate over those seconds. The rocket may have touched
+  down faster or slower than that. Don't take the landing line's mean descent rate in its place, as it is slower still. Check the recovery gear.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.
@@ -500,7 +501,7 @@ no check. `--json`'s `day_air` tells them apart: `null` means no check.
 Beside its bound, a reading may give a 90% interval: where the truth lay nine times in ten on the
 [synthetic flights](physics/synthetic-flights.md). No real flight has checked one
 ([evidence row G34](evidence.md#g34)). The bound is the size every error stayed within on the tuning set, and the one to use for
-a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither. Nor does a top acceleration that is a floor for another reason, such as too few samples.
+a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither. Nor does a top acceleration that is a floor for another reason, such as [under about 100 samples a second](physics/log-readings.md#an-accelerometer-sampled-too-seldom). For a load, take the motor's peak thrust over the liftoff mass as well.
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing
@@ -609,6 +610,8 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   ([the accelerometer](physics/log-readings.md#the-accelerometer)).
 - Allow for a canopy's filling time in the main opening's bound
   ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)).
+- Show that a canopy held to the ground. A main's rate is a mean, and one that is given can still hide a failure in about
+  the last 2 s, or a small one ([what the readings leave out](physics/log-readings.md#what-it-leaves-out)).
 - Tell a fall under no canopy from one under a canopy: it's read as one canopy's descent
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
 - Take a reading from a GPS track: a receiver's altitude lags the climb, so no bound can be

@@ -8542,9 +8542,26 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     }
 }
 
+/// A main withheld in the log for landing faster than its mean is the log's alone: `hpr compare` gives the
+/// simulation its own words, where one line for both would say its canopy may have failed too.
+#[test]
+fn compare_keeps_a_logs_failed_canopy_off_the_simulation() {
+    let log = repo_file("validation/fixtures/logs/readings/lands-faster.csv");
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let printed = streams(&["compare", &log, &design]).out;
+    let said: Vec<&str> = printed
+        .lines()
+        .filter(|line| line.contains("A canopy may have failed"))
+        .collect();
+    assert!(!said.is_empty(), "{printed}");
+    for line in said {
+        assert!(line.trim_start().starts_with("logged "), "{line}");
+    }
+}
+
 /// A hot day's air widens what the readings' bounds allow, wherever the readings are printed: on
 /// two logs side by side, in `hpr compare` and in `hpr fit`, as in `hpr analyze` on one. The
-/// invented log at 97 °F (309.26 K) on a field 3,900 ft (1,188.7 m) up is 28.8 K over the standard
+/// invented log at 97 °F (309.26 K) on a field 3,900 ft (1,188.7 m) up is 28.9 K over the standard
 /// atmosphere's 280.42 K there. Over the 277.9 K at its apogee, 390 m up, that is 10.4% (the
 /// hypsometric equation), where the bounds hold 6.9%. Before, only one log's readings said so, and
 /// the rest printed the same bound with nothing beside it.
@@ -9064,6 +9081,13 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
         assert_eq!(top["is_floor"], true, "{path}: {top}");
         if clip.is_empty() {
             assert!(top["clip"].is_null(), "{path}: {top}");
+            assert_eq!(
+                top["thrust_in_part"],
+                said.contains("in part"),
+                "{path}: {top}"
+            );
+            let every_s = top["burn_interval_s"].as_f64().unwrap();
+            assert!((every_s - 0.02).abs() < 1e-6, "{path}: {top}");
             assert_eq!(top["provenance"], "measured", "{path}: {top}");
         } else {
             assert_eq!(top["clip"], clip, "{path}: {top}");

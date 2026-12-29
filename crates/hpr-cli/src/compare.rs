@@ -1065,6 +1065,11 @@ fn row_name(what: TimelineWhat) -> &'static str {
     }
 }
 
+/// A reason without its digits, so that one reason with two sets of numbers reads the same.
+fn worded(detail: &str) -> String {
+    detail.chars().filter(|c| !c.is_ascii_digit()).collect()
+}
+
 /// The text form.
 fn text_lines(document: &Compare) -> Vec<String> {
     let name = Path::new(&document.log).file_name().map_or_else(
@@ -1139,8 +1144,11 @@ fn text_lines(document: &Compare) -> Vec<String> {
     lines.push("Readings, the simulation read as the log is".to_owned());
     for row in &document.rows {
         lines.push(format!("  {}", row_name(row.what)));
-        if let (TimelineCell::Withheld { detail }, TimelineCell::Withheld { .. }) =
+        // Said once, in the log's numbers, where one reason holds for both; another is never put on the
+        // simulation.
+        if let (TimelineCell::Withheld { detail }, TimelineCell::Withheld { detail: simulated }) =
             (&row.logged, &row.simulated)
+            && worded(detail) == worded(simulated)
         {
             lines.push(format!("    withheld on both: {detail}"));
             continue;
