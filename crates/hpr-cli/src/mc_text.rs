@@ -55,6 +55,17 @@ pub(crate) fn print(
     for row in &rows {
         writeln!(out, "{row}")?;
     }
+    // The opening columns read as the whole flight's, and a dropped part can open its parachute
+    // faster (a booster's just after a split under power), so they say whose they are.
+    let openings = figures
+        .iter()
+        .any(|figure| figure.name.starts_with("opening"));
+    if run.landing.separates && openings {
+        writeln!(
+            out,
+            "opening figures: the stack's, or the part's that keeps the nose; a dropped part's are left out"
+        )?;
+    }
     counting_missing(run, &figures, out)?;
     upper_95_95(run, out)?;
     margins(run, out)?;
@@ -558,6 +569,17 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
             "where each flight's part that keeps the nose landed; the other parts are left out",
         )?;
     }
+    let marked = |of: &str, out: &mut Text<'_>| -> io::Result<()> {
+        let why: Vec<String> = unstable(run).into_iter().chain(unbraked(run)).collect();
+        if why.is_empty() {
+            return Ok(());
+        }
+        let said = format!("the {of} are not a prediction, as {}", why.join(", and "));
+        for line in crate::trust::wrap(&said, 96) {
+            writeln!(out, "{line}")?;
+        }
+        Ok(())
+    };
     let (Some(east), Some(north)) = (landing.center_east_m, landing.center_north_m) else {
         return writeln!(out, "no flight landed");
     };
@@ -587,10 +609,11 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
         percent_up(landing.not_landed_up_to)
     )?;
     if landing.ellipses.is_empty() {
-        return writeln!(
+        writeln!(
             out,
             "too few landings for an ellipse: it takes two, and three for the next flight's"
-        );
+        )?;
+        return marked("landings", out);
     }
     out.heading(&format!(
         "{:<NAME$}{:>AXIS$}{:>AXIS$}{:>9}{:>18}",
@@ -626,10 +649,7 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
             writeln!(out, "{line}")?;
         }
     }
-    if let Some(mark) = unpredicted(run) {
-        writeln!(out, "the ellipses are {mark}")?;
-    }
-    Ok(())
+    marked("ellipses", out)
 }
 
 /// Below this many landings the plain ellipses come with a note of how much of the next flight
@@ -703,10 +723,13 @@ fn unraised(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
 fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     let said = format!(
         "95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight \
-         counted above): apogee {}; landing distance {}{}",
+         counted above): apogee {}; landing distance {}{}{}",
         upper_bound(run.apogee_m.upper_95_95),
         upper_bound(run.landing_distance_m.upper_95_95),
-        unpredicted(run).map_or_else(String::new, |mark| format!("; {mark}"))
+        unstable(run).map_or_else(String::new, |why| format!("; not a prediction, as {why}")),
+        unbraked(run).map_or_else(String::new, |why| format!(
+            "; the landing distance is not a prediction, as {why}"
+        ))
     );
     for line in crate::trust::wrap(&said, 96) {
         writeln!(out, "{line}")?;
@@ -714,25 +737,33 @@ fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     Ok(())
 }
 
-/// The mark on what a run says of its flights' apogees and landings when some are unstable under
-/// power, as `hpr sim` marks such a flight's apogee: how far a rocket that turns over climbs and
-/// drifts is no prediction, so no share of such flights bounds a real one. A flight raises one of
-/// the two flags at most. `None` where none does.
-fn unpredicted(run: &McRun) -> Option<String> {
+/// Why what a run says of its flights' apogees and landings is not a prediction, when some are
+/// unstable under power, as `hpr sim` marks such a flight's apogee: how far a rocket that turns over
+/// climbs and drifts is no prediction, so no share of such flights bounds a real one. A flight
+/// raises one of the two flags at most. `None` where none does.
+fn unstable(run: &McRun) -> Option<String> {
     let unstable: usize = run
         .flags
         .iter()
-        .filter(|flag| {
-            matches!(
-                flag.flag,
-                FlagKind::UnstableUnderPower | FlagKind::UnstableWithoutMargin
-            )
-        })
+        .filter(|flag| crate::sim_text::is_unstable(flag.flag))
         .map(|flag| flag.flights)
         .sum();
     (unstable > 0).then(|| {
         format!(
-            "not a prediction, as {unstable} of {} flights are unstable under power",
+            "{unstable} of {} flights are unstable under power",
+            run.runs
+        )
+    })
+}
+
+/// Why what a run says of its flights' landings is not a prediction, when some fell from apogee on
+/// the airframe alone, as `hpr sim` marks such a flight's landing. A fall is short, so a field sized
+/// by it is too small for a rocket under its parachute. `None` where none did.
+fn unbraked(run: &McRun) -> Option<String> {
+    let fell = run.landing.unbraked;
+    (fell > 0).then(|| {
+        format!(
+            "{fell} of {} flights had no recovery device open soon after apogee",
             run.runs
         )
     })

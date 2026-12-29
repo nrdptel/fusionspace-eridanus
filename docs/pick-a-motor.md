@@ -347,8 +347,8 @@ public flight logs, 26 of them model motors, 4 fired outside it, three of them e
 39 field flights of F motors, 9 of 69 did: 13%, between 6.1% and 23.3% at 95%
 confidence, most of them early
 ([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)).
-At each end the line gives the vertical speed, up or down, and the airspeed. A parachute opens at the
-airspeed. A flight that leans, off a tilted rail or into the wind, still moves sideways at its apogee, so
+At each end the line gives the vertical speed, up or down, and the airspeed. The load on an opening
+parachute follows the airspeed. A flight that leans, off a tilted rail or into the wind, still moves sideways at its apogee, so
 the airspeed is the higher of the two, often by far.
 
 An end gets no speed where the flight with the charges held stops matching the one a charge

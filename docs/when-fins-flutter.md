@@ -158,8 +158,8 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
 The built-in modulus of plywood or a solid wood can go the other way. It is an average, so about half of
-all sheets flutter below the speed given ([how much](physics/flutter.md#wood-varies)). So can three of
-those choices. A fin with an airfoil section reads a few percent high, and one sharpened to a wedge or beveled over
+all sheets flutter below the speed given ([how much](physics/flutter.md#wood-varies)). Three other readings can
+also run high. A fin with an airfoil section reads a few percent high, and one sharpened to a wedge or beveled over
 much of its chord reads higher still. On a nearly rectangular fin, Martin's taper factor reads a
 little high. A booster's fins are held to the whole flight's max q, without a check of the booster's
 own after it separates.

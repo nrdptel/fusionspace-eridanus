@@ -185,8 +185,8 @@ override ([fly the rocket you built](#fly-the-rocket-you-built)).
 
 The simulator computes the static margin at Mach 0, with the air along the rocket's axis. The
 margin grows as propellant burns and the center of gravity moves forward. So its least value in
-flight is usually the one at the rail. The flight margin is the same at the flight's own Mach
-number. Where its least is lower, a `flight margin` line gives it under the static one; this
+flight is usually the one at the rail. The flight margin is the same quantity, worked out at the
+flight's own Mach number instead of Mach 0. Where its least is lower, a `flight margin` line gives it under the static one; this
 flight has none. `--json` always gives it (`min_flight_margin_cal`), and where each least value falls
 ([Flight metrics](physics/metrics.md#stability-margins)).
 

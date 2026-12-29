@@ -432,8 +432,8 @@ programs use your figures ([a worked example](physics/mass.md#a-weighed-tube)).
   standard shifted to the pad's air with `--temperature` or `--pressure`
   ([a hot or cold day](cli.md#a-hot-or-cold-day)). `--weather FILE` flies the profile
   `hpr weather` writes.
-- The fins' flutter. `hpr sim` gives no flutter margin, though its warnings say which way one
-  would lean. This rocket's top speed is past the flutter speed worked out for its fins
+- The fins' flutter. `hpr sim` gives no flutter margin, and says so where one of its
+  warnings speaks of it. This rocket's top speed is past the flutter speed worked out for its fins
   ([When fins flutter](when-fins-flutter.md)).
 - A fall with no parachute open. The landing is then marked "not a prediction"
   ([the landing](cli.md#the-landing)).

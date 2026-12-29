@@ -5,7 +5,7 @@
 //! prediction. `hpr sim`, `hpr mc`, the Python package and a flight request's report
 //! ([`crate::request`]) all say so by this one rule, in these words.
 
-use hpr_sim::{Device, EventKind};
+use hpr_sim::{Device, EventKind, FlightResult};
 
 use crate::flight::Flight;
 use crate::notes::BRAKED_WITHIN_S;
@@ -18,6 +18,26 @@ pub fn braked(first_opened_s: Option<f64>, apogee_s: Option<f64>) -> bool {
     first_opened_s.is_some_and(|opened_s| {
         apogee_s.is_none_or(|apogee_s| opened_s <= apogee_s + BRAKED_WITHIN_S)
     })
+}
+
+/// The first device to open on the rocket, or after a split on the part that keeps the nose, and
+/// when, s after launch. `recovery` is the flown devices, in the flight's order; leave out from its
+/// end those HPR Sim adds to fly a part tumbling ([`crate::ork::Recovered::added`]).
+#[must_use]
+pub fn first_opened<'a>(
+    recovery: &'a [Device],
+    result: &FlightResult,
+) -> Option<(&'a Device, f64)> {
+    let alone = result.bodies.iter().filter(|body| body.body == 0);
+    let stack = result.events.iter().map(|e| (e.kind, e.sample.time_s));
+    stack
+        .chain(alone.flat_map(|body| body.events.iter().map(|e| (e.kind, e.sample.time_s))))
+        .filter_map(|(kind, time_s)| match kind {
+            EventKind::Deployment(index) => Some((recovery.get(index)?, time_s)),
+            _ => None,
+        })
+        .filter(|(device, _)| device.body == 0)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
 }
 
 /// The note on a rocket that falls to the ground with nothing open, after `why`, such as "the
@@ -55,18 +75,7 @@ impl Flight {
     #[must_use]
     pub fn fall_note(&self, recovery: &[Device]) -> Option<String> {
         let apogee_s = self.apogee_time_s()?;
-        let result = self.result();
-        // On the stack, or after a split on the part that keeps the nose, flying alone.
-        let alone = result.bodies.iter().filter(|body| body.body == 0);
-        let stack = result.events.iter().map(|e| (e.kind, e.sample.time_s));
-        let opened = stack
-            .chain(alone.flat_map(|body| body.events.iter().map(|e| (e.kind, e.sample.time_s))))
-            .filter_map(|(kind, time_s)| match kind {
-                EventKind::Deployment(index) => Some((recovery.get(index)?, time_s)),
-                _ => None,
-            })
-            .filter(|(device, _)| device.body == 0)
-            .min_by(|a, b| a.1.total_cmp(&b.1));
+        let opened = first_opened(recovery, self.result());
         if braked(opened.map(|(_, opened_s)| opened_s), Some(apogee_s)) {
             return None;
         }

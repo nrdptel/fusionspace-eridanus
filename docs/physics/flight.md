@@ -376,7 +376,8 @@ $$
     follows. With one guide, or with tip-off turned off, it ends when the aft edge of the
     aft-most guide passes the top. A rocket flies on its rail buttons or on its launch lugs, not
     both. For a design that has both, the guides ahead and aft-most are each the further forward
-    of the two kinds', so neither speed off the rail reads high. With no guides, it ends when the aft end does, as from a
+    of the two kinds', so neither speed off the rail reads above what the kind
+    it flies on gives. With no guides, it ends when the aft end does, as from a
     tower. On a rail or a rod that is the longest travel the rail allows, so, while the rocket
     still speeds up on the rail, the rail-exit speed is an upper bound, and the flight warns of
     it ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)). A rocket whose

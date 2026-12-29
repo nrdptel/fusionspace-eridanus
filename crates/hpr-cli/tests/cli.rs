@@ -2944,6 +2944,23 @@ fn sim_says_the_fins_flutter_is_not_checked() {
     let path = path.to_string_lossy().into_owned();
     let bare = json(&["sim", &path, "--no-spread"], 0, "sim.schema.json");
     assert_eq!(said(&bare), (true, 0), "{:#}", bare["notes"]);
+    // `hpr compare` and `hpr fit` print the same warnings of their own flights, so they say it too.
+    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
+    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    for (command, schema) in [
+        ("compare", "compare.schema.json"),
+        ("fit", "fit.schema.json"),
+    ] {
+        let of = |design: &str| {
+            let args = [command, &log, design, "--mapping", &mapping];
+            said(&json(&args, 0, schema))
+        };
+        assert_eq!(of(&design), (true, 1), "{command}");
+        // No flight of the finless rocket passes through the log, so there is no fit of it.
+        if command == "compare" {
+            assert_eq!(of(&path), (true, 0), "{command}");
+        }
+    }
 }
 
 /// A stage set to come away at apogee, or at a height on the way down, stays on in `hpr sim`, and
@@ -3010,7 +3027,7 @@ fn a_stage_left_on_past_apogee_says_which_way_the_landing_leans() {
             "{notes:#?}"
         );
         assert!(
-            said("one can land faster than the landing speed given here"),
+            said("one can land faster than the stack does, and another can drift farther"),
             "{notes:#?}"
         );
         for line in ["vertical descent ", "landing "] {
@@ -3147,6 +3164,14 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         mc["opening_shock_m_s2"]
     );
     let text = streams(&["mc", &path, "--runs", "4"]);
+    // The booster's own opening isn't in the columns, so the text says whose they are.
+    let whose = "\nopening figures: the stack's, or the part's that keeps the nose; a dropped \
+                 part's are left out\n";
+    assert!(text.out.contains(whose), "{}", text.out);
+    let whole = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let whole = streams(&["mc", &whole, "--runs", "4"]);
+    assert!(whole.out.contains("opening shock"), "{}", whole.out);
+    assert!(!whole.out.contains("opening figures"), "{}", whole.out);
     let spreads = SpreadsTable::of(&text.out);
     let column = spreads.column("opening shock", "m/s² (g)");
     assert_eq!(
@@ -10665,9 +10690,14 @@ fn sim_flags_a_rocket_unstable_under_power() {
         "{out}"
     );
     assert!(rest.contains(&format!("the ellipses are {mark}")), "{out}");
+    // The stable rocket's bounds stand but where it lands: neither carries a parachute.
     let steady = mc(&stock);
     assert!(steady.contains("95/95 upper bounds"), "{steady}");
-    assert!(!steady.contains("not a prediction, as"), "{steady}");
+    assert!(!steady.contains("; not a prediction, as"), "{steady}");
+    assert!(!steady.contains("unstable under power in"), "{steady}");
+    let fell = "60 of 60 flights had no recovery device open soon after apogee";
+    let mark = format!("the landing distance is not a prediction, as {fell}");
+    assert!(steady.contains(&mark), "{steady}");
 }
 
 #[test]
@@ -11033,7 +11063,7 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
         path.as_str(),
         "--offline",
         "--runs",
-        "5",
+        "59",
         "--mass-sd",
         "0.01",
     ];
@@ -11042,9 +11072,17 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
         .as_f64()
         .unwrap();
     assert!(nominal < -1.0, "{nominal}");
+    // The spread is that margin's, not the static one's, in every row and in the bound.
+    let spread = &document["min_flight_margin_cal"];
+    let median = spread["p50"].as_f64().unwrap();
+    for value in [&spread["p05"], &spread["p95"], &spread["lower_95_95"]] {
+        let value = value.as_f64().or(value["value"].as_f64()).unwrap();
+        assert!((value - nominal).abs() < 0.2, "{spread:#}");
+    }
+    assert!(document["min_margin_cal"]["p50"].as_f64().unwrap() > 0.1);
     assert!(document["nominal"]["min_margin_cal"].as_f64().unwrap() > 0.2);
     assert_eq!(document["flags"][0]["flag"], "unstable_under_power");
-    assert_eq!(document["flags"][0]["flights"], 5);
+    assert_eq!(document["flags"][0]["flights"], 59);
     let shown = streams(&args);
     let (_, margins) = shown.out.split_once("\nstatic margin; ").unwrap();
     let rows: Vec<&str> = margins.lines().collect();
@@ -11060,6 +11098,11 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
         rows[3].split_whitespace().last().unwrap(),
         format!("{:.2}", hundredths_down(nominal))
     );
+    assert!(rows[7].starts_with("median"), "{margins}");
+    assert_eq!(
+        rows[7].split_whitespace().last().unwrap(),
+        format!("{:.2}", hundredths_down(median))
+    );
     assert_eq!(
         rows[9],
         "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
@@ -11067,7 +11110,7 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
     assert!(
         shown
             .err
-            .contains("unstable: a margin below zero under power in 5 of 5 flights"),
+            .contains("unstable: a margin below zero under power in 59 of 59 flights"),
         "{}",
         shown.err
     );
@@ -11800,6 +11843,55 @@ fn mc_lands_a_payload_dropped_before_apogee() {
         reasons.contains("time of a split with nothing left to burn, before apogee"),
         "{reasons}"
     );
+}
+
+/// A rocket that falls on its airframe lands near the pad, so a field sized by its landings is too
+/// small for the same rocket under its parachute. `hpr sim` marks such a landing, and `hpr mc` marks
+/// the landing distance's bound and the ellipses, with how many flights fell so. The guides'
+/// Level 1 rocket has landed before a 40 s delay's charge fires; a 10 s delay's fires half a second
+/// after apogee, and with a spread of 0.5 s some flights' fire past the second the rule allows.
+#[test]
+fn mc_marks_the_landings_of_flights_that_fell_with_nothing_open() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let mc = |delay: &str, more: &[&str]| {
+        let args = [
+            &["mc", design.as_str(), "--offline", "--motor", "H170M"][..],
+            &["--delay", delay, "--runs", "60", "--wind", "5"][..],
+            &["--mass-sd", "0.02"][..],
+            more,
+        ]
+        .concat();
+        let fell = json(&args, 0, "mc.schema.json")["landing"]["unbraked"]
+            .as_u64()
+            .unwrap();
+        let out = streams(&args).out;
+        (fell, out.split_whitespace().collect::<Vec<_>>().join(" "))
+    };
+    let marks = |fell: u64| {
+        let why = format!(
+            "not a prediction, as {fell} of 60 flights had no recovery device open soon after \
+             apogee"
+        );
+        [
+            format!("; the landing distance is {why}"),
+            format!("the ellipses are {why}"),
+        ]
+    };
+    let (fell, out) = mc("40", &[]);
+    assert_eq!(fell, 60);
+    for mark in marks(60) {
+        assert!(out.contains(&mark), "{out}");
+    }
+    // The apogee's bound stands: nothing about the fall moves it.
+    assert!(!out.contains("; not a prediction"), "{out}");
+    let (fell, out) = mc("10", &["--delay-sd", "0.5"]);
+    assert!(0 < fell && fell < 60, "{fell}");
+    for mark in marks(fell) {
+        assert!(out.contains(&mark), "{out}");
+    }
+    let (fell, out) = mc("10", &[]);
+    assert_eq!(fell, 0);
+    assert!(!out.contains("not a prediction, as"), "{out}");
 }
 
 /// M4.6a's bullet: failed flights are counted, never dropped: each reason printed with how many

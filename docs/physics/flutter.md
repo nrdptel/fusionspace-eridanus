@@ -281,7 +281,8 @@ warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   not a bound. The built-in moduli are room-temperature values, and a fin warms in flight,
   toward about 345 K at Mach 1.05 and 460 K at Mach 2; a section thinner toward its edges than
   an airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
-  Either puts the flutter speed high (#1807 names both)
+  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
+  are averages, so a sheet softer than average flutters below the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
 ```
 
@@ -380,7 +381,7 @@ rectangle, and a booster's max q.
 - **It reads one fin set at a time.** Read every set on the rocket, and judge it by the one with the
   least $V_f/V$. On the repository's synthetic two-stage design, both sets cut from one sheet, the
   sustainer's $V_f/V$ is 2.17 times the booster's.
-- **A flight cut short has no margin.** Where a time cap or the step limit ends a flight before its
+- **A flight cut short on the way up has no margin.** Where a time cap or the step limit ends a flight before its
   apogee, the largest dynamic pressure may be still to come, so `FlutterPanel::margin` refuses it. One cut
   short in the fall is given a margin, though a rocket that falls faster than it climbed may meet its largest
   after that. Then the margin reads high.
@@ -431,7 +432,7 @@ How the derived values are made:
   (Table 5-6, p. 5-26). It gives none for $G$. If $G$ varies as much, one board in 20 has a $G$
   under 0.64 of the average. Such a fin flutters at 0.80 of the speed given here, or lower, since
   $V_f$ goes as $\sqrt{G}$. A fin given 200 m/s (656 ft/s) would then flutter at 160 m/s (525 ft/s).
-  Plywood should vary less, since its plies average out, but Riga gives no spread. To cover a
+  Plywood should vary less, since its plies average out, but Riga gives no spread for its plywood. To cover a
   soft board, pass 0.64 of the value as your own $G_E$.
 - **Plastics:** an unfilled plastic taken as isotropic (the same in every direction), from its data
   sheet's tensile modulus $E$ and Poisson's ratio $\nu$. Nylon soaks up water. Its *conditioned*

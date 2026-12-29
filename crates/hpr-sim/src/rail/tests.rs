@@ -1023,8 +1023,17 @@ fn a_design_with_lugs_and_buttons_counts_one_kind_at_a_time() {
     let ahead = Guides::of(&with_a_lug(forward - 0.1, 0.05));
     assert_eq!(ahead.next_guide_station_m, None);
     assert!((ahead.last_guide_station_m.unwrap() - (forward - 0.1)).abs() < 1e-12);
+    // Two lugs between the buttons: the guide whose leaving frees the rocket is still the forward
+    // button, further forward than the forward lug.
+    let mut two = with_a_lug(middle, 0.05);
+    let mut second = two.layout.components.last().unwrap().clone();
+    second.fore_station_m += 0.1;
+    two.layout.components.push(second);
+    let two = Guides::of(&two);
+    assert_eq!(two.next_guide_station_m, Some(forward));
+    assert!((two.last_guide_station_m.unwrap() - (middle + 0.1)).abs() < 1e-12);
     // On any rail, neither instant comes later than the buttons' own.
-    for with in [between, ahead] {
+    for with in [between, ahead, two] {
         assert!(with.exit_travel_m(3.0) <= buttons.exit_travel_m(3.0));
     }
 }

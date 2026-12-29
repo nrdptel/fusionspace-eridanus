@@ -95,11 +95,10 @@ zero, is the one false flag we know of.
   about.
 - **A warning by Mach number alone.** Of the 43 flights past Mach 1.8, 42 are stable throughout. A
   warning they all raise would be skipped.
-- **Printing the flight margin in place of the static one,** or asking it first. The static margin is
-  what a safety officer, OpenRocket and RocketPy give, and flights that print well today would
-  change.
+- **Printing the flight margin in place of the static one,** or asking it first. Flights that print
+  well today would change.
 
-**Consequences.** `hpr sim`, `hpr mc`, their JSON, the Python package, the Rust library and the report a flight
+**Consequences.** `hpr sim`, its JSON, the Python package, the Rust library and the report a flight
 request gives in C or JavaScript gain the two
 least margins at the flight's own Mach number. In Rust, the flag's `static_margin_cal` is now
 `margin_cal`. A rocket unstable at speed by a little can still pass without a flag, as the

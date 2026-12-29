@@ -1015,11 +1015,18 @@
         "separates": {
           "description": "Whether a flight can land in more than one piece: the stack flown has a separation, under\npower or with nothing left to burn, whether or not a flight reaches it. The landings are\neach flight's part that keeps the nose, as `landing_distance_m` is: the sustainer after a\npowered separation, the forward part after a separation with nothing left to burn. The\nother parts' landings are left out.",
           "type": "boolean"
+        },
+        "unbraked": {
+          "description": "The flights that fell from apogee on the airframe alone, with no recovery device open to\nthe ground or for more than 1 s. Their landings are not a prediction, so with any of them\nneither are the landing distance's spread and bounds, the center and the ellipses. A tumble\nHPR Sim adds to a part with no device of the file's isn't counted as one open.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
         }
       },
       "required": [
         "separates",
         "count",
+        "unbraked",
         "not_landed_up_to",
         "ellipses"
       ]

@@ -475,7 +475,7 @@ What each part says:
 | the first two | the rocket's name and its file; the [configuration](glossary.md#configuration) flown, by its number in the file and its name ([below](#the-motor-and-the-configuration)). `[H128W-0]` is the file's unnamed configuration, called by the motor it holds, and `with --motor H54` says the H54 flew in its place. The file's other configurations follow, each with why it doesn't fly as read, if it doesn't |
 | `a simulated flight, not a measurement` | that every figure below comes from a model of the flight, not from a measurement |
 | `static margin` | the [static margin](glossary.md#stability-margin) in [calibers](glossary.md#caliber), at Mach 0: on the pad with every motor loaded (`pad_stability` in the JSON), as the rocket leaves the rail, and its least value from there to apogee. Each is the weakest direction's, where the air crossing a fin set of one or two fins from the side gives the least; the JSON's `roll_rad` gives that direction ([Flight metrics](physics/metrics.md#stability-margins)). Each is rounded down to the hundredth, so one just short of a round number never prints as meeting it. Where a caliber isn't the widest body's diameter, as a design can count it in its nose's base or a diameter it gives, the line names it, and the JSON's `design.reference` gives both ([Check stability](stability-for-certification.md#read-the-margin)) |
-| `flight margin` | the least margin at the flight's own Mach number from the rail exit to apogee, and when: printed only where it reads lower than the static margin's least, or where there is none, as on a sustainer lit fast, this flight having none ([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)). `min_flight_margin_cal` in the JSON, which always gives it |
+| `flight margin` | the least margin at the flight's own Mach number from the rail exit to apogee, and when: printed only where it reads lower than the static margin's least, or where the static margin has none. A sustainer lit fast can print one; the flight above doesn't ([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)). `min_flight_margin_cal` in the JSON, which always gives it |
 | `CG and CP` | the stations the margin off the rail comes from: the [center of gravity](glossary.md#center-of-gravity-cg) and the [center of pressure](glossary.md#center-of-pressure-cp), each in meters and inches aft of the nose tip, as the rocket leaves the rail. The margin is their distance apart over the reference diameter. The JSON gives them as `cg_station_m` and `cp_station_m`. Then where the center of gravity comes from: the parts as the file draws them, or a center of gravity the file states for each stage (an [override](glossary.md#override)), which is a measurement if you entered one, with the motor's added (`design.center_of_gravity` in the JSON) |
 | `apogee` | the [apogee](glossary.md#apogee): the height of the center of gravity above the site, and when |
 | `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
@@ -1585,7 +1585,8 @@ std dev   34.4  (113)       44.8  (147)
 median   818.8 (2686)      281.8  (925)
 95%      870.8 (2857)      354.5 (1163)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft)
+above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft); the landing distance is
+not a prediction, as 200 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -1607,6 +1608,8 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight        111.1 m (365 ft)       69.0 m (226 ft)   089° T   93.5% (≥ 89.8%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 200 of 200 flights had no recovery device open soon after
+apogee
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T, the same at every height
@@ -1666,7 +1669,11 @@ it is each spread's `upper_95_95`. It covers only the scatter given here, not th
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
 hasn't been compared with real flights yet. Leave room for both. Where any flight is
 [unstable under power](physics/metrics.md#unstable-under-power), the line and the landing ellipses
-say *not a prediction*, and how many flights are.
+say *not a prediction*, and how many flights are. The landing distance's bound and the ellipses say it
+too where a flight had no recovery device open within 1 s of its apogee. `hpr sim` marks its landing
+by the same rule.
+A rocket that falls on its airframe lands near the pad, so a field sized by it is too small for the
+same rocket under its parachute. The JSON counts those flights as the landing's `unbraked`.
 
 Under the table and its 95/95 line, a second table spreads the
 [static margin](glossary.md#stability-margin) in calibers: on the pad with every motor loaded, as
@@ -1695,7 +1702,8 @@ device on the stack, or on the part that keeps the nose, opened through the air,
 load follows.
 
 After a [separation](glossary.md#separation) with no motor left to burn, both figures count the
-part that keeps the nose, whether its devices opened before the split or after: its shock is
+part that keeps the nose, and a line under the table says so. Its devices count whether they
+opened before the split or after. Its shock is
 its own devices' drag over its own mass, as the simulator flies that part as a point, with no
 drag from its airframe. The part dropped aft counts in neither figure. An
 [ejection](glossary.md#ejection) that parts the stack, or the part that keeps the nose, ends
@@ -1744,7 +1752,8 @@ rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of fl
 the two rows at worst are the 5% and 95% with each of the others placed past that end
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
-failed
+failed; the landing distance is not a prediction, as 98 of 100 flights had no recovery device
+open soon after apogee
 
 static margin; the CG from the parts as the file draws them
                on the pad  off the rail  least in flight
@@ -1773,6 +1782,8 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight        115.7 m (380 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 98 of 100 flights had no recovery device open soon after
+apogee
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air

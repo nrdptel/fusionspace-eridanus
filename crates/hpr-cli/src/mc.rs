@@ -10,7 +10,7 @@
 //! which thread flies it. A failed sample is counted and its reason printed, never dropped.
 
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -180,7 +180,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             Failure::helped(error.to_string(), help)
         })?;
     let tally = IssueTally::default();
-    let run = fly(&monte_carlo, &tally, args.seed, args.runs, to);
+    let from_file = setup.devices.len() - setup.added;
+    let (run, unbraked) = fly(&monte_carlo, &tally, from_file, args.seed, args.runs, to);
     let motors = setup.motors()?;
     drop(builder);
 
@@ -215,7 +216,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let least_flight_margin = run
         .distribution(|flight| flight.min_flight_margin_cal.map(|peak| peak.value))
         .map_err(analysis)?;
-    let landing = landing(&run, !monte_carlo.nominal().separations.is_empty()).map_err(analysis)?;
+    let separates = !monte_carlo.nominal().separations.is_empty();
+    let landing = landing(&run, separates, unbraked).map_err(analysis)?;
     let mut read = setup.read;
     read.notes.extend(crate::launch_notes::notes(
         &read.stored,
@@ -228,7 +230,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     // flight may differ, and its figures are in the export.
     let recovery = sim::recovery_flown(
         &setup.devices,
-        (setup.devices.len() - setup.added, &setup.separations),
+        (from_file, &setup.separations),
         nominal.result(),
     );
     read.notes.extend(
@@ -513,16 +515,31 @@ const PROGRESS_TICK: Duration = Duration::from_millis(100);
 
 /// Flies the run's samples on every core, as [`MonteCarlo::run_parallel`] does, the same flights
 /// bit for bit, with [`each_flight`]'s progress line, and counts in `tally` the known issues each
-/// meets.
+/// meets. With them, how many fell from apogee with no recovery device open, all the way or for
+/// longer than the library's rule allows ([`hpr::fall::braked`]). The first `from_file` devices
+/// count: those after them HPR Sim adds, to fly a part tumbling.
 fn fly(
     monte_carlo: &MonteCarlo,
     tally: &IssueTally,
+    from_file: usize,
     seed: u64,
     runs: u64,
     to: &mut Out<'_>,
-) -> Run {
-    let samples = each_flight(runs, to, |index| tally.sample(monte_carlo, seed, index));
-    Run { seed, samples }
+) -> (Run, usize) {
+    let unbraked = AtomicUsize::new(0);
+    let samples = each_flight(runs, to, |index| {
+        tally.sample_watched(monte_carlo, seed, index, |flown| {
+            let recovery = flown.inputs.recovery.get(..from_file).unwrap_or_default();
+            let opened = hpr::fall::first_opened(recovery, flown.result);
+            let fell = flown.summary.apogee.is_some_and(|apogee| {
+                !hpr::fall::braked(opened.map(|(_, opened_s)| opened_s), Some(apogee.time_s))
+            });
+            if fell {
+                unbraked.fetch_add(1, Ordering::Relaxed);
+            }
+        })
+    });
+    (Run { seed, samples }, unbraked.into_inner())
 }
 
 /// What `flight` gives for each index of `0..runs`, in order, worked on every core. Its progress
@@ -687,8 +704,13 @@ fn bound(bound: CountedQuantile) -> McCountedQuantile {
     }
 }
 
-/// The landings' center and ellipses: the scatter's 50% and 95%, then the next flight's 95%.
-fn landing(run: &Run, separates: bool) -> Result<McLanding, hpr::hpr_analysis::AnalysisError> {
+/// The landings' center and ellipses: the scatter's 50% and 95%, then the next flight's 95%, with
+/// the `unbraked` flights [`fly`] counted.
+fn landing(
+    run: &Run,
+    separates: bool,
+    unbraked: usize,
+) -> Result<McLanding, hpr::hpr_analysis::AnalysisError> {
     let scatter = run.landing()?;
     let center = scatter.mean();
     let mut ellipses = Vec::new();
@@ -704,6 +726,7 @@ fn landing(run: &Run, separates: bool) -> Result<McLanding, hpr::hpr_analysis::A
     Ok(McLanding {
         separates,
         count: scatter.count(),
+        unbraked,
         not_landed_up_to: up_to(run.samples.len() - scatter.count(), run.samples.len()),
         center_east_m: center.map(|c| c[0]),
         center_north_m: center.map(|c| c[1]),

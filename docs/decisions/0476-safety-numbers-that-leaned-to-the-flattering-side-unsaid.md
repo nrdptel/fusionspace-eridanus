@@ -1,7 +1,7 @@
 # ADR-476: Safety numbers that leaned to the flattering side with nothing said (2026-12-23)
 
 - **Status:** accepted; takes a design's rail buttons and launch lugs one kind at a time, and adds words, notes and fields; loosens no tolerance and edits no reference
-- **Summary:** A check of every number a flyer might hold to a safety limit found seventeen that could read better than the truth with nothing beside them. ADR-461 settles two, a sensor that stops and a log that slows. This record settles the twelve a simulation gives. Each now says which way it leans, or is given where it was missing. The last three are read from a flight log, and are left.
+- **Summary:** A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. ADR-461 settles two of them, a sensor that stops and a log that slows. This record settles those a simulation gives. Each now says which way it leans, or is given where it was missing. Others are read from a flight log, and are left.
 
 [flight]: ../physics/flight.md#phases
 [descent]: ../physics/recovery.md#from-an-openrocket-file
@@ -27,8 +27,7 @@ a log that slows before its top.
    button: 15.4 m/s (50 ft/s) for 12.5 m/s (41 ft/s) on one design. Each instant is now the earlier
    of the two kinds' ([the phases][flight]). Of 248 design files read for this, none has both.
 2. **The delay line's band gives the airspeed at each end.** It gave the vertical speed alone, and
-   [Pick a motor][pick] said to hold it against a parachute's rating. On a rail 5° off vertical in a
-   5 m/s (11 mph) wind, the vertical speed left out 13 to 16 m/s (41 to 51 ft/s) sideways.
+   [Pick a motor][pick] said to hold it against a parachute's rating.
 3. **A stage left on past apogee is named beside the landing.** `hpr sim` flies such a design as one
    stack. Its descent rate then lies between its parts' own, so where each has a parachute one lands
    faster than the speed printed and another can drift farther ([why][descent]). The landing lines, a
@@ -43,7 +42,10 @@ a log that slows before its top.
 7. **`hpr mc` marks its 95/95 bounds and its landing ellipses where any flight is unstable under
    power.** `hpr sim` marks such an apogee as not a prediction and gives no ranges for it. `hpr mc`
    warned that the rocket was unstable, and above the warning gave the height that at least 95% of
-   flights stay below, the figure for a waiver's ceiling.
+   flights stay below, the figure for a waiver's ceiling. The landing distance's bound and the
+   ellipses are also marked where a flight had no recovery device open within 1 s of its apogee, the
+   rule `hpr sim` marks a landing by. A rocket that falls on its airframe lands near the pad, so a
+   field sized by it is too small for the same rocket under its parachute.
 8. **`hpr mc` bounds a stability margin's low side.** Its spreads had a 95/95 bound on the high side
    only, which is the safe one for a margin. The line under the margins' table and `lower_95_95` in
    the JSON and Python give the low one, the same rule from the other end.
@@ -51,7 +53,8 @@ a log that slows before its top.
    is slowest. It was kept from the rail exit, after the rocket had turned: 28.9° for 35.5° on one
    flight in a 20 mph (8.9 m/s) crosswind ([the figure][metrics]).
 10. **A dropped part's device line gives the airspeed its parachute opened at,** as the JSON does. The
-    summary's opening speed is the part's that keeps the nose, and read as the whole flight's.
+    summary's opening speed is the part's that keeps the nose, and read as the whole flight's. So did
+    `hpr mc`'s opening columns: a line under them now says a dropped part's openings are left out.
 11. **In a flight's flags, a Mach number it reached rounds up, and the one it was compared up to rounds
     down.** Mach 2.5004 printed as 2.50 beside a band that ends at 2.5. A known issue's own line still
     gives the flight's top speed to the nearest hundredth.
@@ -65,6 +68,6 @@ a log that slows before its top.
   have to change. It is its own piece of work, and the words are needed until then.
 
 **Consequences.** On a design with one kind of guide no simulated figure moves but the angle of attack kept off the rail.
-A top Mach number now prints rounded up. The JSON gains `lower_95_95`, `shortest_airspeed_m_s`, `longest_airspeed_m_s`, `separations_left_out` and `opened_airspeed_m_s`.
+A top Mach number now prints rounded up. The JSON gains `lower_95_95`, `shortest_airspeed_m_s`, `longest_airspeed_m_s`, `separations_left_out`, `opened_airspeed_m_s` and `landing.unbraked`.
 The table `hpr mc --export` writes gains a column, so a script that counts columns by place has to
 move.

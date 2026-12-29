@@ -163,7 +163,9 @@ run.
   ([landing ellipse](glossary.md#landing-ellipse)).
 
   In calm air, as here, the landings bunch within about a meter of the pad, not as a normal spread.
-  So the counts and the shares differ. A wind (`--wind`) spreads them out.
+  So the counts and the shares differ. A wind (`--wind`) spreads them out. The last line under
+  them says that two of the flights fell for more than a second before the parachute opened, so
+  the ellipses are marked *not a prediction* ([the marks](cli.md#scattering-a-flight)).
 - **C, how far to trust it.** The spread comes from the scatter the command was
   told to apply, not from errors in the models, which move every run together. This note gives
   the miss on real flights, which the spread leaves out.
@@ -188,7 +190,8 @@ std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
 median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)
+above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing distance is not a
+prediction, as 2 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -210,6 +213,8 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 96.1%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after
+apogee
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air

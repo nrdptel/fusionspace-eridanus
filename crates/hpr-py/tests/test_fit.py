@@ -18,6 +18,7 @@ LEVEL_1_LOG = "validation/fixtures/logs/compare/level-1-flown.csv"
 LEVEL_1_MAPPING = "validation/fixtures/logs/compare/level-1.mapping.json"
 NDRT = "validation/designs/rocketpy-ndrt-2020-nose-to-tail.json"
 SYNTHETIC = "validation/designs/synthetic-54mm-three-fin.json"
+TWO_STAGE = "validation/designs/synthetic-two-stage-75mm-54mm.json"
 NDRT_LOG = "refs/rocketpy/data/rockets/NDRT_2020/ndrt_2020_flight_data.csv"
 
 SITE = (41.7, -86.2, 230.0)
@@ -257,6 +258,29 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
     )
     first_of_the_flights = fitted["text"].index(f"Warning. {warnings[0]['message']}")
     assert fitted["text"].index(f"Warning. {own[0]['message']}") < first_of_the_flights
+
+
+def test_a_fit_gives_its_flags_as_a_flight_does(repo, tmp_path):
+    """The two-stage rocket flown as one stack passes the fastest public flight checked. A log of
+    that flight's height, after 2 s on the pad, fits a flight that does too."""
+    rocket = hpr.Rocket.from_file(repo / TWO_STAGE, recovery=True)
+    site = hpr.Environment(32.99, -106.97, 1400.0)
+    flight = hpr.Flight(rocket, site, 1.5)
+    height_ft = (flight["height_above_ground_m"] - flight["height_above_ground_m"][0]) / 0.3048
+    rows = {f"{step * 0.05:.3f}": "0" for step in range(40)}
+    for time_s, feet in zip(flight["time_s"], height_ft):
+        rows.setdefault(f"{time_s + 2.0:.3f}", f"{max(feet, 0.0):.1f}")
+    path = tmp_path / "fast.csv"
+    lines = ["Time (s),Altitude (ft)", *(f"{at},{feet}" for at, feet in rows.items())]
+    path.write_text("\n".join(lines) + "\n")
+    mapping = json.loads((repo / LEVEL_1_MAPPING).read_text())
+    fitted = hpr.FlightLog.read(path, mapping=mapping).fit(rocket, site, 1.5)
+    [flag] = fitted["envelope_flags"]
+    [own] = flight.envelope_flags
+    assert flag.keys() == own.keys()
+    assert flag["flag"] == own["flag"] == "beyond_validated_range"
+    assert flag["value"] == fitted["fitted_max_mach"]
+    assert flag["message"].startswith("reaches Mach ")
 
 
 def test_a_fit_refuses_what_it_cant_fit(repo, tmp_path):

@@ -298,8 +298,8 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 - **The rocket fell with no parachute open.** The aerodynamics hold only at small angles of attack,
   and a rocket falling on its airframe alone can turn to any angle. So its landing time, speed and
   place, and any peak it sets in that fall, are not a prediction. The note comes when no parachute
-  opened, or when the first opened more than 1 s after the apogee. It then says how many seconds the
-  rocket fell. `hpr sim` says the same, and names why nothing opened.
+  opened, or when the first opened more than 1 s after the apogee. When one opened late, it says how
+  many seconds the rocket fell. `hpr sim` says the same, and names why nothing opened.
 - **A parachute is set to open at an altitude above the apogee.** It opens at the apogee, and the
   note says what an Altus Metrum altimeter and a Jolly Logic Chute Release do then. It's `hpr sim`'s
   note less the height in feet, and, for a parachute added with `add_parachute`, less the sentence
@@ -694,6 +694,11 @@ confidence, at least 95% of the flights the same scatter could give lie at or be
 same on the low side, for a stability margin, and `-inf` when too many failed. `missing_up_to`
 is the most of all such flights that may have no value, at 95% confidence, and each of
 `run.failures` has `up_to`, the same bound on the flights that failed for its reason.
+
+A spread carries no mark where its flights are no prediction. The `flags` column names what each
+flight raised: one with `unstable_under_power` or `unstable_without_margin` was unstable under power.
+`hpr mc` also marks the landings of flights with no parachute open soon after apogee, and the package
+does not.
 
 `run.nominal` is the flight with nothing scattered, as `Flight.summary` gives it, and
 `run.dispersion` the standard deviations given, by name. `run.issue_warnings` lists the known

@@ -1020,6 +1020,11 @@ pub struct McLanding {
     pub separates: bool,
     /// The flights that landed.
     pub count: usize,
+    /// The flights that fell from apogee on the airframe alone, with no recovery device open to
+    /// the ground or for more than 1 s. Their landings are not a prediction, so with any of them
+    /// neither are the landing distance's spread and bounds, the center and the ellipses. A tumble
+    /// HPR Sim adds to a part with no device of the file's isn't counted as one open.
+    pub unbraked: usize,
     /// The most of all the flights the same scatter could give that may not land, a failed
     /// flight among them, at 95% confidence: the one-sided Clopper–Pearson upper bound on the
     /// flights tried less `count`.

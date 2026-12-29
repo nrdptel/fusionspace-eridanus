@@ -2467,7 +2467,7 @@ fn late_separation_note(stages: &[String], devices_fly: bool) -> String {
         },
         if devices_fly {
             ", under every device that opens. Apart, each part falls under its own. So one can land \
-             faster than the landing speed given here, and another can drift farther"
+             faster than the stack does, and another can drift farther"
         } else {
             ", with no device open"
         }

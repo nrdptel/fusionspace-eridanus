@@ -105,10 +105,10 @@ a line of its own, `flight margin`. `--json` always gives it (`min_flight_margin
 [Flight metrics](physics/metrics.md#stability-margins)). Hold your minimum against the lower of
 the two.
 
-That line shows mostly on staged rockets. A single-stage rocket is fastest near burnout, when its
-CG has moved forward with the CP. A sustainer lit at speed can pass twice the
-speed of sound with most of its propellant still aboard, so its CG is still aft. It can be unstable there
-while the margin at zero speed reads above one caliber
+A slow rocket seldom shows that line. A single-stage rocket can, past about twice the speed of sound,
+though it is fastest near burnout, when its CG has moved forward too. The worst case is a sustainer
+lit at speed. It can pass twice the speed of sound with most of its propellant still aboard, so its
+CG is still aft. It can be unstable there while the margin at zero speed reads above one caliber
 ([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)).
 
 ## Against a wind tunnel
