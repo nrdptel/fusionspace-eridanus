@@ -1067,7 +1067,8 @@ pub struct Opening {
     /// The bound on its error, s: the time the main takes to slow the drogue's descent to the
     /// run's mark, worked out from the rate the main settles to; half the rate's fit; and two
     /// intervals. Where the walk back from landing starts the main later, the time between the
-    /// two is added, so the bound holds an opening at either ([ADR-374]).
+    /// two is added, so the bound holds an opening at either ([ADR-374]). Where the main opens slowly, the time since
+    /// the drogue let go is added too.
     ///
     /// [ADR-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
     pub bound_s: f64,
@@ -1077,8 +1078,8 @@ pub struct Opening {
     pub interval_s: Option<Interval>,
     /// The filtered track's height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
-    /// opened any amount higher. `false` in a record written before the field was.
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, or the main
+    /// opened slowly, so it may have opened any amount higher. `false` in a record written before the field was.
     #[serde(default)]
     pub height_is_floor: bool,
 }
@@ -1980,7 +1981,13 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // Another level the track rests at too, above the pad read, counts only where the zero bears it out: a sensor may have
     // stuck there in the climb. And a bad first sample can lift the median of a good one, so one that stands on the pad as
     // logged, and without the first ones, counts too.
-    let on_pad_m = pad + leaves_above_m + stirs_m;
+    // A pad that drifts for hours before the flight takes its level with it.
+    let pad_now_m = if short_pad || from_the_climb {
+        pad
+    } else {
+        gaps::drifted_to_m(&held[..top_place], time[pad_from], pad, stay_step).max(pad)
+    };
+    let on_pad_m = pad_now_m + leaves_above_m + stirs_m;
     let later_on = later_on_the_pad.filter(|k| heights[*k] <= on_pad_m);
     let on_the_pad_at = |k: usize, h: f64| h <= on_pad_m || later_on.is_some_and(|last| k <= last);
     let on_pad_place = held[..top_place]
@@ -2036,6 +2043,22 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 stays.push(stay);
             }
         }
+    }
+    // A sensor that lets go still has to catch up. Where it does so right up to the track's top, the rocket may have been
+    // higher all that while, so the stay counts as lasting to there. Only the last before the top can.
+    if let Some(last) = stays
+        .iter_mut()
+        .filter(|stay| !stay.to_the_end && stay.gap.after < apogee_index)
+        .max_by_key(|stay| stay.gap.after)
+        && gaps::caught_up_late(
+            &held,
+            (last.gap.after, top_place),
+            local_interval(time, apogee_index),
+            stirs_m,
+        )
+    {
+        last.gap.after = apogee_index;
+        last.gap.to_s = time[apogee_index];
     }
     let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);
     readings.ends_on_the_climb = is_floor;
@@ -2446,7 +2469,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     if let Some((index, ..)) = lifted {
         *clock = Clock::between(
             time,
-            &filtered,
+            (heights, &filtered),
             &gaps,
             (index, apogee_index),
             (index, within_s),
@@ -5332,7 +5355,7 @@ fn landing(
     // gaps the speeds either side of them don't bear out.
     let clock = Clock::between(
         time,
-        filtered,
+        (&track.height_m, filtered),
         gaps,
         (apex.index, index),
         (index, apex.within_s),

@@ -1013,11 +1013,24 @@ the walk did, and on fewer in no family of loggers; [ADR-366][adr-366] has the c
 [the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)
 the readings as they stand.
 
-The rates it splits are their running median over 2 s, or twice the fit where that is longer. So a
+The rates it splits are their running [median by time](#a-rate-counts-for-its-time) over 2 s, or twice the fit where that is longer. So a
 spike of the fit's noise on a long leg is taken out, while a step, the opening, stays where
 it is. The raw rate was tried when the rule was chosen. On 2 of the 87
 tuning flights whose main's opening their own logs give, the walk missed the drogue. A noise spike on a 125 s main leg stopped it 125 s
 after the opening.
+
+<a id="a-rate-counts-for-its-time"></a>**A rate counts for the time it stands for.** Many altimeters log fast on the way up and slowly on the way down
+([ADR-478][adr-478]). Counted by samples, the slow first second of a fall can then outweigh the drogue's whole leg. So in each
+median here, and in the split, a rate counts for half the interval either side of it, in the log's usual intervals. A gap counts as one
+interval, as nothing in it was seen. In a log at one rate every rate counts the same.
+
+Take a logger that drops from 100 samples a second to 5, 1.1 s after the top. The drogue then holds for 14 s. That is 110 samples
+of the slow start and 70 of the drogue's fall, but 1.1 s of one and 14 s of the other. Counted by samples the descent read as one canopy, with its
+main at 14.0 m/s (46 ft/s) for a true 7.5 (25 ft/s). Counted by time, such flights read as two.
+
+A rate needs five samples in its fit. Where the usual 1 s holds fewer, the fit reaches the two samples either side, up to 10 s
+in all. The opening's bound takes in half of that longer fit. The rate near the ground still needs the usual fit, so a log
+that is slow all the way down has its canopies' rates withheld as `sampled_too_slowly`.
 
 **At the ground's density.** A canopy falls at the speed where its drag balances the weight,
 $v = \sqrt{2mg/(\rho C_D S)}$ (the [descent rate](../glossary.md#descent-rate)). So its rate goes as
@@ -1056,6 +1069,20 @@ than the mark reads as one canopy, whatever its ratio to the main. The main's de
 the whole descent's. In the tests, a drogue at 15 m/s (49 ft/s) over a main at 10 m/s (33 ft/s)
 reads as one canopy. The main's mark is 16 m/s (52 ft/s). Debrief's ratio of 1.4 alone would tell
 them apart. A rocket that came down under none reads the same way.
+
+<a id="a-main-that-opens-slowly"></a>**A main that opens slowly.** Its rate can hang near the mark, or swing about it, for some seconds before it settles. The
+opening is then found after that, and the 2 s before it aren't fast. So if they aren't, HPR Sim looks further back, for the last
+place where the rate falls below the mark after 2 s above it, and after more time above it than below since the top. Where there is one, and
+the fall up to it is more than 1.4 times as fast as the main's leg, both by their medians, the descent had a drogue. One canopy that lands slower than it fell, as in rising
+air, passes the second only if it fell that much faster.
+
+In every descent with a drogue whose opening no gap may hide, HPR Sim then asks when the rate last stood nearer the drogue's than the mark. If that is longer before
+the opening than a fit and a median can blur, the drogue's leg ends there. The main's leg still starts at the opening found. The opening's bound reaches back over the
+time between, and its height is given as a floor.
+
+The log can't tell this from a drogue that comes out late, after a faster fall. So the drogue's bound takes in the rate to the main's opening too.
+Take an invented rocket that falls from 793 m (2,602 ft) at up to 40 m/s (131 ft/s) to 230 m (755 ft), then at 14 m/s (46 ft/s) under its drogue for 8 s, to 105 m (344 ft). Its mean rate to
+230 m is 33.3 m/s (109 ft/s), and to 105 m 27.6 m/s (91 ft/s). The bound holds the second too.
 
 **Each leg's rate** is the filtered height it loses over the time it takes. The drogue's leg runs
 from apogee to the main's opening, and the main's from there to landing. A leg that loses no more than 3 m
@@ -1209,10 +1236,10 @@ is the day's air.
   gaps move its rate by. The bound is on the leg's mean, so
   [a canopy that fails](#a-canopy-that-fails) near the ground is asked about apart.
 - **The main's opening.** The time the main takes to slow the fall to the run's mark, half the
-  1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
+  fit (1 s, or longer where the log samples too slowly for that) and two intervals. Where the walk back from landing starts later than the split, add the
   time between them ([The canopies](#the-canopies)). Where gaps may have hidden it, the opening is read past them.
   The time added is then the larger of the time back to the split and the time on to the walk's start.
-  The opening's height has no bound. Where a gap may have hidden the opening, the main may have opened any amount
+  The opening's height has no bound. Where a gap may have hidden the opening, or the [main opened slowly](#a-main-that-opens-slowly), it may have opened any amount
   higher, and the reading says so. That height can itself read a few meters high, as a
   fit beside a gap leans on the samples after it. Under a drogue not much faster than the main, noise can pass for the
   main ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)). The height can then read tens of meters high.
@@ -2126,7 +2153,9 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
   canopy's rate past its bound. [The reasons](#when-a-reading-is-withheld) give the mark, under `one_canopy`.
 - **Flight time and the mean rate.** These need the clock to have run on through each gap. The height
   lost in the gap, at the slower of the speeds before and after it, says how long it took. What is
-  left over is time the log doesn't bear out. A gap beside the top counts whole. A rocket hangs there, so the
+  left over is time the log doesn't bear out. In a slow log, under about 2.2 samples a second, the gap a clock's jump leaves holds an interval's flight too.
+  Near the top a rocket's speed changes by much of itself in one, and the slower speed would explain any jump
+  ([ADR-478][adr-478]). So there the mean of the two is taken, or the faster where the fall slows, as a canopy may have opened anywhere in the gap. A gap beside the top counts whole. A rocket hangs there, so the
   height it loses can't say how long the gap took. What is left over goes in the bound, and withholds the reading if it
   is more than the bound. The apogee's and burnout's times after liftoff are
   left out where that time is more than one interval between samples. That holds whether or not the apogee itself is given. A jump in the descent, under either
@@ -2216,7 +2245,8 @@ interval, though within the bound. Take a flight to 60.9 m (200 ft) logged every
 holds 50 m (164 ft) for 2.5 s near the top. The interval then ends at 57.2 m (188 ft).
 
 Such a stay counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
-It ends at the first such after, or at the higher sample the track jumps to. The two curves above say how
+It ends at the first such after, or at the higher sample the track jumps to
+([or later](#a-sensor-that-catches-up)). The two curves above say how
 high the rocket could have been. The speed it climbs in at is used, except in two cases. In one a
 motor still burned: the track still speeds up into the stay, or ends it higher than a coast could. In the other the speed is taken from
 a sample still at the pad's level, as the motor may have lit since. How far that is above the track's top is added to the bound.
@@ -2230,6 +2260,13 @@ that stays at one height to the log's end gives a floor instead: the rocket went
 A sensor held at the top's own height hides little of the climb, but it hides when the descent began. So a canopy's
 rate from apogee is worked out again from either end of the stay, as for a gap. How far that moves it is added to its
 bound. Where that is more than the bound was, the rate is withheld as `track_gap`.
+
+<a id="a-sensor-that-catches-up"></a>A sensor that lets go in the climb still has to catch up. If it meets the rocket on its way down, the track's top is that
+meeting, and the rocket was higher. An invented 1,213.7 m (3,982 ft) flight, stuck at 121 m (397 ft) until 2 s before its top, read
+1,105.5 m within 83.7 (3,627 ft within 275) that way. So after a stay HPR Sim asks whether the track climbs into its top as a coast can ([ADR-478][adr-478]).
+Over its last second no coast takes less than 0.6 of the time one without drag does, as below. And $t$ before its top, at any time since the
+stay and since the track last sped up, as a motor makes it, a coast is at least $g t^2/2$ under it, and HPR Sim asks for 0.9 of that. Both leave room for twice the noise and a step, and for half an interval. A track that does either counts as stuck
+to its top.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
@@ -2310,7 +2347,16 @@ value drifts by more than a step and 1 m (3.3 ft) in the stay isn't told either.
 whose climb begins within its first three samples. One sticks by the log's third sample, the other before the track has climbed by the
 rise. Such a height reads as the pad, and the apogee low by it. On a zero, the logger's own or a word's, that is told only where the level stands more than
 19.9 m (65 ft) from it. On the logger's own the jump off it must also be as fast as above. Nor is one always told that sticks
-in the climb of a log whose first samples are bad too, or that takes a sample a second or fewer. An apogee, a landing or a liftoff can then pass its bound.
+in the climb of a log whose first samples are bad too, or that takes a sample a second or fewer. An apogee, a landing or a liftoff can then pass its bound. Nor is a sound flight whose second motor is weak always told from one: its climb all but
+stops, then goes on more slowly than a coast, and its apogee is withheld.
+
+<a id="a-slow-catch-up"></a>A sensor that lets go and [catches up](#a-sensor-that-catches-up) slowly can still pass for a coast. The apogee then reads low past its bound, with no note. After a stay long
+enough to be told, a steady catch-up did so at up to about 20 m/s (66 ft/s) in invented logs at 20 samples a second or more, at up to 25 m/s (82 ft/s) at 5 a second, 45 m/s (148 ft/s) at 2.5 and 100 m/s (328 ft/s) at 1. After a
+shorter stay, up to about a second at 20 samples a second or more, nothing asks how the track climbs on, and one of up to 45 m/s (148 ft/s) did. Take an invented 769 m (2,524 ft) flight,
+logged 100 times a second and stuck at 600 m (1,969 ft) for 1 s, until 4.7 s before its top. It catches up at 10 m/s (33 ft/s), and reads 701.5 m within 54.5 (2,302 ft within 179). One that catches up ever more
+slowly, as a leak or a filter makes it, comes into the track's top as smoothly as a coast does. And one that
+catches up before the top leaves the apogee right, but [the smoothed track](smoother.md) can overshoot it: 1,565 m (5,135 ft) for 1,213.7 m (3,982 ft) on an invented flight
+that caught up at 200 m/s (656 ft/s).
 
 Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
 noise, the more often. A sensor stuck within a few meters of the pad can't be told from the pad and its noise. The top speed can then
@@ -2331,8 +2377,7 @@ from the top speed's time, so it can come late past its bound.
 
 A jump in
 a gap that also lost samples can hide in the difference between the speeds either side. The mean descent can then read
-slow, past its bound. In a slowly sampled log, a clock jump with no lost samples can go unseen, mostly near the top.
-The flight time and the time from liftoff to apogee can then be off by about as much as the jump, or more, and the mean descent can be well off, past their bounds. A second
+slow, past its bound. A second
 motor that lights in a gap, or just before it, leaves no trace where the gap also hides the top and part of the
 fall. The top speed is then the first motor's, and the apogee may read low. Where the heights start only a
 moment before a gap that holds liftoff and the first of two burns, the top speed can be the second motor's. A clock
@@ -2340,8 +2385,13 @@ that stops while samples are lost, or a time column that only counts the rows, l
 or none. The track then climbs or falls faster than it did, and no reading can say so. A gap in the
 accelerometer's own samples makes the top acceleration a floor, and withholds its burnout, only where it meets
 the thrust ([the accelerometer](#the-accelerometer)). One in the coast could hide a second motor's
-whole burn. The top acceleration and burnout are then the first motor's, and nothing says so. A logger that drops its sample rate in the descent, with no gap,
-can read as one canopy, with the main's rate too fast.
+whole burn. The top acceleration and burnout are then the first motor's, and nothing says so.
+
+<a id="two-canopies-left-as-one"></a>A log that slows to a sample every second or two just before landing holds little of a main that opens in the last five seconds or so. The
+descent can then still read as one canopy, with the main's rate too fast. And a main that hangs above the mark for most of a
+short drogue's leg counts with the drogue. The drogue's rate then reads low and the opening late, both past their bounds
+([how often](#slow-logs-checked)). And one canopy that slows toward the ground, as in rising air, can
+read as two, as its mark is taken from its last 2 s.
 
 An accelerometer can miss a motor's peak with no gap at all. Under 100 samples a second its top
 is a floor. At 100 and over a very short peak can still fall between two samples. Over 607 bundled motors flown with drag and logged 100 times a second,
@@ -2639,6 +2689,31 @@ as `short_leg` on 11, and as `one_canopy` on 163, where the descent showed no dr
 as `lands_faster` on 26. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
+<a id="slow-logs-checked"></a>**Slow logs, slow openings and clock jumps.** These rules ([ADR-478][adr-478]) were set on invented flights and then read once on others kept apart, from seeds
+and sizes written down first. Each flight has drag, one motor, noise of 0 to 0.3 m (1 ft), one standard deviation, and steps of 0 to 1 m (3.3 ft). The kept flights:
+
+| invented logs, and what is counted | logs | before | now |
+|---|---:|---:|---:|
+| A logger that drops to between a half and a twentieth of its rate, 0.2 to 3 s after the top: read as one canopy | 6,836 | 582 | 0 |
+| One that does so for 2 to 20 s anywhere in the descent: read as one canopy | 6,839 | 713 | 117 |
+| A main that hangs at 0.9 to 1.6 times the mark for 1 to 8 s: the drogue's rate past its bound | 6,160 | 1,320 | 235 |
+| The same: the opening's time past its bound | 6,160 | 5,783 | 3,756 |
+| A main that swings about the mark for 2 to 8 s: read as one canopy | 6,295 | 256 | 10 |
+| The same: the drogue's rate past its bound | 6,295 | 738 | 36 |
+| The same: the opening's time past its bound | 6,295 | 5,304 | 2,628 |
+| A clock that jumps by 0.3 to 60 s within 25 s of the top, at 0.5 to 20 samples a second: the time to the top past its bound | 8,920 | 6 | 0 |
+| The same: the flight time past its bound | 8,920 | 22 | 0 |
+| The same: the mean descent past its bound | 8,920 | 16 | 0 |
+| A log that starts 0.5 to 9 s before the top, as a pressure, a height above sea level or above the ground, a `.pf2` or an AltOS telemetry CSV: an apogee past its bound | 11,015 | 0 | 0 |
+
+No flight went from two canopies to one, and one that slows for a stretch went from two to a rate withheld. The 117 that still read as one did before too. Their mains open
+[just before landing](#two-canopies-left-as-one), 4.1 to 5.2 s before it on all but one, with a sample every second or two there. So did the 10 whose mains swing: they swing
+quickly, every 2.2 to 2.7 s. In 7,127 flights at one rate throughout, and in 7,444 more whose drogues fall at 0.8 to 1.3 times the mark, no reading changed by a digit.
+
+The opening's time is still past its bound on more than half of the mains that hang near the mark, and on 4 in 10 of those that swing, as the bound holds only
+[an open canopy's slowing](#what-it-leaves-out). The clock's rule withholds 71 more of 6,704 times to the top, 75 more of 4,449 flight times and 64 more of
+5,511 mean descents. Of the 11,015 logs that start near the top, 2,449 give an apogee, all on the logger's own zero. The rest show too little climb, start too far off the pad's level, are in steps too coarse, or have no zero to place it by.
+
 ### What it leaves out
 
 - **The day's air.** A logger's height is its own conversion of the pressure, which assumes a
@@ -2702,7 +2777,8 @@ truth beside the logs, that doesn't say how each rocket came down.
 - **A canopy's filling time.** The opening's bound holds the time an open canopy takes to slow the
   fall, not the time it takes to [fill](../glossary.md#inflation-and-filling-time). The synthetic
   flights open each canopy at once, so a main that fills slowly can be read later than its bound
-  ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)).
+  ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)). Only where its rate hangs [near the
+  mark](#a-main-that-opens-slowly) for longer than a fit and a median blur does the bound reach back over that time.
 - **A fall under no canopy.** A rocket that came down under no canopy mostly has its fall read as one
   canopy's `main_descent`: the rate alone doesn't tell a canopy from none. That rate is a mean, far under how fast the rocket
   lands. The tuning set's flights
@@ -2913,6 +2989,11 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   slow pad with a sample lost.
 - `hpr_flightdata::readings::gaps`: the parabola's top, and 3,600 gaps about a top with drag by its
   closed form, none higher than the gap allows. One bad sample beside a gap passed over. The speed a fall from rest settles to.
+- `crates/hpr-flightdata/tests/slow_logs.rs`: invented flights whose loggers sample slowly or slow down. 60 logs that slow after the top and 221 that
+  slow for a stretch, none read as one canopy. 110 mains that open slowly, near the mark or swinging about it. A late drogue, its rate held to the
+  main's opening. 1,050 slow logs with a clock's jump near the top and 150 with none, at one sample a second and one every two, no time and no mean descent past its bound, and ten with the jump in the climb.
+  Samples lost in a coast with drag, the times kept. Logs that start 0.5 to 9 s before the top, as pressures, as heights above sea level, as a `.pf2` and as an
+  AltOS telemetry CSV, no apogee past its bound.
 - `crates/hpr-flightdata/tests/log_start.rs`: five invented rockets logged at 20 to 0.5 samples
   a second, with one or two of the first three samples bad ([A log's first
   samples](#a-logs-first-samples)). Every reading holds its bound or is withheld with a reason,
@@ -3035,6 +3116,7 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
 [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
 [adr-461]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0461-a-stopped-sensor-and-a-slowing-log.md
 [adr-476]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0476-safety-numbers-that-leaned-to-the-flattering-side-unsaid.md
+[adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-308]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md

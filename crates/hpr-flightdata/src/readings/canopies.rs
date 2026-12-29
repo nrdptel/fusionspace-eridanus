@@ -30,6 +30,20 @@
 //! descent's ([`Reason::OneCanopy`]). These are Debrief's marks (`lib/analyze/index.ts`, MIT, the project
 //! owner's own), set on its corpus of logs.
 //!
+//! **Time, not samples** ([ADR-478][adr-478]). A logger may drop its rate in the descent, so that the slow first second of a
+//! fall holds more samples than the drogue's whole leg. So in every median here, and in the split, a rate counts for the
+//! time it stands for, half the interval either side of it, in the log's usual intervals. In a log at one rate each counts
+//! one. A gap counts as one interval, as nothing in it was seen. Where a fit's window holds fewer than
+//! [`SPEED_MIN_SAMPLES`], it reaches the two samples either side, up to [`DESCENT_WINDOW_MAX_S`]; the rate near the ground
+//! still needs the usual one.
+//!
+//! **A main that opens slowly** may hang near the mark, or swing about it, before it settles, so the [`DESCENT_TAIL_S`]
+//! before the run isn't fast. The drogue is then followed back to the last place where the rate falls under the mark after
+//! a [`DESCENT_TAIL_S`] past it, and after more time past it than under it since apogee, if the fall to there is also more than
+//! [`DROGUE_RATIO`] times as fast as the main's leg. Its leg ends there, or where the
+//! rate last stood nearer the drogue's than the mark, if that is longer before than a fit and a median blur. The bound
+//! reaches back over the time between, and the opening's height is a floor.
+//!
 //! **Its bound.** A fit centered half a window before the opening sees the drogue's descent alone,
 //! faster than the mark, so the run starts no sooner than half a window and a sample before the
 //! opening. After the opening the main slows the descent as quadratic drag does a falling body,
@@ -73,6 +87,7 @@
 //! [m7-2c]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-2c
 //! [adr-366]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0366-the-mains-opening-at-the-likeliest-split.md
 //! [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
+//! [adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 //! [adr-457]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0457-a-gap-in-a-flight-log-goes-in-the-bound.md
 
 use super::gaps::{self, Gap, Hides};
@@ -81,10 +96,9 @@ use super::{
     Apex, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S, DESCENT_TAIL_S,
     DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, LEG_LEAST_M,
     LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method, NOISE_M,
-    Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
-    barometer_gain_slope, local_interval, median, slope_over,
+    Opening, Provenance, Reading, Reason, SPEED_MIN_SAMPLES, STANDARD_GRAVITY_MPS2,
+    TEMPERATURE_SHARE, Track, barometer_gain_slope, local_interval, median, slope_over,
 };
-use crate::filter::running_median;
 
 /// Where the main's descent starts among a descent's rates, `slow`, in the order of time: each
 /// is whether the rate there is no faster than the main's mark. It is the likeliest place for
@@ -119,24 +133,33 @@ use crate::filter::running_median;
 ///
 /// The rates aren't independent, a running median of overlapping fits, so the likelihood is the
 /// rule's reason and no stated confidence.
-fn likeliest_split(slow: &[bool]) -> usize {
+fn likeliest_split(slow: &[bool], weights: &[f64]) -> usize {
     let n = slow.len();
-    let all_slow = slow.iter().filter(|slow| **slow).count();
+    let all: f64 = weights.iter().sum();
+    let all_slow: f64 = slow
+        .iter()
+        .zip(weights)
+        .filter(|(slow, _)| **slow)
+        .map(|(_, w)| w)
+        .sum();
     // No change at all: one share of slow rates for the whole descent.
-    let (mut best, mut most) = (if 2 * all_slow >= n { 0 } else { n }, side(all_slow, n));
-    let mut slow_after = 0_usize;
+    let (mut best, mut most) = (
+        if 2.0 * all_slow >= all { 0 } else { n },
+        side(all_slow, all),
+    );
+    let (mut after, mut slow_after) = (0.0_f64, 0.0_f64);
     // Back from landing, so that of two splits as likely the one nearer landing is kept.
     for split in (1..n).rev() {
+        after += weights[split];
         if slow[split] {
-            slow_after += 1;
+            slow_after += weights[split];
         }
-        let (after, slow_before) = (n - split, all_slow - slow_after);
-        // The later side is the main's, the slower: slow_after / after ≥ slow_before / split.
-        // The products pass 32 bits from 131,072 rates on, so they are taken wider.
-        if wide(slow_after) * wide(split) < wide(slow_before) * wide(after) {
+        let (before, slow_before) = (all - after, all_slow - slow_after);
+        // The later side is the main's, the slower: slow_after / after ≥ slow_before / before.
+        if slow_after * before < slow_before * after {
             continue;
         }
-        let likelihood = side(slow_before, split) + side(slow_after, after);
+        let likelihood = side(slow_before, before) + side(slow_after, after);
         // Likelier by more than the logarithm's rounding, which differs between platforms.
         if likelihood > most + SPLIT_TIE * (1.0 + most.abs()) {
             (best, most) = (split, likelihood);
@@ -152,30 +175,14 @@ fn walk_start(slow: &[bool]) -> usize {
     slow.len() - slow.iter().rev().take_while(|slow| **slow).count()
 }
 
-/// A count as an integer wide enough for the product of two.
-const fn wide(count: usize) -> u128 {
-    count as u128
-}
-
 /// Two splits' log-likelihoods closer than this share of their size are as likely: the
 /// logarithm's last bits differ between platforms, and a tie must fall the same way on each.
 const SPLIT_TIE: f64 = 1e-9;
 
 /// One side's log-likelihood at its own share of slow rates, `l(k, m)` of [`likeliest_split`]:
 /// `k ln k + (m − k) ln(m − k) − m ln m`.
-fn side(slow: usize, rates: usize) -> f64 {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "a count of samples converts exactly"
-    )]
-    let x_ln_x = |count: usize| {
-        if count == 0 {
-            0.0
-        } else {
-            let x = count as f64;
-            x * x.ln()
-        }
-    };
+fn side(slow: f64, rates: f64) -> f64 {
+    let x_ln_x = |x: f64| if x > 0.0 { x * x.ln() } else { 0.0 };
     x_ln_x(slow) + x_ln_x(rates - slow) - x_ln_x(rates)
 }
 
@@ -209,6 +216,167 @@ fn median_half(interval: f64, window_s: f64, samples: usize) -> usize {
     half.max(1)
 }
 
+/// How many of the log's usual `interval` one from `from_s` to `to_s` lasts: a whole number of them, or a whole part of
+/// one, so that a clock's rounding doesn't count and a steady log's are all 1.
+fn intervals(from_s: f64, to_s: f64, interval: f64) -> f64 {
+    let times = (to_s - from_s) / interval;
+    if times >= 1.0 {
+        times.round()
+    } else if times > 0.0 {
+        1.0 / (1.0 / times).round()
+    } else {
+        1.0
+    }
+}
+
+/// The median of `values`, each counted for its weight; `None` of none. With equal weights it is [`median`]: where the
+/// weights below a value and above it are the same, the mean of the two either side.
+fn weighed_median(values: &mut [(f64, f64)]) -> Option<f64> {
+    values.sort_by(|a, b| a.0.total_cmp(&b.0));
+    middle(values)
+}
+
+/// The weighed median of `sorted` values.
+fn middle(sorted: &[(f64, f64)]) -> Option<f64> {
+    let half: f64 = 0.5 * sorted.iter().map(|(_, weight)| weight).sum::<f64>();
+    let mut below = 0.0_f64;
+    for (at, (value, weight)) in sorted.iter().enumerate() {
+        below += weight;
+        if (below - half).abs() <= 1e-9 * half {
+            return Some(
+                sorted
+                    .get(at + 1)
+                    .map_or(*value, |next| 0.5 * (value + next.0)),
+            );
+        }
+        if below > half {
+            return Some(*value);
+        }
+    }
+    None
+}
+
+/// The running median of `rates`, each counted for its weight, over those within `half` of the log's usual intervals of
+/// each, `steps[k]` of them between `k` and the next: at least one either side, and no more than `most`. In a steady log
+/// it is [`running_median`](crate::filter::running_median) at `half` samples.
+fn running_weighed_median(
+    rates: &[f64],
+    weights: &[f64],
+    steps: &[f64],
+    (half, most): (f64, usize),
+) -> Vec<f64> {
+    let n = rates.len();
+    // How far along each sample stands, in usual intervals.
+    let mut along: Vec<f64> = Vec::with_capacity(n);
+    let mut at = 0.0_f64;
+    for step in steps.iter().take(n) {
+        along.push(at);
+        at += step;
+    }
+    let near = half * (1.0 + 1e-9);
+    let mut window = Weighed::default();
+    let (mut from, mut to) = (0, 0);
+    (0..n)
+        .map(|k| {
+            while to < n && (to <= k + 1 || along[to] - along[k] <= near) && to <= k + most {
+                if rates[to].is_finite() {
+                    window.insert(rates[to], weights[to]);
+                }
+                to += 1;
+            }
+            while (from + 1 < k && along[k] - along[from] > near) || from + most < k {
+                if rates[from].is_finite() {
+                    window.remove(rates[from], weights[from]);
+                }
+                from += 1;
+            }
+            window.median().unwrap_or(f64::NAN)
+        })
+        .collect()
+}
+
+/// Values in order, each with its weight, that keep their place near the middle from one median to the next, so that a long
+/// window isn't summed again for each sample.
+#[derive(Default)]
+struct Weighed {
+    sorted: Vec<(f64, f64)>,
+    /// The weight of them all.
+    total: f64,
+    /// A place among them, and the weight of those before it.
+    place: usize,
+    before: f64,
+    /// How many have come and gone since the sums were last made afresh.
+    changes: usize,
+}
+
+impl Weighed {
+    fn first_not_under(&self, value: f64) -> usize {
+        self.sorted
+            .partition_point(|held| held.0.total_cmp(&value).is_lt())
+    }
+
+    fn insert(&mut self, value: f64, weight: f64) {
+        let at = self.first_not_under(value);
+        self.sorted.insert(at, (value, weight));
+        self.total += weight;
+        if at < self.place {
+            self.place += 1;
+            self.before += weight;
+        }
+        self.changes += 1;
+    }
+
+    /// Takes out a value that was put in with this weight.
+    fn remove(&mut self, value: f64, weight: f64) {
+        let from = self.first_not_under(value);
+        let held = self.sorted[from..]
+            .iter()
+            .position(|held| held.1.total_cmp(&weight).is_eq());
+        let Some(at) = held.map(|past| from + past) else {
+            return;
+        };
+        self.sorted.remove(at);
+        self.total -= weight;
+        if at < self.place {
+            self.place -= 1;
+            self.before -= weight;
+        }
+        self.changes += 1;
+    }
+
+    /// Their weighed median, as [`middle`] has it.
+    fn median(&mut self) -> Option<f64> {
+        // The sums' rounding adds up, so they are made afresh now and then.
+        if self.changes > 1_000 {
+            let weigh = |held: &[(f64, f64)]| held.iter().map(|(_, weight)| weight).sum::<f64>();
+            self.total = weigh(&self.sorted);
+            self.before = weigh(&self.sorted[..self.place]);
+            self.changes = 0;
+        }
+        let half = 0.5 * self.total;
+        let slack = 1e-9 * half;
+        // The first whose weight, with those before it, reaches half of the whole.
+        while self.place > 0 && self.before >= half - slack {
+            self.place -= 1;
+            self.before -= self.sorted[self.place].1;
+        }
+        while let Some((_, weight)) = self.sorted.get(self.place)
+            && self.before + weight < half - slack
+        {
+            self.before += weight;
+            self.place += 1;
+        }
+        let (value, weight) = *self.sorted.get(self.place)?;
+        let next = self.sorted.get(self.place + 1);
+        if self.before + weight <= half + slack
+            && let Some(next) = next
+        {
+            return Some(0.5 * (value + next.0));
+        }
+        Some(value)
+    }
+}
+
 /// The leg from sample `from`, at `from_s`, to sample `to`, or why it is too short to read.
 struct Leg {
     from: usize,
@@ -217,6 +385,9 @@ struct Leg {
     opening: Option<Opening>,
     /// The long gap the leg's end lies in, as the main opened somewhere in it.
     opening_gap: Option<Gap>,
+    /// A later sample it may as well have ended at: a log can't tell a main that opens slowly from a slower drogue after a
+    /// faster fall. Its rate to there goes in the bound.
+    or_to: Option<usize>,
     /// Whether it ends at landing, so that its rate is taken for the landing's.
     lands: bool,
     /// Whether the descent showed a drogue's leg and a main's. The whole descent, read as one canopy's, may hold both.
@@ -276,16 +447,60 @@ pub(super) fn read(
     // Scaled by the troposphere's least scale height, it is if anything slowed with height, to
     // 21.3 km above a sea-level pad on a day 15 K cold, 17.7 km above a pad 1,500 m up
     // (docs/physics/log-readings.md, what it leaves out).
+    // Where the log samples too slowly for that window to hold a fit, as after it drops its rate, the window reaches the two
+    // samples either side, unless one of them lies past a gap.
+    let window_at = |k: usize| {
+        let near = |t: f64| time.partition_point(|x| *x < t);
+        let held = near(time[k] + 0.5 * window_s + 1e-9) - near(time[k] - 0.5 * window_s - 1e-9);
+        if held >= SPEED_MIN_SAMPLES || k < 2 || k + 2 >= time.len() {
+            return window_s;
+        }
+        let gap = gaps::opening(gaps, k - 2, 0)
+            .or_else(|| gaps.get(gaps.partition_point(|gap| gap.before < k - 2)));
+        if gap.is_some_and(|gap| gap.before < k + 2) {
+            return window_s;
+        }
+        let wide_s = 2.0 * (time[k] - time[k - 2]).max(time[k + 2] - time[k]) * (1.0 + 1e-9);
+        if wide_s <= DESCENT_WINDOW_MAX_S {
+            wide_s.max(window_s)
+        } else {
+            window_s
+        }
+    };
     let rate = |k: usize| {
-        slope_over(time, filtered, k, window_s)
+        slope_over(time, filtered, k, window_at(k))
             .map(|v| -v * (-(filtered[k] - pad).max(0.0) / (2.0 * DENSITY_SCALE_HEIGHT_M)).exp())
     };
     let tail_s = DESCENT_TAIL_S.max(window_s);
     let tail: Vec<usize> = (apex.index + 1..landing)
         .filter(|&k| time[k] >= landing_s - tail_s && time[k] <= landing_s - 0.5 * DESCENT_GUARD_S)
         .collect();
-    let mut tail_rates: Vec<f64> = tail.iter().filter_map(|&k| rate(k)).collect();
-    let Some(main_rate) = median(&mut tail_rates) else {
+    // Each rate counts for the time it stands for, half the interval either side of it, in the log's usual intervals. A
+    // gap counts as one: nothing in it was seen.
+    let first = apex.index + 1;
+    let mut every: Vec<f64> = (first..landing).map(|k| time[k + 1] - time[k]).collect();
+    let interval = median(&mut every).unwrap_or(0.0);
+    let steps: Vec<f64> = (apex.index..landing)
+        .map(|k| {
+            let is_gap = gaps.binary_search_by_key(&k, |gap| gap.before).is_ok();
+            if is_gap || interval <= 0.0 {
+                1.0
+            } else {
+                intervals(time[k], time[k + 1], interval)
+            }
+        })
+        .collect();
+    let weights: Vec<f64> = steps
+        .windows(2)
+        .map(|pair| 0.5 * (pair[0] + pair[1]))
+        .collect();
+    let weight = |k: usize| weights[k - first];
+    let mut tail_rates: Vec<(f64, f64)> = tail
+        .iter()
+        .filter(|&&k| slope_over(time, filtered, k, window_s).is_some())
+        .filter_map(|&k| Some((rate(k)?, weight(k))))
+        .collect();
+    let Some(main_rate) = weighed_median(&mut tail_rates) else {
         // The rate went with the samples a gap took, and a canopy may have opened in it.
         if let Some(gap) = gaps
             .iter()
@@ -322,14 +537,20 @@ pub(super) fn read(
     // median over [`DESCENT_TAIL_S`], or twice the fit if that is longer: on a long leg the fit's
     // noise spikes past the mark now and then, and a median takes out a spike narrower than half
     // its window while it keeps a step, the opening, where it is.
-    let first = apex.index + 1;
     let rates: Vec<f64> = (first..landing)
         .map(|k| rate(k).unwrap_or(f64::NAN))
         .collect();
-    let mut intervals: Vec<f64> = (first..landing).map(|k| time[k + 1] - time[k]).collect();
-    let interval = median(&mut intervals).unwrap_or(0.0);
     let half = median_half(interval, window_s, rates.len());
-    let smoothed = running_median(&rates, half);
+    // The most samples it takes either side, those of the fastest log read, so that a burst doesn't slow it.
+    let most = median_half(MIN_INTERVAL_S, window_s, rates.len()).max(half);
+    let half_intervals = if interval > 0.0 {
+        (0.5 * DESCENT_TAIL_S.max(2.0 * window_s) / interval)
+            .round()
+            .max(1.0)
+    } else {
+        f64::INFINITY
+    };
+    let smoothed = running_weighed_median(&rates, &weights, &steps[1..], (half_intervals, most));
     let steady = |k: usize| {
         smoothed
             .get(k - first)
@@ -343,18 +564,22 @@ pub(super) fn read(
             .find(|&k| filtered[k].is_finite())
             .unwrap_or(landing)
     };
-    let start = held_from(first + likeliest_split(&slow));
+    let split = likeliest_split(&slow, &weights[..slow.len()]).min(walk_start(&slow));
+    let start = held_from(first + split);
     // Debrief's walk starts the main no sooner than the split. Where it starts it later, either
     // may be the opening (#1593): a swing under the main makes the walk's start late, a drogue
     // slow for a while near the main's mark makes the split early.
     let walked = held_from((first + walk_start(&slow)).min(landing));
     let walked_s = time[walked];
+    // The median of the rates before the main's start, from one time to another.
     let before = |from: f64, to: f64| {
-        let mut rates: Vec<f64> = (apex.index + 1..start)
-            .filter(|&k| time[k] >= from && time[k] <= to)
-            .filter_map(rate)
+        let from = time.partition_point(|t| *t < from).max(first);
+        let to = time.partition_point(|t| *t <= to).min(start);
+        let mut rates: Vec<(f64, f64)> = (from..to)
+            .filter(|&k| rates[k - first].is_finite())
+            .map(|k| (rates[k - first], weight(k)))
             .collect();
-        median(&mut rates)
+        weighed_median(&mut rates)
     };
     let opened_s = time[start.min(landing)];
     let drogue_median = before(f64::NEG_INFINITY, f64::INFINITY);
@@ -387,6 +612,51 @@ pub(super) fn read(
         .into_iter()
         .flatten()
         .any(|v| v > mark);
+    // A main that opens slowly may hang near the mark for seconds before it settles, so that the start is found after
+    // a slow stretch. The drogue let go at the last place before it that the descent fell past the mark up to, for as long
+    // as a leg's rate is told by, if up to there it fell past the mark on median too.
+    let hung = (!drogue_seen)
+        .then(|| {
+            // The weight of the rates up to each, and of those past the mark.
+            let mut sums = Vec::with_capacity(rates.len() + 1);
+            let (mut all, mut fast) = (0.0_f64, 0.0_f64);
+            sums.push((all, fast));
+            for (rate, weight) in rates.iter().zip(&weights) {
+                if rate.is_finite() {
+                    all += weight;
+                    fast += if *rate > mark { *weight } else { 0.0 };
+                }
+                sums.push((all, fast));
+            }
+            let mostly_fast = |from_s: f64, to_s: f64| {
+                let from = time.partition_point(|t| *t < from_s).max(first);
+                let to = time.partition_point(|t| *t <= to_s).min(start);
+                from < to && {
+                    let (a, b) = (sums[from - first], sums[to - first]);
+                    2.0 * (b.1 - a.1) > b.0 - a.0
+                }
+            };
+            (first + 1..start).rev().find(|&k| {
+                let end_s = time[k] - 0.5 * window_s;
+                !steady(k - 1)
+                    && steady(k)
+                    && mostly_fast(end_s - tail_s, end_s)
+                    && mostly_fast(f64::NEG_INFINITY, time[k])
+            })
+        })
+        .flatten()
+        // One canopy may land slower than it fell, in rising air, and its rates then stand about the mark that the last
+        // seconds set. So the drogue's must be faster than the main's whole leg too, by as much as Debrief asks.
+        .filter(|&k| {
+            let mut after: Vec<(f64, f64)> = (start..landing)
+                .filter(|&k| rates[k - first].is_finite())
+                .map(|k| (rates[k - first], weight(k)))
+                .collect();
+            let fell = before(f64::NEG_INFINITY, time[k]);
+            fell.zip(weighed_median(&mut after))
+                .is_some_and(|(fell, main)| fell > DROGUE_RATIO * main)
+        });
+    let drogue_seen = drogue_seen || hung.is_some();
     let two = start < landing.saturating_sub(1)
         && opened_s > apex.time_s + DESCENT_GUARD_S
         && drogue_median.is_some_and(|v| v > DROGUE_RATIO * main_rate)
@@ -403,7 +673,13 @@ pub(super) fn read(
         .map(|gap| gap.before + 1)
         .filter(|end| (first + 1..landing).contains(end));
     for end in ends.chain([landing]) {
-        parted.extend(running_median(&rates[parted.len()..end - first], half));
+        let part = parted.len()..end - first;
+        parted.extend(running_weighed_median(
+            &rates[part.clone()],
+            &weights[part.clone()],
+            &steps[1..][part],
+            (half_intervals, most),
+        ));
     }
     let slows = (start..landing)
         .find(|&k| time[k] >= from_rest_s && rates[k - first] <= mark && parted[k - first] <= mark)
@@ -425,6 +701,7 @@ pub(super) fn read(
             from: apex.index,
             from_s: apex.time_s,
             to: landing,
+            or_to: None,
             opening: None,
             opening_gap: None,
             lands: true,
@@ -450,6 +727,31 @@ pub(super) fn read(
     let seen_s = time[seen];
     // And the drogue may have held it through all of them.
     let through = opening_gap.map_or(start, |gap| gap.before);
+    // Or let go of it as far back as where the main began to open slowly: there, or where the descent last fell nearer the
+    // drogue's rate than the mark, if that is longer before it than the rates are seen through.
+    let let_go = hung.unwrap_or(start);
+    let slowed = (opening_gap.is_none() && !hidden)
+        .then(|| {
+            let halfway = 0.5 * (before(f64::NEG_INFINITY, time[let_go])? + mark);
+            let fast = (first..let_go)
+                .rev()
+                .find(|k| smoothed[k - first] > halfway)?;
+            (time[let_go] - time[fast + 1] > reach_s).then_some(fast + 1)
+        })
+        .flatten();
+    let let_go = slowed.unwrap_or(let_go);
+    // Where the log samples too slowly for the usual fit, that place may come after the opening by up to half the wider one,
+    // so the drogue's leg ends at the last sample surely under it.
+    let wide_s = window_at(let_go);
+    let drogue_to = if wide_s > window_s {
+        let sure_s = time[let_go] - 0.5 * wide_s;
+        time.partition_point(|t| *t <= sure_s)
+            .saturating_sub(1)
+            .max(first)
+            .min(let_go)
+    } else {
+        let_go
+    };
     let opening_gap = opening_gap.filter(|_| !hidden).or(hidden.then(|| Gap {
         before: through,
         after: seen,
@@ -481,8 +783,9 @@ pub(super) fn read(
             local_interval(time, k).max(gap_s)
         })
         .fold(0.0, f64::max);
-    let about_one_s = slowing_s + 0.5 * window_s + 2.0 * sampling_s;
-    let between_s = (walked_s - seen_s).max(seen_s - opened_s);
+    let fit_s = window_at(start).max(window_at(walked.min(landing)));
+    let about_one_s = slowing_s + 0.5 * fit_s + 2.0 * sampling_s;
+    let between_s = (walked_s - seen_s).max(seen_s - time[let_go].min(opened_s));
     // The 90% interval's shares were fitted on the bound about one place, which puts it wholly
     // before that place's reading. So it is taken about the split and about the walk's start,
     // and runs from the first's lower end to the second's upper end. They were fitted on logs with no
@@ -495,7 +798,7 @@ pub(super) fn read(
         .iter()
         .map(|&k| gaps::interval_beside(time, gaps, k, interval))
         .fold(0.0, f64::max);
-    let own_s = slowing_s + 0.5 * window_s + 2.0 * own_sampling_s;
+    let own_s = slowing_s + 0.5 * fit_s + 2.0 * own_sampling_s;
     let interval_s = shares
         .interval(opened_s, own_s)
         .zip(shares.interval(walked_s, own_s))
@@ -512,8 +815,8 @@ pub(super) fn read(
                 })
         })
         .map(|stated| {
-            if hidden {
-                stated.reaching(opened_s, seen_s)
+            if hidden || let_go < start {
+                stated.reaching(time[let_go].min(opened_s), seen_s)
             } else {
                 stated
             }
@@ -523,13 +826,14 @@ pub(super) fn read(
         bound_s: about_one_s + between_s,
         interval_s,
         height_m: (filtered[seen] - pad).max(0.0),
-        height_is_floor: opening_gap.is_some_and(|gap| gap.before < seen),
+        height_is_floor: let_go < start || opening_gap.is_some_and(|gap| gap.before < seen),
     };
     (
         leg(Leg {
             from: apex.index,
             from_s: apex.time_s,
-            to: start,
+            to: drogue_to,
+            or_to: (drogue_to < start).then_some(start),
             opening: None,
             opening_gap,
             lands: false,
@@ -540,6 +844,7 @@ pub(super) fn read(
             from: seen,
             from_s: seen_s,
             to: landing,
+            or_to: None,
             opening: Some(opening),
             opening_gap: None,
             lands: true,
@@ -857,6 +1162,14 @@ fn descent(
             ),
         );
     }
+    // To the later end it may as well have, the log shows all of the leg, so the bound holds the rate to either.
+    if let Some(end) = leg.or_to.filter(|end| time[*end] > leg.from_s) {
+        let by = (top - (filtered[end] - pad)) / (time[end] - leg.from_s) - rate_m_s;
+        if by.is_finite() {
+            (slower, faster) = (slower.min(by), faster.max(by));
+            moved = moved.abs().max(by.abs());
+        }
+    }
     let noise_m =
         2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
     // The ends looked at run from the sample before the leg's end, which can be at rest, to the fall's end. The
@@ -963,6 +1276,116 @@ mod tests {
         assert_eq!(median_half(0.0, DESCENT_WINDOW_S, 0), 1);
     }
 
+    /// The split of a steady log's rates, each of one weight.
+    fn split_of(slow: &[bool]) -> usize {
+        likeliest_split(slow, &vec![1.0; slow.len()])
+    }
+
+    /// The running median that keeps its place is the weighed median of each window put in order afresh, over rates that jump
+    /// about and steps from a hundredth of the usual interval to fifty.
+    #[test]
+    fn a_weighed_medians_place_is_kept_from_one_to_the_next() {
+        let part = |k: u32, of: u32| (k.wrapping_mul(2_654_435_761) >> 16) & (of - 1);
+        let n = 3_000_u32;
+        let rates: Vec<f64> = (0..n)
+            .map(|k| match part(k, 32) {
+                0 => f64::NAN,
+                r => f64::from(r) - 8.0,
+            })
+            .collect();
+        let steps: Vec<f64> = (0..=n)
+            .map(|k| match part(k / 40 + 7, 8) {
+                0 => 0.01,
+                1 => 50.0,
+                2 => 1.0 / 3.0,
+                _ => 1.0,
+            })
+            .collect();
+        let weights: Vec<f64> = steps.windows(2).map(|w| 0.5 * (w[0] + w[1])).collect();
+        for (half, most) in [(1.0, 1), (5.0, 5), (20.0, 500), (400.0, 1_000)] {
+            let kept = running_weighed_median(&rates, &weights, &steps[1..], (half, most));
+            let mut along = vec![0.0_f64];
+            for step in &steps[1..rates.len()] {
+                along.push(along[along.len() - 1] + step);
+            }
+            for (k, kept) in kept.iter().enumerate() {
+                let mut window: Vec<(f64, f64)> = (0..rates.len())
+                    .filter(|&j| j.abs_diff(k) <= most)
+                    .filter(|&j| {
+                        j.abs_diff(k) <= 1 || (along[j] - along[k]).abs() <= half * (1.0 + 1e-9)
+                    })
+                    .filter(|&j| rates[j].is_finite())
+                    .map(|j| (rates[j], weights[j]))
+                    .collect();
+                let afresh = weighed_median(&mut window).unwrap_or(f64::NAN);
+                assert!(
+                    kept.total_cmp(&afresh).is_eq(),
+                    "{half}, {most} at {k}: {kept} of {afresh}"
+                );
+            }
+        }
+    }
+
+    /// On a steady log, at a clock rounded to a hundredth of a second and with rates missing, the weighed running median
+    /// is the plain one to the last bit.
+    #[test]
+    fn a_steady_logs_rates_weigh_alike() {
+        let rates: Vec<f64> = (0..400_u32)
+            .map(|k| {
+                if k % 37 == 5 {
+                    f64::NAN
+                } else {
+                    f64::from(k.wrapping_mul(2_654_435_761) >> 20)
+                }
+            })
+            .collect();
+        for every_s in [0.01, 0.03, 0.05, 1.0 / 30.0, 0.2] {
+            let time: Vec<f64> = (0..=401_u32)
+                .map(|k| (f64::from(k) * every_s * 100.0).round() / 100.0)
+                .collect();
+            let steps: Vec<f64> = time
+                .windows(2)
+                .map(|t| intervals(t[0], t[1], every_s))
+                .collect();
+            assert!(
+                steps.iter().all(|step| *step == 1.0),
+                "{every_s} s: {steps:?}"
+            );
+            for half in [1, 2, 7, 50, 1_000] {
+                let plain = crate::filter::running_median(&rates, half);
+                let weighed = running_weighed_median(
+                    &rates,
+                    &vec![1.0; rates.len()],
+                    &steps[1..],
+                    (f64::from(u32::try_from(half).unwrap()), half),
+                );
+                let same = plain
+                    .iter()
+                    .zip(&weighed)
+                    .all(|(a, b)| a.total_cmp(b).is_eq());
+                assert!(same, "every {every_s} s, {half} either side");
+            }
+        }
+    }
+
+    /// A logger that drops from 100 samples a second to 5: a rate read at the slow rate counts for twenty of the fast
+    /// ones, and the median spans the same time throughout.
+    #[test]
+    fn a_rate_counts_for_the_time_it_stands_for() {
+        assert_eq!(intervals(0.0, 0.2, 0.01), 20.0);
+        assert_eq!(intervals(0.0, 0.01, 0.2), 0.05);
+        // 1.1 s of a slow fall at 100 samples a second, then 4 s of a fast one at 5.
+        let mut falls = vec![(5.0, 1.0); 110];
+        falls.extend([(23.0, 20.0); 20]);
+        assert_eq!(weighed_median(&mut falls), Some(23.0));
+        assert_eq!(weighed_median(&mut []), None);
+        // As much either side: the mean of the two, as the plain median's.
+        assert_eq!(
+            weighed_median(&mut [(4.0, 2.0), (1.0, 1.0), (2.0, 1.0)]),
+            Some(3.0)
+        );
+    }
+
     fn rates(runs: &[(bool, usize)]) -> Vec<bool> {
         runs.iter()
             .flat_map(|(slow, count)| std::iter::repeat_n(*slow, *count))
@@ -974,35 +1397,29 @@ mod tests {
     #[test]
     fn the_split_is_the_likeliest_single_change() {
         let (fast, slow) = (false, true);
-        assert_eq!(likeliest_split(&[]), 0);
+        assert_eq!(split_of(&[]), 0);
         // One canopy: the whole descent. No main near the ground: none of it.
-        assert_eq!(likeliest_split(&rates(&[(slow, 20)])), 0);
-        assert_eq!(likeliest_split(&rates(&[(fast, 20)])), 20);
+        assert_eq!(split_of(&rates(&[(slow, 20)])), 0);
+        assert_eq!(split_of(&rates(&[(fast, 20)])), 20);
         // A drogue, then a main: where the rate changes.
-        assert_eq!(likeliest_split(&rates(&[(fast, 5), (slow, 10)])), 5);
+        assert_eq!(split_of(&rates(&[(fast, 5), (slow, 10)])), 5);
         // The rocket slow at apogee, the drogue, the main; and the drogue's leg the shorter.
-        assert_eq!(
-            likeliest_split(&rates(&[(slow, 2), (fast, 5), (slow, 10)])),
-            7
-        );
-        assert_eq!(
-            likeliest_split(&rates(&[(slow, 4), (fast, 3), (slow, 5)])),
-            7
-        );
+        assert_eq!(split_of(&rates(&[(slow, 2), (fast, 5), (slow, 10)])), 7);
+        assert_eq!(split_of(&rates(&[(slow, 4), (fast, 3), (slow, 5)])), 7);
         // A fast moment under the main: the walk back from landing stopped at it, at 16.
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 5), (slow, 10), (fast, 1), (slow, 10)])),
+            split_of(&rates(&[(fast, 5), (slow, 10), (fast, 1), (slow, 10)])),
             5
         );
         // A slow moment in the drogue's leg.
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 10), (slow, 1), (fast, 10), (slow, 10)])),
+            split_of(&rates(&[(fast, 10), (slow, 1), (fast, 10), (slow, 10)])),
             21
         );
         // A change the wrong way, slow then fast, is no main's opening: none of it is the main's.
-        assert_eq!(likeliest_split(&rates(&[(slow, 3), (fast, 10)])), 13);
+        assert_eq!(split_of(&rates(&[(slow, 3), (fast, 10)])), 13);
         // And with most of it slow, all of it.
-        assert_eq!(likeliest_split(&rates(&[(slow, 10), (fast, 3)])), 0);
+        assert_eq!(split_of(&rates(&[(slow, 10), (fast, 3)])), 0);
     }
 
     /// Cases by hand. The main opens, falls fast again for a moment and settles: F20 s4 F6 s20.
@@ -1031,23 +1448,23 @@ mod tests {
         assert!((l(38.0, 48.0) - -24.564).abs() < 5e-4);
         assert!((l(8.0, 118.0) - -29.252).abs() < 5e-4);
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 100), (slow, 8), (fast, 10), (slow, 30)])),
+            split_of(&rates(&[(fast, 100), (slow, 8), (fast, 10), (slow, 30)])),
             100
         );
-        assert!((side(4, 30) - l(4.0, 30.0)).abs() < 1e-12);
-        assert!((side(32, 38) - l(32.0, 38.0)).abs() < 1e-12);
+        assert!((side(4.0, 30.0) - l(4.0, 30.0)).abs() < 1e-12);
+        assert!((side(32.0, 38.0) - l(32.0, 38.0)).abs() < 1e-12);
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 20), (slow, 4), (fast, 6), (slow, 20)])),
+            split_of(&rates(&[(fast, 20), (slow, 4), (fast, 6), (slow, 20)])),
             30
         );
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 20), (slow, 12), (fast, 6), (slow, 20)])),
+            split_of(&rates(&[(fast, 20), (slow, 12), (fast, 6), (slow, 20)])),
             20
         );
         assert!((l(6.0, 9.0) - -5.729).abs() < 5e-4);
         assert!((l(3.0, 9.0) - -5.729).abs() < 5e-4);
         assert_eq!(
-            likeliest_split(&rates(&[(fast, 3), (slow, 3), (fast, 3), (slow, 3)])),
+            split_of(&rates(&[(fast, 3), (slow, 3), (fast, 3), (slow, 3)])),
             9
         );
     }
@@ -1061,23 +1478,18 @@ mod tests {
             for drogue in 1..=40 {
                 for main in 1..=40 {
                     let made = rates(&[(true, start), (false, drogue), (true, main)]);
-                    assert_eq!(
-                        likeliest_split(&made),
-                        start + drogue,
-                        "{start} {drogue} {main}"
-                    );
+                    assert_eq!(split_of(&made), start + drogue, "{start} {drogue} {main}");
                 }
             }
         }
     }
 
-    /// A descent long enough for the products of its counts to pass 32 bits, as they would wrap
-    /// on a 32-bit target: 70,000 fast rates and 70,000 slow split at 70,000.
+    /// A descent long enough for the products of its counts to pass 32 bits: 70,000 fast rates and 70,000 slow split at
+    /// 70,000.
     #[test]
     fn a_long_descents_counts_do_not_wrap() {
         let made = rates(&[(false, 70_000), (true, 70_000)]);
-        assert_eq!(likeliest_split(&made), 70_000);
-        assert!(wide(70_000) * wide(70_000) > u128::from(u32::MAX));
+        assert_eq!(split_of(&made), 70_000);
     }
 
     /// The split against every split tried in turn with the likelihood written out, over 3,000
@@ -1128,7 +1540,7 @@ mod tests {
                     (best, most) = (split, likelihood);
                 }
             }
-            assert_eq!(likeliest_split(&made), best, "{made:?}");
+            assert_eq!(split_of(&made), best, "{made:?}");
             // Never later than the walk back from landing.
             let walk = n - made.iter().rev().take_while(|s| **s).count();
             assert!(best <= walk, "{made:?}");
@@ -2129,7 +2541,7 @@ mod tests {
             (slow, 1000),
         ]);
         assert_eq!(walk_start(&made), 355);
-        assert_eq!(likeliest_split(&made), 230);
+        assert_eq!(split_of(&made), 230);
         // The walk's start at the edges: none, all slow, the last rate fast, one fast moment.
         assert_eq!(walk_start(&[]), 0);
         assert_eq!(walk_start(&rates(&[(slow, 5)])), 0);
@@ -2144,7 +2556,7 @@ mod tests {
         for n in 0..=12_usize {
             for bits in 0..(1_u32 << n) {
                 let slow: Vec<bool> = (0..n).map(|k| bits >> k & 1 == 1).collect();
-                assert!(likeliest_split(&slow) <= walk_start(&slow), "{slow:?}");
+                assert!(split_of(&slow) <= walk_start(&slow), "{slow:?}");
             }
         }
     }
