@@ -2607,7 +2607,7 @@ fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
             (top_m - fallen(t - top_s, 15.0)).max(0.0)
         }
     };
-    for jump_m in [-12.0, -8.0, -2.5, 2.5, 8.0, 12.0] {
+    for jump_m in [-12.0, -8.0, -5.0, -2.5, 2.5, 5.0, 8.0, 12.0] {
         // Down by 6 m in the first 20 minutes, then the jump, then up to 14 m over where it began.
         let pad = |t: f64| {
             if t < 1200.0 {
@@ -2670,6 +2670,11 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
             vec![(-14.0, 200.0), (30.0, 1500.0), (45.0, 300.0), (0.0, 60.0)],
             35.0,
         ),
+        (
+            vec![(0.0, 100.0), (30.0, 1500.0), (45.0, 30.0), (0.0, 60.0)],
+            20.0,
+        ),
+        (vec![(30.0, 200.0), (0.0, 60.0)], 20.0),
     ];
     for (levels, stuck_m) in pads {
         let liftoff_s: f64 = levels.iter().map(|(_, lasts_s)| lasts_s).sum();
@@ -2691,6 +2696,22 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
                     flown(flight_s).min(behind_m) + pad(t)
                 });
                 let what = format!("{levels:?}, stuck at {stuck_m} m, {catches_up_m_s} m/s");
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+    // Stuck close above the pad, wherever in a 10 s stretch the liftoff falls: half of one may stand in the climb.
+    let (top_m, top_s, flown) = flight(20.0, 8.0, 15.0);
+    for stuck_m in [7.0, 8.0, 10.0, 12.0, 13.0] {
+        for liftoff_s in (0..34).map(|k| 60.0 + 0.3 * f64::from(k)) {
+            for (every_s, step_m, catches_up_m_s) in [(0.1, 0.3048, 60.0), (0.05, 0.0, 100.0)] {
+                let log = stepped_to(liftoff_s + 250.0, every_s, step_m, |t| {
+                    let flight_s = t - liftoff_s;
+                    let behind_m = stuck_m + catches_up_m_s * (flight_s - top_s + 4.0).max(0.0);
+                    flown(flight_s).min(behind_m)
+                });
+                let what =
+                    format!("lifts at {liftoff_s} s, stuck at {stuck_m} m, {catches_up_m_s} m/s");
                 holds(&log, top_m, &what);
             }
         }

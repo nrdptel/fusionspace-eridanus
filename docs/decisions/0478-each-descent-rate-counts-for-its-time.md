@@ -54,9 +54,9 @@
 6. **The pad's level is followed as it drifts.** A stay is looked for from where the track last stood at the pad's level, within
    its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
    stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
-   start of the pad's rest, by up to 6 m (20 ft) and two steps each time, within which no height can be told from the pad. A larger jump ends the pad's level, unless the track keeps the new one for over 20 minutes, longer than HPR Sim takes any
-   flight to last: a sensor stuck in one can't. Where a jump ends the level, it counts only if the jump is up and within 2.5 minutes of the top, as a climb is. Else the pad's level stands as read. Following every jump was
-   tried, and hid a sensor stuck for minutes. That log reads as it did, and two others give an apogee they were denied before.
+   log's start, by one rule: the level falls with the track at once, and rises by no more than a step and 1 m (3.3 ft) from one to the next. A level followed so from the pad doesn't
+   go up with the rocket. After a larger rise the level stays, and the track is followed on from there apart, by the same rule. It counts as the pad's once that has lasted over 20 minutes, longer than HPR Sim takes any
+   flight to last. Following every jump was tried, and so was telling the climb's own jump from the pad's by its time and direction. Each hid a stuck sensor. That log reads as it did, and two others give an apogee they were denied before.
 
 **What it gives.** On invented flights kept apart from those the rules were set on, 60,636 in all
 ([the counts][page]), no flight went from two canopies to one. Of 6,836 whose logger slows after the top, 582 read as
@@ -67,8 +67,8 @@ mains open at once, read as they did. Where the main hangs near the mark, the dr
 
 **What it leaves out.**
 
-- **A pad that jumps soon before the flight.** One whose level moves by more than 6 m (20 ft) and two steps in 10 s, and then rests for less than 20 minutes, isn't followed, and its rest can
-  withhold a sound apogee, as before. Liftoff still reads early on a long drift ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
+- **A pad that jumps up soon before the flight, or falls and comes back.** Where it moves up by more than a step and 1 m (3.3 ft) in 10 s and then rests for less than 20 minutes, the level isn't followed there. Its rest can then
+  withhold a sound apogee. After a fall, that includes some that were given before. Liftoff still reads early on a long drift ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
 - **A main that opens just before landing, in a log slowed to a sample every second or two.** The log holds too little of it, and
   the descent can still read as one canopy, its main's rate too fast. It did before too.
 - **A main that hangs above the mark for most of a short drogue's leg.** It counts with the drogue. The drogue's rate reads low

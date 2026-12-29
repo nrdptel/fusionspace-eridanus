@@ -2219,11 +2219,12 @@ log holds one value while the rocket climbs on. A logger whose sensor stops may 
 value. Every sample is there, so the log has no gap, but it says no more of the top than one.
 
 <a id="a-pad-that-drifts"></a>**A pad that drifts.** A barometer left for hours drifts with the weather. That drift is no stuck sensor. But its height can
-pass the pad's allowance long before liftoff, and its rest there would then count as a stay in the climb. So the pad's level is followed ([ADR-478][adr-478]), as the median of each 10 s.
-It may move by 6 m (20 ft) and two steps from one to the next, as no height that near the pad can be told from it. A larger jump may be the climb, or a sensor that stuck in it. So a new level counts as the pad's only where the track keeps it for over 20 minutes.
-Where a jump ends the level, the level counts only if the jump is up, in the 2.5 minutes before the top. HPR Sim takes it that no climb and no flight lasts longer than those.
+pass the pad's allowance long before liftoff, and its rest there would then count as a stay in the climb. So the pad's level is followed ([ADR-478][adr-478]) from the log's start, as the median of each 10 s.
 
-Otherwise the pad's level stands as first read. A sound flight can then lose its apogee, as where the pad jumps soon before liftoff.
+The level falls with the track at once. It rises by no more than a step and 1 m (3.3 ft) from one median to the next. A larger rise may be the climb, or a sensor that stuck in it, so the level stays below.
+The track is then followed on from there by the same rule. After more than 20 minutes of that, its level counts as the pad's. HPR Sim takes no flight to last longer, so that stretch began on the pad.
+
+So a pad that jumps up soon before liftoff can stand well above the level followed. So can one that falls and comes back up. Its rest there counts as a stay, and a sound flight can lose its apogee.
 Liftoff's time isn't read from the level followed, and [can read early](#what-it-leaves-out) on a pad that drifts.
 
 **The stay.** HPR Sim asks how long the track stays within a step and 1 m (3.3 ft) of its top. The true heights then
@@ -2721,8 +2722,8 @@ and sizes written down first. Each flight has drag and one motor. Its noise is u
 No flight went from two canopies to one, and one that slows for a stretch went from two to a rate withheld. The 117 that still read as one did before too. Their mains open
 [just before landing](#two-canopies-left-as-one), 4.0 to 5.3 s before it on all but one, with a sample every second or two there. The 10 swinging mains that still read as one did before too. They swing every 2.2 to 2.7 s. No reading changed by a digit in 7,127 flights at one rate throughout, whose mains open at once, nor in 7,444 whose drogues fall at 0.8 to 1.3 times the mark.
 
-The opening's time is still past its bound on more than half of the mains that hang near the mark, and on 4 in 10 of those that swing. That is because the bound mostly covers
-[the time an open canopy takes to slow](#what-it-leaves-out). The clock's rule withholds 71 more of 6,704 times to the top, 75 more of 4,449 flight times and 64 more of
+The opening's time is still past its bound on more than half of the mains that hang near the mark, and on 4 in 10 of those that swing. The bound mostly allows only for
+[the time an open canopy takes to slow](#what-it-leaves-out), not for a main that opens over seconds. The clock's rule withholds 71 more of 6,704 times to the top, 75 more of 4,449 flight times and 64 more of
 5,511 mean descents. Of the 11,015 logs that start near the top, 2,449 give an apogee, all on the logger's own zero. The rest show too little climb, start too far off the pad's level, are in steps too coarse, or have no zero.
 No flight here has a drifting pad or a stuck sensor. Tests check those rules, on invented flights they were set on.
 These counts come from one-off runs that aren't in the repository, so no test reproduces them. No real flight with a known truth has checked these rules.
