@@ -2357,7 +2357,7 @@ in the climb of a log whose first samples are bad too, or that takes a sample a 
 stops, then goes on more slowly than a coast, and its apogee is withheld.
 
 <a id="a-slow-catch-up"></a>A sensor that lets go and [catches up](#a-sensor-that-catches-up) slowly can still pass for a coast. The apogee then reads low past its bound, with no note. In invented logs a steady catch-up did so after a stay long
-enough to be told. At 20 samples a second or more it did at up to about 20 m/s (66 ft/s), and at 5 a second at up to 25 m/s (82 ft/s). At 2.5 samples a second it did at up to 45 m/s (148 ft/s), and at 1 sample a second at up to 100 m/s (328 ft/s).
+enough to be told. At 20 samples a second or more it did at up to about 20 m/s (66 ft/s), and at 5 a second at up to 25 m/s (82 ft/s). With a sample every 0.4 s the limit was 45 m/s (148 ft/s), and with one every second 100 m/s (328 ft/s).
 After a shorter stay nothing asks how the track climbs on. That is one of up to about a second at 20 samples a second or more, and a catch-up of up to 45 m/s (148 ft/s) passed there.
 Take an invented flight to 769 m (2,524 ft), logged 100 times a second. Its sensor sticks at 600 m (1,969 ft) for 1 s, until 4.7 s before the top. It catches up at 10 m/s (33 ft/s), and reads 702 m (2,302 ft), within 55 m (179 ft). A leak or a filter can make the catch-up ever slower, and
 it then comes into the track's top as smoothly as a coast does. One that catches up before the top leaves the apogee right, but [the smoothed track](smoother.md) can overshoot it.
