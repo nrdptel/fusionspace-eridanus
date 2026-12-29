@@ -859,9 +859,9 @@ fn descent(
     }
     let noise_m =
         2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
-    // The rocket came down at some sample from the one before the leg's end, which can be at rest, to the fall's
-    // end. The one it fell to most surely too fast settles them all at one speed. A leg from apogee is held to
-    // a speed that goes with its end, so the range's own ends are tried too.
+    // The ends looked at run from the sample before the leg's end, which can be at rest, to the fall's end. The
+    // one the track falls to most surely too fast settles them all at one speed. A leg from apogee is held to a
+    // speed that goes with its end, so the range's own ends are tried too.
     let end = if leg.lands {
         end_of_the_fall(time, filtered, leg.to, (rate_m_s, noise_m))
     } else {
