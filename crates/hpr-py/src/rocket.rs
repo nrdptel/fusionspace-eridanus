@@ -979,7 +979,7 @@ fn stack_note(rocket: &hpr::hpr_design::Rocket, notes: &mut Vec<String>) {
         notes.push(
             "the stages fly as one stack: no stage drops away, and a motor lit by another's \
              burnout lights on the whole stack. A landing speed and a drift are then the whole \
-             stack's: if the real rocket comes apart, one part can land faster and another can \
+             stack's. If the real rocket comes apart, one part can land faster and another can \
              drift farther"
                 .to_owned(),
         );

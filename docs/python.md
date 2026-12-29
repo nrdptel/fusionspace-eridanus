@@ -806,7 +806,7 @@ The package covers the Rust builder, not the whole library. Not yet:
   that lights a motor at its stage's separation, as a rocket's JSON or an HPR design can. A
   design of several stages that does fly, flies as one stack, and no stage drops away. A motor
   lit by another's burnout lights on the whole stack. The landing speed and the drift are the
-  stack's too: if the real rocket comes apart, one part can land faster and another can drift
+  stack's too. If the real rocket comes apart, one part can land faster and another can drift
   farther. `rocket.notes` says so.
 - Swapping a motor into a design read from a file, as `hpr sim --motor` does.
 - Separations stored in a design file, as above.

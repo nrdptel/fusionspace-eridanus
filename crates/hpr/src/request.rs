@@ -747,7 +747,7 @@ impl FlightRequest {
                 "the stages fly as one stack: no stage drops away, and a motor lit by another's \
                  burnout lights on the whole stack. A rocket that drops its spent stage usually \
                  climbs higher than this apogee. A landing speed and a drift are the whole stack's \
-                 too: if the real rocket comes apart, one part can land faster and another can drift \
+                 too. If the real rocket comes apart, one part can land faster and another can drift \
                  farther"
                     .to_owned(),
             ));
