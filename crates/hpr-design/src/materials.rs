@@ -23,7 +23,8 @@
 //! none. Among fin materials, no source found states one for G10/FR-4, eastern white pine, PLA,
 //! ABS, PETG, polycarbonate or acrylic.
 //! Where a source gives a range, the lower value is kept: a lower modulus gives a lower flutter
-//! speed.
+//! speed. The woods and the birch plywood have no range: their values are averages, so about half
+//! of all sheets are softer and flutter sooner.
 //!
 //! - Metals are stated by MIL-HDBK-5J, in 10³ ksi (1 psi = 6894.757 Pa).
 //! - A wood's is `G_LT = (G_LT/E_L) · 1.10 E_bend`: the Wood Handbook's elastic ratio (Table

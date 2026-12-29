@@ -189,11 +189,37 @@ def test_a_parachute_set_above_the_apogee_is_noted(repo, tmp_path, hpr_cli):
     assert "OpenRocket's flight of such a file never opens it." in note
     (deployment,) = [event for event in flight.events if event["kind"] == "deployment"]
     assert deployment["time_s"] == pytest.approx(flight.apogee_time_s, abs=0.01)
-    low = hpr.Rocket.from_file(repo / LEVEL_1)
+    low = hpr.Rocket.from_file(repo / LEVEL_1, recovery=True)
     low.add_parachute("main", cd_s_m2=0.5, trigger="altitude", altitude_m=100.0)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert hpr.Flight(low, site, 1.5).notes == []
+
+
+def test_a_landing_no_parachute_braked_is_noted(repo):
+    # The aerodynamics don't hold for a rocket falling on its airframe alone, so where and how fast
+    # it lands is not a prediction. Python gave those numbers with no word, where `hpr sim` marks
+    # them. Here a main alone opens at 100 m, long after apogee, and then nothing opens.
+    site = hpr.Environment(0.0, 0.0, 0.0)
+    late = hpr.Rocket.from_file(repo / LEVEL_1)
+    late.add_parachute("main", cd_s_m2=0.5, trigger="altitude", altitude_m=100.0)
+    with pytest.warns(UserWarning) as raised:
+        flight = hpr.Flight(late, site, 1.5)
+    (note,) = flight.notes
+    assert [str(warning.message) for warning in raised] == [note]
+    (opened,) = [event["time_s"] for event in flight.events if event["kind"] == "deployment"]
+    fell_s = opened - flight.apogee_time_s
+    assert fell_s > 5.0
+    assert note.startswith(f"the rocket fell {fell_s:.1f} s from apogee before `main` opened. ")
+    with pytest.warns(UserWarning, match="not a prediction"):
+        bare = hpr.Flight(hpr.Rocket.from_file(repo / LEVEL_1), site, 1.5)
+    (note,) = bare.notes
+    assert note.startswith("no recovery device opened, so the rocket falls from apogee on its ")
+    # The file's own parachute opens at its motor's charge, 0.5 s after the apogee.
+    braked = hpr.Rocket.from_file(repo / LEVEL_1, recovery=True)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert hpr.Flight(braked, site, 1.5).notes == []
 
 
 def test_the_design_checks_look_at_the_configuration_flown_alone(repo, tmp_path):

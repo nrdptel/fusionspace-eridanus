@@ -224,6 +224,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so its readings' bounds hold only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 ```
 
 <!-- cli: end -->

@@ -525,7 +525,7 @@ These are left out of a flight, or approximated:
   buttons or lugs draws a warning that its rail exit speed reads high
   ([the rail's warning](VALIDATION.md#the-rail-warnings)). Three more
   warnings concern the flight's path: a motor lit after the apogee, a sustainer unstable after the
-  split and a steep angle in the first second off the rail
+  split and a steep angle from [tip-off](glossary.md#tip-off) to a second off the rail
   ([the flight's path](VALIDATION.md#the-late-split-and-off-rail-warnings)). Three concern a
   weather profile: it gives no humidity, its wind is a table near the ground, or nothing
   checks its time ([the weather's](VALIDATION.md#the-weather-warnings)). Three concern how

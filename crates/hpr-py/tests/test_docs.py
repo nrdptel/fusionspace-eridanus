@@ -153,7 +153,8 @@ def test_the_tours_python_flies_what_its_command_line_printed(repo, monkeypatch)
     assert apogee.endswith(f" at {flight.apogee_time_s:.2f} s")
     assert f" {flight.rail_exit_speed_m_s:.1f} m/s (" in summary_line(printed, "rail exit speed")
     assert f" {flight.max_speed_m_s:.1f} m/s (" in summary_line(printed, "top speed")
-    assert summary_line(printed, "top Mach number").endswith(f" {flight.max_mach:.3f}")
+    mach = math.ceil(flight.max_mach * 1e3) / 1e3
+    assert summary_line(printed, "top Mach number").endswith(f" {mach:.3f}")
     landing = summary_line(printed, "landing")
     assert f" {flight.landing['distance_m']:.1f} m (" in landing
     assert f" at {flight.landing['time_s']:.2f} s," in landing

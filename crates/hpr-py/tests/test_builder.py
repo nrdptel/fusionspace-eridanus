@@ -6,6 +6,7 @@ print the same lines with the same formats: the bindings add no physics, so ever
 """
 
 import json
+import math
 import warnings
 
 import numpy as np
@@ -172,7 +173,8 @@ def test_a_flight_past_the_validated_range_is_flagged(repo):
     assert flag["value"] == flight.max_mach
     assert flag["value"] == flight.summary["max_mach"]["value"]
     assert flag["time_s"] == flight.summary["max_mach"]["time_s"]
-    assert f"reaches Mach {flight.max_mach:.2f}" in flag["message"]
+    # Rounded up, so that no flight reads as slower than the edge it is past.
+    assert f"reaches Mach {math.ceil(flight.max_mach * 1e3) / 1e3:.3f} " in flag["message"]
     assert set(flag) == {"flag", "value", "time_s", "height_above_ground_m", "message"}
 
 

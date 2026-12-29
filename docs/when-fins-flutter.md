@@ -72,8 +72,9 @@ thick. Each fin has a 130 mm (5.12 in) root chord, a 60 mm (2.36 in) tip chord a
 
 The design file's plywood is OpenRocket's, which HPR Sim doesn't match to one of
 its materials. So in this guide I use HPR Sim's built-in birch plywood. It has a cited shear
-modulus, 0.75 GPa, from a plywood maker's handbook. In Martin's terms the fins have an aspect
-ratio of 0.79, a taper ratio of 0.46 and a thickness ratio of 2.3%.
+modulus, 0.75 GPa, from a plywood maker's handbook. That value is the maker's average, so about half of
+all sheets are softer and flutter below the speeds here ([how much](physics/flutter.md#wood-varies)). In
+Martin's terms the fins have an aspect ratio of 0.79, a taper ratio of 0.46 and a thickness ratio of 2.3%.
 
 The criterion leaves out one more thing about them: their leading edges are swept back by 70 mm
 (2.76 in) over the span.
@@ -156,11 +157,12 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
   stiff;
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
-Three choices can go the other way. A fin with an airfoil section reads a few percent high, and one
-sharpened to a wedge or beveled over much of its chord reads higher still. On a nearly rectangular
-fin, Martin's taper factor reads a little high. A
-booster's fins are held to the whole flight's max q, without a check of the booster's own after
-it separates.
+The built-in modulus of plywood or a solid wood can go the other way. It is an average, so about half of
+all sheets flutter below the speed given ([how much](physics/flutter.md#wood-varies)). Three other readings can
+also run high. A fin with an airfoil section reads a few percent high, and one sharpened to a wedge or beveled over
+much of its chord reads higher still. On a nearly rectangular fin, Martin's taper factor reads a
+little high. A booster's fins are held to the whole flight's max q, without a check of the booster's
+own after it separates.
 
 And the correction in #615 reads where the fin's mass sits from the whole fin's
 outline, not from Martin's section. On a swept fin like the guides' rocket's, that puts the mass

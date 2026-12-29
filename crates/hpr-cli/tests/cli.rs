@@ -1446,6 +1446,29 @@ fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
         "{}",
         trust(&from_a_high_pad)
     );
+    // `hpr mc` measures its flights' tops from sea level too.
+    let runs_from_a_high_pad = json(
+        &[
+            "mc",
+            path.as_str(),
+            "--elevation",
+            "4000",
+            "--temperature",
+            "20",
+            "--motor",
+            "L1150R",
+            "--accept-design-errors",
+            "--runs",
+            "1",
+        ],
+        0,
+        "mc.schema.json",
+    );
+    assert!(
+        trust(&runs_from_a_high_pad).contains("which the highest of this run's flights reaches"),
+        "{}",
+        trust(&runs_from_a_high_pad)
+    );
     // Not said of a cold pad, of a pressure alone, of standard air, nor of a hot pad's flight
     // that tops out below the height.
     let low_flight = json(
@@ -2880,6 +2903,174 @@ fn a_parts_device_set_above_its_own_apogee_is_noted() {
     assert!(notes.contains(&note(2_000.0, top)), "{notes}");
 }
 
+/// The drag's warnings say which way "the flutter margin" leans, and no command works one out. The
+/// guides' Level 1 rocket reaches 285.6 m/s, 1.6 times the 174.8 m/s its own fins' reading gives
+/// (`validation/reports/guide-rocket-flutter.json`), so the notes say the fins aren't checked.
+/// Before, nothing did, and a run's silence read as a pass. `hpr mc` prints the same warnings, so it
+/// says it too, once. A rocket with no fins has none to check.
+#[test]
+fn sim_says_the_fins_flutter_is_not_checked() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = ["sim", design.as_str(), "--no-spread"];
+    let document = json(&args, 0, "sim.schema.json");
+    let top_m_s = document["summary"]["max_speed_m_s"]["value"]
+        .as_f64()
+        .unwrap();
+    assert!((top_m_s - 285.6).abs() < 0.1, "{top_m_s}");
+    let note = "the fins are not checked for flutter: no flutter margin is given";
+    let said = |document: &Value| {
+        let warned = document["issues"].to_string().contains("flutter margin");
+        let notes = document["notes"].as_array().unwrap();
+        let said = notes
+            .iter()
+            .filter(|written| written.as_str().unwrap().starts_with(note))
+            .count();
+        (warned, said)
+    };
+    assert_eq!(said(&document), (true, 1), "{:#}", document["notes"]);
+    assert!(streams(&args).err.contains(&format!("note: {note}")));
+    let scattered = json(&["mc", design.as_str(), "--runs", "2"], 0, "mc.schema.json");
+    assert_eq!(said(&scattered), (true, 1), "{:#}", scattered["notes"]);
+    // The same rocket with its one fin set taken off.
+    let text = std::fs::read_to_string(&design).unwrap();
+    let start = text.find("<trapezoidfinset>").unwrap();
+    let close = "</trapezoidfinset>";
+    let end = text.find(close).unwrap() + close.len();
+    let finless = format!("{}{}", &text[..start], &text[end..]);
+    assert!(!finless.contains("finset>"));
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("finless.ork");
+    std::fs::write(&path, finless).unwrap();
+    let path = path.to_string_lossy().into_owned();
+    let bare = json(&["sim", &path, "--no-spread"], 0, "sim.schema.json");
+    assert_eq!(said(&bare), (true, 0), "{:#}", bare["notes"]);
+    // `hpr compare` and `hpr fit` print the same warnings of their own flights, so they say it too.
+    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
+    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    for (command, schema) in [
+        ("compare", "compare.schema.json"),
+        ("fit", "fit.schema.json"),
+    ] {
+        let of = |design: &str| {
+            let args = [command, &log, design, "--mapping", &mapping];
+            said(&json(&args, 0, schema))
+        };
+        assert_eq!(of(&design), (true, 1), "{command}");
+        // No flight of the finless rocket passes through the log, so there is no fit of it.
+        if command == "compare" {
+            assert_eq!(of(&path), (true, 0), "{command}");
+        }
+    }
+}
+
+/// A stage set to come away at apogee, or at a height on the way down, stays on in `hpr sim`, and
+/// every device opens on the one stack. The same rocket parted by its ejection charge just after
+/// apogee flies apart, and shows what the stack hides: its booster lands faster than the stack does,
+/// and its payload drifts farther. So the notes, both landing lines and the JSON say it. Before, the
+/// landing speed and the drift were printed with nothing on either.
+#[test]
+fn a_stage_left_on_past_apogee_says_which_way_the_landing_leans() {
+    let folder = tempfile::tempdir().unwrap();
+    let fly = |name: &str, ork: &str| -> (String, Value) {
+        let path = folder.path().join(name);
+        std::fs::write(&path, ork).unwrap();
+        let path = path.to_string_lossy().into_owned();
+        let args = ["sim", path.as_str(), "--no-spread", "--wind", "5"];
+        (streams(&args).out, json(&args, 0, "sim.schema.json"))
+    };
+    let separation = |event: &str| format!("<separationevent>{event}</separationevent>");
+    // The booster's parachute half as wide as the payload's.
+    let rocket = |payload_opens: &str| {
+        let ork = payload_ork(9.0, payload_opens);
+        let (before, booster) = ork.split_once("<name>Booster chute</name>").unwrap();
+        let wide = "<diameter>0.4</diameter>";
+        assert!(booster.contains(wide));
+        format!(
+            "{before}<name>Booster chute</name>{}",
+            booster.replacen(wide, "<diameter>0.2</diameter>", 1)
+        )
+    };
+    let apart = rocket("lowerstageseparation");
+    assert_eq!(apart.matches(&separation("ejection")).count(), 1);
+    let (_, parted) = fly("apart.ork", &apart);
+    assert_eq!(parted["separations_left_out"], serde_json::json!([]));
+    let landings = parted["summary"]["body_landings"].as_array().unwrap();
+    assert_eq!(landings.len(), 2, "{parted:#}");
+    let most = |key: &str| {
+        landings
+            .iter()
+            .map(|landing| landing[key].as_f64().unwrap())
+            .fold(0.0, f64::max)
+    };
+    for event in ["apogee", "altitudedescending"] {
+        let (text, whole) = fly(
+            "whole.ork",
+            &rocket("apogee").replace(&separation("ejection"), &separation(event)),
+        );
+        let landing = &whole["summary"]["landing"];
+        let speed = landing["ground_hit_speed_m_s"].as_f64().unwrap();
+        let drift = landing["distance_m"].as_f64().unwrap();
+        assert!(1.05 * speed < most("ground_hit_speed_m_s"), "{speed}");
+        assert!(1.05 * drift < most("distance_m"), "{drift}");
+        assert_eq!(
+            whole["separations_left_out"],
+            serde_json::json!(["`Booster`"])
+        );
+        let notes = whole["notes"].as_array().unwrap();
+        let said = |part: &str| {
+            notes
+                .iter()
+                .any(|note| note.as_str().unwrap().contains(part))
+        };
+        assert!(
+            said("`Booster` is set to come away at or after apogee, which hpr sim doesn't fly"),
+            "{notes:#?}"
+        );
+        assert!(
+            said("one can land faster than the stack does, and another can drift farther"),
+            "{notes:#?}"
+        );
+        for line in ["vertical descent ", "landing "] {
+            let line = text.lines().find(|l| l.starts_with(line)).unwrap();
+            assert!(
+                line.contains(": as one stack; apart, a part can land faster"),
+                "{line}"
+            );
+        }
+    }
+    // A stage set never to come away really is one stack.
+    let (text, never) = fly(
+        "never.ork",
+        &rocket("apogee").replace(&separation("ejection"), &separation("never")),
+    );
+    assert_eq!(never["separations_left_out"], serde_json::json!([]));
+    assert!(!text.contains("apart, a part"), "{text}");
+    // A payload's parachute that waits for the split, which the flight leaves out, refuses the
+    // file's recovery. The stack then falls on its airframe, faster than the parts land under their
+    // own, so nothing says that a part can land faster.
+    let (text, refused) = fly(
+        "refused.ork",
+        &apart.replace(&separation("ejection"), &separation("apogee")),
+    );
+    assert_eq!(
+        refused["separations_left_out"],
+        serde_json::json!(["`Booster`"])
+    );
+    let speed = refused["summary"]["landing"]["ground_hit_speed_m_s"]
+        .as_f64()
+        .unwrap();
+    assert!(speed > 2.0 * most("ground_hit_speed_m_s"), "{speed}");
+    let notes = refused["notes"].to_string();
+    for said in [
+        "the file's recovery is not flown",
+        "the stages come down as one stack, with no device open",
+    ] {
+        assert!(notes.contains(said), "{notes}");
+    }
+    assert!(!notes.contains("land faster"), "{notes}");
+    assert!(!text.contains("land faster"), "{text}");
+}
+
 /// M4.5g3: a `.ork` payload that drops away from its spent booster at the booster's ejection
 /// charge, before apogee, flies in `hpr sim` as the library flies it, bit for bit: the stack's
 /// flight ends at the split, and the part that keeps the nose flies on as a point under the
@@ -2973,6 +3164,14 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         mc["opening_shock_m_s2"]
     );
     let text = streams(&["mc", &path, "--runs", "4"]);
+    // The booster's own opening isn't in the columns, so the text says whose they are.
+    let whose = "\nopening figures: the stack's, or the part's that keeps the nose; a dropped \
+                 part's are left out\n";
+    assert!(text.out.contains(whose), "{}", text.out);
+    let whole = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let whole = streams(&["mc", &whole, "--runs", "4"]);
+    assert!(whole.out.contains("opening shock"), "{}", whole.out);
+    assert!(!whole.out.contains("opening figures"), "{}", whole.out);
     let spreads = SpreadsTable::of(&text.out);
     let column = spreads.column("opening shock", "m/s² (g)");
     assert_eq!(
@@ -3005,12 +3204,29 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         ]
     );
     assert_eq!(devices[2].released_by, Some(1));
+    // The booster's parachute opens as the stack parts, so at the stack's own airspeed at the
+    // split, which the events give. No surface gave the speed a dropped part's parachute opens at.
+    let stack_m_s = document["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|event| event["kind"] == "separation")
+        .unwrap()["airspeed_m_s"]
+        .as_f64()
+        .unwrap();
+    assert!(stack_m_s > 5.0, "{stack_m_s}");
     for device in &recovery[..2] {
         assert_eq!(
             device["opened_s"].as_f64().unwrap().to_bits(),
             split_s.to_bits()
         );
+        let airspeed_m_s = device["opened_airspeed_m_s"].as_f64().unwrap();
+        assert!(
+            (airspeed_m_s - stack_m_s).abs() < 0.1,
+            "{airspeed_m_s} against the stack's {stack_m_s}"
+        );
     }
+    let booster_m_s = recovery[1]["opened_airspeed_m_s"].as_f64().unwrap();
 
     let text = streams(&["sim", &path]);
     let coast_s = document["held"]["coast_s"].as_f64().unwrap();
@@ -3027,6 +3243,12 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
     for line in [
         "recovery: `Payload chute` at the separation, ",
         "recovery: `Booster chute` on part 1 at the ejection charge",
+        // Rounded up, as a load that reads low flatters the harness.
+        &format!(
+            "opened at {split_s:.2} s, airspeed {:.1} m/s ({:.0} ft/s)\n",
+            (booster_m_s * 10.0).ceil() / 10.0,
+            (booster_m_s / FOOT_M).ceil()
+        ),
         // The payload's apogee, under its parachute from the split, is not a coast to tell; the
         // coast is the stack's with the charge held (#1257), so the line says the charge fires
         // while the rocket climbs, measured against that apogee. The band's long end comes after
@@ -3336,6 +3558,15 @@ fn sim_flies_a_powered_separation_as_the_library_does() {
     };
     assert_eq!(recovery[2]["opened_s"], separated_s);
     assert_eq!(recovery[1]["opened_s"], opened(1));
+    // Its airspeed is its own flight's then, not the sustainer's.
+    assert_eq!(
+        recovery[1]["opened_airspeed_m_s"],
+        booster
+            .event(hpr::hpr_sim::EventKind::Deployment(1))
+            .unwrap()
+            .sample
+            .airspeed_m_s
+    );
     assert!(opened(1) > separated_s, "{} {separated_s}", opened(1));
     // The booster's parachute releases its tumble as it opens.
     assert_eq!(
@@ -4632,6 +4863,111 @@ fn sim_counts_its_scattered_flights_past_the_profiles_top() {
     assert!(
         text.contains(&format!("cut.json, {count} of the 1000 scattered flights")),
         "{text}"
+    );
+}
+
+/// Issues #1222 and #1236: a sustainer lit 0.5 s past the apogee climbs a second time, above it.
+/// Where the `--weather` profile ends between the two heights, `hpr mc` says the nominal flight
+/// rose past the profile's top. Read from the apogee alone it would say the flight stayed below,
+/// so a drift worked out in a held wind would pass for one flown in the profile's. The heights are
+/// `hpr sim`'s; the air is the recorded profile's with its wind taken out, so the stack falls back
+/// upright and climbs again.
+#[test]
+fn mc_counts_a_second_climb_past_the_profiles_top() {
+    let scratch = tempfile::tempdir().unwrap();
+    let file = |name: &str| scratch.path().join(name).to_str().unwrap().to_owned();
+    let written = file("profile.json");
+    let recording = repo_file("crates/hpr-net/tests/fixtures/replay/open-meteo-historical.json");
+    let fetched = hpr(&[
+        "weather",
+        "open-meteo",
+        "--time",
+        "2025-06-21T15:30Z",
+        "--from",
+        &recording,
+        "--output",
+        &written,
+    ]);
+    assert_eq!(fetched.status.code(), Some(0));
+    let mut profile: Value =
+        serde_json::from_str(&std::fs::read_to_string(&written).unwrap()).unwrap();
+    for level in profile["levels"].as_array_mut().unwrap() {
+        level["wind_speed_m_s"] = 0.0.into();
+    }
+    std::fs::write(&written, profile.to_string()).unwrap();
+    let drawn: Value = serde_json::from_str(
+        &std::fs::read_to_string(repo_file(
+            "validation/designs/synthetic-two-stage-75mm-54mm.json",
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    // The stack flown whole, its sustainer lit by `ignition`.
+    let design = |name: &str, ignition: Value| {
+        let mut design = drawn.clone();
+        let motors = design["configurations"][0]["motors"].as_array_mut();
+        let sustainer = motors
+            .unwrap()
+            .iter_mut()
+            .find(|motor| motor["mount"] == "sustainer-motor-mount")
+            .unwrap();
+        sustainer["ignition"] = ignition;
+        let path = file(name);
+        std::fs::write(&path, design.to_string()).unwrap();
+        path
+    };
+    let run = |command: &str, design: &str, profile: &str, more: &[&str]| -> Value {
+        let mut args = vec![command, design, "--weather", profile];
+        args.extend(["--latitude", "32.99", "--longitude", "-106.97"]);
+        args.extend(["--elevation", "1400", "--json"]);
+        args.extend(more);
+        let output = hpr_whole(&args);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        serde_json::from_slice(&output.stdout).unwrap()
+    };
+    let unlit = run("sim", &design("unlit.json", "never".into()), &written, &[]);
+    let lit_s = unlit["summary"]["apogee"]["time_s"].as_f64().unwrap() + 0.5;
+    let late = design("late.json", serde_json::json!({"time": {"time_s": lit_s}}));
+    let summary = run("sim", &late, &written, &[])["summary"].clone();
+    let apogee_m = summary["apogee"]["height_above_ground_m"].as_f64().unwrap();
+    let second_m = summary["max_height_after_late_ignition_m"]["value"]
+        .as_f64()
+        .unwrap();
+    assert!(second_m > apogee_m + 200.0, "{second_m} over {apogee_m}");
+    // The profile cut halfway between, on the line between the two levels that bracket it.
+    let top_msl_m = 1400.0 + 0.5 * (apogee_m + second_m);
+    let levels = profile["levels"].as_array_mut().unwrap();
+    let height = |level: &Value| level["height_msl_m"].as_f64().unwrap();
+    let above = levels
+        .iter()
+        .position(|level| height(level) > top_msl_m)
+        .unwrap();
+    let (low, high) = (levels[above - 1].clone(), levels[above].clone());
+    let fraction = (top_msl_m - height(&low)) / (height(&high) - height(&low));
+    let mut top = low.clone();
+    for (key, value) in top.as_object_mut().unwrap() {
+        if let (Some(a), Some(b)) = (low[key.as_str()].as_f64(), high[key.as_str()].as_f64()) {
+            *value = serde_json::json!(a + fraction * (b - a));
+        }
+    }
+    levels.truncate(above);
+    levels.push(top);
+    let cut = file("cut.json");
+    std::fs::write(&cut, profile.to_string()).unwrap();
+    let scattered = run("mc", &late, &cut, &["--runs", "2", "--seed", "1"]);
+    let said: Vec<&str> = scattered["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|warning| warning["message"].as_str().unwrap())
+        .filter(|message| message.starts_with("the highest of the run's flights rose to "))
+        .collect();
+    let [message] = said[..] else {
+        panic!("{scattered}")
+    };
+    assert!(
+        message.contains("; the nominal flight rose above it, and "),
+        "{message}"
     );
 }
 
@@ -6731,7 +7067,9 @@ fn sim_marks_what_the_fall_sets() {
     assert!(summary["max_speed_m_s"]["time_s"].as_f64().unwrap() > apogee_s);
     assert_eq!(summary["max_speed_m_s"]["after_apogee"], true);
     assert_eq!(summary["rail_exit_speed_m_s"]["after_apogee"], false);
-    let shown = streams(&["sim", &design, "--motor", "H54"]).out;
+    let svg = folder.path().join("fall.svg");
+    let plotted = svg.to_string_lossy().into_owned();
+    let shown = streams(&["sim", &design, "--motor", "H54", "--plot", &plotted]).out;
     let line = |start: &str| {
         shown
             .lines()
@@ -6741,6 +7079,22 @@ fn sim_marks_what_the_fall_sets() {
     };
     assert!(line("top speed").ends_with("in the fall: not a prediction"));
     assert!(line("top Mach").ends_with("in the fall: not a prediction"));
+    // The Mach number is the JSON's, rounded up to a thousandth, as the top speed is rounded up.
+    let mach = (summary["max_mach"]["value"].as_f64().unwrap() * 1e3).ceil() / 1e3;
+    let said = format!("top Mach number       {mach:.3}, in the fall");
+    assert!(line("top Mach").starts_with(&said), "{said}: {shown}");
+    // The figure marks its top speed as the text does.
+    let figure = std::fs::read_to_string(&svg).unwrap();
+    let desc = roxmltree::Document::parse(&figure)
+        .unwrap()
+        .descendants()
+        .find(|node| node.has_tag_name("desc"))
+        .and_then(|node| node.text().map(str::to_owned))
+        .unwrap();
+    assert!(
+        desc.contains("top speed") && desc.contains("\u{a0}s, in the fall: not a prediction"),
+        "{desc}"
+    );
     assert!(!line("rail exit speed").contains("prediction"));
     assert!(line("landing").ends_with("not a prediction"));
 
@@ -7504,15 +7858,17 @@ fn sim_plots_the_flight() {
     };
     let apogee_m = summary["apogee"]["height_above_ground_m"].as_f64().unwrap();
     let top_m_s = summary["max_speed_m_s"]["value"].as_f64().unwrap();
+    // The figure rounds a top speed up: one that reads low flatters a fin's flutter margin.
     assert_eq!(
         desc,
         format!(
             "Apogee {apogee_m:.1}\u{a0}m ({}\u{a0}ft) above the launch site at {:.2}\u{a0}s; top \
-             speed {top_m_s:.1}\u{a0}m/s ({}\u{a0}ft/s) at {:.2}\u{a0}s. No band for the apogee's \
+             speed {:.1}\u{a0}m/s ({}\u{a0}ft/s) at {:.2}\u{a0}s. No band for the apogee's \
              ranges: --no-spread left out the scattered flights they come from.",
             grouped(apogee_m / FOOT_M),
             summary["apogee"]["time_s"].as_f64().unwrap(),
-            grouped(top_m_s / FOOT_M),
+            (top_m_s * 10.0).ceil() / 10.0,
+            grouped((top_m_s / FOOT_M).ceil()),
             summary["max_speed_m_s"]["time_s"].as_f64().unwrap(),
         )
     );
@@ -10315,6 +10671,33 @@ fn sim_flags_a_rocket_unstable_under_power() {
         "{whole}"
     );
     assert!(!whole.contains("% range"), "{whole}");
+    // `hpr mc` marks what a flier would hold to a waiver's ceiling and a field's edge the same way.
+    // Before, only its warnings said that the rocket was unstable, and the bound read as a promise.
+    let mc = |path: &str| {
+        let out = streams(&["mc", path, "--offline", "--runs", "60", "--mass-sd", "0.01"]).out;
+        out.split_whitespace().collect::<Vec<_>>().join(" ")
+    };
+    let out = mc(&path);
+    let mark = "not a prediction, as 60 of 60 flights are unstable under power";
+    let (bounds, rest) = out
+        .split_once("95/95 upper bounds")
+        .unwrap()
+        .1
+        .split_once(mark)
+        .unwrap();
+    assert!(
+        bounds.contains(" ft); landing distance ") && !bounds.contains("static margin"),
+        "{out}"
+    );
+    assert!(rest.contains(&format!("the ellipses are {mark}")), "{out}");
+    // The stable rocket's bounds stand but where it lands: neither carries a parachute.
+    let steady = mc(&stock);
+    assert!(steady.contains("95/95 upper bounds"), "{steady}");
+    assert!(!steady.contains("; not a prediction, as"), "{steady}");
+    assert!(!steady.contains("unstable under power in"), "{steady}");
+    let fell = "60 of 60 flights had no recovery device open soon after apogee";
+    let mark = format!("the landing distance is not a prediction, as {fell}");
+    assert!(steady.contains(&mark), "{steady}");
 }
 
 #[test]
@@ -10415,6 +10798,336 @@ fn sim_flags_a_rocket_unstable_where_it_has_no_margin() {
     assert_eq!(flags[0]["flag"], "unstable_under_power");
 }
 
+/// The public two-stage guide rocket made longer, on 54 mm motors of invented thrust: an invented
+/// design, whose sustainer lights as the booster burns out. `booster` and `sustainer` are each
+/// motor's impulse, N·s, and thrust, N, the booster's burning for 2 s. Each holds a column of
+/// propellant, half a kilogram to the kN·s. `span_m` is the sustainer's fins' span. Written in
+/// `folder` as `name`; its path.
+fn fast_two_stage(
+    folder: &Path,
+    name: &str,
+    span_m: f64,
+    booster: [f64; 2],
+    sustainer: [f64; 2],
+) -> String {
+    let source = repo_file("validation/fixtures/ork/guides/two-stage.hpr");
+    let mut design: Value =
+        serde_json::from_str(&std::fs::read_to_string(source).unwrap()).unwrap();
+    let radius_m = 0.027;
+    // The stage from the nose: the airframe's place in it, its length, the motor's tube's length and
+    // the fins' span.
+    for (stage, airframe, body_m, tube_m, span_m) in [
+        (0_usize, 1_usize, 1.15, 0.52, span_m),
+        (1, 0, 0.62, 0.55, 0.08),
+    ] {
+        let body = &mut design["rocket"]["stages"][stage]["components"][airframe];
+        body["part"]["body_tube"]["length_m"] = json!(body_m);
+        for child in body["children"].as_array_mut().unwrap() {
+            let part = &mut child["part"];
+            if let Some(tube) = part.get_mut("inner_tube") {
+                tube["outer_radius_m"] = json!(0.0285);
+                tube["length_m"] = json!(tube_m);
+            } else if let Some(ring) = part.get_mut("centering_ring") {
+                ring["inner_radius_m"] = json!(0.0285);
+            } else if let Some(fins) = part.get_mut("fin_set") {
+                fins["planform"]["span_m"] = json!(span_m);
+                fins["planform"]["sweep_m"] = json!(0.09);
+                fins["thickness_m"] = json!(0.004);
+            }
+        }
+    }
+    let motor = |[impulse_n_s, thrust_n]: [f64; 2]| {
+        let (burn_s, dry_kg) = (impulse_n_s / thrust_n, 0.7);
+        json!({
+            "curve": {
+                "times_s": [0.0, 0.03, burn_s - 0.05, burn_s],
+                "thrusts_n": [0.0, thrust_n, thrust_n, 0.0]
+            },
+            "propellant": {
+                "model": "column", "mass_kg": impulse_n_s / 2000.0, "center_m": 0.25,
+                "outer_radius_m": radius_m, "inner_radius_m": 0.0, "length_m": 0.5
+            },
+            "dry": {
+                "mass_kg": dry_kg, "cg_m": 0.25,
+                "axial_inertia_kg_m2": 0.5 * dry_kg * radius_m * radius_m,
+                "transverse_inertia_kg_m2":
+                    dry_kg * (0.5 * 0.5 / 12.0 + radius_m * radius_m / 4.0)
+            },
+            "nozzle": null
+        })
+    };
+    let (sustainer, booster) = (motor(sustainer), motor(booster));
+    // The file holds each motor twice: in the design's configuration and in the motors' own.
+    for at in [
+        "/rocket/configurations/0/motors",
+        "/motors/configurations/0/motors",
+    ] {
+        for held in design.pointer_mut(at).unwrap().as_array_mut().unwrap() {
+            let lit_by_the_other = held["mount"] == "6a1d0000-0000-4000-8000-000000000007";
+            let flown = if lit_by_the_other {
+                &sustainer
+            } else {
+                &booster
+            };
+            held["designation"] = json!(if lit_by_the_other {
+                "invented sustainer motor"
+            } else {
+                "invented booster motor"
+            });
+            held["diameter_m"] = json!(0.054);
+            held["length_m"] = json!(0.5);
+            let slot = if held.get("curve").is_some() {
+                &mut held["curve"]["motor"]
+            } else {
+                &mut held["motor"]
+            };
+            assert!(slot.is_object(), "{at}");
+            *slot = flown.clone();
+        }
+    }
+    design["motors"]["configurations"][0]["staging"]["time_s"] = json!(2.0);
+    let path = folder.join(name);
+    std::fs::write(&path, design.to_string()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// [`fast_two_stage`] with short fins on its strongest motors, the sustainer lit at about 600 m/s.
+fn unstable_at_speed(folder: &Path) -> String {
+    fast_two_stage(
+        folder,
+        "short-fins.hpr",
+        0.07,
+        [3300.0, 1650.0],
+        [2500.0, 2000.0],
+    )
+}
+
+/// A sustainer lit at 600 m/s that its own model has unstable at that speed: past Mach 2 the center
+/// of pressure sits forward of where it is at Mach 0, and the propellant still aboard holds the
+/// center of gravity aft. Before, `hpr sim` printed a least margin of 0.21 calibers, Mach 0's, and
+/// said nothing of the stability of a rocket that turned end over end with its motor burning. What
+/// says it is unstable here is the flight's own path, not the margin: 180° of angle of attack
+/// before the burnout.
+#[test]
+fn sim_flags_a_sustainer_unstable_at_its_own_mach_number() {
+    let folder = tempfile::tempdir().unwrap();
+    let peak = |document: &Value, key: &str| {
+        let peak = &document["summary"][key];
+        let field = |name: &str| {
+            peak[name]
+                .as_f64()
+                .unwrap_or_else(|| panic!("{key}: {peak}"))
+        };
+        (field("value"), field("time_s"))
+    };
+    let burnout_s = |document: &Value| {
+        let events = document["events"].as_array().unwrap();
+        let burnt = events.iter().rfind(|event| event["kind"] == "burnout");
+        burnt.unwrap()["time_s"].as_f64().unwrap()
+    };
+    let path = unstable_at_speed(folder.path());
+    let args = ["sim", path.as_str(), "--offline"];
+    let document = json(&args, 0, "sim.schema.json");
+    // It turns over under power.
+    let (angle_rad, turned_s) = peak(&document, "max_angle_of_attack_rad");
+    assert!(
+        angle_rad > 3.0 && turned_s < burnout_s(&document),
+        "{angle_rad} at {turned_s} s"
+    );
+    // The static margin, at Mach 0, says nothing of it; the one at its own speed does, first.
+    let (at_rest, at_rest_s) = peak(&document, "min_static_margin_cal");
+    assert!(at_rest > 0.2, "{at_rest}");
+    let (at_speed, at_speed_s) = peak(&document, "min_flight_margin_cal");
+    assert!(
+        at_speed < -1.0 && at_speed_s <= turned_s,
+        "{at_speed} at {at_speed_s} s"
+    );
+    for key in [
+        "min_powered_flight_margin_cal",
+        "min_sustainer_flight_margin_cal",
+    ] {
+        assert_eq!(
+            document["summary"][key], document["summary"]["min_flight_margin_cal"],
+            "{key}"
+        );
+    }
+    let flag = &document["flags"][0];
+    assert_eq!(flag["flag"], "unstable_under_power", "{flag}");
+    assert_eq!(
+        flag["peak"],
+        document["summary"]["min_powered_flight_margin_cal"]
+    );
+    let falls = format!(
+        "margin at the flight's own Mach number falls to {:.2} calibers at {at_speed_s:.2} s",
+        hundredths_down(at_speed)
+    );
+    assert!(
+        flag["message"]
+            .as_str()
+            .unwrap()
+            .starts_with(&format!("the {falls}")),
+        "{flag}"
+    );
+    assert!(listed_issues(&document, &["issues"]).contains(&670));
+    let shown = streams(&args);
+    let margins = format!(
+        "; least in flight {:.2} calibers, at {at_rest_s:.2} s, before apogee\n\
+         flight margin         least in flight {:.2} calibers, at {at_speed_s:.2} s: at the \
+         flight's own Mach number, not Mach 0\n",
+        hundredths_down(at_rest),
+        hundredths_down(at_speed)
+    );
+    assert!(shown.out.contains(&margins), "{margins}\n{}", shown.out);
+    assert!(
+        shown
+            .out
+            .contains(", not a prediction: unstable under power\n"),
+        "{}",
+        shown.out
+    );
+    assert!(
+        shown
+            .err
+            .contains(&format!("warning: unstable: the {falls}")),
+        "{}",
+        shown.err
+    );
+    assert!(
+        shown
+            .err
+            .contains(&format!("issue #670: the sustainer's {falls}")),
+        "{}",
+        shown.err
+    );
+
+    // With longer fins on weaker motors it stays pointed along its path: no flag. Its least at
+    // its own speed is still below the static one, so the readout gives it.
+    let path = fast_two_stage(
+        folder.path(),
+        "longer-fins.hpr",
+        0.075,
+        [2300.0, 1150.0],
+        [1900.0, 700.0],
+    );
+    let args = ["sim", path.as_str(), "--offline"];
+    let document = json(&args, 0, "sim.schema.json");
+    assert!(peak(&document, "max_angle_of_attack_rad").0 < 0.1);
+    let (at_rest, at_speed) = (
+        peak(&document, "min_static_margin_cal").0,
+        peak(&document, "min_flight_margin_cal").0,
+    );
+    assert!(
+        at_speed > 0.0 && at_speed < at_rest - 0.1,
+        "{at_speed} {at_rest}"
+    );
+    let flags = document["flags"].as_array().unwrap();
+    assert!(
+        flags
+            .iter()
+            .all(|flag| flag["flag"] != "unstable_under_power"),
+        "{flags:?}"
+    );
+    assert!(!listed_issues(&document, &["issues"]).contains(&670));
+    let shown = streams(&args);
+    assert!(
+        shown.out.contains(&format!(
+            "\nflight margin         least in flight {:.2} calibers",
+            hundredths_down(at_speed)
+        )),
+        "{}",
+        shown.out
+    );
+    assert!(
+        !shown.out.contains("not a prediction: unstable"),
+        "{}",
+        shown.out
+    );
+
+    // The guides' single-stage rocket, whose margin at Mach 0 is the least at any speed it
+    // reaches, Mach 0.84: its readout is as it was.
+    let level_1 = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = ["sim", level_1.as_str(), "--offline"];
+    let document = json(&args, 0, "sim.schema.json");
+    assert_eq!(document["flags"], json!([]));
+    assert!(!streams(&args).out.contains("flight margin"));
+}
+
+/// `hpr mc` gives the least margin at each flight's own Mach number beside the static margins where
+/// it reads lower, and counts the flights unstable at it; a flight it doesn't lower gets no column.
+#[test]
+fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = unstable_at_speed(folder.path());
+    let args = [
+        "mc",
+        path.as_str(),
+        "--offline",
+        "--runs",
+        "59",
+        "--mass-sd",
+        "0.01",
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    let nominal = document["nominal"]["min_flight_margin_cal"]
+        .as_f64()
+        .unwrap();
+    assert!(nominal < -1.0, "{nominal}");
+    // The spread is that margin's, not the static one's, in every row and in the bound.
+    let spread = &document["min_flight_margin_cal"];
+    let median = spread["p50"].as_f64().unwrap();
+    for value in [&spread["p05"], &spread["p95"], &spread["lower_95_95"]] {
+        let value = value.as_f64().or(value["value"].as_f64()).unwrap();
+        assert!((value - nominal).abs() < 0.2, "{spread:#}");
+    }
+    assert!(document["min_margin_cal"]["p50"].as_f64().unwrap() > 0.1);
+    assert!(document["nominal"]["min_margin_cal"].as_f64().unwrap() > 0.2);
+    assert_eq!(document["flags"][0]["flag"], "unstable_under_power");
+    assert_eq!(document["flags"][0]["flights"], 59);
+    let shown = streams(&args);
+    let (_, margins) = shown.out.split_once("\nstatic margin; ").unwrap();
+    let rows: Vec<&str> = margins.lines().collect();
+    assert!(
+        rows[1].ends_with("least in flight  flight margin"),
+        "{margins}"
+    );
+    assert_eq!(
+        rows[2].split_whitespace().collect::<Vec<_>>(),
+        ["calibers"; 4]
+    );
+    assert_eq!(
+        rows[3].split_whitespace().last().unwrap(),
+        format!("{:.2}", hundredths_down(nominal))
+    );
+    assert!(rows[7].starts_with("median"), "{margins}");
+    assert_eq!(
+        rows[7].split_whitespace().last().unwrap(),
+        format!("{:.2}", hundredths_down(median))
+    );
+    assert_eq!(
+        rows[9],
+        "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
+    );
+    assert!(
+        shown
+            .err
+            .contains("unstable: a margin below zero under power in 59 of 59 flights"),
+        "{}",
+        shown.err
+    );
+    let level_1 = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let calm = streams(&[
+        "mc",
+        &level_1,
+        "--offline",
+        "--runs",
+        "5",
+        "--mass-sd",
+        "0.01",
+    ]);
+    assert!(calm.out.contains("\nstatic margin; "), "{}", calm.out);
+    assert!(!calm.out.contains("flight margin"), "{}", calm.out);
+}
+
 #[test]
 fn sim_flags_a_flight_past_the_validated_range() {
     // The synthetic two-stage rocket flies as one stack to Mach 1.61, past the fastest public
@@ -10429,7 +11142,10 @@ fn sim_flags_a_flight_past_the_validated_range() {
     assert_eq!(flags[0]["peak"], document["summary"]["max_mach"]);
     let message = flags[0]["message"].as_str().unwrap();
     assert!(
-        message.contains(&format!("reaches Mach {mach:.2}")),
+        message.contains(&format!(
+            "reaches Mach {:.3} at ",
+            (mach * 1e3).ceil() / 1e3
+        )),
         "{message}"
     );
     let err = streams(&["sim", &path, "--offline", "--color", "never"]).err;
@@ -11129,6 +11845,53 @@ fn mc_lands_a_payload_dropped_before_apogee() {
     );
 }
 
+/// `hpr sim` marks the landing of a rocket that falls on its airframe, and `hpr mc` marks the landing distance's bound and the ellipses, with how many flights fell so. The guides'
+/// Level 1 rocket has landed before a 40 s delay's charge fires; a 10 s delay's fires half a second
+/// after apogee, and with a spread of 0.5 s some flights' fire past the second the rule allows.
+#[test]
+fn mc_marks_the_landings_of_flights_that_fell_with_nothing_open() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let mc = |delay: &str, more: &[&str]| {
+        let args = [
+            &["mc", design.as_str(), "--offline", "--motor", "H170M"][..],
+            &["--delay", delay, "--runs", "60", "--wind", "5"][..],
+            &["--mass-sd", "0.02"][..],
+            more,
+        ]
+        .concat();
+        let fell = json(&args, 0, "mc.schema.json")["landing"]["unbraked"]
+            .as_u64()
+            .unwrap();
+        let out = streams(&args).out;
+        (fell, out.split_whitespace().collect::<Vec<_>>().join(" "))
+    };
+    let marks = |fell: u64| {
+        let why = format!(
+            "not a prediction, as {fell} of 60 flights had no recovery device open soon after \
+             apogee"
+        );
+        [
+            format!("; the landing distance is {why}"),
+            format!("the ellipses are {why}"),
+        ]
+    };
+    let (fell, out) = mc("40", &[]);
+    assert_eq!(fell, 60);
+    for mark in marks(60) {
+        assert!(out.contains(&mark), "{out}");
+    }
+    // The apogee's bound stands: nothing about the fall moves it.
+    assert!(!out.contains("; not a prediction"), "{out}");
+    let (fell, out) = mc("10", &["--delay-sd", "0.5"]);
+    assert!(0 < fell && fell < 60, "{fell}");
+    for mark in marks(fell) {
+        assert!(out.contains(&mark), "{out}");
+    }
+    let (fell, out) = mc("10", &[]);
+    assert_eq!(fell, 0);
+    assert!(!out.contains("not a prediction, as"), "{out}");
+}
+
 /// M4.6a's bullet: failed flights are counted, never dropped: each reason printed with how many
 /// failed so, the spreads counting them as tried, and their rows in the CSV marked failed.
 #[test]
@@ -11551,6 +12314,200 @@ fn mc_spreads_the_static_margin() {
     ] {
         let line = row(label, values);
         assert!(out.contains(&line), "{line}: {out}");
+    }
+    // The low side is a margin's unsafe one, so it has a bound of its own under the table, as the
+    // apogee's high side has: none under 59 flights, and at 59 the least of them, as 0.95^59 is
+    // under 5%. Before, only the high side had one.
+    assert!(
+        out.replace('\n', " ").contains(
+            "on the pad none, it takes 59 flights; off the rail none, it takes 59 flights; least \
+             in flight none, it takes 59 flights"
+        ),
+        "{out}"
+    );
+    let args = [
+        "mc",
+        &path,
+        "--offline",
+        "--runs",
+        "59",
+        "--cg-sd",
+        "0.01",
+        "--seed",
+        "3",
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    let bounds = ["pad_margin_cal", "rail_exit_margin_cal", "min_margin_cal"].map(|key| {
+        let least = document[key]["min"].as_f64().unwrap();
+        assert_eq!(
+            document[key]["lower_95_95"],
+            json!({"value": least}),
+            "{key}"
+        );
+        format!("{:.2}", hundredths_down(least))
+    });
+    let said = format!(
+        "a flight without one counted below): on the pad {}; off the rail {}; least in flight {} ",
+        bounds[0], bounds[1], bounds[2]
+    );
+    let out = streams(&args).out.replace('\n', " ");
+    assert!(out.contains(&said), "{said}: {out}");
+}
+
+/// With nothing scattered every flight of `hpr mc` is `hpr sim`'s, so each margin's row, the
+/// nominal flight's and every percentile, is the margin `hpr sim` gives under the same name. The
+/// two-stage example tells the three apart: 2.47 calibers on the pad, 2.61 off the rail, and 1.43
+/// where the sustainer flies on alone, its least. A row that held another's margin would read
+/// a whole caliber high there. In a wind from the south it lands to the north, and the landing
+/// distance is that drift.
+#[test]
+fn mc_with_nothing_scattered_gives_sims_margins_and_landing() {
+    let ork = two_stage_ork()
+        .replacen(
+            "<subcomponents><trapezoidfinset><name>Sustainer fins</name>",
+            &format!(
+                "<subcomponents>{}<trapezoidfinset><name>Sustainer fins</name>",
+                apogee_parachute("Sustainer chute", 0.45)
+            ),
+            1,
+        )
+        .replacen(
+            "<subcomponents><trapezoidfinset><name>Booster fins</name>",
+            &format!(
+                "<subcomponents>{}<trapezoidfinset><name>Booster fins</name>",
+                apogee_parachute("Booster chute", 0.3)
+            ),
+            1,
+        );
+    assert_eq!(ork.matches("<parachute>").count(), 2);
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("two-stage.ork");
+    std::fs::write(&path, ork).unwrap();
+    let path = path.to_string_lossy().into_owned();
+    let wind = ["--wind", "4", "--wind-from", "180"];
+    let sim = json(
+        &[&["sim", path.as_str(), "--no-spread"][..], &wind].concat(),
+        0,
+        "sim.schema.json",
+    );
+    let mc = json(
+        &[&["mc", path.as_str(), "--runs", "3"][..], &wind].concat(),
+        0,
+        "mc.schema.json",
+    );
+    let summary = &sim["summary"];
+    let number = |value: &Value| {
+        value
+            .as_f64()
+            .unwrap_or_else(|| panic!("a number: {value}"))
+    };
+    let pad = number(&summary["pad_stability"]["static_margin"]["margin_cal"]);
+    let rail = number(&summary["rail_exit_stability"]["static_margin"]["margin_cal"]);
+    let least = number(&summary["min_static_margin_cal"]["value"]);
+    assert!(
+        least + 1.0 < pad && pad + 0.1 < rail,
+        "{pad} {rail} {least}"
+    );
+    let landing = &summary["landing"];
+    let distance_m = number(&landing["distance_m"]);
+    assert!(
+        number(&landing["north_m"]) > 0.99 * distance_m && distance_m > 500.0,
+        "{landing}"
+    );
+    for (key, want) in [
+        ("pad_margin_cal", pad),
+        ("rail_exit_margin_cal", rail),
+        ("min_margin_cal", least),
+        ("landing_distance_m", distance_m),
+    ] {
+        assert_eq!(
+            number(&mc["nominal"][key]).to_bits(),
+            want.to_bits(),
+            "{key}"
+        );
+        let spread = &mc[key];
+        assert_eq!(spread["count"], 3, "{key}");
+        for statistic in ["min", "p05", "p50", "p95", "max"] {
+            let value = number(&spread[statistic]);
+            assert!(
+                (value - want).abs() <= 1e-12 * want,
+                "{key} {statistic}: {value} against {want}"
+            );
+        }
+    }
+}
+
+/// A canopy in a steady wind drifts with the air, so a part lands at `√(v_d² + w²)` over the
+/// ground, for its descent rate `v_d` and the wind `w`, and falls through the air at `v_d` alone.
+/// Two parts come apart with nothing left to burn, each under its own parachute, in a 6 m/s wind:
+/// each landing's line gives that speed, rounded up, not the slower descent rate. The part that
+/// keeps the nose has its landing's airspeed in the events.
+#[test]
+fn a_separated_parts_landing_speed_holds_the_wind() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("payload.ork");
+    std::fs::write(&path, payload_ork(2.0, "lowerstageseparation")).unwrap();
+    let path = path.to_string_lossy().into_owned();
+    let args = ["sim", path.as_str(), "--wind", "6", "--no-spread"];
+    let document = json(&args, 0, "sim.schema.json");
+    let text = streams(&args).out;
+    let up = |value: f64, scale: f64| {
+        let scaled = value * scale;
+        (scaled - scaled.abs() * 1e-9).ceil() / scale
+    };
+    let landings = document["summary"]["body_landings"].as_array().unwrap();
+    assert_eq!(landings.len(), 2);
+    for landing in landings {
+        let descent_m_s = landing["descent_rate_m_s"].as_f64().unwrap();
+        let by_hand_m_s = descent_m_s.hypot(6.0);
+        let ground_m_s = landing["ground_hit_speed_m_s"].as_f64().unwrap();
+        assert!(
+            (ground_m_s - by_hand_m_s).abs() < 1e-3,
+            "{ground_m_s} against {by_hand_m_s}"
+        );
+        let name = format!("landing, part {}", landing["body"]);
+        let line = text
+            .lines()
+            .find(|line| line.starts_with(&name))
+            .unwrap_or_else(|| panic!("{name}: {text}"));
+        let said = format!(
+            " s, at {:.1} m/s ({:.0} ft/s): rough",
+            up(ground_m_s, 10.0),
+            up(ground_m_s / FOOT_M, 1.0)
+        );
+        assert!(line.contains(&said), "{said}: {line}");
+    }
+    let hit = document["events"].as_array().unwrap().last().unwrap();
+    assert_eq!(hit["kind"], "ground_hit");
+    let speed = |key: &str| hit[key].as_f64().unwrap();
+    let descent_m_s = -speed("vertical_velocity_m_s");
+    assert!((speed("airspeed_m_s") - descent_m_s).abs() < 1e-3, "{hit}");
+    assert!((speed("speed_m_s") - descent_m_s.hypot(6.0)).abs() < 1e-3);
+}
+
+/// Issue #1249: margins counted in the nose base's diameter, where that is narrower than the
+/// widest body, read high by the ratio of the two, and `hpr sim` and `hpr mc` both name the
+/// caliber. Here a 54.3 mm nose base sits on a 56.3 mm tube, 3.7% high.
+#[test]
+fn a_caliber_of_the_nose_bases_is_named_in_sim_and_mc() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let mut design: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    design["reference_diameter"] = json!({"kind": "nose_base"});
+    let nose = &mut design["stages"][0]["components"][0];
+    nose["part"]["nose_cone"]["base_radius_m"] = json!(0.02715);
+    nose["auto"] = json!(["shoulder_radius"]);
+    let folder = tempfile::tempdir().unwrap();
+    let narrow = folder.path().join("narrow.json");
+    std::fs::write(&narrow, design.to_string()).unwrap();
+    let narrow = narrow.to_string_lossy().into_owned();
+    let named = "; a caliber here is the nose base's diameter, 54.3 mm (2.14 in), not the widest \
+                 body's, 56.3 mm (2.22 in)";
+    for args in [
+        &["sim", narrow.as_str(), "--offline", "--no-spread"][..],
+        &["mc", narrow.as_str(), "--offline", "--runs", "2"],
+    ] {
+        let out = streams(args).out;
+        assert!(out.contains(named), "{}: {out}", args[0]);
     }
 }
 
@@ -13613,6 +14570,147 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
     }
 }
 
+/// A parachute opens at the airspeed, and a flight that leans keeps most of its speed sideways
+/// through its apogee, so the band's vertical speeds alone read low against a canopy's or a harness's
+/// rating, the flattering side. Off a rail 5 degrees from vertical in a 5 m/s wind, each end of the band
+/// gives the airspeed too: the one a flight whose delay is that end meets at its charge, over
+/// 1.1 times the vertical speed, printed beside it and rounded up.
+#[test]
+fn the_delay_band_gives_the_airspeed_a_canopy_opens_at() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = |delay: &'static str| {
+        [
+            "sim",
+            design.as_str(),
+            "--motor",
+            "H125-CT",
+            "--inclination",
+            "85",
+            "--wind",
+            "5",
+            "--delay",
+            delay,
+        ]
+        .map(str::to_owned)
+    };
+    let fly = |delay: &'static str| {
+        let args = args(delay);
+        json(&args.each_ref().map(String::as_str), 0, "sim.schema.json")
+    };
+    let number = |value: &Value| value.as_f64().expect("a number");
+    let band = fly("6")["held"]["delay_band"].clone();
+    let line = streams(&args("6").each_ref().map(String::as_str))
+        .out
+        .lines()
+        .find(|line| line.starts_with("delay "))
+        .expect("a delay line")
+        .to_owned();
+    for (delay, airspeed, vertical) in [
+        (
+            "4.5",
+            "shortest_airspeed_m_s",
+            "shortest_vertical_speed_m_s",
+        ),
+        ("7.5", "longest_airspeed_m_s", "longest_vertical_speed_m_s"),
+    ] {
+        let flown = fly(delay);
+        let charge = flown["events"]
+            .as_array()
+            .expect("events")
+            .iter()
+            .find(|event| event["kind"] == "trigger")
+            .expect("a charge")
+            .clone();
+        let met = number(&charge["airspeed_m_s"]);
+        let given = number(&band[airspeed]);
+        assert!((met - given).abs() < 1e-3, "{delay} s: {met} {given}");
+        // The part the vertical speed leaves out: over 10 m/s sideways, from the rail and the wind.
+        let sideways = (given.powi(2) - number(&band[vertical]).powi(2)).sqrt();
+        assert!(sideways > 10.0, "{delay} s: {sideways} {band}");
+        let printed = format!(
+            "with an airspeed of {:.1} m/s ({:.0} ft/s)",
+            (given * 10.0).ceil() / 10.0,
+            (given / 0.3048).ceil()
+        );
+        assert!(line.contains(&printed), "{printed:?} not in {line}");
+    }
+}
+
+/// Issue #1223: a margin that prints higher than it is flatters the rocket, so each prints rounded
+/// down. The Level 1 guide's rocket on an H180W has 2.2275 calibers on the pad and 2.2981 off the
+/// rail, which are 2.23 and 2.30 to nearest.
+#[test]
+fn both_static_margins_print_rounded_down() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = ["sim", design.as_str(), "--motor", "H180W"];
+    let summary = json(&args, 0, "sim.schema.json")["summary"].clone();
+    let margin = |at: &str| {
+        summary[at]["static_margin"]["margin_cal"]
+            .as_f64()
+            .expect("a margin")
+    };
+    let down = |margin_cal: f64| {
+        let hundredths = margin_cal * 100.0;
+        assert!(hundredths.fract() > 0.5, "{margin_cal} rounds down anyway");
+        format!("{:.2}", hundredths.floor() / 100.0)
+    };
+    let line = format!(
+        "\nstatic margin         {} calibers on the pad, {} calibers off the rail",
+        down(margin("pad_stability")),
+        down(margin("rail_exit_stability"))
+    );
+    let printed = streams(&args).out;
+    assert!(printed.contains(&line), "{line:?} not in {printed}");
+}
+
+/// Issue #2041: the delay line rounds its band to the cautious side. A half-width that reads narrow
+/// flatters the delay, and a speed that reads low flatters the harness and the canopy, so each
+/// rounds up. An 8.6 s delay's band is 1.72 s either way, 1.7 to nearest: its short end climbs at
+/// 25.73 m/s, 25.7 to nearest, and its long end falls at 8.73 m/s, 8.7 to nearest.
+#[test]
+fn the_delay_line_rounds_its_band_up() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = [
+        "sim",
+        design.as_str(),
+        "--motor",
+        "H125-CT",
+        "--delay",
+        "8.6",
+    ];
+    let number = |value: &Value| value.as_f64().expect("a number");
+    let band = json(&args, 0, "sim.schema.json")["held"]["delay_band"].clone();
+    // Each figure lies nearer the lower tenth, or the rounding would not show.
+    let below = |value: f64| (value * 10.0).fract() < 0.5;
+    let (tolerance_s, climbing, falling) = (
+        number(&band["tolerance_s"]),
+        number(&band["shortest_vertical_speed_m_s"]),
+        -number(&band["longest_vertical_speed_m_s"]),
+    );
+    assert!((tolerance_s - 1.72).abs() < 1e-9, "{band}");
+    assert!(climbing > 0.0 && below(climbing), "{band}");
+    assert!(falling > 0.0 && below(falling), "{band}");
+    let up = |speed: f64| {
+        format!(
+            "{:.1} m/s ({:.0} ft/s)",
+            (speed * 10.0).ceil() / 10.0,
+            (speed / 0.3048).ceil()
+        )
+    };
+    let printed = streams(&args).out;
+    let line = printed
+        .lines()
+        .find(|line| line.starts_with("delay "))
+        .expect("a delay line");
+    for words in [
+        "the delay may fire 1.8 s short or long".to_owned(),
+        format!(": climbing at {} with an airspeed of ", up(climbing)),
+        format!(" to falling at {} with an airspeed of ", up(falling)),
+    ] {
+        assert!(line.contains(&words), "{words:?} not in {line}");
+    }
+}
+
 /// Issue #1257: past the held apogee the held flight falls tail first with nothing open, which
 /// the aerodynamics don't hold for more than `BRAKED_WITHIN_S` (1 s) after apogee, and once
 /// another device opens it isn't the flight a charge meets at all. The band then gives no speed
@@ -13638,6 +14736,7 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     assert!(number(&band["shortest_vertical_speed_m_s"]) > 0.0);
     assert!(number(&band["longest_s"]) > apogee_s + 1.0);
     assert!(band["longest_vertical_speed_m_s"].is_null(), "{band}");
+    assert!(band["longest_airspeed_m_s"].is_null(), "{band}");
     let line = streams(&long)
         .out
         .lines()
@@ -13812,6 +14911,7 @@ fn mc_bounds_its_flags_and_shares() {
     for said in [
         "each could still be up to 6.2% of flights at 95%, counting the 2 that failed",
         "apogee unbounded, too many flights failed;",
+        "on the pad unbounded, too many without one;",
         "98 with an apogee (the rest up to 6.2% of flights at 95%)",
         "2 didn't land, up to 6.2% of flights at 95%",
     ] {
@@ -15432,6 +16532,63 @@ fn a_fit_given_no_temperature_leans_as_its_note_says() {
                 sign * (untold - told) > 0.02,
                 "{reads} at {day_c}: told {told}, not told {untold}"
             );
+        }
+    }
+}
+
+/// `hpr compare` and `hpr fit` say that the flight their numbers are against is unstable under power, as
+/// `hpr sim` does. They gave its apogee with nothing beside it, as if it were a prediction. The fins
+/// of RocketPy's Valetudo cut to 0.65 of their span leave its least margin under power below zero, and
+/// to 0.7, above. Each log is the design's own flight, so the fit goes through.
+#[test]
+fn compare_and_fit_say_their_flight_is_unstable_under_power() {
+    let stock = std::fs::read_to_string(repo_file("validation/designs/rocketpy-valetudo.json"));
+    let stock: Value = serde_json::from_str(&stock.unwrap()).unwrap();
+    for (share, unstable) in [(0.65, true), (0.7, false)] {
+        let folder = tempfile::tempdir().unwrap();
+        let mut rocket = stock.clone();
+        let parts = rocket["stages"][0]["components"][1]["children"].as_array_mut();
+        let fins = parts
+            .unwrap()
+            .iter_mut()
+            .find(|part| part["id"] == "fins-1")
+            .unwrap();
+        let span = &mut fins["part"]["fin_set"]["planform"]["span_m"];
+        *span = json!(span.as_f64().unwrap() * share);
+        let design = folder.path().join("cut-fins.json");
+        std::fs::write(&design, rocket.to_string()).unwrap();
+        let design = design.to_string_lossy().into_owned();
+        let flown = json(&["sim", &design, "--offline"], 0, "sim.schema.json");
+        let least = &flown["summary"]["min_powered_static_margin_cal"]["value"];
+        assert_eq!(least.as_f64().unwrap() < 0.0, unstable, "{share}: {least}");
+        let (log, mapping) = compare_log(folder.path(), &design);
+        for (command, named) in [
+            ("compare", "the simulated flight"),
+            ("fit", "the fitted flight"),
+        ] {
+            let args: [&str; 5] = [command, &log, &design, "--mapping", &mapping];
+            let schema = format!("{command}.schema.json");
+            let document = json(&args, 0, &schema);
+            let said: Vec<&Value> = document["warnings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|warning| warning["at"] == named)
+                .collect();
+            assert_eq!(said.len(), usize::from(unstable), "{command}: {said:?}");
+            let shown = streams(&args).err;
+            assert_eq!(
+                shown.contains(&format!("warning: {named}, the static margin falls to -0.")),
+                unstable,
+                "{command}: {shown}"
+            );
+            if let [warning] = said[..] {
+                let message = warning["message"].as_str().unwrap();
+                assert!(
+                    message.ends_with("its apogee is not a prediction"),
+                    "{message}"
+                );
+            }
         }
     }
 }

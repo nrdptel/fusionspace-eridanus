@@ -91,7 +91,22 @@ impl IssueTally {
     /// Flies sample `index` of a run seeded with `seed`, as [`MonteCarlo::sample`] does, bit for
     /// bit, and counts the issues it meets.
     pub fn sample(&self, monte_carlo: &MonteCarlo, seed: u64, index: u64) -> Sample {
-        monte_carlo.sample_watched(seed, index, |flown| self.count(index, flown))
+        self.sample_watched(monte_carlo, seed, index, |_| {})
+    }
+
+    /// As [`IssueTally::sample`], and shows the flight to `watch` too, before its result is
+    /// dropped.
+    pub fn sample_watched(
+        &self,
+        monte_carlo: &MonteCarlo,
+        seed: u64,
+        index: u64,
+        watch: impl FnOnce(&FlownFlight<'_>),
+    ) -> Sample {
+        monte_carlo.sample_watched(seed, index, |flown| {
+            self.count(index, flown);
+            watch(flown);
+        })
     }
 
     /// Flies samples `0..count`, as [`MonteCarlo::run`] does, and counts the issues they meet.

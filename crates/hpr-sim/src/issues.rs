@@ -105,8 +105,8 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#1236][i1236] | the apogee is the first peak, so a climb after a late ignition isn't in it | a motor lit after the apogee ([`late_ignition_issue_warnings`]) |
-//! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin below zero after the first separation, or a pitch-moment slope above zero where it has none ([`sustainer_issue_warnings`]) |
-//! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the first second off the rail ([`off_rail_issue_warnings`]) |
+//! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin, or the margin at the flight's own Mach number, below zero after the first separation, or a pitch-moment slope above zero where it has no static one ([`sustainer_issue_warnings`]) |
+//! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail ([`off_rail_issue_warnings`]) |
 //!
 //! Two more bear on the weather a flight is flown in, at any speed, whatever the drag
 //! ([`weather_issue_warnings`], [ADR-443][adr-443]):
@@ -660,7 +660,7 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
     message
 }
 
-/// The angle of attack past which a flight's first second off the rail warns of
+/// The angle of attack past which a flight's tip-off and first second off the rail warn of
 /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) ([`off_rail_issue_warnings`]):
 /// 5°, the lowest angle of the lowest-speed public test found that gives a body alone's normal
 /// force (Cranfield's, College of Aeronautics Note 29, Mach 0.12, 5° to 17°).
@@ -1123,14 +1123,15 @@ pub enum KnownIssue {
     /// both read low, the side that flatters a ceiling ([`late_ignition_issue_warnings`]).
     LitWithoutApogee,
     /// [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): a sustainer whose static
-    /// margin falls below zero after the stages part, or whose pitching moment turns it away from
-    /// its path where HPR Sim can give no margin. No logged flight checks how HPR Sim flies an
+    /// margin, or whose margin at the flight's own Mach number, falls below zero after the stages
+    /// part, or whose pitching moment turns it away from its path where HPR Sim can give no static
+    /// margin. No logged flight checks how HPR Sim flies an
     /// unstable sustainer, and its flights of one differ off a rod and off a rail, untraced
     /// ([`IssueDetail::SustainerMargin`]).
     UnstableSustainer,
     /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): an angle of attack
-    /// past [`OFF_RAIL_ANGLE_RAD`] in the first second off the rail, where a crosswind turns the
-    /// rocket. HPR Sim's normal force there is 1.23 to 2.71 times RocketPy's, and nothing measured
+    /// past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail, where a
+    /// crosswind turns the rocket. HPR Sim's normal force there is 1.23 to 2.71 times RocketPy's, and nothing measured
     /// on a whole hobby rocket says which is nearer ([`IssueDetail::OffRailAngle`]).
     OffRailAngleOfAttack,
     /// [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135): the rail guides' play
@@ -1593,15 +1594,21 @@ pub enum IssueDetail {
         /// split from the flight after it, if higher.
         highest_m: f64,
     },
-    /// #670: the sustainer's least static margin after the split
-    /// ([`crate::FlightSummary::min_sustainer_static_margin_cal`], [`sustainer_issue_warnings`]).
+    /// #670: the sustainer's least margin after the split: its static one
+    /// ([`crate::FlightSummary::min_sustainer_static_margin_cal`]) when that is below zero, else
+    /// the one at the flight's own Mach number
+    /// ([`crate::FlightSummary::min_sustainer_flight_margin_cal`], [`sustainer_issue_warnings`]).
     SustainerMargin {
         /// The margin, calibers.
         margin_cal: f64,
         /// When, s after launch.
         time_s: f64,
+        /// Whether it is the margin at the flight's own Mach number. `false`, the static margin,
+        /// in a warning written before this field was.
+        #[serde(default)]
+        at_flight_mach: bool,
     },
-    /// #1538: the largest angle of attack in the first second off the rail
+    /// #1538: the largest angle of attack in the tip-off and the first second off the rail
     /// ([`crate::FlightSummary::max_angle_of_attack_off_rail_rad`], [`off_rail_issue_warnings`]).
     OffRailAngle {
         /// The angle, rad.
@@ -2412,17 +2419,25 @@ impl IssueWarning {
                 .to_owned(),
             KnownIssue::UnstableSustainer => {
                 let falls = match &self.detail {
-                    Some(IssueDetail::SustainerMargin { margin_cal, time_s })
-                        if !margin_cal.is_nan() =>
-                    {
-                        format!(
-                            "the sustainer's static margin falls to {:.2} calibers at {:.2} s",
-                            crate::envelope::hundredths_down(*margin_cal),
-                            time_s
-                        )
-                    }
-                    Some(IssueDetail::SustainerMargin { .. }) => {
-                        "the sustainer's static margin is not a number".to_owned()
+                    Some(IssueDetail::SustainerMargin {
+                        margin_cal,
+                        time_s,
+                        at_flight_mach,
+                    }) => {
+                        let margin = if *at_flight_mach {
+                            "the sustainer's margin at the flight's own Mach number"
+                        } else {
+                            "the sustainer's static margin"
+                        };
+                        if margin_cal.is_nan() {
+                            format!("{margin} is not a number")
+                        } else {
+                            format!(
+                                "{margin} falls to {:.2} calibers at {:.2} s",
+                                crate::envelope::hundredths_down(*margin_cal),
+                                time_s
+                            )
+                        }
                     }
                     _ => "the air turns the sustainer away from its path where HPR Sim can give \
                           no static margin"
@@ -3862,25 +3877,32 @@ pub fn late_ignition_issue_warnings(
 /// static margin after the first separation
 /// ([`FlightSummary::min_sustainer_static_margin_cal`]) below zero, a NaN counting as below; or,
 /// where that margin is undefined, a static pitch-moment slope above zero
-/// ([`FlightSummary::max_sustainer_moment_slope_per_rad`]), a NaN counting as above. The detail
-/// gives the margin when it is below zero, and is `None` for the slope alone. At any speed,
-/// whatever the drag; none for a flight with no top Mach number or no sustainer flown before
-/// apogee.
+/// ([`FlightSummary::max_sustainer_moment_slope_per_rad`]), a NaN counting as above; or, where
+/// neither holds, the margin at the flight's own Mach number
+/// ([`FlightSummary::min_sustainer_flight_margin_cal`]) below zero, a NaN counting as below
+/// ([ADR-477][adr-477]). The detail gives the margin that is below zero, and is `None` for the
+/// slope alone. At any speed, whatever the drag; none for a flight with no top Mach number or no
+/// sustainer flown before apogee.
 ///
 /// [i670]: https://github.com/nrdptel/fusionspace-eridanus/issues/670
 /// [adr-442]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0442-m10-2b31-the-flights-path.md
+/// [adr-477]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md
 #[must_use]
 pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
     let Some(max_mach) = summary.max_mach else {
         return Vec::new();
     };
     // Written out so a NaN warns.
-    let least = summary
-        .min_sustainer_static_margin_cal
-        .filter(|least| least.value.is_nan() || least.value < 0.0);
+    let below_zero = |least: &Peak| least.value.is_nan() || least.value < 0.0;
+    let at_rest = summary.min_sustainer_static_margin_cal.filter(below_zero);
     let turned_away = summary
         .max_sustainer_moment_slope_per_rad
         .is_some_and(|peak| peak.value.is_nan() || peak.value > 0.0);
+    // Its own speed only where nothing at Mach 0 warns, as the flag under power takes them.
+    let at_speed = summary
+        .min_sustainer_flight_margin_cal
+        .filter(|least| at_rest.is_none() && !turned_away && below_zero(least));
+    let least = at_rest.or(at_speed);
     if least.is_none() && !turned_away {
         return Vec::new();
     }
@@ -3891,12 +3913,14 @@ pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
         detail: least.map(|least| IssueDetail::SustainerMargin {
             margin_cal: least.value,
             time_s: least.time_s,
+            at_flight_mach: at_speed.is_some(),
         }),
     }]
 }
 
 /// The off-the-rail angle's issue a flight meets ([#1538][i1538], [ADR-442][adr-442]): an angle
-/// of attack past [`OFF_RAIL_ANGLE_RAD`] in the first [`HIGH_ANGLE_GRACE_S`] after the rail exit
+/// of attack past [`OFF_RAIL_ANGLE_RAD`] from the start of tip-off, or the rail exit without one,
+/// to [`HIGH_ANGLE_GRACE_S`] after the rail exit
 /// ([`FlightSummary::max_angle_of_attack_off_rail_rad`]), a NaN counting as past. That is the
 /// window the high angle of attack's flag ([`crate::EnvelopeFlag::HighAngleOfAttack`]) leaves
 /// out, and where a crosswind turns a rocket just off the rail. At any speed, whatever the drag (a
@@ -9586,6 +9610,33 @@ mod tests {
             ),
             "{message}"
         );
+        // The margin at the flight's own Mach number warns by itself, on each side of zero, and
+        // leaves the words above to a sustainer unstable at Mach 0. Before, a sustainer stable at
+        // Mach 0 and unstable at its own speed didn't meet this issue.
+        summary.min_sustainer_flight_margin_cal = peak(-1.105);
+        assert_eq!(sustainer_issue_warnings(&summary), warned);
+        summary.max_sustainer_moment_slope_per_rad = None;
+        for (margin, warns) in [(-0.001, true), (0.0, false), (0.5, false), (f64::NAN, true)] {
+            summary.min_sustainer_static_margin_cal = peak(0.21);
+            summary.min_sustainer_flight_margin_cal = peak(margin);
+            let warned = sustainer_issue_warnings(&summary);
+            assert_eq!(warned.len(), usize::from(warns), "{margin}");
+        }
+        summary.min_sustainer_flight_margin_cal = peak(-1.105);
+        let message = sustainer_issue_warnings(&summary)[0].message();
+        assert!(
+            message.contains(
+                "issue #670: the sustainer's margin at the flight's own Mach number falls to \
+                 -1.11 calibers at 1.25 s, after the stages part: it is unstable"
+            ),
+            "{message}"
+        );
+        summary.min_sustainer_static_margin_cal = peak(-0.256);
+        let message = sustainer_issue_warnings(&summary)[0].message();
+        assert!(
+            message.contains("the sustainer's static margin falls to -0.26 calibers"),
+            "{message}"
+        );
         summary.max_mach = None;
         assert!(sustainer_issue_warnings(&summary).is_empty());
     }
@@ -10087,6 +10138,7 @@ mod tests {
             KnownIssue::UnstableSustainer => Some(IssueDetail::SustainerMargin {
                 margin_cal: -12.345,
                 time_s: 123.456,
+                at_flight_mach: true,
             }),
             KnownIssue::OffRailAngleOfAttack => Some(IssueDetail::OffRailAngle {
                 angle_rad: 1.234,
@@ -10245,5 +10297,37 @@ mod tests {
         );
         let offset = longest_warning(KnownIssue::OffAxisCenterOfGravity).message();
         assert!(offset.contains("123.456 mm"), "{offset}");
+    }
+
+    /// Issue #1201 again, on a design of two stages: with no guide on either, it leaves the rail as
+    /// a single-stage design without them does, and its speed reads high all the same.
+    #[test]
+    fn a_staged_design_with_no_guides_meets_1201() {
+        fn strip(components: &mut Vec<hpr_design::Component>) -> usize {
+            let drawn = components.len();
+            components.retain(|c| !matches!(c.part, Part::RailButton(_) | Part::LaunchLug(_)));
+            let inside: usize = components.iter_mut().map(|c| strip(&mut c.children)).sum();
+            drawn - components.len() + inside
+        }
+        let mut rocket = crate::testing::design("synthetic-two-stage-75mm-54mm");
+        let railed = |rocket: &hpr_design::Rocket| {
+            let assembly = rocket.assemble("j760-i175").unwrap();
+            assert_eq!(assembly.layout.stages.len(), 2);
+            Guides::of(&assembly)
+        };
+        let drawn = railed(&rocket);
+        assert!(drawn.last_guide_station_m.is_some());
+        assert!(rail_issue_warnings(&drawn, true, at(0.3)).is_empty());
+        let guides: usize = rocket
+            .stages
+            .iter_mut()
+            .map(|stage| strip(&mut stage.components))
+            .sum();
+        assert!(guides > 0);
+        let warnings = rail_issue_warnings(&railed(&rocket), true, at(0.3));
+        let [warning] = &warnings[..] else {
+            panic!("{warnings:?}");
+        };
+        assert_eq!((warning.number(), warning.parts.len()), (1201, 0));
     }
 }

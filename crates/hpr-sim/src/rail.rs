@@ -136,46 +136,43 @@ pub struct Guides {
 
 impl Guides {
     /// The guides of an assembled design: every rail button of every row (each `outer_diameter`
-    /// long, `spacing` apart) and every launch lug (each `length` long).
+    /// long, `spacing` apart), or every launch lug (each `length` long).
+    ///
+    /// A design with both flies on one of them, a rail's buttons or a rod's lugs, and doesn't say
+    /// which. Each instant is then the earlier of the two kinds', so neither speed off the rail
+    /// reads above the one of the kind it flies on. Taken as one row, a lug near the tail would
+    /// stand in for the button the rocket lost.
     #[must_use]
     pub fn of(assembly: &Assembly) -> Self {
         let aft_station_m = rigid(assembly)
             .map(reaches_aft_to_m)
             .chain(assembly.motors.iter().map(|motor| motor.nozzle_station_m()))
             .fold(assembly.layout.length_m, f64::max);
-        let mut first: Option<f64> = None;
-        // The aft-most guide's aft edge and its length, and the aft edge of the one next ahead.
-        let mut last: Option<(f64, f64)> = None;
-        let mut next: Option<f64> = None;
+        // A rocket rides either a rail, on its buttons, or a rod, on its lugs: a design that has
+        // both flies on one of them, and the file doesn't say which.
+        let mut buttons = Row::default();
+        let mut lugs = Row::default();
         // A row with no copies isn't there, for the guides as for the aft end.
         let there = |component: &&PlacedComponent| !component.copies.is_empty();
         for component in assembly.layout.components.iter().filter(there) {
-            let (count, spacing, extent) = match &component.part {
-                Part::RailButton(button) => {
-                    (button.count, button.spacing_m, button.outer_diameter_m)
-                }
-                Part::LaunchLug(lug) => (lug.count, lug.spacing_m, lug.length_m),
+            let (row, count, spacing, extent) = match &component.part {
+                Part::RailButton(button) => (
+                    &mut buttons,
+                    button.count,
+                    button.spacing_m,
+                    button.outer_diameter_m,
+                ),
+                Part::LaunchLug(lug) => (&mut lugs, lug.count, lug.spacing_m, lug.length_m),
                 _ => continue,
             };
             for k in 0..count {
-                let aft_edge = component.fore_station_m + f64::from(k) * spacing + extent;
-                first = Some(first.map_or(aft_edge, |f| f.min(aft_edge)));
-                match last {
-                    Some((edge, _)) if aft_edge > edge + SAME_GUIDE_M => {
-                        next = Some(edge);
-                        last = Some((aft_edge, extent));
-                    }
-                    Some((edge, _)) if aft_edge < edge - SAME_GUIDE_M => {
-                        next = Some(next.map_or(aft_edge, |n| n.max(aft_edge)));
-                    }
-                    // A guide at the aft-most one's station (a second row beside it) leaves
-                    // with it: the two are one guide here, and the aft-most edge of the two is
-                    // the guide's.
-                    Some((edge, kept)) => last = Some((edge.max(aft_edge), kept)),
-                    None => last = Some((aft_edge, extent)),
-                }
+                row.add(
+                    component.fore_station_m + f64::from(k) * spacing + extent,
+                    extent,
+                );
             }
         }
+        let Row { first, last, next } = buttons.earlier_of(lugs);
         Self {
             aft_station_m,
             first_guide_station_m: first,
@@ -272,6 +269,53 @@ fn reaches_aft_to_m(component: &PlacedComponent) -> f64 {
                     .max(tab.unwrap_or(f64::NEG_INFINITY))
         }
         _ => aft,
+    }
+}
+
+/// The guides of one kind, buttons or lugs, by their aft edges (stations, m aft of the nose tip).
+#[derive(Debug, Clone, Copy, Default)]
+struct Row {
+    /// The forward-most guide's aft edge.
+    first: Option<f64>,
+    /// The aft-most guide's aft edge, and its length.
+    last: Option<(f64, f64)>,
+    /// The aft edge of the guide next ahead of the aft-most one.
+    next: Option<f64>,
+}
+
+impl Row {
+    /// Adds the guide whose aft edge is at `aft_edge`, `extent` long.
+    fn add(&mut self, aft_edge: f64, extent: f64) {
+        self.first = Some(self.first.map_or(aft_edge, |f| f.min(aft_edge)));
+        match self.last {
+            Some((edge, _)) if aft_edge > edge + SAME_GUIDE_M => {
+                self.next = Some(edge);
+                self.last = Some((aft_edge, extent));
+            }
+            Some((edge, _)) if aft_edge < edge - SAME_GUIDE_M => {
+                self.next = Some(self.next.map_or(aft_edge, |n| n.max(aft_edge)));
+            }
+            // A guide at the aft-most one's station (a second row beside it) leaves with it: the
+            // two are one guide here, and the aft-most edge of the two is the guide's.
+            Some((edge, kept)) => self.last = Some((edge.max(aft_edge), kept)),
+            None => self.last = Some((aft_edge, extent)),
+        }
+    }
+
+    /// The row that lets go no later than either: each kind's last guide and the guide ahead of
+    /// it, whichever is the further forward. With one kind only, that kind's.
+    fn earlier_of(self, other: Self) -> Self {
+        let (Some(mine), Some(theirs)) = (self.last, other.last) else {
+            return if self.last.is_some() { self } else { other };
+        };
+        let last = if theirs.0 < mine.0 { theirs } else { mine };
+        let forward = |a: Option<f64>, b: Option<f64>| a.into_iter().chain(b).reduce(f64::min);
+        Self {
+            first: forward(self.first, other.first),
+            last: Some(last),
+            // A guide the last one has already followed off the rail holds nothing.
+            next: forward(self.next, other.next).filter(|next| *next < last.0 - SAME_GUIDE_M),
+        }
     }
 }
 

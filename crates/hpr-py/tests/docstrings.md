@@ -116,7 +116,8 @@ Heights are the rocket's center of gravity's, above the launch site. The rocket 
 rail at the start, so the first height isn't zero. Speeds are relative to the ground.
 
 A parachute set to open at an altitude above the flight's apogee opens at the apogee. The
-flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`.
+flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`. It notes a fall with no
+parachute open the same way: that landing is not a prediction.
 
 ### `Flight.apogee_m`
 
@@ -139,7 +140,7 @@ Each is a dictionary of:
 - `flag`: `"unstable_under_power"`, `"unstable_without_margin"`,
   `"beyond_validated_range"`, `"high_angle_of_attack"`, `"outside_core_band"` or
   `"beyond_envelope"`.
-- `value`, the peak that raised it. It's a static margin in calibers, a pitch-moment slope
+- `value`, the peak that raised it. It's a stability margin in calibers, a pitch-moment slope
   per radian, a Mach number or an angle of attack in radians.
 - `time_s` and `height_above_ground_m`, the peak's.
 - `message`, saying what it means.
@@ -213,7 +214,8 @@ dictionary of arrays.
 Where and how it landed, as a dictionary; `None` if it didn't land. The dictionary holds
 `time_s`, `latitude_deg`, `longitude_deg`, `east_m` and `north_m` of the pad, `distance_m`,
 `ground_hit_speed_m_s` and `descent_rate_m_s`. Its `body` is the separated body it is
-about: `None`, the rocket itself, for a flight with no separation.
+about: `None`, the rocket itself, for a flight with no separation. Of a rocket that falls
+with no parachute open these are not a prediction: `notes` says so.
 
 ### `Flight.max_mach`
 
@@ -225,8 +227,13 @@ The top speed, m/s.
 
 ### `Flight.notes`
 
-What the flight's own numbers add, one line each: a parachute set to open at an altitude
-above the apogee, which opened at the apogee. `Flight` raises each as a `UserWarning` too.
+What the flight's own numbers add, one line each. `Flight` raises each as a `UserWarning`
+too, and an empty list means none holds:
+
+- The rocket fell from its apogee with no parachute open, to the ground or for more than
+  1 s. Its landing is then not a prediction.
+- A parachute set to open at an altitude above the apogee opened at the apogee.
+- A flight from a warm pad climbs higher than any sounding backs its air.
 
 ### `Flight.rail_exit_speed_m_s`
 
@@ -339,6 +346,10 @@ from an ``Environment`` with that wind.
 ``issue_warnings`` lists the known issues the flight at the fitted parameters meets, as
 ``Flight.issue_warnings`` gives them: where HPR Sim's drag or stability is known to read
 wrong on this flight, the fitted scales take that error in.
+
+``envelope_flags`` lists where that flight deserves less trust, as ``Flight.envelope_flags``
+gives it. Of a flight unstable under power, neither the fitted apogee nor the scales are a
+prediction.
 
 ``fit_issues`` lists the known issues the fit itself meets, as ``hpr fit`` warns of them.
 Each says where a fitted value or its interval is known to lean, or isn't checked. It is
@@ -661,7 +672,9 @@ missing flights instead, so it reads each tail short if they would have fallen b
 95% of the flights this scatter could give lie at or below it. It is one of the run's largest
 values, the largest at 59 to 92 flights and the second largest at 93 to 123. A flight with
 no value counts as above it, so it is `inf` when too many have none, and `None` under 59
-flights, the fewest that give the bound.
+flights, the fewest that give the bound. `lower_95_95` is the same on the low side, the bound
+for a stability margin. There a flight with no value counts as below it, so it is `-inf` when
+too many have none.
 
 ### `MonteCarlo.to_csv`
 
@@ -861,14 +874,15 @@ note is raised as a `UserWarning` too.
 
 ### `Rocket.margin`
 
-The stability margin `time_s` after ignition at `mach` and what it comes from, as a
+The stability margin `time_s` after launch at `mach` and what it comes from, as a
 dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
 meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
 `static_margin_cal`'s is.
 
 ### `Rocket.mass_properties`
 
-The mass, center of gravity and inertia `time_s` after ignition, as a dictionary of:
+The mass, center of gravity and inertia `time_s` after launch, each motor burning from its own
+ignition, as a dictionary of:
 
 - `mass_kg`.
 - `cg_m`: x, y, z in the body frame, where a point `s` meters aft of the nose tip is at
@@ -895,7 +909,7 @@ motors are its motor configuration's.
 
 ### `Rocket.static_margin_cal`
 
-The static stability margin, calibers, `time_s` after ignition at `mach`, with the air
+The static stability margin, calibers, `time_s` after launch at `mach`, with the air
 along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
 makes some planes weaker than others. `None` where the rocket has no normal force to find a
 center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take

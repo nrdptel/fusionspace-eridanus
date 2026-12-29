@@ -249,11 +249,15 @@ def test_a_warm_pad_flight_past_the_soundings_says_so():
     # Above 11 km above sea level no sounding backs the standard shifted to a warm pad's air, and
     # the flight says so, as `hpr sim` does. A pad 10.5 km up puts the small rocket's apogee past
     # that height.
+    # Its parachute opens at the apogee, as a fall with none open is noted too.
+    rocket = small_rocket()
+    rocket.add_parachute("parachute", diameter_m=0.9, trigger="apogee")
+
     def notes(**air):
         site = hpr.Environment(32.99, -106.97, 10_500.0, **air)
         with warnings.catch_warnings(record=True) as raised:
             warnings.simplefilter("always")
-            flight = hpr.Flight(small_rocket(), site, 1.8)
+            flight = hpr.Flight(rocket, site, 1.8)
         assert [str(warning.message) for warning in raised] == flight.notes
         return flight.notes
 
@@ -265,4 +269,4 @@ def test_a_warm_pad_flight_past_the_soundings_says_so():
     assert notes() == []
     # Nor does a warm pad's flight that stays below that height.
     hot = hpr.Environment(32.99, -106.97, 1400.0, temperature_c=35.0)
-    assert hpr.Flight(small_rocket(), hot, 1.8).notes == []
+    assert hpr.Flight(rocket, hot, 1.8).notes == []

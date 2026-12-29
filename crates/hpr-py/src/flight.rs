@@ -462,12 +462,14 @@ impl DragTable {
 /// rail at the start, so the first height isn't zero. Speeds are relative to the ground.
 ///
 /// A parachute set to open at an altitude above the flight's apogee opens at the apogee. The
-/// flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`.
+/// flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`. It notes a fall with no
+/// parachute open the same way: that landing is not a prediction.
 #[pyclass(module = "fusionspace.hpr", frozen, skip_from_py_object)]
 #[derive(Debug)]
 pub struct Flight {
     flight: hpr::Flight,
-    /// What the flight's own numbers add: each device set to open above its apogee.
+    /// What the flight's own numbers add: a fall with nothing open, each device set to open above
+    /// its apogee, and warm air no sounding backs.
     notes: Vec<String>,
     /// The recording's column names, and each column's values.
     columns: Vec<String>,
@@ -530,7 +532,8 @@ impl Flight {
             return Err(raised);
         }
         let flight = flown.map_err(error)?;
-        let mut notes = above_apogee(&rocket, file_devices, &flight);
+        let mut notes: Vec<String> = flight.fall_note(rocket.recovery()).into_iter().collect();
+        notes.extend(above_apogee(&rocket, file_devices, &flight));
         notes.extend(unbacked_air(environment_held, &flight));
         warn_each(py, &notes)?;
         let columns = recorder.columns();
@@ -550,8 +553,13 @@ impl Flight {
         })
     }
 
-    /// What the flight's own numbers add, one line each: a parachute set to open at an altitude
-    /// above the apogee, which opened at the apogee. `Flight` raises each as a `UserWarning` too.
+    /// What the flight's own numbers add, one line each. `Flight` raises each as a `UserWarning`
+    /// too, and an empty list means none holds:
+    ///
+    /// - The rocket fell from its apogee with no parachute open, to the ground or for more than
+    ///   1 s. Its landing is then not a prediction.
+    /// - A parachute set to open at an altitude above the apogee opened at the apogee.
+    /// - A flight from a warm pad climbs higher than any sounding backs its air.
     #[getter]
     fn notes(&self) -> Vec<String> {
         self.notes.clone()
@@ -600,7 +608,8 @@ impl Flight {
     /// Where and how it landed, as a dictionary; `None` if it didn't land. The dictionary holds
     /// `time_s`, `latitude_deg`, `longitude_deg`, `east_m` and `north_m` of the pad, `distance_m`,
     /// `ground_hit_speed_m_s` and `descent_rate_m_s`. Its `body` is the separated body it is
-    /// about: `None`, the rocket itself, for a flight with no separation.
+    /// about: `None`, the rocket itself, for a flight with no separation. Of a rocket that falls
+    /// with no parachute open these are not a prediction: `notes` says so.
     #[getter]
     fn landing<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         to_python(py, &self.flight.landing())
@@ -662,26 +671,13 @@ impl Flight {
     /// - `flag`: `"unstable_under_power"`, `"unstable_without_margin"`,
     ///   `"beyond_validated_range"`, `"high_angle_of_attack"`, `"outside_core_band"` or
     ///   `"beyond_envelope"`.
-    /// - `value`, the peak that raised it. It's a static margin in calibers, a pitch-moment slope
+    /// - `value`, the peak that raised it. It's a stability margin in calibers, a pitch-moment slope
     ///   per radian, a Mach number or an angle of attack in radians.
     /// - `time_s` and `height_above_ground_m`, the peak's.
     /// - `message`, saying what it means.
     #[getter]
     fn envelope_flags<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
-        self.flight
-            .envelope_flags()
-            .iter()
-            .map(|flag| {
-                let peak = flag.peak();
-                let dict = PyDict::new(py);
-                dict.set_item("flag", flag.name())?;
-                dict.set_item("value", peak.value)?;
-                dict.set_item("time_s", peak.time_s)?;
-                dict.set_item("height_above_ground_m", peak.height_above_ground_m)?;
-                dict.set_item("message", flag.message())?;
-                Ok(dict)
-            })
-            .collect()
+        envelope_flag_dicts(py, &self.flight.envelope_flags())
     }
 
     /// Every metric of the flight, as a dictionary: apogee, peaks, stability margins and
@@ -859,6 +855,27 @@ fn unbacked_air(environment: &Environment, flight: &hpr::Flight) -> Option<Strin
 const ABOVE_APOGEE: &str = "An Altus Metrum altimeter fires its main 2 s after its apogee charge \
                             in that case, and a Jolly Logic Chute Release lets go at once; other \
                             makers' manuals don't say";
+
+/// Each envelope flag as a dictionary, as `Flight.envelope_flags` gives it: its `flag`, `value`,
+/// `time_s`, `height_above_ground_m` and `message`.
+pub(crate) fn envelope_flag_dicts<'py>(
+    py: Python<'py>,
+    flags: &[hpr::EnvelopeFlag],
+) -> PyResult<Vec<Bound<'py, PyDict>>> {
+    flags
+        .iter()
+        .map(|flag| {
+            let peak = flag.peak();
+            let dict = PyDict::new(py);
+            dict.set_item("flag", flag.name())?;
+            dict.set_item("value", peak.value)?;
+            dict.set_item("time_s", peak.time_s)?;
+            dict.set_item("height_above_ground_m", peak.height_above_ground_m)?;
+            dict.set_item("message", flag.message())?;
+            Ok(dict)
+        })
+        .collect()
+}
 
 /// Each known issue's warning as a dictionary, as `Flight.issue_warnings` gives it: its `issue`,
 /// `kind`, `url`, `max_mach`, `time_s`, `parts` and `message`.

@@ -861,10 +861,12 @@ export interface FlightSummary {
    */
   max_acceleration_m_s2: Peak | null;
   /**
-   * The largest angle of attack from the rail exit to `HIGH_ANGLE_GRACE_S` after it, before
-   * apogee, rad: the window `Self::max_angle_of_attack_rad` leaves out, where a crosswind
-   * turns a rocket just off the rail
-   * ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
+   * The largest angle of attack from the instant the rocket is first free to turn to
+   * `HIGH_ANGLE_GRACE_S` after the rail exit, before apogee, rad. That instant is the start of
+   * tip-off (`Phase::TipOff`), or the rail exit with no tip-off, or where the rocket starts from
+   * rest on its last guide, as any wind meets it at 90° there. It is the window
+   * `Self::max_angle_of_attack_rad` leaves out, where a crosswind turns a rocket just off the
+   * rail ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
    * counts, whatever the normal force. Taken at each step's start, middle and end, not searched
    * between. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never
    * left a rail (one begun in the air), and in a summary written before this field was.
@@ -963,6 +965,18 @@ export interface FlightSummary {
    */
   min_flight_margin_cal: Peak | null;
   /**
+   * The smallest flight margin over the same span while a motor burns, calibers, found and
+   * counted as `min_powered_static_margin_cal` is.
+   * Well past Mach 1 the center of pressure can sit forward of where the static margin has it
+   * (from about Mach 1.8 on the guides' rocket). So a sustainer lit fast, its propellant still
+   * aboard, can be unstable at its own speed while its static margin stays above zero. Below
+   * zero it raises the same flag
+   * (`EnvelopeFlag::UnstableUnderPower`). `None` as the static one is.
+   *
+   * Absent means `null`.
+   */
+  min_powered_flight_margin_cal: Peak | null;
+  /**
    * The smallest static margin over the same span while a motor burns, calibers, found the
    * same way: below zero, the rocket is unstable under power
    * (`EnvelopeFlag::UnstableUnderPower`; [#335][i335]). A step counts when the thrust at its
@@ -984,6 +998,16 @@ export interface FlightSummary {
    * the sustainer's margins count its own diameter.
    */
   min_static_margin_cal: Peak | null;
+  /**
+   * The least flight margin over the same span, calibers: the sustainer's at the flight's own
+   * Mach number, found and kept as
+   * `Self::min_sustainer_static_margin_cal` is. Below zero, the sustainer is unstable at
+   * that speed ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` as
+   * the static one is.
+   *
+   * Absent means `null`.
+   */
+  min_sustainer_flight_margin_cal: Peak | null;
   /**
    * The least static margin from the first separation to apogee or the first deployment,
    * calibers: the sustainer's, on its own diameter, found inside steps as

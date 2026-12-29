@@ -162,6 +162,7 @@ def test_a_spread_is_hpr_mcs_failed_flights_counted(runs):
             ("p05_counting_missing", -math.inf),
             ("p95_counting_missing", math.inf),
             ("upper_95_95", math.inf),
+            ("lower_95_95", -math.inf),
         ):
             tail = expected[key]
             if tail is not None:
@@ -187,7 +188,7 @@ def test_with_every_flight_flown_a_spread_counts_nothing_missing(repo):
     assert spread["count"] == spread["attempted"] == 8
     assert spread["p05_counting_missing"] is None and spread["p95_counting_missing"] is None
     # Under 59 flights no order statistic is a 95/95 bound.
-    assert spread["upper_95_95"] is None
+    assert spread["upper_95_95"] is None and spread["lower_95_95"] is None
 
 
 def test_the_95_95_bound_is_the_largest_of_59_flights(repo):
@@ -196,6 +197,17 @@ def test_the_95_95_bound_is_the_largest_of_59_flights(repo):
     assert run.failed == 0
     spread = run.spread("apogee_m")
     assert spread["upper_95_95"] == spread["max"] == numpy.max(run["apogee_m"])
+    assert spread["lower_95_95"] == spread["min"] == numpy.min(run["apogee_m"])
+
+
+def test_a_failed_flight_leaves_no_95_95_bound(repo):
+    # The largest of 59 is the bound only if all flew: a failed one could have gone higher, or
+    # lower.
+    run = monte_carlo(repo, runs=59, seed=SEED, mass_sd_fraction=0.5)
+    assert 0 < run.failed < 59
+    spread = run.spread("apogee_m")
+    assert spread["upper_95_95"] == math.inf and spread["lower_95_95"] == -math.inf
+    assert spread["max"] < math.inf
 
 
 def test_the_nominal_flight_and_the_dispersion(runs):

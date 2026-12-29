@@ -527,14 +527,21 @@ tests `a_tilted_calm_climb_passes_15_degrees_only_with_too_little_force`,
 `a_wind_layer_met_in_a_fast_coast_raises_the_high_angle_flag` (in the flight engine's `metrics.rs`) fly
 these cases.
 
-The first second has a figure of its own, `max_angle_of_attack_off_rail_rad`: the largest angle
-from the rail exit to 1 s after it, before apogee, at every instant whatever the force, read the
-same way. `None` for a flight that never left a rail. Past 5°, the flight warns of
+The time around the rail exit has a figure of its own, `max_angle_of_attack_off_rail_rad`. It is the
+largest angle from when the rocket is first free to turn to 1 s after the rail exit, before apogee,
+at every instant whatever the force, read the same way. The rocket is first free with one guide left
+on the rail, as [tip-off](flight.md#tip-off) starts, or at the rail exit with no tip-off. A rocket whose guides sit farther
+apart than its rail is long starts from rest on its last one. Any wind meets it at 90° there, however
+light, so its figure starts at the rail exit too. `None` for a flight that never left a
+rail. Past 5°, the flight warns of
 [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): HPR Sim's normal force at
 such angles is in question
 ([the flight's path warnings](../VALIDATION.md#the-late-split-and-off-rail-warnings)). Valetudo
-leaving its rail at 16.2 m/s (53 ft/s) into a 20 mph (8.9 m/s) crosswind meets the air at 28.9°
-there, and then weathercocks: 1.4 s after launch its counted angle is 4.3°. The test
+in a 20 mph (8.9 m/s) crosswind meets the air at 35.5° as tip-off starts, at 12.6 m/s (41 ft/s). That
+is the angle kept: the wind across the rocket against its body's speed. That is a little under the
+speed of its center of mass, which also moves toward the nose as the propellant burns. It meets
+the air at 28.9° as it leaves the rail at 16.2 m/s (53 ft/s), and then weathercocks: 1.4 s after
+launch its counted angle is 4.3°. The test
 `a_crosswind_off_the_rail_is_kept_in_the_first_second_alone` flies it, and the wind layer above,
 whose rocket meets calm air off the rail and keeps the first second under 1°.
 
@@ -542,7 +549,8 @@ whose rocket meets calm air off the rail and keeps the first second under 1°.
 
 A sustainer has its own least margin, `min_sustainer_static_margin_cal`: the least static margin
 from the first separation to apogee or the first deployment, on the sustainer's own diameter,
-found as `min_static_margin_cal` is, powered or coasting. Below zero, the flight warns of
+found as `min_static_margin_cal` is, powered or coasting. `min_sustainer_flight_margin_cal` is the
+least at the flight's own Mach number over the same span. With either below zero, the flight warns of
 [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
 unstable sustainer, and HPR Sim's flights of one differ off a rod and off a rail
 ([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee. Where
@@ -557,19 +565,58 @@ and on aerodynamics that hold only at small angles of attack. The simulator stil
 flag changes no number: it marks the flight's path and apogee as not a prediction. A flight raises
 at most one of the two flags.
 
-- `unstable_under_power`: the static margin falls below zero while a motor burns. The center of
-  pressure is then ahead of the center of mass.
+- `unstable_under_power`: the static margin, or the flight margin, falls below zero while a motor
+  burns. The center of pressure is then ahead of the center of mass, at Mach 0 or at the flight's
+  own Mach number. The message says which.
 - `unstable_without_margin`: no static margin can be given while a motor burns
   ([When there is no margin](#when-there-is-no-margin)), and the pitching moment's slope $C_{m\alpha}$ is
-  above zero. It is raised only when the first flag isn't.
+  above zero.
 
-`min_powered_static_margin_cal` is the margin the first flag reads. It is the least static margin
+The static margin is asked first, then $C_{m\alpha}$, then the flight margin, and the first that
+says unstable raises its flag.
+
+`min_powered_static_margin_cal` is the first margin asked. It is the least static margin
 in the weakest plane ([Stability margins](#stability-margins)), over the moments a motor burns.
 The span runs from the rail exit to apogee or the first deployment. The margin is found inside steps, as the other least
 margins are. A step counts when the thrust at its middle is above zero. The simulator ends a step at
 every ignition, thrust-curve point and burnout. So a motor that burns at a step's middle burns
 through all of it, and the margin at the burnout itself counts. A margin of exactly zero raises
-nothing; any margin below it does.
+nothing; any margin below it does. `min_powered_flight_margin_cal` is the flight margin over the
+same moments, by the same rules.
+
+#### Unstable at its own speed
+
+A rocket can be stable at Mach 0 and unstable at the speed it flies. Well past Mach 1 the center of
+pressure moves forward. On the guides' rocket it passes its place at Mach 0 near Mach 1.8, and at
+Mach 2.5 it sits 1.22 calibers ahead of it
+([its center of pressure by Mach number](../stability-in-flight.md#speed-moves-it)). A
+single-stage rocket reaches such speeds near the end of its burn, when its center of mass has moved
+forward too. A sustainer lit at speed reaches them with most of its propellant aboard.
+
+Take an invented two-stage rocket, 66 mm (2.6 in) across, its sustainer lit at 603 m/s
+(1,977 ft/s). `hpr sim` prints both margins, and marks the apogee:
+
+```text
+static margin         1.28 calibers on the pad, 1.37 calibers off the rail; least in flight 0.21 calibers, at 2.00 s, before apogee
+flight margin         least in flight -1.12 calibers, at 2.44 s: at the flight's own Mach number, not Mach 0
+apogee                1095.6 m (3595 ft) above the site at 2.94 s, not a prediction: unstable under power
+warning: unstable: the margin at the flight's own Mach number falls to -1.12 calibers at 2.44 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
+```
+
+It has turned end over end 0.04 s later, with 0.77 s of its burn left. With longer fins, 84 mm
+(3.3 in) in span against 70 mm (2.8 in), the static margin's least reads 1.04 calibers, and the
+rocket still turns over. Until
+[the decision to judge a rocket at its own speed too](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md),
+the readout gave the static margin alone, and warned of the angle of attack but not of the
+stability.
+
+The flight margin raises the flag however short its time below zero. A flight that is below zero late
+in its burn can come through in the simulation. Take the same body on weaker motors with 69 mm
+(2.72 in) fins. Its margin falls below zero 0.73 s before the last burnout, and to −0.11 calibers. It
+flies straight off a vertical rail in calm air, but off a rail 10° from vertical, leaned into an 8 m/s
+(18 mph) wind, it turns over. With fins 1 mm (0.04 in) shorter it turns over in calm air too. A build isn't known that
+closely, nor is the model's center of pressure: from Mach 1.5 up it sat up to 0.53 calibers from a
+wind tunnel's ([Aerodynamics](aero.md#normal-force-through-mach-1)).
 
 `max_powered_moment_slope_per_rad` is what the second flag reads. The simulator gives no margin where the
 parts' normal-force slopes nearly cancel, or their sum is not positive. There the center
@@ -625,15 +672,23 @@ count.
 What it leaves out:
 
 - A rocket unstable only after its motors burn out raises no flag, as above.
-- It reads the static margin and $C_{m\alpha}$ at Mach 0, not at the flight's Mach number.
+- It reads $C_{m\alpha}$ at Mach 0, not at the flight's Mach number. So a rocket whose flight margin
+  can't be given at speed, where its static margin can, raises nothing for it.
+- The flight margin may read high, the side that flatters, so a rocket unstable at speed can pass
+  with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.37 calibers too far aft of a
+  wind tunnel's ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
+  [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). From Mach 1.4 to 2.2 the
+  method for the body put it 0.16 to 0.56 too far aft on test bodies
+  ([#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139)).
 - $C_{m\alpha}$ is read only at each step's start, middle and end, not searched between. A moment
   slope above zero for less than half a step, with no margin, can pass unseen.
 - A flight that tips over above 15° raises the high-angle flag
   ([The largest angle of attack](#the-largest-angle-of-attack)) as well. A stable rocket in a
   strong wind can raise that one alone.
 
-Five of the tests in [Tests](#tests) pin these flags, four at their edges. In `hpr-cli`,
-`sim_flags_a_rocket_unstable_where_it_has_no_margin` flies the Valetudo example above.
+Seven of the tests in [Tests](#tests) pin these flags, five at their edges. In `hpr-cli`,
+`sim_flags_a_rocket_unstable_where_it_has_no_margin` flies the Valetudo example above, and
+`sim_flags_a_sustainer_unstable_at_its_own_mach_number` the two-stage one.
 
 ## Ejection and landing
 
@@ -701,9 +756,11 @@ In `crates/hpr-sim/src/metrics.rs`, unless named otherwise:
 | `a_least_margin_between_step_ends_is_found` | A margin of $2 + (t - 0.37)^2$ across a step: the search finds 2 at 0.37 s; a margin falling across the step, or undefined in its middle, is not searched |
 | `a_summary_needs_the_flight_it_watched` | A watcher refuses a flight when it missed some of its steps or also watched another flight, naming the steps it saw, and sums up one that ended without a step; a flight started in the air has no launch height, and one started on its way down keeps no stability |
 | `the_powered_margin_counts_only_while_a_motor_burns` | A margin falling 1 caliber a second across a burnout at 1 s: −2⁻³⁰ calibers at the burnout raises the flag, +2⁻³⁰ doesn't, nor does −1 in the coast after; a least inside a powered step is found by the search; a NaN under power is kept, one in the coast isn't; a margin of −10⁻¹³ replaces +10⁻¹³ though the two are closer than the tie |
+| `the_flight_margin_under_power_is_kept_beside_the_static_one` | A static margin held at 0.21 calibers and a flight margin that dips to −0.01 at 0.37 s, inside a powered step: the dip is found to 1e-15 calibers and kept apart from the static margin's least; below zero in the coast alone, it counts for a sustainer and not under power; a NaN under power is kept |
 | `a_moment_slope_without_a_margin_counts_only_while_a_motor_burns` | With no margin, a $C_{m\alpha}$ of +2⁻³⁰ per radian under power raises `unstable_without_margin`, −2⁻³⁰ doesn't, nor does +2⁻³⁰ after the burnout at 1 s; a NaN under power is kept; a slope where the margin is defined doesn't count; a margin below zero as well raises only `unstable_under_power` |
 | `a_rocket_without_fins_is_unstable_under_power` | Valetudo with its fins taken off raises `unstable_under_power` at or before its burnout; stock, its least margin under power is above 1 caliber and it raises nothing |
 | `envelope::tests::the_stability_flag_starts_just_below_a_zero_margin` | The flag from the least negative `f64` down; none at 0, −0 or above |
+| `envelope::tests::the_flight_margins_flag_starts_just_below_zero_and_only_where_nothing_else_is_raised` | The flight margin's flag from the least negative `f64` down, and for a NaN; none at 0, −0 or above; never beside the static margin's or the moment's |
 | `envelope::tests::the_moment_flag_starts_just_above_zero_and_only_without_the_margin_flag` | `unstable_without_margin` from the least positive `f64` up, and for a NaN; none at 0, −0 or below; never beside `unstable_under_power` |
 | `staging::tests::metrics_follow_a_powered_separation` | Both landings; the sustainer's diameter after the split, with its own entry there; both leasts against a scan of every step at 201 points, to 1e-7 calibers, the flight margin's inside a step; no optimum for the booster's motor |
 | `staging::tests::a_held_flight_holds_a_separation_after_the_last_burnout` | A split after the last burnout is held: the same optimum for delays of 3 s and 30 s |

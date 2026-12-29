@@ -17,5 +17,6 @@ warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   not a bound. The built-in moduli are room-temperature values, and a fin warms in flight,
   toward about 345 K at Mach 1.05 and 460 K at Mach 2; a section thinner toward its edges than
   an airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
-  Either puts the flutter speed high (#1807 names both)
+  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
+  are averages, so a sheet softer than average flutters below the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675

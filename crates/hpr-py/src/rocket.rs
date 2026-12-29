@@ -611,7 +611,8 @@ impl Rocket {
         self.rocket.configuration_id()
     }
 
-    /// The mass, center of gravity and inertia `time_s` after ignition, as a dictionary of:
+    /// The mass, center of gravity and inertia `time_s` after launch, each motor burning from its own
+    /// ignition, as a dictionary of:
     ///
     /// - `mass_kg`.
     /// - `cg_m`: x, y, z in the body frame, where a point `s` meters aft of the nose tip is at
@@ -640,7 +641,7 @@ impl Rocket {
         self.notes.clone()
     }
 
-    /// The static stability margin, calibers, `time_s` after ignition at `mach`, with the air
+    /// The static stability margin, calibers, `time_s` after launch at `mach`, with the air
     /// along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
     /// makes some planes weaker than others. `None` where the rocket has no normal force to find a
     /// center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
@@ -651,7 +652,7 @@ impl Rocket {
         self.rocket.static_margin_cal(time_s, mach).map_err(error)
     }
 
-    /// The stability margin `time_s` after ignition at `mach` and what it comes from, as a
+    /// The stability margin `time_s` after launch at `mach` and what it comes from, as a
     /// dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
     /// meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
     /// `static_margin_cal`'s is.
@@ -977,7 +978,9 @@ fn stack_note(rocket: &hpr::hpr_design::Rocket, notes: &mut Vec<String>) {
     if rocket.stages.len() > 1 {
         notes.push(
             "the stages fly as one stack: no stage drops away, and a motor lit by another's \
-             burnout lights on the whole stack"
+             burnout lights on the whole stack. A landing speed and a drift are then the whole \
+             stack's. If the real rocket comes apart, one part can land faster and another can \
+             drift farther"
                 .to_owned(),
         );
     }

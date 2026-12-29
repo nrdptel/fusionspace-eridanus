@@ -712,6 +712,11 @@ fn the_motors_and_the_stages_own_cautions_are_in_the_report() {
         WarningKind::Design,
         "climbs higher than this apogee"
     ));
+    assert!(says(
+        &two,
+        WarningKind::Design,
+        "one part can land faster and another can drift farther"
+    ));
     assert!(!says(&one, WarningKind::Design, "one stack"));
     // A case drawn past its mount's forward end sits further aft in the real rocket.
     let lower = "That alone would make the real static margin lower than this report's";

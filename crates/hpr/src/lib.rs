@@ -89,11 +89,13 @@
 //!
 //! The `parquet` feature turns on `hpr_sim`'s Parquet export (`hpr_sim::export::parquet`).
 //! [`ork`] flies the stage separation an OpenRocket `.ork` file describes. [`request`] flies a
-//! flight given as one JSON document, as the C interface and the WebAssembly package do.
+//! flight given as one JSON document, as the C interface and the WebAssembly package do. [`fall`] says
+//! when a landing is not a prediction, because no recovery device opened soon after apogee.
 
 pub mod compare;
 pub mod environment;
 pub mod error;
+pub mod fall;
 pub mod fit;
 pub mod flight;
 pub mod guide;

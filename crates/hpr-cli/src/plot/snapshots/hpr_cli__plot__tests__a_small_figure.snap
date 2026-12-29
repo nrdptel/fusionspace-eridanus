@@ -4,13 +4,13 @@ expression: "svg.replace(&program, \"[program]\")"
 ---
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1800" viewBox="0 0 960 1800" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">Probe: altitude, speed and acceleration against time</title>
-<desc id="desc">Apogee 100.0 m (328 ft) above the launch site at 5.00 s; top speed 1,234.6 m/s (4,050 ft/s) at 4.00 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 60.0 to 180.0 m (196 to 591 ft), is their 90% range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 80.0 to 130.0 m (262 to 427 ft), is their 50% range, which held it on 18 of 60.</desc>
+<desc id="desc">Apogee 100.0 m (328 ft) above the launch site at 5.00 s; top speed 1,234.6 m/s (4,051 ft/s) at 4.00 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 60.0 to 180.0 m (196 to 591 ft), is their 90% range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 80.0 to 130.0 m (262 to 427 ft), is their 50% range, which held it on 18 of 60.</desc>
 <metadata>[stamp]</metadata>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="3" y1="0" x2="3" y2="6" stroke="#98A1B8" stroke-width="1"/></pattern></defs>
 <rect width="960" height="1800" fill="#F3F4F7"/>
 <text x="76" y="32" font-size="20" font-weight="600" fill="#0B0F1C">Probe</text>
 <text x="76" y="56" fill="#566079">configuration 1 of 1: [H54-10]</text>
-<text x="76" y="80.0" fill="#566079">Apogee 100.0 m (328 ft) above the launch site at 5.00 s; top speed 1,234.6 m/s (4,050 ft/s) at 4.00 s. Band: the</text>
+<text x="76" y="80.0" fill="#566079">Apogee 100.0 m (328 ft) above the launch site at 5.00 s; top speed 1,234.6 m/s (4,051 ft/s) at 4.00 s. Band: the</text>
 <text x="76" y="96.0" fill="#566079">apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the</text>
 <text x="76" y="112.0" fill="#566079">rail&apos;s angles scattered. The whole band, 60.0 to 180.0 m (196 to 591 ft), is their 90% range; such a range held</text>
 <text x="76" y="128.0" fill="#566079">the logged apogee on 50 of 60 flights. Its darker part, 80.0 to 130.0 m (262 to 427 ft), is their 50% range,</text>

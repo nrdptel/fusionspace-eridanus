@@ -281,7 +281,8 @@ warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   not a bound. The built-in moduli are room-temperature values, and a fin warms in flight,
   toward about 345 K at Mach 1.05 and 460 K at Mach 2; a section thinner toward its edges than
   an airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
-  Either puts the flutter speed high (#1807 names both)
+  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
+  are averages, so a sheet softer than average flutters below the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
 ```
 
@@ -377,13 +378,21 @@ rectangle, and a booster's max q.
   flight's max q can come after they are gone. Their true $V_f/V$ is then at least the one given.
   That holds as long as the booster's own dynamic pressure after the separation stays below the
   flight's peak. The simulator doesn't check that.
+- **It reads one fin set at a time.** Read every set on the rocket, and judge it by the one with the
+  least $V_f/V$. On the repository's synthetic two-stage design, both sets cut from one sheet, the
+  sustainer's $V_f/V$ is 2.17 times the booster's.
+- **A flight cut short on the way up has no margin.** Where a time cap or the step limit ends a flight before its
+  apogee, the largest dynamic pressure may be still to come, so `FlutterPanel::margin` refuses it. One cut
+  short in the fall is given a margin, though a rocket that falls faster than it climbed may meet its largest
+  after that. Then the margin reads high.
 
 ### Shear moduli
 
 The criterion needs the fin's shear modulus in its own plane. `hpr_design::materials::SHEAR_MODULI`
 gives it for 14 built-in materials, each with its source, page and the web address it was read
 from. `shear_modulus_of` finds a design's copy of a built-in material by its name and density. Where a source gives a
-range, the lower value is kept. Metals are given in ksi (1,000 psi) and Msi (10⁶ psi); 1 Msi is
+range, the lower value is kept. The woods and the plywood have no range, only averages, so about
+half of all sheets are softer than the value here ([how much](#wood-varies)). Metals are given in ksi (1,000 psi) and Msi (10⁶ psi); 1 Msi is
 6.895 GPa.
 
 | Material | shear modulus $G$ (GPa) | Source | Basis |
@@ -393,13 +402,13 @@ range, the lower value is kept. Metals are given in ksi (1,000 psi) and Msi (10�
 | Steel (plain carbon) | 75.8 | MIL-HDBK-5J, Table 2.2.1.0(b): 11.0 × 10³ ksi | stated |
 | Titanium Ti-6Al-4V | 42.7 | MIL-HDBK-5J, Table 5.4.1.0(b): 6.2 × 10³ ksi. TIMET gives 6.2 and 6.66 Msi | stated |
 | Carbon fiber/epoxy | 4.83 | NCAMP (a composite-material qualification program) report on Hexcel 8552 AS4 tape: in-plane $G_{12}$ 0.70 Msi, room temperature | stated |
-| Birch plywood | 0.750 | Riga Wood *Plywood Handbook*, Table 4.11: panel shear | stated |
-| Birch (yellow) | 1.04 | Wood Handbook ratio × bending modulus × 1.10 | derived |
-| Oak (northern red) | 1.11 | same | derived |
-| Maple (sugar) | 0.873 | same | derived |
-| Spruce (Sitka) | 0.725 | same | derived |
-| Basswood | 0.511 | same | derived |
-| Balsa | 0.138 | same | derived |
+| Birch plywood | 0.750 | Riga Wood *Plywood Handbook*, Table 4.11: mean modulus in panel shear | stated, an average |
+| Birch (yellow) | 1.04 | Wood Handbook ratio × bending modulus × 1.10 | derived, an average |
+| Oak (northern red) | 1.11 | same | derived, an average |
+| Maple (sugar) | 0.873 | same | derived, an average |
+| Spruce (Sitka) | 0.725 | same | derived, an average |
+| Basswood | 0.511 | same | derived, an average |
+| Balsa | 0.138 | same | derived, an average |
 | Acetal (Delrin) | 1.06 | data sheet $E/(2(1 + \nu))$ | derived |
 | Nylon 6/6 | 0.490 | data sheet $E/(2(1 + \nu))$, conditioned | derived |
 
@@ -417,6 +426,14 @@ How the derived values are made:
   free strip of the wood twists more easily. Read that way, $V_f$ is 1.47 to 1.59 times high for
   balsa and 1.17 to 1.34 for birch, spruce and basswood. These are inferences from Tables 5-1 and
   5-2 ([Tests](#tests)). A plate clamped at its root resists that coupling, so its sign is open.
+- <a id="wood-varies"></a>**How much wood varies:** the Wood Handbook's tables give averages (Table 5-1, "average values"),
+  and so does Riga's for its birch plywood ("mean modulus of rigidity"). The Handbook puts the bending
+  modulus's coefficient of variation, the spread between pieces as a share of the average, at 22%
+  (Table 5-6, p. 5-26). It gives none for $G$. If $G$ varies as much, one board in 20 has a $G$
+  under 0.64 of the average. Such a fin flutters at 0.80 of the speed given here, or lower, since
+  $V_f$ goes as $\sqrt{G}$. A fin given 200 m/s (656 ft/s) would then flutter at 160 m/s (525 ft/s).
+  Riga gives no spread for its plywood. To cover a
+  soft board, pass 0.64 of the value as your own $G_E$.
 - **Plastics:** an unfilled plastic taken as isotropic (the same in every direction), from its data
   sheet's tensile modulus $E$ and Poisson's ratio $\nu$. Nylon soaks up water. Its *conditioned*
   value, measured after it has, is less than half the dry one.
@@ -493,6 +510,8 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `angled_wood_grain_reads_the_flutter_speed_high_on_a_free_strip` | Wood grain 30° to 45° off the span or the chord, read as a free strip from the Wood Handbook's Tables 5-1 and 5-2: $V_f$ 1.47 to 1.59 times high for balsa, and 1.17 to 1.34 times for birch, Sitka spruce and basswood |
 | `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769); at 1.02, and at 0.78 in the band, it doesn't. Cases just either side of each edge warn on the warning side only. Every reading warns of [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), with a flight or without |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
+| `a_flight_cut_short_in_its_boost_has_no_margin` | A time cap at 0.8 s, in Valetudo's boost, would read $V_f/V$ over 1.5 times high, and is refused; one after the apogee keeps its margin |
+| `a_rockets_weakest_fin_set_is_not_always_its_first` | The synthetic two-stage design's two fin sets against $q_f$ worked by hand: the second set flutters at about a fifth of the first's dynamic pressure |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
 | `hpr_design::materials::tests::shear_moduli_reproduce_the_sources` | Each built-in modulus against its source's numbers |
 

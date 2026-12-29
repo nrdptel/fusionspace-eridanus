@@ -85,6 +85,10 @@
       "description": "The nominal launch site, rail and wind, which the flights scatter about.",
       "$ref": "#/$defs/Launch"
     },
+    "min_flight_margin_cal": {
+      "description": "The spread of each flight's least flight margin over the same span, calibers: the margin\nat the flight's own Mach number, where `min_margin_cal`'s is at Mach 0. The text gives it\nwhere it prints lower.",
+      "$ref": "#/$defs/McSpread"
+    },
     "min_margin_cal": {
       "description": "The spread of each flight's least static margin from the rail exit to apogee or the first\ndeployment, calibers.",
       "$ref": "#/$defs/McSpread"
@@ -195,6 +199,7 @@
     "pad_margin_cal",
     "rail_exit_margin_cal",
     "min_margin_cal",
+    "min_flight_margin_cal",
     "landing",
     "flags",
     "unraised_flags",
@@ -437,10 +442,10 @@
       ]
     },
     "FlagKind": {
-      "description": "The flags a flight raises: the operating envelope's (decision records ADR-143 and ADR-179),\nand a rocket unstable under power (issue 335), by its static margin or, where it has none, by\nits pitching moment.",
+      "description": "The flags a flight raises: the operating envelope's (decision records ADR-143 and ADR-179),\nand a rocket unstable under power (issue 335), by its static margin, by its pitching moment\nwhere it has none, or by its margin at the flight's own Mach number (ADR-477).",
       "oneOf": [
         {
-          "description": "A static margin below zero, in the weakest plane, from the rail exit to apogee or the\nfirst deployment while a motor burns: the rocket is unstable under power, and its apogee is\nnot a prediction.",
+          "description": "A static margin, or a margin at the flight's own Mach number, below zero in the weakest\nplane, from the rail exit to apogee or the first deployment while a motor burns: the\nrocket is unstable under power, and its apogee is not a prediction.",
           "type": "string",
           "const": "unstable_under_power"
         },
@@ -476,7 +481,7 @@
       "type": "object",
       "properties": {
         "at": {
-          "description": "Where: in a `.ork` file, a path of element names from the root or a zip entry's name; in a\nmotor file, its name and line; `design checks` for a check's finding; `ThrustCurve.org`\nfor a fetched file checked against ThrustCurve.org's record.",
+          "description": "Where: in a `.ork` file, a path of element names from the root or a zip entry's name; in a\nmotor file, its name and line; `design checks` for a check's finding; `ThrustCurve.org`\nfor a fetched file checked against ThrustCurve.org's record; `the simulated flight` or `the\nfitted flight` for one unstable under power, in `hpr compare` and `hpr fit`.",
           "type": "string"
         },
         "kind": {
@@ -1010,11 +1015,18 @@
         "separates": {
           "description": "Whether a flight can land in more than one piece: the stack flown has a separation, under\npower or with nothing left to burn, whether or not a flight reaches it. The landings are\neach flight's part that keeps the nose, as `landing_distance_m` is: the sustainer after a\npowered separation, the forward part after a separation with nothing left to burn. The\nother parts' landings are left out.",
           "type": "boolean"
+        },
+        "unbraked": {
+          "description": "The flights that fell from apogee on the airframe alone, with no recovery device open to\nthe ground or for more than 1 s. Their landings are not a prediction, so with any of them\nneither are the landing distance's spread and bounds, the center and the ellipses. A tumble\nHPR Sim adds to a part with no device of the file's isn't counted as one open.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
         }
       },
       "required": [
         "separates",
         "count",
+        "unbraked",
         "not_landed_up_to",
         "ellipses"
       ]
@@ -1057,6 +1069,14 @@
         },
         "landing_north_m": {
           "description": "Its landing, m north of the pad.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "min_flight_margin_cal": {
+          "description": "Its least flight margin over the same span, calibers: the margin at the flight's own Mach\nnumber.",
           "type": [
             "number",
             "null"
@@ -1112,6 +1132,17 @@
           "type": "integer",
           "format": "uint",
           "minimum": 0
+        },
+        "lower_95_95": {
+          "description": "Wilks's one-sided 95/95 lower tolerance bound, `upper_95_95`'s mirror: with 95%\nconfidence, at least 95% of all the flights the same scatter could give lie at or above it\n(`hpr_analysis::statistics::Distribution::lower_95_95`). The second smallest of 100\nflights, each flight with no value placed below the smallest; `null` with fewer than 59\nflights tried. The one to read for a stability margin.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/McCountedQuantile"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "max": {
           "description": "The largest value.",
@@ -1416,7 +1447,7 @@
       "type": "object",
       "properties": {
         "issue": {
-          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,\n1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,\n87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139,\n2140 or 2169 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,\n213, 219, 1424\nor 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped\npart's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's\ncurve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be\nat sea level, 1201 for a rail-exit speed that reads high, 1019 for the top Mach number,\n670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,\n1538 for a steep angle in the first second off the rail, 595 for air from a weather profile\nwith no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted\nfins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for\nthe pitch damping, 2134 for a built rocket's center of gravity off its axis, 2135 for a\ntilted rail's guide play and launcher motion, 1813 for a charge on a motor's delay timed\nfrom its curve's end and 2124 for a motor lit falling with no apogee before it, of kind\nflight. Some messages name another\nissue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709\nand 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,\n228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names\n633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678,\n1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names\n2136 past Mach 1.",
+          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913,\n1513, 1514, 1572 or 1984 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64,\n87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290, 1777, 2127, 2139,\n2140 or 2169 for stability; 741, 756, 1038, 1165 or 2133 for the descent, of kind drag too; 8, 106,\n213, 219, 1424\nor 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped\npart's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's\ncurve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be\nat sea level, 1201 for a rail-exit speed that reads high, 1019 for the top Mach number,\n670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,\n1538 for a steep angle from tip-off to 1 s off the rail, 595 for air from a weather profile\nwith no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted\nfins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for\nthe pitch damping, 2134 for a built rocket's center of gravity off its axis, 2135 for a\ntilted rail's guide play and launcher motion, 1813 for a charge on a motor's delay timed\nfrom its curve's end and 2124 for a motor lit falling with no apogee before it, of kind\nflight. Some messages name another\nissue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709\nand 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,\n228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names\n633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678,\n1514's names 622, 1033's names 2138, 1348's names 2080, 1424's names 2078, and 2137's names\n2136 past Mach 1.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0

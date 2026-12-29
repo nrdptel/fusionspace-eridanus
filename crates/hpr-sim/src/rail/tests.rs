@@ -970,6 +970,74 @@ fn guides_within_a_micron_of_each_other_are_one_guide() {
     assert!((stretch - 2e-6).abs() < 1e-12, "{stretch}");
 }
 
+/// Valetudo with its two buttons, and a lug `length_m` long whose aft end is `aft_edge_m` aft of
+/// the nose tip.
+fn with_a_lug(aft_edge_m: f64, length_m: f64) -> hpr_design::Assembly {
+    let mut assembly = design("rocketpy-valetudo").assemble("example").unwrap();
+    let mut lug = assembly
+        .layout
+        .components
+        .iter()
+        .find(|c| matches!(c.part, Part::RailButton(_)))
+        .unwrap()
+        .clone();
+    lug.part = serde_json::from_value(serde_json::json!({"launch_lug": {
+        "length_m": length_m,
+        "outer_radius_m": 0.004,
+        "thickness_m": 0.0005,
+        "material": {"name": "Paper", "density": {"kind": "bulk", "kg_m3": 600.0}}
+    }}))
+    .unwrap();
+    lug.length_m = length_m;
+    lug.fore_station_m = aft_edge_m - length_m;
+    assembly.layout.components.push(lug);
+    assembly
+}
+
+/// A rocket rides on its buttons or on its lugs, never both, so a design with both can't have a
+/// lug stand in for the button that left the rail. Each instant is the earlier of the two kinds',
+/// so neither speed off the rail reads above what the kind it flies on gives.
+#[test]
+fn a_design_with_lugs_and_buttons_counts_one_kind_at_a_time() {
+    let buttons = Guides::of(&design("rocketpy-valetudo").assemble("example").unwrap());
+    let (forward, aft) = (
+        buttons.next_guide_station_m.unwrap(),
+        buttons.last_guide_station_m.unwrap(),
+    );
+    // One lug between the buttons: it lets go before the aft button does, and the forward button
+    // is still the one whose leaving frees the rocket. As one row, the lug would hold the rocket
+    // with the aft button until the lug left, and the speed there would read high.
+    let middle = 0.5 * (forward + aft);
+    let between = Guides::of(&with_a_lug(middle, 0.05));
+    assert_eq!(between.next_guide_station_m, Some(forward));
+    assert!((between.last_guide_station_m.unwrap() - middle).abs() < 1e-12);
+    assert!((between.pivot_station_m.unwrap() - (middle - 0.025)).abs() < 1e-12);
+    // One lug behind both buttons, or on the aft one: the buttons let go first, as if alone.
+    for behind in [aft + 0.1, aft] {
+        let with = Guides::of(&with_a_lug(behind, 0.05));
+        assert_eq!(with.next_guide_station_m, Some(forward));
+        assert_eq!(with.last_guide_station_m, Some(aft));
+        assert_eq!(with.pivot_station_m, buttons.pivot_station_m);
+    }
+    // One lug ahead of both buttons: a rocket on that lug alone is free as soon as it leaves.
+    let ahead = Guides::of(&with_a_lug(forward - 0.1, 0.05));
+    assert_eq!(ahead.next_guide_station_m, None);
+    assert!((ahead.last_guide_station_m.unwrap() - (forward - 0.1)).abs() < 1e-12);
+    // Two lugs between the buttons: the guide whose leaving frees the rocket is still the forward
+    // button, further forward than the forward lug.
+    let mut two = with_a_lug(middle, 0.05);
+    let mut second = two.layout.components.last().unwrap().clone();
+    second.fore_station_m += 0.1;
+    two.layout.components.push(second);
+    let two = Guides::of(&two);
+    assert_eq!(two.next_guide_station_m, Some(forward));
+    assert!((two.last_guide_station_m.unwrap() - (middle + 0.1)).abs() < 1e-12);
+    // On any rail, neither instant comes later than the buttons' own.
+    for with in [between, ahead, two] {
+        assert!(with.exit_travel_m(3.0) <= buttons.exit_travel_m(3.0));
+    }
+}
+
 #[test]
 fn a_rail_exit_in_the_step_tip_off_begins_frees_the_rocket() {
     // No design gives guides a few ulps apart (they are one guide, above). If the last guide

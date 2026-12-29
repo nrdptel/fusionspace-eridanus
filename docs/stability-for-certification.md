@@ -93,7 +93,7 @@ apogee                1065.1 m (3494 ft) above the site at 11.62 s
 apogee, 50% range     988.3 to 1139.4 m (3242 to 3738 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     915.9 to 1281.4 m (3005 to 4205 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       26.3 m/s (86 ft/s)
-delay                 apogee 9.48 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 14.7 m/s (49 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
+delay                 apogee 9.48 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 14.7 m/s (49 ft/s) with an airspeed of 14.7 m/s (49 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
 vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -101,6 +101,7 @@ recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
@@ -184,8 +185,9 @@ override ([fly the rocket you built](#fly-the-rocket-you-built)).
 
 The simulator computes the static margin at Mach 0, with the air along the rocket's axis. The
 margin grows as propellant burns and the center of gravity moves forward. So its least value in
-flight is usually the one at the rail. `--json` also gives the flight margin, at the flight's own
-Mach number (`min_flight_margin_cal`), and where each least value falls
+flight is usually the one at the rail. The flight margin is the same quantity, worked out at the
+flight's own Mach number instead of Mach 0. Where its least is lower, a `flight margin` line gives it under the static one; this
+flight has none. `--json` always gives it (`min_flight_margin_cal`), and where each least value falls
 ([Flight metrics](physics/metrics.md#stability-margins)).
 
 The output's warnings for [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
@@ -215,7 +217,7 @@ apogee                1100.7 m (3611 ft) above the site at 11.48 s
 apogee, 50% range     1023.1 to 1174.6 m (3356 to 3854 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     948.3 to 1313.1 m (3111 to 4308 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       28.8 m/s (94 ft/s)
-delay                 apogee 9.82 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s)
+delay                 apogee 9.82 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 26.6 m/s (88 ft/s) with an airspeed of 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s) with an airspeed of 9.6 m/s (32 ft/s)
 vertical descent      4.6 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -223,6 +225,7 @@ recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
@@ -311,13 +314,15 @@ the sources' guidance, not the simulator's judgment.**
   motor burnout. Section 10.3.1 (page 44) allows at most 18% at launch. The 2026 guide held the
   minimum longer, until the first recovery deployment. HPR Sim's least margin runs on past burnout
   to apogee or the first deployment, whichever comes first, so it can read below the guide's. From
-  launch, the margin on the pad counts too. Hold the smaller of it and the least in flight against
-  the minimum, each as a share of the length: the margin in calibers times the caliber's diameter,
-  over the rocket's length.
+  launch, the margin on the pad counts too. Hold the smallest of it, the least in flight and, where
+  the output has one, the `flight margin` line's least against the minimum, each as a share of the length:
+  the margin in calibers times the caliber's diameter, over the rocket's length.
 
 Barrowman's and OpenRocket's guidance name no instant. The margin on the pad is usually the
 smallest, as the burn moves the center of gravity forward. The least in flight can be smaller
 where something else moves it, such as a separation, after which the sustainer's own margin counts.
+Past Mach 2, a sustainer's margin at its own speed can be more than a caliber lower still
+([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)).
 
 **A large margin isn't free.** A very stable rocket turns into a crosswind as it leaves the rail
 ([weathercocking](glossary.md#weathercocking)), and so flies off the vertical.
@@ -623,6 +628,7 @@ launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.
 note: the stack comes apart under power at 2.138 s: part 1, `Booster`, drops away, and the sustainer, part 0, flies on. Part 1 flies as a point with only its devices' drag, tumbling side-on from the split until a device of its own opens. A real booster flies nose-first for a while, so its peak and landing are rough, likely too low and too close to the pad. Its landing is not pinned on a map
 note: each of the file's devices opens fully at its event, its part's own (a part's apogee is its own). It opens with the file's drag coefficient or OpenRocket's own. Once one opens, its part descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow

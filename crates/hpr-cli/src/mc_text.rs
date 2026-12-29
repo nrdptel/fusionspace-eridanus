@@ -17,11 +17,11 @@ use crate::output::{
 };
 use crate::sim_text::{
     caliber, cg_source, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
-    motor_lines, note_lines,
+    lower_at_speed, motor_lines, note_lines,
 };
 use crate::units::{
-    FOOT_M, STANDARD_GRAVITY_M_S2, bearing, bracketed, fixed, meters, meters_bound, rounded_down,
-    rounded_up,
+    FOOT_M, STANDARD_GRAVITY_M_S2, bearing, bracketed, calibers_down, fixed, meters, meters_bound,
+    rounded_down, rounded_up,
 };
 
 /// The width of a landing ellipse's label in its table.
@@ -54,6 +54,17 @@ pub(crate) fn print(
     }
     for row in &rows {
         writeln!(out, "{row}")?;
+    }
+    // The opening columns read as the whole flight's, and a dropped part can open its parachute
+    // faster (a booster's just after a split under power), so they say whose they are.
+    let openings = figures
+        .iter()
+        .any(|figure| figure.name.starts_with("opening"));
+    if run.landing.separates && openings {
+        writeln!(
+            out,
+            "opening figures: the stack's, or the part's that keeps the nose; a dropped part's are left out"
+        )?;
     }
     counting_missing(run, &figures, out)?;
     upper_95_95(run, out)?;
@@ -249,10 +260,57 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
     figures
 }
 
+/// Whether the least flight margin, at each flight's own Mach number, prints lower than the least
+/// static margin anywhere the margins' table or the line under it gives both ([`reads_lower`]).
+fn flight_margin_shown(run: &McRun) -> bool {
+    reads_lower(
+        (run.nominal.min_margin_cal, &run.min_margin_cal),
+        (
+            run.nominal.min_flight_margin_cal,
+            &run.min_flight_margin_cal,
+        ),
+    )
+}
+
+/// Whether the second of two margins, each the nominal flight's and its spread, prints lower than
+/// the first in any row of the table, or in the bound under it, as [`lower_at_speed`] tells for
+/// one flight. A row *at worst* or a bound counts where both have a value.
+fn reads_lower(at_rest: (Option<f64>, &McSpread), at_speed: (Option<f64>, &McSpread)) -> bool {
+    let ((nominal_at_rest, at_rest), (nominal_at_speed, at_speed)) = (at_rest, at_speed);
+    let rows = [
+        (nominal_at_rest, nominal_at_speed),
+        (at_rest.mean, at_speed.mean),
+        (at_rest.p05, at_speed.p05),
+        (at_rest.p50, at_speed.p50),
+        (at_rest.p95, at_speed.p95),
+    ];
+    let counted = [
+        (at_rest.p05_counting_missing, at_speed.p05_counting_missing),
+        (at_rest.p95_counting_missing, at_speed.p95_counting_missing),
+        (at_rest.lower_95_95, at_speed.lower_95_95),
+    ];
+    let counted = counted.into_iter().filter_map(|pair| match pair {
+        (Some(McCountedQuantile::Value(at_rest)), Some(McCountedQuantile::Value(at_speed))) => {
+            Some((Some(at_rest), Some(at_speed)))
+        }
+        _ => None,
+    });
+    rows.into_iter()
+        .chain(counted)
+        .any(|(at_rest, at_speed)| lower_at_speed(at_rest, at_speed))
+}
+
 /// The static margin's figures (#1249): on the pad, off the rail and the least in flight, each in
-/// calibers, rounded down (#1223). Empty when neither the nominal flight nor any other has one.
+/// calibers, rounded down (#1223), then the least flight margin where it reads lower
+/// ([`flight_margin_shown`]). Empty when neither the nominal flight nor any other has one.
 fn margin_figures(run: &McRun) -> Vec<Figure<'_>> {
     let nominal = &run.nominal;
+    let at_speed = flight_margin_shown(run).then_some((
+        "flight margin",
+        nominal.min_flight_margin_cal,
+        &run.min_flight_margin_cal,
+        "a flight margin",
+    ));
     [
         (
             "on the pad",
@@ -274,6 +332,7 @@ fn margin_figures(run: &McRun) -> Vec<Figure<'_>> {
         ),
     ]
     .into_iter()
+    .chain(at_speed)
     .filter(|(_, nominal, spread, _)| nominal.is_some() || spread.count > 0)
     .map(|(name, nominal, spread, has)| Figure {
         name,
@@ -288,7 +347,8 @@ fn margin_figures(run: &McRun) -> Vec<Figure<'_>> {
 
 /// The static margin's table, under its own heading, then what its rows count where a flight
 /// gave no margin (#1249): the margin on the pad, off the rail and the least in flight, each
-/// rounded down and its spread up (#1223). Nothing when no flight has a margin.
+/// rounded down and its spread up (#1223), and the least flight margin where it reads lower, with
+/// what it is. Nothing when no flight has a margin.
 fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     let figures = margin_figures(run);
     if figures.is_empty() {
@@ -309,7 +369,39 @@ fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     for row in &rows {
         writeln!(out, "{row}")?;
     }
+    if flight_margin_shown(run) {
+        writeln!(
+            out,
+            "flight margin: the least at each flight's own Mach number; the others are at Mach 0"
+        )?;
+    }
+    lower_95_95(&figures, out)?;
     counting_missing(run, &figures, out)
+}
+
+/// The margins' 95/95 lower bounds (Wilks), beside the 5% row, which is a sample percentile: the
+/// low side is the one that matters for a margin.
+fn lower_95_95(figures: &[Figure<'_>], out: &mut dyn Write) -> io::Result<()> {
+    let bounds: Vec<String> = figures
+        .iter()
+        .map(|figure| {
+            let bound = match figure.spread.lower_95_95 {
+                Some(McCountedQuantile::Value(value)) => calibers_down(value),
+                Some(McCountedQuantile::Unbounded) => "unbounded, too many without one".to_owned(),
+                None => "none, it takes 59 flights".to_owned(),
+            };
+            format!("{} {bound}", figure.name)
+        })
+        .collect();
+    let said = format!(
+        "95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight \
+         without one counted below): {}",
+        bounds.join("; ")
+    );
+    for line in crate::trust::wrap(&said, 96) {
+        writeln!(out, "{line}")?;
+    }
+    Ok(())
 }
 
 /// The rows of the spreads' table, in order: the nominal flight's value, then the scattered
@@ -477,6 +569,17 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
             "where each flight's part that keeps the nose landed; the other parts are left out",
         )?;
     }
+    let marked = |of: &str, out: &mut Text<'_>| -> io::Result<()> {
+        let why: Vec<String> = unstable(run).into_iter().chain(unbraked(run)).collect();
+        if why.is_empty() {
+            return Ok(());
+        }
+        let said = format!("the {of} are not a prediction, as {}", why.join(", and "));
+        for line in crate::trust::wrap(&said, 96) {
+            writeln!(out, "{line}")?;
+        }
+        Ok(())
+    };
     let (Some(east), Some(north)) = (landing.center_east_m, landing.center_north_m) else {
         return writeln!(out, "no flight landed");
     };
@@ -506,10 +609,11 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
         percent_up(landing.not_landed_up_to)
     )?;
     if landing.ellipses.is_empty() {
-        return writeln!(
+        writeln!(
             out,
             "too few landings for an ellipse: it takes two, and three for the next flight's"
-        );
+        )?;
+        return marked("landings", out);
     }
     out.heading(&format!(
         "{:<NAME$}{:>AXIS$}{:>AXIS$}{:>9}{:>18}",
@@ -545,7 +649,7 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
             writeln!(out, "{line}")?;
         }
     }
-    Ok(())
+    marked("ellipses", out)
 }
 
 /// Below this many landings the plain ellipses come with a note of how much of the next flight
@@ -617,21 +721,60 @@ fn unraised(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
 /// The apogee's and the landing distance's 95/95 upper bounds (Wilks), beside the 95% row,
 /// which is a sample percentile: the figures for a waiver's ceiling or a field's edge (#1260).
 fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
-    let bound = |spread: &McSpread| match spread.upper_95_95 {
-        Some(McCountedQuantile::Value(value)) => meters_bound(value),
-        Some(McCountedQuantile::Unbounded) => "unbounded, too many flights failed".to_owned(),
-        None => "none, it takes 59 flights".to_owned(),
-    };
     let said = format!(
         "95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight \
-         counted above): apogee {}; landing distance {}",
-        bound(&run.apogee_m),
-        bound(&run.landing_distance_m)
+         counted above): apogee {}; landing distance {}{}{}",
+        upper_bound(run.apogee_m.upper_95_95),
+        upper_bound(run.landing_distance_m.upper_95_95),
+        unstable(run).map_or_else(String::new, |why| format!("; not a prediction, as {why}")),
+        unbraked(run).map_or_else(String::new, |why| format!(
+            "; the landing distance is not a prediction, as {why}"
+        ))
     );
     for line in crate::trust::wrap(&said, 96) {
         writeln!(out, "{line}")?;
     }
     Ok(())
+}
+
+/// Why what a run says of its flights' apogees and landings is not a prediction, when some are
+/// unstable under power, as `hpr sim` marks such a flight's apogee: how far a rocket that turns over
+/// climbs and drifts is no prediction, so no share of such flights bounds a real one. A flight
+/// raises one of the two flags at most. `None` where none does.
+fn unstable(run: &McRun) -> Option<String> {
+    let unstable: usize = run
+        .flags
+        .iter()
+        .filter(|flag| crate::sim_text::is_unstable(flag.flag))
+        .map(|flag| flag.flights)
+        .sum();
+    (unstable > 0).then(|| {
+        format!(
+            "{unstable} of {} flights are unstable under power",
+            run.runs
+        )
+    })
+}
+
+/// Why what a run says of its flights' landings is not a prediction, when some fell from apogee on
+/// the airframe alone, as `hpr sim` marks such a flight's landing. `None` where none did.
+fn unbraked(run: &McRun) -> Option<String> {
+    let fell = run.landing.unbraked;
+    (fell > 0).then(|| {
+        format!(
+            "{fell} of {} flights had no recovery device open soon after apogee",
+            run.runs
+        )
+    })
+}
+
+/// A 95/95 upper bound on a height or a distance, rounded up, or why there is none.
+fn upper_bound(bound: Option<McCountedQuantile>) -> String {
+    match bound {
+        Some(McCountedQuantile::Value(value)) => meters_bound(value),
+        Some(McCountedQuantile::Unbounded) => "unbounded, too many flights failed".to_owned(),
+        None => "none, it takes 59 flights".to_owned(),
+    }
 }
 
 /// A share as a percentage rounded up, for an upper bound: to a tenth from 1%, and to two
@@ -672,7 +815,7 @@ fn scattered(given: &McDispersion, idle: &[String]) -> Vec<String> {
 /// A flag, in words.
 fn flag_words(flag: FlagKind) -> &'static str {
     match flag {
-        FlagKind::UnstableUnderPower => "a static margin below zero under power",
+        FlagKind::UnstableUnderPower => "a margin below zero under power",
         FlagKind::UnstableWithoutMargin => {
             "a pitching moment that turns it away under power, with no margin"
         }
@@ -702,6 +845,75 @@ mod tests {
             inside: 1.0,
             inside_at_least: 0.5,
             next_flight_share,
+        }
+    }
+
+    /// The flight margin gets its column when any one row reads it lower: the nominal flight's
+    /// alone, or one of the scattered flights' statistics alone, as when only the flights that
+    /// scatter lands past Mach 2 are lower. A row where one spread has no value adds nothing.
+    #[test]
+    fn the_flight_margin_is_shown_where_any_row_reads_lower() {
+        let even = McSpread {
+            attempted: 100,
+            count: 99,
+            missing_up_to: 0.05,
+            mean: Some(1.0),
+            standard_deviation: Some(0.1),
+            min: Some(1.0),
+            p05: Some(1.0),
+            p50: Some(1.0),
+            p95: Some(1.0),
+            max: Some(1.0),
+            p05_counting_missing: Some(McCountedQuantile::Value(1.0)),
+            p95_counting_missing: Some(McCountedQuantile::Value(1.0)),
+            upper_95_95: Some(McCountedQuantile::Value(1.0)),
+            lower_95_95: Some(McCountedQuantile::Value(1.0)),
+        };
+        let shown = |nominal: f64, spread: McSpread| {
+            reads_lower((Some(1.0), &even), (Some(nominal), &spread))
+        };
+        assert!(!shown(1.0, even));
+        assert!(!shown(1.2, even));
+        assert!(shown(0.99, even));
+        let low = Some(0.99);
+        let counted = Some(McCountedQuantile::Value(0.99));
+        for (row, spread) in [
+            ("mean", McSpread { mean: low, ..even }),
+            ("5%", McSpread { p05: low, ..even }),
+            ("median", McSpread { p50: low, ..even }),
+            ("95%", McSpread { p95: low, ..even }),
+            (
+                "5%, at worst",
+                McSpread {
+                    p05_counting_missing: counted,
+                    ..even
+                },
+            ),
+            (
+                "95%, at worst",
+                McSpread {
+                    p95_counting_missing: counted,
+                    ..even
+                },
+            ),
+            (
+                "95/95 lower bound",
+                McSpread {
+                    lower_95_95: counted,
+                    ..even
+                },
+            ),
+        ] {
+            assert!(shown(1.0, spread), "{row}");
+        }
+        for gone in [None, Some(McCountedQuantile::Unbounded)] {
+            let spread = McSpread {
+                p05_counting_missing: gone,
+                p95_counting_missing: gone,
+                lower_95_95: gone,
+                ..even
+            };
+            assert!(!shown(1.0, spread));
         }
     }
 
@@ -737,5 +949,17 @@ mod tests {
         assert_eq!(few_landings(49, &many).map(|_| ()), Some(()));
         assert_eq!(few_landings(FEW_LANDINGS, &many), None);
         assert_eq!(few_landings(1, &[]), None);
+    }
+
+    /// The 95/95 bound of an apogee against a waiver, or of a landing against a field, rounds up
+    /// in both units, never to nearest: 1033.42 m is 3390.49 ft.
+    #[test]
+    fn the_95_95_bound_rounds_up() {
+        let said = |value: f64| upper_bound(Some(McCountedQuantile::Value(value)));
+        assert_eq!(said(1033.42), "1033.5 m (3391 ft)");
+        assert_eq!(said(304.8), "304.8 m (1000 ft)");
+        let unbounded = upper_bound(Some(McCountedQuantile::Unbounded));
+        assert_eq!(unbounded, "unbounded, too many flights failed");
+        assert_eq!(upper_bound(None), "none, it takes 59 flights");
     }
 }

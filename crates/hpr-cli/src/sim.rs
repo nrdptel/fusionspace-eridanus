@@ -278,6 +278,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         devices,
         separations,
         added,
+        separations_left_out,
     } = setup;
     read.notes.extend(crate::launch_notes::notes(
         &read.stored,
@@ -449,6 +450,9 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         ));
     }
 
+    let issues = issues(&flight);
+    read.notes.extend(flutter_note(&issues, &read.rocket));
+
     let document = SimFlight {
         kind: crate::trust::Kind::Simulated,
         trust: crate::trust::flight(air, ranges_shown),
@@ -474,12 +478,13 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         notes: read.notes,
         warnings: read.warnings,
         flags: flags(flight.summary()),
-        issues: issues(&flight),
+        issues,
         held,
         // A descent with nothing open soon after apogee is no prediction, with or without it.
         airframe_drag: airframe_drag.filter(|_| braked),
         apogee_spread,
         apogee_spread_not_given,
+        separations_left_out,
     };
     to.emit(&document, |out, diagnostics| {
         crate::sim_text::print(&document, out, diagnostics)
@@ -515,6 +520,9 @@ pub(crate) struct Setup {
     pub(crate) devices: Vec<hpr::Device>,
     pub(crate) separations: Vec<hpr::Separation>,
     pub(crate) added: usize,
+    /// The stages the file parts at or after apogee, by name, which the flight leaves on
+    /// ([`late_separations`]).
+    pub(crate) separations_left_out: Vec<String>,
 }
 
 impl Setup {
@@ -699,8 +707,17 @@ impl Setup {
             .assemble(&configuration)
             .map_err(|error| unheld(&error, &named))?;
         // The devices, and how many at the end of the list hpr added (a separated flight's tumbles).
+        let mut separations_left_out = Vec::new();
         let (devices, separations, added) = if stagings.is_empty() {
-            (flown_recovery(&mut read, &assembly), Vec::new(), 0)
+            separations_left_out = late_separations(&read, &configuration);
+            let devices = flown_recovery(&mut read, &assembly);
+            if !separations_left_out.is_empty() {
+                read.notes.push(late_separation_note(
+                    &separations_left_out,
+                    !devices.is_empty(),
+                ));
+            }
+            (devices, Vec::new(), 0)
         } else {
             flown_separation(&mut read, &assembly, &stagings)?
         };
@@ -765,6 +782,7 @@ impl Setup {
             devices,
             separations,
             added,
+            separations_left_out,
         })
     }
 
@@ -1338,8 +1356,10 @@ fn held(builder: &FlightBuilder<'_>, motors: &[SimMotor]) -> Option<SimHeld> {
             longest_s,
             speeds_until_s: last.apogee_s + BRAKED_WITHIN_S,
             until_opens: None,
-            shortest_vertical_speed_m_s: flown.speeds_m_s[0],
-            longest_vertical_speed_m_s: flown.speeds_m_s[1],
+            shortest_vertical_speed_m_s: flown.speeds_m_s[0].map(|at| at.vertical_m_s),
+            longest_vertical_speed_m_s: flown.speeds_m_s[1].map(|at| at.vertical_m_s),
+            shortest_airspeed_m_s: flown.speeds_m_s[0].map(|at| at.airspeed_m_s),
+            longest_airspeed_m_s: flown.speeds_m_s[1].map(|at| at.airspeed_m_s),
         }
     });
     Some(SimHeld {
@@ -1381,9 +1401,9 @@ fn expected_last_burnout_s(simulation: &hpr_sim::Simulation) -> Option<f64> {
 struct HeldFlight {
     /// The last motor to burn out before the held apogee.
     last: metrics::OptimumDelay,
-    /// The vertical speed at each end of the band ([`band_times_s`]), m/s; `None` twice where no
-    /// band was asked for.
-    speeds_m_s: [Option<f64>; 2],
+    /// The speeds at each end of the band ([`band_times_s`]); `None` twice where no band was asked
+    /// for.
+    speeds_m_s: [Option<Moving>; 2],
     /// How many times the held flight was flown.
     #[cfg_attr(
         not(test),
@@ -1393,7 +1413,7 @@ struct HeldFlight {
 }
 
 /// Flies the held flight ([`metrics::optimum_delays`]) and reads its last burnout and, for
-/// `band` (a delay and its tolerance, s), the vertical speed at each end of the band.
+/// `band` (a delay and its tolerance, s), the vertical speed and the airspeed at each end of the band.
 ///
 /// The band's times count from the last burnout, which only the flight gives. So the flight is
 /// watched at the times [`expected_last_burnout_s`] puts them at, and [`fly_held_watching`]
@@ -1486,33 +1506,49 @@ fn predicted(mut held: SimHeld, devices: &[hpr::Device], recovery: &[SimDevice])
             band.speeds_until_s = opened_s;
             band.until_opens = Some(name.to_owned());
         }
-        for (time_s, speed) in [band.shortest_s, band.longest_s].into_iter().zip([
-            &mut band.shortest_vertical_speed_m_s,
-            &mut band.longest_vertical_speed_m_s,
+        for (time_s, speeds) in [band.shortest_s, band.longest_s].into_iter().zip([
+            [
+                &mut band.shortest_vertical_speed_m_s,
+                &mut band.shortest_airspeed_m_s,
+            ],
+            [
+                &mut band.longest_vertical_speed_m_s,
+                &mut band.longest_airspeed_m_s,
+            ],
         ]) {
             if time_s > band.speeds_until_s {
-                *speed = None;
+                for speed in speeds {
+                    *speed = None;
+                }
             }
         }
     }
     held
 }
 
-/// The vertical speed of the center of gravity at each of two times, as a flight passes them;
-/// `None` for a time the flight doesn't reach or can't sample.
+/// How fast the center of gravity moves at a time: up and down, and through the air. A canopy opens
+/// at the airspeed, and near the apogee of a flight that leans most of that is sideways.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Moving {
+    vertical_m_s: f64,
+    airspeed_m_s: f64,
+}
+
+/// The speeds of the center of gravity at each of two times, as a flight passes them; `None` for a
+/// time the flight doesn't reach or can't sample.
 struct SpeedsAt {
     times_s: [f64; 2],
-    speeds_m_s: [Option<f64>; 2],
+    speeds_m_s: [Option<Moving>; 2],
 }
 
 impl hpr_sim::Observer for SpeedsAt {
     fn step(&mut self, step: &dyn hpr_sim::FlightStep) -> Result<(), hpr_sim::SimError> {
         for (time_s, speed) in self.times_s.iter().zip(&mut self.speeds_m_s) {
             if speed.is_none() && (step.start_s()..=step.end_s()).contains(time_s) {
-                *speed = step
-                    .sample(*time_s)
-                    .ok()
-                    .map(|state| state.vertical_speed_m_s);
+                *speed = step.sample(*time_s).ok().map(|state| Moving {
+                    vertical_m_s: state.vertical_speed_m_s,
+                    airspeed_m_s: state.airspeed_m_s,
+                });
             }
         }
         Ok(())
@@ -2165,7 +2201,7 @@ pub(crate) fn same_file(path: &str) -> PathBuf {
 /// A design read, with the configurations it could fly and what the reader said.
 pub(crate) struct Read {
     pub(crate) format: DesignFormat,
-    rocket: hpr_design::Rocket,
+    pub(crate) rocket: hpr_design::Rocket,
     /// The `.ork` file's own motor configurations, flyable or not; `None` for an HPR design.
     ork: Option<ork::Motors>,
     /// Why a `.ork` rocket wasn't read exactly as written, if it wasn't
@@ -2345,15 +2381,6 @@ pub fn left_out(path: &str, config: &str) -> Result<Option<ork::NotFlown>, Strin
     Ok(chosen.left_out.as_ref().map(|left_out| left_out.why))
 }
 
-/// The note on the descent, after what the design says of its recovery.
-fn descent(recovery: &str) -> String {
-    format!(
-        "{recovery}, so the rocket falls from apogee on its airframe alone. The aerodynamics hold \
-         only at small angles of attack. Its landing time, speed and place, \
-         and any peak it sets in the fall, are not a prediction"
-    )
-}
-
 /// The recovery devices of `read`'s file for the configuration `assembly` assembled, as
 /// [`hpr::ork::recovery`] maps them, with the notes on what flies and what doesn't. A refused
 /// mapping flies none, and says why.
@@ -2372,7 +2399,9 @@ fn flown_recovery(read: &mut Read, assembly: &hpr_design::Assembly) -> Vec<hpr::
                     .push(format!("`{name}` never opens: {}", why.reason()));
             }
             read.notes.push(if recovered.devices.is_empty() {
-                descent("no recovery device of the file opens in this configuration")
+                hpr::fall::unbraked_note(
+                    "no recovery device of the file opens in this configuration",
+                )
             } else {
                 let one = recovered.devices.len() == 1;
                 format!(
@@ -2390,12 +2419,59 @@ fn flown_recovery(read: &mut Read, assembly: &hpr_design::Assembly) -> Vec<hpr::
             recovered.devices
         }
         Err(refused) => {
-            read.notes.push(descent(&format!(
+            read.notes.push(hpr::fall::unbraked_note(&format!(
                 "the file's recovery is not flown ({refused})"
             )));
             Vec::new()
         }
     }
+}
+
+/// The stages of `read`'s file that its `configuration` parts at apogee or at a height on the way
+/// down, each as the file names it. A configuration that flies none of its separations leaves
+/// such a stage on, to the ground. The first stage has none forward of it to part from.
+fn late_separations(read: &Read, configuration: &str) -> Vec<String> {
+    let separations = read.recovery.iter().flat_map(|r| &r.separations);
+    separations
+        .filter(|stage| {
+            stage.stage > 0
+                && matches!(
+                    stage.separation_in(configuration).event,
+                    Some(ork::SeparationEvent::Apogee | ork::SeparationEvent::AltitudeDescending)
+                )
+        })
+        .map(|stage| {
+            let name = read.rocket.stages.get(stage.stage).map_or("", |s| &s.name);
+            if name.trim().is_empty() {
+                format!("stage {}", stage.stage + 1)
+            } else {
+                format!("`{name}`")
+            }
+        })
+        .collect()
+}
+
+/// The note on [`late_separations`]: which way the landing's numbers lean, where a device flies.
+/// With every device open on one body the descent rate is `v² = 2 Σmg / (ρ Σ C_D S)`, which lies
+/// between the parts' own `2mg / (ρ C_D S)`. So where each has a device, the fastest lands faster
+/// and the slowest is longer in the wind. With none flown the stack falls on its airframe, a landing
+/// that is no prediction, faster than parts under their devices would come down.
+fn late_separation_note(stages: &[String], devices_fly: bool) -> String {
+    format!(
+        "{} set to come away at or after apogee, which hpr sim doesn't fly: the stages come down \
+         as one stack{}",
+        if let [one] = stages {
+            format!("{one} is")
+        } else {
+            format!("{} are", list(stages))
+        },
+        if devices_fly {
+            ", under every device that opens. Apart, each part falls under its own. So one can land \
+             faster than the stack does, and another can drift farther"
+        } else {
+            ", with no device open"
+        }
+    )
 }
 
 /// What to do about a part that would coast with no drag from a split
@@ -2517,7 +2593,7 @@ fn flown_separation(
         }
     };
     // The stack doesn't fly whole, and a part with no device of the file's tumbles.
-    let unrecovered = descent("the file has no recovery device");
+    let unrecovered = hpr::fall::unbraked_note("the file has no recovery device");
     read.notes
         .retain(|note| note != WHOLE_STACK && note != ORK_WHOLE_STACK && *note != unrecovered);
     // Each dropped part's stages by name, as the file writes them.
@@ -2661,12 +2737,7 @@ pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<Strin
     if let (Some((first, opened_s)), Some(apogee_s)) = (first_opened(recovery), apogee_s)
         && !braked
     {
-        notes.push(format!(
-            "the rocket fell {:.1} s from apogee before `{first}` opened. The aerodynamics \
-             hold only at small angles of attack. Where it lands, and any peak in that fall, are \
-             not a prediction",
-            opened_s - apogee_s
-        ));
+        notes.push(hpr::fall::late_note(first, opened_s - apogee_s));
     }
     for device in recovery {
         let Some(height_m) = device.height_above_ground_m else {
@@ -2755,15 +2826,16 @@ pub(crate) fn first_opened(recovery: &[SimDevice]) -> Option<(&str, f64)> {
         .min_by(|a, b| a.1.total_cmp(&b.1))
 }
 
-/// Whether the descent counts as braked: a device opened, the first no later than
-/// [`BRAKED_WITHIN_S`] after apogee (`apogee_s`; with none, any opening counts).
+/// Whether the descent counts as braked, by the library's rule ([`hpr::fall::braked`]).
 pub(crate) fn braked(recovery: &[SimDevice], apogee_s: Option<f64>) -> bool {
-    first_opened(recovery).is_some_and(|(_, opened_s)| {
-        apogee_s.is_none_or(|apogee_s| opened_s <= apogee_s + BRAKED_WITHIN_S)
-    })
+    hpr::fall::braked(
+        first_opened(recovery).map(|(_, opened_s)| opened_s),
+        apogee_s,
+    )
 }
 
-/// The devices flown, for the output, with when each opened in `result`; those from index
+/// The devices flown, for the output, with when each opened in `result` and how fast its part
+/// flew through the air then; those from index
 /// `from_file` on are HPR Sim's own, added for `separations`.
 pub(crate) fn recovery_flown(
     devices: &[hpr::Device],
@@ -2809,6 +2881,23 @@ pub(crate) fn recovery_flown(
                 _ => device.lag_s,
             };
             let deployed = hpr_sim::EventKind::Deployment(index);
+            // When it opened, and its part's airspeed then. A device of the part that keeps the
+            // nose opens on the stack, or after a split with nothing left to burn on that part
+            // flying alone.
+            let opened = result
+                .events
+                .iter()
+                .filter(|_| device.body == 0)
+                .find(|event| event.kind == deployed)
+                .map(|event| (event.sample.time_s, event.sample.airspeed_m_s))
+                .or_else(|| {
+                    result
+                        .bodies
+                        .iter()
+                        .filter(|body| body.body == device.body)
+                        .find_map(|body| body.event(deployed))
+                        .map(|event| (event.sample.time_s, event.sample.airspeed_m_s))
+                });
             SimDevice {
                 name: device.name.clone(),
                 body: (device.body > 0).then_some(device.body),
@@ -2817,25 +2906,34 @@ pub(crate) fn recovery_flown(
                 height_above_ground_m,
                 delay_s,
                 drag_area_m2: device.drag.drag_area_m2(),
-                // A device of the part that keeps the nose opens on the stack, or after a split
-                // with nothing left to burn on that part flying alone.
-                opened_s: result
-                    .events
-                    .iter()
-                    .filter(|_| device.body == 0)
-                    .find(|event| event.kind == deployed)
-                    .map(|event| event.sample.time_s)
-                    .or_else(|| {
-                        result
-                            .bodies
-                            .iter()
-                            .filter(|body| body.body == device.body)
-                            .find_map(|body| body.event(deployed))
-                            .map(|event| event.sample.time_s)
-                    }),
+                opened_s: opened.map(|(time_s, _)| time_s),
+                opened_airspeed_m_s: opened.map(|(_, airspeed_m_s)| airspeed_m_s),
             }
         })
         .collect()
+}
+
+/// The note on a flight of a rocket with fins whose warnings, `issues`, say which way the flutter
+/// margin leans, as no command works one out. The *Level 1 guide rocket* reaches 285.6 m/s, and at
+/// its largest dynamic pressure its fins' flutter speed is 0.62 times its airspeed
+/// (`validation/reports/guide-rocket-flutter.json`). Its output said nothing of them.
+pub(crate) fn flutter_note(issues: &[SimIssue], rocket: &hpr_design::Rocket) -> Option<String> {
+    let mut fins = false;
+    walk(rocket, &mut |component| {
+        fins |= matches!(
+            component.part,
+            hpr_design::Part::FinSet(_) | hpr_design::Part::TubeFinSet(_)
+        );
+    });
+    let spoken_of = issues
+        .iter()
+        .any(|issue| issue.message.contains("flutter margin"));
+    (fins && spoken_of).then(|| {
+        "the fins are not checked for flutter: no flutter margin is given, and a flight's top speed \
+         may be past what they can take. How to check: \
+         https://hpr.fusionspace.co/when-fins-flutter.html"
+            .to_owned()
+    })
 }
 
 /// The note for a design of more than one stage that flies no powered separation.
@@ -2992,7 +3090,9 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
                      .hpr name, or give the design's .ork",
                 )
             })?;
-            let mut notes = vec![descent("a rocket's JSON holds no recovery devices")];
+            let mut notes = vec![hpr::fall::unbraked_note(
+                "a rocket's JSON holds no recovery devices",
+            )];
             if rocket.stages.len() > 1 {
                 notes.push(WHOLE_STACK.to_owned());
             }
@@ -3058,7 +3158,7 @@ impl Read {
     ) -> Self {
         // A file with devices gets its note once the configuration's are mapped.
         if design.recovery.devices.is_empty() && design.recovery.unread.is_empty() {
-            notes.push(descent("the file has no recovery device"));
+            notes.push(hpr::fall::unbraked_note("the file has no recovery device"));
         }
         if design.rocket.stages.len() > 1 {
             notes.push(ORK_WHOLE_STACK.to_owned());
@@ -4244,12 +4344,14 @@ fn summary(summary: &FlightSummary) -> Summary {
         min_static_margin_cal: summary.min_static_margin_cal.map(mark),
         min_flight_margin_cal: summary.min_flight_margin_cal.map(mark),
         min_powered_static_margin_cal: summary.min_powered_static_margin_cal.map(mark),
+        min_powered_flight_margin_cal: summary.min_powered_flight_margin_cal.map(mark),
         max_powered_moment_slope_per_rad: summary.max_powered_moment_slope_per_rad.map(mark),
         pad_stability: summary.pad_stability.as_ref().map(stability),
         rail_exit_stability: summary.rail_exit_stability.as_ref().map(stability),
         max_angle_of_attack_rad: summary.max_angle_of_attack_rad.map(mark),
         max_angle_of_attack_off_rail_rad: summary.max_angle_of_attack_off_rail_rad.map(mark),
         min_sustainer_static_margin_cal: summary.min_sustainer_static_margin_cal.map(mark),
+        min_sustainer_flight_margin_cal: summary.min_sustainer_flight_margin_cal.map(mark),
         max_sustainer_moment_slope_per_rad: summary.max_sustainer_moment_slope_per_rad.map(mark),
         late_ignitions: summary
             .late_ignitions
@@ -4357,6 +4459,22 @@ pub(crate) fn flags(summary: &FlightSummary) -> Vec<SimFlag> {
             message: flag.message(),
         })
         .collect()
+}
+
+/// The warnings that `named`, the flight a comparison or a fit is against, is unstable while a motor
+/// burns, so its apogee is not a prediction. `hpr sim` raises the same as a flag.
+pub(crate) fn unstable_warnings(
+    flags: &[EnvelopeFlag],
+    named: &str,
+) -> impl Iterator<Item = InputWarning> {
+    flags
+        .iter()
+        .filter(|flag| flag.is_unstable())
+        .map(move |flag| InputWarning {
+            at: named.to_owned(),
+            kind: WarningKind::Unusual,
+            message: flag.message(),
+        })
 }
 
 /// The known drag issues the flight meets, each peak marked as [`summary`] marks them.
@@ -4622,7 +4740,9 @@ mod tests {
             .simulation()
             .expect("the guide's design flies");
         let expected_s = expected_last_burnout_s(&simulation).expect("a motor lit at launch");
-        let bits = |speeds: [Option<f64>; 2]| speeds.map(|speed| speed.map(f64::to_bits));
+        let bits = |speeds: [Option<Moving>; 2]| {
+            speeds.map(|at| at.map(|at| [at.vertical_m_s, at.airspeed_m_s].map(f64::to_bits)))
+        };
         for delay_s in [2.0, 7.0, 14.0] {
             let tolerance_s = delay_tolerance_s(delay_s);
             let band = Some((delay_s, tolerance_s));
@@ -5015,9 +5135,9 @@ mod tests {
                 height_above_ground_m: 300.0,
             })
         };
-        let mut flags = hpr_sim::envelope::flags(at(4.0), at(0.5), at(-1.0), None);
+        let mut flags = hpr_sim::envelope::flags(at(4.0), at(0.5), at(-1.0), None, None);
         assert_eq!(flags.len(), 5);
-        flags.extend(hpr_sim::envelope::flags(None, None, None, at(2.0)));
+        flags.extend(hpr_sim::envelope::flags(None, None, None, None, at(2.0)));
         assert_eq!(flags.len(), 6);
         for flag in &flags {
             assert_eq!(
@@ -5026,5 +5146,221 @@ mod tests {
                 "{flag:?}"
             );
         }
+    }
+
+    /// The times the delay band's two speeds are read at, by hand: a 14 s delay after a burnout at
+    /// 2 s fires at 16 s, or 2.8 s, 20% of it, either side. A short end read later than that
+    /// would show a slower climb than the canopy may open at. A 1 s delay can't fire before the
+    /// burnout.
+    #[test]
+    fn a_delay_band_is_read_at_both_its_ends() {
+        for (delay_s, want_s) in [(14.0, [13.2, 18.8]), (1.0, [2.0, 4.5])] {
+            let got_s = band_times_s(2.0, delay_s, delay_tolerance_s(delay_s));
+            for (got_s, want_s) in got_s.into_iter().zip(want_s) {
+                assert!((got_s - want_s).abs() < 1e-12, "{got_s} against {want_s}");
+            }
+        }
+    }
+
+    /// The rocket's own `Main`, opened at `opened_s`.
+    fn main_opened(opened_s: f64) -> SimDevice {
+        SimDevice {
+            name: "Main".to_owned(),
+            body: None,
+            added: false,
+            opens_at: DeviceEvent::Altitude,
+            height_above_ground_m: None,
+            delay_s: 0.0,
+            drag_area_m2: 1.0,
+            opened_s: Some(opened_s),
+            opened_airspeed_m_s: Some(10.0),
+        }
+    }
+
+    /// The guide's level 1 design, flown calm off its default rail, with its motor's placing.
+    fn level_1() -> (Flight, Vec<hpr_design::PlacedMotor>) {
+        use clap::Parser;
+        let design = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/fixtures/ork/guides/level-1.ork"
+        );
+        let cli = crate::Cli::parse_from(["hpr", "sim", design]);
+        let crate::Command::Sim(args) = cli.command else {
+            unreachable!("a sim command line")
+        };
+        let setup = Setup::read(&args.flight).expect("the guide's design reads");
+        let builder = setup.builder(&args.flight);
+        let motors = builder
+            .simulation()
+            .expect("the guide's design flies")
+            .assembly()
+            .motors
+            .clone();
+        let flight = setup
+            .builder(&args.flight)
+            .fly()
+            .expect("the guide's design flies");
+        (flight, motors)
+    }
+
+    /// Every number in `value` changed for one no other has: 1, 2, 3 and so on.
+    fn count_up(value: &mut serde_json::Value, last: &mut u32) {
+        match value {
+            serde_json::Value::Number(_) => {
+                *last += 1;
+                *value = (*last).into();
+            }
+            serde_json::Value::Array(items) => {
+                items.iter_mut().for_each(|item| count_up(item, last));
+            }
+            serde_json::Value::Object(fields) => {
+                fields.values_mut().for_each(|field| count_up(field, last));
+            }
+            _ => {}
+        }
+    }
+
+    /// Each figure of `hpr sim`'s summary is the library's own of that name, unscaled. A real
+    /// flight can't show it, as several are equal on most: the least margin in flight and the
+    /// least under power, say. Here every number the library gives differs, and every figure is
+    /// there, a late motor's and a dropped part's too.
+    #[test]
+    fn each_figure_of_the_summary_is_the_librarys_of_its_name() {
+        let (flight, _) = level_1();
+        let mut given = serde_json::to_value(flight.summary()).unwrap();
+        let (peak, mut landing) = (given["max_mach"].clone(), given["landing"].clone());
+        for (_, figure) in given.as_object_mut().unwrap() {
+            if figure.is_null() {
+                *figure = peak.clone();
+            }
+        }
+        let mut of_part = peak;
+        of_part["body"] = 0.into();
+        given["body_max_descent_acceleration_m_s2"] = vec![of_part.clone(), of_part].into();
+        given["late_ignitions"] =
+            serde_json::json!([{ "motor": 0, "time_s": 0, "after_apogee_s": 0 }]);
+        landing["body"] = 0.into();
+        given["body_landings"] = vec![landing.clone(), landing].into();
+        count_up(&mut given, &mut 0);
+        // An apogee with some of the peaks before it and some after.
+        let apogee_s = 80.5;
+        given["apogee"]["time_s"] = apogee_s.into();
+        let library: FlightSummary = serde_json::from_value(given).unwrap();
+        let want = serde_json::to_value(&library).unwrap();
+        let mut got = serde_json::to_value(summary(&library)).unwrap();
+        let (mut before, mut after) = (0, 0);
+        for (name, want) in want.as_object().unwrap() {
+            // The one thing a peak gains.
+            if let Some(marked) = got[name]
+                .as_object_mut()
+                .and_then(|peak| peak.remove("after_apogee"))
+            {
+                let is_after = want["time_s"].as_f64().unwrap() > apogee_s;
+                assert_eq!(marked, is_after, "{name}");
+                *(if is_after { &mut after } else { &mut before }) += 1;
+            }
+            assert_eq!(&got[name], want, "{name}");
+        }
+        assert!(before > 3 && after > 3, "{before} {after}");
+    }
+
+    /// A descent counts as braked when a device of the rocket's own opens within a second of its
+    /// apogee, here at 10 s. A dropped part's parachute, or a tumble HPR Sim added, brakes the
+    /// rocket no more than one that opens later, whatever time it opens.
+    #[test]
+    fn only_the_rockets_own_device_within_a_second_of_apogee_brakes_its_fall() {
+        let apogee_s = Some(10.0);
+        for (opened_s, brakes) in [(9.0, true), (11.0, true), (11.01, false), (12.4, false)] {
+            assert_eq!(
+                braked(&[main_opened(opened_s)], apogee_s),
+                brakes,
+                "{opened_s}"
+            );
+        }
+        let on_booster = SimDevice {
+            name: "Booster chute".to_owned(),
+            body: Some(1),
+            ..main_opened(10.0)
+        };
+        let tumble = SimDevice {
+            name: "Sustainer, tumbling".to_owned(),
+            added: true,
+            ..main_opened(10.0)
+        };
+        let recovery = [on_booster, tumble, main_opened(15.0)];
+        assert!(!braked(&recovery, apogee_s));
+        assert_eq!(first_opened(&recovery), Some(("Main", 15.0)));
+        assert!(!braked(&recovery[..2], apogee_s));
+    }
+
+    /// A fall of a second and a half before the first device opens is said, as a longer one is: by
+    /// then it is 15 m/s fast. So is a main set only 10 m above the apogee, as a swap to a
+    /// smaller motor leaves it. A device open 0.9 s after apogee, or set 10 m below it, is not.
+    #[test]
+    fn a_short_fall_and_a_main_set_just_above_the_apogee_are_noted() {
+        let (flight, _) = level_1();
+        let (apogee_s, apogee_m) = (flight.apogee_time_s().unwrap(), flight.apogee_m().unwrap());
+        let notes = |after_s: f64, above_m: Option<f64>| {
+            let device = SimDevice {
+                height_above_ground_m: above_m.map(|above_m| (apogee_m + above_m).round()),
+                ..main_opened(apogee_s + after_s)
+            };
+            flight_notes(&[device], &flight)
+        };
+        let fell = notes(1.5, None);
+        assert_eq!(fell.len(), 1, "{fell:?}");
+        assert!(
+            fell[0].starts_with("the rocket fell 1.5 s from apogee before `Main` opened"),
+            "{fell:?}"
+        );
+        let high = notes(0.0, Some(10.0));
+        assert_eq!(high.len(), 1, "{high:?}");
+        assert!(
+            high[0].contains("above the apogee, so it opened at apogee"),
+            "{high:?}"
+        );
+        assert_eq!(notes(0.9, Some(-10.0)), Vec::<String>::new());
+    }
+
+    /// #1274: a charge nothing is set to is told apart from one at apogee: 3 s before it, the
+    /// rocket still climbs at some 30 m/s and the charge can part it there; 3 s after it, it falls.
+    #[test]
+    fn a_charge_seconds_from_apogee_is_not_said_to_be_at_it() {
+        let (flight, mut motors) = level_1();
+        let apogee_s = flight.apogee_time_s().unwrap();
+        let burnout_s = motors[0].mounted.motor.burnout_time_s();
+        for (from_apogee_s, against, climbs) in [
+            (-3.0, "3.00 s before apogee", true),
+            (0.0, "at apogee", false),
+            (3.0, "3.00 s after apogee", false),
+        ] {
+            let delay_s = apogee_s + from_apogee_s - burnout_s;
+            motors[0].mounted.delay = Some(Delay::Seconds(delay_s));
+            let notes = hpr::notes::unheard_charges(&motors, &[], &[], &flight);
+            assert_eq!(notes.len(), 1, "{notes:?}");
+            assert!(notes[0].contains(against), "{against}: {notes:?}");
+            assert_eq!(
+                notes[0].contains("can part the rocket while it climbs"),
+                climbs,
+                "{notes:?}"
+            );
+        }
+    }
+
+    /// A peak in the fall before the first device opens is not a prediction, whether one opens
+    /// later or none ever does; one under an open canopy, or in the climb, carries no mark.
+    #[test]
+    fn a_peak_is_marked_until_a_device_opens() {
+        let peak = |time_s: f64, after_apogee: bool| Peak {
+            value: 80.0,
+            time_s,
+            height_above_ground_m: 200.0,
+            after_apogee,
+        };
+        let marked = ", in the fall: not a prediction";
+        assert_eq!(in_fall(&peak(15.0, true), Some(20.0)), marked);
+        assert_eq!(in_fall(&peak(15.0, true), None), marked);
+        assert_eq!(in_fall(&peak(15.0, true), Some(12.0)), "");
+        assert_eq!(in_fall(&peak(5.0, false), Some(20.0)), "");
     }
 }

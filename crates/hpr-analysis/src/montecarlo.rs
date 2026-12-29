@@ -2201,8 +2201,16 @@ pub(crate) mod tests {
             (inertia - draw.dry_mass_scale[0]).abs() < 1e-14,
             "{inertia}"
         );
-        // Drag.
+        // Drag, less as well as more: a draw of less drag is what lifts the top of the apogees.
         assert_eq!(inputs.drag_scale, draw.drag_scale);
+        for drag_scale in [0.9, 1.1] {
+            let draw = Draw {
+                drag_scale,
+                ..draw.clone()
+            };
+            let flown = run.inputs(&draw).unwrap().drag_scale;
+            assert_eq!(flown, drag_scale * base.drag_scale);
+        }
         // Delays: the motor's (Valetudo's has none) and the drogue's lag.
         assert_eq!(
             inputs.rocket.configurations[0].motors[0].delay,

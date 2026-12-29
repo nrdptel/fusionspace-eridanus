@@ -127,11 +127,12 @@ an invented two-stage rocket,
 which `hpr sim` flies as one stack.
 
 `unstable_under_power` and `unstable_without_margin` are reported with the envelope's flags, but
-neither is an edge of the envelope. A flight whose static margin falls below zero while a motor
-burns, before apogee or the first deployment, is *unstable under power*. Where HPR Sim can give no
-margin, a pitching-moment slope $C_{m\alpha}$ above zero under power says the same. It raises
-`unstable_without_margin` instead, so a flight raises one of the two at most. `hpr sim` prints a
-`warning: unstable:` line and marks its apogee as not a prediction
+neither is an edge of the envelope. A flight whose static margin, or whose margin at its own Mach
+number, falls below zero while a motor burns, before apogee or the first deployment, is *unstable
+under power*. Where HPR Sim can give no static margin, a pitching-moment slope $C_{m\alpha}$ above
+zero under power says the same. It raises `unstable_without_margin` instead, so a flight raises one
+of the two at most. `hpr sim` prints a `warning: unstable:` line and marks its apogee as not a
+prediction
 ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power);
 [#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)).
 
@@ -379,8 +380,8 @@ measured flight:
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236) | the apogee is the flight's first peak, where recovery set for apogee fires. A motor lit later can climb the rocket past it, or drive it sideways or down. The summary keeps the highest height from that ignition on. The wind's and the weather profile's warnings use that highest height, so they see a second climb; the apogee doesn't | a motor lit after the apogee; the message names each, with its ignition time, the time since the apogee and how high the rocket went from there |
-| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin below zero from the first separation to apogee or the first deployment, or, where no margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
-| [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | just off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6° on RocketPy's thirteen example designs ([the tip-off report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md)). A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17° ([the body-lift note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)) | an angle of attack past 5° in the first second after the rail exit, which the [15° high angle of attack flag](#operating-envelope) skips, on HPR Sim's own normal force |
+| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, or, where no static margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
+| [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | just off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6° on RocketPy's thirteen example designs ([the tip-off report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md)). A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17° ([the body-lift note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)) | an angle of attack past 5° from when the rocket is first free to turn, with one rail guide left ([tip-off](physics/flight.md#tip-off)), to 1 s after the rail exit. The [15° high angle of attack flag](#operating-envelope) skips that time. It warns on HPR Sim's own normal force |
 
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python.
 A flight on a drag table of your own keeps all three; one on a normal-force table of its own keeps

@@ -421,6 +421,7 @@ motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Mo
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
@@ -447,7 +448,7 @@ ground hit           29.71 s      0.0 m      (0 ft)    65.9 m/s   (217 ft/s)
 airspeed through the air)
 
 top speed             178.3 m/s (585 ft/s) at 2.31 s
-top Mach number       0.525
+top Mach number       0.526
 landing               17.4 m (57 ft) from the pad at 29.71 s, at 65.9 m/s (217 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
@@ -474,12 +475,13 @@ What each part says:
 | the first two | the rocket's name and its file; the [configuration](glossary.md#configuration) flown, by its number in the file and its name ([below](#the-motor-and-the-configuration)). `[H128W-0]` is the file's unnamed configuration, called by the motor it holds, and `with --motor H54` says the H54 flew in its place. The file's other configurations follow, each with why it doesn't fly as read, if it doesn't |
 | `a simulated flight, not a measurement` | that every figure below comes from a model of the flight, not from a measurement |
 | `static margin` | the [static margin](glossary.md#stability-margin) in [calibers](glossary.md#caliber), at Mach 0: on the pad with every motor loaded (`pad_stability` in the JSON), as the rocket leaves the rail, and its least value from there to apogee. Each is the weakest direction's, where the air crossing a fin set of one or two fins from the side gives the least; the JSON's `roll_rad` gives that direction ([Flight metrics](physics/metrics.md#stability-margins)). Each is rounded down to the hundredth, so one just short of a round number never prints as meeting it. Where a caliber isn't the widest body's diameter, as a design can count it in its nose's base or a diameter it gives, the line names it, and the JSON's `design.reference` gives both ([Check stability](stability-for-certification.md#read-the-margin)) |
+| `flight margin` | the least margin at the flight's own Mach number from the rail exit to apogee, and when: printed only where it reads lower than the static margin's least, or where the static margin has none. A sustainer lit fast can print one; the flight above doesn't ([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)). `min_flight_margin_cal` in the JSON, which always gives it |
 | `CG and CP` | the stations the margin off the rail comes from: the [center of gravity](glossary.md#center-of-gravity-cg) and the [center of pressure](glossary.md#center-of-pressure-cp), each in meters and inches aft of the nose tip, as the rocket leaves the rail. The margin is their distance apart over the reference diameter. The JSON gives them as `cg_station_m` and `cp_station_m`. Then where the center of gravity comes from: the parts as the file draws them, or a center of gravity the file states for each stage (an [override](glossary.md#override)), which is a measurement if you entered one, with the motor's added (`design.center_of_gravity` in the JSON) |
 | `apogee` | the [apogee](glossary.md#apogee): the height of the center of gravity above the site, and when |
 | `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
 | `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity), rounded down in both units, so 49.51 ft/s prints as 49, never as meeting a 50 ft/s guideline. The events table's `rail exit` row rounds it the same way |
 | `with one guide left` | the speed as the guide ahead of the last one leaves the rail, rounded down as the line above is. It is an earlier instant than the line above's, so a rocket still speeding up is slower there, and it is the one the International Rocket Engineering Competition's minimum counts ([rail exit speed](stability-for-certification.md#rail-exit-speed)). It prints for a design with two or more guides at different stations, unless `--no-tip-off` is given |
-| `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed at either end where the simulator predicts it, rounded up in both units, since a deployment speed that reads low flatters the harness and the canopy ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
+| `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed and the airspeed at either end where the simulator predicts them, rounded up in both units, since a deployment speed that reads low flatters the harness and the canopy ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
 | `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift, rounded up in both units, as are the landing's speed and the events table's `ground hit`, `charge` and `deployment` rows, the deployments' airspeeds and the `top speed` line: a top speed that reads low flatters a fin's flutter margin ([issue #2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041)). It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
 | `motor: ...` | the motor, how many of it fly (a [cluster](glossary.md#cluster)'s tubes and a [pod](glossary.md#pod) set's pods each carry one), and the motor mount it sits in, by name |
 | `recovery: ...` | each parachute or streamer the file flies: its name, its event and delay, its drag area, and when it opened, such as ``recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s`` (`recovery` in the JSON, [below](#the-landing)); the example's file has none |
@@ -488,11 +490,11 @@ What each part says:
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
 | `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or how many of the 1,000 scattered flights behind the apogee's ranges rose past it, and the highest; or the site lies more than 100 km (62 mi) from where the profile was measured; and, on every flight in a profile, that it keeps no time, so nothing checks it against the launch's ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263); [what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
 | `warning: apogee's ranges, issue #N:` | a known issue the [apogee's ranges](#the-apogees-ranges) and their counts meet, printed wherever the ranges are: #1814, the counts treat the logged flights as independent; #1815, the burn time's spread is at its low end; #1878, the mass's spread is from its source's first reading. In the JSON each is in `apogee_spread.issues` |
-| `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
-| `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
+| `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin, or the margin at the flight's own Mach number, falls below zero; or, with no static margin to give, the pitching moment's slope $C_{m\alpha}$ is above zero. A `help:` line links that page. In the JSON, `flags` lists `unstable_under_power`, its `peak` the least margin in calibers (the summary's `min_powered_static_margin_cal` or `min_powered_flight_margin_cal`), or `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian (`max_powered_moment_slope_per_rad`) |
+| `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.146, rounded down; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
 | `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514, #1572 or #1984), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201, [when it warns](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
-| the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
+| the last figures | the top speed and [Mach number](glossary.md#mach-number), both rounded up, and the landing |
 
 Each known issue's `warning:` line says which way its numbers lean, and one `help:` line after them
 gives the issues' address, where `<number>` is the issue's. Three more flight warnings concern
@@ -516,7 +518,8 @@ OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay`
 (#1813), with the charges held; the motor's delay is 5 s; its charge fires
 0.91 s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's tolerance for
 certification firings (flown delays leave it, most often early, #1830): climbing at 25.2 m/s
-(83 ft/s) to falling at 5.8 m/s (19 ft/s)`.
+(83 ft/s) with an airspeed of 25.2 m/s (83 ft/s) to falling at 5.8 m/s (19 ft/s) with an
+airspeed of 5.8 m/s (19 ft/s)`.
 
 In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #595, #670, #890, #913, #1019, #1198, #1290, #1513, #1521 or #1538; for #1236 the mounts of the motors lit late, for #1033 and #1348 the canted fin sets) and its `message`. The JSON's `summary` holds what the warnings after a split, a late ignition and the rail read ([when they warn](VALIDATION.md#the-late-split-and-off-rail-warnings)), which the readout doesn't print: `late_ignitions` and `max_height_after_late_ignition_m` (the top of a climb after a late ignition, which #1236's message gives), `min_sustainer_static_margin_cal` and `max_sustainer_moment_slope_per_rad` (#670), and `max_angle_of_attack_off_rail_rad` (#1538, in radians).
 
@@ -700,6 +703,9 @@ Where and how fast the device opens come from that fall, on the airframe alone, 
 The JSON's `recovery` list gives each device's `name` and `body`, the part that carries it
 ([below](#separation)). It also gives `opens_at` (`apogee`, `altitude`, `ejection`, `launch` or
 `separation`), `height_above_ground_m`, `delay_s`, `drag_area_m2` and `opened_s`.
+`opened_airspeed_m_s` is how fast its part moved through the air as it opened, the speed the opening
+load follows. A dropped part's parachute has no row in the events table, so its `recovery` line ends
+with that speed, rounded up: `opened at 5.45 s, airspeed 63.2 m/s (208 ft/s)`.
 
 A device the file sets to `never`, or to an ejection charge a plugged motor doesn't fire, opens
 nothing. A note says so. One set to its stage's ejection charge, in a stage where no motor lights,
@@ -740,6 +746,7 @@ note: the 168H54-10A is 29.0 mm across, 23.4 mm narrower than the 52.4 mm bore o
 note: the file's 2 recovery devices fly as OpenRocket flies them. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the design's stored OpenRocket simulation of this configuration sets a launch HPR Sim doesn't fly. Its rod is 2 m (6.6 ft) long; this flight's rail is 1.5 m (4.9 ft). It flies a 3 m/s (7 mph) wind, direction not given; this flight flies calm air. --rail-length, --wind and --wind-from set them
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
@@ -1095,6 +1102,7 @@ launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over open land, a handheld reading near 2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it 22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds by height, as hpr weather writes them
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
 warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
@@ -1417,7 +1425,7 @@ caption under the title says once what the lines mean:
 | Hatched area | A fall that is not a prediction |
 
 The caption's first line is the figure's summary: the apogee, its time and the top speed. They're
-the summary's own numbers, with feet and feet per second in parentheses. The SVG carries the same
+the summary's own numbers, with feet and feet per second in parentheses, the speed rounded up. The SVG carries the same
 sentence as its description, which a screen reader reads out. Numbers on the figure are written
 for reading, `1,000` and a real minus sign `−20`. Copy numbers from `--export` or `--json`, which
 are plain.
@@ -1523,8 +1531,11 @@ line for each of the three files. `--json` names the two beside the figure under
 - **Separation, beyond powered splits.** A `.ork` configuration whose
   [booster](glossary.md#booster) drops away under power flies. So does one that drops several
   stages under power in turn ([separation](#separation)). A design whose only separation can come
-  only after apogee flies as one [stack](glossary.md#stage), with a note. So does a design with no
-  separation stated. A payload dropped with nothing left to burn flies when its own device opens
+  only after apogee flies as one [stack](glossary.md#stage). A stage set to come away at apogee, or
+  at a height on the way down, stays on to the ground, and the landing is the stack's under every
+  device that opens. Apart, one part can land faster than that and another can drift farther. A note
+  says so, and `--json` names the stages under `separations_left_out`. Where a device opens soon after
+  apogee, both landing lines say `as one stack` too. A design with no separation stated also flies as one stack, with a note. A payload dropped with nothing left to burn flies when its own device opens
   at the split. The rest, and a staged configuration with your own `--motor`, are refused by name
   ([the refusals](#the-motor-and-the-configuration)).
 
@@ -1574,7 +1585,8 @@ std dev   34.4  (113)       44.8  (147)
 median   818.8 (2686)      281.8  (925)
 95%      870.8 (2857)      354.5 (1163)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft)
+above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft); the landing distance is
+not a prediction, as 200 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -1585,6 +1597,8 @@ std dev        0.04          0.04             0.04
 5%             2.57          2.62             2.62
 median         2.63          2.68             2.68
 95%            2.69          2.74             2.74
+95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight without
+one counted below): on the pad 2.56; off the rail 2.61; least in flight 2.61
 
 200 of 200 flights landed, centered 281.8 m (925 ft) west and 2.0 m (7 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
@@ -1594,6 +1608,8 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight        111.1 m (365 ft)       69.0 m (226 ft)   089° T   93.5% (≥ 89.8%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 200 of 200 flights had no recovery device open soon after
+apogee
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T, the same at every height
@@ -1601,10 +1617,11 @@ scattered, one standard deviation each: --mass-sd 0.02, --drag-sd 0.05, --impuls
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over open land, a handheld reading near 2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it 22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds by height, as hpr weather writes them
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
-no flight raised these flags; each could still be up to 1.5% of flights at 95%: a static margin
-below zero under power; a pitching moment that turns it away under power, with no margin; faster
-than any public flight HPR Sim has been checked against; above 15° angle of attack after the
-rail; past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
+no flight raised these flags; each could still be up to 1.5% of flights at 95%: a margin below
+zero under power; a pitching moment that turns it away under power, with no margin; faster than
+any public flight HPR Sim has been checked against; above 15° angle of attack after the rail;
+past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
 warning: drag of the nominal flight and 200 of 200 scattered, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag of the nominal flight and 200 of 200 scattered, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
 warning: drag of the nominal flight and 200 of 200 scattered, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -1650,7 +1667,12 @@ takes 59 flights to give one, and a failed flight counts above every value, so e
 leave it unbounded ([how it is chosen](monte-carlo.md#failed-flights-are-counted)). In the JSON
 it is each spread's `upper_95_95`. It covers only the scatter given here, not the model's own
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
-hasn't been compared with real flights yet. Leave room for both.
+hasn't been compared with real flights yet. Leave room for both. Where any flight is
+[unstable under power](physics/metrics.md#unstable-under-power), the line and the landing ellipses
+say *not a prediction*, and how many flights are. The landing distance's bound and the ellipses say it
+too where a flight had no recovery device open within 1 s of its apogee. `hpr sim` marks its landing
+by the same rule.
+The JSON counts those flights as the landing's `unbraked`.
 
 Under the table and its 95/95 line, a second table spreads the
 [static margin](glossary.md#stability-margin) in calibers: on the pad with every motor loaded, as
@@ -1660,7 +1682,13 @@ to the hundredth and the standard deviation up, so a margin just short of a roun
 prints as meeting it, nor its spread as narrower than it is. `--cg-sd` and `--mass-sd` move it. A
 flight that failed, or whose margin isn't defined, has no value. The two rows *at worst* then place
 each such flight past that end, as the first table's do ([failed flights](monte-carlo.md#failed-flights-are-counted)). The
-JSON gives the three as `pad_margin_cal`, `rail_exit_margin_cal` and `min_margin_cal`.
+JSON gives the three as `pad_margin_cal`, `rail_exit_margin_cal` and `min_margin_cal`. Where the
+least at each flight's own Mach number reads lower in any row, a fourth column, `flight margin`,
+gives it ([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)). The JSON
+always has it, as `min_flight_margin_cal`. The line under the table gives each margin's 95/95 lower
+bound, the low side being the one that matters: with 95% confidence, at least 95% of all the flights
+this scatter could give have more. It is the first table's bound turned over, each spread's
+`lower_95_95` in the JSON, and it too takes 59 flights.
 
 When a flight opened a recovery device, two more columns join the table, each when any flight has a
 value for it. The opening shock is each flight's largest drag over the mass of the part hanging
@@ -1673,7 +1701,8 @@ device on the stack, or on the part that keeps the nose, opened through the air,
 load follows.
 
 After a [separation](glossary.md#separation) with no motor left to burn, both figures count the
-part that keeps the nose, whether its devices opened before the split or after: its shock is
+part that keeps the nose, and a line under the table says so. Its devices count whether they
+opened before the split or after. Its shock is
 its own devices' drag over its own mass, as the simulator flies that part as a point, with no
 drag from its airframe. The part dropped aft counts in neither figure. An
 [ejection](glossary.md#ejection) that parts the stack, or the part that keeps the nose, ends
@@ -1722,7 +1751,8 @@ rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of fl
 the two rows at worst are the 5% and 95% with each of the others placed past that end
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
-failed
+failed; the landing distance is not a prediction, as 98 of 100 flights had no recovery device
+open soon after apogee
 
 static margin; the CG from the parts as the file draws them
                on the pad  off the rail  least in flight
@@ -1735,6 +1765,9 @@ median               2.75          2.80             2.80
 95%                  3.25          3.30             3.30
 5%, at worst         1.22          1.26             1.26
 95%, at worst        3.38          3.43             3.43
+95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight without
+one counted below): on the pad unbounded, too many without one; off the rail unbounded, too many
+without one; least in flight unbounded, too many without one
 the rows from mean to 95% count only the flights with a value, of 100: 98 with a margin on the
 pad (the rest up to 6.2% of flights at 95%), 98 with a margin off the rail (the rest up to 6.2%
 of flights at 95%), 98 with a margin in flight (the rest up to 6.2% of flights at 95%); the two
@@ -1748,19 +1781,21 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight        115.7 m (380 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 98 of 100 flights had no recovery device open soon after
+apogee
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 scattered, one standard deviation each: --mass-sd 0.45
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: flight 9 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.03909 (in 00000000-0000-4000-8000-000000000099)
 warning: flight 31 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.1449 (in 00000000-0000-4000-8000-000000000099)
 no flight raised these flags; each could still be up to 6.2% of flights at 95%, counting the 2
-that failed: a static margin below zero under power; a pitching moment that turns it away under
-power, with no margin; faster than any public flight HPR Sim has been checked against; above 15°
-angle of attack after the rail; past Mach 2.5, the core band's top; past Mach 3.5, the
-envelope's top
+that failed: a margin below zero under power; a pitching moment that turns it away under power,
+with no margin; faster than any public flight HPR Sim has been checked against; above 15° angle
+of attack after the rail; past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
 warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
 warning: drag of the nominal flight and 98 of 100 scattered, or 100 counting the 2 that failed, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -1892,7 +1927,7 @@ takes:
 | `motor_N_impulse_scale`, `motor_N_burn_time_scale`, `motor_N_ejection_delay_offset_s` | each motor's in the configuration flown |
 | `device_N_deployment_lag_offset_s` | each recovery device's, a tumble's always 0 |
 | `termination`, `apogee_m`, `apogee_time_s` | why the flight ended, and its apogee above the site |
-| `rail_exit_speed_m_s`, `max_speed_m_s`, `max_mach`, `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2`, `max_deployment_airspeed_m_s`, `min_static_margin_cal`, `min_flight_margin_cal`, `max_angle_of_attack_rad` | the flight's peaks, as `hpr sim --json`'s `summary` has them; `max_descent_acceleration_m_s2` is the opening shock |
+| `rail_exit_speed_m_s`, `tip_off_speed_m_s`, `max_speed_m_s`, `max_mach`, `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2`, `max_deployment_airspeed_m_s`, `min_static_margin_cal`, `min_flight_margin_cal`, `max_angle_of_attack_rad` | the flight's peaks, as `hpr sim --json`'s `summary` has them; `max_descent_acceleration_m_s2` is the opening shock, and `tip_off_speed_m_s` the [slower speed with one rail guide left](physics/metrics.md#heights), empty with fewer than two guides |
 | `landing_time_s`, `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`, `landing_longitude_deg`, `ground_hit_speed_m_s` | where and when it landed; after a split with nothing left to burn, where the part that keeps the nose landed |
 | `part_N_landing_time_s`, `part_N_landing_east_m`, `part_N_landing_north_m`, `part_N_ground_hit_speed_m_s` | for a staged flight, each dropped part's landing |
 | `flags` | the [operating envelope](VALIDATION.md#operating-envelope)'s flags the flight raised, and [`unstable_under_power` or `unstable_without_margin`](physics/metrics.md#unstable-under-power), separated by `;` |
@@ -2631,7 +2666,8 @@ Before them come those of the log's readings it shows, the comparison's own and 
 speeds': `reading_issues`, `comparison_issues` and `speed_issues` in `--json`
 ([what it warns of](comparing-a-flight.md#what-it-warns-of)). After the
 notes come the design's, the motor file's and the weather profile's warnings, as `hpr sim` gives
-them, `warnings` in `--json`.
+them, `warnings` in `--json`. Among them is one for a simulated flight that is
+[unstable under power](physics/metrics.md#unstable-under-power): its apogee is not a prediction.
 A log from another logger is read by `--mapping` or `--layout`, as `hpr analyze` reads it.
 [Comparing a flight with its simulation](comparing-a-flight.md) says how to read the result.
 
@@ -2680,7 +2716,8 @@ known issue the fitted flight meets follow the result, as `hpr sim` gives them. 
 those of the log's liftoff and apogee, which the fit's window rests on, and the fit's own:
 `reading_issues` and `fit_issues` in `--json`. After the notes come the design's, the motor file's and
 the weather profile's warnings, `warnings` in `--json`
-([the warnings](fitting-a-flight.md#the-warnings)). A fitted value
+([the warnings](fitting-a-flight.md#the-warnings)). They say too where the fitted flight is
+[unstable under power](physics/metrics.md#unstable-under-power), so that its apogee is not a prediction. A fitted value
 outside the range the intervals were tested over prints with a `†`
 ([the mark](fitting-a-flight.md#the-mark-on-a-value-outside-the-tested-range)). A log with no
 apogee, a flight that separates and a log no flight of the design passes through are refused, each
@@ -3841,6 +3878,10 @@ you press Tab. Save it where your shell looks for completions:
 
 ## What it leaves out
 
+- **Fin flutter.** No `hpr` command checks a fin for flutter or gives a flutter margin, though the
+  drag's warnings say which way one would lean. Where they do, `hpr sim`, `hpr mc`, `hpr compare`
+  and `hpr fit` note that a rocket's fins weren't checked. A Rust
+  program can work out a fin's flutter speed ([When fins flutter](when-fins-flutter.md)).
 - **Some unpowered separations, a dropped stage's accuracy, and a rocket `.json`'s parachutes.**
   `hpr sim` flies powered separations, one or several in turn. It flies a lone unpowered one
   before apogee only if the part that keeps the nose has a device open by then. A dropped stage

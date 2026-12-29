@@ -173,6 +173,10 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &fitted.beyond_tables,
         "the fitted flight",
     ));
+    warnings.extend(crate::sim::unstable_warnings(
+        &fitted.envelope_flags,
+        "the fitted flight",
+    ));
     let mut notes = setup.read.notes.clone();
     notes.extend(setup.fetched_notes());
     // The fit states the log's apogee: the note of its altimeter's own temperature goes with it.
@@ -181,6 +185,8 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .as_ref()
             .and_then(|sensor| sensor.note()),
     );
+    let issues = crate::sim::issue_documents(&fitted.issue_warnings, fitted.fitted_apogee_time_s);
+    notes.extend(crate::sim::flutter_note(&issues, &setup.read.rocket));
     notes.extend(log.notes.iter().map(|note| format!("the log: {note}")));
     if args.mapping.is_some() || args.layout.is_some() {
         notes.push(
@@ -262,7 +268,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 args.flight.weather.is_none() && args.launch_time.is_none(),
             ),
         }),
-        issues: crate::sim::issue_documents(&fitted.issue_warnings, fitted.fitted_apogee_time_s),
+        issues,
         fit_issues: fitted
             .fit_issues()
             .into_iter()

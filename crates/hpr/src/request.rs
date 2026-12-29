@@ -64,6 +64,7 @@ use thiserror::Error;
 
 use crate::environment::Environment;
 use crate::error::Error;
+use crate::fall;
 use crate::flight::{Flight, FlightBuilder};
 use crate::notes;
 use crate::ranges::ScatteredFlights;
@@ -745,7 +746,9 @@ impl FlightRequest {
                 WarningKind::Design,
                 "the stages fly as one stack: no stage drops away, and a motor lit by another's \
                  burnout lights on the whole stack. A rocket that drops its spent stage usually \
-                 climbs higher than this apogee"
+                 climbs higher than this apogee. A landing speed and a drift are the whole stack's \
+                 too. If the real rocket comes apart, one part can land faster and another can drift \
+                 farther"
                     .to_owned(),
             ));
         }
@@ -1363,11 +1366,6 @@ fn ended_early(termination: Termination) -> Option<ReportWarning> {
     ))
 }
 
-/// What a fall from apogee with nothing open is worth, after the reason for it.
-const UNBRAKED: &str = "so the rocket falls from apogee on its airframe alone. The aerodynamics hold \
-                        only at small angles of attack. Its landing time, speed and place, and any \
-                        peak it sets in the fall, are not a prediction";
-
 /// A warning for each device that never opened in the flight, and one where the rocket fell from
 /// apogee with nothing open, all the way or for longer than [`notes::BRAKED_WITHIN_S`]. A flight
 /// with no apogee has no fall from one, such as a rocket that never lifts off or tips off its rail.
@@ -1409,19 +1407,13 @@ fn unopened(rocket: &Rocket, flight: &Flight) -> Vec<ReportWarning> {
             };
             warnings.push(warning(
                 WarningKind::Recovery,
-                format!("no recovery device {why}, {UNBRAKED}"),
+                fall::unbraked_note(&format!("no recovery device {why}")),
             ));
         }
-        Some((device, opened_s)) if opened_s > apogee_s + notes::BRAKED_WITHIN_S => {
+        Some((device, opened_s)) if !fall::braked(Some(opened_s), Some(apogee_s)) => {
             warnings.push(warning(
                 WarningKind::Recovery,
-                format!(
-                    "the rocket fell {:.1} s from apogee before `{}` opened. The aerodynamics hold \
-                     only at small angles of attack. Where it lands, and any peak in that fall, \
-                     are not a prediction",
-                    opened_s - apogee_s,
-                    device.name
-                ),
+                fall::late_note(&device.name, opened_s - apogee_s),
             ));
         }
         _ => {}

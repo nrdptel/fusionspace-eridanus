@@ -443,7 +443,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
     (
         1807,
         "crates/hpr-sim/src/flutter.rs",
-        "Either puts the flutter speed high (#1807 names both)\"",
+        "Either puts the flutter speed high (#1807 names both)",
     ),
     (
         1811,

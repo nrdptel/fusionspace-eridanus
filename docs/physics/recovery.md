@@ -1267,6 +1267,10 @@ body, and its record keeps only the sustainer's branch. A tumbling booster falls
 split, where a real one flies nose-first for a while. So its peak and landing are likely too low
 and too close to the pad ([#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179)). `hpr sim`
 flies a configuration whose separation can only come after apogee as one stack, with a note.
+With every device open on one body, its descent rate is $\sqrt{2 \sum m g / (\rho \sum C_D S)}$. That lies
+between the parts' own rates. So where each part has a parachute, the one heaviest for its parachute lands faster
+than the speed printed, and the one lightest for its parachute drifts farther. On a 0.5 kg payload and a 2.5 kg booster, each
+under a 0.6 m (24 in) parachute with a drag coefficient of 0.8, in sea-level air, the printed 10.3 m/s (34 ft/s) is 13.3 m/s (44 ft/s) for the booster.
 Several separations under power fly, one after another
 ([M4.5g2](../decisions-and-roadmap.md#m4-5g2), several separations). A payload dropped with
 nothing left to burn flies when its own device opens at the split

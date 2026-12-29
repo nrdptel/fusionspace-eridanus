@@ -161,7 +161,8 @@ std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
 median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)
+above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing distance is not a
+prediction, as 2 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -172,6 +173,8 @@ std dev        0.05          0.05             0.05
 5%             1.55          1.61             1.61
 median         1.63          1.69             1.69
 95%            1.70          1.77             1.77
+95/95 lower bounds, calibers (at least 95% of flights above, at 95% confidence; a flight without
+one counted below): on the pad 1.52; off the rail 1.59; least in flight 1.59
 
 200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
@@ -181,16 +184,19 @@ landing ellipse                   semi-major            semi-minor  heading    f
 95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 96.1%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
+the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after
+apogee
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 scattered, one standard deviation each: --mass-sd 0.02, --drag-sd 0.05, --impulse-sd 0.03
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
-no flight raised these flags; each could still be up to 1.5% of flights at 95%: a static margin
-below zero under power; a pitching moment that turns it away under power, with no margin; faster
-than any public flight HPR Sim has been checked against; above 15° angle of attack after the
-rail; past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
+no flight raised these flags; each could still be up to 1.5% of flights at 95%: a margin below
+zero under power; a pitching moment that turns it away under power, with no margin; faster than
+any public flight HPR Sim has been checked against; above 15° angle of attack after the rail;
+past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
 warning: drag of the nominal flight and 200 of 200 scattered, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag of the nominal flight and 200 of 200 scattered, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Measured bases held with no sting put the rule 0.028 to 0.084 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. On Hart's measured free flight of a fin-stabilized body, HPR Sim's formulas worked by hand read the whole drag 19% to 38% high from Mach 0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that does to a real flight's apogee is not yet sized (#709). This flight reaches Mach 0.84 at 1.7 s
 warning: drag of the nominal flight and 200 of 200 scattered, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -231,7 +237,9 @@ Read it in three parts. The table's `5%` and `95%` rows are
 `95/95` line under it reaches past these runs to all the flights this scatter could give, at the
 share and confidence its parentheses name. The first line's bound on the failed flights says how
 many of all such flights could fail, even where none of these did
-([the command line](cli.md#scattering-a-flight)).
+([the command line](cli.md#scattering-a-flight)). The landing distance is marked *not a prediction*
+because two of the flights fell for more than a second before the parachute opened. The mark doesn't
+touch the apogee.
 
 Like the table, the `95/95` line holds only the scatter the command was given, not the model's
 miss. So a ceiling needs room above it for that miss too. The note at the end gives the miss on

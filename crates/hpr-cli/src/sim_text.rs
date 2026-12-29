@@ -18,7 +18,7 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch,
+    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, Peak,
     ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight,
     SimIssue, SimMotor, SimMotorSource, SimReference, Termination,
 };
@@ -64,12 +64,21 @@ pub(crate) fn print(
             || "never opened".to_owned(),
             |time_s| format!("opened at {time_s:.2} s"),
         );
+        // The events are the rocket's, a deployment's airspeed among them. A dropped part's
+        // parachute has no row there, so its line says how fast it opened. A tumble HPR Sim adds is
+        // no canopy to load.
+        let airspeed = device
+            .opened_airspeed_m_s
+            .filter(|_| device.body.is_some() && !device.added)
+            .map_or_else(String::new, |airspeed_m_s| {
+                format!(", airspeed {}", speed_up(airspeed_m_s))
+            });
         let part = device
             .body
             .map_or_else(String::new, |body| format!(" on part {body}"));
         writeln!(
             out,
-            "recovery: `{}`{part} at {event}{delay}, {:.3} m² of drag area, {opened}",
+            "recovery: `{}`{part} at {event}{delay}, {:.3} m² of drag area, {opened}{airspeed}",
             device.name, device.drag_area_m2
         )?;
     }
@@ -292,8 +301,8 @@ pub(crate) fn note_lines(
     Ok(())
 }
 
-/// Whether a flag says the rocket is unstable under power, by its static margin or, where it
-/// has none, by its pitching moment.
+/// Whether a flag says the rocket is unstable under power, by its static margin, by its pitching
+/// moment where it has none, or by its margin at the flight's own Mach number.
 pub(crate) fn is_unstable(flag: FlagKind) -> bool {
     matches!(
         flag,
@@ -421,6 +430,16 @@ pub(crate) fn issue_help<'a>(
     diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"))
 }
 
+/// Whether the least flight margin, at the flight's own Mach number, prints lower than the least
+/// static margin, at Mach 0, which the readout gives; or there is no static one to give. Well past
+/// Mach 1 the center of pressure can sit forward of Mach 0's, so on a sustainer lit fast the
+/// static margin alone reads high, the side that flatters.
+pub(crate) fn lower_at_speed(least_static: Option<f64>, least_flight: Option<f64>) -> bool {
+    least_flight.is_some_and(|flight| {
+        least_static.is_none_or(|at_rest| rounded_down(flight, 2) < rounded_down(at_rest, 2))
+    })
+}
+
 /// The figures a flyer checks first: margin, apogee, rail exit speed, delay and descent. The
 /// margins and the rail exit speed are rounded down and each descent rate up, so a figure just
 /// short of a rule's round number never prints as meeting it (#1223).
@@ -455,6 +474,21 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
             parts.push(caliber);
         }
         figure(out, "static margin", &parts.join("; "))?;
+    }
+    let value = |peak: &Option<Peak>| peak.as_ref().map(|peak| peak.value);
+    if let Some(margin) = &summary.min_flight_margin_cal
+        && lower_at_speed(value(&summary.min_static_margin_cal), Some(margin.value))
+    {
+        figure(
+            out,
+            "flight margin",
+            &format!(
+                "least in flight {} calibers, at {:.2} s: at the flight's own Mach number, not \
+                 Mach 0",
+                calibers_down(margin.value),
+                margin.time_s
+            ),
+        )?;
     }
     // The stations the margin off the rail came from, measured aft of the nose tip, and whose
     // center of gravity it is (#1354).
@@ -687,11 +721,18 @@ fn delay(flight: &SimFlight) -> Option<String> {
     // How far the delay may run short or long, and how fast the rocket moves then, where the
     // flight with the charges held predicts it.
     let band = held.and_then(|held| Some((held, held.delay_band.as_ref()?))).map(|(held, band)| {
-        let moving = |time_s: f64, speed_m_s: Option<f64>| match speed_m_s {
+        // A canopy opens at the airspeed, which on a flight that leans is well over the vertical
+        // speed, so both are given.
+        let through_the_air = |airspeed_m_s: Option<f64>| {
+            airspeed_m_s.map_or_else(String::new, |v| format!(" with an airspeed of {}", speed_up(v)))
+        };
+        let moving = |time_s: f64, speed_m_s: Option<f64>, airspeed_m_s: Option<f64>| match speed_m_s {
             // A deployment speed that reads low flatters the harness and the canopy, so each
             // rounds up (issue #2041).
-            Some(v) if v >= 0.0 => format!("climbing at {}", speed_up(v)),
-            Some(v) => format!("falling at {}", speed_up(-v)),
+            Some(v) if v >= 0.0 => {
+                format!("climbing at {}{}", speed_up(v), through_the_air(airspeed_m_s))
+            }
+            Some(v) => format!("falling at {}{}", speed_up(-v), through_the_air(airspeed_m_s)),
             None => match &band.until_opens {
                 Some(name) if time_s > band.speeds_until_s => format!(
                     "past {:.2} s, when `{name}` opens as flown (no speed, since the flight with \
@@ -716,8 +757,16 @@ fn delay(flight: &SimFlight) -> Option<String> {
             && [band.shortest_vertical_speed_m_s, band.longest_vertical_speed_m_s].contains(&None)
             && band.longest_s > held.apogee_s;
         let (shortest, longest) = (
-            moving(band.shortest_s, band.shortest_vertical_speed_m_s),
-            moving(band.longest_s, band.longest_vertical_speed_m_s),
+            moving(
+                band.shortest_s,
+                band.shortest_vertical_speed_m_s,
+                band.shortest_airspeed_m_s,
+            ),
+            moving(
+                band.longest_s,
+                band.longest_vertical_speed_m_s,
+                band.longest_airspeed_m_s,
+            ),
         );
         let ends = if shortest == longest {
             format!("{shortest} at either end")
@@ -825,12 +874,24 @@ fn descent(flight: &SimFlight, braked: bool) -> String {
             format!("{until} with {} open too", quoted(names))
         });
     }
-    let caveat = if braked {
+    format!(
+        "{}{}",
+        parts.join("; "),
+        landing_caveat(braked, &flight.separations_left_out)
+    )
+}
+
+/// What a descent rate's and a landing's line ends with: what they are not, when the fall is on the
+/// airframe alone, or on one stack that the file parts on the way down (`left_out`, its stages that
+/// come away).
+fn landing_caveat(braked: bool, left_out: &[String]) -> &'static str {
+    if !braked {
+        ": with no recovery device opened soon after apogee, not a prediction"
+    } else if left_out.is_empty() {
         ""
     } else {
-        ": with no recovery device opened soon after apogee, not a prediction"
-    };
-    format!("{}{caveat}", parts.join("; "))
+        ": as one stack; apart, a part can land faster (see the note)"
+    }
 }
 
 /// The events, as a table: each height and speed in SI, then in US units in brackets.
@@ -958,7 +1019,12 @@ fn rest(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
         figure(
             out,
             "top Mach number",
-            &format!("{:.3}{}", mach.value, in_fall(mach, first_opened_s)),
+            // Rounded up, as the top speed is.
+            &format!(
+                "{}{}",
+                fixed(rounded_up(mach.value, 3), 3),
+                in_fall(mach, first_opened_s)
+            ),
         )?;
     }
     if let Some(landing) = &summary.landing {
@@ -970,11 +1036,7 @@ fn rest(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
                 meters(landing.distance_m),
                 landing.time_s,
                 speed_up(landing.ground_hit_speed_m_s),
-                if braked {
-                    ""
-                } else {
-                    ": with no recovery device opened soon after apogee, not a prediction"
-                }
+                landing_caveat(braked, &flight.separations_left_out)
             ),
         )?;
         if let Some(airframe) = &flight.airframe_drag {
@@ -1123,6 +1185,32 @@ mod tests {
             whole < 8.0 * quarter + 1.0,
             "{whole:.2} s for 48,000 warnings, {quarter:.2} s for 12,000"
         );
+    }
+
+    /// The flight margin's line comes where its least prints lower than the static margin's, by a
+    /// hundredth or by a hair across one, and not where the two print the same or it is higher.
+    /// Both print rounded down, so 0.2100 and 0.2199 print the same and 0.2100 and 0.2099 don't.
+    /// With no static margin to print, a flight margin always gets its line.
+    #[test]
+    fn the_flight_margins_line_comes_where_it_prints_lower() {
+        for (at_rest, at_speed, shown) in [
+            (Some(0.21), Some(0.2099), true),
+            (Some(0.21), Some(0.21), false),
+            (Some(0.2199), Some(0.21), false),
+            (Some(0.21), Some(0.2199), false),
+            (Some(0.21), Some(-1.105), true),
+            (Some(0.0), Some(-1e-6), true),
+            (Some(1.0), Some(1.5), false),
+            (None, Some(1.5), true),
+            (Some(0.21), None, false),
+            (None, None, false),
+        ] {
+            assert_eq!(
+                lower_at_speed(at_rest, at_speed),
+                shown,
+                "{at_rest:?} {at_speed:?}"
+            );
+        }
     }
 
     /// Issue #2041: the events table rounds a charge's and a deployment's speed up, airspeed too,
@@ -1274,5 +1362,31 @@ mod tests {
         ] {
             assert_eq!(known.url(), format!("{ISSUES_URL}{}", known.number()));
         }
+    }
+
+    /// Issue #1249: a caliber that isn't the widest body's diameter is named wherever the tenth
+    /// of a millimeter printed tells the two apart, and whatever the file chose it by. A
+    /// narrower one reads every margin high.
+    #[test]
+    fn a_caliber_is_named_unless_it_is_the_widest_bodys() {
+        let reference = |kind: ReferenceKind, diameter_m: f64| SimReference {
+            kind,
+            diameter_m,
+            widest_body_diameter_m: 0.0563,
+        };
+        let nose = |diameter_m: f64| caliber(&reference(ReferenceKind::NoseBase, diameter_m));
+        assert_eq!(
+            nose(0.0543).as_deref(),
+            Some(
+                "a caliber here is the nose base's diameter, 54.3 mm (2.14 in), not the widest \
+                 body's, 56.3 mm (2.22 in)"
+            )
+        );
+        // The edge, 0.05 mm: 0.06 narrower is named, 0.04 is the same diameter as printed.
+        assert!(nose(0.056_24).is_some());
+        assert_eq!(nose(0.056_26), None);
+        assert!(nose(f64::NAN).is_some());
+        assert!(caliber(&reference(ReferenceKind::Custom, 0.0543)).is_some());
+        assert_eq!(caliber(&reference(ReferenceKind::WidestBody, 0.0563)), None);
     }
 }

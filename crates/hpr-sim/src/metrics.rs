@@ -474,6 +474,15 @@ pub struct FlightSummary {
     /// [i335]: https://github.com/nrdptel/fusionspace-eridanus/issues/335
     #[serde(default)]
     pub min_powered_static_margin_cal: Option<Peak>,
+    /// The smallest flight margin over the same span while a motor burns, calibers, found and
+    /// counted as [`min_powered_static_margin_cal`](Self::min_powered_static_margin_cal) is.
+    /// Well past Mach 1 the center of pressure can sit forward of where the static margin has it
+    /// (from about Mach 1.8 on the guides' rocket). So a sustainer lit fast, its propellant still
+    /// aboard, can be unstable at its own speed while its static margin stays above zero. Below
+    /// zero it raises the same flag
+    /// ([`EnvelopeFlag::UnstableUnderPower`]). `None` as the static one is.
+    #[serde(default)]
+    pub min_powered_flight_margin_cal: Option<Peak>,
     /// The largest static pitch-moment slope `C_mα` per radian
     /// ([`Margin::pitch_moment_slope_per_rad`], `C_mα = −(Σ C_Nα,i x_i − C_Nα x_cg) / d`) over the
     /// same span while a motor burns, taken only at instants where the static margin is
@@ -510,10 +519,12 @@ pub struct FlightSummary {
     /// [adr-179]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0179-the-envelope-flags.md
     #[serde(default)]
     pub max_angle_of_attack_rad: Option<Peak>,
-    /// The largest angle of attack from the rail exit to [`HIGH_ANGLE_GRACE_S`] after it, before
-    /// apogee, rad: the window [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind
-    /// turns a rocket just off the rail
-    /// ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
+    /// The largest angle of attack from the instant the rocket is first free to turn to
+    /// [`HIGH_ANGLE_GRACE_S`] after the rail exit, before apogee, rad. That instant is the start of
+    /// tip-off ([`Phase::TipOff`]), or the rail exit with no tip-off, or where the rocket starts from
+    /// rest on its last guide, as any wind meets it at 90° there. It is the window
+    /// [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind turns a rocket just off the
+    /// rail ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
     /// counts, whatever the normal force. Taken at each step's start, middle and end, not searched
     /// between. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never
     /// left a rail (one begun in the air), and in a summary written before this field was.
@@ -528,6 +539,13 @@ pub struct FlightSummary {
     /// and end is kept, and then nothing replaces it.
     #[serde(default)]
     pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The least flight margin over the same span, calibers: the sustainer's at the flight's own
+    /// Mach number, found and kept as
+    /// [`Self::min_sustainer_static_margin_cal`] is. Below zero, the sustainer is unstable at
+    /// that speed ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` as
+    /// the static one is.
+    #[serde(default)]
+    pub min_sustainer_flight_margin_cal: Option<Peak>,
     /// The largest static pitch-moment slope `C_mα` per radian over the same span, taken only at
     /// instants where the sustainer's static margin is undefined, as
     /// [`Self::max_powered_moment_slope_per_rad`] is under power: above zero, the air turns the
@@ -564,6 +582,7 @@ impl FlightSummary {
             self.max_mach,
             self.max_angle_of_attack_rad,
             self.min_powered_static_margin_cal,
+            self.min_powered_flight_margin_cal,
             self.max_powered_moment_slope_per_rad,
         )
     }
@@ -640,6 +659,8 @@ pub struct FlightMetrics {
     min_flight_margin: Option<Peak>,
     /// The least static margin over the steps where a motor burns.
     min_powered_static_margin: Option<Peak>,
+    /// The least flight margin over the same steps.
+    min_powered_flight_margin: Option<Peak>,
     /// The largest static pitch-moment slope over the steps where a motor burns, at instants
     /// without a static margin.
     max_powered_moment_slope: Option<Peak>,
@@ -647,12 +668,21 @@ pub struct FlightMetrics {
     /// where the angle of attack's window opens.
     free_start_s: Option<f64>,
     max_angle_of_attack: Option<Peak>,
-    /// The largest angle of attack in the first [`HIGH_ANGLE_GRACE_S`] after the rail exit.
+    /// The largest angle of attack from the start of tip-off, or the rail exit without one, to
+    /// [`HIGH_ANGLE_GRACE_S`] after the rail exit.
     max_angle_of_attack_off_rail: Option<Peak>,
+    /// The largest angle of attack in the tip-off, until the rail exit that ends it: a rocket
+    /// that stops on its last guide never leaves the rail, so its angle there is not kept.
+    max_angle_of_attack_tip_off: Option<Peak>,
+    /// Whether the rocket came to its last guide moving, from a step held by more than one. One that
+    /// starts, or starts again, from rest on it does not.
+    came_to_last_guide: bool,
     /// Whether a separation has come: from then on the sustainer flies.
     after_separation: bool,
     /// The least static margin since the first separation.
     min_sustainer_static_margin: Option<Peak>,
+    /// The least flight margin since the first separation.
+    min_sustainer_flight_margin: Option<Peak>,
     /// The largest moment slope where the sustainer's margin is undefined.
     max_sustainer_moment_slope: Option<Peak>,
     /// When the apogee event came, s.
@@ -918,12 +948,14 @@ impl FlightMetrics {
             min_static_margin_cal: self.min_static_margin,
             min_flight_margin_cal: self.min_flight_margin,
             min_powered_static_margin_cal: self.min_powered_static_margin,
+            min_powered_flight_margin_cal: self.min_powered_flight_margin,
             max_powered_moment_slope_per_rad: self.max_powered_moment_slope,
             pad_stability: self.pad,
             rail_exit_stability: self.rail_exit,
             max_angle_of_attack_rad: self.max_angle_of_attack,
             max_angle_of_attack_off_rail_rad: self.max_angle_of_attack_off_rail,
             min_sustainer_static_margin_cal: self.min_sustainer_static_margin,
+            min_sustainer_flight_margin_cal: self.min_sustainer_flight_margin,
             max_sustainer_moment_slope_per_rad: self.max_sustainer_moment_slope,
             late_ignitions: self.late_ignitions.clone(),
             max_height_after_late_ignition_m: self.max_height_after_late_ignition,
@@ -971,7 +1003,12 @@ impl Observer for FlightMetrics {
         self.steps += 1;
         self.last_end_s = Some(b);
         if phase == Phase::Pad {
+            self.came_to_last_guide = false;
+            self.max_angle_of_attack_tip_off = None;
             return Ok(());
+        }
+        if phase == Phase::Rail {
+            self.came_to_last_guide = true;
         }
         let samples = [start, step.sample(0.5 * (a + b))?, step.sample(b)?];
         for quantity in Quantity::ALL {
@@ -994,6 +1031,16 @@ impl Observer for FlightMetrics {
         if matches!(phase, Phase::Rail | Phase::TipOff) {
             self.on_rail = true;
         }
+        // On its last guide alone the rocket is free to turn, and slower than at the rail exit. From
+        // rest there, any wind meets it at 90°, however light, so that angle isn't kept.
+        if phase == Phase::TipOff && self.came_to_last_guide {
+            for sample in &samples {
+                keep_highest(
+                    &mut self.max_angle_of_attack_tip_off,
+                    angle_of_attack(sample),
+                );
+            }
+        }
         // From the first motor lit after the apogee on, a second climb's top (#1236). The
         // ignition's event comes before the step it starts, so every step after it counts.
         if !self.late_ignitions.is_empty() {
@@ -1011,6 +1058,7 @@ impl Observer for FlightMetrics {
                     let first = step.stability(a)?;
                     if self.stability.is_empty() && self.on_rail {
                         self.rail_exit = Some(first);
+                        self.max_angle_of_attack_off_rail = self.max_angle_of_attack_tip_off;
                     }
                     self.stability.push(first);
                     first
@@ -1036,43 +1084,40 @@ impl Observer for FlightMetrics {
                                 || sample.angle_of_attack_rad > peak.value)
                     })
                 {
-                    self.max_angle_of_attack = Some(Peak {
-                        value: sample.angle_of_attack_rad,
-                        time_s: sample.time_s,
-                        height_above_ground_m: sample.height_above_ground_m,
-                    });
+                    self.max_angle_of_attack = Some(angle_of_attack(sample));
                 }
                 // The window the flag above leaves out, on a flight that left a rail: where a
                 // crosswind turns the rocket just off it (#1538). Every instant counts.
                 if self.on_rail && sample.time_s - from_s <= HIGH_ANGLE_GRACE_S {
                     keep_highest(
                         &mut self.max_angle_of_attack_off_rail,
-                        Peak {
-                            value: sample.angle_of_attack_rad,
-                            time_s: sample.time_s,
-                            height_above_ground_m: sample.height_above_ground_m,
-                        },
+                        angle_of_attack(sample),
                     );
                 }
             }
             let least_static = least_margin(step, a, b, &entries, static_of)?;
+            let least_flight = least_margin(step, a, b, &entries, flight_of)?;
             // After a separation the step is the sustainer's, its first entry its own at the
             // split (#670). Kept as under power: a NaN first, and the moment slope where the
             // margin is undefined.
             if self.after_separation {
-                keep_least_static(
+                keep_least(
                     &mut self.min_sustainer_static_margin,
                     &entries,
                     least_static,
+                    static_of,
+                );
+                keep_least(
+                    &mut self.min_sustainer_flight_margin,
+                    &entries,
+                    least_flight,
+                    flight_of,
                 );
                 keep_moment_without_margin(&mut self.max_sustainer_moment_slope, &entries);
             }
             for (least, slot) in [
                 (least_static, &mut self.min_static_margin),
-                (
-                    least_margin(step, a, b, &entries, flight_of)?,
-                    &mut self.min_flight_margin,
-                ),
+                (least_flight, &mut self.min_flight_margin),
             ] {
                 if let Some(least) = least
                     && slot.is_none_or(|peak| replaces(least.value, peak.value))
@@ -1084,7 +1129,20 @@ impl Observer for FlightMetrics {
             // middle says whether a motor burns through the step. A NaN counts as burning.
             let thrust_n = samples[1].thrust_n;
             if thrust_n > 0.0 || thrust_n.is_nan() {
-                keep_least_static(&mut self.min_powered_static_margin, &entries, least_static);
+                keep_least(
+                    &mut self.min_powered_static_margin,
+                    &entries,
+                    least_static,
+                    static_of,
+                );
+                // Well past Mach 1 the center of pressure can sit forward of Mach 0's, so a rocket
+                // can be unstable at its own speed with its static margin above zero.
+                keep_least(
+                    &mut self.min_powered_flight_margin,
+                    &entries,
+                    least_flight,
+                    flight_of,
+                );
                 keep_moment_without_margin(&mut self.max_powered_moment_slope, &entries);
             }
             self.stability.push(end);
@@ -1306,6 +1364,15 @@ fn replaces(a: f64, b: f64) -> bool {
     clearly_below(a, b) || (a < 0.0 && b >= 0.0)
 }
 
+/// `sample`'s angle of attack, as a peak.
+fn angle_of_attack(sample: &Sample) -> Peak {
+    Peak {
+        value: sample.angle_of_attack_rad,
+        time_s: sample.time_s,
+        height_above_ground_m: sample.height_above_ground_m,
+    }
+}
+
 /// Keeps the larger of `slot` and `best` in `slot`: a NaN first, which then stays, so a broken
 /// number can't hide a warning.
 fn keep_highest(slot: &mut Option<Peak>, best: Peak) {
@@ -1316,15 +1383,21 @@ fn keep_highest(slot: &mut Option<Peak>, best: Peak) {
     }
 }
 
-/// Keeps the least static margin of a step in `slot` (one where a motor burns, or the sustainer's):
-/// a NaN among the step's `entries` first, which then stays, so a broken number can't hide the
-/// flag or warning; else `least`, the step's least, when it [`replaces`] the slot's.
-fn keep_least_static(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option<Peak>) {
+/// Keeps the least of one margin on a step, the static or the flight one that `pick` takes, in
+/// `slot` (one where a motor burns, or the sustainer's): a NaN among the step's `entries` first,
+/// which then stays, so a broken number can't hide the flag or warning; else `least`, the step's
+/// least, when it [`replaces`] the slot's.
+fn keep_least(
+    slot: &mut Option<Peak>,
+    entries: &[Stability; 3],
+    least: Option<Peak>,
+    pick: fn(&Stability) -> &Margin,
+) {
     if slot.is_some_and(|peak| peak.value.is_nan()) {
         return;
     }
     let broken = entries.iter().find_map(|s| {
-        s.static_margin
+        pick(s)
             .margin_cal
             .filter(|margin| margin.is_nan())
             .map(|value| Peak {
@@ -1798,6 +1871,85 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A plane where no margin can be given is found wherever it lies, not only where the center of
+    /// pressure is foremost or aftmost. A boattail to 0.3 of the body's width takes back most of
+    /// the nose's force, and a lone fin at the tube's end and a pair at its front, 1.35 to 1.45 rad
+    /// round, hold it up in turn: in some planes the slopes nearly cancel
+    /// ([`MARGIN_CONDITION_LIMIT`]), while both planes where the center of pressure turns back have
+    /// a margin, and so has the axial one. A margin printed for such a rocket would be read as its
+    /// least. The planes are found by a scan of 3,600.
+    #[test]
+    fn a_plane_with_no_margin_is_found_between_the_foremost_and_the_aftmost() {
+        let material = json!({"name": "test", "density": {"kind": "bulk", "kg_m3": 1000.0}});
+        let mut hidden = 0;
+        for (single_m, pair_m, pair_rad) in [(0.025, 0.025, 1.35), (0.025, 0.025, 1.45)] {
+            let fins = |id: &str, count: u32, angle_rad: f64, span_m: f64, from: &str| {
+                json!({"id": id, "name": "", "part": {"fin_set": {
+                    "count": count, "base_angle_rad": angle_rad,
+                    "planform": {"kind": "trapezoidal", "root_chord_m": 0.12, "tip_chord_m": 0.06,
+                        "span_m": span_m, "sweep_m": 0.05},
+                    "thickness_m": 0.003, "cross_section": "rounded", "tab": null,
+                    "cant_rad": 0.0, "material": material}},
+                    "position": {"from": from, "aft_offset_m": 0.0}})
+            };
+            let rocket: Rocket = serde_json::from_value(json!({
+                "name": "",
+                "stages": [{"id": "stage", "name": "", "components": [
+                    {"id": "nose", "name": "", "part": {"nose_cone": {
+                        "shape": {"kind": "conical"}, "length_m": 0.2, "base_radius_m": 0.025,
+                        "wall": {"kind": "filled"}, "shoulder": null, "material": material}}},
+                    {"id": "tube", "name": "", "part": {"body_tube": {"length_m": 0.6,
+                        "outer_radius_m": 0.025, "thickness_m": 0.001, "material": material}},
+                        "children": [
+                            fins("single", 1, 0.0, single_m, "bottom"),
+                            fins("pair", 2, pair_rad, pair_m, "top")
+                        ]},
+                    {"id": "tail", "name": "", "part": {"transition": {
+                        "shape": {"kind": "conical"}, "length_m": 0.05, "fore_radius_m": 0.025,
+                        "aft_radius_m": 0.0075, "clipped": false, "wall": {"kind": "filled"},
+                        "fore_shoulder": null, "aft_shoulder": null, "material": material}}}
+                ]}],
+                "reference_diameter": {"kind": "maximum"},
+                "configurations": []
+            }))
+            .unwrap();
+            let aero = AeroModel::new(&rocket.layout().unwrap()).unwrap();
+            let (mach, cg_m) = (0.3, 0.45);
+            let planes: Vec<(f64, bool)> = (0..3600)
+                .map(|k| {
+                    let roll = std::f64::consts::PI * f64::from(k) / 3600.0;
+                    let flow = Flow::new(mach, 0.0, roll);
+                    let normal = aero.normal_force(&flow).unwrap();
+                    let given = margin(&aero, &flow, cg_m).unwrap().margin_cal.is_some();
+                    (normal.moment_slope_m / normal.slope_per_rad, given)
+                })
+                .collect();
+            let around = |k: usize, step: usize| planes[(k + step) % planes.len()];
+            // The planes where the center of pressure turns back, each with its neighbors.
+            let turns: Vec<bool> = (0..planes.len())
+                .filter(|&k| {
+                    let (before, here, after) = (planes[k].0, around(k, 1).0, around(k, 2).0);
+                    (here - before) * (after - here) <= 0.0
+                })
+                .map(|k| planes[k].1 && around(k, 1).1 && around(k, 2).1)
+                .collect();
+            assert!(planes[0].1, "the axial plane has a margin");
+            if planes.iter().any(|(_, given)| !given) && turns.iter().all(|given| *given) {
+                hidden += 1;
+            }
+            let least = weakest_margin(&aero, mach, cg_m).unwrap();
+            assert_eq!(
+                least.margin_cal.is_none(),
+                planes.iter().any(|(_, given)| !given),
+                "{least:?}, turns {turns:?}"
+            );
+        }
+        assert_eq!(
+            hidden, 2,
+            "a plane with none, away from the turning ones, in each"
+        );
     }
 
     #[test]
@@ -3069,6 +3221,8 @@ mod tests {
     fn a_crosswind_off_the_rail_is_kept_in_the_first_second_alone() {
         // #1538: Valetudo leaves its rail into a steady 8.94 m/s (20 mph) crosswind, which turns
         // its angle of attack past 5° at once; the high angle's flag never counts that second.
+        // The angle was kept from the rail exit on. The rocket is free to turn before that, from
+        // the start of tip-off, where it is slower and the angle is larger.
         let windy = valetudo(
             Environment::standard(site())
                 .unwrap()
@@ -3080,17 +3234,27 @@ mod tests {
         let exit = summary.rail_exit_speed_m_s.unwrap();
         let off = summary.max_angle_of_attack_off_rail_rad.unwrap();
         assert!(off.value > crate::issues::OFF_RAIL_ANGLE_RAD, "{off:?}");
+        // It has not turned yet on its vertical rail as tip-off starts, so the wind across it and
+        // its own speed along it give the angle: 8.94 m/s against 12.56 m/s, 35.5°. The body is slower
+        // than its center of mass, which moves toward the nose as the propellant burns.
+        let tip_off = summary.tip_off_speed_m_s.unwrap();
+        assert!(tip_off.time_s < exit.time_s, "{tip_off:?} {exit:?}");
+        assert_eq!(off.time_s, tip_off.time_s);
         assert!(
-            off.time_s >= exit.time_s && off.time_s <= exit.time_s + HIGH_ANGLE_GRACE_S,
-            "{off:?} against {exit:?}"
+            (off.value - (8.94 / tip_off.value).atan()).abs() < 2e-3,
+            "{off:?} against {tip_off:?}"
         );
         let warned = crate::issues::off_rail_issue_warnings(&summary);
         assert_eq!(warned.len(), 1);
         assert_eq!(warned[0].number(), 1538);
-        // The metrics page's figures: 28.9° off a 16.2 m/s rail exit, then 4.3° at 1.4 s.
+        // The metrics page's figures: 35.5° as tip-off starts at 12.6 m/s, 28.9° at the 16.2 m/s
+        // rail exit, then 4.3° at 1.4 s.
+        let left = result.event(EventKind::RailExit).unwrap().sample;
         let later = summary.max_angle_of_attack_rad.unwrap();
         for (value, page, within) in [
-            (off.value.to_degrees(), 28.9, 0.05),
+            (off.value.to_degrees(), 35.5, 0.05),
+            (tip_off.value, 12.6, 0.05),
+            (left.angle_of_attack_rad.to_degrees(), 28.9, 0.05),
             (exit.value, 16.2, 0.05),
             (later.value.to_degrees(), 4.3, 0.05),
             (later.time_s, 1.4, 0.05),
@@ -3100,6 +3264,37 @@ mod tests {
                 "{value} against the page's {page}"
             );
         }
+        // Held straight to its last guide, with no tip-off, it is free only from the rail exit, so
+        // the window starts there as it did.
+        let held =
+            valetudo(windy.environment().clone(), FlightSettings::default()).without_tip_off();
+        let (result, metrics) = fly(&held);
+        let summary = metrics.summary(&result, held.environment()).unwrap();
+        let exit = summary.rail_exit_speed_m_s.unwrap();
+        let off = summary.max_angle_of_attack_off_rail_rad.unwrap();
+        assert!(off.time_s >= exit.time_s, "{off:?} against {exit:?}");
+        assert!(
+            (off.value - (8.94 / exit.value).atan()).abs() < 2e-3,
+            "{off:?}"
+        );
+        // On a rail shorter than its guides are apart, the rocket starts from rest on its last one. The
+        // wind meets it at 90° there, which says nothing of its flight: the window starts at the exit.
+        let short = Simulation::new(
+            &design("rocketpy-valetudo"),
+            "example",
+            windy.environment().clone(),
+            Rail::vertical(0.5),
+            FlightSettings::default(),
+        )
+        .unwrap();
+        let (result, metrics) = fly(&short);
+        let summary = metrics.summary(&result, short.environment()).unwrap();
+        assert!(summary.tip_off_speed_m_s.unwrap().value < 0.01);
+        let left = result.event(EventKind::RailExit).unwrap().sample;
+        let off = summary.max_angle_of_attack_off_rail_rad.unwrap();
+        assert_eq!(off.time_s, left.time_s);
+        assert!((off.value - left.angle_of_attack_rad).abs() < 1e-9);
+        assert!(off.value < 60f64.to_radians(), "{off:?}");
         // The same flight in a layer met at 300 m, long after its first second: off the rail it
         // meets calm air, so nothing past 5° counts there, though the flag rises later.
         let layered = valetudo(
@@ -3151,13 +3346,15 @@ mod tests {
     }
 
     /// A free-flight step from `span.0` to `span.1` whose samples copy `template` but for the
-    /// time and the thrust, and whose margins are both `margin_cal(t)`, with their pitch-moment
-    /// slopes `moment_slope_per_rad(t)` when given (else [`MarginStep`]'s).
+    /// time and the thrust, and whose margins are both `margin_cal(t)`, or the flight margin
+    /// `flight_margin_cal(t)` when given, with their pitch-moment slopes
+    /// `moment_slope_per_rad(t)` when given (else [`MarginStep`]'s).
     struct PoweredStep {
         template: Sample,
         span: (f64, f64),
         thrust_n: fn(f64) -> f64,
         margin_cal: fn(f64) -> Option<f64>,
+        flight_margin_cal: Option<fn(f64) -> Option<f64>>,
         moment_slope_per_rad: Option<fn(f64) -> f64>,
     }
 
@@ -3186,6 +3383,9 @@ mod tests {
                 margin_cal: self.margin_cal,
             }
             .stability(t_s)?;
+            if let Some(margin_cal) = self.flight_margin_cal {
+                stability.flight_margin.margin_cal = margin_cal(t_s);
+            }
             if let Some(slope) = self.moment_slope_per_rad {
                 stability.static_margin.pitch_moment_slope_per_rad = slope(t_s);
                 stability.flight_margin.pitch_moment_slope_per_rad = slope(t_s);
@@ -3218,6 +3418,7 @@ mod tests {
                 span: (start, end),
                 thrust_n: |t| if t < 1.0 { 50.0 } else { 0.0 },
                 margin_cal,
+                flight_margin_cal: None,
                 moment_slope_per_rad,
             };
             metrics.step(&step).unwrap();
@@ -3226,11 +3427,102 @@ mod tests {
         metrics
     }
 
+    /// The watcher after [`least_powered`]'s steps, or after a separation when `sustainer`, with a
+    /// static margin of `static_cal` throughout and a flight margin of `flight_cal(t)`.
+    fn watch_at_speed(
+        static_cal: fn(f64) -> Option<f64>,
+        flight_cal: fn(f64) -> Option<f64>,
+        sustainer: bool,
+    ) -> FlightMetrics {
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let mut metrics = FlightMetrics::new();
+        metrics.after_separation = sustainer;
+        for span in [(0.0, 0.5), (0.5, 1.0), (1.0, 2.0)] {
+            let step = PoweredStep {
+                template,
+                span,
+                thrust_n: |t| if t < 1.0 { 50.0 } else { 0.0 },
+                margin_cal: static_cal,
+                flight_margin_cal: Some(flight_cal),
+                moment_slope_per_rad: None,
+            };
+            metrics.step(&step).unwrap();
+        }
+        metrics
+    }
+
+    #[test]
+    fn the_flight_margin_under_power_is_kept_beside_the_static_one() {
+        // The static margin holds 0.21 calibers. The one at the flight's own Mach number dips
+        // to −0.01 at 0.37 s, inside a powered step, and falls to −0.6 in the coast after the
+        // burnout at 1 s. Before, only the static margin was read under power, so the dip raised
+        // no flag.
+        let metrics = watch_at_speed(
+            |_| Some(0.21),
+            |t| {
+                Some(if t <= 1.0 {
+                    (t - 0.37).powi(2) - 0.01
+                } else {
+                    -0.6
+                })
+            },
+            false,
+        );
+        let powered = metrics.min_powered_flight_margin.unwrap();
+        assert!((powered.value + 0.01).abs() < 1e-15, "{powered:?}");
+        assert!((powered.time_s - 0.37).abs() < 1e-7, "{powered:?}");
+        assert_eq!(metrics.min_powered_static_margin.unwrap().value, 0.21);
+        assert_eq!(metrics.min_flight_margin.unwrap().value, -0.6);
+        assert_eq!(metrics.min_sustainer_flight_margin, None);
+        // Only the coast below zero: nothing under power.
+        let metrics = watch_at_speed(
+            |_| Some(0.21),
+            |t| Some(if t <= 1.0 { 0.3 } else { -0.6 }),
+            false,
+        );
+        assert_eq!(metrics.min_powered_flight_margin.unwrap().value, 0.3);
+        // A NaN under power is kept, and nothing replaces it.
+        let metrics = watch_at_speed(
+            |_| Some(0.21),
+            |t| Some(if t == 0.25 { f64::NAN } else { -t }),
+            false,
+        );
+        let powered = metrics.min_powered_flight_margin.unwrap();
+        assert!(
+            powered.value.is_nan() && powered.time_s == 0.25,
+            "{powered:?}"
+        );
+        assert_eq!(metrics.min_powered_static_margin.unwrap().value, 0.21);
+        // After a separation the coast counts too, as the sustainer's static margin does.
+        let metrics = watch_at_speed(
+            |_| Some(0.21),
+            |t| Some(if t <= 1.0 { 0.3 } else { -0.6 }),
+            true,
+        );
+        let sustainer = metrics.min_sustainer_flight_margin.unwrap();
+        assert_eq!(sustainer.value, -0.6);
+        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.21);
+        // A NaN in the coast is kept for the sustainer as one under power is.
+        let metrics = watch_at_speed(
+            |_| Some(0.21),
+            |t| Some(if t == 1.5 { f64::NAN } else { 0.3 }),
+            true,
+        );
+        let sustainer = metrics.min_sustainer_flight_margin.unwrap();
+        assert!(
+            sustainer.value.is_nan() && sustainer.time_s == 1.5,
+            "{sustainer:?}"
+        );
+        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.21);
+        assert_eq!(metrics.min_powered_flight_margin.unwrap().value, 0.3);
+    }
+
     #[test]
     fn the_powered_margin_counts_only_while_a_motor_burns() {
         let tiny = 2_f64.powi(-30);
         let names = |least: Option<Peak>| {
-            envelope::flags(None, None, least, None)
+            envelope::flags(None, None, least, None, None)
                 .iter()
                 .map(EnvelopeFlag::name)
                 .collect::<Vec<_>>()
@@ -3275,6 +3567,42 @@ mod tests {
         assert_eq!(names(Some(powered)), ["unstable_under_power"]);
     }
 
+    /// A motor's thrust starts from zero and ends at it, so the step after an ignition has none at
+    /// its start, and the one before a burnout none at its end. Both are under power: a margin
+    /// below zero in either alone raises the flag, and one in the coast after doesn't.
+    #[test]
+    fn a_step_whose_thrust_starts_or_ends_at_zero_is_under_power() {
+        type MarginAt = fn(f64) -> Option<f64>;
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let cases: [(MarginAt, f64); 3] = [
+            (|t| Some(if t < 0.5 { -0.1 } else { 1.0 }), -0.1),
+            (|t| Some(if t > 0.5 && t <= 1.0 { -0.1 } else { 1.0 }), -0.1),
+            (|t| Some(if t > 1.0 { -0.1 } else { 1.0 }), 1.0),
+        ];
+        for (margin_cal, least) in cases {
+            let mut metrics = FlightMetrics::new();
+            for span in [(0.0, 0.5), (0.5, 1.0), (1.0, 2.0)] {
+                let step = PoweredStep {
+                    template,
+                    span,
+                    thrust_n: |t| (100.0 * t * (1.0 - t)).max(0.0),
+                    margin_cal,
+                    flight_margin_cal: None,
+                    moment_slope_per_rad: None,
+                };
+                metrics.step(&step).unwrap();
+            }
+            let powered = metrics.min_powered_static_margin;
+            assert_eq!(powered.unwrap().value, least);
+            let flags = envelope::flags(None, None, powered, None, None);
+            assert_eq!(
+                flags.iter().any(|f| f.name() == "unstable_under_power"),
+                least < 0.0
+            );
+        }
+    }
+
     /// [`watch_powered`]'s steps in a coast after a separation: the sustainer's.
     fn watch_sustainer(
         margin_cal: fn(f64) -> Option<f64>,
@@ -3291,6 +3619,7 @@ mod tests {
                 span: (start, end),
                 thrust_n: |_| 0.0,
                 margin_cal,
+                flight_margin_cal: None,
                 moment_slope_per_rad,
             };
             metrics.step(&step).unwrap();
@@ -3357,6 +3686,7 @@ mod tests {
                 None,
                 None,
                 metrics.min_powered_static_margin,
+                metrics.min_powered_flight_margin,
                 metrics.max_powered_moment_slope,
             )
             .iter()
@@ -3437,7 +3767,8 @@ mod tests {
         assert_eq!(
             flags[0],
             EnvelopeFlag::UnstableUnderPower {
-                static_margin_cal: powered
+                margin_cal: powered,
+                at_flight_mach: false,
             }
         );
         // Stock, its least margin under power is the least of all, and above zero.
@@ -3448,5 +3779,210 @@ mod tests {
         assert_eq!(Some(powered), summary.min_static_margin_cal);
         assert!(powered.value > 1.0, "{powered:?}");
         assert!(summary.envelope_flags().is_empty());
+    }
+
+    #[test]
+    fn both_margins_of_an_instant_are_the_weak_planes() {
+        // Two fins, in the plane square to the axial one, beside a third too small to matter (a
+        // hundredth of a millimeter): air crossing in the two fins' own plane meets
+        // no fin, so there the margin is the nose cone's alone, 2 per radian at 2/3 of its 0.2 m
+        // (Barrowman), here far ahead of the center of mass: (0.4/3 − 0.45)/0.05 = −6.33 calibers.
+        // The axial plane, where both fins work whole, would read a stable rocket.
+        let aero = uneven_fins(1e-5, 0.06, std::f64::consts::FRAC_PI_2);
+        let nose_alone = (0.4 / 3.0 - 0.45) / 0.05;
+        for mach in [0.1, 0.8] {
+            let kept = stability(&aero, 1.0, 100.0, 1_000.0, 0.45, mach).unwrap();
+            for (what, margin) in [
+                ("static margin", kept.static_margin),
+                ("flight margin", kept.flight_margin),
+            ] {
+                close(margin.margin_cal.unwrap(), nose_alone, 1e-5, what);
+            }
+            assert_eq!(kept.flight_margin.mach, mach);
+            let axial = margin(&aero, &Flow::axial(mach), 0.45).unwrap();
+            assert!(axial.margin_cal.unwrap() > 0.5, "{axial:?}");
+        }
+    }
+
+    /// A flight's peaks worked out from its motion alone, at 21 instants a step: the speed over the
+    /// ground is `|v|`, the Mach number `|v − w|/a` and the dynamic pressure `½ρ|v − w|²`, for the
+    /// center of mass's velocity `v`, a wind `w`, and air of density `ρ` and speed of sound `a`.
+    struct ByHand {
+        wind_enu_m_s: DVec3,
+        /// The air's density, kg/m³, and speed of sound, m/s, at a height above the site, m.
+        air: fn(f64) -> (f64, f64),
+        speed_m_s: f64,
+        mach: f64,
+        dynamic_pressure_pa: f64,
+    }
+
+    impl ByHand {
+        fn new(wind_enu_m_s: DVec3, air: fn(f64) -> (f64, f64)) -> Self {
+            Self {
+                wind_enu_m_s,
+                air,
+                speed_m_s: 0.0,
+                mach: 0.0,
+                dynamic_pressure_pa: 0.0,
+            }
+        }
+    }
+
+    impl Observer for ByHand {
+        fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
+            let (a, b) = (step.start_s(), step.end_s());
+            for k in 0..=20 {
+                let sample = step.sample(a + (b - a) * f64::from(k) / 20.0)?;
+                let velocity = sample.cg_velocity_enu_m_s;
+                let through_air_m_s = (velocity - self.wind_enu_m_s).length();
+                let (density_kg_m3, sound_m_s) = (self.air)(sample.height_above_ground_m);
+                self.speed_m_s = self.speed_m_s.max(velocity.length());
+                self.mach = self.mach.max(through_air_m_s / sound_m_s);
+                self.dynamic_pressure_pa = self
+                    .dynamic_pressure_pa
+                    .max(0.5 * density_kg_m3 * through_air_m_s.powi(2));
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn peaks_into_a_wind_are_through_the_air_and_the_speed_over_the_ground() {
+        // Valetudo leaves a rail leaned 10° toward the east into a 15 m/s wind from there, in air
+        // of 1.225 kg/m³ and 340.294 m/s all the way up (the 1976 standard's sea level). The air
+        // meets it faster than the ground passes it, so a top Mach number or dynamic pressure
+        // read from the speed over the ground would be low, and a flutter margin on it high.
+        let east = 90.0_f64.to_radians();
+        let sim = Simulation::new(
+            &design("rocketpy-valetudo"),
+            "example",
+            analytic_environment(UniformAir::sea_level(), G)
+                .with_wind(ConstantWind::new(15.0, east).unwrap()),
+            Rail {
+                elevation_rad: 80.0_f64.to_radians(),
+                azimuth_rad: east,
+                ..Rail::vertical(3.0)
+            },
+            capped(10.0),
+        )
+        .unwrap();
+        let mut watchers = (
+            FlightMetrics::new(),
+            ByHand::new(DVec3::new(-15.0, 0.0, 0.0), |_| (1.225, 340.294)),
+        );
+        let result = sim.run(&mut watchers).unwrap();
+        let (metrics, by_hand) = watchers;
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        let peaks = [
+            ("speed", summary.max_speed_m_s, by_hand.speed_m_s),
+            ("Mach number", summary.max_mach, by_hand.mach),
+            (
+                "dynamic pressure",
+                summary.max_dynamic_pressure_pa,
+                by_hand.dynamic_pressure_pa,
+            ),
+        ];
+        // The airspeed is read with the center of mass still on the airframe; its drift as the
+        // propellant burns, a few cm/s, is the difference left.
+        for (what, peak, want) in peaks {
+            close(peak.unwrap().value, want, 1e-3, what);
+        }
+        // The wind matters here: from the speed over the ground both would be over 1% lower.
+        let ground = by_hand.speed_m_s;
+        assert!(ground / 340.294 < 0.99 * by_hand.mach, "{ground}");
+        assert!(0.5 * 1.225 * ground.powi(2) < 0.98 * by_hand.dynamic_pressure_pa);
+    }
+
+    #[test]
+    fn a_falls_dynamic_pressure_peaks_after_its_top_speed() {
+        // Falling from 12 km with nothing open, the rocket is fastest where its drag equals its
+        // weight. The air thickens under it, so from there the drag outgrows the weight: the speed
+        // falls while the dynamic pressure still rises. The summary gives that later, larger one.
+        let sim = valetudo(
+            Environment::standard(site()).unwrap(),
+            FlightSettings::default(),
+        );
+        let (climb, _) = fly(&sim);
+        let apogee = climb.event(EventKind::Apogee).unwrap().sample;
+        let mut state = apogee.state;
+        state.position_enu_m = DVec3::new(0.0, 0.0, 12_000.0);
+        state.velocity_enu_m_s = DVec3::new(0.0, 0.0, -50.0);
+        let mut watchers = (
+            FlightMetrics::new(),
+            ByHand::new(DVec3::ZERO, |height_above_ground_m| {
+                use hpr_atmos::Atmosphere as _;
+                let air = hpr_atmos::Ussa76::standard()
+                    .air(site().height_m + height_above_ground_m)
+                    .unwrap()
+                    .air;
+                (air.density_kg_m3, air.speed_of_sound_m_s)
+            }),
+        );
+        let result = sim.run_free(apogee.time_s, state, &mut watchers).unwrap();
+        let (metrics, by_hand) = watchers;
+        assert_eq!(result.termination, Termination::GroundHit);
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        let (speed, q) = (
+            summary.max_speed_m_s.unwrap(),
+            summary.max_dynamic_pressure_pa.unwrap(),
+        );
+        assert!(q.time_s > speed.time_s + 1.0, "{q:?} against {speed:?}");
+        assert!(q.height_above_ground_m < speed.height_above_ground_m - 100.0);
+        close(speed.value, by_hand.speed_m_s, 1e-3, "speed");
+        close(
+            q.value,
+            by_hand.dynamic_pressure_pa,
+            1e-3,
+            "dynamic pressure",
+        );
+    }
+
+    #[test]
+    fn a_leaned_boosts_top_acceleration_counts_its_level_part() {
+        // In a vacuum, on a frictionless rail 80° up, the motor pushes along the rail and gravity
+        // pulls back by `g sin 80°` of it; off a vertical rail by all of `g`. So the largest
+        // acceleration, still on the rail, is the vertical boost's plus `g (1 − sin 80°)`. Its
+        // vertical part alone, `sin 80°` of it, would be 1.5% low.
+        let boost = |elevation_rad: f64| {
+            let sim = Simulation::new(
+                &design("rocketpy-valetudo"),
+                "example",
+                analytic_environment(UniformAir::vacuum(), G),
+                Rail {
+                    elevation_rad,
+                    ..Rail::vertical(10.0)
+                },
+                capped(4.0),
+            )
+            .unwrap();
+            let (result, metrics) = fly(&sim);
+            let exit_s = result.event(EventKind::RailExit).unwrap().sample.time_s;
+            let peak = metrics.max_acceleration.unwrap();
+            assert!(peak.time_s < exit_s, "{peak:?} after the exit at {exit_s}");
+            peak.value
+        };
+        let lean = 80.0_f64.to_radians();
+        let upright = boost(std::f64::consts::FRAC_PI_2);
+        let want = upright + G * (1.0 - lean.sin());
+        close(boost(lean), want, 1e-6, "largest acceleration");
+    }
+
+    #[test]
+    fn a_thrust_that_is_not_a_number_counts_as_burning() {
+        // A thrust that can't be read must not pass for a coast: the rocket is unstable through
+        // the step, by half a caliber, and the flag has to rise.
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let step = PoweredStep {
+            template: fly(&sim).0.final_sample,
+            span: (0.0, 0.5),
+            thrust_n: |_| f64::NAN,
+            margin_cal: |_| Some(-0.5),
+            flight_margin_cal: None,
+            moment_slope_per_rad: None,
+        };
+        let mut metrics = FlightMetrics::new();
+        metrics.step(&step).unwrap();
+        // The flag reads this: below zero, it rises.
+        assert_eq!(metrics.min_powered_static_margin.unwrap().value, -0.5);
     }
 }

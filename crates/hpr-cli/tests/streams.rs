@@ -158,8 +158,8 @@ fn sim_writes_its_diagnostics_to_stderr() {
     // (#2132). The Earth turns in its flight, so #1521 (its rate left out of the turning). Its
     // motor's delay fires the parachute, so #1813 (the delay timed from the curve's end); it
     // leaves the rail, so #2134 (a built rocket's center of gravity off its axis); and past Mach
-    // 0.4 #2137 (the pitch damping).
-    assert_eq!(printed.err.lines().count(), 23, "{}", printed.err);
+    // 0.4 #2137 (the pitch damping). One note says its fins aren't checked for flutter.
+    assert_eq!(printed.err.lines().count(), 24, "{}", printed.err);
     assert!(
         printed.out.contains("\nHow far to trust it. Simulated"),
         "{}",

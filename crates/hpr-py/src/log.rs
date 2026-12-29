@@ -484,6 +484,10 @@ impl FlightLog {
     /// ``Flight.issue_warnings`` gives them: where HPR Sim's drag or stability is known to read
     /// wrong on this flight, the fitted scales take that error in.
     ///
+    /// ``envelope_flags`` lists where that flight deserves less trust, as ``Flight.envelope_flags``
+    /// gives it. Of a flight unstable under power, neither the fitted apogee nor the scales are a
+    /// prediction.
+    ///
     /// ``fit_issues`` lists the known issues the fit itself meets, as ``hpr fit`` warns of them.
     /// Each says where a fitted value or its interval is known to lean, or isn't checked. It is
     /// a dict of its ``issue`` number, its ``message`` and its ``url``. ``noise_from_another`` says the fit
@@ -594,6 +598,8 @@ impl FlightLog {
             fit_issues.append(said)?;
         }
         dict.set_item("fit_issues", fit_issues)?;
+        let flags = crate::flight::envelope_flag_dicts(py, &fitted.envelope_flags)?;
+        dict.set_item("envelope_flags", flags)?;
         dict.set_item(
             "reading_issues",
             reading_issues(

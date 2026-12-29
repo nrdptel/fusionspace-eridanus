@@ -759,8 +759,9 @@ impl Flight {
         self.summary.landing.as_ref()
     }
 
-    /// Where the flight's numbers deserve less trust: unstable under power (a static margin below
-    /// zero while a motor burns, so its apogee is not a prediction), and where it goes past what
+    /// Where the flight's numbers deserve less trust: unstable under power (a static margin, or
+    /// a margin at the flight's own Mach number, below zero while a motor burns, so its apogee is
+    /// not a prediction), and where it goes past what
     /// HPR Sim's numbers have been checked for: faster than the fastest validated flight, at a high
     /// angle of attack, outside the core band or beyond the envelope ([`hpr_sim::envelope`]).
     /// Empty for a flight that raises none.
