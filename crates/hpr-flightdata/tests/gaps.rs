@@ -2675,16 +2675,28 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
             20.0,
         ),
         (vec![(30.0, 200.0), (0.0, 60.0)], 20.0),
+        (vec![(-14.0, 200.0), (30.0, 200.0), (0.0, 60.0)], 20.0),
+        // A dip leaves the level low, and a rise after it, long or short, stands above where the sensor sticks.
+        (
+            vec![(0.0, 1500.0), (-14.0, 100.0), (30.0, 100.0), (0.0, 60.0)],
+            20.0,
+        ),
+        (
+            vec![(0.0, 300.0), (-8.0, 30.0), (30.0, 5.0), (0.0, 120.0)],
+            20.0,
+        ),
     ];
-    for (levels, stuck_m) in pads {
+    // Each level comes at once, or over 4 s from the one before.
+    for ((levels, stuck_m), comes_in_s) in pads.iter().flat_map(|pad| [(pad, 0.0), (pad, 4.0)]) {
         let liftoff_s: f64 = levels.iter().map(|(_, lasts_s)| lasts_s).sum();
         let pad = |t: f64| {
-            let mut from_s = 0.0;
-            for &(level_m, lasts_s) in &levels {
-                from_s += lasts_s;
-                if t < from_s {
-                    return level_m;
+            let (mut from_s, mut last_m) = (0.0, levels[0].0);
+            for &(level_m, lasts_s) in levels {
+                if t < from_s + lasts_s {
+                    let still = (1.0 - (t - from_s) / f64::max(comes_in_s, 1e-6)).max(0.0);
+                    return level_m + (last_m - level_m) * still;
                 }
+                (from_s, last_m) = (from_s + lasts_s, level_m);
             }
             0.0
         };
@@ -2695,9 +2707,50 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
                     let behind_m = stuck_m + catches_up_m_s * (flight_s - top_s + 4.0).max(0.0);
                     flown(flight_s).min(behind_m) + pad(t)
                 });
-                let what = format!("{levels:?}, stuck at {stuck_m} m, {catches_up_m_s} m/s");
+                let what = format!(
+                    "{levels:?} in {comes_in_s} s, stuck at {stuck_m} m, {catches_up_m_s} m/s"
+                );
                 holds(&log, top_m, &what);
             }
+        }
+    }
+    // A sensor that sticks, reads lower for a while, and lets go from there: what it stayed at before counts too.
+    for (stuck_m, dips_s) in [(200.0, 0.4), (200.0, 1.0), (500.0, 0.4), (500.0, 1.0)] {
+        for dips_m in [8.0, 20.0, 60.0] {
+            for catches_up_m_s in [30.0, 60.0, 200.0] {
+                let log = stepped_to(300.0, 0.05, 0.0, |t| {
+                    let flight_s = t - 60.0;
+                    let lets_go_s = top_s - 1.0;
+                    if flight_s < lets_go_s - dips_s {
+                        flown(flight_s).min(stuck_m)
+                    } else {
+                        let low_m = stuck_m - dips_m;
+                        flown(flight_s)
+                            .min(low_m + catches_up_m_s * (flight_s - lets_go_s).max(0.0))
+                    }
+                });
+                let what = format!(
+                    "stuck at {stuck_m} m, {dips_m} m lower for {dips_s} s, {catches_up_m_s} m/s"
+                );
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+    // A clock that jumps by over 20 minutes in the stay doesn't make it last as long.
+    for stuck_m in [20.0, 35.0, 100.0] {
+        for jumps_s in [600.0, 1300.0, 5000.0] {
+            let mut log = stepped_to(300.0, 0.1, 0.0, |t| {
+                let flight_s = t - 100.0;
+                flown(flight_s).min(stuck_m + 60.0 * (flight_s - top_s + 4.0).max(0.0))
+            });
+            for t in log.time_s.iter_mut().filter(|t| **t > 106.0) {
+                *t += jumps_s;
+            }
+            holds(
+                &log,
+                top_m,
+                &format!("stuck at {stuck_m} m, the clock jumps {jumps_s} s"),
+            );
         }
     }
     // Stuck close above the pad, wherever in a 10 s stretch the liftoff falls: half of one may stand in the climb.

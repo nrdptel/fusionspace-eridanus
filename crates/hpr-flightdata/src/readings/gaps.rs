@@ -538,6 +538,10 @@ pub(super) struct Stay {
 /// track is asked how long it stayed at the height before. A smaller one leaves the stay within reach of the
 /// next height. The heights asked stand that far apart and each walk ends `fall_m` below, so a sample is walked
 /// over no more than about six times, however long and slow the climb.
+///
+/// Nor does a flight fall on its way up. A track that falls by more than `fall_m` was still on a pad whose level moved, or its
+/// samples jumped. The fall ends a stay as a climb does, so the track is asked there too. The climb then starts again from the
+/// lower height, or the one before would hide a sensor that sticks below it.
 pub(super) fn stays(
     time: &[f64],
     points: &[(usize, f64, f64)],
@@ -546,21 +550,26 @@ pub(super) fn stays(
     (step_m, fall_m): (f64, f64),
 ) -> Vec<Stay> {
     let mut found = Vec::new();
-    // The rise is taken from the last height asked, not from the highest: a sensor that catches up slowly for how fast its log
-    // samples never jumps from one sample to the next.
-    let (mut highest, mut asked) = (from, from);
+    // The climb's first sample, its highest so far and the last asked. The rise is taken from the last height asked, not from
+    // the highest: a sensor that catches up slowly for how fast its log samples never jumps from one sample to the next.
+    let (mut first, mut highest, mut asked) = (from, from, from);
     for j in from + 1..=at {
-        if points[j].2 - points[asked].2 > step_m + STUCK_WITHIN_M {
+        let falls = points[highest].2 - points[j].2 > fall_m;
+        let rises = points[j].2 - points[asked].2 > step_m + STUCK_WITHIN_M;
+        if falls || rises {
             found.extend(stay(
                 time,
                 &points[..=j],
-                (from, highest),
+                (first, highest),
                 lost,
                 (step_m, fall_m),
             ));
             asked = j;
         }
-        if points[j].2 > points[highest].2 {
+        if falls {
+            first = j;
+        }
+        if falls || points[j].2 > points[highest].2 {
             highest = j;
         }
     }
@@ -589,7 +598,7 @@ const LONGEST_FLIGHT_S: f64 = 1200.0;
 /// No level followed so from the pad goes up with the rocket past the pad's noise. One stretch may hold the liftoff and lift it
 /// by that much, and a sensor stuck just above by that much again, which together stay within that noise. A larger rise may be the climb,
 /// or a sensor stuck in it, so the level stays below. The track is followed on from there apart, by the same rule. Once that has
-/// lasted over [`LONGEST_FLIGHT_S`] it can't have begun in the flight, and is the pad's: the rocket was carried, or its bay
+/// lasted over [`LONGEST_FLIGHT_S`] of samples it can't have begun in the flight, and is the pad's: the rocket was carried, or its bay
 /// opened. A level left too low makes more of the track count as in flight, which can withhold a sound apogee.
 pub(super) fn drifted_to_m(
     points: &[(usize, f64, f64)],
@@ -602,9 +611,10 @@ pub(super) fn drifted_to_m(
     }
     let within_m = step_m + STUCK_WITHIN_M;
     let mut rest = points;
-    // The pad's level, and the one the track was last followed to, with when that began.
+    // The pad's level, and the one the track was last followed to, with how long that has lasted. A gap or a
+    // clock's jump holds no samples that say so, and counts for no more than a stretch.
     let mut pad_m: Option<f64> = None;
-    let (mut followed_m, mut began_s) = (f64::NEG_INFINITY, f64::INFINITY);
+    let (mut followed_m, mut followed_s) = (f64::NEG_INFINITY, 0.0);
     while let Some(&(_, starts_s, _)) = rest.first() {
         let (stretch, later) =
             rest.split_at(rest.partition_point(|(_, t, _)| *t < starts_s + DRIFT_STRETCH_S));
@@ -614,13 +624,14 @@ pub(super) fn drifted_to_m(
             break;
         };
         if median_m > followed_m + within_m {
-            began_s = starts_s;
+            followed_s = 0.0;
         }
         followed_m = median_m;
-        if pad_m.is_none_or(|pad_m| median_m <= pad_m + within_m)
-            || starts_s - began_s > LONGEST_FLIGHT_S
-        {
+        if pad_m.is_none_or(|pad_m| median_m <= pad_m + within_m) || followed_s > LONGEST_FLIGHT_S {
             pad_m = Some(median_m);
+        }
+        if let Some(&(_, next_s, _)) = later.first() {
+            followed_s += (next_s - starts_s).min(DRIFT_STRETCH_S);
         }
         rest = later;
     }
