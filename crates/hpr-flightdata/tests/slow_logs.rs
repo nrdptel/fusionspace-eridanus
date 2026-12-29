@@ -280,6 +280,7 @@ fn a_logger_that_slows_for_a_stretch_shows_two_canopies() {
 /// canopy: a public log's main came out at 17.6 m/s within 1.4 for about 4.
 #[test]
 fn a_main_that_opens_slowly_shows_two_canopies() {
+    let mut floors = 0;
     for (drogue_m_s, main_m_s) in [(25.0, 4.0), (20.0, 6.0), (30.0, 7.0)] {
         // The mark is 1.6 times the main's rate, or 3 m/s more if that is more.
         let mark = f64::max(1.6 * main_m_s, main_m_s + 3.0);
@@ -319,10 +320,19 @@ fn a_main_that_opens_slowly_shows_two_canopies() {
                     let from_s = last.opening.map_or(f64::NAN, |opening| opening.time_s);
                     let main = flown.at(from_s) / (flown.landing_s - from_s);
                     holds(&what, Some((last.rate_m_s, last.bound_m_s)), main);
+                    // An opening followed back is read low, so its height is a floor, and truly under the main's.
+                    let opening = last.opening.expect("a main's opening");
+                    assert!(
+                        !opening.height_is_floor || opening.height_m < 220.0,
+                        "{what}: {opening:?}"
+                    );
+                    floors += i32::from(opening.height_is_floor);
                 }
             }
         }
     }
+    println!("{floors} of 90 openings are floors");
+    assert!(floors > 50, "{floors} of 90");
 }
 
 /// A main whose rate swings past its mark and back as it opens. The two seconds before the opening found aren't fast then, and
