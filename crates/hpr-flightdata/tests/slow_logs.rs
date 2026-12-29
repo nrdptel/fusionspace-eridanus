@@ -637,8 +637,7 @@ fn a_log_that_starts_near_the_top_reads_no_low_apogee() {
 }
 
 /// A sensor that sticks early in the climb and lets go soon before the top, on flights with drag. The one stop is found from each
-/// height the track climbs past, and one found from a height inside it has no climb before it to read a speed from: the
-/// first flight read 3,160 m within 236 for a true 3,509. At one sample a second, the last interval into the top alone is near
+/// height the track climbs past, and one found from a height inside it has no climb before it to read a speed from. At one sample a second, the last interval into the top alone is near
 /// level however the track came there.
 #[test]
 fn a_sensor_stuck_long_in_a_climb_with_drag_never_reads_a_low_apogee() {

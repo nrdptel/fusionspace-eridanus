@@ -1985,7 +1985,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     let pad_now_m = if short_pad || from_the_climb {
         pad
     } else {
-        gaps::drifted_to_m(&held[..top_place], pad_span_s, pad, stay_step)
+        gaps::drifted_to_m(&held[..top_place], pad_span_s, pad, (stay_step, stirs_m))
     };
     let on_pad_m = pad_now_m + leaves_above_m + stirs_m;
     let later_on = later_on_the_pad.filter(|k| heights[*k] <= on_pad_m);

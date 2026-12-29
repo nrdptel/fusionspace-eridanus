@@ -572,36 +572,45 @@ pub(super) fn stays(
 /// spike, and in it a climb leaves any level on the pad by far more than [`STUCK_WITHIN_M`].
 const DRIFT_STRETCH_S: f64 = 10.0;
 
-/// The longest a climb from the pad to the top is taken to last, s: HPR Sim's choice, over twice the longest free coast of
-/// a rocket that leaves its motor at Mach 1.5. What the track jumps by sooner than that before its top, it jumps by on the pad.
-const LONGEST_CLIMB_S: f64 = 120.0;
+/// The longest a climb from the pad to the top is taken to last, s: HPR Sim's choice, past the 2 minutes a rocket that leaves
+/// its motor at Mach 3.5 would coast with no drag.
+const LONGEST_CLIMB_S: f64 = 150.0;
+
+/// The longest a flight is taken to last, s: HPR Sim's choice. A sensor that stuck in one and lets go before it lands has
+/// held its height for less, so a level the track keeps longer is the pad's.
+const LONGEST_FLIGHT_S: f64 = 1200.0;
 
 /// The height the pad's own level has drifted to before the climb, m, up or down, or `level_m`, the level read, where it stayed
 /// within a step and [`STUCK_WITHIN_M`] of that or can't be followed. It was read over the rest from `from_s` to `to_s`, which must
 /// hold the first stretch: a shorter one may hold a height in the climb. `points` are the samples up to the track's top, and
-/// `step_m` the step the heights are written in.
+/// `step_m` the step the heights are written in, and `stirs_m` twice the noise and that step.
 ///
 /// A barometer left on the pad for hours reads the weather, by tens of meters. Past the pad's allowance that is no climb, and
 /// what the track stays at there says nothing of a sensor that stuck in one. The median of each [`DRIFT_STRETCH_S`] is followed
-/// while it moves by no more than a step and [`STUCK_WITHIN_M`] from the last. A rocket leaves the pad by more, so a height a
-/// sensor sticks at in the climb is never followed to. A larger jump more than [`LONGEST_CLIMB_S`] before the top is the pad's
-/// own, as where the rocket is carried or its bay is opened, and is followed too. The last stretch followed may hold the
-/// liftoff, so the one before it counts, and one alone says nothing.
+/// while it moves by no more than `stirs_m` from the last, twice the pad's noise and a step: a height that near the pad can't
+/// be told from it. A rocket leaves the pad by more, so a height a sensor sticks at above that is never followed to, but where the track keeps it for over [`LONGEST_FLIGHT_S`]: that is the
+/// pad's, as where the rocket was carried or its bay opened first. The level counts only where what ends it can be the climb,
+/// a jump up no more than [`LONGEST_CLIMB_S`] before the top. The last stretch followed may hold the liftoff, so the one before
+/// it counts, and one alone says nothing.
 pub(super) fn drifted_to_m(
     points: &[(usize, f64, f64)],
     (from_s, to_s): (f64, f64),
     level_m: f64,
-    step_m: f64,
+    (step_m, stirs_m): (f64, f64),
 ) -> f64 {
+    let Some(&(_, top_s, _)) = points.last() else {
+        return level_m;
+    };
     if to_s - from_s < DRIFT_STRETCH_S {
         return level_m;
     }
     let within_m = step_m + STUCK_WITHIN_M;
-    let climbs_from_s = points
-        .last()
-        .map_or(from_s, |(_, top_s, _)| top_s - LONGEST_CLIMB_S);
-    let (mut before_m, mut last_m) = (None, None);
     let mut rest = &points[points.partition_point(|(_, t, _)| *t < from_s)..];
+    // Whether the run of stretches being followed is the first, when it began, and the last two levels in it.
+    let (mut first, mut began_s) = (true, from_s);
+    let (mut before_m, mut last_m) = (None, None);
+    // The level the last run that is the pad's ended at, and whether a climb can have ended it.
+    let mut pads: Option<(Option<f64>, bool)> = None;
     while let Some(&(_, starts_s, _)) = rest.first() {
         let (stretch, later) =
             rest.split_at(rest.partition_point(|(_, t, _)| *t < starts_s + DRIFT_STRETCH_S));
@@ -610,15 +619,24 @@ pub(super) fn drifted_to_m(
         let Some(&median_m) = heights.get(heights.len() / 2) else {
             break;
         };
-        let jumps = last_m.is_some_and(|last_m: f64| (median_m - last_m).abs() > within_m);
-        if jumps && climbs_from_s <= starts_s {
-            break;
+        if let Some(last) = last_m.filter(|last: &f64| (median_m - last).abs() > stirs_m) {
+            if first || starts_s - began_s > LONGEST_FLIGHT_S {
+                pads = Some((
+                    before_m,
+                    median_m > last && top_s - starts_s <= LONGEST_CLIMB_S,
+                ));
+            }
+            (first, began_s, last_m) = (false, starts_s, None);
         }
         (before_m, last_m) = (last_m, Some(median_m));
         rest = later;
     }
-    before_m
-        .filter(|drifted_m: &f64| (drifted_m - level_m).abs() > within_m)
+    if first || top_s - began_s > LONGEST_FLIGHT_S {
+        pads = Some((before_m, true));
+    }
+    pads.filter(|(_, climbs)| *climbs)
+        .and_then(|(drifted_m, _)| drifted_m)
+        .filter(|drifted_m| (drifted_m - level_m).abs() > within_m)
         .unwrap_or(level_m)
 }
 
