@@ -33,6 +33,43 @@ fn the_csv_export_reads_every_column() {
     insta::assert_json_snapshot!(log);
 }
 
+/// The names `Time,Altitude,Velocity` don't state feet: every export's record says they were
+/// assumed, and heights no export writes are refused, not read 3.28 times too low.
+#[test]
+fn feet_are_assumed_aloud_and_only_for_whole_heights() {
+    let assumed = "`Altitude` read in feet and `Velocity` in feet per second, assumed from the \
+                   column names. ";
+    let text = "Time,Altitude,Velocity\n0.00,0,0\n0.05,1,20\n0.10,1000,40\n";
+    let log = import::read(text.as_bytes()).unwrap();
+    assert_eq!(log.altitude_m[2], 1000.0 * 0.3048);
+    assert_eq!(log.notes.len(), 1, "{:?}", log.notes);
+    assert!(log.notes[0].starts_with(assumed), "{}", log.notes[0]);
+    // Whole numbers a program wrote with a point are whole.
+    let pointed = text.replace("1000,", "1000.0,");
+    assert_eq!(import::read(pointed.as_bytes()).unwrap(), log);
+    // With no speed, the note names the altitude alone; with no header row, the layout.
+    let text = "Time\tAltitude\tTemp.\tVoltage\n0\t0\t70F\t9\n0.05\t1\t70F\t9\n";
+    let log = import::read(text.as_bytes()).unwrap();
+    assert!(
+        log.notes[0].starts_with("`Altitude` read in feet, assumed from the column names. "),
+        "{}",
+        log.notes[0]
+    );
+    let headerless = import::read(text.split_once('\n').unwrap().1.as_bytes()).unwrap();
+    assert!(
+        headerless.notes[1].starts_with("`Altitude` read in feet, assumed from the layout. "),
+        "{:?}",
+        headerless.notes
+    );
+    // A person's table in meters.
+    let meters = "Time,Altitude,Velocity\n0.00,0.0,0\n0.05,0.4,16\n0.10,1000.0,12\n";
+    let refused = import::read(meters.as_bytes()).unwrap_err().to_string();
+    assert!(
+        refused.contains("line 3") && refused.contains("`Altitude` holds 0.4, not a whole number"),
+        "{refused}"
+    );
+}
+
 #[test]
 fn the_text_export_takes_its_temperature_unit_from_the_cells() {
     let log = import::read(include_bytes!("samples/perfectflite-export.txt")).unwrap();
@@ -58,7 +95,7 @@ fn a_text_export_with_no_header_row_reads_as_one_with_it() {
     assert_eq!(log.altitude_m, headed.altitude_m);
     assert_eq!(log.temperature_k, headed.temperature_k);
     assert_eq!(log.channels, headed.channels);
-    // And one note more, first: the columns were taken, not read.
+    // And one note more, first: the columns were taken, not read. The feet's says so too.
     assert_eq!(log.notes.len(), headed.notes.len() + 1);
     assert!(log.notes[0].contains("no header row"), "{}", log.notes[0]);
     insta::assert_json_snapshot!(log);
@@ -116,6 +153,51 @@ fn the_committed_pf2_reads_into_channels() {
     assert_eq!(
         columns,
         ["Altitude", "Velocity", "Temperature (F)", "Voltage"]
+    );
+}
+
+/// A file cut off in its last line keeps the line, whose altitude may be only its first digits:
+/// 8 ft of the sample's 810 ft. A note says so.
+#[test]
+fn a_file_cut_off_in_its_last_line_is_noted() {
+    let whole = include_str!("samples/perfectflite-export.csv");
+    let row = whole
+        .lines()
+        .find(|line| line.starts_with("12.00,810,"))
+        .unwrap();
+    let start = whole.find(row).unwrap();
+    let log = import::read(&whole.as_bytes()[..start + "12.00,8".len()]).unwrap();
+    assert_eq!(log.time_s.last(), Some(&12.0));
+    assert_eq!(log.altitude_m.last(), Some(&(8.0 * 0.3048)));
+    let cut: Vec<&String> = log
+        .notes
+        .iter()
+        .filter(|n| n.contains("may have been cut off"))
+        .collect();
+    assert_eq!(cut.len(), 1, "{:?}", log.notes);
+    assert!(cut[0].ends_with(": \"12.00,8\""), "{}", cut[0]);
+    // The whole row, with a line end or without, isn't noted.
+    for tail in ["", "\n"] {
+        let text = format!("{}{tail}", &whole[..start + row.len()]);
+        let log = import::read(text.as_bytes()).unwrap();
+        assert!(!log.notes.iter().any(|n| n.contains("cut off")), "{tail:?}");
+    }
+}
+
+/// A second column of a name the reader reads: nothing shows which is the logger's.
+#[test]
+fn a_column_named_twice_is_refused() {
+    let export = "Time,Altitude,Velocity,Velocity\n0,0,0,0\n0.05,1,20,6\n";
+    let refused = import::read(export.as_bytes()).unwrap_err().to_string();
+    assert!(
+        refused.contains("line 1") && refused.contains("name \"Velocity\" twice"),
+        "{refused}"
+    );
+    let pf2 = "PerfectFlite Pnut\nData: (Time, Altitude, Voltage, Voltage)\n0.00, 0, 4, 4\n";
+    let refused = import::read(pf2.as_bytes()).unwrap_err().to_string();
+    assert!(
+        refused.contains("line 2") && refused.contains("\"Voltage\" twice"),
+        "{refused}"
     );
 }
 

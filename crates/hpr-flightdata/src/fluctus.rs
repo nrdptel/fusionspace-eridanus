@@ -24,12 +24,17 @@
 //! semicolon-separated file has neither name.
 //!
 //! **Numbers.** The FCC's export has a *Decimal point delimiter* setting, as spreadsheets in
-//! different regions read a `.csv` file differently (p58): the sample logs write `12,5` for 12.5. When the separator isn't a comma, a comma in a cell is read as the decimal mark, and a
-//! point as well; a cell with both, or with two commas, isn't a number (`table::number`). The
-//! files bear this out: their latitudes are written `12,345678`, six digits after the comma,
-//! which as a thousands separator would put the logger millions of degrees from the equator, and
-//! their clock, past 1,000 ms on every row, is written with no thousands separator, so `1,234` is
-//! 1.234, never 1,234. When `sep=,` names the comma, numbers take a point only.
+//! different regions read a `.csv` file differently (p58): the sample logs write `12,5` for 12.5.
+//! When the separator isn't a comma, the mark is settled once for the file, as
+//! [`crate::generic`] settles a table's: a comma where no cell shows a decimal point and one shows
+//! a decimal comma, as the sample files' latitudes do, `12,345678`. Then `1,234` is 1.234. In a
+//! file of decimal points `1,234` marks its thousands, as `1.234` does in one of commas. Each
+//! refuses the file on its line, as a gap there would take out the greatest heights, but in a
+//! column kept as written it is a gap. When `sep=,` names the comma, numbers take a point only.
+//!
+//! A column of whole numbers with a `1.234` in it may mean 1.234 or 1234. Where the
+//! separator isn't a comma and no cell of the file shows a point, that refuses the file too.
+//! Otherwise it is read as 1.234, with a note, unless the column's own cells show which.
 //!
 //! **Columns.** A name is split into the name and the unit in the brackets at its end, as
 //! `baro-altitude (m)`. The name says what the column holds and the unit how to read it; the
@@ -613,9 +618,9 @@ fn read_rows<'a>(
     lines: impl Iterator<Item = (usize, &'a str)>,
     columns: &mut [Column],
     separator: char,
+    decimal_comma: bool,
 ) -> Result<Rows, LogError> {
     let width = columns.len();
-    let decimal_comma = separator != ',';
     let mut rows = Rows {
         lines: Vec::new(),
         clock: Vec::new(),
@@ -645,7 +650,7 @@ fn read_rows<'a>(
             ));
         }
         let clock_cell = cells.first().copied().unwrap_or_default();
-        let Some(time) = table::number(clock_cell, decimal_comma) else {
+        let Some(time) = table::number_in_mark(clock_cell, decimal_comma) else {
             return Err(syntax(
                 number,
                 format!("the clock's cell {:?} isn't a number", short(clock_cell)),
@@ -660,7 +665,7 @@ fn read_rows<'a>(
             ));
         }
         for (index, (column, cell)) in columns.iter_mut().zip(&cells).enumerate().skip(1) {
-            let value = match table::number(cell, decimal_comma) {
+            let value = match table::number_in_mark(cell, decimal_comma) {
                 Some(value) if is_placeholder(value) => {
                     if column.placeholders == 0 {
                         column.placeholder_line = number;
@@ -669,6 +674,21 @@ fn read_rows<'a>(
                     f64::NAN
                 }
                 Some(value) => value,
+                // A gap there would take out the column's greatest values, such as every
+                // height from 1,000 up. In a column nothing reads it is a gap like any other.
+                None if table::marks_thousands(cell) && !kept_by_header(column) => {
+                    return Err(syntax(
+                        number,
+                        format!(
+                            "the {} in {:?} under {:?} may mark thousands or a decimal the rest of \
+                             the file doesn't show. The reader reads neither: save the file again \
+                             with decimal points and no thousands separator",
+                            table::group_mark(cell),
+                            short(cell),
+                            short(&column.written)
+                        ),
+                    ));
+                }
                 None => {
                     column.gaps += 1;
                     if column.gap_example.is_none() {
@@ -716,15 +736,26 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
         });
     };
     let mut columns = columns(&header)?;
-    let rows = read_rows(
-        numbered_lines(text).skip_while(|(number, _)| *number <= header.line),
-        &mut columns,
+    let lines = || numbered_lines(text).skip_while(|(number, _)| *number <= header.line);
+    let mark = table::decimal_mark(
+        lines().map(|(number, line)| (number, line.split(header.separator))),
+        columns.len(),
         header.separator,
-    )?;
+    );
+    let name_at = |index: usize| columns.get(index).map(|c| c.written.as_str());
+    if let Some(doubt) = mark.refused() {
+        let name = name_at(doubt.column).unwrap_or_default();
+        return Err(syntax(doubt.line, table::doubted(doubt, name)));
+    }
+    let decimal_comma = mark.comma;
+    let doubt_note = mark.note(name_at, |line| line).filter(|_| !decimal_comma);
+    let rows = read_rows(lines(), &mut columns, header.separator, decimal_comma)?;
     if rows.clock.is_empty() {
         return Err(LogError::NoData { format: FORMAT });
     }
-    build(&columns, &rows)
+    let mut log = build(&columns, &rows)?;
+    log.notes.extend(doubt_note);
+    Ok(log)
 }
 
 /// What the reader does with a column, decided from its kind, its unit and, for the position and
@@ -928,6 +959,14 @@ fn reading_of(
         kept.push(kept_note(column));
     }
     reading
+}
+
+/// Whether a column's header alone leaves it kept as written: nothing reads it, whatever it holds.
+fn kept_by_header(column: &Column) -> bool {
+    matches!(
+        decided(column, &[], &[], &mut Vec::new()),
+        Reading::Kept(false)
+    )
 }
 
 /// How a column is read, and the notes on the decisions made from evidence; a column kept as
@@ -1481,7 +1520,7 @@ mod tests {
     #[test]
     fn decimal_commas_are_read_when_the_separator_isnt_a_comma() {
         let text = "sep=;\ntime (ms);deltaTime (ms);baro-altitude (m);angle (deg)\n1000;20;0;1,234\n\
-                    1020;20;1;1.5\n1040;20;2;1,000.5\n";
+                    1020;20;1;1,5\n1040;20;2;-\n";
         let log = read(text).unwrap();
         let angle = channel(&log, "angle (deg)");
         assert_eq!(angle.values[..2], [1.234, 1.5]);
@@ -1491,6 +1530,72 @@ mod tests {
                      1000,20,0,1.25\n";
         let log = read(comma).unwrap();
         assert_eq!(channel(&log, "angle (deg)").values, [1.25]);
+    }
+
+    /// A height of 1,001 m with its thousands marked is refused, whichever the mark, never read as
+    /// 1.001 m or left out as a gap, which would stop the flight at 999 m.
+    #[test]
+    fn heights_with_their_thousands_marked_are_refused() {
+        let flight = |height: &str, angle: &str| {
+            format!(
+                "sep=;\ntime (ms);deltaTime (ms);baro-altitude (m);angle (deg)\n\
+                 1000;20;0;0\n1020;20;999;{angle}\n1040;20;{height};0\n"
+            )
+        };
+        for (height, angle) in [
+            ("1.001", "0"),
+            ("1,001", "0"),
+            ("1.001", "2,5"),
+            ("1,001", "2.5"),
+            ("1,001.0", "2.5"),
+        ] {
+            let refused = read(&flight(height, angle));
+            assert!(
+                matches!(
+                    &refused,
+                    Err(LogError::Syntax { line: 5, message, .. })
+                        if message.contains(height) && message.contains("baro-altitude (m)")
+                ),
+                "{height}, {angle}: {refused:?}"
+            );
+        }
+        // A point in another column says nothing of this one's, nor does a comma as the
+        // separator: read, with a note.
+        let points = flight("1.001", "2.5");
+        for text in [points.replace(';', ","), points] {
+            let log = read(&text).unwrap();
+            assert_eq!(log.altitude_m[2], 1.001);
+            let doubts: Vec<&String> = log
+                .notes
+                .iter()
+                .filter(|n| n.contains("may mark thousands"))
+                .collect();
+            assert_eq!(doubts.len(), 1, "{:?}", log.notes);
+            assert!(
+                doubts[0].starts_with(
+                    "the column \"baro-altitude (m)\" holds \"1.001\", on line 5. Its point is read"
+                ),
+                "{doubts:?}"
+            );
+        }
+        // A column the header says nothing of isn't read, so its count is a gap, with a note.
+        let packets = flight("1001", "2.5")
+            .replace("angle (deg)", "angle (deg);packet")
+            .replace(";0\n", ";0;999\n")
+            .replace(";2.5\n", ";2.5;1,000\n");
+        let log = read(&packets).unwrap();
+        assert_eq!(log.altitude_m, [0.0, 999.0, 1001.0]);
+        assert!(channel(&log, "packet").values[1].is_nan());
+        assert!(
+            log.notes.iter().any(|n| n.contains("\"1,000\"")),
+            "{:?}",
+            log.notes
+        );
+        for (height, angle) in [("1001", "2,5"), ("1001", "2.5"), ("1001,0", "2,5")] {
+            let log = read(&flight(height, angle)).unwrap();
+            assert_eq!(log.altitude_m, [0.0, 999.0, 1001.0]);
+            assert_eq!(channel(&log, "angle (deg)").values[1], 2.5);
+        }
     }
 
     #[test]

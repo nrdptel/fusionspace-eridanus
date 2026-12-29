@@ -210,7 +210,7 @@ use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 
 use crate::error::LogError;
 use crate::log::{Channel, FlightLog, LogFormat, Quantity, Stated};
-use crate::table::{self, Notes, number, numbered_lines, short};
+use crate::table::{self, Notes, header_again, number, numbered_lines, short};
 
 /// The format's name in errors.
 const FORMAT: &str = "AerospaceNU flight computer CSV";
@@ -654,6 +654,9 @@ fn read_table(text: &str) -> Result<Table, LogError> {
     };
     let mut cells_written = 0usize;
     for (line_number, line) in lines {
+        if line.trim() == header {
+            return Err(header_again(FORMAT, line_number));
+        }
         // One more than the header names, so that a wider row is told apart without collecting
         // the whole of a long line.
         let row: Vec<&str> = line.trim_end().split(',').take(width + 1).collect();

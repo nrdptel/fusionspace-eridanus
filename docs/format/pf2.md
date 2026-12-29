@@ -83,7 +83,7 @@ A file is refused, with its line number, when:
 - a row holds something that isn't a finite number, or more values than there are columns;
 - a time doesn't come after the one before it;
 - a row stops before its time or its altitude;
-- the `Data:` line names no time or no altitude column, or names one twice;
+- the `Data:` line names no time or no altitude column, or names twice a column the reader knows;
 - a stated height is marked with another unit, such as `m`: the reader knows only feet, and won't
   read meters as feet;
 - a line after the rows began isn't a row.

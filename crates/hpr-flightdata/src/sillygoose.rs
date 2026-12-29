@@ -98,6 +98,8 @@
 //!   own logs with stretches to check, and in degrees per second 1.3 in the other two, whose rates
 //!   reach about 1,000; the 42-sample log, all on the pad, has none, and its gyroscope is kept as
 //!   written.
+//! - *A missing axis.* Both checks take the three axes together, so a file with one or two of a
+//!   sensor's axes keeps them as written.
 //! - *`angularVelRadS_*`* are read in radians per second, as their names say, if no value's
 //!   magnitude passes 349 rad/s, the 20,000 °/s full scale of Analog Devices' ADXRS649, a
 //!   gyroscope made for very high rates (*ADXRS649* data sheet). In the file with its settings they
@@ -158,7 +160,7 @@ use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 
 use crate::error::LogError;
 use crate::log::{Channel, Event, FlightLog, LogFormat, Quantity, Stated};
-use crate::table::{Notes, finite, number, numbered_lines, short};
+use crate::table::{Notes, finite, header_again, number, numbered_lines, short};
 
 /// The format's name in messages.
 const FORMAT: &str = "SillyGoose text";
@@ -449,9 +451,9 @@ impl Column {
 ///
 /// [`LogError::NotThisFormat`] if the first line that isn't blank, or the one after a `CONFIG`
 /// line, isn't this layout's header; [`LogError::Syntax`] for a header with an empty name or a
-/// name given twice, a row with more cells than the header names, a file whose rows hold too
-/// few of the cells its header names, or a value its unit's conversion makes too large for an
-/// `f64`; [`LogError::NoData`] if no row has a time;
+/// name given twice, or that comes again among the rows, a row with more cells than the header
+/// names, a file whose rows hold too few of the cells its header names, or a value its unit's
+/// conversion makes too large for an `f64`; [`LogError::NoData`] if no row has a time;
 /// [`LogError::Unit`] if `altitudeM`'s climb is more than 25% off the pressure's (module docs).
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
     let mut lines = numbered_lines(text).filter(|(_, line)| !line.trim().is_empty());
@@ -514,6 +516,9 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
     let mut first_short = None;
     let mut cells_written = 0usize;
     for (number_of_line, line) in lines {
+        if line.trim() == header {
+            return Err(header_again(FORMAT, number_of_line));
+        }
         // One more than the header names, so that a wider row is told apart without collecting
         // the whole of a long line.
         let row: Vec<&str> = cells(line.trim_end(), tabs).take(width + 1).collect();
@@ -822,6 +827,30 @@ fn axes(columns: &[Column], role: fn(usize) -> Role) -> Option<[usize; 3]> {
     ])
 }
 
+/// Keeps as written a sensor's columns where the file has one or two of its three axes: their
+/// unit is decided from the three together, and no name states it.
+fn keep_without_an_axis(
+    columns: &mut [Column],
+    role: fn(usize) -> Role,
+    decisions: &mut Vec<String>,
+) {
+    let present: Vec<usize> = (0..3)
+        .filter_map(|axis| find(columns, role(axis)))
+        .collect();
+    if present.is_empty() {
+        return;
+    }
+    decisions.push(format!(
+        "{} kept as written: a sensor's unit is decided from its three axes together, and the \
+         file has {} of them",
+        listed_at(columns, &present),
+        present.len()
+    ));
+    for at in present {
+        columns[at].keep();
+    }
+}
+
 /// A sample of three axes, as written.
 fn vector(columns: &[Column], axes: [usize; 3], row: usize) -> [f64; 3] {
     axes.map(|at| columns[at].values[row])
@@ -848,7 +877,10 @@ fn decide_accelerometer(
     times: &[f64],
     decisions: &mut Vec<String>,
 ) -> Option<f64> {
-    let axes = axes(columns, Role::Accel)?;
+    let Some(axes) = axes(columns, Role::Accel) else {
+        keep_without_an_axis(columns, Role::Accel, decisions);
+        return None;
+    };
     let mut in_ms2 = 0.0;
     let mut in_g = 0.0;
     for row in 0..times.len().saturating_sub(1) {
@@ -974,6 +1006,7 @@ fn decide_gyroscope(
     decisions: &mut Vec<String>,
 ) {
     let Some(gyro) = axes(columns, Role::Gyro) else {
+        keep_without_an_axis(columns, Role::Gyro, decisions);
         return;
     };
     let names = listed_at(columns, &gyro);

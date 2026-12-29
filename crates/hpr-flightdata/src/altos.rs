@@ -124,8 +124,9 @@
 //! was found this way.
 //!
 //! **What the file says about itself.** The serial number and flight number come from the comment
-//! lines `# serial …` and `# flight …` when the file has them, and from the first row's `serial`
-//! and `flight` cells otherwise; `# product …` names the device, as in `AltOS TeleMetrum`. The
+//! lines `# serial …` and `# flight …` when the file has them, and otherwise from the first `serial`
+//! and `flight` cells that state one, a flight of 0 giving way to a later row's number;
+//! `# product …` names the device, as in `AltOS TeleMetrum`. The
 //! file states no firmware version (its `version` column is the data's, kept as a channel), no
 //! apogee and no sample count.
 //!
@@ -145,7 +146,7 @@
 
 use crate::error::LogError;
 use crate::log::{Channel, Event, FlightLog, LogFormat, Quantity, Stated};
-use crate::table::finite;
+use crate::table::{finite, header_again};
 
 /// The format's name in errors.
 const FORMAT: &str = "AltOS CSV";
@@ -346,6 +347,9 @@ pub fn read(text: &str) -> Result<FlightLog, LogError> {
         if line.is_empty() {
             continue;
         }
+        if line.trim_start_matches('#').trim() == header {
+            return Err(header_again(FORMAT, number));
+        }
         if line.starts_with('#') {
             notes.push(format!(
                 "line {number}, a `#` line among the rows, was skipped"
@@ -498,7 +502,21 @@ fn named(names: &[String], wanted: &str) -> Option<usize> {
         .position(|name| split_unit(name).0.eq_ignore_ascii_case(wanted))
 }
 
-/// Each header cell's column; refuses a header without `time`.
+/// A name AltOS writes once that the header gives two columns this reader reads. Only `altitude`
+/// is written twice, the barometer's and the GPS receiver's. A column whose unit isn't AltOS's,
+/// as a person's own `height (ft)`, is kept as written and doesn't count.
+fn read_twice<'a>(names: &'a [String], columns: &[Column]) -> Option<&'a str> {
+    let mut seen = std::collections::BTreeSet::new();
+    names
+        .iter()
+        .zip(columns)
+        .filter(|(_, column)| column.known && column.unit != Unit::Differs)
+        .map(|(cell, _)| split_unit(cell).0)
+        .filter(|name| !name.eq_ignore_ascii_case("altitude"))
+        .find(|name| !seen.insert(name.to_ascii_lowercase()))
+}
+
+/// Each header cell's column; refuses a header without `time`, or with a column twice ([`read_twice`]).
 fn header_columns(names: &[String], number: usize) -> Result<Vec<Column>, LogError> {
     let mut after_longitude = false;
     let mut altitudes = 0;
@@ -539,6 +557,16 @@ fn header_columns(names: &[String], number: usize) -> Result<Vec<Column>, LogErr
             }
         })
         .collect();
+    if let Some(name) = read_twice(names, &columns) {
+        return Err(LogError::Syntax {
+            format: FORMAT,
+            line: number,
+            message: format!(
+                "the header names {:?} twice, and nothing shows which column is AltOS's",
+                short(name)
+            ),
+        });
+    }
     match named(names, "time") {
         Some(index) if columns[index].role == Role::Clock => Ok(columns),
         Some(_) => Err(LogError::Syntax {
@@ -796,9 +824,37 @@ impl Table {
                 columns.len()
             ));
         }
-        if self.time_s.is_empty() {
-            self.first_serial = cell(self.serial).filter(|s| !s.is_empty()).map(short);
-            self.first_flight = cell(self.flight).filter(|s| !s.is_empty()).map(short);
+        // The first number each column states. A flight of 0 names none until a row does, as a ground
+        // station may write until the rocket's radio has said which it is.
+        let written = |index| cell(index).filter(|s| !s.is_empty());
+        if self.first_serial.is_none() {
+            self.first_serial = written(self.serial).map(short);
+        }
+        let unnamed = |flight: &str| number_in(flight) == Some(0.0);
+        if self.first_flight.as_deref().is_none_or(unnamed)
+            && let Some(flight) = written(self.flight)
+        {
+            self.first_flight = Some(short(flight));
+        }
+        // One flight of one logger a file: two flights' rows would be merged by time.
+        for (index, first, what) in [
+            (self.serial, &self.first_serial, "serial number"),
+            (self.flight, &self.first_flight, "flight"),
+        ] {
+            if let (Some(first), Some(written)) = (first, written(index))
+                && short(written) != *first
+                && number_in(written).is_none_or(|n| number_in(first) != Some(n))
+            {
+                return Err(LogError::Syntax {
+                    format: FORMAT,
+                    line: number,
+                    message: format!(
+                        "the row's {what} is {:?}, and the rows' before it {first:?}: the \
+                         file holds more than one flight. Save each as a file of its own",
+                        short(written)
+                    ),
+                });
+            }
         }
         self.time_s.push(time);
         self.lines.push(number);

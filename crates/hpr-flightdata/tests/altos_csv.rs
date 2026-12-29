@@ -36,6 +36,79 @@ fn a_telemetry_flight_with_gps() {
     insta::assert_json_snapshot!(log);
 }
 
+/// Two flights joined into one file are refused: their rows would be merged by time.
+#[test]
+fn a_second_flight_in_the_file_is_refused() {
+    let whole = include_str!("samples/altos-telemetrum-gps.csv");
+    let refused = |text: &str| altos::read(text).unwrap_err().to_string();
+    let (header, rows) = whole.split_once('\n').unwrap();
+    let next = rows.replace("6, 1234, 7,", "6, 1234, 8,");
+    let message = refused(&format!("{whole}{next}"));
+    assert!(
+        message.contains("line 33") && message.contains("the row's flight is \"8\""),
+        "{message}"
+    );
+    let other = rows.replace("6, 1234, 7,", "6, 77, 7,");
+    let message = refused(&format!("{whole}{other}"));
+    assert!(message.contains("serial number is \"77\""), "{message}");
+    // The same flight again, its header too, with its `#` or without.
+    for header in [header, header.trim_start_matches('#')] {
+        let message = refused(&format!("{whole}{header}\n{rows}"));
+        assert!(
+            message.contains("line 33") && message.contains("the header comes again"),
+            "{message}"
+        );
+    }
+    // A flight number a spreadsheet rewrote is the same number.
+    let rewritten = rows.replacen("6, 1234, 7,", "6, 1234, 7.0,", 3);
+    assert!(altos::read(&format!("{header}\n{rewritten}")).is_ok());
+    // A flight of 0 names none: the rows before the number is known are the same flight's, and a
+    // number that changes after it is still another flight.
+    let late = rows.replacen("6, 1234, 7,", "6, 1234, 0,", 3);
+    let same_flight = |text: &str| {
+        let (log, good) = (altos::read(text).unwrap(), altos::read(whole).unwrap());
+        assert_eq!(log.flight_number, good.flight_number);
+        assert_eq!((log.time_s, log.altitude_m), (good.time_s, good.altitude_m));
+    };
+    same_flight(&format!("{header}\n{late}"));
+    let message = refused(&format!("{header}\n{late}{next}"));
+    assert!(message.contains("the row's flight is \"8\""), "{message}");
+    // Nor does a blank first cell hide a second flight, or a 0 after a number pass for the same one.
+    let blank = rows.replacen("6, 1234, 7,", "6, 1234, ,", 1);
+    same_flight(&format!("{header}\n{blank}"));
+    let message = refused(&format!("{header}\n{blank}{next}"));
+    assert!(message.contains("the row's flight is \"8\""), "{message}");
+    let unnamed = rows.replace("6, 1234, 7,", "6, 1234, 0,");
+    let message = refused(&format!("{whole}{unnamed}"));
+    assert!(message.contains("the row's flight is \"0\""), "{message}");
+    let blank_serial = rows.replacen("6, 1234, 7,", "6, , 7,", 1);
+    let message = refused(&format!("{header}\n{blank_serial}{other}"));
+    assert!(message.contains("serial number is \"77\""), "{message}");
+}
+
+/// AltOS names every column once but `altitude`: a second `height` refuses the file, unless its
+/// unit shows it is a person's own.
+#[test]
+fn a_column_named_twice_is_refused() {
+    let table = include_str!("samples/altos-table.csv");
+    let with = |name: &str| {
+        table
+            .lines()
+            .enumerate()
+            .map(|(index, line)| format!("{line},{}\n", if index == 0 { name } else { "7" }))
+            .collect::<String>()
+    };
+    let message = altos::read(&with("height")).unwrap_err().to_string();
+    assert!(
+        message.contains("line 1") && message.contains("names \"height\" twice"),
+        "{message}"
+    );
+    let own = "#version,serial,flight,time,height,height (ft)\n6,77,4,0.5,10,32.8\n";
+    let log = altos::read(own).unwrap();
+    assert_eq!(log.altitude_m, [10.0]);
+    assert_eq!(log.channels[4].quantity, Quantity::Unrecognized);
+}
+
 #[test]
 fn a_flight_without_pressure() {
     let log = altos::read(include_str!("samples/altos-easymega-no-pressure.csv")).unwrap();

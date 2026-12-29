@@ -121,13 +121,16 @@
 //! **Cells.** Lines end in CR, LF, CR LF or CR CR LF (a blank line after every row, which is
 //! skipped). A semicolon-separated file, as a European locale's spreadsheet saves the download, may
 //! write its numbers with a decimal comma: the mark is settled once for the file, a comma only if
-//! no number is written with a point and one is written with a comma before other than three
-//! digits, and a cell in the other mark is no number, so a thousands separator is never read as a
-//! decimal mark. A note says which. A row whose every cell is empty, as some downloads end with hundreds of, is skipped
-//! and counted in a note. An empty cell, or a row shorter than the header, leaves a gap, `NaN`,
-//! counted per column in a note. A cell that isn't a number, a row longer than the header, an empty
-//! time, and a time that doesn't increase are refused, naming the line. A column this reader
-//! doesn't know, before `LDA`, is kept as written, [`Quantity::Unrecognized`], with a note.
+//! no number shows a decimal point and one shows a decimal comma, as `0,05` does and `1,250`,
+//! whose comma may mark thousands, doesn't. A cell in the other mark is no number. A note says
+//! which mark. A column of whole numbers under 1000 with a `1.250` in it may mean 1.25 or 1250.
+//! That refuses a semicolon-separated file where no cell shows a point. Any other file, as every
+//! comma-separated one, reads it as 1.25 with a note, as [`crate::generic`] does. A row whose every
+//! cell is empty, as some downloads end with hundreds of, is skipped and counted in a note. An
+//! empty cell, or a row shorter than the header, leaves a gap, `NaN`, counted per column in a note.
+//! A cell that isn't a number, a row longer than the header, an empty time, and a time that doesn't
+//! increase are refused, naming the line. A column this reader doesn't know, before `LDA`, is kept
+//! as written, [`Quantity::Unrecognized`], with a note.
 //!
 //! **Where this comes from.** The layouts and units are the manuals' above; the time-unit rule, the
 //! blank-row rule and the column names they don't show are the sample logs'. Debrief's reader
@@ -460,7 +463,7 @@ impl Column {
 /// doesn't increase, or rows that hold too few of the cells the header names;
 /// [`LogError::NoData`] if there are no rows.
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
-    read_table(text, Checks::Csv)
+    read_table(text, Checks::Csv, &|line| line)
 }
 
 /// How the table's clock and altitudes are decided: as the CSV download's are, the clock by its
@@ -473,8 +476,13 @@ enum Checks {
 }
 
 /// The table read as [`read`] reads it, its units decided by `checks`; [`LogError::Unit`] for a
-/// clock the coast doesn't bear out, naming the header's line.
-fn read_table(text: &str, checks: Checks) -> Result<FlightLog, LogError> {
+/// clock the coast doesn't bear out, naming the header's line. An error names the table's line, and
+/// a note the file's, `file_line` of it.
+fn read_table(
+    text: &str,
+    checks: Checks,
+    file_line: &dyn Fn(usize) -> usize,
+) -> Result<FlightLog, LogError> {
     let mut lines = numbered_lines(text).filter(|(_, line)| !line.trim().is_empty());
     let Some((header_line, header)) = lines.next() else {
         return Err(LogError::NotThisFormat {
@@ -494,20 +502,31 @@ fn read_table(text: &str, checks: Checks) -> Result<FlightLog, LogError> {
     };
     let mut notes = Notes::default();
     let columns = header_columns(header, separator, header_line, &mut notes)?;
-    let rows_text = || {
+    let mark = table::decimal_mark(
         numbered_lines(text)
             .filter(|(number, line)| *number > header_line && !line.trim().is_empty())
+            .map(|(number, line)| (number, line.split(separator))),
+        columns.len() + 1,
+        separator,
+    );
+    let name_at = |index: usize| match index.checked_sub(1) {
+        Some(index) => columns.get(index).map(|c| c.name.as_str()),
+        None => Some("T"),
     };
-    let decimal_comma = separator != ','
-        && table::decimal_comma_shown(
-            rows_text().flat_map(|(_, line)| line.split(separator).map(str::trim)),
-        );
+    if let Some(doubt) = mark.refused() {
+        let name = name_at(doubt.column).unwrap_or_default();
+        return Err(syntax(doubt.line, table::doubted(doubt, name)));
+    }
+    let decimal_comma = mark.comma;
     if separator != ',' {
         notes.push(format!(
             "the cells are separated by semicolons, as a European locale's export writes them; a \
              number's decimal mark is a {}",
             if decimal_comma { "comma" } else { "point" }
         ));
+    }
+    if !decimal_comma && let Some(note) = mark.note(name_at, file_line) {
+        notes.push(note);
     }
 
     // Each row's cells as numbers, `NaN` where empty; a row leaves out the cells past its end.
@@ -2161,15 +2180,17 @@ fn read_download(
         });
     };
     let shift = download.header_line.saturating_sub(1);
-    let mut log = read_table(download.table, Checks::Coast).map_err(|error| match error {
+    let file_line = |line: usize| file_line(line.saturating_add(shift));
+    let table = read_table(download.table, Checks::Coast, &file_line);
+    let mut log = table.map_err(|error| match error {
         LogError::Syntax { line, message, .. } => LogError::Syntax {
             format,
-            line: file_line(line.saturating_add(shift)),
+            line: file_line(line),
             message,
         },
         LogError::Unit { line, message, .. } => LogError::Unit {
             format,
-            line: file_line(line.saturating_add(shift)),
+            line: file_line(line),
             message,
         },
         LogError::NoData { .. } => LogError::NoData { format },
@@ -3505,14 +3526,65 @@ mod tests {
             read(&mixed),
             Err(LogError::Syntax { line: 7, ref message, .. }) if message.starts_with("\"0,25\"")
         ));
-        // A point among decimal commas, as `1.250`, settles the file on points, so its first
-        // decimal comma is refused: the marks are never mixed.
+        // A point among decimal commas, as `1.250`, marks thousands, and is refused.
         let thousands = filtered_flight(";", 1.0, |cell| cell.replace('.', ",")).replacen(
             ";0;0\n",
             ";1.250;0\n",
             1,
         );
-        assert!(matches!(read(&thousands), Err(LogError::Syntax { .. })));
+        assert!(matches!(
+            read(&thousands),
+            Err(LogError::Syntax { ref message, .. }) if message.starts_with("\"1.250\" in cell")
+        ));
+        // So is one among whole numbers alone, where nothing shows the mark: 1001 ft would read
+        // as 1.001 ft.
+        let whole = "T;Alt;Veloc;LDA\n0;0;0;0\n100;999;0;0\n200;1.001;0;0\n";
+        let refused = read(whole);
+        assert!(
+            matches!(
+                &refused,
+                Err(LogError::Syntax { line: 4, message, .. })
+                    if message.starts_with("the column \"Alt\" holds \"1.001\" beside whole numbers")
+            ),
+            "{refused:?}"
+        );
+        assert_eq!(
+            read(&whole.replace("1.001", "1001")).unwrap().altitude_m[2],
+            1001.0 * FOOT_M
+        );
+    }
+
+    /// Where the file shows that its mark is a point, by a comma as the separator or a point in
+    /// another column, a `1.001` among whole heights is read as that, with a note.
+    #[test]
+    fn heights_whose_points_may_mark_thousands_are_noted() {
+        let commas = "T,Alt,Veloc,LDA\n0,0,0,0\n0.05,999,0,0\n0.1,1.001,0,0\n";
+        for text in [commas.to_owned(), commas.replace(',', ";")] {
+            let log = read(&text).unwrap();
+            assert_eq!(log.altitude_m[2], 1.001 * FOOT_M);
+            let doubts: Vec<&String> = log
+                .notes
+                .iter()
+                .filter(|n| n.contains("may mark thousands"))
+                .collect();
+            assert_eq!(doubts.len(), 1, "{:?}", log.notes);
+            assert!(
+                doubts[0]
+                    .starts_with("the column \"Alt\" holds \"1.001\", on line 4. Its point is"),
+                "{doubts:?}"
+            );
+        }
+        let settled = read(&commas.replace("1.001", "1001")).unwrap();
+        assert!(!settled.notes.iter().any(|n| n.contains("mark thousands")));
+        // A terminal download's note names the file's line, not the table's.
+        let mut lines: Vec<String> = download().lines().map(str::to_owned).collect();
+        let line = lines.len();
+        let last = lines.last_mut().unwrap();
+        assert!(last.ends_with(",0"));
+        last.replace_range(last.len() - 1.., "1.001");
+        let log = read_text(&lines.join("\n")).unwrap();
+        let on = format!("holds \"1.001\", on line {line}. Its point is");
+        assert!(log.notes.iter().any(|n| n.contains(&on)), "{:?}", log.notes);
     }
 
     #[test]

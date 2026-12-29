@@ -906,6 +906,13 @@ fn unknown_columns_are_kept_and_bad_headers_refused() {
         (1, "the header names \"pos_y\" twice")
     );
 
+    let joined = format!("{BOARD}{BOARD}");
+    let LogError::Syntax { line, message, .. } = refusal(&joined) else {
+        panic!("not a syntax refusal")
+    };
+    assert_eq!(line, BOARD.lines().count() + 1);
+    assert!(message.starts_with("the header comes again"), "{message}");
+
     let wide = BOARD.replacen("\n1003,", "\n1003,9,", 1);
     let LogError::Syntax { line, message, .. } = refusal(&wide) else {
         panic!("not a syntax refusal")

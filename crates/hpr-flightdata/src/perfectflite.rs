@@ -156,7 +156,7 @@ impl TemperatureUnit {
 /// [`LogError::NotThisFormat`] if the first line doesn't name PerfectFlite;
 /// [`LogError::Syntax`] for a row that isn't numbers, a time that doesn't increase, a
 /// temperature too large to convert to kelvin, or a `Data:` line without a time or an altitude
-/// column; [`LogError::Unit`] for a stated height that isn't
+/// column or naming twice a column the reader knows; [`LogError::Unit`] for a stated height that isn't
 /// in feet; [`LogError::NoData`] if there are no rows.
 pub fn read(text: &str) -> Result<FlightLog, LogError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -353,8 +353,12 @@ pub(crate) fn is_headerless_row(line: &str) -> bool {
 /// xtask logs` checks their altitudes' unit as it checks the other exports'.
 ///
 /// The units are a `.pf2`'s: seconds, feet, feet per second, and the temperature's stated unit.
-/// The header doesn't state the altitude's. `cargo xtask logs` bears out feet on the project's
-/// sample exports: most peak at exactly the height of the `.pf2` saved beside them, and the rest
+/// The header doesn't state the altitude's, so a note on every record says that feet were
+/// assumed. Every sample export, and every sample `.pf2`, writes whole feet. An altitude with a
+/// fraction is another table's under the same names, whose unit nothing states, and is refused
+/// rather than read as feet; a mapping can state its unit
+/// ([`generic::read_with`](crate::generic::read_with)). `cargo xtask logs` bears out feet on the
+/// project's sample exports: most peak at exactly the height of the `.pf2` saved beside them, and the rest
 /// climb, read in feet, as long as those do against a fall in vacuum from the peak (its report,
 /// `validation/reports/log-import.md`, gives the counts and ratios). An export doesn't name the
 /// logger's model, so the logger reads `PerfectFlite`. A column the reader doesn't know, such as
@@ -363,9 +367,10 @@ pub(crate) fn is_headerless_row(line: &str) -> bool {
 /// # Errors
 ///
 /// [`LogError::NotThisFormat`] if the first line isn't an export's header row;
+/// [`LogError::Unit`] for an altitude that isn't a whole number, naming its line;
 /// [`LogError::Syntax`] for a cell that isn't a number, a temperature in a unit other than its
-/// column's or too large to convert to kelvin, a row with more cells than the header, or a time
-/// that doesn't increase;
+/// column's or too large to convert to kelvin, a row with more cells than the header, a column
+/// the reader knows named twice, or a time that doesn't increase;
 /// [`LogError::NoData`] if there are no rows.
 pub fn read_export(text: &str) -> Result<FlightLog, LogError> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
@@ -441,6 +446,21 @@ pub fn read_export(text: &str) -> Result<FlightLog, LogError> {
                 ),
             });
         }
+        for (value, (cell, (column, written))) in row.iter().zip(cells.iter().zip(&columns)) {
+            if *column == Column::Altitude && value.fract() != 0.0 {
+                return Err(LogError::Unit {
+                    format: name,
+                    line: *number,
+                    message: format!(
+                        "`{written}` holds {}, not a whole number. PerfectFlite's exports write \
+                         whole feet, so another program wrote this table under the same column \
+                         names, and nothing in it states the unit. Read it by a column mapping \
+                         that does",
+                        short(cell)
+                    ),
+                });
+            }
+        }
         values.push((*number, row));
     }
 
@@ -465,9 +485,11 @@ pub fn read_export(text: &str) -> Result<FlightLog, LogError> {
                     .to_owned()
             })
             .into_iter()
+            .chain([assumed_feet(&columns, headerless)])
             .collect(),
     };
     fill(&mut log, name, &columns, &values)?;
+    refuse_named_twice(&columns, name, header_line)?;
     log.notes.extend(notes.kept);
     if notes.left_out > 0 {
         log.notes.push(format!(
@@ -477,6 +499,26 @@ pub fn read_export(text: &str) -> Result<FlightLog, LogError> {
         ));
     }
     Ok(log)
+}
+
+/// The note on an export's heights, and its speeds if it has them: read in feet, which nothing in
+/// the file states.
+fn assumed_feet(columns: &[(Column, String)], headerless: bool) -> String {
+    let named = |wanted: Column| {
+        columns
+            .iter()
+            .find(|(column, _)| *column == wanted)
+            .map(|(_, written)| written.as_str())
+    };
+    let speed = named(Column::Velocity).map_or(String::new(), |written| {
+        format!(" and `{written}` in feet per second")
+    });
+    format!(
+        "`{}` read in feet{speed}, assumed from the {}. The file names no logger and no unit for \
+         them; PerfectFlite's exports write feet. Check the heights against a known one",
+        named(Column::Altitude).unwrap_or("Altitude"),
+        if headerless { "layout" } else { "column names" }
+    )
 }
 
 /// The unit a temperature cell is written in, such as `58.7F`; `None` for a bare number.
@@ -578,6 +620,7 @@ fn data_columns(
     let inner = inner.strip_suffix(')').unwrap_or(inner);
     let columns = named_columns(inner.split(','), None, notes);
     require_time_and_altitude(&columns, FORMAT, number, "`Data:` line", value)?;
+    refuse_named_twice(&columns, FORMAT, number)?;
     Ok(columns)
 }
 
@@ -642,6 +685,26 @@ fn require_time_and_altitude(
                     "the {what} must name one {required:?} column: {:?}",
                     short(written)
                 ),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Refuses columns of which two have one name this reader reads: nothing shows which is the
+/// logger's.
+fn refuse_named_twice(
+    columns: &[(Column, String)],
+    format: &'static str,
+    line: usize,
+) -> Result<(), LogError> {
+    let mut seen = std::collections::BTreeSet::new();
+    for (column, name) in columns {
+        if !seen.insert(name.as_str()) && *column != Column::Unknown {
+            return Err(LogError::Syntax {
+                format,
+                line,
+                message: format!("the columns name {:?} twice", short(name)),
             });
         }
     }
@@ -1533,6 +1596,27 @@ mod tests {
         // A negative sample, below the pad, reads; so do trailing empty lines.
         let log = read_pfa("PerfectFlite Alt15K/WD\r**!!Data:\r-0003\r00001\r\r\r").unwrap();
         assert_eq!(log.altitude_m, [-3.0 * FOOT_M, FOOT_M]);
+    }
+
+    /// A `Data:` line of very many columns is read in time that grows with the line, not with its
+    /// square, as comparing each name with every one before it would take.
+    #[test]
+    #[allow(clippy::disallowed_types, reason = "the clock times this test alone")]
+    fn many_columns_are_read_in_time_that_grows_with_them() {
+        let count = 120_000;
+        let names: String = (0..count).map(|i| format!(", temp{i} (f)")).collect();
+        let text = |names: &str| {
+            let cells = ",1".repeat(count);
+            format!("PerfectFlite Pnut\nData: (time, altitude{names})\n0,1{cells}\n")
+        };
+        let began = std::time::Instant::now();
+        let log = read(&text(&names)).unwrap();
+        assert_eq!(log.altitude_m, [FOOT_M]);
+        // The last column named as the first is still found.
+        let twice = names.replace(&format!("temp{} (f)", count - 1), "temp0 (f)");
+        let error = read(&text(&twice)).unwrap_err().to_string();
+        assert!(error.contains("\"temp0 (f)\" twice"), "{error}");
+        assert!(began.elapsed().as_secs() < 20, "{:?}", began.elapsed());
     }
 
     /// Unknown preamble lines are noted, and only so many of them.
