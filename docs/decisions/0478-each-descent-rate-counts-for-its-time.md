@@ -54,8 +54,7 @@
 6. **The pad's level is followed as it drifts.** A stay is looked for from where the track last stood at the pad's level, within
    its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
    stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
-   log's start, by one rule: the level falls with the track at once, and rises by no more than a step and 1 m (3.3 ft) from one to the next. A level followed so from the pad doesn't
-   go up with the rocket. After a larger rise the level stays, and the track is followed on from there apart, by the same rule. It counts as the pad's once that has lasted over 20 minutes, longer than HPR Sim takes any
+   log's start, by one rule: the level falls with the track at once, and rises by no more than a step and 1 m (3.3 ft) from one to the next. After a larger rise the level stays, and the track is followed on from there apart, by the same rule. It counts as the pad's once that has lasted over 20 minutes, longer than HPR Sim takes any
    flight to last. Following every jump was tried, and so was telling the climb's own jump from the pad's by its time and direction. Each hid a stuck sensor. That log reads as it did, and two others give an apogee they were denied before.
 
 **What it gives.** On invented flights kept apart from those the rules were set on, 60,636 in all

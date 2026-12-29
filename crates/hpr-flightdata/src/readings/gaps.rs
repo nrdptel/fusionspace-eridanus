@@ -586,8 +586,8 @@ const LONGEST_FLIGHT_S: f64 = 1200.0;
 /// followed, by one rule: the level falls with the track at once, and rises with it by no more than a step and
 /// [`STUCK_WITHIN_M`] from one stretch to the next.
 ///
-/// No level followed so from the pad ever goes up with the rocket. One stretch may hold the liftoff and lift it by that much,
-/// and a sensor stuck just above by that much again, which together stay within the pad's noise. A larger rise may be the climb,
+/// No level followed so from the pad goes up with the rocket past the pad's noise. One stretch may hold the liftoff and lift it
+/// by that much, and a sensor stuck just above by that much again, which together stay within that noise. A larger rise may be the climb,
 /// or a sensor stuck in it, so the level stays below. The track is followed on from there apart, by the same rule. Once that has
 /// lasted over [`LONGEST_FLIGHT_S`] it can't have begun in the flight, and is the pad's: the rocket was carried, or its bay
 /// opened. A level left too low makes more of the track count as in flight, which can withhold a sound apogee.

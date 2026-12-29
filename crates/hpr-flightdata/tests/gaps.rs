@@ -2587,8 +2587,8 @@ fn a_pad_that_drifts_for_long_hides_no_apogee() {
     }
 }
 
-/// A pad's level that jumps long before the flight, as the rocket is carried about or its bay opened, is followed on from there
-/// where the track keeps the new level for over 20 minutes. So its rest above where it began hides no apogee here.
+/// A pad's level that jumps up or down long before the flight, as the rocket is carried about or its bay opened, is followed on
+/// from there: up, where the track goes on from the new level for over 20 minutes. So its rest above where it began hides no apogee here.
 #[test]
 fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
     let (accel, burn_s, liftoff_s) = (98.07, 1.5, 3000.0);
