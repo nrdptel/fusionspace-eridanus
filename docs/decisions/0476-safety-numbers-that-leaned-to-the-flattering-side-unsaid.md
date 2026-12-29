@@ -80,7 +80,8 @@ a log that slows before its top.
     `hpr fit`, the same bounds stood alone ([a day past 15 K][hot]).
 15. **A main that lands faster than its mean rate allows is withheld as `lands_faster`.** The rate is
     a mean over the leg, and hid a canopy that failed near the ground. The reason gives the rate of the last
-    seconds ([the rule][fails]). A canopy that fails in the last 2 s or so can still pass. A leg from
+    seconds ([the rule][fails]). A canopy that fails in the last 2 s or so can still pass,
+    or a little earlier in a log written less often than every 2 s. A leg from
     apogee starts at rest, so it is held to the steady speed of a fall from rest that far and that
     long, with the height lost taken at the top of its bound. A fall under no canopy mostly keeps its
     mean, as before ([#780][i780]), and one that turns nose down late can be withheld. On ground below the pad the

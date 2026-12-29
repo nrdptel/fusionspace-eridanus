@@ -1084,7 +1084,9 @@ On ground below the pad the landing is read early, at the pad's level. So the la
 track falls by more than the noise, and the reason says so. A pressure port under water just after touchdown looks the same.
 
 The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
-([what it leaves out](#what-it-leaves-out)).
+([what it leaves out](#what-it-leaves-out)). A log written less often than every 2 s near the ground can miss one a little earlier.
+The test `a_canopy_that_fails_in_a_slow_log_gives_no_landing_speed` slows invented logs to as little as one sample every 3 s.
+Each main in it that failed 3.5 s or more before landing gave no rate.
 
 A gust down can cost a sound main its rate too. We tried air that lifts the rocket, then sinks it, on the logs of
 some synthetic flights. At 2 m/s (6.6 ft/s) for the last 2 s it cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. Air sinking 3 m/s (9.8 ft/s) for 3 s cost most of them theirs.
@@ -2704,7 +2706,8 @@ truth beside the logs, that doesn't say how each rocket came down.
   lands. The tuning set's flights
   of Cavour, a design with no parachute, read that way too
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
-- **A canopy that fails late, or by little.** A failure in the last 2 s or so before landing can pass. So can one the noise can hide.
+- **A canopy that fails late, or by little.** A failure in the last 2 s or so before landing can pass, or a little earlier in a log
+  written less often than that. So can one the noise can hide.
   In steps of 0.3048 m (1 ft), over the last 5 s, that is a landing less than about 1.3 m/s (4.3 ft/s) past what the bound
   allows. Over the last 2 s it is 3.3 m/s (10.8 ft/s). The rate then given is the leg's mean, which reads slow, the flattering side.
 - **A descent from far above the tropopause.** The scaling to the ground's density slows a rate read
