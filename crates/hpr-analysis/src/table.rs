@@ -14,7 +14,8 @@
 //!   `motor_n_ejection_delay_offset_s`; for each recovery device, `device_n_deployment_lag_offset_s`.
 //! - What a flown sample's flight came to ([`FlightSummary`]), empty for a failed sample or a
 //!   number its flight doesn't have: `termination`; `apogee_m` (height above the ground) and
-//!   `apogee_time_s`; the peaks' values `rail_exit_speed_m_s`, `max_speed_m_s`, `max_mach`,
+//!   `apogee_time_s`; the peaks' values `rail_exit_speed_m_s`, `tip_off_speed_m_s` (the slower speed
+//!   with one guide left on the rail, empty with fewer than two), `max_speed_m_s`, `max_mach`,
 //!   `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2` (the
 //!   opening shock), `max_deployment_airspeed_m_s`, `min_static_margin_cal`,
 //!   `min_flight_margin_cal` and `max_angle_of_attack_rad`; the landing of the part that keeps
@@ -180,6 +181,9 @@ impl RunTable {
         flown("apogee_time_s", |s| s.apogee.as_ref().map(|a| a.time_s));
         flown("rail_exit_speed_m_s", |s| {
             s.rail_exit_speed_m_s.as_ref().map(|p| p.value)
+        });
+        flown("tip_off_speed_m_s", |s| {
+            s.tip_off_speed_m_s.as_ref().map(|p| p.value)
         });
         flown("max_speed_m_s", |s| {
             s.max_speed_m_s.as_ref().map(|p| p.value)
@@ -447,7 +451,8 @@ mod tests {
              rail elevation offset [rad],rail azimuth offset [rad],stage 1 dry mass scale,\
              stage 1 cg shift [m],motor 1 impulse scale,motor 1 burn time scale,\
              motor 1 ejection delay offset [s],device 1 deployment lag offset [s],termination,\
-             apogee [m],apogee time [s],rail exit speed [m/s],max speed [m/s],max mach,\
+             apogee [m],apogee time [s],rail exit speed [m/s],tip off speed [m/s],max speed [m/s],\
+             max mach,\
              max dynamic pressure [Pa],max acceleration [m/s^2],\
              max descent acceleration [m/s^2],max deployment airspeed [m/s],min static margin [cal],\
              min flight margin [cal],max angle of attack [rad],landing time [s],landing east [m],\
@@ -632,6 +637,10 @@ mod tests {
             peak(|s| s.rail_exit_speed_m_s.as_ref().map(|p| p.value)),
         ));
         row.push((
+            "tip_off_speed_m_s".to_owned(),
+            peak(|s| s.tip_off_speed_m_s.as_ref().map(|p| p.value)),
+        ));
+        row.push((
             "max_speed_m_s".to_owned(),
             peak(|s| s.max_speed_m_s.as_ref().map(|p| p.value)),
         ));
@@ -705,12 +714,15 @@ mod tests {
             let mach = s.max_mach.map_or(0.0, |p| p.value);
             let aoa = s.max_angle_of_attack_rad.map_or(0.0, |p| p.value);
             let powered = s.min_powered_static_margin_cal.map_or(0.0, |p| p.value);
+            let at_speed = s.min_powered_flight_margin_cal.map_or(0.0, |p| p.value);
             let moment = s.max_powered_moment_slope_per_rad.map_or(0.0, |p| p.value);
             let mut flags = Vec::new();
             if powered < 0.0 {
                 flags.push("unstable_under_power");
             } else if moment > 0.0 {
                 flags.push("unstable_without_margin");
+            } else if at_speed < 0.0 {
+                flags.push("unstable_under_power");
             }
             if mach > hpr_sim::envelope::VALIDATED_MACH {
                 flags.push("beyond_validated_range");
@@ -782,6 +794,10 @@ mod tests {
             }
             if flown == 1 {
                 summary.max_mach.as_mut().unwrap().value = 3.0;
+            }
+            if flown == 2 {
+                // The least of the flight, below the margin at the rail exit.
+                summary.min_static_margin_cal.as_mut().unwrap().value = 0.4;
             }
             if flown == 3 {
                 summary.max_angle_of_attack_rad.as_mut().unwrap().value = 0.5;

@@ -597,6 +597,11 @@ pub struct SimFlight {
     /// too many of them reached no apogee to bound both ranges. `None` when `apogee_spread`
     /// gives both ranges.
     pub apogee_spread_not_given: Option<String>,
+    /// The stages the file sets to come away at or after apogee, which the flight leaves on: the
+    /// descent, the landing and the drift are one stack's under every device that opens. Apart, a
+    /// part can land faster than the landing speed given, and another can drift farther. Empty for
+    /// a flight with none.
+    pub separations_left_out: Vec<String>,
 }
 
 /// The spread of the apogee over scattered flights of the flight `hpr sim` flew: the same flight
@@ -733,6 +738,12 @@ pub struct SimDelayBand {
     pub shortest_vertical_speed_m_s: Option<f64>,
     /// The same, for a delay that long.
     pub longest_vertical_speed_m_s: Option<f64>,
+    /// The rocket's airspeed when a delay that short fires, m/s: the speed its parachute opens at.
+    /// A flight that leans moves sideways at its apogee, so this can be far over the vertical
+    /// speed. `None` past `speeds_until_s`.
+    pub shortest_airspeed_m_s: Option<f64>,
+    /// The same, for a delay that long.
+    pub longest_airspeed_m_s: Option<f64>,
 }
 
 /// `hpr mc`: a design flown many times, each flight's inputs scattered at random about the
@@ -795,6 +806,10 @@ pub struct McRun {
     /// The spread of each flight's least static margin from the rail exit to apogee or the first
     /// deployment, calibers.
     pub min_margin_cal: McSpread,
+    /// The spread of each flight's least flight margin over the same span, calibers: the margin
+    /// at the flight's own Mach number, where `min_margin_cal`'s is at Mach 0. The text gives it
+    /// where it prints lower.
+    pub min_flight_margin_cal: McSpread,
     /// Where the flights landed, as ellipses.
     pub landing: McLanding,
     /// The operating envelope's flags the flights raise, each with how many raised it.
@@ -928,6 +943,9 @@ pub struct McNominal {
     pub rail_exit_margin_cal: Option<f64>,
     /// Its least static margin from the rail exit to apogee or the first deployment, calibers.
     pub min_margin_cal: Option<f64>,
+    /// Its least flight margin over the same span, calibers: the margin at the flight's own Mach
+    /// number.
+    pub min_flight_margin_cal: Option<f64>,
 }
 
 /// How a figure spreads over a run's flights. A failed flight, or one without the figure, counts
@@ -970,6 +988,12 @@ pub struct McSpread {
     /// flights tried. `p95`, the table's 95% row, is a sample percentile, which lies below the
     /// true one more often than not.
     pub upper_95_95: Option<McCountedQuantile>,
+    /// Wilks's one-sided 95/95 lower tolerance bound, `upper_95_95`'s mirror: with 95%
+    /// confidence, at least 95% of all the flights the same scatter could give lie at or above it
+    /// (`hpr_analysis::statistics::Distribution::lower_95_95`). The second smallest of 100
+    /// flights, each flight with no value placed below the smallest; `null` with fewer than 59
+    /// flights tried. The one to read for a stability margin.
+    pub lower_95_95: Option<McCountedQuantile>,
 }
 
 /// A percentile that counts the flights with no value as past one end
@@ -1123,9 +1147,10 @@ pub struct SimFlag {
     /// Which flag.
     pub flag: FlagKind,
     /// The peak that raised it: the top Mach number, for `high_angle_of_attack` the largest
-    /// angle of attack that counts, rad, for `unstable_under_power` the least static margin
-    /// while a motor burns, calibers, or for `unstable_without_margin` the largest pitch-moment
-    /// slope C_mα where the margin is undefined while a motor burns, per radian.
+    /// angle of attack that counts, rad, for `unstable_under_power` the least margin while a
+    /// motor burns, calibers (the static one when it is below zero, else the one at the flight's
+    /// own Mach number, as `message` says), or for `unstable_without_margin` the largest
+    /// pitch-moment slope C_mα where the margin is undefined while a motor burns, per radian.
     pub peak: Peak,
     /// What the flag means for this flight, in a sentence.
     pub message: String,
@@ -1144,7 +1169,7 @@ pub struct SimIssue {
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
     /// at sea level, 1201 for a rail-exit speed that reads high, 1019 for the top Mach number,
     /// 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,
-    /// 1538 for a steep angle in the first second off the rail, 595 for air from a weather profile
+    /// 1538 for a steep angle from tip-off to 1 s off the rail, 595 for air from a weather profile
     /// with no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted
     /// fins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for
     /// the pitch damping, 2134 for a built rocket's center of gravity off its axis, 2135 for a
@@ -1211,14 +1236,14 @@ impl From<hpr::hpr_sim::issues::IssueKind> for IssueKind {
 }
 
 /// The flags a flight raises: the operating envelope's (decision records ADR-143 and ADR-179),
-/// and a rocket unstable under power (issue 335), by its static margin or, where it has none, by
-/// its pitching moment.
+/// and a rocket unstable under power (issue 335), by its static margin, by its pitching moment
+/// where it has none, or by its margin at the flight's own Mach number (ADR-477).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum FlagKind {
-    /// A static margin below zero, in the weakest plane, from the rail exit to apogee or the
-    /// first deployment while a motor burns: the rocket is unstable under power, and its apogee is
-    /// not a prediction.
+    /// A static margin, or a margin at the flight's own Mach number, below zero in the weakest
+    /// plane, from the rail exit to apogee or the first deployment while a motor burns: the
+    /// rocket is unstable under power, and its apogee is not a prediction.
     UnstableUnderPower,
     /// A pitch-moment slope C_mα above zero, from the rail exit to apogee or the first
     /// deployment while a motor burns, where HPR Sim can give no static margin: the rocket is
@@ -1399,6 +1424,9 @@ pub struct SimDevice {
     pub drag_area_m2: f64,
     /// When it opened, s after launch; `None` if it never did in this flight.
     pub opened_s: Option<f64>,
+    /// The speed through the air of the part that carries it as it opened, m/s: the speed its
+    /// opening load follows. `None` if it never opened.
+    pub opened_airspeed_m_s: Option<f64>,
 }
 
 /// What opens a recovery device.
@@ -1552,17 +1580,23 @@ pub struct Summary {
     /// device did while the rocket was still whole is in `max_descent_acceleration_m_s2`.
     pub body_max_descent_acceleration_m_s2: Vec<BodyPeak>,
     /// The top airspeed at which a recovery device on the stack, or on the part that keeps the
-    /// nose, opened, m/s: the speed the opening load follows. `null` when none opened.
+    /// nose, opened, m/s: the speed the opening load follows. `null` when none opened. A dropped
+    /// part's devices aren't in it: `recovery` gives each device's own, `opened_airspeed_m_s`.
     pub max_deployment_airspeed_m_s: Option<Peak>,
     /// The least static stability margin, calibers, from the rail exit to apogee or the first
     /// deployment.
     pub min_static_margin_cal: Option<Peak>,
     /// The least flight margin, calibers, over the same span: the margin at the flight's Mach
-    /// number, along the axis.
+    /// number, along the axis. The text gives it where it prints lower than
+    /// `min_static_margin_cal`.
     pub min_flight_margin_cal: Option<Peak>,
     /// The least static margin, calibers, over the same span while a motor burns: below zero, the
     /// rocket is unstable under power and `flags` has `unstable_under_power`.
     pub min_powered_static_margin_cal: Option<Peak>,
+    /// The least flight margin, calibers, over the same span while a motor burns. Below zero the
+    /// rocket is unstable under power at its own speed, though its static margin, at Mach 0, may
+    /// stay above zero; `flags` then has `unstable_under_power` too.
+    pub min_powered_flight_margin_cal: Option<Peak>,
     /// The largest pitch-moment slope C_mα, per radian, over the same span while a motor burns,
     /// at instants where the static margin is undefined; null when the margin is defined at
     /// every such instant. Above zero, the air turns the rocket away from its path and `flags`
@@ -1578,14 +1612,19 @@ pub struct Summary {
     /// the first deployment, counting only instants where a 15° angle would give a normal force of
     /// at least a fifth of the rocket's weight.
     pub max_angle_of_attack_rad: Option<Peak>,
-    /// The largest angle of attack, rad, from the rail exit to 1 s after it, before apogee: the
-    /// second `max_angle_of_attack_rad` leaves out, where a crosswind turns a rocket just off the
-    /// rail. Past 5°, `issues` has #1538. Null for a flight that never left a rail.
+    /// The largest angle of attack, rad, from when the rocket is first free to turn to 1 s after
+    /// the rail exit, before apogee. That is the start of tip-off, with one rail guide left, or the
+    /// rail exit with no tip-off. `max_angle_of_attack_rad` leaves this time out, where a crosswind
+    /// turns a rocket just off the rail. Past 5°, `issues` has #1538. Null for a flight that never
+    /// left a rail.
     pub max_angle_of_attack_off_rail_rad: Option<Peak>,
     /// The least static margin, calibers, from the first separation to apogee or the first
     /// deployment: the sustainer's, on its own diameter. Below zero, `issues` has #670.
     /// Null when no sustainer flew on before apogee.
     pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The least flight margin, calibers, over the same span: the sustainer's at the flight's own
+    /// Mach number. Below zero, `issues` has #670 too.
+    pub min_sustainer_flight_margin_cal: Option<Peak>,
     /// The largest static pitch-moment slope per radian over the same span where the sustainer's
     /// margin is undefined. Above zero, `issues` has #670. Null when the margin is
     /// defined throughout, or no sustainer flew on before apogee.
@@ -1873,7 +1912,8 @@ pub enum ExportFormat {
 pub struct InputWarning {
     /// Where: in a `.ork` file, a path of element names from the root or a zip entry's name; in a
     /// motor file, its name and line; `design checks` for a check's finding; `ThrustCurve.org`
-    /// for a fetched file checked against ThrustCurve.org's record.
+    /// for a fetched file checked against ThrustCurve.org's record; `the simulated flight` or `the
+    /// fitted flight` for one unstable under power, in `hpr compare` and `hpr fit`.
     pub at: String,
     /// How serious it is.
     pub kind: WarningKind,

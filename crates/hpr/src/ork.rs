@@ -1243,18 +1243,21 @@ mod tests {
         );
     }
 
+    /// One over Knacke's range, and one under the 0.8 `auto` gives: a canopy taken for a better one lands faster than said.
     #[test]
-    fn a_coefficient_above_knackes_range_flies_as_stated() {
-        let flown = mapped("charge", |text| {
-            text.replace("<cd>0.9</cd>", "<cd>2.5</cd>")
-        })
-        .expect("maps");
-        assert_eq!(
-            flown.devices[1].drag,
-            DeviceDrag::DragArea {
-                cd_s_m2: 2.5 * std::f64::consts::PI * 0.6 * 0.6 / 4.0
-            }
-        );
+    fn a_stated_coefficient_flies_as_stated() {
+        for stated in [2.5, 0.6] {
+            let flown = mapped("charge", |text| {
+                text.replace("<cd>0.9</cd>", &format!("<cd>{stated}</cd>"))
+            })
+            .expect("maps");
+            assert_eq!(
+                flown.devices[1].drag,
+                DeviceDrag::DragArea {
+                    cd_s_m2: stated * std::f64::consts::PI * 0.6 * 0.6 / 4.0
+                }
+            );
+        }
     }
 
     #[test]

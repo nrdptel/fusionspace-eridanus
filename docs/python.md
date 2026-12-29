@@ -276,9 +276,9 @@ in [Flight metrics](physics/metrics.md).
 
 `flight.envelope_flags` lists where the flight went past what the simulator's numbers have been
 checked for ([the operating envelope](VALIDATION.md#operating-envelope)). It also lists
-`"unstable_under_power"` for a static margin below zero while a motor burns. Or, where the
-simulator can give no margin, it lists `"unstable_without_margin"` for a pitching moment that turns
-the rocket away while a motor burns.
+`"unstable_under_power"` for a static margin, or a margin at the flight's own Mach number, below
+zero while a motor burns. Or, where the simulator can give no static margin, it lists
+`"unstable_without_margin"` for a pitching moment that turns the rocket away while a motor burns.
 [Flight metrics: unstable under power](physics/metrics.md#unstable-under-power) explains both.
 
 Each entry is a dictionary with its `flag`, such as `"beyond_validated_range"`, and the `value`
@@ -292,12 +292,24 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 `url`. It also holds the flight's `max_mach` and its `time_s`, the `parts` whose shape meets it, and a
 `message` saying which way its numbers lean. `flight.to_json()` is the whole record as JSON text.
 
-`flight.notes` lists what the flight's own numbers add. Today that's a parachute set to open at an
-altitude above the apogee. It opens at the apogee, and the note says what an Altus Metrum altimeter
-and a Jolly Logic Chute Release do then. It's `hpr sim`'s note less the height in feet, and, for a
-parachute added with `add_parachute`, less the sentence on OpenRocket's flight of the file
-([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)). `Flight` raises
-each note as a `UserWarning` too. `MonteCarlo` gives no such note.
+`flight.notes` lists what the flight's own numbers add. `Flight` raises each note as a
+`UserWarning` too, and `MonteCarlo` gives none of them. There are three:
+
+- **The rocket fell with no parachute open.** The aerodynamics hold only at small angles of attack,
+  and a rocket falling on its airframe alone can turn to any angle. So its landing time, speed and
+  place, and any peak it sets in that fall, are not a prediction. The note comes when no parachute
+  opened, or when the first opened more than 1 s after the apogee. It then says how many seconds the
+  rocket fell. `hpr sim` says the same, and names why nothing opened.
+- **A parachute is set to open at an altitude above the apogee.** It opens at the apogee, and the
+  note says what an Altus Metrum altimeter and a Jolly Logic Chute Release do then. It's `hpr sim`'s
+  note less the height in feet, and, for a parachute added with `add_parachute`, less the sentence
+  on OpenRocket's flight of the file
+  ([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)).
+- **A flight from a warm pad climbs above the air that soundings back.** The apogee can then read
+  low.
+
+None of the three is about the fins, which HPR Sim doesn't check for flutter. `hpr sim`, `hpr mc`, `hpr compare` and
+`hpr fit` print a note saying so. Python gives none ([When fins flutter](when-fins-flutter.md)).
 
 ## Files and RocketPy
 
@@ -339,9 +351,9 @@ recovery=True)` flies the file's devices as `hpr sim` does. Each opens fully at 
 the file's drag coefficient or OpenRocket's own ([When parachutes open and stages separate](format/ork.md#when-parachutes-open-and-stages-separate)).
 
 Without that option, add parachutes with `add_parachute`. Until you do, the rocket falls to the
-ground unslowed, and its landing numbers mean nothing. Parachutes added after `recovery=True` come
-after the file's, so the file's first is parachute 0 for `released_by`. Stage separations are never
-flown.
+ground unslowed, and its landing numbers mean nothing: `flight.notes` says so. Parachutes added
+after `recovery=True` come after the file's, so the file's first is parachute 0 for `released_by`.
+Stage separations are never flown.
 
 `rocket.notes` lists what reading the file said. It holds the `.ork` reader's warnings, and notes
 a design written by an older version of the format. It also notes what the file holds that isn't
@@ -678,7 +690,8 @@ run to bound it. So check for `None` before formatting one.
 
 `upper_95_95` is the [95/95 bound](monte-carlo.md#failed-flights-are-counted): with 95%
 confidence, at least 95% of the flights the same scatter could give lie at or below it. It is
-`None` under 59 flights and `inf` when too many failed for the run to give it. `missing_up_to`
+`None` under 59 flights and `inf` when too many failed for the run to give it. `lower_95_95` is the
+same on the low side, for a stability margin, and `-inf` when too many failed. `missing_up_to`
 is the most of all such flights that may have no value, at 95% confidence, and each of
 `run.failures` has `up_to`, the same bound on the flights that failed for its reason.
 
@@ -792,7 +805,9 @@ The package covers the Rust builder, not the whole library. Not yet:
 - Staging and mass shifts. A configuration with a stage separation to fly is refused. So is one
   that lights a motor at its stage's separation, as a rocket's JSON or an HPR design can. A
   design of several stages that does fly, flies as one stack, and no stage drops away. A motor
-  lit by another's burnout lights on the whole stack. `rocket.notes` says so.
+  lit by another's burnout lights on the whole stack. The landing speed and the drift are the
+  stack's too: if the real rocket comes apart, one part can land faster and another can drift
+  farther. `rocket.notes` says so.
 - Swapping a motor into a design read from a file, as `hpr sim --motor` does.
 - Separations stored in a design file, as above.
 - Monte Carlo's landing ellipses, which `hpr mc` prints and Rust programs get from

@@ -3506,6 +3506,41 @@ mod tests {
         }
     }
 
+    /// Each pod's fins turn by their own pod's angle, not the first one's: three pods a third of a
+    /// turn apart, one fin on each, carry `Σ sin² Λ_k = 3/2` of a fin's force in every plane, as
+    /// three fins on one body do (Niskanen 2009 eq. 3.53). Read as the first pod's, the three would
+    /// carry none of it in that fin's own plane, and three whole fins' across it, a margin too high.
+    #[test]
+    fn three_pods_of_one_fin_carry_the_same_force_in_every_plane() {
+        let bare = model(&finned_rocket(4));
+        let mut rocket = winglet_rocket(1, 0.0);
+        if let Part::PodSet(pods) = &mut rocket.stages[0].components[1]
+            .children
+            .last_mut()
+            .unwrap()
+            .part
+        {
+            pods.count = 3;
+        }
+        let m = model(&rocket);
+        let mach = 0.3;
+        let slope = FinAero::new(&pod_fin_planform(), m.reference_area_m2())
+            .unwrap()
+            .loading(mach)
+            .unwrap()
+            .slope_per_rad;
+        for roll in [0.0, 0.4, FRAC_PI_4, FRAC_PI_2, 2.0] {
+            let with = m.normal_force(&flow(mach, 0.0, roll)).unwrap();
+            let without = bare.normal_force(&flow(mach, 0.0, roll)).unwrap();
+            close(
+                with.slope_per_rad - without.slope_per_rad,
+                1.5 * slope,
+                1e-12,
+                &format!("roll {roll}"),
+            );
+        }
+    }
+
     /// Each component, by index, is the one [`AeroModel::components`] lists at that place, with
     /// the station a flight takes: the airframe's bodies, two pod sets' bodies in turn, then the
     /// fin sets, a pod's among them.

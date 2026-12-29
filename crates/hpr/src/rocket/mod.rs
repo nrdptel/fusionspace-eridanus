@@ -846,25 +846,26 @@ impl Rocket {
         Ok(self.design.assemble(id)?)
     }
 
-    /// The mass, center of gravity and inertia `time_s` seconds after the motor lights, the
-    /// motor burning as its thrust curve says. The center of gravity is in the body frame: `z`
-    /// points to the nose and is zero at its tip, so a point `s` meters aft of the tip is at
-    /// `z = −s` (`docs/physics/frames.md`).
+    /// The mass, center of gravity and inertia `time_s` seconds after launch, each motor burning
+    /// from its own ignition as its thrust curve says. The rocket is weighed whole, as it stands
+    /// on the pad: a sustainer lit by the booster's burnout is full until then, a motor lit by a
+    /// separation stays full, and a stage that would have dropped still counts. The center of
+    /// gravity is in the body frame: `z` points to the nose and is zero at its tip, so a point `s`
+    /// meters aft of the tip is at `z = −s` (`docs/physics/frames.md`).
     ///
     /// # Errors
     ///
     /// As [`Rocket::assemble`], and [`Error::Domain`] for a time that is negative or not finite.
     pub fn mass_properties(&self, time_s: f64) -> Result<MassProperties, Error> {
         let time_s = non_negative("time, s", time_s)?;
-        Ok(self.assemble()?.mass_properties(time_s))
+        Ok(weighed(&self.assemble()?, time_s))
     }
 
-    /// The static stability margin `time_s` seconds after the motor lights, at Mach `mach` with
-    /// the air along the axis, in the rocket's weakest plane ([`Rocket::margin`]), calibers of the
+    /// The static stability margin `time_s` seconds after launch, at Mach `mach` with the air
+    /// along the axis, in the rocket's weakest plane ([`Rocket::margin`]), calibers of the
     /// reference diameter: how far the center of pressure is behind the center of gravity. `None`
-    /// where [`hpr_sim::metrics::margin`] leaves it
-    /// undefined: a normal force that doesn't restore, or a center of pressure too ill-conditioned
-    /// to place. [`Rocket::margin`] gives the rest of it.
+    /// where [`hpr_sim::metrics::margin`] leaves it undefined: a normal force that doesn't restore,
+    /// or a center of pressure too ill-conditioned to place. [`Rocket::margin`] gives the rest.
     ///
     /// # Errors
     ///
@@ -873,10 +874,13 @@ impl Rocket {
         Ok(self.margin(time_s, mach)?.margin_cal)
     }
 
-    /// The center of pressure and the static margin `time_s` seconds after the motor lights, at
-    /// Mach `mach` with the air along the axis, in the weakest plane the air can cross the rocket
-    /// in ([`hpr_sim::metrics::weakest_margin`]): a rocket with a fin set of one or two fins has a
-    /// margin in each plane, and the least is the one to trust. Its center of pressure is a
+    /// The center of pressure and the static margin `time_s` seconds after launch, at Mach `mach`
+    /// with the air along the axis, in the weakest plane the air can cross the rocket in
+    /// ([`hpr_sim::metrics::weakest_margin`]). It is the whole rocket's, weighed as
+    /// [`Rocket::mass_properties`] weighs it; a sustainer's own margin after the stages part is its
+    /// flight's ([`hpr_sim::metrics::FlightSummary::min_sustainer_static_margin_cal`]). A rocket
+    /// with a fin set of one or two fins has a margin in each plane, and the least is the one to
+    /// trust. Its center of pressure is a
     /// station: meters aft of the nose tip, positive.
     ///
     /// # Errors
@@ -886,7 +890,7 @@ impl Rocket {
     pub fn margin(&self, time_s: f64, mach: f64) -> Result<Margin, Error> {
         let time_s = non_negative("time, s", time_s)?;
         let assembly = self.assemble()?;
-        let cg_station_m = -assembly.mass_properties(time_s).cg_m.z;
+        let cg_station_m = -weighed(&assembly, time_s).cg_m.z;
         let aero = AeroModel::new(&assembly.layout)?;
         Ok(metrics::weakest_margin(&aero, mach, cg_station_m)?)
     }
@@ -1033,6 +1037,12 @@ const TRANSITION_SHOULDER: [&str; 4] = [
     "transition shoulder radius, m",
     "transition shoulder wall past its radius, m",
 ];
+
+/// `assembly` whole, `time_s` seconds after launch, each motor burning from its own ignition, as
+/// a flight whose stages never part weighs it: a motor lit by a separation stays loaded.
+fn weighed(assembly: &Assembly, time_s: f64) -> MassProperties {
+    assembly.mass_properties_lit(time_s, &assembly.ignition_times_s(|_| None))
+}
 
 /// A position's offset or station, checked finite.
 fn check_position(position: Position) -> Result<(), Error> {

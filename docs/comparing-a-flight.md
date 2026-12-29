@@ -130,6 +130,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so its readings' bounds hold only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 ```
 
 <!-- cli: end -->
@@ -342,7 +343,9 @@ is for a site more than 100 km (62 mi) from where the profile was measured. Anot
 simulated flight that rose past the profile's top level, where the top's wind is held. The third
 comes with every profile: it keeps no time, so nothing checks it against the launch's
 ([the weather's warnings](VALIDATION.md#the-weather-warnings)). `--json`
-holds all of these as `warnings`. A figure `--plot` writes holds no warning. The run that writes
+holds all of these as `warnings`. So is one that starts `the simulated flight`, where that flight is
+[unstable under power](physics/metrics.md#unstable-under-power): its apogee is then not a prediction.
+A figure `--plot` writes holds no warning. The run that writes
 it prints them.
 
 ## What it leaves out

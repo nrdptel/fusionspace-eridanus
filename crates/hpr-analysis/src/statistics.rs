@@ -223,6 +223,34 @@ pub struct Summary {
     /// to plan an upper limit with, where `p95` is the sample's own percentile. `None` with
     /// fewer than 59 runs tried.
     pub upper_95_95: Option<CountedQuantile>,
+    /// Wilks's one-sided 95/95 lower tolerance bound ([`Distribution::lower_95_95`]): the figure
+    /// to hold a least value against, where `p05` is the sample's own percentile. `None` with
+    /// fewer than 59 runs tried.
+    pub lower_95_95: Option<CountedQuantile>,
+}
+
+/// Wilks's order `m` for a one-sided 95/95 tolerance bound on `attempted` runs: the largest with
+/// `P(Binomial(n, 0.05) ≥ m) ≥ 0.95` ([`Distribution::upper_95_95`]). `None` under 59 runs, where
+/// none holds.
+fn wilks_order(attempted: usize) -> Option<usize> {
+    let n = attempted as u64;
+    let holds = |m: u64| binomial_at_least(m, n, 1.0 - SHARE_CONFIDENCE) >= SHARE_CONFIDENCE;
+    if n == 0 || !holds(1) {
+        return None;
+    }
+    // P(Binomial(n, 0.05) ≥ m) falls as m rises: the largest m that holds, by bisection between
+    // one that holds and one that doesn't (none does past n).
+    let (mut good, mut bad) = (1_u64, n + 1);
+    while bad - good > 1 {
+        let middle = good + (bad - good) / 2;
+        if holds(middle) {
+            good = middle;
+        } else {
+            bad = middle;
+        }
+    }
+    // Cast: an order of at most `attempted`.
+    Some(good as usize)
 }
 
 /// Which end of the values [`Distribution::quantile_counting_missing`] places the runs that gave
@@ -268,7 +296,8 @@ pub struct Share {
     pub high_bound: f64,
 }
 
-/// The confidence of each one-sided bound a [`Share`] and [`Distribution::upper_95_95`] give.
+/// The confidence of each one-sided bound a [`Share`], [`Distribution::upper_95_95`] and
+/// [`Distribution::lower_95_95`] give.
 pub const SHARE_CONFIDENCE: f64 = 0.95;
 
 impl Share {
@@ -652,33 +681,30 @@ impl Distribution {
     /// [`CountedQuantile::Unbounded`].
     #[must_use]
     pub fn upper_95_95(&self) -> Option<CountedQuantile> {
-        let n = self.attempted as u64;
-        let holds = |m: u64| binomial_at_least(m, n, 1.0 - SHARE_CONFIDENCE) >= SHARE_CONFIDENCE;
-        if n == 0 || !holds(1) {
-            return None;
-        }
-        // P(Binomial(n, 0.05) ≥ m) falls as m rises: the largest m that holds, by bisection
-        // between one that holds and one that doesn't (none does past n).
-        let (mut good, mut bad) = (1_u64, n + 1);
-        while bad - good > 1 {
-            let middle = good + (bad - good) / 2;
-            if holds(middle) {
-                good = middle;
-            } else {
-                bad = middle;
-            }
-        }
-        let order = good;
-        // Cast: an order of at most `attempted`.
-        let order = order as usize;
-        let missing = self.missing();
-        if order <= missing {
+        self.nth_from_the_end(wilks_order(self.attempted)?, MissingEnd::Above)
+    }
+
+    /// Wilks's one-sided 95/95 lower tolerance bound: a value that, with 95% confidence, at least
+    /// 95% of all the runs the same scatter could give lie at or above. It is
+    /// [`Distribution::upper_95_95`]'s mirror, the `m`-th smallest of the runs tried with the same
+    /// `m`: the bound for a figure whose low side is the unsafe one, such as a stability margin. A
+    /// run with no value is placed below the smallest, the worst case for a lower bound.
+    #[must_use]
+    pub fn lower_95_95(&self) -> Option<CountedQuantile> {
+        self.nth_from_the_end(wilks_order(self.attempted)?, MissingEnd::Below)
+    }
+
+    /// The `order`-th value from one end, the largest first from [`MissingEnd::Above`], with the
+    /// runs that gave none placed past that end. `order` is from 1 to the runs tried.
+    fn nth_from_the_end(&self, order: usize, end: MissingEnd) -> Option<CountedQuantile> {
+        let Some(place) = order.checked_sub(self.missing() + 1) else {
             return Some(CountedQuantile::Unbounded);
-        }
-        // The (order − missing)-th largest value: the runs with none sit above it.
-        self.sorted
-            .get(self.sorted.len() - (order - missing))
-            .map(|&value| CountedQuantile::Value(value))
+        };
+        let value = match end {
+            MissingEnd::Above => self.sorted.iter().rev().nth(place),
+            MissingEnd::Below => self.sorted.get(place),
+        };
+        value.map(|&value| CountedQuantile::Value(value))
     }
 
     /// The usual numbers, for a report: [`Summary`].
@@ -707,6 +733,7 @@ impl Distribution {
             p05_counting_missing: counting_missing(0.05, MissingEnd::Below),
             p95_counting_missing: counting_missing(0.95, MissingEnd::Above),
             upper_95_95: self.upper_95_95(),
+            lower_95_95: self.lower_95_95(),
         }
     }
 }
@@ -789,6 +816,32 @@ mod tests {
         let sample = Distribution::new((1..=100).map(f64::from).collect(), 100).expect("a sample");
         let p95 = sample.quantile(0.95).expect("in range").expect("values");
         assert!(p95 < 99.0, "{p95}");
+    }
+
+    /// The lower 95/95 bound, the side a stability margin needs: the smallest of 59 runs, as
+    /// 0.95⁵⁹ = 0.0485 is the chance that none of them is in the lowest 5%, and none of 58, as
+    /// 0.95⁵⁸ = 0.0510. The second smallest of 100 and the 39th of 1,000, as the upper bound's
+    /// orders are. A run with no value counts below the rest. Before, a spread had only the upper
+    /// bound, so nothing held a margin's low side at 95% confidence.
+    #[test]
+    fn the_lower_95_95_bound_mirrors_the_upper_one() {
+        let bounds = |n: usize, missing: usize| {
+            let values = (1..=n - missing).map(|i| i as f64).collect::<Vec<_>>();
+            let sample = Distribution::new(values, n).expect("a sample");
+            assert_eq!(sample.summary().lower_95_95, sample.lower_95_95());
+            sample.lower_95_95()
+        };
+        assert_eq!(bounds(58, 0), None);
+        assert_eq!(bounds(59, 0), Some(CountedQuantile::Value(1.0)));
+        assert_eq!(bounds(100, 0), Some(CountedQuantile::Value(2.0)));
+        assert_eq!(bounds(1000, 0), Some(CountedQuantile::Value(39.0)));
+        assert_eq!(bounds(100, 1), Some(CountedQuantile::Value(1.0)));
+        assert_eq!(bounds(100, 2), Some(CountedQuantile::Unbounded));
+        assert_eq!(bounds(59, 1), Some(CountedQuantile::Unbounded));
+        // It is below the 5th percentile it stands beside.
+        let sample = Distribution::new((1..=100).map(f64::from).collect(), 100).expect("a sample");
+        let p05 = sample.quantile(0.05).expect("in range").expect("values");
+        assert!(p05 > 2.0, "{p05}");
     }
 
     /// The binomial tail by hand: `P(X ≥ 1)` of 100 at 0.05 is `1 − 0.95¹⁰⁰`, and both of its

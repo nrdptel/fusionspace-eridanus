@@ -198,7 +198,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let opening = run
         .distribution(|flight| flight.max_deployment_airspeed_m_s.map(|peak| peak.value))
         .map_err(analysis)?;
-    // The static margins (#1249): on the pad, off the rail and the least in flight.
+    // The static margins (#1249): on the pad, off the rail and the least in flight; and the least
+    // at each flight's own Mach number.
     let static_margin = |stability: Option<&hpr::hpr_sim::metrics::Stability>| {
         stability.and_then(|stability| stability.static_margin.margin_cal)
     };
@@ -210,6 +211,9 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         .map_err(analysis)?;
     let least_margin = run
         .distribution(|flight| flight.min_static_margin_cal.map(|peak| peak.value))
+        .map_err(analysis)?;
+    let least_flight_margin = run
+        .distribution(|flight| flight.min_flight_margin_cal.map(|peak| peak.value))
         .map_err(analysis)?;
     let landing = landing(&run, !monte_carlo.nominal().separations.is_empty()).map_err(analysis)?;
     let mut read = setup.read;
@@ -238,6 +242,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             ))
             .map(|note| format!("the nominal flight: {note}")),
     );
+    let issues = sim::issues(&nominal);
+    read.notes.extend(sim::flutter_note(&issues, &read.rocket));
     read.warnings.extend(beyond_profile(
         &args.flight,
         &setup.environment,
@@ -351,6 +357,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             pad_margin_cal: static_margin(summary.pad_stability.as_ref()),
             rail_exit_margin_cal: static_margin(summary.rail_exit_stability.as_ref()),
             min_margin_cal: summary.min_static_margin_cal.map(|peak| peak.value),
+            min_flight_margin_cal: summary.min_flight_margin_cal.map(|peak| peak.value),
         },
         apogee_m: spread(&apogee),
         landing_distance_m: spread(&distance),
@@ -359,10 +366,11 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         pad_margin_cal: spread(&pad_margin),
         rail_exit_margin_cal: spread(&rail_margin),
         min_margin_cal: spread(&least_margin),
+        min_flight_margin_cal: spread(&least_flight_margin),
         landing,
         flags: flags(&run, true),
         unraised_flags: flags(&run, false),
-        issues: sim::issues(&nominal),
+        issues,
         issue_counts: issue_counts(tally, &nominal, &run),
         export: written,
         notes: read.notes,
@@ -661,6 +669,7 @@ fn spread(distribution: &Distribution) -> McSpread {
         p05_counting_missing: summary.p05_counting_missing.map(bound),
         p95_counting_missing: summary.p95_counting_missing.map(bound),
         upper_95_95: summary.upper_95_95.map(bound),
+        lower_95_95: summary.lower_95_95.map(bound),
     }
 }
 

@@ -383,7 +383,9 @@ The reading decides only below Mach 2 ([Which reading
 decides](physics/flutter.md#the-line-in-martins-data)). A design whose `FlutterPanel` can't be built
 returns `Evaluation::failed()`. Below the band is no guarantee: a wing Langley tested sat below it
 and still fluttered ([A rocket's fins](physics/flutter.md#a-rockets-fins)). Give this limit an
-allowance too. The shear modulus $G_E$ is your fin material's. HPR Sim has one for 14 built-in
+allowance too. Give each fin set its own limit: the first set isn't always the weakest. A run whose
+designs can pass Mach 2 also needs `FlutterPanel`'s `margin`, $V_f/V$, at 1 or more, as the chart
+alone doesn't decide there. The shear modulus $G_E$ is your fin material's. HPR Sim has one for 14 built-in
 materials, but not for G10 fiberglass ([Shear moduli](physics/flutter.md#shear-moduli)).
 
 For a bound the answer will sit on, leave the variable unbounded on that side and write the bound as

@@ -162,7 +162,7 @@ page](physics/recovery.md) explains the devices and what opens them.
 
 #### Weighing it
 
-`mass_properties(t)` gives the mass, CG and inertia `t` seconds after the motor lights.
+`mass_properties(t)` gives the mass, CG and inertia `t` seconds after launch.
 `margin(t, mach)` gives the CP and the margin, and `static_margin_cal(t, mach)` the margin alone.
 Weighing runs the same checks on the design as a flight does, so a motor wider than its tube is
 refused by both.

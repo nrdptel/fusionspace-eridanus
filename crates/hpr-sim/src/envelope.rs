@@ -8,15 +8,18 @@
 //!
 //! - *unstable under power*: a static margin below zero, in the weakest plane, from the rail exit
 //!   to apogee or the first deployment while a motor burns
-//!   ([`FlightSummary::min_powered_static_margin_cal`](crate::FlightSummary::min_powered_static_margin_cal)).
-//!   The air then turns the rocket away from its path rather than back, so the path flown, and
-//!   its apogee, follow from small disturbances and from aerodynamics that hold only at small
-//!   angles of attack: they are not a prediction.
+//!   ([`FlightSummary::min_powered_static_margin_cal`](crate::FlightSummary::min_powered_static_margin_cal)),
+//!   or a flight margin, the one at the flight's own Mach number, below zero in the same span
+//!   ([`FlightSummary::min_powered_flight_margin_cal`](crate::FlightSummary::min_powered_flight_margin_cal);
+//!   [ADR-477][adr-477]). The air then turns the rocket away from its path rather than back, so
+//!   the path flown, and its apogee, follow from small disturbances and from aerodynamics that hold
+//!   only at small angles of attack: they are not a prediction.
 //! - *unstable without a margin*: where HPR Sim can give no static margin while a motor burns (the
 //!   net normal-force slope is not positive, or too small for the quotient to mean anything), a
 //!   pitch-moment slope `C_mα` above zero
 //!   ([`FlightSummary::max_powered_moment_slope_per_rad`](crate::FlightSummary::max_powered_moment_slope_per_rad)):
-//!   the same instability, read from the moment instead. Raised only when the first isn't.
+//!   the same instability, read from the moment instead. Raised only when the static margin
+//!   isn't below zero.
 //!
 //! The envelope's edges are by Mach number, and angle of attack is a separate condition:
 //!
@@ -31,11 +34,12 @@
 //!
 //! Each edge is exclusive: a flight that reaches it exactly, or whose margin or moment slope is
 //! exactly zero, raises no flag. The flags come from a [`FlightSummary`](crate::FlightSummary):
-//! its least static margin and largest moment slope without a margin under power, its top Mach
-//! number, and its [`max_angle_of_attack_rad`](crate::FlightSummary::max_angle_of_attack_rad).
+//! its least static and flight margins and largest moment slope without a margin under power, its
+//! top Mach number, and its [`max_angle_of_attack_rad`](crate::FlightSummary::max_angle_of_attack_rad).
 //!
 //! [adr-143]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0143-the-operating-envelope-and-a-stop-rule-for.md
 //! [adr-179]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0179-the-envelope-flags.md
+//! [adr-477]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md
 //! [page]: https://hpr.fusionspace.co/VALIDATION.html#operating-envelope
 //! [i335]: https://github.com/nrdptel/fusionspace-eridanus/issues/335
 //! [unstable]: https://hpr.fusionspace.co/physics/metrics.html#unstable-under-power
@@ -121,20 +125,28 @@ pub fn force_counts(normal_force_n: f64, mass_kg: f64) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "flag", rename_all = "snake_case")]
 pub enum EnvelopeFlag {
-    /// A static margin below zero while a motor burns, from the rail exit to apogee or the first
-    /// deployment
-    /// ([`FlightSummary::min_powered_static_margin_cal`](crate::FlightSummary::min_powered_static_margin_cal)):
-    /// the rocket is unstable under power, and its apogee is not a prediction.
+    /// A margin below zero while a motor burns, from the rail exit to apogee or the first
+    /// deployment: the static one, at Mach 0
+    /// ([`FlightSummary::min_powered_static_margin_cal`](crate::FlightSummary::min_powered_static_margin_cal)),
+    /// or the one at the flight's own Mach number
+    /// ([`FlightSummary::min_powered_flight_margin_cal`](crate::FlightSummary::min_powered_flight_margin_cal)).
+    /// The rocket is unstable under power, and its apogee is not a prediction.
     UnstableUnderPower {
-        /// The least static margin while a motor burns, calibers.
-        static_margin_cal: Peak,
+        /// The least of that margin while a motor burns, calibers: the static one when it is
+        /// below zero, else the flight one.
+        #[serde(alias = "static_margin_cal")]
+        margin_cal: Peak,
+        /// Whether it is the margin at the flight's own Mach number. `false`, the static margin,
+        /// in a flag written before this field was.
+        #[serde(default)]
+        at_flight_mach: bool,
     },
     /// A pitch-moment slope `C_mα` above zero while a motor burns, from the rail exit to apogee or
     /// the first deployment, at an instant where HPR Sim can give no static margin
     /// ([`FlightSummary::max_powered_moment_slope_per_rad`](crate::FlightSummary::max_powered_moment_slope_per_rad)):
     /// the air turns the rocket away from its path, so it is unstable under power and its apogee
-    /// is not a prediction. Raised only when [`UnstableUnderPower`](Self::UnstableUnderPower)
-    /// isn't, so a flight raises one unstable flag at most.
+    /// is not a prediction. Raised only when the static margin isn't below zero elsewhere, and
+    /// before the flight margin is asked, so a flight raises one unstable flag at most.
     UnstableWithoutMargin {
         /// The largest static pitch-moment slope where the margin is undefined while a motor
         /// burns, per radian.
@@ -166,6 +178,16 @@ pub enum EnvelopeFlag {
 }
 
 impl EnvelopeFlag {
+    /// Whether it says the rocket is unstable while a motor burns, so that the flight's path and its
+    /// apogee are not a prediction.
+    #[must_use]
+    pub fn is_unstable(&self) -> bool {
+        matches!(
+            self,
+            Self::UnstableUnderPower { .. } | Self::UnstableWithoutMargin { .. }
+        )
+    }
+
     /// The flag's name in snake case, as it is serialized.
     #[must_use]
     pub fn name(&self) -> &'static str {
@@ -189,7 +211,7 @@ impl EnvelopeFlag {
             Self::HighAngleOfAttack {
                 angle_of_attack_rad,
             } => angle_of_attack_rad,
-            Self::UnstableUnderPower { static_margin_cal } => static_margin_cal,
+            Self::UnstableUnderPower { margin_cal, .. } => margin_cal,
             Self::UnstableWithoutMargin {
                 pitch_moment_slope_per_rad,
             } => pitch_moment_slope_per_rad,
@@ -200,12 +222,20 @@ impl EnvelopeFlag {
     #[must_use]
     pub fn message(&self) -> String {
         match *self {
-            Self::UnstableUnderPower { static_margin_cal } => format!(
-                "the static margin falls to {:.2} calibers at {:.2} s while a motor burns. The \
+            Self::UnstableUnderPower {
+                margin_cal,
+                at_flight_mach,
+            } => format!(
+                "the {} falls to {:.2} calibers at {:.2} s while a motor burns. The \
                  rocket is unstable under power: the air turns it away from its path rather than \
                  back, and its apogee is not a prediction",
-                hundredths_down(static_margin_cal.value),
-                static_margin_cal.time_s
+                if at_flight_mach {
+                    "margin at the flight's own Mach number"
+                } else {
+                    "static margin"
+                },
+                hundredths_down(margin_cal.value),
+                margin_cal.time_s
             ),
             Self::UnstableWithoutMargin {
                 pitch_moment_slope_per_rad,
@@ -216,10 +246,12 @@ impl EnvelopeFlag {
                 pitch_moment_slope_per_rad.value, pitch_moment_slope_per_rad.time_s
             ),
             Self::BeyondValidatedRange { max_mach } => format!(
-                "reaches Mach {:.2} at {:.1} s. HPR Sim has been compared with an independent \
-                 reference on public flights up to Mach {VALIDATED_MACH:.2}, so this flight's \
+                "reaches Mach {:.3} at {:.1} s. HPR Sim has been compared with an independent \
+                 reference on public flights up to Mach {:.3}, so this flight's \
                  numbers past that speed are unchecked",
-                max_mach.value, max_mach.time_s
+                thousandths_up(max_mach.value),
+                max_mach.time_s,
+                -thousandths_up(-VALIDATED_MACH)
             ),
             Self::HighAngleOfAttack {
                 angle_of_attack_rad,
@@ -232,14 +264,16 @@ impl EnvelopeFlag {
                 HIGH_ANGLE_OF_ATTACK_RAD.to_degrees()
             ),
             Self::OutsideCoreBand { max_mach } => format!(
-                "reaches Mach {:.2} at {:.1} s, past the core band (Mach 0 to \
+                "reaches Mach {:.3} at {:.1} s, past the core band (Mach 0 to \
                  {CORE_BAND_MACH:.1}): its aerodynamics there are checked less",
-                max_mach.value, max_mach.time_s
+                thousandths_up(max_mach.value),
+                max_mach.time_s
             ),
             Self::BeyondEnvelope { max_mach } => format!(
-                "reaches Mach {:.2} at {:.1} s, beyond the envelope (Mach {ENVELOPE_MACH:.1}): \
+                "reaches Mach {:.3} at {:.1} s, beyond the envelope (Mach {ENVELOPE_MACH:.1}): \
                  its aerodynamics there are not validated",
-                max_mach.value, max_mach.time_s
+                thousandths_up(max_mach.value),
+                max_mach.time_s
             ),
         }
     }
@@ -256,30 +290,40 @@ fn below(value: f64, edge: f64) -> bool {
 }
 
 /// The flags raised by a flight whose top Mach number is `max_mach`, whose largest counted
-/// angle of attack is `max_angle_of_attack_rad`, whose least static margin while a motor burns
-/// is `min_powered_static_margin_cal`, and whose largest static pitch-moment slope where that
-/// margin is undefined while a motor burns is `max_powered_moment_slope_per_rad`, in
-/// [`EnvelopeFlag`]'s order. Each holds on its own, so a flight past Mach 3.5 raises all three
-/// Mach flags, but of the two unstable flags only the first raised counts: a margin below zero
-/// wins over a moment slope above it. A NaN peak raises its flags, so a broken number can't hide
-/// one.
+/// angle of attack is `max_angle_of_attack_rad`, whose least static and flight margins while a
+/// motor burns are `min_powered_static_margin_cal` and `min_powered_flight_margin_cal`, and whose
+/// largest static pitch-moment slope where the static margin is undefined while a motor burns is
+/// `max_powered_moment_slope_per_rad`, in [`EnvelopeFlag`]'s order. Each holds on its own, so a
+/// flight past Mach 3.5 raises all three Mach flags, but a flight raises one unstable flag at
+/// most: for a static margin below zero, else for a moment slope above it, else for a flight
+/// margin below zero. So the flight margin only adds a flag to a flight that had none. A NaN peak
+/// raises its flags, so a broken number can't hide one.
 #[must_use]
 pub fn flags(
     max_mach: Option<Peak>,
     max_angle_of_attack_rad: Option<Peak>,
     min_powered_static_margin_cal: Option<Peak>,
+    min_powered_flight_margin_cal: Option<Peak>,
     max_powered_moment_slope_per_rad: Option<Peak>,
 ) -> Vec<EnvelopeFlag> {
     let mut flags = Vec::new();
-    if let Some(static_margin_cal) =
-        min_powered_static_margin_cal.filter(|peak| below(peak.value, 0.0))
-    {
-        flags.push(EnvelopeFlag::UnstableUnderPower { static_margin_cal });
+    if let Some(margin_cal) = min_powered_static_margin_cal.filter(|peak| below(peak.value, 0.0)) {
+        flags.push(EnvelopeFlag::UnstableUnderPower {
+            margin_cal,
+            at_flight_mach: false,
+        });
     } else if let Some(pitch_moment_slope_per_rad) =
         max_powered_moment_slope_per_rad.filter(|peak| past(peak.value, 0.0))
     {
         flags.push(EnvelopeFlag::UnstableWithoutMargin {
             pitch_moment_slope_per_rad,
+        });
+    } else if let Some(margin_cal) =
+        min_powered_flight_margin_cal.filter(|peak| below(peak.value, 0.0))
+    {
+        flags.push(EnvelopeFlag::UnstableUnderPower {
+            margin_cal,
+            at_flight_mach: true,
         });
     }
     if let Some(max_mach) = max_mach.filter(|peak| past(peak.value, VALIDATED_MACH)) {
@@ -309,6 +353,14 @@ pub(crate) fn hundredths_down(value: f64) -> f64 {
     (scaled + scaled.abs() * 1e-9).floor() / 100.0
 }
 
+/// `value` rounded up to a thousandth, as the summary's `top Mach number` is: a Mach number a
+/// flight reached never prints as one at or below the edge it is past, so 2.5004 prints as 2.501
+/// beside a band that ends at 2.5. A part in 10⁹ is let go, as [`hundredths_down`] does.
+fn thousandths_up(value: f64) -> f64 {
+    let scaled = value * 1000.0;
+    (scaled - scaled.abs() * 1e-9).ceil() / 1000.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -322,10 +374,17 @@ mod tests {
     }
 
     fn names(max_mach: f64, angle_rad: f64) -> Vec<&'static str> {
-        flags(peak(max_mach), peak(angle_rad), peak(1.5), peak(-2.0))
-            .iter()
-            .map(EnvelopeFlag::name)
-            .collect()
+        let (at_rest, at_speed) = (peak(1.5), peak(1.2));
+        flags(
+            peak(max_mach),
+            peak(angle_rad),
+            at_rest,
+            at_speed,
+            peak(-2.0),
+        )
+        .iter()
+        .map(EnvelopeFlag::name)
+        .collect()
     }
 
     #[test]
@@ -365,8 +424,9 @@ mod tests {
 
     #[test]
     fn nothing_flown_raises_nothing_and_a_nan_raises_everything() {
-        assert!(flags(None, None, None, None).is_empty());
+        assert!(flags(None, None, None, None, None).is_empty());
         let nan = flags(
+            peak(f64::NAN),
             peak(f64::NAN),
             peak(f64::NAN),
             peak(f64::NAN),
@@ -405,7 +465,7 @@ mod tests {
         // raises nothing. Which margin counts (only while a motor burns) is the watcher's, tested
         // in `metrics`.
         let unstable = |margin_cal: f64| {
-            flags(None, None, peak(margin_cal), None)
+            flags(None, None, peak(margin_cal), None, None)
                 .iter()
                 .map(EnvelopeFlag::name)
                 .collect::<Vec<_>>()
@@ -416,7 +476,7 @@ mod tests {
         assert!(unstable(-0.0).is_empty());
         assert!(unstable(0.0_f64.next_up()).is_empty());
         assert!(unstable(1.5).is_empty());
-        let flag = flags(None, None, peak(-4.21), None)[0];
+        let flag = flags(None, None, peak(-4.21), None, None)[0];
         assert_eq!(flag.peak(), peak(-4.21).unwrap());
         assert_eq!(
             flag.message(),
@@ -425,13 +485,13 @@ mod tests {
              its apogee is not a prediction"
         );
         // Rounded down, so the printed margin is never above the model's (#1223).
-        let between = flags(None, None, peak(-4.215), None)[0];
+        let between = flags(None, None, peak(-4.215), None, None)[0];
         assert!(
             between
                 .message()
                 .starts_with("the static margin falls to -4.22 calibers ")
         );
-        let just_short = flags(None, None, peak(-0.004), None)[0];
+        let just_short = flags(None, None, peak(-0.004), None, None)[0];
         assert!(
             just_short
                 .message()
@@ -439,9 +499,58 @@ mod tests {
         );
         let json = serde_json::to_value(flag).unwrap();
         assert_eq!(json["flag"], "unstable_under_power");
-        assert_eq!(json["static_margin_cal"]["value"], -4.21);
-        let back: EnvelopeFlag = serde_json::from_value(json).unwrap();
+        assert_eq!(json["margin_cal"]["value"], -4.21);
+        assert_eq!(json["at_flight_mach"], false);
+        let back: EnvelopeFlag = serde_json::from_value(json.clone()).unwrap();
         assert_eq!(back, flag);
+        // A flag written before the flight margin counted reads as the static margin's.
+        let old = serde_json::json!({
+            "flag": "unstable_under_power",
+            "static_margin_cal": json["margin_cal"],
+        });
+        assert_eq!(serde_json::from_value::<EnvelopeFlag>(old).unwrap(), flag);
+    }
+
+    #[test]
+    fn the_flight_margins_flag_starts_just_below_zero_and_only_where_nothing_else_is_raised() {
+        // A sustainer lit fast can be unstable at its own Mach number while its static margin, at
+        // Mach 0, stays above zero. Before, nothing read the first, so that flight raised no
+        // unstable flag and its apogee printed as a prediction.
+        let raised = |at_rest: Option<Peak>, at_speed: f64, slope: Option<Peak>| {
+            flags(None, None, at_rest, peak(at_speed), slope)
+        };
+        let own = |value: f64| EnvelopeFlag::UnstableUnderPower {
+            margin_cal: peak(value).unwrap(),
+            at_flight_mach: true,
+        };
+        let edge = (-0.0_f64).next_down();
+        assert_eq!(raised(peak(0.21), edge, None), [own(edge)]);
+        assert_eq!(raised(None, -1.11, None), [own(-1.11)]);
+        assert_eq!(raised(peak(0.21), f64::NAN, None).len(), 1);
+        for stable in [0.0, -0.0, 0.0_f64.next_up(), 0.31] {
+            assert!(raised(peak(0.21), stable, None).is_empty(), "{stable}");
+        }
+        // One unstable flag a flight, and the static margin's and the moment's keep theirs.
+        let at_rest = raised(peak(-0.07), -0.35, None);
+        assert_eq!(at_rest, flags(None, None, peak(-0.07), None, None));
+        let no_margin = raised(peak(0.21), -0.35, peak(43.9));
+        assert_eq!(no_margin, flags(None, None, None, None, peak(43.9)));
+        assert_eq!((at_rest.len(), no_margin.len()), (1, 1));
+        // A moment that turns it back leaves the flight margin to say it.
+        assert_eq!(raised(None, -0.35, peak(-2.0)), [own(-0.35)]);
+        let flag = own(-1.105);
+        assert_eq!(flag.name(), "unstable_under_power");
+        assert_eq!(flag.peak(), peak(-1.105).unwrap());
+        // Rounded down, as the static margin is.
+        assert_eq!(
+            flag.message(),
+            "the margin at the flight's own Mach number falls to -1.11 calibers at 3.00 s while a \
+             motor burns. The rocket is unstable under power: the air turns it away from its path \
+             rather than back, and its apogee is not a prediction"
+        );
+        let json = serde_json::to_value(flag).unwrap();
+        assert_eq!(json["at_flight_mach"], true);
+        assert_eq!(serde_json::from_value::<EnvelopeFlag>(json).unwrap(), flag);
     }
 
     #[test]
@@ -451,7 +560,7 @@ mod tests {
         // while a motor burns, only where the margin is undefined) is the watcher's, tested in
         // `metrics`.
         let unstable = |margin_cal: Option<Peak>, slope: f64| {
-            flags(None, None, margin_cal, peak(slope))
+            flags(None, None, margin_cal, None, peak(slope))
                 .iter()
                 .map(EnvelopeFlag::name)
                 .collect::<Vec<_>>()
@@ -470,7 +579,7 @@ mod tests {
         // One unstable flag a flight: a margin below zero wins.
         assert_eq!(unstable(peak(-4.21), 43.9), ["unstable_under_power"]);
         assert_eq!(unstable(peak(f64::NAN), 43.9), ["unstable_under_power"]);
-        let flag = flags(None, None, None, peak(43.9))[0];
+        let flag = flags(None, None, None, None, peak(43.9))[0];
         assert_eq!(flag.peak(), peak(43.9).unwrap());
         assert_eq!(
             flag.message(),
@@ -487,15 +596,15 @@ mod tests {
 
     #[test]
     fn a_flag_keeps_its_peak_and_serializes_by_name() {
-        let flag = flags(peak(1.5), None, None, None)[0];
+        let flag = flags(peak(1.5), None, None, None, None)[0];
         assert_eq!(flag.peak(), peak(1.5).unwrap());
-        assert!(flag.message().contains("Mach 1.50 at 3.0 s"));
+        assert!(flag.message().contains("Mach 1.500 at 3.0 s"));
         let json = serde_json::to_value(flag).unwrap();
         assert_eq!(json["flag"], "beyond_validated_range");
         assert_eq!(json["max_mach"]["value"], 1.5);
         let back: EnvelopeFlag = serde_json::from_value(json).unwrap();
         assert_eq!(back, flag);
-        let angle = flags(None, peak(0.5), None, None)[0];
+        let angle = flags(None, peak(0.5), None, None, None)[0];
         assert_eq!(serde_json::to_value(angle).unwrap()["flag"], angle.name());
         assert!(angle.message().contains("28.6° angle of attack at 3.0 s"));
     }
@@ -512,7 +621,8 @@ mod tests {
         };
         let every = [
             EnvelopeFlag::UnstableUnderPower {
-                static_margin_cal: wide(-12.345),
+                margin_cal: wide(-12.345),
+                at_flight_mach: true,
             },
             EnvelopeFlag::UnstableWithoutMargin {
                 pitch_moment_slope_per_rad: wide(123.45),
@@ -544,5 +654,38 @@ mod tests {
             let message = flag.message();
             assert_eq!(long_sentences(&message), [], "{flag:?}: {message}");
         }
+    }
+
+    /// A flag's message gives the Mach number the flight reached, not one below it, and never the
+    /// edge it is past: a flight at Mach 2.5004 read "reaches Mach 2.50, past the core band (Mach 0
+    /// to 2.5)". The speed compared up to rounds the other way: 1.1467 read as 1.15.
+    #[test]
+    fn a_mach_flags_number_rounds_past_its_edge() {
+        for (mach, shown) in [
+            (3.509, "3.509"),
+            (3.5004, "3.501"),
+            (2.5004, "2.501"),
+            (1.146_75, "1.147"),
+            // A whole thousandth stays as it is.
+            (1.61, "1.610"),
+        ] {
+            let max_mach = peak(mach).unwrap();
+            for flag in [
+                EnvelopeFlag::BeyondValidatedRange { max_mach },
+                EnvelopeFlag::OutsideCoreBand { max_mach },
+                EnvelopeFlag::BeyondEnvelope { max_mach },
+            ] {
+                let message = flag.message();
+                assert!(
+                    message.starts_with(&format!("reaches Mach {shown} at ")),
+                    "{message}"
+                );
+            }
+        }
+        let compared = EnvelopeFlag::BeyondValidatedRange {
+            max_mach: peak(1.5).unwrap(),
+        };
+        let message = compared.message();
+        assert!(message.contains("up to Mach 1.146, so"), "{message}");
     }
 }

@@ -139,7 +139,7 @@
             }
           ],
           "default": null,
-          "description": "The largest angle of attack from the rail exit to [`HIGH_ANGLE_GRACE_S`] after it, before\napogee, rad: the window [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind\nturns a rocket just off the rail\n([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant\ncounts, whatever the normal force. Taken at each step's start, middle and end, not searched\nbetween. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never\nleft a rail (one begun in the air), and in a summary written before this field was."
+          "description": "The largest angle of attack from the instant the rocket is first free to turn to\n[`HIGH_ANGLE_GRACE_S`] after the rail exit, before apogee, rad. That instant is the start of\ntip-off ([`Phase::TipOff`]), or the rail exit with no tip-off, or where the rocket starts from\nrest on its last guide, as any wind meets it at 90° there. It is the window\n[`Self::max_angle_of_attack_rad`] leaves out, where a crosswind turns a rocket just off the\nrail ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). The rocket is\nslowest at its start, so in a steady wind the angle is largest there. Every instant\ncounts, whatever the normal force. Taken at each step's start, middle and end, not searched\nbetween. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never\nleft a rail (one begun in the air), and in a summary written before this field was."
         },
         "max_angle_of_attack_rad": {
           "anyOf": [
@@ -255,6 +255,18 @@
           ],
           "description": "The smallest flight margin over the same span, calibers, found the same way. RocketPy's\n`min_stability_margin` takes its least over the whole flight, so it can differ."
         },
+        "min_powered_flight_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The smallest flight margin over the same span while a motor burns, calibers, found and\ncounted as [`min_powered_static_margin_cal`](Self::min_powered_static_margin_cal) is.\nWell past Mach 1 the center of pressure can sit forward of where the static margin has it\n(from about Mach 1.8 on the guides' rocket). So a sustainer lit fast, its propellant still\naboard, can be unstable at its own speed while its static margin stays above zero. Below\nzero it raises the same flag\n([`EnvelopeFlag::UnstableUnderPower`]). `None` as the static one is."
+        },
         "min_powered_static_margin_cal": {
           "anyOf": [
             {
@@ -277,6 +289,18 @@
             }
           ],
           "description": "The smallest static margin from the rail exit to apogee or the first deployment,\ncalibers, where it is defined, found inside steps as a peak is. After a powered separation\nthe sustainer's margins count its own diameter."
+        },
+        "min_sustainer_flight_margin_cal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The least flight margin over the same span, calibers: the sustainer's at the flight's own\nMach number, found and kept as\n[`Self::min_sustainer_static_margin_cal`] is. Below zero, the sustainer is unstable at\nthat speed ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` as\nthe static one is."
         },
         "min_sustainer_static_margin_cal": {
           "anyOf": [
@@ -357,12 +381,14 @@
         "min_static_margin_cal",
         "min_flight_margin_cal",
         "min_powered_static_margin_cal",
+        "min_powered_flight_margin_cal",
         "max_powered_moment_slope_per_rad",
         "pad_stability",
         "rail_exit_stability",
         "max_angle_of_attack_rad",
         "max_angle_of_attack_off_rail_rad",
         "min_sustainer_static_margin_cal",
+        "min_sustainer_flight_margin_cal",
         "max_sustainer_moment_slope_per_rad",
         "late_ignitions",
         "max_height_after_late_ignition_m",

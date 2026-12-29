@@ -135,7 +135,9 @@ How to read it:
   gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
   flights yet. A waiver needs room for that error too. The landing distance's bound says how far
   from the pad. The next-flight ellipse below shows where the simulated landings sit against the
-  field's boundary, for the range safety officer to judge.
+  field's boundary, for the range safety officer to judge. Where some of the flights are unstable
+  under power, the bounds and the ellipses are marked *not a prediction*, with how many: how high
+  and how far a rocket goes once it turns over isn't something HPR Sim can tell.
 - **At least**, beside each ellipse, is a lower bound on the share of all such flights it holds,
   at about 95% confidence: the 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
   The bound would be exact for an ellipse drawn before the run; these are fitted to the same
@@ -435,7 +437,9 @@ least m is 0.95 or more. At 100 flights m is 2, the second largest; at 200 it is
 Statistics* 12(1), 91–96, 1941). A failed flight is counted above every value, the worst case for
 an upper bound, so with m or more failures it is unbounded. For a normal spread at 100 flights,
 the second largest sits about 2.15 standard deviations above the mean on average, against 1.645
-for the true 95th percentile.
+for the true 95th percentile. `lower_95_95()` is the same from the other end, the m-th smallest, with
+a failed flight counted below every value. It is the one for a stability margin, whose low side is the
+unsafe one.
 
 <a id="known-issues-are-counted"></a>**The simulator's known errors are counted the same way.** The nominal flight meets some of its
 [known issues](VALIDATION.md#operating-envelope), and a scattered flight can meet others. Take the test design built on a 54 mm (2.1 in) body tube, flown on an H170M. Its nominal top speed is

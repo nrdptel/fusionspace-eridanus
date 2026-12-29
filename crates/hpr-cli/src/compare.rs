@@ -201,12 +201,17 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .as_ref()
             .and_then(|sensor| sensor.note()),
     );
+    notes.extend(crate::sim::flutter_note(&issues, &setup.read.rocket));
     // The setup's warnings, as `hpr sim` gives them (#1726), and the simulated flight's reach
     // past an end of the launch day's profile: the flight every residual is against.
     let mut warnings = setup.read.warnings.clone();
     warnings.extend(beyond_day(
         args,
         flown.flight().beyond_tables(),
+        "the simulated flight",
+    ));
+    warnings.extend(crate::sim::unstable_warnings(
+        &flown.flight().envelope_flags(),
         "the simulated flight",
     ));
     let reading_issue = crate::analyze::reading_issue;

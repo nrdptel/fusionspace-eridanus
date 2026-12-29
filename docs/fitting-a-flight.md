@@ -121,6 +121,7 @@ warning: flight, issue #1521: the rotational equations take the launch frame as 
 warning: flight, issue #1019: the top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.052%. The cause is not found, so this flight's may read low by as much or more. A flight just under a Mach number where a warning starts or turns, or where a validated band of speed ends, may be past it. This flight reaches Mach 0.80 at 1.8 s
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
+note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 note: the log was read in the units your mapping or layout states, so the fit holds only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
 note: no temperature was given, so the fit flew the standard atmosphere's. On a warmer day the impulse fitted to a barometer's heights reads low, and so does the drag fitted to a GPS receiver's; on a colder one both read high. No direction is given for the drag fitted to a barometer's heights. The 90% intervals don't allow for any of it: they were tested on fits told the day's air. Give --temperature, --weather or --launch-time
@@ -299,6 +300,10 @@ After the result come the warnings `hpr sim` gives for the same flight, one for 
 the fitted flight meets. Drag that reads high past Mach 0.8 is one
 ([the accuracy note on every result](cli.md#the-accuracy-note-on-every-result)). They matter more
 here. Where the simulation's drag is known to read wrong, the drag scale takes that error in.
+
+Among the design's warnings at the end, one starts `warning: the fitted flight` where that flight is
+[unstable under power](physics/metrics.md#unstable-under-power). Its apogee is then not a prediction, and
+the scales fitted to it say little.
 
 First come those of the two readings the fit's window rests on, the log's liftoff and apogee,
 each starting `warning: readings, issue`

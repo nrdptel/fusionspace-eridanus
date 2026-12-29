@@ -1039,13 +1039,14 @@ fn numbers_read_in_the_product_systems_style() {
 }
 
 /// The text summary, in the figure's `<desc>` and the caption's first line, gives the apogee, its
-/// time and the top speed, with the summary's mark for a peak in an unpredicted fall.
+/// time and the top speed, with the summary's mark for a peak in an unpredicted fall. The speed is
+/// rounded up, as the text summary's is: 1,234.56 m/s is 4,050.4 ft/s, and prints as 4,051.
 #[test]
 fn the_figure_describes_its_apogee_and_top_speed() {
     let svg = figure_svg("Probe", None);
     let document = roxmltree::Document::parse(&svg).unwrap();
     let said = "Apogee 100.0\u{a0}m (328\u{a0}ft) above the launch site at 5.00\u{a0}s; top speed \
-                1,234.6\u{a0}m/s (4,050\u{a0}ft/s) at 4.00\u{a0}s. No band for the apogee's \
+                1,234.6\u{a0}m/s (4,051\u{a0}ft/s) at 4.00\u{a0}s. No band for the apogee's \
                 ranges: --no-spread left out the scattered flights they come from.";
     let desc = document
         .descendants()

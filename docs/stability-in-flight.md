@@ -98,10 +98,18 @@ are in the join. In the join, the tunnel below finds HPR Sim's center of pressur
 The CG doesn't depend on speed. It moves only as the motor burns, which the flight margin follows.
 So each caliber the CP moves is a caliber of margin.
 
-So the margin printed at low speed isn't the margin the rocket has at its top speed. `hpr sim
---json` also gives the flight margin, the small-angle margin at the flight's own Mach number and CG
-at each moment. It gives its least value from the rail to apogee too (`min_flight_margin_cal`,
-[Flight metrics](physics/metrics.md#stability-margins)).
+So the margin at zero speed isn't the margin the rocket has at its top speed. `hpr sim` also works out
+the flight margin, the small-angle margin at the flight's own Mach number and CG at each moment.
+Where its least from the rail to apogee is lower than the static margin's, the readout gives it on
+a line of its own, `flight margin`. `--json` always gives it (`min_flight_margin_cal`,
+[Flight metrics](physics/metrics.md#stability-margins)). Hold your minimum against the lower of
+the two.
+
+That line shows mostly on staged rockets. A single-stage rocket is fastest near burnout, when its
+CG has moved forward with the CP. A sustainer lit at speed can pass twice the
+speed of sound with most of its propellant still aboard, so its CG is still aft. It can be unstable there
+while the margin at zero speed reads above one caliber
+([Unstable at its own speed](physics/metrics.md#unstable-at-its-own-speed)).
 
 ## Against a wind tunnel
 
@@ -144,8 +152,8 @@ Sim errs aft. The marks show that.
 
 At 7 of the 12 speeds HPR Sim's center of pressure sat aft of
 the tunnel's. The largest were from just below the speed of sound through the join. So for a
-rocket that flies there, read HPR Sim's flight margin as possibly high. The printed static margin,
-taken at low speed, says nothing about those speeds. These are one rocket's errors, not an upper
+rocket that flies there, read HPR Sim's flight margin as possibly high. The static margin,
+taken at zero speed, says nothing about those speeds. These are one rocket's errors, not an upper
 limit: a rocket unlike the Arcas Robin may err by more.
 
 ## Angle moves it

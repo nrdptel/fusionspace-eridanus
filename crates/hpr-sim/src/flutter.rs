@@ -66,6 +66,7 @@ use hpr_design::{FinPlanform, FinSet};
 use serde::{Deserialize, Serialize};
 
 use crate::error::SimError;
+use crate::flight::Termination;
 use crate::metrics::FlightSummary;
 
 /// Martin's `ε`: how far the section's center of mass sits behind its quarter chord, as a fraction
@@ -282,6 +283,9 @@ impl FlutterPanel {
     /// The fin's least ratio of eq. 18's flutter speed to its airspeed over the flight `summary`
     /// describes, at its peak dynamic pressure; `None` if the rocket never flew.
     ///
+    /// It is one fin set's. A rocket with several is judged by the least of theirs: on the
+    /// repository's synthetic two-stage design the booster's is 0.46 times the sustainer's.
+    ///
     /// The whole flight's peak is used for every fin set on it. A booster's fins leave at the
     /// separation, so the peak can come after they have gone; their true ratio is then at least
     /// the one given, as long as the booster's own dynamic pressure after the separation stays
@@ -290,7 +294,10 @@ impl FlutterPanel {
     /// # Errors
     ///
     /// As [`FlutterPanel::flutter_dynamic_pressure_pa`]; [`SimError::Domain`] if the peak
-    /// dynamic pressure isn't finite.
+    /// dynamic pressure isn't finite; [`SimError::Unsupported`] if the time cap or the step limit
+    /// cut the flight short before its apogee, as the largest may have been still to come and the
+    /// ratio would read high. After it the same can happen in a fast fall, on a rocket whose fall is its
+    /// fastest flight, and nothing here says so.
     pub fn margin(
         &self,
         shear_modulus_pa: f64,
@@ -304,6 +311,15 @@ impl FlutterPanel {
             return Err(SimError::Domain {
                 what: "peak dynamic pressure",
                 value: peak.value,
+            });
+        }
+        let cut_short = matches!(
+            summary.termination,
+            Termination::TimeCap | Termination::StepLimit
+        );
+        if cut_short && summary.apogee.is_none() {
+            return Err(SimError::Unsupported {
+                what: "a flutter margin on a flight cut short before its apogee",
             });
         }
         Ok((peak.value > 0.0).then(|| FlutterMargin {
@@ -409,6 +425,9 @@ pub enum FlutterIssue {
     /// `V_f` reads 41% high when its material's `G` is passed ([`FlutterPanel::new`] takes `G_E`
     /// from its caller). `V_f` goes as `√G_E` (eq. 18).
     ///
+    /// The built-in wood and plywood moduli are averages, so about half of all sheets are softer
+    /// (the page's *Shear moduli* sizes it).
+    ///
     /// [page]: https://hpr.fusionspace.co/physics/flutter.html#in-short
     NoHobbyFinMeasured,
     /// [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769): the figure 3 reading
@@ -465,7 +484,9 @@ impl FlutterIssue {
                  room-temperature values, and a fin warms in flight, toward about 345 K at Mach \
                  1.05 and 460 K at Mach 2; a section thinner toward its edges than an airfoil's, \
                  such as a double wedge, is softer in torsion than its material's modulus gives. \
-                 Either puts the flutter speed high (#1807 names both)"
+                 Either puts the flutter speed high (#1807 names both). The built-in wood and \
+                 plywood moduli are averages, so a sheet softer than average flutters below the \
+                 speed given too"
             }
             Self::BelowBandPastFlutterSpeed => {
                 "issue #1769: the figure 3 reading is below Martin's band, yet at max q the fin \
@@ -772,6 +793,60 @@ mod tests {
         ));
     }
 
+    /// A flight that a time cap ends in its boost has a largest dynamic pressure, the one it had
+    /// reached. Taken for the flight's, it reads the ratio high: here over 1.5 times. So there is
+    /// no margin on it. One cut short after its apogee keeps its margin.
+    #[test]
+    fn a_flight_cut_short_in_its_boost_has_no_margin() {
+        let rocket = design("rocketpy-valetudo");
+        let summary = |max_time_s: f64| {
+            let sim = Simulation::new(
+                &rocket,
+                "example",
+                Environment::standard(site()).unwrap(),
+                Rail::vertical(5.0),
+                FlightSettings {
+                    max_time_s,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap();
+            let mut metrics = FlightMetrics::new();
+            let result = sim.run(&mut metrics).unwrap();
+            assert_eq!(result.termination, Termination::TimeCap);
+            metrics.summary(&result, sim.environment()).unwrap()
+        };
+        let (cut, whole) = (summary(0.8), summary(20.0));
+        let peak = |summary: &FlightSummary| summary.max_dynamic_pressure_pa.unwrap().value;
+        assert!(cut.apogee.is_none() && whole.apogee.is_some());
+        assert!((peak(&whole) / peak(&cut)).sqrt() > 1.5, "{cut:?}");
+        let p = panel(1.0, 0.5, 0.02);
+        assert!(p.margin(3e9, &whole).unwrap().is_some());
+        assert!(matches!(
+            p.margin(3e9, &cut),
+            Err(SimError::Unsupported { .. })
+        ));
+        assert!(p.issues(3e9, 1e5, Some(&cut)).is_err());
+    }
+
+    /// A rocket's fin sets are each read, and the least counts. On the synthetic two-stage design
+    /// both sets are 3.175 mm thick; by hand from eq. 18 at 0.75 GPa the sustainer's (root 120 mm,
+    /// tip 50 mm, span 60 mm) flutters at `q_f` 39,499 Pa and the booster's (200, 80 and 100 mm) at
+    /// 8,358 Pa. So the first set alone would read `V_f/V` 2.17 times high.
+    #[test]
+    fn a_rockets_weakest_fin_set_is_not_always_its_first() {
+        let q_f = |root_m: f64, tip_m: f64, span_m: f64| {
+            let mean_m = 0.5 * (root_m + tip_m);
+            panel(span_m / mean_m, tip_m / root_m, 0.003_175 / root_m)
+                .flutter_dynamic_pressure_pa(0.75e9)
+                .unwrap()
+        };
+        let (sustainer, booster) = (q_f(0.12, 0.05, 0.06), q_f(0.2, 0.08, 0.1));
+        assert!((sustainer - 39_499.0).abs() < 1.0, "{sustainer}");
+        assert!((booster - 8_358.0).abs() < 1.0, "{booster}");
+        assert!(((sustainer / booster).sqrt() - 2.174).abs() < 1e-3);
+    }
+
     /// #1255: wood whose grain lies at an angle `θ` to the span or the chord. The built-in woods'
     /// modulus is `G_LT`, right with the grain along either. Read as a free strip, the sheet twists
     /// by its compliance turned through `θ` in its plane:
@@ -842,7 +917,8 @@ mod tests {
             Environment::standard(site()).unwrap(),
             Rail::vertical(5.0),
             FlightSettings {
-                max_time_s: 5.0,
+                // Past its apogee: a flight cut short before it has no margin.
+                max_time_s: 20.0,
                 ..FlightSettings::default()
             },
         )
@@ -968,6 +1044,8 @@ mod tests {
             "345 K at Mach 1.05 and 460 K at Mach 2",
             "double wedge",
             "puts the flutter speed high",
+            // The Wood Handbook's and Riga's tables both give means.
+            "wood and plywood moduli are averages",
         ] {
             assert!(every.contains(words), "{words}: {every}");
         }

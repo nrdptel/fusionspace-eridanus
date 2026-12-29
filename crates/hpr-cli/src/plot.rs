@@ -38,7 +38,7 @@
 use hpr::hpr_sim::{EventKind, FlightEvent, FlightStep, Observer, Sample, SimError};
 
 use crate::output::{SimApogeeRange, SimApogeeSpread};
-use crate::units::{FOOT_M, STANDARD_GRAVITY_M_S2};
+use crate::units::{FOOT_M, STANDARD_GRAVITY_M_S2, rounded_up};
 
 /// The figure's width, px.
 const WIDTH: f64 = 960.0;
@@ -682,8 +682,10 @@ fn summary(figure: &Figure<'_>) -> String {
         |speed| {
             format!(
                 "top speed {}\u{a0}m/s ({}\u{a0}ft/s) at {}\u{a0}s{}",
-                number(speed.value, 1),
-                number(speed.value / FOOT_M, 0),
+                // Rounded up, as the text rounds it: a top speed that reads low flatters a
+                // fin's flutter margin (issue #2041).
+                number(rounded_up(speed.value, 1), 1),
+                number(rounded_up(speed.value / FOOT_M, 0), 0),
                 number(speed.time_s, 2),
                 if speed.unpredicted {
                     ", in the fall: not a prediction"

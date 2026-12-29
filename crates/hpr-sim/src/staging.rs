@@ -2043,6 +2043,9 @@ mod tests {
         );
         let series = scanned.metrics.stability();
         assert!(series.iter().all(|s| s.time_s != least_flight.time_s));
+        // Both leasts come after the split, so they are the sustainer's own.
+        assert_eq!(summary.min_sustainer_static_margin_cal, Some(least_static));
+        assert_eq!(summary.min_sustainer_flight_margin_cal, Some(least_flight));
 
         let best = crate::metrics::optimum_delays(&sim).unwrap().unwrap();
         let sustainer = motor_index(&sim, SUSTAINER_MOUNT);
@@ -2470,5 +2473,33 @@ mod tests {
         };
         let error = refused(&late, &|sim| at_split(sim).dropping_burning());
         assert!(burning(&error), "{error:?}");
+    }
+
+    /// The top Mach number is the whole flight's, whichever vehicle met it: a scan of every step's
+    /// start never beats it. A stack that comes apart with nothing left to burn met it in the
+    /// climb, before the split, and what flies on after has no peak of its own.
+    #[test]
+    fn the_top_mach_number_is_the_whole_flights() {
+        let unlit = staged(&two_stage(Ignition::Never), |sim| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: motor_index(sim, BOOSTER_MOUNT),
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        });
+        for sim in [unlit, serial_plan()] {
+            let mut watchers = (crate::metrics::FlightMetrics::new(), StepStarts::default());
+            let result = sim.run(&mut watchers).unwrap();
+            let (metrics, StepStarts(starts)) = watchers;
+            let summary = metrics.summary(&result, sim.environment()).unwrap();
+            let scanned = starts.iter().map(|s| s.mach).fold(0.0, f64::max);
+            let top = summary.max_mach.expect("a top Mach number").value;
+            assert!(
+                top >= scanned && top < 1.01 * scanned,
+                "{top} against {scanned}"
+            );
+        }
     }
 }

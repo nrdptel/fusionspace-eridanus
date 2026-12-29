@@ -393,7 +393,7 @@ and a later version may add keys to it.
 
 ## What is not here yet
 
-A request leaves these out. The first four can make a flight look safer than it is.
+A request leaves these out. The first five can make a flight look safer than it is.
 
 - The pad's own temperature and pressure. A flight uses the 1976 standard atmosphere at your site's
   height. On a day warmer than that the air is thinner, so a rocket can go higher than the report
@@ -405,9 +405,12 @@ A request leaves these out. The first four can make a flight look safer than it 
 - The slower fall with the airframe's own drag. `hpr sim` adds how much longer a fall under a small
   parachute could take, and where the rocket would then land. A report gives only the
   shorter fall.
-- Stages that separate. A `.hpr` file whose stages separate is refused, and `hpr sim` flies most of
-  them. A rocket alone with several stages flies as one stack. A real one usually climbs higher, and
-  the report warns of it.
+- Stages that separate. A `.hpr` file with a stage that drops away on the climb is refused, and `hpr sim`
+  flies most of them. One whose stages part at the top or after it flies as one stack, and so does a
+  rocket alone with several stages. A real rocket that drops a stage usually climbs higher. Once it comes
+  apart, one part can land faster and another can drift farther. The report warns of both.
+- A check of the fins for flutter. The report says nothing of it, where `hpr sim` notes that it
+  doesn't check them. Check them yourself: [When fins flutter](when-fins-flutter.md).
 - The ranges that [`hpr sim` prints](cli.md#the-apogees-ranges) around its apogee.
 - Reading a `.ork` file. Convert it with `hpr convert` first.
 - Flying a design past an error its checks find, or one whose file wasn't read as written. It is

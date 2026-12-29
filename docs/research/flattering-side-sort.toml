@@ -909,7 +909,7 @@ bears_on = "apogee of an unstable sustainer; flight off a rod or rail"
 side = "sign not measured"
 evidence = "Register row G17: the printed apogee assumes an unstable sustainer stays upright and rod/rail differences are untraced; evidence is reasoning only, no logged flight sets a sign."
 warned = true
-warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442): a static margin below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and the rod-against-rail case"
+warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442; ADR-477): a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and the rod-against-rail case"
 
 [[issue]]
 number = 672

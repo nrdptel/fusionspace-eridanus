@@ -855,6 +855,135 @@ fn weighing_refuses_what_flying_refuses() {
     ));
 }
 
+/// `Rocket::margin` and `Rocket::mass_properties` weigh a two-stage rocket as its own flight does,
+/// each motor burning from its own ignition. They used to burn every motor from launch, so while
+/// the booster burned the sustainer read lighter than it was, and the margin wrong: too low where
+/// the sustainer's motor sits ahead of the stack's center of gravity, as here, and too high where
+/// it sits behind. The expected values are the flight's own at every step's end,
+/// the stages kept together and the sustainer lit 0.5 s after the booster burns out.
+#[test]
+fn a_two_stage_rocket_is_weighed_as_it_flies() {
+    /// The time, the mass and the static margin at each step's end, off the rail and climbing.
+    struct Watch(Vec<(f64, f64, f64)>);
+    impl hpr_sim::Observer for Watch {
+        fn step(&mut self, step: &dyn hpr_sim::FlightStep) -> Result<(), hpr_sim::SimError> {
+            if step.phase() == hpr_sim::Phase::Free {
+                let end_s = step.end_s();
+                if let Some(margin) = step.stability(end_s)?.static_margin.margin_cal {
+                    let mass_kg = step.sample(end_s)?.mass_kg;
+                    self.0.push((end_s, mass_kg, margin));
+                }
+            }
+            Ok(())
+        }
+    }
+    let (design, id) = two_stage_design(
+        Ignition::Burnout {
+            mount: "booster-motor-mount".to_owned(),
+            delay_s: 0.5,
+        },
+        true,
+    );
+    let assembly = design.assemble(&id).unwrap();
+    let burnout_s = |mount: &str| {
+        let placed = assembly.motors.iter().find(|placed| placed.mount == mount);
+        placed.unwrap().mounted.motor.burnout_time_s()
+    };
+    let lit_s = burnout_s("booster-motor-mount") + 0.5;
+    let out_s = lit_s + burnout_s("sustainer-motor-mount");
+    let rocket = Rocket::from_design(design.clone(), &id).unwrap();
+    let mut watch = Watch(Vec::new());
+    Flight::builder(&rocket, &environment(), 1.8)
+        .fly_with(&mut watch)
+        .unwrap();
+    let within = |from_s: f64, to_s: f64| {
+        let seen = watch.0.iter();
+        seen.filter(|(time_s, ..)| (from_s..to_s).contains(time_s))
+            .count()
+    };
+    assert!(within(0.0, lit_s) > 5, "{lit_s} s: {:?}", watch.0);
+    assert!(within(lit_s, out_s) > 5, "{out_s} s: {:?}", watch.0);
+    for &(time_s, mass_kg, margin_cal) in &watch.0 {
+        let weighed = rocket.mass_properties(time_s).unwrap();
+        assert!((weighed.mass_kg - mass_kg).abs() < 1e-9, "{time_s} s");
+        let margin = rocket.static_margin_cal(time_s, 0.0).unwrap().unwrap();
+        assert!((margin - margin_cal).abs() < 1e-9, "{time_s} s: {margin}");
+    }
+
+    // As the booster burns out, the sustainer is still full, so the rocket weighs more than one whose
+    // motors both burned from launch. This design's sustainer motor sits ahead of the stack's center
+    // of gravity, so a full one holds that center 3 cm farther forward.
+    let at_s = lit_s - 0.5;
+    let (own, together) = (
+        rocket.mass_properties(at_s).unwrap(),
+        assembly.mass_properties(at_s),
+    );
+    assert!(own.mass_kg > together.mass_kg + 0.05, "{own:?}");
+    assert!(own.cg_m.z > together.cg_m.z + 0.03, "{own:?} {together:?}");
+
+    // One motor lit at launch reads as it did.
+    let single = built();
+    let assembly = single.assemble().unwrap();
+    for time_s in [0.0, 0.5, 1.0, 10.0] {
+        let weighed = single.mass_properties(time_s).unwrap();
+        assert_eq!(weighed, assembly.mass_properties(time_s), "{time_s} s");
+    }
+}
+
+/// A fall with nothing open for more than a second after apogee is said, and one braked in time
+/// isn't. The seconds expected are the device's own lag after its trigger at apogee, so no
+/// flown number checks another. Python gave such a landing as a plain number, where `hpr sim`
+/// marked it.
+#[test]
+fn a_fall_with_no_device_open_is_noted() {
+    let note = |recovery: &[(&str, Trigger, f64)]| {
+        let mut rocket = built();
+        let mut devices = Vec::new();
+        for &(name, trigger, lag_s) in recovery {
+            let mut device = parachute();
+            (device.name, device.trigger, device.lag_s) = (name.to_owned(), trigger, lag_s);
+            devices.push(device);
+        }
+        // `built`'s own parachute opens at its motor's charge, so the rocket flies from its design.
+        let configuration = rocket.design().configurations[0].id.clone();
+        rocket = Rocket::from_design(rocket.design().clone(), &configuration).unwrap();
+        for device in devices {
+            rocket.add_parachute(device);
+        }
+        let flight = Flight::builder(&rocket, &environment(), 1.8).fly().unwrap();
+        assert!(flight.landing().is_some());
+        flight.fall_note(rocket.recovery())
+    };
+    // Late by its lag: 1.5 s after apogee it falls at some 15 m/s on its airframe alone.
+    let late = note(&[("Main", Trigger::Apogee, 1.5)]).unwrap();
+    assert!(
+        late.starts_with("the rocket fell 1.5 s from apogee before `Main` opened. "),
+        "{late}"
+    );
+    // The first to open is named, whatever its place in the list.
+    let low = Trigger::Altitude {
+        height_above_ground_m: 100.0,
+    };
+    let first = note(&[("Main", low, 0.0), ("Drogue", Trigger::Apogee, 2.5)]).unwrap();
+    assert!(
+        first.starts_with("the rocket fell 2.5 s from apogee before `Drogue` opened. "),
+        "{first}"
+    );
+    // Within a second it is braked, and so is a rocket whose main opens low under a drogue.
+    assert_eq!(note(&[("Main", Trigger::Apogee, 0.9)]), None);
+    assert_eq!(
+        note(&[("Drogue", Trigger::Apogee, 0.0), ("Main", low, 0.0)]),
+        None
+    );
+    // Nothing aboard to open.
+    let bare = note(&[]).unwrap();
+    assert!(
+        bare.starts_with("no recovery device opened, so the rocket falls from apogee on its")
+            && bare.ends_with("are not a prediction"),
+        "{bare}"
+    );
+}
+
 /// `fly_with` shows the observer every step: a recorder's last row is the flight's end.
 #[test]
 fn an_observer_sees_the_flight() {
@@ -2739,6 +2868,71 @@ fn a_flight_tips_off_the_rail_by_default_and_the_builder_turns_it_off() {
     // No guides: no last guide to turn about, and the switch moves nothing.
     let bare = synthetic(None, true);
     assert_eq!(rate_at_exit(&bare, None), rate_at_exit(&bare, Some(false)));
+}
+
+/// The figures a flight gives by name are its summary's own peaks: the top speed is the climb's
+/// highest, past the speed at burnout, whose thrust has already fallen under the drag. The speed
+/// with one guide left has no stand-in: with no guides, or held straight off the rail, it is
+/// absent, not the rail exit's, which is higher and would pass a minimum the rocket never met.
+#[test]
+fn a_flights_figures_by_name_are_its_summarys() {
+    let environment = Environment::new(32.99, -106.97, 1400.0).unwrap();
+    let fly = |rocket: &Rocket, tip_off: bool| {
+        Flight::builder(rocket, &environment, 3.0)
+            .tip_off(tip_off)
+            .fly()
+            .unwrap()
+    };
+    let buttons = synthetic(None, false);
+    let flight = fly(&buttons, true);
+    let summary = flight.summary();
+    let value = |peak: Option<hpr_sim::metrics::Peak>| peak.unwrap().value;
+    assert_eq!(flight.max_speed_m_s(), Some(value(summary.max_speed_m_s)));
+    assert_eq!(flight.max_mach(), Some(value(summary.max_mach)));
+    let burnout = flight.result().event(EventKind::Burnout).unwrap().sample;
+    assert!(flight.max_speed_m_s().unwrap() > burnout.cg_velocity_enu_m_s.length());
+    let (one_left, exit) = (
+        flight.tip_off_speed_m_s().unwrap(),
+        flight.rail_exit_speed_m_s().unwrap(),
+    );
+    assert_eq!(one_left, value(summary.tip_off_speed_m_s));
+    assert_eq!(exit, value(summary.rail_exit_speed_m_s));
+    assert!(one_left < exit, "{one_left} {exit}");
+    let bare = synthetic(None, true);
+    for absent in [fly(&buttons, false), fly(&bare, true)] {
+        assert_eq!(absent.tip_off_speed_m_s(), None);
+        assert!(absent.rail_exit_speed_m_s().is_some());
+    }
+}
+
+/// Two fins steer a rocket in one plane alone. Set square to the plane the axial flow is read in,
+/// they work whole there, and air crossing in their own plane meets neither: the margin given is
+/// that plane's, the nose cone's alone. A tangent ogive's center of pressure is 0.466 of its
+/// length aft of its tip (Barrowman), 0.117 m on this one, far ahead of the center of gravity.
+#[test]
+fn two_fins_leave_the_nose_cones_margin() {
+    let mut design: hpr_design::Rocket = serde_json::from_str(include_str!(
+        "../../../validation/designs/synthetic-54mm-three-fin.json"
+    ))
+    .unwrap();
+    let fins = design.stages[0].components[1]
+        .children
+        .iter_mut()
+        .find_map(|child| match &mut child.part {
+            Part::FinSet(fins) => Some(fins),
+            _ => None,
+        })
+        .unwrap();
+    fins.count = 2;
+    fins.base_angle_rad = std::f64::consts::FRAC_PI_2;
+    let id = design.configurations[0].id.clone();
+    let rocket = Rocket::from_design(design, &id).unwrap();
+    let cg_m = -rocket.mass_properties(0.0).unwrap().cg_m.z;
+    let nose_alone = (0.466 * 0.25 - cg_m) / 0.0563;
+    assert!(nose_alone < -5.0, "{nose_alone}");
+    let margin = rocket.margin(0.0, 0.3).unwrap().margin_cal.unwrap();
+    assert!((margin - nose_alone).abs() < 0.02, "{margin} {nose_alone}");
+    assert_eq!(rocket.static_margin_cal(0.0, 0.3).unwrap(), Some(margin));
 }
 
 fn numbers(flight: &Flight) -> Vec<u32> {

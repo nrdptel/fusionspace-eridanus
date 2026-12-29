@@ -48,7 +48,7 @@ use hpr_forensics::residuals::{HeightKind, Simulated, Track};
 use hpr_forensics::synthetic::BURN_TIME_SCALE_DRAWN;
 use hpr_forensics::synthetic::fits::{self as calibrated, Asked};
 use hpr_forensics::synthetic::truth::SHEAR_REFERENCE_HEIGHT_M;
-use hpr_sim::{IssueWarning, SimError, Simulation};
+use hpr_sim::{EnvelopeFlag, IssueWarning, SimError, Simulation};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Error;
@@ -641,6 +641,12 @@ pub struct LogFit {
     /// table, for air and wind given at every height, and in a record saved before it was kept.
     #[serde(default)]
     pub beyond_tables: Vec<hpr_sim::BeyondTable>,
+    /// Where the flight at the fitted parameters, flown to the ground with the launch's recovery,
+    /// deserves less trust ([`Flight::envelope_flags`]). Of one unstable under power
+    /// ([`EnvelopeFlag::is_unstable`]) neither the fitted apogee nor the scales are a prediction.
+    /// Empty for a flight that raises none, and in a record saved before it was kept.
+    #[serde(default)]
+    pub envelope_flags: Vec<EnvelopeFlag>,
 }
 
 impl LogFit {
@@ -856,6 +862,10 @@ impl LogFit {
         if let Some(past) = &self.wind_past_scan {
             lines.push(String::new());
             lines.push(format!("Caveat. {}", past.message()));
+        }
+        for flag in self.envelope_flags.iter().filter(|flag| flag.is_unstable()) {
+            lines.push(String::new());
+            lines.push(format!("Warning. The fitted flight: {}", flag.message()));
         }
         // The issues of the readings the fit rests on first, then the fit's own, then the fitted
         // flight's.
@@ -1376,5 +1386,6 @@ pub fn fit(
         reading_issues: read.issues_on(&READING_PARTS),
         log_format: Some(log.format),
         beyond_tables: warned.beyond_tables().to_vec(),
+        envelope_flags: warned.envelope_flags(),
     })
 }

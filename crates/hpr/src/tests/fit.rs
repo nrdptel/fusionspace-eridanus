@@ -430,6 +430,31 @@ fn a_log_with_a_track_states_the_wind() {
         lines.contains(&format!("Caveat. {}", past.message())),
         "{lines:?}"
     );
+    // A fitted flight that is unstable under power is said to be, once; another flag isn't.
+    let unstable =
+        "Warning. The fitted flight: the static margin falls to -0.29 calibers at 3.00 s";
+    assert!(!lines.iter().any(|line| line.starts_with(unstable)));
+    let peak = hpr_sim::metrics::Peak {
+        value: -0.289,
+        time_s: 3.0,
+        height_above_ground_m: 200.0,
+    };
+    let said = LogFit {
+        envelope_flags: vec![
+            hpr_sim::EnvelopeFlag::UnstableUnderPower {
+                margin_cal: peak,
+                at_flight_mach: false,
+            },
+            hpr_sim::EnvelopeFlag::HighAngleOfAttack {
+                angle_of_attack_rad: hpr_sim::metrics::Peak { value: 0.3, ..peak },
+            },
+        ],
+        ..said
+    };
+    let lines = said.lines();
+    let count = |start: &str| lines.iter().filter(|line| line.starts_with(start)).count();
+    assert_eq!(count(unstable), 1, "{lines:?}");
+    assert_eq!(count("Warning. The fitted flight: "), 1, "{lines:?}");
 }
 
 /// The second answer a fit leaves past its wind scan's reach ([ADR-382] §7) says the wind it

@@ -526,7 +526,9 @@ impl MonteCarlo {
     /// 95% of the flights this scatter could give lie at or below it. It is one of the run's largest
     /// values, the largest at 59 to 92 flights and the second largest at 93 to 123. A flight with
     /// no value counts as above it, so it is `inf` when too many have none, and `None` under 59
-    /// flights, the fewest that give the bound.
+    /// flights, the fewest that give the bound. `lower_95_95` is the same on the low side, the bound
+    /// for a stability margin. There a flight with no value counts as below it, so it is `-inf` when
+    /// too many have none.
     fn spread<'py>(&self, py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyDict>> {
         let column = self.table.column(name).ok_or_else(|| {
             pyo3::exceptions::PyKeyError::new_err(format!(
@@ -567,6 +569,7 @@ impl MonteCarlo {
             tail(summary.p95_counting_missing, f64::INFINITY),
         )?;
         dict.set_item("upper_95_95", tail(summary.upper_95_95, f64::INFINITY))?;
+        dict.set_item("lower_95_95", tail(summary.lower_95_95, f64::NEG_INFINITY))?;
         Ok(dict)
     }
 
