@@ -501,7 +501,9 @@ struct Tops {
     lower: Option<Lower>,
     /// How many tops were read as floors, by cause.
     floors: Floors,
-    /// Each top read as a floor, by flight and log, in the flights' order.
+    /// Each top read as a floor by a clip or a thrust held in part, by flight and log, in the
+    /// flights' order. Those sampled too seldom are every flight's at the grid's slowest rate, so they
+    /// are counted alone.
     clipped: Vec<Clipped>,
 }
 
@@ -526,6 +528,11 @@ struct Floors {
     /// A top whose thrust the accelerometer shows no end to before apogee, as where it ends in
     /// the thrust.
     thrust_in_part: u64,
+    /// The accelerometer sampled the burn too seldom to be sure of the motor's peak
+    /// ([`hpr_flightdata::readings::PEAK_INTERVAL_S`]), and nothing else makes the top a floor.
+    /// 0 in a report written before the cause was counted.
+    #[serde(default)]
+    sampled_too_seldom: u64,
 }
 
 /// A tuning flight's true top acceleration against its part's range.
@@ -2180,19 +2187,24 @@ fn tops(flights: &[FlightOutcomes], each: &[FlightTop]) -> Tops {
             profile: profile.to_owned(),
             share: census::three_figures(share),
         });
-    let clipped: Vec<Clipped> = flights
+    let mut clipped: Vec<Clipped> = flights
         .iter()
         .flat_map(|(flight, logs)| {
             logs.iter().flat_map(move |(log, results)| {
                 results
                     .iter()
                     .filter_map(move |(quantity, outcome)| match outcome {
-                        Outcome::Floor { clip, .. } if *quantity == Quantity::TopAcceleration => {
+                        Outcome::Floor {
+                            clip,
+                            thrust_in_part,
+                            ..
+                        } if *quantity == Quantity::TopAcceleration => {
                             let cause = match clip {
                                 Some(Clip::Range) => "range",
                                 Some(Clip::Flat) => "flat",
                                 Some(_) => "other",
-                                None => "thrust_in_part",
+                                None if *thrust_in_part => "thrust_in_part",
+                                None => "sampled_too_seldom",
                             };
                             Some((*flight, log.clone(), cause))
                         }
@@ -2212,7 +2224,9 @@ fn tops(flights: &[FlightOutcomes], each: &[FlightTop]) -> Tops {
         at_range: count("range"),
         flat: count("flat"),
         thrust_in_part: count("thrust_in_part"),
+        sampled_too_seldom: count("sampled_too_seldom"),
     };
+    clipped.retain(|c| c.cause != "sampled_too_seldom");
     Tops {
         reaching,
         nearest,
@@ -3308,15 +3322,17 @@ fn tops_paragraph(page: &mut String, tops: &Tops) {
             lower.flights - lower.reaching
         );
     }
-    if tops.clipped.is_empty() {
+    let seldom = tops.floors.sampled_too_seldom;
+    if tops.clipped.is_empty() && seldom == 0 {
         page.push_str("No top was read as a floor.\n");
         return;
     }
     let _ = writeln!(
         page,
         "Tops read as floors: {}; clipped at the part's range, {}; held flat at the top, {}; \
-         where the accelerometer holds the thrust only in part, with no start or no end to it, {}.",
-        tops.clipped.len(),
+         where the accelerometer holds the thrust only in part, with no start or no end to it, {}; \
+         sampled too seldom to be sure of the motor's peak, {seldom}.",
+        tops.clipped.len() as u64 + seldom,
         tops.floors.at_range,
         tops.floors.flat,
         tops.floors.thrust_in_part
@@ -3561,11 +3577,21 @@ fn outcome_text(outcome: &Outcome) -> String {
             crate::slice::share(error / bound),
             crate::slice::figures(*bound)
         ),
-        Outcome::Floor { error, bound, clip } => format!(
-            "floor {} of {}{}",
+        Outcome::Floor {
+            error,
+            bound,
+            clip,
+            thrust_in_part,
+        } => format!(
+            "floor {} of {}{}{}",
             crate::slice::share(error / bound),
             crate::slice::figures(*bound),
-            clip.map_or(String::new(), |clip| format!(" clip {clip:?}"))
+            clip.map_or(String::new(), |clip| format!(" clip {clip:?}")),
+            if *thrust_in_part {
+                " thrust in part"
+            } else {
+                ""
+            }
         ),
         Outcome::Withheld(reason) => format!("withheld ({reason:?})"),
         Outcome::Absent => "absent".to_owned(),
@@ -5378,6 +5404,13 @@ mod tests {
             error: -1.0,
             bound: 2.0,
             clip,
+            thrust_in_part: false,
+        };
+        let in_part = Outcome::Floor {
+            error: -1.0,
+            bound: 2.0,
+            clip: None,
+            thrust_in_part: true,
         };
         let given = Outcome::Given {
             error: 0.5,
@@ -5417,10 +5450,16 @@ mod tests {
             ),
             (
                 3,
-                vec![(
-                    "imu-500hz".to_owned(),
-                    vec![(Quantity::TopAcceleration, floor(None))],
-                )],
+                vec![
+                    (
+                        "imu-500hz".to_owned(),
+                        vec![(Quantity::TopAcceleration, in_part)],
+                    ),
+                    (
+                        "its accelerometer at 20 Hz".to_owned(),
+                        vec![(Quantity::TopAcceleration, floor(None))],
+                    ),
+                ],
             ),
         ];
         let each: Vec<FlightTop> = vec![
@@ -5447,6 +5486,7 @@ mod tests {
                 at_range: 1,
                 flat: 1,
                 thrust_in_part: 1,
+                sampled_too_seldom: 1,
             }
         );
         let causes: Vec<(u64, &str, &str)> = made
@@ -5476,9 +5516,9 @@ mod tests {
         );
         assert!(
             page.contains(
-                "Tops read as floors: 3; clipped at the part's range, 1; held flat at the top, 1; \
+                "Tops read as floors: 4; clipped at the part's range, 1; held flat at the top, 1; \
                  where the accelerometer holds the thrust only in part, with no start or no end to \
-                 it, 1."
+                 it, 1; sampled too seldom to be sure of the motor's peak, 1."
             ),
             "{page}"
         );

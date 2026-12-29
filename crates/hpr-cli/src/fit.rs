@@ -185,6 +185,8 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .as_ref()
             .and_then(|sensor| sensor.note()),
     );
+    // So does the day's air, past what the readings' bounds allow for it.
+    notes.extend(analyze::day_air_notes(&read));
     let issues = crate::sim::issue_documents(&fitted.issue_warnings, fitted.fitted_apogee_time_s);
     notes.extend(crate::sim::flutter_note(&issues, &setup.read.rocket));
     notes.extend(log.notes.iter().map(|note| format!("the log: {note}")));

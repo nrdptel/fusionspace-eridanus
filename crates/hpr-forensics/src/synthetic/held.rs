@@ -258,6 +258,9 @@ pub enum Outcome {
         /// Why a top acceleration is clipped, where it is; `None` for any other floor, such as a
         /// burnout from the speed's peak or a top whose thrust the accelerometer shows no end to.
         clip: Option<Clip>,
+        /// Whether a top acceleration's thrust is held only in part; `false` for any other floor. A
+        /// top with neither was sampled too seldom to be sure of the motor's peak.
+        thrust_in_part: bool,
     },
     /// Withheld, for this reason.
     Withheld(Reason),
@@ -284,9 +287,15 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
     let height = |t_log: f64| truth.at(t_log - pad_s).map_or(f64::NAN, |x| x.height_m);
     let chord = |from_s: f64, to_s: f64| (height(from_s) - height(to_s)) / (to_s - from_s);
     let top_acceleration = top_specific_force(flight);
-    let floor_or_given = |is_floor: bool, error: f64, bound: f64, clip: Option<Clip>| {
+    let floor_or_given = |is_floor: bool, error: f64, bound: f64, why: (Option<Clip>, bool)| {
         if is_floor {
-            Outcome::Floor { error, bound, clip }
+            let (clip, thrust_in_part) = why;
+            Outcome::Floor {
+                error,
+                bound,
+                clip,
+                thrust_in_part,
+            }
         } else {
             Outcome::Given { error, bound }
         }
@@ -339,7 +348,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     s.is_floor,
                     s.speed_m_s - truth.top_speed().0,
                     s.bound_m_s,
-                    None,
+                    (None, false),
                 )
             }),
         ),
@@ -371,7 +380,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     a.is_floor,
                     a.acceleration_m_s2 - top_acceleration,
                     a.bound_m_s2,
-                    a.clip,
+                    (a.clip, a.thrust_in_part),
                 )
             }),
         ),
@@ -382,7 +391,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     b.is_floor,
                     b.time_s - (pad_s + events.burnout_s),
                     b.bound_s,
-                    None,
+                    (None, false),
                 )
             }),
         ),
@@ -721,6 +730,7 @@ mod tests {
                                 error: -0.75,
                                 bound: 2.0,
                                 clip: None,
+                                thrust_in_part: false,
                             },
                         ),
                         (Quantity::Burnout, given(0.75)),
@@ -784,6 +794,7 @@ mod tests {
             error,
             bound: 1.0,
             clip: None,
+            thrust_in_part: false,
         };
         let holds = |outcome: Outcome| {
             tally(&[(
@@ -881,7 +892,10 @@ mod tests {
             .into_iter()
             .find(|(quantity, _)| *quantity == Quantity::TopAcceleration)
             .map(|(_, outcome)| outcome);
-        let Some(Outcome::Floor { error, bound, clip }) = outcome else {
+        let Some(Outcome::Floor {
+            error, bound, clip, ..
+        }) = outcome
+        else {
             panic!("{outcome:?}");
         };
         assert_eq!(clip, Some(Clip::Range));
@@ -903,6 +917,70 @@ mod tests {
             .unwrap()
             .is_none()
         );
+    }
+
+    /// A gust and a swing under a sound canopy don't cost it its rate, on some of the tuning flights' own logs
+    /// (#2214). The gust sinks the rocket 2 m/s faster for its last 2 s, after air that lifted it as far; the swing moves the
+    /// logger 2 m either way every 4 s, from four phases. At 3 m/s for 3 s the same gust withholds most, which
+    /// the page says. Let down 8 m/s faster for the last 5 s, as under a canopy that failed, each is withheld, or
+    /// its whole descent read as one canopy's, at far more than the main's rate: so the logs can show a fault.
+    #[test]
+    fn a_gust_and_a_swing_keep_a_mains_rate() {
+        let mut flyer = Flyer::new(DesignFiles::committed());
+        let (mut mains, mut long_gusts) = (0, 0);
+        for index in 0..60 {
+            let Ok(flight) = flyer.flight(Set::Tuning, index) else {
+                continue;
+            };
+            let calm = readings::read(&flight.log);
+            let (Some(main), Some(landing)) = (calm.main_descent.value(), calm.landing.value())
+            else {
+                continue;
+            };
+            // A main's own leg, not a whole descent's under one canopy or none.
+            let Some(opening) = main.opening else {
+                continue;
+            };
+            let (from_s, to_s) = (opening.time_s, landing.time_s);
+            let moved = |by_m: &dyn Fn(f64) -> f64| {
+                let mut log = flight.log.clone();
+                for (t, height_m) in log.time_s.iter().zip(&mut log.altitude_m) {
+                    if (from_s..to_s).contains(t) {
+                        *height_m += by_m(*t);
+                    }
+                }
+                readings::read(&log).main_descent
+            };
+            // Lifted over the first half of the leg, then let down at `faster_m_s` for the last `over_s`.
+            let let_down = |faster_m_s: f64, over_s: f64| {
+                let lifted = move |t: f64| ((t - from_s) / (0.5 * (to_s - from_s))).min(1.0);
+                moved(&move |t| faster_m_s * (to_s - t).min(over_s) * lifted(t))
+            };
+            mains += 1;
+            let gust = let_down(2.0, 2.0);
+            assert!(gust.value().is_some(), "{index}: a gust: {gust:?}");
+            for quarter in 0..4 {
+                let turned = f64::from(quarter) * 0.25;
+                let swung = moved(&move |t| {
+                    2.0 * (std::f64::consts::TAU * ((t - from_s) / 4.0 + turned)).sin()
+                });
+                assert!(
+                    swung.value().is_some(),
+                    "{index}: a swing from {turned} of its turn: {swung:?}"
+                );
+            }
+            long_gusts += usize::from(let_down(3.0, 3.0).reason() == Some(Reason::LandsFaster));
+            match let_down(8.0, 5.0) {
+                Reading::Read(whole) => {
+                    assert!(whole.rate_m_s > main.rate_m_s + 5.0, "{index}: {whole:?}");
+                }
+                Reading::Withheld(why) => {
+                    assert_eq!(why.reason, Reason::LandsFaster, "{index}: {why:?}");
+                }
+            }
+        }
+        assert!(mains >= 20, "{mains}");
+        assert!(2 * long_gusts > mains, "{long_gusts} of {mains}");
     }
 
     /// A tuning flight's readings hold on its own log and every grid log; a reading pushed past

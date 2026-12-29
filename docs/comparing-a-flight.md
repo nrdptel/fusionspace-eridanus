@@ -277,6 +277,9 @@ count, as some loggers record less often after apogee. Where most of the climb's
 the simulation is read at that rate too. Its climb can then look closer to the log than it is, and no warning
 names that cause.
 
+That rate is the heights'. A simulated accelerometer is read every 0.01 s, whatever the log's rate. A motor's
+peak can be shorter than the time between two of the log's heights.
+
 Reading both the same way has three effects.
 
 - **The height.** A barometric logger reads the [standard atmosphere](glossary.md)'s altitude of the pressure

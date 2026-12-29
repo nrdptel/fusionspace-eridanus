@@ -65,7 +65,7 @@ computer's, are [listed as needing samples](format/flight-logs.md#formats-that-n
 > **How far to trust it.** Readings of the altimeter's own log, measured, not simulated. Each
 > states a bound on its error, held on HPR Sim's synthetic flights. They're 171 flights,
 > 71 with an accelerometer, each logged at every rate from 500 to half a sample a second.
-> Every reading stayed within its bound, and the largest error took 0.737 of it.
+> Every reading stayed within its bound, and the largest error took 0.71 of it.
 >
 > The bounds were tuned on those flights, and no real log has a truth to test
 > them. They hold on [six simulated logger profiles](physics/synthetic-flights.md#the-loggers) and
@@ -391,7 +391,7 @@ Among them are those that came with the accelerometer and the canopies:
 - `one_canopy` (no drogue's leg in the descent)
 - `short_leg` (a leg too short to read)
 
-Two more can take a reading from a log that looks whole:
+Three more can take a reading from a log that looks whole:
 
 - `track_gap`: samples are missing, or the clock jumped, where it could have changed the reading: at the
   moment itself, or in the stretch it is timed or averaged over. A jump under the main can take the main's
@@ -400,6 +400,9 @@ Two more can take a reading from a log that looks whole:
   through the top, in the climb or on the way down, or the logger repeated one. On the way down, that takes only the canopies' rates. In the climb or at the top, the sensor may have reached the end of its range, so check
   the highest altitude its maker states. The altimeter's own apogee comes from the same sensor, so it may be as low. Or the log holds none of the climb, as
   when it samples too slowly for a low flight.
+- `lands_faster`: the last seconds before landing fell faster than the main's mean rate allows. The canopy may have
+  torn or tangled, or moving air held the rocket up before or pushed it down after. The reason gives the mean rate over those seconds. The rocket may have touched
+  down faster or slower than that. Don't take the landing line's mean descent rate in its place. Check the recovery gear.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.
@@ -498,7 +501,7 @@ no check. `--json`'s `day_air` tells them apart: `null` means no check.
 Beside its bound, a reading may give a 90% interval: where the truth lay nine times in ten on the
 [synthetic flights](physics/synthetic-flights.md). No real flight has checked one
 ([evidence row G34](evidence.md#g34)). The bound is the size every error stayed within on the tuning set, and the one to use for
-a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither.
+a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither. Nor does a top acceleration that is a floor for another reason, such as [under about 100 samples a second](physics/log-readings.md#an-accelerometer-sampled-too-seldom). For a load, take the motor's peak thrust over the burnout mass as well.
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing
@@ -607,6 +610,8 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   ([the accelerometer](physics/log-readings.md#the-accelerometer)).
 - Allow for a canopy's filling time in the main opening's bound
   ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)).
+- Show that a canopy held to the ground. A main's rate is a mean, and one that is given can still hide a late failure,
+  an earlier one in a slow log, or a small one ([what the readings leave out](physics/log-readings.md#what-it-leaves-out)).
 - Tell a fall under no canopy from one under a canopy: it's read as one canopy's descent
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
 - Take a reading from a GPS track: a receiver's altitude lags the climb, so no bound can be

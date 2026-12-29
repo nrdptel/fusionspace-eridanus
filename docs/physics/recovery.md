@@ -13,11 +13,12 @@ part drifts and lands.
 - **Sources:** Knacke's *Parachute Recovery Systems Design Manual* (1991) for parachutes;
   Carruthers and Filippone's streamer tests (2005) and the OpenRocket technical documentation for
   streamers and tumbling.
-- **How well it is validated:** against another simulator and against drop tests. Five public
+- **How well it is validated:** against another simulator and against drop tests. Four public
   flights' descent rates under the main parachute are listed beside their logs'
-  ([residuals report][residuals]). The simulated rate runs from 1.48 m/s (4.9 ft/s) slower
+  ([residuals report][residuals]). The simulated rate runs from 1.49 m/s (4.9 ft/s) slower
   than the log's to 1.07 m/s (3.5 ft/s) faster, and slower is the side that flatters a landing.
-  Each difference is the simulation's and the log reading's together. No error over the five is
+  A fifth log's, Genesis's, is withheld, as its last seconds fell faster than its mean.
+  Each difference is the simulation's and the log reading's together. No error over the four is
   worked out as one number yet: that is for [M2.12, descent rates against the logs][m2-12].
   [The canopies](log-readings.md#the-canopies) gives the rule that reads a log's descent rates
   and its main's opening. It also says which flights the opening was checked on, and that the

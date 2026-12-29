@@ -80,7 +80,7 @@ Readings, the simulation read as the log is:
 | time to apogee (s) | 16.80 | none stated | measured | 17.48 | -0.68 |
 | top vertical speed (m/s) | 168.48 | 152.08 to 181.91 | derived | 180.24 | -11.76 |
 | top acceleration (m/s²) | 105.91 | 70.18 to 137.05 | measured | 77.41 | +28.50 |
-| burnout (s) | at least 4.65 | none stated | derived | 3.20 |  |
+| burnout (s) | at least 4.65 | none stated | derived | 3.19 |  |
 | flight time (s) | 84.55 | 85.22 to 86.44 | measured | 94.35 | -9.80 |
 | descent under the drogue (m/s) | 22.41 | 21.36 to 23.48 | derived | 27.54 | -5.13 |
 | main's opening (m) | 40.55 | none stated | derived | 137.62 | -97.07 |
@@ -179,8 +179,8 @@ Readings, the simulation read as the log is:
 | burnout (s) | withheld |  |  | withheld |  |
 | flight time (s) | 175.53 | 175.13 to 176.81 | measured | 173.72 | +1.81 |
 | descent under the drogue (m/s) | 25.68 | 24.50 to 26.87 | derived | 23.73 | +1.95 |
-| main's opening (m) | 806.18 | none stated | derived | 797.30 | +8.88 |
-| descent under the main (m/s) | 11.53 | 10.98 to 12.06 | derived | 11.60 | -0.07 |
+| main's opening (m) | withheld |  |  | 797.30 |  |
+| descent under the main (m/s) | withheld |  |  | 11.60 |  |
 
 ## Lince, EuRoC 2023 (M1101)
 

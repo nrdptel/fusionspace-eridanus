@@ -106,10 +106,10 @@ use super::{
     ACCEL_BIAS_M_S2, ACCEL_NOISE_SIGMAS, ACCEL_SCALE_SHARE, Accelerometer, Apogee, BURN_LEAST_S,
     BURNOUT_MEAN_S, Burnout, COAST_SPAN_S, Clip, FLAT_TOP_M_S2, FLAT_TOP_S, FLAT_TOP_SAMPLES,
     FLAT_TOP_SHARE, GRAVITY_TOLERANCE_G, Gravity, GravityBy, LIFTOFF_ACCELERATION_M_S2, Liftoff,
-    MIN_INTERVAL_S, MaxAcceleration, Method, NOISE_SPAN_S, PAD_MIN_SAMPLES, Provenance,
-    RAIL_TILT_DEG, Reading, Readings, Reason, SPEED_NOISE_M_S, SPEED_WINDOW_S, SPIKE_THRESHOLD,
-    SPIKE_WINDOW_S, STANDARD_GRAVITY_MPS2, Source, Withheld, clocked, local_interval, median,
-    smallest_step,
+    MIN_INTERVAL_S, MaxAcceleration, Method, NOISE_SPAN_S, PAD_MIN_SAMPLES, PEAK_INTERVAL_S,
+    Provenance, RAIL_TILT_DEG, Reading, Readings, Reason, SPEED_NOISE_M_S, SPEED_WINDOW_S,
+    SPIKE_THRESHOLD, SPIKE_WINDOW_S, STANDARD_GRAVITY_MPS2, Source, Withheld, clocked,
+    local_interval, median, smallest_step,
 };
 use crate::filter::hampel;
 use crate::log::{Channel, FlightLog, LogFormat, Quantity};
@@ -700,7 +700,18 @@ pub(super) fn read(
     } else {
         None
     };
-    let is_floor = clip.is_some() || !ended || !began || !whole;
+    // How often the part was sampled over those burns, the samples either side of each in. Sampled
+    // slower than [`PEAK_INTERVAL_S`], a motor's peak can lie whole between two samples, and the jump
+    // to the samples beside the highest doesn't show it.
+    let burn_steps: Vec<f64> = tops
+        .iter()
+        .flat_map(|burn| burn.rise.max(1)..=(burn.fall + 1).min(time.len() - 1))
+        .map(|k| time[k] - time[k - 1])
+        .collect();
+    let burn_interval_s = sampled_every_s(burn_steps).unwrap_or(interval);
+    let sampled_slowly = burn_interval_s > PEAK_INTERVAL_S;
+    let thrust_in_part = !ended || !began || !whole;
+    let is_floor = clip.is_some() || thrust_in_part || sampled_slowly;
     let max_acceleration = Reading::Read(MaxAcceleration {
         acceleration_m_s2: top,
         bound_m_s2,
@@ -716,6 +727,8 @@ pub(super) fn read(
         time_s: time[top_index],
         range_m_s2,
         is_floor,
+        thrust_in_part,
+        burn_interval_s,
         clip,
         source: Source::Accelerometer,
         provenance: if clip.is_some() {
@@ -830,6 +843,37 @@ fn flat_top(
         last = Some(k);
     }
     longest >= least
+}
+
+/// How many times the median step a step must pass to count as a dropout, or as a slower part of the
+/// burn, HPR Sim's choice: a clock written to 0.01 s gives 70 samples a second steps of 0.01 and
+/// 0.02 s, which are neither.
+const DROPOUT_STEPS: f64 = 2.5;
+/// The share of a burn that such steps must cover to count as a slower part of it, HPR Sim's choice,
+/// where no two of them are neighbors. Under it they are samples lost, which [`GAP_S`] judges.
+const SLOW_SHARE: f64 = 0.1;
+
+/// How often an accelerometer was sampled over a burn, s, from the `steps` between its samples there;
+/// `None` for none. It is the longest of three:
+///
+/// - the median step;
+/// - the mean of the steps up to [`DROPOUT_STEPS`] times the median, as a clock written to 0.01 s
+///   gives 70 samples a second a median step of 0.01 s;
+/// - the mean of the longer steps, where two follow one another or they cover more than
+///   [`SLOW_SHARE`] of the burn: a logger that starts slowly and speeds up can miss an ignition's
+///   peak.
+fn sampled_every_s(steps: Vec<f64>) -> Option<f64> {
+    let middle_s = median(&mut steps.clone())?;
+    let is_long = |step: f64| step > DROPOUT_STEPS * middle_s;
+    let in_a_row = steps
+        .windows(2)
+        .any(|pair| pair.iter().all(|step| is_long(*step)));
+    let mean = |steps: &[f64]| steps.iter().sum::<f64>() / steps.len().max(1) as f64;
+    let burn_s: f64 = steps.iter().sum();
+    let (long, even): (Vec<f64>, Vec<f64>) = steps.into_iter().partition(|step| is_long(*step));
+    let slow = in_a_row || long.iter().sum::<f64>() > SLOW_SHARE * burn_s;
+    let slower_s = if slow { mean(&long) } else { 0.0 };
+    Some(middle_s.max(mean(&even)).max(slower_s))
 }
 
 /// How far above a tie a count of intervals is lifted before it is rounded: a median interval
@@ -3679,6 +3723,150 @@ mod tests {
             (top.acceleration_m_s2 - 10.0 * G).abs() <= top.bound_m_s2,
             "{top:?}"
         );
+    }
+
+    /// A motor's peak that lies whole between two samples: 12 g for 0.03 s in a 5 g thrust. At 100
+    /// samples a second the reading holds it within its bound. At 20, started so that it falls
+    /// between two samples, the reading is past its bound, and the jump beside it is
+    /// nothing. So a top sampled that seldom is a floor, with no interval.
+    #[test]
+    fn a_peak_that_falls_between_two_slow_samples_leaves_a_floor() {
+        let peaked = |t: f64| {
+            if (3.01..3.04).contains(&t) {
+                12.0 * G
+            } else {
+                specific_force(t)
+            }
+        };
+        let read_at = |dt: f64| {
+            let readings = read_all(&log(LogFormat::GenericTable, "Axial accel", dt, |k, t| {
+                peaked(t) + jitter(k, 0.3)
+            }));
+            (
+                *readings.max_acceleration.value().unwrap(),
+                readings.accelerometer.unwrap(),
+            )
+        };
+        let (quick, _) = read_at(0.01);
+        assert!(
+            (quick.acceleration_m_s2 - 12.0 * G).abs() <= quick.bound_m_s2,
+            "{quick:?}"
+        );
+        assert!(
+            !quick.is_floor && quick.interval_m_s2.is_some(),
+            "{quick:?}"
+        );
+        let (slow, _) = read_at(0.05);
+        assert!(
+            12.0 * G - slow.acceleration_m_s2 > slow.bound_m_s2,
+            "{slow:?}"
+        );
+        assert!(slow.is_floor && slow.interval_m_s2.is_none(), "{slow:?}");
+        assert_eq!(slow.clip, None, "{slow:?}");
+        assert_eq!(slow.provenance, Provenance::Measured, "{slow:?}");
+    }
+
+    /// The edge of [`PEAK_INTERVAL_S`], both sides, and by the burn's own samples: a logger that
+    /// waits on the pad and coasts at 10 samples a second and burns at 100 gives a whole top, and one
+    /// that does the reverse a floor.
+    #[test]
+    fn the_burns_own_rate_says_whether_the_top_is_a_floor() {
+        for (dt, floor) in [
+            (0.01, false),
+            (0.010_4, false),
+            (0.010_6, true),
+            (0.02, true),
+        ] {
+            let readings = read_all(&log(LogFormat::GenericTable, "Axial accel", dt, |k, t| {
+                specific_force(t) + jitter(k, 0.3)
+            }));
+            let top = readings.max_acceleration.value().unwrap();
+            assert_eq!(top.is_floor, floor, "{dt}: {top:?}");
+            assert!((top.burn_interval_s - dt).abs() < 1e-9, "{dt}: {top:?}");
+        }
+        // A clock written to 0.01 s. At 70 samples a second most of its steps read 0.01 s, so their
+        // median is the step of a log at 100, and only their mean tells the two apart.
+        for (rate_hz, floor) in [(70.0, true), (100.0, false)] {
+            let mut log = log(
+                LogFormat::GenericTable,
+                "Axial accel",
+                1.0 / rate_hz,
+                |k, t| specific_force(t) + jitter(k, 0.3),
+            );
+            let channel = log.channels.first_mut().unwrap();
+            for t in &mut channel.time_s {
+                *t = (*t * 100.0).round() / 100.0;
+            }
+            let mut steps: Vec<f64> = channel.time_s.windows(2).map(|t| t[1] - t[0]).collect();
+            assert!((median(&mut steps).unwrap() - 0.01).abs() < 1e-9);
+            let readings = read_all(&log);
+            let top = readings.max_acceleration.value().unwrap();
+            assert_eq!(top.is_floor, floor, "{rate_hz}/s: {top:?}");
+            assert!(
+                (top.burn_interval_s * rate_hz - 1.0).abs() < 0.02,
+                "{rate_hz}/s: {top:?}"
+            );
+        }
+        // 200 samples a second, but 20 for the thrust's first 0.3 s, where an ignition's peak falls.
+        // Its median and its mean are both a fast log's.
+        let mut uneven = log(LogFormat::GenericTable, "Axial accel", 0.005, |k, t| {
+            specific_force(t) + jitter(k, 0.3)
+        });
+        let channel = uneven.channels.first_mut().unwrap();
+        let kept: Vec<(f64, f64)> = channel
+            .time_s
+            .iter()
+            .zip(&channel.values)
+            .enumerate()
+            .filter(|(k, (t, _))| **t >= 3.3 || k % 10 == 0)
+            .map(|(_, (t, value))| (*t, *value))
+            .collect();
+        (channel.time_s, channel.values) = kept.into_iter().unzip();
+        let readings = read_all(&uneven);
+        let top = readings.max_acceleration.value().unwrap();
+        assert!(top.is_floor && !top.thrust_in_part, "{top:?}");
+        assert!((top.burn_interval_s - 0.05).abs() < 1e-9, "{top:?}");
+        // Samples lost here and there, or once for less than a gap's length, leave the rate as it was.
+        let lost = |lost: &[(usize, f64)]| {
+            let mut steps = vec![0.01; 110];
+            for (k, step) in lost {
+                steps[*k] = *step;
+            }
+            sampled_every_s(steps).unwrap()
+        };
+        assert!((lost(&[(50, 0.09)]) - 0.01).abs() < 1e-9);
+        assert!(lost(&[(20, 0.02), (50, 0.02), (80, 0.02)]) < PEAK_INTERVAL_S);
+        assert!((lost(&[(20, 0.05), (50, 0.05), (80, 0.05)]) - 0.05).abs() < 1e-9);
+        // Two long steps in a row are a slower part, however long the burn: 20 samples a second for a
+        // 4.5 s burn's first 0.1 s, then 100.
+        let mut steps = vec![0.01; 440];
+        steps.splice(0..0, [0.05, 0.05]);
+        assert!((sampled_every_s(steps).unwrap() - 0.05).abs() < 1e-9);
+        assert_eq!(sampled_every_s(Vec::new()), None);
+        for (burning, elsewhere) in [(1, 10), (10, 1)] {
+            let mut log = log(LogFormat::GenericTable, "Axial accel", 0.01, |k, t| {
+                specific_force(t) + jitter(k, 0.3)
+            });
+            let channel = log.channels.first_mut().unwrap();
+            let kept: Vec<(f64, f64)> = channel
+                .time_s
+                .iter()
+                .zip(&channel.values)
+                .enumerate()
+                .filter(|(k, (t, _))| {
+                    k % (if (2.9..4.2).contains(*t) {
+                        burning
+                    } else {
+                        elsewhere
+                    }) == 0
+                })
+                .map(|(_, (t, value))| (*t, *value))
+                .collect();
+            (channel.time_s, channel.values) = kept.into_iter().unzip();
+            let readings = read_all(&log);
+            let top = readings.max_acceleration.value().unwrap();
+            assert_eq!(top.is_floor, burning == 10, "{top:?}");
+        }
     }
 
     /// A sample with no time, then one that repeats the time before it: the sample with no time

@@ -56,7 +56,9 @@
 //! apogee to the main's opening, the main's from there to landing, or from apogee when the descent
 //! shows one canopy. A leg must lose more than [`LEG_LEAST_M`] and [`LEG_LEAST_SHARE`] of its
 //! top's height, as Debrief asks. Its bound is the error two heights of the same track can hold
-//! between them, over the leg's time.
+//! between them, over the leg's time. The leg that ends at landing is taken for how hard the rocket came down,
+//! so it is withheld where its last seconds fell faster than its rate and bound allow
+//! ([`faster_at_the_end`], ADR-476): a canopy that fails near the ground hides in the mean.
 //!
 //! **Gaps** ([ADR-457][adr-457]). The rates' running median reaches across a gap by samples, so the
 //! start found for the main may come before gaps that each may hold its opening. The main is then rated
@@ -215,6 +217,8 @@ struct Leg {
     opening: Option<Opening>,
     /// The long gap the leg's end lies in, as the main opened somewhere in it.
     opening_gap: Option<Gap>,
+    /// Whether it ends at landing, so that its rate is taken for the landing's.
+    lands: bool,
     /// Whether the descent showed a drogue's leg and a main's. The whole descent, read as one canopy's, may hold both.
     canopies_told: bool,
     shares: Shares,
@@ -423,6 +427,7 @@ pub(super) fn read(
             to: landing,
             opening: None,
             opening_gap: None,
+            lands: true,
             canopies_told: false,
             shares: interval::MAIN_RATE_SHARES,
         });
@@ -527,6 +532,7 @@ pub(super) fn read(
             to: start,
             opening: None,
             opening_gap,
+            lands: false,
             canopies_told: true,
             shares: interval::DROGUE_RATE_SHARES,
         }),
@@ -536,6 +542,7 @@ pub(super) fn read(
             to: landing,
             opening: Some(opening),
             opening_gap: None,
+            lands: true,
             canopies_told: true,
             shares: interval::MAIN_RATE_SHARES,
         }),
@@ -608,7 +615,115 @@ pub(super) fn agree(
         })
 }
 
-/// One leg's rate, or why it is too short to read or a gap in it moves its rate too far.
+/// The steady speed of a body that loses `drop_m` in `span_s` from rest, m/s: the `v` of
+/// `drop = (v²/g) ln cosh(g t/v)`, the fall under quadratic drag (J. R. Taylor, *Classical Mechanics*, 2005,
+/// §2.4). It is infinite for a drop no less than free fall's, `g t²/2`.
+fn settled_m_s(drop_m: f64, span_s: f64) -> f64 {
+    let gained_m_s = STANDARD_GRAVITY_MPS2 * span_s;
+    // In `x = g t/v` the law is `ln cosh x/x² = drop/(g t²)`, which falls from a half at rest to 0, and lies
+    // under `1/x`.
+    let share = drop_m / (gained_m_s * span_s);
+    if share.is_nan() || share >= 0.5 {
+        return f64::INFINITY;
+    }
+    let (mut low, mut high) = (0.0_f64, 1.0 / share);
+    for _ in 0..100 {
+        let x = 0.5 * (low + high);
+        let ln_cosh = x + (-2.0 * x).exp().ln_1p() - std::f64::consts::LN_2;
+        if ln_cosh > share * x * x {
+            low = x;
+        } else {
+            high = x;
+        }
+    }
+    gained_m_s / high
+}
+
+/// The fastest a leg from apogee, `drop_m` lost in `span_s` from rest, may end with its drag the same all the
+/// way, m/s, where the drop can be off by `bound_m`.
+///
+/// It is the steady speed ([`settled_m_s`]) at the top of the drop's bound, which the body lands below. What the
+/// drop can be off by goes through the law, not on top of it, as near free fall it moves the speed by more than
+/// its own share. Nor can a body gather more than `g t`, read high by the drop's share.
+fn fall_lands_by_m_s(drop_m: f64, bound_m: f64, span_s: f64) -> f64 {
+    let most_drop_m = drop_m + bound_m;
+    settled_m_s(most_drop_m, span_s).min(STANDARD_GRAVITY_MPS2 * span_s * most_drop_m / drop_m)
+}
+
+/// The last stretch before sample `to` over which the track falls most surely faster than `most_m_s`: how
+/// long it lasts, s, and the height lost in it, m; or `None` where it doesn't. Each stretch lasts
+/// [`DESCENT_TAIL_S`] or more, and must lose `noise_m`, what the heights at its ends can be off by, on top of
+/// the height it loses at that speed. A swing or a gust shorter than that is no canopy's failure.
+fn faster_at_the_end(
+    time: &[f64],
+    filtered: &[f64],
+    (from, to): (usize, usize),
+    (most_m_s, noise_m): (f64, f64),
+) -> Option<(f64, f64)> {
+    (from..to)
+        .map(|k| (time[to] - time[k], filtered[k] - filtered[to]))
+        .take_while(|(over_s, _)| *over_s >= DESCENT_TAIL_S)
+        .map(|(over_s, lost_m)| ((lost_m - noise_m) / over_s, over_s, lost_m))
+        .filter(|(surely_m_s, ..)| *surely_m_s > most_m_s)
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, over_s, lost_m)| (over_s, lost_m))
+}
+
+/// The sample from `first` to `last` that some stretch falls to most surely faster than `most_m_s`: the one whose
+/// track lies furthest below a fall at that speed from a sample `from` or later, [`DESCENT_TAIL_S`] or more before.
+/// If any end in the range passes [`faster_at_the_end`] at that speed, this one does. One pass over the samples.
+fn surest_end(
+    time: &[f64],
+    filtered: &[f64],
+    (from, first, last): (usize, usize, usize),
+    most_m_s: f64,
+) -> usize {
+    // How far above a fall at `most_m_s` through time 0 a sample is, m: a stretch's surplus is the difference.
+    let above = |k: usize| filtered[k] + most_m_s * time[k];
+    let (mut start, mut highest) = (from, f64::NEG_INFINITY);
+    let (mut most_m, mut surest) = (f64::NEG_INFINITY, first);
+    for end in first..=last {
+        while start < end && time[end] - time[start] >= DESCENT_TAIL_S {
+            highest = highest.max(above(start));
+            start += 1;
+        }
+        let surplus_m = highest - above(end);
+        if surplus_m > most_m {
+            (most_m, surest) = (surplus_m, end);
+        }
+    }
+    surest
+}
+
+/// The sample at which the fall that `to` ends stops: `to` itself, or a later one while the track goes on losing
+/// more than `noise_m`, what the heights can be off by, in the time ahead. That is [`DESCENT_TAIL_S`], or longer
+/// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`. It looks to the first sample at or
+/// past that time, however late: one short of it may have lost little more than the noise.
+///
+/// On ground below the pad the landing is read early, at the pad's level, and the rocket may fall fastest after
+/// it. Where the fall runs on, the sample before the one returned is still more than `noise_m` above a later one,
+/// so it is no sample at rest. The one returned can be, where the logger slows or loses samples as the rocket lands.
+fn end_of_the_fall(
+    time: &[f64],
+    filtered: &[f64],
+    to: usize,
+    (rate_m_s, noise_m): (f64, f64),
+) -> usize {
+    let ahead_s = DESCENT_TAIL_S.max(2.0 * noise_m / rate_m_s);
+    let (mut end, mut ahead) = (to, to);
+    loop {
+        while ahead + 1 < time.len() && time[ahead] - time[end] < ahead_s {
+            ahead += 1;
+        }
+        if ahead == end || filtered[end] - filtered[ahead] <= noise_m {
+            return end;
+        }
+        end += 1;
+    }
+}
+
+/// One leg's rate, or why it is too short to read, a gap in it moves its rate too far, or it lands
+/// faster than its rate says.
 fn descent(
     track: &Track,
     filtered: &[f64],
@@ -739,6 +854,68 @@ fn descent(
                 "{what}. The rate from {:.2} s to {to_s:.2} s is {rate_m_s:.1} m/s as the log has it \
                  and {other}, further off than its {bound_m_s:.1} m/s bound. {so}",
                 leg.from_s,
+            ),
+        );
+    }
+    let noise_m =
+        2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
+    // The ends looked at run from the sample before the leg's end, which can be at rest, to the fall's end. The
+    // one the track falls to most surely too fast settles them all at one speed. A leg from apogee is held to a
+    // speed that goes with its end, so the range's own ends are tried too.
+    let end = if leg.lands {
+        end_of_the_fall(time, filtered, leg.to, (rate_m_s, noise_m))
+    } else {
+        leg.to
+    };
+    let before = leg.to.saturating_sub(1).max(leg.from);
+    let allowed_m_s = rate_m_s + bound_m_s + moved.abs();
+    let surest = surest_end(time, filtered, (leg.from, before, end), allowed_m_s);
+    let fastest = [
+        before,
+        leg.to,
+        surest,
+        end.saturating_sub(1).max(leg.to),
+        end,
+    ]
+    .into_iter()
+    .filter(|_| leg.lands)
+    .filter_map(|end| {
+        // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
+        let most_m_s = if leg.from == apex.index {
+            let whole_m = filtered[leg.from] - filtered[end];
+            let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
+            fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s)
+                .max(rate_m_s + bound_m_s)
+        } else {
+            rate_m_s + bound_m_s
+        } + moved.abs();
+        faster_at_the_end(time, filtered, (leg.from, end), (most_m_s, noise_m))
+            .map(|(over_s, lost_m)| (end, over_s, lost_m))
+    })
+    .max_by(|a, b| ((a.2 - noise_m) / a.1).total_cmp(&((b.2 - noise_m) / b.1)));
+    if let Some((end, over_s, lost_m)) = fastest {
+        // Rounded up, the cautious side of a landing speed, but for the float's last bits.
+        let landed_m_s = (10.0 * lost_m / over_s - 1e-6).ceil() / 10.0;
+        let opened = leg.opening.map_or_else(String::new, |opening| {
+            format!(
+                ". The main opened at {:.2} s, {:.1} m above the pad",
+                opening.time_s, opening.height_m
+            )
+        });
+        let lower = if filtered[end] < pad - NOISE_M {
+            format!(", going on below the pad's level to {:.2} s", time[end])
+        } else {
+            String::new()
+        };
+        return Reading::withheld(
+            Reason::LandsFaster,
+            format!(
+                "the track falls {lost_m:.0} m in the last {over_s:.1} s before landing, {landed_m_s:.1} \
+                 m/s{lower}, and the rocket may have landed faster still. The leg from {:.2} s falls at \
+                 {rate_m_s:.1} m/s on the whole, within {bound_m_s:.1} m/s, so its rate is no landing \
+                 speed. A canopy may have failed or tangled on the way down, or rising air held the rocket up \
+                 before{opened}",
+                leg.from_s
             ),
         );
     }
@@ -1019,6 +1196,606 @@ mod tests {
             channels: Vec::new(),
             events: Vec::new(),
             notes: Vec::new(),
+        }
+    }
+
+    /// A canopy that fails on the way down: a main at 6 m/s torn at 40 m or 100 m to let the rocket down at 12, or
+    /// one canopy at 8 m/s lost at 60 m to land at 20. Each leg's mean read far under how fast it landed, with no
+    /// word. The rates are the flight's own.
+    #[test]
+    fn a_canopy_that_fails_gives_no_landing_speed() {
+        for (drogue, main_m, main, fails_m, lands) in [
+            // Issue #2214's: the main opens at 200 m and fails 40 m up.
+            (25.0, 200.0, 6.0, 40.0, 12.0),
+            (25.0, 150.0, 6.0, 40.0, 12.0),
+            (25.0, 150.0, 6.0, 100.0, 12.0),
+            (25.0, 200.0, 6.0, 60.0, 25.0),
+            (8.0, 60.0, 8.0, 60.0, 20.0),
+            (15.0, 60.0, 15.0, 60.0, 25.0),
+        ] {
+            let whole = flight(drogue, main_m, main);
+            // When the canopy fails, and from then on.
+            let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+            let fails_s = 11.0 + (top - main_m) / drogue + (main_m - fails_m) / main;
+            let failed = |t: f64| {
+                if t < fails_s {
+                    whole(t)
+                } else {
+                    (fails_m - lands * (t - fails_s)).max(0.0)
+                }
+            };
+            for (dt, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.2, 0.3048), (0.1, 1.0)] {
+                let what =
+                    format!("{main} m/s to {fails_m} m, then {lands}, every {dt} s to {step_m} m");
+                let read = read_all(&log(dt, step_m, failed));
+                assert_eq!(
+                    read.main_descent.reason(),
+                    Some(Reason::LandsFaster),
+                    "{what}"
+                );
+                let Reading::Withheld(withheld) = &read.main_descent else {
+                    unreachable!("just held withheld")
+                };
+                // The reason states how fast it came down, within the step its few seconds hold.
+                let stated = withheld.detail.split("before landing, ").nth(1).unwrap();
+                let stated: f64 = stated.split(" m/s").next().unwrap().parse().unwrap();
+                assert!(
+                    (stated - lands).abs() < 0.1 + step_m,
+                    "{what}: {}",
+                    withheld.detail
+                );
+                // The rest of the descent stands as it did.
+                assert!(read.landing.value().is_some(), "{what}");
+            }
+        }
+    }
+
+    /// On ground below the pad the landing is read at the pad's level, and the fall goes on. A main at 6 m/s that
+    /// fails 15 m above the pad to fall at 12 is withheld on ground 20 to 60 m down, its last seconds the fall's
+    /// own. A sound main keeps its rate there, and so does a fall under no canopy.
+    #[test]
+    fn a_canopy_that_fails_over_lower_ground_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let (main_m, main) = (200.0, 6.0);
+        let opens_s = 11.0 + (top - main_m) / 25.0;
+        let climb = flight(25.0, main_m, main);
+        for ground_m in [-20.0, -30.0, -60.0] {
+            for (fails_m, lands) in [(15.0, 12.0), (15.0, 15.0), (5.0, 15.0), (-99.0, 6.0)] {
+                let fails_s = opens_s + (main_m - fails_m) / main;
+                let flown = |t: f64| {
+                    if t < opens_s {
+                        climb(t)
+                    } else if t < fails_s {
+                        (main_m - main * (t - opens_s)).max(ground_m)
+                    } else {
+                        (fails_m - lands * (t - fails_s)).max(ground_m)
+                    }
+                };
+                for (dt, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.1, 0.3048)] {
+                    let what = format!("{fails_m} m, {lands} m/s to {ground_m}, {dt}, {step_m}");
+                    let read = read_all(&log(dt, step_m, flown));
+                    if fails_m < ground_m {
+                        assert!(
+                            read.main_descent.value().is_some(),
+                            "{what}: {:?}",
+                            read.main_descent
+                        );
+                        continue;
+                    }
+                    let Reading::Withheld(withheld) = &read.main_descent else {
+                        panic!("{what}: {:?}", read.main_descent)
+                    };
+                    assert_eq!(withheld.reason, Reason::LandsFaster, "{what}");
+                    assert!(
+                        withheld.detail.contains("below the pad's level to"),
+                        "{what}"
+                    );
+                    let stated = withheld.detail.split("before landing, ").nth(1).unwrap();
+                    let stated: f64 = stated.split(" m/s").next().unwrap().parse().unwrap();
+                    // Faster than the leg's mean by more than its bound, and no faster than it fell.
+                    assert!(
+                        (main + 1.0..lands + 1.0).contains(&stated),
+                        "{what}: {}",
+                        withheld.detail
+                    );
+                }
+            }
+            for v in [35.0_f64, 90.0] {
+                let bare = |t: f64| {
+                    if t < 11.0 {
+                        climb(t)
+                    } else {
+                        (top - v * v / G * (G * (t - 11.0) / v).cosh().ln()).max(ground_m)
+                    }
+                };
+                let read = read_all(&log(0.05, 0.3048, bare));
+                assert_ne!(
+                    read.main_descent.reason(),
+                    Some(Reason::LandsFaster),
+                    "{v} m/s to {ground_m}: {:?}",
+                    read.main_descent
+                );
+            }
+        }
+    }
+
+    /// `log` with its logger slowed: from the first sample no higher than `from_m` after `opens_s`, one kept every
+    /// `every_s` s for `for_s` s.
+    fn slowed(
+        mut log: FlightLog,
+        opens_s: f64,
+        from_m: f64,
+        (every_s, for_s): (f64, f64),
+    ) -> FlightLog {
+        let (mut time_s, mut altitude_m) = (Vec::new(), Vec::new());
+        let (mut slows_s, mut last_s) = (None, 0.0);
+        for (&t, &h) in log.time_s.iter().zip(&log.altitude_m) {
+            let slow = slows_s.is_some_and(|from_s: f64| t - from_s < for_s + 1e-6);
+            if slow && t - last_s < every_s - 1e-6 {
+                continue;
+            }
+            if slows_s.is_none() && t > opens_s && h <= from_m {
+                slows_s = Some(t);
+            }
+            last_s = t;
+            time_s.push(t);
+            altitude_m.push(h);
+        }
+        (log.time_s, log.altitude_m) = (time_s, altitude_m);
+        log
+    }
+
+    /// A main that fails is withheld too where the logger slows or loses samples as the rocket lands, so that the last
+    /// sample of its fall is one at rest. The reason names no ground below the pad where there is none.
+    #[test]
+    fn a_canopy_that_fails_as_the_logger_slows_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 6.0);
+        for (fails_m, slows_m, every_s, for_s) in [
+            (30.0, 8.0, 1.5, f64::INFINITY),
+            (30.0, 7.0, 1.9, 1.9),
+            (40.0, 10.0, 1.9, f64::INFINITY),
+            (40.0, 10.0, 0.8, 0.8),
+            (40.0, 8.0, 1.0, f64::INFINITY),
+        ] {
+            let fails_s = opens_s + (200.0 - fails_m) / 6.0;
+            let flown = |t: f64| {
+                if t < fails_s {
+                    climb(t)
+                } else {
+                    (fails_m - 12.0 * (t - fails_s)).max(0.0)
+                }
+            };
+            let slow = slowed(log(0.05, 0.0, flown), opens_s, slows_m, (every_s, for_s));
+            let what = format!("fails at {fails_m} m, every {every_s} s from {slows_m} m");
+            let read = read_all(&slow);
+            let Reading::Withheld(withheld) = &read.main_descent else {
+                panic!("{what}: {:?}", read.main_descent)
+            };
+            assert_eq!(withheld.reason, Reason::LandsFaster, "{what}");
+            let detail = &withheld.detail;
+            assert!(!detail.contains("below the pad"), "{what}: {detail}");
+        }
+    }
+
+    /// The invented logs here, slowed to a sample every 2.1 to 3 s, give no rate for a main that failed 3.5 s or more
+    /// before landing, on ground level with the pad and below it: the next sample is always looked at, however late.
+    #[test]
+    fn a_canopy_that_fails_in_a_slow_log_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 6.0);
+        let mut faster = 0;
+        for ground_m in [0.0, -20.0, -60.0] {
+            for before_s in [3.5, 5.0, 7.0] {
+                let fails_m = ground_m + 12.0 * before_s;
+                let fails_s = opens_s + (200.0 - fails_m) / 6.0;
+                let flown = |t: f64| {
+                    if t < opens_s {
+                        climb(t)
+                    } else if t < fails_s {
+                        200.0 - 6.0 * (t - opens_s)
+                    } else {
+                        (fails_m - 12.0 * (t - fails_s)).max(ground_m)
+                    }
+                };
+                for slows_m in [10.0, 25.0] {
+                    for every_s in [2.1, 2.5, 3.0] {
+                        let what = format!(
+                            "fails {before_s} s before {ground_m} m, every {every_s} s from {slows_m} m"
+                        );
+                        let slow = slowed(
+                            log(0.05, 0.0, flown),
+                            opens_s,
+                            slows_m,
+                            (every_s, f64::INFINITY),
+                        );
+                        let given = read_all(&slow).main_descent;
+                        assert!(given.value().is_none(), "{what}: {given:?}");
+                        faster += u32::from(given.reason() == Some(Reason::LandsFaster));
+                    }
+                }
+            }
+        }
+        // The rest are withheld for another reason.
+        assert!(faster >= 45, "{faster} of 54");
+    }
+
+    /// `log` with Box and Muller's normal deviates (Ann. Math. Stat. 29:610, 1958) of `size_m` on its heights.
+    fn with_noise(mut log: FlightLog, size_m: f64, seed: u64) -> FlightLog {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64.wrapping_mul(seed);
+        let mut draw = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX)
+        };
+        for h in &mut log.altitude_m {
+            let size = (-2.0 * (1.0 - draw()).max(1e-12).ln()).sqrt();
+            *h += size_m * size * (std::f64::consts::TAU * draw()).cos();
+        }
+        log
+    }
+
+    /// Mains of 3 to 6 m/s that fail 5 to 7 s before landing 60 m or 100 m down are withheld at these sample
+    /// intervals.
+    #[test]
+    fn a_canopy_that_fails_far_below_the_pad_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 150.0) / 25.0;
+        let mut faster = 0;
+        for (main, before_s, ground_m, noise_m, every_s) in [
+            (4.0, 5.0, -60.0, 0.3, 1.69),
+            (5.0, 5.0, -60.0, 0.3, 1.34),
+            (6.0, 7.0, -100.0, 0.3, 1.13),
+            (3.0, 7.0, -60.0, 0.3, 2.25),
+            (4.0, 7.0, -100.0, 0.6, 1.69),
+        ] {
+            let climb = flight(25.0, 150.0, main);
+            let fails_m = ground_m + 2.0 * main * before_s;
+            let fails_s = opens_s + (150.0 - fails_m) / main;
+            let flown = |t: f64| {
+                if t < opens_s {
+                    climb(t)
+                } else if t < fails_s {
+                    150.0 - main * (t - opens_s)
+                } else {
+                    (fails_m - 2.0 * main * (t - fails_s)).max(ground_m)
+                }
+            };
+            for slows_m in [5.0, 10.0, 20.0] {
+                for seed in 1..=10 {
+                    let noisy = with_noise(log(0.05, 0.0, flown), noise_m, seed);
+                    let slow = slowed(noisy, opens_s, slows_m, (every_s, f64::INFINITY));
+                    let given = read_all(&slow).main_descent;
+                    assert!(
+                        given.value().is_none(),
+                        "{main} m/s to {ground_m} m, every {every_s} s from {slows_m} m, seed {seed}: \
+                         {given:?}"
+                    );
+                    faster += u32::from(given.reason() == Some(Reason::LandsFaster));
+                }
+            }
+        }
+        // The rest slow too far up for the main's rate to be fitted at all.
+        assert!(faster >= 85, "{faster} of 150");
+    }
+
+    /// A log that stops for 30 s soon after landing and comes back lower: the fall seems to go on across the gap, and
+    /// the samples at rest before it slow every stretch that ends past them. The moment of landing is still tried.
+    #[test]
+    fn a_gap_after_landing_does_not_hide_a_canopy_that_failed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 9.0);
+        let (ground_m, before_s) = (-100.0, 3.5);
+        let fails_m = ground_m + 14.0 * before_s;
+        let fails_s = opens_s + (200.0 - fails_m) / 9.0;
+        let lands_s = fails_s + before_s;
+        for (gap_s, lower_m) in [(1.0, 8.0), (1.0, 10.0), (1.0, 20.0), (1.9, 10.0)] {
+            for fails in [true, false] {
+                let flown = |t: f64| {
+                    let sound_m = 200.0 - 9.0 * (t - opens_s);
+                    if t < opens_s {
+                        climb(t)
+                    } else if t > lands_s + gap_s + 15.0 {
+                        ground_m - lower_m
+                    } else if t < fails_s || !fails {
+                        sound_m.max(ground_m)
+                    } else {
+                        (fails_m - 14.0 * (t - fails_s)).max(ground_m)
+                    }
+                };
+                let mut gapped = log(0.05, 0.0, flown);
+                let kept: Vec<(f64, f64)> = gapped
+                    .time_s
+                    .iter()
+                    .copied()
+                    .zip(gapped.altitude_m.iter().copied())
+                    .filter(|(t, _)| !(lands_s + gap_s..lands_s + gap_s + 30.0).contains(t))
+                    .collect();
+                (gapped.time_s, gapped.altitude_m) = kept.into_iter().unzip();
+                let given = read_all(&gapped).main_descent;
+                let what = format!("gap {gap_s} s after landing, back {lower_m} m lower");
+                if fails {
+                    assert_eq!(
+                        given.reason(),
+                        Some(Reason::LandsFaster),
+                        "{what}: {given:?}"
+                    );
+                } else {
+                    assert!(given.value().is_some(), "{what}: {given:?}");
+                }
+            }
+        }
+    }
+
+    /// The end found is the one some stretch falls to most surely too fast, by trying every pair.
+    #[test]
+    fn the_surest_end_is_the_best_of_every_pair() {
+        let mut state = 0x2545_f491_4f6c_dd1d_u64;
+        let mut draw = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX)
+        };
+        for _ in 0..500 {
+            let (mut at_s, mut at_m) = (0.0, 100.0);
+            let (mut time, mut heights) = (Vec::new(), Vec::new());
+            for _ in 0..40 {
+                at_s += 0.05 + 1.5 * draw();
+                at_m -= 12.0 * draw() - 2.0;
+                time.push(at_s);
+                heights.push(at_m);
+            }
+            let past = |i: usize, j: usize| heights[i] - heights[j] - 5.0 * (time[j] - time[i]);
+            let most = |j: usize| {
+                (3..j)
+                    .filter(|&i| time[j] - time[i] >= DESCENT_TAIL_S)
+                    .map(|i| past(i, j))
+                    .fold(f64::NEG_INFINITY, f64::max)
+            };
+            let best = (20..=39).map(most).fold(f64::NEG_INFINITY, f64::max);
+            let found = surest_end(&time, &heights, (3, 20, 39), 5.0);
+            assert!(
+                (most(found) - best).abs() < 1e-9,
+                "{found}: {} {best}",
+                most(found)
+            );
+        }
+    }
+
+    /// Noise can take the leg's own end past the fall, to the first sample at rest. The sample before it is tried
+    /// too: with 1.5 m of noise and a logger that slows at 6 m, a main that failed 2.7 s before landing reads in none
+    /// of the logs here.
+    #[test]
+    fn a_canopy_that_fails_under_noise_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 6.0);
+        let fails_s = opens_s + (200.0 - 40.0) / 6.0;
+        let flown = |t: f64| {
+            if t < fails_s {
+                climb(t)
+            } else {
+                (40.0 - 15.0 * (t - fails_s)).max(0.0)
+            }
+        };
+        for every_s in [1.0, 1.5, 1.9] {
+            for seed in 1..=30_u64 {
+                let slow = slowed(
+                    log(0.05, 0.0, flown),
+                    opens_s,
+                    6.0,
+                    (every_s, f64::INFINITY),
+                );
+                let noisy = with_noise(slow, 1.5, seed);
+                let given = read_all(&noisy).main_descent;
+                assert!(
+                    given.value().is_none(),
+                    "every {every_s} s, seed {seed}: {given:?}"
+                );
+            }
+        }
+    }
+
+    /// A slow main that fails below the pad's level is withheld too: at 3 m/s it takes more than 2 s to lose what the
+    /// heights can be off by.
+    #[test]
+    fn a_slow_main_that_fails_over_lower_ground_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        for (main, step_m) in [(3.0, 0.3048), (4.5, 1.524), (5.5, 3.048)] {
+            let climb = flight(25.0, 200.0, main);
+            for (fails_m, reads) in [(-10.0, false), (-25.0, false), (-60.0, true)] {
+                let fails_s = opens_s + (200.0 - fails_m) / main;
+                let flown = |t: f64| {
+                    if t < opens_s {
+                        climb(t)
+                    } else if t < fails_s {
+                        200.0 - main * (t - opens_s)
+                    } else {
+                        (fails_m - 14.0 * (t - fails_s)).max(-60.0)
+                    }
+                };
+                let read = read_all(&log(0.05, step_m, flown));
+                let what = format!("{main} m/s, {step_m} m steps, fails at {fails_m} m");
+                let given = &read.main_descent;
+                if reads {
+                    assert!(given.value().is_some(), "{what}: {given:?}");
+                } else {
+                    assert_eq!(
+                        given.reason(),
+                        Some(Reason::LandsFaster),
+                        "{what}: {given:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Where a gust starts to cost a sound main its rate: 4 m/s more for the last second is under the heights'
+    /// noise, and for the last 3 s it isn't. The track can't tell it from a canopy that failed.
+    #[test]
+    fn a_long_gust_down_withholds_a_sound_main() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let (main_m, main) = (150.0, 6.0);
+        let calm = flight(25.0, main_m, main);
+        let opens_s = 11.0 + (top - main_m) / 25.0;
+        for (gust_s, reads) in [(1.0, true), (3.0, false)] {
+            let gust_from_s = opens_s + (main_m - (main + 4.0) * gust_s) / main;
+            let flown = |t: f64| {
+                if t < gust_from_s {
+                    calm(t)
+                } else {
+                    ((main + 4.0) * (gust_from_s + gust_s - t)).max(0.0)
+                }
+            };
+            let read = read_all(&log(0.05, 0.3048, flown));
+            let given = read.main_descent.value().is_some();
+            assert_eq!(given, reads, "{gust_s} s: {:?}", read.main_descent);
+            if !reads {
+                assert_eq!(read.main_descent.reason(), Some(Reason::LandsFaster));
+            }
+        }
+    }
+
+    /// Descents that land no faster than their rate says still give it: a main slower than its drogue, one canopy
+    /// all the way, a gust of 4 m/s for the last second, a wobble of 1 m, and a fall under no canopy, which gathers
+    /// speed from rest: `(v²/g) ln cosh(g t/v)` (#780 is that it reads as a canopy's).
+    #[test]
+    fn a_steady_canopy_keeps_its_rate() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let plain = flight(25.0, 150.0, 6.0);
+        let higher = flight(25.0, 200.0, 6.0);
+        let one = flight(6.0, 100.0, 6.0);
+        let lands_s = 11.0 + top / 6.0;
+        let gust =
+            |t: f64| one(t) + 4.0 * (lands_s - t).clamp(0.0, 1.0) * f64::from(u8::from(t > 11.0));
+        let wobbles = |t: f64| one(t) + if t > 11.0 { (9.0 * t).sin() } else { 0.0 };
+        let bare = |v: f64| {
+            let climb = flight(6.0, 100.0, 6.0);
+            move |t: f64| {
+                if t < 11.0 {
+                    climb(t)
+                } else {
+                    (top - v * v / G * (G * (t - 11.0) / v).cosh().ln()).max(0.0)
+                }
+            }
+        };
+        let (light, dense) = (bare(35.0), bare(90.0));
+        let flights: [(&str, &dyn Fn(f64) -> f64); 7] = [
+            ("two canopies", &plain),
+            ("two canopies, the main at 200 m", &higher),
+            ("one", &one),
+            ("a gust", &gust),
+            ("a wobble", &wobbles),
+            ("no canopy, 35 m/s", &light),
+            ("no canopy, 90 m/s", &dense),
+        ];
+        for (name, flown) in flights {
+            for (dt, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.1, 1.0), (0.2, 0.3048)] {
+                let read = read_all(&log(dt, step_m, flown));
+                assert!(
+                    read.main_descent.value().is_some(),
+                    "{name}, {dt}, {step_m}: {:?}",
+                    read.main_descent
+                );
+            }
+        }
+    }
+
+    /// The steady speed of a fall from rest gives back the fall it was made from, from a canopy's to one near free
+    /// fall, and none does past free fall. A height read off by its bound moves the limit through the law: 0.1 m/s
+    /// for a canopy at 6 m/s from 392 m, and 27 m/s, not the mean's 7, for 3,838 m lost in 33 s at 6% of it.
+    #[test]
+    fn a_falls_steady_speed_is_its_laws_own() {
+        let fallen = |v: f64, t: f64| v * v / G * (G * t / v).cosh().ln();
+        for v in [2.0, 6.0, 20.0, 60.0, 190.0, 400.0] {
+            for t in [6.0, 15.0, 33.0, 60.0] {
+                let back = settled_m_s(fallen(v, t), t);
+                assert!((back / v - 1.0).abs() < 1e-6, "{v} m/s for {t} s: {back}");
+                // The body lands below it, and below `g t`.
+                let lands = v * (G * t / v).tanh();
+                let by = fall_lands_by_m_s(fallen(v, t), 0.0, t);
+                assert!(
+                    lands <= by * (1.0 + 1e-9) && by <= v.min(G * t) * (1.0 + 1e-6),
+                    "{v}, {t}: {lands}, {by}"
+                );
+            }
+        }
+        assert_eq!(settled_m_s(0.5 * G * 100.0, 10.0), f64::INFINITY);
+        assert_eq!(settled_m_s(f64::NAN, 10.0), f64::INFINITY);
+        let moves = |v: f64, t: f64, bound_m: f64| {
+            let drop = fallen(v, t);
+            fall_lands_by_m_s(drop, bound_m, t) - fall_lands_by_m_s(drop, 0.0, t)
+        };
+        let slow = moves(6.0, 66.0, 6.0);
+        assert!((0.09..0.11).contains(&slow), "{slow}");
+        let fast = moves(190.0, 33.0, 0.06 * fallen(190.0, 33.0));
+        assert!((25.0..29.0).contains(&fast), "{fast}");
+    }
+
+    /// A fall under no canopy whose drag drops as the nose comes down: from 2,452 m, side-on toward 60 m/s for 9 s
+    /// and then toward 220, or toward 80 for 11 s and then 180. Each lands faster than any fall of one drag that
+    /// loses the same height in the time, and past that by more than the mean's own bound. Its rate still reads
+    /// (#780 is that such a fall reads as a canopy's). One that stays side-on for 12 s, toward 50 m/s, is withheld.
+    #[test]
+    fn a_fall_that_turns_nose_down_keeps_its_rate() {
+        let top = 10.0 * G * 25.0;
+        for (side_on, turns_s, nose_down, reads) in [
+            (60.0_f64, 9.0, 220.0_f64, true),
+            (80.0, 11.0, 180.0, true),
+            (50.0, 12.0, 220.0, false),
+        ] {
+            // `(v²/g) ln cosh(g t/v)` from rest, then the same law from the speed it has.
+            let fallen = |v: f64, t: f64| v * v / G * (G * t / v).cosh().ln();
+            let turned_m_s = side_on * (G * turns_s / side_on).tanh();
+            let already_s = nose_down / G * (turned_m_s / nose_down).atanh();
+            let lost = move |t: f64| {
+                if t < turns_s {
+                    fallen(side_on, t)
+                } else {
+                    fallen(side_on, turns_s) + fallen(nose_down, t - turns_s + already_s)
+                        - fallen(nose_down, already_s)
+                }
+            };
+            let climb = high_flight(6.0, 100.0, 6.0, |_| 0.0);
+            // A warm day's altimeter reads 1.2% low.
+            let flown = move |t: f64| {
+                0.988
+                    * if t < 26.0 {
+                        climb(t)
+                    } else {
+                        (top - lost(t - 26.0)).max(0.0)
+                    }
+            };
+            for (dt, step_m) in [(0.05, 0.0), (0.05, 0.3048), (0.1, 1.0)] {
+                let read = read_all(&long_log(dt, step_m, 80.0, &flown));
+                let what = format!("{side_on} then {nose_down} m/s, every {dt} s to {step_m} m");
+                if !reads {
+                    assert_eq!(
+                        read.main_descent.reason(),
+                        Some(Reason::LandsFaster),
+                        "{what}"
+                    );
+                    continue;
+                }
+                let main = read.main_descent.value();
+                let main = main.unwrap_or_else(|| panic!("{what}: {:?}", read.main_descent));
+                // The mean's bound on top of the law would not be enough, or the case shows nothing.
+                let drop_m = main.from_height_m - main.to_height_m;
+                let steady_m_s = settled_m_s(drop_m, main.to_s - main.from_s);
+                let tail_m_s =
+                    (flown(main.to_s - 2.0) - flown(main.to_s) - 2.0 * NOISE_M - 2.0 * step_m)
+                        / 2.0;
+                assert!(
+                    tail_m_s > steady_m_s + main.bound_m_s,
+                    "{what}: {tail_m_s}, {steady_m_s}, {main:?}"
+                );
+            }
         }
     }
 
@@ -1485,5 +2262,56 @@ mod tests {
                 "{dt} s, {step_m} m: {main:?}"
             );
         }
+    }
+
+    /// Each leg's bound is its parts' sum over the time it takes, worked here by hand: the day's
+    /// air, the sensor's gain at the leg's top, where it is largest, 3 m of noise at each of its
+    /// ends, the drift between them, the log's step of a foot at each end and, from apogee, what
+    /// the median takes off the peak.
+    #[test]
+    fn a_legs_bound_adds_up_its_parts() {
+        let readings = read_all(&long_log(
+            0.05,
+            0.0,
+            400.0,
+            high_flight(25.0, 300.0, 6.0, |_| 0.0),
+        ));
+        // A median of seven samples 0.05 s apart, two and a half of them from its middle.
+        let off_the_peak_m = 0.5 * G * 0.125 * 0.125;
+        for (leg, off_m) in [
+            (readings.drogue_descent.value().unwrap(), off_the_peak_m),
+            (readings.main_descent.value().unwrap(), 0.0),
+        ] {
+            let (drop_m, span_s) = (leg.from_height_m - leg.to_height_m, leg.to_s - leg.from_s);
+            let gain = 0.0025 * (leg.from_height_m / 6_341.6).exp();
+            let by_hand_m =
+                (15.0 / 216.65 + gain) * drop_m + 2.0 * 3.0 + 0.015 * span_s + 2.0 * 0.3048 + off_m;
+            assert!(
+                (leg.bound_m_s - by_hand_m / span_s).abs() < 1e-3,
+                "{leg:?} against {}",
+                by_hand_m / span_s
+            );
+        }
+    }
+
+    /// A main's opening is given above the pad, from a track that counts from sea level as from one
+    /// that counts from the pad: 150 m up from a field at 1,200 m, not 1,350 m.
+    #[test]
+    fn a_mains_opening_is_above_a_high_pad() {
+        let mut above_the_sea = log(0.05, 0.0, flight(25.0, 150.0, 6.0));
+        above_the_sea.format = LogFormat::GenericTable;
+        above_the_sea.channels = vec![crate::log::Channel::new(
+            "track",
+            crate::log::Quantity::AltitudeMsl,
+            std::mem::take(&mut above_the_sea.time_s),
+            std::mem::take(&mut above_the_sea.altitude_m)
+                .iter()
+                .map(|h| 1200.0 + h)
+                .collect(),
+        )];
+        let readings = read_all(&above_the_sea);
+        assert!((readings.pad_altitude_m.unwrap() - 1200.0).abs() < 0.1);
+        let opening = readings.main_descent.value().unwrap().opening.unwrap();
+        assert!((opening.height_m - 150.0).abs() < 3.0, "{opening:?}");
     }
 }

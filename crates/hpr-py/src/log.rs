@@ -338,6 +338,9 @@ impl FlightLog {
     ///
     /// An apogee, a top speed, a burnout and a top acceleration each say whether it's a floor
     /// (``is_floor``). A floor's true value is at least the value less its bound, and may be higher by any amount.
+    /// A top acceleration is one too where the accelerometer took less than about 100 samples a second
+    /// over the burn, ``burn_interval_s`` past 0.0105. A motor's peak can lie between two such samples.
+    /// So is one whose thrust the accelerometer holds only in part (``thrust_in_part``).
     /// A top acceleration also says why it is clipped (``clip``): ``"range"``, ``"flat"`` or
     /// ``None``.
     ///

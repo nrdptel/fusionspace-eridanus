@@ -498,7 +498,8 @@ impl ReadingsIssue {
                 "issue #1281: a barometer's port error reads the top speed high and a vented \
                  bay's lag reads it low, and which of the two a log's climb shows hasn't been \
                  read on the logs that read low in the climb; which way this top speed leans \
-                 isn't known"
+                 isn't known. A logger that smooths its heights before it logs them reads it low \
+                 too, and no log says it was smoothed"
             }
             Self::SyntheticRates => {
                 "issue #1299: the synthetic flights the intervals were judged on write a Blue \

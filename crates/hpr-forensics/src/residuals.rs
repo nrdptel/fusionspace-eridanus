@@ -426,7 +426,9 @@ impl Simulated {
     /// The flight as a noise-free log of `kind` every `interval_s` (the reader's coarsest for
     /// `None`), sitting on the pad for [`PAD_S`] first and on the ground for [`LANDED_S`] after. Its
     /// clock runs from the start of that wait: a flight's time plus [`PAD_S`]. It has an
-    /// accelerometer if `log` has.
+    /// accelerometer if `log` has, on a clock of its own at the simulation's own step: sampled as
+    /// seldom as `log`'s heights, the simulated top acceleration would miss a motor's short peak, and
+    /// a load would read low.
     fn as_log(
         &self,
         log: &FlightLog,
@@ -439,35 +441,36 @@ impl Simulated {
             .unwrap_or(COARSEST_INTERVAL_S)
             .clamp(TRUTH_STEP_S, COARSEST_INTERVAL_S);
         let end_s = PAD_S + last.time_s + LANDED_S;
-        let rows = (end_s / interval).ceil() as usize;
-        let (mut time_s, mut altitude_m, mut force) = (
-            Vec::with_capacity(rows),
-            Vec::with_capacity(rows),
-            Vec::with_capacity(rows),
-        );
         let height = |moment: &Moment| match kind {
             HeightKind::Barometric => moment.reading_m,
             HeightKind::Geometric => moment.height_m,
         };
-        for row in 0..rows {
-            let clock_s = row as f64 * interval;
-            let t = clock_s - PAD_S;
-            let moment = if t < first.time_s {
-                first
-            } else if t > last.time_s {
-                last
-            } else {
-                &self.at(t).unwrap_or(*last)
-            };
-            time_s.push(clock_s);
-            altitude_m.push(height(moment));
-            force.push(moment.axial_specific_force_m_s2);
-        }
+        // The log's clock at `interval_s`, and what `take` reads of the flight at each of its times.
+        let sampled = |interval_s: f64, take: &dyn Fn(&Moment) -> f64| -> (Vec<f64>, Vec<f64>) {
+            let rows = (end_s / interval_s).ceil() as usize;
+            (0..rows)
+                .map(|row| {
+                    let clock_s = row as f64 * interval_s;
+                    let t = clock_s - PAD_S;
+                    let moment = if t < first.time_s {
+                        first
+                    } else if t > last.time_s {
+                        last
+                    } else {
+                        &self.at(t).unwrap_or(*last)
+                    };
+                    (clock_s, take(moment))
+                })
+                .unzip()
+        };
+        let (time_s, altitude_m) = sampled(interval, &height);
         let channels = if log.channels_of(Quantity::Acceleration).next().is_some() {
+            let (force_s, force) =
+                sampled(TRUTH_STEP_S, &|moment| moment.axial_specific_force_m_s2);
             vec![Channel::new(
                 "simulated axial specific force",
                 Quantity::Acceleration,
-                time_s.clone(),
+                force_s,
                 force,
             )]
         } else {
@@ -749,9 +752,10 @@ pub struct Comparison {
     /// after liftoff comes more than two and a half of the simulation's intervals later. `false` in a record saved before it was kept.
     #[serde(default)]
     pub log_liftoff_reads_looser: bool,
-    /// The sample interval the simulation was read at, s: the log's median from its liftoff to its
-    /// apogee, or its highest sample where no apogee is read, or over its whole track where that holds no
-    /// step; held between 0.01 s and the coarsest the reader takes.
+    /// The sample interval the simulated heights were read at, s: the log's median from its liftoff to
+    /// its apogee, or its highest sample where no apogee is read, or over its whole track where that
+    /// holds no step; held between 0.01 s and the coarsest the reader takes. A simulated accelerometer
+    /// is read at the simulation's own step, 0.01 s, so that it holds a motor's short peak.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
     pub reaches_landing: bool,
@@ -1988,7 +1992,9 @@ mod tests {
     }
 
     /// A log with an accelerometer is read beside a simulation with one, so the top acceleration
-    /// has both sides.
+    /// has both sides. The motor spikes for 0.2 s, which the log's heights, 20 a second, are too few
+    /// to hold: the simulated top is the flight's own however the log was sampled. An accelerometer
+    /// as slow as the heights gives a floor, so no difference is given.
     #[test]
     fn a_logged_accelerometer_gets_a_simulated_one() {
         let environment = environment(None);
@@ -2001,34 +2007,57 @@ mod tests {
             } else {
                 0.0
             };
-            (height_m, speed, force + swell)
+            let spike = 60.0 * (1.0 - (t - 0.275).abs() / 0.1).max(0.0);
+            (height_m, speed, force + swell + spike)
         };
         let simulation = simulated(&environment, shaped);
-        let mut log = logged(20.0, |t| flown(t).0);
-        let forces: Vec<f64> = log
-            .time_s
-            .iter()
-            .map(|&clock| match clock - 20.0 {
-                t if (0.0..=landed_s()).contains(&t) => shaped(t).2,
-                _ => 9.8,
-            })
-            .collect();
-        log.channels.push(Channel::new(
-            "axial force",
-            Quantity::Acceleration,
-            log.time_s.clone(),
-            forces,
-        ));
-        let comparison = compare(
-            &log,
-            &readings::read(&log),
-            &simulation,
-            Some(HeightKind::Geometric),
-        )
-        .unwrap();
-        let top = row(&comparison, What::TopAcceleration);
-        let difference = top.logged_minus_simulated;
-        assert!(difference.is_some_and(|d| d.abs() < 1.0), "{top:?}");
+        // The flight's top at the simulation's own step, and what the heights' clock sees of it.
+        let top_every = |k: u32| {
+            (0..300)
+                .step_by(k as usize)
+                .map(|i| shaped(f64::from(i) * 0.01).2)
+                .fold(0.0, f64::max)
+        };
+        assert!(top_every(1) > top_every(5) + 10.0);
+        for (interval_s, slow) in [(0.01, false), (0.05, true)] {
+            let mut log = logged(20.0, |t| flown(t).0);
+            let time_s: Vec<f64> = (0..)
+                .map(|k| f64::from(k) * interval_s)
+                .take_while(|t| *t <= landed_s() + 40.0)
+                .collect();
+            let forces: Vec<f64> = time_s
+                .iter()
+                .map(|&clock| match clock - 20.0 {
+                    t if (0.0..=landed_s()).contains(&t) => shaped(t).2,
+                    _ => 9.8,
+                })
+                .collect();
+            log.channels.push(Channel::new(
+                "axial force",
+                Quantity::Acceleration,
+                time_s,
+                forces,
+            ));
+            let comparison = compare(
+                &log,
+                &readings::read(&log),
+                &simulation,
+                Some(HeightKind::Geometric),
+            )
+            .unwrap();
+            let top = row(&comparison, What::TopAcceleration);
+            let Cell::Read(simulated) = &top.simulated else {
+                panic!("{top:?}");
+            };
+            assert!((simulated.value - top_every(1)).abs() < 0.5, "{top:?}");
+            assert!(!simulated.is_floor, "{top:?}");
+            let difference = top.logged_minus_simulated;
+            if slow {
+                assert_eq!(difference, None, "{top:?}");
+            } else {
+                assert!(difference.is_some_and(|d| d.abs() < 1.0), "{top:?}");
+            }
+        }
     }
 
     /// The phases are cut at the log's own burnout and apogee, each sample in one of them.

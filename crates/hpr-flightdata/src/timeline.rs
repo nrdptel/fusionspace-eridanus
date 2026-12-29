@@ -872,4 +872,34 @@ mod tests {
             Some(3.0)
         );
     }
+
+    /// The smoothed apogee's 90% interval reaches 1.645 standard errors either side of it, the
+    /// normal distribution's 95% point, on each log's own smoothed track.
+    #[test]
+    fn the_smoothed_apogees_interval_is_a_ninety_percent_one() {
+        let (a, b) = (flown(3.0, 500.0), flown(103.0, 520.0));
+        let side = side_by_side(&[&a, &b], Flew::OneAirframe);
+        let row = side
+            .rows
+            .iter()
+            .find(|row| row.what == What::SmoothedApogee)
+            .unwrap();
+        for (log, cell) in [&a, &b].into_iter().zip(&row.cells) {
+            let read = readings::read(log);
+            let smoothed = smoother::smooth_with(log, &read, Options::default()).unwrap();
+            let state = smoothed.at(smoothed.apogee_time_s).unwrap();
+            assert!(state.height_sd_m > 0.0, "{state:?}");
+            let Cell::Read(given) = cell else {
+                panic!("{cell:?}");
+            };
+            let interval = given.interval.unwrap();
+            for reach_m in [interval.high - given.value, given.value - interval.low] {
+                assert!(
+                    (reach_m / state.height_sd_m - 1.645).abs() < 1e-3,
+                    "{reach_m} m of {} m",
+                    state.height_sd_m
+                );
+            }
+        }
+    }
 }

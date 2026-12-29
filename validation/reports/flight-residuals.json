@@ -420,14 +420,14 @@
           },
           "simulated": {
             "status": "read",
-            "value": 77.41300143218173,
-            "bound": 22.671757126590524,
+            "value": 77.41300143218277,
+            "bound": 11.127444221800934,
             "interval": null,
             "is_floor": false,
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 28.498818567818276
+          "logged_minus_simulated": 28.49881856781724
         },
         {
           "what": "burnout",
@@ -442,8 +442,8 @@
           },
           "simulated": {
             "status": "read",
-            "value": 3.200000000000003,
-            "bound": 1.0321954536986024,
+            "value": 3.1899999999999924,
+            "bound": 0.9521954536985988,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1246,13 +1246,8 @@
         {
           "what": "main_opening",
           "logged": {
-            "status": "read",
-            "value": 806.1780471801758,
-            "bound": null,
-            "interval": null,
-            "is_floor": false,
-            "source": "barometer",
-            "provenance": "derived"
+            "status": "withheld",
+            "detail": "the track falls 66 m in the last 4.8 s before landing, 13.9 m/s, and the rocket may have landed faster still. The leg from 106.07 s falls at 11.5 m/s on the whole, within 0.9 m/s, so its rate is no landing speed. A canopy may have failed or tangled on the way down, or rising air held the rocket up before. The main opened at 106.07 s, 806.2 m above the pad"
           },
           "simulated": {
             "status": "read",
@@ -1263,21 +1258,13 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": 8.881131002823054
+          "logged_minus_simulated": null
         },
         {
           "what": "main_rate",
           "logged": {
-            "status": "read",
-            "value": 11.528792085101726,
-            "bound": 0.9320152512349682,
-            "interval": {
-              "low": 10.98356316312927,
-              "high": 12.059108763054423
-            },
-            "is_floor": false,
-            "source": "barometer",
-            "provenance": "derived"
+            "status": "withheld",
+            "detail": "the track falls 66 m in the last 4.8 s before landing, 13.9 m/s, and the rocket may have landed faster still. The leg from 106.07 s falls at 11.5 m/s on the whole, within 0.9 m/s, so its rate is no landing speed. A canopy may have failed or tangled on the way down, or rising air held the rocket up before. The main opened at 106.07 s, 806.2 m above the pad"
           },
           "simulated": {
             "status": "read",
@@ -1288,7 +1275,7 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -0.06641028414355432
+          "logged_minus_simulated": null
         }
       ]
     },

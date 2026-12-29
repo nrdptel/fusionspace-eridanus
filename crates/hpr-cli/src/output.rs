@@ -2188,7 +2188,8 @@ pub struct Analyze {
     pub flight_time: LogReading<FlightTimeReading>,
     /// The descent under the drogue: from apogee to the main's opening.
     pub drogue_descent: LogReading<DescentReading>,
-    /// The descent under the main, the canopy the rocket landed under.
+    /// The descent under the main, the canopy the rocket landed under. Its rate is the leg's mean,
+    /// withheld as `lands_faster` where the last seconds before landing fell faster than it allows.
     pub main_descent: LogReading<DescentReading>,
     /// The day's air at the pad, from the log's own temperature against the 1976 standard
     /// atmosphere's, and whether the bounds' 15 K allowance for it covers it; `null` where the log
@@ -2606,9 +2607,10 @@ pub struct Compare {
     pub simulated_liftoff_s: f64,
     /// How well the two clocks are lined up, s.
     pub clock_bound_s: f64,
-    /// The sample interval the simulation was read at, s: the log's median from its liftoff to its
-    /// apogee, or its highest sample where no apogee is read, or over its whole track where that
-    /// holds no step; held between 0.01 s and the reader's coarsest.
+    /// The sample interval the simulated heights were read at, s: the log's median from its liftoff to
+    /// its apogee, or its highest sample where no apogee is read, or over its whole track where that
+    /// holds no step; held between 0.01 s and the reader's coarsest. A simulated accelerometer is read
+    /// every 0.01 s, so that it holds a motor's short peak.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
     pub reaches_landing: bool,
@@ -3264,6 +3266,11 @@ pub enum WithheldReason {
     /// The track comes back within the pad's allowance long after it stopped falling: the rocket
     /// came down on ground above the pad, or the barometer drifted, and when can't be told.
     DownAboveThePad,
+    /// The last seconds before landing fell faster than the main's leg does on the whole, past its
+    /// bound: a canopy that failed or tangled on the way down, or rising air that held the rocket up
+    /// before. The leg's mean is no landing speed,
+    /// and the reason gives the rate of those seconds.
+    LandsFaster,
     /// A reason this build of `hpr` doesn't name.
     Other,
 }
@@ -3487,9 +3494,17 @@ pub struct MaxAccelerationReading {
     pub range_m_s2: Option<f64>,
     /// Whether the top is a floor: no lower than the reading less its bound, and maybe higher by
     /// any amount. A clipped top is, and so is one whose thrust the accelerometer shows no end to,
-    /// never falling through zero on the channel before apogee: that one is measured, its `clip`
-    /// `null`.
+    /// never falling through zero on the channel before apogee, and one whose burn it sampled less
+    /// often than about 100 times a second, as a motor's peak can lie between two samples: those are
+    /// measured, their `clip` `null`.
     pub is_floor: bool,
+    /// Whether the accelerometer holds the thrust only in part: with no start to it, no end, or a gap
+    /// in it. The top is then a floor, whatever else makes it one.
+    pub thrust_in_part: bool,
+    /// The interval between the accelerometer's samples over the burn, s: the median or the mean,
+    /// whichever is longer, or a slower part's where two long steps follow one another or they cover
+    /// more than a tenth of the burn. Past 0.0105 the top is a floor.
+    pub burn_interval_s: f64,
     /// Why it is clipped: at the part's stated range, or held flat at its top below it or with
     /// no range stated; `null` where it isn't.
     pub clip: Option<ReadingClip>,

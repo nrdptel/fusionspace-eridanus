@@ -279,7 +279,7 @@ on synthetic flights held apart from the 2,000 its points were fitted on; the to
 227.7 m/s (747 ft/s), on 286 and 288 readings, where the height's have 820 and 845. A floor, whose truth
 may lie any amount above it, states a lower end in its place, tested on that test's lower tail. A
 clipped top, a top acceleration at the accelerometer's range or held flat at its top, is a floor
-too ([floor](glossary.md#floor)). Its lower end is tested on tops written near a clip imposed on
+too. So is one sampled less than about 100 times a second, which states no lower end ([floor](glossary.md#floor)). A clipped top's lower end is tested on tops written near a clip imposed on
 the log. The misses of the height, the top speed and the rates of descent fall on the coldest and
 warmest days, a warm day reading
 low; the times lean by logger, and the top acceleration most. So a waiver goes by the apogee plus its
