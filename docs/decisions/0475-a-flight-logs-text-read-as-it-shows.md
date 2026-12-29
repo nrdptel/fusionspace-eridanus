@@ -9,6 +9,7 @@
 [tables]: ../format/flight-logs.md#tables-read-by-their-headers
 [cut]: ../format/flight-logs.md#files-cut-off-or-joined
 [mapping]: ../your-own-logger.md#the-mapping-edited
+[kml]: ../format/flight-logs.md#gps-logs
 
 **Context.** The readers of flight logs were given the same damaged and hand-built files as the rest
 ([ADR-472][adr-472]). Some invented logs gave a wrong apogee, lower than the true one, which flatters:
@@ -44,9 +45,9 @@ reason spoke of the logger, not of the thousands mark, and the record still held
    row before it. Some readers don't look, RRC3's and MARSA's among them. Many whole files end with no line end, so that alone isn't noted ([files cut
    off][cut]).
 5. **A second tracker's times start on its own day.** Two BeeLine tracks of one flight, both heard
-   across midnight, now share their days, within the limits the page on flight logs gives. The second
+   across midnight, now share their days, within [the limits for KML times][kml]. The second
    used to land a day late. Times of day alone can't tell a second tracker from a later day's flight
-   at the same hours, so a note counts the tracks placed so.
+   at the same hours, so a note counts the tracks read a day earlier.
 
 **Rejected.**
 

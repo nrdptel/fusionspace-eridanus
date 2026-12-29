@@ -73,7 +73,8 @@
 //! [`MAX_MIDNIGHTS`] times; the times of day after that are gaps, with a note. A track that
 //! would start over 12 h after the one before it, but a day earlier lies within that one or up to
 //! an hour before it, is taken as a second tracker's: it starts on the earlier day, with a note. So
-//! is one that lies so in a still earlier track, within 6 h of the last time read.
+//! is one that lies so in a still earlier track, within 6 h of the last time read. The track after
+//! it goes on from the later of the two ends, unless it starts between them.
 //!
 //! **Comments beside points.** Three layouts are read, case aside:
 //!
@@ -1539,6 +1540,10 @@ impl<'a> Reader<'a> {
     /// than that where it is within [`SAME_OUTING_NS`] of the last time read: a tracker's second
     /// flight of the evening, between the two, hides nothing. Times of day alone can't tell such a
     /// track from a later day's flight at the same hours, so each is counted, for a note.
+    ///
+    /// A second tracker's track never turns the day back for the next one, which goes on from the
+    /// last time read before it, where that is later. But a track that starts between the two is
+    /// taken as the second tracker's next flight, and shares its day.
     fn pass_midnight(&mut self) -> Midnights {
         let mut days: i64 = 0;
         let mut previous: Option<i64> = None;
@@ -1547,6 +1552,8 @@ impl<'a> Reader<'a> {
         let mut last: Option<(i64, i64)> = None;
         let mut before = Spans::default();
         let mut passed = Midnights::default();
+        // The day and the last time read when a second tracker's track began, while it is read.
+        let mut held: Option<(i64, i64)> = None;
         let of_day = |stamp: &&mut Option<Stamp<'_>>| {
             stamp.is_some_and(|stamp| stamp.clock == Clock::TimeOfDay)
         };
@@ -1560,6 +1567,14 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let Some(read) = stamp.as_mut() else { continue };
+            if first
+                && let Some((day, time)) = held.take()
+                && previous.is_some_and(|previous| previous < time)
+            {
+                days = day;
+                previous = Some(time);
+                last = last.map(|(start, latest)| (start, latest.max(time)));
+            }
             // A time of day is under 24 h and 61 s, and `days` at most `MAX_MIDNIGHTS` and no lower
             // than one for each track, so no sum here comes near overflowing.
             let mut ns = read.ns + days * DAY_NS;
@@ -1569,6 +1584,7 @@ impl<'a> Reader<'a> {
                     && ((from..=latest).contains(&earlier)
                         || earlier >= previous - SAME_OUTING_NS && before.hold(earlier))
                 {
+                    held = Some((days, previous));
                     days -= 1;
                     ns = earlier;
                     passed.shared += 1;
@@ -1660,8 +1676,8 @@ impl<'a> Reader<'a> {
         }
         if midnights.shared > 0 {
             notes.push(format!(
-                "{} tracks are taken as another tracker's of the same day, by their times of day, \
-                 which have no date: a later day's flight at those hours would read a day early",
+                "tracks read a day earlier, as a second tracker's: {}. Their times of day have no \
+                 date, so a later day's flight at those hours would read a day early",
                 midnights.shared
             ));
         }
@@ -2654,6 +2670,47 @@ mod tests {
             times(&[&["22:00:00", "22:10:00"], &["09:00:00"], &["22:05:00"]]),
             [vec![0.0, 600.0], vec![39_600.0], vec![86_700.0]]
         );
+        // A start exactly six hours before the last time read shares the day, and one a second
+        // further back keeps its own.
+        assert_eq!(
+            times(&[&["20:00:00", "20:05:00"], &["02:00:00"], &["20:00:00"]]),
+            [vec![0.0, 300.0], vec![21_600.0], vec![0.0]]
+        );
+        assert_eq!(
+            times(&[&["20:00:00", "20:05:00"], &["02:00:01"], &["20:00:00"]]),
+            [vec![0.0, 300.0], vec![21_601.0], vec![86_400.0]]
+        );
+    }
+
+    /// A second tracker last heard before the midnight the first one passed doesn't turn the day
+    /// back for the track after it, whether that is a later day's flight or its own next one.
+    #[test]
+    fn the_day_goes_on_after_a_second_trackers_track() {
+        let starts = |tracks: &[&[&str]]| -> Vec<f64> {
+            let log = read(&beeline_tracks(tracks)).unwrap();
+            log.channels
+                .iter()
+                .filter(|channel| channel.quantity == Quantity::Latitude)
+                .map(|channel| channel.time_s[0])
+                .collect()
+        };
+        let night: &[&str] = &["23:50:00", "00:05:00"];
+        let second: &[&str] = &["23:55:00"];
+        let third = |third: &str| starts(&[night, second, &[third]]);
+        assert_eq!(third("14:00:00"), [0.0, 300.0, 51_000.0]);
+        assert_eq!(third("22:00:00"), [0.0, 300.0, 79_800.0]);
+        assert_eq!(third("00:10:00"), [0.0, 300.0, 1_200.0]);
+        // The file's first track starts after the midnight, and the second tracker's before it.
+        assert_eq!(
+            starts(&[&["00:30:00"], &["23:45:00"], &["14:00:00"]]),
+            [0.0, -2_700.0, 48_600.0]
+        );
+        // The second tracker's next flight, which the first one didn't hear, is that evening's.
+        let evening: &[&str] = &["20:00:00", "20:10:00"];
+        assert_eq!(
+            starts(&[evening, night, &["20:05:00"], &["21:30:00"]]),
+            [0.0, 13_800.0, 300.0, 5_400.0]
+        );
     }
 
     /// A track placed a day earlier, as another tracker's, is noted: its times of day don't settle
@@ -2662,9 +2719,9 @@ mod tests {
     fn a_track_taken_as_a_second_trackers_is_noted() {
         let noted = |tracks: &[&[&str]]| {
             let log = read(&beeline_tracks(tracks)).unwrap();
-            log.notes
-                .iter()
-                .any(|note| note.starts_with("1 tracks are taken as another tracker's"))
+            log.notes.iter().any(|note| {
+                note.starts_with("tracks read a day earlier, as a second tracker's: 1.")
+            })
         };
         let night: &[&str] = &["23:59:58", "00:00:01"];
         assert!(noted(&[night, night]));

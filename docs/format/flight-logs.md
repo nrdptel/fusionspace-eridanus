@@ -2623,12 +2623,22 @@ the point keeps its place with its time a gap.
     Bee's BeeLine and two unnamed files styled after AltOS's write each point's time in an XML
     comment beside it instead. The reader takes that time. The rest give no time. They are
     fw2kml's paths (from a converter of Featherweight's logs), Missile Works' RTx and GPS
-    Visualizer. A time of day with no date goes on past midnight, from one track into the next too.
-    A track that would start over 12 hours after the last time read may be a second tracker's, of the
-    same flight. It is read a day earlier where it then begins within the times of the track before
-    it, or up to an hour before them. It may begin so in a still earlier track, if within 6 hours of
-    the last time read. Times of day can't tell that from a later day's flight at the same hours, so
-    a note says how many tracks were placed so.
+    Visualizer.
+
+    A time of day with no date goes on past midnight, from one track into the next too: where it steps
+    back by more than 12 hours, a day is added. A later day's flight that doesn't step back so far is
+    read on the same day, with no note: one at 19:50 after one at 20:05, or one at 14:00 after one at
+    08:00.
+
+    A second tracker of the same flight may have been heard before that midnight. Read on the later day,
+    its track would start over 12 hours after the last time read. It is read a day earlier if it then
+    starts during the track before it, or up to an hour before that. A still earlier track counts in the
+    same way, if the start is also within 6 hours of the last time read. The next track goes on from the
+    later of the two trackers' last times, unless it starts between them.
+
+    Times of day can't tell a second tracker from a later day's flight at the same hours, so a note says
+    how many tracks were read a day earlier. To settle it, put each flight in a file of its own.
+
     The survey reads 43 sample KML logs. When 42 were read, 9 timed their points and
     33 read as paths without times. The survey doesn't count them yet
     ([#929](https://github.com/nrdptel/fusionspace-eridanus/issues/929)).
