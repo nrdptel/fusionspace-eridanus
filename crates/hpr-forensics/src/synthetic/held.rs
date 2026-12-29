@@ -919,8 +919,8 @@ mod tests {
         );
     }
 
-    /// A gust and a swing under a sound canopy don't cost it its rate, on the tuning flights' own logs (#2214). The
-    /// gust sinks the rocket 2 m/s faster for its last 2 s, after air that lifted it as far; the swing moves the
+    /// A gust and a swing under a sound canopy don't cost it its rate, on the first 60 tuning flights' own logs
+    /// (#2214). The gust sinks the rocket 2 m/s faster for its last 2 s, after air that lifted it as far; the swing moves the
     /// logger 2 m either way every 4 s, from four phases. At 3 m/s for 3 s the same gust withholds most, which
     /// the page says. Let down 8 m/s faster for the last 5 s, as under a canopy that failed, each is withheld, or
     /// its whole descent read as one canopy's, at far more than the main's rate: so the logs can show a fault.

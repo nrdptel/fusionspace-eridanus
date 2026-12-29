@@ -360,7 +360,7 @@ pub const RAIL_TILT_DEG: f64 = 20.0;
 /// second from 64 even starting phases, none of the 607 reads its top outside the bound in more than
 /// one log of ten; at 75, 4 do, at 50, 10 and at 20, 35 (`hpr-forensics`' test
 /// `a_motors_peak_is_held_from_100_samples_a_second`). Inside the 5%, from 95 to 99 samples a second,
-/// one does, AeroTech's H999N, in 11% to 14% of its logs.
+/// one can, AeroTech's H999N, in up to 14% of its logs.
 pub const PEAK_INTERVAL_S: f64 = 0.0105;
 /// How near 1 g, or 0, an accelerometer's pad must read, or its coast to apogee 0 or −1 g, to
 /// settle whether gravity is in its readings, g: a 20° rail's 0.06 g, a part's zero offset and the

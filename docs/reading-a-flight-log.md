@@ -402,7 +402,7 @@ Three more can take a reading from a log that looks whole:
   when it samples too slowly for a low flight.
 - `lands_faster`: the last seconds before landing fell faster than the main's mean rate allows. The canopy may have
   torn or tangled, or moving air held the rocket up before or pushed it down after. The reason gives the mean rate over those seconds. The rocket may have touched
-  down faster or slower than that. Don't take the landing line's mean descent rate in its place, as it is slower still. Check the recovery gear.
+  down faster or slower than that. Don't take the landing line's mean descent rate in its place. Check the recovery gear.
 - `down_above_the_pad`: the track came to rest above the pad's level, so the pad's level can't time the landing. The rocket
   landed on higher ground, or the barometer drifted. The landing, the flight time and the
   canopies' rates are withheld. The apogee and top speed still read.

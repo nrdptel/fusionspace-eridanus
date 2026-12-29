@@ -812,8 +812,8 @@ a spike that only a file holds isn't counted:
 | 10 | 4.3% | 49 |
 
 On those 607 motors, the worst top reads 33% low at 100 samples a second, 38% at 50 and 54% at 10. Between 95
-and 99 samples a second, inside the 5% allowed, one of the 607 is past its bound in over 1 log of 10. It is AeroTech's
-H999N, in 11% to 14% of them. The test `a_motors_peak_is_held_from_100_samples_a_second` holds the table's counts.
+and 99 samples a second, inside the 5% allowed, one of the 607 can be past its bound in over 1 log of 10. It is AeroTech's
+H999N, in up to 14% of them. The test `a_motors_peak_is_held_from_100_samples_a_second` holds the table's counts.
 
 **At 100 samples a second a top can still miss, and nothing says so.** The table's flights have no drag and no noise. Drag
 slows a burn's end, so the top is more often the ignition's short spike. Take a drag that would hold the rocket at
@@ -825,7 +825,7 @@ thrust over the rocket's liftoff mass, as well as the log's top.
 
 **What it can't see.** A logger may write its rows faster than its accelerometer reads, each value repeated until the
 next. The rows then look fast enough, and the top reads as whole when the part's own rate would make it a floor.
-Look in the log's file for values that repeat in runs through the burn. Nor is a burn's slow start seen where its steps
+Look in the log's file for values that repeat in runs through the burn. Nor is a burn's short slow start seen where its steps
 are less than 2.5 times the rest's: they count only in the mean, so a peak between them can be missed.
 
 **Burnout from the accelerometer.** In the climb the reading is $(T - D)/m$, the thrust $T$ less the
@@ -1001,8 +1001,9 @@ So CI runs the two invented cases and not the real flight's.
 
 The real flight above is one with a logged charge time ([evidence row G10](../evidence.md#g10)).
 A second, the public Genesis flight, has a simulation beside its log: the walk read the log as
-one canopy, and the split reads the main's opening 806.18 m (2,645 ft) up, where the simulation
-opens it at 797.30 m (2,616 ft). No bound is stated for that height, and the simulation's
+one canopy, and the split puts the main's opening 806.2 m (2,645 ft) up, where the simulation
+opens it at 797.30 m (2,616 ft). That main is now withheld, as [its last seconds fell faster](#a-canopy-that-fails), and
+the reason gives that height. No bound is stated for that height, and the simulation's
 drogue rate is outside the log's interval, so this shows the two agree roughly, no more
 ([the residuals report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md)).
 How the split's opening compares with a logged charge time on others hasn't been measured, and a canopy's filling time is still outside the bound
@@ -1085,8 +1086,8 @@ stops falling, and the reason says so.
 The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
 ([what it leaves out](#what-it-leaves-out)).
 
-A gust down can cost a sound main its rate too. On the synthetic flights' own logs, air that sinks 2 m/s (6.6 ft/s) for the last 2 s
-cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. Air that sinks 3 m/s (9.8 ft/s) for 3 s cost most of them theirs.
+A gust down can cost a sound main its rate too. On 60 of the synthetic flights' own logs, air that lifts the rocket, then sinks it 2 m/s (6.6 ft/s) for the last 2 s,
+cost no main its rate. Nor did a swing of 2 m (6.6 ft) either way every 4 s. Air that sinks it 3 m/s (9.8 ft/s) for 3 s cost most of them theirs.
 The test `a_gust_and_a_swing_keep_a_mains_rate` holds this.
 
 A leg from apogee starts
@@ -2900,8 +2901,7 @@ logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. Logs that slow just off the
   pad. 432 low flights
-  that hang in rising air, no apogee read low past its bound. A landing rate given, with its bound, reaches the rate landed at but for the
-  heights' noise and steps.
+  that hang in rising air, no apogee read low past its bound.
   A noisy drogue near the main's mark. A clock that jumps
   by the top, or below one that is withheld. A logger that slows for a stretch of the descent, or as the rocket lands. An opening
   a gap may hide under a fast drogue, its height a floor no more than 5 m (16 ft) above the true one. A liftoff read early on a

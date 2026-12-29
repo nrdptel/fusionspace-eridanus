@@ -3826,8 +3826,7 @@ fn a_charge_after_a_log_slows_at_its_top_is_no_top() {
 
 /// A light rocket under a canopy in rising air hangs at one height near its top, or on the way down, as a stuck
 /// sensor would. A whole top may then have a wider bound or none given, but never a wrong one. And the leg's
-/// mean, slowed by the hang, is no landing speed: at 3 m/s after 30 s of lift it reads 1.6. Where the main's rate
-/// is given, it and its bound reach the rate the rocket landed at, but for the heights' noise and steps.
+/// mean, slowed by the hang, is no landing speed: at 3 m/s after 30 s of lift it reads 1.6.
 #[test]
 fn a_light_rocket_hanging_in_lift_never_reads_low() {
     let climb = low_flight(4.0);

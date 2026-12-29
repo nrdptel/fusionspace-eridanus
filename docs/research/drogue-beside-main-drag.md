@@ -139,7 +139,7 @@ are flown with one canopy each, and the other three release the drogue as the ma
   plain sum falls below its interval. But it also fell 8% faster than simulated under the drogue alone. Correct the
   main's rate by that and s becomes 0.7. Whether the drogue stayed attached isn't stated. It is a lead, not a result.
 - **ADR-338's 7.59 m/s gap is out of date.** It was Genesis's, and [ADR-366][adr-366] corrected the log's 19.18 m/s to
-  11.53. The five now run from 1.49 m/s slower than the log (Lince) to 1.07 m/s faster (NDRT).
+  11.53. `hpr` now withholds that rate, a mean, as its last 4.8 s fell at 13.9 m/s ([ADR-476][adr-476]). The five now run from 1.49 m/s slower than the log (Lince) to 1.07 m/s faster (NDRT).
 - **No rocket was found flown with its drogue both kept and released,** or with two drogue sizes and a clean main each
   time, in 995 cached documents that mention a drogue, mostly team reports.
 - **One flight had the drogue on the main's top** and gives rates: River City Rocketry's subscale of December 18, 2016
@@ -195,6 +195,7 @@ Team reports and makers' documents state no license: cited only. [8], [9] and [1
 
 [m2-12]: ../decisions-and-roadmap.md#m2-12
 [adr-338]: ../decisions/0338-the-2026-11-11-review-descent-rates-held-to-the-logs-predictions-first.md
+[adr-476]: ../decisions/0476-safety-numbers-that-leaned-to-the-flattering-side-unsaid.md
 [adr-366]: ../decisions/0366-the-mains-opening-at-the-likeliest-split.md
 [recovery]: ../physics/recovery.md
 [residuals]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
