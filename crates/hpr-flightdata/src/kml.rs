@@ -2719,8 +2719,8 @@ mod tests {
             starts(&[evening, night, &["20:05:00"], &["21:30:00"]]),
             [0.0, 13_800.0, 300.0, 5_400.0]
         );
-        // Once a track keeps its own day, a later one that starts between the two trackers' last
-        // times is no longer taken as the second tracker's.
+        // Once a track keeps its own day, starting between the two trackers' last times no longer
+        // counts.
         assert_eq!(
             starts(&[evening, night, &["20:05:00"], &["00:40:00"], &["21:30:00"]]),
             [0.0, 13_800.0, 300.0, 16_800.0, 91_800.0]
