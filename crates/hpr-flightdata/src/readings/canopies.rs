@@ -1403,9 +1403,8 @@ mod tests {
         log
     }
 
-    /// Below the pad's level, a sample that falls just past the time a slow fall needs to lose the heights' noise is
-    /// not the last one looked at: noise on it would pass for a rocket at rest. Mains of 3 to 6 m/s that fail 5 to 7 s
-    /// before landing 60 m or 100 m down are withheld at the sample intervals where that showed.
+    /// Mains of 3 to 6 m/s that fail 5 to 7 s before landing 60 m or 100 m down are withheld at these sample
+    /// intervals.
     #[test]
     fn a_canopy_that_fails_far_below_the_pad_gives_no_landing_speed() {
         let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;

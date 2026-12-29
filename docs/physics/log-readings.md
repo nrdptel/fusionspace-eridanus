@@ -1085,8 +1085,7 @@ track falls by more than the noise, and the reason says so. A pressure port unde
 
 The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
 ([what it leaves out](#what-it-leaves-out)). A log written less often than every 2 s near the ground can miss an earlier one.
-It can have failed up to about the time between two samples before landing. The test
-`a_canopy_that_fails_in_a_slow_log_gives_no_landing_speed` slows invented logs to one sample every 2.1 to 3 s.
+The test `a_canopy_that_fails_in_a_slow_log_gives_no_landing_speed` slows invented logs to one sample every 2.1 to 3 s.
 No main in it that failed 3.5 s or more before landing gave a rate. Where the main's leg is read to end well above the
 pad, its rate says nothing of the fall below that.
 
