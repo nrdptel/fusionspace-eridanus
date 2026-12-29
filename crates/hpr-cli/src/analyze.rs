@@ -1436,7 +1436,7 @@ fn descent_row(leg: &DescentReading, to: &str) -> String {
              is included"
         }
         Some(opening) if opening.height_is_floor => {
-            "; a gap may hide the opening, so the main may have opened higher"
+            "; a gap may hide the opening, or it was slow, so the main may have opened higher"
         }
         Some(_) => "",
     };
@@ -1971,7 +1971,8 @@ mod tests {
     /// under it is some 30 m lower, and the row and the JSON say the main may have opened higher.
     #[test]
     fn an_opening_a_gap_may_hide_says_the_main_may_have_opened_higher() {
-        let higher = "; a gap may hide the opening, so the main may have opened higher";
+        let higher =
+            "; a gap may hide the opening, or it was slow, so the main may have opened higher";
         for (lost, floor) in [(0.0..0.0, false), (21.6..26.0, true)] {
             let (document, lines) = pnut_as(|log| {
                 for (t, height) in log.time_s.iter().zip(&mut log.altitude_m) {
