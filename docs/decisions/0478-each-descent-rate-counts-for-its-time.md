@@ -51,6 +51,10 @@
    a chord can't show just when a motor stopped. A stay is now looked for wherever the track climbs on by a step and 1 m, not
    only where one sample does, as a fast log's seldom do. Twice the noise and a step, and half an interval, are
    left as room in both.
+6. **The pad's level is followed as it drifts.** A stay is looked for from where the track last stood at the pad's level, within
+   its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
+   stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
+   pad, while it moves by no more than a step and 1 m (3.3 ft). That log reads as it did, and another gives an apogee it was denied before.
 
 **What it gives.** On invented flights kept apart from those the rules were set on, 60,636 in all
 ([the counts][page]), no flight went from two canopies to one. Of 6,836 whose logger slows after the top, 582 read as
@@ -60,6 +64,8 @@ mains open at once, read as they did.
 
 **What it leaves out.**
 
+- **A pad that jumps.** One whose level moves by more than a step and 1 m (3.3 ft) in 10 s isn't followed, and its rest can
+  withhold a sound apogee, as before. One sample log does. Liftoff still reads early on a long drift ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
 - **A main that opens just before landing, in a log slowed to a sample every second or two.** The log holds too little of it, and
   the descent can still read as one canopy, its main's rate too fast. It did before too.
 - **A main that hangs above the mark for most of a short drogue's leg.** It counts with the drogue. The drogue's rate reads low

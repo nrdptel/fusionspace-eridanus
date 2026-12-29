@@ -599,7 +599,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | featherweight-summary-csv | 25 | 25 none | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` |
 | fluctus-csv | 6 | 6 barometer | 6 given | 3 given, 3 `disturbed_top` | 2 given, 3 `disturbed_top`, 1 `noisy_speed` | 3 given, 3 `disturbed_top` | 3 given, 3 `disturbed_top` |
 | fwgps-csv | 40 | 40 gnss | 0 given, 40 `receiver_dropout` | 0 given, 40 `receiver_lag` | 0 given, 40 `receiver_lag` | 0 given, 40 `needs` | 0 given, 40 `receiver_dropout` |
-| held-table | 20 | 1 altitude_channel, 3 gnss, 7 none, 9 pressure | 7 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_dropout`, 1 `short_pad`, 2 `track_gap` | 7 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 1 `short_pad`, 2 `track_gap` | 2 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 3 `sampled_too_slowly`, 1 `short_pad`, 1 `track_gap`, 3 `transonic` | 5 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 1 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 1 `short_pad`, 2 `track_gap` | 5 given, 1 `clock_out_of_order`, 1 `ends_before_landing`, 6 `no_height_track`, 3 `receiver_dropout`, 1 `short_pad`, 3 `track_gap` |
+| held-table | 20 | 1 altitude_channel, 3 gnss, 7 none, 9 pressure | 7 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_dropout`, 1 `short_pad`, 2 `track_gap` | 8 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 1 `short_pad`, 1 `track_gap` | 2 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 3 `sampled_too_slowly`, 1 `short_pad`, 2 `track_gap`, 2 `transonic` | 5 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 2 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 1 `short_pad`, 1 `track_gap` | 5 given, 1 `clock_out_of_order`, 1 `ends_before_landing`, 6 `no_height_track`, 3 `receiver_dropout`, 1 `short_pad`, 3 `track_gap` |
 | kml | 43 | 4 altitude_channel, 36 gnss, 3 none | 0 given, 2 `no_climb`, 3 `no_height_track`, 36 `receiver_dropout`, 2 `too_short` | 0 given, 2 `no_climb`, 3 `no_height_track`, 36 `receiver_lag`, 2 `too_short` | 0 given, 2 `no_climb`, 3 `no_height_track`, 36 `receiver_lag`, 2 `too_short` | 0 given, 36 `needs`, 2 `no_climb`, 3 `no_height_track`, 2 `too_short` | 0 given, 2 `no_climb`, 3 `no_height_track`, 36 `receiver_dropout`, 2 `too_short` |
 | kml-map | 1 | 1 none | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` |
 | mapped-table-csv | 6 | 6 none | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` |
@@ -631,13 +631,13 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 
 | Family | Records | Top acceleration | Burnout | Drogue descent | Main descent |
 |---|---:|---|---|---|---|
-| aerospacenu-fcb-csv | 20 | 0 given, 20 `axis_unstated` | 13 given, 3 `disturbed_top`, 4 `transonic` | 7 given, 3 `disturbed_top`, 7 `ends_before_landing`, 2 `one_canopy`, 1 `short_leg` | 9 given, 3 `disturbed_top`, 7 `ends_before_landing`, 1 `lands_faster` |
+| aerospacenu-fcb-csv | 20 | 0 given, 20 `axis_unstated` | 13 given, 3 `disturbed_top`, 4 `transonic` | 8 given, 3 `disturbed_top`, 7 `ends_before_landing`, 1 `one_canopy`, 1 `short_leg` | 9 given, 3 `disturbed_top`, 7 `ends_before_landing`, 1 `lands_faster` |
 | aerospacenu-gs-txt | 4 | 0 given, 3 `axis_unstated`, 1 `no_accelerometer` | 0 given, 4 `sampled_too_slowly` | 1 given, 3 `ends_before_landing` | 1 given, 3 `ends_before_landing` |
 | aerospacenu-sillygoose-txt | 14 | 0 given, 14 `axis_unstated` | 8 given, 1 `disturbed_pad`, 1 `disturbed_top`, 1 `no_climb`, 1 `sampled_too_slowly`, 2 `transonic` | 5 given, 1 `disturbed_top`, 4 `ends_before_landing`, 1 `no_climb`, 2 `one_canopy`, 1 `sampled_too_slowly` | 7 given, 1 `disturbed_top`, 4 `ends_before_landing`, 1 `no_climb`, 1 `sampled_too_slowly` |
 | altimax-als | 1 | 1 given | 1 given | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
 | altimax-xls | 1 | 1 given | 1 given | 0 given, 1 `ends_before_landing` | 0 given, 1 `ends_before_landing` |
 | altimetercloud-csv | 11 | 0 given, 11 `axis_unstated` | 11 given | 0 given, 11 `one_canopy` | 11 given |
-| altos-csv | 50 | 25 given, 2 `direction_unstated`, 5 `disturbed_top`, 16 `no_accelerometer`, 1 `no_climb`, 1 `track_gap` | 27 given, 6 `disturbed_top`, 1 `no_climb`, 2 `noisy_speed`, 1 `sampled_too_slowly`, 2 `track_gap`, 11 `transonic` | 19 given, 6 `disturbed_top`, 13 `ends_before_landing`, 1 `no_climb`, 5 `one_canopy`, 1 `sampled_too_slowly`, 1 `short_leg`, 4 `track_gap` | 26 given, 6 `disturbed_top`, 13 `ends_before_landing`, 2 `lands_faster`, 1 `no_climb`, 1 `sampled_too_slowly`, 1 `track_gap` |
+| altos-csv | 50 | 25 given, 2 `direction_unstated`, 5 `disturbed_top`, 16 `no_accelerometer`, 1 `no_climb`, 1 `track_gap` | 27 given, 6 `disturbed_top`, 1 `no_climb`, 2 `noisy_speed`, 1 `sampled_too_slowly`, 2 `track_gap`, 11 `transonic` | 20 given, 6 `disturbed_top`, 13 `ends_before_landing`, 1 `no_climb`, 3 `one_canopy`, 1 `sampled_too_slowly`, 2 `short_leg`, 4 `track_gap` | 26 given, 6 `disturbed_top`, 13 `ends_before_landing`, 2 `lands_faster`, 1 `no_climb`, 1 `sampled_too_slowly`, 1 `track_gap` |
 | altos-eeprom | 14 | 10 given, 1 `disturbed_top`, 3 `no_accelerometer` | 9 given, 1 `disturbed_top`, 1 `receiver_lag`, 1 `short_pad`, 2 `transonic` | 4 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `needs`, 1 `one_canopy`, 1 `short_leg`, 1 `short_pad` | 5 given, 1 `disturbed_top`, 5 `ends_before_landing`, 1 `lands_faster`, 1 `needs`, 1 `short_pad` |
 | altos-resaved-csv | 1 | 0 given, 1 `axis_unstated` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` | 0 given, 1 `clock_out_of_order` |
 | altos-table-csv | 1 | 0 given, 1 `no_accelerometer` | 0 given, 1 `short_pad` | 0 given, 1 `one_canopy` | 1 given |
@@ -659,7 +659,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | featherweight-summary-csv | 25 | 0 given, 25 `no_accelerometer` | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` | 0 given, 25 `no_height_track` |
 | fluctus-csv | 6 | 3 given, 3 `disturbed_top` | 3 given, 3 `disturbed_top` | 3 given, 3 `disturbed_top` | 3 given, 3 `disturbed_top` |
 | fwgps-csv | 40 | 0 given, 40 `no_accelerometer` | 0 given, 40 `receiver_lag` | 0 given, 40 `needs` | 0 given, 40 `needs` |
-| held-table | 20 | 0 given, 7 `axis_unstated`, 13 `no_accelerometer` | 2 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 3 `sampled_too_slowly`, 1 `short_pad`, 1 `track_gap`, 3 `transonic` | 2 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 1 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 1 `one_canopy`, 2 `sampled_too_slowly`, 1 `short_pad`, 2 `track_gap` | 3 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 1 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 2 `sampled_too_slowly`, 1 `short_pad`, 2 `track_gap` |
+| held-table | 20 | 0 given, 7 `axis_unstated`, 13 `no_accelerometer` | 2 given, 1 `clock_out_of_order`, 6 `no_height_track`, 3 `receiver_lag`, 3 `sampled_too_slowly`, 1 `short_pad`, 2 `track_gap`, 2 `transonic` | 2 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 2 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 1 `one_canopy`, 2 `sampled_too_slowly`, 1 `short_pad`, 1 `track_gap` | 3 given, 1 `clock_out_of_order`, 1 `down_above_the_pad`, 2 `ends_before_landing`, 3 `needs`, 6 `no_height_track`, 2 `sampled_too_slowly`, 1 `short_pad`, 1 `track_gap` |
 | kml | 43 | 0 given, 43 `no_accelerometer` | 0 given, 2 `no_climb`, 3 `no_height_track`, 36 `receiver_lag`, 2 `too_short` | 0 given, 36 `needs`, 2 `no_climb`, 3 `no_height_track`, 2 `too_short` | 0 given, 36 `needs`, 2 `no_climb`, 3 `no_height_track`, 2 `too_short` |
 | kml-map | 1 | 0 given, 1 `no_accelerometer` | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` | 0 given, 1 `no_height_track` |
 | mapped-table-csv | 6 | 0 given, 2 `axis_unstated`, 4 `no_accelerometer` | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` | 0 given, 6 `unstated_sensor` |
@@ -669,7 +669,7 @@ Every record read, taken by `hpr_flightdata::readings` (M7.2b, M7.2c): for each 
 | odf | 3 | 3 given | 3 given | 1 given, 2 `ends_before_landing` | 1 given, 2 `ends_before_landing` |
 | perfectflite-csv | 15 | 0 given, 15 `no_accelerometer` | 10 given, 2 `disturbed_top`, 3 `transonic` | 9 given, 2 `disturbed_top`, 2 `ends_before_landing`, 2 `one_canopy` | 11 given, 2 `disturbed_top`, 2 `ends_before_landing` |
 | perfectflite-txt | 6 | 0 given, 6 `no_accelerometer` | 5 given, 1 `disturbed_top` | 2 given, 1 `disturbed_top`, 3 `one_canopy` | 3 given, 1 `disturbed_top`, 2 `lands_faster` |
-| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 96 given, 14 `disturbed_top`, 8 `ends_before_landing`, 51 `one_canopy`, 2 `short_leg`, 1 `short_pad`, 3 `track_gap` | 144 given, 14 `disturbed_top`, 8 `ends_before_landing`, 6 `lands_faster`, 1 `short_pad`, 2 `track_gap` |
+| pf2 | 175 | 0 given, 175 `no_accelerometer` | 115 given, 3 `disturbed_pad`, 14 `disturbed_top`, 1 `short_pad`, 3 `track_gap`, 39 `transonic` | 98 given, 14 `disturbed_top`, 8 `ends_before_landing`, 49 `one_canopy`, 2 `short_leg`, 1 `short_pad`, 3 `track_gap` | 144 given, 14 `disturbed_top`, 8 `ends_before_landing`, 6 `lands_faster`, 1 `short_pad`, 2 `track_gap` |
 | pfa | 25 | 0 given, 25 `no_accelerometer` | 3 given, 17 `short_pad`, 1 `slower_than_free_coast`, 4 `track_gap` | 1 given, 13 `one_canopy`, 2 `short_leg`, 1 `slower_than_free_coast`, 8 `track_gap` | 14 given, 2 `lands_faster`, 1 `slower_than_free_coast`, 8 `track_gap` |
 | phone-launch-csv | 27 | 0 given, 6 `axis_unstated`, 21 `no_accelerometer` | 0 given, 3 `disturbed_top`, 19 `no_height_track`, 1 `short_pad`, 4 `transonic` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` | 3 given, 3 `disturbed_top`, 1 `ends_before_landing`, 19 `no_height_track`, 1 `short_pad` |
 | radio-packets-rtf | 2 | 0 given, 2 `no_accelerometer` | 0 given, 2 `sampled_too_slowly` | 0 given, 2 `ends_before_landing` | 0 given, 2 `ends_before_landing` |
@@ -694,7 +694,7 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `too_short` | 2 | `7aa4d14482f6bb3c` | none |
 | `no_climb` | 12 | `3eec6c63bba3eb96` | none |
 | `starts_off_the_pad` | 0 | none | `starts-off-the-pad.csv` |
-| `ends_before_landing` | 117 | `00d315962a4eccb3` | none |
+| `ends_before_landing` | 118 | `00d315962a4eccb3` | none |
 | `faster_than_free_fall` | 0 | none | `faster-than-free-fall.csv` |
 | `implausible_speed` | 0 | none | `implausible-speed.csv` |
 | `noisy_speed` | 3 | `630b393ef80b2ff6` | none |
@@ -706,7 +706,7 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `unstated_sensor` | 22 | `045f5b9ed473b800` | none |
 | `sampled_too_slowly` | 29 | `061c084cf2d6155c` | none |
 | `step_too_coarse` | 0 | none | `step-too-coarse.csv` |
-| `transonic` | 197 | `01dc90b45723df1e` | none |
+| `transonic` | 196 | `01dc90b45723df1e` | none |
 | `receiver_lag` | 108 | `055206ce7e9a2fae` | none |
 | `receiver_dropout` | 108 | `055206ce7e9a2fae` | none |
 | `slower_than_free_coast` | 4 | `027872c09dded351` | none |
@@ -717,8 +717,8 @@ Each reason with its case: the records the corpus withholds a reading of for it,
 | `axis_unstated` | 136 | `02edef1d0ad13443` | none |
 | `gravity_unstated` | 10 | `3126596d71a32b10` | none |
 | `direction_unstated` | 8 | `4ed6012a31b4a214` | none |
-| `one_canopy` | 163 | `0040ac8c3e5af57b` | none |
-| `short_leg` | 11 | `065306f8cf7fc60c` | none |
+| `one_canopy` | 158 | `0040ac8c3e5af57b` | none |
+| `short_leg` | 12 | `065306f8cf7fc60c` | none |
 | `track_gap` | 36 | `091416562386c8ca` | none |
 | `down_above_the_pad` | 2 | `dba863cbee5bab24` | none |
 | `lands_faster` | 26 | `15e2e147e3797e26` | none |
@@ -765,7 +765,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | featherweight-summary-csv | 0 | 0 | 0 | 0 | 0 | 25 `no_barometer` |
 | fluctus-csv | 4 | 0 | 2 | 0 | 3 | none |
 | fwgps-csv | 0 | 0 | 0 | 0 | 0 | 40 `no_barometer` |
-| held-table | 4 | 0 | 2 | 0 | 0 | 10 `no_barometer`, 2 `no_liftoff`, 2 `track_gap` |
+| held-table | 4 | 0 | 2 | 0 | 0 | 10 `no_barometer`, 3 `no_liftoff`, 1 `track_gap` |
 | kml | 0 | 0 | 0 | 0 | 0 | 39 `no_barometer`, 4 `no_liftoff` |
 | kml-map | 0 | 0 | 0 | 0 | 0 | 1 `no_barometer` |
 | mapped-table-csv | 0 | 0 | 0 | 0 | 0 | 6 `no_barometer` |
@@ -792,7 +792,7 @@ Every record again, through `hpr_flightdata::smoother` (M7.2e4, ADR-308): smooth
 | teensy-named-txt | 1 | 0 | 0 | 0 | 0 | none |
 | teensy-tabs-txt | 6 | 2 | 0 | 0 | 0 | 1 `no_liftoff` |
 | workbook-xlsx | 4 | 0 | 0 | 0 | 0 | 16 `no_barometer`, 1 `no_liftoff` |
-| **Every family** | 148 | 14 | 446 | 17 | 133 | 1 `diverged`, 329 `no_barometer`, 118 `no_liftoff`, 16 `track_gap` |
+| **Every family** | 148 | 14 | 446 | 17 | 133 | 1 `diverged`, 329 `no_barometer`, 119 `no_liftoff`, 15 `track_gap` |
 
 The 16 Excel workbooks (M7.1c14): each sheet's cells written out as text, as the workbook stores them, and read as a file of its own; a sheet's outcome is the layout it reads as, or why it doesn't (*no-data* for a sheet with no value, such as one holding only a chart). In all, 28 sheets: 6 Blue Raven CSV, 1 Eggtimer CSV, 2 Featherweight GPS CSV, 2 Featherweight summary CSV, 10 a table read by its header, 3 no-data, 1 syntax, 3 unrecognized.
 

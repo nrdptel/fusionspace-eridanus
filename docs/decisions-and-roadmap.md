@@ -506,6 +506,7 @@ until someone rewrites it in plainer words.
 | [ADR-475: A flight log's text is read as it shows, noted or refused][adr-475] | Some text logs could be read wrong: heights a thousand times too small, meters taken for feet, two flights mixed by their times. `hpr` now refuses some such logs, notes others, and its page on flight logs says which it doesn't see. |  |
 | [ADR-476: Safety numbers that leaned to the flattering side with nothing said][adr-476] | A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. [ADR-461][adr-461] settles two of them, a sensor that stops and a log that slows. This record settles others. An accelerometer that samples a burn less than about 100 times a second can miss the motor's peak, so its top acceleration is now a floor. A main whose last seconds fall clearly faster than its mean gives no rate. The others now say which way they lean, or are given where they were missing. |  |
 | [ADR-477: A rocket is judged at its own speed too, not only at Mach 0][adr-477] | `hpr sim` judged a rocket's stability under power by its margin at Mach 0. Past about Mach 1.8 the center of pressure moves forward of where it is at Mach 0, so a sustainer lit fast could turn end over end with 0.21 calibers printed and nothing said of its stability. The margin at the flight's own Mach number, below zero while a motor burns, now raises the same flag, and is printed wherever it is the lower one. |  |
+| [ADR-478: Each descent rate counts for the time it stands for, and a slow log's clock is held to the flight][adr-478] | A drogue and a main could read as one canopy where the logger slowed after the top or the main opened slowly, a clock's jump could pass for flight in a slow log, and a sensor that stuck and let go just before the top read the apogee low. The canopies' rates now count by time, not by sample. A main that opens slowly is followed back to where the drogue let go. In a slow log a gap is crossed at the mean of the speeds beside it, not the slower. A sensor still catching up at the top counts as stuck to there. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1793,6 +1794,7 @@ is the milestone that added or will add that test.
 [adr-475]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0475-a-flight-logs-text-read-as-it-shows.md
 [adr-476]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0476-safety-numbers-that-leaned-to-the-flattering-side-unsaid.md
 [adr-477]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md
+[adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
