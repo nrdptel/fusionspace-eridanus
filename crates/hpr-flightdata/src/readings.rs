@@ -78,7 +78,8 @@
 //! moved past its bound is withheld ([`Reason::TrackGap`]); a shorter gap's share goes in the bound
 //! and the interval ([the page][page], *A gap in the heights*). A sensor that stays at one height
 //! through the top, at the end of its range or stuck, counts as a gap ([ADR-461]). A log that slows before its
-//! top has its median's window there set by the rate there.
+//! top has its median's window there set by the rate there. And a main whose last seconds fall
+//! faster than its rate and bound allow is withheld ([`Reason::LandsFaster`]).
 //!
 //! **Bounds.** Each reading states the bound its error stays within: the sum of the terms
 //! [`docs/physics/log-readings.md`][page] lists, each from the noise model of HPR Sim's synthetic
@@ -348,6 +349,19 @@ pub const ACCEL_BIAS_M_S2: f64 = 0.05 * STANDARD_GRAVITY_MPS2;
 /// accelerometer on the pad takes out `g cos θ`, so standard gravity put back is off by up to
 /// `g (1 − cos 20°)`, 0.06 g.
 pub const RAIL_TILT_DEG: f64 = 20.0;
+/// The longest interval between an accelerometer's samples over a burn
+/// ([`MaxAcceleration::burn_interval_s`]) at which its highest sample is taken to hold the motor's
+/// peak, s: 100 samples a second, less 5% for a clock that runs slow and for a few samples lost.
+/// Sampled slower, the top acceleration is a floor ([`MaxAcceleration::is_floor`]).
+///
+/// A thrust curve's peak can be shorter than the time between two samples, and the jump to the
+/// samples beside the highest then says nothing of it. Of the 924 bundled motors with a curve, 607
+/// peak within 5% of the peak thrust their ThrustCurve.org record states. Flown at 100 samples a
+/// second from 64 even starting phases, none of the 607 reads its top outside the bound in more than
+/// one log of ten; at 75, 4 do, at 50, 10 and at 20, 35 (`hpr-forensics`' test
+/// `a_motors_peak_is_held_from_100_samples_a_second`). Inside the 5%, from 95 to 99 samples a second,
+/// one does, AeroTech's H999N, in 11% to 14% of its logs.
+pub const PEAK_INTERVAL_S: f64 = 0.0105;
 /// How near 1 g, or 0, an accelerometer's pad must read, or its coast to apogee 0 or −1 g, to
 /// settle whether gravity is in its readings, g: a 20° rail's 0.06 g, a part's zero offset and the
 /// small drag near apogee, HPR Sim's choice. Also how far below its part's range a top
@@ -670,6 +684,11 @@ pub enum Reason {
     /// has drifted, and the pad's level says nothing of when. Landing is withheld, and all that
     /// needs it.
     DownAboveThePad,
+    /// The last seconds before landing fell faster than the leg's rate and its bound allow, by more than
+    /// the heights' noise and step: a canopy that failed, tore or tangled on the way down, or rising air that
+    /// held the rocket up before. The leg's mean would read far under how fast the rocket landed, so the main's descent is withheld, and the reason
+    /// gives the rate of those seconds.
+    LandsFaster,
 }
 }
 
@@ -908,9 +927,22 @@ pub struct MaxAcceleration {
     /// Whether the top is a floor: no lower than the reading less its bound, and maybe higher by
     /// any amount. A clipped top is ([`clip`](Self::clip)), and so is one whose burn the
     /// accelerometer ends in, its thrust never falling through zero on the channel before apogee,
-    /// or whose burn a gap in the accelerometer's samples meets: those are measured, their
-    /// [`clip`](Self::clip) `None`.
+    /// or whose burn a gap in the accelerometer's samples meets, or whose burn it samples less often than
+    /// every [`PEAK_INTERVAL_S`], as a motor's peak can lie whole between two samples: those are
+    /// measured, their [`clip`](Self::clip) `None`.
     pub is_floor: bool,
+    /// Whether the accelerometer holds the thrust only in part: with no start to it, no end, or a gap
+    /// in it. The top is then a floor, whatever else makes it one. `false` in a record written before
+    /// the field was.
+    #[serde(default)]
+    pub thrust_in_part: bool,
+    /// The interval between the accelerometer's samples over the burns the top was searched in, s: the
+    /// median or the mean, whichever is longer, as a clock written to 0.01 s can hide a slower rate
+    /// from the median; or a slower part's, where two long steps follow one another or they cover more
+    /// than a tenth of the burn. 0 in a record written before the field
+    /// was. Past [`PEAK_INTERVAL_S`] the top is a floor.
+    #[serde(default)]
+    pub burn_interval_s: f64,
     /// Why it is clipped, where it is: at the part's stated range, or held flat at its top below
     /// it or with no range stated; `None` where it isn't.
     pub clip: Option<Clip>,
@@ -994,7 +1026,8 @@ pub struct FlightTime {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Descent {
     /// The mean rate of descent over the leg, m/s, down positive: the filtered height lost over
-    /// the time taken.
+    /// the time taken. For a leg that ends at landing it is withheld ([`Reason::LandsFaster`]) where
+    /// the last seconds fall faster than it and its bound allow.
     pub rate_m_s: f64,
     /// The bound on the rate's error, m/s: the day's air and the barometer's gain
     /// ([`barometer_gain_slope`] at the leg's top) as shares of the height lost, the noise and a step at either end, the drift over the leg, and from
@@ -7532,7 +7565,7 @@ mod tests {
             codes.dedup();
             (listed, codes.len())
         }
-        assert_eq!(codes(Reason::ALL), (30, 30));
+        assert_eq!(codes(Reason::ALL), (31, 31));
         assert_eq!(codes(Source::ALL), (5, 5));
         assert_eq!(codes(Provenance::ALL), (3, 3));
         assert_eq!(codes(Method::ALL), (9, 9));

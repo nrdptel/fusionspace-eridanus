@@ -1204,11 +1204,11 @@ found = "two flights with no license stated (cite only), each recorded by a seco
 [[row]]
 id = "G34"
 surface = "Flight-log readings' 90% intervals"
-claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights of their own. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails. The misses gather: the height's, the top speed's and the descent rates' gather on days more than 10 K from standard, a warm day's above the interval (#1055, #1061); the times lean by logger (#1056, #1062), and the top acceleration most (#1070)"
+claim = "Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights of their own. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails. The misses gather on days over 10 K from standard for heights, top speeds and descent rates (#1055, #1061), and by logger for times and top accelerations (#1056, #1062, #1070)"
 pages = ["physics/log-readings.md#the-90-intervals", "start-here.md#flight-logs", "reading-a-flight-log.md#the-90-intervals-and-the-health-card"]
 kind = "calibration"
 wanted = "real"
-not_checked = "a real flight's readings against a truth taken apart from the log, such as a second logger's or a ground tracker's record of the same flight."
+not_checked = "a real flight's readings against a truth taken apart from the log, such as a second logger's. The rules for a stuck sensor, a slowing log, a failed parachute and a slow accelerometer met invented logs only"
 issue = 1052
 
 [[row.searched]]

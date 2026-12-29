@@ -6444,10 +6444,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 193,
-        "error": -13.7,
-        "bound": 18.6,
-        "share": 0.737
+        "flight": 85,
+        "error": 9.05,
+        "bound": 14.6,
+        "share": 0.621
       }
     },
     {
@@ -8455,23 +8455,23 @@
     {
       "quantity": "top_acceleration",
       "floor": false,
-      "given": 290,
+      "given": 223,
       "spread": {
-        "mean_error": 0.6,
-        "least_error": -13.7,
+        "mean_error": 0.8,
+        "least_error": -12.3,
         "most_error": 13.0,
-        "mean_bound": 16.3
+        "mean_bound": 15.3
       }
     },
     {
       "quantity": "top_acceleration",
       "floor": true,
-      "given": 32,
+      "given": 99,
       "spread": {
-        "mean_error": -48.1,
+        "mean_error": -15.4,
         "least_error": -75.9,
-        "most_error": -1.59,
-        "mean_bound": 12.9
+        "most_error": 11.8,
+        "mean_bound": 17.4
       }
     },
     {
@@ -8545,7 +8545,8 @@
     "floors": {
       "at_range": 28,
       "flat": 4,
-      "thrust_in_part": 0
+      "thrust_in_part": 0,
+      "sampled_too_seldom": 67
     },
     "clipped": [
       {

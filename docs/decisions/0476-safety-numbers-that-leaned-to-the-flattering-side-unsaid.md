@@ -1,17 +1,23 @@
 # ADR-476: Safety numbers that leaned to the flattering side with nothing said (2026-12-23)
 
-- **Status:** accepted; takes a design's rail buttons and launch lugs one kind at a time, and adds words, notes and fields; loosens no tolerance and edits no reference
-- **Summary:** A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. ADR-461 settles two of them, a sensor that stops and a log that slows. This record settles others that a simulation gives. Those read from a flight log are left.
+- **Status:** accepted; takes a design's rail buttons and launch lugs one kind at a time, makes a top acceleration sampled under about 100 times a second a floor, withholds the rate of a main that lands faster than its mean allows, and adds words, notes and fields; loosens no tolerance and edits no reference
+- **Summary:** A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. ADR-461 settles two of them, a sensor that stops and a log that slows. This record settles others. An accelerometer that samples a burn less than about 100 times a second can miss the motor's peak, so its top acceleration is now a floor. A main whose last seconds fall clearly faster than its mean gives no rate. The others now say which way they lean, or are given where they were missing.
 
+[floor]: ../physics/log-readings.md#an-accelerometer-sampled-too-seldom
+[fails]: ../physics/log-readings.md#a-canopy-that-fails
+[hot]: ../physics/log-readings.md#a-day-past-15-k
 [flight]: ../physics/flight.md#phases
 [descent]: ../physics/recovery.md#from-an-openrocket-file
 [wood]: ../physics/flutter.md#shear-moduli
 [flutter]: ../when-fins-flutter.md
 [pick]: ../pick-a-motor.md
 [metrics]: ../physics/metrics.md
+[adr-280]: 0280-m7-2-in-seven-the-synthetic-flights-first.md
 [adr-430]: 0430-m10-2b16-in-three-and-the-flutter-readings-warnings.md
 [adr-453]: 0453-the-speed-with-one-rail-guide-left.md
+[adr-458]: 0458-the-simulated-flight-is-read-at-the-climbs-rate.md
 [adr-461]: 0461-a-stopped-sensor-and-a-slowing-log.md
+[i780]: https://github.com/nrdptel/fusionspace-eridanus/issues/780
 
 **Context.** *Flattering* means a number that looks safer than the truth: a speed off the rail or a
 margin too high, a landing speed, an opening speed, a drift or a load too low. A simulation can't be
@@ -58,14 +64,53 @@ a log that slows before its top.
     gives the flight's top speed to the nearest hundredth.
 12. **Python's `Flight.notes` says when a rocket fell with no parachute open,** by `hpr sim`'s own rule
     and words. Its landing speed and place are not a prediction, and Python gave them bare.
+13. **A top acceleration sampled less than about 100 times a second is a floor.** A motor's peak can fall
+    between two samples, and the samples beside it show nothing. All 924 bundled motors with a curve
+    were flown as thrust over a falling mass, from 64 starting instants each, with no drag. At 100 samples a
+    second, none of the 607 whose curve peaks where their record says misses its bound in more than one
+    log of ten. At 75, four do, at 50, ten, at 20, 35 ([the table][floor]). With drag, two or three of the
+    607 still do at 100, and the page says so: a limit that caught them would make a floor of nearly
+    every log. The rate is taken over the
+    burn, so a logger that is slow only on the pad isn't marked. It is the slower of the median's and the
+    mean's: a clock written to 0.01 s hides 70 samples a second from the median. Steps over 2.5 medians are
+    left out of the mean, as samples lost, unless two follow one another or they cover over a tenth of the
+    burn. Then they are a slower part of it, which counts by itself. `hpr compare` reads the simulated heights at the
+    rate of the log's climb ([ADR-458][adr-458]). It reads the simulated top every 0.01 s, whatever that rate, as at the heights' own
+    rate it missed the peak too.
+14. **The day's air is said wherever a log's readings are.** On a day more than 15 K from standard,
+    `hpr analyze` on one log said its bounds were too narrow. On two logs, and in `hpr compare` and
+    `hpr fit`, the same bounds stood alone ([a day past 15 K][hot]).
+15. **A main that lands faster than its mean rate allows is withheld as `lands_faster`.** The rate is
+    a mean over the leg, and hid a canopy that failed near the ground. One that landed at 12 m/s
+    (39 ft/s) read 7.1 m/s (23 ft/s) within 0.8 m/s (2.6 ft/s). The reason gives the rate of the last
+    seconds ([the rule][fails]). A canopy that fails in the last 2 s or so can still pass. A leg from
+    apogee starts at rest, so it is held to the steady speed of a fall from rest that far and that
+    long, with the height lost taken at the top of its bound. A fall under no canopy mostly keeps its
+    mean, as before ([#780][i780]), and one that turns nose down late is withheld. On the sample logs
+    the rule withholds 26 of the 454 main rates read without it, and nothing beside them says how many were
+    canopies that failed.
 
 **Rejected.**
 
 - **Refusing a design with both kinds of guide.** Many flyers glue on both and use the one the pad has.
 - **Flying the parts of a stage that separates after apogee.** The reader and the flight would both
   have to change. It is its own piece of work, and the words are needed until then.
+- **A wider bound in place of a floor,** for the slow accelerometer. The miss depends on the motor:
+  over half the true top at worst, nothing on most. A bound for the worst would say nothing about the
+  rest, and [ADR-280][adr-280]'s bounds were set on synthetic motors that hold no short spike.
+- **Working out the true peak from the motor's curve.** The number would be the catalog's, not the
+  log's.
+- **A limit at 50 samples a second.** Ten of the 607 motors miss there, AeroTech's M1850W
+  among them.
+- **Giving the last seconds' rate as the main's.** The canopy may have failed at any moment in them, so
+  that rate is still a mean, and can read slower than the landing. A bound wide enough to hold the
+  landing would hide the failure.
 
 **Consequences.** On a design with one kind of guide no simulated figure moves but the angle of attack kept off the rail.
 A top Mach number now prints rounded up. The JSON gains `lower_95_95`, `shortest_airspeed_m_s`, `longest_airspeed_m_s`, `separations_left_out`, `opened_airspeed_m_s` and `landing.unbraked`.
 The table `hpr mc --export` writes gains a column, so a script that counts columns by place has to
 move.
+
+From a log, a slower accelerometer's top is now a floor with no 90% interval. An AltOS board,
+which samples the climb 100 times a second, is not among them. `hpr compare` gives no difference for a floor. The library's
+`Reason` and the JSON gain `lands_faster`, and a top acceleration gains `thrust_in_part` and `burn_interval_s`.

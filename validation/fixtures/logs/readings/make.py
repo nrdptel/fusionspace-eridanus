@@ -10,6 +10,8 @@ itself as JSON:
 - faster-than-free-fall.csv: a track that falls at 15 m/s for 3 s after apogee, then at 300 m/s to
   the ground, sooner than a fall from rest at apogee could.
 - implausible-speed.csv: a climb at 500 m/s² for 8.6 s, so to 4,300 m/s, past the 4,000 m/s refused.
+- lands-faster.csv: a track that falls at 15 m/s to 100 m above the pad, then at 30 m/s to the ground,
+  as under a canopy that fails.
 - starts-off-the-pad.csv: an altitude above sea level in a column that says it is above the ground.
 - step-too-coarse.csv: an altitude written in 20 m steps, coarser than the 10 m checked.
 
@@ -78,6 +80,15 @@ def absurd(t):
     return max(h + 0.5 * slow_m_s * coast_s - 300.0 * (s - coast_s), 0.0)
 
 
+def fails(t):
+    """The height, m, with the descent at 30 m/s from 100 m above the pad down."""
+    apogee_m = height(apogee_s())
+    fails_s = apogee_s() + (apogee_m - 100.0) / DESCENT_M_S
+    if t <= fails_s:
+        return height(t)
+    return max(100.0 - 30.0 * (t - fails_s), 0.0)
+
+
 def table(name, rows):
     lines = ["Time (s),Baro Alt AGL (m)"] + [f"{t:.4f},{h:.2f}" for t, h in rows]
     (HERE / name).write_text("\n".join(lines) + "\n")
@@ -89,6 +100,7 @@ def times(dt, end_s):
 
 table("faster-than-free-fall.csv", [(t, plunge(t)) for t in times(0.1, 30.0)])
 table("implausible-speed.csv", [(t, absurd(t)) for t in times(0.1, 420.0)])
+table("lands-faster.csv", [(t, fails(t)) for t in times(0.1, 45.0)])
 table("starts-off-the-pad.csv", [(t, PAD_MSL_M + height(t)) for t in times(0.1, 60.0)])
 table(
     "step-too-coarse.csv",

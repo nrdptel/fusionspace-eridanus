@@ -15,13 +15,15 @@ use serde::{Deserialize, Serialize};
 /// The folder of the invented samples, under the repository.
 pub(crate) const INVENTED_DIR: &str = "validation/fixtures/logs/readings";
 
-/// The invented sample of each reason the corpus has no case of, by file name under
-/// [`INVENTED_DIR`]: a log in a format the importer reads, or, for a record no reader can make,
-/// the record itself as JSON (`.record.json`). The folder's `make.py` writes them.
-pub(crate) const INVENTED: [(Reason, &str); 5] = [
+/// The invented sample of each reason the corpus has no case of, and of [`Reason::LandsFaster`],
+/// which a build without the corpus needs a case of too, by file name under [`INVENTED_DIR`]: a log
+/// in a format the importer reads, or, for a record no reader can make, the record itself as JSON
+/// (`.record.json`). The folder's `make.py` writes them.
+pub(crate) const INVENTED: [(Reason, &str); 6] = [
     (Reason::BadRecord, "bad-record.record.json"),
     (Reason::FasterThanFreeFall, "faster-than-free-fall.csv"),
     (Reason::ImplausibleSpeed, "implausible-speed.csv"),
+    (Reason::LandsFaster, "lands-faster.csv"),
     (Reason::StartsOffThePad, "starts-off-the-pad.csv"),
     (Reason::StepTooCoarse, "step-too-coarse.csv"),
 ];

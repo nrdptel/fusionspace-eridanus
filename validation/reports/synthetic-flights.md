@@ -161,7 +161,7 @@ Each tuning flight logged by its own logger, then again at every rate and step o
 | 0.5 Hz, pressure alone in 100 Pa steps | 0 | 0 | 0 | 0 | 0 |
 | its accelerometer at 500 Hz | 71, 0.58 | 71, 0.0861 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
 | its accelerometer at 100 Hz | 71, 0.69 | 69, 0.172 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
-| its accelerometer at 20 Hz | 71, 0.737 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
+| its accelerometer at 20 Hz | 71, 0.621 | 70, 0.262 | 36, 0.648 | 36, 0.621 | 71, 0.661 |
 | its accelerometer set to ±8 g | 38, 0.283 | 38, 0.186 | 16, 0.648 | 16, 0.588 | 38, 0.617 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.3 s before liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.633 | 171, 0.677 |
 | 20 Hz, altitude in 0.3048 m steps, from 0.1 s after liftoff | 0 | 54, 0.0677 | 87, 0.678 | 87, 0.631 | 171, 0.677 |
@@ -661,15 +661,15 @@ Each reading's errors, the reading less the truth, over every tuning flight and 
 | landing | 6777 | -0.64 s | -4.4 s | 2.21 s | 4.35 s |
 | flight time | 6234 | -0.9 s | -5.06 s | 2.98 s | 6.2 s |
 | descent rate | 6777 | 0 m/s | -12.4 m/s | 5.62 m/s | 4.16 m/s |
-| top acceleration | 290 | 0.6 m/s² | -13.7 m/s² | 13 m/s² | 16.3 m/s² |
-| top acceleration, a floor | 32 | -48.1 m/s² | -75.9 m/s² | -1.59 m/s² | 12.9 m/s² |
+| top acceleration | 223 | 0.8 m/s² | -12.3 m/s² | 13 m/s² | 15.3 m/s² |
+| top acceleration, a floor | 99 | -15.4 m/s² | -75.9 m/s² | 11.8 m/s² | 17.4 m/s² |
 | burnout | 296 | -0.0103 s | -0.0943 s | 0.0476 s | 0.551 s |
 | burnout, a floor | 1241 | -0.24 s | -1.33 s | 0.718 s | 1.3 s |
 | drogue rate | 2838 | 0.04 m/s | -1.6 m/s | 1.36 m/s | 1.82 m/s |
 | main opening | 2838 | 0.73 s | -0.00484 s | 5.3 s | 2.04 s |
 | main rate | 5449 | 0.04 m/s | -5.77 m/s | 5.06 m/s | 1.75 m/s |
 
-No tuning flight's true top acceleration reaches the range its own part clips at: the nearest, flight 57's on its imu-500hz logger, comes to 0.492 of it. With its accelerometer set to ±8 g, 28 of the 38 flights logged so have a true top that reaches that range, and 10 don't. Tops read as floors: 32; clipped at the part's range, 28; held flat at the top, 4; where the accelerometer holds the thrust only in part, with no start or no end to it, 0.
+No tuning flight's true top acceleration reaches the range its own part clips at: the nearest, flight 57's on its imu-500hz logger, comes to 0.492 of it. With its accelerometer set to ±8 g, 28 of the 38 flights logged so have a true top that reaches that range, and 10 don't. Tops read as floors: 99; clipped at the part's range, 28; held flat at the top, 4; where the accelerometer holds the thrust only in part, with no start or no end to it, 0; sampled too seldom to be sure of the motor's peak, 67.
 
 Clipped at the part's range: its accelerometer set to ±8 g, imu-500hz flights 0, 3, 4, 5, 7, 8, 26, 31, 34, 49, 57, 70, 73, 107, 111, 118, 123, 132, 133, 138, 141, 160, 163, 167, 175, 190, 196, 198.
 

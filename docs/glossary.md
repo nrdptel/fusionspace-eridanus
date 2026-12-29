@@ -650,8 +650,8 @@ invented PerfectFlite flight. The reading is the top speed's time, 2.20 s, which
 `no sooner than 0.88 s`. The errors the tuning set reports for a floor are the reading's, not the
 floor's. `hpr analyze` gives a floor where the log can't show the other side:
 
-- a top acceleration clipped at the part's range or held flat at its top, or one whose thrust the
-  accelerometer shows no end to;
+- a top acceleration clipped at the part's range or held flat at its top, one whose thrust the
+  accelerometer shows no end to, or one [sampled too seldom](physics/log-readings.md#an-accelerometer-sampled-too-seldom);
 - an apogee close to the log's end; that log's top speed and smoothed apogee are floors too, and none of the three gives a lower end;
 - burnout taken from the top speed;
 - the height of a main's opening that a gap in the log may hide. It states no bound and can itself read high. The JSON marks

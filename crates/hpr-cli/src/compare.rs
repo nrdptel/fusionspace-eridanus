@@ -201,6 +201,8 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .as_ref()
             .and_then(|sensor| sensor.note()),
     );
+    // So does the day's air, past what the rows' bounds allow for it.
+    notes.extend(analyze::day_air_notes(&read));
     notes.extend(crate::sim::flutter_note(&issues, &setup.read.rocket));
     // The setup's warnings, as `hpr sim` gives them (#1726), and the simulated flight's reach
     // past an end of the launch day's profile: the flight every residual is against.

@@ -374,6 +374,11 @@ fn text_lines(together: &AnalyzeTogether, side: &SideBySide) -> Vec<String> {
                 withheld.detail
             ),
         });
+        // As `hpr analyze` says it of one log, above its readings.
+        if let Some(air) = super::uncovered_air(document) {
+            lines.push(format!("       {}", super::day_air_line(air)));
+            lines.push(format!("       {}", super::day_air_reach(air)));
+        }
     }
     lines.push(String::new());
     for (index, offset) in together.offsets.iter().enumerate() {
@@ -467,5 +472,27 @@ mod tests {
             simulated_value_text(apogee, 100.04)
         );
         assert_eq!(value_text(apogee, 100.04), meters(100.04));
+    }
+
+    /// A log cut on the climb gives a floor, and its cell keeps the mark whether or not the reading
+    /// has a bound: with a bound alone, the text would put the true apogee within it.
+    #[test]
+    fn a_floor_with_a_bound_stays_a_floor() {
+        for bound in [None, Some(12.0)] {
+            let cell = cell(&Cell::Read(timeline::Given {
+                value: 300.0,
+                bound,
+                interval: None,
+                is_floor: true,
+                source: None,
+                provenance: None,
+            }));
+            let text = value_bound_text(TimelineWhat::ApogeeHeight, &cell);
+            assert_eq!(cell_text(TimelineWhat::ApogeeHeight, &cell), text);
+            assert!(
+                text.ends_with("a floor: the true value may lie any amount above it"),
+                "{text}"
+            );
+        }
     }
 }

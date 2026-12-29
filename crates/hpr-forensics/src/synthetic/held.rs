@@ -258,6 +258,9 @@ pub enum Outcome {
         /// Why a top acceleration is clipped, where it is; `None` for any other floor, such as a
         /// burnout from the speed's peak or a top whose thrust the accelerometer shows no end to.
         clip: Option<Clip>,
+        /// Whether a top acceleration's thrust is held only in part; `false` for any other floor. A
+        /// top with neither was sampled too seldom to be sure of the motor's peak.
+        thrust_in_part: bool,
     },
     /// Withheld, for this reason.
     Withheld(Reason),
@@ -284,9 +287,15 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
     let height = |t_log: f64| truth.at(t_log - pad_s).map_or(f64::NAN, |x| x.height_m);
     let chord = |from_s: f64, to_s: f64| (height(from_s) - height(to_s)) / (to_s - from_s);
     let top_acceleration = top_specific_force(flight);
-    let floor_or_given = |is_floor: bool, error: f64, bound: f64, clip: Option<Clip>| {
+    let floor_or_given = |is_floor: bool, error: f64, bound: f64, why: (Option<Clip>, bool)| {
         if is_floor {
-            Outcome::Floor { error, bound, clip }
+            let (clip, thrust_in_part) = why;
+            Outcome::Floor {
+                error,
+                bound,
+                clip,
+                thrust_in_part,
+            }
         } else {
             Outcome::Given { error, bound }
         }
@@ -339,7 +348,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     s.is_floor,
                     s.speed_m_s - truth.top_speed().0,
                     s.bound_m_s,
-                    None,
+                    (None, false),
                 )
             }),
         ),
@@ -371,7 +380,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     a.is_floor,
                     a.acceleration_m_s2 - top_acceleration,
                     a.bound_m_s2,
-                    a.clip,
+                    (a.clip, a.thrust_in_part),
                 )
             }),
         ),
@@ -382,7 +391,7 @@ pub fn outcomes(flight: &Flight, log: &FlightLog) -> Vec<(Quantity, Outcome)> {
                     b.is_floor,
                     b.time_s - (pad_s + events.burnout_s),
                     b.bound_s,
-                    None,
+                    (None, false),
                 )
             }),
         ),
@@ -721,6 +730,7 @@ mod tests {
                                 error: -0.75,
                                 bound: 2.0,
                                 clip: None,
+                                thrust_in_part: false,
                             },
                         ),
                         (Quantity::Burnout, given(0.75)),
@@ -784,6 +794,7 @@ mod tests {
             error,
             bound: 1.0,
             clip: None,
+            thrust_in_part: false,
         };
         let holds = |outcome: Outcome| {
             tally(&[(
@@ -881,7 +892,10 @@ mod tests {
             .into_iter()
             .find(|(quantity, _)| *quantity == Quantity::TopAcceleration)
             .map(|(_, outcome)| outcome);
-        let Some(Outcome::Floor { error, bound, clip }) = outcome else {
+        let Some(Outcome::Floor {
+            error, bound, clip, ..
+        }) = outcome
+        else {
             panic!("{outcome:?}");
         };
         assert_eq!(clip, Some(Clip::Range));

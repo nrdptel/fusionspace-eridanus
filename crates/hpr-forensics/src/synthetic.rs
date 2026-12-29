@@ -37,6 +37,8 @@ pub mod intervals;
 pub mod logger;
 pub mod noise;
 pub mod paired;
+#[cfg(test)]
+mod peaks;
 pub mod smoothed;
 pub mod truth;
 

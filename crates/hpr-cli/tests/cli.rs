@@ -8542,6 +8542,59 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     }
 }
 
+/// A hot day's air widens what the readings' bounds allow, wherever the readings are printed: on
+/// two logs side by side, in `hpr compare` and in `hpr fit`, as in `hpr analyze` on one. The
+/// invented log at 97 °F (309.26 K) on a field 3,900 ft (1,188.7 m) up is 28.8 K over the standard
+/// atmosphere's 280.42 K there. Over the 277.9 K at its apogee, 390 m up, that is 10.4% (the
+/// hypsometric equation), where the bounds hold 6.9%. Before, only one log's readings said so, and
+/// the rest printed the same bound with nothing beside it.
+#[test]
+fn the_days_air_is_said_wherever_a_logs_readings_are() {
+    let folder = tempfile::tempdir().unwrap();
+    let mild = std::fs::read_to_string(root().join(SYNTHETIC_LOG)).unwrap();
+    let hot = mild
+        .replace("Ground Elevation: 600' MSL", "Ground Elevation: 3900' MSL")
+        .replace(", 70.00, 4.20", ", 97.00, 4.20");
+    assert!(hot.contains("3900' MSL") && !hot.contains(" 70.00,"));
+    let write = |name: &str, log: &str| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, log).unwrap();
+        path.to_str().unwrap().to_owned()
+    };
+    let (hot, again, mild) = (
+        write("hot.pf2", &hot),
+        write("again.pf2", &hot),
+        write("mild.pf2", &mild),
+    );
+    let (hot, again, mild) = (hot.as_str(), again.as_str(), mild.as_str());
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let design = design.as_str();
+    let said = "column reads 309.3 K at the pad, 28.9 K over standard at 1188.7 m (3900 ft)";
+    let reach = "the true heights, speeds and descent rates up to 10.4% above the barometer's \
+                 readings, where their bounds allow 6.9%";
+    // Once for each log it holds for, whichever command prints the readings.
+    for (args, times) in [
+        (vec!["analyze", hot, again], 2),
+        (vec!["analyze", hot, mild], 1),
+        (vec!["compare", hot, design], 1),
+        (vec!["fit", hot, design], 1),
+        (vec!["analyze", mild, mild], 0),
+        (vec!["compare", mild, design], 0),
+    ] {
+        let printed = streams(&args);
+        let both = format!("{}{}", printed.out, printed.err);
+        assert_eq!(both.matches(said).count(), times, "{args:?}: {both}");
+        assert_eq!(both.matches(reach).count(), times, "{args:?}: {both}");
+    }
+    // One log alone says it above its readings, and sizes it beside each.
+    let alone = streams(&["analyze", hot]).out;
+    assert_eq!(alone.matches(said).count(), 1, "{alone}");
+    assert!(
+        alone.contains("10.4%, where the bound allows 6.9%"),
+        "{alone}"
+    );
+}
+
 /// `hpr analyze --pressure` refuses a pressure reduced to sea level given for a log that states
 /// a ground elevation of 1,200 m, saying why and what to give; it doesn't warn and go on. The
 /// station's own pressure at that field is taken, with no warning of the pressure (#1787).
@@ -8965,6 +9018,8 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
             3.0 * G + 3.0 * G * (t - 3.0) + jitter(k)
         }
     });
+    // Whole, its thrust with no flat top, but only 50 samples a second.
+    let slow = write("slow.csv", 30.0, &|k, t| force(t) + jitter(k));
     for (path, clip, said) in [
         (
             &at_range,
@@ -8981,7 +9036,14 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
             &cut,
             "",
             "; the accelerometer holds the thrust only in part, with no start to it, no end or a \
-             gap in it, so the top may have been higher",
+             gap in it, so the top may have been higher. It was also sampled as seldom as every \
+             0.020 s in the burn, too seldom to be sure of the motor's peak",
+        ),
+        (
+            &slow,
+            "",
+            "; sampled as seldom as every 0.020 s in the burn, too seldom to be sure of the motor's \
+             peak, so the top may have been higher",
         ),
     ] {
         let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041]);

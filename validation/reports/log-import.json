@@ -3720,10 +3720,11 @@
             "withheld": {}
           },
           "main_descent": {
-            "given": 10,
+            "given": 9,
             "withheld": {
               "disturbed_top": 3,
-              "ends_before_landing": 7
+              "ends_before_landing": 7,
+              "lands_faster": 1
             }
           },
           "max_acceleration": {
@@ -4157,10 +4158,11 @@
             }
           },
           "main_descent": {
-            "given": 28,
+            "given": 26,
             "withheld": {
               "disturbed_top": 6,
               "ends_before_landing": 13,
+              "lands_faster": 2,
               "no_climb": 1,
               "sampled_too_slowly": 1,
               "track_gap": 1
@@ -4262,10 +4264,11 @@
             }
           },
           "main_descent": {
-            "given": 6,
+            "given": 5,
             "withheld": {
               "disturbed_top": 1,
               "ends_before_landing": 5,
+              "lands_faster": 1,
               "needs": 1,
               "short_pad": 1
             }
@@ -4768,11 +4771,12 @@
             }
           },
           "main_descent": {
-            "given": 35,
+            "given": 32,
             "withheld": {
               "disturbed_top": 2,
               "down_above_the_pad": 1,
               "ends_before_landing": 10,
+              "lands_faster": 3,
               "no_height_track": 40,
               "short_leg": 1
             }
@@ -6544,9 +6548,10 @@
             }
           },
           "main_descent": {
-            "given": 5,
+            "given": 3,
             "withheld": {
-              "disturbed_top": 1
+              "disturbed_top": 1,
+              "lands_faster": 2
             }
           },
           "max_acceleration": {
@@ -6634,10 +6639,11 @@
             }
           },
           "main_descent": {
-            "given": 150,
+            "given": 144,
             "withheld": {
               "disturbed_top": 14,
               "ends_before_landing": 8,
+              "lands_faster": 6,
               "short_pad": 1,
               "track_gap": 2
             }
@@ -6724,8 +6730,9 @@
             }
           },
           "main_descent": {
-            "given": 16,
+            "given": 14,
             "withheld": {
+              "lands_faster": 2,
               "slower_than_free_coast": 1,
               "track_gap": 8
             }
@@ -7062,10 +7069,11 @@
             }
           },
           "main_descent": {
-            "given": 65,
+            "given": 60,
             "withheld": {
               "disturbed_top": 9,
               "ends_before_landing": 4,
+              "lands_faster": 5,
               "sampled_too_fast": 1,
               "track_gap": 1
             }
@@ -7232,11 +7240,12 @@
             }
           },
           "main_descent": {
-            "given": 31,
+            "given": 28,
             "withheld": {
               "disturbed_pad": 1,
               "disturbed_top": 6,
               "ends_before_landing": 1,
+              "lands_faster": 3,
               "short_pad": 18
             }
           },
@@ -7395,11 +7404,12 @@
             }
           },
           "main_descent": {
-            "given": 37,
+            "given": 36,
             "withheld": {
               "disturbed_pad": 1,
               "disturbed_top": 8,
-              "ends_before_landing": 5
+              "ends_before_landing": 5,
+              "lands_faster": 1
             }
           },
           "max_acceleration": {
@@ -8185,6 +8195,12 @@
         "reason": "down_above_the_pad",
         "records": 2,
         "first": "dba863cbee5bab24",
+        "invented": null
+      },
+      {
+        "reason": "lands_faster",
+        "records": 26,
+        "first": "15e2e147e3797e26",
         "invented": null
       }
     ],

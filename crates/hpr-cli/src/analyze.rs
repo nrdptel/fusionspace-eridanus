@@ -33,8 +33,8 @@ use hpr::hpr_flightdata::import;
 use hpr::hpr_flightdata::log::{FlightLog, Quantity};
 use hpr::hpr_flightdata::readings::{
     self, AIR_TEMPERATURE_SPREAD_K, Clip, DayAir, Descent, Gravity, GravityBy, Method,
-    PadHeightFrom, Part, Provenance, Reading, Readings, ReadingsIssue, Reason, Source,
-    TEMPERATURE_SHARE,
+    PEAK_INTERVAL_S, PadHeightFrom, Part, Provenance, Reading, Readings, ReadingsIssue, Reason,
+    Source, TEMPERATURE_SHARE,
 };
 use hpr::hpr_flightdata::smoother::{self, INTERVAL_Z, Options};
 
@@ -568,6 +568,8 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
                 time_s: acceleration.time_s,
                 range_m_s2: acceleration.range_m_s2,
                 is_floor: acceleration.is_floor,
+                thrust_in_part: acceleration.thrust_in_part,
+                burn_interval_s: acceleration.burn_interval_s,
                 clip: acceleration.clip.map(clip),
                 source: source(acceleration.source),
                 provenance: provenance(acceleration.provenance),
@@ -856,6 +858,7 @@ fn reading<A, B>(reading: &Reading<A>, value: impl FnOnce(&A) -> B) -> LogReadin
                 Reason::ShortLeg => WithheldReason::ShortLeg,
                 Reason::TrackGap => WithheldReason::TrackGap,
                 Reason::DownAboveThePad => WithheldReason::DownAboveThePad,
+                Reason::LandsFaster => WithheldReason::LandsFaster,
                 _ => WithheldReason::Other,
             },
             detail: withheld.detail.clone(),
@@ -1052,11 +1055,27 @@ fn text_lines(document: &Analyze) -> Vec<String> {
                                                      clipped, and the top may have been higher"
                         .to_owned(),
                     (Some(_), _) => "; clipped, so the top may have been higher".to_owned(),
-                    (None, _) if top.is_floor => "; the accelerometer holds the thrust only \
-                                                  in part, with no start to it, no end or a gap \
-                                                  in it, so the top may have been higher"
-                        .to_owned(),
-                    (None, _) => String::new(),
+                    // The other two can hold at once.
+                    (None, _) => {
+                        let slow = (top.burn_interval_s > PEAK_INTERVAL_S).then(|| {
+                            format!(
+                                "sampled as seldom as every {:.3} s in the burn, too seldom to be \
+                                 sure of the motor's peak",
+                                top.burn_interval_s
+                            )
+                        });
+                        let in_part = "; the accelerometer holds the thrust only in part, with no \
+                                       start to it, no end or a gap in it, so the top may have been \
+                                       higher";
+                        match (top.thrust_in_part, slow) {
+                            (true, Some(slow)) => format!("{in_part}. It was also {slow}"),
+                            (true, None) => in_part.to_owned(),
+                            (false, Some(slow)) => {
+                                format!("; {slow}, so the top may have been higher")
+                            }
+                            (false, None) => String::new(),
+                        }
+                    }
                 });
                 if let Some(lower) = top.lower_end_m_s2 {
                     let lower = rounded_down(lower, 1);
@@ -1259,6 +1278,34 @@ fn day_air_line(air: &DayAirReading) -> String {
         air.pad_temperature_k,
         fixed_up(air.offset_k.abs()),
     )
+}
+
+/// How far a day past the bounds' allowance may move every barometric reading at once, for a result
+/// that gives the readings without [`day_air_note`] beside each.
+fn day_air_reach(air: &DayAirReading) -> String {
+    let way = if air.offset_k > 0.0 { "above" } else { "below" };
+    let share = fixed_up(100.0 * air.share);
+    let allowed = 100.0 * TEMPERATURE_SHARE;
+    let true_values = "the true heights, speeds and descent rates";
+    if air.share <= TEMPERATURE_SHARE {
+        // Rounded up the two could print as 7.0% within 6.9%, so the share is left to the bounds.
+        return format!(
+            "At this flight's height that puts {true_values} no further {way} the barometer's \
+             readings than the {allowed:.1}% their bounds allow"
+        );
+    }
+    format!(
+        "That may put {true_values} up to {share}% {way} the barometer's readings, where their \
+         bounds allow {allowed:.1}%"
+    )
+}
+
+/// The note on a log whose temperature at the pad lies past the bounds' allowance, as one line for
+/// `hpr compare` and `hpr fit`, whose rows print the log's readings with the same bounds as
+/// `hpr analyze`'s.
+pub(crate) fn day_air_notes(read: &Readings) -> Option<String> {
+    let air = day_air(read.day_air.as_ref().filter(|air| !air.covered)?);
+    Some(format!("{}. {}", day_air_line(&air), day_air_reach(&air)))
 }
 
 /// The note beside a barometric reading on a day past the bounds' allowance: how far the true
@@ -1655,6 +1702,8 @@ mod tests {
             time_s: 0.75,
             range_m_s2: None,
             is_floor: false,
+            thrust_in_part: false,
+            burn_interval_s: 0.01,
             clip: None,
             source: ReadingSource::Accelerometer,
             provenance: ReadingProvenance::Measured,

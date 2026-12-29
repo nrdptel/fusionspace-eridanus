@@ -3825,11 +3825,13 @@ fn a_charge_after_a_log_slows_at_its_top_is_no_top() {
 }
 
 /// A light rocket under a canopy in rising air hangs at one height near its top, or on the way down, as a stuck
-/// sensor would. A whole top may then have a wider bound or none given, but never a wrong one.
+/// sensor would. A whole top may then have a wider bound or none given, but never a wrong one. And the leg's
+/// mean, slowed by the hang, is no landing speed: at 3 m/s after 30 s of lift it reads 1.6. Where the main's rate
+/// is given, it and its bound reach the rate the rocket landed at, but for the heights' noise and steps.
 #[test]
 fn a_light_rocket_hanging_in_lift_never_reads_low() {
     let climb = low_flight(4.0);
-    let (mut tops, mut all) = (0, 0);
+    let (mut tops, mut rates, mut all) = (0, 0, 0);
     for lands_m_s in [2.0, 3.0, 5.0] {
         for from_m in [0.0, 20.0, 60.0] {
             for hangs_s in [2.0, 5.0, 10.0, 30.0] {
@@ -3873,13 +3875,24 @@ fn a_light_rocket_hanging_in_lift_never_reads_low() {
                                 "{what}: {smoothed_m}"
                             );
                         }
+                        if let Some(main) = read.main_descent.value() {
+                            rates += 1;
+                            let last_s = (hung_m + up_m_s * hangs_s) / lands_m_s;
+                            let hidden_m_s =
+                                (2.0 * readings::NOISE_M + 2.0 * step_m + 2.0) / last_s;
+                            assert!(
+                                main.rate_m_s + main.bound_m_s + hidden_m_s >= lands_m_s,
+                                "{what}: {main:?}"
+                            );
+                        }
                     }
                 }
             }
         }
     }
-    // It fails if the reader comes to withhold most of them.
-    assert!(tops > 150, "{tops} of {all}");
+    println!("{tops} apogees and {rates} rates given of {all}");
+    // It fails if the reader comes to withhold most of the tops, or all of the rates.
+    assert!(tops > 150 && rates > 0, "{tops}, {rates} of {all}");
 }
 
 /// A log whose first samples are in the climb, at one or two a second: a median seconds wide levels them,
