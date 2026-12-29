@@ -674,8 +674,8 @@ fn faster_at_the_end(
 /// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`.
 ///
 /// On ground below the pad the landing is read early, at the pad's level, and the rocket may fall fastest after
-/// it. The sample before the one returned is still more than `noise_m` above a later one, so it is no sample at
-/// rest. The one returned can be, where the logger slows or loses samples as the rocket lands.
+/// it. Where the fall runs on, the sample before the one returned is still more than `noise_m` above a later one,
+/// so it is no sample at rest. The one returned can be, where the logger slows or loses samples as the rocket lands.
 fn end_of_the_fall(
     time: &[f64],
     filtered: &[f64],
@@ -1332,7 +1332,7 @@ mod tests {
     }
 
     /// A slow main that fails below the pad's level is withheld too: at 3 m/s it takes more than 2 s to lose what the
-    /// heights can be off by. Coarser steps hide more, so a main has to fall faster through them.
+    /// heights can be off by.
     #[test]
     fn a_slow_main_that_fails_over_lower_ground_gives_no_landing_speed() {
         let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;

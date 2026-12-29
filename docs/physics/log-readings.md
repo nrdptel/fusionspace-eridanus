@@ -1081,7 +1081,7 @@ faster than its mean, and its rate is withheld the same way. On the project's sa
 454 main rates read without it. No truth stands beside those logs, so how many were canopies that failed isn't known.
 
 On ground below the pad the landing is read early, at the pad's level. So the last seconds run on while the
-track falls by more than the noise, and the reason says so. A pressure port under water after touchdown looks the same.
+track falls by more than the noise, and the reason says so. A pressure port under water just after touchdown looks the same.
 
 The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
 ([what it leaves out](#what-it-leaves-out)).
