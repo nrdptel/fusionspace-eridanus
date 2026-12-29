@@ -199,9 +199,9 @@ in the mapping and state the right unit. Columns you skip, stamped rows and a fi
 row aren't compared.
 
 A mapping also states the decimal mark. With `decimal_comma` false, the point in `1.234` is
-read as a decimal one, even in a column of whole numbers, where the cell may mean 1,234. Where the
-rows are plain cells, not lists or stamped, a note then names the first such column, the cell and
-its line
+read as a decimal one, even in a column of whole numbers under 1,000, where the cell may mean 1,234.
+Where the rows are plain cells, not lists or stamped, a note then names the first such column, the
+cell and its line
 ([a thousands mark](format/flight-logs.md#tables-read-by-their-headers)). With `decimal_comma` true,
 the comma in `1,234` is read as a decimal one, with no note.
 

@@ -2074,8 +2074,8 @@ decisions over the sample logs:
   header that reads as an Eggtimer's only when split on semicolons is split on them. The reader
   then settles the decimal mark once for the file, as
   [the table reader](#tables-read-by-their-headers) does. A cell in the other mark, such as `1,250`
-  in a file of points, is refused on its line. A `1.250` in a column of whole numbers, none with as many
-  digits, is refused too, where no cell of the file shows a decimal point. In any other file, as in every
+  in a file of points, is refused on its line. A `1.250` in a column of whole numbers, none of four
+  digits or more, is refused too, where no cell of the file shows a decimal point. In any other file, as in every
   comma-separated one, it is read as `1.25` with a note, as it may mean `1250`. The table
   reader takes other cells in the other mark, such as `12,5`, as gaps. Here a cell the manuals write
   as a number can't be left out. Two of the sample downloads, from the European Rocketry Challenge
@@ -2624,10 +2624,11 @@ the point keeps its place with its time a gap.
     comment beside it instead. The reader takes that time. The rest give no time. They are
     fw2kml's paths (from a converter of Featherweight's logs), Missile Works' RTx and GPS
     Visualizer. A time of day with no date goes on past midnight, from one track into the next too.
-    A second tracker of the same flight keeps the first one's day: its times, taken a day earlier,
-    must begin within the times of the track before it, or up to an hour before them. They may begin
-    so in a still earlier track, if within 6 hours of the last time read. Times of day can't tell
-    that from a later day's flight at the same hours, so a note says how many tracks were placed so.
+    A track that would start over 12 hours after the last time read may be a second tracker's, of the
+    same flight. It is read a day earlier where it then begins within the times of the track before
+    it, or up to an hour before them. It may begin so in a still earlier track, if within 6 hours of
+    the last time read. Times of day can't tell that from a later day's flight at the same hours, so
+    a note says how many tracks were placed so.
     The survey reads 43 sample KML logs. When 42 were read, 9 timed their points and
     33 read as paths without times. The survey doesn't count them yet
     ([#929](https://github.com/nrdptel/fusionspace-eridanus/issues/929)).

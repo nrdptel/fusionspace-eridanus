@@ -72,7 +72,8 @@
 //! by more than 12 h has passed midnight, and a day is added from there on, at most
 //! [`MAX_MIDNIGHTS`] times; the times of day after that are gaps, with a note. A track that
 //! would start over 12 h after the one before it, but a day earlier lies within that one or up to
-//! an hour before it, is a second tracker of the same flight: it starts on the earlier day.
+//! an hour before it, is taken as a second tracker's: it starts on the earlier day, with a note. So
+//! is one that lies so in a still earlier track, within 6 h of the last time read.
 //!
 //! **Comments beside points.** Three layouts are read, case aside:
 //!
@@ -228,8 +229,8 @@ pub const MAX_MIDNIGHTS: i64 = 7;
 const EARLIER_TRACKER_NS: i64 = 3_600 * NS_PER_S;
 
 /// How long before the last time read a track may start and still be taken as another tracker's,
-/// beside a track earlier than the last: six hours, ns, so that a later day's flight at an hour
-/// one was flown the day before keeps its day. The six hours are this reader's choice.
+/// where it lies in a track earlier than the last: six hours, ns. The six hours are this reader's
+/// choice.
 const SAME_OUTING_NS: i64 = 6 * 3_600 * NS_PER_S;
 
 /// Spans of time, ns, joined where they meet, so that one is looked up without reading them all.
