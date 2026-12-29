@@ -74,7 +74,8 @@
 //! would start over 12 h after the one before it, but a day earlier lies within that one or up to
 //! an hour before it, is taken as a second tracker's: it starts on the earlier day, with a note. So
 //! is one that lies so in a still earlier track, within 6 h of the last time read. The track after
-//! it goes on from the later of the two ends, unless it starts between them.
+//! it goes on from the later of the two ends, or, where it then starts between them a day earlier, is
+//! read there.
 //!
 //! **Comments beside points.** Three layouts are read, case aside:
 //!
@@ -1542,68 +1543,75 @@ impl<'a> Reader<'a> {
     /// track from a later day's flight at the same hours, so each is counted, for a note.
     ///
     /// A second tracker's track never turns the day back for the next one, which goes on from the
-    /// last time read before it, where that is later. But a track that starts between the two is
-    /// taken as the second tracker's next flight, and shares its day.
+    /// last time read before it, where that is later. But a next track that a day earlier starts
+    /// between the two is taken as the second tracker's next flight, and shares its day. Tracks after
+    /// that one are held to the hours the tracks cover.
     fn pass_midnight(&mut self) -> Midnights {
-        let mut days: i64 = 0;
-        let mut previous: Option<i64> = None;
-        // The first and the latest time of day of the last track that has one, and the spans of
-        // those before it.
+        let mut passed = Midnights::default();
+        // The last time read, on the log's own days, and the days added by then. A second tracker's
+        // track never moves it back.
+        let mut clock: Option<(i64, i64)> = None;
+        // The span of the last track that has a time of day, and the spans of those before it.
         let mut last: Option<(i64, i64)> = None;
         let mut before = Spans::default();
-        let mut passed = Midnights::default();
-        // The day and the last time read when a second tracker's track began, while it is read.
-        let mut held: Option<(i64, i64)> = None;
-        let of_day = |stamp: &&mut Option<Stamp<'_>>| {
-            stamp.is_some_and(|stamp| stamp.clock == Clock::TimeOfDay)
-        };
-        for (first, stamp) in self.tracks.iter_mut().flat_map(|track| {
-            let stamps = track.stamps.iter_mut().filter(of_day);
-            stamps.enumerate().map(|(at, stamp)| (at == 0, stamp))
-        }) {
-            if passed.dropped > 0 {
-                *stamp = None;
-                passed.dropped += 1;
+        // Where the last track was a second tracker's: the last time read before it.
+        let mut second: Option<i64> = None;
+        for track in &mut self.tracks {
+            let mut stamps = track
+                .stamps
+                .iter_mut()
+                .filter(|stamp| stamp.is_some_and(|stamp| stamp.clock == Clock::TimeOfDay))
+                .peekable();
+            let Some(first) = stamps.peek().and_then(|stamp| stamp.map(|stamp| stamp.ns)) else {
                 continue;
-            }
-            let Some(read) = stamp.as_mut() else { continue };
-            if first
-                && let Some((day, time)) = held.take()
-                && previous.is_some_and(|previous| previous < time)
-            {
-                days = day;
-                previous = Some(time);
-                last = last.map(|(start, latest)| (start, latest.max(time)));
-            }
+            };
             // A time of day is under 24 h and 61 s, and `days` at most `MAX_MIDNIGHTS` and no lower
             // than one for each track, so no sum here comes near overflowing.
-            let mut ns = read.ns + days * DAY_NS;
-            if first && let (Some((start, latest)), Some(previous)) = (last.take(), previous) {
-                let (earlier, from) = (ns - DAY_NS, start - EARLIER_TRACKER_NS);
-                if ns > previous + DAY_NS / 2
-                    && ((from..=latest).contains(&earlier)
-                        || earlier >= previous - SAME_OUTING_NS && before.hold(earlier))
-                {
-                    held = Some((days, previous));
-                    days -= 1;
-                    ns = earlier;
-                    passed.shared += 1;
-                }
+            let mut days = clock.map_or(0, |(_, days)| days);
+            let mut shares = false;
+            if let (Some((time, _)), Some((start, latest))) = (clock, last) {
+                let earlier = first + (days - 1) * DAY_NS;
+                let from = start - EARLIER_TRACKER_NS;
+                let to = second.map_or(latest, |time| latest.max(time));
+                shares = earlier > time - DAY_NS / 2
+                    && ((from..=to).contains(&earlier)
+                        || earlier >= time - SAME_OUTING_NS && before.hold(earlier));
                 before.add(from, latest);
             }
-            if previous.is_some_and(|previous| ns < previous - DAY_NS / 2) {
-                if days >= MAX_MIDNIGHTS {
-                    *stamp = None;
-                    passed.dropped = 1;
-                    continue;
-                }
-                days += 1;
-                ns += DAY_NS;
-                passed.days += 1;
+            if shares {
+                days -= 1;
+                passed.shared += 1;
             }
-            last = Some(last.map_or((ns, ns), |(start, latest)| (start, latest.max(ns))));
-            read.ns = ns;
-            previous = Some(ns);
+            let mut previous = clock.map(|(time, _)| time);
+            let mut span: Option<(i64, i64)> = None;
+            for stamp in stamps {
+                let Some(read) = stamp.as_mut().filter(|_| passed.dropped == 0) else {
+                    *stamp = None;
+                    passed.dropped += 1;
+                    continue;
+                };
+                let mut ns = read.ns + days * DAY_NS;
+                if previous.is_some_and(|previous| ns < previous - DAY_NS / 2) {
+                    if days >= MAX_MIDNIGHTS {
+                        *stamp = None;
+                        passed.dropped = 1;
+                        continue;
+                    }
+                    days += 1;
+                    ns += DAY_NS;
+                    passed.days += 1;
+                }
+                span = Some(span.map_or((ns, ns), |(start, latest)| (start, latest.max(ns))));
+                read.ns = ns;
+                previous = Some(ns);
+            }
+            last = span.or(last);
+            second = clock.map(|(time, _)| time).filter(|_| shares);
+            if let Some(end) = previous
+                && second.is_none_or(|time| end >= time)
+            {
+                clock = Some((end, days));
+            }
         }
         passed
     }
@@ -2711,6 +2719,49 @@ mod tests {
             starts(&[evening, night, &["20:05:00"], &["21:30:00"]]),
             [0.0, 13_800.0, 300.0, 5_400.0]
         );
+        // Only the next track may start between the two trackers' last times: a later one is held
+        // to the hours the tracks cover.
+        assert_eq!(
+            starts(&[evening, night, &["20:05:00"], &["00:40:00"], &["21:30:00"]]),
+            [0.0, 13_800.0, 300.0, 16_800.0, 91_800.0]
+        );
+        assert_eq!(
+            starts(&[
+                &["22:30:00"],
+                &["00:23:00"],
+                &["22:30:00"],
+                &["00:23:00"],
+                &["22:57:00"]
+            ]),
+            [0.0, 6_780.0, 0.0, 6_780.0, 88_020.0]
+        );
+        // The next track goes on from the first tracker's last time, or from the second's where it
+        // passes the midnight too and ends later.
+        assert_eq!(
+            starts(&[&["18:45:00", "03:30:00"], &["22:30:00"], &["21:00:00"]]),
+            [0.0, 13_500.0, 94_500.0]
+        );
+        assert_eq!(
+            starts(&[
+                &["15:45:00", "01:15:00"],
+                &["23:15:00", "07:15:00"],
+                &["19:45:00"]
+            ]),
+            [0.0, 27_000.0, 100_800.0]
+        );
+        // A path over a day long, cut in two, goes on where it stopped: it is no second tracker's.
+        assert_eq!(
+            starts(&[
+                &["01:00:00", "13:00:00", "23:00:00", "02:00:00"],
+                &["02:05:00"]
+            ]),
+            [0.0, 90_300.0]
+        );
+        // Nor is a flight listed after a later one: the next goes on from the last time read.
+        assert_eq!(
+            starts(&[&["20:00:00", "20:05:00"], &["19:50:00"], &["08:00:00"]]),
+            [0.0, -600.0, -43_200.0]
+        );
     }
 
     /// A track placed a day earlier, as another tracker's, is noted: its times of day don't settle
@@ -2727,6 +2778,9 @@ mod tests {
         assert!(noted(&[night, night]));
         assert!(!noted(&[night, &["14:00:00"]]));
         assert!(!noted(&[&["20:00:00"], &["07:00:00"], &["19:30:00"]]));
+        // A path over a day long, cut in two.
+        let long: &[&str] = &["01:00:00", "13:00:00", "23:00:00", "02:00:00"];
+        assert!(!noted(&[long, &["02:05:00"]]));
     }
 
     #[test]

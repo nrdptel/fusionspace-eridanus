@@ -2625,16 +2625,19 @@ the point keeps its place with its time a gap.
     fw2kml's paths (from a converter of Featherweight's logs), Missile Works' RTx and GPS
     Visualizer.
 
-    A time of day with no date goes on past midnight, from one track into the next too: where it steps
-    back by more than 12 hours, a day is added. A later day's flight that doesn't step back so far is
-    read on the same day, with no note: one at 19:50 after one at 20:05, or one at 14:00 after one at
-    08:00.
+    Times of day with no date are carried past midnight, from one track into the next too. Where the time
+    steps back by more than 12 hours, a day is added, up to 7 times; the times after that are gaps. A
+    later day's flight that steps back less, or not at all, is read on the same day, with no note.
+    Examples are a flight at 19:50 after one at 20:05, or at 14:00 after one at 08:00.
 
-    A second tracker of the same flight may have been heard before that midnight. Read on the later day,
-    its track would start over 12 hours after the last time read. It is read a day earlier if it then
-    starts during the track before it, or up to an hour before that. A still earlier track counts in the
-    same way, if the new one also starts at most 6 hours before the last time read. The next track goes
-    on from the later of the two trackers' last times, unless it starts between them.
+    A file may hold a second tracker's track of the same flight, begun before the midnight the first one
+    passed. Taken as the later day's, it would start over 12 hours after the last time read. It is read a
+    day earlier if that puts its start during the track before it, or at most an hour before that track
+    began. A still earlier track counts in the same way, but only if this one would then start at most 6
+    hours before the last time read.
+
+    The next track goes on from the later of the two trackers' last times. If a day earlier would start
+    it between those two times, it is taken as the second tracker's next flight, and read there.
 
     Times of day can't tell a second tracker from a later day's flight at the same hours, so a note says
     how many tracks were read a day earlier. To settle it, put each flight in a file of its own.
