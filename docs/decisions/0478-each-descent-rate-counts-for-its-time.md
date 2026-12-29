@@ -55,7 +55,7 @@
    its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
    stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
    start of the pad's rest, by up to 6 m (20 ft) and two steps each time, within which no height can be told from the pad. A larger jump ends the pad's level, unless the track keeps the new one for over 20 minutes, longer than HPR Sim takes any
-   flight to last: a sensor stuck in one can't. And the level counts only where a jump up within 2.5 minutes of the top ends it, as a climb does. Else the pad's level stands as read. Following every jump was
+   flight to last: a sensor stuck in one can't. Where a jump ends the level, it counts only if the jump is up and within 2.5 minutes of the top, as a climb is. Else the pad's level stands as read. Following every jump was
    tried, and hid a sensor stuck for minutes. That log reads as it did, and two others give an apogee they were denied before.
 
 **What it gives.** On invented flights kept apart from those the rules were set on, 60,636 in all

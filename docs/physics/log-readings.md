@@ -2221,7 +2221,7 @@ value. Every sample is there, so the log has no gap, but it says no more of the 
 <a id="a-pad-that-drifts"></a>**A pad that drifts.** A barometer left for hours drifts with the weather. That drift is no stuck sensor. But its height can
 pass the pad's allowance long before liftoff, and its rest there would then count as a stay in the climb. So the pad's level is followed ([ADR-478][adr-478]), as the median of each 10 s.
 It may move by 6 m (20 ft) and two steps from one to the next, as no height that near the pad can be told from it. A larger jump may be the climb, or a sensor that stuck in it. So a new level counts as the pad's only where the track keeps it for over 20 minutes.
-And the level counts only up to a jump up in the 2.5 minutes before the top. HPR Sim takes it that no climb and no flight lasts longer than those.
+Where a jump ends the level, the level counts only if the jump is up, in the 2.5 minutes before the top. HPR Sim takes it that no climb and no flight lasts longer than those.
 
 Otherwise the pad's level stands as first read. A sound flight can then lose its apogee, as where the pad jumps soon before liftoff.
 Liftoff's time isn't read from the level followed, and [can read early](#what-it-leaves-out) on a pad that drifts.

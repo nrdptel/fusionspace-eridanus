@@ -588,10 +588,10 @@ const LONGEST_FLIGHT_S: f64 = 1200.0;
 /// A barometer left on the pad for hours reads the weather, by tens of meters. Past the pad's allowance that is no climb, and
 /// what the track stays at there says nothing of a sensor that stuck in one. The median of each [`DRIFT_STRETCH_S`] is followed
 /// while it moves by no more than `stirs_m` from the last, twice the pad's noise and a step: a height that near the pad can't
-/// be told from it. A rocket leaves the pad by more, so a height a sensor sticks at above that is never followed to, but where the track keeps it for over [`LONGEST_FLIGHT_S`]: that is the
-/// pad's, as where the rocket was carried or its bay opened first. The level counts only where what ends it can be the climb,
-/// a jump up no more than [`LONGEST_CLIMB_S`] before the top. The last stretch followed may hold the liftoff, so the one before
-/// it counts, and one alone says nothing.
+/// be told from it. A rocket leaves the pad by more, so a height a sensor sticks at above that is never followed to, but where the
+/// track keeps it for over [`LONGEST_FLIGHT_S`]: that is the pad's, as where the rocket was carried or its bay opened first. Where
+/// a jump ends the level, it counts only if the jump can be the climb: up, and no more than [`LONGEST_CLIMB_S`] before the top.
+/// The last stretch followed may hold the liftoff, so the one before it counts, and one alone says nothing.
 pub(super) fn drifted_to_m(
     points: &[(usize, f64, f64)],
     (from_s, to_s): (f64, f64),

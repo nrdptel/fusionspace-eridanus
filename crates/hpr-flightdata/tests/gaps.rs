@@ -2587,8 +2587,8 @@ fn a_pad_that_drifts_for_long_hides_no_apogee() {
     }
 }
 
-/// A pad's level that jumps long before the flight, as the rocket is carried about or its bay opened, is followed on from there.
-/// So its rest above where it began hides no apogee.
+/// A pad's level that jumps long before the flight, as the rocket is carried about or its bay opened, is followed on from there
+/// where the track keeps the new level for over 20 minutes. So its rest above where it began hides no apogee here.
 #[test]
 fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
     let (accel, burn_s, liftoff_s) = (98.07, 1.5, 3000.0);
@@ -2695,7 +2695,7 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
             }
         }
     }
-    // Stuck from 3.5 s after liftoff until it lets go, long after the top.
+    // Stuck in the burn, by 3.5 s after liftoff, until it lets go, long after the top.
     let (top_m, _, flown) = flight(60.0, 4.0, 10.0);
     for stuck_m in [10.0, 60.0, 367.5] {
         for lets_go_s in [150.0, 220.0, 300.0] {
