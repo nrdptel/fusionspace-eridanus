@@ -1074,9 +1074,9 @@ them apart. A rocket that came down under none reads the same way.
 opening is then found after that, and the 2 s before it aren't fast. So if they aren't, HPR Sim looks further back for the last
 place where the rate falls below the mark. The rate must have been above it for most of the 2 s before, or of the fit where that is longer. It must also have been above it for more of the time since the top than below it.
 The fall up to there must also be more than 1.4 times as fast as the main's leg, both by their medians. Then HPR Sim takes the descent to have had a drogue.
-One canopy can land slower than it fell, as in rising air. It passes the second test only if it fell that much faster.
+One canopy can land slower than it fell, as in rising air. It passes this last test only if it fell that much faster.
 
-Next, in any descent with a drogue and no such gap, HPR Sim asks when the rate last stood nearer the drogue's than the mark. If that is longer before
+Next, in any descent with a drogue, and no gap that may hide the main's opening, HPR Sim asks when the rate last stood nearer the drogue's than the mark. If that is longer before
 the opening than a fit and a median can blur, the drogue's leg ends there. The main's leg still starts at the opening found. The opening's bound reaches back over the
 time between, and its height is given as a floor.
 
@@ -2359,7 +2359,7 @@ stops, then goes on more slowly than a coast, and its apogee is withheld.
 <a id="a-slow-catch-up"></a>**A slow catch-up.** A sensor that lets go and [catches up](#a-sensor-that-catches-up) slowly can still pass for a coast. The apogee then reads low past its bound, with no note. In invented logs a steady catch-up did so after a stay long
 enough to be told. The fastest that passed was 20 m/s (66 ft/s) at 20 samples a second or more, and 25 m/s (82 ft/s) at 5 a second. With a sample every 0.4 s it was 45 m/s (148 ft/s), and with one every second 80 m/s (262 ft/s).
 
-After a shorter stay nothing asks how the track climbs on. That is one of up to about a second at 20 samples a second or more. So any catch-up that meets the rocket on its way down passes, up to the flight's own mean speed for the rest of its climb.
+After a shorter stay nothing asks how the track climbs on. That is one of up to about a second at 20 samples a second or more. So a catch-up that meets the rocket on its way down can pass, up to the flight's own mean speed for the rest of its climb.
 Take an invented flight to 769 m (2,524 ft), logged 100 times a second. Its sensor sticks at 600 m (1,969 ft) for 1 s, until 4.7 s before the top. It catches up at 10 m/s (33 ft/s), and reads 702 m (2,302 ft), within 55 m (179 ft).
 
 A leak or a filter can make the catch-up ever slower, and

@@ -1,7 +1,7 @@
 # ADR-478: Each descent rate counts for the time it stands for, and a slow log's clock is held to the flight (2026-12-25)
 
 - **Status:** accepted; changes the drogue's rule of [ADR-366][adr-366], the clock's of [ADR-457][adr-457] and the stuck sensor's of [ADR-461][adr-461]
-- **Summary:** A drogue and a main could read as one canopy where the logger slowed after the top or the main opened slowly, a clock's jump could pass for flight in a slow log, and a sensor that stuck and let go just before the top read the apogee low. The canopies' rates now count by time, not by sample. A main that opens slowly is followed back to where the drogue let go. In a slow log a gap is crossed at the mean of the speeds beside it, not the slower. A sensor still catching up at the top counts as stuck to there.
+- **Summary:** A drogue and a main could read as one canopy where the logger slowed after the top or the main opened slowly, a clock's jump could pass for flight in a slow log, and a sensor that stuck and let go just before the top read the apogee low. The canopies' rates now count by time, not by sample. A main seen to open slowly is followed back to where the drogue let go. In a slow log a gap is crossed at the mean of the speeds beside it, not the slower. A sensor seen still catching up at the top counts as stuck to there.
 
 [adr-366]: 0366-the-mains-opening-at-the-likeliest-split.md
 [adr-374]: 0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
@@ -42,7 +42,7 @@
 4. **In a slow log the height in a gap is crossed at the mean of the speeds beside it,** or at the faster where the fall slows, as
    the canopy may have opened anywhere in it. Slow is an interval over 0.45 s, under about 2.2 samples a second. There a jump's gap
    holds an interval's flight too, and near the top the speed changes by much of itself in one. The heights as logged are asked
-   as well as the filtered ones, as the line drawn beside a gap spans seconds there. That does most of the work: the mean on its own is pinned by one worked gap. A faster log keeps the slower speed. Drag
+   as well as the filtered ones, as the line drawn beside a gap spans seconds there. The mean on its own is pinned by one worked gap. A faster log keeps the slower speed. Drag
    slows a coast sooner than gravity does later, so the mean is faster than the rocket was, and with samples lost in a fast log
    it would cost a sound time to the top.
 5. **A sensor still catching up at the top counts as stuck to there.** After a stay the track is asked whether it climbs into its top
@@ -87,6 +87,6 @@ mains open at once, read as they did. Where the main hangs near the mark, the dr
 - **Keep the running median to rates within 1.5 s (tried in #2193).** Where a logger slows for a stretch, samples there have no
   rate, and two flights that read right came out as one canopy. Both are tests now.
 - **Resample the track to an even rate first.** It makes up heights between samples, which the fits then trust as much as real
-  ones. The bounds' shares were fitted on real samples.
+  ones. The bounds' shares were fitted on logs as sampled.
 - **Withhold every descent whose logger changes its rate.** Many do. It would lose good readings to be rid of a few
   bad ones.
