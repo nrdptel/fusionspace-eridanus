@@ -2633,8 +2633,8 @@ the point keeps its place with its time a gap.
     A second tracker of the same flight may have been heard before that midnight. Read on the later day,
     its track would start over 12 hours after the last time read. It is read a day earlier if it then
     starts during the track before it, or up to an hour before that. A still earlier track counts in the
-    same way, if the start is also within 6 hours of the last time read. The next track goes on from the
-    later of the two trackers' last times, unless it starts between them.
+    same way, if the new one also starts at most 6 hours before the last time read. The next track goes
+    on from the later of the two trackers' last times, unless it starts between them.
 
     Times of day can't tell a second tracker from a later day's flight at the same hours, so a note says
     how many tracks were read a day earlier. To settle it, put each flight in a file of its own.
