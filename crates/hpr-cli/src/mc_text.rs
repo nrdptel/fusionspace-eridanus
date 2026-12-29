@@ -757,8 +757,7 @@ fn unstable(run: &McRun) -> Option<String> {
 }
 
 /// Why what a run says of its flights' landings is not a prediction, when some fell from apogee on
-/// the airframe alone, as `hpr sim` marks such a flight's landing. A fall is short, so a field sized
-/// by it is too small for a rocket under its parachute. `None` where none did.
+/// the airframe alone, as `hpr sim` marks such a flight's landing. `None` where none did.
 fn unbraked(run: &McRun) -> Option<String> {
     let fell = run.landing.unbraked;
     (fell > 0).then(|| {

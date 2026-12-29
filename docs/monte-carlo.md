@@ -139,8 +139,7 @@ How to read it:
   under power, the bounds and the ellipses are marked *not a prediction*, with how many: how high
   and how far a rocket goes once it turns over isn't something HPR Sim can tell. The landing distance's
   bound and the ellipses are marked the same way where some flights had no recovery device open soon
-  after apogee. A rocket that falls on its airframe lands near the pad, so a field sized by those
-  landings is too small for the same rocket under its parachute.
+  after apogee.
 - **At least**, beside each ellipse, is a lower bound on the share of all such flights it holds,
   at about 95% confidence: the 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
   The bound would be exact for an ellipse drawn before the run; these are fitted to the same

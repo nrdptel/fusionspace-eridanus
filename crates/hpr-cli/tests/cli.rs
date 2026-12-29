@@ -11845,9 +11845,7 @@ fn mc_lands_a_payload_dropped_before_apogee() {
     );
 }
 
-/// A rocket that falls on its airframe lands near the pad, so a field sized by its landings is too
-/// small for the same rocket under its parachute. `hpr sim` marks such a landing, and `hpr mc` marks
-/// the landing distance's bound and the ellipses, with how many flights fell so. The guides'
+/// `hpr sim` marks the landing of a rocket that falls on its airframe, and `hpr mc` marks the landing distance's bound and the ellipses, with how many flights fell so. The guides'
 /// Level 1 rocket has landed before a 40 s delay's charge fires; a 10 s delay's fires half a second
 /// after apogee, and with a spread of 0.5 s some flights' fire past the second the rule allows.
 #[test]

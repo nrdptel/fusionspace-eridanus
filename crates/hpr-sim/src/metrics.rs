@@ -524,8 +524,7 @@ pub struct FlightSummary {
     /// tip-off ([`Phase::TipOff`]), or the rail exit with no tip-off, or where the rocket starts from
     /// rest on its last guide, as any wind meets it at 90° there. It is the window
     /// [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind turns a rocket just off the
-    /// rail ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). The rocket is
-    /// slowest at its start, so in a steady wind the angle is largest there. Every instant
+    /// rail ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
     /// counts, whatever the normal force. Taken at each step's start, middle and end, not searched
     /// between. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never
     /// left a rail (one begun in the air), and in a summary written before this field was.

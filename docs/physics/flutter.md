@@ -432,7 +432,7 @@ How the derived values are made:
   (Table 5-6, p. 5-26). It gives none for $G$. If $G$ varies as much, one board in 20 has a $G$
   under 0.64 of the average. Such a fin flutters at 0.80 of the speed given here, or lower, since
   $V_f$ goes as $\sqrt{G}$. A fin given 200 m/s (656 ft/s) would then flutter at 160 m/s (525 ft/s).
-  Plywood should vary less, since its plies average out, but Riga gives no spread for its plywood. To cover a
+  Riga gives no spread for its plywood. To cover a
   soft board, pass 0.64 of the value as your own $G_E$.
 - **Plastics:** an unfilled plastic taken as isotropic (the same in every direction), from its data
   sheet's tensile modulus $E$ and Poisson's ratio $\nu$. Nylon soaks up water. Its *conditioned*

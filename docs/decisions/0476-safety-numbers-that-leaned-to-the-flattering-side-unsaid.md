@@ -1,7 +1,7 @@
 # ADR-476: Safety numbers that leaned to the flattering side with nothing said (2026-12-23)
 
 - **Status:** accepted; takes a design's rail buttons and launch lugs one kind at a time, and adds words, notes and fields; loosens no tolerance and edits no reference
-- **Summary:** A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. ADR-461 settles two of them, a sensor that stops and a log that slows. This record settles those a simulation gives. Each now says which way it leans, or is given where it was missing. Others are read from a flight log, and are left.
+- **Summary:** A check of every number a flyer might hold to a safety limit found numbers that could read better than the truth with nothing beside them. ADR-461 settles two of them, a sensor that stops and a log that slows. This record settles others that a simulation gives. Those read from a flight log are left.
 
 [flight]: ../physics/flight.md#phases
 [descent]: ../physics/recovery.md#from-an-openrocket-file
@@ -44,13 +44,11 @@ a log that slows before its top.
    warned that the rocket was unstable, and above the warning gave the height that at least 95% of
    flights stay below, the figure for a waiver's ceiling. The landing distance's bound and the
    ellipses are also marked where a flight had no recovery device open within 1 s of its apogee, the
-   rule `hpr sim` marks a landing by. A rocket that falls on its airframe lands near the pad, so a
-   field sized by it is too small for the same rocket under its parachute.
+   rule `hpr sim` marks a landing by.
 8. **`hpr mc` bounds a stability margin's low side.** Its spreads had a 95/95 bound on the high side
    only, which is the safe one for a margin. The line under the margins' table and `lower_95_95` in
    the JSON and Python give the low one, the same rule from the other end.
-9. **The angle of attack off the rail is kept from tip-off,** where the rocket is first free to turn and
-   is slowest. It was kept from the rail exit, after the rocket had turned: 28.9° for 35.5° on one
+9. **The angle of attack off the rail is kept from tip-off,** where the rocket is first free to turn. It was kept from the rail exit, after the rocket had turned: 28.9° for 35.5° on one
    flight in a 20 mph (8.9 m/s) crosswind ([the figure][metrics]).
 10. **A dropped part's device line gives the airspeed its parachute opened at,** as the JSON does. The
     summary's opening speed is the part's that keeps the nose, and read as the whole flight's. So did

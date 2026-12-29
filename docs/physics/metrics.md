@@ -530,8 +530,7 @@ these cases.
 The time around the rail exit has a figure of its own, `max_angle_of_attack_off_rail_rad`. It is the
 largest angle from when the rocket is first free to turn to 1 s after the rail exit, before apogee,
 at every instant whatever the force, read the same way. The rocket is first free with one guide left
-on the rail, as [tip-off](flight.md#tip-off) starts, or at the rail exit with no tip-off. It is
-slowest there, so a steady wind meets it at its largest angle. A rocket whose guides sit farther
+on the rail, as [tip-off](flight.md#tip-off) starts, or at the rail exit with no tip-off. A rocket whose guides sit farther
 apart than its rail is long starts from rest on its last one. Any wind meets it at 90° there, however
 light, so its figure starts at the rail exit too. `None` for a flight that never left a
 rail. Past 5°, the flight warns of

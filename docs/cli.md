@@ -1672,8 +1672,7 @@ hasn't been compared with real flights yet. Leave room for both. Where any fligh
 say *not a prediction*, and how many flights are. The landing distance's bound and the ellipses say it
 too where a flight had no recovery device open within 1 s of its apogee. `hpr sim` marks its landing
 by the same rule.
-A rocket that falls on its airframe lands near the pad, so a field sized by it is too small for the
-same rocket under its parachute. The JSON counts those flights as the landing's `unbraked`.
+The JSON counts those flights as the landing's `unbraked`.
 
 Under the table and its 95/95 line, a second table spreads the
 [static margin](glossary.md#stability-margin) in calibers: on the pad with every motor loaded, as
