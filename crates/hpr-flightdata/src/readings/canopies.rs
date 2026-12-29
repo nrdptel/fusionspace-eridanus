@@ -669,6 +669,32 @@ fn faster_at_the_end(
         .map(|(_, over_s, lost_m)| (over_s, lost_m))
 }
 
+/// The sample from `first` to `last` that some stretch falls to most surely faster than `most_m_s`: the one whose
+/// track lies furthest below a fall at that speed from a sample `from` or later, [`DESCENT_TAIL_S`] or more before.
+/// If any end in the range passes [`faster_at_the_end`] at that speed, this one does. One pass over the samples.
+fn surest_end(
+    time: &[f64],
+    filtered: &[f64],
+    (from, first, last): (usize, usize, usize),
+    most_m_s: f64,
+) -> usize {
+    // How far above a fall at `most_m_s` through time 0 a sample is, m: a stretch's surplus is the difference.
+    let above = |k: usize| filtered[k] + most_m_s * time[k];
+    let (mut start, mut highest) = (from, f64::NEG_INFINITY);
+    let (mut most_m, mut surest) = (f64::NEG_INFINITY, first);
+    for end in first..=last {
+        while start < end && time[end] - time[start] >= DESCENT_TAIL_S {
+            highest = highest.max(above(start));
+            start += 1;
+        }
+        let surplus_m = highest - above(end);
+        if surplus_m > most_m {
+            (most_m, surest) = (surplus_m, end);
+        }
+    }
+    surest
+}
+
 /// The sample at which the fall that `to` ends stops: `to` itself, or a later one while the track goes on losing
 /// more than `noise_m`, what the heights can be off by, in the time ahead. That is [`DESCENT_TAIL_S`], or longer
 /// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`. It looks to the first sample at or
@@ -833,31 +859,40 @@ fn descent(
     }
     let noise_m =
         2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
-    // The leg's own end is always one of the ends tried, so running on can only withhold more. So are the last
-    // samples before it and before the fall's end, as either end can be at rest and its stretches slowed by it.
+    // The rocket came down at some sample from the one before the leg's end, which can be at rest, to the fall's
+    // end. The one it fell to most surely too fast settles them all at one speed. A leg from apogee is held to
+    // a speed that goes with its end, so the range's own ends are tried too.
     let end = if leg.lands {
         end_of_the_fall(time, filtered, leg.to, (rate_m_s, noise_m))
     } else {
         leg.to
     };
     let before = leg.to.saturating_sub(1).max(leg.from);
-    let fastest = [before, leg.to, end.saturating_sub(1).max(leg.to), end]
-        .into_iter()
-        .filter(|_| leg.lands)
-        .filter_map(|end| {
-            // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
-            let most_m_s = if leg.from == apex.index {
-                let whole_m = filtered[leg.from] - filtered[end];
-                let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
-                fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s)
-                    .max(rate_m_s + bound_m_s)
-            } else {
-                rate_m_s + bound_m_s
-            } + moved.abs();
-            faster_at_the_end(time, filtered, (leg.from, end), (most_m_s, noise_m))
-                .map(|(over_s, lost_m)| (end, over_s, lost_m))
-        })
-        .max_by(|a, b| ((a.2 - noise_m) / a.1).total_cmp(&((b.2 - noise_m) / b.1)));
+    let allowed_m_s = rate_m_s + bound_m_s + moved.abs();
+    let surest = surest_end(time, filtered, (leg.from, before, end), allowed_m_s);
+    let fastest = [
+        before,
+        leg.to,
+        surest,
+        end.saturating_sub(1).max(leg.to),
+        end,
+    ]
+    .into_iter()
+    .filter(|_| leg.lands)
+    .filter_map(|end| {
+        // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
+        let most_m_s = if leg.from == apex.index {
+            let whole_m = filtered[leg.from] - filtered[end];
+            let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
+            fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s)
+                .max(rate_m_s + bound_m_s)
+        } else {
+            rate_m_s + bound_m_s
+        } + moved.abs();
+        faster_at_the_end(time, filtered, (leg.from, end), (most_m_s, noise_m))
+            .map(|(over_s, lost_m)| (end, over_s, lost_m))
+    })
+    .max_by(|a, b| ((a.2 - noise_m) / a.1).total_cmp(&((b.2 - noise_m) / b.1)));
     if let Some((end, over_s, lost_m)) = fastest {
         // Rounded up, the cautious side of a landing speed, but for the float's last bits.
         let landed_m_s = (10.0 * lost_m / over_s - 1e-6).ceil() / 10.0;
@@ -1409,6 +1444,7 @@ mod tests {
     fn a_canopy_that_fails_far_below_the_pad_gives_no_landing_speed() {
         let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
         let opens_s = 11.0 + (top - 150.0) / 25.0;
+        let mut faster = 0;
         for (main, before_s, ground_m, noise_m, every_s) in [
             (4.0, 5.0, -60.0, 0.3, 1.69),
             (5.0, 5.0, -60.0, 0.3, 1.34),
@@ -1438,8 +1474,96 @@ mod tests {
                         "{main} m/s to {ground_m} m, every {every_s} s from {slows_m} m, seed {seed}: \
                          {given:?}"
                     );
+                    faster += u32::from(given.reason() == Some(Reason::LandsFaster));
                 }
             }
+        }
+        // The rest slow too far up for the main's rate to be fitted at all.
+        assert!(faster >= 85, "{faster} of 150");
+    }
+
+    /// A log that stops for 30 s soon after landing and comes back lower: the fall seems to go on across the gap, and
+    /// the samples at rest before it slow every stretch that ends past them. The moment of landing is still tried.
+    #[test]
+    fn a_gap_after_landing_does_not_hide_a_canopy_that_failed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 9.0);
+        let (ground_m, before_s) = (-100.0, 3.5);
+        let fails_m = ground_m + 14.0 * before_s;
+        let fails_s = opens_s + (200.0 - fails_m) / 9.0;
+        let lands_s = fails_s + before_s;
+        for (gap_s, lower_m) in [(1.0, 8.0), (1.0, 10.0), (1.0, 20.0), (1.9, 10.0)] {
+            for fails in [true, false] {
+                let flown = |t: f64| {
+                    let sound_m = 200.0 - 9.0 * (t - opens_s);
+                    if t < opens_s {
+                        climb(t)
+                    } else if t > lands_s + gap_s + 15.0 {
+                        ground_m - lower_m
+                    } else if t < fails_s || !fails {
+                        sound_m.max(ground_m)
+                    } else {
+                        (fails_m - 14.0 * (t - fails_s)).max(ground_m)
+                    }
+                };
+                let mut gapped = log(0.05, 0.0, flown);
+                let kept: Vec<(f64, f64)> = gapped
+                    .time_s
+                    .iter()
+                    .copied()
+                    .zip(gapped.altitude_m.iter().copied())
+                    .filter(|(t, _)| !(lands_s + gap_s..lands_s + gap_s + 30.0).contains(t))
+                    .collect();
+                (gapped.time_s, gapped.altitude_m) = kept.into_iter().unzip();
+                let given = read_all(&gapped).main_descent;
+                let what = format!("gap {gap_s} s after landing, back {lower_m} m lower");
+                if fails {
+                    assert_eq!(
+                        given.reason(),
+                        Some(Reason::LandsFaster),
+                        "{what}: {given:?}"
+                    );
+                } else {
+                    assert!(given.value().is_some(), "{what}: {given:?}");
+                }
+            }
+        }
+    }
+
+    /// The end found is the one some stretch falls to most surely too fast, by trying every pair.
+    #[test]
+    fn the_surest_end_is_the_best_of_every_pair() {
+        let mut state = 0x2545_f491_4f6c_dd1d_u64;
+        let mut draw = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX)
+        };
+        for _ in 0..500 {
+            let (mut at_s, mut at_m) = (0.0, 100.0);
+            let (mut time, mut heights) = (Vec::new(), Vec::new());
+            for _ in 0..40 {
+                at_s += 0.05 + 1.5 * draw();
+                at_m -= 12.0 * draw() - 2.0;
+                time.push(at_s);
+                heights.push(at_m);
+            }
+            let past = |i: usize, j: usize| heights[i] - heights[j] - 5.0 * (time[j] - time[i]);
+            let most = |j: usize| {
+                (3..j)
+                    .filter(|&i| time[j] - time[i] >= DESCENT_TAIL_S)
+                    .map(|i| past(i, j))
+                    .fold(f64::NEG_INFINITY, f64::max)
+            };
+            let best = (20..=39).map(most).fold(f64::NEG_INFINITY, f64::max);
+            let found = surest_end(&time, &heights, (3, 20, 39), 5.0);
+            assert!(
+                (most(found) - best).abs() < 1e-9,
+                "{found}: {} {best}",
+                most(found)
+            );
         }
     }
 

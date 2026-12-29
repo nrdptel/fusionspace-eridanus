@@ -1065,8 +1065,8 @@ the error two heights of the same track can hold between them, over the leg's ti
 
 <a id="a-canopy-that-fails"></a>**A canopy that fails.** A leg's rate is a mean. Where a main tears or tangles near the ground, the
 rocket lands far faster than that mean. So the leg that ends at landing is held to its last seconds
-([ADR-476][adr-476]). HPR Sim takes every stretch of at least 2 s that ends at landing, or a sample short of it.
-From the height the track loses in it, it takes off what the heights could be wrong by. That is 6 m (20 ft) of noise, 3 m (9.8 ft) at either end, and a step at each.
+([ADR-476][adr-476]). HPR Sim takes every stretch of at least 2 s that ends at landing, or one sample before.
+From the height the track loses in that stretch, it takes off what the heights could be wrong by. That is 6 m (20 ft) of noise, 3 m (9.8 ft) at either end, and a step at each.
 
 If the rest still falls faster than the leg's rate and bound together, the main's descent is withheld as
 `lands_faster`. The reason gives the height lost, the seconds it took and the rate that makes. It also gives the
@@ -2708,8 +2708,8 @@ truth beside the logs, that doesn't say how each rocket came down.
   lands. The tuning set's flights
   of Cavour, a design with no parachute, read that way too
   ([#780](https://github.com/nrdptel/fusionspace-eridanus/issues/780)).
-- **A canopy that fails late, or by little.** A failure in the last 2 s or so before landing can pass. So can an earlier one, in
-  a log written less often than every 2 s near the ground, and one the noise can hide.
+- **A canopy that fails late, or by little.** A failure in the last 2 s or so before landing can pass. So can an earlier one in a
+  log written less often than every 2 s near the ground. So can one the noise can hide.
   In steps of 0.3048 m (1 ft), over the last 5 s, that is a landing less than about 1.3 m/s (4.3 ft/s) past what the bound
   allows. Over the last 2 s it is 3.3 m/s (10.8 ft/s). The rate then given is the leg's mean, which reads slow, the flattering side.
 - **A descent from far above the tropopause.** The scaling to the ground's density slows a rate read
