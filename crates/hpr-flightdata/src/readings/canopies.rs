@@ -13,9 +13,8 @@
 //! coarse log's scatter, is weighed against the slow rates it would put in the drogue's leg.
 //! Debrief's walk stopped at the first of them, however short. The rates are their running
 //! median over
-//! [`DESCENT_TAIL_S`], or twice the fit where that is longer, in samples at the descent's median
-//! interval, held to no less than [`MIN_INTERVAL_S`] less a part in a thousand, and never more
-//! than it holds, so a spike of
+//! [`DESCENT_TAIL_S`], or twice the fit where that is longer, in the log's usual intervals, and never
+//! over more samples than the fastest log read holds in that time, so a spike of
 //! the fit's noise on a long leg is taken out, as a step, the opening, stays where it is under a
 //! median. Every rate is
 //! compared at the ground's density, scaled by `exp(−h/2H)` for its height `h` above the pad with
@@ -39,7 +38,7 @@
 //!
 //! **A main that opens slowly** may hang near the mark, or swing about it, before it settles, so the [`DESCENT_TAIL_S`]
 //! before the run isn't fast. The drogue is then followed back to the last place where the rate falls under the mark after
-//! a [`DESCENT_TAIL_S`] past it, and after more time past it than under it since apogee, if the fall to there is also more than
+//! most of a [`DESCENT_TAIL_S`], or of the fit where that is longer, past it, and after more time past it than under it since apogee, if the fall to there is also more than
 //! [`DROGUE_RATIO`] times as fast as the main's leg. Its leg ends there, or where the
 //! rate last stood nearer the drogue's than the mark, if that is longer before than a fit and a median blur. The bound
 //! reaches back over the time between, and the opening's height is a floor.
@@ -188,7 +187,8 @@ fn side(slow: f64, rates: f64) -> f64 {
 
 /// The half window, in samples, of the running median the descent's rates are walked back on: the
 /// median spans [`DESCENT_TAIL_S`], or twice the fit's `window_s` where that is longer, so each
-/// side is half of that, in samples at the descent's median `interval`, so that a few samples
+/// side is half of that. It is measured in time ([`running_weighed_median`]); this is the count that
+/// caps it, in samples at the descent's median `interval`, so that a few samples
 /// bunched together don't widen it; never more than the descent's `samples`, nor less than one. The
 /// interval is held to the shortest the readings accept, [`MIN_INTERVAL_S`] less a part in a
 /// thousand, so that a steady log they read keeps its window: a burst of samples making most of the
@@ -450,8 +450,11 @@ pub(super) fn read(
     // Where the log samples too slowly for that window to hold a fit, as after it drops its rate, the window reaches the two
     // samples either side, unless one of them lies past a gap.
     let window_at = |k: usize| {
+        // A clock that counts from 1970 holds a time to a quarter of a microsecond.
+        let slack_s = 1e-9_f64.max(4.0 * f64::EPSILON * time[k].abs());
         let near = |t: f64| time.partition_point(|x| *x < t);
-        let held = near(time[k] + 0.5 * window_s + 1e-9) - near(time[k] - 0.5 * window_s - 1e-9);
+        let held =
+            near(time[k] + 0.5 * window_s + slack_s) - near(time[k] - 0.5 * window_s - slack_s);
         if held >= SPEED_MIN_SAMPLES || k < 2 || k + 2 >= time.len() {
             return window_s;
         }
@@ -460,7 +463,7 @@ pub(super) fn read(
         if gap.is_some_and(|gap| gap.before < k + 2) {
             return window_s;
         }
-        let wide_s = 2.0 * (time[k] - time[k - 2]).max(time[k + 2] - time[k]) * (1.0 + 1e-9);
+        let wide_s = 2.0 * ((time[k] - time[k - 2]).max(time[k + 2] - time[k]) + slack_s);
         if wide_s <= DESCENT_WINDOW_MAX_S {
             wide_s.max(window_s)
         } else {
@@ -613,8 +616,8 @@ pub(super) fn read(
         .flatten()
         .any(|v| v > mark);
     // A main that opens slowly may hang near the mark for seconds before it settles, so that the start is found after
-    // a slow stretch. The drogue let go at the last place before it that the descent fell past the mark up to, for as long
-    // as a leg's rate is told by, if up to there it fell past the mark on median too.
+    // a slow stretch. The drogue let go at the last place before it that the descent fell past the mark up to, for most of
+    // the time a leg's rate is told by, if up to there it fell past the mark on median too.
     let hung = (!drogue_seen)
         .then(|| {
             // The weight of the rates up to each, and of those past the mark.

@@ -1067,8 +1067,8 @@ pub struct Opening {
     /// The bound on its error, s: the time the main takes to slow the drogue's descent to the
     /// run's mark, worked out from the rate the main settles to; half the rate's fit; and two
     /// intervals. Where the walk back from landing starts the main later, the time between the
-    /// two is added, so the bound holds an opening at either ([ADR-374]). Where the main opens slowly, the time since
-    /// the drogue let go is added too.
+    /// two is added, so the bound holds an opening at either ([ADR-374]). Where the main opens slowly, the bound
+    /// also reaches back to where the drogue let go.
     ///
     /// [ADR-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
     pub bound_s: f64,
@@ -1985,7 +1985,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     let pad_now_m = if short_pad || from_the_climb {
         pad
     } else {
-        gaps::drifted_to_m(&held[..top_place], time[pad_from], pad, stay_step).max(pad)
+        gaps::drifted_to_m(&held[..top_place], pad_span_s, pad, stay_step)
     };
     let on_pad_m = pad_now_m + leaves_above_m + stirs_m;
     let later_on = later_on_the_pad.filter(|k| heights[*k] <= on_pad_m);
@@ -2045,20 +2045,35 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         }
     }
     // A sensor that lets go still has to catch up. Where it does so right up to the track's top, the rocket may have been
-    // higher all that while, so the stay counts as lasting to there. Only the last before the top can.
-    if let Some(last) = stays
-        .iter_mut()
-        .filter(|stay| !stay.to_the_end && stay.gap.after < apogee_index)
-        .max_by_key(|stay| stay.gap.after)
+    // higher all that while, so the stay counts as lasting to there. Only the last before the top can, and every one that
+    // shares samples with it: one stop is found again from each height the track climbs past, and those found later start
+    // inside it, where no speed of the climb is left to read.
+    let ends = stays.iter().filter(|stay| !stay.to_the_end);
+    let last = ends
+        .map(|stay| stay.gap.after)
+        .filter(|after| *after < apogee_index)
+        .max();
+    if let Some(after) = last
         && gaps::caught_up_late(
             &held,
-            (last.gap.after, top_place),
+            (after, top_place),
             local_interval(time, apogee_index),
             stirs_m,
         )
     {
-        last.gap.after = apogee_index;
-        last.gap.to_s = time[apogee_index];
+        stays.sort_by_key(|stay| std::cmp::Reverse(stay.gap.after));
+        let mut from = after;
+        for stay in stays
+            .iter_mut()
+            .filter(|stay| !stay.to_the_end && stay.gap.after <= after)
+        {
+            if stay.gap.after < from {
+                break;
+            }
+            from = from.min(stay.gap.before);
+            stay.gap.after = apogee_index;
+            stay.gap.to_s = time[apogee_index];
+        }
     }
     let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);
     readings.ends_on_the_climb = is_floor;

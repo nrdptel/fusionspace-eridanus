@@ -2535,39 +2535,98 @@ fn a_pad_that_drifts_for_long_hides_no_apogee() {
             (top_m - fallen(t - top_s, 15.0)).max(0.0)
         }
     };
-    for drifts_m in [5.0, 9.0, 14.0, 20.0, 30.0] {
+    // Evenly, or by a sixth in the first tenth, then level for a while.
+    let even = |share: f64| share;
+    let soon = |share: f64| f64::max(share.min(0.1) / 0.6, (share - 0.4) / 0.6);
+    let drifts: [fn(f64) -> f64; 2] = [even, soon];
+    for (drifts_m, by) in [-30.0, -14.0, -5.0, 5.0, 9.0, 14.0, 20.0, 30.0]
+        .into_iter()
+        .flat_map(|drifts_m| drifts.map(|by| (drifts_m, by)))
+    {
         for step_m in [0.0, 0.3048] {
-            let drift = |t: f64| drifts_m * (t / liftoff_s).min(1.0);
+            let drift = |t: f64| drifts_m * by((t / liftoff_s).min(1.0));
             let log = stepped_to(liftoff_s + 250.0, 0.1, step_m, |t| flown(t) + drift(t));
-            let what = format!("drifts {drifts_m} m, to {step_m} m");
+            let what = format!("drifts {drifts_m} m, half way {}, to {step_m} m", by(0.5));
             let read = readings::read(&log);
             let apogee = read.apogee.value().unwrap_or_else(|| {
                 panic!("{what}: {:?}", read.apogee);
             });
             assert!(!apogee.is_floor, "{what}: {apogee:?}");
+            // Against the pad's level over its rest, which the drift moves the top from.
             assert!(
-                (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                (apogee.height_m - top_m).abs() <= apogee.bound_m + drifts_m.abs(),
                 "{what}: {apogee:?}"
             );
-            // Stuck above the pad's allowance from the climb to after the top, then right again.
-            for stuck_m in [20.0, 60.0, 500.0] {
-                let log = stepped_to(liftoff_s + 250.0, 0.1, step_m, |t| {
-                    let height_m = if t < top_s + 5.0 {
-                        flown(t).min(stuck_m)
-                    } else {
-                        flown(t)
-                    };
-                    height_m + drift(t)
-                });
-                let read = readings::read(&log);
-                if let Some(apogee) = read.apogee.value().filter(|a| !a.is_floor) {
-                    assert!(
-                        (apogee.height_m - top_m).abs() <= apogee.bound_m,
-                        "{what}, stuck at {stuck_m} m: {apogee:?}"
-                    );
+            // Stuck above the pad's allowance from the climb to 2 s before the top, then catching up, or right again after it.
+            for stuck_m in [8.0, 20.0, 60.0, 500.0] {
+                for catches_up_m_s in [60.0, 200.0, f64::INFINITY] {
+                    let log = stepped_to(liftoff_s + 250.0, 0.1, step_m, |t| {
+                        let height_m = flown(t).min(stuck_m);
+                        let read_m = if catches_up_m_s.is_finite() {
+                            stuck_m + catches_up_m_s * (t - top_s + 2.0).max(0.0)
+                        } else if t < top_s + 5.0 {
+                            stuck_m
+                        } else {
+                            f64::INFINITY
+                        };
+                        (if t < liftoff_s + burn_s {
+                            height_m
+                        } else {
+                            flown(t).min(read_m)
+                        }) + drift(t)
+                    });
+                    let read = readings::read(&log);
+                    if let Some(apogee) = read.apogee.value().filter(|a| !a.is_floor) {
+                        assert!(
+                            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                            "{what}, stuck at {stuck_m} m, then {catches_up_m_s} m/s: {apogee:?}"
+                        );
+                    }
                 }
             }
         }
+    }
+}
+
+/// A pad's level that jumps long before the flight, as the rocket is carried about or its bay opened, is followed on from there.
+/// So its rest above where it began hides no apogee.
+#[test]
+fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
+    let (accel, burn_s, liftoff_s) = (98.07, 1.5, 3000.0);
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = liftoff_s + burn_s + burnt_m_s / G;
+    let flown = |t: f64| {
+        if t < liftoff_s {
+            0.0
+        } else if t < liftoff_s + burn_s {
+            0.5 * accel * (t - liftoff_s).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, 15.0)).max(0.0)
+        }
+    };
+    for jump_m in [-5.0, -2.5, 2.5, 5.0] {
+        // Down by 6 m in the first 20 minutes, then the jump, then up to 14 m over where it began.
+        let pad = |t: f64| {
+            if t < 1200.0 {
+                -6.0 * t / 1200.0
+            } else {
+                let from_m = -6.0 + jump_m;
+                from_m + (14.0 - from_m) * ((t - 1200.0) / 1200.0).min(1.0)
+            }
+        };
+        let log = stepped_to(liftoff_s + 250.0, 0.1, 0.3048, |t| flown(t) + pad(t));
+        let read = readings::read(&log);
+        let apogee = read.apogee.value().unwrap_or_else(|| {
+            panic!("jumps {jump_m} m: {:?}", read.apogee);
+        });
+        assert!(
+            !apogee.is_floor && (apogee.height_m - top_m).abs() <= apogee.bound_m + 14.0,
+            "jumps {jump_m} m: {apogee:?}"
+        );
     }
 }
 

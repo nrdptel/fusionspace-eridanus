@@ -280,7 +280,7 @@ fn a_logger_that_slows_for_a_stretch_shows_two_canopies() {
 /// canopy: a public log's main came out at 17.6 m/s within 1.4 for about 4.
 #[test]
 fn a_main_that_opens_slowly_shows_two_canopies() {
-    let mut floors = 0;
+    let (mut floors, mut late) = (0, 0);
     for (drogue_m_s, main_m_s) in [(25.0, 4.0), (20.0, 6.0), (30.0, 7.0)] {
         // The mark is 1.6 times the main's rate, or 3 m/s more if that is more.
         let mark = f64::max(1.6 * main_m_s, main_m_s + 3.0);
@@ -327,18 +327,22 @@ fn a_main_that_opens_slowly_shows_two_canopies() {
                         "{what}: {opening:?}"
                     );
                     floors += i32::from(opening.height_is_floor);
+                    late += i32::from((opening.time_s - flown.opened.1).abs() > opening.bound_s);
                 }
             }
         }
     }
     println!("{floors} of 90 openings are floors");
     assert!(floors > 50, "{floors} of 90");
+    println!("{late} of 90 opening times are past their bounds");
+    assert!(late < 40, "{late} of 90");
 }
 
 /// A main whose rate swings past its mark and back as it opens. The two seconds before the opening found aren't fast then, and
 /// the descent read as one canopy. The drogue is found further back.
 #[test]
 fn a_main_that_swings_about_its_mark_shows_two_canopies() {
+    let mut late = 0;
     for (burn, falls_at_m_s, main_m, at_m_s, for_s, share, every_s) in [
         (
             (1.15, 120.0),
@@ -385,14 +389,13 @@ fn a_main_that_swings_about_its_mark_shows_two_canopies() {
                 "{what}: {:?}",
                 read.drogue_descent
             );
-            assert!(
-                read.main_descent
-                    .value()
-                    .is_some_and(|leg| leg.opening.is_some()),
-                "{what}"
-            );
+            let opening = read.main_descent.value().and_then(|leg| leg.opening);
+            let opening = opening.unwrap_or_else(|| panic!("{what}: no opening"));
+            late += i32::from((opening.time_s - flown.opened.1).abs() > opening.bound_s);
         }
     }
+    println!("{late} of 20 opening times are past their bounds");
+    assert!(late < 15, "{late} of 20");
 }
 
 /// A rocket that falls fast at first and then slower, before its main opens, as under a drogue that comes out late. The log looks
@@ -631,4 +634,151 @@ fn a_log_that_starts_near_the_top_reads_no_low_apogee() {
         "a pad placed with nothing to place it by"
     );
     assert!(given[2] > 100 && given[3] > 100, "{given:?}");
+}
+
+/// A sensor that sticks early in the climb and lets go soon before the top, on flights with drag. The one stop is found from each
+/// height the track climbs past, and one found from a height inside it has no climb before it to read a speed from: the
+/// first flight read 3,160 m within 236 for a true 3,509. At one sample a second, the last interval into the top alone is near
+/// level however the track came there.
+#[test]
+fn a_sensor_stuck_long_in_a_climb_with_drag_never_reads_a_low_apogee() {
+    let mut low = Vec::new();
+    for (burn, nose_first, stuck_m, lets_go_s, catches_up_m_s) in [
+        ((3.0, 120.0), 250.0, 351.0, 25.93, 150.0),
+        ((2.0, 150.0), 200.0, 712.0, 18.87, 80.0),
+        ((5.0, 80.0), 300.0, 90.0, 26.73, 200.0),
+        ((2.0, 90.0), 110.0, 300.0, 9.0, 60.0),
+    ] {
+        let flown = Flight {
+            burn,
+            falls_at_m_s: (nose_first, 25.0, 6.0),
+            main_m: 200.0,
+            opens: AT_ONCE,
+        }
+        .flown();
+        for every_s in [0.02, 0.05, 0.1, 0.2, 0.4, 1.0] {
+            // At one sample a second, a catch-up at up to 80 m/s can pass for a coast, as the page says.
+            if every_s > 0.9 && catches_up_m_s < 100.0 {
+                continue;
+            }
+            for later in 0..8 {
+                let released_s = LIFTOFF_S + lets_go_s + 0.25 * f64::from(later - 4);
+                for rate_m_s in [catches_up_m_s, 1.4 * catches_up_m_s] {
+                    // At the height it stuck at until it lets go, then behind the rocket until it meets it, up or down.
+                    let (mut stuck, mut met) = (false, false);
+                    let times = flown.times(0.0, |_| every_s);
+                    let heights = (0_u32..).zip(&times).map(|(k, t)| {
+                        let true_m = flown.at(*t);
+                        stuck |= true_m >= stuck_m;
+                        let read_m = stuck_m + rate_m_s * (t - released_s).max(0.0);
+                        met |= stuck && *t > released_s && read_m >= true_m;
+                        let height = if stuck && !met { read_m } else { true_m };
+                        height + noise(k, 0.2)
+                    });
+                    let log = log(times.clone(), heights.collect());
+                    let read = readings::read(&log);
+                    if let Some(apogee) = read.apogee.value().filter(|apogee| !apogee.is_floor)
+                        && (apogee.height_m - flown.apogee_m).abs() > apogee.bound_m
+                    {
+                        low.push(format!(
+                            "{burn:?} to {:.0} m, stuck at {stuck_m} m to {released_s:.2} s, then {rate_m_s:.0} m/s, every \
+                             {every_s} s: {:.0} within {:.0}",
+                            flown.apogee_m, apogee.height_m, apogee.bound_m
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(low.is_empty(), "{} low: {low:#?}", low.len());
+}
+
+/// A log reads the same whatever its clock counts from. At 4 samples a second the fit's window ends on a sample, and a time
+/// that counts from 1970 is held to a quarter of a microsecond: the drogue read 31.3 m/s on one clock and 32.8 on the other.
+#[test]
+fn a_clock_that_counts_from_1970_reads_the_same_rates() {
+    for (after_s, drogue_m_s) in [(0.25, 33.32), (0.5, 33.32), (0.25, 21.0), (0.5, 21.0)] {
+        for before_s in [0.0625, 0.25] {
+            let flown = Flight {
+                burn: (2.0, 90.0),
+                falls_at_m_s: (110.0, drogue_m_s, 6.0),
+                main_m: 150.0,
+                opens: AT_ONCE,
+            }
+            .flown();
+            let slows_s = flown.apogee_s + 1.0;
+            let times = flown.times(0.0, |t| if t < slows_s { before_s } else { after_s });
+            let log = flown.log(&times, 0.2, 0.0);
+            let mut unix = log.clone();
+            for t in &mut unix.time_s {
+                *t += 1_700_000_000.0;
+            }
+            let (one, other) = (readings::read(&log), readings::read(&unix));
+            let what = format!("{drogue_m_s} m/s, every {before_s} then {after_s} s");
+            for (one, other) in [
+                (&one.drogue_descent, &other.drogue_descent),
+                (&one.main_descent, &other.main_descent),
+            ] {
+                let (one, other) = (one.value(), other.value());
+                assert_eq!(one.is_some(), other.is_some(), "{what}");
+                if let (Some(one), Some(other)) = (one, other) {
+                    assert!(
+                        (one.rate_m_s - other.rate_m_s).abs() < 1e-3
+                            && (one.bound_m_s - other.bound_m_s).abs() < 1e-3,
+                        "{what}: {one:?}, {other:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// One canopy that swings, and lands slower than it fell, as in rising air. The last seconds set the mark, so the fall above
+/// stands past it at times and may be taken for a drogue's. It isn't, as it is no more than 1.4 times as fast as the leg below.
+#[test]
+fn one_canopy_that_lands_slower_than_it_fell_shows_one() {
+    // The rate, its rise to the top and its share in the last seconds; the swing's share, period and phase; the seconds and the top.
+    for (falls_m_s, more, lands, (share, every_s, phase), last_s, top_m) in [
+        (5.35, 0.342, 0.624, (0.065, 3.76, 3.58), 6.95, 168.0),
+        (5.47, 0.229, 0.656, (0.056, 3.71, 1.76), 3.20, 521.0),
+        (6.41, 0.347, 0.660, (0.139, 3.15, 4.27), 4.36, 183.0),
+        (7.92, 0.377, 0.673, (0.198, 3.97, 4.53), 6.74, 577.0),
+        (4.75, 0.274, 0.531, (0.244, 2.31, 2.54), 4.01, 389.0),
+    ] {
+        const EVERY_S: f64 = 0.1;
+        // Built back from the landing.
+        let (mut fall, mut t) = (vec![0.0_f64], 0.0);
+        let mut height = 0.0;
+        while height < top_m {
+            let rate: f64 = if t < last_s {
+                falls_m_s * lands
+            } else {
+                falls_m_s * (1.0 + more * height / top_m)
+            };
+            let swing = share * (std::f64::consts::TAU * t / every_s + phase).sin();
+            height += rate * (1.0 + swing) * EVERY_S;
+            fall.push(height);
+            t += EVERY_S;
+        }
+        fall.reverse();
+        let climb_s = (2.0 * height / G).sqrt();
+        let climb = std::iter::successors(Some(0.0), |t| Some(t + EVERY_S))
+            .take_while(|t| *t < climb_s)
+            .map(|t| height - 0.5 * G * (climb_s - t).powi(2));
+        let track = std::iter::repeat_n(0.0, 50)
+            .chain(climb)
+            .chain(fall.iter().copied())
+            .chain(std::iter::repeat_n(0.0, 200));
+        let (times, heights) = (0_u32..)
+            .zip(track)
+            .map(|(k, h)| (f64::from(k) * EVERY_S, h + noise(k, 0.1)))
+            .unzip();
+        let read = readings::read(&log(times, heights));
+        let what = format!("{falls_m_s} m/s from {top_m} m");
+        assert!(
+            withheld_as(&read.drogue_descent, "OneCanopy"),
+            "{what}: {:?}",
+            read.drogue_descent
+        );
+    }
 }
