@@ -84,7 +84,7 @@ a log that slows before its top.
     apogee starts at rest, so it is held to the steady speed of a fall from rest that far and that
     long, with the height lost taken at the top of its bound. A fall under no canopy mostly keeps its
     mean, as before ([#780][i780]), and one that turns nose down late can be withheld. On ground below the pad the
-    last seconds run on past the landing read, at the pad's level, to where the fall stops. A gust down of a few seconds can withhold a sound
+    last seconds run on past the landing read, at the pad's level, while the track falls by more than the noise. A gust down of a few seconds can withhold a sound
     main's rate too ([how strong][fails]). On the sample logs
     the rule withholds 26 of the 454 main rates read without it, and nothing beside them says how many were
     canopies that failed.

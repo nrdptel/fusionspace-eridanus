@@ -501,7 +501,7 @@ no check. `--json`'s `day_air` tells them apart: `null` means no check.
 Beside its bound, a reading may give a 90% interval: where the truth lay nine times in ten on the
 [synthetic flights](physics/synthetic-flights.md). No real flight has checked one
 ([evidence row G34](evidence.md#g34)). The bound is the size every error stayed within on the tuning set, and the one to use for
-a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither. Nor does a top acceleration that is a floor for another reason, such as [under about 100 samples a second](physics/log-readings.md#an-accelerometer-sampled-too-seldom). For a load, take the motor's peak thrust over the liftoff mass as well.
+a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither. Nor does a top acceleration that is a floor for another reason, such as [under about 100 samples a second](physics/log-readings.md#an-accelerometer-sampled-too-seldom). For a load, take the motor's peak thrust over the burnout mass as well.
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing

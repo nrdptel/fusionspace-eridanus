@@ -669,14 +669,23 @@ fn faster_at_the_end(
         .map(|(_, over_s, lost_m)| (over_s, lost_m))
 }
 
-/// The sample at which the fall that `to` ends stops: `to` itself on ground no lower than the pad, where the
-/// landing is read, or a later one while the track goes on losing more than `noise_m` in the next
-/// [`DESCENT_TAIL_S`]. On ground below the pad the landing is read early, at the pad's level, and the
-/// rocket may fall fastest after it.
-fn end_of_the_fall(time: &[f64], filtered: &[f64], to: usize, noise_m: f64) -> usize {
+/// The sample at which the fall that `to` ends stops: `to` itself, or a later one while the track goes on losing
+/// more than `noise_m`, what the heights can be off by, in the time ahead. That is [`DESCENT_TAIL_S`], or longer
+/// where a fall at the leg's `rate_m_s` takes longer to lose twice `noise_m`.
+///
+/// On ground below the pad the landing is read early, at the pad's level, and the rocket may fall fastest after
+/// it. The sample before the one returned is still more than `noise_m` above a later one, so it is no sample at
+/// rest. The one returned can be, where the logger slows or loses samples as the rocket lands.
+fn end_of_the_fall(
+    time: &[f64],
+    filtered: &[f64],
+    to: usize,
+    (rate_m_s, noise_m): (f64, f64),
+) -> usize {
+    let ahead_s = DESCENT_TAIL_S.max(2.0 * noise_m / rate_m_s);
     let (mut end, mut ahead) = (to, to);
     loop {
-        while ahead + 1 < time.len() && time[ahead + 1] - time[end] <= DESCENT_TAIL_S {
+        while ahead + 1 < time.len() && time[ahead + 1] - time[end] <= ahead_s {
             ahead += 1;
         }
         if ahead == end || filtered[end] - filtered[ahead] <= noise_m {
@@ -823,23 +832,31 @@ fn descent(
     }
     let noise_m =
         2.0 * NOISE_M + track.step_at(filtered[leg.from]) + track.step_at(filtered[leg.to]);
+    // The leg's own end is always one of the ends tried, so running on can only withhold more. So is the last
+    // sample before the fall's end, as that end can be at rest and its stretches slowed by it.
     let end = if leg.lands {
-        end_of_the_fall(time, filtered, leg.to, noise_m)
+        end_of_the_fall(time, filtered, leg.to, (rate_m_s, noise_m))
     } else {
         leg.to
     };
-    // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
-    let most_m_s = if leg.from == apex.index {
-        let whole_m = filtered[leg.from] - filtered[end];
-        let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
-        fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s).max(rate_m_s + bound_m_s)
-    } else {
-        rate_m_s + bound_m_s
-    } + moved.abs();
-    if leg.lands
-        && let Some((over_s, lost_m)) =
+    let fastest = [leg.to, end.saturating_sub(1).max(leg.to), end]
+        .into_iter()
+        .filter(|_| leg.lands)
+        .filter_map(|end| {
+            // From apogee one canopy, or none, starts from rest, so it lands faster than it falls on the whole.
+            let most_m_s = if leg.from == apex.index {
+                let whole_m = filtered[leg.from] - filtered[end];
+                let whole_bound_m = bound_m * (whole_m / drop).max(1.0);
+                fall_lands_by_m_s(whole_m, whole_bound_m, time[end] - leg.from_s)
+                    .max(rate_m_s + bound_m_s)
+            } else {
+                rate_m_s + bound_m_s
+            } + moved.abs();
             faster_at_the_end(time, filtered, (leg.from, end), (most_m_s, noise_m))
-    {
+                .map(|(over_s, lost_m)| (end, over_s, lost_m))
+        })
+        .max_by(|a, b| ((a.2 - noise_m) / a.1).total_cmp(&((b.2 - noise_m) / b.1)));
+    if let Some((end, over_s, lost_m)) = fastest {
         // Rounded up, the cautious side of a landing speed, but for the float's last bits.
         let landed_m_s = (10.0 * lost_m / over_s - 1e-6).ceil() / 10.0;
         let opened = leg.opening.map_or_else(String::new, |opening| {
@@ -848,7 +865,7 @@ fn descent(
                 opening.time_s, opening.height_m
             )
         });
-        let lower = if end > leg.to {
+        let lower = if filtered[end] < pad - NOISE_M {
             format!(", going on below the pad's level to {:.2} s", time[end])
         } else {
             String::new()
@@ -1261,6 +1278,90 @@ mod tests {
                     "{v} m/s to {ground_m}: {:?}",
                     read.main_descent
                 );
+            }
+        }
+    }
+
+    /// A main that fails is withheld too where the logger slows or loses samples as the rocket lands, so that the last
+    /// sample of its fall is one at rest. The reason names no ground below the pad where there is none.
+    #[test]
+    fn a_canopy_that_fails_as_the_logger_slows_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        let climb = flight(25.0, 200.0, 6.0);
+        for (fails_m, slows_m, every_s, for_s) in [
+            (30.0, 8.0, 1.5, f64::INFINITY),
+            (30.0, 7.0, 1.9, 1.9),
+            (40.0, 10.0, 1.9, f64::INFINITY),
+            (40.0, 10.0, 0.8, 0.8),
+            (40.0, 8.0, 1.0, f64::INFINITY),
+        ] {
+            let fails_s = opens_s + (200.0 - fails_m) / 6.0;
+            let flown = |t: f64| {
+                if t < fails_s {
+                    climb(t)
+                } else {
+                    (fails_m - 12.0 * (t - fails_s)).max(0.0)
+                }
+            };
+            let mut slowed = log(0.05, 0.0, flown);
+            let (mut time_s, mut altitude_m) = (Vec::new(), Vec::new());
+            let (mut slows_s, mut last_s) = (None, 0.0);
+            for (&t, &h) in slowed.time_s.iter().zip(&slowed.altitude_m) {
+                let slow = slows_s.is_some_and(|from_s: f64| t - from_s < for_s + 1e-6);
+                if slow && t - last_s < every_s - 1e-6 {
+                    continue;
+                }
+                if slows_s.is_none() && t > opens_s && h <= slows_m {
+                    slows_s = Some(t);
+                }
+                last_s = t;
+                time_s.push(t);
+                altitude_m.push(h);
+            }
+            (slowed.time_s, slowed.altitude_m) = (time_s, altitude_m);
+            let what = format!("fails at {fails_m} m, every {every_s} s from {slows_m} m");
+            let read = read_all(&slowed);
+            let Reading::Withheld(withheld) = &read.main_descent else {
+                panic!("{what}: {:?}", read.main_descent)
+            };
+            assert_eq!(withheld.reason, Reason::LandsFaster, "{what}");
+            let detail = &withheld.detail;
+            assert!(!detail.contains("below the pad"), "{what}: {detail}");
+        }
+    }
+
+    /// A slow main that fails below the pad's level is withheld too: at 3 m/s it takes more than 2 s to lose what the
+    /// heights can be off by. Coarser steps hide more, so a main has to fall faster through them.
+    #[test]
+    fn a_slow_main_that_fails_over_lower_ground_gives_no_landing_speed() {
+        let top = 2.0 * G * 4.0 + 0.5 * 8.0 * G * 8.0;
+        let opens_s = 11.0 + (top - 200.0) / 25.0;
+        for (main, step_m) in [(3.0, 0.3048), (4.5, 1.524), (5.5, 3.048)] {
+            let climb = flight(25.0, 200.0, main);
+            for (fails_m, reads) in [(-10.0, false), (-25.0, false), (-60.0, true)] {
+                let fails_s = opens_s + (200.0 - fails_m) / main;
+                let flown = |t: f64| {
+                    if t < opens_s {
+                        climb(t)
+                    } else if t < fails_s {
+                        200.0 - main * (t - opens_s)
+                    } else {
+                        (fails_m - 14.0 * (t - fails_s)).max(-60.0)
+                    }
+                };
+                let read = read_all(&log(0.05, step_m, flown));
+                let what = format!("{main} m/s, {step_m} m steps, fails at {fails_m} m");
+                let given = &read.main_descent;
+                if reads {
+                    assert!(given.value().is_some(), "{what}: {given:?}");
+                } else {
+                    assert_eq!(
+                        given.reason(),
+                        Some(Reason::LandsFaster),
+                        "{what}: {given:?}"
+                    );
+                }
             }
         }
     }

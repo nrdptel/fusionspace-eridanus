@@ -964,9 +964,8 @@ mod tests {
                 let swung = moved(&move |t| {
                     2.0 * (std::f64::consts::TAU * ((t - from_s) / 4.0 + turned)).sin()
                 });
-                assert_ne!(
-                    swung.reason(),
-                    Some(Reason::LandsFaster),
+                assert!(
+                    swung.value().is_some(),
                     "{index}: a swing from {turned} of its turn: {swung:?}"
                 );
             }

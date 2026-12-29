@@ -821,7 +821,7 @@ slows a burn's end, so the top is more often the ignition's short spike. Take a 
 AMW's 2245K1075-P is, in about half of its logs or more, and Cesaroni's 159G125-14A, in a quarter. At the top of that range so is Cesaroni's
 2304K815-P, in a seventh. Over all 607 it is about 1 log in 500 to 750. At 20 samples a second it is 40 to 42 motors. The test
 `with_drag_a_few_motors_are_missed_at_100_samples_a_second` holds the counts at 100. For a load, take the motor's own peak
-thrust over the rocket's liftoff mass, as well as the log's top.
+thrust over the rocket's burnout mass, as well as the log's top.
 
 **What it can't see.** A logger may write its rows faster than its accelerometer reads, each value repeated until the
 next. The rows then look fast enough, and the top reads as whole when the part's own rate would make it a floor.
@@ -1080,8 +1080,8 @@ The track can't tell a failed canopy from rising air. A light rocket that hangs 
 faster than its mean, and its rate is withheld the same way. On the project's sample logs the rule withholds 26 of the
 454 main rates read without it. No truth stands beside those logs, so how many were canopies that failed isn't known.
 
-On ground below the pad the landing is read early, at the pad's level. So the last seconds run on to where the track
-stops falling, and the reason says so.
+On ground below the pad the landing is read early, at the pad's level. So the last seconds run on while the
+track falls by more than the noise, and the reason says so. A pressure port under water after touchdown looks the same.
 
 The stretch is 2 s or more, so a canopy that fails in the last 2 s or so before landing can still pass
 ([what it leaves out](#what-it-leaves-out)).

@@ -133,7 +133,7 @@ are flown with one canopy each, and the other three release the drogue as the ma
 |---|---:|---|---:|---:|
 | NDRT 2020 | 0.027 | 3.62 (3.08 to 4.14) | 4.69 | 4.63 |
 | Prometheus | 0.081 | 6.50 (6.17 to 6.84) | 7.15 | 6.88 |
-| Genesis | 0.259 | 11.53 (10.98 to 12.06) | 11.60 | 10.34 |
+| Genesis | 0.259 | 11.53 (10.98 to 12.06), now withheld | 11.60 | 10.34 |
 
 - **Genesis is the one flight with a large r, and it reads like s = 0.** Its log is within 1% of the main alone, and the
   plain sum falls below its interval. But it also fell 8% faster than simulated under the drogue alone. Correct the

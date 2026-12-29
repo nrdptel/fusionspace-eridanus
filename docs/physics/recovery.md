@@ -17,6 +17,7 @@ part drifts and lands.
   flights' descent rates under the main parachute are listed beside their logs'
   ([residuals report][residuals]). The simulated rate runs from 1.49 m/s (4.9 ft/s) slower
   than the log's to 1.07 m/s (3.5 ft/s) faster, and slower is the side that flatters a landing.
+  A fifth log's, Genesis's, is withheld, as its last seconds fell faster than its mean.
   Each difference is the simulation's and the log reading's together. No error over the four is
   worked out as one number yet: that is for [M2.12, descent rates against the logs][m2-12].
   [The canopies](log-readings.md#the-canopies) gives the rule that reads a log's descent rates
