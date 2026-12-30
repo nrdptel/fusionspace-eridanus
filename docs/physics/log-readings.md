@@ -1319,12 +1319,10 @@ readings state one. `hpr analyze` prints each after its bound, rounded outward, 
 clipped top acceleration states `lower_end_m_s2` and a burnout floor `lower_end_s`, as
 [A floor's lower end](#a-floors-lower-end) sets out; an apogee or top speed floor states neither.
 
-An interval need not hold its reading. Liftoff is read late, so its interval lies before the reading:
-the worked example's liftoff reads 0.80 s, with an interval of 0.41 to 0.64 s.
+An interval need not hold its reading. Liftoff is read late, so its interval lies before the reading. The worked example's liftoff reads 0.80 s, with an interval of 0.41 to 0.64 s.
 
 Each interval comes from the reading's own bound. The synthetic flights' calibration set is 2,000
-flights on a seed no other set shares ([the sets](synthetic-flights.md#the-sets)). Each of its
-flights' own logs was read; 362 of them are the GNSS-only tracker's, which give none of these
+flights on a seed no other set shares ([the sets](synthetic-flights.md#the-sets)). Each of its flights' own logs was read. 362 of them are the GNSS-only tracker's, which give none of these
 readings, so 1,638 are left for the height track's. The top speed is also withheld at or above 227.7 m/s
 (747 ft/s), where the barometer's port may read the transonic flow over the nose
 ([Each reading](#each-reading)), which leaves 578 top speeds. The rest have fewer for reasons of
@@ -1427,7 +1425,7 @@ count rules in. The test fails unless both sides' bands hold 5% and the inside c
 The GNSS-only logs, 180 of A's and 155 of B's, give none of these readings. The transonic
 mark withholds 535 more top speeds on A and 558 on B. An RRC3's file that starts past the fastest of the climb withholds one on B. So the top speed is tested on fewer than 300 readings a set. There a tail passes with a
 wider share of misses either way: 4 to 28 of 285 (1.4% to 9.8%), against 22 to 63 of 820. Every interval
-narrowed to 0.8 of its width fails the test, and so does every one widened to 1.25 or shifted
+narrowed to 0.8 of its width fails the test. So does every one widened to 1.25 or shifted
 down one standard error, the top speed's included. That is on each set, or on the two together where one compares under 400 of a reading: too few to fail the narrowed one 96 times in 100. Those are the top speed, the top acceleration, burnout, the drogue's rate and the main's opening. Past the mark, though, the rule lets through only
 the top speeds that came out low. The two Calisto designs mostly fly past it, and of the 15 top
 speeds they gave on A and B, 6 left the truth above the interval (the report's *By design*).
@@ -1530,7 +1528,7 @@ part. Past $1/(1 - s)$ of the clip, 1.03 and 1.11, every such part clips.
 Each flight's true top is moved to a point of its own in that window, a different point on the
 calibration set and on each of A and B. A top that then reads whole isn't a floor and isn't counted;
 the report gives how many. Of the rest, only a top under the clip that the gain carried up to it can
-miss. A top truly past the clip lies above the reading: on the tops as flown, none of A's 252 and none
+miss. A top truly past the clip lies above the reading. On the tops as flown, none of A's 252 and none
 of B's 282 lie below the lower end. That check is close to certain by construction, so the test on the
 moved tops is what the result rests on.
 
@@ -1805,8 +1803,7 @@ low: the flattering side for a fin's margin.
   227.7 m/s (747 ft/s) or more is withheld, as the reading itself would be.
 - A thermometer in the sun reads high. That raises the corrected readings, the safe side for a
   waiver, but the interval no longer holds 90%. Measure in the shade.
-- A pressure reduced to sea level, given for a high field, makes the corrected heights read low:
-  it puts the pad near sea level, where the standard is warmer. Where the log states a ground
+- A pressure reduced to sea level, given for a high field, makes the corrected heights read low. It puts the pad near sea level, where the standard is warmer. Where the log states a ground
   elevation and the pressure given is the one used, the two are compared. A pressure whose
   height in the standard atmosphere is more than 500 m (1,640 ft) from that elevation is
   refused, on either side, and nothing is corrected. That threshold is chosen, not measured.
