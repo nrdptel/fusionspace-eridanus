@@ -2223,7 +2223,7 @@ pass the pad's allowance long before liftoff, and its rest there would then coun
 
 The level falls with the track at once. It rises by no more than a step and 1 m (3.3 ft) from one median to the next. A larger rise may be the climb, or a sensor that stuck in it, so the level stays below.
 HPR Sim then also follows the track from the new height, apart from the level and by the same rule. After more than 20 minutes of that, the height followed counts as the pad's. HPR Sim takes no flight to last longer, so that stretch began on the pad.
-Towards those 20 minutes a gap in the log, or a jump of its clock, counts for 10 s at most.
+Towards those 20 minutes, a gap in the log, or a jump of its clock, counts for 10 s at most.
 
 So a pad that jumps up soon before liftoff can stand well above the level followed. So can one that falls and then jumps back up. Its rest there counts as a stay, and a sound flight can lose its apogee.
 Liftoff's time isn't read from the level followed, and [can read early](#what-it-leaves-out) on a pad that drifts.
@@ -2252,14 +2252,14 @@ then jumps up from. The rocket climbed through $d$ there, and at most fell throu
 track. So such a stay gets $2\sqrt{2d/g}$ where that is less: 1.1 s in steps of 0.3048 m (1 ft), at any rate. A charge that fires about a
 second after the top, with a canopy already open, can then cost a sound log its apogee.
 
-A stay can also end in a fall, of more than twice the noise and a step before the top. HPR Sim asks it too, with the longer limit above. It then asks the climb again
-from the lower height, beside the climb as a whole. A pad that stood higher would else hide a sensor that sticks below that height.
-
 A small jump doesn't always shorten the limit. In a slow log the truth can then lie above the 90%
 interval, though within the bound. Take a flight to 60.9 m (200 ft) logged every 0.5 s in steps of 1 m (3.3 ft). Its logger
 holds 50 m (164 ft) for 2.5 s near the top. The interval then ends at 57.2 m (188 ft).
 
-Such a stay counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
+A stay before the top can also end in a fall of more than twice the noise plus a step. So HPR Sim asks the climb twice: once as a whole, and once starting over from the lower height after each such fall.
+A stay that ends in a fall gets the limits a stay at the top does. Without the second check, a pad that had stood higher would hide a sensor that sticks below that height. The top speed takes no account of what the second check finds.
+
+A stay told so counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
 It ends at the first such after, or at the higher sample the track jumps to
 ([or later](#a-sensor-that-catches-up)). The two curves above say how
 high the rocket could have been. The speed it climbs in at is used, except in two cases. In one a
@@ -2377,7 +2377,7 @@ It did by about 350 m (1,150 ft) on an invented flight to 1,210 m (3,970 ft) who
 These figures come from one-off runs that aren't in the repository, so no test reproduces them. No real flight with a known truth has checked these rules.
 
 Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
-noise, the more often. A sensor stuck within about 6 m (20 ft) and two steps of the pad's level, as read or as followed, can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down that near the pad's level before it lets go. The apogee can then read low past its bound, with no note, and the top speed
+noise, the more often. A sensor stuck within about 6 m (20 ft) and two steps of the pad's level, as read or as followed, can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down to within that distance of the pad before it lets go. The apogee can then read low past its bound, with no note, and the top speed
 far low.
 
 On the way down, a stop too short for the limit can't be told from a canopy that held the rocket there. It can read the main's rate too fast, past its

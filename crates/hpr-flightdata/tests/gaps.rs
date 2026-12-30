@@ -2629,28 +2629,100 @@ fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
     }
 }
 
+/// A flight with no drag, at one acceleration for the burn and at `down_m_s` once a fall reaches it: its top, m and s after
+/// liftoff, and its height by the time since.
+fn dragless(accel: f64, burn_s: f64, down_m_s: f64) -> (f64, f64, impl Fn(f64) -> f64 + Copy) {
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = burn_s + burnt_m_s / G;
+    let flown = move |t: f64| {
+        if t < 0.0 {
+            0.0
+        } else if t < burn_s {
+            0.5 * accel * t * t
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, down_m_s)).max(0.0)
+        }
+    };
+    (top_m, top_s, flown)
+}
+
+/// A stop with a dip in it gives no top speed of the sensor's: what it reads as it jumps on, or back up from the dip. And one
+/// that lets go twice before the top is still asked whether it had caught up.
+#[test]
+fn a_dip_in_a_stop_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(80.0, 2.0, 15.0);
+    let burnt_m_s = 160.0;
+    for (stuck_m, dips_m, dips_at_s, dips_s, lets_go_s) in
+        [(500.0, 8.0, 7.29, 0.2, 8.29), (300.0, 20.0, 5.89, 0.5, 6.9)]
+    {
+        let log = stepped_to(250.0, 0.05, 0.0, |t| {
+            let flight_s = t - 15.0;
+            let dips = flight_s >= dips_at_s && flight_s < dips_at_s + dips_s;
+            let level_m = if dips { stuck_m - dips_m } else { stuck_m };
+            flown(flight_s).min(level_m + 200.0 * (flight_s - lets_go_s).max(0.0))
+        });
+        let top = readings::read(&log).max_speed;
+        if let Some(top) = top.value() {
+            assert!(
+                (top.speed_m_s - burnt_m_s).abs() <= top.bound_m_s,
+                "stuck at {stuck_m} m: {top:?}"
+            );
+        }
+    }
+    let (top_m, _, flown) = dragless(36.9, 2.23, 16.9);
+    let log = stepped_to(200.0, 0.2, 0.0, |t| {
+        let flight_s = t - 80.0;
+        let first_m = (322.0 + 65.4 * (flight_s - 7.82).max(0.0)).min(364.2);
+        let dips_m = if (9.3..10.09).contains(&flight_s) {
+            16.4
+        } else {
+            0.0
+        };
+        flown(flight_s).min(first_m - dips_m + 12.5 * (flight_s - 11.48).max(0.0))
+    });
+    if let Some(apogee) = readings::read(&log).apogee.value() {
+        assert!(
+            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "{apogee:?}"
+        );
+    }
+}
+
+/// A log whose first samples stand far off the logger's own zero, and whose sensor sticks at that same height later, is refused
+/// though the pad's level is followed down from them.
+#[test]
+fn a_level_read_far_off_the_zero_is_refused_though_the_pad_is_followed() {
+    let (top_m, top_s, flown) = dragless(90.0, 1.82, 9.2);
+    for stuck_m in [100.0, 200.0, 300.0] {
+        for first_s in [0.3, 20.0] {
+            for every_s in [0.05, 0.1] {
+                let log = stepped_to(300.0, every_s, 0.0, |t| {
+                    let flight_s = t - 80.0;
+                    if t < first_s - 1e-9 {
+                        return 300.0;
+                    }
+                    flown(flight_s).min(stuck_m + 3000.0 * (flight_s - top_s + 4.0).max(0.0))
+                });
+                if let Some(apogee) = readings::read(&log).apogee.value() {
+                    assert!(
+                        (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                        "stuck at {stuck_m} m, the first {first_s} s high, every {every_s} s: {apogee:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// A pad whose level jumps up, then back down soon before the flight, leaves no level above the pad that a stuck sensor could
 /// pass for. Nor does a sensor stuck for minutes in the flight, which lets go on the way down.
 #[test]
 fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
-    let flight = |accel: f64, burn_s: f64, down_m_s: f64| {
-        let burnt_m_s = accel * burn_s;
-        let burnt_m = 0.5 * accel * burn_s * burn_s;
-        let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
-        let top_s = burn_s + burnt_m_s / G;
-        let flown = move |t: f64| {
-            if t < 0.0 {
-                0.0
-            } else if t < burn_s {
-                0.5 * accel * t * t
-            } else if t < top_s {
-                top_m - 0.5 * G * (top_s - t).powi(2)
-            } else {
-                (top_m - fallen(t - top_s, down_m_s)).max(0.0)
-            }
-        };
-        (top_m, top_s, flown)
-    };
+    let flight = dragless;
     let holds = |log: &FlightLog, top_m: f64, what: &str| {
         let read = readings::read(log);
         if let Some(apogee) = read.apogee.value().filter(|apogee| !apogee.is_floor) {
