@@ -42,16 +42,16 @@ simulated one has to say what it is, in the file itself.
 5. **The height is read as the log's sensor reads it.** Beside a barometer's height it is a
    barometer's reading in the air the flight flew in; beside a receiver's it is the height climbed.
    Setting a height climbed beside a barometer's would show a warm day's error as the rocket's. A height
-   with no stated sensor, a plain altitude column or one a person mapped, is taken as a barometer's, and
-   the file says so. On a warm day the track's top is then under the apogee `hpr sim` gives, which the page says.
+   whose sensor nothing checks, a plain altitude column or one a person mapped, is taken as a
+   barometer's, and the file says so. On a warm day the track's top is then under the apogee `hpr sim` gives, which the page says.
 6. **East and north are the ground under the rocket,** laid out as a fix is. The simulator's own
    east and north are on the flat plane at the pad.
 7. **With no position in any log, the pad is the simulated flight's launch site,** as `"from":
    "launch_site"`, if one was given. The file says that nothing measured says where the rocket went.
    The other way round, a flight given no site launches from the pad's place. Its height is the one a
    person gives, by `--elevation` or `--pad`, or else sea level, as in `hpr sim` and `hpr compare`. From a
-   high field its apogee then reads low. The file says so, and leaves the pad's height unknown: sea level
-   is no one's measurement of it, and drawn as the pad's it would lie far under a high field. A note offers a
+   high field its apogee then reads low. The file says so, and doesn't take sea level for the pad's height,
+   which stays the logs' or unknown: drawn at sea level, the pad would lie far under a high field. A note offers a
    receiver's first height to type in, where one was read before any liftoff.
 8. **The attitude is the simulator's, and stops at the first canopy.** It is a unit quaternion from the
    rocket's axes to east, north and up, its scalar first ([the frames][frames]). HPR Sim keeps the

@@ -1,8 +1,9 @@
 # Ghost files
 
-A ghost file holds one flight's path in 3D, taken from its logs, on one clock in a frame at the pad.
-`hpr analyze --ghost` writes it. With a design, it holds the simulated flight beside them.
+A ghost file holds one flight's path in 3D from its logs, and its simulated flight beside them if you
+give the design.
 
+`hpr analyze --ghost` writes it, on one clock and in one frame at the pad.
 It holds the path for a viewer to replay: as JSON for your own program, as CZML for
 [Cesium](https://cesium.com/platform/cesiumjs/) (a free 3D globe), or as glTF for any 3D tool. This page covers what each holds, where each number comes from
 and what the file assumes when a log can't say. It is for anyone who wants to see a flight in 3D or
@@ -155,7 +156,8 @@ ground needs both. `--weather` is for the simulated flight alone, so it can go w
 
 **Give `--elevation` for a field well above sea level.** The flight launches from the pad's place, but
 at the height you give, by `--elevation` or in `--pad`. Without either it launches at sea level, and the
-file says so. The air there is thicker than a high field's, so the apogee reads low.
+file says so. The air there is thicker than a high field's, so the apogee reads low, unless you gave the
+pad's own `--pressure`.
 
 `--elevation` is above sea level. The height in `--pad` places the drawing, and is above the WGS 84
 ellipsoid. With no `--elevation`, the flight takes that one as if it were above sea level, and a note
@@ -195,8 +197,8 @@ So give the day's air, by `--temperature` and `--pressure` or by `--weather`, an
 alike. Without it the simulated flight is in standard air. On a day 20 °C (36 °F) warmer than that, the
 log alone reads low, by about 7%.
 
-**So a simulated track's top isn't the apogee [`hpr sim`](../cli.md#the-apogees-ranges) predicts.** Beside a
-barometer's height, on a warm day, it is lower. Take the flight below from a field at 1,400 m (4,593 ft),
+**So beside a barometer's height, a simulated track's top isn't the apogee
+[`hpr sim`](../cli.md#the-apogees-ranges) predicts.** On a warm day it is lower. Take the flight below from a field at 1,400 m (4,593 ft),
 at an air temperature of 35 °C (95 °F) and a pressure of 850 hPa. Its track peaks at 1,120 m (3,670 ft),
 and `hpr sim` gives an apogee of 1,240 m (4,070 ft).
 For a waiver or a ceiling, use `hpr sim`'s.

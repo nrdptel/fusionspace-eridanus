@@ -42,7 +42,8 @@ def test_a_simulated_flight_goes_beside_its_log(repo, hpr_cli, tmp_path):
     log = hpr.FlightLog.read(repo / TRACKED)
     pad = log.ghost().to_dict()["pad"]
     rocket = hpr.Rocket.from_file(repo / LEVEL_1, recovery=True)
-    # Where the command line flies it from: the pad the log's fixes give.
+    # Where the command line flies it from: the pad the log's fixes give. An Environment always has a
+    # height, so the command is given it too: without one its file says that sea level was assumed.
     site = hpr.Environment(pad["latitude_deg"], pad["longitude_deg"], 0.0, **WIND)
     ghost = log.ghost(rocket, site, RAIL_M, name="level-1-tracked.csv")
     printed = hpr_ghost(
@@ -53,6 +54,7 @@ def test_a_simulated_flight_goes_beside_its_log(repo, hpr_cli, tmp_path):
         "--wind=3",
         "--wind-from=250",
         f"--rail-length={RAIL_M!r}",
+        "--elevation=0",
     )
     mine = ghost.to_dict()
     assert json.loads(ghost.to_json()) == mine
@@ -68,6 +70,7 @@ def test_a_simulated_flight_goes_beside_its_log(repo, hpr_cli, tmp_path):
     simulated = track["simulated"]
     for key in ("beside", "clock_from", "clock_bound_s", "assumed"):
         assert simulated[key] == theirs["simulated"][key], key
+    assert simulated["assumed"] == []
     assert simulated["clock_from"] == "liftoff"
     assert "off a 3.00 m rail at 90.0°" in simulated["flown_in"]
     # The known issues are those of the same flight flown on its own.

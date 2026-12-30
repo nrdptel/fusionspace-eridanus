@@ -120,7 +120,7 @@ pub fn build(
         return Err(GhostError::NoLogs.into());
     };
     let mut assumed = Vec::new();
-    // What the file says of a height whose sensor nothing states.
+    // What the file says of a height whose sensor nothing checks.
     let mut unstated_sensor = None;
     let kind = match (flight.height_read_as, beside.up_from) {
         (Some(kind), _) => kind,
@@ -129,7 +129,7 @@ pub fn build(
                 HeightKind::of(source)
             } else {
                 unstated_sensor = Some(format!(
-                    "Nothing states what measured {}'s height, so it is taken as a barometer's.",
+                    "Nothing checks what measured {}'s height: it is taken as a barometer's.",
                     beside.name
                 ));
                 HeightKind::Barometric
@@ -632,7 +632,7 @@ mod tests {
     const FIX_EVERY: usize = 4;
     /// What a file says of the invented logger's height, which is a mapped table's.
     const NO_SENSOR: &str =
-        "Nothing states what measured invented.csv's height, so it is taken as a barometer's.";
+        "Nothing checks what measured invented.csv's height: it is taken as a barometer's.";
 
     /// An invented flight: what it drew, the flight as HPR Sim keeps it for a log, and its truth.
     struct Invented {

@@ -10269,7 +10269,7 @@ fn analyze_flies_a_ghost_in_the_days_air() {
     // With the pad's own pressure the air is nearly right, whatever the field's height.
     assert!(told.contains("unless the pad's own pressure was given."));
     let (climbed, _) = beside_level_1(&log, &climbed);
-    // A column a person maps says nothing of what measured it, so the file does. The header of this
+    // Nothing checks that a column a person maps is a barometer's, and the file says so. The header of this
     // one names a barometer, and --height-reads would say what a mapping can't.
     let folder = tempfile::tempdir().unwrap();
     let mapping = folder.path().join("m.json");
@@ -10282,7 +10282,7 @@ fn analyze_flies_a_ghost_in_the_days_air() {
     ]}"#;
     std::fs::write(&mapping, columns).unwrap();
     let mapping = ["--mapping", mapping.to_str().unwrap()];
-    let unstated = "Nothing states what measured level-1-tracked.csv's height, so it is taken as a \
+    let unstated = "Nothing checks what measured level-1-tracked.csv's height: it is taken as a \
                     barometer's.";
     let said = |more: &[&str]| {
         let (document, _) = beside_level_1(&log, &[&mapping[..], more].concat());
