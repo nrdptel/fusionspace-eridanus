@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ghost",
-  "description": "A flight's ghost: its logs' trajectories on one clock in one frame, as the JSON writes it.",
+  "description": "A flight's ghost: its logs' trajectories on one clock in one frame, and a simulated flight's\nwhere one was laid beside them, as the JSON writes it.",
   "type": "object",
   "properties": {
     "format": {
@@ -41,7 +41,7 @@
       ]
     },
     "tracks": {
-      "description": "Each log's trajectory.",
+      "description": "Each log's trajectory, then a simulated flight's if there is one.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/Track"
@@ -63,6 +63,26 @@
     "tracks"
   ],
   "$defs": {
+    "ClockFrom": {
+      "description": "How a simulated track's clock was put on the logs' ([`SimulatedTrack::clock_from`]).",
+      "oneOf": [
+        {
+          "description": "Lined up at liftoff, which the same reader finds on the log and on the simulated flight.",
+          "type": "string",
+          "const": "liftoff"
+        },
+        {
+          "description": "Assumed, as the log has no liftoff to read: the two climbs pass one height together.",
+          "type": "string",
+          "const": "climb"
+        },
+        {
+          "description": "Assumed, as the log has no liftoff to read and no climb from a pad like the simulated one to\ngo by: the simulated flight is launched at the log's first moment.",
+          "type": "string",
+          "const": "first_moment"
+        }
+      ]
+    },
     "FixCounts": {
       "description": "A track's GNSS fixes, counted.",
       "type": "object",
@@ -189,16 +209,93 @@
           "const": "first_fix"
         },
         {
+          "description": "The simulated flight's launch site: no log holds a place.",
+          "type": "string",
+          "const": "launch_site"
+        },
+        {
           "description": "No log holds a place: east and north are of nothing, and each drawn at 0.",
           "type": "string",
           "const": "unknown"
         }
       ]
     },
-    "Track": {
-      "description": "One log's trajectory.",
+    "SimulatedTrack": {
+      "description": "What makes a [`Track`] a simulated flight's, and what was assumed to lay it beside the logs.",
       "type": "object",
       "properties": {
+        "assumed": {
+          "description": "What was assumed for want of a reading in the logs, and what of the flight the track leaves\nout, a sentence each. Empty where there is neither.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "beside": {
+          "description": "The name of the log's track its clock is lined up with.",
+          "type": "string"
+        },
+        "cautions": {
+          "description": "Where the simulated flight left the range its model is made for or checked in, such as a high\nangle of attack, a sentence each. Empty where it didn't.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clock_bound_s": {
+          "description": "How far the two clocks can be apart, s: the sum of the bounds of the two liftoffs. `null`\nwhere the clock is assumed, since nothing bounds a guess.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "clock_from": {
+          "description": "How its clock was put on that log's.",
+          "$ref": "#/$defs/ClockFrom"
+        },
+        "design": {
+          "description": "The design and the configuration flown, as the caller names them.",
+          "type": "string"
+        },
+        "flown_in": {
+          "description": "Where it was flown from, in what air and wind and off what rail, in words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "design",
+        "flown_in",
+        "beside",
+        "clock_from",
+        "assumed",
+        "cautions"
+      ]
+    },
+    "Track": {
+      "description": "One log's trajectory, or a simulated flight's ([`Track::simulated`]).",
+      "type": "object",
+      "properties": {
+        "attitude_wxyz": {
+          "description": "Which way the rocket points at each moment: a unit quaternion, its scalar first, that turns\nthe rocket's own axes into east, north and up. Its own +z runs out of its nose\n(`docs/physics/frames.md`). `null` at a moment where it isn't known, and `null` for the\nwhole of a track that holds none, as every log's is.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 4,
+            "minItems": 4
+          }
+        },
         "east_m": {
           "description": "East of the pad at each moment, m; `null` before the first fix and after the last.",
           "type": "array",
@@ -235,7 +332,7 @@
           "format": "double"
         },
         "liftoff_s": {
-          "description": "The liftoff on the log's own clock, s, when one was read.",
+          "description": "The liftoff on the log's own clock, s, when one was read; a simulated flight's is in\nseconds from its launch, as the log's reader finds it.",
           "type": [
             "number",
             "null"
@@ -243,7 +340,7 @@
           "format": "double"
         },
         "logger": {
-          "description": "The logger the log's format names, as a person reads it.",
+          "description": "The logger the log's format names, as a person reads it, or `HPR Sim` for a simulated\nflight.",
           "type": "string"
         },
         "moments_left_out": {
@@ -253,7 +350,7 @@
           "minimum": 0
         },
         "name": {
-          "description": "The log's name, as the caller gave it.",
+          "description": "The log's name, as the caller gave it; a simulated flight's ends in `(simulated)`.",
           "type": "string"
         },
         "north_m": {
@@ -266,6 +363,18 @@
             ],
             "format": "double"
           }
+        },
+        "simulated": {
+          "description": "What makes this track a simulated flight's, and not a log's. `null` for a log's.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimulatedTrack"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "synced": {
           "description": "Whether [`Track::time_s`] counts from the log's liftoff; if not, it is the log's own clock.",
@@ -335,6 +444,16 @@
           "description": "The GNSS altitude less the receiver's on the pad.",
           "type": "string",
           "const": "gnss_altitude"
+        },
+        {
+          "description": "A simulated flight's, as the barometer of the log beside it would read it: the standard\natmosphere's altitude of the pressure there, less the pad's.",
+          "type": "string",
+          "const": "simulated_barometer"
+        },
+        {
+          "description": "A simulated flight's: the height climbed from the pad.",
+          "type": "string",
+          "const": "simulated_height"
         },
         {
           "description": "The log holds no height above the pad: each is `null`, and drawn at 0.",

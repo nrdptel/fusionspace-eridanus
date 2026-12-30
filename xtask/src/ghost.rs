@@ -2,12 +2,18 @@
 //! from every real flight log in RocketPy's repository, then has outside readers read them back
 //! (`validation/oracles/ghost/read_back.mjs`; [M7.2g][m7-2g], [ADR-313][adr-313]).
 //!
-//! The logs are fetched into `refs/` and never committed; CI holds the invented flight only, as
-//! ADR-280 planned. The report, `validation/reports/ghost-files.md`, holds counts and heights
+//! The logs are fetched into `refs/` and never committed; CI holds the invented flights only, as
+//! ADR-280 planned. Two of those are laid beside a simulated flight, by `hpr analyze --ghost` with
+//! a design ([#1091][i1091], [ADR-480][adr-480]): one log with a liftoff and a track, and one with
+//! neither. The real logs `real-flights` compared first each get one too, the flight
+//! `flight-residuals` sets them against, so no prediction is laid beside a log before it is
+//! published. The report, `validation/reports/ghost-files.md`, holds counts and heights
 //! computed from the public logs. Needs `node` and `npm`, and the network the first time.
 //!
 //! [m7-2g]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions-and-roadmap.md#m7-2g
 //! [adr-313]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0313-ghost-files.md
+//! [i1091]: https://github.com/nrdptel/fusionspace-eridanus/issues/1091
+//! [adr-480]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0480-a-simulated-track-in-a-ghost-file.md
 
 use std::fmt::Write as _;
 use std::fs;
@@ -15,10 +21,14 @@ use std::path::Path;
 use std::process::Command;
 
 use hpr_flightdata::custom;
-use hpr_flightdata::ghost::{self, Ghost, Input, PadFrom, UpFrom};
+use hpr_flightdata::ghost::{self, ClockFrom, Ghost, Input, PadFrom, UpFrom};
 use hpr_flightdata::import;
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings;
+use hpr_forensics::ghost::{SimulatedFlight, build};
+use hpr_validate::real_flight::{FLIGHTS, RealFlight};
+
+use crate::flight_residuals;
 
 pub const USAGE: &str = "\
 ghost [--check] [--invented]
@@ -27,7 +37,7 @@ Writes each ghost file's JSON, CZML and glTF to a scratch folder and reads them 
 readers (node, validation/oracles/ghost). Rewrites validation/reports/ghost-files.md.
 
 --check     fails if the report differs, and if refs/rocketpy isn't fetched
---invented  only the invented flight, which needs no refs/ and writes no report (CI)";
+--invented  only the invented flights, which need no refs/ and write no report (CI)";
 
 const REPORT: &str = "validation/reports/ghost-files.md";
 const ORACLE: &str = "validation/oracles/ghost";
@@ -36,6 +46,21 @@ const ROCKETS: &str = "refs/rocketpy/data/rockets";
 const TRACKED: &str = "validation/fixtures/logs/ghost/invented-tracked.csv";
 const UNIX_CLOCK: &str = "validation/fixtures/logs/ghost/invented-unix-clock.csv";
 const SECOND_BOARD: &str = "validation/fixtures/logs/two-logs/second-board.csv";
+/// The invented logs a simulated flight is laid beside, each with what its ghost file is called
+/// here, and the wind they were made in (`validation/fixtures/logs/ghost/make_simulated.py`). The
+/// late one gets no site, as a person with an altimeter alone would give none.
+const SIMULATED: [(&str, &str); 2] = [
+    (
+        "invented-simulated",
+        "validation/fixtures/logs/ghost/level-1-tracked.csv",
+    ),
+    (
+        "invented-simulated-late",
+        "validation/fixtures/logs/ghost/level-1-late.csv",
+    ),
+];
+const LAUNCH: [&str; 4] = ["--wind", "3", "--wind-from", "250"];
+const DESIGN: &str = "validation/fixtures/ork/guides/level-1.ork";
 
 /// Every real flight log in RocketPy's repository with an altitude or a GNSS track, its path under
 /// `refs/rocketpy/data/rockets`, and whether a mapping states its columns: its own header doesn't.
@@ -150,7 +175,13 @@ fn write_all(folder: &Path, stem: &str, logs: &[(&str, &FlightLog)]) -> Result<G
         .map(|((name, log), read)| Input { name, log, read })
         .collect();
     let built = ghost::build(&inputs, None).map_err(|e| format!("{stem}: {e}"))?;
-    let json = hpr_cli::ghost_json(&built).map_err(|e| format!("{stem}: {e}"))?;
+    write_files(folder, stem, &built)?;
+    Ok(built)
+}
+
+/// Writes a ghost's three files.
+fn write_files(folder: &Path, stem: &str, built: &Ghost) -> Result<(), String> {
+    let json = hpr_cli::ghost_json(built).map_err(|e| format!("{stem}: {e}"))?;
     let write = |extension: &str, bytes: &[u8]| {
         fs::write(folder.join(format!("{stem}.{extension}")), bytes)
             .map_err(|e| format!("{stem}.{extension}: {e}"))
@@ -158,8 +189,54 @@ fn write_all(folder: &Path, stem: &str, logs: &[(&str, &FlightLog)]) -> Result<G
     write("json", &json)?;
     let drawn = |text: Result<String, ghost::GhostError>| text.map_err(|e| format!("{stem}: {e}"));
     write("czml", drawn(built.to_czml())?.as_bytes())?;
-    write("gltf", drawn(built.to_gltf())?.as_bytes())?;
+    write("gltf", drawn(built.to_gltf())?.as_bytes())
+}
+
+/// Writes the three files of a real log with its simulated flight beside it: the flight
+/// `flight-residuals` sets that log against, so nothing here is a prediction seen first.
+fn write_beside(root: &Path, folder: &Path, flight: &RealFlight) -> Result<Ghost, String> {
+    let flown = flight_residuals::flown(root, flight)?;
+    let name = flight.log.file.rsplit('/').next();
+    let input = Input {
+        name: name.unwrap_or(flight.log.file),
+        log: &flown.log,
+        read: &flown.read,
+    };
+    let simulated = SimulatedFlight {
+        name: flight.id,
+        design: flight.title,
+        flown_in: "its example's ERA5 weather, off its example's rail",
+        simulated: &flown.simulated,
+        height_read_as: Some(flown.height_read_as),
+    };
+    let built = build(&[input], None, &simulated).map_err(|e| format!("{}: {e}", flight.id))?;
+    write_files(folder, &beside_stem(flight.id), &built)?;
     Ok(built)
+}
+
+/// What the files of a real log with its simulated flight are called here.
+fn beside_stem(id: &str) -> String {
+    format!("beside-{id}")
+}
+
+/// Writes the three files of `log` with the simulated flight of [`DESIGN`] beside it, by the command
+/// a person would type.
+fn write_simulated(root: &Path, folder: &Path, stem: &str, log: &str) -> Result<(), String> {
+    let mut args: Vec<String> = ["hpr", "analyze"].map(str::to_owned).to_vec();
+    args.push(root.join(log).to_string_lossy().into_owned());
+    args.push("--design".to_owned());
+    args.push(root.join(DESIGN).to_string_lossy().into_owned());
+    args.extend(LAUNCH.map(str::to_owned));
+    for extension in ["json", "czml", "gltf"] {
+        args.push("--ghost".to_owned());
+        let file = folder.join(format!("{stem}.{extension}"));
+        args.push(file.to_string_lossy().into_owned());
+    }
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    match hpr_cli::run(args, &mut out, &mut err) {
+        hpr_cli::Exit::Success => Ok(()),
+        _ => Err(format!("{stem}: {}", String::from_utf8_lossy(&err))),
+    }
 }
 
 /// Installs the pinned readers once and runs them over `folder`; each line of their output.
@@ -256,8 +333,39 @@ fn row(path: &str, mapped: bool, built: &Ghost) -> String {
     )
 }
 
+/// The report's row for a real log and the simulated flight beside it, `line` being what the outside
+/// readers printed of its files.
+fn beside_row(id: &str, built: &Ghost, line: &serde_json::Value) -> Result<String, String> {
+    let (Some(log), Some(track)) = (built.tracks.first(), built.tracks.last()) else {
+        return Err(format!("{id}: no tracks"));
+    };
+    let Some(simulated) = &track.simulated else {
+        return Err(format!("{id}: its last track isn't simulated"));
+    };
+    let bound = simulated
+        .clock_bound_s
+        // Up, as `flight-residuals` prints it.
+        .map_or_else(|| "none given".to_owned(), |s| format!("{:.2} s", (s * 100.0).ceil() / 100.0));
+    let clock = match simulated.clock_from {
+        ClockFrom::Liftoff => "liftoff on both",
+        ClockFrom::Climb => "the two climbs",
+        ClockFrom::FirstMoment => "the log's first moment",
+        _ => return Err(format!("{id}: a clock this report has no words for")),
+    };
+    let top = track.up_m.iter().flatten().copied();
+    let top = top.fold(f64::NAN, f64::max);
+    Ok(format!(
+        "| {id} | `{}` | {clock} | {bound} | {} | {} | {top:.0} m | {} | {} |\n",
+        log.name,
+        log.time_s.len(),
+        track.time_s.len(),
+        line["attitudes"].as_u64().unwrap_or(0),
+        simulated.assumed.len(),
+    ))
+}
+
 /// The report's whole text.
-fn report(rows: &str, moments: usize) -> String {
+fn report(rows: &str, moments: usize, beside: &str, beside_moments: usize) -> String {
     let mut text = String::new();
     let _ = write!(
         text,
@@ -274,6 +382,24 @@ fn report(rows: &str, moments: usize) -> String {
          |---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|\n\
          {rows}",
         count = ROCKETPY_LOGS.len(),
+    );
+    let _ = write!(
+        text,
+        "\n## With a simulated flight beside the log\n\n\
+         The {count} flights the [real-flights report](real-flights.md) compared first, each log with \
+         the simulated flight that the [residuals' report](flight-residuals.md) sets it against, on \
+         one clock and from one pad. Each file is read back by the same readers ({beside_moments} \
+         moments compared). They find each simulated track marked, and no log's, and turned as the \
+         JSON says at each attitude. This shows that the file holds the two as they were \
+         laid out. How far apart the tracks are is a comparison, which the residuals' report makes \
+         for the height and the speed. Nothing here reads how far apart they are over the ground. \
+         \"Clocks within\" is what the file states, rounded up; \"assumed\" counts the \
+         sentences the file holds on what the log couldn't say.\n\n\
+         | Flight | Log | Clocks lined up by | Clocks within | The log's moments | The simulated \
+         flight's | Its highest | Its attitudes | Assumed |\n\
+         |---|---|---|---:|---:|---:|---:|---:|---:|\n\
+         {beside}",
+        count = FLIGHTS.len(),
     );
     text
 }
@@ -313,12 +439,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "invented-unix-clock",
         &[("invented-unix-clock.csv", &read_fixture(UNIX_CLOCK)?)],
     )?;
+    for (stem, log) in SIMULATED {
+        write_simulated(&root, &scratch, stem, log)?;
+    }
 
     let fetched = root.join(ROCKETS).exists();
     if check && !invented_only && !fetched {
         return Err(format!("{ROCKETS} isn't fetched: cargo xtask refs fetch"));
     }
-    let mut rows = String::new();
+    let (mut rows, mut beside) = (String::new(), Vec::new());
     if !invented_only && fetched {
         for (path, mapped) in ROCKETPY_LOGS {
             let log = read_rocketpy(&root, path, mapped)?;
@@ -326,36 +455,59 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let built = write_all(&scratch, &stem(path), &[(name, &log)])?;
             rows.push_str(&row(path, mapped, &built));
         }
-    }
-    let lines = read_back(&root, &scratch)?;
-    // The report speaks of the real logs alone: the invented flights' moments aren't theirs.
-    let (mut real, mut invented) = (0, 0);
-    for line in lines
-        .iter()
-        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
-    {
-        let count = |key: &str| line[key].as_u64().unwrap_or(0) as usize;
-        let moments = count("czml_moments") + count("gltf_moments");
-        if line["file"]
-            .as_str()
-            .is_some_and(|f| f.starts_with("invented"))
-        {
-            invented += moments;
-        } else {
-            real += moments;
+        for flight in &FLIGHTS {
+            beside.push((flight.id, write_beside(&root, &scratch, flight)?));
         }
     }
-    let moments = real;
+    let lines = read_back(&root, &scratch)?;
+    let lines: Vec<serde_json::Value> = lines
+        .iter()
+        .filter_map(|line| serde_json::from_str(line).ok())
+        .collect();
+    // The report speaks of the real logs alone: the invented flights' moments aren't theirs.
+    let (mut real, mut besides, mut invented, mut attitudes) = (0, 0, 0, 0);
+    for line in &lines {
+        let count = |key: &str| line[key].as_u64().unwrap_or(0) as usize;
+        let moments = count("czml_moments") + count("gltf_moments");
+        attitudes += count("attitudes");
+        match line["file"].as_str().unwrap_or_default() {
+            file if file.starts_with("invented") => invented += moments,
+            file if file.starts_with("beside-") => besides += moments,
+            _ => real += moments,
+        }
+    }
+    // The readers hold each drawing to the JSON, so a mark or an attitude lost before it was
+    // written would pass them: here the JSON itself is asked for both.
+    let read_of = |stem: &str| {
+        let line = lines.iter().find(|line| line["file"] == *stem);
+        line.ok_or_else(|| format!("{stem}: not read back"))
+    };
+    let stems = SIMULATED.iter().map(|(stem, _)| (*stem).to_owned());
+    for stem in stems.chain(beside.iter().map(|(id, _)| beside_stem(id))) {
+        let line = read_of(&stem)?;
+        let count = |key: &str| line[key].as_u64().unwrap_or(0);
+        if count("simulated") != 1 || count("attitudes") == 0 {
+            return Err(format!(
+                "{stem}: {} simulated tracks and {} attitudes",
+                count("simulated"),
+                count("attitudes")
+            ));
+        }
+    }
     println!(
-        "ghost: {} ghost files read back; {real} moments compared on the real logs, {invented} on \
-         the invented flights",
+        "ghost: {} ghost files read back; {real} moments compared on the real logs, {besides} on \
+         those with a simulated flight beside them, {invented} on the invented flights, and {attitudes} attitudes of the simulated tracks",
         lines.len()
     );
     if rows.is_empty() {
         println!("ghost: no report written: the invented flights alone");
         return Ok(());
     }
-    let text = report(&rows, moments);
+    let beside: Result<String, String> = beside
+        .iter()
+        .map(|(id, built)| beside_row(id, built, read_of(&beside_stem(id))?))
+        .collect();
+    let text = report(&rows, real, &beside?, besides);
     let path = root.join(REPORT);
     if check {
         let committed = fs::read_to_string(&path).map_err(|e| format!("{REPORT}: {e}"))?;
@@ -370,6 +522,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use hpr_flightdata::timeline::{Cell, What};
+
     use super::*;
 
     /// Each mapped log has its mapping, each mapping a log, so the list can't lose one.
@@ -454,6 +608,45 @@ mod tests {
                 .fold(f64::NAN, f64::max);
             let share: f64 = top / apogee - 1.0;
             assert!(share.abs() < bound, "{path}: {top} against {apogee}");
+        }
+    }
+
+    /// The report's flights beside real logs are the ones `flight-residuals` sets against those logs:
+    /// each clock's bound is that report's, and each track's top the apogee it reads off the
+    /// simulated flight. A log that shows no liftoff has no bound.
+    #[test]
+    fn the_tracks_beside_real_logs_are_the_residuals_flights() {
+        let root = crate::designs::root().unwrap();
+        let read = |path: &str| fs::read_to_string(root.join(path)).unwrap();
+        let page = read(REPORT);
+        let residuals: flight_residuals::Report =
+            serde_json::from_str(&read(flight_residuals::REPORT_JSON)).unwrap();
+        let cells = |id: &str| -> Vec<String> {
+            let start = format!("| {id} |");
+            let line = page.lines().find(|line| line.starts_with(&start));
+            let line = line.unwrap_or_else(|| panic!("{id} isn't in {REPORT}"));
+            line.split('|').map(|cell| cell.trim().to_owned()).collect()
+        };
+        let known = residuals.flights.len() + residuals.not_compared.len();
+        assert_eq!(known, FLIGHTS.len());
+        for flight in &residuals.flights {
+            let cells = cells(&flight.id);
+            let bound = (flight.clock_bound_s * 100.0).ceil() / 100.0;
+            assert_eq!(cells[3], "liftoff on both", "{}", flight.id);
+            assert_eq!(cells[4], format!("{bound:.2} s"), "{}", flight.id);
+            let top: f64 = cells[7].trim_end_matches(" m").parse().unwrap();
+            let row = flight
+                .rows
+                .iter()
+                .find(|row| row.what == What::ApogeeHeight);
+            let Cell::Read(apogee) = &row.unwrap().simulated else {
+                panic!("{}: no simulated apogee", flight.id);
+            };
+            // The reader's apogee is within 0.5 m of the flight's own, and the cell is a whole meter.
+            assert!((top - apogee.value).abs() <= 1.0, "{}: {top}", flight.id);
+        }
+        for flight in &residuals.not_compared {
+            assert_eq!(cells(&flight.id)[4], "none given", "{}", flight.id);
         }
     }
 

@@ -307,7 +307,7 @@ only the files each command really reads. "Not yet" commands exit with [status 3
 | `hpr optimize` | Search a design's parameters for a goal | - | - | not yet: [M6.3](decisions-and-roadmap.md#m6-3) |
 | `hpr compare` | Set a flight log against a simulation of it: how far the logged height and speed lie from the simulated, and each reading beside the simulation's | a flight log, as `hpr analyze` reads it, a design, its motor and the launch, as `hpr sim` reads them | text, JSON, a figure as `.svg`, with its data as `.csv` | available ([how to use it](cli.md#hpr-compare)) |
 | `hpr fit` | Fit a design's simulation to its flight's log: the drag, impulse, wind and mass it points to, most with a 90% interval | a flight log, as `hpr analyze` reads it, a design, its motor and the launch, as `hpr sim` reads them | text, JSON | available ([how to use it](cli.md#hpr-fit)) |
-| `hpr analyze` | Read a flight log and print its readings, with no design file | a flight log in any layout HPR Sim reads, by its own reader, more logs of one flight, side by side on one timeline, a workbook's sheet or a raw dump's recording, as chosen, another logger's table by a column mapping, binary records or a console capture by a record layout, a Raven FIP export below no header, by the header stated | text, JSON, a ghost file as `.json`, `.czml` or `.gltf` | available ([how to use it](cli.md#hpr-analyze)) |
+| `hpr analyze` | Read a flight log and print its readings, with no design file | a flight log in any layout HPR Sim reads, by its own reader, more logs of one flight, side by side on one timeline, a workbook's sheet or a raw dump's recording, as chosen, another logger's table by a column mapping, binary records or a console capture by a record layout, a Raven FIP export below no header, by the header stated, for a ghost file, a design and its launch, as `hpr sim` reads them | text, JSON, a ghost file as `.json`, `.czml` or `.gltf` | available ([how to use it](cli.md#hpr-analyze)) |
 | `hpr diagnose` | Diagnose what went wrong in a flight from its log | - | - | not yet: [M7.4](decisions-and-roadmap.md#m7-4) |
 | `hpr completions` | Print a shell completion script for `hpr` | - | a bash, elvish, fish, powershell or zsh script, JSON | available ([how to use it](cli.md#hpr-completions)) |
 
@@ -3273,13 +3273,20 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 `--ghost FILE` also writes the logs' paths for a viewer, on one clock in a frame at the pad: `.json`,
 `.czml` (Cesium) or `.gltf` (a 3D scene), by the file's extension. Give it again for another format.
 `--pad LAT,LON[,HEIGHT]` states the pad, in degrees and meters; without it, the place comes from the
-log's GNSS fixes. [Ghost files](format/ghost-files.md) says what each file holds and what it assumes
-where a log can't say.
+log's GNSS fixes. `--design ROCKET.ork` lays the design's simulated flight beside the logs, marked as
+simulated. It takes `hpr sim`'s options for [the launch](#the-launch).
+[Ghost files](format/ghost-files.md) says what each file holds and what it assumes where a log can't
+say.
 
 ```bash
 hpr analyze flight.csv \
   --ghost flight.czml \
   --ghost flight.gltf
+
+hpr analyze flight.csv \
+  --ghost flight.czml \
+  --design rocket.ork \
+  --rail-length 3 --wind 4
 ```
 
 #### The day's air

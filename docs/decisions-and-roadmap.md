@@ -508,6 +508,7 @@ until someone rewrites it in plainer words.
 | [ADR-477: A rocket is judged at its own speed too, not only at Mach 0][adr-477] | `hpr sim` judged a rocket's stability under power by its margin at Mach 0. Past about Mach 1.8 the center of pressure moves forward of where it is at Mach 0, so a sustainer lit fast could turn end over end with 0.21 calibers printed and nothing said of its stability. The margin at the flight's own Mach number, below zero while a motor burns, now raises the same flag, and is printed wherever it is the lower one. |  |
 | [ADR-478: Each descent rate counts for the time it stands for, and a slow log's clock is held to the flight][adr-478] | A drogue and a main could read as one canopy where the logger slowed after the top or the main opened slowly, a clock's jump could pass for flight in a slow log, and a sensor that stuck and let go just before the top read the apogee low. The canopies' rates now count by time, not by sample. A main seen to open slowly is followed back to where the drogue let go. In a slow log a gap is crossed at the mean of the speeds beside it, not the slower. A sensor seen still catching up at the top counts as stuck to there. |  |
 | [ADR-479: Ranges and bounds that held less than they said][adr-479] | the ranges, bounds and shares HPR prints with a level were checked for whether they hold that often: against the committed reports' counts, by their own arithmetic, or on invented flights whose truth is known. Most do. Those that held less, or were counted over flights that can't be ranked, now hold what they say, count those flights against themselves, or say how much less they hold. |  |
+| [ADR-480: A simulated flight is one more track in a ghost file, marked in every format][adr-480] | `hpr analyze --ghost FILE --design ROCKET` lays a design's simulated flight beside the logs, on their clock, from their pad, with the way the rocket points. JSON, CZML and glTF each mark it as simulated. The clocks are lined up at the liftoff one reader finds on both. Where a log has no liftoff or no position the file is still written, and says what was assumed. Python's `FlightLog.ghost` gives the same. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1797,6 +1798,7 @@ is the milestone that added or will add that test.
 [adr-477]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0477-a-rocket-is-judged-at-its-own-speed-too.md
 [adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 [adr-479]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0479-ranges-and-bounds-that-held-less-than-they-said.md
+[adr-480]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0480-a-simulated-track-in-a-ghost-file.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

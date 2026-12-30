@@ -6,8 +6,8 @@ use hpr_aero::{DragModel, DragTable, NormalForceTable};
 use hpr_analysis::montecarlo::{DragOverride, FlightInputs};
 use hpr_sim::metrics::{FlightMetrics, FlightSummary, Landing};
 use hpr_sim::{
-    EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail, Separation, SimError,
-    Simulation,
+    Device, EnvelopeFlag, FlightResult, FlightSettings, IssueWarning, Observer, Rail, Separation,
+    SimError, Simulation,
 };
 use serde::{Deserialize, Serialize};
 
@@ -301,21 +301,7 @@ impl FlightBuilder<'_> {
     /// - [`Error::Sim`] for a rail that isn't positive in length or whose friction is negative.
     pub fn inputs(&self) -> Result<FlightInputs, Error> {
         let configuration_id = self.rocket.configuration_id().ok_or(Error::NoMotor)?;
-        let mut rail = self.rail;
-        if let Some(inclination_deg) = self.inclination_deg {
-            if !(inclination_deg > 0.0 && inclination_deg <= 90.0) {
-                return Err(Error::Domain {
-                    what: "rail inclination, degrees above the horizon",
-                    value: inclination_deg,
-                    allowed: "above 0 and at most 90",
-                });
-            }
-            rail.elevation_rad = inclination_deg.to_radians();
-        }
-        if let Some(heading_deg) = self.heading_deg {
-            rail.azimuth_rad = finite("rail heading, degrees", heading_deg)?.to_radians();
-        }
-        rail.validate()?;
+        let rail = self.aimed_rail()?;
         let mut inputs = FlightInputs::new(
             self.rocket.design().clone(),
             configuration_id,
@@ -337,6 +323,32 @@ impl FlightBuilder<'_> {
         inputs.separations.clone_from(&self.separations);
         inputs.tip_off = self.tip_off;
         Ok(inputs)
+    }
+
+    /// The rail as the launch flies it, its angles as the builder set them; refused as
+    /// [`FlightBuilder::inputs`] says.
+    pub(crate) fn aimed_rail(&self) -> Result<Rail, Error> {
+        let mut rail = self.rail;
+        if let Some(inclination_deg) = self.inclination_deg {
+            if !(inclination_deg > 0.0 && inclination_deg <= 90.0) {
+                return Err(Error::Domain {
+                    what: "rail inclination, degrees above the horizon",
+                    value: inclination_deg,
+                    allowed: "above 0 and at most 90",
+                });
+            }
+            rail.elevation_rad = inclination_deg.to_radians();
+        }
+        if let Some(heading_deg) = self.heading_deg {
+            rail.azimuth_rad = finite("rail heading, degrees", heading_deg)?.to_radians();
+        }
+        rail.validate()?;
+        Ok(rail)
+    }
+
+    /// The recovery devices the launch flies with, in the order its events number them.
+    pub(crate) fn devices(&self) -> &[Device] {
+        self.rocket.recovery()
     }
 
     /// The environment the launch flies in.

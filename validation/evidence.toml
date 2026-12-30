@@ -1679,3 +1679,13 @@ kind = "sibling"
 wanted = "real"
 not_checked = "the launch times on an ordinary Mac, Windows computer and Linux desktop, and a design opened and read there by a person"
 issue = 2237
+
+[[row]]
+id = "G44"
+surface = "A simulated flight in a ghost file"
+claim = "On invented flights, the simulated track matches a log made from the same flight within the noise that log was given, once the clocks' known error is taken out, and that error is inside the bound the file states. On seven public flights' logs the files are read back as laid out"
+pages = ["format/ghost-files.md#ghost-files", "accuracy.md#where-each-model-stands"]
+kind = "calibration"
+wanted = "real"
+not_checked = "whether the clocks and the pad are lined up right on a real log, with the liftoff and the pad's place known apart from it; and a flyer using a file in a viewer"
+issue = 2272

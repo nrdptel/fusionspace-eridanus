@@ -32,11 +32,16 @@
 //! [adr-312]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0312-two-logs-on-one-timeline.md
 
 use hpr_atmos::{AtmosError, Barometer};
+use hpr_core::DVec3;
+use hpr_core::frames::LaunchFrame;
+use hpr_core::geodesy::Geodetic;
 use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
+use hpr_flightdata::ghost;
 use hpr_flightdata::log::{Channel, FlightLog, LogFormat, Quantity, Stated};
-use hpr_flightdata::readings::{self, Reading, Readings, Source, Withheld};
+use hpr_flightdata::readings::{self, Reading, Readings, Source};
 use hpr_flightdata::smoother;
 use hpr_flightdata::timeline::{self, Cell, Flew, Offset, What};
+use hpr_sim::recorder::Sample;
 use hpr_sim::{Environment, FlightEvent, FlightStep, Observer, SimError};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -120,12 +125,25 @@ impl Track {
         let mut samples = self.grid.samples;
         samples.sort_by(|a, b| a.time_s.total_cmp(&b.time_s));
         samples.dedup_by(|b, a| a.time_s == b.time_s);
-        let samples = samples
+        let truths = samples
             .iter()
             .map(|sample| truth_sample(environment, sample))
             .collect::<Result<Vec<_>, _>>()?;
-        Simulated::new(samples, environment)
+        let mut simulated = Simulated::new(truths, environment)?;
+        simulated.attitudes_wxyz = samples.iter().map(attitude_of).collect();
+        Ok(simulated)
     }
+}
+
+/// Which way the rocket points at `sample`: its attitude, its scalar first; `None` under a recovery
+/// device, where the rocket is a point mass and its attitude stays as it was when that opened
+/// (`docs/physics/recovery.md`).
+fn attitude_of(sample: &Sample) -> Option<[f64; 4]> {
+    if sample.phase == hpr_sim::Phase::Descent {
+        return None;
+    }
+    let q = sample.state.unit_attitude();
+    Some([q.w, q.x, q.y, q.z])
 }
 
 impl Observer for Track {
@@ -156,6 +174,8 @@ struct Moment {
     east_m: f64,
     /// Meters north of where the flight starts.
     north_m: f64,
+    /// Its place up the launch frame's flat vertical, m, from the launch site.
+    flat_up_m: f64,
     /// The Mach number.
     mach: f64,
     /// The dynamic pressure as the height a barometer reads for it, m, at a pressure coefficient of
@@ -163,10 +183,34 @@ struct Moment {
     port_m: f64,
 }
 
+/// A point of a simulated flight's path ([`Simulated::path`]).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct PathPoint {
+    /// When, s after ignition.
+    pub time_s: f64,
+    /// Meters east of where the flight starts, on the ground under it, as a receiver's fix is laid
+    /// out ([`ghost::east_north_m`]).
+    pub east_m: f64,
+    /// Meters north of where the flight starts, as for east.
+    pub north_m: f64,
+    /// The height above the pad, m, as the sensor asked for reads it.
+    pub up_m: f64,
+    /// Which way the rocket points: a unit quaternion, its scalar first, from its own axes, +z out
+    /// of its nose, to east, north and up. `None` in a descent under a parachute or a streamer, or
+    /// tumbling, where it isn't modeled, and in a flight whose samples hold none ([`Simulated::new`]).
+    pub attitude_wxyz: Option<[f64; 4]>,
+}
+
 /// A simulated flight, its heights both as climbed and as a barometer on the pad reads them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Simulated {
     moments: Vec<Moment>,
+    /// The launch frame its places are in, and where in it the flight starts.
+    frame: LaunchFrame,
+    start_enu_m: DVec3,
+    /// Its attitude at each moment, its scalar first; empty where the samples hold none.
+    attitudes_wxyz: Vec<Option<[f64; 4]>>,
 }
 
 impl Simulated {
@@ -205,12 +249,25 @@ impl Simulated {
                     axial_specific_force_m_s2: sample.axial_specific_force_m_s2,
                     east_m: sample.position_enu_m[0] - start_east_m,
                     north_m: sample.position_enu_m[1] - start_north_m,
+                    flat_up_m: sample.position_enu_m[2],
                     mach: sample.mach,
                     port_m,
                 })
             })
             .collect::<Result<Vec<_>, AtmosError>>()?;
-        Ok(Self { moments })
+        Ok(Self {
+            moments,
+            frame: *environment.earth.frame(),
+            start_enu_m: DVec3::from_array(first.position_enu_m),
+            attitudes_wxyz: Vec::new(),
+        })
+    }
+
+    /// The site it was launched from: its latitude and longitude, and its height above the
+    /// ellipsoid.
+    #[must_use]
+    pub fn site(&self) -> Geodetic {
+        self.frame.origin()
     }
 
     /// The moment at `t`, by straight lines between the samples; the first moment before the flight,
@@ -247,6 +304,7 @@ impl Simulated {
             ),
             east_m: mix(a.east_m, b.east_m),
             north_m: mix(a.north_m, b.north_m),
+            flat_up_m: mix(a.flat_up_m, b.flat_up_m),
             mach: mix(a.mach, b.mach),
             port_m: mix(a.port_m, b.port_m),
         })
@@ -278,6 +336,58 @@ impl Simulated {
     pub fn top_reading_m(&self, kind: HeightKind) -> Option<f64> {
         let (at, _) = self.top()?;
         Some(self.read_height_m(at, kind)).filter(|reading| reading.is_finite())
+    }
+
+    /// The flight's path, one point for each sample kept, in time order: where it is over the ground
+    /// from where it starts, how high a sensor of `kind` reads it, which is what a log's own height
+    /// is set beside ([`HeightKind`]), and which way it points.
+    ///
+    /// A point's place is the spot on the ellipsoid straight under it, in the flat plane there, as a
+    /// receiver's fix is laid out ([`ghost::east_north_m`]). The launch frame's own east is measured
+    /// up where the rocket is, and so is wider: by the height over the Earth's radius, 0.05% at
+    /// 3 km.
+    #[must_use]
+    pub fn path(&self, kind: HeightKind) -> Vec<PathPoint> {
+        let site = self.site();
+        let site = (
+            site.latitude_rad.to_degrees(),
+            site.longitude_rad.to_degrees(),
+        );
+        let over_ground = |place_enu_m: DVec3| -> (f64, f64) {
+            self.frame
+                .geodetic_from_enu(place_enu_m)
+                .ok()
+                .and_then(|place| {
+                    ghost::east_north_m(
+                        site,
+                        (place.latitude_rad.to_degrees(), place.longitude_rad.to_degrees()),
+                    )
+                })
+                // Only a place deep inside the Earth has none: the launch frame's own, then.
+                .unwrap_or((place_enu_m.x, place_enu_m.y))
+        };
+        let (start_east_m, start_north_m) = over_ground(self.start_enu_m);
+        self.moments
+            .iter()
+            .enumerate()
+            .map(|(i, moment)| {
+                let (east_m, north_m) = over_ground(DVec3::new(
+                    self.start_enu_m.x + moment.east_m,
+                    self.start_enu_m.y + moment.north_m,
+                    moment.flat_up_m,
+                ));
+                PathPoint {
+                    time_s: moment.time_s,
+                    east_m: east_m - start_east_m,
+                    north_m: north_m - start_north_m,
+                    up_m: match kind {
+                        HeightKind::Barometric => moment.reading_m,
+                        HeightKind::Geometric => moment.height_m,
+                    },
+                    attitude_wxyz: self.attitudes_wxyz.get(i).copied().flatten(),
+                }
+            })
+            .collect()
     }
 
     /// The flight's lines as a sensor of `kind` reads them, for a figure ([M7.3e][m7-3e]): its
@@ -803,20 +913,42 @@ fn issues_of_the_speeds(smoothed: &smoother::Smoothed) -> Vec<smoother::Smoother
         .collect()
 }
 
-/// `log`, read as `read`, against `simulated`.
-///
-/// `height_read_as` overrides what the log's height is taken to stand for, for a log whose sensor
-/// is known from elsewhere; `None` goes by the source of the log's liftoff.
-///
-/// # Errors
-///
-/// [`ResidualsError`] if the log or the simulated flight has no liftoff to line the clocks up by.
-pub fn compare(
+/// A log's clock and a simulated flight's, lined up by the liftoff the same reader finds on each:
+/// what [`compare`] stands on, for a caller that needs the clocks and not the residuals, such as a
+/// replay of the two flights ([`line_up`]).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct LinedUp {
+    /// What the log's height was taken to stand for, and so how the simulation's was read.
+    pub height_read_as: HeightKind,
+    /// The log's liftoff, s on its own clock.
+    pub log_liftoff_s: f64,
+    /// The simulated liftoff, as the same reader finds it, s after ignition. The simulated flight's
+    /// moment `t` is the log's `t − simulated_liftoff_s + log_liftoff_s`.
+    pub simulated_liftoff_s: f64,
+    /// How well the two are lined up: its bound is the sum of the two liftoffs'. Its offset is from
+    /// the simulation's log to the real one's, so its size is arbitrary.
+    pub clock: Offset,
+    /// Whether the log's liftoff is read more loosely than the simulation's
+    /// ([`Comparison::log_liftoff_reads_looser`]).
+    pub log_liftoff_reads_looser: bool,
+}
+
+/// The two clocks, and the simulated flight's log with its readings, which gave the second.
+struct Paired {
+    lined_up: LinedUp,
+    simulated_log: FlightLog,
+    simulated_read: Readings,
+}
+
+/// Lines `log`'s clock up with `simulated`'s, the simulated flight read as `log`'s sensor would, at
+/// the sample interval of `log`'s climb.
+fn pair(
     log: &FlightLog,
     read: &Readings,
     simulated: &Simulated,
     height_read_as: Option<HeightKind>,
-) -> Result<Comparison, ResidualsError> {
+) -> Result<Paired, ResidualsError> {
     let liftoff = match &read.liftoff {
         Reading::Read(liftoff) => liftoff,
         Reading::Withheld(withheld) => {
@@ -832,26 +964,80 @@ pub fn compare(
             return Err(ResidualsError::SimulationLiftoff(withheld.detail.clone()));
         }
     };
-    let simulated_liftoff_s = simulated_liftoff.time_s - PAD_S;
     // The bounds' two parts are compared apart: one lost sample widens the whole bound, and says
     // little of the pad. A bound that isn't a number can't be shown alike, so it counts as looser.
     let (pad_s, spacing_s) = liftoff_parts_s(log, liftoff);
     let (simulated_pad_s, simulated_spacing_s) = liftoff_parts_s(&simulated_log, simulated_liftoff);
     let alike = pad_s <= simulated_pad_s + LIFTOFFS_ALIKE_S
         && spacing_s <= LIFTOFF_GAP_INTERVALS * simulated_spacing_s;
-    let log_liftoff_reads_looser = !alike;
+    let clock = match (timeline::place(read), timeline::place(&simulated_read)) {
+        (Reading::Read(first), Reading::Read(other)) => timeline::offset(&first, &other),
+        // Both liftoffs are read above, so both have a place.
+        (Reading::Withheld(withheld), _) | (_, Reading::Withheld(withheld)) => {
+            return Err(ResidualsError::LogLiftoff(withheld.detail));
+        }
+    };
+    let lined_up = LinedUp {
+        height_read_as: kind,
+        log_liftoff_s: liftoff.time_s,
+        simulated_liftoff_s: simulated_liftoff.time_s - PAD_S,
+        clock,
+        log_liftoff_reads_looser: !alike,
+    };
+    Ok(Paired {
+        lined_up,
+        simulated_log,
+        simulated_read,
+    })
+}
+
+/// `log`'s clock against `simulated`'s, by the liftoff the same reader finds on each: what
+/// [`compare`] lines them up by, without its residuals.
+///
+/// `height_read_as` is as for [`compare`].
+///
+/// # Errors
+///
+/// [`ResidualsError`] if the log or the simulated flight has no liftoff to line the clocks up by.
+pub fn line_up(
+    log: &FlightLog,
+    read: &Readings,
+    simulated: &Simulated,
+    height_read_as: Option<HeightKind>,
+) -> Result<LinedUp, ResidualsError> {
+    pair(log, read, simulated, height_read_as).map(|paired| paired.lined_up)
+}
+
+/// `log`, read as `read`, against `simulated`.
+///
+/// `height_read_as` overrides what the log's height is taken to stand for, for a log whose sensor
+/// is known from elsewhere; `None` goes by the source of the log's liftoff.
+///
+/// # Errors
+///
+/// [`ResidualsError`] if the log or the simulated flight has no liftoff to line the clocks up by.
+pub fn compare(
+    log: &FlightLog,
+    read: &Readings,
+    simulated: &Simulated,
+    height_read_as: Option<HeightKind>,
+) -> Result<Comparison, ResidualsError> {
+    let Paired {
+        lined_up,
+        simulated_log,
+        simulated_read,
+    } = pair(log, read, simulated, height_read_as)?;
+    let LinedUp {
+        height_read_as: kind,
+        log_liftoff_s,
+        simulated_liftoff_s,
+        clock,
+        log_liftoff_reads_looser,
+    } = lined_up;
     let side = timeline::side_by_side_read(
         &[(log, read), (&simulated_log, &simulated_read)],
         Flew::OneAirframe,
     );
-    let clock = match side.offsets.first() {
-        Some(Reading::Read(offset)) => *offset,
-        // Both liftoffs are read above, so the offset is too.
-        Some(Reading::Withheld(Withheld { detail, .. })) => {
-            return Err(ResidualsError::LogLiftoff(detail.clone()));
-        }
-        None => return Err(ResidualsError::NoSamples),
-    };
     let rows = side
         .rows
         .into_iter()
@@ -871,7 +1057,7 @@ pub fn compare(
         })
         .collect();
 
-    let window = Window::of(read, liftoff.time_s, log);
+    let window = Window::of(read, log_liftoff_s, log);
     let height_samples = logged_heights(log, read)
         .into_iter()
         .map(|(t, height)| (t, height, None));
@@ -916,7 +1102,7 @@ pub fn compare(
     Ok(Comparison {
         method: side.method,
         height_read_as: kind,
-        log_liftoff_s: liftoff.time_s,
+        log_liftoff_s,
         simulated_liftoff_s,
         clock,
         log_liftoff_reads_looser,
@@ -1169,6 +1355,10 @@ fn summarize(phase: Phase, start_s: f64, end_s: f64, points: &[&Point]) -> Optio
 /// A flight drawn from a formula, for the fit's tests.
 #[cfg(test)]
 pub(crate) mod tests_support {
+    use hpr_core::DVec3;
+    use hpr_core::frames::LaunchFrame;
+    use hpr_core::geodesy::Geodetic;
+
     use super::{Moment, Simulated};
 
     /// A flight of height, east and north at each 0.01 s to `until_s`, none of it in the air's
@@ -1197,12 +1387,20 @@ pub(crate) mod tests_support {
                     axial_specific_force_m_s2: 0.0,
                     east_m,
                     north_m,
+                    flat_up_m: height_m,
                     mach,
                     port_m: 0.0,
                 }
             })
             .collect();
-        Simulated { moments }
+        // Any site will do: nothing here asks where the flight is.
+        let site = Geodetic::from_degrees(0.0, 0.0, 0.0).unwrap();
+        Simulated {
+            moments,
+            frame: LaunchFrame::wgs84(site).unwrap(),
+            start_enu_m: DVec3::ZERO,
+            attitudes_wxyz: Vec::new(),
+        }
     }
 }
 
@@ -1837,9 +2035,11 @@ mod tests {
         let simulation = Simulated {
             moments: simulation
                 .moments
-                .into_iter()
+                .iter()
                 .filter(|moment| moment.time_s <= end)
+                .copied()
                 .collect(),
+            ..simulation
         };
         let log = logged(20.0, |t| flown(t).0);
         let read = readings::read(&log);
@@ -1977,6 +2177,59 @@ mod tests {
         assert_eq!(channel.height_m.points.len(), own.height_m.points.len());
         assert!(!channel.height_m.points.is_empty());
         assert_eq!(channel.simulated_interval_s, own.simulated_interval_s);
+    }
+
+    /// The clocks alone are the comparison's own, on any log clock, and a log with no liftoff has
+    /// none. A replay stands on this: the simulated flight's own liftoff falls on the log's.
+    #[test]
+    fn the_clocks_alone_are_the_comparisons() {
+        let environment = environment(None);
+        let simulation = simulated(&environment, flown);
+        for pad_s in [20.0, 37.3] {
+            let log = logged(pad_s, |t| flown(t).0);
+            let read = readings::read(&log);
+            for kind in [None, Some(HeightKind::Geometric)] {
+                let alone = line_up(&log, &read, &simulation, kind).unwrap();
+                let whole = compare(&log, &read, &simulation, kind).unwrap();
+                assert_eq!(alone.height_read_as, whole.height_read_as);
+                assert_eq!(alone.log_liftoff_s, whole.log_liftoff_s);
+                assert_eq!(alone.simulated_liftoff_s, whole.simulated_liftoff_s);
+                assert_eq!(alone.clock, whole.clock);
+                assert_eq!(
+                    alone.log_liftoff_reads_looser,
+                    whole.log_liftoff_reads_looser
+                );
+                // The flight's own start falls `pad_s` into the log, which waited that long.
+                let start_s = alone.log_liftoff_s - alone.simulated_liftoff_s;
+                assert!((start_s - pad_s).abs() < 0.05, "{pad_s}: {start_s}");
+            }
+        }
+    }
+
+    /// The path is the flight's own samples, from where it starts, its height read as asked.
+    #[test]
+    fn the_path_is_the_flights_samples() {
+        let environment = environment(None);
+        let simulation = simulated(&environment, flown);
+        let climbed = simulation.path(HeightKind::Geometric);
+        let read = simulation.path(HeightKind::Barometric);
+        assert_eq!(climbed.len(), simulation.moments.len());
+        assert_eq!(climbed.len(), read.len());
+        assert!(
+            climbed
+                .windows(2)
+                .all(|pair| pair[1].time_s > pair[0].time_s)
+        );
+        let first = climbed[0];
+        assert_eq!((first.east_m, first.north_m, first.up_m), (0.0, 0.0, 0.0));
+        for ((point, read), moment) in climbed.iter().zip(&read).zip(&simulation.moments) {
+            assert_eq!(point.time_s, moment.time_s);
+            // It goes straight up, so it stays over the pad. Its samples hold no attitude.
+            assert!(point.east_m.hypot(point.north_m) < 1e-6, "{point:?}");
+            assert_eq!(point.attitude_wxyz, None);
+            assert_eq!(point.up_m, moment.height_m);
+            assert_eq!(read.up_m, moment.reading_m);
+        }
     }
 
     /// A log with no liftoff can't be lined up: refused with the reader's words, not compared at

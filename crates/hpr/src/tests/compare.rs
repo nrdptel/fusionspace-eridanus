@@ -1,12 +1,16 @@
 //! A log against its launch's flight ([`crate::compare`]): M10.2b1.
 
+use hpr_design::{Ignition, Part};
+use hpr_flightdata::ghost::{Ghost, Input, UpFrom};
 use hpr_flightdata::readings;
 use hpr_forensics::residuals::{self, HeightKind};
 
 use super::fit::{Tail, logged, shaped};
-use super::{built, environment};
-use crate::compare::{self, LogComparison, Refused};
-use crate::{FinCrossSection, Flight, NoseShape, Rocket};
+use super::{built, by_hand, environment, parachute, two_stage_design};
+use crate::compare::{self, GhostRefused, LogComparison, Refused, Said};
+use crate::{
+    Device, DeviceDrag, FinCrossSection, Flight, FlightBuilder, NoseShape, Rocket, Trigger,
+};
 
 fn numbers(compared: &LogComparison) -> Vec<u32> {
     compared
@@ -172,4 +176,140 @@ fn a_comparison_that_cant_be_made_is_refused() {
         compare::compare(&launch, &on_the_pad, &read, None),
         Err(Refused::Residuals(residuals::ResidualsError::LogLiftoff(_)))
     ));
+}
+
+/// #1091: a flight goes into its log's ghost file as one more track, marked as simulated. The file
+/// says what the design as flown leaves out: a recovery, or the stage it drops. A rocket unstable
+/// under power isn't drawn: its path is no prediction.
+#[test]
+fn a_ghost_holds_the_flight_and_says_what_it_leaves_out() {
+    let environment = environment();
+    let laid = |launch: &FlightBuilder<'_>| -> Result<Ghost, GhostRefused> {
+        let log = logged(launch, 1.0, true);
+        let read = readings::read(&log);
+        let input = Input {
+            name: "log.csv",
+            log: &log,
+            read: &read,
+        };
+        let said = Said {
+            name: "own.hpr",
+            design: "own.hpr, its one motor",
+            air: "calm air",
+        };
+        let climbed = Some(HeightKind::Geometric);
+        compare::fly(launch)
+            .unwrap()
+            .ghost(&[input], None, &said, climbed)
+    };
+    let assumed = |ghost: &Ghost| {
+        let [log, flight] = &ghost.tracks[..] else {
+            panic!("{} tracks", ghost.tracks.len());
+        };
+        assert!(log.simulated.is_none());
+        assert_eq!(flight.name, "own.hpr (simulated)");
+        let simulated = flight.simulated.as_ref().unwrap();
+        assert_eq!(simulated.design, "own.hpr, its one motor");
+        assert_eq!(
+            simulated.flown_in,
+            "calm air, from 32.99000° N, 106.97000° W, 1400 m above sea level, off a 1.80 m rail \
+             at 90.0° above the horizon"
+        );
+        assert_eq!(simulated.beside, "log.csv");
+        simulated.assumed.clone()
+    };
+
+    // With its parachute there is nothing to say.
+    let rocket = built();
+    let ghost = laid(&Flight::builder(&rocket, &environment, 1.8)).unwrap();
+    assert!(assumed(&ghost).is_empty(), "{:?}", assumed(&ghost));
+    let simulated = ghost.tracks[1].simulated.as_ref().unwrap();
+    assert!(simulated.cautions.is_empty(), "{:?}", simulated.cautions);
+    // The height is the one stated, and the site's place is the log's fixes'.
+    assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedHeight);
+    assert!((ghost.pad.latitude_deg.unwrap() - 32.99).abs() < 1e-9);
+
+    // A leaning rail says which way.
+    let leaning = Flight::builder(&rocket, &environment, 1.8)
+        .inclination_deg(85.0)
+        .heading_deg(-90.0);
+    let ghost = laid(&leaning).unwrap();
+    let flown_in = &ghost.tracks[1].simulated.as_ref().unwrap().flown_in;
+    assert!(
+        flown_in.ends_with("at 85.0° above the horizon toward 270°"),
+        "{flown_in}"
+    );
+
+    // Without one, it falls.
+    let bare = Rocket::from_design(by_hand(), "h54").unwrap();
+    let ghost = laid(&Flight::builder(&bare, &environment, 1.8)).unwrap();
+    let said = assumed(&ghost);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].contains("opens no parachute"), "{said:?}");
+    // It points where the simulator has it all the way down.
+    let attitudes = ghost.tracks[1].attitude_wxyz.as_ref().unwrap();
+    assert!(attitudes.iter().all(Option::is_some));
+
+    // A stack that comes apart is followed with its uppermost part.
+    let (design, id) = two_stage_design(Ignition::Separation { delay_s: 0.2 }, true);
+    let mut stack = Rocket::from_design(design, &id).unwrap();
+    let mut main = parachute();
+    main.trigger = Trigger::Apogee;
+    stack.add_parachute(main);
+    let area = DeviceDrag::DragArea { cd_s_m2: 0.05 };
+    let booster = Device::new("booster", area, Trigger::Time { time_s: 0.0 }).on_body(1);
+    stack.add_parachute(booster.clone());
+    let split = hpr_sim::Separation::new(Trigger::Time { time_s: 5.0 }, 0);
+    let ghost = laid(&Flight::builder(&stack, &environment, 1.8).separation(split)).unwrap();
+    let said = assumed(&ghost);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].contains("follows its uppermost part"), "{said:?}");
+
+    // One with no motor left to burn ends where it comes apart, and the file says that instead.
+    let (design, id) = two_stage_design(Ignition::Never, true);
+    let mut spent = Rocket::from_design(design, &id).unwrap();
+    let mut main = parachute();
+    main.trigger = Trigger::Apogee;
+    spent.add_parachute(main);
+    spent.add_parachute(booster);
+    let split = hpr_sim::Separation::new(Trigger::Apogee, 0);
+    let ghost = laid(&Flight::builder(&spent, &environment, 1.8).separation(split)).unwrap();
+    // The invented log ends there too, so its liftoff may be withheld and that said first.
+    let said = assumed(&ghost);
+    assert!(
+        said.last().unwrap().contains("the track ends there"),
+        "{said:?}"
+    );
+    // It gets faster than the speeds hpr's stability is checked to, which is a caution.
+    let cautions = &ghost.tracks[1].simulated.as_ref().unwrap().cautions;
+    assert_eq!(cautions.len(), 1, "{cautions:?}");
+    assert!(
+        cautions[0].starts_with("The simulated flight reaches Mach ") && cautions[0].ends_with('.'),
+        "{cautions:?}"
+    );
+
+    // A tumbling descent is no parachute's: the attitude isn't known in it, and the file says how
+    // it comes down.
+    let mut tumbling = Rocket::from_design(by_hand(), "h54").unwrap();
+    let drag = DeviceDrag::tumbling(&tumbling.assemble().unwrap()).unwrap();
+    tumbling.add_parachute(Device::new("tumble", drag, Trigger::Apogee));
+    let ghost = laid(&Flight::builder(&tumbling, &environment, 1.8)).unwrap();
+    let said = assumed(&ghost);
+    assert_eq!(said.len(), 1, "{said:?}");
+    assert!(said[0].ends_with("tumbles to the ground."), "{said:?}");
+    let attitudes = ghost.tracks[1].attitude_wxyz.as_ref().unwrap();
+    assert!(attitudes.last().unwrap().is_none());
+
+    // Its fins off, it is unstable under power.
+    let mut finless = by_hand();
+    finless.stages[0].components[1]
+        .children
+        .retain(|child| !matches!(child.part, Part::FinSet(_)));
+    let mut finless = Rocket::from_design(finless, "h54").unwrap();
+    finless.add_parachute(parachute());
+    let refused = laid(&Flight::builder(&finless, &environment, 1.8));
+    assert!(
+        matches!(refused, Err(GhostRefused::Unstable)),
+        "{refused:?}"
+    );
 }

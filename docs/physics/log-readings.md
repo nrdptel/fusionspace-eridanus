@@ -2453,7 +2453,7 @@ reasons:
 | `disturbed_top` | the track falls more than twice its noise and step below a peak in the 4 s before its top, then climbs to that top; or, within a second either side, it climbs into its top faster than a coast and falls from it faster than a body at rest | apogee, the top speed, landing, and the readings that need them |
 | `disturbed_pad` | the track falls before the climb and climbs without resting; or an RRC3's file breaks [its maker's rule](#before-the-first-sample) | the top speed; liftoff with no pad before the fall; all on a short pad with no zero; all on such an RRC3's file |
 | `clock_out_of_order` | the height track's clock doesn't increase; or the accelerometer's runs back | all; or the top acceleration, and burnout from the accelerometer |
-| `no_height_track` | the log holds no altitude, pressure or GNSS track | all |
+| `no_height_track` | the log holds no altitude, pressure or GNSS altitude | all |
 | `unstated_sensor` | the log's only height doesn't say whether a barometer or a GNSS receiver measured it | all |
 | `receiver_lag` | the only height is a GNSS receiver's, whose filter lags a climb and overshoots its top | apogee, the top speed, and burnout from its time |
 | `receiver_dropout` | the only height is a GNSS receiver's, whose fix drops out or lags at liftoff | liftoff, and the flight time |

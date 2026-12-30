@@ -17,7 +17,7 @@ use crate::units::{FOOT_M, bearing, feet, fixed, mph_figure, typed_bearing};
 
 /// The note on a wind `--wind` gives: [`hpr::notes::ONE_HEIGHT_WIND`], and the option that flies a
 /// wind by height.
-fn one_height_wind() -> String {
+pub(crate) fn one_height_wind() -> String {
     format!(
         "{ONE_HEIGHT_WIND}. --weather flies a forecast's or a sounding's winds by height, as hpr \
          weather writes them"

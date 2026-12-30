@@ -79,7 +79,7 @@ file, G23's test skips and passes, as it does in CI.
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 43 rows, as of December 15, 2026.
+The register holds 44 rows, as of December 15, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -104,9 +104,10 @@ The register holds 43 rows, as of December 15, 2026.
 | Public flights predicted first | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
 | Flight-log readings corrected for a given day's air | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | The desktop app's launch, and its use by hand | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| All | 2 | 2 | 7 | 8 | 8 | 12 | 4 | 43 |
+| A simulated flight in a ghost file | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| All | 2 | 2 | 7 | 8 | 9 | 12 | 4 | 44 |
 
-**Short of what's wanted.** 41 of the 43 rows don't yet have the kind of evidence they want. Each has an open issue labeled `needs-sample`, linked in its row below.
+**Short of what's wanted.** 42 of the 44 rows don't yet have the kind of evidence they want. Each has an open issue labeled `needs-sample`, linked in its row below.
 
 **The rows.**
 
@@ -155,10 +156,12 @@ The register holds 43 rows, as of December 15, 2026.
 | <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-12-14 |
 | <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | 2026-12-08 |
 | <a id="g43"></a>G43 | The desktop app's launch, and its use by hand | The app shows an apogee within ten seconds of its first launch and within two of a later one. On rented machines it does on Linux, and not on most Macs and some new Windows machines. On two Macs a blank window took most of a later launch. On new Windows machines nearly all of a slow first launch came before the app's page began, which may still be the app's own. **Not checked:** the launch times on an ordinary Mac, Windows computer and Linux desktop, and a design opened and read there by a person. | sibling | real | [#2237](https://github.com/nrdptel/fusionspace-eridanus/issues/2237) | none |
+| <a id="g44"></a>G44 | A simulated flight in a ghost file | On invented flights, the simulated track matches a log made from the same flight within the noise that log was given, once the clocks' known error is taken out, and that error is inside the bound the file states. On seven public flights' logs the files are read back as laid out. **Not checked:** whether the clocks and the pad are lined up right on a real log, with the liftoff and the pad's place known apart from it; and a flyer using a file in a viewer. | calibration | real | [#2272](https://github.com/nrdptel/fusionspace-eridanus/issues/2272) | none |
 
 **Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 15, 2026:
 
 - [G43](#g43)
+- [G44](#g44)
 
 **Searches so far.**
 

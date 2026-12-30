@@ -18,6 +18,12 @@
 //! a transonic spike smaller than the screen below stays in a barometer's height, a receiver's lag on the climb stays in
 //! east and north, and the [readings] remain the place for an apogee.
 //!
+//! **A simulated flight beside them.** A track can be a simulated flight's instead
+//! ([`Track::simulated`]; [ADR-480][adr-480]). Nothing here simulates: `hpr-forensics` makes the
+//! track, on the logs' clock and in the pad's frame, and each format marks it: a name that ends in
+//! `(simulated)`, dashes in the color of a prediction, and its own text, with what was assumed to
+//! lay it there. It can hold its attitude ([`Track::attitude_wxyz`]), which turns its marker.
+//!
 //! **Heights screened.** A height reached from the last one kept faster than [`FASTEST_M_S`], plus
 //! [`HEIGHT_SCATTER_M`], is left out and counted ([`Track::heights_too_fast`]): a logger's last
 //! rows can be garbage, as Juno III's 10,700 m and −2,490 m are. The first height kept is the first
@@ -47,12 +53,14 @@
 //!
 //! [m7-2g]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions-and-roadmap.md#m7-2g
 //! [adr-313]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0313-ghost-files.md
+//! [adr-480]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0480-a-simulated-track-in-a-ghost-file.md
 //! [geodesy]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/physics/geodesy.md
 //! [smoother]: crate::smoother
 
 use base64::Engine as _;
 use hpr_core::frames::LaunchFrame;
 use hpr_core::geodesy::Geodetic;
+use hpr_core::{DQuat, DVec3};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -96,6 +104,18 @@ pub const LONGEST_LOG_S: f64 = 1e7;
 pub const OPENING_ROWS: usize = 9;
 /// The radius of glTF's marker on each track, m: the size of a rocket seen from a field away.
 const MARKER_RADIUS_M: f64 = 5.0;
+/// The length of the marker of a track with an attitude, m, from its base to its nose.
+const DART_LENGTH_M: f64 = 20.0;
+/// Half the width of that marker's base, m.
+const DART_RADIUS_M: f64 = 3.0;
+/// How long each dash of a simulated track's line is in glTF, and each gap, s of the flight, or one
+/// of the track's steps if that is longer: glTF has no dashed line of its own.
+const DASH_S: f64 = 0.25;
+/// How long each dash is in CZML, pixels.
+const DASH_PX: f64 = 16.0;
+/// How far a track's attitude may be from a unit quaternion, in its length, before no file draws
+/// it: a rounding's worth, not a mistake's.
+const UNIT_TOLERANCE: f64 = 1e-6;
 
 /// A log to lay out, by the name a person knows it by, such as its file's name.
 #[derive(Debug, Clone, Copy)]
@@ -168,6 +188,8 @@ pub enum PadFrom {
     /// The first fix: no log holds one before liftoff, or none has a liftoff. The rocket may
     /// already have left: [`Pad::first_fix_after_liftoff_s`] says by how long, where it can.
     FirstFix,
+    /// The simulated flight's launch site: no log holds a place.
+    LaunchSite,
     /// No log holds a place: east and north are of nothing, and each drawn at 0.
     Unknown,
 }
@@ -205,8 +227,49 @@ pub enum UpFrom {
     AltitudeLessPad,
     /// The GNSS altitude less the receiver's on the pad.
     GnssAltitude,
+    /// A simulated flight's, as the barometer of the log beside it would read it: the standard
+    /// atmosphere's altitude of the pressure there, less the pad's.
+    SimulatedBarometer,
+    /// A simulated flight's: the height climbed from the pad.
+    SimulatedHeight,
     /// The log holds no height above the pad: each is `null`, and drawn at 0.
     Unknown,
+}
+
+/// How a simulated track's clock was put on the logs' ([`SimulatedTrack::clock_from`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum ClockFrom {
+    /// Lined up at liftoff, which the same reader finds on the log and on the simulated flight.
+    Liftoff,
+    /// Assumed, as the log has no liftoff to read: the two climbs pass one height together.
+    Climb,
+    /// Assumed, as the log has no liftoff to read and no climb from a pad like the simulated one to
+    /// go by: the simulated flight is launched at the log's first moment.
+    FirstMoment,
+}
+
+/// What makes a [`Track`] a simulated flight's, and what was assumed to lay it beside the logs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct SimulatedTrack {
+    /// The design and the configuration flown, as the caller names them.
+    pub design: String,
+    /// Where it was flown from, in what air and wind and off what rail, in words.
+    pub flown_in: String,
+    /// The name of the log's track its clock is lined up with.
+    pub beside: String,
+    /// How its clock was put on that log's.
+    pub clock_from: ClockFrom,
+    /// How far the two clocks can be apart, s: the sum of the bounds of the two liftoffs. `null`
+    /// where the clock is assumed, since nothing bounds a guess.
+    pub clock_bound_s: Option<f64>,
+    /// What was assumed for want of a reading in the logs, and what of the flight the track leaves
+    /// out, a sentence each. Empty where there is neither.
+    pub assumed: Vec<String>,
+    /// Where the simulated flight left the range its model is made for or checked in, such as a high
+    /// angle of attack, a sentence each. Empty where it didn't.
+    pub cautions: Vec<String>,
 }
 
 /// A track's GNSS fixes, counted.
@@ -230,16 +293,21 @@ pub struct FixCounts {
     pub too_fast: usize,
 }
 
-/// One log's trajectory.
+/// One log's trajectory, or a simulated flight's ([`Track::simulated`]).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Track {
-    /// The log's name, as the caller gave it.
+    /// The log's name, as the caller gave it; a simulated flight's ends in `(simulated)`.
     pub name: String,
-    /// The logger the log's format names, as a person reads it.
+    /// The logger the log's format names, as a person reads it, or `HPR Sim` for a simulated
+    /// flight.
     pub logger: String,
+    /// What makes this track a simulated flight's, and not a log's. `null` for a log's.
+    #[serde(default)]
+    pub simulated: Option<SimulatedTrack>,
     /// Whether [`Track::time_s`] counts from the log's liftoff; if not, it is the log's own clock.
     pub synced: bool,
-    /// The liftoff on the log's own clock, s, when one was read.
+    /// The liftoff on the log's own clock, s, when one was read; a simulated flight's is in
+    /// seconds from its launch, as the log's reader finds it.
     pub liftoff_s: Option<f64>,
     /// The bound on the liftoff's error, s, when one was read. It is every moment's bound on this
     /// timeline.
@@ -255,6 +323,12 @@ pub struct Track {
     /// Height above the pad at each moment, m; every one `null` when [`UpFrom::Unknown`], none
     /// otherwise.
     pub up_m: Vec<Option<f64>>,
+    /// Which way the rocket points at each moment: a unit quaternion, its scalar first, that turns
+    /// the rocket's own axes into east, north and up. Its own +z runs out of its nose
+    /// (`docs/physics/frames.md`). `null` at a moment where it isn't known, and `null` for the
+    /// whole of a track that holds none, as every log's is.
+    #[serde(default)]
+    pub attitude_wxyz: Option<Vec<Option<[f64; 4]>>>,
     /// The fixes.
     pub fixes: FixCounts,
     /// The widest time between two kept fixes, s; east and north are a straight line across it.
@@ -268,7 +342,8 @@ pub struct Track {
     pub heights_below_pad: usize,
 }
 
-/// A flight's ghost: its logs' trajectories on one clock in one frame, as the JSON writes it.
+/// A flight's ghost: its logs' trajectories on one clock in one frame, and a simulated flight's
+/// where one was laid beside them, as the JSON writes it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Ghost {
     /// `hpr-ghost`.
@@ -279,7 +354,7 @@ pub struct Ghost {
     pub frame: String,
     /// The pad.
     pub pad: Pad,
-    /// Each log's trajectory.
+    /// Each log's trajectory, then a simulated flight's if there is one.
     pub tracks: Vec<Track>,
 }
 
@@ -384,6 +459,15 @@ fn east_north(frame: &LaunchFrame, latitude_deg: f64, longitude_deg: f64) -> Opt
     Some((enu.x, enu.y))
 }
 
+/// East and north of a pad, m, as a track lays a fix out: `place` and `pad`, each a latitude and a
+/// longitude in degrees, both on the ellipsoid, in the flat plane at the pad. A height doesn't come
+/// into it, so a place read high above the ground lands where a receiver's fix of it does. `None`
+/// if either isn't a place on Earth.
+#[must_use]
+pub fn east_north_m(pad: (f64, f64), place: (f64, f64)) -> Option<(f64, f64)> {
+    east_north(&frame_at(pad.0, pad.1, 0.0)?, place.0, place.1)
+}
+
 /// A longitude moved by whole turns into [-180°, 180°); one already there is returned as it is,
 /// with no rounding.
 fn wrapped_deg(longitude_deg: f64) -> f64 {
@@ -420,8 +504,10 @@ fn median_longitude(longitudes_deg: &[f64]) -> Option<f64> {
     middle_and_spread(turned).map(|(middle, _)| wrapped_deg(middle))
 }
 
-/// Whether a latitude and longitude are a place: in range, and not a receiver's zero.
-fn a_place(latitude_deg: f64, longitude_deg: f64) -> bool {
+/// Whether a latitude and longitude, degrees, are a place: in range, and not a receiver's zero,
+/// within 0.01° of 0°N 0°E.
+#[must_use]
+pub fn a_place(latitude_deg: f64, longitude_deg: f64) -> bool {
     latitude_deg.abs() <= 90.0
         && longitude_deg.abs() <= 180.0
         && !(latitude_deg.abs() < 0.01 && longitude_deg.abs() < 0.01)
@@ -458,6 +544,11 @@ fn clock_test(times: &[f64]) -> impl Fn(f64) -> bool + use<> {
 
 /// The fixes of `log`, screened (module docs).
 fn screened_fixes(log: &FlightLog) -> Fixes {
+    screened_with_height(log, Quantity::GnssAltitude)
+}
+
+/// The fixes of `log`, screened, each with its height from the log's column of `quantity`.
+fn screened_with_height(log: &FlightLog, quantity: Quantity) -> Fixes {
     let mut out = Fixes::default();
     let (Some(latitude), Some(longitude)) = (
         channel(log, Quantity::Latitude),
@@ -466,7 +557,7 @@ fn screened_fixes(log: &FlightLog) -> Fixes {
         return out;
     };
     let rows = latitude.values.len().min(longitude.values.len());
-    let height = channel(log, Quantity::GnssAltitude).filter(|c| c.values.len() == rows);
+    let height = channel(log, quantity).filter(|c| c.values.len() == rows);
     out.counts.given = rows;
     // The reader's marks of positions held as not measured, beside the latitude's sentence.
     let held = latitude
@@ -548,6 +639,27 @@ fn screened_fixes(log: &FlightLog) -> Fixes {
         out.counts.kept += 1;
     }
     out
+}
+
+/// The receiver's own height at each fix of `log` that a ghost keeps: the time on the log's clock, s,
+/// and the height, m, most often above sea level. A fix with no height is left out. A GPX track's
+/// elevation is its receiver's, though the log holds it as an altitude of no stated sensor.
+#[must_use]
+pub fn fix_heights(log: &FlightLog) -> Vec<(f64, f64)> {
+    let fixes = screened_with_height(
+        log,
+        if log.format == LogFormat::Gpx {
+            Quantity::Altitude
+        } else {
+            Quantity::GnssAltitude
+        },
+    );
+    fixes
+        .time_s
+        .into_iter()
+        .zip(fixes.height_m)
+        .filter_map(|(time_s, height_m)| Some((time_s, height_m?)))
+        .collect()
 }
 
 /// The liftoff of a log's readings, and its bound.
@@ -815,6 +927,7 @@ fn track_of(
     let mut track = Track {
         name: input.name.to_owned(),
         logger: input.log.logger.clone(),
+        simulated: None,
         synced: liftoff.is_some(),
         liftoff_s: liftoff.map(|(zero_s, _)| zero_s),
         liftoff_bound_s: liftoff.map(|(_, bound_s)| bound_s),
@@ -823,6 +936,7 @@ fn track_of(
         east_m: Vec::with_capacity(heights.time_s.len()),
         north_m: Vec::with_capacity(heights.time_s.len()),
         up_m: Vec::with_capacity(heights.time_s.len()),
+        attitude_wxyz: None,
         fixes: fixes.counts,
         widest_fix_gap_s: fixes
             .time_s
@@ -952,23 +1066,100 @@ fn drawn(track: &Track) -> Vec<[f64; 4]> {
         .collect()
 }
 
+/// A track's attitude at the moments it is known, each on the last one's side of the sphere of
+/// quaternions, so that a viewer turning from one to the next goes the short way.
+fn attitudes(track: &Track) -> Vec<(f64, DQuat)> {
+    let mut known: Vec<(f64, DQuat)> = Vec::new();
+    for (time, attitude) in track
+        .time_s
+        .iter()
+        .zip(track.attitude_wxyz.iter().flatten())
+    {
+        let Some([w, x, y, z]) = *attitude else {
+            continue;
+        };
+        let q = DQuat::from_xyzw(x, y, z, w).normalize();
+        let q = match known.last() {
+            Some((_, last)) if last.dot(q) < 0.0 => -q,
+            _ => q,
+        };
+        known.push((*time, q));
+    }
+    known
+}
+
+/// What a drawing says of a simulated track before what it says of any: that it is one, what
+/// flew, and how it was laid beside the logs.
+fn of_the_simulated(track: &Track, simulated: &SimulatedTrack) -> Vec<String> {
+    let mut words = vec![format!(
+        "{}: a flight simulated by HPR Sim, not a measured one. It is {}, flown in {}.",
+        track.name, simulated.design, simulated.flown_in
+    )];
+    if simulated.clock_from == ClockFrom::Liftoff {
+        words.push(format!(
+            "Seconds from liftoff, lined up with {}'s{}; east, north and up from the pad.",
+            simulated.beside,
+            simulated
+                .clock_bound_s
+                .map_or_else(String::new, |bound_s| format!(" within {bound_s:.2} s"))
+        ));
+    } else {
+        words.push(format!(
+            "Seconds on the clock of {}; east, north and up from the pad.",
+            simulated.beside
+        ));
+    }
+    words.push(
+        match track.up_from {
+            UpFrom::SimulatedBarometer => {
+                "Its height is what a barometer reads of it in the air it flew in."
+            }
+            _ => "Its height is the height climbed.",
+        }
+        .to_owned(),
+    );
+    words.extend(simulated.assumed.iter().chain(&simulated.cautions).cloned());
+    let known = attitudes(track).len();
+    if known == 0 {
+        words.push("Which way it points isn't known.".to_owned());
+    } else if known < track.time_s.len() {
+        words.push(
+            "It points as the rocket does until it comes down under a parachute or streamer, or \
+             tumbling. How it hangs or turns after that isn't modeled: it is drawn as it last \
+             pointed."
+                .to_owned(),
+        );
+    }
+    words
+}
+
 /// What each drawing must say it has assumed, in words.
 fn assumed(ghost: &Ghost, track: &Track) -> String {
-    let mut words = vec![format!(
-        "{}: seconds from {}; east, north and up from the pad.",
-        track.name,
-        if track.synced {
-            "liftoff, by the log's reading"
-        } else {
-            "the log's own zero: it has no liftoff"
-        }
-    )];
+    let mut words = match &track.simulated {
+        Some(simulated) => of_the_simulated(track, simulated),
+        None => vec![format!(
+            "{}: seconds from {}; east, north and up from the pad.",
+            track.name,
+            if track.synced {
+                "liftoff, by the log's reading"
+            } else {
+                "the log's own zero: it has no liftoff"
+            }
+        )],
+    };
     if ghost.pad.from == PadFrom::Unknown {
         words.push("The pad's place isn't known: it is drawn at 0N 0E.".to_owned());
     } else if ghost.pad.height_m.is_none() {
         words.push(
             "The pad's height isn't known: the path starts on the WGS 84 ellipsoid, which can be \
              far under or over the ground."
+                .to_owned(),
+        );
+    } else if ghost.pad.from == PadFrom::LaunchSite {
+        words.push(
+            "No log holds a place: the pad is the simulated flight's launch site. Its height is \
+             drawn as if above the ellipsoid: off by the local geoid, within about 110 m, if it \
+             is above sea level."
                 .to_owned(),
         );
     } else if !ghost.pad.height_stated {
@@ -979,7 +1170,17 @@ fn assumed(ghost: &Ghost, track: &Track) -> String {
         );
     }
     if ghost.pad.from == PadFrom::FirstFix {
-        words.push("The pad is the track's first fix.".to_owned());
+        words.push(
+            if track.simulated.is_some() {
+                "The pad is the log's first fix."
+            } else {
+                "The pad is the track's first fix."
+            }
+            .to_owned(),
+        );
+    }
+    if track.simulated.is_some() {
+        return words.join(" ");
     }
     if track.fixes.kept == 0 {
         words.push("The log has no GNSS track: a straight vertical line.".to_owned());
@@ -1056,6 +1257,18 @@ impl Ghost {
             if !finite(&track.east_m) || !finite(&track.north_m) || !finite(&track.up_m) {
                 return Err(bad(&track.name, "a place isn't a number"));
             }
+            if let Some(attitude) = &track.attitude_wxyz {
+                if attitude.len() != moments {
+                    return Err(bad(&track.name, "its columns differ in length"));
+                }
+                let unit = |q: &[f64; 4]| {
+                    let length = q.iter().map(|part| part * part).sum::<f64>().sqrt();
+                    (length - 1.0).abs() <= UNIT_TOLERANCE
+                };
+                if !attitude.iter().flatten().all(unit) {
+                    return Err(bad(&track.name, "an attitude isn't a unit quaternion"));
+                }
+            }
         }
         Ok(())
     }
@@ -1112,6 +1325,10 @@ impl Ghost {
             self.pad.height_m.unwrap_or(UNKNOWN_PAD.2),
         );
         let frame = frame_at(lat, lon, height);
+        // The turn from the pad's east, north and up into the Earth's axes, for an attitude.
+        let to_earth = frame.as_ref().map_or(DQuat::IDENTITY, |frame| {
+            DQuat::from_mat3(&frame.ecef_from_enu_rotation())
+        });
         // Liftoff at the epoch, or with none the first moment: a date far from it would cross leap
         // seconds, which a date in the file counts and seconds from the epoch don't.
         let zero_s = self.czml_zero_s();
@@ -1141,40 +1358,76 @@ impl Ghost {
         for (index, track) in self.tracks.iter().enumerate() {
             let mut cartesian = Vec::with_capacity(track.time_s.len() * 4);
             for [time, east, north, up] in drawn(track) {
-                let at = frame
-                    .as_ref()
-                    .map_or(hpr_core::DVec3::ZERO, |frame: &LaunchFrame| {
-                        frame.ecef_from_enu(hpr_core::DVec3::new(east, north, up))
-                    });
+                let at = frame.as_ref().map_or(DVec3::ZERO, |frame: &LaunchFrame| {
+                    frame.ecef_from_enu(DVec3::new(east, north, up))
+                });
                 cartesian.extend([time - zero_s, at.x, at.y, at.z]);
             }
-            let color = TRACK_COLORS[index % TRACK_COLORS.len()];
-            packets.push(json!({
+            let color = color_of(index, track);
+            let line = if track.simulated.is_some() {
+                json!({"polylineDash": {"color": {"rgba": color}, "dashLength": DASH_PX}})
+            } else {
+                json!({"solidColor": {"color": {"rgba": color}}})
+            };
+            let mut packet = json!({
                 "id": format!("track-{}", index + 1),
                 "name": track.name,
                 "description": escaped(&assumed(self, track)),
+                "properties": {"simulated": track.simulated.is_some()},
                 "availability": format!(
                     "{}/{}",
                     Self::czml_time(track.time_s[0] - zero_s, false),
                     Self::czml_time(track.time_s[track.time_s.len() - 1] - zero_s, true),
                 ),
                 "point": {"pixelSize": 8, "color": {"rgba": color}},
-                "path": {"width": 2, "material": {"solidColor": {"color": {"rgba": color}}}},
+                "path": {"width": 2, "material": line},
                 "position": {
                     "epoch": CZML_EPOCH,
                     "referenceFrame": "FIXED",
                     "interpolationAlgorithm": "LINEAR",
                     "interpolationDegree": 1,
+                    // The dates are rounded out past the first moment and the last. With no place
+                    // there, a viewer that opens on the first date can't fly to the track.
+                    "backwardExtrapolationType": "HOLD",
+                    "forwardExtrapolationType": "HOLD",
                     "cartesian": cartesian,
                 },
-            }));
+            });
+            let attitudes = attitudes(track);
+            if !attitudes.is_empty() {
+                // CZML's orientation turns the entity's own axes into the Earth's, its scalar last.
+                let turns: Vec<f64> = attitudes
+                    .iter()
+                    .flat_map(|(time, q)| {
+                        let q = to_earth * *q;
+                        [time - zero_s, q.x, q.y, q.z, q.w]
+                    })
+                    .collect();
+                packet["orientation"] = json!({
+                    "epoch": CZML_EPOCH,
+                    "interpolationAlgorithm": "LINEAR",
+                    "interpolationDegree": 1,
+                    "backwardExtrapolationType": "HOLD",
+                    "forwardExtrapolationType": "HOLD",
+                    "unitQuaternion": turns,
+                });
+                // A cylinder's top is at its own +z, the nose's side: no width there makes it a dart.
+                packet["cylinder"] = json!({
+                    "length": DART_LENGTH_M,
+                    "topRadius": 0.0,
+                    "bottomRadius": DART_RADIUS_M,
+                    "material": {"solidColor": {"color": {"rgba": color}}},
+                });
+            }
+            packets.push(packet);
         }
         Ok(Value::Array(packets).to_string())
     }
 
     /// The ghost as one glTF 2.0 file, its buffer inside as base64: for each track, a line of its
     /// whole path and a small marker that moves along it. +x is east, +y up, −z north, in meters,
-    /// as glTF's axes run.
+    /// as glTF's axes run. A track with an attitude has a dart for its marker, which the attitude
+    /// turns; a simulated track's line is dashed.
     #[allow(
         clippy::cast_possible_truncation,
         reason = "glTF holds 32-bit floats: the module docs size the loss"
@@ -1218,6 +1471,16 @@ impl Ghost {
             ],
             &mut accessors,
         );
+        // The dart, where a track has an attitude to turn it.
+        let dart = self
+            .tracks
+            .iter()
+            .any(|track| !attitudes(track).is_empty())
+            .then(|| {
+                let points = buffer.vec3(&dart_points(), &mut accessors);
+                let points = buffer.same_bytes_for_a_mesh(points, &mut accessors);
+                (points, buffer.indices(&DART_CORNERS, &mut accessors))
+            });
         for (index, track) in self.tracks.iter().enumerate() {
             let mut times: Vec<f32> = Vec::with_capacity(track.time_s.len());
             let mut places: Vec<[f32; 3]> = Vec::with_capacity(track.time_s.len());
@@ -1234,22 +1497,30 @@ impl Ghost {
             // An accessor and a view can't be both an animation's and a mesh's: two of each over
             // the same bytes.
             let line = buffer.same_bytes_for_a_mesh(output, &mut accessors);
+            let mut primitive = json!({"attributes": {"POSITION": line}, "mode": GLTF_LINE_STRIP});
+            if track.simulated.is_some() && times.len() > 1 {
+                primitive["mode"] = json!(GLTF_LINES);
+                primitive["indices"] = json!(buffer.long_indices(&dashes(&times), &mut accessors));
+            }
+            let turns = attitudes(track);
+            let (marker_position, marker_indices) = match dart {
+                Some(dart) if !turns.is_empty() => dart,
+                _ => (marker_position, marker_indices),
+            };
             let material = materials.len();
-            let color = TRACK_COLORS[index % TRACK_COLORS.len()];
+            primitive["material"] = json!(material);
+            let color = color_of(index, track);
             materials.push(json!({
                 "name": track.name,
                 "pbrMetallicRoughness": {
-                    "baseColorFactor": [
-                        f64::from(color[0]) / 255.0,
-                        f64::from(color[1]) / 255.0,
-                        f64::from(color[2]) / 255.0,
-                        1.0,
-                    ],
+                    "baseColorFactor": [linear(color[0]), linear(color[1]), linear(color[2]), 1.0],
+                    // Left out, it is 1: a metal, which is near black with nothing to mirror.
+                    "metallicFactor": 0.0,
                 },
             }));
             meshes.push(json!({
                 "name": format!("{} path", track.name),
-                "primitives": [{"attributes": {"POSITION": line}, "mode": 3, "material": material}],
+                "primitives": [primitive],
             }));
             meshes.push(json!({
                 "name": format!("{} marker", track.name),
@@ -1262,19 +1533,45 @@ impl Ghost {
             nodes.push(json!({
                 "name": format!("{} path", track.name),
                 "mesh": meshes.len() - 2,
-                "extras": {"description": assumed(self, track)},
+                "extras": {
+                    "description": assumed(self, track),
+                    "simulated": track.simulated.is_some(),
+                },
             }));
             let moving = nodes.len();
             nodes.push(json!({
                 "name": format!("{} marker", track.name),
                 "mesh": meshes.len() - 1,
                 "translation": places[0],
+                "extras": {"simulated": track.simulated.is_some()},
             }));
             channels.push(json!({
                 "sampler": samplers.len(),
                 "target": {"node": moving, "path": "translation"},
             }));
             samplers.push(json!({"input": input, "output": output, "interpolation": "LINEAR"}));
+            if !turns.is_empty() {
+                let mut times: Vec<f32> = Vec::with_capacity(turns.len());
+                let mut quaternions: Vec<[f32; 4]> = Vec::with_capacity(turns.len());
+                for (time, q) in turns {
+                    // As the places: the first of two moments a float can't part stays.
+                    let time = (time - t0) as f32;
+                    if times.last().is_none_or(|last| time > *last) {
+                        times.push(time);
+                        // glTF's axes are the pad's turned about east: (x, y, z) is (x, z, −y)
+                        // there, and so is a turn's axis, its scalar unchanged and last.
+                        quaternions.push([q.x as f32, q.z as f32, -q.y as f32, q.w as f32]);
+                    }
+                }
+                nodes[moving]["rotation"] = json!(quaternions[0]);
+                let input = buffer.scalars(&times, &mut accessors);
+                let output = buffer.vec4(&quaternions, &mut accessors);
+                channels.push(json!({
+                    "sampler": samplers.len(),
+                    "target": {"node": moving, "path": "rotation"},
+                }));
+                samplers.push(json!({"input": input, "output": output, "interpolation": "LINEAR"}));
+            }
         }
         let scene: Vec<usize> = (0..nodes.len()).collect();
         let base64 = base64::engine::general_purpose::STANDARD.encode(&buffer.bytes);
@@ -1339,6 +1636,71 @@ const TRACK_COLORS: [[u8; 4]; 4] = [
     [255, 220, 120, 255],
 ];
 
+/// A simulated track's: the design system's color for what is predicted, as it is on a dark
+/// ground. No log's track takes it.
+const SIMULATED_COLOR: [u8; 4] = [237, 137, 210, 255];
+
+/// The color of the track at `index`.
+fn color_of(index: usize, track: &Track) -> [u8; 4] {
+    if track.simulated.is_some() {
+        SIMULATED_COLOR
+    } else {
+        TRACK_COLORS[index % TRACK_COLORS.len()]
+    }
+}
+
+/// A channel of a color as a screen takes it, 0 to 255, in linear light, 0 to 1: glTF asks for its
+/// colors so, and CZML for the screen's. The sRGB curve (IEC 61966-2-1).
+fn linear(channel: u8) -> f64 {
+    let c = f64::from(channel) / 255.0;
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+/// The dart's corners in glTF's axes, its nose first, on +y, which is the rocket's own +z there;
+/// then its square base. Its middle is where the track is.
+#[allow(clippy::cast_possible_truncation, reason = "meters, exact in 32 bits")]
+fn dart_points() -> [[f32; 3]; 5] {
+    let (r, half) = (DART_RADIUS_M as f32, (DART_LENGTH_M / 2.0) as f32);
+    [
+        [0.0, half, 0.0],
+        [r, -half, r],
+        [r, -half, -r],
+        [-r, -half, -r],
+        [-r, -half, r],
+    ]
+}
+
+/// The dart's triangles, each counterclockwise from outside: four sides and the base's two.
+const DART_CORNERS: [u16; 18] = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 4, 3, 1, 3, 2];
+
+/// The pairs of moments a dashed line joins: at least [`DASH_S`] of the flight drawn and then at
+/// least as much left out, in turn, the first drawn. Moments further apart than that are drawn and
+/// left out one by one, so the line is dashed whatever its step.
+#[allow(
+    clippy::cast_possible_truncation,
+    reason = "a glTF index is 32 bits, and a flight's moments are far fewer"
+)]
+fn dashes(times: &[f32]) -> Vec<u32> {
+    let mut pairs = Vec::new();
+    let (mut drawn, mut since) = (true, times.first().copied().unwrap_or(0.0));
+    for (i, end) in times.iter().enumerate().skip(1) {
+        if drawn {
+            pairs.extend([i as u32 - 1, i as u32]);
+        }
+        if f64::from(end - since) >= DASH_S {
+            (drawn, since) = (!drawn, *end);
+        }
+    }
+    pairs
+}
+
+/// glTF's numbers for how a primitive's vertices are joined: in pairs, and each to the next.
+const GLTF_LINES: u32 = 1;
+const GLTF_LINE_STRIP: u32 = 3;
 /// glTF's numbers for what a view holds: a mesh's vertices, and its corners.
 const ARRAY_BUFFER: u32 = 34962;
 const ELEMENT_ARRAY_BUFFER: u32 = 34963;
@@ -1424,6 +1786,37 @@ impl Bytes {
             "type": "VEC3",
             "min": bound(f32::min, f32::INFINITY),
             "max": bound(f32::max, f32::NEG_INFINITY),
+        }));
+        accessors.len() - 1
+    }
+
+    /// Four floats a moment: a turn's, which glTF asks no bounds of.
+    fn vec4(&mut self, values: &[[f32; 4]], accessors: &mut Vec<Value>) -> usize {
+        let data: Vec<u8> = values
+            .iter()
+            .flatten()
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
+        let view = self.view(&data);
+        accessors.push(json!({
+            "bufferView": view,
+            "componentType": 5126,
+            "count": values.len(),
+            "type": "VEC4",
+        }));
+        accessors.len() - 1
+    }
+
+    /// The moments a line's pairs join, past what 16 bits count.
+    fn long_indices(&mut self, values: &[u32], accessors: &mut Vec<Value>) -> usize {
+        let data: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let view = self.view(&data);
+        self.views[view]["target"] = json!(ELEMENT_ARRAY_BUFFER);
+        accessors.push(json!({
+            "bufferView": view,
+            "componentType": 5125,
+            "count": values.len(),
+            "type": "SCALAR",
         }));
         accessors.len() - 1
     }
@@ -1521,6 +1914,7 @@ mod tests {
             tracks: vec![Track {
                 name: "a.csv".to_owned(),
                 logger: "a".to_owned(),
+                simulated: None,
                 synced: true,
                 liftoff_s: Some(0.0),
                 liftoff_bound_s: Some(1.0),
@@ -1529,6 +1923,7 @@ mod tests {
                 east_m: vec![east, Some(1.0)],
                 north_m: vec![Some(2.0), Some(2.0)],
                 up_m: vec![up, Some(3.0)],
+                attitude_wxyz: None,
                 fixes: FixCounts::default(),
                 widest_fix_gap_s: None,
                 moments_left_out: 0,
@@ -1844,6 +2239,8 @@ mod tests {
         let position = &packets[1]["position"];
         assert_eq!(position["epoch"], "2000-01-01T12:00:00Z");
         assert_eq!(position["referenceFrame"], "FIXED");
+        assert_eq!(position["backwardExtrapolationType"], "HOLD");
+        assert_eq!(position["forwardExtrapolationType"], "HOLD");
         let numbers = position["cartesian"].as_array().unwrap();
         assert_eq!(numbers.len(), 8);
         let at = |i: usize| numbers[i].as_f64().unwrap();
@@ -1929,6 +2326,309 @@ mod tests {
         assert_eq!(view(line)["byteOffset"], view(output)["byteOffset"]);
         assert_eq!(view(line)["target"], 34962);
         assert_eq!(view(output)["target"], Value::Null);
+    }
+
+    /// [`little_ghost`] with a second track, a simulated flight's: straight up at first, then over
+    /// to the east, then under a parachute, where which way it points isn't known.
+    fn little_simulated() -> Ghost {
+        let mut ghost = little_ghost(Some(1.0), Some(3.0));
+        let half = 0.5_f64.sqrt();
+        ghost.tracks.push(Track {
+            name: "a design (simulated)".to_owned(),
+            logger: "HPR Sim".to_owned(),
+            simulated: Some(SimulatedTrack {
+                design: "a design".to_owned(),
+                flown_in: "calm air".to_owned(),
+                beside: "a.csv".to_owned(),
+                clock_from: ClockFrom::Liftoff,
+                clock_bound_s: Some(0.12),
+                assumed: vec!["One thing assumed.".to_owned()],
+                cautions: vec!["One thing to mind.".to_owned()],
+            }),
+            liftoff_bound_s: Some(0.025),
+            up_from: UpFrom::SimulatedHeight,
+            time_s: vec![0.0, 1.0, 2.0],
+            east_m: vec![Some(0.0), Some(10.0), Some(20.0)],
+            north_m: vec![Some(0.0); 3],
+            up_m: vec![Some(0.0), Some(50.0), Some(40.0)],
+            // A quarter turn about north takes +z, the nose, to +x, east.
+            attitude_wxyz: Some(vec![
+                Some([1.0, 0.0, 0.0, 0.0]),
+                Some([half, 0.0, half, 0.0]),
+                None,
+            ]),
+            ..ghost.tracks[0].clone()
+        });
+        ghost
+    }
+
+    /// The numbers of a glTF accessor, read from the file's own bytes as the format lays them out.
+    fn gltf_numbers(gltf: &Value, accessor: u64) -> Vec<f64> {
+        let body = gltf["buffers"][0]["uri"]
+            .as_str()
+            .and_then(|uri| uri.strip_prefix("data:application/octet-stream;base64,"))
+            .unwrap();
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(body)
+            .unwrap();
+        let accessor = &gltf["accessors"][accessor as usize];
+        let view = &gltf["bufferViews"][accessor["bufferView"].as_u64().unwrap() as usize];
+        let start = view["byteOffset"].as_u64().unwrap() as usize;
+        let parts = match accessor["type"].as_str().unwrap() {
+            "SCALAR" => 1,
+            "VEC3" => 3,
+            "VEC4" => 4,
+            other => panic!("{other}"),
+        };
+        let count = accessor["count"].as_u64().unwrap() as usize * parts;
+        match accessor["componentType"].as_u64().unwrap() {
+            5126 => bytes[start..start + 4 * count]
+                .chunks(4)
+                .map(|b| f64::from(f32::from_le_bytes(b.try_into().unwrap())))
+                .collect(),
+            5125 => bytes[start..start + 4 * count]
+                .chunks(4)
+                .map(|b| f64::from(u32::from_le_bytes(b.try_into().unwrap())))
+                .collect(),
+            5123 => bytes[start..start + 2 * count]
+                .chunks(2)
+                .map(|b| f64::from(u16::from_le_bytes(b.try_into().unwrap())))
+                .collect(),
+            other => panic!("{other}"),
+        }
+    }
+
+    #[test]
+    fn czml_turns_a_simulated_rocket_by_hand() {
+        let czml: Value = serde_json::from_str(&little_simulated().to_czml().unwrap()).unwrap();
+        let (log, simulated) = (&czml[1], &czml[2]);
+        assert_eq!(log["properties"]["simulated"], false);
+        assert_eq!(simulated["properties"]["simulated"], true);
+        assert!(log["path"]["material"]["solidColor"].is_object());
+        assert!(simulated["path"]["material"]["polylineDash"].is_object());
+        // A log has no attitude, and no body to turn.
+        assert!(log["orientation"].is_null() && log["cylinder"].is_null());
+        assert_eq!(simulated["cylinder"]["topRadius"], 0.0);
+        let orientation = &simulated["orientation"];
+        assert_eq!(orientation["epoch"], CZML_EPOCH);
+        assert_eq!(orientation["forwardExtrapolationType"], "HOLD");
+        let turns: Vec<f64> = orientation["unitQuaternion"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_f64().unwrap())
+            .collect();
+        // Two known attitudes, each its time and then x, y, z, w.
+        assert_eq!(turns.len(), 10);
+        assert_eq!((turns[0], turns[5]), (0.0, 1.0));
+        // At 0N 0E east is the Earth's +y, north its +z and up its +x. Upright, the body's x, y
+        // and z are east, north and up: x to y, y to z and z to x, a third of a turn about
+        // (1, 1, 1), so every part is a half.
+        let near = |got: &[f64], want: [f64; 4]| {
+            let dot: f64 = got.iter().zip(want).map(|(a, b)| a * b).sum();
+            assert!((dot.abs() - 1.0).abs() < 1e-12, "{got:?}, not {want:?}");
+        };
+        near(&turns[1..5], [0.5, 0.5, 0.5, 0.5]);
+        // Nose to the east, the body's x is down, y north and z east: the Earth's -x, +z and +y,
+        // which is half a turn about the line halfway between +y and +z.
+        let half = 0.5_f64.sqrt();
+        near(&turns[6..10], [0.0, half, half, 0.0]);
+    }
+
+    #[test]
+    fn gltf_turns_a_simulated_rocket_and_dashes_its_line_by_hand() {
+        let gltf: Value = serde_json::from_str(&little_simulated().to_gltf().unwrap()).unwrap();
+        let nodes = &gltf["nodes"];
+        assert_eq!(nodes[0]["extras"]["simulated"], false);
+        assert_eq!(nodes[1]["extras"]["simulated"], false);
+        assert_eq!(nodes[2]["extras"]["simulated"], true);
+        assert_eq!(nodes[3]["extras"]["simulated"], true);
+        // The log's marker moves; the simulated one moves and turns.
+        let channels = gltf["animations"][0]["channels"].as_array().unwrap();
+        let paths: Vec<_> = channels
+            .iter()
+            .map(|c| (c["target"]["node"].as_u64(), c["target"]["path"].as_str()))
+            .collect();
+        assert_eq!(
+            paths,
+            [
+                (Some(1), Some("translation")),
+                (Some(3), Some("translation")),
+                (Some(3), Some("rotation"))
+            ]
+        );
+        let turning = &gltf["animations"][0]["samplers"][2];
+        let input = gltf_numbers(&gltf, turning["input"].as_u64().unwrap());
+        let output = gltf_numbers(&gltf, turning["output"].as_u64().unwrap());
+        assert_eq!(input, [0.0, 1.0]);
+        // Upright is glTF's own: the dart's nose is on +y, up. To the east, +y goes to +x: a
+        // quarter turn about -z.
+        let half = 0.5_f64.sqrt();
+        let want = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -half, half];
+        assert!(
+            output.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-7) && output.len() == 8,
+            "{output:?}"
+        );
+        // Its mesh is the dart, its first corner the nose, 10 m along +y.
+        let mesh = nodes[3]["mesh"].as_u64().unwrap() as usize;
+        let corners = &gltf["meshes"][mesh]["primitives"][0]["attributes"]["POSITION"];
+        let corners = gltf_numbers(&gltf, corners.as_u64().unwrap());
+        assert_eq!(corners[..3], [0.0, 10.0, 0.0]);
+        assert_eq!(corners.len(), 15);
+        // The log's line joins each place to the next; the simulated one's, in pairs: its first
+        // step is drawn and its second left out.
+        let line = |i: usize| gltf["meshes"][i]["primitives"][0].clone();
+        assert_eq!(line(0)["mode"], 3);
+        assert_eq!(line(0)["indices"], Value::Null);
+        assert_eq!(line(2)["mode"], 1);
+        let pairs = gltf_numbers(&gltf, line(2)["indices"].as_u64().unwrap());
+        assert_eq!(pairs, [0.0, 1.0]);
+    }
+
+    #[test]
+    fn gltf_colors_are_in_linear_light_and_no_metal() {
+        // By hand from the sRGB curve: its two ends, its straight foot and the middle gray.
+        assert_eq!((linear(0), linear(255)), (0.0, 1.0));
+        assert!((linear(10) - 0.003_035).abs() < 1e-6);
+        assert!((linear(128) - 0.215_861).abs() < 1e-6);
+        let gltf: Value = serde_json::from_str(&little_simulated().to_gltf().unwrap()).unwrap();
+        for material in gltf["materials"].as_array().unwrap() {
+            assert_eq!(material["pbrMetallicRoughness"]["metallicFactor"], 0.0);
+        }
+        // The prediction's (237, 137, 210).
+        let color = &gltf["materials"][1]["pbrMetallicRoughness"]["baseColorFactor"];
+        for (i, want) in [0.846_87, 0.250_16, 0.644_48].into_iter().enumerate() {
+            let got = color[i].as_f64().unwrap();
+            assert!((got - want).abs() < 1e-5, "{i}: {got}, not {want}");
+        }
+    }
+
+    #[test]
+    fn the_dart_is_closed_and_faces_out() {
+        // Each edge once in each direction, so the faces close and turn one way; and each face's
+        // normal points away from the middle.
+        let points = dart_points();
+        let mut edges = std::collections::BTreeSet::new();
+        for face in DART_CORNERS.chunks(3) {
+            for (from, to) in [(0, 1), (1, 2), (2, 0)] {
+                assert!(
+                    edges.insert((face[from], face[to])),
+                    "an edge twice: {face:?}"
+                );
+            }
+            let [a, b, c] = [face[0], face[1], face[2]].map(|i| {
+                let [x, y, z] = points[usize::from(i)].map(f64::from);
+                DVec3::new(x, y, z)
+            });
+            assert!(
+                (b - a).cross(c - a).dot(a + b + c) > 0.0,
+                "{face:?} faces in"
+            );
+        }
+        assert!(edges.iter().all(|(from, to)| edges.contains(&(*to, *from))));
+    }
+
+    #[test]
+    fn a_dashed_line_is_dashed_whatever_its_step() {
+        // Every 0.125 s: two steps drawn, two left out, two drawn.
+        let times: Vec<f32> = (0..7_u8).map(|i| f32::from(i) * 0.125).collect();
+        assert_eq!(dashes(&times), [0, 1, 1, 2, 4, 5, 5, 6]);
+        // Steps longer than a dash: every other one.
+        assert_eq!(dashes(&[0.0, 1.0, 2.0, 3.0]), [0, 1, 2, 3]);
+        assert_eq!(dashes(&[0.0]), [0_u32; 0]);
+    }
+
+    #[test]
+    fn a_turn_goes_the_short_way() {
+        // q and -q are one attitude, and a viewer goes from one to the next as they are written.
+        let mut ghost = little_simulated();
+        let half = 0.5_f64.sqrt();
+        ghost.tracks[1].attitude_wxyz = Some(vec![
+            Some([1.0, 0.0, 0.0, 0.0]),
+            Some([-half, 0.0, -half, 0.0]),
+            None,
+        ]);
+        let turns = attitudes(&ghost.tracks[1]);
+        assert_eq!(turns.len(), 2);
+        assert!(turns[0].1.dot(turns[1].1) > 0.0);
+    }
+
+    #[test]
+    fn a_simulated_track_says_so_in_words() {
+        let mut ghost = little_simulated();
+        let words = assumed(&ghost, &ghost.tracks[1]);
+        assert_eq!(
+            words,
+            "a design (simulated): a flight simulated by HPR Sim, not a measured one. It is a \
+             design, flown in calm air. Seconds from liftoff, lined up with a.csv's within 0.12 s; east, \
+             north and up from the pad. Its height is the height climbed. One thing assumed. One \
+             thing to mind. It points as the rocket does until it comes down under a parachute or \
+             streamer, or tumbling. How it hangs or turns after that isn't modeled: it is drawn \
+             as it last pointed."
+        );
+        // A log's words are as they were: nothing of a simulation.
+        assert!(!assumed(&ghost, &ghost.tracks[0]).contains("simulated"));
+        ghost.pad.from = PadFrom::LaunchSite;
+        let simulated = ghost.tracks[1].simulated.as_mut().unwrap();
+        simulated.clock_from = ClockFrom::FirstMoment;
+        simulated.clock_bound_s = None;
+        ghost.tracks[1].up_from = UpFrom::SimulatedBarometer;
+        ghost.tracks[1].attitude_wxyz = None;
+        let words = assumed(&ghost, &ghost.tracks[1]);
+        for said in [
+            "Seconds on the clock of a.csv;",
+            "what a barometer reads of it",
+            "Which way it points isn't known.",
+            "No log holds a place: the pad is the simulated flight's launch site.",
+        ] {
+            assert!(words.contains(said), "{said}: {words}");
+        }
+        assert!(!words.contains("Seconds from liftoff"), "{words}");
+    }
+
+    #[test]
+    fn an_earlier_versions_json_still_reads_and_a_new_one_comes_back() {
+        // The two fields a simulated track brought, taken out, as a file written before them.
+        let ghost = little_simulated();
+        let mut json = serde_json::to_value(&ghost).unwrap();
+        assert_eq!(json["version"], 1);
+        assert!(json["tracks"][0]["simulated"].is_null());
+        assert_eq!(json["tracks"][1]["simulated"]["clock_from"], "liftoff");
+        assert_eq!(json["tracks"][1]["up_from"], "simulated_height");
+        assert_eq!(
+            serde_json::from_value::<Ghost>(json.clone()).unwrap(),
+            ghost
+        );
+        let track = json["tracks"][0].as_object_mut().unwrap();
+        assert!(track.remove("simulated").is_some());
+        assert!(track.remove("attitude_wxyz").is_some());
+        let read: Ghost = serde_json::from_value(json).unwrap();
+        assert_eq!(read, ghost);
+    }
+
+    #[test]
+    fn an_attitude_from_elsewhere_that_is_none_is_refused() {
+        for attitude in [
+            vec![Some([1.0, 0.0, 0.0, 0.0])],
+            vec![Some([1.0, 1.0, 0.0, 0.0]); 3],
+            vec![Some([0.0; 4]); 3],
+            vec![Some([f64::NAN, 0.0, 0.0, 0.0]); 3],
+        ] {
+            let mut ghost = little_simulated();
+            ghost.tracks[1].attitude_wxyz = Some(attitude);
+            assert!(ghost.to_czml().is_err());
+            assert!(ghost.to_gltf().is_err());
+        }
+        // One with no known attitude at all is drawn as a point.
+        let mut ghost = little_simulated();
+        ghost.tracks[1].attitude_wxyz = Some(vec![None; 3]);
+        let czml: Value = serde_json::from_str(&ghost.to_czml().unwrap()).unwrap();
+        assert!(czml[2]["orientation"].is_null());
+        let gltf: Value = serde_json::from_str(&ghost.to_gltf().unwrap()).unwrap();
+        assert_eq!(
+            gltf["animations"][0]["channels"].as_array().unwrap().len(),
+            2
+        );
     }
 
     #[test]

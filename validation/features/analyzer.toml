@@ -484,7 +484,7 @@ tool = "hpr"
 has = "partly"
 page = "docs/format/ghost-files.md"
 milestone = "M9.2"
-note = "it writes a flight's path for another program to replay, and has no viewer of its own"
+note = "it writes a flight's path, and a design's simulated flight beside it, for another program to replay, and has no viewer of its own"
 
 [[capability.cell]]
 tool = "rocketpy"

@@ -50,7 +50,7 @@ Options:
           The pad's place for a ghost file, as latitude,longitude in degrees, with its height in meters if you know it: 39.39,-8.29,120. Without it, the place comes from the log's GNSS fixes, and a log with none is drawn at 0N 0E, as the file says
 
       --temperature <C>
-          The air's temperature at the pad on the launch day, °C, as you measured it: the apogee height, top speed and descent rate are corrected for it too, each with a 90% interval of its own
+          The air's temperature at the pad on the launch day, °C, as you measured it: the apogee height, top speed and descent rate are corrected for it too, each with a 90% interval of its own. With --design, the simulated flight flies in it as well
 
       --pressure <HPA>
           The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to sea level as a weather report's is. Needed with --temperature for a log with neither pressure nor an altitude above sea level; a log's own is taken over it
@@ -60,6 +60,69 @@ Options:
 
   -V, --version
           Print version
+
+The simulated flight in the ghost file:
+      --design <FILE>
+          Lay this design's simulated flight beside the logs in the ghost file, as one more track, marked as simulated: an OpenRocket .ork file, an HPR design (.hpr, or .hprz with its attachments), or a rocket described in JSON (.json). Its launch takes the options below
+
+      --config <NAME>
+          The motor configuration to fly: its number in the list the output shows, its name, or its id. Without it, the design's default configuration flies, or its only one
+
+      --motor <NAME_OR_FILE>
+          Fly this motor in place of the configuration's, ignited at launch: a catalog designation or common name, or a .eng or .rse file
+
+      --mount <NAME>
+          The motor mount that --motor goes in, by its name or its component id; it needs --motor. Without it, the motor goes in the configuration's mount, or the design's only one
+
+      --delay <S_OR_P>
+          The ejection delay of the motor --motor names: seconds from burnout to the charge (0 fires it at burnout), or P for a plugged motor. It needs --motor. Without it, the motor fires no charge
+
+      --latitude <DEG>
+          The launch site's latitude, degrees north (south is negative), with --longitude. Without them, the pad's
+
+      --longitude <DEG>
+          The launch site's longitude, degrees east (west is negative), with --latitude. Without them, the pad's
+
+      --elevation <M>
+          The launch site's height above sea level, m. Without it, the height --pad states, or else sea level. A log's own height isn't taken, as it may be one in flight
+
+      --rail-length <M>
+          The rail's length, m, from the rocket's aft end to the rail's top
+          
+          [default: 1.5]
+
+      --inclination <DEG>
+          The rail's angle above the horizon, degrees [default: 90, vertical]
+
+      --heading <DEG>
+          The direction the rail leans toward, degrees clockwise from true north [default: 0]
+
+      --wind <M_S>
+          A wind of this speed at every height, m/s [default: calm]
+
+      --wind-from <DEG>
+          The direction the wind blows from, degrees clockwise from true north
+          
+          [default: 0]
+
+      --weather <FILE>
+          Fly the air and winds of a weather profile, the JSON file `hpr weather` writes, in place of the standard atmosphere and --wind. The site's --elevation must lie within the profile's heights, and its levels must give winds
+
+      --accept-design-errors
+          Fly a design whose checks find errors, such as a motor wider than its mount. The flight may not be physical
+
+      --no-tip-off
+          Guide the rocket to its last rail guide and free it with no turn. Use it to compare with a program that has no tip-off phase, such as OpenRocket. Without this, a design with two or more rail guides tips off: it turns about its last guide once the one ahead has left the rail
+
+      --offline
+          Look up a motor the bundled catalog lacks in the cache of ThrustCurve.org files only, never on the network
+
+      --height-reads <WHAT>
+          What the first log's height stands for, and so how the simulated one is read: a barometer's reading, or a height climbed. Without it, a log's main altitude, or a column you mapped, is taken as a barometer's
+
+          Possible values:
+          - barometer:      A barometer's reading: the standard atmosphere's altitude of the pressure, less the pad's
+          - height-climbed: A height climbed: a GPS receiver's, or an accelerometer's integral
 
 Examples:
   Read a PerfectFlite log's apogee, top speed and timeline:

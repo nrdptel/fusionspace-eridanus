@@ -588,7 +588,8 @@ These are left out of a flight, or approximated:
   three axes give no top acceleration. Two logs of one flight, or one logger to a stage, go on one
   timeline by a shared liftoff and read side by side, never averaged
   ([two logs of one flight](reading-a-flight-log.md#two-logs-of-one-flight)). `--ghost` writes the
-  logs' paths for a viewer, as JSON, CZML or glTF ([ghost files](format/ghost-files.md)).
+  logs' paths for a viewer, as JSON, CZML or glTF, with a design's simulated flight beside them if you
+  give one ([ghost files](format/ghost-files.md)).
   `--temperature`, the pad's air on the day, also corrects the apogee, the top speed and the
   descent rate. Their intervals are checked on synthetic flights only
   ([the day's air](cli.md#the-days-air)). Like `hpr weather` and
