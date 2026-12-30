@@ -1422,7 +1422,7 @@ The key and the taps get a slowdown of their own. Drawing takes most of a tap's 
 machines differ less in that than in their scores on the loops. Slowed by its own factor, a fast one
 took longer over the same tap. So the taps are timed at the square root of 15 times the factor. A
 machine slowed 6 times times its taps at 9.5. One slowed 15 times or more keeps its factor
-([ADR-482](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-the-taps-are-slowed-by-how-fast-a-machine-draws.md)).
+([ADR-482](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-the-taps-have-a-cpu-slowdown-of-their-own.md)).
 
 A machine that would need less than 2 is refused, since a slowdown that small can't be told from
 none. Every page is loaded cold, nothing cached. A page over a bound is loaded three times and

@@ -147,6 +147,6 @@ every page cold, which make it slower than a visit, while the CPU slowdown on a 
 extrapolates Lighthouse's calculator, which could err either way. Field numbers would settle it,
 and the site collects none.
 
-**Amended 2026-12-30: the inputs have a slowdown of their own.** [ADR-482](0482-the-taps-are-slowed-by-how-fast-a-machine-draws.md)
+**Amended 2026-12-30: the inputs have a slowdown of their own.** [ADR-482](0482-the-taps-have-a-cpu-slowdown-of-their-own.md)
 keeps the slowdown above for the pages' loads. The key and the taps are timed at the square root of 15 times that
 slowdown, or at the slowdown itself where it is more.

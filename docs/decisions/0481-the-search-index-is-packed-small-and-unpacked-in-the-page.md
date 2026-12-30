@@ -1,7 +1,7 @@
 # ADR-481: The search index is packed small and unpacked in the reader's browser (2026-12-30)
 
 - **Status:** accepted; settles [#1522][i1522], by a way the issue didn't list; keeps the size limit of [ADR-354][adr-354] and changes the file it holds
-- **Summary:** The file the site's search reads was 9.31 MB, 689,011 bytes under its limit, with 9 to 14 days of writing left. It is now written as lists and numbers, with a short script that turns it back into the same index in the reader's browser: 2.47 MB, with a year or more left at the rate the guide grows. A search finds the same sections in the same order. Leaving pages or figures out, or splitting the search by part, saved less or changed what a search finds. A reader's download falls from 2.08 to 1.42 MB, and is back at 2.08 MB in 69 to 90 days at that rate.
+- **Summary:** The file the site's search reads was 9.31 MB, 689,011 bytes under its limit, with 9 to 13 days of writing left. It is now written as lists and numbers, with a short script that turns it back into the same index in the reader's browser: 2.47 MB, with a year or more left at the rate the guide grows. A search finds the same sections in the same order. Leaving pages or figures out, or splitting the search by part, saved less or changed what a search finds. A reader's download falls from 2.08 to 1.42 MB, and is back at 2.08 MB in 69 to 90 days at that rate.
 
 [adr-354]: 0354-the-search-index-is-held-to-mdbooks-own-bar.md
 [i1522]: https://github.com/nrdptel/fusionspace-eridanus/issues/1522
@@ -18,12 +18,12 @@ form of the file grew with the guide's own text, over 43 days to December 23 and
 
 | The file | Bytes | Compressed with gzip | Days left, by the 43 and the 13 days | What a search loses |
 |---|--:|--:|--:|---|
-| As it was | 9,310,989 | 2,081,543 | 14, 9 | |
+| As it was | 9,310,989 | 2,081,543 | 13, 9 | |
 | The records page left out | 8,822,196 | 1,932,494 | 25, 16 | the first five results change for 5 of 25 searches |
 | That and five more long or generated pages left out | 7,627,021 | 1,658,581 | 63, 39 | the first five change for 10 of 25 |
 | Long figures and commit ids left out of the word list | 9,187,930 | 2,054,484 | 16, 11 | the first five change for 2 of 25 |
 | Split in four, by part of the guide | 3,516,308 the largest | 702,916 the largest | 248, 126 for the guides | 19 of 25 searches have their first five in more than one part |
-| **Packed, this decision** | **2,473,640** | **1,423,371** | **550, 375** | nothing |
+| **Packed, this decision** | **2,473,640** | **1,423,371** | **549, 375** | nothing |
 
 The 25 searches are 14 a rocketeer might type and 11 a contributor might.
 

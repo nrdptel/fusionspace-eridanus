@@ -126,7 +126,7 @@ const INPUT_SLOWDOWN: f64 = 15.0;
 /// The CPU slowdown the inputs are timed at on a machine whose pages load slowed `slowdown` times:
 /// the geometric mean of that and [`INPUT_SLOWDOWN`], and never less than `slowdown`.
 ///
-/// The mean is what CI's runners showed. Over 44 readings of one commit, all timed at 15, a part's
+/// The mean is what CI's runners showed. Over 44 readings of the same pages, all timed at 15, a part's
 /// slowest input went as the runner's own `slowdown` to the power -0.48 (95% interval -0.67 to
 /// -0.32). So a machine that needs half the slowdown for its scripts needs about 0.7 of it for its
 /// drawing.
@@ -1179,7 +1179,7 @@ mod tests {
 
     #[test]
     fn a_slow_runner_s_inputs_are_slowed_more_than_its_loads_and_no_machine_s_less() {
-        // CI's runners, from the slowest to the fastest in ADR-482's sample.
+        // CI's runners, from the slowest to the fastest of 570 readings in December 2026.
         for (index, inputs) in [
             (1617.0, 8.1),
             (2404.0, 10.8),

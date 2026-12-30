@@ -1,7 +1,7 @@
-# ADR-482: The taps are slowed by how fast a machine draws (2026-12-30)
+# ADR-482: The taps have a CPU slowdown of their own (2026-12-30)
 
 - **Status:** accepted; amends [ADR-232][adr-232] (the CPU slowdown the inputs are timed at) and [ADR-410][adr-410] decision 5 (how [#504][i504] is worked on)
-- **Summary:** The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit could pass on one runner and fail on the next. The taps and keys are now timed at the square root of 15 times that factor, as 44 readings of one commit showed a runner's drawing to need, and never at less than the factor itself. In 40 readings since, slow and fast runners agree.
+- **Summary:** The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit could pass on one runner and fail on the next. The taps and keys are now timed at the square root of 15 times that factor, as 44 readings of the same pages showed a runner's drawing to need, and never at less than the factor itself. In 40 readings since, slow and fast runners agree.
 
 [adr-232]: 0232-the-pages-vitals-measured.md
 [adr-410]: 0410-the-site-checks-on-any-runner.md
@@ -52,7 +52,7 @@ does, goes as about the square root of the factor its scripts need.
    times its taps at 9.5, and one at 12 times its taps at 13.4. 15 is the most a CI runner is known to have been slowed: 15.0
    times, at a BenchmarkIndex of 4,101 ([#504][i504]). There the two are the same, so the fastest runner's rule is kept and
    the slower ones are held to it. A faster laptop keeps its own, larger factor.
-2. **Pages still load at the machine's own factor.** Drawing is most of a tap's time but not of a load's, which waits on
+2. **Pages still load at the machine's own factor.** Drawing is most of a tap's time. A load also waits on
    the network and runs the page's script.
 3. **The check proves both slowdowns.** Before the first page it runs the benchmark again under each. After the
    last page it runs it under the slowdown that page left on, and once more under the other. It notes the slowdown
@@ -99,5 +99,5 @@ interval of -0.10 to 0.35, so no trend shows. That settles [#504][i504].
   ADR-410 records one of 176 ms.
 
 **Consequences.** A page near the limit is judged much alike wherever it lands: one reading still differs from the next, by tens of
-milliseconds, but not by the runner's speed. A runner slowed more than 15 times would time its inputs at its own factor, and bring the old
+milliseconds, but no trend with the runner's speed shows. A runner slowed more than 15 times would time its inputs at its own factor, and bring the old
 trend back above that; the summary line shows it.
