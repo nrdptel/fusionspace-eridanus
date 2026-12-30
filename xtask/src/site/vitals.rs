@@ -22,11 +22,11 @@
 //!   phone: about 4 for a desktop of the guide's day, and 16 for an Apple M-series laptop
 //!   (BenchmarkIndex about 4,400), where the calculator's last line is carried past the machines
 //!   it was fitted to. That is the least certain step here.
-//! - **The inputs are timed with the CPU slowed at least [`INPUT_SLOWDOWN`] times**, whatever the
-//!   machine (#504, ADR-482). An input's time is nearly all drawing, and CI's runners differ
-//!   less in that than in their BenchmarkIndex, which runs from 1,617 to 4,038: slowed by its
-//!   own factor, a fast runner took longer over the same tap than a slow one. 15 is the most that factor has given
-//!   a CI runner, rounded up, so no input is timed at less than it was before.
+//! - **The inputs are timed at a slowdown between the load's and [`INPUT_SLOWDOWN`]**
+//!   ([`input_slowdown`]; #504, ADR-482). An input's time is nearly all drawing, and CI's runners
+//!   differ less in that than in their BenchmarkIndex, which runs from 1,617 to 4,038. Slowed by
+//!   its own factor, a fast runner took longer over the same tap than a slow one; slowed 15 times
+//!   each, the slow one did. No input is timed more easily than its page's load.
 //! - **Every load is a first visit**: the cache off and the site's storage cleared before each.
 //!   The site is served as GitHub Pages serves it, its text compressed with gzip, but over
 //!   HTTP/1.1, where a browser opens at most six connections to one server; GitHub Pages speaks
@@ -117,16 +117,21 @@ const CPU_HELD: f64 = 0.5;
 /// 11.
 const CPU_LEAST_SLOWDOWN: f64 = 2.0;
 
-/// The least CPU slowdown the inputs are timed at (#504, ADR-482): the largest factor
-/// [`cpu_slowdown`] gave a CI runner, 14.7 over 570 readings from December 8 to 24, 2026, and 15.0
-/// before that (BenchmarkIndex 4,101). A mid-tier phone's drawing speed isn't measured, so the
-/// strictest of the factors in use stands for it.
+/// The slowdown at which the inputs are timed as the page is loaded (#504, ADR-482): to a whole
+/// number, the largest factor [`cpu_slowdown`] has given a CI runner (14.7 over 570 readings from
+/// December 8 to 24, 2026, and 15.0 before that, at BenchmarkIndex 4,101). A mid-tier phone's
+/// drawing speed isn't measured, so the strictest of the runners stands for it.
 const INPUT_SLOWDOWN: f64 = 15.0;
 
 /// The CPU slowdown the inputs are timed at on a machine whose pages load slowed `slowdown` times:
-/// never less than that, so no machine times an input under an easier rule than its load.
+/// the geometric mean of that and [`INPUT_SLOWDOWN`], and never less than `slowdown`.
+///
+/// The mean is what CI's runners showed. Over 44 readings of one commit, all timed at 15, a part's
+/// slowest input went as the runner's own `slowdown` to the power -0.48 (95% interval -0.67 to
+/// -0.32). So a machine that needs half the slowdown for its scripts needs about 0.7 of it for its
+/// drawing.
 pub(super) fn input_slowdown(slowdown: f64) -> f64 {
-    slowdown.max(INPUT_SLOWDOWN)
+    slowdown.max((slowdown * INPUT_SLOWDOWN).sqrt())
 }
 
 /// Whether a benchmark that ran `shown` times slower under the throttle confirms a `slowdown`:
@@ -1173,12 +1178,20 @@ mod tests {
     }
 
     #[test]
-    fn the_inputs_are_slowed_alike_on_every_ci_runner_and_never_less_than_the_load() {
-        // CI's runners, from the slowest to the fastest seen (#504): one factor for all of them.
-        for index in [1617.0, 1932.0, 2404.0, 3354.0, 3700.0, 4038.0] {
+    fn a_slow_runner_s_inputs_are_slowed_more_than_its_loads_and_no_machine_s_less() {
+        // CI's runners, from the slowest to the fastest in ADR-482's sample.
+        for (index, inputs) in [
+            (1617.0, 8.1),
+            (2404.0, 10.8),
+            (3354.0, 13.3),
+            (4038.0, 14.9),
+        ] {
             let load = cpu_slowdown(index).unwrap();
-            assert!(load < INPUT_SLOWDOWN, "{index}");
-            assert_eq!(input_slowdown(load), INPUT_SLOWDOWN, "{index}");
+            let given = input_slowdown(load);
+            assert!(load < given && given < INPUT_SLOWDOWN, "{index}: {given}");
+            assert!((given - inputs).abs() < 0.05, "{index}: {given}");
+            // Its share of the full 15 is the square root of the load's.
+            assert!(((given / INPUT_SLOWDOWN).powi(2) - load / INPUT_SLOWDOWN).abs() < 1e-12);
         }
         // The fastest one ever read (4,101) was slowed 15.02 times, and keeps that.
         let fastest = cpu_slowdown(4101.0).unwrap();
@@ -1192,22 +1205,25 @@ mod tests {
 
     #[test]
     fn a_reading_taken_at_another_slowdown_breaks_the_check() {
-        assert_eq!(slowed_wrongly((6.4, 15.0), 6.4), None);
+        // The square root of 5.4 × 15 is 9.
+        assert_eq!(slowed_wrongly((5.4, 9.0), 5.4), None);
         assert_eq!(slowed_wrongly((16.3, 16.3), 16.3), None);
         // The load's own slowdown left on for the inputs, as before #504.
-        let why = slowed_wrongly((6.4, 6.4), 6.4).unwrap();
-        assert!(why.ends_with("timed at 6.4, not 6.4 and 15.0"), "{why}");
+        let why = slowed_wrongly((5.4, 5.4), 5.4).unwrap();
+        assert!(why.ends_with("timed at 5.4, not 5.4 and 9.0"), "{why}");
         // The inputs' left on for the next page's load, and a load not slowed at all.
-        assert!(slowed_wrongly((15.0, 15.0), 6.4).is_some());
-        assert!(slowed_wrongly((1.0, 15.0), 6.4).is_some());
+        assert!(slowed_wrongly((9.0, 9.0), 5.4).is_some());
+        assert!(slowed_wrongly((1.0, 9.0), 5.4).is_some());
         // One wrong load of the three a page over a bound gets is enough, whichever it is.
-        let right = (6.4, 15.0);
-        assert_eq!(worst_slowed([right; 3].into_iter(), 6.4), right);
+        let right = (5.4, 9.0);
+        assert_eq!(worst_slowed([right; 3].into_iter(), 5.4), right);
         for wrong in 0..3 {
             let mut loads = [right; 3];
-            loads[wrong] = (6.4, 6.4);
-            assert_eq!(worst_slowed(loads.into_iter(), 6.4), (6.4, 6.4), "{wrong}");
+            loads[wrong] = (5.4, 5.4);
+            assert_eq!(worst_slowed(loads.into_iter(), 5.4), (5.4, 5.4), "{wrong}");
         }
+        // Every input timed at 15, whatever the machine, as was tried first (ADR-482).
+        assert!(slowed_wrongly((5.4, 15.0), 5.4).is_some());
         // A fast laptop's inputs let off its own factor.
         assert!(slowed_wrongly((16.3, 15.0), 16.3).is_some());
     }
@@ -1259,7 +1275,7 @@ mod tests {
             cls_what: "p".into(),
             inp_ms: 200.0,
             inp_what: "a `click`".into(),
-            slowed: (6.4, INPUT_SLOWDOWN),
+            slowed: (6.4, input_slowdown(6.4)),
         };
         // Each bound is the most a page may have, as `web.md` writes them (≤).
         assert_eq!(vitals.over(), [Vital::Cls]);

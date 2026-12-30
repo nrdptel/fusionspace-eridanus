@@ -1418,10 +1418,11 @@ Lighthouse's guide gives for that time. Then it times the loops again to make su
 took. On the Mac the check was built on, the factor is about 16. A slower machine gets a smaller
 one, and the guide puts a high-end desktop at about 4.
 
-The key and the taps are timed with the processor slowed 15 times on any machine, or by its own factor
-where that is more. Drawing takes most of a tap's time. CI's machines differ less in that than in
-their scores on the loops. Slowed by its own factor, a fast one took longer over the same tap
-([ADR-482](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-every-input-is-timed-at-one-cpu-slowdown.md)).
+The key and the taps get a slowdown of their own. Drawing takes most of a tap's time, and CI's
+machines differ less in that than in their scores on the loops. Slowed by its own factor, a fast one
+took longer over the same tap. So the taps are timed at the square root of 15 times the factor. A
+machine slowed 6 times times its taps at 9.5. One slowed 15 times or more keeps its factor
+([ADR-482](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-the-taps-are-slowed-by-how-fast-a-machine-draws.md)).
 
 A machine that would need less than 2 is refused, since a slowdown that small can't be told from
 none. Every page is loaded cold, nothing cached. A page over a bound is loaded three times and
@@ -1449,11 +1450,15 @@ tap was made cheaper. The menu button takes no text selection, and a table of co
 stays laid out, hidden. Then the site parts that hold the longest pages measured 88 to 176 ms
 in five readings on runners slowed 12.6 to 14.7 times
 ([ADR-410](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md)).
-Before every input was timed at one slowdown, a tap was timed at the runner's own factor. So a page near the bound could pass on one
-runner and fail on another ([#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)). In 570
-readings from CI in December 2026, the slowest input took a median of 56 ms on runners slowed under 7 times. On those
-slowed 11 times or more it took 88 ms. Today's figures are all timed at 15 times or more, so they run
-higher than those. A page's first paint still moves with the runner, by about 0.2 s.
+Four of the five were under 160 ms, so a margin under the bound isn't yet shown on every fast
+runner (#462 stays open).
+
+Until December 30, 2026 a tap was timed at the runner's own factor, as every figure above was. So a
+page near the bound could pass on one runner and fail on another
+([#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)). In 570 readings from CI that
+month, the slowest input took a median of 56 ms on runners slowed under 7 times, and 88 ms on those
+slowed 11 times or more. With the taps' own slowdown, 40 readings of one commit
+gave medians of 92 and 96 ms on those two kinds of runner, and 152 ms at most. LCP still moves with the runner, by about 0.2 s.
 
 LCP moves by a tenth or more from one run to the next. The check loads one page at a time, as
 Lighthouse asks, since pages loaded side by side slow each other down. Each run prints its own
@@ -1511,7 +1516,7 @@ The build holds the file to a limit, `LIMIT_BYTES` in `xtask/src/site/search.rs`
   ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0354-the-search-index-is-held-to-mdbooks-own-bar.md)).
   On December 24, 2026 the packed file was 2.47 MB.
 - **What a reader downloads** when they first open the search is the file compressed with
-  gzip: 1.42 MB that day, and about 5.5 MB if the file reaches the limit (an estimate).
+  gzip: 1.42 MB that day, and about 5.8 MB if the file reaches the limit (an estimate).
   GitHub Pages compresses a little less well than the build's own gzip.
 - **The line** that starts `site search:` prints the postings and bytes, mdBook's and the
   build's, the limit and the compressed size, on every build that passes. It also prints two counts of

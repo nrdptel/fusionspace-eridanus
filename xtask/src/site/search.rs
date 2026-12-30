@@ -58,8 +58,8 @@ pub(super) const MDBOOK_SIZE_WARNING: &str = "search index is very large (";
 
 /// The most the shipped index may weigh, in bytes of the file as written: 10,000,000, the size
 /// past which mdBook logs [`MDBOOK_SIZE_WARNING`] for the index it builds (ADR-354). Packed, a
-/// file that heavy would hold about four times the words mdBook's would (ADR-481 has what it
-/// would cost a reader).
+/// file that heavy would hold about four times the words the same index does unpacked (ADR-481 has
+/// what it would cost a reader).
 pub(super) const LIMIT_BYTES: usize = 10_000_000;
 
 /// How fast the packed file grew with the guide's words, in bytes a day, from 2026-12-10 to

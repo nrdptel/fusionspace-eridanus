@@ -94,4 +94,4 @@ pages of [ADR-457](0457-a-gap-in-a-flight-log-goes-in-the-bound.md) took it past
 **Amended 2026-12-30: the limit holds a packed file.** [ADR-481](0481-the-search-index-is-packed-small-and-unpacked-in-the-page.md)
 settles [#1522][i-1522]: the same index is written in about a quarter of the bytes, and unpacked in the
 reader's browser. The limit stays at 10,000,000 bytes, which is now about a year of writing away. At that size a
-reader would download about 5.5 MB, not the 2.08 MB that point 3 reckoned.
+reader would download about 5.8 MB, not the 2.08 MB that point 3 reckoned.

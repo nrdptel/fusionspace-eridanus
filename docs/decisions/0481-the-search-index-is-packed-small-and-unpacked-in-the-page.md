@@ -47,8 +47,8 @@ The 25 searches are 14 a rocketeer might type and 11 a contributor might.
    the room lasts at 20,062 bytes a day, the faster of the two rates (the 43 days gave 13,689), and in how
    many days a reader's download will be as heavy as it was before.
 
-**What it costs a reader.** Timed in Chrome, on an Apple laptop slowed 13.7 times to stand in for the
-phone the site's speed check does, each the middle of three runs:
+**What it costs a reader.** Timed in Chrome, on an Apple laptop slowed 13.7 times, as the site's speed check
+slows a machine to stand in for a phone, each the middle of three runs:
 
 | The file | Script, on that phone | Memory held | Download on slow 4G, at 188,743 bytes a second |
 |---|--:|--:|--:|
@@ -56,15 +56,15 @@ phone the site's speed check does, each the middle of three runs:
 | Packed | 0.85 s | 19 MB | 8 s |
 | Packed, with today's sections copied four times | 2.5 s | 58 MB | 23 s |
 
-The copies add no new words, so a guide really four times as long would cost more than that row: about 5% more to
-download, by estimate, and an unmeasured amount more memory. The first draft of the script held 66 MB: Chrome gave each word's list of sections an array as long as its highest
+The copies add no new words, so a guide really four times as long would cost more than that row. How much more
+wasn't measured. The first draft of the script held 66 MB: Chrome gave each word's list of sections an array as long as its highest
 section number. The script now makes those lists sparse.
 
 **How far to trust it.**
 
 - **The limit means less than it did.** It was mdBook's own bar for an index of one form, and a packed file
-  that heavy holds about four times the words. At the limit a reader would download about 5.5 MB, or 29 s on
-  that slow 4G.
+  that heavy holds about four times the words. At the limit a reader would download about 5.8 MB, or 31 s on
+  that slow 4G, if the file went on compressing as it did on December 30, 2026.
 - **The room was measured again on December 30, 2026,** the day this went in: 2,570,778 bytes, with room for 370
   days at the faster rate, and a download as heavy as before in 62 days. So from about January 5, 2027 the build's
   line shows under a year.
