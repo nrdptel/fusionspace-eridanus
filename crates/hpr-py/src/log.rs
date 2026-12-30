@@ -442,8 +442,9 @@ impl FlightLog {
     /// ``fit(rocket, environment, rail_length_m, *, inclination_deg=90.0, heading_deg=0.0,
     /// tip_off=True, height_reads=None)``: the launch is given as ``Flight`` takes it. The
     /// environment's air is flown as given: give it the day's temperature, as the intervals were
-    /// tested on fits told it. On a day warmer than the air flown the drag scale reads low, and
-    /// from a barometer's heights so does the impulse scale. Their intervals don't allow for it.
+    /// tested on fits told it. On a day warmer than the air flown the impulse scale fitted to a
+    /// barometer's heights reads low, and so does the drag scale fitted to height climbed; on a colder
+    /// one both read high. Their intervals don't allow for it.
     /// The environment's wind, averaged over the climb, is what the fit is
     /// told of the wind before the log. A log with no latitude and longitude can't tell the wind,
     /// so on one the fit is told a wind of at least 5.16 m/s, the wind its intervals were sized

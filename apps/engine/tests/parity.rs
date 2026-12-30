@@ -319,6 +319,36 @@ fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Fail
     Ok(())
 }
 
+/// A rocket with motors in two mounts has each mount's motor scattered on its own, so its ranges may
+/// be too narrow. The app must say so beside them, in `hpr sim`'s words, and say nothing for one mount.
+#[test]
+fn ranges_that_may_be_too_narrow_say_so() -> Result<(), Failure> {
+    let file = root().join("validation/fixtures/ork/guides/level-1.ork");
+    let one = std::fs::read_to_string(&file)?;
+    let (from, to) = (one.find("<innertube>"), one.find("</innertube>"));
+    let tube = one.get(from.ok_or("a tube")?..to.ok_or("its end")? + "</innertube>".len());
+    let tube = tube.ok_or("the tube")?;
+    let second = tube.replacen("000000000007</id>", "0000000000a7</id>", 1);
+    assert_ne!(second, tube);
+    let two = one.replacen(tube, &format!("{tube}{second}"), 1);
+    let copy = std::env::temp_dir().join(format!("two-mounts-{}.ork", std::process::id()));
+    for (text, noted) in [(&one, false), (&two, true)] {
+        let design = Design::open("two-mounts.ork", text.as_bytes())?;
+        let first = design.opened().first.clone().ok_or("no configuration")?;
+        let app = flown(&design, &first)?;
+        assert_eq!(app.no_ranges, None);
+        std::fs::write(&copy, text)?;
+        let sim = command_line(&copy, &first, true)?;
+        let notes = sim.get("notes").and_then(Value::as_array).ok_or("notes")?;
+        let mut notes = notes.iter().filter_map(Value::as_str);
+        let said = notes.find(|note| note.contains("may be too narrow"));
+        assert_eq!(said.is_some(), noted);
+        assert_eq!(app.ranges_apart.as_deref(), said);
+    }
+    std::fs::remove_file(&copy)?;
+    Ok(())
+}
+
 /// The speed off the rail reads high for a design with no rail guides, the side that flatters: the
 /// app must say so beside the number, and stop saying it once the guides are there.
 #[test]

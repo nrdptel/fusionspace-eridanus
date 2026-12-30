@@ -169,6 +169,28 @@ pub fn not_set_up(error: &AnalysisError) -> String {
     }
 }
 
+/// The note beside the ranges of a rocket of `stages` stages, `mounts` each motor's mount, where more
+/// than one stage or more than one mount is scattered. Each stage's mass, and each mount's impulse and
+/// burn time, is drawn on its own ([`MonteCarlo::draw`]), so the whole rocket's spread by less than
+/// the figure each is drawn at: two equal stages' masses by 7.6%, not 10.75%. That figure was
+/// measured on whole rockets, and no source says how far one stage's error goes with another's.
+/// `None` for one stage and one mount.
+#[must_use]
+pub fn drawn_apart<'a>(stages: usize, mounts: impl Iterator<Item = &'a str>) -> Option<String> {
+    let mounts: std::collections::BTreeSet<&str> = mounts.collect();
+    let each = match (stages > 1, mounts.len() > 1) {
+        (true, true) => "each stage's mass and each mount's motor",
+        (true, false) => "each stage's mass",
+        (false, true) => "each mount's motor",
+        (false, false) => return None,
+    };
+    Some(format!(
+        "the apogee's ranges scatter {each} on its own. An error they share, such as the same \
+         finish left out of every stage or motors of one lot, moves the apogee further than \
+         errors that partly cancel, so these ranges may be too narrow"
+    ))
+}
+
 /// Why `flight`'s apogee gets no ranges, in words: it reached none, the apogee is itself no
 /// prediction, the rocket being unstable under power, or a motor lit after it. `None` where it can
 /// have them.
@@ -284,7 +306,7 @@ impl ApogeeRanges {
     /// with no value. Each end of a range is as far out as the unranked flights could have put it
     /// ([`Distribution::widest_range`]).
     #[must_use]
-    pub fn over(apogees: &Distribution, unranked: Unranked) -> Self {
+    fn over(apogees: &Distribution, unranked: Unranked) -> Self {
         let ranges: Vec<ApogeeRange> = LOGS_HELD
             .iter()
             .filter_map(|&(level, logs_held)| {
@@ -536,5 +558,29 @@ impl From<RangesIssue> for RangeCaution {
             issue: issue.number(),
             message: issue.message().to_owned(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::drawn_apart;
+
+    /// The note names what is drawn apart: stages, mounts or both, a mount named twice once. A
+    /// rocket of one of each has none.
+    #[test]
+    fn what_is_drawn_apart_is_named() {
+        let named = |stages: usize, mounts: &[&str]| {
+            let said = drawn_apart(stages, mounts.iter().copied())?;
+            let (_, rest) = said.split_once("the apogee's ranges scatter ").unwrap();
+            Some(rest.split_once(" on its own.").unwrap().0.to_owned())
+        };
+        assert_eq!(named(1, &["aft"]), None);
+        assert_eq!(named(1, &["aft", "aft"]), None);
+        assert_eq!(named(2, &["aft"]).unwrap(), "each stage's mass");
+        assert_eq!(named(1, &["aft", "fore"]).unwrap(), "each mount's motor");
+        assert_eq!(
+            named(2, &["aft", "fore"]).unwrap(),
+            "each stage's mass and each mount's motor"
+        );
     }
 }

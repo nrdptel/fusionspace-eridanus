@@ -716,11 +716,11 @@ impl Scatter {
     /// such a landing counts as outside. So does each of one or two landings, whose others make
     /// no ellipse.
     ///
-    /// **How far to trust it.** The counts share landings, so the bound isn't exact. On made-up
-    /// normal landings, 3 to 1,000 of them, it was above the ellipse's true share in at most
-    /// 5% of runs, and in at most 6% on landings along an arc or from a wind cut off at calm.
-    /// [`Scatter::share_inside`]'s was above the 95% ellipse's in 45% of runs of 3 normal landings,
-    /// 14% of 10 and 7% of 100. A test holds this one to under 6.8% on 3 to 100 normal landings.
+    /// **How far to trust it.** The counts share landings, so the bound isn't exact. A test holds it
+    /// to lie above the ellipse's true share in under 6.8% of runs of 3 to 100 made-up normal
+    /// landings, where a 95% bound should in 5%. [`Scatter::share_inside`]'s lies above the 95%
+    /// ellipse's in at least 40% of those runs of 3 and 10% of those of 10. No test covers landings
+    /// that aren't normal.
     pub fn share_inside_own(&self, ellipse: &Ellipse) -> Option<Share> {
         let share = self.share_inside(ellipse)?;
         let left_out = Share::of(self.inside_the_others(ellipse), 0, self.attempted)?;
@@ -1533,6 +1533,44 @@ mod tests {
             let plain = f64::from(plain_above) / f64::from(trials);
             assert!(plain >= plain_misses, "{count} landings: {plain}");
         }
+    }
+
+    /// The next flight's ellipse is exact for normal landings alone. Drawn for 95% from 200 landings
+    /// along an arc, or from a scattered wind cut off at calm, it holds less of the landings to come.
+    #[test]
+    fn a_next_flights_ellipse_can_hold_less_of_other_landings() {
+        let round = Covariance::new(1.0, 1.0, 0.0).unwrap();
+        // A landing one away along a heading scattered by 45° about north, and one drifted east by
+        // a wind that half its draws put below zero, and so at calm. The other draw scatters each a
+        // little.
+        let arc = |[a, b]: [f64; 2]| {
+            let heading = a * PI / 4.0;
+            let away = 1.0 + 0.05 * b;
+            [away * heading.sin(), away * heading.cos()]
+        };
+        let calm = |[a, b]: [f64; 2]| [a.max(0.0), 0.05 * b];
+        let mut rng = SeededRng::seed_from_u64(479);
+        let share = |rng: &mut SeededRng, land: &dyn Fn([f64; 2]) -> [f64; 2]| {
+            let (mut inside, mut all) = (0_u32, 0_u32);
+            for _ in 0..200 {
+                let points = normal_points(rng, [0.0, 0.0], &round, 200);
+                let points = points.into_iter().map(land).collect();
+                let drawn = Scatter::new(points, 200).unwrap();
+                let ellipse = drawn.prediction_ellipse(0.95).unwrap().unwrap();
+                let next = normal_points(rng, [0.0, 0.0], &round, 200);
+                let next = Scatter::new(next.into_iter().map(land).collect(), 200).unwrap();
+                let held = next.share_inside(&ellipse).unwrap().low;
+                inside += (held * 200.0).round() as u32;
+                all += 200;
+            }
+            f64::from(inside) / f64::from(all)
+        };
+        // Over other seeds these shares scatter by a standard deviation of 0.13 points (normal) to
+        // 0.17 (the arc), about means of 95.0%, 93.0% and 93.6%: each line is five away or more.
+        let normal = share(&mut rng, &|point| point);
+        assert!((normal - 0.95).abs() < 0.0066, "{normal}");
+        let (arc, calm) = (share(&mut rng, &arc), share(&mut rng, &calm));
+        assert!(arc < 0.94 && calm < 0.944, "{arc} {calm}");
     }
 
     /// One, two and three landings, landings on a line and landings all on one point.

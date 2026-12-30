@@ -499,7 +499,8 @@ On the 12 in the calibration half the prediction's mean absolute apogee error is
 9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
 95% interval on it lies below zero: −10.08 to −2.74 and −18.87 to −7.98 points. The bootstrap draws flights, not designs.
-Flights of one design tend to miss alike, so these intervals are narrower than 95% needs, and a design flown in both
+Flights of one design may miss alike, and these intervals are then narrower than 95% needs
+([#2269](https://github.com/nrdptel/fusionspace-eridanus/issues/2269)). And a design flown in both
 halves makes the held-out half less apart than it sounds. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).

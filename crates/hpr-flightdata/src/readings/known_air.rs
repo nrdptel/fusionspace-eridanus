@@ -863,8 +863,8 @@ mod tests {
 
     /// A gap at the top of the log can hide a higher top, and the interval of the corrected apogee
     /// takes in the whole of it, as the reading's own does. On a day 13 K warm the shares are a
-    /// tenth of a bound on the high side, so the gap's part, taken by them, left the true top 5.3 m
-    /// above the interval's end here. The flight coasts to `10 g` = 98.07 m at 8 s and comes down
+    /// tenth of a bound on the high side, so the gap's part, taken by them, would leave the true top
+    /// above the interval's end. The flight coasts to `10 g` = 98.07 m at 8 s and comes down
     /// at 6 m/s; its log holds nothing from 6.81 to 9.19 s. The descent's rate takes the gap whole
     /// too.
     #[test]
@@ -884,6 +884,17 @@ mod tests {
         let readings = read(&log);
         let (above_m, above_m_s) = held_above(&readings);
         assert!(above_m > 1.0 && above_m_s > 0.5, "{above_m} {above_m_s}");
+        // The fastest descent falls the hidden height too, in the time the clock's part leaves.
+        let apogee = readings.apogee.value().unwrap();
+        let landing = readings.landing.value().unwrap();
+        let mean = landing.mean_descent_rate_m_s;
+        let latest_s = apogee.time_interval_s.unwrap().high;
+        let drop = mean * landing.descent_time_s + above_m;
+        let fastest = drop / (landing.time_s - latest_s);
+        assert!(
+            (above_m_s - (fastest - mean)).abs() < 1e-9,
+            "{above_m_s} against {fastest} less {mean}"
+        );
         let air = known_air(&readings, given).unwrap();
         let top_m = 10.0 * STANDARD_GRAVITY_MPS2;
         let (value, interval) = air.apogee_height_m.value_and_interval().unwrap();
@@ -927,6 +938,14 @@ mod tests {
         assert!(
             above_m_s > hidden_alone + late,
             "{above_m_s} against {hidden_alone} and {late}"
+        );
+        // Worked by hand: the hidden height fallen too, from the latest the top could be.
+        let mean = landing.mean_descent_rate_m_s;
+        let latest_s = apogee.time_interval_s.unwrap().high;
+        let fastest = (mean * landing.descent_time_s + above_m) / (landing.time_s - latest_s);
+        assert!(
+            (above_m_s - (fastest - mean)).abs() < 1e-9,
+            "{above_m_s} against {fastest} less {mean}"
         );
     }
 

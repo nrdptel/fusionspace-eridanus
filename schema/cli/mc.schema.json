@@ -363,7 +363,7 @@
           "const": "scatter"
         },
         {
-          "description": "Where the next flight lands with the ellipse's chance, allowing for the run's spread being\nonly an estimate, were the landings normal. Landings along a wide arc, or from a wind cut\noff at calm, lie inside it a few percent less often.",
+          "description": "Where the next flight lands with the ellipse's chance, allowing for the run's spread being\nonly an estimate, were the landings normal. It can hold less of landings along an arc, or\nfrom a wind cut off at calm.",
           "type": "string",
           "const": "next_flight"
         }

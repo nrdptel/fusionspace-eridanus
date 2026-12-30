@@ -271,11 +271,8 @@ simulator then reports 90°, east.
 
 **The next flight.** The mean and covariance of 200 flights are only estimates. So an ellipse
 drawn from them holds a little less than its level of the flights still to come. For normal
-landings [`Scatter::prediction_ellipse`] allows for that exactly. For others it doesn't. It was tried on made-up
-landings along an arc, the wind's heading scattered by 30° to 60°, and from a scattered wind cut
-off at calm. There the next-flight ellipse drawn for a share of 95% held a share of 90% to 95% of the
-landings to come. More flights in the run didn't mend that. On wider arcs it held a share of more
-than 95%. The landing distance's 95/95 upper bound takes no shape for granted, so it holds along an
+landings [`Scatter::prediction_ellipse`] allows for that exactly. For others it doesn't. On landings
+along an arc, or from a scattered wind cut off at calm, it can hold less than its level. The landing distance's 95/95 upper bound takes no shape for granted, so it holds along an
 arc too ([how it is chosen](#failed-flights-are-counted)).
 
 The next-flight ellipse's $k$ comes from Hotelling's $T^2$ distribution, which accounts for the
@@ -308,11 +305,11 @@ spreads them along an arc, and an ellipse is then the wrong shape. Look at the p
 
 The bound beside the share allows for the ellipse being fitted to the landings it counts.
 [`Scatter::share_inside_own`] counts a landing as inside only if the ellipse drawn from the others
-holds it. On made-up normal landings, 3 to 1,000 of them, the bound was above the ellipse's true
-share in at most 5% of runs, as a 95% bound may be. On landings along an arc, or from a wind cut off
-at calm, that share of the runs was at most 6%. Counting each landing against the ellipse it helped draw
-did worse. For the 95% ellipse that bound was above the true share in 14% of runs
-of 10 landings, and above that share in 45% of runs of 3. For an ellipse you drew before
+holds it. A test on made-up normal landings, 3 to 100 of them, holds the bound to lie above the
+ellipse's true share in under 6.8% of runs, where a 95% bound should in 5%. No test covers landings
+that aren't normal. Counting each landing against the ellipse it helped draw does worse. For the 95%
+ellipse that bound lies above the true share in at least 40% of runs of 3 landings and 10% of runs
+of 10. For an ellipse you drew before
 the run, [`Scatter::share_inside`]'s own bound is the right one.
 
 A failed flight has no landing. It counts as outside for the share's `low` and `low_bound`, and
@@ -386,7 +383,7 @@ Six cases need a word:
   away from that heading, never sideways. RocketPy disperses its rail the same way, an inclination
   and a heading (`rocketpy/stochastic/stochastic_flight.py:21-24`, version 1.13.0). A heading
   spread of a few degrees turns that line by as little. At 5° the leans across it are 11 times
-  smaller than those along it, and in calm air the landing ellipse is as thin. For leans as large
+  smaller than those along it, so in calm air the landing ellipse is thin too. For leans as large
   in every direction, give the heading a standard deviation of 90°.
 - Every flight of a staged run separates where the nominal one does. It separates at the same
   event, or at the same time for a split the file times in seconds. A split timed by a burnout
@@ -397,9 +394,7 @@ Six cases need a word:
   Such a stage holds motors in more than one mount, each with a burn time of its own in every
   flight. The split comes at the burnout of whichever mount burns out first in the nominal flight. Under
   power, with a motor above still to burn, it drops any other still burning, with the thrust that one had
-  left. On an invented rocket with an F15 in each of two mounts, half of the flights dropped one, 8% of its impulse
-  left on average. The median apogee was 1.7% lower than with a split at each flight's last
-  burnout. An apogee that reads low is the risky side for a waiver, so a note
+  left. Such a flight's apogee reads low if the real split waits for the last burnout. An apogee that reads low is the risky side for a waiver, so a note
   in `hpr mc` and beside `hpr sim`'s ranges says that a flight may drop one. With no motor above still
   to burn, a flight whose other motor burns on stops with its error and counts as failed. `--delay-sd`
   moves a booster's ejection charge, and the parachute it fires, but not a split the file times in

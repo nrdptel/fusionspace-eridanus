@@ -525,7 +525,7 @@ still burning ([M4.5n](../decisions-and-roadmap.md#m4-5n), a stage's first burno
   burnout, and only where another of the stage's mounts lights a motor. Powered means a motor ahead of
   it burns then, or lights then or later. It marks such a split even where the motors burn out
   together by their curves: `hpr mc` and `hpr sim`'s ranges stretch each mount's burn by its own
-  factor, so in half of their flights one burns on. A delay after that burnout counts too, though no
+  factor, so with the burn time scattered one may burn on. A delay after that burnout counts too, though no
   probe has measured a delayed one. Such a split may drop only the stage's own other motors, and only
   those lit strictly before the split. A motor behind it lit at the split itself, or one burning in
   another stage behind, is refused. Any other split while a motor behind it burns (a time, an

@@ -1105,8 +1105,8 @@ pub enum EllipseKind {
     /// A share of the landings, were they a normal scatter with the run's mean and covariance.
     Scatter,
     /// Where the next flight lands with the ellipse's chance, allowing for the run's spread being
-    /// only an estimate, were the landings normal. Landings along a wide arc, or from a wind cut
-    /// off at calm, lie inside it a few percent less often.
+    /// only an estimate, were the landings normal. It can hold less of landings along an arc, or
+    /// from a wind cut off at calm.
     NextFlight,
 }
 

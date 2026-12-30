@@ -144,6 +144,8 @@ function Apogee({ flown, ranges, units }: { flown: Flown; ranges: Ranges; units:
       </section>
     );
   }
+  const notes = ranges.state === 'given' ? ranges.ranges.issues.map((issue) => issue.message) : [];
+  if (notes.length > 0 && flown.ranges_apart) notes.unshift(flown.ranges_apart);
   return (
     <Readout label="Apogee, predicted" shown={height(apogee.height_above_ground_m, units)} large>
       <span aria-live="polite" data-range={ranges.state}>
@@ -157,10 +159,8 @@ function Apogee({ flown, ranges, units }: { flown: Flown; ranges: Ranges; units:
         {ranges.state === 'none' && `No range: ${ranges.why}.`}
         {ranges.state === 'given' && <Given ranges={ranges.ranges} units={units} />}
       </span>
-      {ranges.state === 'given' && ranges.ranges.issues.length > 0 && (
-        <Details title={count(ranges.ranges.issues.length, 'note on this range', 'notes on this range')}>
-          {ranges.ranges.issues.map((issue) => issue.message)}
-        </Details>
+      {notes.length > 0 && (
+        <Details title={count(notes.length, 'note on this range', 'notes on this range')}>{notes}</Details>
       )}
     </Readout>
   );

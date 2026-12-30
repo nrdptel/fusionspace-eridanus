@@ -622,14 +622,11 @@ and wind of its day, and its apogee was taken as the height its center of mass c
 the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
 the six inputs are scattered. Your flight may have a charge set to fire before apogee, or fly calm
 air on a windy day or standard air on a warm one. Your ranges then carry that error.
-The count's simulated flights had none of these,
-though 19 of the logged ones deployed early. Calm air reads high for a windy
-day. In a 5 m/s (11 mph) wind the apogee was 0.4% to 0.8% lower on five flights of public designs,
-and 5.2% on a slow one. A rocket of several stages has each stage's mass
-scattered on its own. So its whole mass spreads by less than the 10.75%: by 7.6% for two equal
-stages. The impulse and burn time of the motor in each mount are drawn on their own too. If the
-stages' errors go together, its ranges are too narrow, and a note says so. On a heavy made-up two-stage, a 90% range
-held 83% of flights whose stages shared their errors.
+The simulated flights in the count had none of these, though 19 of the logged ones deployed early.
+
+A rocket of several stages has each stage's mass scattered on its own. So the standard deviation of
+its whole mass is less than 10.75%, and for two equal stages that standard deviation is 7.6%. The impulse and burn time of the motor in each mount are drawn on their own too. If the
+stages' errors go together, its ranges are too narrow, and a note says they may be.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
 default seed, 0. When every one of them reaches an apogee, none is unstable under power and none lights a motor
@@ -689,7 +686,7 @@ sets it out.
   to 0.6 s on the three designs timed in
   [Performance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/perf.md).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
-  Nor does one that a motor lit after, which is the flight's first peak.
+  Nor does a flight that lights a motor after its apogee, which is then only its first peak.
 - More than about 1 scattered flight in 20 may be counted beyond both ends. An edge of the 90% range
   then falls on such a flight and has no value. Neither range is given, and the line gives the counts.
   A scattered flight still climbing at its limit of integrator steps is stopped and counted with
@@ -1870,9 +1867,8 @@ each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights
 to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`.
 
 Read the two rows at worst instead of the plain ones, but don't size a waiver or a field from them.
-They count the failed flights. They don't allow for the run being a sample. That was tried on invented runs of 100 where 1, 2 or 4
-flights in 100 fail, and would have been the highest. The `95%, at worst` row lay below the true
-95th percentile of all such flights in 55% to 61% of the runs. The
+They count the failed flights. They don't allow for the run being a sample. So the `95%, at worst` row can lie below the true
+95th percentile of all such flights. The
 line of 95/95 upper bounds allows for both. Where it reads `unbounded`, as here, the run gives no
 ceiling: fix what makes the flights fail, or fly more.
 
@@ -1893,8 +1889,8 @@ a heading over the landing lines says so (`landing.separates` in the JSON):
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
 lands inside it that often, were the landings normal. Landings along an arc, or bunched where a
-scattered wind is cut off at calm, aren't, and it can hold a few percent less of them
-([how much](monte-carlo.md#landing-ellipses)). The `50%` and `95%` ellipses hold less of the next flight than their
+scattered wind is cut off at calm, aren't, and it can hold less of them
+([why](monte-carlo.md#landing-ellipses)). The `50%` and `95%` ellipses hold less of the next flight than their
 levels. With 3 to 49 landings a note under the table says how much, were the landings normal: from
 10 landings the 95% ellipse holds 84.9% of it (`next_flight_share` in the JSON). For where the
 next flight lands, use the `95%, the next flight` row. `flights inside` counts the run's own landings inside each, a failed flight counted

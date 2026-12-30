@@ -20,8 +20,6 @@
 //! could have left. Where an edge then falls on such a flight, neither range is given. A range
 //! a flier plans by must not look tighter than the flights allow.
 
-use std::collections::BTreeSet;
-
 use hpr::FlightBuilder;
 use hpr::hpr_analysis::montecarlo::{Climb, Dispersion};
 use hpr::hpr_core::interp::Side;
@@ -110,30 +108,6 @@ pub(crate) fn fly(
     let (spread, not_given) = ranges(&climbs);
     let heights_m = climbs.iter().map(|climb| (*climb)?.apogee_m).collect();
     (spread, not_given, heights_m)
-}
-
-/// The note beside the ranges of a rocket of `stages` stages, `mounts` each motor's mount, where more
-/// than one stage or more than one mount is scattered. Each stage's mass, and each mount's impulse and
-/// burn time, is drawn on its own (`MonteCarlo::draw`), so the whole rocket's spread by less than
-/// the figure each is drawn at: two equal stages' masses by 7.6%, not 10.75%. That figure was
-/// measured on whole rockets, and no source says how far one stage's error goes with another's.
-/// `None` for one stage and one mount.
-pub(crate) fn drawn_apart<'a>(
-    stages: usize,
-    mounts: impl Iterator<Item = &'a str>,
-) -> Option<String> {
-    let mounts: BTreeSet<&str> = mounts.collect();
-    let each = match (stages > 1, mounts.len() > 1) {
-        (true, true) => "each stage's mass and each mount's motor",
-        (true, false) => "each stage's mass",
-        (false, true) => "each mount's motor",
-        (false, false) => return None,
-    };
-    Some(format!(
-        "the apogee's ranges scatter {each} on its own. An error they share, such as the same \
-         finish left out of every stage or motors of one lot, moves the apogee further than \
-         errors that partly cancel, so these ranges may be too narrow"
-    ))
 }
 
 /// The note beside scattered flights whose split may drop a motor of its own stage still burning
@@ -383,25 +357,6 @@ mod tests {
     use hpr::ranges::{RangesIssue, STEP_LIMIT, not_set_up, past_step_limit, set_up, step_limit};
 
     use super::*;
-
-    /// The note names what is drawn apart: stages, mounts or both, a mount named twice once. A
-    /// rocket of one of each has none.
-    #[test]
-    fn what_is_drawn_apart_is_named() {
-        let named = |stages: usize, mounts: &[&str]| {
-            let said = drawn_apart(stages, mounts.iter().copied())?;
-            let (_, rest) = said.split_once("the apogee's ranges scatter ").unwrap();
-            Some(rest.split_once(" on its own.").unwrap().0.to_owned())
-        };
-        assert_eq!(named(1, &["aft"]), None);
-        assert_eq!(named(1, &["aft", "aft"]), None);
-        assert_eq!(named(2, &["aft"]).unwrap(), "each stage's mass");
-        assert_eq!(named(1, &["aft", "fore"]).unwrap(), "each mount's motor");
-        assert_eq!(
-            named(2, &["aft", "fore"]).unwrap(),
-            "each stage's mass and each mount's motor"
-        );
-    }
 
     /// The note on a motor dropped while it burns comes with a split that may drop one, whichever
     /// of a rocket's splits that is, and with no other.

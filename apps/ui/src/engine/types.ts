@@ -241,6 +241,8 @@ export type Flown = {
   predicts: boolean;
   /** Why the speed off the rail is at most what the report gives, where the engine takes the rocket to leave the rail later than it does. The app shows it beside the speed: a number that errs on the side that flatters never stands without its limit. */
   rail_speed_at_most: string | null;
+  /** Why the ranges may be too narrow for a rocket of several stages, or with motors in several mounts, as `hpr sim` says beside them (`hpr::ranges::drawn_apart`). */
+  ranges_apart: string | null;
   /** What it did, and where its figures deserve less trust. */
   report: FlightReport;
   /** Whether the top speed came in a fall from apogee with nothing open yet, where the flight is no prediction. The app says so beside it, as `hpr sim` does. */

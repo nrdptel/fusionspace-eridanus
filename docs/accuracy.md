@@ -1583,7 +1583,7 @@ What the misses show:
   with bounds of 0.04% to 8.94%. The bounds take the 60 flights as independent, and flights of one
   design or one flier aren't
   ([#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814)). Were they worth
-  only half as many independent ones, the bounds on the share below would take in 5%, and the lean
+  many fewer independent ones, the bounds on the share below would take in 5%, and the lean
   wouldn't be shown. Seven of the 9 logs below are among the 19 early deployments (*Early
   deployments*, below). The 41 flights without them have 2, about what a right range has. Their
   50% range still sits high: 17 logs lie below it, where 10 are due.

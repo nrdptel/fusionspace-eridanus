@@ -464,7 +464,7 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
 **A warm day short of 15 K matters too.** The bound allows for it, but the 90% interval doesn't hold it
 as often as it says. Some of the [synthetic flights](physics/synthetic-flights.md) flew 10 to 15 K warmer
 than the standard, above about 25 °C (77 °F) at sea level. Of those, a share of 31% had their true
-apogee above the interval. The top speeds and the descent rates did much the same
+apogee above the interval. The top speeds and the descent rates leaned the same way
 ([the counts](physics/log-readings.md#the-90-intervals)). So on a warm day give the day's air, as
 the next paragraph says. Without it, go by the reading plus its bound, and only up to 15 K: a hotter
 day can pass even that.

@@ -295,8 +295,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     read.notes.extend(crate::motor_cg::note(&flown_motors));
     if ranges_shown {
         let mounts = flown_motors.iter().map(|motor| motor.mount.as_str());
-        read.notes
-            .extend(crate::spread::drawn_apart(stages, mounts));
+        read.notes.extend(hpr::ranges::drawn_apart(stages, mounts));
         read.notes
             .extend(crate::spread::drops_a_burning_motor(&separations));
     }
