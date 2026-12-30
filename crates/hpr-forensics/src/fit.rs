@@ -38,7 +38,8 @@
 //! every [`BIN_S`], since the barometer's noise is correlated from one sample to the next.
 //!
 //! **What it reads.** The height track the readings take, from a second before the reader's liftoff
-//! to its apogee, on the reader's pad; before an ejection charge's pressure spike. Where the log
+//! to its apogee, on the reader's pad, less any bin at the end that reads an ejection charge's
+//! pressure for a height. Where the log
 //! holds latitude and longitude, with a fix from before liftoff to measure them from, it reads the
 //! rocket's drift too, which is what speaks to the wind.
 //!
@@ -55,8 +56,8 @@
 //! site and day's air. They hold there but for the drag scale's on the set flown with a model
 //! unlike the fit's own: too many of its truths lie below the interval, so the fitted drag reads
 //! high ([ADR-368][adr-368], a recorded gap). Those are the least-squares fit's. The Bayesian
-//! option's fail on the drag scale in both sets and on the impulse scale in the one flown with a
-//! model unlike the fit's own. On a real
+//! option's fail on five of its ten: the drag scale's on both sets, the impulse scale's on the set
+//! flown with the fit's own model, and the wind's two on the other. On a real
 //! flight its model's errors go into the scales with nothing to say so. A scale is the factor that
 //! best fits one flight, not the rocket's drag at every Mach.
 //!
@@ -230,6 +231,36 @@ const MAX_WINDOW_S: f64 = 1_000.0;
 /// [adr-316]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0316-m7-3b-the-least-squares-fit.md
 pub const MISFIT_SHARE: f64 = 0.1;
 
+/// How far back from a window's end at apogee [`before_the_charge`] looks for the ejection charge,
+/// s: about as far as the reader's apogee may lie past the flight's
+/// ([`readings::Apogee::time_bound_s`], 0.8 to 0.95 s on most logs).
+const CHARGE_SEARCH_S: f64 = 1.0;
+
+/// How far under the bin before it a barometer's bin stands where the ejection charge's pressure
+/// is read, m. A rocket at its top falls no more than `½ g BIN_S²`, 0.3 m, in a bin, so past that a
+/// drop is the bay's or the sensor's noise. On sets A and B's flights fitted it ends 147 of 2,000
+/// logs a bin sooner, 132 for a charge's pressure, a median of 76 m low, and 15 for noise in a last
+/// bin of a sample or two ([ADR-483][adr-483]).
+///
+/// [adr-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
+const CHARGE_DROP_M: f64 = 2.0;
+
+/// A barometer's `bins` up to `apogee_s`, less those from the ejection charge on. A charge fired at
+/// the top fills the bay, and its barometer reads a height far below the rocket's while the
+/// pressure lasts. The reader's apogee may lie just past it, and the last bin, a part of one, may
+/// hold little else. The climb doesn't fall before its apogee: of the bins in the window's last
+/// [`CHARGE_SEARCH_S`], the first to stand more than [`CHARGE_DROP_M`] under the one before it is
+/// left out, with all after it.
+fn before_the_charge(mut bins: Vec<(f64, f64)>, apogee_s: f64) -> Vec<(f64, f64)> {
+    let charge = bins.windows(2).position(|pair| {
+        pair[1].0 >= apogee_s - CHARGE_SEARCH_S && pair[1].1 < pair[0].1 - CHARGE_DROP_M
+    });
+    if let Some(before) = charge {
+        bins.truncate(before + 1);
+    }
+    bins
+}
+
 /// `samples`, in any order, as a median in each bin of [`BIN_S`] from `from_s` to `to_s`.
 fn binned(samples: impl Iterator<Item = (f64, f64)>, from_s: f64, to_s: f64) -> Vec<(f64, f64)> {
     #[expect(
@@ -301,6 +332,7 @@ pub fn observations_as(log: &FlightLog, read: &Readings, kind: HeightKind) -> Op
 /// `whole_bins` the window ends at the last edge of a whole [`BIN_S`] bin at or before `to_s`: a
 /// bin is read at its middle, and a part bin's samples, all early in it, would be read late, as
 /// they are on a climb cut short (at apogee the height barely moves, so the whole log needs none).
+/// Without it a barometer's bins end before the ejection charge's pressure ([`before_the_charge`]).
 pub(crate) fn observations_until(
     log: &FlightLog,
     read: &Readings,
@@ -340,6 +372,12 @@ pub(crate) fn observations_until(
     }
     let track = times.iter().copied().zip(heights.iter().map(|h| h - pad_m));
     let bins = binned(track, from_s, apogee_s);
+    // A window of whole bins ends in the climb, before any charge.
+    let bins = if kind == HeightKind::Barometric && !whole_bins {
+        before_the_charge(bins, apogee_s)
+    } else {
+        bins
+    };
     if bins.len() <= UNKNOWNS {
         return None;
     }
@@ -2470,6 +2508,52 @@ mod tests {
         assert!(observations(&plain, &read).is_none());
         read.pad_placed_within_m = read.pad_bound_m;
         assert!(observations(&plain, &read).is_some());
+    }
+
+    /// A charge fired at the top fills the bay, and its barometer reads low while the pressure
+    /// lasts. The reader's apogee may lie just past it; the bins it fills aren't the climb's.
+    #[test]
+    fn the_ejection_charges_pressure_isnt_read_for_a_height() {
+        let plain = jumping_log(0.0);
+        let read = readings::read(&plain);
+        let Reading::Read(apogee) = &read.apogee else {
+            panic!("{:?}", read.apogee);
+        };
+        let clean = observations(&plain, &read).unwrap().heights;
+        let last = clean.len() - 1;
+        // The charge fires 0.1 s to 0.4 s before the reader's apogee, and reads 200 m low.
+        for (before_s, bins_lost) in [(0.1, 1), (0.4, 2)] {
+            let mut log = plain.clone();
+            for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                if *t >= apogee.time_s - before_s && *t < apogee.time_s + 0.1 {
+                    *h -= 200.0;
+                }
+            }
+            let dipped = observations(&log, &read).unwrap().heights;
+            assert_eq!(dipped, clean[..=last - bins_lost], "{before_s}");
+            // Another track's height, or a window that ends in the climb, is read as it is.
+            let geometric = observations_as(&log, &read, HeightKind::Geometric).unwrap();
+            assert_eq!(geometric.heights.len(), clean.len());
+        }
+    }
+
+    /// The bins a charge is looked for in, and how far one falls: past 2 m in the last second.
+    #[test]
+    fn a_drop_past_two_meters_in_the_last_second_is_the_charges() {
+        let bins = |drop_m: f64, at: usize| -> Vec<(f64, f64)> {
+            (0..20)
+                .map(|i| (f64::from(i) * BIN_S, 100.0))
+                .enumerate()
+                .map(|(i, (t, h))| (t, if i == at { h - drop_m } else { h }))
+                .collect()
+        };
+        let kept = |drop_m, at| before_the_charge(bins(drop_m, at), 5.0).len();
+        assert_eq!(kept(2.0, 19), 20);
+        assert_eq!(kept(2.0_f64.next_up() + 1e-12, 19), 19);
+        // 16 lies 1 s before the end, 15 a bin further.
+        assert_eq!(kept(50.0, 16), 16);
+        assert_eq!(kept(50.0, 15), 20);
+        assert!(before_the_charge(Vec::new(), 5.0).is_empty());
     }
 
     /// A clock that jumps can't ask for bins beyond memory; the window's bound is what stops it.

@@ -2822,18 +2822,19 @@ mod tests {
     }
 
     /// How often a fit says a second answer past the wind scan's reach, and how often that
-    /// answer is the wrong one, on the committed slice ([ADR-382] §7): 2 of its 195 fits of a
-    /// track, and both are wrong. The report's true wind for each of the two lies within the
-    /// scan's reach and within 1 m/s of the fit's own answer, and the answer left lies more than
-    /// 3 m/s from it. The slice can't show an answer left that is right: none of its fits of a
-    /// track has a true wind past the reach, though the fastest is over 11 m/s.
+    /// answer is the wrong one, on the committed slice ([ADR-382] §7, counted again on [ADR-483]'s logs): 1 of its
+    /// 187 fits of a track, and it is wrong. The report's true wind for it lies within the scan's
+    /// reach and within 1 m/s of the fit's own answer, and the answer left lies more than 3 m/s
+    /// from it. The slice can't show an answer left that is right: two of its fits of a track have
+    /// a true wind past the reach, and each fit's own answer is that wind, to within 1 m/s.
     /// The answer left being the flight's own is the command's test of flights in 12.5 and
     /// 13 m/s. `fit --slice` makes the slice again on every platform, so the lines stand for
     /// today's fit.
     ///
     /// [ADR-382]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0382-the-fits-wind-scan-on-a-log-with-a-track.md
+    /// [ADR-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
     #[test]
-    fn the_slice_says_a_second_answer_twice_and_both_are_wrong() {
+    fn the_slice_says_a_second_answer_once_and_it_is_wrong() {
         let path = crate::designs::root()
             .unwrap()
             .join(format!("{REPORT}.slice.json"));
@@ -2860,27 +2861,34 @@ mod tests {
             numbers(line)
         };
         let reach = hpr_forensics::fit::wind_scan_reach_m_s();
-        // No fit of a track in the slice has a true wind past the scan's reach.
-        let fastest = slice
+        // The fits of a track whose true wind lies past the scan's reach: each one's own answer is
+        // that wind, so none leaves a second.
+        let past: Vec<(&str, u64)> = slice
             .flights
             .iter()
             .filter(|flight| flight.made[0].contains(", with a track, "))
-            .map(|flight| {
+            .filter_map(|flight| {
                 let (east, north) = (
                     wind(flight, Asked::WindEast),
                     wind(flight, Asked::WindNorth),
                 );
-                let speed = east[2].hypot(north[2]);
-                assert!(
-                    speed < reach,
-                    "{} flight {}: {speed}",
-                    flight.set,
-                    flight.index
-                );
-                speed
+                (east[2].hypot(north[2]) >= reach).then(|| {
+                    let off = (east[0] - east[2]).hypot(north[0] - north[2]);
+                    assert!(off < 1.0, "{} flight {}: {off}", flight.set, flight.index);
+                    assert!(
+                        !flight
+                            .made
+                            .iter()
+                            .any(|line| line.starts_with(SECOND_ANSWER)),
+                        "{} flight {}",
+                        flight.set,
+                        flight.index
+                    );
+                    (flight.set.as_str(), flight.index)
+                })
             })
-            .fold(0.0, f64::max);
-        assert!(fastest > 11.0 && fastest < reach, "{fastest}");
+            .collect();
+        assert_eq!(past, [("b", 4298), ("b", 10599)]);
         let said: Vec<(&str, u64, Vec<f64>, Vec<f64>)> = slice
             .flights
             .iter()
@@ -2902,10 +2910,10 @@ mod tests {
                 ))
             })
             .collect();
-        assert_eq!((tracks, said.len()), (195, 2), "{said:?}");
+        assert_eq!((tracks, said.len()), (187, 1), "{said:?}");
         assert_eq!(
             said.iter().map(|s| (s.0, s.1)).collect::<Vec<_>>(),
-            [("a", 1305), ("calibration", 4667)]
+            [("calibration", 24537)]
         );
         for (set, index, fitted, second) in &said {
             let case = format!("{set} flight {index}: {fitted:?}, {second:?}");
@@ -3434,8 +3442,8 @@ mod tests {
             check
         }
         let known = report.sets[1].checks[0].test;
-        assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 79)]);
-        assert_eq!(known.counts.below, 79);
+        assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
+        assert_eq!(known.counts.below, 76);
         // One more below than recorded is a gap that grew, on the platform that writes the
         // report; another platform may stand 5 flights off, and no further.
         let grown = |more: u64, room: u64| {
@@ -3452,7 +3460,7 @@ mod tests {
         assert_eq!(
             grown(6, OTHER_PLATFORM_FLIGHTS),
             [
-                "B, least squares, drag scale: 85 below, past the 79 recorded and the 5 another \
+                "B, least squares, drag scale: 82 below, past the 76 recorded and the 5 another \
               platform may stand off: the known gap has grown (ADR-368)"
             ]
         );
@@ -3463,7 +3471,7 @@ mod tests {
                 c.below += 1;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 80 below, past the 79 recorded: the known gap has grown",
+            "B, least squares, drag scale: 77 below, past the 76 recorded: the known gap has grown",
         );
         assert!(!known.passes() && fails_below_alone(&known), "{known:?}");
         fails(
@@ -3471,7 +3479,7 @@ mod tests {
                 let passing = r.sets[0].checks[0].test;
                 drag_b(r).test = passing;
             },
-            "B, least squares, drag scale: 32 below, 909 inside, 59 above of 1000: passes the test: \
+            "B, least squares, drag scale: 41 below, 890 inside, 69 above of 1000: passes the test: \
              take it off the known gaps",
         );
         fails(
@@ -3481,7 +3489,7 @@ mod tests {
                 c.above += 60;
                 drag_b(r).test = Test::of(c);
             },
-            "B, least squares, drag scale: 79 below, 830 inside, 91 above of 1000: fails the test \
+            "B, least squares, drag scale: 76 below, 830 inside, 94 above of 1000: fails the test \
              past its lower tail",
         );
         fails(
@@ -3489,14 +3497,14 @@ mod tests {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[1].checks[1].test = failing;
             },
-            "B, least squares, impulse scale: 79 below, 890 inside, 31 above of 1000: fails the test",
+            "B, least squares, impulse scale: 76 below, 890 inside, 34 above of 1000: fails the test",
         );
         fails(
             &|r| {
                 let failing = r.sets[1].checks[0].test;
                 r.sets[0].checks[0].test = failing;
             },
-            "A, least squares, drag scale: 79 below, 890 inside, 31 above of 1000: fails the test",
+            "A, least squares, drag scale: 76 below, 890 inside, 34 above of 1000: fails the test",
         );
         // The Bayesian option's counts and probes break nothing until M7.3c4 (ADR-320 §8); its
         // identification does, on set A and on noise.

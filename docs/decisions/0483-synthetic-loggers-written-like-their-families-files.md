@@ -1,12 +1,15 @@
 # ADR-483: Synthetic loggers written like their families' files (2026-12-23)
 
-- **Status:** accepted; amends [ADR-280][adr-280] §3 (the logger table, the pulse, the clock), [ADR-281][adr-281]'s consequence on a charge's transient and [ADR-300][adr-300] item 11 (what the smoother's check asks); closes [#1301][i1301], [#1299][i1299], [#876][i876] and [#761][i761], whose warnings leave the readings, the smoother and the fit
-- **Summary:** each synthetic logger writes at its family's own rates and starts its file where that family's real files start; a charge's gas dips the height as public logs show; an RRC3's log starts a second before 300 ft and counts its heights from there, as the readings now expect; the MS5607's 0.25% gain stays, now as a stated margin; the 90% intervals are fitted and judged again on the sets as they now are
+- **Status:** accepted; amends [ADR-280][adr-280] §3 (the logger table, the pulse, the clock), [ADR-281][adr-281]'s consequence on a charge's transient and [ADR-300][adr-300] item 11 (what the smoother's check asks), [ADR-316][adr-316] (the heights a fit reads) and [ADR-368][adr-368] (its gap's count); closes [#1301][i1301], [#1299][i1299], [#876][i876] and [#761][i761], whose warnings leave the readings, the smoother and the fit
+- **Summary:** each synthetic logger writes at its family's own rates and starts its file where that family's real files start; a charge's gas dips the height as public logs show; an RRC3's log starts a second before 300 ft and counts its heights from there, as the readings now expect; the MS5607's 0.25% gain stays, now as a stated margin; the 90% intervals are fitted and judged again on the sets as they now are, the fit's after it stopped reading a charge's pressure for a height
 
 [adr-280]: 0280-m7-2-in-seven-the-synthetic-flights-first.md
 [adr-281]: 0281-readings-on-every-logger.md
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-300]: 0300-the-smoother-and-its-check.md
+[adr-316]: 0316-m7-3b-the-least-squares-fit.md
+[adr-368]: 0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
+[adr-382]: 0382-the-fits-wind-scan-on-a-log-with-a-track.md
 [adr-461]: 0461-a-stopped-sensor-and-a-slowing-log.md
 [adr-463]: 0463-an-rrc3s-pad-lies-below-its-files-first-row.md
 [page]: ../physics/synthetic-flights.md
@@ -120,6 +123,11 @@ existed, and said that changing one takes a record and a new census. Four things
    so a file that starts by liftoff keeps its moment. Drawn from liftoff, the moment fell before the first sample of 1 file in the tuning set and 2 in each of A and B. There is no track there to show
    a user, and each counted as a miss on both sides. A track that starts later than its file still misses. The drawn moment's misses on height, below and above the interval, went from 2 and 1 to 1 and 0
    on the tuning set, 14 and 3 to 12 and 1 on set A, and 12 and 4 to 10 and 2 on set B. Every cell held both ways.
+12. **The fit stops before the charge.** [ADR-316][adr-316] has the fit read heights up to the reader's apogee, as a median every quarter second. The charge
+   fires at the top, and the reader's apogee may lie just past it. So the last bin, a part of one, could hold little but the bay's pressure and read hundreds of meters low. Six flights fitted so badly that the fit
+   refused them, which no log with a barometer may do by `cargo xtask fit`'s own rule. Milder ones pulled the drag. In a barometer's window that ends at apogee, the fit now looks at the bins of the last second, about as far past the flight's apogee as the reader's may
+   lie. It leaves out the first that stands more than 2 m under the one before it, and any after. A rocket at its top falls at most 0.3 m in a bin, so nothing of the climb looks so. A window that ends in the climb, as the
+   boost's does, and a receiver's heights are read as they were.
 
 **Measured.** `cargo xtask synthetic` and `cargo xtask two-logs`, whose reports are in `validation/reports/`.
 
@@ -130,6 +138,13 @@ existed, and said that changing one takes a record and a new census. Four things
   their files hold a liftoff, and a truth it misses lies below it. The reading's warning says it leans by logger ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)), and the page gives the counts.
 - **The top acceleration.** Its interval holds 82 of 88 truths on A and 78 of 90 on B on the AltOS-like logs, and all 353 on the IMU's.
 - **Two logs.** All 1,138 offsets given on the two sets lie within their bound. The interval made of the shares alone holds 372 of 410 and 408 of 441; the wider ones 155 of 158 and 128 of 129.
+- **The fit.** Item 12 ends 147 of the 2,000 logs counted on the two sets a bin sooner, never two. On 132 the first charge reached the bay, a median of 76 m and at most 458 m under the bin before; on 15 a last bin
+  of a sample or two was noise, at most 7.1 m. Now every log with nothing to fit is a receiver's alone again, 216 of the first 1,216 flights of set A and 193 of the first 1,193 of set B, and the largest residual is 1.93% of its heights' spread,
+  where it was 20.3%. By least squares nine of the ten tests pass and every probe fails. Set B's drag still fails on its lower tail alone, 76 truths below where 74 pass, so [ADR-368][adr-368]'s gap stays on the list,
+  from 79 to 76. With the calibration set's shares as they stood before item 12 it read 74, which would have passed; the shares are the calibration set's and not a choice, so the 76 stands.
+  The two sets have been read more than once now. The Bayesian option passes 5 of its 10 where it passed 7: set B's two winds and set A's impulse fail, and set B's impulse passes.
+  The slice's fits of a track that say a second wind past the scan's reach are 1 of 187, and it is wrong, where [ADR-382][adr-382] counted 2 of 195, both wrong.
+  On the public flights item 12 moves one whole-log fit, Prometheus's: its drag scale from 1.045 to 1.046.
 
 **Rejected.**
 
@@ -165,4 +180,4 @@ existed, and said that changing one takes a record and a new census. Four things
   (53.9 ft) in its last second at 20 Hz on a PerfectFlite, or that stands across a hole longer than 1 s
   ([#762][i762]), still reads as the apogee. No sample or public log shows one.
 - **What is still unlike a real log** is the noise as a whole ([#725][i725]).
-- **The fits' intervals ([#1108][i1108]) come next.** Their shares are fitted on these logs, so they are measured again first.
+- **[#1108][i1108] stays open.** Set B's drag still fails by two, and a fit that misses its heights by 1 m or more still holds fewer truths than it states: the drag's 542 of 661.

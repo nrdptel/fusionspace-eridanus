@@ -128,10 +128,10 @@ rank the tools. The aim is the offline library, not the larger number.
 - **No real flight checks an interval.** The readings', the smoother's, the fit's and the day's-air intervals were
   tested on synthetic flights only ([G34, G33, G38, G42](../evidence.md#g34)). The from-boost prediction covers 2 of the
   7 public flights, as 4 climbed past 227.7 m/s (747 ft/s) and 1 has no top speed; its interval is unbounded.
-- **Intervals that fail.** In `fit-intervals.json`, set B's least-squares drag interval fails, with 79 truths below, 890
-  inside and 31 above ([ADR-368, the gap recorded][adr-368]). A second rule passed every row and failed a class
-  ([ADR-385, M7.3g ended][adr-385]). The Bayesian option's drag fails on both sets and its impulse on set B. The mass is
-  not identified on either set: its median interval width is 0.0349 of the weighed mass, against 0.036 stated.
+- **Intervals that fail.** In `fit-intervals.json`, set B's least-squares drag interval fails, with 76 truths below, 890
+  inside and 34 above ([ADR-368, the gap recorded][adr-368]). A second rule passed every row and failed a class
+  ([ADR-385, M7.3g ended][adr-385]). The Bayesian option's drag fails on both sets, its impulse on set A and its wind on set B. The mass is
+  not identified on either set: its median interval width is 0.035 of the weighed mass, against 0.036 stated.
 - **No download from the device.** The analyzer reads files. Altimeter Cloud takes a log by USB or Bluetooth [AC2].
   Featherweight UI and the AltimeterThree app download by Bluetooth [FW6][JL3], as mDACS Web does by its manual [MW5].
 - **No phone at the field.** It is a command line, Python and Rust ([M9.4, mobile apps][m9-4]). Featherweight UI, the

@@ -16158,12 +16158,12 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     let caveat = &drag["caveat"];
     assert_eq!(
         (&caveat["below"], &caveat["flights"], &caveat["meant"]),
-        (&json!(79), &json!(1000), &json!(50))
+        (&json!(76), &json!(1000), &json!(50))
     );
     let message = caveat["message"].as_str().unwrap();
     assert!(
         message.contains(
-            "79 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
+            "76 truths lay below the interval, where a 90% interval leaves 50. So its lower end \
              can read too high: take the fitted drag scale as reading high, and a flight \
              predicted with it as reading low."
         ),
@@ -17094,7 +17094,7 @@ fn fit_fits_a_public_flight() {
         (drag["value"].as_f64().unwrap() - 0.71).abs() < 0.1,
         "{drag}"
     );
-    assert_eq!(drag["caveat"]["below"], 79);
+    assert_eq!(drag["caveat"]["below"], 76);
     // It lies below the 0.8 the intervals were tested down to, and is marked so. The wind and
     // the mass lie inside their ranges.
     assert_eq!(drag["outside_tested_range"], true, "{drag}");

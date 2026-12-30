@@ -452,6 +452,9 @@ tables below keep them, since those releases have them:
 - **An Eggtimer's top speed is read whenever its climb was sampled fast enough.** In 0.2.0 a long descent at 2 samples a second withholds it as `sampled_too_slowly`.
 - **A fit reads a drift track only from a fix before liftoff.** In 0.2.0 a log with none is measured from its first fix in the climb, and the drift missed goes into
   the fitted wind.
+- **A fit no longer reads the ejection charge's pressure for a height.** In 0.2.0 the last quarter second a fit reads can fall after the charge has fired, and
+  then its height reads up to hundreds of meters low. It pulls the fitted drag, or makes `hpr fit` refuse the log. Of the last second's heights, the fit now leaves out the first that
+  drops more than 2 m, and any after it. The fit's intervals are fitted and checked again.
 - **The simulated loggers the readings are checked on now write files like real ones.** In 0.2.0 two of them write ten
   times the samples a real one does ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), every one starts its file
   2 to 10 s before liftoff, where most real files start within half a second of it
@@ -633,7 +636,7 @@ the range of its drag fit, and a motor whose nozzle exit or test-stand pressure 
 | [#2149](https://github.com/nrdptel/fusionspace-eridanus/issues/2149) | skin-friction roughness of outside parts with unread finish words | 15 parts flown at 60 um; the real finish may be smoother or rougher |
 
 **The fit's drag interval fails its test.** On 1,000 synthetic flights flown with a model unlike
-the fit's own, 79 true drag scales lay below `hpr fit`'s 90% interval, where a 90% interval leaves
+the fit's own, 76 true drag scales lay below `hpr fit`'s 90% interval, where a 90% interval leaves
 50, so on a real flight the fitted drag's interval may hold less than it says. `hpr fit` prints a
 caveat beside it. The two rules tried to correct it each failed a check, and the release goes
 ahead without one

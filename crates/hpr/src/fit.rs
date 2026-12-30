@@ -331,11 +331,11 @@ impl FitIssue {
             Self::LooseHeights => {
                 "issue #1108: the fitted flight misses the log's heights by 1 m RMS or more. On \
                  synthetic flights fitted no closer than that, the 90% intervals held fewer \
-                 truths than 90 in 100: the drag scale's 654 of 798, the impulse scale's 694 of \
-                 798, and with a track the wind's 685 of 836 toward the east and 705 of 836 \
-                 toward the north, with misses on both sides. Read the drag scale's and the wind's as \
-                 about 8 in 10. No fit counted missed by more than 2.6% of its heights' spread, so \
-                 past that the intervals are untested"
+                 truths than 90 in 100: the drag scale's 542 of 661, and with a track the wind's 774 \
+                 of 911 toward the east and 795 of 911 toward the north, with misses on both \
+                 sides. Read the drag scale's and the wind's as about 8 in 10. The impulse scale's \
+                 held 586 of 661, within the sampling of 90 in 100. No fit counted missed by more \
+                 than 2.0% of its heights' spread, so past that the intervals are untested"
             }
             Self::ImpulseInterval => {
                 "issue #1221: on some designs of one synthetic set the impulse scale's 90% \

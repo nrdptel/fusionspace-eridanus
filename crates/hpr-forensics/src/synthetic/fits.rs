@@ -956,11 +956,11 @@ pub fn fitted(asked: Asked, drift: bool, fits: &[FlightFit]) -> Option<Shares> {
 #[must_use]
 pub fn shares(asked: Asked, drift: bool) -> Shares {
     let (low, high) = match (asked, drift) {
-        (Asked::DragScale, false) => (-1.14, 1.49),
-        (Asked::ImpulseScale, false) => (-1.6, 1.53),
-        (Asked::WindEast, false) => (-0.432, 3.33),
-        (Asked::WindNorth, false) => (-1.8, 1.75),
-        (Asked::MassScale, false) => (-1.68, 1.66),
+        (Asked::DragScale, false) => (-1.14, 1.45),
+        (Asked::ImpulseScale, false) => (-1.6, 1.52),
+        (Asked::WindEast, false) => (-0.432, 3.27),
+        (Asked::WindNorth, false) => (-1.79, 1.75),
+        (Asked::MassScale, false) => (-1.67, 1.67),
         (Asked::DragScale, true) => (-1.23, 1.98),
         (Asked::ImpulseScale, true) => (-1.54, 1.75),
         (Asked::WindEast, true) => (-1.82, 1.78),
@@ -980,7 +980,7 @@ pub fn shares(asked: Asked, drift: bool) -> Shares {
 ///
 /// [adr-257]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 /// [adr-368]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md
-pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 79)];
+pub const KNOWN_GAPS: [(Set, Asked, u64); 1] = [(Set::B, Asked::DragScale, 76)];
 
 /// The recorded count below of a known gap ([`KNOWN_GAPS`]), for a least-squares cell on the
 /// list.

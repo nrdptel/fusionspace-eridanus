@@ -87,7 +87,7 @@ Fitted whole log: residual RMS 2.06 m, misfit share 0.0132, 51 simulations flown
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.020 | 0.103 | 0.867 to 1.137 |
+| drag scale | 1.020 | 0.103 | 0.871 to 1.137 |
 | impulse scale | 0.995 | 0.021 | 0.964 to 1.028 |
 | burn time scale | 0.985 | 0.046 | none |
 | wind toward the east (m/s) | 0.842 | 3.840 | none |
@@ -113,7 +113,7 @@ Fitted whole log: residual RMS 3.16 m, misfit share 0.0069, 86 simulations flown
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 0.704 | 0.070 | 0.600 to 0.784 |
+| drag scale | 0.704 | 0.070 | 0.602 to 0.784 |
 | impulse scale | 0.951 | 0.024 | 0.914 to 0.990 |
 | burn time scale | 1.061 | 0.035 | none |
 | wind toward the east (m/s) | 14.155 | 3.604 | none |
@@ -158,15 +158,15 @@ Fitted whole log: not fitted.
 
 Stated wind: 8.89 m/s toward the east, 6.64 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 10.09 m, misfit share 0.0118, 114 simulations flown.
+Fitted whole log: residual RMS 10.19 m, misfit share 0.0119, 113 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.045 | 0.079 | 0.927 to 1.134 |
-| impulse scale | 0.982 | 0.015 | 0.959 to 1.007 |
-| burn time scale | 1.290 | 0.045 | none |
-| wind toward the east (m/s) | 9.224 | 3.872 | none |
-| wind toward the north (m/s) | 10.726 | 3.734 | none |
+| drag scale | 1.046 | 0.079 | 0.931 to 1.136 |
+| impulse scale | 0.982 | 0.016 | 0.958 to 1.007 |
+| burn time scale | 1.289 | 0.045 | none |
+| wind toward the east (m/s) | 9.243 | 3.872 | none |
+| wind toward the north (m/s) | 10.585 | 3.736 | none |
 | structure mass scale | 1.002 | 0.010 | 0.985 to 1.020 |
 
 ### Genesis, EuRoC 2023 (L995)
@@ -177,8 +177,8 @@ Fitted whole log: residual RMS 4.06 m, misfit share 0.0041, 104 simulations flow
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.024 | 0.058 | 0.938 to 1.090 |
-| impulse scale | 1.052 | 0.016 | 1.027 to 1.078 |
+| drag scale | 1.024 | 0.058 | 0.941 to 1.090 |
+| impulse scale | 1.052 | 0.016 | 1.028 to 1.078 |
 | burn time scale | 1.247 | 0.035 | none |
 | wind toward the east (m/s) | 1.937 | 3.866 | none |
 | wind toward the north (m/s) | 1.768 | 3.820 | none |
@@ -192,7 +192,7 @@ Fitted whole log: residual RMS 11.86 m, misfit share 0.0101, 139 simulations flo
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.344 | 0.058 | 1.258 to 1.411 |
+| drag scale | 1.344 | 0.058 | 1.260 to 1.411 |
 | impulse scale | 1.116 | 0.018 | 1.089 to 1.145 |
 | burn time scale | 0.935 | 0.040 | none |
 | wind toward the east (m/s) | 1.597 | 3.851 | none |

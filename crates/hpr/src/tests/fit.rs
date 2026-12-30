@@ -808,7 +808,7 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
 
 /// The loose fit's warning (#1108) gives the committed report's own counts, both sets together:
 /// how many true values lay inside the 90% intervals of the fits whose heights' residual is 1 m or
-/// more. Each falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so the
+/// more. Each but the impulse scale's falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so the
 /// warning is on the right side of the line.
 #[test]
 fn the_loose_fits_warning_states_the_reports_counts() {
@@ -854,10 +854,10 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         drag[1] += of["above"].as_u64().unwrap();
     }
     // Both sides hold more than the 5% each a 90% interval leaves.
-    assert!(drag.iter().all(|&side| side * 20 > 798), "{drag:?}");
+    assert!(drag.iter().all(|&side| side * 20 > 661), "{drag:?}");
     for (asked, said) in [
         ("drag-scale", "the drag scale's "),
-        ("impulse-scale", "the impulse scale's "),
+        ("impulse-scale", "The impulse scale's held "),
         ("wind-east", "the wind's "),
         ("wind-north", "toward the east and "),
     ] {
@@ -868,7 +868,9 @@ fn the_loose_fits_warning_states_the_reports_counts() {
         );
         // Two standard deviations of a count that holds 9 in 10.
         let spread = 2.0 * (0.09 * given as f64).sqrt();
-        assert!((inside as f64) < 0.9 * given as f64 - spread, "{asked}");
+        let short = (inside as f64) < 0.9 * given as f64 - spread;
+        // The message says the impulse scale's is within that of 90 in 100.
+        assert_eq!(short, asked != "impulse-scale", "{asked}");
         let (inside, given) = held(asked, "heights fit within 1 m");
         assert!(inside as f64 > 0.9 * given as f64, "{asked}");
     }
@@ -1053,7 +1055,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
 #[test]
 fn the_interval_that_fails_its_test_carries_the_caveat() {
     // The list `cargo xtask fit` holds the report to: one cell, set B's drag scale.
-    assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 79)]);
+    assert_eq!(KNOWN_GAPS, [(Set::B, Asked::DragScale, 76)]);
     let rocket = built();
     let environment = environment();
     let launch = Flight::builder(&rocket, &environment, 1.8);
@@ -1062,7 +1064,7 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
     assert_eq!(
         caveat,
         Caveat {
-            below: 79,
+            below: 76,
             flights: 1_000,
             meant: 50
         }
@@ -1119,7 +1121,7 @@ fn the_interval_that_fails_its_test_carries_the_caveat() {
         message,
         format!(
             "The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown \
-             with a model unlike the fit's own, 79 truths lay below the interval, where a 90% \
+             with a model unlike the fit's own, 76 truths lay below the interval, where a 90% \
              interval leaves 50. So its lower end can read too high: take the fitted drag scale \
              as reading high, and a flight predicted with it as reading low. Recorded, not \
              fixed: {INTERVAL_ISSUE_URL}"
