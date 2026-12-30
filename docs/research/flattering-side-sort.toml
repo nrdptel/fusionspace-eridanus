@@ -1840,7 +1840,7 @@ bears_on = "fit drag-scale interval"
 side = "too narrow when heights fit worse than 1 m; too wide when within 1 m"
 evidence = "Set B drag scale: 80% inside for heights fit 1 m or worse, 96% within 1 m (comment 2026-11-22); interval errs toward drag reading high, apogee low."
 warned = true
-warned_by = "the fit's interval caveat naming #1108 (crates/hpr/src/fit.rs, INTERVAL_ISSUE_URL)"
+warned_by = "the fit's interval caveat naming #1108 (crates/hpr/src/fit.rs, INTERVAL_ISSUE_URL) and FitIssue::LooseHeights (hpr fit and Python's fit(), on a fit whose heights' residual is 1 m RMS or more)"
 
 [[issue]]
 number = 1116
@@ -3143,8 +3143,8 @@ number = 1878
 title = "Re-derive the design-file mass spread and median growth from the re-checked pair"
 sort = "unknown"
 bears_on = "design-file mass spread (apogee ranges), as-built growth in the real-flights report"
-side = "spread wide; growth's effect unsigned"
-evidence = "The re-checked note moves the spread from 10.75% to 10.4% (ranges 'err a little wide, not narrow') and the median growth from +7.4% to +6.8%, which shifts the report's growth-adjusted count with no sign given."
+side = "spread may be narrow (18 of the 23 re-checked pairs inside the 90% drawn); growth's effect unsigned"
+evidence = "The re-checked note moves the spread from 10.75% to 10.4% (ranges 'err a little wide', the issue says, by their quartiles; their standard deviation is 13.6%) and the median growth from +7.4% to +6.8%, which shifts the report's growth-adjusted count."
 warned = true
 warned_by = "crates/hpr/src/ranges.rs RangesIssue::MassSpreadFromTheFirstReading (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
 since = true

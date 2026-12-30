@@ -260,8 +260,8 @@ pub(crate) struct Ranges<'a> {
     pub band: Option<(SimApogeeRange, SimApogeeRange)>,
     /// The scattered flights the ranges are over.
     pub runs: u64,
-    /// Of those, the ones that reached no apogee.
-    pub without_apogee: u64,
+    /// Of those, the ones no range could rank.
+    pub unranked: crate::spread::Unranked,
     /// Why no band is drawn, as the readout says it.
     pub why: Option<&'a str>,
 }
@@ -276,7 +276,7 @@ impl<'a> Ranges<'a> {
         Self {
             band,
             runs: spread.map_or(0, |spread| spread.runs),
-            without_apogee: spread.map_or(0, |spread| spread.without_apogee),
+            unranked: spread.map_or_else(Default::default, crate::spread::unranked),
             why,
         }
     }
@@ -286,18 +286,15 @@ impl<'a> Ranges<'a> {
     /// such a range held; or that there is no band, and why. Each number is joined to its unit
     /// by a no-break space, as [`summary`]'s are.
     fn words(&self) -> String {
-        // Casts: counts of flights, far below 2⁵³.
-        let (without_apogee, runs) = (
-            number(self.without_apogee as f64, 0),
-            number(self.runs as f64, 0),
-        );
+        // Cast: counts of flights, far below 2⁵³.
+        let grouped = |count: u64| number(count as f64, 0);
+        let runs = grouped(self.runs);
         let Some((half, most)) = &self.band else {
             // The readout's reason, but for the one with counts in it: a figure groups digits.
-            let why = if self.without_apogee > 0 {
-                crate::spread::too_many(&without_apogee, &runs)
-            } else {
-                self.why.unwrap_or("they were not flown").to_owned()
-            };
+            let why = self
+                .unranked
+                .too_many(self.runs, grouped)
+                .unwrap_or_else(|| self.why.unwrap_or("they were not flown").to_owned());
             return format!("No band for the apogee's ranges: {why}.");
         };
         let edges = |range: &SimApogeeRange| {
@@ -311,15 +308,10 @@ impl<'a> Ranges<'a> {
                 number(high_ft, 0)
             )
         };
-        let failed = if self.without_apogee > 0 {
-            format!(
-                " {without_apogee} of those flights reached no apogee; each is counted beyond \
-                 both ends of a range, so each end is as far out as those flights could have put \
-                 it."
-            )
-        } else {
-            String::new()
-        };
+        let failed = self
+            .unranked
+            .beyond_both_ends(self.runs, grouped)
+            .map_or_else(String::new, |words| format!(" {words}."));
         format!(
             "Band: the apogee over {} more flights with {} scattered. The whole band, {}, is their {}% range; such a range held the logged \
              apogee on {} of {} flights. Its darker part, {}, is their {}% range, which held it \

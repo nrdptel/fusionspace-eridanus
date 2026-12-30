@@ -198,6 +198,8 @@ function Given({ ranges, units }: { ranges: ApogeeRanges; units: Units }) {
   if (ranges.ranges.length === 0) return <>No range: {ranges.not_given}.</>;
   const given = [...ranges.ranges].reverse();
   const percent = (level: number) => `${fixed(100 * level, 0)}% range`;
+  // Those with no apogee to rank: none reached, or one that says nothing of how high the flight goes.
+  const beyond = ranges.without_apogee + ranges.unstable + ranges.motor_lit_after_apogee;
   // What a range is worth stands with it, always: how many logged flights such a range held.
   const held = given.map(({ level, logs_held }) => `${logs_held} fell inside such a ${percent(level)}`);
   return (
@@ -210,10 +212,10 @@ function Given({ ranges, units }: { ranges: ApogeeRanges; units: Units }) {
       <span className="held">
         Of {given[0]!.logs} logged flights, {held.join(' and ')}.
       </span>
-      {ranges.without_apogee > 0 && (
+      {beyond > 0 && (
         <span className="range">
-          {ranges.without_apogee} of the {ranges.runs} scattered flights reached no apogee. Each is
-          counted beyond both ends of a range.
+          {beyond} of the {ranges.runs} scattered flights reached no apogee, or one that is no
+          prediction. Each is counted beyond both ends of a range.
         </span>
       )}
     </>

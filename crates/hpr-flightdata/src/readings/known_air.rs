@@ -483,6 +483,9 @@ fn standard_temperature_k(height_m: f64) -> f64 {
 
 /// `readings` corrected for the day's air `given`, each with its 90% interval.
 ///
+/// Correct the readings [`read`](super::read) gives. Ones read back from a saved record don't say how much of a bound is
+/// what a gap at the top or a slowing log could hide there, so their intervals hold it only by the correction's share.
+///
 /// # Errors
 ///
 /// [`KnownAirError`] if the given temperature or pressure isn't one a pad's air can have, or if
@@ -584,22 +587,15 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
     };
     // The mean descent rate is the apogee's height over the descent's time, so it is corrected
     // as the apogee's height is.
-    let landing = readings
-        .landing
-        .value()
-        .and_then(|l| Some((l, l.mean_descent_rate_interval_m_s?)));
+    let landing = readings.landing.value().zip(readings.rate_parts());
     let descent_rate_m_s = match (landing, readings.apogee.value()) {
         (Some(_), Some(a)) if !below_tropopause(a.height_m) => {
             Corrected::Uncorrected(Uncorrected::AboveTropopause)
         }
-        (Some((l, stated)), Some(a)) if a.height_m > 0.0 => corrected(
+        (Some((l, parts)), Some(a)) if a.height_m > 0.0 => corrected(
             interval::KNOWN_AIR_DESCENT_RATE_SHARES.for_offset(offset_k),
             l.mean_descent_rate_m_s,
-            interval::DESCENT_RATE_SHARES.part_of(
-                l.mean_descent_rate_m_s,
-                l.mean_descent_rate_bound_m_s,
-                stated,
-            ),
+            parts,
             l.mean_descent_rate_m_s * correction.height_m(a.height_m) / a.height_m,
         ),
         _ => Corrected::Uncorrected(Uncorrected::NotRead),
@@ -621,7 +617,9 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
 /// own bound, scaled by the correction as the value is, `bound · value/reading`. The bound serves
 /// as the reading's scale; the shares are fitted to it on the calibration set. What the reading's
 /// own interval holds whole beside its shares, for the pad's error or a gap in the log, this one does
-/// too ([`Shares::part_of`]).
+/// too ([`Shares::part_of`]). On a warm day the shares take a tenth of a bound on the high side, so of a gap in
+/// the bound they would leave out nine tenths. What a gap could hide is in true meters, so a cold day's factor
+/// doesn't shrink what is held above.
 fn corrected(
     shares: Shares,
     reading: f64,
@@ -634,14 +632,14 @@ fn corrected(
         (value / reading).abs()
     };
     match shares.interval(value, bound * turned) {
-        Some(stated) => Corrected::Read {
+        Some(stated) if (above * turned.max(1.0)).is_finite() => Corrected::Read {
             value,
             interval: Interval {
                 low: stated.low - below * turned,
-                high: stated.high + above * turned,
+                high: stated.high + above * turned.max(1.0),
             },
         },
-        None => Corrected::Uncorrected(Uncorrected::NotRead),
+        _ => Corrected::Uncorrected(Uncorrected::NotRead),
     }
 }
 
@@ -752,9 +750,15 @@ mod tests {
     /// air `offset_k` off standard above a pad `pad_m` above sea level, or as heights above the
     /// pad alone.
     fn flight_log(offset_k: f64, pad_m: f64, pressure: bool) -> (FlightLog, f64) {
+        flight_log_grown(1.0, offset_k, pad_m, pressure)
+    }
+
+    /// [`flight_log`]'s flight grown `grown`² times as high and `grown` times as long, so its
+    /// accelerations are the same, logged at the same rate.
+    fn flight_log_grown(grown: f64, offset_k: f64, pad_m: f64, pressure: bool) -> (FlightLog, f64) {
         let g = STANDARD_GRAVITY_MPS2;
         // A 3 s pad: a shorter one has an error of its own in the bounds (#773).
-        let flight = |at: f64| {
+        let shape = |at: f64| {
             let t = at - 2.0;
             if t <= 1.0 {
                 0.0
@@ -767,8 +771,12 @@ mod tests {
                 (10.0 * g - 6.0 * (t - 6.0)).max(0.0)
             }
         };
+        let flight = |at: f64| grown * grown * shape(at / grown);
         let air = day(offset_k, 101_325.0);
-        let time_s: Vec<f64> = (0..=640).map(|i| f64::from(i) * 0.05).collect();
+        let time_s: Vec<f64> = (0..)
+            .map(|i| f64::from(i) * 0.05)
+            .take_while(|at| *at <= 32.0 * grown + 1e-9)
+            .collect();
         let pressures: Vec<f64> = time_s
             .iter()
             .map(|t| air.sample(pad_m + flight(*t)).unwrap().air.pressure_pa)
@@ -800,6 +808,215 @@ mod tests {
                 .push(Channel::new("p", Quantity::Pressure, time_s, pressures));
         }
         (log, pad_temperature)
+    }
+
+    /// #1052's warning says the bounds allow for a day 15 K over the standard atmosphere, that a
+    /// hotter one can pass even those, and to give the day's temperature.
+    /// Here the rocket tops out at 2,833 m from a sea-level pad: at 30 °C the true top lies past the
+    /// 90% interval and inside the bound, at 40 °C past the bound too. Given the temperature, the
+    /// corrected interval holds it on both days.
+    #[test]
+    fn a_hot_days_top_passes_the_bound_as_the_warning_says() {
+        let grown = 5.375;
+        let top_m = grown * grown * 10.0 * STANDARD_GRAVITY_MPS2;
+        for (offset_k, inside_the_bound) in [(15.0, true), (25.0, false)] {
+            let (log, pad_temperature_k) = flight_log_grown(grown, offset_k, 0.0, false);
+            let readings = read(&log);
+            let apogee = readings.apogee.value().unwrap();
+            let stated = apogee.height_interval_m.unwrap();
+            assert!(stated.high < top_m, "{offset_k}: {stated:?}");
+            assert_eq!(
+                apogee.height_m + apogee.bound_m >= top_m,
+                inside_the_bound,
+                "{offset_k}: {} within {}",
+                apogee.height_m,
+                apogee.bound_m
+            );
+            let given = GivenAir {
+                pad_temperature_k,
+                pad_pressure_pa: Some(101_325.0),
+            };
+            let air = known_air(&readings, given).unwrap();
+            let (_, corrected) = air.apogee_height_m.value_and_interval().unwrap();
+            assert!(
+                corrected.low <= top_m && top_m <= corrected.high,
+                "{offset_k}: {corrected:?}"
+            );
+        }
+        let message = super::super::issues::ReadingsIssue::NoIndependentTruth.message();
+        assert!(
+            message.contains("15 K, about 30 °C at sea level, and a hotter day can pass"),
+            "{message}"
+        );
+    }
+
+    /// How far above the reading the corrected intervals of the apogee, m, and of the mean descent rate,
+    /// m/s, reach whole, past the shares of their bounds.
+    fn held_above(readings: &Readings) -> (f64, f64) {
+        let apogee = readings.apogee.value().unwrap();
+        let (_, _, above_m) = readings.slow_apogee.unwrap_or_else(|| {
+            let stated = apogee.height_interval_m.unwrap();
+            interval::APOGEE_HEIGHT_SHARES.part_of(apogee.height_m, apogee.bound_m, stated)
+        });
+        (above_m, readings.rate_parts().unwrap().2)
+    }
+
+    /// A gap at the top of the log can hide a higher top, and the interval of the corrected apogee
+    /// takes in the whole of it, as the reading's own does. On a day 13 K warm the shares are a
+    /// tenth of a bound on the high side, so the gap's part, taken by them, left the true top 5.3 m
+    /// above the interval's end here. The flight coasts to `10 g` = 98.07 m at 8 s and comes down
+    /// at 6 m/s; its log holds nothing from 6.81 to 9.19 s. The descent's rate takes the gap whole
+    /// too.
+    #[test]
+    fn a_gap_at_the_top_counts_whole_in_the_corrected_readings() {
+        let (whole, pad_temperature_k) = flight_log(13.0, 0.0, false);
+        let mut log = whole.clone();
+        (log.time_s, log.altitude_m) = whole
+            .time_s
+            .iter()
+            .zip(&whole.altitude_m)
+            .filter(|(t, _)| !(6.81..9.19).contains(*t))
+            .unzip();
+        let given = GivenAir {
+            pad_temperature_k,
+            pad_pressure_pa: Some(101_325.0),
+        };
+        let readings = read(&log);
+        let (above_m, above_m_s) = held_above(&readings);
+        assert!(above_m > 1.0 && above_m_s > 0.5, "{above_m} {above_m_s}");
+        let air = known_air(&readings, given).unwrap();
+        let top_m = 10.0 * STANDARD_GRAVITY_MPS2;
+        let (value, interval) = air.apogee_height_m.value_and_interval().unwrap();
+        assert!(value < top_m, "{value}");
+        assert!(
+            interval.low <= top_m && top_m <= interval.high,
+            "{interval:?}"
+        );
+        let (_, rate) = air.descent_rate_m_s.value_and_interval().unwrap();
+        assert!(rate.low <= 6.0 && 6.0 <= rate.high, "{rate:?}");
+
+        // With no gap there is nothing to add, to the last bit.
+        assert_eq!(held_above(&read(&whole)), (0.0, 0.0));
+    }
+
+    /// A logger that slows down at the top, as many do for the descent, leaves a hole there and no
+    /// gap: its new interval is its own rate. The clock's part of the descent then says nothing of
+    /// it, so the time the apogee could lie later in the hole counts by itself. Left out, the rate
+    /// could be faster by the hidden height over the descent's time alone.
+    #[test]
+    fn a_hole_at_the_top_shortens_the_descent_too() {
+        let (mut log, _) = flight_log(0.0, 0.0, false);
+        // Every sample to 7 s, then one in 14: 0.7 s apart.
+        let kept = |k: usize| k <= 140 || (k - 140).is_multiple_of(14);
+        (log.time_s, log.altitude_m) = log
+            .time_s
+            .iter()
+            .zip(&log.altitude_m)
+            .enumerate()
+            .filter(|(k, _)| kept(*k))
+            .map(|(_, sample)| sample)
+            .unzip();
+        let readings = read(&log);
+        let apogee = readings.apogee.value().unwrap();
+        let landing = readings.landing.value().unwrap();
+        let later_s = apogee.time_interval_s.unwrap().high - apogee.time_s;
+        assert!(later_s >= 0.7, "{later_s}");
+        let (above_m, above_m_s) = held_above(&readings);
+        let hidden_alone = above_m / landing.descent_time_s;
+        let late = 0.5 * 0.7 * landing.mean_descent_rate_m_s / landing.descent_time_s;
+        assert!(
+            above_m_s > hidden_alone + late,
+            "{above_m_s} against {hidden_alone} and {late}"
+        );
+    }
+
+    /// A hole and a gap side by side after the top: the log slows down to one sample in 0.7 s at the
+    /// top, then holds none for 2 s. The clock's part takes the gap alone, so the hole's time counts
+    /// beside it. The fastest descent is then from the latest the top could be, the gap's end.
+    #[test]
+    fn a_hole_beside_a_gap_at_the_top_counts_too() {
+        let (mut log, _) = flight_log(0.0, 0.0, false);
+        // Every sample to 8 s, one at 8.7 s, then from 10.7 s on one in 14.
+        let kept = |k: usize| k <= 160 || k == 174 || (k >= 214 && (k - 214).is_multiple_of(14));
+        (log.time_s, log.altitude_m) = log
+            .time_s
+            .iter()
+            .zip(&log.altitude_m)
+            .enumerate()
+            .filter(|(k, _)| kept(*k))
+            .map(|(_, sample)| sample)
+            .unzip();
+        let readings = read(&log);
+        let apogee = readings.apogee.value().unwrap();
+        let landing = readings.landing.value().unwrap();
+        let latest_s = apogee.time_interval_s.unwrap().high;
+        assert!((latest_s - 10.7).abs() < 1e-9, "{latest_s}");
+        let mean = landing.mean_descent_rate_m_s;
+        let (above_m, above_m_s) = held_above(&readings);
+        let drop = mean * landing.descent_time_s + above_m;
+        let fastest = drop / (landing.time_s - latest_s);
+        assert!(
+            (above_m_s - (fastest - mean)).abs() < 1e-9,
+            "{above_m_s} against {fastest} less {mean}"
+        );
+        // The gap alone would leave the hole's 0.7 s and more in the descent.
+        assert!(fastest > drop / (landing.descent_time_s - 2.7), "{fastest}");
+    }
+
+    /// On a cold day the correction shrinks a height, but not what a gap could hide: a coast through
+    /// it is in true meters. So the interval's high end is the shares' own and the gap, unshrunk.
+    #[test]
+    fn a_cold_day_doesnt_shrink_a_gap_at_the_top() {
+        let (mut log, pad_temperature_k) = flight_log(-13.0, 0.0, false);
+        (log.time_s, log.altitude_m) = log
+            .time_s
+            .iter()
+            .zip(&log.altitude_m)
+            .filter(|(t, _)| !(6.81..9.19).contains(*t))
+            .unzip();
+        let readings = read(&log);
+        let apogee = readings.apogee.value().unwrap();
+        let (gap_m, _) = held_above(&readings);
+        assert!(gap_m > 1.0, "{gap_m}");
+        let given = GivenAir {
+            pad_temperature_k,
+            pad_pressure_pa: Some(101_325.0),
+        };
+        let air = known_air(&readings, given).unwrap();
+        let (value, interval) = air.apogee_height_m.value_and_interval().unwrap();
+        let factor = value / apogee.height_m;
+        assert!(factor < 0.97, "{factor}");
+        let own = interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES
+            .for_offset(air.offset_k)
+            .interval(value, (apogee.bound_m - gap_m) * factor)
+            .unwrap();
+        assert!(
+            (interval.high - own.high - gap_m).abs() < 1e-9,
+            "{interval:?} against {own:?} and {gap_m}"
+        );
+        assert!((interval.low - own.low).abs() < 1e-9);
+    }
+
+    /// A log whose clock jumped on by 2 s on the way down reads the descent long and slow. How
+    /// much faster it could have been goes whole into the corrected rate's interval as into the
+    /// reading's own: 98.07 m in 16.34 s is 6 m/s, which the shares alone left above its end.
+    #[test]
+    fn a_clock_that_jumped_in_the_descent_counts_whole_in_the_corrected_rate() {
+        let (mut log, pad_temperature_k) = flight_log(13.0, 0.0, false);
+        for time in log.time_s.iter_mut().filter(|time| **time >= 14.0) {
+            *time += 2.0;
+        }
+        let readings = read(&log);
+        let (above_m, above_m_s) = held_above(&readings);
+        assert!(above_m == 0.0 && above_m_s > 0.5, "{above_m} {above_m_s}");
+        let given = GivenAir {
+            pad_temperature_k,
+            pad_pressure_pa: Some(101_325.0),
+        };
+        let air = known_air(&readings, given).unwrap();
+        let (value, interval) = air.descent_rate_m_s.value_and_interval().unwrap();
+        assert!(value < 6.0, "{value}");
+        assert!(interval.low <= 6.0 && 6.0 <= interval.high, "{interval:?}");
     }
 
     /// A day read a little warmer than −10 K may be one colder than it, whose corrected heights

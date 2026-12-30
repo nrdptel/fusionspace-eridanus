@@ -152,6 +152,14 @@ impl NoInterval {
     }
 }
 
+/// What is said under a fit's table of the structure mass scale's interval. On the synthetic
+/// flights its median width was 97% of the range the fit was told (the committed report,
+/// `validation/reports/fit-intervals.md`, *Identified: no*): a heavier rocket climbs as one with
+/// a weaker motor and less drag does, all three by one factor, so the heights don't tell them apart
+/// and the mass stays near what was stated.
+pub const MASS_REPEATS: &str =
+    "The structure mass scale mostly repeats what the fit was told: a climb can't weigh a rocket.";
+
 /// The caveat an interval carries when it fails its test ([ADR-257][adr-257] §1) and is recorded
 /// as failing ([ADR-368][adr-368], [`hpr_forensics::synthetic::fits::KNOWN_GAPS`]): on synthetic
 /// flights flown with a model unlike the fit's own, too many truths lay below the interval.
@@ -209,6 +217,7 @@ impl Caveat {
 /// |---|---|---|
 /// | #725 | the synthetic loggers' noise, which the intervals were counted on, was never compared with real logs of each family | every fit |
 /// | #958 | the synthetic barometers' noise isn't a real file's | a fit of a barometer's heights, read as a barometer's or as a height climbed |
+/// | #1108 | the intervals' widths come from every fit together, so where the heights fit to 1 m RMS or worse they hold fewer truths than they state | a fit whose heights' residual is [`RESIDUAL_SPLIT_M`][calibrated::RESIDUAL_SPLIT_M] or more ([`LogFit::rms_m`]) |
 /// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
 /// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz | a fit of a barometer's heights from a Blue Raven, or from a file that can't show its logger ([`LogFit::log_format`], [`LogFormat::may_be_blue_raven`]) |
 /// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
@@ -221,8 +230,9 @@ impl Caveat {
 /// nothing of how high those reached.
 ///
 /// The sign of each, from the issue's own evidence, is in
-/// `docs/research/flattering-side-sort.toml`: #1221, #1651 and #1752 flattering, #725 mixed, #958,
-/// #1299, #1597 and #1654 not yet known.
+/// `docs/research/flattering-side-sort.toml`: #1221, #1651 and #1752 flattering, #725 and #1108
+/// mixed, #958, #1299, #1597 and #1654 not yet known. #1108's warning is of its flattering half
+/// alone, the fits whose intervals are too narrow.
 ///
 /// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -235,6 +245,9 @@ pub enum FitIssue {
     /// [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958): the synthetic
     /// barometers' noise isn't a real file's.
     BarometerNoiseShape,
+    /// [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108): the heights fit to
+    /// 1 m RMS or worse, where the 90% intervals hold fewer truths than they state.
+    LooseHeights,
     /// [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221): on some designs the
     /// impulse scale's interval holds fewer truths than it states, and the fitted impulse reads
     /// high.
@@ -265,9 +278,10 @@ pub enum FitIssue {
 
 impl FitIssue {
     /// Every issue, in the order of their numbers.
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::SyntheticNoise,
         Self::BarometerNoiseShape,
+        Self::LooseHeights,
         Self::ImpulseInterval,
         Self::SyntheticRates,
         Self::Unsettled,
@@ -282,6 +296,7 @@ impl FitIssue {
         match self {
             Self::SyntheticNoise => 725,
             Self::BarometerNoiseShape => 958,
+            Self::LooseHeights => 1108,
             Self::ImpulseInterval => 1221,
             Self::SyntheticRates => 1299,
             Self::Unsettled => 1597,
@@ -316,6 +331,17 @@ impl FitIssue {
                  noise unlike real files'. A real Blue Raven holds each value for two rows over \
                  white noise at 25 Hz. The fast correlated term fitted to it is drawn on every \
                  synthetic logger, and how that moves the intervals isn't measured"
+            }
+            // The counts are the committed report's (`by_residual`), both sets together; a test
+            // holds them to it.
+            Self::LooseHeights => {
+                "issue #1108: the fitted flight misses the log's heights by 1 m RMS or more. On \
+                 synthetic flights fitted no closer than that, the 90% intervals held fewer \
+                 truths than 90 in 100: the drag scale's 654 of 798, the impulse scale's 694 of \
+                 798, and with a track the wind's 685 of 836 toward the east and 705 of 836 \
+                 toward the north, with misses on both sides. Read the drag scale's and the wind's as \
+                 about 8 in 10. No fit counted missed by more than 2.6% of its heights' spread, so \
+                 past that the intervals are untested"
             }
             Self::ImpulseInterval => {
                 "issue #1221: on some designs of one synthetic set the impulse scale's 90% \
@@ -650,6 +676,17 @@ pub struct LogFit {
 }
 
 impl LogFit {
+    /// The fitted flight's top Mach number where it is past
+    /// [`TOP_MACH_REPORTED`][calibrated::TOP_MACH_REPORTED], the fastest synthetic flight whose
+    /// speed is reported: past it the 90% intervals aren't shown to hold. That speed is given to
+    /// two decimals, so this one is compared at two. `None` at or under it, and where the whole
+    /// flight wasn't flown ([`fitted_max_mach`][Self::fitted_max_mach]).
+    #[must_use]
+    pub fn faster_than_reported(&self) -> Option<f64> {
+        self.fitted_max_mach
+            .filter(|&mach| (100.0 * mach).round() > 100.0 * calibrated::TOP_MACH_REPORTED)
+    }
+
     /// The parameter's row.
     #[must_use]
     pub fn parameter(&self, parameter: Parameter) -> Option<&Fitted> {
@@ -657,7 +694,8 @@ impl LogFit {
     }
 
     /// The known issues this fit meets, in the order of their numbers ([`FitIssue`]). An apogee
-    /// that isn't a number warns of the gain higher up, so a broken number can't hide it.
+    /// that isn't a number warns of the gain higher up, and a residual that isn't one of the loose
+    /// fit, so a broken number can't hide either.
     #[must_use]
     pub fn fit_issues(&self) -> Vec<FitIssue> {
         let apogee_m = self.readings.apogee.height_m;
@@ -672,6 +710,10 @@ impl LogFit {
                 FitIssue::ImpulseInterval => self.parameter(Parameter::ImpulseScale).is_some(),
                 FitIssue::SyntheticNoise => true,
                 FitIssue::BarometerNoiseShape => barometer,
+                // A residual that isn't a number can't be shown to be a close fit.
+                FitIssue::LooseHeights => {
+                    self.rms_m.is_nan() || self.rms_m >= calibrated::RESIDUAL_SPLIT_M
+                }
                 // A format that can't show its logger, or a record saved before the format was
                 // kept, may be a Blue Raven's.
                 FitIssue::SyntheticRates => {
@@ -831,6 +873,12 @@ impl LogFit {
                  in.",
                 down(height_alone_wind_m_s(), 2)
             ));
+        }
+        if self
+            .parameter(Parameter::MassScale)
+            .is_some_and(|mass| mass.interval_90.is_some())
+        {
+            lines.push(format!("  {MASS_REPEATS}"));
         }
         for fitted in &self.parameters {
             if fitted.no_interval == Some(NoInterval::NoStandardError) {

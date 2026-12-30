@@ -114,8 +114,10 @@ burnout and 260 m/s (853 ft/s) at a drawn moment.
 Across the three sets, each set's cells hold 94.1% to 100% of their truths. Per logger, the
 lowest cells hold 88.7% of their truths on set B and 90.3% on set A, both the GNSS logger's apogee
 height. On the tuning set the lowest hold 90.3% of their truths: the PerfectFlite logger's height
-at burnout and at the top speed, and its speed at burnout. The rule still allows them: neither
-side's misses are shown to pass 5% of the truths.
+at burnout and at the top speed, and its speed at burnout. The rule still allows them: on no
+set are either side's misses shown to pass 5% of the truths. On sets A and B together one cell's are:
+the GNSS logger's apogee height has 35 of 371 truths below its interval, 9.4%. That errs on the
+careful side for a waiver, as the true apogee was the lower one.
 
 The [calibration set](synthetic-flights.md#the-sets) is a fourth set of 2,000 synthetic flights,
 drawn as the tuning set's are, alternating set A's model and set B's. Its seed was fixed after the

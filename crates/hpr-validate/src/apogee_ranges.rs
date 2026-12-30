@@ -212,8 +212,9 @@ pub enum Place {
 /// The narrowest range at `level` the run's failed samples could have left (the module's docs):
 /// its low and high edges, m, or `None` where an edge has no value or the edges cross. It is the
 /// library's (`Distribution::narrowest_range`), the careful side for a count against logs.
-/// `hpr sim` prints `Distribution::widest_range`; with no sample failed, as in the count, the
-/// two are the same range.
+/// `hpr sim` prints `Distribution::widest_range`; with no sample failed, as in the count, and none
+/// unstable under power or lit after its apogee, which `hpr sim` ranks as it does a failed one and
+/// this doesn't, the two are the same range.
 ///
 /// # Errors
 ///
@@ -414,6 +415,48 @@ impl LevelCount {
     pub fn flights(&self) -> usize {
         self.held + self.log_below + self.log_above + self.no_range
     }
+
+    /// The logs past each edge of the range: below its low one, then above its high one. A right
+    /// range has half of what its level leaves past each, and a range too high for its logs can
+    /// hold a share near its level all the same, its misses all past one edge.
+    ///
+    /// A flight with no range is counted among the flights and past neither edge, so with any the
+    /// shares read low. The committed report has none.
+    #[must_use]
+    pub fn edges(&self) -> [EdgeCount; 2] {
+        [self.log_below, self.log_above].map(|past| {
+            let (lower, upper) = bounds(past, self.flights());
+            let due = (1.0 - self.level) / 2.0;
+            EdgeCount {
+                past,
+                due_percent: round2(100.0 * due),
+                // Cast: counts of flights, far below 2⁵³.
+                past_percent: round2(100.0 * past as f64 / self.flights().max(1) as f64),
+                lower_percent: outward(lower, upper).0,
+                upper_percent: outward(lower, upper).1,
+                due_inside: self.flights() > 0 && lower <= due && due <= upper,
+            }
+        })
+    }
+}
+
+/// The logs past one edge of a range ([`LevelCount::edges`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EdgeCount {
+    /// The flights whose logged apogee is past the edge.
+    pub past: usize,
+    /// The share a right range has past it, per cent: 25 for the 50% range, 5 for the 90%.
+    pub due_percent: f64,
+    /// `past` over the set's flights, per cent, to two decimals.
+    pub past_percent: f64,
+    /// The lower edge of the two-sided Clopper–Pearson interval on that share at
+    /// [`BOUNDS_CONFIDENCE`], per cent, rounded down to two decimals.
+    pub lower_percent: f64,
+    /// Its upper edge, per cent, rounded up to two decimals.
+    pub upper_percent: f64,
+    /// Whether the share due lies inside that interval, edges included, before rounding: if not,
+    /// this many flights show the edge to be wrong.
+    pub due_inside: bool,
 }
 
 /// The two-sided Clopper–Pearson interval at [`BOUNDS_CONFIDENCE`] on a share of `held` in
@@ -1027,6 +1070,46 @@ mod tests {
         assert!((upper - (1.0 - 0.025_f64.powf(1.0 / 23.0))).abs() < 1e-12);
         assert_eq!(bounds(0, 0), (0.0, 1.0));
         assert_eq!(bounds(3, 2), (0.0, 1.0));
+    }
+
+    /// A range whose level its count can't tell from right can have an edge that count shows to be
+    /// wrong, its misses nearly all past that edge.
+    #[test]
+    fn a_range_whose_level_holds_can_have_an_edge_that_doesnt() {
+        // The committed count at 90%: 9 logs below, 1 above, 50 inside.
+        let places = std::iter::repeat_n(Place::Below, 9)
+            .chain([Place::Above])
+            .chain(std::iter::repeat_n(Place::Inside, 50));
+        let count = LevelCount::of(0.9, places);
+        assert!(count.level_inside);
+        let [low, high] = count.edges();
+        // SciPy's `beta.ppf` gives 7.0956% to 26.5740% on 9 of 60, 0.0422% to 8.9399% on 1.
+        assert_eq!(
+            low,
+            EdgeCount {
+                past: 9,
+                due_percent: 5.0,
+                past_percent: 15.0,
+                lower_percent: 7.09,
+                upper_percent: 26.58,
+                due_inside: false,
+            }
+        );
+        assert_eq!(
+            high,
+            EdgeCount {
+                past: 1,
+                due_percent: 5.0,
+                past_percent: 1.67,
+                lower_percent: 0.04,
+                upper_percent: 8.94,
+                due_inside: true,
+            }
+        );
+        // No flights show nothing.
+        let [low, _] = LevelCount::of(0.9, std::iter::empty()).edges();
+        assert_eq!((low.lower_percent, low.upper_percent), (0.0, 100.0));
+        assert!(!low.due_inside);
     }
 
     /// A count's printed bounds are rounded outward, so the printed interval is never narrower

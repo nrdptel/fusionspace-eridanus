@@ -45,7 +45,8 @@ the command, so a later run can be compared like for like.
   descent under its parachutes included.
 - **The change.** Each scattered flight stops at the first integration step after its apogee
   (`FlightInputs::apogee_height_m` and `MonteCarlo::sample_apogee_m` in `hpr-analysis`). The
-  height is read from the same apogee event the flight's summary reads. A flight whose whole
+  height is read from the same apogee event the flight's summary reads. A flight with a motor still
+  to light goes on until it has. A flight whose whole
   rocket comes apart on its way up or at its apogee, or never climbs, has no step after an apogee
   of its own to stop at: it is flown to its end, as before. `hpr mc` is unchanged and flies
   every flight to the ground.

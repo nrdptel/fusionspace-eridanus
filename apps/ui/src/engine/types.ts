@@ -28,14 +28,18 @@ export type ApogeeRange = {
 export type ApogeeRanges = {
   /** The known issues the ranges and the counts beside them meet; none where no range is given. */
   issues: RangeCaution[];
-  /** The median apogee of the flights that reached one, m above the site. */
+  /** The median apogee of the flights a range can rank, m above the site. */
   median_m: number | null;
+  /** Of those, the stable ones with a motor lit after the apogee, which is then the first peak. */
+  motor_lit_after_apogee: number;
   /** Why neither range is given, where neither is. */
   not_given: string | null;
   /** The 50% range, then the 90% range, or neither. */
   ranges: ApogeeRange[];
   /** The scattered flights flown or tried. */
   runs: number;
+  /** Of those, the ones that reached an apogee unstable under power, which is no prediction. */
+  unstable: number;
   /** Of those, the ones that failed or reached no apogee. */
   without_apogee: number;
 };

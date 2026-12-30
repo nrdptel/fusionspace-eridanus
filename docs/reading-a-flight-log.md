@@ -461,6 +461,14 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
    gives: above the reading on a hot day, below it on a cold one. Show the note with that rate,
    and leave the call on the recovery to the RSO and the safety code.
 
+**A warm day short of 15 K matters too.** The bound allows for it, but the 90% interval doesn't hold it
+as often as it says. Some of the [synthetic flights](physics/synthetic-flights.md) flew 10 to 15 K warmer
+than the standard, above about 25 °C (77 °F) at sea level. Of those, a share of 31% had their true
+apogee above the interval. The top speeds and the descent rates did much the same
+([the counts](physics/log-readings.md#the-90-intervals)). So on a warm day give the day's air, as
+the next paragraph says. Without it, go by the reading plus its bound, and only up to 15 K: a hotter
+day can pass even that.
+
 **Better, give the day's air.** `--temperature` takes the pad's air in °C, measured in the shade
 on the day. `hpr analyze` then also prints the apogee height, the top speed and the mean descent
 rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-air)). A

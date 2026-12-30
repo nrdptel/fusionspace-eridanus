@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use app_engine::{Design, Drawing, Flown, Launch, Opened, Problem, RangeRun};
+use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::ranges::ApogeeRanges;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -326,12 +327,12 @@ pub async fn ranges(
         let wanted = || session.run.load(Ordering::Relaxed) == mine;
         let run = design.range_run(&configuration, launch)?;
         let done = Mutex::new(0_u64);
-        let apogees: Option<Vec<Option<f64>>> = (0..RangeRun::FLIGHTS)
+        let climbs: Option<Vec<Option<Climb>>> = (0..RangeRun::FLIGHTS)
             .into_par_iter()
             .map(|index| {
-                // The outer `None` stops the run; the inner is a flight with no apogee.
+                // The outer `None` stops the run; the inner is a flight that failed.
                 wanted().then(|| {
-                    let apogee_m = run.apogee_m(index);
+                    let climb = run.climb(index);
                     // Counted and told under one lock, so the counts arrive in order.
                     let mut count = held(&done);
                     *count += 1;
@@ -339,12 +340,12 @@ pub async fn ranges(
                         // Progress nobody hears is no reason to stop.
                         let _ = progress.send(*count);
                     }
-                    apogee_m
+                    climb
                 })
             })
             .collect();
-        apogees
-            .map(|apogees| RangeRun::ranges(&apogees))
+        climbs
+            .map(|climbs| RangeRun::ranges(&climbs))
             .ok_or_else(stopped)
     })
     .await

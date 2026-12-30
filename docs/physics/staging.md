@@ -520,21 +520,27 @@ still burning ([M4.5n](../decisions-and-roadmap.md#m4-5n), a stage's first burno
   is off by default, and then the booster's motors must have burned out. On, a powered separation
   may drop a motor that has lit and still burns. A motor behind it still to light is refused
   either way, and so is any burning motor behind an unpowered separation. `hpr::ork::separation`
-  sets it only for a staging the `.ork` reader marked `drops_burning`. The reader marks only a
-  split at its own stage's first `burnout`, and only when the split is powered. That means a motor ahead of
-  it burns then, or lights then or later. A delay after that burnout counts too, though no probe
-  has measured a delayed one. Such a split may drop only the stage's own other
-  motors, and only those lit strictly before the split. A motor behind it lit at the split
-  itself, or one burning in another stage behind, is refused. Any other split while a motor
-  behind it burns (a time, an ignition, a charge) is still refused. Leaving its thrust out
-  could leave out most of a motor. A motor lit by a charge among several mounts is refused by
-  name: which fires its charge first is not measured.
+  sets it only for a staging the `.ork` reader marked `drops_burning`. The reader marks only
+  a powered split at the stage's first `burnout`, or at the ignition above where that waits on this
+  burnout, and only where another of the stage's mounts lights a motor. Powered means a motor ahead of
+  it burns then, or lights then or later. It marks such a split even where the motors burn out
+  together by their curves: `hpr mc` and `hpr sim`'s ranges stretch each mount's burn by its own
+  factor, so in half of their flights one burns on. A delay after that burnout counts too, though no
+  probe has measured a delayed one. Such a split may drop only the stage's own other motors, and only
+  those lit strictly before the split. A motor behind it lit at the split itself, or one burning in
+  another stage behind, is refused. Any other split while a motor behind it burns (a time, an
+  ignition, a charge) is still refused. Leaving its thrust out could leave out most of a motor. A
+  motor lit by a charge among several mounts is refused by name: which fires its charge first is not
+  measured.
 - **What the flight leaves out.** A dropped part flies as a point with no thrust, as every
   dropped part does, with its mass at the split, propellant left included.
   `BodyFlight::impulse_left_n_s` gives the impulse its motors had left: each lit motor's curve
   total, less what it had given by the split. That thrust could have changed the part's speed by
   about that impulse over its mass, a little more as the propellant left burns away. It is 0 for
-  every other part.
+  every other part. A booster still burning would also push on the stage above it for as long as the two
+  stay together, which the flight leaves out from the split on. In a scattered flight the motor dropped
+  can be one lit late, with most of its impulse left. `hpr mc` notes that a flight may drop one, but no
+  line says how much was left.
 - **What `hpr sim` says.** It names the motors and gives the number. On the first configuration of
   OpenRocket's *Pods-\-powered with recovery deployment*, `[C6-7; 2× A3-4, B6-0]`, the booster
   drops at 0.860 s with both A3s still burning. Its flight as a point leaves out 0.509 N·s, as

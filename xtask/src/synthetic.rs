@@ -2763,7 +2763,6 @@ fn intervals_section(page: &mut String, made: &Intervals) {
         |page: &mut String,
          first: &str,
          rows: &[String],
-         bold: bool,
          counts: &dyn Fn(&IntervalCheck, &str) -> Option<intervals::Counts>| {
             for set in &made.sets {
                 let _ = write!(page, "\nSet {}:\n\n| {first} |", title(set.set));
@@ -2781,7 +2780,7 @@ fn intervals_section(page: &mut String, made: &Intervals) {
                         let text = counts(c, row).map_or_else(
                             || "none".to_owned(),
                             |n| {
-                                if bold && !intervals::Test::of(n).passes() {
+                                if !intervals::Test::of(n).passes() {
                                     format!("**{}**", counts_text(&n))
                                 } else {
                                     counts_text(&n)
@@ -2794,9 +2793,13 @@ fn intervals_section(page: &mut String, made: &Intervals) {
                 }
             }
         };
-    page.push_str("\n### By design\n\nBelow / inside / above.\n");
+    page.push_str(
+        "\n### By design\n\nBelow / inside / above, and in bold where that design's counts alone \
+         would fail the test. The test is on each set as a whole, so a reading can hold on the set \
+         and miss on a design.\n",
+    );
     let designs: Vec<String> = DESIGNS.iter().map(|d| d.name.to_owned()).collect();
-    by_set(page, "Design", &designs, false, &|c, row| {
+    by_set(page, "Design", &designs, &|c, row| {
         c.check.by_design.get(row).copied()
     });
     page.push_str(
@@ -2818,7 +2821,7 @@ fn intervals_section(page: &mut String, made: &Intervals) {
             })
         })
         .collect();
-    by_set(page, "Logger", &loggers, true, &|c, row| {
+    by_set(page, "Logger", &loggers, &|c, row| {
         c.check.by_logger.get(row).copied()
     });
     page.push_str("\n#### By the day's air\n");
@@ -2826,7 +2829,7 @@ fn intervals_section(page: &mut String, made: &Intervals) {
         .iter()
         .map(|b| b.name().to_owned())
         .collect();
-    by_set(page, "The day's air", &bands, true, &|c, row| {
+    by_set(page, "The day's air", &bands, &|c, row| {
         intervals::AirBand::ALL
             .iter()
             .find(|b| b.name() == row)
@@ -5324,7 +5327,7 @@ mod tests {
         );
         assert!(page.contains("0 / 100 / 0, fails |"), "{page}");
         assert!(
-            page.contains("| rocketpy-bella-lui | 0 / 100 / 0 |"),
+            page.contains("| rocketpy-bella-lui | **0 / 100 / 0** |"),
             "{page}"
         );
         // The height's flattering side is low; its row says so.

@@ -160,9 +160,9 @@ std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
 5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.8  (3)
 median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
-95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing distance is not a
-prediction, as 2 of 200 flights had no recovery device open soon after apogee
+95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
+value counts above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing
+distance is not a prediction, as 2 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -179,11 +179,11 @@ one counted below): on the pad 1.52; off the rail 1.59; least in flight 1.59
 200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.9%)
+50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.4%)
 95%                             0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.0% (≥ 95.4%)
-95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 96.1%)
-(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
-the ellipses are fitted to these same flights, a failed flight counted outside
+95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 95.4%)
+(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
+each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after
 apogee
 

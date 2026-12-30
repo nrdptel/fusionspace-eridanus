@@ -216,8 +216,8 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let held = held(&builder, &motors);
     let airframe_drag = airframe_drag(&builder, &flight);
     // The apogee's ranges, from the same flight flown again with its inputs scattered
-    // (ADR-387), unless there is no apogee to range, they weren't wanted, or the apogee is
-    // itself marked as no prediction.
+    // (ADR-387), unless there is no apogee to range, they weren't wanted, the apogee is itself
+    // marked as no prediction, or it is only the first peak.
     let unstable = flags(flight.summary())
         .iter()
         .any(|flag| crate::sim_text::is_unstable(flag.flag));
@@ -240,6 +240,12 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 Some(crate::spread::Skipped::Unstable.reason()),
                 Vec::new(),
             )
+        } else if !flight.summary().late_ignitions.is_empty() {
+            (
+                None,
+                Some(crate::spread::Skipped::MotorLitAfterApogee.reason()),
+                Vec::new(),
+            )
         } else {
             crate::spread::fly(&builder, to)
         };
@@ -260,6 +266,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let ranges_shown = apogee_spread
         .as_ref()
         .is_some_and(|spread| !spread.ranges.is_empty());
+    let stages = setup.read.rocket.stages.len();
     drop(builder);
     let Setup {
         mut read,
@@ -286,6 +293,13 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &args.flight,
     ));
     read.notes.extend(crate::motor_cg::note(&flown_motors));
+    if ranges_shown {
+        let mounts = flown_motors.iter().map(|motor| motor.mount.as_str());
+        read.notes
+            .extend(crate::spread::drawn_apart(stages, mounts));
+        read.notes
+            .extend(crate::spread::drops_a_burning_motor(&separations));
+    }
 
     let recovery = recovery_flown(
         &devices,

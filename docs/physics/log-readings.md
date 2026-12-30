@@ -1462,8 +1462,9 @@ the apogee plus its bound; for a fin's margin, the top speed plus its bound; for
 main's rate plus its bound; for a load, the top acceleration plus its bound. None of these holds
 if the reading is a floor, which has no upper figure. Each bound holds the day's air to 15 K. The bounds, too, were measured
 only on synthetic flights. Given the pad's temperature, `hpr analyze` also corrects the height, the
-top speed and the mean descent rate for the day's air, with intervals of their own that hold in
-each band of it ([below](#with-the-days-air-given)).
+top speed and the mean descent rate for the day's air, with intervals of their own that pass the
+test in each band of it ([below](#with-the-days-air-given)). A band holds 34 to 554 flights, too few
+to show a small lean. A true miss of 8% to 22% on one side, not 5%, would pass half the time.
 
 The times lean by logger. On the AltOS logs, whose rate drops from 100 to 10 samples a second at
 apogee, 31 of 185 apogee times on A and 28 of 186 on B lie later than the interval ([#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056)).
@@ -1474,9 +1475,12 @@ The top acceleration leans most. Its one pair of points serves two accelerometer
 34 of 185 truths on A and 38 of 186 on B lie outside the interval, 22 and 20 above it, the
 flattering side, and on the 500 Hz IMU's none of 171 and 182 do
 ([#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070)). The report's bold rows
-mark each group whose counts alone fail. The report gives each logger's and each band's counts. A
-day more than 15 K from standard, or a logger noisier than these, can see more misses still. No
-real flight has checked an interval ([evidence row G34](../evidence.md#g34)).
+mark each group whose counts alone fail. The report also counts each reading on each design of each
+set, and 36 of those 212 counts fail. So a reading can hold on the set and miss on a design. The Cavour's
+landing time lies inside its interval in 80 of 163 flights. The report gives each design's, each
+logger's and each band's counts. A day more than 15 K from standard, or a logger noisier than these,
+can see more misses still. No real flight has checked an interval ([evidence row
+G34](../evidence.md#g34)).
 
 #### A floor's lower end
 
@@ -2085,7 +2089,8 @@ unit withheld by name, the same flight in its right unit read.
 
 What a gap in the heights could move a reading by goes in its bound. A gap that could move it by
 more than the bound withholds it, as `track_gap`. These rules were checked on invented flights, whose truth is known,
-not on real logs with a gap. A radio loses packets, a card stalls, a sensor's
+not on real logs with a gap. No synthetic set holds a log with a gap, so how often a 90% interval
+beside one holds the truth isn't counted. A radio loses packets, a card stalls, a sensor's
 cells go blank. A clock that jumps on looks the same. The rate check above sees only the median
 interval, so a fast log with a hole in it passes.
 
@@ -2112,10 +2117,13 @@ a canopy's rate needs samples over at least half its fit, and the pad's rest nev
 - **Apogee.** A flight has one apogee. So a gap hides no higher one once the track has fallen from
   its top by more than twice its noise and step. That is 6.6 m (22 ft) on a PerfectFlite. A gap
   before that fall may hold the apogee. How high it could be is worked out below. The height
-  by which that passes the track's top is added to the bound, and to the interval's upper end.
-  If it is more than the bound, the apogee is withheld, and with it landing, the canopies'
-  descents, the flight time and the smoothed apogee. The reason states the highest height the log
-  holds.
+  by which that passes the track's top is added to the bound, and to the interval's upper end. So
+  it is where the height is [corrected for the day's air](#with-the-days-air-given). How much faster
+  the gaps let the mean descent rate be is added to that rate's upper end there too.
+  What a stuck sensor or a log that slows at the top could hide counts the same way in both.
+  If a gap could hide a height that passes the track's top by more than the bound, the apogee is
+  withheld. So are landing, the canopies' descents, the flight time and the smoothed apogee. The reason states the highest
+  height the log holds.
 - **Top speed.** The speed also climbs to one peak. It is seen past that peak once a fit reads lower by
   more than 10 m/s (33 ft/s), the noise of two fits. If more than 0.5 s before that fall holds no fit clear of a gap,
   the top speed is withheld. So is burnout from its time. The climb starts and ends at rest, so a
@@ -2897,7 +2905,7 @@ interval. The library gives them as `Readings::issues`, and Python as
 | [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that. On public flights with an accelerometer to check against, the barometer's top read high | Every top speed | The top speed |
 | [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) | Every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before liftoff. A shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut that close to launch | A log that holds less than 2 s before liftoff, or no liftoff read (below) | Every reading but the drogue's and the main's rates, with their intervals |
 | [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to that is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse. How that moves the intervals isn't measured | Every interval and lower end of a reading off a barometric track: the logger's barometric altitude, a pressure turned into heights here, or an altitude channel | Those intervals and lower ends |
-| [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) | The 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone. No real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them. A real logger's port, noise or day's air may make them miss more often than they say | Each of those intervals | Those seven intervals |
+| [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) | The 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone. No real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them. A real logger's port, noise or day's air may make them miss more often than they say. On a day more than 10 K warmer than the standard atmosphere they do: more than 1 truth in 5 lay above on the synthetic flights ([the counts](#the-90-intervals)). The day's temperature takes that lean out. Without it, the bounds allow for 15 K, and a hotter day can pass them | Each of those intervals | Those seven intervals |
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
 | [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, the AltOS and 500 Hz IMU logs, and leans by logger. On the AltOS logs the truth lay above it in 22 of 185 on set A and 20 of 186 on set B, more often than 1 time in 10, the flattering side for a load ([the counts](#the-90-intervals)). Burnout's interval, a clipped top's lower end and a burnout floor's [lower end](#a-floors-lower-end) lean too | Every interval and lower end of the top acceleration and burnout. A log with no accelerometer and a top speed read gets it once, on the lower end of burnout's floor from the speed's peak | Those intervals and lower ends |

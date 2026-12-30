@@ -73,6 +73,7 @@ Fitted by least squares
   The burn time scale states no interval: not asked of the fit.
   The wind states no interval: a log of height alone can't tell the wind.
   So the fit is told a wind of at least 5.16 m/s (16.9 ft/s), the wind its intervals were sized in.
+  The structure mass scale mostly repeats what the fit was told: a climb can't weigh a rocket.
   Caveat. The drag scale's 90% interval fails its test. On 1,000 synthetic flights flown with a
   model unlike the fit's own, 79 truths lay below the interval, where a 90% interval leaves 50. So
   its lower end can read too high: take the fitted drag scale as reading high, and a flight
@@ -161,7 +162,10 @@ Each row is a parameter:
   blows from 0°, the north, so it is −6 m/s (−20 ft/s) toward the north. A log of height alone
   can't tell a wind. There it has no interval, and its fitted value mostly repeats what the fit
   was told ([the wind on a log of height alone](#the-wind-on-a-log-of-height-alone)).
-- The **structure mass scale** multiplies the mass of the rocket without its motors.
+- The **structure mass scale** multiplies the mass of the rocket without its motors. A flight's
+  heights can't weigh a rocket: this value and its interval mostly repeat what the fit was told, the
+  design's mass give or take 1.1%. If the rocket is heavier than its file says, the fit puts that
+  into the impulse and the drag: both read low by about as much, and the heights still fit. So weigh it. A line under the table says this too.
 
 The **90% interval** is sized so that, over many flights, the true value lies inside 9 times in 10
 ([how well it holds](physics/flight-fit.md#how-well-it-holds)). It holds over a set of flights, not
@@ -278,6 +282,10 @@ were drawn from fixed ranges:
 - the structure's mass, a range of 2% either side of the weighed one;
 - the wind, a range up to 8.9 m/s (29 ft/s).
 
+The fastest of the first 1,000 flights of each set reached Mach 1.18, and the highest 4,810 m
+(15,780 ft). The fit was counted on some later ones too, whose speeds are in no report. A fitted
+flight past Mach 1.18 says so in a note.
+
 A fitted value outside its range prints with a **†**, and a line under the
 table names the range. No test covers the fit's intervals out there, that parameter's or another's.
 The mark is a limit on what was tested. It doesn't say the fit is wrong, and a fit with no mark
@@ -322,8 +330,12 @@ Raven's, including a table read by a mapping, carries another on their sample ra
 of a log with latitude and longitude carries one on the wind fitted from a track
 ([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. The same warning names
 [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the track's fixes are turned
-into meters on a sphere, and taken from the log's first position channels. Three more
-come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for
+into meters on a sphere, and taken from the log's first position channels. Four more
+come only where they apply ([the nine warnings](physics/flight-fit.md#its-warnings)). One is for a
+fitted flight that misses the log's heights by 1 m (3.3 ft) RMS or more
+([#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On synthetic flights fitted
+no closer than that, the drag scale's and the wind's 90% intervals held the true value about 8
+times in 10, not 9. Past a miss of 2.6% of the heights' spread, the intervals are untested. One is for
 a fit that stopped before it settled. One is for a fit whose noise came from an answer it didn't
 keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).
 

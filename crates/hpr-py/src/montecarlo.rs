@@ -6,9 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::Duration;
 
-use hpr::hpr_analysis::montecarlo::{
-    Dispersion, FailedAt, IdleScatter, MonteCarlo as Runner, Outcome, Run,
-};
+use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, IdleScatter, MonteCarlo as Runner, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::{RunTable, Values};
 use hpr::hpr_sim::FlightSummary;
@@ -164,7 +162,9 @@ fn fly(
 /// flight drew and what it came to. A number is a `float64` array, NaN where a flight has none (a
 /// failed flight, or a peak its flight didn't reach). `index` is a `uint64` array. `outcome`,
 /// `failed_at`, `reason`, `termination` and `flags` are arrays of strings, empty where a flight
-/// has none.
+/// has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
+/// Leave out the flights whose `outcome` is `failed` before taking a share of `flags`, or count
+/// each as raising it for the most the share could be.
 ///
 /// A drag function or a wind function is called from the run's threads, one call at a time. An
 /// exception one raises stops the flights still to fly, and is raised here. The calls come in no
@@ -368,7 +368,8 @@ impl MonteCarlo {
         self.failed
     }
 
-    /// How many flights flew: `runs` less `failed`.
+    /// How many flights ran without an error: `runs` less `failed`. One that never left the rail
+    /// is among them: its `termination` is `no_liftoff` or `stalled_on_rail`, and it has no apogee.
     #[getter]
     fn flown(&self) -> usize {
         self.table.rows() - self.failed
@@ -378,7 +379,8 @@ impl MonteCarlo {
     /// Each group is one dictionary, of:
     ///
     /// - `at`: `"inputs"`, making the flight's inputs from its draw, or `"flight"`, flying them.
-    /// - `reason` and `count`.
+    /// - `reason`, the first such flight's error, and `count`. Flights whose errors differ only in
+    ///   a value they state, such as the mass each drew, are in one group.
     /// - `up_to`, the most of all the flights the same scatter could give that may fail so, at
     ///   95% confidence (the one-sided Clopper–Pearson upper bound on `count` of the flights).
     /// - `first_index`, the first such flight's row in the table.
@@ -609,30 +611,17 @@ fn upper_bound(count: usize, tried: usize) -> f64 {
     Share::of(count, 0, tried).map_or(1.0, |share| share.high_bound)
 }
 
-/// `run`'s failed flights, grouped by where they failed and why, in the order each first failed.
+/// `run`'s failed flights, grouped by cause, in the order each first failed.
 fn failures(run: &Run) -> Vec<Failure> {
-    let mut failures: Vec<Failure> = Vec::new();
-    for sample in run.failed() {
-        let Outcome::Failed { at, reason } = &sample.outcome else {
-            continue;
-        };
-        match failures
-            .iter_mut()
-            .find(|failure| failure.at == *at && failure.reason == *reason)
-        {
-            Some(failure) => failure.count += 1,
-            None => failures.push(Failure {
-                at: *at,
-                reason: reason.clone(),
-                count: 1,
-                up_to: 1.0,
-                first_index: sample.index,
-            }),
-        }
-    }
     let tried = run.samples.len();
-    for failure in &mut failures {
-        failure.up_to = upper_bound(failure.count, tried);
-    }
-    failures
+    run.failure_causes()
+        .into_iter()
+        .map(|cause| Failure {
+            at: cause.at,
+            reason: cause.reason,
+            count: cause.count,
+            up_to: upper_bound(cause.count, tried),
+            first_index: cause.first_index,
+        })
+        .collect()
 }

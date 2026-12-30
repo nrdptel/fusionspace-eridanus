@@ -151,7 +151,8 @@ pub enum ReadingsIssue {
     /// barometers' noise isn't a real file's.
     BarometerNoiseShape,
     /// [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052): no real flight with
-    /// an independent truth has checked the height track's intervals.
+    /// an independent truth has checked the height track's intervals. Its message says too which way
+    /// a warm day moves them, as the closed #1055 and #1061 measured.
     NoIndependentTruth,
     /// [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056): the apogee time's
     /// interval leans by logger.
@@ -471,7 +472,12 @@ impl ReadingsIssue {
                  checked on synthetic flights alone; no real flight with a truth taken apart \
                  from its log, such as a second logger's or a ground tracker's record, has \
                  checked them, and a real logger's port, noise or day's air may make them miss \
-                 more often than they say"
+                 more often than they say. A warm day does: on the synthetic flights flown more \
+                 than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, \
+                 the apogee's height, the top speed and the rates of descent lay above their \
+                 intervals more often than 1 time in 5. Give hpr analyze the day's \
+                 --temperature: without it their bounds allow for 15 K, about 30 °C at sea \
+                 level, and a hotter day can pass even those"
             }
             Self::ApogeeTimeByLogger => {
                 "issue #1056: the apogee time's 90% interval is fitted over the synthetic \
@@ -1346,6 +1352,57 @@ mod tests {
         assert!(slow.contains("1.6 times") && slow.contains("3 m/s more"));
         assert!((crate::readings::MAIN_TOLERANCE_SHARE - 1.6).abs() < 1e-15);
         assert!((crate::readings::MAIN_TOLERANCE_M_S - 3.0).abs() < 1e-15);
+    }
+
+    /// #1052's message says that on a warm day more than 1 truth in 5 lay above its interval, for
+    /// the height, the top speed and each rate of descent: so it is in the committed report, sets A
+    /// and B together.
+    #[test]
+    fn a_warm_days_misses_are_as_the_message_says() {
+        let page = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/reports/synthetic-flights.md"
+        ));
+        // Each set's table by the day's air has a row of these, a cell a reading,
+        // `below / inside / above`, in bold where the group fails.
+        let named: Vec<&str> = page
+            .lines()
+            .find(|line| line.starts_with("| The day's air | liftoff |"))
+            .unwrap()
+            .trim_matches('|')
+            .split('|')
+            .map(str::trim)
+            .collect();
+        let rows: Vec<Vec<&str>> = page
+            .lines()
+            .filter(|line| line.starts_with("| warmer than +10 K |"))
+            .map(|line| line.trim_matches('|').split('|').collect())
+            .filter(|cells: &Vec<&str>| cells.len() == named.len())
+            .collect();
+        assert_eq!(rows.len(), 2, "{rows:?}");
+        for reading in [
+            "apogee height",
+            "top speed",
+            "descent rate",
+            "drogue rate",
+            "main rate",
+        ] {
+            let column = named.iter().position(|name| *name == reading).unwrap();
+            let [mut above, mut all] = [0_u32; 2];
+            for row in &rows {
+                let counts: Vec<u32> = row[column]
+                    .trim()
+                    .trim_matches('*')
+                    .split(" / ")
+                    .map(|count| count.parse().unwrap())
+                    .collect();
+                above += counts[2];
+                all += counts.iter().sum::<u32>();
+            }
+            assert!(5 * above > all, "{reading}: {above} of {all}");
+        }
+        let message = ReadingsIssue::NoIndependentTruth.message();
+        assert!(message.contains("more often than 1 time in 5"), "{message}");
     }
 
     /// #876 from both sides of the synthetic logs' least pad, read to the earliest liftoff its

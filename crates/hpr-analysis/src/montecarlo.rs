@@ -104,9 +104,9 @@ use hpr_motor::motor::{Propellant, PropellantColumn};
 use hpr_motor::{BatesGrains, Delay, SolidMotor, ThrustCurve};
 use hpr_sim::recorder::BodyStep;
 use hpr_sim::{
-    Device, DeviceDrag, Environment, EventKind, FlightEvent, FlightMetrics, FlightResult,
-    FlightSettings, FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation,
-    Trigger,
+    Device, DeviceDrag, EnvelopeFlag, Environment, EventKind, FlightEvent, FlightMetrics,
+    FlightResult, FlightSettings, FlightStep, FlightSummary, Observer, Rail, Separation, SimError,
+    Simulation, Termination, Trigger,
 };
 use serde::{Deserialize, Serialize};
 
@@ -317,42 +317,113 @@ impl FlightInputs {
     /// # Errors
     ///
     /// As [`FlightInputs::fly`], but for an error it meets once the first step after the
-    /// stack's apogee is taken.
+    /// stack's apogee is taken, or, where a motor hasn't lit by then, once one has.
     pub fn apogee_height_m(&self) -> Result<Option<f64>, SimError> {
-        self.apogee_on(self.simulation()?)
+        Ok(self.climb()?.apogee_m)
     }
 
-    /// As [`FlightInputs::apogee_height_m`], on what a run's flights share with its nominal one
+    /// The flight as far as its apogee ([`Climb`]): the apogee of
+    /// [`FlightInputs::apogee_height_m`], and whether it can be taken as a prediction of how high
+    /// the flight goes. Both answers are those of [`FlightInputs::fly`]'s summary.
+    ///
+    /// The flight stops at the first step after its apogee, as
+    /// [`FlightInputs::apogee_height_m`] says, unless a motor hasn't lit by then. Such a flight
+    /// goes on until one lights, or to its end.
+    ///
+    /// # Errors
+    ///
+    /// As [`FlightInputs::apogee_height_m`].
+    pub fn climb(&self) -> Result<Climb, SimError> {
+        self.climb_on(self.simulation()?)
+    }
+
+    /// As [`FlightInputs::climb`], on what a run's flights share with its nominal one
     /// ([`FlightInputs::fly_sharing`]).
-    fn apogee_sharing(&self, shared: Option<&Shared>) -> Result<Option<f64>, SimError> {
+    fn climb_sharing(&self, shared: Option<&Shared>) -> Result<Climb, SimError> {
         let Some(shared) = shared else {
-            return self.apogee_height_m();
+            return self.climb();
         };
         let mut simulation = self.simulation_relaying(&shared.laid_out)?;
         simulation.share_supersonic_table(&shared.tables);
-        self.apogee_on(simulation)
+        self.climb_on(simulation)
     }
 
-    /// Flies `simulation`, built from these inputs, until its stack's apogee is decided, and
-    /// gives that apogee's height above the ground, m.
-    fn apogee_on(&self, simulation: Simulation) -> Result<Option<f64>, SimError> {
+    /// Flies `simulation`, built from these inputs, until its stack's apogee is decided and no
+    /// motor is left that could light after it.
+    fn climb_on(&self, simulation: Simulation) -> Result<Climb, SimError> {
         let mut metrics = FlightMetrics::new();
-        let mut watcher = ToApogee {
-            metrics: &mut metrics,
-            apogee_m: None,
-            stopped: false,
-        };
+        // The motors that light after launch, whose ignitions are the events the watcher counts.
+        let unlit = simulation
+            .assembly()
+            .motors
+            .iter()
+            .filter(|motor| {
+                let ignition = &motor.mounted.ignition;
+                !motor.fails
+                    && !ignition.is_launch()
+                    && !matches!(ignition, hpr_design::Ignition::Never)
+            })
+            .count();
+        let mut watcher = ToApogee::new(&mut metrics, unlit);
         match simulation.run(&mut watcher) {
-            // The watcher's own stop: the stack's apogee is in hand.
-            Err(_) if watcher.stopped => Ok(watcher.apogee_m),
+            // The watcher's own stop, or an error after it could have stopped: the stack's apogee is
+            // in hand, and so is whether a motor lit after it. An error before that leaves a motor
+            // that could still have lit, so the flight failed.
+            Err(_) if watcher.decided() => Ok(Climb {
+                apogee_m: watcher.apogee_m,
+                unstable: watcher.metrics.unstable_under_power(),
+                motor_lit_after_apogee: watcher.lit_after_apogee,
+            }),
             Err(error) => Err(error),
-            // The flight ended before a step followed the stack's apogee, or its stack reached
-            // none: the whole flight was watched, and its summary says.
-            Ok(result) => Ok(metrics
-                .summary(&result, &self.environment)?
-                .apogee
-                .map(|apogee| apogee.height_above_ground_m)),
+            // The flight ended before a step followed the stack's apogee, its stack reached none,
+            // or a motor never lit: the whole flight was watched, and its summary says.
+            Ok(result) => Ok(Climb::of(&metrics.summary(&result, &self.environment)?)),
         }
+    }
+}
+
+/// A flight as far as its apogee ([`FlightInputs::climb`]): how high it is, and the two things
+/// known by then that say it isn't how high the flight would go.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Climb {
+    /// The apogee's height above the ground, m; `None` for a flight that reaches none.
+    pub apogee_m: Option<f64>,
+    /// Whether the rocket was unstable under power on the way up
+    /// ([`FlightMetrics::unstable_under_power`]). Its path is then set by a divergence the
+    /// flight's assumptions don't hold in, and its apogee is not a prediction.
+    pub unstable: bool,
+    /// Whether a motor lit after the apogee. The apogee is then the first peak, where recovery
+    /// set for apogee fires, and the rocket can climb past it
+    /// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)).
+    pub motor_lit_after_apogee: bool,
+}
+
+impl Climb {
+    /// The climb of a flight flown to its end, from its summary.
+    #[must_use]
+    pub fn of(summary: &FlightSummary) -> Self {
+        Self {
+            apogee_m: summary
+                .apogee
+                .as_ref()
+                .map(|apogee| apogee.height_above_ground_m),
+            unstable: summary.envelope_flags().iter().any(|flag| {
+                matches!(
+                    flag,
+                    EnvelopeFlag::UnstableUnderPower { .. }
+                        | EnvelopeFlag::UnstableWithoutMargin { .. }
+                )
+            }),
+            motor_lit_after_apogee: !summary.late_ignitions.is_empty(),
+        }
+    }
+
+    /// The apogee's height, m, where it is a prediction of how high the flight goes: `None` for a
+    /// flight with none, one unstable under power, and one a motor lit after.
+    #[must_use]
+    pub fn predicted_apogee_m(&self) -> Option<f64> {
+        self.apogee_m
+            .filter(|_| !self.unstable && !self.motor_lit_after_apogee)
     }
 }
 
@@ -374,7 +445,8 @@ pub struct FlownFlight<'a> {
 }
 
 /// Watches a flight for a [`FlightMetrics`] until the first step after the stack's apogee event,
-/// and stops the flight there ([`FlightInputs::apogee_height_m`]).
+/// and stops the flight there ([`FlightInputs::climb`]). While a motor hasn't lit, the flight
+/// goes on past its apogee until the first step after one lights.
 ///
 /// Only the stack's events reach [`Observer::event`]: a separated body's are kept in its own
 /// flight ([`hpr_sim::BodyFlight`]). So the first apogee event seen is the one
@@ -382,28 +454,61 @@ pub struct FlownFlight<'a> {
 struct ToApogee<'a> {
     /// Sees all this sees, so that a flight that isn't stopped can be summed up.
     metrics: &'a mut FlightMetrics,
+    /// The motors set to light after launch that haven't lit yet.
+    unlit: usize,
     /// The stack's apogee, m above the ground, once its event is seen.
     apogee_m: Option<f64>,
-    /// Whether this stopped the flight.
-    stopped: bool,
+    /// Whether a step after the apogee's event was offered: from there an error doesn't take the
+    /// apogee back.
+    past_apogee: bool,
+    /// Whether a motor lit after the apogee.
+    lit_after_apogee: bool,
+}
+
+impl<'a> ToApogee<'a> {
+    /// A watcher for `metrics` of a flight with `unlit` motors set to light after launch.
+    fn new(metrics: &'a mut FlightMetrics, unlit: usize) -> Self {
+        Self {
+            metrics,
+            unlit,
+            apogee_m: None,
+            past_apogee: false,
+            lit_after_apogee: false,
+        }
+    }
+
+    /// Whether the flight is past its apogee with no motor left whose lighting could still change
+    /// what is said of it.
+    fn decided(&self) -> bool {
+        self.past_apogee && (self.unlit == 0 || self.lit_after_apogee)
+    }
 }
 
 impl Observer for ToApogee<'_> {
     fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
         if self.apogee_m.is_some() {
-            // An observer stops a flight with an error ([`Observer::step`]). This one is never
-            // passed on: [`FlightInputs::apogee_on`] takes `stopped` for it.
-            self.stopped = true;
-            return Err(SimError::Unsupported {
-                what: "a flight past its apogee, to a watcher that stops there",
-            });
+            self.past_apogee = true;
+            if self.decided() {
+                // An observer stops a flight with an error ([`Observer::step`]). This one is never
+                // passed on: [`FlightInputs::climb_on`] takes `decided` for it.
+                return Err(SimError::Unsupported {
+                    what: "a flight past its apogee, to a watcher that stops there",
+                });
+            }
         }
         self.metrics.step(step)
     }
 
     fn event(&mut self, event: &FlightEvent) {
-        if event.kind == EventKind::Apogee && self.apogee_m.is_none() {
-            self.apogee_m = Some(event.sample.height_above_ground_m);
+        match event.kind {
+            EventKind::Apogee if self.apogee_m.is_none() => {
+                self.apogee_m = Some(event.sample.height_above_ground_m);
+            }
+            EventKind::Ignition(_) => {
+                self.unlit = self.unlit.saturating_sub(1);
+                self.lit_after_apogee |= self.apogee_m.is_some();
+            }
+            _ => {}
         }
         self.metrics.event(event);
     }
@@ -668,12 +773,119 @@ pub struct Run {
     pub samples: Vec<Sample>,
 }
 
+/// The failed samples of a run that one cause explains ([`Run::failure_causes`]).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FailureCause {
+    /// Where they failed.
+    pub at: FailedAt,
+    /// The first one's error, whole. The others' differ from it at most in the values they state.
+    pub reason: String,
+    /// How many failed so.
+    pub count: usize,
+    /// The first one's index.
+    pub first_index: u64,
+}
+
+/// Whether the flight of `summary` ended on the rail: its motors never lifted it off the pad, or
+/// not off the rail.
+#[must_use]
+pub fn never_left_the_rail(summary: &FlightSummary) -> bool {
+    matches!(
+        summary.termination,
+        Termination::NoLiftoff | Termination::StalledOnRail
+    )
+}
+
+/// `reason` with each value in it, a number with a decimal point or an exponent, turned into `#`,
+/// its minus sign with it.
+fn without_values(reason: &str) -> String {
+    let mut out = String::with_capacity(reason.len());
+    let mut rest = reason;
+    while let Some(start) = rest.find(|c: char| c.is_ascii_digit()) {
+        let (before, number) = rest.split_at(start);
+        let digits = number
+            .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .map_or(number, |end| &number[..end])
+            // A point at the end closes a sentence.
+            .trim_end_matches('.');
+        let after = &number[digits.len()..];
+        let exponent = after
+            .strip_prefix(['e', 'E'])
+            .map(|power| power.strip_prefix(['-', '+']).unwrap_or(power))
+            .and_then(|power| {
+                let end = power
+                    .find(|c: char| !c.is_ascii_digit())
+                    .unwrap_or(power.len());
+                (end > 0).then_some(&power[end..])
+            });
+        let unsigned = before.strip_suffix('-').unwrap_or(before);
+        // The value a domain error states ends it, and prints with no point where it is whole.
+        let stated = after.is_empty() && unsigned.ends_with("domain: ");
+        if digits.contains('.') || exponent.is_some() || stated {
+            out.push_str(unsigned);
+            out.push('#');
+        } else {
+            out.push_str(before);
+            out.push_str(digits);
+        }
+        rest = exponent.unwrap_or(after);
+    }
+    out.push_str(rest);
+    out
+}
+
 impl Run {
     /// The samples that failed.
     pub fn failed(&self) -> impl Iterator<Item = &Sample> {
         self.samples
             .iter()
             .filter(|sample| matches!(sample.outcome, Outcome::Failed { .. }))
+    }
+
+    /// The failed samples grouped by cause: where they failed and the error, less the values in it,
+    /// in the order each cause first came. An error states the value its sample drew
+    /// (`… is outside its domain: -0.03909`), and no two samples draw the same one, so grouping on
+    /// the whole text would make a cause of each sample, each with a share far under the cause's.
+    /// A number counts as a value when it holds a decimal point or an exponent, or where it is what
+    /// was outside its domain. Any other whole number stays: it can name a part.
+    #[must_use]
+    pub fn failure_causes(&self) -> Vec<FailureCause> {
+        let mut causes: Vec<(String, FailureCause)> = Vec::new();
+        for sample in &self.samples {
+            let Outcome::Failed { at, reason } = &sample.outcome else {
+                continue;
+            };
+            let key = without_values(reason);
+            match causes
+                .iter_mut()
+                .find(|(known, cause)| cause.at == *at && *known == key)
+            {
+                Some((_, cause)) => cause.count += 1,
+                None => causes.push((
+                    key,
+                    FailureCause {
+                        at: *at,
+                        reason: reason.clone(),
+                        count: 1,
+                        first_index: sample.index,
+                    },
+                )),
+            }
+        }
+        causes.into_iter().map(|(_, cause)| cause).collect()
+    }
+
+    /// How many samples ran without an error and never left the rail: every motor burned out
+    /// before the rocket lifted off ([`Termination::NoLiftoff`]) or got off the rail
+    /// ([`Termination::StalledOnRail`]). They aren't among [`Run::failed`], and have no apogee and
+    /// no landing.
+    #[must_use]
+    pub fn never_left_the_rail(&self) -> usize {
+        self.samples
+            .iter()
+            .filter_map(Sample::summary)
+            .filter(|summary| never_left_the_rail(summary))
+            .count()
     }
 
     /// The distribution of `value` over every sample: a failed sample, or one for which `value`
@@ -1183,12 +1395,20 @@ impl MonteCarlo {
     ///
     /// Use it for a run whose apogees alone are wanted. For every sample that
     /// [`MonteCarlo::sample`] flies, it is the apogee of that sample's summary, bit for bit.
-    /// Where that sample fails on its way down, past its apogee, this gives the apogee it
-    /// reached ([`FlightInputs::apogee_height_m`] says why).
+    /// Where that sample fails on its way down, past its apogee and with no motor still to light,
+    /// this gives the apogee it reached ([`FlightInputs::apogee_height_m`] says why).
     pub fn sample_apogee_m(&self, seed: u64, index: u64) -> Option<f64> {
+        self.sample_climb(seed, index)?.apogee_m
+    }
+
+    /// As [`MonteCarlo::sample_apogee_m`], with whether the apogee is a prediction of how high the
+    /// sample goes ([`Climb`]). `None` is a sample that failed: its draw makes an input
+    /// impossible, or its flight is refused or stops with an error before its apogee is decided.
+    /// A sample that flew and reached no apogee is a [`Climb`] with none.
+    pub fn sample_climb(&self, seed: u64, index: u64) -> Option<Climb> {
         let draw = self.draw(seed, index);
         let inputs = self.inputs(&draw).ok()?;
-        inputs.apogee_sharing(self.shared.as_ref()).ok().flatten()
+        inputs.climb_sharing(self.shared.as_ref()).ok()
     }
 
     /// Flies samples `0..count` of a run seeded with `seed`, one after another.
@@ -1398,6 +1618,7 @@ pub(crate) mod tests {
     use hpr_atmos::ConstantWind;
     use hpr_core::frames::LaunchAngles;
     use hpr_core::geodesy::Geodetic;
+    use hpr_design::Ignition;
     use hpr_sim::{DeviceDrag, Trigger};
 
     use super::*;
@@ -1653,6 +1874,132 @@ pub(crate) mod tests {
         }
     }
 
+    /// One cause is one group, whatever value each sample drew: a 60% mass spread's negative
+    /// masses all fail the same way, each stating its own mass. A run of samples that failed two
+    /// ways, or in two places, keeps them apart.
+    #[test]
+    fn failures_are_grouped_by_cause_not_by_the_value_drawn() {
+        let run = MonteCarlo::new(
+            nominal(),
+            Dispersion {
+                dry_mass_sd_fraction: 0.6,
+                ..Dispersion::default()
+            },
+        )
+        .unwrap()
+        .run(SEED, 40);
+        let reasons: Vec<&String> = run
+            .failed()
+            .map(|sample| match &sample.outcome {
+                Outcome::Failed { reason, .. } => reason,
+                Outcome::Flown { .. } => unreachable!("filtered on failure"),
+            })
+            .collect();
+        assert!(reasons.len() > 1, "{}", reasons.len());
+        assert_ne!(reasons[0], reasons[1]);
+        let causes = run.failure_causes();
+        assert_eq!(causes.len(), 1, "{causes:?}");
+        assert_eq!(causes[0].count, reasons.len());
+        assert_eq!(&causes[0].reason, reasons[0]);
+        assert_eq!(causes[0].first_index, run.failed().next().unwrap().index);
+
+        // Two causes and two places, in the order each first came.
+        let failed = |index: u64, at: FailedAt, reason: &str| Sample {
+            index,
+            outcome: Outcome::Failed {
+                at,
+                reason: reason.to_owned(),
+            },
+            ..run.samples[0].clone()
+        };
+        let mixed = Run {
+            seed: SEED,
+            samples: vec![
+                failed(0, FailedAt::Flight, "mass is outside its domain: -0.04"),
+                failed(1, FailedAt::Inputs, "mass is outside its domain: -0.5"),
+                failed(2, FailedAt::Flight, "stage 1's mass: -0.25"),
+                failed(3, FailedAt::Flight, "mass is outside its domain: -1.25e-3"),
+                failed(4, FailedAt::Flight, "stage 2's mass: -0.25"),
+            ],
+        };
+        let causes: Vec<(FailedAt, usize, u64)> = mixed
+            .failure_causes()
+            .into_iter()
+            .map(|cause| (cause.at, cause.count, cause.first_index))
+            .collect();
+        assert_eq!(
+            causes,
+            [
+                (FailedAt::Flight, 2, 0),
+                (FailedAt::Inputs, 1, 1),
+                (FailedAt::Flight, 1, 2),
+                (FailedAt::Flight, 1, 4),
+            ]
+        );
+        for (reason, key) in [
+            ("a mass of 0.5.", "a mass of #."),
+            ("a mass of 5.", "a mass of 5."),
+            ("1e-7 kg, row 12", "# kg, row 12"),
+            ("-3 of 4 at 2.5 m/s", "-3 of 4 at # m/s"),
+            ("5 elements", "5 elements"),
+            (
+                "mass is outside its domain: -1",
+                "mass is outside its domain: #",
+            ),
+            (
+                "mass is outside its domain: 0",
+                "mass is outside its domain: #",
+            ),
+            ("no motor in mount 2: 3", "no motor in mount 2: 3"),
+            ("no number", "no number"),
+        ] {
+            assert_eq!(without_values(reason), key);
+        }
+    }
+
+    /// A rocket too heavy for its motor runs without an error and never leaves the rail: it isn't
+    /// among the failed, and is counted on its own.
+    #[test]
+    fn samples_that_never_left_the_rail_are_counted() {
+        let grounded = |termination: Termination| {
+            let run = MonteCarlo::new(nominal(), Dispersion::default())
+                .unwrap()
+                .run(SEED, 1);
+            let mut sample = run.samples[0].clone();
+            let Outcome::Flown { summary } = &mut sample.outcome else {
+                panic!("the nominal flight failed: {sample:?}")
+            };
+            summary.termination = termination;
+            sample
+        };
+        // It never climbed, so it has no apogee either.
+        let stayed = |termination: Termination| {
+            let mut sample = grounded(termination);
+            if let Outcome::Flown { summary } = &mut sample.outcome {
+                summary.apogee = None;
+            }
+            sample
+        };
+        let mut failed = grounded(Termination::GroundHit);
+        failed.outcome = Outcome::Failed {
+            at: FailedAt::Flight,
+            reason: "a mass".to_owned(),
+        };
+        let run = Run {
+            seed: SEED,
+            samples: vec![
+                grounded(Termination::GroundHit),
+                stayed(Termination::NoLiftoff),
+                failed,
+                stayed(Termination::StalledOnRail),
+                grounded(Termination::Separated),
+                grounded(Termination::TimeCap),
+            ],
+        };
+        assert_eq!(run.never_left_the_rail(), 2);
+        assert_eq!(run.failed().count(), 1);
+    }
+
     /// Loft lesson L54: Loft dropped impossible samples silently and computed its probabilities
     /// over the survivors. Here a sample whose draw the flight refuses is kept as failed, with
     /// its reason, and the apogee's distribution counts it as tried with no value.
@@ -1749,6 +2096,13 @@ pub(crate) mod tests {
                     "{name}, sample {}",
                     sample.index
                 );
+                // And whether that apogee is a prediction, as the whole flight's summary says.
+                assert_eq!(
+                    run.sample_climb(SEED, sample.index),
+                    sample.summary().map(Climb::of),
+                    "{name}, sample {}",
+                    sample.index
+                );
             }
             let with = samples.iter().filter(|s| flown_m(s).is_some()).count();
             (with, samples)
@@ -1827,6 +2181,72 @@ pub(crate) mod tests {
         assert_eq!(with, 8);
     }
 
+    /// Whether each sample is unstable under power, and whether a motor lights after its apogee,
+    /// come out of the flight stopped at its apogee as out of the flight flown to the ground. Two
+    /// runs that hold both answers: a rocket whose fins are cut until its static margin is about
+    /// a tenth of a caliber, so that the scattered mass makes some flights unstable; and a stack
+    /// whose upper motor lights by the clock near its first apogee, before it in some flights and
+    /// after it in others.
+    #[test]
+    fn a_climb_says_whether_its_apogee_is_a_prediction_as_the_whole_flight_does() {
+        let both = |name: &str, run: &MonteCarlo, count: u64, of: fn(&Climb) -> bool| {
+            let mut marked = 0;
+            for index in 0..count {
+                let whole = run.sample(SEED, index);
+                let climb = run.sample_climb(SEED, index).unwrap();
+                assert_eq!(Climb::of(whole.summary().unwrap()), climb, "{name} {index}");
+                assert!(climb.apogee_m.is_some(), "{name} {index}");
+                assert_eq!(climb.predicted_apogee_m().is_none(), of(&climb), "{name}");
+                marked += usize::from(of(&climb));
+            }
+            assert!(
+                marked > 0 && marked < count as usize,
+                "{name}: {marked} of {count}"
+            );
+        };
+
+        let mut rocket: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/designs/synthetic-54mm-three-fin.json"
+        ))
+        .unwrap();
+        // Every fin's span at 0.74 of the design's.
+        fn cut(value: &mut serde_json::Value) {
+            match value {
+                serde_json::Value::Object(fields) => {
+                    for (name, field) in fields {
+                        match field.as_f64() {
+                            Some(span_m) if name == "span_m" => *field = (0.74 * span_m).into(),
+                            _ => cut(field),
+                        }
+                    }
+                }
+                serde_json::Value::Array(items) => items.iter_mut().for_each(cut),
+                _ => {}
+            }
+        }
+        cut(&mut rocket);
+        let rocket: Rocket = serde_json::from_value(rocket).unwrap();
+        let configuration = rocket.configurations[0].id.clone();
+        let short = FlightInputs::new(
+            rocket,
+            &configuration,
+            nominal().environment,
+            Rail::vertical(3.0),
+        );
+        let run = MonteCarlo::new(short, Dispersion::design_file()).unwrap();
+        both("short fins", &run, 40, |climb| climb.unstable);
+
+        // Unparted and with no recovery: the clock lights the upper motor on the whole stack.
+        let mut late = staged(Trigger::Apogee, Trigger::Apogee);
+        late.recovery.clear();
+        late.separations.clear();
+        late.rocket.configurations[0].motors[1].ignition = Ignition::Time { time_s: 16.0 };
+        let run = MonteCarlo::new(late, Dispersion::design_file()).unwrap();
+        both("lit near the apogee", &run, 40, |climb| {
+            climb.motor_lit_after_apogee
+        });
+    }
+
     /// The two-stage rocket of the tests below, both motors lit at launch, parted at `trigger`
     /// with a parachute at its apogee on the part that keeps the nose, and `booster` on the
     /// booster.
@@ -1900,6 +2320,19 @@ pub(crate) mod tests {
         );
         let run = MonteCarlo::new(up, Dispersion::default()).unwrap();
         assert_eq!(run.sample_apogee_m(SEED, 0), None);
+
+        // The first flight again, but its upper motor waits on the clock: it hasn't lit when the
+        // split comes, under the nose's parachute, and the flight is refused there. The motor could
+        // still have taken the rocket higher, so the first peak is no answer, and the flight fails
+        // both ways.
+        let mut waits = staged(parted(30.0), never);
+        waits.rocket.configurations[0].motors[1].ignition = Ignition::Time { time_s: 4000.0 };
+        let error = waits.fly().unwrap_err();
+        assert!(
+            error.to_string().contains("after a recovery device opened"),
+            "{error}"
+        );
+        assert_eq!(waits.climb().unwrap_err().to_string(), error.to_string());
     }
 
     /// A stack that parts at its apogee, with nothing left to burn, gives the same apogee
@@ -1938,18 +2371,11 @@ pub(crate) mod tests {
         }
         let inputs = nominal();
         let mut metrics = FlightMetrics::new();
-        let mut watcher = Steps(
-            ToApogee {
-                metrics: &mut metrics,
-                apogee_m: None,
-                stopped: false,
-            },
-            0,
-            None,
-        );
+        let mut watcher = Steps(ToApogee::new(&mut metrics, 0), 0, None);
         let stop = inputs.simulation().unwrap().run(&mut watcher);
         assert!(stop.is_err(), "the flight ran on to its end");
-        assert!(watcher.0.stopped);
+        assert!(watcher.0.past_apogee);
+        assert_eq!((watcher.0.unlit, watcher.0.lit_after_apogee), (0, false));
         let (apogee_m, steps_to_apogee) = (watcher.0.apogee_m.unwrap(), watcher.1);
         // The first step offered after the apogee's event is the one refused.
         assert_eq!(watcher.2, Some(steps_to_apogee - 1));

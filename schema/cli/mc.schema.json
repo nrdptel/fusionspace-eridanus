@@ -43,7 +43,7 @@
       }
     },
     "flown": {
-      "description": "The flights that flew to the ground.",
+      "description": "The flights that ran without an error: `runs` less `failed.count`. One that never left the\nrail is among them (`never_left_the_rail`).",
       "type": "integer",
       "format": "uint",
       "minimum": 0
@@ -99,6 +99,10 @@
       "items": {
         "$ref": "#/$defs/SimMotor"
       }
+    },
+    "never_left_the_rail": {
+      "description": "The flights that ran without an error and never left the rail, which have no apogee and no\nlanding. Each spread counts them as tried with no value too.",
+      "$ref": "#/$defs/McNeverLeftTheRail"
     },
     "nominal": {
       "description": "The nominal flight's figures: the flight `hpr sim` flies with the same options.",
@@ -191,6 +195,7 @@
     "runs",
     "flown",
     "failed",
+    "never_left_the_rail",
     "nominal",
     "apogee_m",
     "landing_distance_m",
@@ -358,7 +363,7 @@
           "const": "scatter"
         },
         {
-          "description": "Where the next flight lands with the ellipse's chance, allowing for the run's spread being\nonly an estimate.",
+          "description": "Where the next flight lands with the ellipse's chance, allowing for the run's spread being\nonly an estimate, were the landings normal. Landings along a wide arc, or from a wind cut\noff at calm, lie inside it a few percent less often.",
           "type": "string",
           "const": "next_flight"
         }
@@ -763,7 +768,7 @@
           "format": "double"
         },
         "inside_at_least": {
-          "description": "The share of all the flights the same scatter could give that land inside it is at least\nthis, with about 95% confidence: the one-sided Clopper–Pearson lower bound, a failed flight\ncounted outside. The bound is exact for an ellipse fixed before the run; this one is fitted\nto the same landings it counts, so its confidence is a little under 95%.",
+          "description": "The share of all the flights the same scatter could give that land inside it is at least\nthis, with about 95% confidence: the one-sided Clopper–Pearson lower bound on the flights\nthat land inside the ellipse of the others, a failed flight counted outside. The ellipse is\nfitted to these same landings, so the count in `inside` runs high with few of them, and\nthis one leaves each landing out of the ellipse it is judged by.",
           "type": "number",
           "format": "double"
         },
@@ -772,7 +777,7 @@
           "$ref": "#/$defs/EllipseKind"
         },
         "level": {
-          "description": "Its level: the share of a normal scatter it holds, or for the next flight the chance it\nlands inside.",
+          "description": "Its level: the share of a normal scatter it holds, or for the next flight the chance it\nlands inside, were the landings normal.",
           "type": "number",
           "format": "double"
         },
@@ -823,7 +828,7 @@
           "minimum": 0
         },
         "reasons": {
-          "description": "Why, one entry for each distinct reason, in the order each first happened.",
+          "description": "Why, one entry for each cause, in the order each first happened. Flights whose errors\ndiffer only in a value they state, such as the mass each drew, are of one cause.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/McFailure"
@@ -877,7 +882,7 @@
           "minimum": 0
         },
         "reason": {
-          "description": "The error.",
+          "description": "The first such flight's error. The others' may state other values.",
           "type": "string"
         },
         "up_to": {
@@ -1029,6 +1034,39 @@
         "unbraked",
         "not_landed_up_to",
         "ellipses"
+      ]
+    },
+    "McNeverLeftTheRail": {
+      "description": "The flights of a run that never left the rail: their motors burned out before lifting them off\nthe pad, or off the rail.",
+      "type": "object",
+      "properties": {
+        "failed": {
+          "description": "How many of the run's flights failed: any of them may have been another.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "flights": {
+          "description": "How many never left it.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "nominal": {
+          "description": "Whether the nominal flight never left it.",
+          "type": "boolean"
+        },
+        "up_to": {
+          "description": "The most of all the flights the same scatter could give that may never leave it, at 95%\nconfidence: the one-sided Clopper–Pearson upper bound on `flights` and `failed` together of\nthe flights tried.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "flights",
+        "failed",
+        "up_to",
+        "nominal"
       ]
     },
     "McNominal": {

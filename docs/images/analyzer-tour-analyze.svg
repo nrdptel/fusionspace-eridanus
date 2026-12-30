@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2027" viewBox="0 0 760 2027" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2091" viewBox="0 0 760 2091" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping validation/fixtures/logs/compare/level-1.mapping.json` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D, E mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="2027" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="1995" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="2091" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="2059" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping</text>
 <text x="52" y="55" xml:space="preserve" font-weight="600" fill="#0B0F1C">    validation/fixtures/logs/compare/level-1.mapping.json</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">level-1-flown.csv: read by the mapping level-1.mapping.json</text>
@@ -77,53 +77,57 @@
 <text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic</text>
 <text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    flights alone; no real flight with a truth taken apart from its log, such as a second logger&apos;s</text>
 <text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    or a ground tracker&apos;s record, has checked them, and a real logger&apos;s port, noise or day&apos;s air</text>
-<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">    may make them miss more often than they say</text>
-<text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1056: the apogee time&apos;s 90% interval is fitted over the synthetic loggers</text>
-<text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">    together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee,</text>
-<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    the truth lay later than the interval more often than 1 time in 20, and on another synthetic</text>
-<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    logger&apos;s earlier, so the interval may hold less than it says</text>
-<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are</text>
-<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">    fitted over the synthetic loggers together and lean by logger; a logger&apos;s sample rate and step</text>
-<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    move each reading in ways one share of its bound doesn&apos;t follow, so on some loggers an interval</text>
-<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    holds less than it says</text>
-<text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue</text>
-<text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">    Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s descent at 20</text>
-<text x="52" y="1431" xml:space="preserve" fill="#0B0F1C">    Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an</text>
-<text x="52" y="1447" xml:space="preserve" fill="#0B0F1C">    interval was judged on samples up to ten times as dense as its file&apos;s, and how that moves it</text>
-<text x="52" y="1463" xml:space="preserve" fill="#0B0F1C">    isn&apos;t measured</text>
-<text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1301: the bounds take the barometer&apos;s gain error as 0.25% of the</text>
-<text x="52" y="1495" xml:space="preserve" fill="#0B0F1C">    pressure&apos;s change from the pad, a reading of the MS5607 datasheet&apos;s band for a sensor at 0 to</text>
-<text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">    50 °C that the sheet doesn&apos;t state as a gain; for a colder or hotter sensor the sheet&apos;s band is</text>
-<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">    wider than the bounds take, so the heights&apos;, the top speed&apos;s and the descent rates&apos; bounds may</text>
-<text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">    be too narrow</text>
-<text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #725: the smoother&apos;s 90% intervals were judged on synthetic flights whose</text>
-<text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">    loggers&apos; noise was drawn from datasheets and from a few public logs, and no synthetic log has</text>
-<text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">    been compared as a whole with real logs of its family; a real logger whose noise is louder or</text>
-<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    runs on longer from sample to sample can make them hold less than they say</text>
-<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #958: the synthetic barometers the smoother&apos;s intervals were judged on</text>
-<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    draw a noise unlike real files&apos;. A real Blue Raven holds each value for two rows over white</text>
-<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and</text>
-<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves</text>
-<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    the intervals isn&apos;t measured</text>
-<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #981: the smoother&apos;s 90% intervals are checked on synthetic flights alone;</text>
-<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    no real flight with a truth taken apart from its log has checked them, and a real logger&apos;s</text>
-<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    port, noise or charges may make them miss more often than they say</text>
-<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1041: with no trusted GNSS track across the flight&apos;s heights, the</text>
-<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">    smoothed heights and speeds hold the day&apos;s air at a prior of 15 K either side of the standard</text>
-<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies</text>
-<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    outside the interval, the heights and speeds reading too small, and on a colder day too large</text>
-<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1299: the synthetic flights the smoother&apos;s intervals were judged on write</text>
-<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    a Blue Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s</text>
-<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of</text>
-<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    either family, the intervals were judged on samples up to ten times as dense as its file&apos;s, and</text>
-<text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">    how that moves them isn&apos;t measured</text>
-<text x="52" y="1895" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1950: the log may be a Blue Raven&apos;s, and the smoother de-weights its</text>
-<text x="52" y="1911" xml:space="preserve" fill="#0B0F1C">    barometer for 0.5 s from each charge; on a public Blue Raven log the main charge&apos;s window ran</text>
-<text x="52" y="1927" xml:space="preserve" fill="#0B0F1C">    from 47.80 to 48.30 s, and its pulse ran on past it, the barometer reading 1445.6 ft at 47.80</text>
-<text x="52" y="1943" xml:space="preserve" fill="#0B0F1C">    s, 4133.7 ft at 48.32 s and 1208.8 to 2247.3 ft from 48.84 to 49.20 s, so a charge&apos;s pressure</text>
-<text x="52" y="1959" xml:space="preserve" fill="#0B0F1C">    can reach the smoothed heights and speeds near it; how long Blue Raven pulses last, and which</text>
-<text x="52" y="1975" xml:space="preserve" fill="#0B0F1C">    way they move the track, isn&apos;t measured</text>
-<text x="52" y="1991" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
+<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">    may make them miss more often than they say. A warm day does: on the synthetic flights flown</text>
+<text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">    more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the</text>
+<text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">    apogee&apos;s height, the top speed and the rates of descent lay above their intervals more often</text>
+<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    than 1 time in 5. Give hpr analyze the day&apos;s --temperature: without it their bounds allow for</text>
+<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    15 K, about 30 °C at sea level, and a hotter day can pass even those</text>
+<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1056: the apogee time&apos;s 90% interval is fitted over the synthetic loggers</text>
+<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">    together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee,</text>
+<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    the truth lay later than the interval more often than 1 time in 20, and on another synthetic</text>
+<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    logger&apos;s earlier, so the interval may hold less than it says</text>
+<text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are</text>
+<text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">    fitted over the synthetic loggers together and lean by logger; a logger&apos;s sample rate and step</text>
+<text x="52" y="1431" xml:space="preserve" fill="#0B0F1C">    move each reading in ways one share of its bound doesn&apos;t follow, so on some loggers an interval</text>
+<text x="52" y="1447" xml:space="preserve" fill="#0B0F1C">    holds less than it says</text>
+<text x="52" y="1463" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue</text>
+<text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">    Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s descent at 20</text>
+<text x="52" y="1495" xml:space="preserve" fill="#0B0F1C">    Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an</text>
+<text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">    interval was judged on samples up to ten times as dense as its file&apos;s, and how that moves it</text>
+<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">    isn&apos;t measured</text>
+<text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1301: the bounds take the barometer&apos;s gain error as 0.25% of the</text>
+<text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">    pressure&apos;s change from the pad, a reading of the MS5607 datasheet&apos;s band for a sensor at 0 to</text>
+<text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">    50 °C that the sheet doesn&apos;t state as a gain; for a colder or hotter sensor the sheet&apos;s band is</text>
+<text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">    wider than the bounds take, so the heights&apos;, the top speed&apos;s and the descent rates&apos; bounds may</text>
+<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    be too narrow</text>
+<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #725: the smoother&apos;s 90% intervals were judged on synthetic flights whose</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    loggers&apos; noise was drawn from datasheets and from a few public logs, and no synthetic log has</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    been compared as a whole with real logs of its family; a real logger whose noise is louder or</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    runs on longer from sample to sample can make them hold less than they say</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #958: the synthetic barometers the smoother&apos;s intervals were judged on</text>
+<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">    draw a noise unlike real files&apos;. A real Blue Raven holds each value for two rows over white</text>
+<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and</text>
+<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves</text>
+<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    the intervals isn&apos;t measured</text>
+<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #981: the smoother&apos;s 90% intervals are checked on synthetic flights alone;</text>
+<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    no real flight with a truth taken apart from its log has checked them, and a real logger&apos;s</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    port, noise or charges may make them miss more often than they say</text>
+<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1041: with no trusted GNSS track across the flight&apos;s heights, the</text>
+<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    smoothed heights and speeds hold the day&apos;s air at a prior of 15 K either side of the standard</text>
+<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies</text>
+<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    outside the interval, the heights and speeds reading too small, and on a colder day too large</text>
+<text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1299: the synthetic flights the smoother&apos;s intervals were judged on write</text>
+<text x="52" y="1895" xml:space="preserve" fill="#0B0F1C">    a Blue Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s</text>
+<text x="52" y="1911" xml:space="preserve" fill="#0B0F1C">    descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of</text>
+<text x="52" y="1927" xml:space="preserve" fill="#0B0F1C">    either family, the intervals were judged on samples up to ten times as dense as its file&apos;s, and</text>
+<text x="52" y="1943" xml:space="preserve" fill="#0B0F1C">    how that moves them isn&apos;t measured</text>
+<text x="52" y="1959" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1950: the log may be a Blue Raven&apos;s, and the smoother de-weights its</text>
+<text x="52" y="1975" xml:space="preserve" fill="#0B0F1C">    barometer for 0.5 s from each charge; on a public Blue Raven log the main charge&apos;s window ran</text>
+<text x="52" y="1991" xml:space="preserve" fill="#0B0F1C">    from 47.80 to 48.30 s, and its pulse ran on past it, the barometer reading 1445.6 ft at 47.80</text>
+<text x="52" y="2007" xml:space="preserve" fill="#0B0F1C">    s, 4133.7 ft at 48.32 s and 1208.8 to 2247.3 ft from 48.84 to 49.20 s, so a charge&apos;s pressure</text>
+<text x="52" y="2023" xml:space="preserve" fill="#0B0F1C">    can reach the smoothed heights and speeds near it; how long Blue Raven pulses last, and which</text>
+<text x="52" y="2039" xml:space="preserve" fill="#0B0F1C">    way they move the track, isn&apos;t measured</text>
+<text x="52" y="2055" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="179.3" x2="40" y2="179.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="179.3" r="9" fill="#0B0F1C"/><text x="18" y="183.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
 <line x1="27" y1="531.3" x2="40" y2="531.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="531.3" r="9" fill="#0B0F1C"/><text x="18" y="535.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>

@@ -424,7 +424,7 @@ note: the static margin takes the motor's center of mass at its mid-length, full
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
-warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
+warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.53 at 2.3 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -590,14 +590,17 @@ apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the
 - **The count** is what keeps a level honest. "90%" is the share of the scattered flights
   inside the range. Were the spreads and the model right, it would be the share of real flights
   too. That share was counted, and it is 50 of 60. Sixty flights can't pin it closely: its 95%
-  bounds put that share between 71% and 92%, so the 90% range can't be told from a right one. Of its 10 misses,
-  the logged apogee fell below the range in 9 and above it in 1. For the 50% range it fell
-  below in 31 and above in 11. No range is printed without its count.
+  bounds put that share between 71% and 92%, so the share isn't shown to be wrong. But the range
+  sits too high. A right 90% range has 3 logs in 60 below it and 3 above, and this one had 9 below
+  and 1 above. So don't count on its low edge as a height your rocket beats 19 times in 20. Seven of
+  those 9 are among the 19 flights whose charge fired or whose parts separated before apogee; the
+  other 41 had 2. For the 50% range the log fell below in 31 and above in 11, where a right one has
+  15 each. No range is printed without its count.
 - **The edges are rounded outward,** the low one down and the high one up. A printed range is
   never narrower than the range found.
 
-Three known issues bear on the ranges, and wherever they are printed a `warning: apogee's
-ranges, issue #N:` line names each, with which way it leans:
+Three known issues bear on the ranges. Beside them on the screen a `warning: apogee's ranges, issue
+#N:` line names each, with which way it leans, and `--json` lists them. The plot's band doesn't:
 
 - [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814): the count's bounds treat
   the 60 flights as independent. Flights of one design or one owner share their errors, so the
@@ -606,45 +609,75 @@ ranges, issue #N:` line names each, with which way it leans:
   scattered at the low end of how far a flown motor's burn can differ from its file's, so the
   ranges may read a little narrow.
 - [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass's spread is the
-  first reading of its source; the re-checked reading is a little smaller, so on this count the
-  ranges err a little wide.
+  first reading of
+  [its source](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/as-built-mass-growth.md),
+  taken from the quartiles. A re-check gives a little less the same way, but quartiles say nothing
+  of the rockets furthest from their files, and the draws are centered on the file's mass though most
+  rockets came out heavier. Only 18 of the 23 re-checked rockets lie in the range that holds 90% of
+  the masses drawn, where about 21 should, and 4 of the other 5 are heavier. So on this count the
+  ranges may read narrow, mostly at the low edge.
 
 The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
 and wind of its day, and its apogee was taken as the height its center of mass climbed. Yours is
 the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
-the six inputs are scattered. A charge that fires before apogee, or standard air on a warm day,
-is in your ranges and wasn't in the count.
+the six inputs are scattered. If your flight has a charge set to fire before
+apogee, or flies calm air on a windy day or standard air on a warm one, your ranges carry that error.
+The count's simulated flights had none of these,
+though 19 of the logged ones deployed early. Calm air reads high for a windy
+day: in a 5 m/s (11 mph) wind the apogee was 0.4% to 0.8% lower on five flights of public designs,
+and 5.2% on a slow one. A rocket of several stages has each stage's mass
+scattered on its own, so its whole mass spreads by less than the 10.75% (7.6% for two equal
+stages). So are the impulse and burn time of the motor in each mount. If the stages' errors go
+together, its ranges are too narrow, and a note says so. On a heavy made-up two-stage, a 90% range
+held 83% of flights whose stages shared their errors.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
-default seed, 0. When every one of them reaches an apogee, its `5%` and `95%` apogees are the 90%
-range's edges, before rounding. When some don't, its `5%, at worst` and `95%, at worst` are (the
-next paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
+default seed, 0. When every one of them reaches an apogee, none is unstable under power and none lights a motor
+after its apogee, its `5%` and `95%` apogees are the 90% range's edges, before rounding. When some
+reach no apogee, its `5%, at worst` and `95%, at worst` are (the next paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
 `hpr sim` rounds outward. So a printed edge can differ by a tenth of a meter or a foot. With
 `--json` both give the edges unrounded, alike to twelve digits. Use `hpr mc` to see the
 landing's spread, or to scatter by figures of your own. No count covers a run on other spreads.
 
 **A scattered flight can reach no apogee.** A rocket heavy for its motor may not leave the pad
-in some of the 1,000. Such a flight has no height to rank, so each range counts it beyond both of
+in some of the 1,000. A flight can also stop with an error, as where a booster still burns at a split
+the file times in seconds. Such a flight has no height to rank, so each range counts it beyond both of
 its ends. Each end of a range is then as far out as those flights could have put it: a range
 never looks tighter because flights went missing. The counts of logged flights beside the
 ranges were made on runs with no such flight, and a wider range holds a log at least as often.
 A line under the ranges says how many such flights there were, here `N`:
 
 ```text
-apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
+apogee's ranges       N of the 1000 scattered flights failed or reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
 ```
 
 `hpr mc` gives the same two edges as its `5%, at worst` and `95%, at worst` rows, rounded to
 the nearest. It
-doesn't count such a flight as failed: under its table it says how many of the flights had an
-apogee.
+counts a flight that stopped with an error as failed, and says how many never left the rail. Under
+its table it says how many of the flights had an apogee.
 
-The two commands differ in one case. `hpr mc` flies each flight to the ground, and counts a
-flight that stops with an error on its way down as failed. `hpr sim` stops each scattered flight
-at its apogee, so it ranks that flight by the apogee it reached. `hpr sim`'s range is then the
-narrower, and `hpr mc`'s "at worst" edges lie farther out. `hpr sim` still flies your own flight
-to the ground, and refuses it with the reason if it fails there.
-[The decision record on stopping at the apogee](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md)
+**Two more kinds of scattered flight have an apogee no range can rank.** Each is counted beyond both
+ends too, and the line under the ranges says how many there were of each:
+
+- **A flight unstable under power.** `hpr sim` marks such an apogee `not a prediction` on your own
+  flight, and it is none on a scattered one either. A rocket with a small margin can fly stable as
+  drawn and be unstable in many of the 1,000, since the mass drawn moves its center of gravity.
+- **A flight that lit a motor after its apogee.** Its apogee is its first peak, and it can climb past
+  that.
+
+The counts of logged flights beside the ranges ranked any such flight by the height it reached, and
+how many there were wasn't kept.
+
+`hpr mc` ranks both kinds by the apogee they reached, so on such a rocket its edges lie closer in than
+`hpr sim`'s. Its flags count the unstable ones.
+
+The two commands also differ on a flight that fails after its apogee. `hpr mc` flies each flight to
+the ground, and counts a flight that stops with an error on its way down as failed. `hpr sim` stops
+each scattered flight at its apogee, unless a motor is still to light, so it ranks that flight by the
+apogee it reached. `hpr sim`'s range is then the narrower, and `hpr mc`'s "at worst" edges lie farther
+out. `hpr sim` still flies your own flight to the ground, and refuses it with the reason if it fails
+there. [The decision record on stopping at the
+apogee](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md)
 sets it out.
 
 **When there are no ranges,** one line under the apogee says why. It starts
@@ -656,8 +689,9 @@ sets it out.
   to 0.6 s on the three designs timed in
   [Performance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/perf.md).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
-- If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
-  on such a flight and has no value. Neither range is given, and the line gives the count.
+  Nor does one that a motor lit after, which is the flight's first peak.
+- If more than about 1 scattered flight in 20 is counted beyond both ends, an edge of the 90% range
+  falls on such a flight and has no value. Neither range is given, and the line gives the counts.
   A scattered flight still climbing at its limit of integrator steps is stopped and counted with
   them. The limit is 50,000 steps. A design of more than 20 parts and motors gets fewer: 1,000,000
   divided by their number, as each step works out every part and every motor.
@@ -674,7 +708,8 @@ With `--json`, `apogee_spread_not_given` says so, and with `--plot` the caption 
 On a terminal, when the 1,000 flights take more than a moment, a progress line shows on standard
 error, as `hpr mc` draws it.
 
-In the JSON, `apogee_spread` holds the run: its `runs` and `seed`, the count `without_apogee`,
+In the JSON, `apogee_spread` holds the run: its `runs` and `seed`, the counts `without_apogee`,
+`unstable` and `motor_lit_after_apogee` of the flights beyond both ends,
 the apogees' `median_m`, the two `ranges`, and `dispersion`, the standard deviation of every
 input `hpr mc` can scatter: the six above and zero for the rest. Each range has its `level`, its
 edges `low_m` and `high_m` as found, and the count as `logs_held` of `logs`. Its `issues` holds
@@ -749,7 +784,7 @@ note: the static margin takes the motor's center of mass at its mid-length, full
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
-warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
+warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.19 at 2.7 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -953,7 +988,9 @@ says how a parallel stage is read and flown.
 **A booster may drop with motors still burning, when the file separates it at its first burnout.** A
 stage with motors in more than one mount burns out when its first motor does, as OpenRocket flies
 it. It drops the rest still burning. The dropped part flies with no thrust, so a note names the
-motors and the impulse its flight leaves out.
+motors and the impulse its flight leaves out. Scattered flights draw each mount's burn time on its own.
+So some of them can drop a burning motor where the flight as designed drops none. Another note says so
+beside `hpr sim`'s ranges and in `hpr mc`.
 
 The first configuration of OpenRocket's *Pods-\-powered with recovery deployment* is
 `[C6-7; 2× A3-4, B6-0]`. That lists its motors by stage, sustainer first, the stages separated by
@@ -1105,7 +1142,7 @@ note: the static margin takes the motor's center of mass at its mid-length, full
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
-warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
+warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.56 at 2.4 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -1584,9 +1621,10 @@ std dev   34.4  (113)       44.8  (147)
 5%       765.0 (2510)      208.8  (685)
 median   818.8 (2686)      281.8  (925)
 95%      870.8 (2857)      354.5 (1163)
-95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft); the landing distance is
-not a prediction, as 200 of 200 flights had no recovery device open soon after apogee
+95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
+value counts above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft); the landing
+distance is not a prediction, as 200 of 200 flights had no recovery device open soon after
+apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -1603,11 +1641,11 @@ one counted below): on the pad 2.56; off the rail 2.61; least in flight 2.61
 200 of 200 flights landed, centered 281.8 m (925 ft) west and 2.0 m (7 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                          52.8 m (173 ft)       32.8 m (107 ft)   089° T   48.5% (≥ 42.4%)
-95%                         109.7 m (360 ft)       68.1 m (223 ft)   089° T   93.5% (≥ 89.8%)
+50%                          52.8 m (173 ft)       32.8 m (107 ft)   089° T   48.5% (≥ 41.9%)
+95%                         109.7 m (360 ft)       68.1 m (223 ft)   089° T   93.5% (≥ 89.2%)
 95%, the next flight        111.1 m (365 ft)       69.0 m (226 ft)   089° T   93.5% (≥ 89.8%)
-(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
-the ellipses are fitted to these same flights, a failed flight counted outside
+(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
+each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 200 of 200 flights had no recovery device open soon after
 apogee
 
@@ -1663,15 +1701,15 @@ The 95% row is the run's own percentile, and it moves from seed to seed. For a w
 or a field's edge, use the line under the table: the apogee's and the landing distance's 95/95
 upper bounds. With 95% confidence, at least 95% of all the flights this scatter could give lie
 below each (Wilks's tolerance bound: the second largest of 100 flights, the fifth of 200). It
-takes 59 flights to give one, and a failed flight counts above every value, so enough failures
-leave it unbounded ([how it is chosen](monte-carlo.md#failed-flights-are-counted)). In the JSON
-it is each spread's `upper_95_95`. It covers only the scatter given here, not the model's own
-error. The note at the end gives the apogee's, against logged flights; the landing distance's
-hasn't been compared with real flights yet. Leave room for both. Where any flight is
-[unstable under power](physics/metrics.md#unstable-under-power), the line and the landing ellipses
-say *not a prediction*, and how many flights are. The landing distance's bound and the ellipses say it
-too where a flight had no recovery device open within 1 s of its apogee. `hpr sim` marks its landing
-by the same rule.
+takes 59 flights to give one, and a flight that gave no value, because it failed or never
+left the rail, counts above every value, so enough of those leave it unbounded ([how it is
+chosen](monte-carlo.md#failed-flights-are-counted)). In the JSON it is each spread's `upper_95_95`. It
+covers only the scatter given here, not the model's own error. The note at the end gives the apogee's,
+against logged flights; the landing distance's hasn't been compared with real flights yet. Leave room
+for both. Where any flight is [unstable under power](physics/metrics.md#unstable-under-power), the
+line and the landing ellipses say *not a prediction*, and how many flights are. The landing distance's
+bound and the ellipses say it too where a flight had no recovery device open within 1 s of its apogee.
+`hpr sim` marks its landing by the same rule.
 The JSON counts those flights as the landing's `unbraked`.
 
 Under the table and its 95/95 line, a second table spreads the
@@ -1749,10 +1787,10 @@ median         834.6 (2738)        16.5  (54)
 the rows from mean to 95% count only the flights with a value, of 100: 98 with an apogee (the
 rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of flights at 95%);
 the two rows at worst are the 5% and 95% with each of the others placed past that end
-95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
-failed; the landing distance is not a prediction, as 98 of 100 flights had no recovery device
-open soon after apogee
+95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
+value counts above): apogee unbounded, too many flights gave no value; landing distance
+unbounded, too many flights gave no value; the landing distance is not a prediction, as 98 of
+100 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
                on the pad  off the rail  least in flight
@@ -1779,8 +1817,8 @@ landing ellipse                   semi-major            semi-minor  heading    f
 50%                          54.2 m (178 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
 95%                         112.8 m (370 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
 95%, the next flight        115.7 m (380 ft)          0.0 m (0 ft)   090° T   97.0% (≥ 92.4%)
-(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
-the ellipses are fitted to these same flights, a failed flight counted outside
+(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
+each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 98 of 100 flights had no recovery device open soon after
 apogee
 
@@ -1790,8 +1828,7 @@ scattered, one standard deviation each: --mass-sd 0.45
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
-warning: flight 9 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.03909 (in 00000000-0000-4000-8000-000000000099)
-warning: flight 31 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.1449 (in 00000000-0000-4000-8000-000000000099)
+warning: 2 flights failed, the first flight 9, up to 6.2% of flights at 95%; mass override (kg) is outside its domain: -0.03909 (in 00000000-0000-4000-8000-000000000099)
 no flight raised these flags; each could still be up to 6.2% of flights at 95%, counting the 2
 that failed: a margin below zero under power; a pitching moment that turns it away under power,
 with no margin; faster than any public flight HPR Sim has been checked against; above 15° angle
@@ -1830,11 +1867,17 @@ in 100 flights put the share of all such flights that fail at up to 6.2%, and no
 puts it at up to 3.0% (`failed.up_to` in the JSON). Each other count carries its bound the same way:
 each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights with no value
 (`missing_up_to` on each spread) and those that didn't land (`landing.not_landed_up_to`). Counting the two moves the apogee's `5%` row from 770 m (2,530 ft) down
-to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`. Plan with the
-rows that count them.
+to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`.
 
-A cell in the two rows at worst reads `unbounded` when so many flights failed that the
-percentile's interpolation reaches a failed flight: at 100 flights, from 5 failed. The run then
+Read the two rows at worst instead of the plain ones, but don't size a waiver or a field from them.
+They count the failed flights. They don't allow for the run being a sample. On invented runs of 100
+where 1, 2 or 4 flights in 100 fail, and would have been the highest, the `95%, at worst` row lay
+below the true 95th percentile of all such flights in 55% to 61% of the runs. The
+line of 95/95 upper bounds allows for both. Where it reads `unbounded`, as here, the run gives no
+ceiling: fix what makes the flights fail, or fly more.
+
+A cell in the two rows at worst reads `unbounded` when so many flights gave no value that the
+percentile's interpolation reaches one of them: at 100 flights, from 5. The run then
 can't put a limit on that end of that figure. A figure every flight gave a value for shows `-`
 in those two rows, since its `5%` and `95%` rows already count every flight. Read the
 reasons the `warning:` lines give (the `--export` file's `reason` column has each flight's), fix
@@ -1849,13 +1892,17 @@ a heading over the landing lines says so (`landing.separates` in the JSON):
 `where each flight's part that keeps the nose landed; the other parts are left out`. The
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
-lands inside it that often. The `50%` and `95%` ellipses hold less of the next flight than their
+lands inside it that often, were the landings normal. Landings along an arc, or bunched where a
+scattered wind is cut off at calm, aren't, and it can hold a few percent less of them
+([how much](monte-carlo.md#landing-ellipses)). The `50%` and `95%` ellipses hold less of the next flight than their
 levels. With 3 to 49 landings a note under the table says how much, were the landings normal: from
 10 landings the 95% ellipse holds 84.9% of it (`next_flight_share` in the JSON). For where the
 next flight lands, use the `95%, the next flight` row. `flights inside` counts the run's own landings inside each, a failed flight counted
 outside. The figure after `≥` is a lower bound on the share of all such flights each holds, at
-about 95% confidence (`inside_at_least` in the JSON). It would be exact for an ellipse drawn before
-the run; these are fitted to the same landings, so the confidence is a little less than 95%.
+about 95% confidence (`inside_at_least` in the JSON). An ellipse fits the landings it was drawn from
+better than the ones to come, so the bound judges each landing by the ellipse of the others. With
+few landings it is then far below the share before it: from 3 landings it is 0% unless they lie on a
+line.
 
 An [envelope flag](VALIDATION.md#operating-envelope) the flights raise is a `warning:` line with
 how many raised it, and how many more could have, counting each failed flight as one that may
@@ -1930,14 +1977,19 @@ takes:
 | `rail_exit_speed_m_s`, `tip_off_speed_m_s`, `max_speed_m_s`, `max_mach`, `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2`, `max_deployment_airspeed_m_s`, `min_static_margin_cal`, `min_flight_margin_cal`, `max_angle_of_attack_rad` | the flight's peaks, as `hpr sim --json`'s `summary` has them; `max_descent_acceleration_m_s2` is the opening shock, and `tip_off_speed_m_s` the [slower speed with one rail guide left](physics/metrics.md#heights), empty with fewer than two guides |
 | `landing_time_s`, `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`, `landing_longitude_deg`, `ground_hit_speed_m_s` | where and when it landed; after a split with nothing left to burn, where the part that keeps the nose landed |
 | `part_N_landing_time_s`, `part_N_landing_east_m`, `part_N_landing_north_m`, `part_N_ground_hit_speed_m_s` | for a staged flight, each dropped part's landing |
-| `flags` | the [operating envelope](VALIDATION.md#operating-envelope)'s flags the flight raised, and [`unstable_under_power` or `unstable_without_margin`](physics/metrics.md#unstable-under-power), separated by `;` |
+| `flags` | the [operating envelope](VALIDATION.md#operating-envelope)'s flags the flight raised, and [`unstable_under_power` or `unstable_without_margin`](physics/metrics.md#unstable-under-power), separated by `;`; empty for a flight that raised none, and for a failed one, whose flags aren't known: leave out the rows whose `outcome` is `failed` before taking a share, or count each as raising the flag for the most it could be |
 
 The same table is `hpr_analysis::table::RunTable` in the Rust library.
 
 #### What the output warns of
 
-Failed flights are counted, never dropped. Each reason is printed once, with how many flights
-failed so and the first one's index, its row in the export. The
+Failed flights are counted, never dropped. Each cause is printed once, with how many flights
+failed so and the first one's index, its row in the export. The value in the line is the first
+one's: flights whose errors differ only in the value each drew are of one cause. A flight can also
+run without an error and never leave the rail, when its motor can't lift it. It isn't among the
+failed, and has no apogee and no landing. A `warning:` line counts those flights, gives the largest
+share of all such flights they could be at 95% confidence, and says if the nominal flight is one
+(`never_left_the_rail` in the JSON). The
 [operating envelope](VALIDATION.md#operating-envelope)'s flags, and the flag for a rocket
 [unstable under power](physics/metrics.md#unstable-under-power), are counted over the flights.
 
@@ -2821,6 +2873,11 @@ its flattering side; the JSON keeps them whole. On two logs or more, and in `hpr
 log's top speed and descent rates round the same way, a simulation's top speed and descent rates
 round up as `hpr sim`'s do, and a difference or a spread rounds to nearest.
 
+A bound is on the reading before it's rounded, which `--json` gives. So the printed reading plus
+its printed bound can stop up to one last digit short of what the bound allows: `100.0 m/s` and
+`within 2.0 m/s` can stand for a top speed just under 102.1 m/s (335 ft/s). Near a limit, take both
+from `--json`.
+
 Burnout is then printed as no sooner than the top speed's time less its bound. That's a [floor](glossary.md#floor): the true
 burnout comes no earlier and may come later by any amount
 ([Flight-log readings](physics/log-readings.md#the-accelerometer)).
@@ -2896,7 +2953,7 @@ warning: readings, issue #779: the main's opening is read where the descent slow
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to tell, and every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut this close to launch
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
@@ -2969,7 +3026,7 @@ warning: readings, issue #787: burnout's bound from the accelerometer takes the 
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to tell, and every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut this close to launch
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
@@ -3060,7 +3117,7 @@ warning: readings, issue #761: a charge's pressure transient that climbs into th
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
 warning: readings, issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to tell, and every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut this close to launch
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an interval was judged on samples up to ten times as dense as its file's, and how that moves it isn't measured
@@ -3177,7 +3234,7 @@ warning: log 1, readings, issue #774: the apogee time's bound counts the track's
 warning: log 1, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
 warning: log 1, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: log 1, readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: log 1, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: log 1, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: log 1, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 1, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 1, readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
@@ -3197,7 +3254,7 @@ warning: log 2, readings, issue #774: the apogee time's bound counts the track's
 warning: log 2, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
 warning: log 2, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: log 2, readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: log 2, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: log 2, readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: log 2, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: log 2, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: log 2, readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says
@@ -3368,7 +3425,7 @@ warning: readings, issue #779: the main's opening is read where the descent slow
 warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
 warning: readings, issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to tell, and every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut this close to launch
 warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of readings off a barometer isn't measured
-warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say
+warning: readings, issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone; no real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them, and a real logger's port, noise or day's air may make them miss more often than they say. A warm day does: on the synthetic flights flown more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the apogee's height, the top speed and the rates of descent lay above their intervals more often than 1 time in 5. Give hpr analyze the day's --temperature: without it their bounds allow for 15 K, about 30 °C at sea level, and a hotter day can pass even those
 warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20, and on another synthetic logger's earlier, so the interval may hold less than it says
 warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
 warning: readings, issue #1070: the top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together and leans by logger; on the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load, and on the 500 Hz inertial logs never outside it. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too, so on some loggers or designs each holds less than it says

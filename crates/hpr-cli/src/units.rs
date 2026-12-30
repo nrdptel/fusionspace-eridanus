@@ -164,9 +164,11 @@ pub(crate) fn calibers_down(margin_cal: f64) -> String {
 }
 
 /// `value` rounded up to `decimals` places, for a bound: a printed bound never claims less error
-/// than the reading has. A part in 10⁹ is let go, so that a bound stored a hair over its exact
-/// value, such as 0.98 s, isn't printed a step higher. It is never more than a millionth of a step: on a
-/// clock that counts from 1970, a part in 10⁹ is 1.7 s.
+/// than the reading has. The reading beside it is rounded too, so the printed reading plus its
+/// printed bound can stop up to one last digit short of what the bound allows; `--json` has both
+/// whole. A part in 10⁹ is let go, so that a bound stored a hair over its exact value, such as
+/// 0.98 s, isn't printed a step higher. It is never more than a millionth of a step: on a clock that
+/// counts from 1970, a part in 10⁹ is 1.7 s.
 pub(crate) fn rounded_up(value: f64, decimals: i32) -> f64 {
     let scale = 10_f64.powi(decimals);
     let scaled = value * scale;

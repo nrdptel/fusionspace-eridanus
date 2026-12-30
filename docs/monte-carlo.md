@@ -104,9 +104,9 @@ landing east (m)         662.4    626.1    209.6    274.9    635.5    957.7
 
 Landing ellipses, centered 626 m east and 23 m south of the pad:
                        semi-major  semi-minor  heading  landings inside  at least
-50%                         253 m       239 m     131°            48.0%     41.9%
-95%                         525 m       497 m     131°            94.5%     91.0%
-95%, the next flight        532 m       503 m     131°            95.5%     92.2%
+50%                         253 m       239 m     131°            48.0%     41.4%
+95%                         525 m       497 m     131°            94.5%     89.8%
+95%, the next flight        532 m       503 m     131°            95.5%     91.0%
 
 Reached 1,100 m: 65.5% of the flights
   of all such flights, at least 59.5% and at most 71.1%, each at 95%
@@ -141,9 +141,9 @@ How to read it:
   bound and the ellipses are marked the same way where some flights had no recovery device open soon
   after apogee.
 - **At least**, beside each ellipse, is a lower bound on the share of all such flights it holds,
-  at about 95% confidence: the 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
-  The bound would be exact for an ellipse drawn before the run; these are fitted to the same
-  landings they count, so the confidence is a little less than 95%.
+  at about 95% confidence. The 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
+  An ellipse also fits the landings it was drawn from better than the ones to come. So the bound
+  counts a landing only if the ellipse of the other 199 holds it.
 
 **The mean isn't the nominal flight.** The mean apogee is above the nominal one, and the two differ
 by 6.5 m (21 ft). With 200 flights the mean itself is uncertain by about
@@ -271,7 +271,12 @@ simulator then reports 90°, east.
 
 **The next flight.** The mean and covariance of 200 flights are only estimates. So an ellipse
 drawn from them holds a little less than its level of the flights still to come. For normal
-landings [`Scatter::prediction_ellipse`] allows for that exactly.
+landings [`Scatter::prediction_ellipse`] allows for that exactly. For others it doesn't. It was tried on made-up
+landings along an arc, the wind's heading scattered by 30° to 60°, and from a scattered wind cut
+off at calm. There the next-flight ellipse drawn for a share of 95% held a share of 90% to 95% of the
+landings to come. More flights in the run didn't mend that. On wider arcs it held a share of more
+than 95%. The landing distance's 95/95 upper bound takes no shape for granted, so it holds along an
+arc too ([how it is chosen](#failed-flights-are-counted)).
 
 The next-flight ellipse's $k$ comes from Hotelling's $T^2$ distribution, which accounts for the
 mean and the spread both being estimated from the same flights. For $n$ landings:
@@ -301,6 +306,15 @@ run of hundreds of flights, the landings aren't normal. An uncertain wind headin
 spreads them along an arc, and an ellipse is then the wrong shape. Look at the points
 ([`Scatter::points`]).
 
+The bound beside the share allows for the ellipse being fitted to the landings it counts.
+[`Scatter::share_inside_own`] counts a landing as inside only if the ellipse drawn from the others
+holds it. On made-up normal landings, 3 to 1,000 of them, the bound was above the ellipse's true
+share in at most 5% of runs, as a 95% bound may be. On landings along an arc, or from a wind cut off
+at calm, that share of the runs was at most 6%. Counting each landing against the ellipse it helped draw
+did worse. For the 95% ellipse that bound was above the true share in 14% of runs
+of 10 landings, and above that share in 45% of runs of 3. For an ellipse you drew before
+the run, [`Scatter::share_inside`]'s own bound is the right one.
+
 A failed flight has no landing. It counts as outside for the share's `low` and `low_bound`, and
 inside for its `high` and `high_bound`
 ([Failed flights are counted](#failed-flights-are-counted)).
@@ -329,7 +343,9 @@ Each dispersion is a standard deviation: zero, the default, leaves its input at 
 For each flight the simulator draws a standard normal number $z$ (mean 0, standard deviation 1) for
 each input. It moves the input by $\sigma z$, with $\sigma$ the standard deviation you gave. A
 rocket of more than one stage gets a draw for each stage, whether its stages fly together or
-separate. Each motor and each parachute gets its own draw.
+separate. So its whole mass spreads by less than the figure you give: two stages of equal mass,
+each at 10%, scatter together by 7.1%. If one error is behind both, such as a scale that reads
+high, give a larger figure. Each motor and each parachute gets its own draw.
 
 | Field | What each flight flies |
 |---|---|
@@ -343,7 +359,7 @@ separate. Each motor and each parachute gets its own draw.
 | `wind_heading_sd_rad` | The wind at every height turned $\sigma z$ clockwise: the forecast's direction, give or take. |
 | `rail_elevation_sd_rad` | The rail's angle above the horizon plus $\sigma z$. Past vertical, it leans the other way. |
 | `rail_azimuth_sd_rad` | The rail's heading plus $\sigma z$, clockwise. |
-| `deployment_lag_sd_s` | Each recovery device's lag after its trigger plus $\sigma z$ seconds, never below zero. A part's [tumble](glossary.md#tumble-recovery), which the simulator adds to a separated part with no device open, starts at the split and has no lag to scatter. |
+| `deployment_lag_sd_s` | Each recovery device's lag after its trigger plus $\sigma z$ seconds, never below zero. So on a device with no lag, half the flights keep none, and the mean lag is $0.4\,\sigma$, not zero. A part's [tumble](glossary.md#tumble-recovery), which the simulator adds to a separated part with no device open, starts at the split and has no lag to scatter. |
 
 Six cases need a word:
 
@@ -368,16 +384,26 @@ Six cases need a word:
 - A vertical rail leans along one line. The elevation is dispersed in the plane of the rail's
   heading. So on a vertical rail with only its elevation dispersed, every flight leans towards or
   away from that heading, never sideways. RocketPy disperses its rail the same way, an inclination
-  and a heading (`rocketpy/stochastic/stochastic_flight.py:21-24`, version 1.13.0). Disperse the
-  heading too for leans in every direction.
+  and a heading (`rocketpy/stochastic/stochastic_flight.py:21-24`, version 1.13.0). A heading
+  spread of a few degrees turns that line by as little. At 5° the leans across it are 11 times
+  smaller than those along it, and in calm air the landing ellipse is as thin. For leans as large
+  in every direction, give the heading a standard deviation of 90°.
 - Every flight of a staged run separates where the nominal one does. It separates at the same
   event, or at the same time for a split the file times in seconds. A split timed by a burnout
   follows the dispersed burn; one timed in seconds doesn't. If a booster still burns at a split
   timed in seconds, the flight stops with its error and counts as failed. The exception is a split
   that may drop a burning motor, as OpenRocket's first burnout of a stage does
   ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0172-a-stage-s-first-burnout.md)).
-  `--delay-sd` moves a booster's ejection charge, and the parachute it fires, but not a split the
-  file times in seconds.
+  Such a stage holds motors in more than one mount, each with a burn time of its own in every
+  flight. The split comes at the burnout of whichever mount burns out first in the nominal flight. Under
+  power, with a motor above still to burn, it drops any other still burning, with the thrust that one had
+  left. On an invented rocket with an F15 in each of two mounts, half of the flights dropped one, 8% of its impulse
+  left on average. The median apogee was 1.7% lower than with a split at each flight's last
+  burnout. An apogee that reads low is the risky side for a waiver, so a note
+  in `hpr mc` and beside `hpr sim`'s ranges says that a flight may drop one. With no motor above still
+  to burn, a flight whose other motor burns on stops with its error and counts as failed. `--delay-sd`
+  moves a booster's ejection charge, and the parachute it fires, but not a split the file times in
+  seconds.
 - A part dropped on the way up needs its device open. After a split with nothing left to burn, each
   part flies as a point with only its open devices' drag. A part whose device fired by the split but
   waits out a dispersed lag would climb through the lag with no drag. So the simulator refuses that
@@ -598,19 +624,20 @@ later than the one its file was measured on: the same motor types tested a secon
 apart where the dates are known.
 
 With these, on 60 logged flights, a run's 90% apogee range held the log on 50 and its 50% range
-on 18. By that count the 50% range is wrong: it holds too few. The 90% range can't be told from a
-right one, nor from one that holds a share of only 71%. Most misses were flights that ended below
-the range. On those 60 flights HPR Sim's apogees from a design file run above the logs on average,
+on 18. By that count the 50% range is wrong: it holds too few. The 90% range's share can't be told
+from 90%, nor from 71%. But it sits too high: 9 flights ended below it and 1 above, where a right
+range has 3 each. Flights of one design miss alike, so that is less sure than 60 separate flights
+would make it ([#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814)). On those 60 flights HPR Sim's apogees from a design file run above the logs on average,
 and a run scatters its inputs about the file's values
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
 
 Two commands fly this set. `hpr sim` flies it after its own flight and prints both ranges under
 its apogee, each with its count, unless it's told not to or the run can't give both
 ([the apogee's ranges](cli.md#the-apogees-ranges)). Its `--plot` draws them as a band. `hpr mc`
-with the six options and `--runs 1000` flies the same 1,000 flights on its default seed. When
-every one of them reaches an apogee, its `5%` and `95%` rows give the 90% range's edges before
-rounding: `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where `hpr sim`
-rounds outward. It doesn't print the 50% range's edges.
+with the six options and `--runs 1000` flies the same 1,000 flights on its default seed. Its `5%`
+and `95%` rows give the 90% range's edges before rounding, if every flight reaches an apogee, none is
+unstable under power and none lights a motor after its apogee. `hpr mc` rounds to the nearest tenth
+of a meter and the nearest foot, where `hpr sim` rounds outward. It doesn't print the 50% range's edges.
 
 The count isn't quite the run either command gives you. It flew each rocket with nothing
 deployed, in the day's wind and air with no spread on either, 1,000 flights a run, and took the
@@ -621,10 +648,12 @@ apogee, or the standard atmosphere on a warm day, is in your ranges and wasn't i
 A scattered flight can reach no apogee: a rocket heavy for its motor may never leave the pad. Such a
 flight has no height to rank. `hpr sim`'s ranges count it beyond both ends, so each end is as far
 out as those flights could have put it, and it prints how many there were. `hpr mc` gives the same
-two edges as its `5%, at worst` and `95%, at worst` rows, not as its plain `5%` and `95%`, and says
-how many of the flights had an apogee; it doesn't count the others as failed. Past about 1 such
-flight in 20, an edge of the 90% range falls on one of them, and `hpr sim` gives no ranges and says
-why. None of the count's 60,000 flights was one.
+two edges as its `5%, at worst` and `95%, at worst` rows, not as its plain `5%` and `95%`. It says
+how many of the flights had an apogee, how many stopped with an error and how many never left the
+rail. Past about 1 such flight in 20, an edge of the 90% range falls on one of them, and `hpr sim`
+gives no ranges and says why. None of the count's 60,000 flights was one. `hpr sim` counts two more
+kinds so, which `hpr mc` ranks: [a flight unstable under power, and one that lit a motor after its
+apogee](cli.md#the-apogees-ranges).
 
 So these numbers are a place to start for a rocket you haven't weighed. On those 60 flights the
 log ended below the middle of its run more often than above it. No count covers a run on tighter
@@ -661,5 +690,6 @@ The API reference is [`hpr_analysis::montecarlo`](api/hpr_analysis/montecarlo/in
 [`Scatter::ellipse`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.ellipse
 [`Scatter::prediction_ellipse`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.prediction_ellipse
 [`Scatter::share_inside`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.share_inside
+[`Scatter::share_inside_own`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.share_inside_own
 [`Scatter::points`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.points
 [`ellipse::prediction_level`]: api/hpr_analysis/ellipse/fn.prediction_level.html

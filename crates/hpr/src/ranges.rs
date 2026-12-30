@@ -3,10 +3,10 @@
 //! counted][adr-386], [where they show][adr-387]).
 //!
 //! `hpr sim` prints them under the apogee and the app shows them beside it, from here, so the two
-//! can't disagree. Each scattered flight goes only as far as its apogee
-//! ([`MonteCarlo::sample_apogee_m`]). They come one at a time ([`ScatteredFlights::apogee_m`]), so
+//! can't disagree. Each scattered flight goes only as far as its apogee is decided
+//! ([`MonteCarlo::sample_climb`]). They come one at a time ([`ScatteredFlights::climb`]), so
 //! a caller spreads them over the threads it has, shows its progress or stops early.
-//! [`ApogeeRanges::of`] then reads the ranges off the heights.
+//! [`ApogeeRanges::of`] then reads the ranges off the climbs.
 //!
 //! > **How far to trust it.** A "90% range" here is the middle nine tenths of the scattered
 //! > flights, not of real ones. Of 60 logged flights, 50 had their logged apogee inside such a
@@ -14,14 +14,16 @@
 //! > `validation/reports/apogee-ranges.json`). Show the count beside the range, always.
 //!
 //! A scattered flight that reaches no apogee widens a range and never narrows it: it counts beyond
-//! both ends of each. Where an edge would fall on such a flight, neither range is given. A range a
+//! both ends of each. So does one whose apogee is no prediction of how high it would go, unstable
+//! under power or with a motor lit after it ([`Unranked`]). Where an edge would fall on such a
+//! flight, neither range is given. A range a
 //! flier plans by must not look tighter than the flights allow.
 //!
 //! [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
 //! [adr-387]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0387-the-apogees-ranges-on-the-readout-and-the-plot.md
 
 use hpr_analysis::AnalysisError;
-use hpr_analysis::montecarlo::{DESIGN_FILE_SAMPLES, Dispersion, MonteCarlo};
+use hpr_analysis::montecarlo::{Climb, DESIGN_FILE_SAMPLES, Dispersion, MonteCarlo};
 use hpr_analysis::statistics::Distribution;
 use hpr_sim::EnvelopeFlag;
 use schemars::JsonSchema;
@@ -87,12 +89,11 @@ impl ScatteredFlights {
         }
     }
 
-    /// The apogee of flight `index`, from 0 to [`Self::RUNS`] less 1, m above the ground: `None`
-    /// for one that failed or reached none. The same `index` gives the same height, in any order
-    /// and on any thread.
+    /// Flight `index`, from 0 to [`Self::RUNS`] less 1, as far as its apogee: `None` for one that
+    /// failed. The same `index` gives the same climb, in any order and on any thread.
     #[must_use]
-    pub fn apogee_m(&self, index: u64) -> Option<f64> {
-        self.0.sample_apogee_m(SEED, index)
+    pub fn climb(&self, index: u64) -> Option<Climb> {
+        self.0.sample_climb(SEED, index)
     }
 }
 
@@ -168,14 +169,18 @@ pub fn not_set_up(error: &AnalysisError) -> String {
     }
 }
 
-/// Why `flight`'s apogee gets no ranges, in words: it reached none, or the apogee is itself no
-/// prediction, the rocket being unstable under power. `None` where it can have them.
+/// Why `flight`'s apogee gets no ranges, in words: it reached none, the apogee is itself no
+/// prediction, the rocket being unstable under power, or a motor lit after it. `None` where it can
+/// have them.
 #[must_use]
 pub fn not_for(flight: &Flight) -> Option<&'static str> {
     if flight.summary().apogee.is_none() {
         return Some(NO_APOGEE);
     }
-    unstable(flight).then_some(UNSTABLE)
+    if unstable(flight) {
+        return Some(UNSTABLE);
+    }
+    (!flight.summary().late_ignitions.is_empty()).then_some(MOTOR_LIT_AFTER_APOGEE)
 }
 
 /// What stands in the ranges' place for a flight with no apogee.
@@ -183,6 +188,11 @@ pub const NO_APOGEE: &str = "the flight reached no apogee";
 
 /// What stands in the ranges' place for a rocket unstable under power.
 pub const UNSTABLE: &str = "the apogee is not a prediction, so a range of it would be none either";
+
+/// What stands in the ranges' place for a flight with a motor lit after the apogee, which is then
+/// the first peak and not the flight's top.
+pub const MOTOR_LIT_AFTER_APOGEE: &str = "a motor lit after the apogee, so the apogee is the first \
+                                          peak and a range of it would leave out the climb after";
 
 /// Whether the rocket is unstable under power, by its static margin or, where it has none, by its
 /// pitching moment. Its apogee is then not a prediction, and is never shown as one.
@@ -220,7 +230,11 @@ pub struct ApogeeRanges {
     pub runs: u64,
     /// Of those, the ones that failed or reached no apogee.
     pub without_apogee: u64,
-    /// The median apogee of the flights that reached one, m above the site.
+    /// Of those, the ones that reached an apogee unstable under power, which is no prediction.
+    pub unstable: u64,
+    /// Of those, the stable ones with a motor lit after the apogee, which is then the first peak.
+    pub motor_lit_after_apogee: u64,
+    /// The median apogee of the flights a range can rank, m above the site.
     pub median_m: Option<f64>,
     /// The 50% range, then the 90% range, or neither.
     pub ranges: Vec<ApogeeRange>,
@@ -240,15 +254,22 @@ pub struct RangeCaution {
 }
 
 impl ApogeeRanges {
-    /// The ranges over a run's apogees, each flight's height above the ground, m, or `None`.
+    /// The ranges over a run's flights, each as far as its apogee, or `None` for one that failed.
     #[must_use]
-    pub fn of(heights_m: &[Option<f64>]) -> Self {
-        match distribution(heights_m) {
-            Ok(apogees) => Self::over(&apogees),
+    pub fn of(climbs: &[Option<Climb>]) -> Self {
+        let heights_m: Vec<Option<f64>> = climbs
+            .iter()
+            .map(|climb| (*climb)?.predicted_apogee_m())
+            .collect();
+        let unranked = Unranked::of(climbs);
+        match distribution(&heights_m) {
+            Ok(apogees) => Self::over(&apogees, unranked),
             Err(error) => Self {
                 // A cast: a count of flights, far below 2⁶⁴.
-                runs: heights_m.len() as u64,
-                without_apogee: heights_m.iter().filter(|height| height.is_none()).count() as u64,
+                runs: climbs.len() as u64,
+                without_apogee: unranked.without_apogee,
+                unstable: unranked.unstable,
+                motor_lit_after_apogee: unranked.motor_lit_after_apogee,
                 median_m: None,
                 ranges: Vec::new(),
                 not_given: Some(format!(
@@ -259,11 +280,11 @@ impl ApogeeRanges {
         }
     }
 
-    /// The ranges of a run's `apogees`, m above the site, a flight with no apogee counted as tried
-    /// with no value. Each end of a range is as far out as the flights with no apogee could have
-    /// put it ([`Distribution::widest_range`]).
+    /// The ranges of a run's `apogees`, m above the site, the `unranked` flights counted as tried
+    /// with no value. Each end of a range is as far out as the unranked flights could have put it
+    /// ([`Distribution::widest_range`]).
     #[must_use]
-    pub fn over(apogees: &Distribution) -> Self {
+    pub fn over(apogees: &Distribution, unranked: Unranked) -> Self {
         let ranges: Vec<ApogeeRange> = LOGS_HELD
             .iter()
             .filter_map(|&(level, logs_held)| {
@@ -279,18 +300,27 @@ impl ApogeeRanges {
                 })
             })
             .collect();
-        // Casts: counts of flights, far below 2⁶⁴.
-        let without_apogee = apogees.missing() as u64;
+        // Cast: a count of flights, far below 2⁶⁴.
         let runs = apogees.attempted() as u64;
         // Both ranges or neither: a 50% range alone would read as the whole answer.
         let whole = ranges.len() == LOGS_HELD.len();
         let ranges = if whole { ranges } else { Vec::new() };
         Self {
             runs,
-            without_apogee,
+            without_apogee: unranked.without_apogee,
+            unstable: unranked.unstable,
+            motor_lit_after_apogee: unranked.motor_lit_after_apogee,
             // The probability is inside [0, 1], so a refusal can't come.
             median_m: apogees.quantile(0.5).ok().flatten(),
-            not_given: (!whole).then(|| too_many(&without_apogee.to_string(), &runs.to_string())),
+            not_given: if whole {
+                None
+            } else {
+                // A run of this size bounds both ranges unless flights are missing, so there are
+                // some.
+                unranked
+                    .too_many(runs, |count| count.to_string())
+                    .or_else(|| Some(format!("{runs} scattered flights are too few")))
+            },
             issues: if whole {
                 RangesIssue::ALL.iter().map(|&issue| issue.into()).collect()
             } else {
@@ -301,9 +331,8 @@ impl ApogeeRanges {
     }
 }
 
-/// The distribution of a run's apogees, each flight's height in m or `None`. A flight that
-/// failed, reached no apogee, or gave one that isn't a finite number has no height to place in a
-/// range: it is counted as tried, with no value.
+/// The distribution of a run's apogees, each flight's height in m or `None`. A flight no range
+/// can rank ([`Unranked`]) has no height to place in one: it is counted as tried, with no value.
 ///
 /// # Errors
 ///
@@ -318,15 +347,103 @@ pub fn distribution(heights_m: &[Option<f64>]) -> Result<Distribution, AnalysisE
     Distribution::new(finite, heights_m.len())
 }
 
-/// Why neither range is given when too many scattered flights reached no apogee: an edge of a
-/// range falls on one of them. The counts come as the place shows them, plain or with their digits
-/// grouped.
-#[must_use]
-pub fn too_many(without_apogee: &str, runs: &str) -> String {
-    format!(
-        "{without_apogee} of the {runs} scattered flights reached no apogee, too many to bound \
-         both ranges"
-    )
+/// The scattered flights no range can rank, by why: each is counted once, beyond both ends of a
+/// range.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Unranked {
+    /// Failed, or reached no apogee, or gave one that isn't a finite number.
+    pub without_apogee: u64,
+    /// Reached one unstable under power, which is no prediction on the flight itself either
+    /// ([`UNSTABLE`]).
+    pub unstable: u64,
+    /// Stable, with a motor lit after the apogee: it is the first peak, not the top.
+    pub motor_lit_after_apogee: u64,
+}
+
+impl Unranked {
+    /// The flights of `climbs` no range can rank, `None` for one that failed.
+    #[must_use]
+    pub fn of(climbs: &[Option<Climb>]) -> Self {
+        let mut unranked = Self::default();
+        for climb in climbs {
+            match climb {
+                Some(climb) if climb.apogee_m.is_some_and(f64::is_finite) => {
+                    if climb.unstable {
+                        unranked.unstable += 1;
+                    } else if climb.motor_lit_after_apogee {
+                        unranked.motor_lit_after_apogee += 1;
+                    }
+                }
+                _ => unranked.without_apogee += 1,
+            }
+        }
+        unranked
+    }
+
+    /// What became of them, of `runs` flights, each count as `count` prints it:
+    /// `12 of the 1000 scattered flights failed or reached no apogee`, then the other kinds there are. `None`
+    /// when every flight can be ranked.
+    fn words(self, runs: u64, count: impl Fn(u64) -> String) -> Option<String> {
+        // Each kind of one flight, and of more.
+        let kinds: Vec<String> = [
+            (
+                self.without_apogee,
+                ["failed or reached no apogee", "failed or reached no apogee"],
+            ),
+            (
+                self.unstable,
+                [
+                    "was unstable under power, so its apogee is not a prediction",
+                    "were unstable under power, so their apogees are not a prediction",
+                ],
+            ),
+            (
+                self.motor_lit_after_apogee,
+                [
+                    "lit a motor after its apogee, which is then its first peak and not its top",
+                    "lit a motor after their apogees, which are then their first peaks and not \
+                     their tops",
+                ],
+            ),
+        ]
+        .into_iter()
+        .filter(|&(flights, _)| flights > 0)
+        .enumerate()
+        .map(|(place, (flights, [one, more]))| {
+            let what = if flights == 1 { one } else { more };
+            if place == 0 {
+                format!(
+                    "{} of the {} scattered flights {what}",
+                    count(flights),
+                    count(runs)
+                )
+            } else {
+                format!("{} more {what}", count(flights))
+            }
+        })
+        .collect();
+        (!kinds.is_empty()).then(|| kinds.join("; "))
+    }
+
+    /// Why neither range is given: an edge of a range falls on one of them. The counts come as
+    /// the place prints them, plain on the readout and in JSON, digits grouped in the figure.
+    /// `None` when every flight can be ranked.
+    #[must_use]
+    pub fn too_many(self, runs: u64, count: impl Fn(u64) -> String) -> Option<String> {
+        self.words(runs, count)
+            .map(|words| format!("{words}, too many to bound both ranges"))
+    }
+
+    /// What is said of them beside the ranges, when there are any.
+    #[must_use]
+    pub fn beyond_both_ends(self, runs: u64, count: impl Fn(u64) -> String) -> Option<String> {
+        self.words(runs, count).map(|words| {
+            format!(
+                "{words}; each is counted beyond both ends of a range, so each end is as far out \
+                 as those flights could have put it"
+            )
+        })
+    }
 }
 
 /// A known issue the apogee's ranges, or the counts of logged flights beside them, meet. Each
@@ -358,10 +475,14 @@ pub enum RangesIssue {
     BurnTimeSpreadAtItsLowEnd,
     /// [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass without
     /// motors is scattered at 10.75% (`Dispersion::design_file`), the first reading of
-    /// `docs/research/as-built-mass-growth.md` over 24 rockets. Its re-check (#1876) gives 10.4%
-    /// over 23, so on this count the ranges err a little wide, not narrow; the issue leaves which
-    /// reading to draw open, and the median growth it also moves bears on the validation's
-    /// report, not on these ranges.
+    /// `docs/research/as-built-mass-growth.md` over 24 rockets, by their quartiles. Its re-check
+    /// (#1876) gives 10.4% over 23 the same way, but quartiles leave the tails out: two of the 23
+    /// grew by 39.6%, and the standard deviation of all 23 is 13.6%. The draws are centered on the file's
+    /// mass, though the rockets came out a median 6.8% heavier. For both reasons ±1.645 × 10.75%
+    /// about the file's mass, where 90% of the masses drawn lie, holds only 18 of the 23, and 4 of
+    /// the other 5 are heavier. So on this count the ranges may read narrow, mostly at the low
+    /// edge, the flattering side. It's weak evidence alone: 18 or fewer of 23 has a 7% chance where
+    /// the range holds 90%. The issue leaves which reading to draw open.
     MassSpreadFromTheFirstReading,
 }
 
@@ -399,9 +520,11 @@ impl RangesIssue {
                  fixed impulse, so they would widen only a little"
             }
             Self::MassSpreadFromTheFirstReading => {
-                "issue #1878: the mass without motors is scattered by 10.75%, the first reading \
-                 of 24 rockets' design-file and as-built masses; a re-check of those pairs gives \
-                 10.4% over 23, so on this count the ranges err a little wide, not narrow"
+                "issue #1878: the mass without motors is scattered by 10.75%, from the quartiles \
+                 of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the \
+                 same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within \
+                 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were \
+                 heavier. So on this count the ranges may read narrow, mostly at the low edge"
             }
         }
     }

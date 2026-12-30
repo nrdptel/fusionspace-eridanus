@@ -438,7 +438,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 98] = [
     (
         1878,
         "crates/hpr/src/ranges.rs",
-        "\"issue #1878: the mass without motors is scattered by 10.75%, the first reading \\",
+        "\"issue #1878: the mass without motors is scattered by 10.75%, from the quartiles \\",
     ),
     (
         1807,

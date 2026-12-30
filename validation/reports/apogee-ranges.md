@@ -46,6 +46,33 @@ Left at the values flown, each of which would widen a range: the wind and the ai
 
 A log below its range is a flight the run flew higher than; a log above it, one the run kept lower than.
 
+## The ranges' edges
+
+A right 50% range has a quarter of its logs past each edge, and a right 90% range a twentieth. A range that sits too high for its logs can still hold a share near its level: its misses are then nearly all below it, and its low edge is wrong though the level is inside the bounds above. The bounds here are on the share past the edge, taken the same way, as if the flights were independent. Flights of one design or one flier aren't, so the true bounds are wider.
+
+| flights | edge | logs past it | share | 95% bounds | due | due inside the bounds |
+|---|---|---:|---:|---|---:|---|
+| every flight compared | 50% range, low | 31 | 51.67% | 38.39% to 64.77% | 25% | no |
+| every flight compared | 50% range, high | 11 | 18.33% | 9.52% to 30.44% | 25% | yes |
+| without the early deployments | 50% range, low | 17 | 41.46% | 26.31% to 57.90% | 25% | no |
+| without the early deployments | 50% range, high | 11 | 26.83% | 14.22% to 42.95% | 25% | yes |
+| without the flights the catalog proposes below tier A | 50% range, low | 25 | 51.02% | 36.33% to 65.58% | 25% | no |
+| without the flights the catalog proposes below tier A | 50% range, high | 10 | 20.41% | 10.24% to 34.35% | 25% | yes |
+| the calibration half | 50% range, low | 15 | 40.54% | 24.75% to 57.91% | 25% | yes |
+| the calibration half | 50% range, high | 9 | 24.32% | 11.77% to 41.20% | 25% | yes |
+| the held-out half | 50% range, low | 16 | 69.57% | 47.08% to 86.79% | 25% | no |
+| the held-out half | 50% range, high | 2 | 8.70% | 1.07% to 28.04% | 25% | yes |
+| every flight compared | 90% range, low | 9 | 15.00% | 7.09% to 26.58% | 5% | no |
+| every flight compared | 90% range, high | 1 | 1.67% | 0.04% to 8.94% | 5% | yes |
+| without the early deployments | 90% range, low | 2 | 4.88% | 0.59% to 16.54% | 5% | yes |
+| without the early deployments | 90% range, high | 1 | 2.44% | 0.06% to 12.86% | 5% | yes |
+| without the flights the catalog proposes below tier A | 90% range, low | 7 | 14.29% | 5.94% to 27.25% | 5% | no |
+| without the flights the catalog proposes below tier A | 90% range, high | 0 | 0.00% | 0.00% to 7.26% | 5% | yes |
+| the calibration half | 90% range, low | 4 | 10.81% | 3.02% to 25.42% | 5% | yes |
+| the calibration half | 90% range, high | 1 | 2.70% | 0.06% to 14.17% | 5% | yes |
+| the held-out half | 90% range, low | 5 | 21.74% | 7.46% to 43.71% | 5% | no |
+| the held-out half | 90% range, high | 0 | 0.00% | 0.00% to 14.82% | 5% | yes |
+
 ## Where the logs fall in their runs
 
 Each flight is counted in the tenth of its run its logged apogee falls in: the first column counts the logs below the lowest tenth of their run's apogees, the last those above the highest. Runs whose ranges hold as often as they say fill the ten evenly. The offset is the median, over the flights, of the logged apogee less the run's median, as a share of that median.

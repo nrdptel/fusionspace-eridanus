@@ -4793,6 +4793,8 @@ fn a_stage_in_several_mounts_burns_out_first_where_its_motors_say() {
         case("fore", "burnout", "0.0", "1.0", ("burnout", "0.0")),
         case("aft", "burnout", "1.0", "0.0", ("burnout", "0.0")),
         case("tie", "burnout", "0.0", "0.0", ("burnout", "0.0")),
+        case("upper", "burnout", "0.0", "0.0", ("upperignition", "0.0")),
+        case("spent", "launch", "0.0", "0.0", ("burnout", "1.0")),
         case("charge", "ejectioncharge", "0.0", "0.0", ("never", "0.0")),
         case("unlit", "burnout", "0.0", "5.0", ("burnout", "0.0")),
         case("timed", "burnout", "0.0", "0.0", ("launch", "1.0")),
@@ -4964,7 +4966,27 @@ fn a_stage_in_several_mounts_burns_out_first_where_its_motors_say() {
         .expect("a booster motor")
         .mount
         .clone();
-    first_out("tie", &tied, burn_s, false);
+    // None still burns there by the curves, but the split may drop one: a Monte Carlo draw gives
+    // each mount a burn time of its own.
+    first_out("tie", &tied, burn_s, true);
+    // So too at the ignition above, which waits on that burnout.
+    first_out("upper", &tied, burn_s, true);
+    // Not where every motor is out before the split: the flight drops one burning only under power.
+    let spent = configuration("spent");
+    assert_eq!(spent.left_out, None);
+    assert_eq!(sustainer_lit("spent"), hpr_design::Ignition::Launch);
+    assert_eq!(
+        spent.staging,
+        Some(Staging {
+            after_stage: 0,
+            trigger: StagingTrigger::Burnout {
+                mount: tied.clone(),
+                delay_s: 1.0
+            },
+            time_s: burn_s + 1.0,
+            drops_burning: false,
+        })
+    );
     // The shorter curve ends first, though both light together and the F15 comes first in the
     // file: the split drops the F15 still burning.
     let c5_s = configuration("curve")

@@ -1286,6 +1286,13 @@ pub struct Readings {
     /// can't tell that loss apart.
     #[serde(default)]
     pub(crate) slow_apogee: Option<(f64, f64, f64)>,
+    /// What the interval on the mean descent rate corrected for the day's air is made of, m/s, as [`Self::slow_apogee`]
+    /// is for the height. All the rate could be faster by is above: from as much higher as a gap, a sensor's stay or a slow
+    /// log could hide at the top, in a time as much shorter as the apogee could lie later there and as the log's clock
+    /// could have jumped on in the descent. `None` where the top hides nothing: the interval then gives it whole
+    /// ([`Readings::rate_parts`]). It isn't saved, so from a saved record the clock's part alone is known.
+    #[serde(skip)]
+    pub(crate) fast_descent: Option<(f64, f64, f64)>,
 }
 
 /// The height track the readings take.
@@ -1555,12 +1562,33 @@ fn flight_time(readings: &Readings, jump_s: f64, [up, down]: [Beside; 2]) -> Rea
 }
 
 impl Readings {
+    /// What the interval on the mean descent rate corrected for the day's air is made of, m/s: the part of its bound the
+    /// shares are taken of, and how far below and above the reading it holds whole. `None` where the rate states no interval.
+    pub(crate) fn rate_parts(&self) -> Option<(f64, f64, f64)> {
+        self.fast_descent.or_else(|| {
+            let landing = self.landing.value()?;
+            let stated = landing.mean_descent_rate_interval_m_s?;
+            Some(interval::DESCENT_RATE_SHARES.part_of(
+                landing.mean_descent_rate_m_s,
+                landing.mean_descent_rate_bound_m_s,
+                stated,
+            ))
+        })
+    }
+
     /// Of two takes of one track's heights, by two steps for the logger's, what both bear out. A reading either withholds
     /// is withheld, and a floor in either is one. Else it has the wider bound. The apogee's and the top
     /// speed's intervals hold both takes'; another reading's is that of the take with the wider bound.
     /// Two tops of the speed can't both be the fastest climb: the one leaves out, for a sensor that stopped, the fit the
     /// other reads. That fit may span the jump off a height the sensor held, so neither stands.
     fn and(self, other: Self) -> Self {
+        let widest =
+            |one: Option<(f64, f64, f64)>, other: Option<(f64, f64, f64)>| match (one, other) {
+                (Some(one), Some(other)) => {
+                    Some((one.0.max(other.0), one.1.max(other.1), one.2.max(other.2)))
+                }
+                (one, other) => one.or(other),
+            };
         let holds_both = |one: Option<Interval>, other: Option<Interval>| {
             one.zip(other)
                 .map(|(one, other)| one.reaching(other.low, other.high))
@@ -1579,6 +1607,10 @@ impl Readings {
                 one
             }
         };
+        let fast_descent = self
+            .fast_descent
+            .or(other.fast_descent)
+            .and_then(|_| widest(self.rate_parts(), other.rate_parts()));
         Self {
             ends_on_the_climb: self.ends_on_the_climb || other.ends_on_the_climb,
             sensor_temperature: self
@@ -1590,12 +1622,8 @@ impl Readings {
                 .first_liftoff
                 .zip(other.first_liftoff)
                 .map(|(one, other)| wider_liftoff(one, other)),
-            slow_apogee: match (self.slow_apogee, other.slow_apogee) {
-                (Some(one), Some(other)) => {
-                    Some((one.0.max(other.0), one.1.max(other.1), one.2.max(other.2)))
-                }
-                (one, other) => one.or(other),
-            },
+            slow_apogee: widest(self.slow_apogee, other.slow_apogee),
+            fast_descent,
             apogee: self.apogee.and_as(other.apogee, |one, other| Apogee {
                 time_after_liftoff_s: one
                     .time_after_liftoff_s
@@ -1684,6 +1712,7 @@ fn all_withheld(log: &FlightLog, source: Option<Source>, reason: Reason, detail:
         pad_placed_within_m: None,
         first_liftoff: None,
         slow_apogee: None,
+        fast_descent: None,
     }
 }
 
@@ -2927,6 +2956,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         within_s,
         beside,
         gap_m,
+        lost: (lost_m, lost_s),
     };
     // A file that starts in the climb doesn't show its pad, but one that ends at rest shows the ground.
     // Landing is read on that where it lies within the pad's error: the pad placed may stand too far
@@ -2964,9 +2994,11 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         before,
         falling_to,
         jump_s,
+        rate_parts,
         beside,
     }) = landed
     {
+        readings.fast_descent = rate_parts.filter(|_| matches!(readings.landing, Reading::Read(_)));
         // A log that slows as the rocket lands may hold its last sample in the air a long interval before
         // the landing's. The time it rested in there is no canopy's either, so the legs end before it.
         let before = holes
@@ -5214,6 +5246,9 @@ struct Apex {
     beside: Vec<Gap>,
     /// How much higher than the track's top it may lie in them, m.
     gap_m: f64,
+    /// Where the log slows before its top, how much higher the median may have left it, m, and how much earlier or
+    /// later, s.
+    lost: (f64, f64),
 }
 
 /// A landing the canopies' legs can be read back from.
@@ -5226,6 +5261,8 @@ struct Landed {
     /// The time of the gaps from apogee to it that the log's clock isn't borne out over, s, but for one
     /// that ends at it, which is in its bound.
     jump_s: f64,
+    /// What the mean rate's corrected interval is made of ([`Readings::fast_descent`]).
+    rate_parts: Option<(f64, f64, f64)>,
     /// What its interval is made of.
     beside: Beside,
 }
@@ -5452,10 +5489,31 @@ fn landing(
         &fitted,
         (gaps, opening),
     );
+    let faster = drop / (descent_time_s - jump_s) - mean_rate;
+    let rate_bound = (apex.height_bound_m + early_m + mean_rate * (apex.time_bound_s + bound_s))
+        / descent_time_s;
+    // What the pad's error alone adds: in the apogee's height, in the landing's and in its time.
+    let pad_rate_m_s = (2.0 * pad_error_m + mean_rate * pad_s) / descent_time_s;
+    // How much faster it could have been in all: from the highest top the log could hide, in the least time left. A gap
+    // by the top that is one of `gaps` is in `jump_s` whole already. The rest of the time the top may lie later by, as in a
+    // hole that is none of them, isn't. With nothing hidden this is `faster`.
+    let latest_s = apex.within_s.1.max(apex.time_s + apex.lost.1);
+    let counted_s: f64 = gaps
+        .iter()
+        .map(|gap| (gap.to_s.min(latest_s) - gap.from_s.max(apex.time_s)).max(0.0))
+        .sum();
+    let late_s = (latest_s - apex.time_s - counted_s).max(0.0);
+    let least_s = (descent_time_s - jump_s - late_s).max(interval_s);
+    let fastest = (drop + apex.gap_m + apex.lost.0) / least_s - mean_rate;
     let landed = Some(Landed {
         before: down_in.map_or(index, |gap| gap.before),
         falling_to,
         jump_s,
+        rate_parts: (fastest > faster).then_some((
+            rate_bound - pad_rate_m_s,
+            pad_rate_m_s,
+            pad_rate_m_s + fastest,
+        )),
         beside,
     });
     if jump_s > bound_s + apex.time_bound_s || jump_s >= descent_time_s {
@@ -5472,11 +5530,6 @@ fn landing(
             ),
         );
     }
-    let faster = drop / (descent_time_s - jump_s) - mean_rate;
-    let rate_bound = (apex.height_bound_m + early_m + mean_rate * (apex.time_bound_s + bound_s))
-        / descent_time_s;
-    // What the pad's error alone adds: in the apogee's height, in the landing's and in its time.
-    let pad_rate_m_s = (2.0 * pad_error_m + mean_rate * pad_s) / descent_time_s;
     let landing = Reading::Read(Landing {
         time_s: time[index],
         bound_s,
@@ -7936,6 +7989,7 @@ mod tests {
             within_s: (0.0, 0.0),
             beside: Vec::new(),
             gap_m: 0.0,
+            lost: (0.0, 0.0),
         };
         let began = std::time::Instant::now();
         let height_m = &track.height_m;

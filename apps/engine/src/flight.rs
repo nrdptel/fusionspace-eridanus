@@ -1,6 +1,7 @@
 //! A flight of an open design, and the ranges beside its apogee.
 
 use hpr::Error;
+use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::hpr_design::checks::{Severity, check};
 use hpr::hpr_design::{ReferenceDiameter, Rocket};
 use hpr::hpr_sim::metrics::Peak;
@@ -185,16 +186,16 @@ impl RangeRun {
     /// How many there are.
     pub const FLIGHTS: u64 = ScatteredFlights::RUNS;
 
-    /// Flight `index`'s apogee above the ground, m, or `None` for one that reached none.
+    /// Flight `index` as far as its apogee, or `None` for one that failed.
     #[must_use]
-    pub fn apogee_m(&self, index: u64) -> Option<f64> {
-        self.0.apogee_m(index)
+    pub fn climb(&self, index: u64) -> Option<Climb> {
+        self.0.climb(index)
     }
 
     /// The ranges over every flight's apogee, in the flights' order.
     #[must_use]
-    pub fn ranges(apogees_m: &[Option<f64>]) -> ApogeeRanges {
-        ApogeeRanges::of(apogees_m)
+    pub fn ranges(climbs: &[Option<Climb>]) -> ApogeeRanges {
+        ApogeeRanges::of(climbs)
     }
 }
 

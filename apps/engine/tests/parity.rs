@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use app_engine::{Design, Flown, Launch, RangeRun};
+use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::hpr_design::ReferenceDiameter;
 use hpr::hpr_format::to_json;
 use hpr_cli::Exit;
@@ -290,13 +291,19 @@ fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Fail
             }
             let run = design.range_run(&choice.id, Launch::default())?;
             // Backwards, as a pool of threads might: the order must not matter.
-            let mut apogees: Vec<Option<f64>> = (0..RangeRun::FLIGHTS)
-                .rev()
-                .map(|i| run.apogee_m(i))
-                .collect();
-            apogees.reverse();
-            let app = serde_json::to_value(RangeRun::ranges(&apogees))?;
-            for key in ["runs", "without_apogee", "median_m", "ranges", "issues"] {
+            let mut climbs: Vec<Option<Climb>> =
+                (0..RangeRun::FLIGHTS).rev().map(|i| run.climb(i)).collect();
+            climbs.reverse();
+            let app = serde_json::to_value(RangeRun::ranges(&climbs))?;
+            for key in [
+                "runs",
+                "without_apogee",
+                "unstable",
+                "motor_lit_after_apogee",
+                "median_m",
+                "ranges",
+                "issues",
+            ] {
                 same(
                     &format!("{name}: {key}"),
                     app.get(key).ok_or(key)?,

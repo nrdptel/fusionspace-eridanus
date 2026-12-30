@@ -2398,10 +2398,10 @@ lighting a sustainer on the pad.
   light, and no motor behind it may be. That is a powered separation, which drops the stages
   behind it and flies the rest on as a sustainer
   ([Several separations](../physics/staging.md#several-separations)). One exception: a separation
-  at its own stage's first `burnout` may drop the stage's own other motors still burning, as
+  at its own stage's first `burnout`, or at the ignition above where that waits on it, may drop the stage's own other motors still burning, as
   OpenRocket does. It drops only motors lit strictly before the split, and only when the split is
   powered. That means a motor ahead of it burns then, or lights then or later. The reader marks such a
-  staging `drops_burning`, and HPR Sim's flight drops a burning motor only for a marked staging. A
+  staging `drops_burning` wherever another of the stage's mounts lights a motor, and HPR Sim's flight drops a burning motor only for a marked staging. A
   delay after that burnout counts too, though OpenRocket's probe measured only a split with none.
   The dropped part flies with no thrust, and `hpr sim` notes the impulse it leaves out
   ([A booster dropped still burning](../physics/staging.md#a-booster-dropped-still-burning)). A

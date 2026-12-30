@@ -112,10 +112,12 @@ pub struct Staging {
     pub trigger: StagingTrigger,
     /// When that is, s after launch: known before the flight.
     pub time_s: f64,
-    /// Whether it drops motors of its own stage still burning, as OpenRocket's first burnout of a
-    /// stage drops the stage's other motors (the decision record on a stage's first burnout,
-    /// [ADR-172][adr-172]): only a split at the stage's own `burnout` under power does. The flight
-    /// leaves their thrust out of the dropped part's flight as a point.
+    /// Whether it may drop motors of its own stage still burning, as OpenRocket's first burnout of
+    /// a stage drops the stage's other motors (the decision record on a stage's first burnout,
+    /// [ADR-172][adr-172]): only a split under power timed from the burnout of one of the stage's
+    /// mounts, with a motor lit in another, does. It says so even where they all burn out together
+    /// by their curves, as a Monte Carlo draw stretches each mount's burn time by its own factor.
+    /// The flight leaves the dropped thrust out of the dropped part's flight as a point.
     ///
     /// [adr-172]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0172-a-stage-s-first-burnout.md
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -767,7 +769,20 @@ fn separation(
             "stage {stage} separates at launch, on the pad, where HPR Sim's flight fires no separation"
         ));
     }
-    let drops_burning = (0..motors.len()).any(|i| motors[i].stage >= stage && burning(i));
+    // It may drop them whenever it is timed from the burnout of one of the stage's mounts and
+    // another lights a motor, not only when one burns past the split by the curves. Each mount's
+    // burn time is drawn on its own in a Monte Carlo run, so two alike burn out together in no
+    // sample, and the flight would refuse every one whose other motor is the later. A split at
+    // the ignition above is so timed too where that waits on this stage's burnout.
+    let in_stage = |i: usize| motors[i].stage == stage;
+    let drops_burning = match &trigger {
+        StagingTrigger::Burnout { mount, .. } if powered => {
+            (0..motors.len()).any(|i| in_stage(i) && motors[i].mount == *mount)
+                && (0..motors.len())
+                    .any(|i| in_stage(i) && motors[i].mount != *mount && times_s[i].is_some())
+        }
+        _ => false,
+    };
     Ok(Staging {
         after_stage: stage - 1,
         trigger,
