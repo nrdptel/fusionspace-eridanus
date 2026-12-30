@@ -126,7 +126,7 @@ existed, and said that changing one takes a record and a new census. Four things
    fires at the top, and the reader's apogee may lie just past it. So the last bin, a part of one, could hold little but the bay's pressure and read hundreds of meters low. Six flights fitted so badly that the fit
    refused them, which no log with a barometer may do by `cargo xtask fit`'s own rule. Milder ones pulled the drag. In a barometer's window that ends at apogee, the fit now looks at the bins of the last second, about as far past the flight's apogee as the reader's may
    lie. It leaves out the first that stands more than 2 m under the one before it, and any after. A rocket falls 0.3 m in the first bin after its top, and
-   under 1.8 m between the last two bins of a window that ends 0.95 s late, so no coast does in such a window. A charge that fires more than a second before the reader's apogee isn't looked for. A window that ends in the climb, as the
+   under 1.8 m between the last two bins of a window that ends 0.95 s late, so no coast does in such a window where both bins are full of samples. A charge that fires more than a second before the reader's apogee isn't looked for. A window that ends in the climb, as the
    boost's does, and a receiver's heights are read as they were.
 
 **Measured.** `cargo xtask synthetic` and `cargo xtask two-logs`, whose reports are in `validation/reports/`.

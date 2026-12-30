@@ -238,10 +238,11 @@ const CHARGE_SEARCH_S: f64 = 1.0;
 
 /// How far under the bin before it a barometer's bin stands where the ejection charge's pressure
 /// is read, m. A rocket falls `½ g BIN_S²`, 0.3 m, in the first bin after its top, and
-/// under 1.8 m between the last two bins of a window that ends 0.95 s late, so past 2 m a drop in such
-/// a window is the bay's or the sensor's noise. On sets A and B's flights fitted it ends 147 of 2,000
-/// logs a bin sooner, 132 for a charge's pressure, a median of 75 m low, and 15 for noise in a last
-/// bin of a sample or two ([ADR-483][adr-483]).
+/// under 1.8 m between the last two bins of a window that ends 0.95 s late, both full of
+/// samples, so past 2 m a drop in such a window is the bay's or the sensor's noise. On sets A
+/// and B's flights fitted it ends 147 of 2,000 logs a bin sooner, 132 for a charge's pressure,
+/// a median of 75 m low, and 15 for noise in a last bin of a sample or two
+/// ([ADR-483][adr-483]).
 ///
 /// [adr-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
 const CHARGE_DROP_M: f64 = 2.0;

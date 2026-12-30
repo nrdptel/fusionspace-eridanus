@@ -1390,7 +1390,7 @@ the flight time reads short, so the interval says the flight most likely lasted 
 
 **Checked against sets A and B.** The points never saw the two test sets. But three of the
 rules here were chosen after counts on those sets were read: which logs' top accelerations are fitted, which readings' narrowed intervals are judged on both sets together, and which offsets
-between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md)). The two sets each pass the
+between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md), which wrote the synthetic logs like real files). The two sets each pass the
 test of [ADR-257, calibrated intervals][adr-257]
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#the-readings-90-intervals)).
 The truths below an interval and those above it are each counted, so an interval that misses on
@@ -2908,7 +2908,7 @@ These counts come from one-off runs that aren't in the repository, so no test re
   time may pass the apogee's time bound. A transient that only climbs in fast, or only falls out
   fast, is read as the top. That is because an early parachute and a charge make those shapes
   on a good top. A spike that climbs in no faster than a coast is read as the apogee, however high it stands. The other way, a brief dip in the coast in the last 4 s before the top
-  withholds a good apogee. How many of the sample logs' such tops are good isn't measured
+  withholds a good apogee. How many of the sample logs' tops withheld for a dip are good isn't measured
   ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)). Every
   transient the bounds are held on climbs in faster than that, so the limit is worked out, not measured. It is at most
   $g\,\Delta^2$ plus twice the noise and step in the spike's last second, 16.42 m (53.9 ft) at 20 Hz on a PerfectFlite.
