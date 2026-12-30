@@ -87,8 +87,8 @@ Fitted whole log: residual RMS 2.06 m, misfit share 0.0132, 51 simulations flown
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.020 | 0.103 | 0.868 to 1.157 |
-| impulse scale | 0.995 | 0.021 | 0.965 to 1.028 |
+| drag scale | 1.020 | 0.103 | 0.867 to 1.137 |
+| impulse scale | 0.995 | 0.021 | 0.964 to 1.028 |
 | burn time scale | 0.985 | 0.046 | none |
 | wind toward the east (m/s) | 0.842 | 3.840 | none |
 | wind toward the north (m/s) | 1.339 | 3.798 | none |
@@ -113,12 +113,12 @@ Fitted whole log: residual RMS 3.16 m, misfit share 0.0069, 86 simulations flown
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 0.704 | 0.070 | 0.600 to 0.798 |
-| impulse scale | 0.951 | 0.024 | 0.915 to 0.989 |
+| drag scale | 0.704 | 0.070 | 0.600 to 0.784 |
+| impulse scale | 0.951 | 0.024 | 0.914 to 0.990 |
 | burn time scale | 1.061 | 0.035 | none |
 | wind toward the east (m/s) | 14.155 | 3.604 | none |
 | wind toward the north (m/s) | 8.515 | 3.776 | none |
-| structure mass scale | 1.007 | 0.011 | 0.989 to 1.024 |
+| structure mass scale | 1.007 | 0.011 | 0.989 to 1.025 |
 
 Fitted up to the cut: residual RMS 3.19 m, misfit share 0.0125, 59 simulations flown.
 
@@ -139,12 +139,12 @@ Fitted whole log: residual RMS 24.49 m, misfit share 0.0185, 294 simulations flo
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 0.836 | 0.073 | 0.683 to 0.929 |
-| impulse scale | 1.016 | 0.026 | 0.968 to 1.055 |
+| drag scale | 0.836 | 0.073 | 0.692 to 0.926 |
+| impulse scale | 1.016 | 0.026 | 0.971 to 1.056 |
 | burn time scale | 0.925 | 0.054 | none |
-| wind toward the east (m/s) | 11.206 | 3.874 | 5.976 to 16.551 |
-| wind toward the north (m/s) | 0.344 | 3.379 | -4.623 to 5.413 |
-| structure mass scale | 1.010 | 0.011 | 0.991 to 1.028 |
+| wind toward the east (m/s) | 11.206 | 3.874 | 4.311 to 18.256 |
+| wind toward the north (m/s) | 0.344 | 3.379 | -5.637 to 6.697 |
+| structure mass scale | 1.010 | 0.011 | 0.992 to 1.028 |
 
 ### Juno III, Projeto Jupiter, Spaceport America Cup 2023 (the team's motor)
 
@@ -158,16 +158,16 @@ Fitted whole log: not fitted.
 
 Stated wind: 8.89 m/s toward the east, 6.64 m/s toward the north. The fit's model in ERA5's own wind lands +0.000 m from the forward simulation's apogee.
 
-Fitted whole log: residual RMS 9.43 m, misfit share 0.0110, 261 simulations flown.
+Fitted whole log: residual RMS 10.09 m, misfit share 0.0118, 114 simulations flown.
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.088 | 0.028 | 1.029 to 1.123 |
-| impulse scale | 0.974 | 0.013 | 0.949 to 0.993 |
-| burn time scale | 1.314 | 0.043 | none |
-| wind toward the east (m/s) | 11.584 | 0.797 | 10.508 to 12.684 |
-| wind toward the north (m/s) | 3.701 | 0.595 | 2.827 to 4.593 |
-| structure mass scale | 1.002 | 0.010 | 0.984 to 1.019 |
+| drag scale | 1.045 | 0.079 | 0.927 to 1.134 |
+| impulse scale | 0.982 | 0.015 | 0.959 to 1.007 |
+| burn time scale | 1.290 | 0.045 | none |
+| wind toward the east (m/s) | 9.224 | 3.872 | none |
+| wind toward the north (m/s) | 10.726 | 3.734 | none |
+| structure mass scale | 1.002 | 0.010 | 0.985 to 1.020 |
 
 ### Genesis, EuRoC 2023 (L995)
 
@@ -177,8 +177,8 @@ Fitted whole log: residual RMS 4.06 m, misfit share 0.0041, 104 simulations flow
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.024 | 0.058 | 0.939 to 1.101 |
-| impulse scale | 1.052 | 0.016 | 1.028 to 1.078 |
+| drag scale | 1.024 | 0.058 | 0.938 to 1.090 |
+| impulse scale | 1.052 | 0.016 | 1.027 to 1.078 |
 | burn time scale | 1.247 | 0.035 | none |
 | wind toward the east (m/s) | 1.937 | 3.866 | none |
 | wind toward the north (m/s) | 1.768 | 3.820 | none |
@@ -192,8 +192,8 @@ Fitted whole log: residual RMS 11.86 m, misfit share 0.0101, 139 simulations flo
 
 | parameter | value | standard error | 90% interval |
 |---|---:|---:|---:|
-| drag scale | 1.344 | 0.058 | 1.259 to 1.422 |
-| impulse scale | 1.116 | 0.018 | 1.090 to 1.144 |
+| drag scale | 1.344 | 0.058 | 1.258 to 1.411 |
+| impulse scale | 1.116 | 0.018 | 1.089 to 1.145 |
 | burn time scale | 0.935 | 0.040 | none |
 | wind toward the east (m/s) | 1.597 | 3.851 | none |
 | wind toward the north (m/s) | 3.082 | 3.753 | none |
