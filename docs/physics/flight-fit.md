@@ -48,7 +48,7 @@ impulse, wind and mass, and where the fit fails its tests.
 
 The fit reads the log's heights, as a median every 0.25 s, from a second before liftoff to apogee.
 A track is the log's latitude and longitude, from a GNSS receiver such as GPS. Where the log holds
-one with a fix from before liftoff to measure it from, the fit reads the drift as well, which is what
+one with a fix from before liftoff to measure it from, the fit reads the drift as well. The drift is what
 speaks to the wind. A file that starts at launch may hold no such fix, and is read as a log of height
 alone. On a log of height alone it
 flies the simulation about 80 times a fit, which takes about a second of one processor core. On a log
@@ -93,7 +93,7 @@ or past Mach 0.8 are left out, where the port's error grows past the range the f
 taken again from the flight each pass finds. Its heights also end before the ejection charge. A charge fired at the
 top fills the bay, and the barometer reads low while the gas lasts. The last quarter-second bin before the log
 reader's apogee may hold little else. So in the last second, the first bin more than 2 m (6.6 ft) under the one before it is
-left out, with any after it: a rocket at its top falls at most 0.3 m (1 ft) in a bin. That ends 147 of the 2,000
+left out, with any after it. A rocket at its top falls at most 0.3 m (1 ft) in a bin. That ends 147 of the 2,000
 synthetic logs counted a bin sooner. On 132 of them the charge reached the bay, and on 15 a last bin of a sample or two was noise
 ([ADR-483][adr-483]). The burn time also has a scale, not reported, since a motor's
 impulse and its burn trade against each other. A wind of either sign lowers the top. So a log of height
@@ -162,7 +162,7 @@ fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of abo
 about 128. On the [report's slice][slice], 1 of the 187 fits of a track reports one. It is
 wrong, at 67.2 against 90.7: it lies more than 3 m/s (9.8 ft/s) from the
 report's true wind. The slice shows no answer left that is right. Two of its fits of a
-track have a true wind past 12 m/s (27 mph), and each took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
+track have a true wind past 12 m/s (27 mph). Each took that wind as its answer, to within 1 m/s (3 ft/s). No cut on that gap
 was tested, so the fit applies none. A count over all the synthetic flights is
 [issue #1652](https://github.com/nrdptel/fusionspace-eridanus/issues/1652).
 [The guide](../fitting-a-flight.md#the-wind-on-a-log-with-a-track) shows the caveat `hpr fit`
@@ -453,10 +453,9 @@ result is flagged as too few to read, but its interval still counts in the table
 draws can leave an interval too narrow or off center, so take it as rough. All 10 tests, the 5
 that pass and the 5 that fail, include those posteriors. On the wind, the slice suggests they
 cause more than their share of misses (above). Of the
-flights counted, 2,447 on set A had a posterior, 598 of them with fewer than 100 effective draws;
-across all 2,447, the fewest was 1 and the median 153. On set B, 820 of 2,452 had fewer than 100;
+flights counted, 2,447 on set A had a posterior, 598 of them with fewer than 100 effective draws. Across all 2,447, the fewest was 1 and the median 153. On set B, 820 of 2,452 had fewer than 100;
 the fewest was 1 and the median 135. That's about a quarter on set A and a third on set B, the
-loss on logs with a track: before the track was read anew, 319 and 392 fell short. A
+loss on logs with a track. Before the track was read anew, 319 and 392 fell short. A
 draw fails when it can't be weighed, as when its flight can't fly. That's 233 of 1,223,500 on set A,
 and 684 of 1,226,000 on set B. Every
 flight counted with something to fit has a posterior. Making the counts pass is

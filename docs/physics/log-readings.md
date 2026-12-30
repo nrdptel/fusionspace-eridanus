@@ -34,7 +34,7 @@ withholds one instead of guessing.
   was logged again at 36 rates and steps and cut 6 ways. Each that fires a charge was also logged with
   [three larger transients](synthetic-flights.md#a-charge) at its first. The 71 of them with an accelerometer
   were read again with it at 500, 100 and 20 samples a second. Thirty-eight were read with it set to ±8 g. The largest
-  share of its bound any error took was 0.712, on an apogee height with the largest of those transients on it, and 0.71 without
+  share of its bound any error took was 0.712, on an apogee height with the largest of those transients on it. Without them it was 0.71
   ([Checked against](#checked-against)). The bounds were tuned on those same flights, so this
   shows they are wide enough there, not on flights held apart. On an invented PerfectFlite log,
   every reading lands within its bound. Each but burnout's floor also lands within the tighter
@@ -64,8 +64,7 @@ withholds one instead of guessing.
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
   out](#what-it-leaves-out)). Sixteen known issues of these readings print a warning on a log
-  that meets them, five of them on the accelerometer's top acceleration and burnout (#787, #789,
-  #1070, #1829 and #1936) and three on the synthetic logs the intervals were judged on
+  that meets them. Five are on the accelerometer's top acceleration and burnout (#787, #789, #1070, #1829 and #1936). Three are on the synthetic logs the intervals were judged on
   ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
   temperature isn't in the apogee, and a log where it moved far or fast gets a note
   ([The altimeter's own temperature](#the-altimeters-own-temperature)).
@@ -1311,7 +1310,7 @@ air, which a real log can't rule out.
 A bound is the size every error stayed within on the tuning set. A 90% interval is narrower: it
 says where the truth usually lies, over the days and loggers the synthetic flights draw. Twelve
 readings state one. `hpr analyze` prints each after its bound, rounded outward, such as a 90% interval of 370.4 to 410.2 m
-(1,215 to 1,346 ft), and a floor's lower end as "95% lower end". `hpr analyze --json` and Python's
+(1,215 to 1,346 ft). A floor's lower end prints as "95% lower end". `hpr analyze --json` and Python's
 `readings()` carry each as `low` and `high`, under its reading's key: `liftoff.interval_s`, `apogee.height_interval_m`,
 `apogee.time_interval_s`, `max_speed.interval_m_s`, `landing.interval_s`,
 `flight_time.interval_s`, `landing.mean_descent_rate_interval_m_s`,
@@ -1329,8 +1328,8 @@ flights' own logs was read; 362 of them are the GNSS-only tracker's, which give 
 readings, so 1,638 are left for the height track's. The top speed is also withheld at or above 227.7 m/s
 (747 ft/s), where the barometer's port may read the transonic flow over the nose
 ([Each reading](#each-reading)), which leaves 578 top speeds. The rest have fewer for reasons of
-their own. 964 files start early enough to give a liftoff and so a flight time. 641 logs hold an accelerometer: 148 of the AltOS-like ones state a top
-acceleration that isn't a floor, and 565 of all of them such a burnout. 636
+their own. 964 files start early enough to give a liftoff and so a flight time. 641 logs hold an accelerometer. 148 of the AltOS-like ones state a top
+acceleration that isn't a floor. 565 of all of them such a burnout. 636
 logs show a drogue, so 636 give its rate and the main's opening, and 1,318 the main's rate. An Eggtimer's never do: its 2 samples a second after apogee are too few. Each reading's error was then taken
 as a share of its bound: the reading $r$ less the truth, over the bound $b$. The interval runs
 from the reading less the 95% point of those shares times the bound, to the reading less the 5%
@@ -1346,10 +1345,10 @@ speeds. Each tail then misses about 5% on average over flights drawn as those ar
 opening, where the split and the walk differ, takes the interval about each of the two places
 ([The canopies](#the-canopies)).
 
-Most of those flights' logs start within half a second of liftoff, as real ones do, and stand on a zero the
+Most of those flights' logs start within half a second of liftoff, as real ones do. They stand on a zero the
 logger took on the pad, so they carry no pad error. An RRC3's does ([a short pad](#before-the-first-sample)): its
 error is taken as a share of the whole bound, the pad's part in it. The interval takes its shares of the rest of the bound, and
-then widens by the pad's part each way, so an RRC3's is wider than 90 in 100 needs.
+then widens by the pad's part each way. So an RRC3's is wider than 90 in 100 needs.
 
 Those pads don't swing by the whole allowance as the rocket leaves, either. Liftoff's bound allows for that,
 with 0.14 s at the least rise and 0.15 s in steps of a foot. The shares of liftoff, the flight time and the offset between two logs leave
@@ -1425,12 +1424,11 @@ count rules in. The test fails unless both sides' bands hold 5% and the inside c
 | B | main opening | 352 | 21 | 312 | 19 |
 | B | main rate | 676 | 35 | 612 | 29 |
 
-The GNSS-only logs, 180 of A's and 155 of B's, give none of these readings, and the transonic
-mark withholds 535 more top speeds on A and 558 on B, and an RRC3's file that starts past the fastest of the climb one on B. So the top speed is tested on fewer than 300 readings a set, where a tail passes with a
+The GNSS-only logs, 180 of A's and 155 of B's, give none of these readings. The transonic
+mark withholds 535 more top speeds on A and 558 on B. An RRC3's file that starts past the fastest of the climb withholds one on B. So the top speed is tested on fewer than 300 readings a set. There a tail passes with a
 wider share of misses either way: 4 to 28 of 285 (1.4% to 9.8%), against 22 to 63 of 820. Every interval
 narrowed to 0.8 of its width fails the test, and so does every one widened to 1.25 or shifted
-down one standard error, the top speed's included. That is on each set, or on the two together where one compares under 400 of a reading: too few to fail
-the narrowed one 96 times in 100. Those are the top speed, the top acceleration, burnout, the drogue's rate and the main's opening. Past the mark, though, the rule lets through only
+down one standard error, the top speed's included. That is on each set, or on the two together where one compares under 400 of a reading: too few to fail the narrowed one 96 times in 100. Those are the top speed, the top acceleration, burnout, the drogue's rate and the main's opening. Past the mark, though, the rule lets through only
 the top speeds that came out low. The two Calisto designs mostly fly past it, and of the 15 top
 speeds they gave on A and B, 6 left the truth above the interval (the report's *By design*).
 
@@ -1443,12 +1441,11 @@ drogue and main together, so it is no landing speed: that is the main's rate. Wh
 [the last seconds fell faster](#a-canopy-that-fails), the main's rate is withheld. The
 report gives each one's mean error, the reading less the truth, with its sign and at the figures
 of its largest error, as its later digits differ from one computer to another. The apogee height's
-is +1 m (3 ft) on A and, on B, low by less than half a meter, against errors up to
-238 m (781 ft). The top speed's is +1.2 m/s (3.9 ft/s) on A and +1.4 m/s (4.6 ft/s) on B, against errors up
-to 22.9 m/s (75.1 ft/s). The top speed's misses lean the other way all the same: 14 truths above to 8 below on A, 16 to 8 on B. The descent rate's is low, the flattering side: −0.07 m/s (−0.23 ft/s) on A and −0.05 m/s (−0.16 ft/s) on B,
-against errors up to 6.72 m/s (22.0 ft/s). The other three
+is +1 m (3 ft) on A and low by less than half a meter on B. Its errors run up to 238 m (781 ft). The top speed's is +1.2 m/s (3.9 ft/s) on A and +1.4 m/s (4.6 ft/s) on B, against errors up
+to 22.9 m/s (75.1 ft/s). The top speed's misses lean the other way all the same: 14 truths above to 8 below on A, 16 to 8 on B. The descent rate's is low, the flattering side. It is −0.07 m/s (−0.23 ft/s) on A and −0.05 m/s (−0.16 ft/s) on B.
+Its errors run up to 6.72 m/s (22.0 ft/s). The other three
 are none of them low on average: +0.5 m/s² (1.6 ft/s²) or less on the top acceleration, against errors up to 14.6 m/s²
-(47.9 ft/s²), and 0.03 m/s (0.098 ft/s) or less on each canopy's rate, against errors up to
+(47.9 ft/s²). It is 0.03 m/s (0.098 ft/s) or less on each canopy's rate, against errors up to
 1.51 m/s (4.95 ft/s) on the drogue's and 5.84 m/s (19.2 ft/s) on the main's.
 
 The test pools the five loggers that give these readings and the ten designs. The 90% is over the
@@ -1471,16 +1468,14 @@ top speed and the mean descent rate for the day's air, with intervals of their o
 test in each band of it ([below](#with-the-days-air-given)). A band holds 34 to 554 flights, too few
 to show a small lean. A true miss of 8% to 22% on one side, not 5%, would pass half the time.
 
-The times lean by logger. On the Eggtimer logs, whose rate drops from 20 to 2 samples a second at
-apogee, 18 of 181 apogee times on A and 17 of 169 on B lie later than the interval, and on the AltOS logs, which drop from 100 to 10, 19 of 185 and 15 of 186. On the 500 Hz IMU logs more lie earlier, 16 of 171 and 26 of 182 ([#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056)).
+The times lean by logger. An Eggtimer log's rate drops from 20 to 2 samples a second at
+apogee. There 18 of 181 apogee times on A and 17 of 169 on B lie later than the interval. On the AltOS logs, which drop from 100 to 10, 19 of 185 and 15 of 186 do. On the 500 Hz IMU logs more lie earlier, 16 of 171 and 26 of 182 ([#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056)).
 Liftoff on the PerfectFlite and Eggtimer logs leaves its truth above the interval more often than below (14 to 0 of 125 and
-8 to 1 of 63 on A), and on the AltOS and 500 Hz IMU logs below it. On the 500 Hz IMU logs, landing and the
-flight time leave theirs above it, 25 of 171 and 12 of 171 on A. On the Eggtimer logs both leave theirs below it, landing 12 of 181 on A and 17 of 169 on B, and the flight
-time 22 of 63 and 37 of 83: an Eggtimer's flight time reads short by less than the other loggers' does ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)).
+8 to 1 of 63 on A). On the AltOS and 500 Hz IMU logs it lies below more often. On the 500 Hz IMU logs, landing and the
+flight time leave theirs above it, 25 of 171 and 12 of 171 on A. On the Eggtimer logs both leave theirs below it. For landing that is 12 of 181 on A and 17 of 169 on B, and for the flight
+time 22 of 63 and 37 of 83. An Eggtimer's flight time reads short by less than the other loggers' does ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)).
 The top acceleration's one pair of points serves two accelerometers. The AltOS-like part's scale is off by up to 10%,
-the 500 Hz IMU's by up to 3%, and one bound covers both. So the pair is fitted and tested on the AltOS logs alone,
-where 6 of 88 truths on A and 12 of 90 on B lie outside the interval, 1 and 6 of them above it. On the IMU's the interval is wider than it needs to be, and on a part whose
-scale is off by more than 10% it would be too narrow
+the 500 Hz IMU's by up to 3%, and one bound covers both. So the pair is fitted and tested on the AltOS logs alone. There 6 of 88 truths on A and 12 of 90 on B lie outside the interval, 1 and 6 of them above it. On the IMU's the interval is wider than it needs to be. On a part whose scale is off by more than 10% it would be too narrow
 ([#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070)). The report's bold rows
 mark each group whose counts alone fail. The report also counts each reading on each design of each
 set, and 28 of those 212 counts fail. So a reading can hold on the set and miss on a design. The Cavour's
@@ -1547,7 +1542,7 @@ A and B had been read, so these two sets don't hold it apart as they do the othe
 to the range 1.00 to 1.10 of the clip, no top lies under it, and the 95% point goes to −0.0496 (a share
 of the bound): a lower end above the reading that the test no longer supports. With the range 0.90
 to 1.10, that share is 0.236.
-On A and B the lower end misses less than its 5%, 2 of 181 and 2 of 186, all on the AltOS logs: an
+On A and B the lower end misses less than its 5%, 2 of 181 and 2 of 186, all on the AltOS logs. That is an
 error to the safe side, and the test's band still holds 5%. It is stated only on a clipped top: a
 floor whose burn the log ends in has none, as an apogee floor has none, since no set reads one to test
 ([#1071](https://github.com/nrdptel/fusionspace-eridanus/issues/1071)).
@@ -2050,31 +2045,32 @@ withheld; liftoff is still given.
   for the filtered top trailing the true one. That allowance is the speed a fall from rest gathers
   within the median's window and twice the noise and step. Then comes gravity's fall from there.
 - **A top past the end of its coast, where the log slows down.** The median takes three samples at least. An
-  Eggtimer writes 2 a second after apogee, so there three span a second, and a disturbance of
+  Eggtimer writes 2 a second after apogee, so there three span a second. A disturbance of
   a second or two can come through it too slow for the first two checks. But the climb was sampled at 20 a second, and it says where the
   coast ends. Gravity and drag both slow a coast. So from a height $h$ and a climb at $v$ it ends within $v/g$, and no higher than
-  $h + v^2/(2g)$. The check fits the speed over 1 s at each sample in the 4 s before the log slows, up to the first that no longer climbs, takes both
+  $h + v^2/(2g)$. The check fits the speed over 1 s at each sample in the 4 s before the log slows, up to the first that no longer climbs. It takes both
   from each fit and keeps the least of each. For the height the speed is taken 5 m/s (16 ft/s) fast, for its noise. Where a top is higher than that by more than
-  twice the track's noise and step, or later by more than the bound on its time, how far past it is, with the speed as read, goes in the apogee's bounds and intervals, as what a gap could hide does.
+  twice the track's noise and step, or later by more than the bound on its time, how far past it is goes in the apogee's bounds and intervals, with the speed as read. What a gap could hide goes in the same way.
   A top too high for the coast can also come before its end. Then the rocket's own may be as late as that end, and the time's bound reaches there.
-  Where the top is off that end by more than the height's bound, or 4 s, it is withheld. A rate read from the top on, a canopy's or the whole descent's, has its bound widened alike:
-  a canopy's by how far the top is above the coast and by gravity's fall over the time between it and the coast's end, over the leg's time, and it is withheld where that is more than its own bound.
+  Where the top is off that end by more than the height's bound, or 4 s, it is withheld. A rate read from the top on, a canopy's or the whole descent's, has its bound widened alike.
+  A canopy's is widened by how far the top is above the coast and by gravity's fall over the time between it and the coast's end, over the leg's time.
+  Where that is more than its own bound, it is withheld.
   Where the leg from the top can't be read so, no main is either: that fall may be the disturbance's, and no drogue's.
-  On any log, a sensor that stood still through the top and then falls fast for only a moment tells no drogue from a disturbance either, so both canopies are withheld as `track_gap`.
+  On any log, a sensor that stood still through the top and then falls fast for only a moment tells no drogue from a disturbance either. So both canopies are withheld as `track_gap`.
   A top speed read after the coast could have ended, or by where the log slows, is the disturbance's, and is withheld. A log samples slowly where 0.3 s of its climb's steps, three at least,
   take over half as long again. The 821 m (2,694 ft) swing seen on one public log is such a top.
-  Since the running median is taken at the log's own rate past a slow top ([A log that slows before its top](#a-log-that-slows-before-its-top)), the first two checks withhold all 153 of the tuning flights'
+  Since the running median is taken at the log's own rate past a slow top ([A log that slows before its top](#a-log-that-slows-before-its-top)), the first two checks see it. They withhold all 153 of the tuning flights'
   tops that carry it, on the Eggtimer-like logs too. So on those flights this check changes nothing. It is held by invented flights that swing where the first two can't see it.
 
   On real files the tops this check finds don't look like a swing's. The 15 on AltOS and Eggtimer sample files stand 4 to 31 m (13 to 102 ft) above the highest the coast
-  allows, and come 1.0 s after its end in the middle, 1.5 s at most. We don't know why they come late. So the reading stands, and its bounds say how far off it may be.
+  allows. They come 1.0 s after its end in the middle, 1.5 s at most. We don't know why they come late. So the reading stands, and its bounds say how far off it may be.
 
   The check needs a log that slows as its coast ends: within 4 s of it, taking the coast's end as $v/g$ after the last fast samples. One that slows sooner, as when a radio loses rows, isn't
-  held to it, as a second stage may still light. Drag ends a coast before $v/g$ and below $v^2/(2g)$. So the check drops out on a log that slows less than 4 s before its true top, and one it does hold can have its
-  bounds widened too little. On invented flights with drag, each with a swing after the top, all 586 apogees given held their bounds where the log slowed within 1 s of the top. Of those that slowed 1.5 or 2 s before it, 5 of 403 didn't,
-  and of those 2.5 to 3.5 s before, 205 of 688 didn't ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)). So on a log that slows a second or more before its top, a swing after the charge can still be read as the
-  apogee, and so can one on a flight under about 60 m (197 ft), whose climb is too short for the fits. A stage that lights
-  within those 4 s, on a log already slow, looks the same as a swing, and its true apogee is withheld where it is that far past.
+  held to it, as a second stage may still light. Drag ends a coast before $v/g$ and below $v^2/(2g)$. So the check drops out on a log that slows less than 4 s before its true top. One it does hold can have its
+  bounds widened too little. On invented flights with drag, each with a swing after the top, all 586 apogees given held their bounds where the log slowed within 1 s of the top. Of those that slowed 1.5 or 2 s before it, 5 of 403 didn't.
+  Of those 2.5 to 3.5 s before, 205 of 688 didn't ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)). So on a log that slows a second or more before its top, a swing after the charge can still be read as the
+  apogee. So can one on a flight under about 60 m (197 ft), whose climb is too short for the fits. A stage that lights
+  within those 4 s, on a log already slow, looks the same as a swing. Its true apogee is withheld where it is that far past.
 
 The ballistic coefficient is the mass over the drag coefficient times the frontal area. Drag's
 upward share stays under gravity over a last second for any ballistic coefficient over 150 kg/m², even at
@@ -2633,7 +2629,7 @@ to 0.492 of it, the report says. So the 500 Hz IMU profile's 38 flights are logg
 the part's range set to ±8 g. The BMX160 and the MPU-6000 offer that full scale. Of the 38 flights' true tops, 28 reach
 that range, and 10 don't. Of the 199 tops read as floors, 28 are clipped at the range, all on that
 log, each a floor that holds. They lie furthest below their truth, by up to 75.9 m/s², as a floor may by any amount.
-Another 120 are the AltOS-like profile's, whose files start by liftoff: 21 of its 33 flights' own logs start in the thrust, too late to
+Another 120 are the AltOS-like profile's, whose files start by liftoff. 21 of its 33 flights' own logs start in the thrust, too late to
 show that nothing higher came before, so [the accelerometer holds the thrust only in part](#the-accelerometer). Another 47 are read at 20 samples a second, [too seldom to be sure
 of the motor's peak](#an-accelerometer-sampled-too-seldom). The other 4 are held flat at their top, all on
 that profile's ADXL375-class part read at 20 Hz. That is consistent with its noise there,
@@ -2661,7 +2657,7 @@ withhold liftoff as `short_pad` on 122 flights. Heights from 0.5 s after, the ze
 to 0.648 of it. A pressure has no zero set on the pad. So a pressure cut 0.1 s after liftoff withholds every
 reading on 153 of the 171, and one cut 0.5 s after on 170. A pressure cut from 0.3 s before liftoff does so on none.
 Slow pressures lose the most to [the log's first samples](#a-logs-first-samples), as three of them are a long stretch of the pad.
-Every reading is withheld as `short_pad` on 32 to 38 flights at one sample a second, and on 111 to 116 at one every 2 s. A `disturbed_top` is
+Every reading is withheld as `short_pad` on 32 to 38 flights at one sample a second. At one every 2 s it is 111 to 116. A `disturbed_top` is
 found only on the logs with a large transient: all 153 with the 821 m (2,694 ft) swing and 88 with the 2 Hz ring. No tuning flight is withheld as
 `slower_than_free_coast`.
 
@@ -2839,7 +2835,7 @@ These counts come from one-off runs that aren't in the repository, so no test re
   than about 10 m (33 ft).
 - **Wide pulses.** A pulse wider than half the median's window passes it. The bounds were held on what
   [a charge](synthetic-flights.md#a-charge) does on the synthetic flights: a pulse shaped like the public Pnut
-  log's and scaled by 0 to 2, a dip of up to 3.4 kPa for 0.05 to 0.10 s, and the three largest transients seen on
+  log's and scaled by 0 to 2, and a dip of up to 3.4 kPa for 0.05 to 0.10 s. They were also held on the three largest transients seen on
   public logs. A wider or taller one isn't covered.
 - **The deployments, the Mach number and dynamic pressure.** The main's opening is read from the
   descent's rate, not from a deployment the log records, and the drogue's leg is read from apogee.
@@ -2913,7 +2909,7 @@ These counts come from one-off runs that aren't in the repository, so no test re
   on a good top. A spike that climbs in no faster than a coast is read as the apogee, however high it stands. The other way, a brief dip in the coast in the last 4 s before the top
   withholds a good apogee. How many of the sample logs' 78 such tops are good isn't measured
   ([#762](https://github.com/nrdptel/fusionspace-eridanus/issues/762)). Every
-  transient the bounds are held on climbs in faster than that, so the limit is worked out, not measured: at most
+  transient the bounds are held on climbs in faster than that, so the limit is worked out, not measured. It is at most
   $g\,\Delta^2$ plus twice the noise and step in the spike's last second, 16.42 m (53.9 ft) at 20 Hz on a PerfectFlite.
   No public or sample log shows a slower one.
 

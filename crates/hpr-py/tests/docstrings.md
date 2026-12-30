@@ -471,7 +471,7 @@ The keys of a value and its bound name their unit. ``liftoff``, ``burnout``, ``l
 ``flight_time`` hold ``time_s`` and ``bound_s``. ``apogee`` holds ``height_m`` above the
 pad and ``altitude_m`` above the track's own zero, with ``bound_m``, ``time_s`` and
 ``time_bound_s``. On a short pad, a log that holds little or none of the pad, ``height_m``
-is above the track's zero too, but on an RRC3's file, whose zero is in the climb: its pad is
+is above the track's zero too. An RRC3's file has its zero in the climb, and its pad is
 placed below that. ``max_speed`` holds ``speed_m_s`` and ``bound_m_s``, and
 ``max_acceleration`` holds ``acceleration_m_s2`` and ``bound_m_s2``. Each descent holds
 ``rate_m_s`` and ``bound_m_s``, and ``landing`` the mean rate from apogee,

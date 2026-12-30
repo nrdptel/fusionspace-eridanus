@@ -91,7 +91,7 @@ past 5 km (3.1 mi) above its pad. The test
 The check, run by `cargo xtask synthetic`, compares each flight's smoothed height and speed with
 the truth. It does so at burnout, the top speed, apogee and one moment per flight, drawn at random from
 those its log holds. A cell fails if either side's misses are shown, at 99.9% confidence, to pass 5%, half of
-what a 90% interval allows. Each set's cells and each logger's must hold, and the check fails on a log withheld
+what a 90% interval allows. Each set's cells and each logger's must hold. The check fails on a log withheld
 for any reason but two: it has no barometer, or its file starts too late in the climb for a liftoff to be read.
 
 The rules were set on the tuning set. But sets A and B were run as each change landed, and some
@@ -153,7 +153,7 @@ With that fix the truth lay above the speed's interval at apogee 8 times and bel
 to 4.7 ft/s). Those counts, and the ones before the fix, are on the synthetic logs as they were
 written then. On the logs written now ([where each file
 starts](synthetic-flights.md#the-clock-and-the-files-start)), the truth lies above 4 times and below
-3 times in 1,422 (the other 216 files start too late to smooth), with a median standard error of 1.45 m/s (4.8 ft/s)
+3 times in 1,422. The other 216 files start too late to smooth. The median standard error is 1.45 m/s (4.8 ft/s)
 (`cargo xtask synthetic --smoother calibration`). The calibration set showed the lean, so it isn't
 an untouched test of the fix. The report's sets show the same: its apogee-speed row puts 99.3% to
 100% of truths inside these intervals. Over all the loggers they now hold more than their stated

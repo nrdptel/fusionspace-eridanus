@@ -155,7 +155,7 @@ joins the census:
 | Staged | 200 | the design `synthetic-two-stage-75mm-54mm`, a logger in each stage |
 
 Each flight carries two loggers, drawn independently from the table above. In the first three sets a
-flight is flown only if both loggers' files may hold a liftoff: an RRC3's starts in the climb and a GNSS
+flight is flown only if both loggers' files may hold a liftoff. An RRC3's starts in the climb and a GNSS
 tracker's holds no pressure, so a pair with either has no offset to check. The loggers' noise is on streams
 of their own, and each log's clock moved by up to 300 s either way, as a board's is by when it was
 switched on. A flight's truth says where each clock stood, so an offset can be held to it.
@@ -193,7 +193,7 @@ first is one part in 800 of the change from the pad and the second 2.5 in 800. T
 datasheet doesn't say how the error grows with the change. The profile draws ±0.25%, which lies between
 the two and is twice the first. It is a margin kept on purpose, and no row of the datasheet: a bay in the
 sun or on a winter field leaves 0 to 50 °C, and the readings' bounds and the fit's barometer scale take the
-same figure, so a smaller one would state them narrower than the datasheet bears out
+same figure. So a smaller one would state them narrower than the datasheet bears out
 ([ADR-483][adr-483]).
 PerfectFlite names no part, so its profile takes an MS5607's offset, which is an assumption. It
 takes its maker's stated ±0.1% of the height as a gain (§1). It has no white noise beyond the noise
