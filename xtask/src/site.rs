@@ -119,11 +119,13 @@ mod joins;
 pub(crate) mod math;
 mod notes;
 mod numbers;
+mod packed;
 mod pages;
 mod parts;
 mod print;
 mod quotes;
 mod search;
+mod searched;
 mod switch;
 pub(crate) mod theme;
 pub(crate) mod units;
@@ -298,17 +300,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
     mdbook_build(&root)?;
     let output = root.join(OUTPUT);
     voice_page::check_built(&output)?;
-    let index = search::rebuild(&output)?;
+    let (index, plain_index) = search::rebuild(&output)?;
     println!(
         "site search: {} sections indexed, each field with its own words only (issue #414): {} \
-         postings, not mdBook's {}; {} bytes (at most {}), not {}; {} compressed with gzip",
+         postings, not mdBook's {}; packed to {} bytes (at most {}), not {}: room for {} days at \
+         the growth last measured (ADR-481); {} compressed with gzip, which passes what a reader \
+         downloaded before the packing in {} days",
         index.sections,
         index.postings,
         index.mdbook_postings,
         index.bytes,
         search::LIMIT_BYTES,
         index.mdbook_bytes,
-        index.gzip_bytes
+        index.days_of_room(),
+        index.gzip_bytes,
+        index.days_of_lighter_downloads()
     );
     let issued = theme::commit_date(&root)?;
     let dated = theme::fill_issue_date(&output, &issued)?;
@@ -394,6 +400,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
          crate is linked from the site and links the guide, and no page has a bare label",
         crates.len(),
         built.api
+    );
+    let listed = searched::check(&output, plain_index)?;
+    println!(
+        "built search: Chrome unpacks the index to the one that was packed, every section, word, \
+         weight and address, and a page's search box lists {listed} sections for a word"
     );
     // With `--cache`, each check takes from its cache the pages it needn't check again.
     let caches = cache
@@ -505,8 +516,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
         && !measured.problems.is_empty()
     {
         let what = format!(
-            "the pages' vitals (the CPU slowed {:.1}×, this machine's BenchmarkIndex {:.0})",
-            measured.slowdown, measured.benchmark
+            "the pages' vitals (the CPU slowed {:.1}×, and {:.1}× for the inputs; this machine's \
+             BenchmarkIndex {:.0})",
+            measured.slowdown,
+            vitals::input_slowdown(measured.slowdown),
+            measured.benchmark
         );
         return Err(failure(&what, &measured.problems));
     }
@@ -569,6 +583,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         if browsers == 1 { "browser" } else { "browsers" }
     );
     let width = vitals::WIDTH_PX;
+    let inputs = vitals::input_slowdown(slowdown);
     // Without reused pages, the line it always printed; with them, which pages this run measured
     // and which it reused, with the slowdowns they were measured at, so no figure is credited to
     // a run that didn't take it.
@@ -576,20 +591,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
         Some(plan) if !plan.reused.is_empty() && measured_pages > 0 => format!(
             "{vitals_pages} pages{part_words}: {measured_pages} loaded cold now by \
              {browser_words}, each a phone ({width} px wide) on slow 4G with the CPU slowed \
-             {slowdown:.1}× (this machine's BenchmarkIndex {benchmark:.0}), in {seconds:.0} s, \
+             {slowdown:.1}× (this machine's BenchmarkIndex {benchmark:.0}) and {inputs:.1}× for its \
+             inputs, in {seconds:.0} s, \
              and {} reused from passing runs, measured with the CPU slowed {}",
             plan.reused.len(),
-            slowdowns(plan)
+            slowdowns_and_inputs(plan)
         ),
         Some(plan) if !plan.reused.is_empty() => format!(
             "{vitals_pages} pages{part_words}, all reused from passing runs, measured with the CPU \
              slowed {} (each loaded cold by {browser_words} as a phone {width} px wide on slow 4G)",
-            slowdowns(plan)
+            slowdowns_and_inputs(plan)
         ),
         _ => format!(
             "{vitals_pages} pages{part_words} loaded cold by {browser_words}, each a phone \
              ({width} px wide) on slow 4G with the CPU slowed {slowdown:.1}× (this machine's \
-             BenchmarkIndex {benchmark:.0}), in {seconds:.0} s"
+             BenchmarkIndex {benchmark:.0}) and {inputs:.1}× for its inputs, in {seconds:.0} s"
         ),
     };
     let [(lcp, lcp_page), (cls, cls_page), (inp, inp_page)] = &vitals::worst(readings);
@@ -724,14 +740,24 @@ fn slowed(plan: &cache::Plan<vitals::Reading>) -> String {
     } else {
         format!(
             "; the reused pages measured with the CPU slowed {}",
-            slowdowns(plan)
+            slowdowns(plan, |loaded| loaded)
         )
     }
 }
 
-/// The CPU slowdowns the reused pages were measured at: `15.2×`, or `15.2× to 16.1×`.
-fn slowdowns(plan: &cache::Plan<vitals::Reading>) -> String {
-    let slowdowns = plan.reused.values().map(|entry| entry.result.slowdown);
+/// The CPU slowdowns the reused pages were loaded at, and those their inputs were timed at.
+fn slowdowns_and_inputs(plan: &cache::Plan<vitals::Reading>) -> String {
+    format!(
+        "{} and {} for the inputs",
+        slowdowns(plan, |loaded| loaded),
+        slowdowns(plan, vitals::input_slowdown)
+    )
+}
+
+/// The reused pages' CPU slowdowns, each as `of` gives it from the one the page was loaded at:
+/// `15.2×`, or `15.2× to 16.1×`.
+fn slowdowns(plan: &cache::Plan<vitals::Reading>, of: fn(f64) -> f64) -> String {
+    let slowdowns = plan.reused.values().map(|entry| of(entry.result.slowdown));
     let least = slowdowns.clone().fold(f64::INFINITY, f64::min);
     let most = slowdowns.fold(f64::NEG_INFINITY, f64::max);
     if format!("{least:.1}") == format!("{most:.1}") {

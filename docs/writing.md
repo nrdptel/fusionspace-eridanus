@@ -1418,6 +1418,13 @@ Lighthouse's guide gives for that time. Then it times the loops again to make su
 took. On the Mac the check was built on, the factor is about 16. A slower machine gets a smaller
 one, and the guide puts a high-end desktop at about 4.
 
+The key and the taps get a slowdown of their own. Drawing takes most of a tap's time, and CI's
+machines differ less in that than in their scores on the loops. Slowed by its own factor, a fast one
+took longer over the same tap. So the taps are slowed by the geometric mean of 15 and the
+factor, the square root of their product. A machine whose pages load at a slowdown of 6 has its taps
+timed at 9.5. One at 15 or more keeps its factor
+([ADR-482](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-the-taps-have-a-cpu-slowdown-of-their-own.md)).
+
 A machine that would need less than 2 is refused, since a slowdown that small can't be told from
 none. Every page is loaded cold, nothing cached. A page over a bound is loaded three times and
 judged by the middle result.
@@ -1445,9 +1452,14 @@ stays laid out, hidden. Then the site parts that hold the longest pages measured
 in five readings on runners slowed 12.6 to 14.7 times
 ([ADR-410](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md)).
 Four of the five were under 160 ms, so a margin under the bound isn't yet shown on every fast
-runner (#462 stays open). The check still slows a fast runner more than its drawing needs. So a page near the bound can
-pass on one runner and fail on another
-([#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)).
+runner (#462 stays open).
+
+Until December 30, 2026 a tap was timed at the runner's own factor, as every figure above was. So a
+page near the bound could pass on one runner and fail on another
+([#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)). In 570 readings from CI that
+month, the slowest input took a median of 56 ms on runners slowed under 7 times, and 88 ms on those
+slowed 11 times or more. With the taps' own slowdown, 40 readings of one commit
+gave medians of 92 and 96 ms on those two kinds of runner, and 152 ms at most. LCP still moves with the runner, by about 0.2 s.
 
 LCP moves by a tenth or more from one run to the next. The check loads one page at a time, as
 Lighthouse asks, since pages loaded side by side slow each other down. Each run prints its own
@@ -1486,29 +1498,33 @@ word only cut to a different root (its stem), with the same count, would pass.
 
 The rebuild also shortens each word's weight. The library files a word under a section with a
 weight, the square root of how often the section uses it, and writes every digit of it, as in
-`1.4142135623730951`. The rebuild keeps six digits. That took 790,719 bytes off the file. So `xtask/src/site/search.rs` stays when an mdBook release ships elasticlunr-rs 3.1.0,
-and only its fix for the copied words can go.
+`1.4142135623730951`. The rebuild keeps six digits.
 
-The build then holds the file to a limit, `LIMIT_BYTES` in `xtask/src/site/search.rs`:
+Then the build packs the index, as mdBook's form of it reached 9.31 MB in December 2026
+([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0481-the-search-index-is-packed-small-and-unpacked-in-the-page.md)).
+The packed file holds each word once and each section as its words' places in that list. A short
+script at its head turns it back, in the reader's browser, into the index mdBook's own script
+loads. A search finds the same sections in the same order. The build has Chrome unpack the file
+and compares the whole index with the one it packed. Then it types a word in a page's search box.
+
+If an mdBook release ships elasticlunr-rs 3.1.0, only the fix for the copied words can go.
+`xtask/src/site/search.rs` still shortens the weights and `packed.rs` still packs the file.
+
+The build holds the file to a limit, `LIMIT_BYTES` in `xtask/src/site/search.rs`:
 
 - **The limit** is 10,000,000 bytes of the file as written, the size past which mdBook itself
   warns that an index is very large
   ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0354-the-search-index-is-held-to-mdbooks-own-bar.md)).
-  mdBook counts a little less than the file holds, so this check trips first.
-- **Before November 17, 2026** the limit was what main's file weighed at
-  [b7313b32](https://github.com/nrdptel/fusionspace-eridanus/commit/b7313b32), before the rebuild: 1,675,059 bytes
-  compressed with gzip. That build left fifteen pages out to stay under mdBook's warning. The
-  file stores every section's text, so that limit held the guide to the words it had, and a
-  week of writing used its room up.
+  On December 24, 2026 the packed file was 2.47 MB.
 - **What a reader downloads** when they first open the search is the file compressed with
-  gzip: about 1.68 MB when the limit changed, and about 2.08 MB if the file reaches the limit (the decision's estimate).
+  gzip: 1.42 MB that day, and about 5.8 MB if the file reaches the limit (an estimate).
   GitHub Pages compresses a little less well than the build's own gzip.
 - **The line** that starts `site search:` prints the postings and bytes, mdBook's and the
-  rebuild's, the limit and the rebuild's compressed size, on every build that passes.
+  build's, the limit and the compressed size, on every build that passes. It also prints two counts of
+  days, at the rate the file grew in December 2026: until the room is used up, and until a reader's
+  download is as heavy as before the packing.
 - **When a page's words push the file past the limit,** the build fails. Shorten the words the
   page added. Change the limit only with a decision record that measures the new one.
-  [#1522](https://github.com/nrdptel/fusionspace-eridanus/issues/1522) decides how the index
-  gets lighter before then.
 
 ## Where this comes from
 

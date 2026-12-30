@@ -21,7 +21,8 @@
 //!   page names as a source, or that a stylesheet, a script or another image names, stays here.
 //!   The print page's chapters (`print-book.js`) count as that page's HTML. Three kinds are left
 //!   out: `searchindex.js`, which a page loads only when a reader opens the
-//!   search, as the checks never do; the API reference under `api/`, which neither check reads;
+//!   search, as these two checks never do (its own, [`super::searched`], runs on every build); the
+//!   API reference under `api/`, which neither check reads;
 //!   and the data files ([`DATA`]) a page links to but doesn't load, such as the flattering-side
 //!   sort's record, which most pull requests of release 0.2's warnings edited, and the fonts'
 //!   licenses. A data file is left out only while nothing loads one: no page ([`loads_data`]), no
@@ -169,7 +170,8 @@ enum Role {
     /// A data file ([`DATA`]): in the key of every page while a page loads one, else left out
     /// ([`snapshot`]).
     Data,
-    /// A file no check reads: the search index and the API reference.
+    /// A file neither cached check reads: the search index, which its own check
+    /// ([`super::searched`]) reads on every build, and the API reference.
     Unread,
 }
 

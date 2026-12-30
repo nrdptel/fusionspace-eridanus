@@ -118,3 +118,8 @@ forces a layout of the whole list when the table of contents comes back from `di
 Widening a window now slides the table of contents in over 240 ms, where it used to appear at
 once. A page whose script shows the table of contents more than 2 s after its load still fails.
 M10.2a7, Intel Macs, is next.
+
+**Amended 2026-12-30: the inputs have a slowdown of their own.** [ADR-482](0482-the-taps-have-a-cpu-slowdown-of-their-own.md)
+takes up [#504][i504] without a phone's drawing speed: each machine times the taps nearer to 15 times, the most
+a CI runner had been slowed, by as much as CI's runners' drawing was measured to need. Decision 5's two reasons still
+hold: the factor isn't lowered anywhere, and more loads aren't the fix.
