@@ -75,8 +75,8 @@
 <text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    may make them miss more often than they say. A warm day does: on the synthetic flights flown</text>
 <text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">    more than 10 K warmer than the standard atmosphere, above about 25 °C at sea level, the</text>
 <text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    apogee&apos;s height, the top speed and the rates of descent lay above their intervals more often</text>
-<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    than 1 time in 5. Their bounds allow for 15 K: go by the reading plus its bound, or give hpr</text>
-<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    analyze the day&apos;s --temperature</text>
+<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    than 1 time in 5. Give hpr analyze the day&apos;s --temperature: without it their bounds allow for</text>
+<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    15 K, about 30 °C at sea level, and a hotter day can pass even those</text>
 <text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1056: the apogee time&apos;s 90% interval is fitted over the synthetic loggers</text>
 <text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">    together and leans by logger; on the synthetic Eggtimer and AltOS logs, whose sample rate drops</text>
 <text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">    at apogee, the truth lay later than the interval more often than 1 time in 20, and on another</text>
