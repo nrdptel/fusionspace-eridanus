@@ -196,6 +196,7 @@ fn a_ghost_holds_the_flight_and_says_what_it_leaves_out() {
             name: "own.hpr",
             design: "own.hpr, its one motor",
             air: "calm air",
+            height_given: true,
         };
         let climbed = Some(HeightKind::Geometric);
         compare::fly(launch)

@@ -10299,7 +10299,7 @@ fn analyze_flies_a_ghost_in_the_days_air() {
     // 288.15 K to 308.15 K, as both columns fall 6.5 °C a kilometer.
     let ratio = top(&hot) / top(&climbed);
     assert!((ratio - 288.15 / 308.15).abs() < 1e-3, "{ratio}");
-    // So the track's top on a warm day is under the apogee `hpr sim` gives: the ghost page's two.
+    // So the track's top on a warm day is under the apogee `hpr sim` gives: the ghost page's two, which it rounds.
     let day = [
         "--temperature",
         "35",

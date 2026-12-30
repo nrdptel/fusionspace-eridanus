@@ -196,8 +196,9 @@ alike. Without it the simulated flight is in standard air. On a day 20 째C (36 �
 log alone reads low, by about 7%.
 
 **So a simulated track's top isn't the apogee [`hpr sim`](../cli.md#hpr-sim) predicts.** Beside a
-barometer's height, on a warm day, it is lower. The flight below, in the 35 째C (95 째F) and 850 hPa of a
-field at 1,400 m (4,593 ft), peaks at 1,119 m (3,671 ft) in the file and 1,239 m (4,065 ft) in `hpr sim`.
+barometer's height, on a warm day, it is lower. Take the flight below from a field at 1,400 m (4,593 ft),
+at an air temperature of 35 째C (95 째F) and a pressure of 850 hPa. Its track peaks at 1,120 m (3,670 ft),
+and `hpr sim` gives an apogee of 1,240 m (4,060 ft).
 For a waiver or a ceiling, use `hpr sim`'s.
 
 A log's main altitude, or a column you mapped, is taken as a barometer's, and a note says so. If it is
@@ -261,11 +262,11 @@ hpr analyze validation/fixtures/logs/ghost/level-1-tracked.csv \
 ```
 
 The file holds two tracks. The log's peaks at 1,062.5 m (3,486 ft), which its noise lifts a little above
-the simulated one's 1,061.8 m (3,484 ft). The file and a note say that the simulated flight is launched
+the simulated one's top. The file and a note say that the simulated flight is launched
 from sea level, as the command gives no height for the field.
 
-The clocks can be up to 2.0 s apart, by the file. Here they agree far better than that, since both liftoffs
-were read the same way from the same flight.
+The clocks can be up to 2.0 s apart, by the file. Here they are off by far less, since both liftoffs were
+read the same way from the same flight.
 
 On a log of your own, two tracks that don't lie together can mean the simulation is off,
 the logger is off, or the clocks are. The file doesn't say which. If one track runs ahead of the other by
