@@ -2736,6 +2736,61 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
             }
         }
     }
+    // A stop with a dip in it is still one stop, whose climb in says how high the rocket went. Each reads lower for a while,
+    // some come back to where they stuck, and all let go within a few seconds of the top.
+    for (
+        accel,
+        burn_s,
+        down_m_s,
+        every_s,
+        step_m,
+        stuck_m,
+        (dips_at_s, dips_s, dips_m),
+        (lets_go_s, catches_up_m_s),
+    ) in [
+        (
+            81.2,
+            1.39,
+            28.6,
+            0.5,
+            0.0,
+            291.2,
+            (10.2, 1.3, 20.0),
+            (14.9, 34.0),
+        ),
+        (
+            40.0,
+            1.39,
+            28.6,
+            1.0,
+            0.0,
+            31.4,
+            (4.76, 1.3, 20.0),
+            (7.06, 100.0),
+        ),
+        (
+            55.6,
+            1.78,
+            22.5,
+            1.0,
+            0.3048,
+            394.4,
+            (9.7, 1.57, 60.0),
+            (11.27, 60.0),
+        ),
+    ] {
+        let (top_m, _, flown) = flight(accel, burn_s, down_m_s);
+        let comes_back = dips_at_s + dips_s < lets_go_s - 1e-9;
+        let log = stepped_to(250.0, every_s, step_m, |t| {
+            let flight_s = t - 60.0;
+            let dips = flight_s >= dips_at_s && (flight_s < dips_at_s + dips_s || !comes_back);
+            let level_m = if dips { stuck_m - dips_m } else { stuck_m };
+            flown(flight_s).min(level_m + catches_up_m_s * (flight_s - lets_go_s).max(0.0))
+        });
+        let what =
+            format!("stuck at {stuck_m} m, {dips_m} m lower at {dips_at_s} s, every {every_s} s");
+        holds(&log, top_m, &what);
+    }
     // A clock that jumps by over 20 minutes in the stay doesn't make it last as long.
     for stuck_m in [20.0, 35.0, 100.0] {
         for jumps_s in [600.0, 1300.0, 5000.0] {

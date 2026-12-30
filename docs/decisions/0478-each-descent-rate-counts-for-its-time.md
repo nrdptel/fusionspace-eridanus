@@ -51,12 +51,12 @@
    a chord can't show just when a motor stopped. A stay is now looked for wherever the track climbs on by a step and 1 m, not
    only where one sample does, as a fast log's seldom do. Twice the noise and a step, and half an interval, are
    left as room in both. One stop is found again from each height the track climbs past, so every stay that shares samples with the last is taken to the top.
-   A fall of more than twice the noise and a step before the top ends a stay as a climb does, and the climb is asked again from there: a pad that stood higher would else hide a sensor that sticks below it.
+   The climb is asked twice: whole, and again from each fall of more than twice the noise and a step, which ends a stay as a climb does. Whole alone, a pad that had stood higher hid a sensor that stuck below that height. From each fall alone, a dip split one stop in two, and the later part had no climb left to say how high the rocket went.
 6. **The pad's level is followed as it drifts.** A stay is looked for from where the track last stood at the pad's level, within
    its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
    stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
    log's start, by one rule: the level falls with the track at once, and rises by no more than a step and 1 m (3.3 ft) from one to the next. After a larger rise the level stays, and the track is followed on from there apart, by the same rule. It counts as the pad's once that has lasted over 20 minutes, longer than HPR Sim takes any
-   flight to last. Only time with samples in it counts, as a clock's jump would make a stuck sensor's stay as long. Following every jump was tried, and so was telling the climb's own jump from the pad's by its time and direction. Each hid a stuck sensor. The sound sample log reads as it did, and two others give an apogee they were denied before.
+   flight to last. Only time with samples in it counts towards the 20 minutes. A clock's jump would else make a stuck sensor's short stay look that long, and it would pass for the pad's level. Following every jump was tried, and so was telling the climb's own jump from the pad's by its time and direction. Each hid a stuck sensor. The sound sample log reads as it did, and two others give an apogee they were denied before.
 
 **What it gives.** On invented flights kept apart from those the rules were set on, 60,636 in all
 ([the counts][page]), no flight went from two canopies to one. Of 6,836 whose logger slows after the top, 582 read as
@@ -74,7 +74,7 @@ mains open at once, read as they did. Where the main hangs near the mark, the dr
 - **A main that hangs above the mark for most of a short drogue's leg.** It counts with the drogue. The drogue's rate reads low
   and the opening late, both past their bounds.
 - **A weak second motor.** The climb all but stops, then goes on too slowly for a coast, and a sound apogee is withheld.
-- **A sensor stuck near the pad.** Within about 6 m (20 ft) and two steps of the pad it can't be told from the pad and its noise, nor can one that falls back that near before it lets go, and the apogee can read low past its bound, with no
+- **A sensor stuck near the pad.** Within about 6 m (20 ft) and two steps of the pad it can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down that near before it lets go. The apogee can then read low past its bound, with no
   note. Where the pad's level is followed, that is asked from where it drifted to.
 - **A sensor that catches up slowly** ([#2265](https://github.com/nrdptel/fusionspace-eridanus/issues/2265)). After a stay that is told, a steady catch-up can pass for a coast at up to about 20 m/s
   (66 ft/s) at 20 samples a second or more, and at faster speeds in slower logs. At one sample a second that is 80 m/s (262 ft/s). After a stay of about a second or less none is asked, and

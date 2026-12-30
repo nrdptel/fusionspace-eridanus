@@ -536,11 +536,12 @@ pub(super) struct Stay {
 /// A flight climbs to its top without a stop. So a stay before the top shows as a highest height so far that
 /// the track doesn't pass until it climbs on, by more than a step and [`STUCK_WITHIN_M`]. At each such climb the
 /// track is asked how long it stayed at the height before. A smaller one leaves the stay within reach of the
-/// next height. The heights asked stand that far apart and each walk ends `fall_m` below, so a sample is walked
-/// over no more than about six times, however long and slow the climb.
+/// next height. The heights asked stand that far apart and each walk ends `fall_m` below, so in each walk of the
+/// climb a sample is gone over no more than about six times, however long and slow the climb.
 ///
-/// A fall of more than `fall_m` ends a stay as a climb does, so the track is asked there too. The climb then starts again from
-/// the lower height, or the one before would hide a sensor that sticks below it.
+/// A height the track fell from would hide a sensor that sticks below it. So the climb is walked twice. The first walk takes it
+/// whole, and a stop with a dip in it stays one stop. In the second a fall of more than `fall_m` ends a stay as a climb does,
+/// and the climb starts again from the lower height. The stays of both count.
 pub(super) fn stays(
     time: &[f64],
     points: &[(usize, f64, f64)],
@@ -549,27 +550,31 @@ pub(super) fn stays(
     (step_m, fall_m): (f64, f64),
 ) -> Vec<Stay> {
     let mut found = Vec::new();
-    // The climb's first sample, its highest so far and the last asked. The rise is taken from the last height asked, not from
-    // the highest: a sensor that catches up slowly for how fast its log samples never jumps from one sample to the next.
-    let (mut first, mut highest, mut asked) = (from, from, from);
-    for j in from + 1..=at {
-        let falls = points[highest].2 - points[j].2 > fall_m;
-        let rises = points[j].2 - points[asked].2 > step_m + STUCK_WITHIN_M;
-        if falls || rises {
-            found.extend(stay(
-                time,
-                &points[..=j],
-                (first, highest),
-                lost,
-                (step_m, fall_m),
-            ));
-            asked = j;
-        }
-        if falls {
-            first = j;
-        }
-        if falls || points[j].2 > points[highest].2 {
-            highest = j;
+    // The climb is walked whole, then again from each fall.
+    for restarts in [false, true] {
+        // The climb's first sample, its highest so far and the last asked. The rise is taken from the last height asked, not
+        // from the highest: a sensor that catches up slowly for how fast its log samples never jumps from one sample to the
+        // next.
+        let (mut first, mut highest, mut asked) = (from, from, from);
+        for j in from + 1..=at {
+            let falls = restarts && points[highest].2 - points[j].2 > fall_m;
+            let rises = points[j].2 - points[asked].2 > step_m + STUCK_WITHIN_M;
+            if falls || rises {
+                found.extend(stay(
+                    time,
+                    &points[..=j],
+                    (first, highest),
+                    lost,
+                    (step_m, fall_m),
+                ));
+                asked = j;
+            }
+            if falls {
+                first = j;
+            }
+            if falls || points[j].2 > points[highest].2 {
+                highest = j;
+            }
         }
     }
     found.extend(stay(time, points, (from, at), lost, (step_m, fall_m)));
