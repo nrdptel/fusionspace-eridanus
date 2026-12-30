@@ -143,7 +143,8 @@ stated, and 1.05 is 5% more.
 
 **Read from the log** lists what the fit took from the log. It fits the heights from a second
 before the liftoff to the apogee, in quarter-second bins, each bin holding the median of its
-samples. A log with latitude and longitude adds its drift. Under each is where it came from: the
+samples. Near the top it can stop early: in the last second it drops the first bin more than 2 m (6.6 ft) under the one before
+it, and any after. That is usually the ejection charge's gas. A log with latitude and longitude from before liftoff adds its drift. Under each is where it came from: the
 sensor, and whether it was measured or derived, as [`hpr analyze`](reading-a-flight-log.md) reads
 it.
 
@@ -202,7 +203,7 @@ number counts as a number, a run of spaces counts as one, and the warnings aren'
 
 ### The wind on a log with a track
 
-A log with latitude and longitude lets the fit state the wind's interval. A rocket turns into the
+A log with latitude and longitude from before liftoff lets the fit state the wind's interval. A rocket turns into the
 wind under thrust and flies upwind, and the air then carries it back. So its drift doesn't grow
 steadily with the wind, and a track can be fitted fairly well by two winds: the flight's, and
 another far from it. A search from the wind you give can settle at the wrong one. The 54 mm

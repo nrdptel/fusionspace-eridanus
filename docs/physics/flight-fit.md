@@ -90,12 +90,12 @@ or take 0.14%, one standard deviation. That is an MS5607's ±0.25%
 ([the pressure's terms](synthetic-flights.md#the-pressure)) taken as an even draw. And it's the
 port's pressure coefficient: how much the airflow past the vent lowers the pressure it reads. A barometer's bins at
 or past Mach 0.8 are left out, where the port's error grows past the range the fit holds. The cut is
-taken again from the flight each pass finds. Its heights also end before the ejection charge. A charge fired at the
+taken again from the flight each pass finds. Its heights also end before a charge fired at the top. A charge fired at the
 top fills the bay, and the barometer reads low while the gas lasts. The last quarter-second bin before the log
 reader's apogee may hold little else. So in the last second, the first bin more than 2 m (6.6 ft) under the one before it is
-left out, with any after it. A rocket at its top falls at most 0.3 m (1 ft) in a bin. That ends 147 of the 2,000
-synthetic logs counted a bin sooner. On 132 of them the charge reached the bay, and on 15 a last bin of a sample or two was noise
-([ADR-483][adr-483]). The burn time also has a scale, not reported, since a motor's
+left out, with any after it. A rocket past its top falls less than that from one such bin to the next. The rule
+ends 147 of the 2,000 synthetic logs counted a bin sooner. On 132 of them the charge reached the bay, and on 15 a last bin of a sample or two was noise
+([ADR-483][adr-483]). A charge that fires more than a second before the reader's apogee isn't looked for. Heights read as a GNSS receiver's are left as they are. The burn time also has a scale, not reported, since a motor's
 impulse and its burn trade against each other. A wind of either sign lowers the top. So a log of height
 alone is flown in a wind of the stated range's root-mean-square speed, 5.16 m/s (16.9 ft/s).
 [`hpr fit`](../fitting-a-flight.md#the-wind-on-a-log-of-height-alone) keeps that as a floor: on such a
@@ -261,9 +261,10 @@ flights of each. The fit's residual is at least 0.967 of the heights' spread, ag
 
 Those counts have limits:
 
-- Sets A and B were seen. The barometer's unknowns, the track's floor, the split of shares by track
+- Sets A and B were seen. The stop before a charge, the barometer's unknowns, the track's floor, the split of shares by track
   and set B's truth were chosen after reading their counts. So were which logs are counted and which
-  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart.
+  hold a wind, the wind's flight count, the misfit's cut of 0.1, and both widenings. Only the shares themselves come from flights kept apart. With the shares as they
+  stood before that stop, set B's drag would just have passed ([the count](https://github.com/nrdptel/fusionspace-eridanus/issues/1108#issuecomment-8234748164)).
 - Set B's drag fails. 76 of its 1,000 truths lie below their intervals, 2 more than pass. Its 890
   inside and 34 above pass. Its fit runs high by 0.00774 on average, and what makes it run high
   isn't measured. A drag scale that reads high makes a flight predicted with it come out low, the
@@ -418,8 +419,8 @@ with 868 to 930. On the wind's 1,500, a tail passes with 49 to 104, and the insi
 
 - **The wind passes on set A and fails on set B.** The track is read as a receiver reports it
   ([ADR-321][adr-321]). Its median width on set A is 0.363 m/s (1.19 ft/s) east, against least
-  squares' 0.481 m/s (1.58 ft/s). On set B 107 truths toward the east fall below, 107 toward the
-  north above, and 1,293 and 1,301 inside, where 1,311 is the fewest that pass. So there they're too
+  squares' 0.481 m/s (1.58 ft/s). On set B 107 truths toward the east fall below and 107 toward the
+north above. Inside are 1,293 and 1,301, where 1,311 is the fewest that pass. So there they're too
   narrow. The same intervals widened to 1.25 times pass on both components. Set B's wind grows with
   height, and on a track the posterior's wind doesn't, which may be why; that isn't measured. It
   passed on both sets until the synthetic files started where real ones do ([ADR-483][adr-483]).
@@ -455,7 +456,7 @@ that pass and the 5 that fail, include those posteriors. On the wind, the slice 
 cause more than their share of misses (above). Of the
 flights counted, 2,447 on set A had a posterior, 598 of them with fewer than 100 effective draws. Across all 2,447, the fewest was 1 and the median 153. On set B, 820 of 2,452 had fewer than 100;
 the fewest was 1 and the median 135. That's about a quarter on set A and a third on set B, the
-loss on logs with a track. Before the track was read anew, 319 and 392 fell short. A
+loss on logs with a track. A
 draw fails when it can't be weighed, as when its flight can't fly. That's 233 of 1,223,500 on set A,
 and 684 of 1,226,000 on set B. Every
 flight counted with something to fit has a posterior. Making the counts pass is

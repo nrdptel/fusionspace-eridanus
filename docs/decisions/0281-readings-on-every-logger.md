@@ -134,4 +134,4 @@ barometer, and a log that starts at launch, as many loggers write them, has no p
 
 **Amended 2026-12-23 ([ADR-483](0483-synthetic-loggers-written-like-their-families-files.md)).** The synthetic flights now carry
 a charge's transient: a dip drawn at a public log's size and rate on most flights, and the three largest seen on every tuning
-flight that has a barometer and a charge, 153 of the 200. No bound broke. An 821 m swing's top is withheld as `disturbed_top` on 141 of the 153 logs that carry it, a 2 Hz ring's on 88. The rest, and all 153 with an 18.5 kPa dip, give an apogee within its bound. The one-sided check's limit of 16.42 m stands.
+flight that has a barometer and a charge, 153 of the 200. No bound broke. An 821 m swing's top is withheld as `disturbed_top` on all 153 logs that carry it, a 2 Hz ring's on 88. The other 65 with the ring, and all 153 with an 18.5 kPa dip, give an apogee within its bound. The one-sided check's limit of 16.42 m stands.

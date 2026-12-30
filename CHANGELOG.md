@@ -446,22 +446,25 @@ tables below keep them, since those releases have them:
 - **More readings are withheld, and more bounds are wider.** So `hpr compare` now refuses more logs, such as one
   that starts at launch. The library loses `ReadingsIssue::PadNoise`, `ReadingsIssue::FirstSamples` and
   `Readings::pad_noise_half_budgeted`, whose warnings no longer print.
-- **A swing after an Eggtimer's charge no longer passes for the apogee.** An Eggtimer writes 20 samples a second up and 2 a second down. In 0.2.0 a swing of a second or
+- **A swing after an Eggtimer's charge is withheld or goes into the apogee's bounds,** where the log slows within about a second of its top. An Eggtimer writes 20 samples a second up and 2 a second down. In 0.2.0 a swing of a second or
   two after its charge can be read as the apogee, past both bounds. How far a top lies above where the coast before it could end, and how far from it in time, now goes in the
   apogee's bounds. A top past the height's bound, or more than 4 s from the coast's end, is withheld as `disturbed_top`.
+  Where a log slows earlier than that, a swing can still pass ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)).
 - **An Eggtimer's top speed is read whenever its climb was sampled fast enough.** In 0.2.0 a long descent at 2 samples a second withholds it as `sampled_too_slowly`.
 - **A fit reads a drift track only from a fix before liftoff.** In 0.2.0 a log with none is measured from its first fix in the climb, and the drift missed goes into
   the fitted wind.
-- **A fit no longer reads the ejection charge's pressure for a height.** In 0.2.0 the last quarter second a fit reads can fall after the charge has fired, and
-  then its height reads up to hundreds of meters low. It pulls the fitted drag, or makes `hpr fit` refuse the log. Of the last second's heights, the fit now leaves out the first that
-  drops more than 2 m, and any after it. The fit's intervals are fitted and checked again.
+- **A fit no longer reads the pressure of a charge fired at the top for a height,** on heights read as a barometer's. In 0.2.0 the last quarter second a fit reads can fall after the charge has fired, and
+  then its height reads up to hundreds of meters low. It pulls the fitted drag, or makes `hpr fit` refuse the log. Of the last second's heights, the fit now leaves out the first
+  that drops more than 2 m (6.6 ft) under the one before it, and any after it. The fit's intervals are fitted and checked again.
 - **The simulated loggers the readings are checked on now write files like real ones.** In 0.2.0 two of them write ten
   times the samples a real one does ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), every one starts its file
   2 to 10 s before liftoff, where most real files start within half a second of it
   ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), and none carries a charge's gas at the size public logs show
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)). The 90% intervals of a log's readings are fitted again on the new
   files, so they move a little. The bounds don't. The barometer's gain in those bounds stays at 0.25%, now stated as a margin
-  ([#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301)). The four issues' warnings are gone.
+  ([#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301)). The four issues' warnings are gone. The library loses
+  `ReadingsIssue::{ChargeTransient, ShorterPad, SyntheticRates, GainBand}`, `SmootherIssue::{ShorterPad, SyntheticRates}`, `FitIssue::SyntheticRates`,
+  `SYNTHETIC_PAD_S` and `LogFormat::may_be_eggtimer`.
 
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past

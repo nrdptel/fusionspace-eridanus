@@ -450,7 +450,7 @@ fn a_swing_after_a_coast_with_drag_is_no_apogee_where_the_log_slows_by_its_top()
         for (boost, burn_s) in [(60.0, 1.0), (50.0, 2.0), (100.0, 2.0), (60.0, 3.0)] {
             for terminal_m_s in [40.0, 60.0, 100.0, 200.0] {
                 let (heights, top_m, top_s) = flight_with_drag(boost, burn_s, terminal_m_s);
-                // Under 100 m the climb is too short for the check's fits, as the page says.
+                // Flights under 100 m, whose climb may be too short for the check's fits, aren't tried.
                 if top_m < 100.0 || top_s - early_s < burn_s {
                     continue;
                 }

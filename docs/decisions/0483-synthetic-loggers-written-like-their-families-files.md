@@ -65,10 +65,8 @@ existed, and said that changing one takes a record and a new census. Four things
 
    Liftoff there is where a line through the square root of the heights from 5 to 60 m (16 to 197 ft) reaches the pad, as
    under a steady acceleration from rest. Files whose line gave an acceleration outside 15 to 600 m/s² are left out.
-   The same measure puts the Blue Raven's start 1.80 s before liftoff. Those files' own clock starts 1.90 to 1.98 s before the liftoff
-   they detect, which comes about 0.12 s after the accelerometer first moves, so a middle start is good to about 0.05 s and one file's to
-   about 0.3 s. One file in ten starts later than any drawn, by up to 0.85 s after liftoff on a PerfectFlite, 0.75 s on an AltOS and
-   1.22 s on an Eggtimer. The AltOS files are two groups, 23 that start before liftoff and 10 after, with few between; the draw is even.
+   The same measure puts the Blue Raven's start 1.80 s before liftoff. Those files' own clock starts about 1.9 s before
+   the liftoff they detect ([the note][gaps] §1). One file in ten starts later than any drawn, one Eggtimer's 1.22 s after liftoff. The draw over each span is even.
 3. **An RRC3's file starts in the climb, and its heights count from there.** [ADR-463][adr-463] has the maker's rule and what the 51 sample files show of it, and the
    readings place the pad by it. The simulated RRC3 wrote every log from a long pad, so no bound or interval had met that rule. Now its file starts 20 samples up to the one that passes 300 ft
    and counts its heights from its first. So every one is read on a pad placed, with that rule's error in its bounds, and its liftoff and flight time are withheld by name. It is drawn armed at 300 ft
@@ -81,13 +79,13 @@ existed, and said that changing one takes a record and a new census. Four things
    its own log with, at the first charge: an 18.5 kPa dip for 0.1 s; 70 m (230 ft) peak to peak at 2 Hz for a second; and 821 m
    (2,694 ft) up in 1.1 s from 1.6 s after ([the page][charge] has each one's source). A reading given holds its bound there, or it is withheld
    by name. The 90% intervals aren't fitted on them: each was seen once, so none has a rate to draw it at.
-   On the 35 Eggtimer-like flights that carry the swing, the log writes 2 samples a second after apogee, so a running median over a fixed count of samples spans 3 s there, and the
-   swing came through it too slow for the two checks of a disturbed top: it broke a bound on 21 of them. [ADR-461][adr-461] item 6 since reads such a top at the log's rate there, and with it those two checks withhold
+   On the Eggtimer-like flights that carry the swing, the log writes 2 samples a second after apogee, so a running median over a fixed count of samples spans 3 s there, and the
+   swing came through it too slow for the two checks of a disturbed top. [ADR-461][adr-461] item 6 since reads such a top at the log's rate there, and with it those two checks withhold
    the swing on all 153 flights by themselves. But a slower or smaller swing still passes them, and nothing in them says that a top is the coast's. So there is a third check, where a log slows down by its top. On the tuning
    set it changes no reading; the tests of a swing among slow samples (`tests/slow_top.rs`) fail without it. From a height and a climb at $v$ a coast ends within
    $v/g$ and no more than $v^2/(2g)$ higher, as gravity and drag both slow it. The samples before the log slows say so to within the noise. How far a top is past that goes in the apogee's bounds, as what a gap could hide does, and where it is more than the height's
-   bound, or 4 s, the top is withheld. A top too high for the coast can also come before its end, and then the time's bound reaches that end. A form that withheld every such top would cost 15 AltOS and Eggtimer sample files their apogee. Those tops stand 4 to 31 m (13 to 102 ft) above the most the coast allows
-   and come 1.0 s after its end in the middle, 1.5 s at most. Why they come late isn't known, but they don't look like a swing. Each rate read from such a top has its bound
+   bound, or 4 s, the top is withheld. A top too high for the coast can also come before its end, and then the time's bound reaches that end. A form that withheld every such top was dropped. A real file's top can lie a little past
+   where the coast could end too, and nothing says that one is a swing. Each rate read from such a top has its bound
    widened alike or is withheld, and where the leg from it can't be read, no main's opening is given: the fall may be the disturbance's. A top speed read after the coast could have ended, or by where
    the log slows, is the disturbance's too, and is withheld.
    A first form of it, that the samples may not climb faster into the top than just before, was dropped: a swing up at one speed passes it. It is asked only of a log that slows
@@ -101,17 +99,18 @@ existed, and said that changing one takes a record and a new census. Four things
    change. The sheet allows ±1.0 mbar at any change, and under about 4 km (2.5 mi) of climb that whole ±1.0 mbar would be more than this gain.
 7. **The seeds and every other draw stay,** but for the smoother's moment (11). What is new is drawn after all the rest, so each flight and its logger's terms are the ones they
    were. Its noise is too, but on the barometers whose rates changed. The AltOS-like accelerometer has its own reading on the pad taken out, as AltOS writes it: about 0 at
-   rest. Cut near liftoff with gravity left in, one flight in four's file no longer said which way up it reads, and its top acceleration was lost; 3 of the 34 sample files with one are. The calibration set fits the intervals' shares again, and sets A and B judge them once.
+   rest. Cut near liftoff with gravity left in, such a file no longer says which way up it reads, and its top acceleration is lost. The calibration set fits the intervals' shares again, and sets A and B judge them. They don't judge
+   blind: the rules in 8, 9, 10 and 12 were chosen after counts on those two sets were read. Only the shares come from flights kept apart.
 8. **Two loggers that may both hold a liftoff.** The clock offset between two logs is counted on the flights whose two loggers' files may
    hold one, the first 1,000 or 2,000 of each set: not an RRC3's or a tracker's. The choice is by family and never by what a log says.
    About two in five of the files with a barometer now start too late for their liftoff to be read, so the flights as drawn would leave too few offsets for the test to
    fail an interval narrowed to 0.8 of its width. The staged set still draws every logger. The shares are fitted, and the test and its probes made, on the offsets
    whose interval is those shares alone. Over a quarter of the calibration set's now have a wider one, for a pad that drifted, a gap by liftoff or a log's first samples, and few truths miss
-   those: with them in, the interval narrowed to 0.8 passed on both sets. They must miss no more than they state.
+   those, so with them in the test can't tell a narrowed interval. They must miss no more than they state.
 9. **The top acceleration's interval is fitted, and tested, on the AltOS-like logs alone.** Two parts give one: AltOS's, whose scale is off by up to 10%, and the
    500 Hz IMU's, by up to 3%, under one bound. Fitted on both, the interval held every truth on the second and fewer than it states on the first
    ([#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070)): 151 of 185 on set A before this record. These logs would have made that worse. An AltOS file that starts in the thrust reads its top as
-   a floor, with no interval, so the IMU's share of the readings grew, the interval narrowed, and it held 67 of 88 and 59 of 90. That is the flattering side for a load. Fitted on the first part, it holds what it states there and more on the
+   a floor, with no interval, so the IMU's share of the readings grew, the interval narrowed, and it held fewer than it states on the AltOS-like logs. That is the flattering side for a load. Fitted on the first part, it holds what it states there and more on the
    second, and `cargo xtask synthetic` fails if more of the second's truths miss than it states. A part further off than AltOS's isn't covered, and the warning says so. A pair for each part would serve the second better; the reader would have to know the part on every format, so that stays with #1070.
 10. **A probe needs the readings to fail.** [ADR-257][adr-257] asks each interval narrowed to 0.8, widened to 1.25 or shifted to fail its test. For normal errors the narrowed one holds 81.2%, and on 400 readings
    the band on the share inside leaves that out 96 times in 100, on 300 only 88. A set that compares fewer than 400 of a reading judges its probes on the two sets together, as ADR-409 does for the readings corrected for the
@@ -120,13 +119,14 @@ existed, and said that changing one takes a record and a new census. Four things
 11. **The smoother is asked only what a file holds.** [ADR-300][adr-300] item 11 compares each smoothed log with the truth at burnout, the top speed, apogee and one moment drawn from liftoff to
    landing. It fails on a log withheld for any reason but having no barometer. Files now start late, so two things change. A file that starts too late for a liftoff to be read gives no track, and is
    counted by that name: 29 logs in the tuning set, 137 in set A and 94 in set B. And the moment is drawn from the file's first sample where that comes after liftoff. The random number stays,
-   so a file that starts by liftoff keeps its moment. Drawn from liftoff, the moment fell before the first sample of 1 file in the tuning set and 2 in each of A and B. There is no track there to show
-   a user, and each counted as a miss on both sides. A track that starts later than its file still misses. The drawn moment's misses on height, below and above the interval, went from 2 and 1 to 1 and 0
-   on the tuning set, 14 and 3 to 12 and 1 on set A, and 12 and 4 to 10 and 2 on set B. Every cell held both ways.
+   so a file that starts by liftoff keeps its moment. Drawn from liftoff, the moment could fall before a file's first sample. There is no track there to show
+   a user, and it counted as a miss on both sides. A track that starts later than its file still misses. The drawn moment's misses on height, below and above the interval, are now 1 and 0
+   on the tuning set, 12 and 1 on set A, and 10 and 2 on set B.
 12. **The fit stops before the charge.** [ADR-316][adr-316] has the fit read heights up to the reader's apogee, as a median every quarter second. The charge
    fires at the top, and the reader's apogee may lie just past it. So the last bin, a part of one, could hold little but the bay's pressure and read hundreds of meters low. Six flights fitted so badly that the fit
    refused them, which no log with a barometer may do by `cargo xtask fit`'s own rule. Milder ones pulled the drag. In a barometer's window that ends at apogee, the fit now looks at the bins of the last second, about as far past the flight's apogee as the reader's may
-   lie. It leaves out the first that stands more than 2 m under the one before it, and any after. A rocket at its top falls at most 0.3 m in a bin, so nothing of the climb looks so. A window that ends in the climb, as the
+   lie. It leaves out the first that stands more than 2 m under the one before it, and any after. A rocket falls 0.3 m in the first bin after its top, and
+   under 1.8 m between the last two bins of a window that ends 0.95 s late, so no coast looks so. A charge that fires more than a second before the reader's apogee isn't looked for. A window that ends in the climb, as the
    boost's does, and a receiver's heights are read as they were.
 
 **Measured.** `cargo xtask synthetic` and `cargo xtask two-logs`, whose reports are in `validation/reports/`.
@@ -138,13 +138,13 @@ existed, and said that changing one takes a record and a new census. Four things
   their files hold a liftoff, and a truth it misses lies below it. The reading's warning says it leans by logger ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)), and the page gives the counts.
 - **The top acceleration.** Its interval holds 82 of 88 truths on A and 78 of 90 on B on the AltOS-like logs, and all 353 on the IMU's.
 - **Two logs.** All 1,138 offsets given on the two sets lie within their bound. The interval made of the shares alone holds 372 of 410 and 408 of 441; the wider ones 155 of 158 and 128 of 129.
-- **The fit.** Item 12 ends 147 of the 2,000 logs counted on the two sets a bin sooner, never two. On 132 the first charge reached the bay, a median of 76 m and at most 458 m under the bin before; on 15 a last bin
+- **The fit.** Item 12 ends 147 of the 2,000 logs counted on the two sets a bin sooner, never two. On 132 the first charge reached the bay, a median of 75 m and at most 458 m under the bin before; on 15 a last bin
   of a sample or two was noise, at most 7.1 m. Now every log with nothing to fit is a receiver's alone again, 216 of the first 1,216 flights of set A and 193 of the first 1,193 of set B, and the largest residual is 1.93% of its heights' spread,
   where it was 20.3%. By least squares nine of the ten tests pass and every probe fails. Set B's drag still fails on its lower tail alone, 76 truths below where 74 pass, so [ADR-368][adr-368]'s gap stays on the list,
-  from 79 to 76. With the calibration set's shares as they stood before item 12 it read 74, which would have passed; the shares are the calibration set's and not a choice, so the 76 stands.
-  The two sets have been read more than once now. The Bayesian option passes 5 of its 10 where it passed 7: set B's two winds and set A's impulse fail, and set B's impulse passes.
+  from 79 to 76. With the calibration set's shares as they stood before item 12 it would just have passed ([the count on #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108#issuecomment-8234748164)).
+  The shares are the calibration set's and not a choice, so the 76 stands. Item 12 was written after the two sets were first counted, so this is their second reading. The Bayesian option passes 5 of its 10 where it passed 7: set B's two winds and set A's impulse fail, and set B's impulse passes.
   The slice's fits of a track that say a second wind past the scan's reach are 1 of 187, and it is wrong, where [ADR-382][adr-382] counted 2 of 195, both wrong.
-  On the public flights item 12 moves one whole-log fit, Prometheus's: its drag scale from 1.045 to 1.046.
+  On the public flights one whole-log fit's scale moves, Prometheus's, from 1.088 to 1.046: its track holds no fix from before liftoff, so it is now fitted on height alone.
 
 **Rejected.**
 
@@ -154,8 +154,7 @@ existed, and said that changing one takes a record and a new census. Four things
   liftoff, either way.
 - **Zeroing every family's heights on the file's own first samples.** Only the RRC3's does. PerfectFlite's and Eggtimer's files that start in the climb
   still read heights above the pad.
-- **A span drawn for the RRC3 as for the others.** The line through its heights takes their zero for the pad, so it puts liftoff too late:
-  0.23 s before the file at the median, and 0.65 s with the landing for the pad. The maker's rule needs no line.
+- **A span drawn for the RRC3 as for the others.** The line through its heights takes their zero for the pad, so it puts liftoff too late. The maker's rule needs no line.
 - **Drawing the three large transients.** One flight each gives no rate.
 
 **Consequences.**
@@ -169,8 +168,7 @@ existed, and said that changing one takes a record and a new census. Four things
   file may start past the fastest of the climb; a canopy's rate or the main's opening where a logger writes under the 4 samples a second a one-second fit takes, as an Eggtimer does; a top acceleration read as a
   floor with no lower end, where a file keeps under one row of the pad, as over half the AltOS-like ones do; an RRC3's landing, and the rates read to it, where its file doesn't end within the pad's own error of the pad placed ([ADR-463][adr-463], item 5); and a track the smoother can't start.
   The census report counts each by logger. Every simulated file ends on the ground, so the census also fails if more than 1 in 100 of a set's RRC3 files lose their landing so.
-- **An Eggtimer's top speed is judged by its climb.** The reader asked the whole log's median interval, and most of a long flight's samples are its descent's, 0.5 s apart. So it withheld the top speed on 197 of
-  the 670 Eggtimer-like flights, though the climb was sampled at 20 a second. It now asks the climb's own.
+- **An Eggtimer's top speed is judged by its climb.** The reader asked the whole log's median interval, and most of a long flight's samples are its descent's, 0.5 s apart. So it withheld the top speed on many long flights, though the climb was sampled at 20 a second. It now asks the climb's own.
 - **The boost cut's dip test is pinned again.** It pins counts of these logs, and [the cut](../physics/flight-fit.md)'s rule doesn't change. With all their pad, 1,794 dipped logs have a fall the cut must pass
   where 1,801 had, and 1,236 are cut at the sample the flight without its dip is, where 1,240 were: 68.9% both times. So that floor goes from 1,240 to 1,236 and the ceiling on refusals from 90 to 89. The logs
   as their files start have pins of their own: of 1,587, 1,337 are cut, 1,029 of them at that sample, and none in the burn.
