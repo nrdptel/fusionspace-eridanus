@@ -148,5 +148,5 @@ extrapolates Lighthouse's calculator, which could err either way. Field numbers 
 and the site collects none.
 
 **Amended 2026-12-30: the inputs have a slowdown of their own.** [ADR-482](0482-the-taps-have-a-cpu-slowdown-of-their-own.md)
-keeps the slowdown above for the pages' loads. The key and the taps are timed at the square root of 15 times that
+keeps the slowdown above for the pages' loads. The key and the taps are timed at the geometric mean of 15 and that
 slowdown, or at the slowdown itself where it is more.

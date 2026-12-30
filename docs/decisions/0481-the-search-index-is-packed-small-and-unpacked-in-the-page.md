@@ -19,8 +19,8 @@ form of the file grew with the guide's own text, over 43 days to December 23 and
 | The file | Bytes | Compressed with gzip | Days left, by the 43 and the 13 days | What a search loses |
 |---|--:|--:|--:|---|
 | As it was | 9,310,989 | 2,081,543 | 13, 9 | |
-| The records page left out | 8,822,196 | 1,932,494 | 25, 16 | the first five results change for 5 of 25 searches |
-| That and five more long or generated pages left out | 7,627,021 | 1,658,581 | 63, 39 | the first five change for 10 of 25 |
+| The records page left out | 8,822,196 | 1,932,494 | 24, 16 | the first five results change for 5 of 25 searches |
+| That and five more long or generated pages left out | 7,627,021 | 1,658,581 | 62, 39 | the first five change for 10 of 25 |
 | Long figures and commit ids left out of the word list | 9,187,930 | 2,054,484 | 16, 11 | the first five change for 2 of 25 |
 | Split in four, by part of the guide | 3,516,308 the largest | 702,916 the largest | 248, 126 for the guides | 19 of 25 searches have their first five in more than one part |
 | **Packed, this decision** | **2,473,640** | **1,423,371** | **549, 375** | nothing |

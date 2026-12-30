@@ -1,12 +1,13 @@
 # ADR-482: The taps have a CPU slowdown of their own (2026-12-30)
 
 - **Status:** accepted; amends [ADR-232][adr-232] (the CPU slowdown the inputs are timed at) and [ADR-410][adr-410] decision 5 (how [#504][i504] is worked on)
-- **Summary:** The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit could pass on one runner and fail on the next. The taps and keys are now timed at the square root of 15 times that factor, as 44 readings of the same pages showed a runner's drawing to need, and never at less than the factor itself. In 40 readings since, slow and fast runners agree.
+- **Summary:** The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit could pass on one runner and fail on the next. The taps and keys are timed at the geometric mean of 15 and that factor, as 44 readings of the same pages showed a runner's drawing to need, and never at less than the factor itself. In 40 readings since, slow and fast runners agree.
 
 [adr-232]: 0232-the-pages-vitals-measured.md
 [adr-410]: 0410-the-site-checks-on-any-runner.md
 [i462]: https://github.com/nrdptel/fusionspace-eridanus/issues/462
 [i504]: https://github.com/nrdptel/fusionspace-eridanus/issues/504
+[pr2274]: https://github.com/nrdptel/fusionspace-eridanus/pull/2274
 [pr2275]: https://github.com/nrdptel/fusionspace-eridanus/pull/2275
 [speed]: ../writing.md#how-fast-the-pages-load
 
@@ -32,7 +33,7 @@ So the fastest runners read about 1.6 times what the slowest did.
 
 **Measured, with every input at 15 times.** The first form of this change timed every input with the CPU slowed 15
 times, the most a CI runner had been slowed. A throwaway branch ([#2275][pr2275], closed) ran each of the site's
-four parts ten times on one commit. With the pull request's own run of the same pages, that is 44 readings:
+four parts ten times on one commit. With [#2274][pr2274]'s own run of the same pages, that is 44 readings:
 
 | The runner's own factor (times) | Parts | Median of the slowest INP | Most |
 |---|--:|--:|--:|
@@ -47,11 +48,11 @@ does, goes as about the square root of the factor its scripts need.
 
 **Decision.**
 
-1. **The inputs are timed at the square root of 15 times the machine's own factor,** which is their geometric mean, or
-   at that factor where it is more (`input_slowdown` in `xtask/src/site/vitals.rs`). A runner whose pages load slowed 6 times
-   times its taps at 9.5, and one at 12 times its taps at 13.4. 15 is the most a CI runner is known to have been slowed: 15.0
-   times, at a BenchmarkIndex of 4,101 ([#504][i504]). There the two are the same, so the fastest runner's rule is kept and
-   the slower ones are held to it. A faster laptop keeps its own, larger factor.
+1. **The inputs are timed at the geometric mean of 15 and the machine's own factor,** the square root of their product, or
+   at that factor where it is more (`input_slowdown` in `xtask/src/site/vitals.rs`). A runner whose pages load at a slowdown
+   of 6 has its taps timed at 9.5. At 12 it is 13.4. 15 is the most a CI runner is known to have been slowed: 15.0
+   times, at a BenchmarkIndex of 4,101 ([#504][i504]). There the two are the same, so the fastest runner is timed as it was, and
+   the slower ones are slowed more than before. A faster laptop keeps its own, larger factor.
 2. **Pages still load at the machine's own factor.** Drawing is most of a tap's time. A load also waits on
    the network and runs the page's script.
 3. **The check proves both slowdowns.** Before the first page it runs the benchmark again under each. After the
@@ -61,7 +62,7 @@ does, goes as about the square root of the factor its scripts need.
 4. **The line that starts `page vitals:` gives both factors,** and `scripts/site-vitals-by-runner.py` reads them.
    With `--attempts` it reads every attempt of a run, each job once.
 
-**Measured, under this decision.** The same branch ran the four parts ten times again, with the rule changed and no page:
+**Measured, under this decision.** The same branch ran the four parts ten times again, with only the rule changed, not the pages:
 
 | The runner's own factor (times) | Parts | Median of the slowest INP | Most |
 |---|--:|--:|--:|
