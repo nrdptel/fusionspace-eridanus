@@ -9960,6 +9960,8 @@ fn analyze_lays_a_simulated_flight_beside_its_log() {
     let (time, flown_time) = (column(own, "time_s"), column(flown, "time_s"));
     let liftoff_s = own["liftoff_s"].as_f64().unwrap();
     let bound_s = simulated["clock_bound_s"].as_f64().unwrap();
+    // The ghost page gives it, rounded.
+    assert_eq!(format!("{bound_s:.1}"), "2.0", "docs/format/ghost-files.md");
     let clock_off_s = flown_time[0] - (5.0 - liftoff_s);
     assert!(clock_off_s.abs() < bound_s, "{clock_off_s} of {bound_s}");
     // The bound is loose. The two liftoffs, read alike, are within half a row of each other. Never

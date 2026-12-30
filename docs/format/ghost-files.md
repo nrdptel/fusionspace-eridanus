@@ -250,7 +250,7 @@ The file holds two tracks. The log's peaks at 1,062.5 m (3,486 ft), which its no
 the simulated one's top. A note says that the simulated flight is launched from sea
 level, as the command gives no height for the field.
 
-The clocks can be up to 1.7 s apart, by the file. A log this simple can't
+The clocks can be up to 2.0 s apart, by the file. A log this simple can't
 place its liftoff closer. Here they agree far better than that, since both liftoffs were read the same way from the
 same flight.
 
@@ -342,7 +342,7 @@ logger's noise added. That checks how the two are lined up, and not the predicti
 Sim.
 
 On four of them the two clocks were within 0.05 s of each other, where the file
-gives a bound of 1.5 s. At 250 m/s (820 ft/s) 0.05 s is 12.5 m (41 ft). With that known error taken out,
+gives a bound of 1.8 s. At 250 m/s (820 ft/s) 0.05 s is 12.5 m (41 ft). With that known error taken out,
 what was left between the two tracks was the noise put in: in height, a scatter of
 0.39 to 0.41 m (15 to 16 in) for 0.4 m (16 in) of noise, and east and north 1.39 to 1.53 m
 (4.6 to 5.0 ft) for 1.5 m (4.9 ft).

@@ -797,6 +797,8 @@ mod tests {
             let bound_s = marked.clock_bound_s.unwrap();
             let sum_s = own.liftoff_bound_s.unwrap() + simulated.liftoff_bound_s.unwrap();
             assert!((bound_s - sum_s).abs() < 1e-9);
+            // The ghost page gives it, rounded.
+            assert_eq!(format!("{bound_s:.1}"), "1.8", "docs/format/ghost-files.md");
             // The launch is at PAD_S on the log's clock, and at 0 on the flight's.
             let launch_s = PAD_S - read.liftoff.value().unwrap().time_s;
             let clock_off_s = simulated.time_s[0] - launch_s;
