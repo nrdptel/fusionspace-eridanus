@@ -107,8 +107,9 @@ impl Profile {
     }
 
     /// The accelerometer's sample rates, Hz, climbing and after apogee; `None` with no
-    /// accelerometer. AltOS writes it with its barometer, 100 Hz up and 10 down ([A1] p. 77); a
-    /// Blue Raven in its 500 Hz set, apart from its barometer's 50 Hz one ([F4]; [F2] pp. 18, 23).
+    /// accelerometer. AltOS writes it with its barometer, 100 Hz up and 10 down (`A1` p. 77); a
+    /// Blue Raven in its 500 Hz set, apart from its barometer's 50 Hz one (`F4`; `F2` pp. 18, 23).
+    /// The letters are `altimeter-smoothing-methods.md`'s sources.
     pub fn accelerometer_rates_hz(self) -> Option<(f64, f64)> {
         self.accelerometer()?;
         match self {
