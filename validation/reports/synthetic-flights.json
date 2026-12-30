@@ -21898,20 +21898,20 @@
                 "counts": {
                   "given": 845,
                   "below": 29,
-                  "inside": 784,
-                  "above": 32
+                  "inside": 782,
+                  "above": 34
                 },
                 "below": {
                   "low": 0.0173,
                   "high": 0.06
                 },
                 "inside": {
-                  "low": 0.894,
-                  "high": 0.954
+                  "low": 0.891,
+                  "high": 0.952
                 },
                 "above": {
-                  "low": 0.0198,
-                  "high": 0.0645
+                  "low": 0.0215,
+                  "high": 0.0674
                 }
               },
               "probes": {

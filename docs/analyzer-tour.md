@@ -270,12 +270,12 @@ print(f"the fitted flight misses the log by {fitted['rms_m']:.1f} m RMS")
 ```text
 apogee 1015.6 m above the pad, within 77.1 m
 top speed withheld: transonic
-drag_scale: 1.038, 0.985 to 1.086
-impulse_scale: 0.954, 0.921 to 0.989
+drag_scale: 1.038, 0.985 to 1.078
+impulse_scale: 0.954, 0.920 to 0.989
 burn_time_scale: 1.035, not_asked
 wind_east_m_s: 5.542, height_alone
 wind_north_m_s: 0.042, height_alone
-mass_scale: 1.003, 0.986 to 1.021
+mass_scale: 1.003, 0.986 to 1.022
 the fitted flight misses the log by 0.8 m RMS
 ```
 <!-- python: end -->

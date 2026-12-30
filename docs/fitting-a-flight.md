@@ -61,8 +61,8 @@ Read from the log
 Fitted by least squares
                          fitted      90% interval      told before the log
                          factor      factor            factor
-  drag scale             1.036       0.981 to 1.086 *  1.000 ± 0.109
-  impulse scale          0.955       0.921 to 0.990    1.000 ± 0.033
+  drag scale             1.036       0.981 to 1.078 *  1.000 ± 0.109
+  impulse scale          0.955       0.920 to 0.991    1.000 ± 0.033
   burn time scale        1.035       none              1.000 ± 0.055
   wind toward the east   0.0 m/s     none              0.0 ± 3.9 m/s
                          (0 ft/s)                      (0 ± 13 ft/s)
@@ -405,12 +405,12 @@ print(len(fitted["issue_warnings"]), "known issues met")
 ```
 
 ```text
-drag_scale: 1.036, 0.981 to 1.085
-impulse_scale: 0.955, 0.922 to 0.990
+drag_scale: 1.036, 0.981 to 1.078
+impulse_scale: 0.955, 0.920 to 0.990
 burn_time_scale: 1.035, not_asked
 wind_east_m_s: 0.014, height_alone
 wind_north_m_s: -6.375, height_alone
-mass_scale: 1.003, 0.985 to 1.021
+mass_scale: 1.003, 0.985 to 1.022
 79 of 1000 truths lay below the drag's
 20 known issues met
 ```

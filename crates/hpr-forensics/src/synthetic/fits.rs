@@ -956,16 +956,16 @@ pub fn fitted(asked: Asked, drift: bool, fits: &[FlightFit]) -> Option<Shares> {
 #[must_use]
 pub fn shares(asked: Asked, drift: bool) -> Shares {
     let (low, high) = match (asked, drift) {
-        (Asked::DragScale, false) => (-1.33, 1.48),
-        (Asked::ImpulseScale, false) => (-1.58, 1.48),
-        (Asked::WindEast, false) => (-0.412, 3.23),
-        (Asked::WindNorth, false) => (-1.8, 1.78),
-        (Asked::MassScale, false) => (-1.65, 1.67),
-        (Asked::DragScale, true) => (-1.28, 2.1),
-        (Asked::ImpulseScale, true) => (-1.5, 1.85),
-        (Asked::WindEast, true) => (-1.38, 1.35),
-        (Asked::WindNorth, true) => (-1.5, 1.47),
-        (Asked::MassScale, true) => (-1.68, 1.72),
+        (Asked::DragScale, false) => (-1.14, 1.49),
+        (Asked::ImpulseScale, false) => (-1.6, 1.53),
+        (Asked::WindEast, false) => (-0.432, 3.33),
+        (Asked::WindNorth, false) => (-1.8, 1.75),
+        (Asked::MassScale, false) => (-1.68, 1.66),
+        (Asked::DragScale, true) => (-1.23, 1.98),
+        (Asked::ImpulseScale, true) => (-1.54, 1.75),
+        (Asked::WindEast, true) => (-1.82, 1.78),
+        (Asked::WindNorth, true) => (-1.88, 1.77),
+        (Asked::MassScale, true) => (-1.68, 1.65),
     };
     Shares { low, high }
 }

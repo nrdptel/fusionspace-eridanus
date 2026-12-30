@@ -2778,7 +2778,7 @@ mod tests {
     #[test]
     fn the_pages_worked_example_is_a_real_flights() {
         let files = files();
-        let made = fit_set(Set::A, &[140], &files, None).unwrap();
+        let made = fit_set(Set::A, &[83], &files, None).unwrap();
         let page = std::fs::read_to_string(
             crate::designs::root()
                 .unwrap()
@@ -2787,7 +2787,7 @@ mod tests {
         .unwrap();
         assert!(page.contains("Calisto"));
         let quoted = format!(
-            "{:.2} m (3.2 ft), in {} simulated flights",
+            "{:.2} m (2.0 ft), in {} simulated flights",
             made[0].rms_m.unwrap(),
             made[0].flown
         );
@@ -3127,8 +3127,9 @@ mod tests {
             p.enough = false;
         }
         assert_ne!(words(&slice_lines(&fewer, false)), words(&posterior));
+        // Past the posterior's 95% point, 1.5, and inside the least-squares interval, 1.56.
         let mut past = drawn_one.clone();
-        past.compared[0].truth = 1.6;
+        past.compared[0].truth = 1.55;
         let past = slice_lines(&past, false);
         assert!(past[2 + ASKED.len()].ends_with(", above"), "{past:?}");
         assert!(past[1].ends_with(", inside"), "{past:?}");

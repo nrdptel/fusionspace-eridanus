@@ -7901,6 +7901,46 @@ mod tests {
         assert_eq!(slow(0.13).reason(), Some(Reason::SampledTooSlowly));
     }
 
+    /// The slow stretch by a track's top is told by as many steps as the climb writes in 0.3 s, six at 20 samples a second. So
+    /// five rows close together among the slow ones, before a swing that holds the top, don't hide where it starts. Told by three
+    /// steps, it would start at those rows, 3 s late.
+    #[test]
+    fn a_slow_stretch_starts_before_its_close_rows() {
+        // A coast from 98 m/s that ends at 10 s and 490 m, slowing from 20 samples a second to 2 at 10.2 s.
+        let mut time: Vec<f64> = (0..=204).map(|k| f64::from(k) * 0.05).collect();
+        let slows_at = time.len() - 1;
+        let slow_s = |k: i32| 10.2 + 0.5 * f64::from(k);
+        time.extend((1..=6).map(slow_s));
+        time.extend((1..=5).map(|k| slow_s(6) + 0.04 * f64::from(k)));
+        time.extend((7..=30).map(slow_s));
+        let height_m = |t: f64| {
+            let coast_m = 490.0 - 0.5 * STANDARD_GRAVITY_MPS2 * (t - 10.0).powi(2);
+            // A swing of 400 m to its peak at 14.2 s, from a fall at 15 m/s.
+            let swing_m = 400.0 * (1.0 - (t - 14.2).abs() / 1.1).max(0.0);
+            if t < 11.0 {
+                coast_m
+            } else {
+                485.0 - 15.0 * (t - 11.0) + swing_m
+            }
+        };
+        let track: Vec<f64> = time.iter().map(|&t| height_m(t)).collect();
+        let top = time.iter().position(|&t| (t - 14.2).abs() < 1e-9).unwrap();
+        assert!(track.iter().all(|&m| m <= track[top]));
+        let past = past_its_coast(
+            &time,
+            &track,
+            (0, 1),
+            (top, top),
+            (14.2, track[top]),
+            (5.0, 1.0),
+        )
+        .unwrap();
+        assert_eq!(past.slows_at, slows_at);
+        // The coast it shows ends where it did, a little over, as each fit's speed is a window's mean.
+        assert!((past.coast_m - 490.0).abs() < 1.0, "{}", past.coast_m);
+        assert!((past.latest_s - 10.0).abs() < 0.1, "{}", past.latest_s);
+    }
+
     /// An Eggtimer climbs at 20 samples a second and descends at 2, so on a long descent most of its log's are
     /// half a second apart. Its top speed is read from the climb, whose rate is what it needs.
     #[test]

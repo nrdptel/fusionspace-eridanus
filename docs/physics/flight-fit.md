@@ -184,29 +184,30 @@ removed a flight from either set ([the report][report]).
 
 ### A worked example
 
-Flight 140 of set A flies the Calisto design (one of the
+Flight 83 of set A flies the Calisto design (one of the
 [example rockets](../glossary.md#example-rockets)) in its getting-started variant with the motor at
-−1.255 m (−4.12 ft), with a logger that holds a track. The report keeps only counts, so a test,
+−1.255 m (−4.12 ft), with a logger that holds a track. It is the set's first flight of that design whose file
+has a fix from before liftoff. The report keeps only counts, so a test,
 `the_pages_worked_example_is_a_real_flights`, fits this flight again and checks these rows.
-Its heights fit to 0.98 m (3.2 ft), in 181 simulated flights. The table is the least-squares fit's;
-21 of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
+Its heights fit to 0.60 m (2.0 ft), in 217 simulated flights. The table is the least-squares fit's;
+about 21 of those flights are the Bayesian option's, finding where to start its draws. A factor is times the simulator's
 value; the mass's, times the weighed mass:
 
 | Parameter | Fitted (factor) | 90% interval (factor) | Truth (factor) |
 |---|---:|---:|---:|
-| drag scale | 0.904 | 0.858 to 0.931 | 0.897 |
-| impulse scale | 1.011 | 0.991 to 1.028 | 1.019 |
-| mass on the weighed mass | 1.000 | 0.982 to 1.017 | 1.013 |
+| drag scale | 0.873 | 0.833 to 0.897 | 0.897 |
+| impulse scale | 0.991 | 0.973 to 1.007 | 1.008 |
+| mass on the weighed mass | 1.002 | 0.984 to 1.019 | 1.019 |
 
 | Parameter | Fitted (m/s) | 90% interval (m/s) | Truth (m/s) |
 |---|---:|---:|---:|
-| wind toward the east, m/s | 4.44 | 4.21 to 4.68 | 4.59 |
-| wind toward the north, m/s | −4.18 | −4.39 to −3.96 | −4.31 |
+| wind toward the east, m/s | −2.46 | −2.61 to −2.30 | −2.39 |
+| wind toward the north, m/s | 7.98 | 7.72 to 8.27 | 7.93 |
 
-So this flight says its drag was about 10% under what the simulator took, and that the motor gave
-about its rated impulse. It says the wind blew at about 4.4 m/s (14.4 ft/s) toward the east and 4.2 m/s
-(13.8 ft/s) toward the south. The interval on the mass is nearly its stated ±2%: this flight doesn't weigh the
-rocket any better than a scale does.
+So this flight says its drag was about 13% under what the simulator took, and that the motor gave
+about its rated impulse. It says the wind blew at about 2.5 m/s (8.2 ft/s) toward the west and 8.0 m/s
+(26.2 ft/s) toward the north. The impulse's truth lies just past its interval, as one truth in ten may. The interval on
+the mass is nearly its stated ±2%: this flight doesn't weigh the rocket any better than a scale does.
 
 ## How well it holds
 
