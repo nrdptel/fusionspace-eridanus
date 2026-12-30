@@ -411,6 +411,120 @@ fn a_swing_before_the_coasts_end_leaves_its_time_in_the_bound() {
     }
 }
 
+/// Heights every 1 ms of a vertical flight with drag, and its top's height and time: a steady push at `boost` m/s² less drag
+/// for `burn_s`, a coast that gravity and drag slow, a second of fall and a canopy at 18 m/s. Drag is gravity's size at
+/// `terminal_m_s`. Two parabolas a step wide match its fall to rest to well under the readings' own bounds.
+fn flight_with_drag(boost: f64, burn_s: f64, terminal_m_s: f64) -> (Vec<f64>, f64, f64) {
+    const STEP_S: f64 = 1e-3;
+    let (mut heights, mut height_m, mut speed_m_s, mut t) = (vec![0.0], 0.0_f64, 0.0_f64, 0.0);
+    let (mut top_m, mut top_s) = (0.0, 0.0);
+    while height_m >= 0.0 && t < 600.0 {
+        let resists = if speed_m_s < 0.0 && t > top_s + 1.0 {
+            18.0
+        } else {
+            terminal_m_s
+        };
+        let drag = G * speed_m_s * speed_m_s.abs() / (resists * resists);
+        let thrust = if t < burn_s { boost + G } else { 0.0 };
+        let next = (speed_m_s + (thrust - G - drag) * STEP_S).max(-resists);
+        height_m += 0.5 * (speed_m_s + next) * STEP_S;
+        speed_m_s = next;
+        t += STEP_S;
+        heights.push(height_m.max(0.0));
+        if height_m > top_m {
+            (top_m, top_s) = (height_m, t);
+        }
+    }
+    (heights, top_m, top_s)
+}
+
+/// Drag ends a coast sooner and lower than the `v/g` and `v^2/(2g)` its end is held under. So a swing's top can lie further past
+/// the true top than the check can see, by more the sooner before the top the log slows. Where it slows within a second of
+/// the top, every apogee given holds its bounds, or it is withheld by name. Sooner than that some don't, and the page says so
+/// (#2276). Measured, not asserted: the test prints them.
+#[test]
+fn a_swing_after_a_coast_with_drag_is_no_apogee_where_the_log_slows_by_its_top() {
+    let (mut held, mut withheld, mut flown) = (0, 0, 0);
+    for early_s in [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5] {
+        let (mut given, mut missed, mut worst) = (0, Vec::new(), 0.0_f64);
+        for (boost, burn_s) in [(60.0, 1.0), (50.0, 2.0), (100.0, 2.0), (60.0, 3.0)] {
+            for terminal_m_s in [40.0, 60.0, 100.0, 200.0] {
+                let (heights, top_m, top_s) = flight_with_drag(boost, burn_s, terminal_m_s);
+                // Under 100 m the climb is too short for the check's fits, as the page says.
+                if top_m < 100.0 || top_s - early_s < burn_s {
+                    continue;
+                }
+                for (fast_s, slow_s) in [(0.05, 0.5), (0.01, 0.1), (0.05, 0.2)] {
+                    for (from_s, up_s, swing_m) in [
+                        (0.5, 1.5, 25.0),
+                        (1.0, 3.0, 40.0),
+                        (1.0, 3.0, 80.0),
+                        (0.0, 4.0, 80.0),
+                        (1.6, 1.1, 60.0),
+                        (2.0, 6.0, 150.0),
+                    ] {
+                        #[expect(
+                            clippy::cast_precision_loss,
+                            clippy::cast_possible_truncation,
+                            clippy::cast_sign_loss,
+                            reason = "a time of a few minutes at 1 ms"
+                        )]
+                        let (end_s, height_m) = (heights.len() as f64 * 1e-3 + 10.0, |t: f64| {
+                            match (t.max(0.0) * 1e3).round() as usize {
+                                k if k < heights.len() => heights[k],
+                                _ => 0.0,
+                            }
+                        });
+                        let slows_s = top_s - early_s;
+                        let step = |t: &f64| t + if *t < slows_s { fast_s } else { slow_s };
+                        let rows = std::iter::successors(Some(-10.0), |t| Some(step(t)))
+                            .take_while(|t| *t < end_s)
+                            .map(|t| {
+                                let up = 1.0 - (t - top_s - from_s - up_s).abs() / up_s;
+                                let feet = (height_m(t) + swing_m * up.max(0.0)) / 0.3048;
+                                (t, feet.round() * 0.3048)
+                            });
+                        flown += 1;
+                        let read = read_rows(rows);
+                        let Some(apogee) = read.apogee.value() else {
+                            let why = read.apogee.reason();
+                            assert!(
+                                matches!(why, Some(Reason::DisturbedTop | Reason::TrackGap)),
+                                "{why:?}"
+                            );
+                            withheld += 1;
+                            continue;
+                        };
+                        given += 1;
+                        let past = ((apogee.height_m - top_m).abs() / apogee.bound_m)
+                            .max((apogee.time_s - top_s).abs() / apogee.time_bound_s);
+                        worst = worst.max(past);
+                        if past > 1.0 {
+                            missed.push(format!(
+                                "{boost} m/s² for {burn_s} s, {terminal_m_s} m/s, {fast_s} then {slow_s} s, \
+                                 {swing_m} m from {from_s} s: {past:.2} of its bound"
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        println!(
+            "slows {early_s} s before the top: {given} given, {} past a bound, by {worst:.2} of it at most",
+            missed.len()
+        );
+        if early_s <= 1.0 {
+            assert!(missed.is_empty(), "{early_s} s early: {missed:#?}");
+            held += given;
+        }
+    }
+    println!("{flown} flown, {withheld} withheld");
+    assert!(
+        held > 400 && withheld > 100,
+        "{held} held, {withheld} withheld"
+    );
+}
+
 /// One bad sample by the top, however high or low, is set aside by the median at any rate, and the apogee is read.
 #[test]
 fn one_bad_sample_among_slow_ones_costs_no_apogee() {

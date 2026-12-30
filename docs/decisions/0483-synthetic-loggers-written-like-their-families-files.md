@@ -88,7 +88,10 @@ existed, and said that changing one takes a record and a new census. Four things
    widened alike or is withheld, and where the leg from it can't be read, no main's opening is given: the fall may be the disturbance's. A top speed read after the coast could have ended, or by where
    the log slows, is the disturbance's too, and is withheld.
    A first form of it, that the samples may not climb faster into the top than just before, was dropped: a swing up at one speed passes it. It is asked only of a log that slows
-   as its coast ends, within 4 s: one that loses rows sooner may have a stage still to light, which would cost an honest apogee. On such a log a swing can still pass.
+   as its coast ends, within 4 s of the end $v/g$ gives: one that loses rows sooner may have a stage still to light, which would cost an honest apogee. On such a log a swing can still pass. Drag ends a coast before
+   $v/g$, so the check is held only where a log slows within about 1 s of its top. On invented flights with drag, all 586 apogees given held there, and where the log slowed 1.5 to 3.5 s before the top, 210 of 1,091 didn't
+   ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)). Main had no such check. And on any log, both canopies are withheld as `track_gap` where a sensor stood still through the top and then falls
+   fast for only a moment, as that fall may be a disturbance's end.
 6. **The gain stays ±0.25%, as a margin.** Over the datasheet's 800 mbar its ±1.0 mbar at 0 to 50 °C is ±0.125%, and its
    ±2.5 mbar at −20 to 85 °C is ±0.3125% ([the noise note][noise] §2). The gain lies between, twice the first. The fit's barometer
    scale and the readings' bounds take the same figure. A test holds it between the two rows. It is a margin where the error grows with the
@@ -123,6 +126,8 @@ existed, and said that changing one takes a record and a new census. Four things
 - **The bounds.** On the tuning set's 200 flights no reading misses its bound, the three large transients' logs with them. An 821 m swing's top is withheld as `disturbed_top` on all 153 logs that carry it, a 2 Hz ring's on 88. The other 65, and all 153 with an 18.5 kPa dip, give an apogee within its bound.
 - **The intervals.** Each of the 12 readings' passes on set A and on set B, and every probe fails, the small sets' on the two together. The shares that moved most are the landing's, the
   flight time's and the top acceleration's, by up to 0.054 of a bound, and the apogee time's low one, by 0.043. The others moved by 0.02 or less, and those corrected for the day's air by 0.025 or less.
+- **One logger's flight time.** The interval is fitted over every logger, and on the Eggtimer-like logs it now holds 41 of 63 truths on A and 46 of 83 on B, where 166 of 181 and 159 of 169 were before: few of
+  their files hold a liftoff, and a truth it misses lies below it. The reading's warning says it leans by logger ([#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062)), and the page gives the counts.
 - **The top acceleration.** Its interval holds 82 of 88 truths on A and 78 of 90 on B on the AltOS-like logs, and all 353 on the IMU's.
 - **Two logs.** All 1,138 offsets given on the two sets lie within their bound. The interval made of the shares alone holds 372 of 410 and 408 of 441; the wider ones 155 of 158 and 128 of 129.
 
@@ -155,7 +160,7 @@ existed, and said that changing one takes a record and a new census. Four things
   where 1,801 had, and 1,236 are cut at the sample the flight without its dip is, where 1,240 were: 68.9% both times. So that floor goes from 1,240 to 1,236 and the ceiling on refusals from 90 to 89. The logs
   as their files start have pins of their own: of 1,587, 1,337 are cut, 1,029 of them at that sample, and none in the burn.
 - **Four warnings go:** `ReadingsIssue::{ChargeTransient, ShorterPad, SyntheticRates, GainBand}`, `SmootherIssue::{ShorterPad,
-  SyntheticRates}` and `FitIssue::SyntheticRates`, with `SYNTHETIC_PAD_S`. A saved record that names one still loads, without it.
+  SyntheticRates}` and `FitIssue::SyntheticRates`, with `SYNTHETIC_PAD_S`. A saved comparison or track that names one still loads, without it.
 - **One limit isn't closed, and the page keeps it.** A transient that climbs into the top no faster than a coast, at most 16.42 m
   (53.9 ft) in its last second at 20 Hz on a PerfectFlite, or that stands across a hole longer than 1 s
   ([#762][i762]), still reads as the apogee. No sample or public log shows one.

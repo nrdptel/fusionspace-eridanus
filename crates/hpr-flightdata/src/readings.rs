@@ -3448,9 +3448,12 @@ struct PastCoast {
 /// A log samples slowly where a [`MEDIAN_WINDOW_S`] of the climb's own steps, three at least, takes over half as long
 /// again, so one lost sample doesn't count, nor do a few rows close together end it. It must do so by the top, or
 /// within [`SPIKE_CHECK_S`] after: one that slowed for a while in the climb, as rows lost by radio make it, says nothing
-/// of where a coast ends if a stage lights after. So `None` too where the coast had more than [`COAST_CHECK_S`]
-/// still to run when the log slowed, and where the climb is too short, or its fast samples too far apart, for a fit. A stage
+/// of where a coast ends if a stage lights after. So `None` too where `v/g` gives the coast more than [`COAST_CHECK_S`]
+/// still to run when the log slowed. Drag ends it sooner, so that can be a log that slows well under [`COAST_CHECK_S`] before its
+/// top, and a top past the true end can lie short of the one told here ([#2276][i2276]). `None` as well and where the climb is too short, or its fast samples too far apart, for a fit. A stage
 /// that lights with less to run, on a log already slow, can't be told from a swing: a top far past is withheld.
+///
+/// [i2276]: https://github.com/nrdptel/fusionspace-eridanus/issues/2276
 fn past_its_coast(
     time: &[f64],
     filtered: &[f64],

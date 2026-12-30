@@ -479,7 +479,7 @@ closed forms. A result under 100 effective draws is flagged as too few to read. 
 ## Apogee from the boost
 
 The library predicts a flight's apogee from its climb and the start of its coast: a log cut after
-burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.08 s to 2.36 s after burnout on the synthetic
+burnout, once the climb speed has kept falling for 0.75 s (`hpr_forensics::boost`). That is 1.09 s to 2.36 s after burnout on the synthetic
 flights below, and 1.3 s (Bella Lui) and 3.5 s (NDRT 2020) after the burn on the two public ones.
 It is run on 7 of the 12 public flights, those compared along their climb.
 It predicts 2 of the 7, Bella Lui and NDRT 2020, both cut after the motor's burn.
@@ -735,12 +735,12 @@ flown on to apogee.
   short burn do this, and so does a deep dip.
 
 [Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 51
-were cut, each after the true peak of its vertical speed. Each cut came 1.08 s to 2.36 s after
+were cut, each after the true peak of its vertical speed. Each cut came 1.09 s to 2.36 s after
 burnout. 43 GNSS logs and 106 fast flights were refused. The slowest of those truly peaked at
 221.3 m/s (726 ft/s): the fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
-the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 8 of the 255 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
+the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 9 of the 255 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
 The same five were then tried as two and as three bad readings in a row. Of the 255 logs of cut flights at each length, two in a row
-moved 9 cuts, by as much as 0.60 s. Three in a row moved 24, by as much as 1.35 s. Three in a row also left 40 of
+moved 10 cuts, by as much as 0.60 s, and left 1 log uncut. Three in a row moved 24, by as much as 1.35 s, and left 39 of
 those 255 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
 runs still came after the peak and after burnout. Four or more in a row weren't tried in those runs; the sweep below goes to eight. Steps up on
 the pad that stay were tried too, from halfway through it, on the 157 barometer logs of those 200 flights. Steps of 8 m (26 ft), 12 m (39 ft), 30 m (98 ft) and 60 m (197 ft)

@@ -137,7 +137,7 @@ pub const DROP_FLOOR_M_S: f64 = 10.0;
 /// its first sample to the one it recovered at, and the deepest went 63.2 m/s below its top (Lince
 /// and Juno III, measured once in a run not committed); after burnout gravity and drag keep the speed falling. HPR Sim's
 /// choice: about half again the longest, 0.75 s. On set A's first 200 synthetic flights the cuts
-/// came 1.08 s to 2.36 s after burnout, 0.33 s to 1.48 s before this rule.
+/// came 1.09 s to 2.36 s after burnout, 0.33 s to 1.48 s before this rule.
 pub const HOLD_S: f64 = 0.75;
 
 /// How much slower than a top read across the pad the window after it may read before the top
@@ -1365,10 +1365,10 @@ mod tests {
     /// most files start too near liftoff to hold one; that log's own cut passes the checks too.
     /// A cut the bad samples lose is refused for its speed. A GNSS log is refused as one, and
     /// any other uncut log for its speed. Measured, not asserted: 51 cut,
-    /// 1.08 s to 2.36 s after burnout; 43 GNSS logs and 106 fast ones refused, the slowest of those
+    /// 1.09 s to 2.36 s after burnout; 43 GNSS logs and 106 fast ones refused, the slowest of those
     /// at 221.3 m/s. Of the 785 spiked logs of each run's length, 255 of flights that are cut: one
-    /// bad sample made or lost no cut and moved 8 by 0.70 s at most; two side by side, 9 by 0.60 s
-    /// at most, none made or lost; three side by side moved 24 by 1.35 s at most and lost 40, their
+    /// bad sample made or lost no cut and moved 9 by 0.70 s at most; two side by side, 10 by 0.60 s
+    /// at most, one lost; three side by side moved 24 by 1.35 s at most and lost 39, their
     /// speed read past the transonic one (100 m up halfway through the burn, or 30 m down at four
     /// fifths). Measured once on the earlier rule, before a cut had to stand above the pad by
     /// [`LIFTOFF_RISE_M`]: three 12 m up on the pad gave 33 cuts before the speed's peak, 32 of them

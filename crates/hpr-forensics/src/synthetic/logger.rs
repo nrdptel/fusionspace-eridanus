@@ -1270,9 +1270,8 @@ mod tests {
             .collect()
     }
 
-    /// The accelerometer's readings up to `end_s` s after launch, the log's clock starting `pad_s`
-    /// before it: the span the truth covers, before the rocket lies still.
-    /// The accelerometer's readings from just after launch, `pad_s` in, to `end_s` after it.
+    /// The accelerometer's readings from just after launch, `pad_s` in on the log's clock, to `end_s` after it, before the
+    /// rocket lies still.
     fn acceleration_until(log: &FlightLog, pad_s: f64, end_s: f64) -> Vec<f64> {
         let a = channel(log, Quantity::Acceleration);
         a.time_s

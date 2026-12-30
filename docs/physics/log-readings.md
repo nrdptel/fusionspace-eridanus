@@ -1260,7 +1260,7 @@ standard day, the synthetic flights' MS5607 barometer chip reads 0.26%, 0.29% an
 | term | size | source |
 |---|---|---|
 | $s_T$, the day's air | 6.92% | a height read by the standard atmosphere is off by $\Delta T/T$ of itself over the layer it spans (the hypsometric equation); $\Delta T$ is the synthetic flights' 15 K range of air ([ADR-280][adr-280] §2), and $T$ no colder than the standard atmosphere's 216.65 K below 20 km (12 mi). Near the ground it is about 0.35% a kelvin |
-| $s_G(h)$, the barometer's gain | $G (e^x - 1)/x$, $x = h/H_p$: 0.27% at 1 km (0.62 mi), 0.32% at 3 km (1.9 mi), 0.55% at 9 km (5.6 mi) | $G$ = 0.25%, the widest of the synthetic flights' parts, an MS5607 barometer chip. It is a margin between the ±0.125% and ±0.31% that the two rows of its datasheet make, and reading its error as a gain is an inference ([the pressure's terms](synthetic-flights.md#the-pressure)). $H_p$ = 6,342 m (20,806 ft), the pressure's scale height at the standard atmosphere's coldest, 216.65 K. Why it grows: [the gain higher up](#the-gain-higher-up) |
+| $s_G(h)$, the barometer's gain | $G (e^x - 1)/x$, $x = h/H_p$: 0.27% at 1 km (0.62 mi), 0.32% at 3 km (1.9 mi), 0.55% at 9 km (5.6 mi) | $G$ = 0.25%, the widest of the synthetic flights' parts, an MS5607 barometer chip. It is a margin between the ±0.125% and ±0.31% that the two rows of its datasheet make, and reading its error as a gain is an inference. The sheet allows the whole ±1.0 mbar at any height, and under about 4 km (2.5 mi) of climb that is more than this gain ([the pressure's terms](synthetic-flights.md#the-pressure)). $H_p$ = 6,342 m (20,806 ft), the pressure's scale height at the standard atmosphere's coldest, 216.65 K. Why it grows: [the gain higher up](#the-gain-higher-up) |
 | $n$, the noise | 3 m (9.8 ft) | the fast and slow correlated noise, the part's white noise, the pad's median and the port's error at apogee's sideways speed, added and tuned on the tuning set |
 | $d$, the drift | 0.015 m/s (0.049 ft/s) | the synthetic flights' fastest drift, 3 Pa in 30 s ([ADR-280][adr-280] §3), at the density of air 5 km (3.1 mi) up, 0.74 kg/m³ |
 | $\Delta$, a step | the track's step | the rounding of the logger's numbers; a pressure's step at the height it is read at |
@@ -2060,6 +2060,7 @@ withheld; liftoff is still given.
   Where the top is off that end by more than the height's bound, or 4 s, it is withheld. A rate read from the top on, a canopy's or the whole descent's, has its bound widened alike:
   a canopy's by how far the top is above the coast and by gravity's fall over the time between it and the coast's end, over the leg's time, and it is withheld where that is more than its own bound.
   Where the leg from the top can't be read so, no main is either: that fall may be the disturbance's, and no drogue's.
+  On any log, a sensor that stood still through the top and then falls fast for only a moment tells no drogue from a disturbance either, so both canopies are withheld as `track_gap`.
   A top speed read after the coast could have ended, or by where the log slows, is the disturbance's, and is withheld. A log samples slowly where 0.3 s of its climb's steps, three at least,
   take over half as long again. The 821 m (2,694 ft) swing seen on one public log is such a top.
   Since the running median is taken at the log's own rate past a slow top ([A log that slows before its top](#a-log-that-slows-before-its-top)), the first two checks withhold all 153 of the tuning flights'
@@ -2068,8 +2069,10 @@ withheld; liftoff is still given.
   On real files the tops this check finds don't look like a swing's. The 15 on AltOS and Eggtimer sample files stand 4 to 31 m (13 to 102 ft) above the highest the coast
   allows, and come 1.0 s after its end in the middle, 1.5 s at most. We don't know why they come late. So the reading stands, and its bounds say how far off it may be.
 
-  The check needs a log that slows as its coast ends, within 4 s of it. One that slows sooner, as when a radio loses rows, isn't
-  held to it, as a second stage may still light. So on such a log a swing after the charge can still be read as the
+  The check needs a log that slows as its coast ends: within 4 s of it, taking the coast's end as $v/g$ after the last fast samples. One that slows sooner, as when a radio loses rows, isn't
+  held to it, as a second stage may still light. Drag ends a coast before $v/g$ and below $v^2/(2g)$. So the check drops out on a log that slows less than 4 s before its true top, and one it does hold can have its
+  bounds widened too little. On invented flights with drag, each with a swing after the top, all 586 apogees given held their bounds where the log slowed within 1 s of the top. Of those that slowed 1.5 or 2 s before it, 5 of 403 didn't,
+  and of those 2.5 to 3.5 s before, 205 of 688 didn't ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)). So on a log that slows a second or more before its top, a swing after the charge can still be read as the
   apogee, and so can one on a flight under about 60 m (197 ft), whose climb is too short for the fits. A stage that lights
   within those 4 s, on a log already slow, looks the same as a swing, and its true apogee is withheld where it is that far past.
 
