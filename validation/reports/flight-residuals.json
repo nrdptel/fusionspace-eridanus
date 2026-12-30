@@ -480,11 +480,11 @@
           "what": "drogue_rate",
           "logged": {
             "status": "read",
-            "value": 22.413454654991245,
-            "bound": 1.7540613185575071,
+            "value": 24.086159203125003,
+            "bound": 3.5613521457497788,
             "interval": {
-              "low": 21.357509741219626,
-              "high": 23.476415814037093
+              "low": 21.2764888012264,
+              "high": 25.23067964728031
             },
             "is_floor": false,
             "source": "barometer",
@@ -499,7 +499,7 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -5.12634492326503
+          "logged_minus_simulated": -3.453640375131272
         },
         {
           "what": "main_opening",
@@ -508,7 +508,7 @@
             "value": 40.548763199999996,
             "bound": null,
             "interval": null,
-            "is_floor": false,
+            "is_floor": true,
             "source": "barometer",
             "provenance": "derived"
           },
@@ -521,7 +521,7 @@
             "source": null,
             "provenance": null
           },
-          "logged_minus_simulated": -97.06861992617175
+          "logged_minus_simulated": null
         },
         {
           "what": "main_rate",

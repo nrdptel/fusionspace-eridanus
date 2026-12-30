@@ -229,7 +229,8 @@ withheld, for this reason or another, and none is.
 [a gap in the heights](log-readings.md#a-gap-in-the-heights), the track is withheld too, as
 `track_gap`. With no height across the top, the smoothed one would be the motion model's. The same holds for
 [a sensor that stays at one height](log-readings.md#a-sensor-that-stays-at-one-height) through the top. The smoother would take
-those heights for the rocket's own.
+those heights for the rocket's own. It still does where the sensor lets go before the top and catches up fast. The smoothed top can then read hundreds
+of meters high, with no note ([#2264](https://github.com/nrdptel/fusionspace-eridanus/issues/2264)). The readings' apogee holds there.
 
 ### Its warnings
 

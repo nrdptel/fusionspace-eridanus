@@ -1067,7 +1067,8 @@ pub struct Opening {
     /// The bound on its error, s: the time the main takes to slow the drogue's descent to the
     /// run's mark, worked out from the rate the main settles to; half the rate's fit; and two
     /// intervals. Where the walk back from landing starts the main later, the time between the
-    /// two is added, so the bound holds an opening at either ([ADR-374]).
+    /// two is added, so the bound holds an opening at either ([ADR-374]). Where the main opens slowly, the bound
+    /// also reaches back to where the drogue let go.
     ///
     /// [ADR-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
     pub bound_s: f64,
@@ -1077,8 +1078,8 @@ pub struct Opening {
     pub interval_s: Option<Interval>,
     /// The filtered track's height then, m above the pad.
     pub height_m: f64,
-    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, so the main may have
-    /// opened any amount higher. `false` in a record written before the field was.
+    /// Whether that height is a floor: a gap in the heights, or a sensor that stopped, may hide the opening, or the main
+    /// opened slowly, so it may have opened any amount higher. `false` in a record written before the field was.
     #[serde(default)]
     pub height_is_floor: bool,
 }
@@ -1980,13 +1981,29 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // Another level the track rests at too, above the pad read, counts only where the zero bears it out: a sensor may have
     // stuck there in the climb. And a bad first sample can lift the median of a good one, so one that stands on the pad as
     // logged, and without the first ones, counts too.
-    let on_pad_m = pad + leaves_above_m + stirs_m;
-    let later_on = later_on_the_pad.filter(|k| heights[*k] <= on_pad_m);
-    let on_the_pad_at = |k: usize, h: f64| h <= on_pad_m || later_on.is_some_and(|last| k <= last);
-    let on_pad_place = held[..top_place]
-        .iter()
-        .rposition(|(k, _, h)| on_the_pad_at(*k, *h))
-        .filter(|_| !from_the_climb);
+    // A pad that drifts for hours before the flight takes its level with it.
+    let pad_now_m = if short_pad || from_the_climb {
+        pad
+    } else {
+        gaps::drifted_to_m(
+            &held[..top_place],
+            pad_span_s.1 - pad_span_s.0,
+            pad,
+            stay_step,
+        )
+    };
+    let on_a_pad_at = |level_m: f64, k: usize, h: f64| {
+        let on_pad_m = level_m + leaves_above_m + stirs_m;
+        h <= on_pad_m || later_on_the_pad.is_some_and(|last| k <= last && heights[last] <= on_pad_m)
+    };
+    let last_on_a_pad_at = |level_m: f64| {
+        held[..top_place]
+            .iter()
+            .rposition(|(k, _, h)| on_a_pad_at(level_m, *k, *h))
+            .filter(|_| !from_the_climb)
+    };
+    let on_the_pad_at = |k: usize, h: f64| on_a_pad_at(pad_now_m, k, h);
+    let on_pad_place = last_on_a_pad_at(pad_now_m);
     let in_flight = on_pad_place
         .map_or_else(
             || held.partition_point(|(k, ..)| *k < climb),
@@ -1996,56 +2013,101 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // Where the track stays at one height longer than a flight can. If the log ends in such a stay, the
     // rocket may have gone on up, and the apogee is a floor. So it is where the median's count of samples
     // reaches the log's end, even if the log's rate there asks for fewer.
-    let mut stays = gaps::stays(
-        time,
-        &gaps::as_sampled(&held, heights, &cuts, half),
-        (in_flight, top_place),
-        &gaps,
-        (stay_step, stirs_m),
-    );
-    // A bad first sample may stand at the very height the sensor sticks at later, and hide that it does. So the track is
-    // asked without the first samples too. The last of them stands for the pad there, at no height of its own, so a stay may
-    // begin right after it. Where no sample after them is on the pad, as where the log's zero shows that the level they are
-    // followed by isn't it, the whole of that track is in flight.
-    if n > first_rows && !from_the_climb {
-        let (heights, filtered, cuts) =
-            later.as_ref().map_or((heights, &filtered, &cuts), |later| {
-                (&later.heights, &later.filtered, &later.cuts)
-            });
-        let pad_at = first_rows - 1;
-        let mut seen = vec![(pad_at, time[pad_at], f64::NEG_INFINITY)];
-        seen.extend(gaps::held(time, heights, filtered));
-        let top_place = seen.partition_point(|(k, ..)| *k < apogee_index);
-        let in_flight = seen[..top_place]
-            .iter()
-            .rposition(|(k, _, h)| on_the_pad_at(*k, *h))
-            .map_or(0, |place| place + 1)
-            .min(top_place);
-        let further = gaps::stays(
+    let stays_by = |walk: gaps::Walk| {
+        let mut stays = gaps::stays(
             time,
-            &gaps::as_sampled(&seen, heights, cuts, half),
+            &gaps::as_sampled(&held, heights, &cuts, half),
             (in_flight, top_place),
             &gaps,
             (stay_step, stirs_m),
+            walk,
         );
-        for stay in further {
-            let known = |known: &gaps::Stay| {
-                known.gap.from_s < stay.gap.to_s && stay.gap.from_s < known.gap.to_s
-            };
-            if !stays.iter().any(known) {
-                stays.push(stay);
+        // A bad first sample may stand at the very height the sensor sticks at later, and hide that it does. So the track is
+        // asked without the first samples too. The last of them stands for the pad there, at no height of its own, so a stay may
+        // begin right after it. Where no sample after them is on the pad, as where the log's zero shows that the level they are
+        // followed by isn't it, the whole of that track is in flight.
+        if n > first_rows && !from_the_climb {
+            let (heights, filtered, cuts) =
+                later.as_ref().map_or((heights, &filtered, &cuts), |later| {
+                    (&later.heights, &later.filtered, &later.cuts)
+                });
+            let pad_at = first_rows - 1;
+            let mut seen = vec![(pad_at, time[pad_at], f64::NEG_INFINITY)];
+            seen.extend(gaps::held(time, heights, filtered));
+            let top_place = seen.partition_point(|(k, ..)| *k < apogee_index);
+            let in_flight = seen[..top_place]
+                .iter()
+                .rposition(|(k, _, h)| on_the_pad_at(*k, *h))
+                .map_or(0, |place| place + 1)
+                .min(top_place);
+            let further = gaps::stays(
+                time,
+                &gaps::as_sampled(&seen, heights, cuts, half),
+                (in_flight, top_place),
+                &gaps,
+                (stay_step, stirs_m),
+                walk,
+            );
+            for stay in further {
+                let known = |known: &gaps::Stay| {
+                    known.gap.from_s < stay.gap.to_s && stay.gap.from_s < known.gap.to_s
+                };
+                if !stays.iter().any(known) {
+                    stays.push(stay);
+                }
             }
         }
-    }
+        // A sensor that lets go still has to catch up. Where it does so right up to the track's top, the rocket may have been
+        // higher all that while, so the stay counts as lasting to there. Only the last before the top can, and every one that
+        // shares samples with it: one stop is found again from each height the track climbs past, and those found later start
+        // inside it, where no speed of the climb is left to read.
+        let ends = stays.iter().filter(|stay| !stay.to_the_end);
+        let last = ends
+            .map(|stay| stay.gap.after)
+            .filter(|after| *after < apogee_index)
+            .max();
+        if let Some(after) = last
+            && gaps::caught_up_late(
+                &held,
+                (after, top_place),
+                local_interval(time, apogee_index),
+                stirs_m,
+            )
+        {
+            stays.sort_by_key(|stay| std::cmp::Reverse(stay.gap.after));
+            let mut from = after;
+            for stay in stays
+                .iter_mut()
+                .filter(|stay| !stay.to_the_end && stay.gap.after <= after)
+            {
+                if stay.gap.after < from {
+                    break;
+                }
+                from = from.min(stay.gap.before);
+                stay.gap.after = apogee_index;
+                stay.gap.to_s = time[apogee_index];
+            }
+        }
+        stays
+    };
+    let stays = stays_by(gaps::Walk::Whole);
+    // The climb asked again from each fall can only show that the rocket may have gone higher, or that the top speed doesn't
+    // stand.
+    let after_falls = stays_by(gaps::Walk::FromEachFall);
     let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);
     readings.ends_on_the_climb = is_floor;
     // The rocket flew on through a stay that ends, so it hides a speed as it hides a top.
-    let mut still: Vec<Gap> = stays
-        .iter()
-        .filter(|stay| !stay.to_the_end)
-        .map(|stay| stay.gap)
-        .collect();
-    still.sort_by(|a, b| a.from_s.total_cmp(&b.from_s));
+    let still_in = |walks: &[&[gaps::Stay]]| {
+        let ended = walks
+            .iter()
+            .copied()
+            .flatten()
+            .filter(|stay| !stay.to_the_end);
+        let mut still: Vec<Gap> = ended.map(|stay| stay.gap).collect();
+        still.sort_by(|a, b| a.from_s.total_cmp(&b.from_s));
+        still
+    };
+    let still = still_in(&[&stays]);
     let apogee_s = 0.5 * (time[apogee_index] + time[run_end]);
     let height = top - pad;
     let bound_but_pad = (TEMPERATURE_SHARE + barometer_gain_share(height)) * height.abs()
@@ -2446,7 +2508,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     if let Some((index, ..)) = lifted {
         *clock = Clock::between(
             time,
-            &filtered,
+            (heights, &filtered),
             &gaps,
             (index, apogee_index),
             (index, within_s),
@@ -2459,25 +2521,45 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         readings.landing = Reading::withheld(Reason::DisturbedTop, detail);
         return readings;
     }
-    let speed_from =
-        |heights: &[f64], filtered: &[f64], (gaps, holes): (&[Gap], &[Gap]), from: usize| {
-            max_speed(
-                time,
-                (heights, filtered),
-                (from, apogee_index),
-                pad,
-                interval,
-                track.source,
-                is_floor,
-                (gaps, holes, &still),
-                beside
-                    .iter()
-                    .filter(|gap| gap.before >= apogee_index)
-                    .chain(still.iter().filter(|stay| stay.after > apogee_index))
-                    .max_by(|a, b| a.to_s.total_cmp(&b.to_s)),
-            )
-        };
-    readings.max_speed = speed_from(heights, &filtered, (&gaps, &holes), first);
+    let speed_from = |heights: &[f64],
+                      filtered: &[f64],
+                      (gaps, holes, still): (&[Gap], &[Gap], &[Gap]),
+                      from: usize| {
+        max_speed(
+            time,
+            (heights, filtered),
+            (from, apogee_index),
+            pad,
+            interval,
+            track.source,
+            is_floor,
+            (gaps, holes, still),
+            beside
+                .iter()
+                .filter(|gap| gap.before >= apogee_index)
+                .chain(still.iter().filter(|stay| stay.after > apogee_index))
+                .max_by(|a, b| a.to_s.total_cmp(&b.to_s)),
+        )
+    };
+    readings.max_speed = speed_from(heights, &filtered, (&gaps, &holes, &still), first);
+    // It stands only as far as the climb asked more strictly bears it out: without the stays the walk from each fall finds,
+    // as a sensor's own jump after one would pass for the rocket's speed, and from where the track leaves the pad's level as
+    // followed. The pad's own jump on the level read is no climb, and a sensor may have stuck between the two.
+    let leaves_at = on_pad_place
+        .filter(|_| pad_now_m.total_cmp(&pad).is_ne())
+        .map_or(first, |place| held[place].0);
+    let more_stay = after_falls.iter().any(|stay| !stay.to_the_end);
+    if (more_stay || leaves_at != first) && readings.max_speed.value().is_some() {
+        let all = still_in(&[&stays, &after_falls]);
+        let stricter = speed_from(heights, &filtered, (&gaps, &holes, &all), leaves_at);
+        readings.max_speed = borne_out(
+            &readings.max_speed,
+            stricter,
+            Reason::TrackGap,
+            "it is read from where the track leaves the pad's level just before, without the stretches in which the \
+             sensor may have stuck",
+        );
+    }
     // The climb's first fits may reach medians the log's first samples are in: the top speed
     // stands only as far as the climb without them bears it out. Next to a long gap the filter's line
     // reaches further than its medians do, but no fit is taken that close to one.
@@ -2490,10 +2572,13 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         let without = speed_from(
             &later.heights,
             &later.filtered,
-            (&later.gaps, &later.holes),
+            (&later.gaps, &later.holes, &still),
             first.max(first_rows),
         );
-        readings.max_speed = borne_out(&readings.max_speed, without);
+        let left_out = format!(
+            "the log's first {FIRST_SAMPLES} samples are left out, and one or two of them may be bad"
+        );
+        readings.max_speed = borne_out(&readings.max_speed, without, Reason::ShortPad, &left_out);
     }
     // A log that starts after liftoff may have missed a faster climb before its first samples. So may one
     // whose pad dips by more than the rise: the climb is searched from as far up as the dip is deep. It
@@ -2577,6 +2662,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     };
     let stuck: Vec<(gaps::Stay, f64)> = stays
         .iter()
+        .chain(&after_falls)
         .filter(|stay| !stay.to_the_end)
         .map(|stay| (*stay, (top_while_stuck_m(&stay.gap) - top).max(0.0)))
         .collect();
@@ -2662,12 +2748,11 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // pad's level a rocket may be `s`, `stirs_m`, up at `√(2 a s)`, and in an interval `Δ` it climbs `Δ √(2 a s) + a Δ²/2`
     // more. A track that leaves faster at 100 g, by more than its noise and steps, doesn't say when the rocket left, or
     // how fast it went by then. Where a fall into the climb is told, the liftoff's bound already reaches back over it.
-    let undisturbed = on_pad_place.filter(|_| pad_fall.is_none());
-    let leapt = undisturbed.and_then(|place| {
+    let leaps = |place: usize| {
         let ((_, from_s, from_m), (_, to_s, to_m)) = (held[place], *held.get(place + 1)?);
         let over_s = to_s - from_s;
-        let climbs_m =
-            over_s * ((2.0 * FASTEST_BOOST_M_S2 * stirs_m).sqrt() + 0.5 * FASTEST_BOOST_M_S2 * over_s);
+        let climbs_m = over_s
+            * ((2.0 * FASTEST_BOOST_M_S2 * stirs_m).sqrt() + 0.5 * FASTEST_BOOST_M_S2 * over_s);
         (to_m - from_m > climbs_m + stirs_m).then(|| {
             format!(
                 "the track leaves the pad's level by {:.1} m in {over_s:.2} s, at {to_s:.2} s. A rocket at \
@@ -2677,12 +2762,17 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 FASTEST_BOOST_M_S2 / STANDARD_GRAVITY_MPS2
             )
         })
-    });
+    };
+    let undisturbed = pad_fall.is_none();
+    let leapt = on_pad_place.filter(|_| undisturbed).and_then(leaps);
     // Nor does such a jump leave the pad, where the level is further from the logger's own zero than a zero stands from its
-    // pad: the log may have started in the climb, with a sensor that stuck there.
+    // pad: the log may have started in the climb, with a sensor that stuck there. The level the pad was followed to says nothing
+    // of that, so the level read is asked too.
     let own_zero = track.zeroed && !zero_by_word(log, track);
+    let from_the_level_read = last_on_a_pad_at(pad).filter(|_| undisturbed);
     if let Some(detail) = leapt
-        .as_ref()
+        .clone()
+        .or_else(|| from_the_level_read.and_then(leaps))
         .filter(|_| own_zero && pad.abs() > PAD_ZERO_M)
     {
         let detail = format!(
@@ -3386,20 +3476,24 @@ fn slope_over(times: &[f64], heights: &[f64], center: usize, window_s: f64) -> O
     (den > 0.0).then(|| num / den)
 }
 
-/// The top speed read with the log's first samples, as far as `later`, read without them, bears
-/// it out (#1103): its bound holds `later`'s, or it is withheld where the two lie further apart
-/// than that.
-fn borne_out(with: &Reading<MaxSpeed>, later: Reading<MaxSpeed>) -> Reading<MaxSpeed> {
+/// The top speed read with a part of the log in doubt, its first samples (#1103) or its stays, as far as
+/// `later`, read without it, bears it out: its bound holds `later`'s, or it is withheld for `reason` where
+/// the two lie further apart than that. `left_out` says what `later` leaves out, and why.
+fn borne_out(
+    with: &Reading<MaxSpeed>,
+    later: Reading<MaxSpeed>,
+    reason: Reason,
+    left_out: &str,
+) -> Reading<MaxSpeed> {
     let (Reading::Read(with), Reading::Read(later)) = (with, &later) else {
         return later;
     };
     let apart_m_s = (with.speed_m_s - later.speed_m_s).abs();
     if apart_m_s > later.bound_m_s {
         return Reading::withheld(
-            Reason::ShortPad,
+            reason,
             format!(
-                "the climb's speed peaks at {:.1} m/s, but at {:.1} m/s once the log's first \
-                 {FIRST_SAMPLES} samples are left out, and one or two of them may be bad",
+                "the climb's speed peaks at {:.1} m/s, but at {:.1} m/s once {left_out}",
                 with.speed_m_s, later.speed_m_s
             ),
         );
@@ -3449,9 +3543,14 @@ fn max_speed(
     // A fit whose window, or its medians' windows, reach a hole may read low. One that reaches a stay, where the
     // sensor held one height, reads the sensor: too low as it stops, and any speed as the track jumps on from it.
     let reach_s = 0.5 * (SPEED_WINDOW_S + MEDIAN_WINDOW_S);
-    let speeds: Vec<(usize, f64)> = (liftoff..=apogee)
-        .filter(|&index| !gaps::within(still, time[index], reach_s))
+    let stood = gaps::joined(still);
+    let fitted: Vec<(usize, f64)> = (liftoff..=apogee)
         .filter_map(|index| slope(time, filtered, index).map(|v| (index, v)))
+        .collect();
+    let speeds: Vec<(usize, f64)> = fitted
+        .iter()
+        .copied()
+        .filter(|&(index, _)| !gaps::within(&stood, time[index], reach_s))
         .collect();
     let stays_from = |gap: &Gap| {
         still
@@ -3483,7 +3582,8 @@ fn max_speed(
             "the climb is too short for a single fit of the speed",
         );
     };
-    let worst = speeds.iter().map(|(_, v)| *v).fold(f64::INFINITY, f64::min);
+    // A sensor that only stops reads no fall, so a fall counts beside a stay too: the track there is no climb's.
+    let worst = fitted.iter().map(|(_, v)| *v).fold(f64::INFINITY, f64::min);
     if top > IMPLAUSIBLE_SPEED_M_S {
         return Reading::withheld(
             Reason::ImplausibleSpeed,
@@ -5332,7 +5432,7 @@ fn landing(
     // gaps the speeds either side of them don't bear out.
     let clock = Clock::between(
         time,
-        filtered,
+        (&track.height_m, filtered),
         gaps,
         (apex.index, index),
         (index, apex.within_s),
@@ -6939,13 +7039,15 @@ mod tests {
                 ..speed
             })
         };
-        let near = borne_out(&read, slower(0.9 * speed.bound_m_s));
+        let borne_out =
+            |later| super::borne_out(&read, later, Reason::ShortPad, "some are left out");
+        let near = borne_out(slower(0.9 * speed.bound_m_s));
         let near = near.value().unwrap();
         assert_eq!(near.speed_m_s, speed.speed_m_s);
         assert!((near.bound_m_s - 1.9 * speed.bound_m_s).abs() < 1e-9);
-        let far = borne_out(&read, slower(1.1 * speed.bound_m_s));
+        let far = borne_out(slower(1.1 * speed.bound_m_s));
         assert_eq!(far.reason(), Some(Reason::ShortPad));
-        let gone = borne_out(&read, Reading::withheld(Reason::TrackGap, ""));
+        let gone = borne_out(Reading::withheld(Reason::TrackGap, ""));
         assert_eq!(gone.reason(), Some(Reason::TrackGap));
     }
 

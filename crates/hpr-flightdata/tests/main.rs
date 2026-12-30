@@ -45,5 +45,6 @@ mod rrc3_rff;
 mod rtx;
 mod several_records;
 mod sillygoose_text;
+mod slow_logs;
 mod slow_top;
 mod teensy;

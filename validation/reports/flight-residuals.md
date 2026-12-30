@@ -82,8 +82,8 @@ Readings, the simulation read as the log is:
 | top acceleration (m/s²) | 105.91 | 70.18 to 137.05 | measured | 77.41 | +28.50 |
 | burnout (s) | at least 4.65 | none stated | derived | 3.19 |  |
 | flight time (s) | 84.55 | 85.22 to 86.44 | measured | 94.35 | -9.80 |
-| descent under the drogue (m/s) | 22.41 | 21.36 to 23.48 | derived | 27.54 | -5.13 |
-| main's opening (m) | 40.55 | none stated | derived | 137.62 | -97.07 |
+| descent under the drogue (m/s) | 24.09 | 21.28 to 25.23 | derived | 27.54 | -3.45 |
+| main's opening (m) | at least 40.55 | none stated | derived | 137.62 |  |
 | descent under the main (m/s) | 3.61 | 3.09 to 4.13 | derived | 4.69 | -1.07 |
 
 ## Prometheus, Western Engineering, Spaceport America Cup 2022 (M1520)

@@ -2342,6 +2342,11 @@ fn an_openings_interval_beside_a_gap_holds_the_truth() {
 /// `flight` at one sample every `every_s`, its heights to the nearest `step_m` where that is over zero. A Pnut
 /// writes whole feet, and its log says so. A coarser one is a table's, whose step is read off its heights.
 fn stepped(every_s: f64, step_m: f64, flight: impl Fn(f64) -> f64) -> FlightLog {
+    stepped_to(260.0, every_s, step_m, flight)
+}
+
+/// [`stepped`], for `ends_s`.
+fn stepped_to(ends_s: f64, every_s: f64, step_m: f64, flight: impl Fn(f64) -> f64) -> FlightLog {
     let round = |h: f64| {
         if step_m > 0.0 {
             (h / step_m).round() * step_m
@@ -2351,7 +2356,7 @@ fn stepped(every_s: f64, step_m: f64, flight: impl Fn(f64) -> f64) -> FlightLog 
     };
     let mut log = log((0..)
         .map(|k| f64::from(k) * every_s)
-        .take_while(|t| *t < 260.0)
+        .take_while(|t| *t < ends_s)
         .map(|t| (t, round(flight(t)))));
     if step_m > 0.3048 {
         log.format = LogFormat::GenericTable;
@@ -2508,6 +2513,618 @@ fn a_sensor_stuck_through_the_top_never_reads_a_low_apogee() {
         }
     }
     println!("{given} of 100 apogees given");
+}
+
+/// A barometer left on the pad reads the weather, and its level drifts by tens of meters. That is no sensor stuck in the climb:
+/// the apogee is given, and holds the truth. One that does stick, after the same drift, is still told.
+#[test]
+fn a_pad_that_drifts_for_long_hides_no_apogee() {
+    let (accel, burn_s, liftoff_s) = (98.07, 1.5, 3000.0);
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = liftoff_s + burn_s + burnt_m_s / G;
+    let flown = |t: f64| {
+        if t < liftoff_s {
+            0.0
+        } else if t < liftoff_s + burn_s {
+            0.5 * accel * (t - liftoff_s).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, 15.0)).max(0.0)
+        }
+    };
+    // Evenly, or by a sixth in the first tenth, then level for a while.
+    let even = |share: f64| share;
+    let soon = |share: f64| f64::max(share.min(0.1) / 0.6, (share - 0.4) / 0.6);
+    let drifts: [fn(f64) -> f64; 2] = [even, soon];
+    for (drifts_m, by) in [-30.0, -14.0, -5.0, 5.0, 9.0, 14.0, 20.0, 30.0]
+        .into_iter()
+        .flat_map(|drifts_m| drifts.map(|by| (drifts_m, by)))
+    {
+        for step_m in [0.0, 0.3048] {
+            let drift = |t: f64| drifts_m * by((t / liftoff_s).min(1.0));
+            let log = stepped_to(liftoff_s + 250.0, 0.1, step_m, |t| flown(t) + drift(t));
+            let what = format!("drifts {drifts_m} m, half way {}, to {step_m} m", by(0.5));
+            let read = readings::read(&log);
+            let apogee = read.apogee.value().unwrap_or_else(|| {
+                panic!("{what}: {:?}", read.apogee);
+            });
+            assert!(!apogee.is_floor, "{what}: {apogee:?}");
+            assert!(
+                (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                "{what}: {apogee:?}"
+            );
+            // Stuck above the pad's allowance from the climb to 2 s before the top, then catching up, or right again after it.
+            for stuck_m in [8.0, 20.0, 60.0, 500.0] {
+                for catches_up_m_s in [60.0, 200.0, f64::INFINITY] {
+                    let log = stepped_to(liftoff_s + 250.0, 0.1, step_m, |t| {
+                        let height_m = flown(t).min(stuck_m);
+                        let read_m = if catches_up_m_s.is_finite() {
+                            stuck_m + catches_up_m_s * (t - top_s + 2.0).max(0.0)
+                        } else if t < top_s + 5.0 {
+                            stuck_m
+                        } else {
+                            f64::INFINITY
+                        };
+                        (if t < liftoff_s + burn_s {
+                            height_m
+                        } else {
+                            flown(t).min(read_m)
+                        }) + drift(t)
+                    });
+                    let read = readings::read(&log);
+                    if let Some(apogee) = read.apogee.value().filter(|a| !a.is_floor) {
+                        assert!(
+                            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                            "{what}, stuck at {stuck_m} m, then {catches_up_m_s} m/s: {apogee:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A pad's level that jumps up or down long before the flight, as the rocket is carried about or its bay opened, is followed on
+/// from there: up, where the track goes on from the new level for over 20 minutes. So its rest above where it began hides no apogee here.
+#[test]
+fn a_pad_that_jumps_long_before_the_flight_hides_no_apogee() {
+    let (accel, burn_s, liftoff_s) = (98.07, 1.5, 3000.0);
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = liftoff_s + burn_s + burnt_m_s / G;
+    let flown = |t: f64| {
+        if t < liftoff_s {
+            0.0
+        } else if t < liftoff_s + burn_s {
+            0.5 * accel * (t - liftoff_s).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, 15.0)).max(0.0)
+        }
+    };
+    for jump_m in [-12.0, -8.0, -5.0, -2.5, 2.5, 5.0, 8.0, 12.0] {
+        // Down by 6 m in the first 20 minutes, then the jump, then up to 14 m over where it began.
+        let pad = |t: f64| {
+            if t < 1200.0 {
+                -6.0 * t / 1200.0
+            } else {
+                let from_m = -6.0 + jump_m;
+                from_m + (14.0 - from_m) * ((t - 1200.0) / 1200.0).min(1.0)
+            }
+        };
+        let log = stepped_to(liftoff_s + 250.0, 0.1, 0.3048, |t| flown(t) + pad(t));
+        let read = readings::read(&log);
+        let apogee = read.apogee.value().unwrap_or_else(|| {
+            panic!("jumps {jump_m} m: {:?}", read.apogee);
+        });
+        assert!(
+            !apogee.is_floor && (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "jumps {jump_m} m: {apogee:?}"
+        );
+    }
+}
+
+/// A flight with no drag, at one acceleration for the burn and at `down_m_s` once a fall reaches it: its top, m and s after
+/// liftoff, and its height by the time since.
+fn dragless(accel: f64, burn_s: f64, down_m_s: f64) -> (f64, f64, impl Fn(f64) -> f64 + Copy) {
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = burn_s + burnt_m_s / G;
+    let flown = move |t: f64| {
+        if t < 0.0 {
+            0.0
+        } else if t < burn_s {
+            0.5 * accel * t * t
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, down_m_s)).max(0.0)
+        }
+    };
+    (top_m, top_s, flown)
+}
+
+/// Two stops with a dip in them give no top speed of the sensor's: what it reads as it jumps on, or back up from the dip. And one
+/// that lets go twice before the top is still asked whether it had caught up.
+#[test]
+fn a_dip_in_a_stop_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(80.0, 2.0, 15.0);
+    let burnt_m_s = 160.0;
+    for (stuck_m, dips_m, dips_at_s, dips_s, lets_go_s) in
+        [(500.0, 8.0, 7.29, 0.2, 8.29), (300.0, 20.0, 5.89, 0.5, 6.9)]
+    {
+        let log = stepped_to(250.0, 0.05, 0.0, |t| {
+            let flight_s = t - 15.0;
+            let dips = flight_s >= dips_at_s && flight_s < dips_at_s + dips_s;
+            let level_m = if dips { stuck_m - dips_m } else { stuck_m };
+            flown(flight_s).min(level_m + 200.0 * (flight_s - lets_go_s).max(0.0))
+        });
+        let top = readings::read(&log).max_speed;
+        if let Some(top) = top.value() {
+            assert!(
+                (top.speed_m_s - burnt_m_s).abs() <= top.bound_m_s,
+                "stuck at {stuck_m} m: {top:?}"
+            );
+        }
+    }
+    let (top_m, _, flown) = dragless(36.9, 2.23, 16.9);
+    let log = stepped_to(200.0, 0.2, 0.0, |t| {
+        let flight_s = t - 80.0;
+        let first_m = (322.0 + 65.4 * (flight_s - 7.82).max(0.0)).min(364.2);
+        let dips_m = if (9.3..10.09).contains(&flight_s) {
+            16.4
+        } else {
+            0.0
+        };
+        flown(flight_s).min(first_m - dips_m + 12.5 * (flight_s - 11.48).max(0.0))
+    });
+    if let Some(apogee) = readings::read(&log).apogee.value() {
+        assert!(
+            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "{apogee:?}"
+        );
+    }
+}
+
+/// A stop that a longer one holds hides none of it. This sensor sticks twice. It creeps up in the first stop, so that one is
+/// found from two heights, and jumps on from it faster than the rocket ever climbed.
+#[test]
+fn a_stop_found_twice_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(80.0, 2.0, 15.0);
+    for (lets_go_s, late_s) in [(9.3, 2.0), (9.3, 3.0), (8.8, 3.0)] {
+        let log = stepped_to(165.0, 0.05, 0.0, |t| {
+            let flight_s = t - 15.0;
+            let crept_m = if flight_s > 7.3 { 701.5 } else { 700.0 };
+            let first_m = crept_m + 200.0 * (flight_s - lets_go_s).max(0.0);
+            let last_m = 1400.0 + 40.0 * (flight_s - 14.5 - late_s).max(0.0);
+            flown(flight_s).min(first_m).min(last_m)
+        });
+        let top = readings::read(&log).max_speed;
+        if let Some(top) = top.value() {
+            assert!(
+                (top.speed_m_s - 160.0).abs() <= top.bound_m_s,
+                "lets go at {lets_go_s} s, then {late_s} s late: {top:?}"
+            );
+        }
+    }
+}
+
+/// A fall beside a stop counts against the top speed. Without that, this sensor's readings pass for the rocket's speed.
+#[test]
+fn a_fall_beside_a_stop_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(22.5, 4.23, 10.4);
+    let burnt_m_s = 22.5 * 4.23;
+    let log = stepped_to(175.0, 0.01, 0.0, |t| {
+        let flight_s = t - 80.0;
+        let first_m = (210.0 + 70.0 * (flight_s - 7.25).max(0.0)).min(442.0);
+        let dips_m = if (6.22..6.65).contains(&flight_s) {
+            32.0
+        } else if (7.31..8.21).contains(&flight_s) {
+            29.0
+        } else {
+            0.0
+        };
+        flown(flight_s).min(first_m + 12.0 * (flight_s - 12.2).max(0.0) - dips_m)
+    });
+    if let Some(top) = readings::read(&log).max_speed.value() {
+        assert!(
+            (top.speed_m_s - burnt_m_s).abs() <= top.bound_m_s,
+            "{top:?}"
+        );
+    }
+}
+
+/// The pad's own jump half an hour before a low flight is no climb of the rocket's, though the level read lies below it. And
+/// three sensors that stick and then jump on, two on pads that move, give no top speed outside its bound.
+#[test]
+fn the_top_speed_is_asked_from_the_level_the_pad_is_followed_to() {
+    let (_, _, flown) = dragless(25.0, 0.9, 10.0);
+    let log = stepped_to(2230.0, 0.1, 0.0, |t| {
+        let pad_m = if t < 350.0 { 0.0 } else { 40.0 };
+        pad_m + flown(t - 2155.6)
+    });
+    if let Some(top) = readings::read(&log).max_speed.value() {
+        assert!((top.speed_m_s - 22.5).abs() <= top.bound_m_s, "{top:?}");
+    }
+    // Each pad as times and its levels then, with the rocket's burn and when it flies, where its sensor sticks, what it dips to
+    // and when, when and how fast it jumps on, and how the log is written. The last pad stays at one level.
+    let cases = [
+        (
+            [
+                (374.0, 0.0),
+                (3029.0, -30.0),
+                (3029.0, -30.0),
+                (3029.0, -30.0),
+            ],
+            (65.0, 1.3, 3033.8),
+            (15.4, 15.4, 2.0),
+            (4.4, 200.0),
+            (0.1, 1.0),
+        ),
+        (
+            [(192.0, 0.0), (192.0, -15.0), (792.0, -15.0), (792.0, 46.0)],
+            (44.0, 1.7, 2116.7),
+            (20.5, 11.9, 1.7),
+            (3.1, 200.0),
+            (0.05, 0.3048),
+        ),
+        (
+            [(60.0, 0.0); 4],
+            (29.7, 2.54, 66.0),
+            (111.9, 104.0, 3.07),
+            (4.73, 120.0),
+            (0.02, 0.3048),
+        ),
+    ];
+    for (
+        levels,
+        (accel, burn_s, up_s),
+        (stuck_m, dips_m, dips_s),
+        (lets_go_s, jumps_m_s),
+        (every_s, step_m),
+    ) in cases
+    {
+        let (_, _, flown) = dragless(accel, burn_s, 15.0);
+        let pad_m = |t: f64| match levels.partition_point(|(at_s, _)| *at_s <= t) {
+            0 => levels[0].1,
+            4 => levels[3].1,
+            next => {
+                let ((from_s, from_m), (to_s, to_m)) = (levels[next - 1], levels[next]);
+                from_m + (to_m - from_m) * (t - from_s) / (to_s - from_s)
+            }
+        };
+        let log = stepped_to(up_s + 60.0, every_s, step_m, |t| {
+            let flight_s = t - up_s;
+            let held_m = if flight_s < dips_s { stuck_m } else { dips_m };
+            pad_m(t) + flown(flight_s).min(held_m + jumps_m_s * (flight_s - lets_go_s).max(0.0))
+        });
+        if let Some(top) = readings::read(&log).max_speed.value() {
+            assert!(
+                (top.speed_m_s - accel * burn_s).abs() <= top.bound_m_s,
+                "stuck at {stuck_m} m: {top:?}"
+            );
+        }
+    }
+}
+
+/// A log whose first samples stand far off the logger's own zero, and whose sensor sticks later, is refused
+/// though the pad's level is followed down from them.
+#[test]
+fn a_level_read_far_off_the_zero_is_refused_though_the_pad_is_followed() {
+    let (top_m, top_s, flown) = dragless(90.0, 1.82, 9.2);
+    for stuck_m in [100.0, 200.0, 300.0] {
+        for first_s in [0.3, 20.0] {
+            for every_s in [0.05, 0.1] {
+                let log = stepped_to(300.0, every_s, 0.0, |t| {
+                    let flight_s = t - 80.0;
+                    if t < first_s - 1e-9 {
+                        return 300.0;
+                    }
+                    flown(flight_s).min(stuck_m + 3000.0 * (flight_s - top_s + 4.0).max(0.0))
+                });
+                if let Some(apogee) = readings::read(&log).apogee.value() {
+                    assert!(
+                        (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                        "stuck at {stuck_m} m, the first {first_s} s high, every {every_s} s: {apogee:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// A pad whose level jumps up, then back down soon before the flight, leaves no level above the pad that a stuck sensor could
+/// pass for. Nor does a sensor stuck for minutes in the flight, which lets go on the way down.
+#[test]
+fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
+    let flight = dragless;
+    let holds = |log: &FlightLog, top_m: f64, what: &str| {
+        let read = readings::read(log);
+        if let Some(apogee) = read.apogee.value().filter(|apogee| !apogee.is_floor) {
+            assert!(
+                (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                "{what}: {apogee:?}"
+            );
+        }
+    };
+    let (top_m, top_s, flown) = flight(98.07, 1.5, 15.0);
+    let pads = [
+        (vec![(-14.0, 200.0), (30.0, 200.0), (0.0, 60.0)], 35.0),
+        (vec![(-8.0, 100.0), (8.0, 600.0), (0.0, 15.0)], 12.0),
+        (vec![(-14.0, 200.0), (30.0, 1500.0), (0.0, 60.0)], 35.0),
+        (vec![(0.0, 1500.0), (30.0, 1500.0), (0.0, 60.0)], 35.0),
+        (
+            vec![(-14.0, 200.0), (30.0, 1500.0), (45.0, 300.0), (0.0, 60.0)],
+            35.0,
+        ),
+        (
+            vec![(0.0, 100.0), (30.0, 1500.0), (45.0, 30.0), (0.0, 60.0)],
+            20.0,
+        ),
+        (vec![(30.0, 200.0), (0.0, 60.0)], 20.0),
+        (vec![(-14.0, 200.0), (30.0, 200.0), (0.0, 60.0)], 20.0),
+        // A dip leaves the level low, and a rise after it, long or short, stands above where the sensor sticks.
+        (
+            vec![(0.0, 1500.0), (-14.0, 100.0), (30.0, 100.0), (0.0, 60.0)],
+            20.0,
+        ),
+        (
+            vec![(0.0, 300.0), (-8.0, 30.0), (30.0, 5.0), (0.0, 120.0)],
+            20.0,
+        ),
+    ];
+    // Each level comes at once, or over 4 s from the one before.
+    for ((levels, stuck_m), comes_in_s) in pads.iter().flat_map(|pad| [(pad, 0.0), (pad, 4.0)]) {
+        let liftoff_s: f64 = levels.iter().map(|(_, lasts_s)| lasts_s).sum();
+        let pad = |t: f64| {
+            let (mut from_s, mut last_m) = (0.0, levels[0].0);
+            for &(level_m, lasts_s) in levels {
+                if t < from_s + lasts_s {
+                    let still = (1.0 - (t - from_s) / f64::max(comes_in_s, 1e-6)).max(0.0);
+                    return level_m + (last_m - level_m) * still;
+                }
+                (from_s, last_m) = (from_s + lasts_s, level_m);
+            }
+            0.0
+        };
+        for every_s in [0.05, 0.1, 0.5] {
+            for catches_up_m_s in [30.0, 60.0, 100.0] {
+                let log = stepped_to(liftoff_s + 200.0, every_s, 0.0, |t| {
+                    let flight_s = t - liftoff_s;
+                    let behind_m = stuck_m + catches_up_m_s * (flight_s - top_s + 4.0).max(0.0);
+                    flown(flight_s).min(behind_m) + pad(t)
+                });
+                let what = format!(
+                    "{levels:?} in {comes_in_s} s, stuck at {stuck_m} m, {catches_up_m_s} m/s"
+                );
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+    // A sensor that sticks, reads lower for a while, and lets go from there: what it stayed at before counts too.
+    for (stuck_m, dips_s) in [(200.0, 0.4), (200.0, 1.0), (500.0, 0.4), (500.0, 1.0)] {
+        for dips_m in [8.0, 20.0, 60.0] {
+            for catches_up_m_s in [30.0, 60.0, 200.0] {
+                let log = stepped_to(300.0, 0.05, 0.0, |t| {
+                    let flight_s = t - 60.0;
+                    let lets_go_s = top_s - 1.0;
+                    if flight_s < lets_go_s - dips_s {
+                        flown(flight_s).min(stuck_m)
+                    } else {
+                        let low_m = stuck_m - dips_m;
+                        flown(flight_s)
+                            .min(low_m + catches_up_m_s * (flight_s - lets_go_s).max(0.0))
+                    }
+                });
+                let what = format!(
+                    "stuck at {stuck_m} m, {dips_m} m lower for {dips_s} s, {catches_up_m_s} m/s"
+                );
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+    // Stops with a dip in them. Each reads lower for a while, some come back to where they stuck, and all let go within a few
+    // seconds of the top.
+    for (
+        accel,
+        burn_s,
+        down_m_s,
+        every_s,
+        step_m,
+        stuck_m,
+        (dips_at_s, dips_s, dips_m),
+        (lets_go_s, catches_up_m_s),
+    ) in [
+        (
+            81.2,
+            1.39,
+            28.6,
+            0.5,
+            0.0,
+            291.2,
+            (10.2, 1.3, 20.0),
+            (14.9, 34.0),
+        ),
+        (
+            40.0,
+            1.39,
+            28.6,
+            1.0,
+            0.0,
+            31.4,
+            (4.76, 1.3, 20.0),
+            (7.06, 100.0),
+        ),
+        (
+            55.6,
+            1.78,
+            22.5,
+            1.0,
+            0.3048,
+            394.4,
+            (9.7, 1.57, 60.0),
+            (11.27, 60.0),
+        ),
+    ] {
+        let (top_m, _, flown) = flight(accel, burn_s, down_m_s);
+        let comes_back = dips_at_s + dips_s < lets_go_s - 1e-9;
+        let log = stepped_to(250.0, every_s, step_m, |t| {
+            let flight_s = t - 60.0;
+            let dips = flight_s >= dips_at_s && (flight_s < dips_at_s + dips_s || !comes_back);
+            let level_m = if dips { stuck_m - dips_m } else { stuck_m };
+            flown(flight_s).min(level_m + catches_up_m_s * (flight_s - lets_go_s).max(0.0))
+        });
+        let what =
+            format!("stuck at {stuck_m} m, {dips_m} m lower at {dips_at_s} s, every {every_s} s");
+        holds(&log, top_m, &what);
+    }
+    // A clock that jumps by over 20 minutes in the stay doesn't make it last as long.
+    for stuck_m in [20.0, 35.0, 100.0] {
+        for jumps_s in [600.0, 1300.0, 5000.0] {
+            let mut log = stepped_to(300.0, 0.1, 0.0, |t| {
+                let flight_s = t - 100.0;
+                flown(flight_s).min(stuck_m + 60.0 * (flight_s - top_s + 4.0).max(0.0))
+            });
+            for t in log.time_s.iter_mut().filter(|t| **t > 106.0) {
+                *t += jumps_s;
+            }
+            holds(
+                &log,
+                top_m,
+                &format!("stuck at {stuck_m} m, the clock jumps {jumps_s} s"),
+            );
+        }
+    }
+    // Stuck close above the pad, wherever in a 10 s stretch the liftoff falls: half of one may stand in the climb.
+    let (top_m, top_s, flown) = flight(20.0, 8.0, 15.0);
+    for stuck_m in [7.0, 8.0, 10.0, 12.0, 13.0] {
+        for liftoff_s in (0..34).map(|k| 60.0 + 0.3 * f64::from(k)) {
+            for (every_s, step_m, catches_up_m_s) in [(0.1, 0.3048, 60.0), (0.05, 0.0, 100.0)] {
+                let log = stepped_to(liftoff_s + 250.0, every_s, step_m, |t| {
+                    let flight_s = t - liftoff_s;
+                    let behind_m = stuck_m + catches_up_m_s * (flight_s - top_s + 4.0).max(0.0);
+                    flown(flight_s).min(behind_m)
+                });
+                let what =
+                    format!("lifts at {liftoff_s} s, stuck at {stuck_m} m, {catches_up_m_s} m/s");
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+    // Stuck in the burn, by 3.5 s after liftoff, until it lets go, long after the top.
+    let (top_m, _, flown) = flight(60.0, 4.0, 10.0);
+    for stuck_m in [10.0, 60.0, 367.5] {
+        for lets_go_s in [150.0, 220.0, 300.0] {
+            for catches_up_m_s in [100.0, 300.0] {
+                let log = stepped_to(450.0, 0.05, 0.0, |t| {
+                    let flight_s = t - 30.0;
+                    let behind_m = stuck_m + catches_up_m_s * (flight_s - lets_go_s).max(0.0);
+                    flown(flight_s).min(behind_m)
+                });
+                let what = format!("stuck at {stuck_m} m to {lets_go_s} s, {catches_up_m_s} m/s");
+                holds(&log, top_m, &what);
+            }
+        }
+    }
+}
+
+/// A sensor that sticks in the climb and lets go just before the top still has to catch up. Where it meets the rocket on
+/// its way down, the track's top is that meeting: 1,105.5 m within 83.7 for a true 1,213.7. Caught up before the top, or
+/// from close under it, the apogee holds the truth. On the logger's own zero, a word's and none.
+#[test]
+fn a_sensor_that_catches_up_past_the_top_never_reads_a_low_apogee() {
+    let (accel, burn_s) = (98.07, 1.5);
+    let burnt_m_s = accel * burn_s;
+    let burnt_m = 0.5 * accel * burn_s * burn_s;
+    let top_m = burnt_m + burnt_m_s * burnt_m_s / (2.0 * G);
+    let top_s = 10.0 + burn_s + burnt_m_s / G;
+    let flown = |t: f64| {
+        if t < 10.0 {
+            0.0
+        } else if t < 10.0 + burn_s {
+            0.5 * accel * (t - 10.0).powi(2)
+        } else if t < top_s {
+            top_m - 0.5 * G * (top_s - t).powi(2)
+        } else {
+            (top_m - fallen(t - top_s, 15.0)).max(0.0)
+        }
+    };
+    let (mut given, mut asked) = (0, 0);
+    let kinds = [
+        (0.01, 0.0),
+        (0.01, 0.3048),
+        (0.02, 0.3048),
+        (0.05, 0.0),
+        (0.1, 0.0),
+        (0.4, 0.0),
+    ];
+    for (every_s, step_m) in kinds {
+        for stuck_m in [121.0, 206.0, 500.0, 900.0] {
+            for lets_go_s in [6.0, 4.0, 3.0, 2.0, 1.0, 0.5] {
+                for catches_up_m_s in [30.0, 45.0, 95.0, 200.0, 300.0] {
+                    let released_s = top_s - lets_go_s;
+                    let behind = |t: f64| stuck_m + catches_up_m_s * (t - released_s);
+                    // Behind the rocket until it meets it, on the way up or down.
+                    let met_s = (0..)
+                        .map(|k| released_s + 0.001 * f64::from(k))
+                        .find(|t| flown(*t) <= behind(*t))
+                        .unwrap();
+                    let log = stepped(every_s, step_m, |t| {
+                        if t < released_s {
+                            flown(t).min(stuck_m)
+                        } else if t < met_s {
+                            behind(t)
+                        } else {
+                            flown(t)
+                        }
+                    });
+                    let mut tables = vec![log.clone()];
+                    let table = FlightLog {
+                        format: LogFormat::GenericTable,
+                        ..log
+                    };
+                    let channel = Channel::new(
+                        "altitude",
+                        Quantity::AltitudeMsl,
+                        table.time_s.clone(),
+                        table.altitude_m.iter().map(|h| h + 250.0).collect(),
+                    );
+                    tables.push(FlightLog {
+                        time_s: Vec::new(),
+                        altitude_m: Vec::new(),
+                        channels: vec![channel],
+                        ..table.clone()
+                    });
+                    tables.push(table);
+                    for (zero, log) in ["own", "none", "word"].iter().zip(&tables) {
+                        let what = format!(
+                            "{zero} zero, every {every_s} s to {step_m} m, stuck at {stuck_m} m to {lets_go_s} s before the \
+                             top, then {catches_up_m_s} m/s"
+                        );
+                        let read = readings::read(log);
+                        asked += 1;
+                        if let Some(apogee) = read.apogee.value().filter(|a| !a.is_floor) {
+                            assert!(
+                                (apogee.height_m - top_m).abs() <= apogee.bound_m,
+                                "{what}: {apogee:?}"
+                            );
+                            let high_m = apogee.height_interval_m.map_or(f64::NAN, |i| i.high);
+                            assert!(top_m <= high_m, "{what}: {apogee:?}");
+                            given += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!("{given} of {asked} apogees given");
+    assert!(8 * given > asked, "{given} of {asked}");
 }
 
 /// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held

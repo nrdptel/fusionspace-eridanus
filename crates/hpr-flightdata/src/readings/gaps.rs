@@ -222,7 +222,24 @@ pub(super) fn up_to(
     found
 }
 
-/// Whether a gap comes within `reach_s` of time `t`, of `gaps` in time order.
+/// `gaps`, in the order they begin, with each run of those that overlap as one: one stop of the sensor is found
+/// from several heights, and a longer stay may hold a shorter.
+pub(super) fn joined(gaps: &[Gap]) -> Vec<Gap> {
+    let mut joined: Vec<Gap> = Vec::with_capacity(gaps.len());
+    for gap in gaps {
+        match joined.last_mut() {
+            Some(last) if gap.from_s <= last.to_s => {
+                if gap.to_s > last.to_s {
+                    (last.after, last.to_s) = (gap.after, gap.to_s);
+                }
+            }
+            _ => joined.push(*gap),
+        }
+    }
+    joined
+}
+
+/// Whether a gap comes within `reach_s` of time `t`, of `gaps` in time order, none overlapping another.
 pub(super) fn within(gaps: &[Gap], t: f64, reach_s: f64) -> bool {
     gaps.get(gaps.partition_point(|gap| gap.to_s + reach_s <= t))
         .is_some_and(|gap| gap.from_s - reach_s < t)
@@ -282,15 +299,20 @@ impl Clock {
     /// a gap that starts or ends at sample `but`, whose own bound holds it. A gap beside the top, within
     /// `top_s`, is unexplained whole: a flight's speed passes through zero there, and at next to no speed
     /// the least height between the gap's ends takes any time.
+    ///
+    /// Beside a gap `filtered` is a line through five samples or more ([`at_the_edge`]). In a slow log ([`SLOW_LOG_S`]) a
+    /// climb bends too much over them for one, and the line's ends stand too far apart. So there the `heights` as logged are
+    /// asked too, and the more time they leave unexplained counts.
     pub(super) fn between(
         time: &[f64],
-        filtered: &[f64],
+        (heights, filtered): (&[f64], &[f64]),
         gaps: &[Gap],
         (first, last): (usize, usize),
         (but, top_s): (usize, (f64, f64)),
         interval_s: f64,
     ) -> Self {
         let by_the_top = |gap: &Gap| gap.from_s >= top_s.0 && gap.to_s <= top_s.1;
+        let slow = interval_s > SLOW_LOG_S;
         Self {
             gaps: (gaps.partition_point(|gap| gap.before < first)..gaps.len())
                 .take_while(|&at| gaps[at].after <= last)
@@ -299,7 +321,13 @@ impl Clock {
                     let unexplained = if by_the_top(&gaps[at]) {
                         gaps[at].length_s()
                     } else {
-                        unexplained_s(time, filtered, gaps, at, (first, last))
+                        let left_s =
+                            |values| unexplained_s(time, values, gaps, at, (first, last), slow);
+                        if slow {
+                            left_s(filtered).max(left_s(heights))
+                        } else {
+                            left_s(filtered)
+                        }
                     };
                     (gaps[at].from_s, unexplained)
                 })
@@ -517,42 +545,126 @@ pub(super) struct Stay {
     pub(super) to_the_end: bool,
 }
 
+/// How [`stays`] takes the climb.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Walk {
+    /// As one, from its first sample.
+    Whole,
+    /// From its first sample, and afresh from each fall past the noise, which ends a stay as a climb does. A height the track
+    /// fell from, such as a pad's that moved, hides in the whole a sensor that sticks below it. But a dip parts a stop in two
+    /// here, and the later part has no climb into it to say how high the rocket went. So neither walk stands for the other.
+    FromEachFall,
+}
+
 /// The stays before the track's top and about it: a sensor at the end of its range, or a logger that writes
 /// its last good value, says nothing of what the rocket did there. `points` are the samples in time order,
 /// each its index, time and filtered height, `from` the first in flight and `at` the top's place among them.
 /// `step_m` is the step the heights are written in, and `fall_m` how far the track falls past its top for sure.
 ///
 /// A flight climbs to its top without a stop. So a stay before the top shows as a highest height so far that
-/// the track doesn't pass until it jumps on, by more than a step and [`STUCK_WITHIN_M`]. At each such jump the
+/// the track doesn't pass until it climbs on, by more than a step and [`STUCK_WITHIN_M`]. At each such climb the
 /// track is asked how long it stayed at the height before. A smaller one leaves the stay within reach of the
-/// next height. The heights asked stand that far apart and each walk ends `fall_m` below, so a sample is walked
+/// next height. The heights asked stand that far apart and each walk back ends `fall_m` below, so a sample is gone
 /// over no more than about six times, however long and slow the climb.
+///
+/// `walk` says whether the climb is taken whole or from each fall.
 pub(super) fn stays(
     time: &[f64],
     points: &[(usize, f64, f64)],
     (from, at): (usize, usize),
     lost: &[Gap],
     (step_m, fall_m): (f64, f64),
+    walk: Walk,
 ) -> Vec<Stay> {
     let mut found = Vec::new();
-    let mut highest = from;
+    // The climb's first sample, its highest so far and the last asked. The rise is taken from the last height asked, not from
+    // the highest: a sensor that catches up slowly for how fast its log samples never jumps from one sample to the next.
+    let (mut first, mut highest, mut asked) = (from, from, from);
     for j in from + 1..=at {
-        let risen_m = points[j].2 - points[highest].2;
-        if risen_m > step_m + STUCK_WITHIN_M {
+        let falls = walk == Walk::FromEachFall && points[highest].2 - points[j].2 > fall_m;
+        let rises = points[j].2 - points[asked].2 > step_m + STUCK_WITHIN_M;
+        if falls || rises {
             found.extend(stay(
                 time,
                 &points[..=j],
-                (from, highest),
+                (first, highest),
                 lost,
                 (step_m, fall_m),
             ));
+            asked = j;
         }
-        if risen_m > 0.0 {
+        if falls {
+            first = j;
+        }
+        if falls || points[j].2 > points[highest].2 {
             highest = j;
         }
     }
     found.extend(stay(time, points, (from, at), lost, (step_m, fall_m)));
     found
+}
+
+/// How long a stretch of the pad gives one level as [`drifted_to_m`] follows it, s: HPR Sim's choice. It outlasts a gust or a
+/// spike.
+const DRIFT_STRETCH_S: f64 = 10.0;
+
+/// The longest a flight is taken to last, s: HPR Sim's choice. A sensor that stuck in one and lets go before it lands has
+/// held its height for less, so a level the track keeps longer began on the pad.
+const LONGEST_FLIGHT_S: f64 = 1200.0;
+
+/// The height the pad's own level has drifted to before the climb, m, up or down, or `level_m`, the level read, where it stayed
+/// within a step and [`STUCK_WITHIN_M`] of that or can't be followed. It was read over a rest of `rested_s`, which must last a
+/// stretch: a shorter one may hold a height in the climb. `points` are the samples from the log's start to the track's top, and
+/// `step_m` the step the heights are written in.
+///
+/// A barometer left on the pad for hours reads the weather, by tens of meters. Past the pad's allowance that is no climb, and
+/// what the track stays at there says nothing of a sensor that stuck in one. So the median of each [`DRIFT_STRETCH_S`] is
+/// followed, by one rule: the level falls with the track at once, and rises with it by no more than a step and
+/// [`STUCK_WITHIN_M`] from one stretch to the next.
+///
+/// No level followed so from the pad goes up with the rocket past the pad's noise. One stretch may hold the liftoff and lift it
+/// by that much, and a sensor stuck just above by that much again, which together stay within that noise. A larger rise may be the climb,
+/// or a sensor stuck in it, so the level stays below. The track is followed on from there apart, by the same rule. Once that has
+/// lasted over [`LONGEST_FLIGHT_S`] of samples it can't have begun in the flight, and is the pad's: the rocket was carried, or its bay
+/// opened. A level left too low makes more of the track count as in flight, which can withhold a sound apogee.
+pub(super) fn drifted_to_m(
+    points: &[(usize, f64, f64)],
+    rested_s: f64,
+    level_m: f64,
+    step_m: f64,
+) -> f64 {
+    if rested_s < DRIFT_STRETCH_S {
+        return level_m;
+    }
+    let within_m = step_m + STUCK_WITHIN_M;
+    let mut rest = points;
+    // The pad's level, and the one the track was last followed to, with how long that has lasted. A gap or a
+    // clock's jump holds no samples that say so, and counts for no more than a stretch.
+    let mut pad_m: Option<f64> = None;
+    let (mut followed_m, mut followed_s) = (f64::NEG_INFINITY, 0.0);
+    while let Some(&(_, starts_s, _)) = rest.first() {
+        let (stretch, later) =
+            rest.split_at(rest.partition_point(|(_, t, _)| *t < starts_s + DRIFT_STRETCH_S));
+        let mut heights: Vec<f64> = stretch.iter().map(|(.., h)| *h).collect();
+        heights.sort_by(f64::total_cmp);
+        let Some(&median_m) = heights.get(heights.len() / 2) else {
+            break;
+        };
+        if median_m > followed_m + within_m {
+            followed_s = 0.0;
+        }
+        followed_m = median_m;
+        if pad_m.is_none_or(|pad_m| median_m <= pad_m + within_m) || followed_s > LONGEST_FLIGHT_S {
+            pad_m = Some(median_m);
+        }
+        if let Some(&(_, next_s, _)) = later.first() {
+            followed_s += (next_s - starts_s).min(DRIFT_STRETCH_S);
+        }
+        rest = later;
+    }
+    pad_m
+        .filter(|drifted_m| (drifted_m - level_m).abs() > within_m)
+        .unwrap_or(level_m)
 }
 
 /// `points`, but beside one of `cuts` none is higher than the highest sample within `half` places of it. There the
@@ -790,6 +902,72 @@ impl Falling {
             .partition_point(|kept| *kept <= index)
             .saturating_sub(1)
     }
+}
+
+/// The interval past which a log is slow, s: under about 2.2 samples a second, HPR Sim's choice. A clock that jumps in such a log
+/// with nothing lost leaves a gap that holds an interval's flight too, and near the top a rocket's speed changes by much of
+/// itself in one. The slower of the speeds beside the gap then takes any time to cover that height, and hides the jump. In
+/// a faster log what it hides is less than the bounds on the times leave room for.
+const SLOW_LOG_S: f64 = 0.45;
+
+/// How long before the track's top a sensor that let go is asked whether it still catches up ([`caught_up_late`]), s, or
+/// [`CATCH_UP_INTERVALS`] of a slower log's.
+const CATCH_UP_S: f64 = 1.0;
+
+/// The least of a log's intervals [`CATCH_UP_S`] spans. The last interval into a top is near level whatever came before it.
+/// HPR Sim's choice.
+const CATCH_UP_INTERVALS: f64 = 2.5;
+
+/// The share of `g t²/2` a coast is surely under its top `t` before it ([`caught_up_late`]). It is all of it for a coast. The
+/// tenth is HPR Sim's choice, room for the end of a burn, as a chord can't show just when the motor stopped.
+const LEAST_COAST_SHARE: f64 = 0.9;
+
+/// Whether a sensor that stayed at one height until sample `after` was still catching up as its track reached its top, at
+/// place `at` of `points`. The track then climbs into the top as no coast does, in one of two ways. The top is the highest
+/// sample, up to half an `interval_s` from the track's own top, and `stirs_m` what noise and steps may have moved the climb by.
+///
+/// - Sooner than a coast ([`least_coast_s`]), from any sample since then within [`CATCH_UP_S`] of it, or a slow log's few intervals, or from the last.
+/// - Slower than one: from some sample since then, `t` before the top, it climbs less than [`LEAST_COAST_SHARE`] of the
+///   `g t²/2` a coast without drag does. Drag only makes a coast climb more in its last `t`. A motor that burned since makes it climb less, so no sample is
+///   asked from which the track still speeds up, by more than `stirs_m` could make of a chord over [`SPEED_WINDOW_S`].
+///
+/// A sensor that lets go does not stand at the rocket's height at once. If it is still behind when it meets the rocket
+/// coming down, the track's top is that meeting, and the rocket was higher.
+pub(super) fn caught_up_late(
+    points: &[(usize, f64, f64)],
+    (after, at): (usize, usize),
+    interval_s: f64,
+    stirs_m: f64,
+) -> bool {
+    let Some(&(_, top_s, top_m)) = points.get(at) else {
+        return false;
+    };
+    let since = points.partition_point(|(k, ..)| *k < after);
+    let asked_s = CATCH_UP_S.max(CATCH_UP_INTERVALS * interval_s);
+    // The chord from place `j` to the first sample a good while later, if the top isn't sooner.
+    let speed_from = |j: usize, on: &mut usize| {
+        let (_, t, h) = points[j];
+        while *on > j + 1 && points[*on - 1].1 - t >= SPEED_WINDOW_S {
+            *on -= 1;
+        }
+        let lasts_s = points[*on].1 - t;
+        (lasts_s >= SPEED_WINDOW_S).then(|| (points[*on].2 - h) / lasts_s)
+    };
+    let (mut on, mut fastest_m_s, mut coasts) = (at, f64::NEG_INFINITY, true);
+    (since..at).rev().enumerate().any(|(back, j)| {
+        let (_, t, h) = points[j];
+        if let Some(speed_m_s) = speed_from(j, &mut on) {
+            fastest_m_s = fastest_m_s.max(speed_m_s);
+            coasts &= speed_m_s + stirs_m / SPEED_WINDOW_S >= fastest_m_s;
+        }
+        let (climbs_s, climbs_m) = (top_s - t, top_m - h);
+        let coasts_s = (climbs_s - 0.5 * interval_s).max(0.0);
+        let sooner =
+            climbs_s + 0.5 * interval_s < least_coast_s((climbs_m - stirs_m).max(0.0), 0.0);
+        let least_m = LEAST_COAST_SHARE * 0.5 * STANDARD_GRAVITY_MPS2 * coasts_s * coasts_s;
+        let slower = coasts && climbs_m + stirs_m < least_m;
+        slower || (sooner && (back == 0 || climbs_s <= asked_s))
+    })
 }
 
 /// The highest the rocket could have been while its sensor stayed at one height ([`stays`]), m on the filtered
@@ -1159,16 +1337,18 @@ fn climbed_and_fell_m((h1, h2): (f64, f64), speed: f64, length_s: f64) -> f64 {
 /// what is left of it once the height between its ends is covered at the slower of the speeds
 /// before and after it. A flight's speed between two moments mostly lies between its speeds at
 /// them, or passes both as a motor burns, so samples lost on a clock that ran on leave nothing. A
-/// clock that jumped leaves the jump, as the height it passes over is nil. The speeds are chords
+/// clock that jumped leaves the jump, as the height it passes over is nil. In a `slow` log ([`SLOW_LOG_S`]) the height is
+/// covered at the mean of the two, or at the faster where the fall slows. The speeds are chords
 /// over up to [`DESCENT_TAIL_S`] either side, no further than the next of `gaps`, and between samples
 /// `first` and `last`: the climb's ends or the descent's, as a chord across the top is near level.
 /// With no such chord, or the two of opposite signs, the whole gap is unexplained.
 fn unexplained_s(
     time: &[f64],
-    filtered: &[f64],
+    heights: &[f64],
     gaps: &[Gap],
     at: usize,
     (first, last): (usize, usize),
+    slow: bool,
 ) -> f64 {
     let gap = &gaps[at];
     let start = at
@@ -1177,7 +1357,7 @@ fn unexplained_s(
     let end = gaps
         .get(at + 1)
         .map_or(last, |after| after.before.min(last));
-    let chord = |from: usize, to: usize| (filtered[to] - filtered[from]) / (time[to] - time[from]);
+    let chord = |from: usize, to: usize| (heights[to] - heights[from]) / (time[to] - time[from]);
     let from = time
         .partition_point(|t| *t < gap.from_s - DESCENT_TAIL_S)
         .max(start);
@@ -1187,11 +1367,21 @@ fn unexplained_s(
         .min(end);
     let speeds = (from < gap.before && gap.after < to)
         .then(|| (chord(from, gap.before), chord(gap.after, to)));
-    let covered = filtered[gap.after] - filtered[gap.before];
+    let covered = heights[gap.after] - heights[gap.before];
     match speeds {
         Some((v1, v2)) if v1 * v2 > 0.0 => {
-            let slower = v1.abs().min(v2.abs()) * v1.signum();
-            (gap.length_s() - (covered / slower).max(0.0)).max(0.0)
+            // In a slow log, how fast it went on the way, at the most the two bear out. Gravity slows a climb evenly, and
+            // drag sooner than that, so their mean. A fall that slows may have opened its canopy anywhere in the gap, so
+            // the faster of the two.
+            let (before, after) = (v1.abs(), v2.abs());
+            let speed = if !slow {
+                before.min(after)
+            } else if v1 < 0.0 && after < before {
+                before
+            } else {
+                0.5 * (before + after)
+            } * v1.signum();
+            (gap.length_s() - (covered / speed).max(0.0)).max(0.0)
         }
         _ => gap.length_s(),
     }
@@ -1327,6 +1517,32 @@ mod tests {
             })
             .take_while(|(_, height)| *height > 0.0)
             .unzip()
+    }
+
+    /// In a slow log the height in a gap is covered at the mean of the speeds beside it. A climb from 58 to 10 m/s over 5 s of lost
+    /// samples covers 170 m, which the slower speed takes 17 s for, so a clock that jumped 3 s on would pass. Where the fall
+    /// slows, as a canopy opens, it is covered at the faster speed. A fast log keeps the slower one.
+    #[test]
+    fn a_slow_logs_gap_is_covered_at_the_speeds_beside_it() {
+        let gap = |time: &[f64]| Gap {
+            before: 2,
+            after: 3,
+            from_s: time[2],
+            to_s: time[3],
+            hides: Hides::Lost,
+        };
+        let left_s = |time: &[f64], heights: &[f64], slow: bool| {
+            unexplained_s(time, heights, &[gap(time)], 0, (0, 5), slow)
+        };
+        // 58 m/s before and 10 after, 170 m between, at their mean of 34 m/s: 5 s of flight, in 8 s.
+        let climb = [0.0, 58.0, 116.0, 286.0, 296.0, 306.0];
+        let time = [0.0, 1.0, 2.0, 10.0, 11.0, 12.0];
+        assert!((left_s(&time, &climb, true) - 3.0).abs() < 1e-9);
+        assert!(left_s(&time, &climb, false) <= 0.0);
+        // Down at 30 m/s, then at 6 under a main: 120 m between, at the faster 4 s of 8.
+        let fall = [400.0, 370.0, 340.0, 220.0, 214.0, 208.0];
+        assert!((left_s(&time, &fall, true) - 4.0).abs() < 1e-9);
+        assert!(left_s(&time, &fall, false) <= 0.0);
     }
 
     /// A rocket that comes loose from a tree falls from rest, whatever part of the fall the log's samples catch, so its
@@ -1696,6 +1912,39 @@ mod tests {
                 .iter()
                 .any(|gap| gap.from_s - 0.4 < t && t < gap.to_s + 0.4);
             assert_eq!(within(&gaps, t, 0.4), near, "{index}");
+        }
+    }
+
+    /// Stays may overlap: a short one starts with a longer or lies inside it. Joined, a search still finds what a scan does.
+    #[test]
+    fn a_search_of_joined_stays_finds_what_a_scan_does() {
+        let gaps: Vec<Gap> = [
+            (2, 9),
+            (2, 4),
+            (3, 5),
+            (8, 11),
+            (14, 15),
+            (18, 24),
+            (19, 20),
+        ]
+        .into_iter()
+        .map(|(before, after)| Gap {
+            before,
+            after,
+            from_s: number(before),
+            to_s: number(after),
+            hides: Hides::Stuck,
+        })
+        .collect();
+        let joined = joined(&gaps);
+        let ends: Vec<(usize, usize)> = joined.iter().map(|gap| (gap.before, gap.after)).collect();
+        assert_eq!(ends, [(2, 11), (14, 15), (18, 24)]);
+        for index in 0..60 {
+            let t = 0.5 * number(index) + 0.1;
+            let near = gaps
+                .iter()
+                .any(|gap| gap.from_s - 0.7 < t && t < gap.to_s + 0.7);
+            assert_eq!(within(&joined, t, 0.7), near, "{t}");
         }
     }
 }

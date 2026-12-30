@@ -2837,8 +2837,9 @@ The JSON marks each `is_floor`, and gives the clip's cause in `clip`, `range` or
 `null` for a top that didn't clip. `thrust_in_part` marks a thrust with no start, no end or a gap.
 `burn_interval_s` is the time between the samples over the burn, and past 0.0105 s the top is a floor.
 
-A gap in the heights may hide the main's opening. The height given is then a floor, which can itself read high.
-The `main descent` row ends "a gap may hide the opening, so the main may have opened higher", and the JSON has
+A gap in the heights may hide the main's opening. The height given is then a floor, which can itself read high. Where HPR Sim sees that the main opened slowly, the height is also given as a floor. It doesn't see every slow opening, and a height with no floor marked can then read low. On invented flights whose main's rate hung near the speed that tells it from the drogue, the opening's time was past its bound on more than half of them
+([the counts](physics/log-readings.md#slow-logs-checked)).
+The `main descent` row ends "a gap may hide the opening, or it was slow, so the main may have opened higher", and the JSON has
 `main_descent.opening.height_is_floor`.
 
 A log that ends on the climb says so on its top speed and smoothed apogee as well as its apogee: "so

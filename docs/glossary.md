@@ -654,7 +654,7 @@ floor's. `hpr analyze` gives a floor where the log can't show the other side:
   accelerometer shows no end to, or one [sampled too seldom](physics/log-readings.md#an-accelerometer-sampled-too-seldom);
 - an apogee close to the log's end; that log's top speed and smoothed apogee are floors too, and none of the three gives a lower end;
 - burnout taken from the top speed;
-- the height of a main's opening that a gap in the log may hide. It states no bound and can itself read high. The JSON marks
+- the height of a main's opening that a gap in the log may hide, or that HPR Sim sees was slow. It states no bound and can itself read high. The JSON marks
   it `height_is_floor`.
 
 The JSON marks the others `is_floor`. See [Flight-log readings](physics/log-readings.md#each-reading).
