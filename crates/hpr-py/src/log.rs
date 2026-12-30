@@ -116,10 +116,10 @@ fn stated_pad(numbers: &[f64]) -> PyResult<StatedPad> {
     })
 }
 
-/// A flight's path as a ghost file holds it, from ``FlightLog.ghost``: the log's track on a clock
-/// from its liftoff, in a frame at the pad, and with a rocket its simulated flight's track beside
-/// it. Write ``to_json()``, ``to_czml()`` or ``to_gltf()`` to a file for a viewer, or take
-/// ``to_dict()`` for a program.
+/// A flight's path as a ghost file holds it, from ``FlightLog.ghost``. It holds the log's track, on
+/// a clock from its liftoff and in a frame at the pad. With a rocket, it holds its simulated
+/// flight's track beside it. Write ``to_json()``, ``to_czml()`` or ``to_gltf()`` to a file for a
+/// viewer, or take ``to_dict()`` for a program.
 #[pyclass(module = "fusionspace.hpr", frozen, skip_from_py_object)]
 #[derive(Debug)]
 pub struct Ghost {
@@ -130,18 +130,18 @@ pub struct Ghost {
 
 #[pymethods]
 impl Ghost {
-    /// The known issues the simulated flight meets, as ``Flight.issue_warnings`` gives them: where
-    /// HPR Sim's drag, stability or flight path is known to read wrong on a flight like it. Empty
-    /// for a log alone.
+    /// The known issues the simulated flight meets, as ``Flight.issue_warnings`` gives them. Each
+    /// says where HPR Sim's drag, stability or flight path is known to read wrong on a flight like
+    /// it. Empty for a log alone.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         issue_warning_dicts(py, &self.issue_warnings)
     }
 
     /// The ghost as a dict: its ``pad`` and its ``tracks``, as the JSON file holds them. A track's
-    /// ``simulated`` is ``None`` for a log's. For a simulated flight's it is a dict: what flew, how
-    /// its clock was lined up (``clock_from``, ``clock_bound_s``), a sentence for each thing
-    /// ``assumed``, and ``cautions``, where the flight left the range HPR Sim's models hold in.
+    /// ``simulated`` is ``None`` for a log's. For a simulated flight's it is a dict. It says what
+    /// flew, how its clock was lined up (``clock_from``, ``clock_bound_s``) and each thing
+    /// ``assumed``. Its ``cautions`` say where the flight left the range HPR Sim's models hold in.
     fn to_dict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         to_python(py, &self.ghost)
     }
@@ -707,17 +707,17 @@ impl FlightLog {
         Ok(given)
     }
 
-    /// The log's path as a ghost file holds it, on a clock from its liftoff in a frame at the
-    /// pad, for a viewer or a program: a ``Ghost``, as ``hpr analyze --ghost`` writes it. The
-    /// guide's page on ghost files says what each number is and what is assumed where the log
-    /// can't say.
+    /// The log's path as a ghost file holds it, for a viewer or a program: a ``Ghost``, as
+    /// ``hpr analyze --ghost`` writes it. Its clock counts from the log's liftoff, and its frame is
+    /// at the pad. The guide's page on ghost files says what each number is and what is assumed
+    /// where the log can't say.
     ///
-    /// With a ``rocket``, its simulated flight goes in as one more track, marked as simulated: the
-    /// rocket flown in ``environment`` off a rail of ``rail_length_m``, as ``Flight`` flies it, with
-    /// the known issues that flight meets in ``Ghost.issue_warnings``. Its clock is lined up with
-    /// the log's at liftoff. Its height is read as the log's sensor reads it: ``height_reads`` is
-    /// ``"barometer"`` or ``"height_climbed"``, and with ``None`` a log's main altitude is taken as
-    /// a barometer's. It holds which way the rocket points until it comes down under a parachute
+    /// With a ``rocket``, its simulated flight goes in as one more track, marked as simulated. The
+    /// rocket is flown in ``environment`` off a rail of ``rail_length_m``, as ``Flight`` flies it.
+    /// The known issues that flight meets are in ``Ghost.issue_warnings``. Its clock is lined up
+    /// with the log's at liftoff. Its height is read as the log's sensor reads it: ``height_reads``
+    /// is ``"barometer"`` or ``"height_climbed"``, and with ``None`` a log's main altitude is taken
+    /// as a barometer's. It holds which way the rocket points until it comes down under a parachute
     /// or streamer, or tumbling.
     ///
     /// ``pad`` is the pad's latitude and longitude in degrees, and its height above the WGS 84
@@ -729,10 +729,10 @@ impl FlightLog {
     ///
     /// The simulated track is HPR Sim's model of the flight, not a measurement.
     ///
-    /// Raises ``HprError`` for a log with no height and no track, a rocket given without an
-    /// environment and a rail, an option of the launch given without a rocket, a launch that can't be
-    /// flown or never leaves the pad, and a rocket unstable under power, whose path is no prediction
-    /// to draw.
+    /// Raises ``HprError`` for a log with no height and no track, and for a rocket given without an
+    /// environment and a rail, or an option of the launch without a rocket. It raises it too for a
+    /// launch that can't be flown or never leaves the pad, and for a rocket unstable under power,
+    /// whose path is no prediction to draw.
     #[pyo3(signature = (
         rocket = None, environment = None, rail_length_m = None, *, inclination_deg = 90.0,
         heading_deg = 0.0, tip_off = true, height_reads = None, pad = None, name = "flight log"
