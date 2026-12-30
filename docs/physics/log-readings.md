@@ -40,7 +40,7 @@ withholds one instead of guessing.
   every reading lands within its bound. Each but burnout's floor also lands within the tighter
   one its test works out ([evidence row G10](../evidence.md#g10)). A real log has no truth beside
   it. The 1,058 records of the project's sample logs show which readings each logger gives (an
-  apogee from 581 of them), not how right they are. All twelve readings' 90% intervals pass the
+  apogee from 584 of them), not how right they are. All twelve readings' 90% intervals pass the
   two-sided test of [ADR-257, calibrated intervals][adr-257] on the synthetic sets A and B, after
   their points were fitted on 2,000 flights of their own, and a floor's lower end passes that
   test's lower tail, a clipped top's on tops written near an imposed clip
@@ -2721,9 +2721,9 @@ flew on the same flight, and Debrief reports it agreeing at about 1,009 ft.
 logs hold. Those are other flyers' files kept outside the repository. The command counts each reading given or
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
-Of the 1,058 records, summed over the report's families, an apogee is given from 581, liftoff from
-507 and the top speed from 321. Landing is given from 462, the flight time from 372 and burnout
-from 401. The top acceleration is given from 157, the drogue's descent from 281 and the main's
+Of the 1,058 records, summed over the report's families, an apogee is given from 584, liftoff from
+506 and the top speed from 320. Landing is given from 463, the flight time from 373 and burnout
+from 400. The top acceleration is given from 157, the drogue's descent from 281 and the main's
 from 428. Each of the 31
 reasons has a case. For 26, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
@@ -2734,12 +2734,12 @@ A test reads it to its reason. The invented fall, for one, drops at 15 m/s (49 f
 after apogee, then at 300 m/s (984 ft/s) to the ground. These counts show what each logger can give. They don't show how
 right a reading is: none of the sample logs has a truth beside it.
 
-Four reasons stand out. The top speed is withheld as `transonic` on 200 records: many of these
-flights are fast. Liftoff is withheld as `short_pad` on 181, 86 of them from loggers whose files
+Four reasons stand out. The top speed is withheld as `transonic` on 201 records: many of these
+flights are fast. Liftoff is withheld as `short_pad` on 182, 86 of them from loggers whose files
 start close to liftoff. Those are 50 of 51 RRC3 CSV records and 36 of 44 Eggtimer CSV records. And the
-apogee, top speed and landing are withheld as `disturbed_top` on 78. The top speed is withheld as
+apogee, top speed and landing are withheld as `disturbed_top` on 77. The top speed is withheld as
 `disturbed_pad` on 11, liftoff on 5. A gap, or [a sensor that stays at one height](#a-sensor-that-stays-at-one-height), withholds the apogee
-of 17, liftoff of 16 and the top speed of 23. Landing on ground above the pad withholds
+of 14, liftoff of 16 and the top speed of 22. Landing on ground above the pad withholds
 the landing of 2.
 
 The new readings' reasons follow the loggers. The top acceleration is withheld as `no_accelerometer`
@@ -2747,7 +2747,7 @@ on 682 records, 17 of them the AltOS files above. It is withheld as
 `axis_unstated` on 136, whose boards or tables don't say which accelerometer lies along the rocket.
 It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 8. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
 the others the pad says nothing. Their thrust says nothing either, or speaks alone in a log whose liftoff is withheld. The drogue's descent is withheld
-as `short_leg` on 12, and as `one_canopy` on 157, where the descent showed no drogue's leg. The main's is withheld
+as `short_leg` on 12, and as `one_canopy` on 158, where the descent showed no drogue's leg. The main's is withheld
 as `lands_faster` on 26. With no
 truth beside the logs, that doesn't say how each rocket came down.
 

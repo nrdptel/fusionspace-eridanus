@@ -319,7 +319,7 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the
-[1,058 records of the sample logs][survey], 594 are smoothed: 447 on an assumed pad and 147 on their
+[1,058 records of the sample logs][survey], 595 are smoothed: 446 on an assumed pad and 149 on their
 own. A log with no zero and no pad to stand on, such as a track of pressures that starts well after
 liftoff, gives no liftoff and is still withheld. Where only the log's first three samples stand at the pad, [the readings
 withhold liftoff](log-readings.md#a-logs-first-samples), as one or two of them may be bad. The smoother still starts
@@ -327,8 +327,7 @@ from them, because it sets such samples aside itself. With fewer than five barom
 assumes it:
 
 - **The height** stands on the same zero as [the readings](log-readings.md): the logger's own, or
-  whatever pad samples the log does hold. An RRC3's own zero is [in the climb](log-readings.md#before-the-first-sample), so its pad is
-  placed below, with an even spread over how far. A zero that is the pad's only by a column's name may be
+  whatever pad samples the log does hold. A zero that is the pad's only by a column's name may be
   off by up to 19.9 m (65 ft) either way. The height's standard error carries it as an even spread
   over that range, 11.5 m (38 ft). A pad the log's samples place only roughly is carried the same
   way, over how far off [the readings](log-readings.md#the-pad-and-the-climb) take it to be. An RRC3's
@@ -350,8 +349,8 @@ starts later is left as it is. The cut keeps the logger's own zero, which is the
 barometer but the RRC3's, so only an RRC3's log tests the error in a zero. On the [report][launch]'s sets A and B, every cell
 holds, overall and per logger (the command fails otherwise): 95.9% to 99.9% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
-smoothed apogee falls outside the reading's bound on 17 of the 447 on an assumed pad and 14 of the
-147 on their own. A log's own pad doesn't prevent it
+smoothed apogee falls outside the reading's bound on 17 of the 446 on an assumed pad and 14 of the
+149 on their own. A log's own pad doesn't prevent it
 ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). The card then says
 so, and the reading is the one to go by.
 
