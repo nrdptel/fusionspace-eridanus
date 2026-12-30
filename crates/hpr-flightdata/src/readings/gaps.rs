@@ -540,7 +540,7 @@ pub(super) struct Stay {
 /// climb a sample is gone over no more than about six times, however long and slow the climb.
 ///
 /// A height the track fell from would hide a sensor that sticks below it. So the climb is walked twice. The first walk takes it
-/// whole, and a stop with a dip in it stays one stop. In the second a fall of more than `fall_m` ends a stay as a climb does,
+/// whole. In the second a fall of more than `fall_m` ends a stay as a climb does,
 /// and the climb starts again from the lower height. The stays of both count.
 pub(super) fn stays(
     time: &[f64],

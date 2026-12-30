@@ -2736,8 +2736,8 @@ fn a_pad_that_jumps_about_hides_no_stuck_sensor() {
             }
         }
     }
-    // A stop with a dip in it is still one stop, whose climb in says how high the rocket went. Each reads lower for a while,
-    // some come back to where they stuck, and all let go within a few seconds of the top.
+    // Stops with a dip in them. Each reads lower for a while, some come back to where they stuck, and all let go within a few
+    // seconds of the top.
     for (
         accel,
         burn_s,
