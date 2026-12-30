@@ -539,9 +539,8 @@ pub(super) struct Stay {
 /// next height. The heights asked stand that far apart and each walk ends `fall_m` below, so a sample is walked
 /// over no more than about six times, however long and slow the climb.
 ///
-/// Nor does a flight fall on its way up. A track that falls by more than `fall_m` was still on a pad whose level moved, or its
-/// samples jumped. The fall ends a stay as a climb does, so the track is asked there too. The climb then starts again from the
-/// lower height, or the one before would hide a sensor that sticks below it.
+/// A fall of more than `fall_m` ends a stay as a climb does, so the track is asked there too. The climb then starts again from
+/// the lower height, or the one before would hide a sensor that sticks below it.
 pub(super) fn stays(
     time: &[f64],
     points: &[(usize, f64, f64)],

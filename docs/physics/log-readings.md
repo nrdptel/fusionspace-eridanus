@@ -2248,7 +2248,7 @@ apart. So can one under a canopy slower than 3 m/s (9.8 ft/s) in still air. Its 
 
 A logger can also repeat one height across the top, and then read right again at a higher one. The stay then lies before
 the track's top. So every height the track climbs past is asked the same. So is one it falls from before its top, by more than twice the noise and a step.
-No flight falls so on its way up, so the climb is then asked again from the lower height. No canopy holds a rocket at a height its track
+The climb is then asked again from the lower height. No canopy holds a rocket at a height its track
 then jumps up from. The rocket climbed through $d$ there, and at most fell through it again before a charge's jolt lifted the
 track. So such a stay gets $2\sqrt{2d/g}$ where that is less: 1.1 s in steps of 0.3048 m (1 ft), at any rate. A charge that fires about a
 second after the top, with a canopy already open, can then cost a sound log its apogee.
