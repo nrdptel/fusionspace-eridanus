@@ -611,24 +611,24 @@ Three known issues bear on the ranges. Beside them on the screen a `warning: apo
 - [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass's spread is the
   first reading of
   [its source](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/as-built-mass-growth.md),
-  taken from the quartiles. A re-check gives a little less the same way, but quartiles say nothing
-  of the rockets furthest from their files, and the draws are centered on the file's mass though most
-  rockets came out heavier. Only 18 of the 23 re-checked rockets lie in the range that holds 90% of
-  the masses drawn, where about 21 should, and 4 of the other 5 are heavier. So on this count the
-  ranges may read narrow, mostly at the low edge.
+  taken from the quartiles. A re-check gives a little less the same way. But quartiles say nothing
+  of the rockets furthest from their files. And the draws are centered on the file's mass, though
+  most rockets came out heavier. Only 18 of the 23 re-checked rockets lie in the range that holds
+  90% of the masses drawn, where about 21 should. Of the other 5, 4 are heavier. So on this count
+  the ranges may read narrow, mostly at the low edge.
 
 The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
 and wind of its day, and its apogee was taken as the height its center of mass climbed. Yours is
 the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
-the six inputs are scattered. If your flight has a charge set to fire before
-apogee, or flies calm air on a windy day or standard air on a warm one, your ranges carry that error.
+the six inputs are scattered. Your flight may have a charge set to fire before apogee, or fly calm
+air on a windy day or standard air on a warm one. Your ranges then carry that error.
 The count's simulated flights had none of these,
 though 19 of the logged ones deployed early. Calm air reads high for a windy
-day: in a 5 m/s (11 mph) wind the apogee was 0.4% to 0.8% lower on five flights of public designs,
+day. In a 5 m/s (11 mph) wind the apogee was 0.4% to 0.8% lower on five flights of public designs,
 and 5.2% on a slow one. A rocket of several stages has each stage's mass
-scattered on its own, so its whole mass spreads by less than the 10.75% (7.6% for two equal
-stages). So are the impulse and burn time of the motor in each mount. If the stages' errors go
-together, its ranges are too narrow, and a note says so. On a heavy made-up two-stage, a 90% range
+scattered on its own. So its whole mass spreads by less than the 10.75%: by 7.6% for two equal
+stages. The impulse and burn time of the motor in each mount are drawn on their own too. If the
+stages' errors go together, its ranges are too narrow, and a note says so. On a heavy made-up two-stage, a 90% range
 held 83% of flights whose stages shared their errors.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
@@ -661,7 +661,7 @@ ends too, and the line under the ranges says how many there were of each:
 
 - **A flight unstable under power.** `hpr sim` marks such an apogee `not a prediction` on your own
   flight, and it is none on a scattered one either. A rocket with a small margin can fly stable as
-  drawn and be unstable in many of the 1,000, since the mass drawn moves its center of gravity.
+  drawn and be unstable in many of the 1,000. The mass drawn moves its center of gravity.
 - **A flight that lit a motor after its apogee.** Its apogee is its first peak, and it can climb past
   that.
 
@@ -690,8 +690,8 @@ sets it out.
   [Performance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/perf.md).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
   Nor does one that a motor lit after, which is the flight's first peak.
-- If more than about 1 scattered flight in 20 is counted beyond both ends, an edge of the 90% range
-  falls on such a flight and has no value. Neither range is given, and the line gives the counts.
+- More than about 1 scattered flight in 20 may be counted beyond both ends. An edge of the 90% range
+  then falls on such a flight and has no value. Neither range is given, and the line gives the counts.
   A scattered flight still climbing at its limit of integrator steps is stopped and counted with
   them. The limit is 50,000 steps. A design of more than 20 parts and motors gets fewer: 1,000,000
   divided by their number, as each step works out every part and every motor.
@@ -1870,9 +1870,9 @@ each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights
 to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`.
 
 Read the two rows at worst instead of the plain ones, but don't size a waiver or a field from them.
-They count the failed flights. They don't allow for the run being a sample. On invented runs of 100
-where 1, 2 or 4 flights in 100 fail, and would have been the highest, the `95%, at worst` row lay
-below the true 95th percentile of all such flights in 55% to 61% of the runs. The
+They count the failed flights. They don't allow for the run being a sample. That was tried on invented runs of 100 where 1, 2 or 4
+flights in 100 fail, and would have been the highest. The `95%, at worst` row lay below the true
+95th percentile of all such flights in 55% to 61% of the runs. The
 line of 95/95 upper bounds allows for both. Where it reads `unbounded`, as here, the run gives no
 ceiling: fix what makes the flights fail, or fly more.
 
@@ -1900,7 +1900,7 @@ levels. With 3 to 49 landings a note under the table says how much, were the lan
 next flight lands, use the `95%, the next flight` row. `flights inside` counts the run's own landings inside each, a failed flight counted
 outside. The figure after `≥` is a lower bound on the share of all such flights each holds, at
 about 95% confidence (`inside_at_least` in the JSON). An ellipse fits the landings it was drawn from
-better than the ones to come, so the bound judges each landing by the ellipse of the others. With
+better than the ones to come. So the bound judges each landing by the ellipse of the others. With
 few landings it is then far below the share before it: from 3 landings it is 0% unless they lie on a
 line.
 
@@ -2874,8 +2874,8 @@ log's top speed and descent rates round the same way, a simulation's top speed a
 round up as `hpr sim`'s do, and a difference or a spread rounds to nearest.
 
 A bound is on the reading before it's rounded, which `--json` gives. So the printed reading plus
-its printed bound can stop up to one last digit short of what the bound allows: `100.0 m/s` and
-`within 2.0 m/s` can stand for a top speed just under 102.1 m/s (335 ft/s). Near a limit, take both
+its printed bound can stop up to one last digit short of what the bound allows. A top speed of
+`100.0 m/s`, `within 2.0 m/s`, can stand for one just under 102.1 m/s (335 ft/s). Near a limit, take both
 from `--json`.
 
 Burnout is then printed as no sooner than the top speed's time less its bound. That's a [floor](glossary.md#floor): the true
