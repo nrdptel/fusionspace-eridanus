@@ -106,6 +106,8 @@ pub(crate) struct Flown {
     pub(crate) simulated: Simulated,
     /// What the log's height stands for.
     pub(crate) height_read_as: HeightKind,
+    /// Whether that is taken without evidence of how the height was made.
+    pub(crate) height_assumed: bool,
 }
 
 /// Reads `flight`'s log and flies its design to the ground.
@@ -173,6 +175,7 @@ pub(crate) fn flown(root: &Path, flight: &RealFlight) -> Result<Flown, String> {
         read: read_log,
         simulated,
         height_read_as,
+        height_assumed: matches!(flight.log.altimeter, Altimeter::AssumedBarometric(_)),
     })
 }
 
@@ -184,6 +187,7 @@ fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCo
         read,
         simulated,
         height_read_as,
+        height_assumed: _,
     } = flown(root, flight)?;
     match residuals::compare(&log, &read, &simulated, Some(height_read_as)) {
         Ok(comparison) => {

@@ -42,14 +42,17 @@ simulated one has to say what it is, in the file itself.
 5. **The height is read as the log's sensor reads it.** Beside a barometer's height it is a
    barometer's reading in the air the flight flew in; beside a receiver's it is the height climbed.
    Setting a height climbed beside a barometer's would show a warm day's error as the rocket's. A height
-   with no stated sensor is taken as a barometer's, and the file says so.
+   with no stated sensor, a plain altitude column or one a person mapped, is taken as a barometer's, and
+   the file says so. On a warm day the track's top is then under the apogee `hpr sim` gives, which the page says.
 6. **East and north are the ground under the rocket,** laid out as a fix is. The simulator's own
    east and north are on the flat plane at the pad.
 7. **With no position in any log, the pad is the simulated flight's launch site,** as `"from":
    "launch_site"`, if one was given. The file says that nothing measured says where the rocket went.
    The other way round, a flight given no site launches from the pad's place. Its height is the one a
    person gives, by `--elevation` or `--pad`, or else sea level, as in `hpr sim` and `hpr compare`. From a
-   high field its apogee then reads low. The note says so, and offers a receiver's first height to type in.
+   high field its apogee then reads low. The file says so, and leaves the pad's height unknown: sea level
+   is no one's measurement of it, and drawn as the pad's it would lie far under a high field. A note offers a
+   receiver's first height to type in, where one was read before any liftoff.
 8. **The attitude is the simulator's, and stops at the first canopy.** It is a unit quaternion from the
    rocket's axes to east, north and up, its scalar first ([the frames][frames]). HPR Sim keeps the
    attitude frozen under a canopy or in a tumble and models no hang, so the file holds `null` there. The
@@ -73,7 +76,7 @@ simulated one has to say what it is, in the file itself.
   took heights only before a liftoff that is read, each took a height hundreds of meters up for the pad's
   on some invented log. Examples are a slow sink before a rise, and a logger that restarted in the climb and
   set its zero there. The air was then too thin and the apogee too high, with nothing said. A barometer's
-  height above sea level also moves by a hundred meters or more with the weather. Sea level is a stated
+  height above sea level also moves with the weather, by up to a few hundred meters. Sea level is a stated
   default that a person can correct.
 - **`hpr sim --ghost LOG`.** Reading a log takes its own options (mappings, sheets, recordings), and
   `hpr analyze` has them.
@@ -82,7 +85,7 @@ simulated one has to say what it is, in the file itself.
 log made from the same flight within the noise that log was given, once the 0.05 s or less between the clocks is taken out ([how it's checked][page]).
 CesiumJS, glTF-Validator, glTF-Transform and Ajv read two such files back in CI, and find each marked and turned as
 the JSON says. The same readers read back seven real logs, each with its simulated flight. They are the seven
-public flights whose simulations were set against their logs before ([the report][report]). The other public flights'
+public flights compared with their logs first ([the report][report]). The other public flights'
 predictions are published before anyone sets one beside its log. Those seven show that a file holds what was laid out.
 They don't show that the clocks and the pad are right on a real log, since nothing apart from the log says when the
 rocket lifted off or from where ([evidence row G44][g44]). Python gains `FlightLog.ghost` for one log; several

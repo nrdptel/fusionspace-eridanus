@@ -87,6 +87,9 @@ pub struct SimulatedFlight<'a> {
     /// What the log's height stands for, for a log whose sensor is known from elsewhere; `None`
     /// goes by the log: the height climbed beside a receiver's, else a barometer's.
     pub height_read_as: Option<HeightKind>,
+    /// Whether a person gave the launch site's height. `false` for one flown from sea level for want
+    /// of it, which the file then says, and doesn't take for the pad's.
+    pub height_given: bool,
 }
 
 /// Why a simulated flight can't be laid beside the logs.
@@ -117,14 +120,16 @@ pub fn build(
         return Err(GhostError::NoLogs.into());
     };
     let mut assumed = Vec::new();
+    // What the file says of a height whose sensor nothing states.
+    let mut unstated_sensor = None;
     let kind = match (flight.height_read_as, beside.up_from) {
         (Some(kind), _) => kind,
         (None, UpFrom::LogAltitude | UpFrom::AltitudeLessPad) => {
             if let Some(source) = sensor_of(log.log, beside.up_from) {
                 HeightKind::of(source)
             } else {
-                assumed.push(format!(
-                    "{} doesn't say what measured its height, so it is taken as a barometer's.",
+                unstated_sensor = Some(format!(
+                    "Nothing states what measured {}'s height, so it is taken as a barometer's.",
                     beside.name
                 ));
                 HeightKind::Barometric
@@ -164,13 +169,21 @@ pub fn build(
         ghost.pad = Pad {
             latitude_deg: Some(site.latitude_deg),
             longitude_deg: Some(site.longitude_deg),
-            height_m: site.height_m,
+            height_m: site.height_m.filter(|_| flight.height_given),
             height_stated: false,
             from: PadFrom::LaunchSite,
             first_fix_after_liftoff_s: None,
         };
     }
     assumed.extend(of_the_place(logs, &ghost, placed, &site));
+    if !flight.height_given {
+        assumed.push(
+            "No height was given for the field, so the simulated flight is launched from sea level. \
+             From a high field its apogee then reads low, unless the pad's own pressure was given."
+                .to_owned(),
+        );
+    }
+    assumed.extend(unstated_sensor);
     ghost.tracks.push(Track {
         name: format!("{} (simulated)", flight.name),
         logger: "HPR Sim".to_owned(),
@@ -225,13 +238,21 @@ fn on_the_clock(path: Vec<PathPoint>, zero_s: f64) -> Vec<(f64, PathPoint)> {
 
 /// What measured the height a log's track draws, taken `up_from`; `None` where the log doesn't say.
 /// The readings may take another column than the one drawn: a table's `Altitude` is drawn before its
-/// receiver's.
+/// receiver's. The main heights of a file read by a mapping or a layout are whatever column a person
+/// pointed at. A table read by its own header has none: its heights are channels, and only a header
+/// that says so makes one a barometer's.
 fn sensor_of(log: &FlightLog, up_from: UpFrom) -> Option<Source> {
-    let unstated = up_from == UpFrom::AltitudeLessPad
-        && log.time_s.is_empty()
-        && log.channels_of(Quantity::Altitude).next().is_some()
-        // A GPX track's height is its receiver's.
-        && log.format != LogFormat::Gpx;
+    let unstated = if log.time_s.is_empty() {
+        up_from == UpFrom::AltitudeLessPad
+            && log.channels_of(Quantity::Altitude).next().is_some()
+            // A GPX track's height is its receiver's.
+            && log.format != LogFormat::Gpx
+    } else {
+        matches!(
+            log.format,
+            LogFormat::GenericTable | LogFormat::BinaryRecords | LogFormat::ConsoleCapture
+        )
+    };
     if unstated {
         None
     } else {
@@ -239,8 +260,8 @@ fn sensor_of(log: &FlightLog, up_from: UpFrom) -> Option<Source> {
     }
 }
 
-/// The first height a receiver gives, m, from the first of `logs`, laid out as `ghost`, that has one;
-/// `None` where none does, or where it came after its log's liftoff. It may be the pad's, or one in
+/// The first height a receiver gives, m, from the first of `logs`, laid out as `ghost`, that has one
+/// from before any liftoff it shows; `None` where none does. It may be the pad's, or one in
 /// flight: a receiver can be switched on in flight, and a logger can restart there and set its zero,
 /// which reads as a liftoff.
 ///
@@ -609,6 +630,9 @@ mod tests {
     /// A row every so many seconds, and a fix in every so many rows.
     const ROW_S: f64 = 0.05;
     const FIX_EVERY: usize = 4;
+    /// What a file says of the invented logger's height, which is a mapped table's.
+    const NO_SENSOR: &str =
+        "Nothing states what measured invented.csv's height, so it is taken as a barometer's.";
 
     /// An invented flight: what it drew, the flight as HPR Sim keeps it for a log, and its truth.
     struct Invented {
@@ -728,6 +752,18 @@ mod tests {
         }
     }
 
+    /// `flight` as a caller gives it, from a site whose height was given.
+    fn flown_beside(flight: &Invented) -> SimulatedFlight<'_> {
+        SimulatedFlight {
+            name: "invented.ork",
+            design: "Invented",
+            flown_in: "invented air",
+            simulated: &flight.simulated,
+            height_read_as: None,
+            height_given: true,
+        }
+    }
+
     /// `flight` laid beside `log`.
     fn laid(flight: &Invented, log: &FlightLog, pad: Option<StatedPad>) -> (Ghost, Readings) {
         let read = readings::read(log);
@@ -736,14 +772,7 @@ mod tests {
             log,
             read: &read,
         };
-        let flown = SimulatedFlight {
-            name: "invented.ork",
-            design: "Invented",
-            flown_in: "invented air",
-            simulated: &flight.simulated,
-            height_read_as: None,
-        };
-        let ghost = build(&[input], pad, &flown).unwrap();
+        let ghost = build(&[input], pad, &flown_beside(flight)).unwrap();
         assert_eq!(ghost.tracks.len(), 2);
         // Each file can be drawn.
         ghost.to_czml().unwrap();
@@ -790,7 +819,7 @@ mod tests {
             assert_eq!(own.attitude_wxyz, None);
             let marked = of(simulated);
             assert_eq!(marked.clock_from, ClockFrom::Liftoff);
-            assert!(marked.assumed.is_empty(), "{:?}", marked.assumed);
+            assert_eq!(marked.assumed, [NO_SENSOR]);
             assert!(own.synced && simulated.synced);
             assert_eq!(simulated.up_from, UpFrom::SimulatedBarometer);
 
@@ -1299,11 +1328,11 @@ mod tests {
             let (ghost, _) = laid(&flight, log, None);
             of(&ghost.tracks[1]).assumed.join(" ")
         };
-        assert_eq!(said(&log), "");
+        assert_eq!(said(&log), NO_SENSOR);
         let raised = said(&raised(&log, 400.0));
         assert!(
             raised.contains(". The receiver's first height is ")
-                && raised.ends_with(
+                && raised.contains(
                     " m. If the rocket stood on the pad there, the air it flew in may be another \
                      height's."
                 ),
@@ -1337,11 +1366,7 @@ mod tests {
         );
         let table = of_column(LogFormat::GenericTable);
         assert_eq!(table.tracks[1].up_from, UpFrom::SimulatedBarometer);
-        let said = &of(&table.tracks[1]).assumed[0];
-        assert_eq!(
-            said,
-            "invented.csv doesn't say what measured its height, so it is taken as a barometer's."
-        );
+        assert_eq!(of(&table.tracks[1]).assumed.last().unwrap(), NO_SENSOR);
         // The column drawn is what counts, though the readings take the receiver's beside it.
         let mut both = logged(&flight, Writes::Receiver, -PAD_S);
         let mut unstated = both.channels.last().unwrap().clone();
@@ -1350,7 +1375,74 @@ mod tests {
         let (ghost, _) = laid(&flight, &both, None);
         assert_eq!(ghost.tracks[0].up_from, UpFrom::AltitudeLessPad);
         assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedBarometer);
-        assert!(of(&ghost.tracks[1]).assumed[0].contains("what measured its height"));
+        assert_eq!(of(&ghost.tracks[1]).assumed.last().unwrap(), NO_SENSOR);
+        // So is a mapped table's height above the pad, which can be a receiver's. An altimeter's own
+        // file says what it is, and so does a person.
+        let mut above_pad = logged(&flight, Writes::Barometer, -PAD_S);
+        let (ghost, _) = laid(&flight, &above_pad, None);
+        assert_eq!(ghost.tracks[0].up_from, UpFrom::LogAltitude);
+        assert_eq!(of(&ghost.tracks[1]).assumed.last().unwrap(), NO_SENSOR);
+        above_pad.format = LogFormat::PerfectFliteCsv;
+        let (ghost, read) = laid(&flight, &above_pad, None);
+        assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedBarometer);
+        let told = |ghost: &Ghost| of(&ghost.tracks[1]).assumed.join(" ");
+        assert!(!told(&ghost).contains("what measured"));
+        above_pad.format = LogFormat::GenericTable;
+        let input = Input {
+            name: "invented.csv",
+            log: &above_pad,
+            read: &read,
+        };
+        let stated = SimulatedFlight {
+            height_read_as: Some(HeightKind::Geometric),
+            ..flown_beside(&flight)
+        };
+        let ghost = build(&[input], None, &stated).unwrap();
+        assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedHeight);
+        assert!(!told(&ghost).contains("what measured"));
+    }
+
+    /// A flight launched from sea level because no one gave the field's height says so, and leaves the
+    /// pad's height unknown: 0 would be a height no one gave, and a drawing would be under a high
+    /// field with nothing said.
+    #[test]
+    fn a_height_no_one_gave_is_said_and_isnt_the_pads() {
+        let flight = invented(3);
+        let log = logged(&flight, Writes::Barometer, -PAD_S);
+        let read = readings::read(&log);
+        let beside = |height_given: bool| {
+            let input = Input {
+                name: "invented.csv",
+                log: &log,
+                read: &read,
+            };
+            let flown = SimulatedFlight {
+                height_given,
+                ..flown_beside(&flight)
+            };
+            build(&[input], None, &flown).unwrap()
+        };
+        let sentence = "No height was given for the field, so the simulated flight is launched from \
+                        sea level. From a high field its apogee then reads low, unless the pad's own \
+                        pressure was given.";
+        let under = "The pad's height isn't known: the path starts on the WGS 84 ellipsoid";
+        let within = "off by the local geoid, within about 110 m";
+        for given in [false, true] {
+            let ghost = beside(given);
+            assert_eq!(ghost.pad.from, PadFrom::LaunchSite);
+            assert_eq!(ghost.pad.height_m.is_some(), given);
+            let assumed = &of(&ghost.tracks[1]).assumed;
+            assert_eq!(assumed.iter().any(|said| said == sentence), !given);
+            // Both tracks' text, in both drawings.
+            for drawn in [ghost.to_czml().unwrap(), ghost.to_gltf().unwrap()] {
+                assert_eq!(drawn.matches(under).count(), if given { 0 } else { 2 });
+                assert_eq!(drawn.matches(within).count(), if given { 2 } else { 0 });
+                assert_eq!(
+                    drawn.matches("the simulated flight's launch site").count(),
+                    2
+                );
+            }
+        }
     }
 
     /// Two samples a rounding apart, an event's and the even step's, are one moment on a clock that

@@ -5,9 +5,8 @@
 //! The logs are fetched into `refs/` and never committed; CI holds the invented flights only, as
 //! ADR-280 planned. Two of those are laid beside a simulated flight, by `hpr analyze --ghost` with
 //! a design ([#1091][i1091], [ADR-480][adr-480]): one log with a liftoff and a track, and one with
-//! neither. The real logs `real-flights` compared first each get one too, the flight
-//! `flight-residuals` sets them against, so no prediction is laid beside a log before it is
-//! published. The report, `validation/reports/ghost-files.md`, holds counts and heights
+//! neither. The real logs `real-flights` compared first each get one too, flown as
+//! `flight-residuals` flies it, so no prediction is laid beside a log before it is published. The report, `validation/reports/ghost-files.md`, holds counts and heights
 //! computed from the public logs. Needs `node` and `npm`, and the network the first time.
 //!
 //! [m7-2g]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions-and-roadmap.md#m7-2g
@@ -26,7 +25,7 @@ use hpr_flightdata::import;
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings;
 use hpr_forensics::ghost::{SimulatedFlight, build};
-use hpr_validate::real_flight::{FLIGHTS, RealFlight};
+use hpr_validate::real_flight::{ERA5_CREDIT, FLIGHTS, RealFlight};
 
 use crate::flight_residuals;
 
@@ -192,8 +191,8 @@ fn write_files(folder: &Path, stem: &str, built: &Ghost) -> Result<(), String> {
     write("gltf", drawn(built.to_gltf())?.as_bytes())
 }
 
-/// Writes the three files of a real log with its simulated flight beside it: the flight
-/// `flight-residuals` sets that log against, so nothing here is a prediction seen first.
+/// Writes the three files of a real log with its simulated flight beside it, flown as
+/// `flight-residuals` flies it, so nothing here is a prediction seen first.
 fn write_beside(root: &Path, folder: &Path, flight: &RealFlight) -> Result<Ghost, String> {
     let flown = flight_residuals::flown(root, flight)?;
     let name = flight.log.file.rsplit('/').next();
@@ -207,7 +206,9 @@ fn write_beside(root: &Path, folder: &Path, flight: &RealFlight) -> Result<Ghost
         design: flight.title,
         flown_in: "its example's ERA5 weather, off its example's rail",
         simulated: &flown.simulated,
-        height_read_as: Some(flown.height_read_as),
+        // Without evidence of the sensor, the file says what it took it for.
+        height_read_as: (!flown.height_assumed).then_some(flown.height_read_as),
+        height_given: true,
     };
     let built = build(&[input], None, &simulated).map_err(|e| format!("{}: {e}", flight.id))?;
     write_files(folder, &beside_stem(flight.id), &built)?;
@@ -387,18 +388,18 @@ fn report(rows: &str, moments: usize, beside: &str, beside_moments: usize) -> St
         text,
         "\n## With a simulated flight beside the log\n\n\
          The {count} flights the [real-flights report](real-flights.md) compared first, each log with \
-         the simulated flight that the [residuals' report](flight-residuals.md) sets it against, on \
-         one clock and from one pad. Each file is read back by the same readers ({beside_moments} \
+         its simulated flight on one clock and from one pad. Each is flown as the [residuals' \
+         report](flight-residuals.md) flies it, in the ERA5 weather credited below. Each file is read back by the same readers ({beside_moments} \
          moments compared). They find each simulated track marked, and no log's, and turned as the \
          JSON says at each attitude. This shows that the file holds the two as they were \
-         laid out. How far apart the tracks are is a comparison, which the residuals' report makes \
-         for the height and the speed. Nothing here reads how far apart they are over the ground. \
+         laid out. How far apart the tracks are is a comparison. The residuals' report makes it for the \
+         height and the speed, but not for Cavour, whose log shows no liftoff to line the clocks up by. Nothing here reads how far apart they are over the ground. \
          \"Clocks within\" is what the file states, rounded up; \"assumed\" counts the \
          sentences the file holds on what the log couldn't say.\n\n\
          | Flight | Log | Clocks lined up by | Clocks within | The log's moments | The simulated \
          flight's | Its highest | Its attitudes | Assumed |\n\
          |---|---|---|---:|---:|---:|---:|---:|---:|\n\
-         {beside}",
+         {beside}\n## Sources\n\n{ERA5_CREDIT}\n",
         count = FLIGHTS.len(),
     );
     text
@@ -611,9 +612,10 @@ mod tests {
         }
     }
 
-    /// The report's flights beside real logs are the ones `flight-residuals` sets against those logs:
-    /// each clock's bound is that report's, and each track's top the apogee it reads off the
-    /// simulated flight. A log that shows no liftoff has no bound.
+    /// The report's flights beside real logs are `flight-residuals`' own: for each flight it compares,
+    /// the clock's bound is that report's, and the track's top the apogee it reads off the simulated
+    /// flight. One it can't compare, as its log shows no liftoff, has no bound here either. The report
+    /// ends with the weather's credit.
     #[test]
     fn the_tracks_beside_real_logs_are_the_residuals_flights() {
         let root = crate::designs::root().unwrap();
@@ -648,6 +650,7 @@ mod tests {
         for flight in &residuals.not_compared {
             assert_eq!(cells(&flight.id)[4], "none given", "{}", flight.id);
         }
+        assert!(page.ends_with(&format!("\n## Sources\n\n{ERA5_CREDIT}\n")));
     }
 
     /// Where `refs/` holds them, every table in RocketPy's rockets is on one list or the other, by

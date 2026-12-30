@@ -342,6 +342,8 @@ fn beside(
     }
     let stated_m = pad.and_then(|pad| pad.height_m);
     let height_given = args.beside.elevation_given || stated_m.is_some();
+    // How to give a height that isn't given: the file says what was assumed for want of it.
+    let mut give_height = None;
     if !args.beside.elevation_given {
         if let Some(height_m) = stated_m {
             flight.elevation = height_m;
@@ -366,26 +368,16 @@ fn beside(
                 ));
             }
             // No height of a log's is flown from, as it may be one in flight: whoever was there can
-            // say (`receivers_first_height_m`). With the pad's own pressure the air is nearly right.
-            let reads_low = if flight.pressure.is_none() {
-                ", so from a high field its apogee reads low"
-            } else {
-                ""
-            };
-            let give = receivers_first_height_m(inputs, &alone).map_or_else(
-                || "Give it with --elevation".to_owned(),
-                |read_m| {
-                    let read_m = fixed(read_m, 0);
-                    format!(
-                        "The receiver's first height is {read_m} m. If the rocket stood on the pad \
-                         there, give --elevation={read_m}"
-                    )
-                },
-            );
-            notes.push(format!(
-                "ghost: the simulated flight is launched from sea level, as the field's height isn't \
-                 given{reads_low}. {give}"
-            ));
+            // say (`receivers_first_height_m`).
+            let mut give = "ghost: give the field's height with --elevation".to_owned();
+            if let Some(read_m) = receivers_first_height_m(inputs, &alone) {
+                let read_m = fixed(read_m, 0);
+                give = format!(
+                    "{give}. The receiver's first height is {read_m} m. If the rocket stood on the \
+                     pad there, give --elevation={read_m}"
+                );
+            }
+            give_height = Some(give);
         }
     }
     let setup = Setup::read(&flight).map_err(|failure| match failure {
@@ -449,6 +441,7 @@ fn beside(
         name: &name,
         design: &design,
         air,
+        height_given,
     };
     let stated = args.height_reads.map(|reads| match reads {
         HeightReads::Barometer => HeightKind::Barometric,
@@ -484,6 +477,7 @@ fn beside(
                 .iter()
                 .map(|assumed| format!("ghost: {assumed}")),
         );
+        notes.extend(give_height);
         if args.height_reads.is_none() && up_from == UpFrom::SimulatedBarometer {
             notes.push(
                 "ghost: the log's main altitude, or a column you mapped, is taken as a \

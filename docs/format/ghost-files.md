@@ -18,8 +18,8 @@ It is called a ghost for the simulated flight that flies beside the real one
 >
 > A simulated track is HPR Sim's model of the flight, not a measurement
 > ([how far off that can be](../accuracy.md)). On a real log, nothing has checked that the clocks and
-> the pad are lined up right ([evidence row G44](../evidence.md#g44)). For an apogee or a speed, go to
-> [the readings](../reading-a-flight-log.md).
+> the pad are lined up right ([evidence row G44](../evidence.md#g44)). Don't take an apogee off either
+> track: use [the readings](../reading-a-flight-log.md) or [`hpr sim`](../cli.md#hpr-sim).
 
 ## Writing one
 
@@ -57,8 +57,8 @@ and `log.ghost(rocket, environment, rail_length_m)` adds the simulated flight. I
 
 For a `.czml`, open [Cesium Viewer](https://cesium.com/cesiumjs/cesium-viewer/) in a browser and drop
 the file on the globe. Double-click a track's colored dot to fly to it, zoom out, and press play. If all you
-see is one color, you are under the ground: the file doesn't know the pad's height, and `--pad` with
-one puts that right.
+see is one color, you are probably under the ground, as when the file doesn't know the pad's height.
+`--pad` with one puts that right.
 
 For a `.gltf`, open [glTF Viewer](https://gltf-viewer.donmccurdy.com/) and choose the file. Both need
 a connection. A log's line is solid, and the simulated flight's is dashed and pink. Invented flights' files
@@ -148,12 +148,18 @@ the wind, the motor and the weather. Without them it flies in calm, standard air
 1.5 m (4.9 ft) long, so give the day's.
 
 `--temperature` and `--pressure` are the pad's air on the day. They serve the log's readings and the
-simulated flight alike, so they go with one log. `--weather` serves several. `--stages` can't go with
-`--design`.
+simulated flight alike, so they go with one log. `--pressure` is the air's own, in hPa, not the sea-level
+figure of a weather report, and it needs `--temperature`. A log that holds only a height above the
+ground needs both. `--weather` is for the simulated flight alone, so it can go with several logs.
+`--stages` can't go with `--design`.
 
 **Give `--elevation` for a field well above sea level.** The flight launches from the pad's place, but
-at the height you give, by `--elevation` or in `--pad`. Without either it launches at sea level, and a
-note says so. The air there is thicker than a high field's, so the apogee reads low.
+at the height you give, by `--elevation` or in `--pad`. Without either it launches at sea level, and the
+file says so. The air there is thicker than a high field's, so the apogee reads low.
+
+`--elevation` is above sea level. The height in `--pad` places the drawing, and is above the WGS 84
+ellipsoid. With no `--elevation`, the flight takes that one as if it were above sea level, and a note
+says so. The two differ by the local geoid, within about 110 m (361 ft), so give both if you know both.
 
 A log's own height is never taken by itself. A receiver can be switched on in flight, and a logger can
 restart there, so its height may be far above the pad. The flight would then be in air too thin, and its
@@ -164,7 +170,7 @@ in only if the rocket stood on the pad there.
 A `--weather` profile of a field above sea level needs the field's height, and so does a `--pressure` from
 above about 1,350 m (4,430 ft). In Python, the `Environment` gives the place and the height.
 
-The track is marked as simulated in every format, so no viewer can show it as a measurement:
+The track is marked as simulated in every format. A viewer can still leave the marks out of what it shows:
 
 | Format | A log's track | A simulated track |
 |---|---|---|
@@ -178,16 +184,21 @@ With several logs, the first one sets the clock and how the height is read.
 
 The two clocks can be apart by the two liftoffs' bounds added up, and the file gives that sum as
 `clock_bound_s`. On [six public flights](../comparing-a-flight.md#how-the-two-are-made-comparable)
-it is 1.63 to 3.14 s. At 250 m/s (820 ft/s) that is 410 to 790 m (1,350 to 2,590 ft) of height. It is
+it is 1.63 to 3.14 s. At 250 m/s (820 ft/s) that is about 400 to 800 m (1,300 to 2,600 ft) of height. It is
 what the reader can promise, not a measured error. So a gap between the tracks in the boost can be the
 clocks' alone.
 
 **The height** is read as the log's own is. Beside a barometer's height it is what a barometer would
 read in the air the simulated flight flew in. Beside a receiver's it is the height climbed.
 
-So give the day's `--temperature` or `--weather`, and a warm day bends both alike. Without them the
-simulated flight is in standard air. On a day 20 °C (36 °F) warmer than that, the log alone reads low,
-by about 7%.
+So give the day's air, by `--temperature` and `--pressure` or by `--weather`, and a warm day bends both
+alike. Without it the simulated flight is in standard air. On a day 20 °C (36 °F) warmer than that, the
+log alone reads low, by about 7%.
+
+**So a simulated track's top isn't the apogee [`hpr sim`](../cli.md#hpr-sim) predicts.** Beside a
+barometer's height, on a warm day, it is lower. The flight below, in the 35 °C (95 °F) and 850 hPa of a
+field at 1,400 m (4,593 ft), peaks at 1,119 m (3,671 ft) in the file and 1,239 m (4,065 ft) in `hpr sim`.
+For a waiver or a ceiling, use `hpr sim`'s.
 
 A log's main altitude, or a column you mapped, is taken as a barometer's, and a note says so. If it is
 a GPS receiver's, give `--height-reads height-climbed` (in Python, `height_reads="height_climbed"`).
@@ -210,9 +221,12 @@ sentence is in the JSON's `assumed`, in the CZML's and glTF's text, and in a not
 |---|---|
 | A liftoff, though its climb is like the simulated one | The two climbs pass one height together, the log's first over 30 m (98 ft) above the pad. The clocks can be seconds apart, and no bound is given. |
 | A liftoff, and any climb like the simulated one | The simulated flight launches at the log's first moment. The clocks can be far apart. |
-| What measured a plain `Altitude` column | It is a barometer's. |
+| What measured the height, in a column you mapped or a plain `Altitude` one | It is a barometer's. |
 | A fix known to be on the pad | The flight starts at the first fix, which can be hundreds of meters downrange. |
 | Any position | The flight starts at `--pad`, or else at the site `--latitude` and `--longitude` give (in Python, the `Environment`'s). With neither, the pad's place isn't known, and the flight is flown as if at latitude 0° and longitude 0°. The site saved in a design file isn't used. |
+
+It says as well when you gave no height for the field: the flight is launched from sea level, and the pad's
+height isn't taken from it.
 
 A climb counts from where the log's height last stood still, so the wander of a receiver still finding
 itself isn't taken for a launch. A log that starts in flight counts from its own zero, if its altitude
@@ -247,12 +261,11 @@ hpr analyze validation/fixtures/logs/ghost/level-1-tracked.csv \
 ```
 
 The file holds two tracks. The log's peaks at 1,062.5 m (3,486 ft), which its noise lifts a little above
-the simulated one's top. A note says that the simulated flight is launched from sea
-level, as the command gives no height for the field.
+the simulated one's 1,061.8 m (3,484 ft). The file and a note say that the simulated flight is launched
+from sea level, as the command gives no height for the field.
 
-The clocks can be up to 2.0 s apart, by the file. A log this simple can't
-place its liftoff closer. Here they agree far better than that, since both liftoffs were read the same way from the
-same flight.
+The clocks can be up to 2.0 s apart, by the file. Here they agree far better than that, since both liftoffs
+were read the same way from the same flight.
 
 On a log of your own, two tracks that don't lie together can mean the simulation is off,
 the logger is off, or the clocks are. The file doesn't say which. If one track runs ahead of the other by
@@ -281,7 +294,7 @@ where a log can't say, and each track's own text says what it drew:
 | No height in the whole track | 0 |
 | No place for the pad | CZML: latitude 0°, longitude 0°. glTF has no globe, so it needs none. |
 | No height for the pad | CZML: the path starts on the ellipsoid, which can be far under or over the ground. glTF needs none. |
-| Which way a simulated rocket points, once its parachute is open | As it last pointed. |
+| Which way a simulated rocket points, once it comes down under a parachute or streamer, or tumbling | As it last pointed. |
 
 Each also has a limit of its own:
 
@@ -347,8 +360,8 @@ what was left between the two tracks was the noise put in: in height, a scatter 
 0.39 to 0.41 m (15 to 16 in) for 0.4 m (16 in) of noise, and east and north 1.39 to 1.53 m
 (4.6 to 5.0 ft) for 1.5 m (4.9 ft).
 
-Seven of the 22 real logs have had their flight's simulation laid beside them too, the seven
-[compared with their logs](../comparing-a-flight.md) before. The outside readers read those files back.
+Seven of the 22 real logs have had their flight's simulation laid beside them too, the seven that were
+[compared](../comparing-a-flight.md) first. The outside readers read those files back.
 That shows each file holds what was laid out, and not that the clocks or the pad are right. Nothing apart from
 those logs says when their rockets lifted off.
 

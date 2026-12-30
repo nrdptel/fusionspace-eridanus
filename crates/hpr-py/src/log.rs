@@ -826,6 +826,8 @@ impl FlightLog {
             name: called,
             design: &design,
             air: "the air and wind its Environment gives",
+            // An Environment can't be made without one.
+            height_given: true,
         };
         let ghost = flown
             .ghost(&logs, pad, &said, height_read_as)

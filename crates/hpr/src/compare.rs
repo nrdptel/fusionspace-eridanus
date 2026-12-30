@@ -57,6 +57,9 @@ pub struct Said<'a> {
     /// The air and the wind it flew in, in words that follow "flown in". Where it was launched
     /// from and off what rail go after them.
     pub air: &'a str,
+    /// Whether a person gave the launch site's height. `false` for one flown from sea level for want
+    /// of it: the file then says so, and doesn't take it for the pad's.
+    pub height_given: bool,
 }
 
 /// Why a flight can't be laid beside its logs in a ghost file ([`Flown::ghost`]).
@@ -180,6 +183,7 @@ impl Flown {
             flown_in: &flown_in,
             simulated: &self.simulated,
             height_read_as,
+            height_given: said.height_given,
         };
         let mut ghost = ghost::build(logs, pad, &flight)?;
         let result = self.flight.result();

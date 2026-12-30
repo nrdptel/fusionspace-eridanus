@@ -53,6 +53,15 @@ const TURN = 0.001;
 // How far a quaternion's length in the JSON may be from 1: its numbers are written in full.
 const UNIT = 1e-9;
 
+// Whether the JSON marks `track` as a simulated flight's: an object that says what flew, or null for a
+// log's. The schema lets a file from before the mark leave it out, and a file written now has it, so a
+// missing one is an error and not a mark.
+function isSimulated(track) {
+  if (track.simulated === null) return false;
+  if (typeof track.simulated?.design !== "string") throw new Error(`JSON: ${track.name} has no mark`);
+  return true;
+}
+
 // What the writers draw where the JSON holds a null: the nearest value before it, or else the
 // first there is, or else 0. This is the format's rule, restated here so a change has to be made
 // on both sides.
@@ -154,7 +163,7 @@ async function readCzml(ghost, text) {
       }
       moments += 1;
     }
-    const simulated = track.simulated !== null;
+    const simulated = isSimulated(track);
     if (entity.properties.simulated.getValue(epoch) !== simulated) {
       throw new Error(`CZML: ${track.name} isn't marked as the JSON has it`);
     }
@@ -240,7 +249,7 @@ async function readGltf(ghost, text, czml) {
       if (!(off <= GLTF_M)) throw new Error(`glTF: ${track.name} at ${t} s is ${off} m from the JSON's`);
       moments += 1;
     }
-    const simulated = track.simulated !== null;
+    const simulated = isSimulated(track);
     for (const node of [path, nodes[2 * index + 1]]) {
       if (node.getExtras().simulated !== simulated) throw new Error(`glTF: ${node.getName()} isn't marked as the JSON has it`);
     }
@@ -309,7 +318,7 @@ for (const file of names) {
     const drawing = readFileSync(join(folder, `${stem}.czml`), "utf8");
     const czml = await readCzml(ghost, drawing);
     const gltf = await readGltf(ghost, readFileSync(join(folder, `${stem}.gltf`), "utf8"), JSON.parse(drawing));
-    console.log(JSON.stringify({ file: stem, czml_moments: czml, gltf_moments: gltf.moments, simulated: ghost.tracks.filter((track) => track.simulated !== null).length, attitudes: gltf.turns, gltf_warnings: gltf.warnings }));
+    console.log(JSON.stringify({ file: stem, czml_moments: czml, gltf_moments: gltf.moments, simulated: ghost.tracks.filter(isSimulated).length, attitudes: gltf.turns, gltf_warnings: gltf.warnings }));
   } catch (error) {
     failed += 1;
     console.log(JSON.stringify({ file: stem, error: String(error.message ?? error) }));

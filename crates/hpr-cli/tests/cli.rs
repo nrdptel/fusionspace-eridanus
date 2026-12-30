@@ -9896,6 +9896,11 @@ fn level_1_log(name: &str) -> String {
     ))
 }
 
+/// What a ghost file says of a simulated flight whose field's height no one gave.
+const NO_HEIGHT: &str = "No height was given for the field, so the simulated flight is launched from \
+                         sea level. From a high field its apogee then reads low, unless the pad's own \
+                         pressure was given.";
+
 /// `log`'s ghost file as JSON with the Level 1 flight beside it, and what standard error said.
 fn beside_level_1(log: &str, more: &[&str]) -> (Value, String) {
     let folder = tempfile::tempdir().unwrap();
@@ -9947,7 +9952,8 @@ fn analyze_lays_a_simulated_flight_beside_its_log() {
     let simulated = &flown["simulated"];
     assert_eq!(simulated["beside"], "level-1-tracked.csv");
     assert_eq!(simulated["clock_from"], "liftoff");
-    assert_eq!(simulated["assumed"], serde_json::json!([]));
+    let assumed = simulated["assumed"].as_array().unwrap();
+    assert_eq!(*assumed, [NO_HEIGHT]);
     let flown_in = simulated["flown_in"].as_str().unwrap();
     // It launches from the pad the log's fixes give, in the wind asked for.
     assert!(flown_in.contains("39.39"), "{flown_in}");
@@ -10019,14 +10025,18 @@ fn analyze_says_what_a_simulated_track_assumed() {
     assert_eq!(simulated["clock_bound_s"], Value::Null);
     assert_eq!(document["tracks"][1]["synced"], false);
     assert_eq!(document["pad"]["from"], "launch_site");
+    // The site is given and its height isn't: sea level is where the flight was flown from, and isn't
+    // said to be the pad's height.
+    assert_eq!(document["pad"]["height_m"], Value::Null);
     let assumed: Vec<&str> = simulated["assumed"]
         .as_array()
         .unwrap()
         .iter()
         .map(|v| v.as_str().unwrap())
         .collect();
-    assert_eq!(assumed.len(), 2, "{assumed:?}");
+    assert_eq!(assumed.len(), 3, "{assumed:?}");
     assert!(assumed[0].contains("has no liftoff to read"), "{assumed:?}");
+    assert_eq!(assumed[2], NO_HEIGHT);
     assert!(assumed[0].contains("the two climbs are assumed to pass"));
     assert!(
         assumed[1].contains("No log holds a position"),
@@ -10056,6 +10066,15 @@ fn analyze_says_what_a_simulated_track_assumed() {
     );
     let assumed = simulated["assumed"].as_array().unwrap();
     assert_eq!(assumed.len(), 2, "{assumed:?}");
+    assert!(!assumed.contains(&Value::from(NO_HEIGHT)), "{assumed:?}");
+    // A site and its height are the pad's.
+    let site = [
+        "--latitude=39.74",
+        "--longitude=-104.99",
+        "--elevation=1600",
+    ];
+    let (high, _) = beside_level_1(&log, &site);
+    assert_eq!(high["pad"]["height_m"], 1600.0);
     let (document, _) = beside_level_1(&log, &["--pad=-33.5,-70.5,1400", "--elevation", "0"]);
     let simulated = &document["tracks"][1]["simulated"];
     let flown_in = simulated["flown_in"].as_str().unwrap();
@@ -10093,14 +10112,14 @@ fn analyze_says_what_a_simulated_track_assumed() {
         let simulated = &document["tracks"][1]["simulated"];
         let flown_in = simulated["flown_in"].as_str().unwrap();
         assert!(flown_in.contains(" 0 m above sea level"), "{flown_in}");
-        let note = "is launched from sea level, as the field's height isn't given, so from a high \
-                    field its apogee reads low. The receiver's first height is ";
+        let note = "give the field's height with --elevation. The receiver's first height is ";
         let given = told.split(note).nth(1).unwrap_or_else(|| panic!("{told}"));
         assert!(given.starts_with(first_m), "{given}");
         // What the note says to type is what it read, and flies from there.
         let option = given.split("give ").nth(1).unwrap().lines().next().unwrap();
         let said = simulated["assumed"].to_string();
         assert!(said.contains("The receiver's first height is "), "{said}");
+        assert!(said.contains(NO_HEIGHT), "{said}");
         let (document, told) = beside_level_1(&tracker(from_s), &[option]);
         let simulated = &document["tracks"][1]["simulated"];
         let flown_in = simulated["flown_in"].as_str().unwrap();
@@ -10211,22 +10230,16 @@ fn analyze_says_what_a_simulated_track_assumed() {
     let simulated = &document["tracks"][1]["simulated"];
     let flown_in = simulated["flown_in"].as_str().unwrap();
     assert!(flown_in.contains(" 0 m above sea level"), "{flown_in}");
-    let given = "as the field's height isn't given, so from a high field its apogee reads low. \
-                 Give it with --elevation";
-    assert!(told.contains(given), "{told}");
+    let give = "note: ghost: give the field's height with --elevation\n";
+    assert!(told.contains(give), "{told}");
     // The file says what the launch was let off.
     let design = simulated["design"].as_str().unwrap();
     let let_off = ", flown with --accept-design-errors and --no-tip-off";
     assert!(design.ends_with(let_off), "{design}");
 
     let (document, told) = beside_level_1(&log, &[]);
-    assert!(
-        told.contains(
-            "launched from sea level, as the field's height isn't given, so from a high field its \
-             apogee reads low. Give it with --elevation"
-        ),
-        "{told}"
-    );
+    assert!(told.contains(give), "{told}");
+    assert!(told.contains(NO_HEIGHT), "{told}");
     assert_eq!(document["pad"]["from"], "unknown");
     let place = document["tracks"][1]["simulated"]["assumed"][1].clone();
     assert!(
@@ -10254,8 +10267,29 @@ fn analyze_flies_a_ghost_in_the_days_air() {
     let climbed = [&hot[..], &["--height-reads", "height-climbed"]].concat();
     let (hot, told) = beside_level_1(&log, &hot);
     // With the pad's own pressure the air is nearly right, whatever the field's height.
-    assert!(told.contains("the field's height isn't given. Give it with --elevation"));
+    assert!(told.contains("unless the pad's own pressure was given."));
     let (climbed, _) = beside_level_1(&log, &climbed);
+    // A column a person maps says nothing of what measured it, so the file does. The header of this
+    // one names a barometer, and --height-reads would say what a mapping can't.
+    let folder = tempfile::tempdir().unwrap();
+    let mapping = folder.path().join("m.json");
+    let columns = r#"{"header_line": 1, "separator": ",", "decimal_comma": false,
+        "clock": 0, "primary": 1, "columns": [
+        {"name": "Time (s)", "quantity": null, "unit": "s"},
+        {"name": "Barometric altitude AGL (m)", "quantity": "altitude_above_ground", "unit": "m"},
+        {"name": "Latitude (deg)", "quantity": null, "unit": null},
+        {"name": "Longitude (deg)", "quantity": null, "unit": null}
+    ]}"#;
+    std::fs::write(&mapping, columns).unwrap();
+    let mapping = ["--mapping", mapping.to_str().unwrap()];
+    let unstated = "Nothing states what measured level-1-tracked.csv's height, so it is taken as a \
+                    barometer's.";
+    let said = |more: &[&str]| {
+        let (document, _) = beside_level_1(&log, &[&mapping[..], more].concat());
+        document["tracks"][1]["simulated"]["assumed"].to_string()
+    };
+    assert!(said(&[]).contains(unstated));
+    assert!(!said(&["--height-reads", "height-climbed"]).contains("what measured"));
     assert_eq!(climbed["tracks"][1]["up_from"], "simulated_height");
     let flown_in = hot["tracks"][1]["simulated"]["flown_in"].as_str().unwrap();
     assert!(flown_in.contains("35"), "{flown_in}");
@@ -10265,6 +10299,21 @@ fn analyze_flies_a_ghost_in_the_days_air() {
     // 288.15 K to 308.15 K, as both columns fall 6.5 °C a kilometer.
     let ratio = top(&hot) / top(&climbed);
     assert!((ratio - 288.15 / 308.15).abs() < 1e-3, "{ratio}");
+    // So the track's top on a warm day is under the apogee `hpr sim` gives: the ghost page's two.
+    let day = [
+        "--temperature",
+        "35",
+        "--pressure",
+        "850",
+        "--elevation",
+        "1400",
+    ];
+    let (beside, _) = beside_level_1(&log, &day);
+    assert_eq!(format!("{:.0}", top(&beside)), "1119");
+    // Its options are the design's own, after --design.
+    let flown = hpr(&[&["sim"], &LEVEL_1_LAUNCH[1..], &day].concat());
+    let said = text(&flown.stdout);
+    assert!(said.contains("1238.9 m (4065 ft) above the site"), "{said}");
 }
 
 /// A simulated track warns of each known issue its flight meets, as `hpr sim` of the same launch

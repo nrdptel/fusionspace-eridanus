@@ -1101,7 +1101,10 @@ fn of_the_simulated(track: &Track, simulated: &SimulatedTrack) -> Vec<String> {
             simulated.beside,
             simulated
                 .clock_bound_s
-                .map_or_else(String::new, |bound_s| format!(" within {bound_s:.2} s"))
+                // Up, so that the bound holds as written.
+                .map_or_else(String::new, |bound_s| {
+                    format!(" within {:.2} s", (bound_s * 100.0).ceil() / 100.0)
+                })
         ));
     } else {
         words.push(format!(
@@ -1147,6 +1150,11 @@ fn assumed(ghost: &Ghost, track: &Track) -> String {
             }
         )],
     };
+    if ghost.pad.from == PadFrom::LaunchSite {
+        words.push(
+            "No log holds a place: the pad is the simulated flight's launch site.".to_owned(),
+        );
+    }
     if ghost.pad.from == PadFrom::Unknown {
         words.push("The pad's place isn't known: it is drawn at 0N 0E.".to_owned());
     } else if ghost.pad.height_m.is_none() {
@@ -1157,9 +1165,8 @@ fn assumed(ghost: &Ghost, track: &Track) -> String {
         );
     } else if ghost.pad.from == PadFrom::LaunchSite {
         words.push(
-            "No log holds a place: the pad is the simulated flight's launch site. Its height is \
-             drawn as if above the ellipsoid: off by the local geoid, within about 110 m, if it \
-             is above sea level."
+            "Its height is drawn as if above the ellipsoid: off by the local geoid, within about \
+             110 m, if it is above sea level."
                 .to_owned(),
         );
     } else if !ghost.pad.height_stated {
