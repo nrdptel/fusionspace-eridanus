@@ -93,7 +93,8 @@ or past Mach 0.8 are left out, where the port's error grows past the range the f
 taken again from the flight each pass finds. Its heights also end before a charge fired at the top. A charge fired at the
 top fills the bay, and the barometer reads low while the gas lasts. The last quarter-second bin before the log
 reader's apogee may hold little else. So in the last second, the first bin more than 2 m (6.6 ft) under the one before it is
-left out, with any after it. A rocket past its top falls less than that from one such bin to the next. The rule
+left out, with any after it. A rocket falls 0.3 m (1 ft) in the
+first quarter second after its top, and more than 2 m (6.6 ft) a bin only from about 0.7 s after it. The rule
 ends 147 of the 2,000 synthetic logs counted a bin sooner. On 132 of them the charge reached the bay, and on 15 a last bin of a sample or two was noise
 ([ADR-483][adr-483]). A charge that fires more than a second before the reader's apogee isn't looked for. Heights read as a GNSS receiver's are left as they are. The burn time also has a scale, not reported, since a motor's
 impulse and its burn trade against each other. A wind of either sign lowers the top. So a log of height

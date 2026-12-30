@@ -143,7 +143,7 @@ stated, and 1.05 is 5% more.
 
 **Read from the log** lists what the fit took from the log. It fits the heights from a second
 before the liftoff to the apogee, in quarter-second bins, each bin holding the median of its
-samples. Near the top it can stop early: in the last second it drops the first bin more than 2 m (6.6 ft) under the one before
+samples. A barometer's heights can stop early near the top: in the last second the fit drops the first bin more than 2 m (6.6 ft) under the one before
 it, and any after. That is usually the ejection charge's gas. A log with latitude and longitude from before liftoff adds its drift. Under each is where it came from: the
 sensor, and whether it was measured or derived, as [`hpr analyze`](reading-a-flight-log.md) reads
 it.

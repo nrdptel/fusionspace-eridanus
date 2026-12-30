@@ -99,14 +99,14 @@ existed, and said that changing one takes a record and a new census. Four things
    change. The sheet allows ±1.0 mbar at any change, and under about 4 km (2.5 mi) of climb that whole ±1.0 mbar would be more than this gain.
 7. **The seeds and every other draw stay,** but for the smoother's moment (11). What is new is drawn after all the rest, so each flight and its logger's terms are the ones they
    were. Its noise is too, but on the barometers whose rates changed. The AltOS-like accelerometer has its own reading on the pad taken out, as AltOS writes it: about 0 at
-   rest. Cut near liftoff with gravity left in, such a file no longer says which way up it reads, and its top acceleration is lost. The calibration set fits the intervals' shares again, and sets A and B judge them. They don't judge
+   rest. Cut near liftoff with gravity left in, some files no longer say which way up they read, and their top accelerations are lost. The calibration set fits the intervals' shares again, and sets A and B judge them. They don't judge
    blind: the rules in 8, 9, 10 and 12 were chosen after counts on those two sets were read. Only the shares come from flights kept apart.
 8. **Two loggers that may both hold a liftoff.** The clock offset between two logs is counted on the flights whose two loggers' files may
    hold one, the first 1,000 or 2,000 of each set: not an RRC3's or a tracker's. The choice is by family and never by what a log says.
    About two in five of the files with a barometer now start too late for their liftoff to be read, so the flights as drawn would leave too few offsets for the test to
    fail an interval narrowed to 0.8 of its width. The staged set still draws every logger. The shares are fitted, and the test and its probes made, on the offsets
-   whose interval is those shares alone. Over a quarter of the calibration set's now have a wider one, for a pad that drifted, a gap by liftoff or a log's first samples, and few truths miss
-   those, so with them in the test can't tell a narrowed interval. They must miss no more than they state.
+   whose interval is those shares alone. Over a quarter of the calibration set's now have a wider one, for a pad that drifted, a gap by liftoff or a log's first samples, and few truths
+   miss those, 3 of 158 on set A and 1 of 129 on B, so the test leaves them out. They must miss no more than they state.
 9. **The top acceleration's interval is fitted, and tested, on the AltOS-like logs alone.** Two parts give one: AltOS's, whose scale is off by up to 10%, and the
    500 Hz IMU's, by up to 3%, under one bound. Fitted on both, the interval held every truth on the second and fewer than it states on the first
    ([#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070)): 151 of 185 on set A before this record. These logs would have made that worse. An AltOS file that starts in the thrust reads its top as
@@ -126,7 +126,7 @@ existed, and said that changing one takes a record and a new census. Four things
    fires at the top, and the reader's apogee may lie just past it. So the last bin, a part of one, could hold little but the bay's pressure and read hundreds of meters low. Six flights fitted so badly that the fit
    refused them, which no log with a barometer may do by `cargo xtask fit`'s own rule. Milder ones pulled the drag. In a barometer's window that ends at apogee, the fit now looks at the bins of the last second, about as far past the flight's apogee as the reader's may
    lie. It leaves out the first that stands more than 2 m under the one before it, and any after. A rocket falls 0.3 m in the first bin after its top, and
-   under 1.8 m between the last two bins of a window that ends 0.95 s late, so no coast looks so. A charge that fires more than a second before the reader's apogee isn't looked for. A window that ends in the climb, as the
+   under 1.8 m between the last two bins of a window that ends 0.95 s late, so no coast does in such a window. A charge that fires more than a second before the reader's apogee isn't looked for. A window that ends in the climb, as the
    boost's does, and a receiver's heights are read as they were.
 
 **Measured.** `cargo xtask synthetic` and `cargo xtask two-logs`, whose reports are in `validation/reports/`.
@@ -142,9 +142,9 @@ existed, and said that changing one takes a record and a new census. Four things
   of a sample or two was noise, at most 7.1 m. Now every log with nothing to fit is a receiver's alone again, 216 of the first 1,216 flights of set A and 193 of the first 1,193 of set B, and the largest residual is 1.93% of its heights' spread,
   where it was 20.3%. By least squares nine of the ten tests pass and every probe fails. Set B's drag still fails on its lower tail alone, 76 truths below where 74 pass, so [ADR-368][adr-368]'s gap stays on the list,
   from 79 to 76. With the calibration set's shares as they stood before item 12 it would just have passed ([the count on #1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108#issuecomment-8234748164)).
-  The shares are the calibration set's and not a choice, so the 76 stands. Item 12 was written after the two sets were first counted, so this is their second reading. The Bayesian option passes 5 of its 10 where it passed 7: set B's two winds and set A's impulse fail, and set B's impulse passes.
+  The shares are the calibration set's and not a choice, so the 76 stands. The two sets have been read more than once now. The Bayesian option passes 5 of its 10 where it passed 7: set B's two winds and set A's impulse fail, and set B's impulse passes.
   The slice's fits of a track that say a second wind past the scan's reach are 1 of 187, and it is wrong, where [ADR-382][adr-382] counted 2 of 195, both wrong.
-  On the public flights one whole-log fit's scale moves, Prometheus's, from 1.088 to 1.046: its track holds no fix from before liftoff, so it is now fitted on height alone.
+  On the public flights one whole-log fit's scale moves, Cavour's, from 1.088 to 1.046: its track holds no fix from before liftoff, so it is now fitted on height alone.
 
 **Rejected.**
 

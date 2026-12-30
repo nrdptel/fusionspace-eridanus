@@ -2069,7 +2069,8 @@ withheld; liftoff is still given.
   held to it, as a second stage may still light. Drag ends a coast before $v/g$ and below $v^2/(2g)$. So the check drops out on a log that slows less than 4 s before its true top. One it does hold can have its
   bounds widened too little. On invented flights with drag, each with a swing after the top, all 586 apogees given held their bounds where the log slowed within 1 s of the top. Of those that slowed 1.5 or 2 s before it, 5 of 403 didn't.
   Of those 2.5 to 3.5 s before, 205 of 688 didn't ([#2276](https://github.com/nrdptel/fusionspace-eridanus/issues/2276)). So on a log that slows a second or more before its top, a swing after the charge can still be read as the
-  apogee. The check wasn't tried on a flight under 100 m (328 ft), whose climb may be too short for its fits. A stage that lights
+  apogee. The invented flights with drag
+  were all 100 m (328 ft) or more: a shorter climb may be too short for the check's fits. A stage that lights
   within those 4 s, on a log already slow, looks the same as a swing. Its true apogee is withheld where it is that far past.
 
 The ballistic coefficient is the mass over the drag coefficient times the frontal area. Drag's
