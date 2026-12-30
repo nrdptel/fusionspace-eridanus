@@ -22,7 +22,7 @@
 //! [adr-300]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0300-the-smoother-and-its-check.md
 //! [adr-276]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0276-the-2026-10-16-own-loggers-and-gpx-in-the-analyzer.md
 
-mod ghost;
+pub(crate) mod ghost;
 pub(crate) mod together;
 
 use std::path::Path;
@@ -136,9 +136,24 @@ pub struct AnalyzeArgs {
         allow_hyphen_values = true
     )]
     pub pad: Option<String>,
+    /// The simulated flight to lay beside the logs in the ghost file: `--design` and its launch.
+    // Before --temperature and --pressure, which it reads too: clap hands each value out once.
+    #[command(flatten)]
+    pub beside: ghost::Beside,
+    /// What the first log's height stands for, and so how the simulated one is read: a barometer's
+    /// reading, or a height climbed. Without it, a log's main altitude, or a column you mapped, is
+    /// taken as a barometer's
+    #[arg(
+        long,
+        value_name = "WHAT",
+        value_enum,
+        requires = "design",
+        help_heading = ghost::BESIDE_HEADING
+    )]
+    pub height_reads: Option<crate::compare::HeightReads>,
     /// The air's temperature at the pad on the launch day, °C, as you measured it: the apogee
     /// height, top speed and descent rate are corrected for it too, each with a 90% interval of
-    /// its own
+    /// its own. With --design, the simulated flight flies in it as well
     #[arg(
         long,
         value_name = "C",
@@ -378,7 +393,7 @@ fn refuse_a_design(path: &str) -> Result<(), Failure> {
         return Err(Failure::helped(
             format!("{path}: this is a design file, not a flight log"),
             "give the log first and the design after it, as hpr compare and hpr fit take them; \
-             hpr analyze reads a log alone",
+             hpr analyze takes one only as --design, for a ghost file",
         ));
     }
     Ok(())
@@ -1690,6 +1705,8 @@ mod tests {
             record: false,
             ghost: Vec::new(),
             pad: None,
+            beside: ghost::Beside::default(),
+            height_reads: None,
             temperature: None,
             pressure: None,
         };
@@ -1757,6 +1774,8 @@ mod tests {
             record: false,
             ghost: Vec::new(),
             pad: None,
+            beside: ghost::Beside::default(),
+            height_reads: None,
             temperature: None,
             pressure: None,
         };

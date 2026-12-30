@@ -9,6 +9,8 @@ through them: https://hpr.fusionspace.co/python.html
 
 A ``FlightLog`` is a flight log read into one record, as ``hpr analyze`` reads it. It's read by
 its format's own reader, or by the column mapping or record layout you write for your own logger.
+``FlightLog.ghost`` lays its path out as a ``Ghost``, for a 3D viewer, with a rocket's simulated
+flight beside it.
 
 Import it as ``from fusionspace import hpr``.
 
@@ -387,6 +389,35 @@ The flight's number in the logger's memory, as the file states it, or ``None``.
 
 The file format it was read as, such as ``"generic_table"`` for a table read by a mapping.
 
+### `FlightLog.ghost`
+
+The log's path as a ghost file holds it, for a viewer or a program: a ``Ghost``, as
+``hpr analyze --ghost`` writes it. Its clock counts from the log's liftoff, and its frame is
+at the pad. The guide's page on ghost files says what each number is and what is assumed
+where the log can't say.
+
+With a ``rocket``, its simulated flight goes in as one more track, marked as simulated. The
+rocket is flown in ``environment`` off a rail of ``rail_length_m``, as ``Flight`` flies it.
+The known issues that flight meets are in ``Ghost.issue_warnings``. Its clock is lined up
+with the log's at liftoff. Its height is read as the log's sensor reads it: ``height_reads``
+is ``"barometer"`` or ``"height_climbed"``, and with ``None`` a log's main altitude is taken
+as a barometer's. It holds which way the rocket points until it comes down under a parachute
+or streamer, or tumbling.
+
+``pad`` is the pad's latitude and longitude in degrees, and its height above the WGS 84
+ellipsoid in m if known, as ``(39.39, -8.29)`` or ``(39.39, -8.29, 120.0)``. Without it the
+place comes from the log's GNSS fixes, or, where it has none, from the ``environment``'s
+site. The simulated flight is laid from the pad wherever its environment is.
+
+``name`` is what to call the log's track. The simulated one takes the rocket's name.
+
+The simulated track is HPR Sim's model of the flight, not a measurement.
+
+Raises ``HprError`` for a log with no height and no track, and for a rocket given without an
+environment and a rail, or an option of the launch without a rocket. It raises it too for a
+launch that can't be flown or never leaves the pad, and for a rocket unstable under power,
+whose path is no prediction to draw.
+
 ### `FlightLog.header_mapping`
 
 What the header of the table at ``path`` states, as a column mapping: a dict to edit and
@@ -530,6 +561,38 @@ primary track, such as a table read by a mapping that marks none.
 
 The whole record as a dict of lists, gaps as ``None``: the document ``hpr analyze
 --record`` prints, without its ``tool``.
+
+## `Ghost`
+
+A flight's path as a ghost file holds it, from ``FlightLog.ghost``. It holds the log's track, on
+a clock from its liftoff and in a frame at the pad. With a rocket, it holds its simulated
+flight's track beside it. Write ``to_json()``, ``to_czml()`` or ``to_gltf()`` to a file for a
+viewer, or take ``to_dict()`` for a program.
+
+### `Ghost.issue_warnings`
+
+The known issues the simulated flight meets, as ``Flight.issue_warnings`` gives them. Each
+says where HPR Sim's drag, stability or flight path is known to read wrong on a flight like
+it. Empty for a log alone.
+
+### `Ghost.to_czml`
+
+The ghost as CZML text, for Cesium.
+
+### `Ghost.to_dict`
+
+The ghost as a dict: its ``pad`` and its ``tracks``, as the JSON file holds them. A track's
+``simulated`` is ``None`` for a log's. For a simulated flight's it is a dict. It says what
+flew, how its clock was lined up (``clock_from``, ``clock_bound_s``) and each thing
+``assumed``. Its ``cautions`` say where the flight left the range HPR Sim's models hold in.
+
+### `Ghost.to_gltf`
+
+The ghost as glTF text, for a 3D tool: one file with its numbers inside.
+
+### `Ghost.to_json`
+
+The ghost as JSON text, by the schema ``hpr analyze --ghost`` writes.
 
 ## `HprError`
 

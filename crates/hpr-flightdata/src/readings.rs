@@ -586,7 +586,7 @@ pub enum Reason {
     /// The samples come more often than [`MIN_INTERVAL_S`], faster than the bounds were checked
     /// at.
     SampledTooFast,
-    /// The log holds no altitude, pressure or GNSS track.
+    /// The log holds no altitude, pressure or GNSS altitude.
     NoHeightTrack,
     /// The log's only height is an altitude whose sensor it doesn't state, such as a table's
     /// `Altitude` column read by its header: a barometer's bounds can't be stated for it.
@@ -3242,7 +3242,7 @@ pub(crate) fn track(log: &FlightLog) -> Result<Track, (Reason, String)> {
     }
     Err((
         Reason::NoHeightTrack,
-        "the log holds no altitude, pressure or GNSS track".to_owned(),
+        "the log holds no altitude, pressure or GNSS altitude".to_owned(),
     ))
 }
 

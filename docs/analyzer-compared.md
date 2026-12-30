@@ -110,7 +110,7 @@ brings it.
   - FlightLab (Jolly Logic) (partly): it works in a phone's browser but needs a connection; offline, only the AltimeterThree app shows that altimeter's own flights.
   - Featherweight UI (yes): a summary downloaded and shown after the flight, for its own devices.
 - Replays a flight in 3D:
-  - HPR Sim (partly): it writes a flight's path for another program to replay, and has no viewer of its own.
+  - HPR Sim (partly): it writes a flight's path, and a design's simulated flight beside it, for another program to replay, and has no viewer of its own.
   - RocketPy (no): its 3D plot and animation draw a simulated flight, and its comparison draws paths in 2D.
   - Pocket Rocket Flight Lab (no): its 3D view flies the simulated path; it documents no 3D view of a logged flight.
   - Astraea (no): its 3D playback flies a simulated run; it documents none of a logged flight.

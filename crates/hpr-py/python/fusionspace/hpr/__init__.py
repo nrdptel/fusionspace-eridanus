@@ -7,6 +7,8 @@ through them: https://hpr.fusionspace.co/python.html
 
 A ``FlightLog`` is a flight log read into one record, as ``hpr analyze`` reads it. It's read by
 its format's own reader, or by the column mapping or record layout you write for your own logger.
+``FlightLog.ghost`` lays its path out as a ``Ghost``, for a 3D viewer, with a rocket's simulated
+flight beside it.
 
 Import it as ``from fusionspace import hpr``.
 """
@@ -16,6 +18,7 @@ from fusionspace.hpr._hpr import (
     Environment,
     Flight,
     FlightLog,
+    Ghost,
     HprError,
     MonteCarlo,
     Motor,
@@ -29,6 +32,7 @@ __all__ = [
     "Environment",
     "Flight",
     "FlightLog",
+    "Ghost",
     "HprError",
     "MonteCarlo",
     "Motor",

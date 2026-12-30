@@ -126,6 +126,7 @@ fn _hpr(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<flight::DragTable>()?;
     m.add_class::<flight::Flight>()?;
     m.add_class::<log::FlightLog>()?;
+    m.add_class::<log::Ghost>()?;
     m.add_class::<montecarlo::MonteCarlo>()?;
     Ok(())
 }

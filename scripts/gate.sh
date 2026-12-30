@@ -197,8 +197,9 @@ touches_physics() {
   done
   # A sample registered or edited is what `evidence --samples` checks (M2.10, ADR-278).
   grep -qx "validation/evidence.toml" <<<"$changed" && return 0
-  # What `ghost --check` reads the real logs with: CI holds only the invented flights.
-  grep -qE "^(validation/oracles/ghost/|validation/fixtures/logs/rocketpy-mappings/|xtask/src/ghost.rs)" <<<"$changed" && return 0
+  # What `ghost --check` reads the real logs with, and flies beside them: CI holds only the invented
+  # flights.
+  grep -qE "^(validation/oracles/ghost/|validation/fixtures/logs/rocketpy-mappings/|xtask/src/(ghost|flight_residuals)\.rs)" <<<"$changed" && return 0
   # What `fixture-flights --check` holds the held-out half and its guard with (M2.7a, ADR-332),
   # and new flights' predictions (M2.7b, ADR-333), and what it reads, writes and seals: CI has no
   # private collection to run it on.

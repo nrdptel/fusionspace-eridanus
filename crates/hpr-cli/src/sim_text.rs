@@ -369,14 +369,19 @@ pub(crate) fn issue_lines(
     diagnostics: &mut Diagnostics<'_>,
 ) -> io::Result<()> {
     for issue in issues {
-        let kind = match issue.kind {
-            IssueKind::Drag => "drag",
-            IssueKind::Stability => "stability",
-            IssueKind::Flight => "flight",
-        };
-        diagnostics.line(Level::Warning, &format!("{kind}, {}", issue_text(issue)))?;
+        diagnostics.line(Level::Warning, &issue_words(issue))?;
     }
     issue_help(issues, diagnostics)
+}
+
+/// A known issue the flight meets as a warning's words: its kind first.
+pub(crate) fn issue_words(issue: &SimIssue) -> String {
+    let kind = match issue.kind {
+        IssueKind::Drag => "drag",
+        IssueKind::Stability => "stability",
+        IssueKind::Flight => "flight",
+    };
+    format!("{kind}, {}", issue_text(issue))
 }
 
 /// Each known issue a result itself meets as a `warning:` line, what it is about first (`fit`,

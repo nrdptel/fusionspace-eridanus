@@ -12,11 +12,12 @@ use std::fs;
 use std::path::Path;
 
 use hpr_flightdata::log::FlightLog;
+use hpr_flightdata::readings::Readings;
 use hpr_flightdata::smoother::{self, SmootherIssue};
 use hpr_flightdata::timeline::{Cell, What};
 use hpr_flightdata::{custom, import, readings};
 use hpr_forensics::residuals::{
-    self, Comparison, HeightKind, Phase, ResidualsError, Row, Speed, Summary, Track,
+    self, Comparison, HeightKind, Phase, ResidualsError, Row, Simulated, Speed, Summary, Track,
 };
 use hpr_sim::{Device, DeviceDrag, FlightSettings, Simulation, Trigger};
 use hpr_validate::known_issues::{self, Warning};
@@ -93,8 +94,24 @@ pub struct Report {
     pub not_compared: Vec<NotCompared>,
 }
 
-/// Flies `flight` to the ground and sets its log against it, or says why its log can't be.
-fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCompared>, String> {
+/// A public flight's log and its simulated flight, read and flown as the report's are.
+pub(crate) struct Flown {
+    /// The files read, with their hashes.
+    files: Vec<FileRead>,
+    /// The log.
+    pub(crate) log: FlightLog,
+    /// Its readings.
+    pub(crate) read: Readings,
+    /// The simulated flight, to the ground.
+    pub(crate) simulated: Simulated,
+    /// What the log's height stands for.
+    pub(crate) height_read_as: HeightKind,
+    /// Whether that is taken without evidence of how the height was made.
+    pub(crate) height_assumed: bool,
+}
+
+/// Reads `flight`'s log and flies its design to the ground.
+pub(crate) fn flown(root: &Path, flight: &RealFlight) -> Result<Flown, String> {
     let failed = |error: &dyn std::fmt::Display| format!("{}: {error}", flight.id);
     let mut files = Vec::new();
     let mut read = |relative: String, what: &'static str| -> Result<Vec<u8>, String> {
@@ -152,7 +169,27 @@ fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCo
         Altimeter::Height(_) => HeightKind::Geometric,
         Altimeter::Barometric(_) | Altimeter::AssumedBarometric(_) => HeightKind::Barometric,
     };
-    match residuals::compare(&log, &read_log, &simulated, Some(height_read_as)) {
+    Ok(Flown {
+        files,
+        log,
+        read: read_log,
+        simulated,
+        height_read_as,
+        height_assumed: matches!(flight.log.altimeter, Altimeter::AssumedBarometric(_)),
+    })
+}
+
+/// Flies `flight` to the ground and sets its log against it, or says why its log can't be.
+fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCompared>, String> {
+    let Flown {
+        files,
+        log,
+        read,
+        simulated,
+        height_read_as,
+        height_assumed: _,
+    } = flown(root, flight)?;
+    match residuals::compare(&log, &read, &simulated, Some(height_read_as)) {
         Ok(comparison) => {
             let past_bound_m = smoother::smooth(&log)
                 .ok()
@@ -176,7 +213,7 @@ fn fly(root: &Path, flight: &RealFlight) -> Result<Result<FlightResiduals, NotCo
             title: flight.title.to_owned(),
             detail,
         })),
-        Err(error) => Err(failed(&error)),
+        Err(error) => Err(format!("{}: {error}", flight.id)),
     }
 }
 

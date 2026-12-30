@@ -97,6 +97,7 @@ pub fn availability(name: &str) -> Option<Availability> {
                 "another logger's table by a column mapping".to_owned(),
                 "binary records or a console capture by a record layout".to_owned(),
                 "a Raven FIP export below no header, by the header stated".to_owned(),
+                "for a ghost file, a design and its launch, as `hpr sim` reads them".to_owned(),
             ],
             writes: vec![
                 "text".to_owned(),

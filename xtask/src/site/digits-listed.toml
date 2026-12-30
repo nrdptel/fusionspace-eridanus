@@ -9186,6 +9186,20 @@ figure = "1 ms"
 is = "how far two codes, or two runs of one code, agree"
 why = "How far glTF-Transform's reading of the animation's times comes to HPR Sim's JSON, a bound on two codes' agreement, at one digit."
 
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "250 m/s"
+near = "At 250 m/s (820 ft/s) that is"
+is = "worked"
+why = "A speed picked to turn two clocks' bound into a height, an illustration, not a flight's."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "820 ft/s"
+near = "At 250 m/s (820 ft/s) that is"
+is = "worked"
+why = "The US conversion of the 250 m/s picked to turn two clocks' bound into a height."
+
 # --- docs/physics/log-readings.md, with the day's air given ---
 
 [[figure]]

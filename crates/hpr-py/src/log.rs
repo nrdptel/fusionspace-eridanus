@@ -6,8 +6,10 @@
 
 use std::path::{Path, PathBuf};
 
+use hpr::compare::Said;
 use hpr::hpr_flightdata::custom;
 use hpr::hpr_flightdata::error::LogError;
+use hpr::hpr_flightdata::ghost::{self, Input, StatedPad};
 use hpr::hpr_flightdata::import;
 use hpr::hpr_flightdata::log::FlightLog as Record;
 use hpr::hpr_flightdata::readings::{self, Part, Readings, ReadingsIssue};
@@ -18,7 +20,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use serde::Serialize;
 
-use crate::flight::Environment;
+use crate::flight::{Environment, issue_warning_dicts};
 use crate::models::Raised;
 use crate::rocket::Rocket;
 use crate::{error, to_python};
@@ -80,6 +82,94 @@ fn reading_issues<'py>(
 #[derive(Debug)]
 pub struct FlightLog {
     pub(crate) log: Record,
+}
+
+/// What ``height_reads`` says a log's height stands for; `None` where it doesn't.
+fn height_kind(height_reads: Option<&str>) -> PyResult<Option<HeightKind>> {
+    match height_reads {
+        None => Ok(None),
+        Some("barometer") => Ok(Some(HeightKind::Barometric)),
+        Some("height_climbed") => Ok(Some(HeightKind::Geometric)),
+        Some(other) => Err(error(format!(
+            "height_reads is {other:?}, and must be \"barometer\", \"height_climbed\" or None"
+        ))),
+    }
+}
+
+/// The pad ``FlightLog.ghost`` is given, as its two or three numbers.
+fn stated_pad(numbers: &[f64]) -> PyResult<StatedPad> {
+    let (latitude_deg, longitude_deg, height_m) = match *numbers {
+        [latitude_deg, longitude_deg] => (latitude_deg, longitude_deg, None),
+        [latitude_deg, longitude_deg, height_m] => (latitude_deg, longitude_deg, Some(height_m)),
+        _ => {
+            return Err(error(format!(
+                "pad holds {} numbers, and must hold two or three: latitude and longitude in \
+                 degrees, then a height in m",
+                numbers.len()
+            )));
+        }
+    };
+    Ok(StatedPad {
+        latitude_deg,
+        longitude_deg,
+        height_m,
+    })
+}
+
+/// A flight's path as a ghost file holds it, from ``FlightLog.ghost``. It holds the log's track, on
+/// a clock from its liftoff and in a frame at the pad. With a rocket, it holds its simulated
+/// flight's track beside it. Write ``to_json()``, ``to_czml()`` or ``to_gltf()`` to a file for a
+/// viewer, or take ``to_dict()`` for a program.
+#[pyclass(module = "fusionspace.hpr", frozen, skip_from_py_object)]
+#[derive(Debug)]
+pub struct Ghost {
+    ghost: ghost::Ghost,
+    /// The known issues the simulated flight meets; none without one.
+    issue_warnings: Vec<hpr::hpr_sim::issues::IssueWarning>,
+}
+
+#[pymethods]
+impl Ghost {
+    /// The known issues the simulated flight meets, as ``Flight.issue_warnings`` gives them. Each
+    /// says where HPR Sim's drag, stability or flight path is known to read wrong on a flight like
+    /// it. Empty for a log alone.
+    #[getter]
+    fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        issue_warning_dicts(py, &self.issue_warnings)
+    }
+
+    /// The ghost as a dict: its ``pad`` and its ``tracks``, as the JSON file holds them. A track's
+    /// ``simulated`` is ``None`` for a log's. For a simulated flight's it is a dict. It says what
+    /// flew, how its clock was lined up (``clock_from``, ``clock_bound_s``) and each thing
+    /// ``assumed``. Its ``cautions`` say where the flight left the range HPR Sim's models hold in.
+    fn to_dict<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        to_python(py, &self.ghost)
+    }
+
+    /// The ghost as JSON text, by the schema ``hpr analyze --ghost`` writes.
+    fn to_json(&self) -> PyResult<String> {
+        serde_json::to_string_pretty(&self.ghost).map_err(error)
+    }
+
+    /// The ghost as CZML text, for Cesium.
+    fn to_czml(&self) -> PyResult<String> {
+        self.ghost.to_czml().map_err(error)
+    }
+
+    /// The ghost as glTF text, for a 3D tool: one file with its numbers inside.
+    fn to_gltf(&self) -> PyResult<String> {
+        self.ghost.to_gltf().map_err(error)
+    }
+
+    fn __repr__(&self) -> String {
+        let names: Vec<&str> = self
+            .ghost
+            .tracks
+            .iter()
+            .map(|track| track.name.as_str())
+            .collect();
+        format!("Ghost({})", names.join(", "))
+    }
 }
 
 /// The file's bytes, or an error naming it.
@@ -537,17 +627,7 @@ impl FlightLog {
         tip_off: bool,
         height_reads: Option<&str>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let height_read_as = match height_reads {
-            None => None,
-            Some("barometer") => Some(HeightKind::Barometric),
-            Some("height_climbed") => Some(HeightKind::Geometric),
-            Some(other) => {
-                return Err(error(format!(
-                    "height_reads is {other:?}, and must be \"barometer\", \"height_climbed\" \
-                     or None"
-                )));
-            }
-        };
+        let height_read_as = height_kind(height_reads)?;
         // A copy, so the rocket isn't held borrowed while the fit flies without the GIL.
         let rocket = rocket.borrow().rocket.clone();
         let raised = Raised::default();
@@ -625,6 +705,137 @@ impl FlightLog {
         )?;
         dict.set_item("text", fitted.lines().join("\n"))?;
         Ok(given)
+    }
+
+    /// The log's path as a ghost file holds it, for a viewer or a program: a ``Ghost``, as
+    /// ``hpr analyze --ghost`` writes it. Its clock counts from the log's liftoff, and its frame is
+    /// at the pad. The guide's page on ghost files says what each number is and what is assumed
+    /// where the log can't say.
+    ///
+    /// With a ``rocket``, its simulated flight goes in as one more track, marked as simulated. The
+    /// rocket is flown in ``environment`` off a rail of ``rail_length_m``, as ``Flight`` flies it.
+    /// The known issues that flight meets are in ``Ghost.issue_warnings``. Its clock is lined up
+    /// with the log's at liftoff. Its height is read as the log's sensor reads it: ``height_reads``
+    /// is ``"barometer"`` or ``"height_climbed"``, and with ``None`` a log's main altitude is taken
+    /// as a barometer's. It holds which way the rocket points until it comes down under a parachute
+    /// or streamer, or tumbling.
+    ///
+    /// ``pad`` is the pad's latitude and longitude in degrees, and its height above the WGS 84
+    /// ellipsoid in m if known, as ``(39.39, -8.29)`` or ``(39.39, -8.29, 120.0)``. Without it the
+    /// place comes from the log's GNSS fixes, or, where it has none, from the ``environment``'s
+    /// site. The simulated flight is laid from the pad wherever its environment is.
+    ///
+    /// ``name`` is what to call the log's track. The simulated one takes the rocket's name.
+    ///
+    /// The simulated track is HPR Sim's model of the flight, not a measurement.
+    ///
+    /// Raises ``HprError`` for a log with no height and no track, and for a rocket given without an
+    /// environment and a rail, or an option of the launch without a rocket. It raises it too for a
+    /// launch that can't be flown or never leaves the pad, and for a rocket unstable under power,
+    /// whose path is no prediction to draw.
+    #[pyo3(signature = (
+        rocket = None, environment = None, rail_length_m = None, *, inclination_deg = 90.0,
+        heading_deg = 0.0, tip_off = true, height_reads = None, pad = None, name = "flight log"
+    ))]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Python's keyword arguments, one per option of a launch"
+    )]
+    fn ghost<'py>(
+        &self,
+        py: Python<'py>,
+        rocket: Option<&Bound<'py, Rocket>>,
+        environment: Option<&Environment>,
+        rail_length_m: Option<f64>,
+        inclination_deg: f64,
+        heading_deg: f64,
+        tip_off: bool,
+        height_reads: Option<&str>,
+        pad: Option<Vec<f64>>,
+        name: &str,
+    ) -> PyResult<Ghost> {
+        let pad = pad.as_deref().map(stated_pad).transpose()?;
+        let height_read_as = height_kind(height_reads)?;
+        let read = readings::read(&self.log);
+        let logs = [Input {
+            name,
+            log: &self.log,
+            read: &read,
+        }];
+        let (rocket, environment, rail_length_m) = match (rocket, environment, rail_length_m) {
+            (None, None, None) => {
+                if inclination_deg != 90.0
+                    || heading_deg != 0.0
+                    || !tip_off
+                    || height_read_as.is_some()
+                {
+                    return Err(error(
+                        "inclination_deg, heading_deg, tip_off and height_reads are the simulated \
+                         flight's: give a rocket, an environment and rail_length_m with them",
+                    ));
+                }
+                let ghost = ghost::build(&logs, pad).map_err(error)?;
+                return Ok(Ghost {
+                    ghost,
+                    issue_warnings: Vec::new(),
+                });
+            }
+            (Some(rocket), Some(environment), Some(rail_length_m)) => {
+                (rocket, environment, rail_length_m)
+            }
+            _ => {
+                return Err(error(
+                    "a simulated track needs a rocket, an environment and rail_length_m: give all \
+                     three, or none for the log alone",
+                ));
+            }
+        };
+        // A copy, so the rocket isn't held borrowed while it flies without the GIL.
+        let rocket = rocket.borrow().rocket.clone();
+        let raised = Raised::default();
+        let environment = environment.bound(py, &raised);
+        let builder = hpr::Flight::builder(&rocket, &environment, rail_length_m)
+            .inclination_deg(inclination_deg)
+            .heading_deg(heading_deg)
+            .tip_off(tip_off);
+        let flown = py.detach(|| hpr::compare::fly(&builder));
+        // A wind function's exception is raised in place of the flight's refusal.
+        if let Some(raised) = raised.take() {
+            return Err(raised);
+        }
+        let flown = flown.map_err(error)?;
+        let called = &rocket.design().name;
+        let design = match rocket.configuration_id() {
+            Some(id) => {
+                // Its name, or its motors where it has none, as an .ork's id says nothing.
+                let configurations = &rocket.design().configurations;
+                let flown = configurations.iter().find(|flown| flown.id == id);
+                let label = flown.map(|flown| match flown.name.trim() {
+                    "" if flown.motors.is_empty() => id.to_owned(),
+                    "" => {
+                        let motors = flown.motors.iter().map(|m| m.designation.as_str());
+                        format!("[{}]", motors.collect::<Vec<_>>().join("; "))
+                    }
+                    name => name.to_owned(),
+                });
+                format!("{called}, configuration {}", label.as_deref().unwrap_or(id))
+            }
+            None => called.clone(),
+        };
+        let said = Said {
+            name: called,
+            design: &design,
+            air: "the air and wind its Environment gives",
+            // An Environment can't be made without one.
+            height_given: true,
+        };
+        let ghost = flown
+            .ghost(&logs, pad, &said, height_read_as)
+            .map_err(error)?;
+        Ok(Ghost {
+            ghost,
+            issue_warnings: flown.flight().issue_warnings().to_vec(),
+        })
     }
 
     /// The whole record as a dict of lists, gaps as ``None``: the document ``hpr analyze

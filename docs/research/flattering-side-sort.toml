@@ -64,6 +64,7 @@ closed = [
   { number = 1264, by = "ADR-466: hpr mc and Python's MonteCarlo count each known issue over the scattered flights; the streamer's and the motor's errors stay, and their warning still prints", fixed = false },
   { number = 773, by = "ADR-473's pull request: a stay on the pad is taken to hide the noise at both its ends, and the pad's error holds how high its median may stand in the climb and that noise; a word's zero takes its first sample's noise. Tests swing the noise across the stay, and the old inequality fails them", fixed = true, listed_as = "flattering" },
   { number = 1103, by = "ADR-473's pull request: the readings place the pad with the log's first three samples and without them, and widen or withhold where the two disagree; a sweep of bad first samples at six rates holds every reading given to its bound", fixed = true, listed_as = "mixed" },
+  { number = 1091, by = "pull request #2273 (ADR-480): hpr analyze --ghost with --design, and Python's FlightLog.ghost, lay the design's simulated flight beside the logs on one clock in one frame, marked as simulated in each format and read back by the outside readers", fixed = true },
 ]
 
 [audit]
@@ -1823,14 +1824,6 @@ sort = "not-accuracy"
 bears_on = "none (synthetic truth)"
 side = "-"
 evidence = "Synthetic booster truth's event samples use weight-only specific force; validation reference data, affects samples within 10 ms only; issue says the two-logs report stands."
-
-[[issue]]
-number = 1091
-title = "Ghost files: a simulated track beside the logs"
-sort = "not-accuracy"
-bears_on = "none"
-side = "-"
-evidence = "Feature request: add a simulated track to ghost files; nothing printed is wrong."
 
 [[issue]]
 number = 1108

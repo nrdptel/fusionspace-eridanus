@@ -3223,7 +3223,7 @@ pub enum WithheldReason {
     BadRecord,
     /// The samples come more often than 500 a second, faster than the bounds were checked at.
     SampledTooFast,
-    /// The log holds no altitude, pressure or GNSS track.
+    /// The log holds no altitude, pressure or GNSS altitude.
     NoHeightTrack,
     /// The log's only height doesn't say whether a barometer or a GNSS receiver measured it.
     UnstatedSensor,
