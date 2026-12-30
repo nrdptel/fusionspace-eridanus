@@ -142,6 +142,10 @@ fn pack_texts(bodies: &[&str]) -> (String, String) {
 fn pack_field(root: &Value) -> Result<(String, String), String> {
     let mut stems: BTreeMap<Vec<char>, Vec<(usize, usize)>> = BTreeMap::new();
     gather(root, &mut Vec::new(), &mut stems)?;
+    // The unpacking script would read one empty stem in it, not none.
+    if stems.is_empty() {
+        return Err("a field of the search index has no words, which the site can't pack".into());
+    }
     let mut list = Vec::with_capacity(stems.len());
     let mut uses = String::new();
     let mut before: &[char] = &[];
@@ -368,6 +372,7 @@ mod tests {
         assert!(refused(&node).contains("a section with no number"));
         assert!(refused(&tree(&[("a b", &[(0, 1)])])).contains("a space in it"));
         assert!(refused(&tree(&[("", &[(0, 1)])])).contains("or none"));
+        assert!(refused(&tree(&[])).contains("has no words"));
         assert!(refused(&json!({ "ab": { "docs": {} } })).contains("more than one letter"));
         let (long, longer) = ("x".repeat(89), "x".repeat(90));
         assert!(pack_field(&tree(&[(&long, &[(0, 1)]), (&longer, &[(0, 1)])])).is_ok());
