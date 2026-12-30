@@ -2650,7 +2650,7 @@ fn dragless(accel: f64, burn_s: f64, down_m_s: f64) -> (f64, f64, impl Fn(f64) -
     (top_m, top_s, flown)
 }
 
-/// A stop with a dip in it gives no top speed of the sensor's: what it reads as it jumps on, or back up from the dip. And one
+/// Two stops with a dip in them give no top speed of the sensor's: what it reads as it jumps on, or back up from the dip. And one
 /// that lets go twice before the top is still asked whether it had caught up.
 #[test]
 fn a_dip_in_a_stop_gives_no_speed_of_the_sensors() {
@@ -2692,7 +2692,7 @@ fn a_dip_in_a_stop_gives_no_speed_of_the_sensors() {
     }
 }
 
-/// A log whose first samples stand far off the logger's own zero, and whose sensor sticks at that same height later, is refused
+/// A log whose first samples stand far off the logger's own zero, and whose sensor sticks later, is refused
 /// though the pad's level is followed down from them.
 #[test]
 fn a_level_read_far_off_the_zero_is_refused_though_the_pad_is_followed() {
