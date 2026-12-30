@@ -238,20 +238,32 @@ fn on_the_clock(path: Vec<PathPoint>, zero_s: f64) -> Vec<(f64, PathPoint)> {
 
 /// What measured the height a log's track draws, taken `up_from`; `None` where the log doesn't say.
 /// The readings may take another column than the one drawn: a table's `Altitude` is drawn before its
-/// receiver's. The main heights of a file read by a mapping or a layout are whatever column a person
-/// pointed at. A table read by its own header has none: its heights are channels, and only a header
-/// that says so makes one a barometer's.
+/// receiver's. In a file read by a mapping or a layout, a main height is whatever column a person
+/// pointed at, and so is a channel, as a table's own header makes one a barometer's only by saying
+/// `baro` ([`hpr_flightdata::generic`]).
 fn sensor_of(log: &FlightLog, up_from: UpFrom) -> Option<Source> {
-    let unstated = if log.time_s.is_empty() {
-        up_from == UpFrom::AltitudeLessPad
-            && log.channels_of(Quantity::Altitude).next().is_some()
-            // A GPX track's height is its receiver's.
-            && log.format != LogFormat::Gpx
+    let pointed_at = matches!(
+        log.format,
+        LogFormat::GenericTable | LogFormat::BinaryRecords | LogFormat::ConsoleCapture
+    );
+    let unstated = if !log.time_s.is_empty() {
+        pointed_at
+    } else if up_from == UpFrom::AltitudeLessPad
+        && log.channels_of(Quantity::Altitude).next().is_some()
+    {
+        // A GPX track's height is its receiver's.
+        log.format != LogFormat::Gpx
     } else {
-        matches!(
-            log.format,
-            LogFormat::GenericTable | LogFormat::BinaryRecords | LogFormat::ConsoleCapture
-        )
+        let drawn = if up_from == UpFrom::AltitudeLessPad {
+            Quantity::AltitudeMsl
+        } else {
+            Quantity::AltitudeAboveGround
+        };
+        pointed_at
+            && log
+                .channels_of(drawn)
+                .next()
+                .is_none_or(|height| !height.column.to_lowercase().contains("baro"))
     };
     if unstated {
         None
@@ -1382,6 +1394,11 @@ mod tests {
         let (ghost, _) = laid(&flight, &above_pad, None);
         assert_eq!(ghost.tracks[0].up_from, UpFrom::LogAltitude);
         assert_eq!(of(&ghost.tracks[1]).assumed.last().unwrap(), NO_SENSOR);
+        for format in [LogFormat::BinaryRecords, LogFormat::ConsoleCapture] {
+            above_pad.format = format;
+            let (ghost, _) = laid(&flight, &above_pad, None);
+            assert_eq!(of(&ghost.tracks[1]).assumed.last().unwrap(), NO_SENSOR);
+        }
         above_pad.format = LogFormat::PerfectFliteCsv;
         let (ghost, read) = laid(&flight, &above_pad, None);
         assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedBarometer);
@@ -1400,6 +1417,42 @@ mod tests {
         let ghost = build(&[input], None, &stated).unwrap();
         assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedHeight);
         assert!(!told(&ghost).contains("what measured"));
+    }
+
+    /// A column a person mapped as a height, and not as the primary track, is only a channel. The file
+    /// says that nothing checks its sensor, unless the column's own name says it is a barometer's.
+    #[test]
+    fn a_mapped_height_that_isnt_the_primary_track_is_said_too() {
+        let flight = invented(1);
+        for format in [
+            LogFormat::GenericTable,
+            LogFormat::BinaryRecords,
+            LogFormat::ConsoleCapture,
+        ] {
+            for (quantity, up_from) in [
+                (Quantity::AltitudeAboveGround, UpFrom::LogAltitude),
+                (Quantity::AltitudeMsl, UpFrom::AltitudeLessPad),
+            ] {
+                for (column, said) in [("height", true), ("Barometric altitude", false)] {
+                    let mut log = logged(&flight, Writes::Barometer, -PAD_S);
+                    log.format = format;
+                    let (time_s, up_m) = (
+                        std::mem::take(&mut log.time_s),
+                        std::mem::take(&mut log.altitude_m),
+                    );
+                    log.channels = vec![Channel::new(column, quantity, time_s, up_m)];
+                    let ghost = laid(&flight, &log, None).0;
+                    assert_eq!(ghost.tracks[0].up_from, up_from);
+                    assert_eq!(ghost.tracks[1].up_from, UpFrom::SimulatedBarometer);
+                    let assumed = &of(&ghost.tracks[1]).assumed;
+                    assert_eq!(
+                        assumed.iter().any(|sentence| sentence == NO_SENSOR),
+                        said,
+                        "{format:?} {quantity:?} {column}"
+                    );
+                }
+            }
+        }
     }
 
     /// A flight launched from sea level because no one gave the field's height says so, and leaves the

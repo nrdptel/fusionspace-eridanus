@@ -151,7 +151,7 @@ the wind, the motor and the weather. Without them it flies in calm, standard air
 `--temperature` and `--pressure` are the pad's air on the day. They serve the log's readings and the
 simulated flight alike, so they go with one log. `--pressure` is the air's own, in hPa, not the sea-level
 figure of a weather report, and it needs `--temperature`. A log that holds only a height above the
-ground needs both. `--weather` is for the simulated flight alone, so it can go with several logs.
+ground takes both or neither. `--weather` is for the simulated flight alone, so it can go with several logs.
 `--stages` can't go with `--design`.
 
 **Give `--elevation` for a field well above sea level.** The flight launches from the pad's place, but

@@ -2348,7 +2348,8 @@ mod tests {
                 flown_in: "calm air".to_owned(),
                 beside: "a.csv".to_owned(),
                 clock_from: ClockFrom::Liftoff,
-                clock_bound_s: Some(0.12),
+                // Written up, as 0.12, so that it holds.
+                clock_bound_s: Some(0.112),
                 assumed: vec!["One thing assumed.".to_owned()],
                 cautions: vec!["One thing to mind.".to_owned()],
             }),
