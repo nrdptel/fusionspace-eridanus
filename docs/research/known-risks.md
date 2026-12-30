@@ -58,9 +58,12 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   and long tubes, past its fit's 2.3 to 2.8 diameters, fall slower than flown. A canopy flies one drag
   coefficient at every speed (#741 warns). A streamer past its correlation's fit, and a motor's curve flown as
   measured at every air pressure, warn (#1264, M10.2b24), and `hpr mc` counts each over its flights; so does a nozzle's test stand taken to be at sea level, which no file records (#2073).
-- Log readings (M7.2b, ADR-281): bounds held only on the six synthetic logger profiles, none with a
-  charge's transient; a spike rising no faster than a coast (16.42 m in its last second at 20 Hz)
-  reads as the top (#761); some `disturbed_top` withholdings are true tops (#762); no
+- An RRC3's pad (ADR-463): placed by the 300 ft arming altitude it ships with. One set to arm lower starts its file nearer the pad, and
+  its apogee then reads high by up to the pad's error, which the bound holds. Its liftoff and flight time are withheld.
+  A surge of pressure in the file's first rows, on one set to arm under 300 ft, can put the pad outside its error.
+  Nothing places the pad of its raw `.rff` download yet: pressures with no zero, so every height of one is withheld.
+- Log readings (M7.2b, ADR-281): bounds held only on the six synthetic logger profiles; a spike
+  rising no faster than a coast (16.42 m in its last second at 20 Hz) reads as the top; some `disturbed_top` withholdings are true tops (#762); no
   reading rests on one or two of a log's first three samples, two taken to be bad at most (ADR-473); no reading from GNSS.
   [M7.2c, the rest of the readings](../decisions-and-roadmap.md#m7-2c)
   ([ADR-283](../decisions/0283-the-rest-of-the-readings.md), its rules): no tuning flight's top

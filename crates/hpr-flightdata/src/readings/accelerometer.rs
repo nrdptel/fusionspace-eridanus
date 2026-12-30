@@ -115,11 +115,13 @@ use crate::filter::hampel;
 use crate::log::{Channel, FlightLog, LogFormat, Quantity};
 
 /// The column the synthetic flights' loggers write their axial accelerometer under
-/// (`hpr_forensics::synthetic::logger`), gravity in.
+/// (`hpr_forensics::synthetic::logger`): gravity in on the Blue Raven-like one, its pad's reading taken out on the
+/// AltOS-like one, as AltOS writes it.
 pub const SYNTHETIC_COLUMN: &str = "Axial acceleration (synthetic)";
 
 /// The column the synthetic flights' IMU-like logger writes its axial accelerometer under, gravity
 /// in, when its part is set to ±8 g (`hpr_forensics::synthetic::logger::LOWER_RANGE_G`).
+/// The AltOS-like one is written under it too, gravity out and made to clip there, to test a clipped top's lower end.
 pub const SYNTHETIC_LOWER_RANGE_COLUMN: &str = "Axial acceleration, ±8 g (synthetic)";
 
 /// What a family states of its axial accelerometer.
@@ -142,11 +144,14 @@ pub(super) fn family(format: LogFormat, column: &str) -> Option<Axial> {
     let axial = |gravity, range_g| Some(Axial { gravity, range_g });
     match (format, column) {
         // The synthetic flights' loggers: the AltOS-like part an ADXL375, clipping at its least
-        // stated range, ±180 g; the IMU like Blue Raven's ±32 g.
-        (F::AltosCsv, SYNTHETIC_COLUMN) => axial(Some(In), Some(180.0)),
+        // stated range, ±180 g, its pad's reading taken out as AltOS's is; the IMU like Blue Raven's ±32 g.
+        (F::AltosCsv, SYNTHETIC_COLUMN) => axial(Some(Out), Some(180.0)),
         (F::BlueRavenCsv, SYNTHETIC_COLUMN) => axial(Some(In), Some(32.0)),
         // The same IMU set to ±8 g, as the BMX160 and the MPU-6000 can be.
         (F::BlueRavenCsv, SYNTHETIC_LOWER_RANGE_COLUMN) => axial(Some(In), Some(8.0)),
+        // The AltOS-like part, made to clip there for the lower ends' test. It states what AltOS's own column does:
+        // gravity out, and no range, so its clip is told by a flat top.
+        (F::AltosCsv, SYNTHETIC_LOWER_RANGE_COLUMN) => axial(Some(Out), None),
         // AltOS's `acceleration` is along the flight path, its ground reading taken out; the
         // part varies by board (MMA2202, ADXL78, MMA6555, ADXL375).
         (
@@ -1706,7 +1711,7 @@ mod tests {
         // interval.
         assert_eq!(
             top.lower_end_m_s2,
-            Some(top.acceleration_m_s2 - 0.259 * top.bound_m_s2)
+            Some(top.acceleration_m_s2 - 0.245 * top.bound_m_s2)
         );
         assert!(top.interval_m_s2.is_none());
         // Below the range, the same family's part reads its top, measured.
@@ -2164,7 +2169,7 @@ mod tests {
     /// warns that a burn is told from a shock by how long it holds there (#789), whichever the
     /// second span is read as; one that rises once doesn't, nor one whose spike the filter
     /// takes out. Every interval and lower end of
-    /// the top and burnout warns that it leans by logger (#1070), and nothing else of theirs.
+    /// the top and burnout warns of the logs it was fitted on (#1070), and nothing else of theirs.
     ///
     /// [ADR-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
     #[test]

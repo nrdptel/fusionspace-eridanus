@@ -5,7 +5,7 @@
 //! noise, so each reading has an exact truth.
 
 use hpr_flightdata::log::{FlightLog, LogFormat, Stated};
-use hpr_flightdata::readings::{self, Readings};
+use hpr_flightdata::readings::{self, Readings, Reason};
 
 const G: f64 = 9.806_65;
 
@@ -44,6 +44,11 @@ impl Flight {
     }
 
     fn read(&self) -> Readings {
+        self.read_with(|_, _| 0.0)
+    }
+
+    /// The times of its rows.
+    fn rows_s(&self) -> Vec<f64> {
         let (switch_s, end_s) = (
             self.switch * self.apogee_s(),
             self.apogee_s() + self.top_m() / 15.0 + 12.0,
@@ -55,26 +60,99 @@ impl Flight {
                 self.slow_s
             }
         };
-        let time_s: Vec<f64> = std::iter::successors(Some(-self.pad_s), |t| Some(t + step_s(*t)))
+        std::iter::successors(Some(-self.pad_s), |t| Some(t + step_s(*t)))
             .take_while(|t| *t <= end_s)
-            .collect();
-        readings::read(&FlightLog {
-            format: LogFormat::PerfectFlitePf2,
-            logger: "invented".to_owned(),
-            serial_number: None,
-            firmware: None,
-            flight_number: None,
-            stated: Stated::default(),
-            altitude_m: time_s.iter().map(|t| self.height_m(*t)).collect(),
-            time_s,
-            vertical_speed_m_s: None,
-            temperature_k: None,
-            battery_v: None,
-            channels: Vec::new(),
-            events: Vec::new(),
-            notes: Vec::new(),
-        })
+            .collect()
     }
+
+    /// Its readings with `extra_m(row, t)` added to the height of each row, counted from its top's, `t` seconds after it.
+    #[expect(
+        clippy::unwrap_used,
+        reason = "a test's helper: no flight here has 2^31 rows"
+    )]
+    fn read_with(&self, extra_m: impl Fn(i32, f64) -> f64) -> Readings {
+        let time_s = self.rows_s();
+        let top = time_s.partition_point(|t| *t <= self.apogee_s());
+        let from_top = |k: usize| i32::try_from(k).unwrap() - i32::try_from(top).unwrap();
+        let rows = time_s.iter().enumerate().map(|(k, t)| {
+            (
+                *t,
+                self.height_m(*t) + extra_m(from_top(k), *t - self.apogee_s()),
+            )
+        });
+        read_rows(rows)
+    }
+
+    /// Whether an apogee read lies within its bounds of the flight's own.
+    fn holds(&self, apogee: &readings::Apogee) -> bool {
+        (apogee.height_m - self.top_m()).abs() <= apogee.bound_m
+            && (apogee.time_s - self.apogee_s()).abs() <= apogee.time_bound_s
+    }
+
+    /// The speeds read off a track whose top may be a disturbance's, each past its bound: the top speed, the mean rate down,
+    /// and each canopy's over its own leg. So is a main's opening: every flight here has one canopy.
+    fn speeds_off(&self, read: &Readings) -> Vec<String> {
+        let past = |what: &str, read_m_s: f64, bound_m_s: f64, true_m_s: f64| {
+            ((read_m_s - true_m_s).abs() > bound_m_s).then(|| {
+                format!("{what} {read_m_s:.2} within {bound_m_s:.2}, truly {true_m_s:.2} m/s")
+            })
+        };
+        let mut off = Vec::new();
+        if let Some(speed) = read.max_speed.value() {
+            let true_m_s = self.boost * self.burn_s;
+            off.extend(past(
+                "top speed",
+                speed.speed_m_s,
+                speed.bound_m_s,
+                true_m_s,
+            ));
+        }
+        if let Some(landing) = read.landing.value() {
+            let down_s = 1.5 + (self.top_m() - 0.5 * G * 2.25) / 15.0;
+            off.extend(past(
+                "mean rate",
+                landing.mean_descent_rate_m_s,
+                landing.mean_descent_rate_bound_m_s,
+                self.top_m() / down_s,
+            ));
+        }
+        for (what, leg) in [
+            ("drogue", &read.drogue_descent),
+            ("main", &read.main_descent),
+        ] {
+            if let Some(leg) = leg.value() {
+                let fell_m = self.height_m(leg.from_s) - self.height_m(leg.to_s);
+                let true_m_s = fell_m / (leg.to_s - leg.from_s);
+                off.extend(past(what, leg.rate_m_s, leg.bound_m_s, true_m_s));
+                off.extend(
+                    leg.opening
+                        .map(|opening| format!("{what} opened at {:.2} s", opening.time_s)),
+                );
+            }
+        }
+        off
+    }
+}
+
+/// The readings of a log of these rows, each a time and a height.
+fn read_rows(rows: impl Iterator<Item = (f64, f64)>) -> Readings {
+    let (time_s, altitude_m) = rows.unzip();
+    readings::read(&FlightLog {
+        format: LogFormat::PerfectFlitePf2,
+        logger: "invented".to_owned(),
+        serial_number: None,
+        firmware: None,
+        flight_number: None,
+        stated: Stated::default(),
+        altitude_m,
+        time_s,
+        vertical_speed_m_s: None,
+        temperature_k: None,
+        battery_v: None,
+        channels: Vec::new(),
+        events: Vec::new(),
+        notes: Vec::new(),
+    })
 }
 
 /// The apogee and its time hold their bounds, the height its 90% interval, and liftoff and the top speed theirs, or are
@@ -228,5 +306,326 @@ fn a_log_at_one_rate_keeps_its_peak_bound() {
             (read.peak_bound_m.unwrap() - usual_m).abs() < 1e-9,
             "{every_s}"
         );
+    }
+}
+
+/// A disturbance after the charge, on a logger that keeps its fast rate for the climb: the running median spans
+/// seconds there, so a swing up and back can come through it as the track's top. The apogee holds its
+/// bounds or is withheld by name, for swings of 5 m to 821 m in 0.4 s to 2 s, at every phase of the slow samples. So do the
+/// speeds read from it: a top a little past its coast's end widens them, and none is read off the swing.
+#[test]
+fn a_swing_among_slow_samples_is_no_apogee() {
+    let (mut given, mut withheld, mut missed) = (0, 0, Vec::new());
+    for (fast_s, slow_s) in [
+        (0.01, 0.1),
+        (0.01, 0.5),
+        (0.05, 0.2),
+        (0.05, 0.5),
+        (0.05, 1.0),
+    ] {
+        for phase in 0..10 {
+            for (from_s, up_s) in [0.2, 0.8, 1.6, 3.0]
+                .into_iter()
+                .flat_map(|from| [0.4, 1.1, 2.0].map(|up| (from, up)))
+            {
+                for swing_m in [5.0, 20.0, 50.0, 100.0, 200.0, 400.0, 821.0] {
+                    let flight = Flight {
+                        boost: 5.0 * G,
+                        burn_s: 2.0,
+                        pad_s: 10.0,
+                        fast_s,
+                        slow_s,
+                        switch: 1.0 + 0.1 * f64::from(phase) * slow_s / 12.0,
+                    };
+                    let read = flight.read_with(|_, t| {
+                        swing_m * (1.0 - (t - from_s - up_s).abs() / up_s).max(0.0)
+                    });
+                    let what = format!(
+                        "{swing_m} m up in {up_s} s from {from_s} s after the top, every {fast_s} s then {slow_s} s, \
+                         phase {phase}"
+                    );
+                    let Some(apogee) = read.apogee.value() else {
+                        withheld += u32::from(read.apogee.reason() == Some(Reason::DisturbedTop));
+                        continue;
+                    };
+                    given += 1;
+                    let (off_m, off_s) = (
+                        (apogee.height_m - flight.top_m()).abs(),
+                        (apogee.time_s - flight.apogee_s()).abs(),
+                    );
+                    if off_m > apogee.bound_m || off_s > apogee.time_bound_s {
+                        missed.push(format!(
+                            "{what}: {off_m:.1} m of {:.1}, {off_s:.2} s of {:.2}",
+                            apogee.bound_m, apogee.time_bound_s
+                        ));
+                    }
+                    for speed in flight.speeds_off(&read) {
+                        missed.push(format!("{what}: {speed}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        missed.is_empty(),
+        "{} missed of {given} given, {withheld} withheld, such as {:#?}",
+        missed.len(),
+        &missed[..missed.len().min(12)]
+    );
+    // Of the tops that are a swing's, those within the apogee's bound of the coast's end are given with it wider, so
+    // fewer are withheld than are given.
+    assert!(
+        given > 2_000 && withheld > 500,
+        "{given} given, {withheld} withheld"
+    );
+}
+
+/// A swing that starts in the coast can top it before the coast's end, too high for it. The rocket's own top may then be as
+/// late as that end, and the time's bound and interval reach it. Read without that, each of these is 3.2 s early on a bound of 0.9 s.
+#[test]
+fn a_swing_before_the_coasts_end_leaves_its_time_in_the_bound() {
+    for (fast_s, slow_s) in [(0.05, 0.5), (0.01, 0.1), (0.05, 1.0)] {
+        let flight = Flight {
+            boost: 5.0 * G,
+            burn_s: 2.0,
+            pad_s: 10.0,
+            fast_s,
+            slow_s,
+            switch: 0.75,
+        };
+        let read = flight.read_with(|_, t| 100.0 * (1.0 - (t + 4.0 - 0.8).abs() / 0.8).max(0.0));
+        let apogee = read
+            .apogee
+            .value()
+            .unwrap_or_else(|| panic!("{:?}", read.apogee));
+        let early_s = flight.apogee_s() - apogee.time_s;
+        assert!(early_s > 3.0, "{apogee:?}");
+        assert!(early_s <= apogee.time_bound_s, "{apogee:?}");
+        let interval = apogee.time_interval_s.unwrap();
+        // To the rounding of a time.
+        assert!(interval.high >= flight.apogee_s() - 1e-9, "{apogee:?}");
+        assert!(
+            (apogee.height_m - flight.top_m()).abs() <= apogee.bound_m,
+            "{apogee:?}"
+        );
+    }
+}
+
+/// One bad sample by the top, however high or low, is set aside by the median at any rate, and the apogee is read.
+#[test]
+fn one_bad_sample_among_slow_ones_costs_no_apogee() {
+    for (fast_s, slow_s) in [(0.01, 0.1), (0.05, 0.2), (0.05, 0.5)] {
+        for bad in -12..9 {
+            for by_m in [-800.0, -50.0, 50.0, 800.0] {
+                let flight = Flight {
+                    boost: 5.0 * G,
+                    burn_s: 2.0,
+                    pad_s: 10.0,
+                    fast_s,
+                    slow_s,
+                    switch: 1.0,
+                };
+                let read = flight.read_with(|row, _| if row == bad { by_m } else { 0.0 });
+                let apogee = read.apogee.value().unwrap_or_else(|| {
+                    panic!("row {bad} off by {by_m} m, {slow_s} s: {:?}", read.apogee)
+                });
+                let off_m = (apogee.height_m - flight.top_m()).abs();
+                assert!(off_m <= apogee.bound_m, "{off_m} m: {apogee:?}");
+                let off_s = (apogee.time_s - flight.apogee_s()).abs();
+                assert!(off_s <= apogee.time_bound_s, "{off_s} s: {apogee:?}");
+            }
+        }
+    }
+}
+
+/// A few rows close together among the slow ones, as a logger that writes an event a row of its own can leave, let no
+/// swing through: it is the slow stretch that counts, not each step of it.
+#[test]
+fn a_few_close_rows_among_slow_ones_let_no_swing_through() {
+    let (mut withheld, mut missed) = (0, Vec::new());
+    for (boost, burn_s) in [(6.0 * G, 2.0), (8.0 * G, 1.5), (5.0 * G, 1.2)] {
+        let flight = Flight {
+            boost,
+            burn_s,
+            pad_s: 1.0,
+            fast_s: 0.05,
+            slow_s: 0.5,
+            switch: 1.0,
+        };
+        for (after, close) in (0..12).flat_map(|after| [1, 2, 3].map(|close| (after, close))) {
+            let mut rows = flight.rows_s();
+            let from = rows.partition_point(|t| *t <= flight.apogee_s() + 0.5 * f64::from(after));
+            // Those that come before the next row of the log's own.
+            let (row_s, next_s) = (rows[from - 1], rows[from]);
+            rows.splice(
+                from..from,
+                (1..=close)
+                    .map(|row| row_s + 0.04 * f64::from(row))
+                    .filter(|t| *t < next_s),
+            );
+            let read = read_rows(rows.into_iter().map(|t| {
+                let swing_m = 400.0 * (1.0 - (t - flight.apogee_s() - 3.7).abs() / 1.1).max(0.0);
+                (t, flight.height_m(t) + swing_m)
+            }));
+            match read.apogee.value() {
+                Some(apogee) if !flight.holds(apogee) => {
+                    missed.push(format!("{after} {close}: apogee at {:.2} s", apogee.time_s));
+                }
+                Some(_) => missed.extend(flight.speeds_off(&read)),
+                None => {
+                    assert_eq!(read.apogee.reason(), Some(Reason::DisturbedTop));
+                    withheld += 1;
+                }
+            }
+        }
+    }
+    assert!(missed.is_empty(), "{missed:?}");
+    assert!(withheld > 30, "{withheld}");
+}
+
+/// Rows lost in the climb before a second stage lights say nothing of where its coast ends, so they cost no apogee; nor
+/// does a log that slows down there for good, with more than 4 s of coast still to run. The last log here is written at
+/// 50 Hz until then, so most of its climb's steps are the fast ones: after 20 Hz most would be the slow ones, and nothing
+/// would be asked of it.
+#[test]
+fn a_stage_lit_after_the_log_slows_costs_no_apogee() {
+    // Two burns of 2 s, 6 s apart, and no drag.
+    let height_m = |t: f64| {
+        let (mut height_m, mut speed_m_s, mut left_s) = (0.0, 0.0, t.max(0.0));
+        for (lasts_s, a_m_s2) in [(2.0, 60.0), (6.0, -G), (2.0, 50.0), (f64::INFINITY, -G)] {
+            let dt = left_s.min(lasts_s);
+            height_m += speed_m_s * dt + 0.5 * a_m_s2 * dt * dt;
+            speed_m_s += a_m_s2 * dt;
+            left_s -= dt;
+        }
+        height_m
+    };
+    let top_s = 10.0 + (120.0 - 6.0 * G + 100.0) / G;
+    let top_m = height_m(top_s);
+    let row_s = |k: i32, every_s: f64| f64::from(k) * every_s;
+    for (what, rows) in [
+        (
+            "every other row lost for 0.6 s at 20 Hz",
+            (-40..800)
+                .filter(|k| !((140..152).contains(k) && k % 2 != 0))
+                .map(|k| row_s(k, 0.05))
+                .collect::<Vec<f64>>(),
+        ),
+        (
+            "four rows lost at 10 Hz",
+            (-20..400)
+                .filter(|k| ![71, 73, 75, 77].contains(k))
+                .map(|k| row_s(k, 0.1))
+                .collect(),
+        ),
+        (
+            "50 Hz, then 10 Hz from 7 s on",
+            (-100..350)
+                .map(|k| row_s(k, 0.02))
+                .chain((70..400).map(|k| row_s(k, 0.1)))
+                .collect(),
+        ),
+    ] {
+        // 15 m/s down from a second after the top.
+        let fallen_m = |t: f64| 0.5 * G + 15.0 * (t - top_s - 1.0);
+        let read = read_rows(rows.into_iter().map(|t| {
+            let height = if t > top_s + 1.0 {
+                top_m - fallen_m(t)
+            } else {
+                height_m(t)
+            };
+            (t, height)
+        }));
+        let apogee = read
+            .apogee
+            .value()
+            .unwrap_or_else(|| panic!("{what}: {:?}", read.apogee));
+        assert!(
+            (apogee.height_m - top_m).abs() <= apogee.bound_m,
+            "{what}: {apogee:?}"
+        );
+        assert!(
+            (apogee.time_s - top_s).abs() <= apogee.time_bound_s,
+            "{what}: {apogee:?}"
+        );
+    }
+}
+
+/// The 60 flights of the two tests of noise, each on the pad for a second and slowing from 20 samples a second to 2 by its
+/// top, and its readings with white noise of `noise_m` in every sample.
+#[expect(
+    clippy::unwrap_used,
+    reason = "a test's helper: the top half of 64 bits fits 32"
+)]
+fn noisy_flights(noise_m: f64) -> Vec<(Flight, Readings)> {
+    // A small generator of uniform draws, so the test needs no other crate.
+    let mut state = 0x5eed_u64;
+    let mut draw = || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(state >> 32).unwrap()) / f64::from(u32::MAX) - 0.5
+    };
+    (0..60)
+        .map(|flown| {
+            let flight = Flight {
+                boost: (3.0 + f64::from(flown % 10)) * G,
+                burn_s: 1.0 + 0.3 * f64::from(flown % 7),
+                pad_s: 1.0,
+                fast_s: 0.05,
+                slow_s: 0.5,
+                switch: 1.0 + 0.004 * f64::from(flown % 12),
+            };
+            // A uniform draw this wide has a standard deviation of `noise_m`.
+            let rows = flight.rows_s().into_iter();
+            let read = read_rows(
+                rows.map(|t| (t, flight.height_m(t) + noise_m * 12.0_f64.sqrt() * draw())),
+            );
+            (flight, read)
+        })
+        .collect()
+}
+
+/// Noise costs a log that slows down at its top no apogee: 1.2 m of it in every sample, where the most a public
+/// log shows at rest is 1.14 m (`docs/research/altimeter-sensor-noise.md`, section 3).
+#[test]
+fn noise_costs_no_apogee_where_a_log_slows_down() {
+    for (flown, (flight, read)) in noisy_flights(1.2).iter().enumerate() {
+        let apogee = read
+            .apogee
+            .value()
+            .unwrap_or_else(|| panic!("flight {flown}: {:?}", read.apogee));
+        assert!(flight.holds(apogee), "flight {flown}: {apogee:?}");
+    }
+}
+
+/// Nor does noise pass for a top past its coast's end, which widens the bounds by 10 to 30 m: on no flight here at that 1.2 m
+/// of it, and on two in sixty at most at 2 m. The coast's speed is fitted over a second for this: fitted over half that, it
+/// would on one flight in six at 1.2 m and on two in three at 2 m. A longer fit costs no reading here, so this pins the short
+/// side alone. The running median's own loss at a slow top and the pad's error widen a noisy log's bounds too, and are
+/// taken out, as both are published. A term for a top so flat that its sensor may have stuck isn't, and is within the 4 m here.
+/// It widens the apogee's time as well, so the time isn't compared.
+#[test]
+fn noise_takes_no_top_past_its_coast() {
+    let by_the_coast_m = |read: &Readings| {
+        let apogee = read
+            .apogee
+            .value()
+            .unwrap_or_else(|| panic!("{:?}", read.apogee));
+        let (peak_m, pad_m) = (read.peak_bound_m.unwrap(), read.pad_bound_m.unwrap());
+        apogee.bound_m - peak_m - pad_m
+    };
+    for (noise_m, at_most) in [(1.2, 0), (2.0, 2)] {
+        let mut wider = Vec::new();
+        for (flown, (flight, read)) in noisy_flights(noise_m).iter().enumerate() {
+            let apogee = read.apogee.value().unwrap();
+            assert!(flight.holds(apogee), "flight {flown}: {apogee:?}");
+            let wider_m = by_the_coast_m(read) - by_the_coast_m(&flight.read());
+            if wider_m >= 4.0 {
+                wider.push(format!("flight {flown} by {wider_m:.1} m"));
+            }
+        }
+        println!("{noise_m} m of noise: {wider:?}");
+        assert!(wider.len() <= at_most, "{noise_m} m of noise: {wider:?}");
     }
 }

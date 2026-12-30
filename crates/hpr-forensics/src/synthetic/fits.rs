@@ -921,13 +921,17 @@ pub fn check_by(method: Method, asked: Asked, fits: &[FlightFit]) -> Check {
     }
 }
 
-/// The first `count` flights of `set` whose logger holds a horizontal track and a barometer, whose
-/// fits are what the wind is counted on. A set's draw at any index is fixed, so these run on past
+/// The first `count` flights of `set` whose logger holds a barometer and a horizontal track with a fix
+/// from before launch, without which a fit reads no track, whose fits are what the wind is counted
+/// on. A set's draw at any index is fixed, so these run on past
 /// its count without moving its flights.
 #[must_use]
 pub fn track_flights(set: Set, count: u64) -> Vec<u64> {
     (0..)
-        .filter(|&index| super::draw(set, index).logger.profile == Profile::Altos)
+        .filter(|&index| {
+            let logger = super::draw(set, index).logger;
+            logger.profile == Profile::Altos && logger.fix_on_the_pad()
+        })
         .take(usize::try_from(count).unwrap_or(usize::MAX))
         .collect()
 }

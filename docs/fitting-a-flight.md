@@ -56,7 +56,7 @@ Read from the log
            measured, from the logger's barometric altitude
   heights  51 of 51 quarter-second bins from 1 s before liftoff to apogee
            measured, from the logger's barometric altitude
-  drift    none: the log holds no latitude and longitude
+  drift    none: no latitude and longitude from before liftoff
 
 Fitted by least squares
                          fitted      90% interval      told before the log
@@ -93,13 +93,10 @@ Don't size a flight to a waiver or a field's ceiling from a fitted scale alone; 
 reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/fitting-a-flight.html
 warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
-warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
 warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
-warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: fit, issue #725: the fit's 90% intervals were counted on synthetic flights whose loggers' noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
 warning: fit, issue #958: the synthetic barometers the fit's intervals were counted on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to it is drawn on every synthetic logger, and how that moves the intervals isn't measured
 warning: fit, issue #1221: on some designs of one synthetic set the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
-warning: fit, issue #1299: the fit's intervals were counted on a synthetic Blue Raven's barometer written at 500 Hz; a real one writes 50 Hz. On a log that may be a Blue Raven's, they were judged on samples ten times as dense as its file's. How that moves them isn't measured
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Measured bases held with no sting put the rule 0.028 to 0.084 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. On Hart's measured free flight of a fin-stabilized body, HPR Sim's formulas worked by hand read the whole drag 19% to 38% high from Mach 0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that does to a real flight's apogee is not yet sized (#709). This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -324,14 +321,12 @@ logs ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)). The o
 impulse scale ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On some designs of one synthetic set its interval held fewer
 truths than it states, most of the misses below it. So the fitted impulse may read high. A fit
 of a barometer's heights carries one on the synthetic barometers' noise
-([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). One that may be a Blue
-Raven's, including a table read by a mapping, carries another on their sample rate
-([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). A fit
+([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A fit
 of a log with latitude and longitude carries one on the wind fitted from a track
 ([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. The same warning names
 [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the track's fixes are turned
 into meters on a sphere, and taken from the log's first position channels. Four more
-come only where they apply ([the nine warnings](physics/flight-fit.md#its-warnings)). One is for a
+come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for a
 fitted flight that misses the log's heights by 1 m (3.3 ft) RMS or more
 ([#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108)). On synthetic flights fitted
 no closer than that, the drag scale's and the wind's 90% intervals held the true value about 8

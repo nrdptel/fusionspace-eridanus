@@ -5,7 +5,8 @@
 //! offset two logs' liftoffs recover can be held to the true one. Each flight here carries two
 //! loggers, drawn independently from the ranges [`LoggerDraw::draw`] states, with their noise on
 //! streams of their own, each clock's zero moved by up to [`MAX_CLOCK_S`] either way, as a board's
-//! is by when it was switched on. The offset's bound must hold on every flight, and its 90%
+//! is by when it was switched on. The offset is counted on the flights whose two loggers may each
+//! hold a liftoff ([`flights`]). Its bound must hold on every flight, and its 90%
 //! interval must pass [ADR-257][adr-257] §1's test on [`Set::PairA`] and [`Set::PairB`] with its
 //! shares fitted on [`Set::PairCalibration`], each on a seed of its own.
 //!
@@ -25,12 +26,13 @@
 use std::collections::BTreeMap;
 
 use hpr_flightdata::log::FlightLog;
-use hpr_flightdata::readings::interval::{self, Shares};
+use hpr_flightdata::readings::interval::{self, Interval, Shares};
 use hpr_flightdata::readings::{self, Reading, Reason};
 use hpr_flightdata::timeline;
 use serde::{Deserialize, Serialize};
 
-use super::intervals::{Compared, Counts, Probe, Test};
+use super::held::Quantity;
+use super::intervals::{Compared, Counts, FileLimits, Probe, Test, withheld_by_rule};
 use super::logger::{self, LoggerDraw, Profile};
 use super::noise::between;
 use super::truth::{self, StagedTruth};
@@ -56,6 +58,8 @@ pub struct TwoLogs {
     pub first_log: FlightLog,
     /// The second log.
     pub second_log: FlightLog,
+    /// How long before launch each file starts, s ([`LoggerDraw::kept_in`]).
+    pub kept_s: (f64, f64),
     /// The second's clock less the first's at one instant, s: the truth an alignment recovers.
     pub true_offset_s: f64,
 }
@@ -91,6 +95,24 @@ fn second_logger(seed: u64, index: u64) -> LoggerDraw {
     LoggerDraw::draw(&mut rng, profile)
 }
 
+/// The flights of `set` the offset is counted on, [`Set::count`] of them: the set's first whose two
+/// loggers' families both write files that may hold a liftoff ([`Profile::may_hold_liftoff`]).
+///
+/// An RRC3's file starts in the climb and a GNSS tracker's holds no pressure, so a flight with either gives no
+/// offset, whatever is read. The choice is by family alone, never by what the logs say: a file of
+/// the others that starts too late for its liftoff to be read stays in, and is counted as withheld.
+/// The staged set flies every flight it draws, with either of the two aboard or not.
+pub fn flights(set: Set) -> Vec<u64> {
+    let both = |index: &u64| {
+        draw(set, *index).logger.profile.may_hold_liftoff()
+            && second_logger(set.seed(), *index).profile.may_hold_liftoff()
+    };
+    (0..)
+        .filter(|index| set == Set::Staged || both(index))
+        .take(set.count() as usize)
+        .collect()
+}
+
 /// Both logs of a flight whose first logger is `first`, on their clocks.
 fn logged(
     set: Set,
@@ -106,6 +128,7 @@ fn logged(
         index,
         first: first.profile,
         second: second.profile,
+        kept_s: (first.kept_in(&first_log), second.kept_in(&second_log)),
         first_log: on_clock(first_log, first_clock),
         second_log: on_clock(second_log, second_clock),
         // A log's time is since launch, plus its span on the pad, plus its clock's move.
@@ -174,8 +197,28 @@ pub struct Said {
     /// The offset against the truth, or why a log has no liftoff: the first log's reason where
     /// neither has one.
     pub offset: Result<Compared, Reason>,
-    /// Each log with no liftoff, by its own logger's name, and why.
-    pub withheld: Vec<(&'static str, Reason)>,
+    /// Each log with no liftoff: its own logger's name, why, and whether the readings' own rule says so
+    /// of such a file ([`withheld_by_rule`]), or its receiver lost the climb. Any other would take its flight's
+    /// misses out of the counts.
+    pub withheld: Vec<(&'static str, Reason, bool)>,
+    /// Whether the interval is its shares of the bound and nothing more. A pad that drifted, a gap by liftoff or a log's
+    /// first samples widen it by what they may add, and then few truths miss it.
+    pub by_shares: bool,
+}
+
+/// Whether `interval`, on an offset of `offset_s`, is its shares of `bound_s` and nothing more, to a microsecond.
+fn made_of_shares(offset_s: f64, bound_s: f64, interval: Interval) -> bool {
+    timeline::OFFSET_SHARES
+        .interval(offset_s, bound_s)
+        .is_some_and(|own| {
+            (own.low - interval.low).abs() <= 1e-6 && (own.high - interval.high).abs() <= 1e-6
+        })
+}
+
+/// Whether a log of a file with `limits` may lose its liftoff for `reason`: by the readings' own rule for such a file
+/// ([`withheld_by_rule`]), or where its receiver lost the climb.
+fn foreseen(reason: Reason, limits: FileLimits) -> bool {
+    reason == Reason::ReceiverDropout || withheld_by_rule(Quantity::Liftoff, reason, limits)
 }
 
 /// What `logs` say of the offset, by [`timeline`].
@@ -184,25 +227,36 @@ pub fn said(logs: &TwoLogs) -> Said {
     let loggers = if a <= b { (a, b) } else { (b, a) };
     let first = timeline::place(&readings::read(&logs.first_log));
     let second = timeline::place(&readings::read(&logs.second_log));
+    let limits = [
+        FileLimits::of(Some(logs.first), logs.kept_s.0),
+        FileLimits::of(Some(logs.second), logs.kept_s.1),
+    ];
+    let mut by_shares = true;
     let offset = match (&first, &second) {
         (Reading::Read(first), Reading::Read(second)) => {
             let offset = timeline::offset(first, second);
+            let bound_s = offset.bound_s - offset.unfitted_s;
             match offset.interval_s {
-                Some(interval) => Ok(Compared {
-                    reading: offset.offset_s,
-                    bound: offset.bound_s - offset.unfitted_s,
-                    interval,
-                    truth: logs.true_offset_s,
-                }),
+                Some(interval) => {
+                    by_shares = made_of_shares(offset.offset_s, bound_s, interval);
+                    Ok(Compared {
+                        reading: offset.offset_s,
+                        bound: bound_s,
+                        interval,
+                        truth: logs.true_offset_s,
+                    })
+                }
                 None => Err(Reason::BadRecord),
             }
         }
         (Reading::Withheld(withheld), _) | (_, Reading::Withheld(withheld)) => Err(withheld.reason),
     };
-    let withheld = [(a, &first), (b, &second)]
+    let withheld = [(a, &first, limits[0]), (b, &second, limits[1])]
         .into_iter()
-        .filter_map(|(logger, placed)| match placed {
-            Reading::Withheld(withheld) => Some((logger, withheld.reason)),
+        .filter_map(|(logger, placed, limits)| match placed {
+            Reading::Withheld(withheld) => {
+                Some((logger, withheld.reason, foreseen(withheld.reason, limits)))
+            }
             Reading::Read(_) => None,
         })
         .collect();
@@ -211,6 +265,7 @@ pub fn said(logs: &TwoLogs) -> Said {
         loggers,
         offset,
         withheld,
+        by_shares,
     }
 }
 
@@ -244,16 +299,24 @@ pub struct Check {
     pub withheld: BTreeMap<Reason, u64>,
     /// By pair of logger families.
     pub by_loggers: BTreeMap<String, PairCell>,
-    /// The coverage test on the 90% interval.
+    /// The coverage test on the 90% intervals made of the shares alone ([`Said::by_shares`]): a set's wider ones, whose
+    /// truths seldom miss, would let one narrowed to 0.8 of its width pass.
     pub test: Test,
     /// The test on each probe's changed intervals.
     pub probes: BTreeMap<Probe, Test>,
+    /// The counts on the wider intervals.
+    pub widened: Counts,
 }
 
 impl Check {
     /// Whether every offset given stayed within its bound.
     pub fn bound_holds(&self) -> bool {
         self.given > 0 && self.within_bound == self.given
+    }
+
+    /// Whether the wider intervals miss no more than they state ([`Counts::no_more_than_stated`]).
+    pub fn widened_hold(&self) -> bool {
+        self.widened.no_more_than_stated()
     }
 }
 
@@ -270,7 +333,7 @@ fn point(sorted: &[f64], share: f64) -> f64 {
 pub fn check(flights: &[Said]) -> Check {
     let mut withheld: BTreeMap<Reason, u64> = BTreeMap::new();
     let mut by_loggers: BTreeMap<String, PairCell> = BTreeMap::new();
-    let mut counts = Counts::default();
+    let (mut counts, mut widened) = (Counts::default(), Counts::default());
     let mut probes: BTreeMap<Probe, Counts> =
         Probe::ALL.iter().map(|&p| (p, Counts::default())).collect();
     let mut errors = Vec::new();
@@ -286,9 +349,13 @@ pub fn check(flights: &[Said]) -> Check {
                 largest_share = largest_share.max(share);
                 errors.push(error);
                 bounds.push(offset.bound);
-                counts.add(offset.interval, offset.truth);
-                for (probe, probed) in &mut probes {
-                    probed.add(probe.apply(offset.interval), offset.truth);
+                if flight.by_shares {
+                    counts.add(offset.interval, offset.truth);
+                    for (probe, probed) in &mut probes {
+                        probed.add(probe.apply(offset.interval), offset.truth);
+                    }
+                } else {
+                    widened.add(offset.interval, offset.truth);
                 }
                 let cell = by_loggers
                     .entry(format!("{} + {}", flight.loggers.0, flight.loggers.1))
@@ -315,13 +382,16 @@ pub fn check(flights: &[Said]) -> Check {
             .into_iter()
             .map(|(probe, counts)| (probe, Test::of(counts)))
             .collect(),
+        widened,
     }
 }
 
-/// The offset's shares fitted again on `flights`, which should be [`Set::PairCalibration`]'s.
+/// The offset's shares fitted again on those of `flights` whose interval is made of them alone ([`Said::by_shares`]);
+/// `flights` should be [`Set::PairCalibration`]'s.
 pub fn fitted(flights: &[Said]) -> Option<Shares> {
     let shares: Vec<f64> = flights
         .iter()
+        .filter(|flight| flight.by_shares)
         .filter_map(|flight| flight.offset.as_ref().ok().map(Compared::share))
         .collect();
     interval::fit(&shares)
@@ -354,6 +424,95 @@ mod tests {
         }
     }
 
+    /// A log may lose its liftoff only to its own file's start or its receiver: an RRC3's file starts in the climb, and
+    /// another's keeps under three rows of the pad. One that kept its pad has lost a liftoff it could show.
+    #[test]
+    fn a_liftoff_is_lost_only_to_a_files_start_or_a_receiver() {
+        let of = |profile, kept_s| FileLimits::of(Some(profile), kept_s);
+        for (reason, limits, lost) in [
+            (Reason::ShortPad, of(Profile::Rrc3, -0.8), true),
+            (Reason::ShortPad, of(Profile::Altos, -0.2), true),
+            (Reason::ShortPad, of(Profile::Altos, 0.3), false),
+            (Reason::ShortPad, of(Profile::PerfectFlite, 0.1), true),
+            (Reason::ShortPad, of(Profile::PerfectFlite, 0.5), false),
+            (Reason::ReceiverDropout, of(Profile::GnssTracker, 5.0), true),
+            (Reason::NoClimb, of(Profile::Rrc3, -0.8), false),
+            (Reason::DisturbedPad, of(Profile::PerfectFlite, 0.1), false),
+        ] {
+            assert_eq!(foreseen(reason, limits), lost, "{reason:?} {limits:?}");
+        }
+    }
+
+    /// An interval made wider than its shares, as a pad that drifted makes it, is counted apart: with such in, one narrowed
+    /// to 0.8 of its width would pass. It must still miss no more than it states.
+    #[test]
+    fn a_wider_interval_is_counted_apart() {
+        let own = |offset_s: f64| {
+            let interval = timeline::OFFSET_SHARES.interval(offset_s, 1.5).unwrap();
+            (interval, made_of_shares(offset_s, 1.5, interval))
+        };
+        let (interval, by_shares) = own(117.0);
+        assert!(by_shares);
+        let wide = Interval {
+            low: interval.low - 0.3,
+            ..interval
+        };
+        assert!(!made_of_shares(117.0, 1.5, wide));
+        let said = |index: u64, by_shares: bool, truth: f64| Said {
+            index,
+            loggers: ("altos", "altos"),
+            offset: Ok(Compared {
+                reading: 117.0,
+                bound: 1.5,
+                interval: if by_shares { interval } else { wide },
+                truth,
+            }),
+            by_shares,
+            withheld: Vec::new(),
+        };
+        let mut flights: Vec<Said> = (0..60).map(|k| said(k, k % 3 != 0, 117.0)).collect();
+        let made = check(&flights);
+        assert_eq!((made.given, made.test.counts.given), (60, 40));
+        assert_eq!((made.widened.given, made.widened.inside), (20, 20));
+        assert!(made.widened_hold());
+        // One truth in 20 below is what it states; two is more.
+        for (index, holds) in [(0, true), (3, false)] {
+            flights[index] = said(index as u64, false, 110.0);
+            assert_eq!(check(&flights).widened_hold(), holds, "{index}");
+        }
+        // The shares are fitted on the others alone.
+        let mut shifted = flights.clone();
+        for flight in shifted.iter_mut().filter(|flight| !flight.by_shares) {
+            flight.offset.as_mut().unwrap().truth = 90.0;
+        }
+        assert_eq!(fitted(&shifted), fitted(&flights));
+    }
+
+    /// The offset's flights are the set's first whose loggers' families may both hold a liftoff, as many
+    /// as the set counts, and no other draw of theirs is looked at; the staged set's are all it draws.
+    #[test]
+    fn the_offsets_flights_leave_out_the_loggers_that_never_hold_a_liftoff() {
+        for set in [Set::PairCalibration, Set::PairA, Set::PairB] {
+            let flown = flights(set);
+            assert_eq!(flown.len() as u64, set.count());
+            assert!(flown.windows(2).all(|pair| pair[0] < pair[1]));
+            let mut kept = 0;
+            for index in 0..=flown[flown.len() - 1] {
+                let loggers = [draw(set, index).logger, second_logger(set.seed(), index)];
+                let without = loggers
+                    .iter()
+                    .any(|l| matches!(l.profile, Profile::Rrc3 | Profile::GnssTracker));
+                assert_eq!(flown.binary_search(&index).is_err(), without, "{loggers:?}");
+                kept += u64::from(!without);
+            }
+            assert_eq!(kept, set.count());
+            // Four of the six families may, so four pairs in nine do: about 2.25 draws a flight.
+            let drawn = (flown[flown.len() - 1] + 1) as f64 / set.count() as f64;
+            assert!((drawn - 2.25).abs() < 0.25, "{drawn}");
+        }
+        assert!(flights(Set::Staged).into_iter().eq(0..Set::Staged.count()));
+    }
+
     #[test]
     fn the_true_offset_is_each_clock_less_the_other_and_the_flight_redraws_the_same() {
         let mut flyer = Flyer::new(DesignFiles::committed());
@@ -376,10 +535,11 @@ mod tests {
     #[test]
     fn a_flight_says_its_offset_and_the_bound_holds_on_a_few() {
         let mut flyer = Flyer::new(DesignFiles::committed());
-        let flights: Vec<Said> = (0..12)
-            .map(|k| said(&flyer.two_logs(Set::PairCalibration, k).unwrap()))
+        let flown: Vec<Said> = flights(Set::PairCalibration)[..12]
+            .iter()
+            .map(|&k| said(&flyer.two_logs(Set::PairCalibration, k).unwrap()))
             .collect();
-        let checked = check(&flights);
+        let checked = check(&flown);
         assert!(checked.given > 0, "{checked:?}");
         assert!(checked.bound_holds(), "{checked:?}");
     }
@@ -388,15 +548,16 @@ mod tests {
     fn an_offset_off_by_a_bound_and_a_bit_fails_the_bound() {
         // The check can fail: a reading moved past its bound isn't counted as within.
         let mut flyer = Flyer::new(DesignFiles::committed());
-        let mut flights: Vec<Said> = (0..12)
-            .map(|k| said(&flyer.two_logs(Set::PairCalibration, k).unwrap()))
+        let mut flown: Vec<Said> = flights(Set::PairCalibration)[..12]
+            .iter()
+            .map(|&k| said(&flyer.two_logs(Set::PairCalibration, k).unwrap()))
             .collect();
-        let offset = flights
+        let offset = flown
             .iter_mut()
             .find_map(|f| f.offset.as_mut().ok())
             .unwrap();
         offset.reading = offset.truth + offset.bound * 1.01;
-        assert!(!check(&flights).bound_holds());
+        assert!(!check(&flown).bound_holds());
     }
 
     #[test]
@@ -481,7 +642,17 @@ mod tests {
         // The booster reaches the ground where its truth says.
         let landing = truth.booster.at(truth.booster.events.landing_s).unwrap();
         assert!(landing.height_m.abs() < 1.0, "{landing:?}");
-        let offset = said(&logs).offset.unwrap();
+        // Its two logs, or the next flight's where one starts too late to say when it lifted off,
+        // give the clocks' offset within its bound.
+        let offset = std::iter::once(logs)
+            .chain((1..12).map(|index| staged.flight(index).unwrap().1))
+            .find_map(|logs| {
+                let said = said(&logs);
+                let foreseen = !said.withheld.is_empty() && said.withheld.iter().all(|log| log.2);
+                assert!(said.offset.is_ok() || foreseen, "{said:?}");
+                said.offset.ok()
+            })
+            .unwrap();
         assert!(
             (offset.reading - offset.truth).abs() <= offset.bound,
             "{offset:?}"

@@ -696,16 +696,14 @@ pub struct Smoothed {
     pub apogee_is_floor: bool,
     /// The health card.
     pub health: Health,
-    /// The log's file format, which names the logger's family: the synthetic flights the
-    /// intervals were judged on draw some families' loggers otherwise than real files show
-    /// ([`SmootherIssue::SupersonicCoast`], [`SmootherIssue::SyntheticRates`]). `None` in a record
-    /// saved before it was kept.
+    /// The log's file format, which names the logger's family: a Blue Raven's files have issues
+    /// of their own ([`SmootherIssue::SupersonicCoast`], [`SmootherIssue::BlueRavenCharge`]).
+    /// `None` in a record saved before it was kept.
     #[serde(default)]
     pub log_format: Option<LogFormat>,
     /// How long the log holds before liftoff, s: the readings' pad ([`Readings::pad_s`]), from
-    /// the first sample they keep to the earliest liftoff its bound allows. Carried here so the
-    /// track warns of a short pad as the readings do ([`SmootherIssue::ShorterPad`]). `None`
-    /// where no liftoff is read, and in a record saved before it was kept.
+    /// the first sample they keep to the earliest liftoff its bound allows. `None` where no
+    /// liftoff is read, and in a record saved before it was kept.
     #[serde(default)]
     pub pad_s: Option<f64>,
 }
@@ -3615,16 +3613,13 @@ mod tests {
         assert!(started.health.assumed_pad);
         assert!(started.health.card().starts_with("pad assumed: "));
         assert_eq!(started.health.unsmoothed_steps, 0);
-        // The track carries the readings' pad, to liftoff's earliest time, so it warns of a
-        // short pad (#876) where the readings do, and a whole log's long pad doesn't.
+        // The track carries the readings' pad, to liftoff's earliest time: short on the log from
+        // launch, long on the whole one.
         for (track, log) in [(&whole, log()), (&started, from_launch(log()))] {
-            let pad = readings::read(&log).pad_s;
-            assert_eq!(track.pad_s, pad);
-            let short = pad.is_none_or(|pad| pad < readings::SYNTHETIC_PAD_S);
-            assert_eq!(track.issues().contains(&SmootherIssue::ShorterPad), short);
+            assert_eq!(track.pad_s, readings::read(&log).pad_s);
         }
-        assert!(started.issues().contains(&SmootherIssue::ShorterPad));
-        assert!(!whole.issues().contains(&SmootherIssue::ShorterPad));
+        assert!(started.pad_s.is_none_or(|pad| pad < 2.0));
+        assert!(whole.pad_s.is_some_and(|pad| pad >= 2.0));
         for t in [LIFTOFF_S + 1.0, BURNOUT_S, 20.0, 40.0, 60.0] {
             holds_at(&started, t, 80.0, 25.0);
         }
@@ -3649,7 +3644,6 @@ mod tests {
             assert_eq!(reason, Some(readings::Reason::ShortPad), "every {every}");
             let got = smoothed(&slow, Options::default());
             assert!(got.health.assumed_pad);
-            assert!(got.issues().contains(&SmootherIssue::ShorterPad));
             let off_s = got.liftoff.time_s - LIFTOFF_S;
             assert!(off_s.abs() <= got.liftoff.bound_s, "{:?}", got.liftoff);
             for t in [20.0, 40.0, 60.0] {

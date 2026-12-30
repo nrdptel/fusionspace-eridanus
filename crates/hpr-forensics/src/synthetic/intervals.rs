@@ -39,7 +39,8 @@ use serde::{Deserialize, Serialize};
 use super::designs::DESIGNS;
 use super::held::{Quantity, top_specific_force};
 use super::logger::{
-    ACCEL_BIAS_G, LOWER_RANGE_G, accelerometer_log_clipping_at, accelerometer_log_top_scaled,
+    ACCEL_BIAS_G, FileStart, LOWER_RANGE_G, Profile, accelerometer_log_clipping_at,
+    accelerometer_log_top_scaled,
 };
 use super::noise::between;
 use super::smoothed::{BAND_CONFIDENCE, MISS_SHARE, clopper_pearson_lower, clopper_pearson_upper};
@@ -116,19 +117,87 @@ pub fn floor_shares(quantity: Quantity) -> Option<FloorShares> {
     }
 }
 
+/// What a synthetic file leaves out by where it starts and how often it samples: what its logger decides, and no
+/// reading of it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FileLimits {
+    /// The rows of pad it keeps before liftoff, at its logger's rate in the climb; negative for a file that starts after.
+    pub kept_rows: f64,
+    /// Whether its logger starts every file in the climb ([`super::logger::FileStart::SecondBeforeArming`]).
+    pub in_the_climb: bool,
+    /// The fewest samples a second its logger writes.
+    pub slowest_hz: f64,
+}
+
+impl FileLimits {
+    /// What a file of `profile`'s that keeps `kept_s` seconds of the pad leaves out, negative for one that starts after
+    /// liftoff. A logger of no profile, or one that writes no pressure, leaves out nothing.
+    pub fn of(profile: Option<Profile>, kept_s: f64) -> Self {
+        let recording = profile.and_then(Profile::recording);
+        Self {
+            kept_rows: recording.map_or(f64::INFINITY, |rates| kept_s * rates.climbing_hz),
+            in_the_climb: profile
+                .is_some_and(|profile| profile.file_start() == FileStart::SecondBeforeArming),
+            slowest_hz: recording.map_or(f64::INFINITY, |rates| {
+                rates.climbing_hz.min(rates.descending_hz)
+            }),
+        }
+    }
+
+    /// Whether it keeps too little of the pad to show a liftoff ([`SHORT_PAD_ROWS`]).
+    pub fn short_pad(&self) -> bool {
+        self.kept_rows < SHORT_PAD_ROWS
+    }
+
+    /// Whether it keeps less than one row of the pad, so that its first may already be in the thrust. The reader then
+    /// can't see the thrust begin, and reads the top acceleration as a floor: the top may lie before the file.
+    pub fn starts_in_the_thrust(&self) -> bool {
+        self.kept_rows < 1.0
+    }
+}
+
 /// Whether `quantity` withheld for `reason` from a log with a barometer is the reading's own rule
-/// and not a reading lost: the top speed is withheld at or above
+/// and not a reading lost. The top speed is withheld at or above
 /// `hpr_flightdata::readings::TRANSONIC_SPEED_M_S`, 227.7 m/s, where the barometer's port may
 /// read the transonic flow over the nose. The rule looks at the reading, not the truth, so the
 /// test holds the readings it lets through, as a user sees them. A burnout taken from that speed
 /// goes with it, and a log with no accelerometer gives no top acceleration.
-pub fn withheld_by_rule(quantity: Quantity, reason: Reason) -> bool {
-    matches!(
-        (quantity, reason),
-        (Quantity::TopSpeed | Quantity::Burnout, Reason::Transonic)
-            | (Quantity::TopAcceleration, Reason::NoAccelerometer)
-    )
+///
+/// The rest are told by the file, `limits`. One that keeps fewer than [`SHORT_PAD_ROWS`] of the pad may show no
+/// sample the reader can trust to be on it, and then gives no liftoff and no flight time. Nor does one of a logger that starts every file in the climb, as the
+/// reader takes no row of it for the pad. One that starts in the
+/// climb by its logger's rule may start past the fastest of it, and gives no top speed or burnout then. One that starts in the
+/// thrust shows no pad to tell whether gravity is in its accelerometer's readings, and its other samples may say otherwise than its family. And
+/// one of fewer samples a second than the [`FIT_HZ`] a one-second fit takes gives no canopy's rate or opening.
+/// The reader places the pad of a file that starts in the climb by its logger's rule, and reads a landing there only
+/// where the file ends at rest within that pad's own error; elsewhere it gives none, nor a rate, which needs the landing.
+/// That one is counted against a limit too, as a reader that saw no landing at all would pass by it.
+pub fn withheld_by_rule(quantity: Quantity, reason: Reason, limits: FileLimits) -> bool {
+    use Quantity as Q;
+    match (quantity, reason) {
+        (Q::TopSpeed | Q::Burnout, Reason::Transonic)
+        | (Q::TopAcceleration, Reason::NoAccelerometer) => true,
+        (Q::Liftoff | Q::FlightTime, Reason::ShortPad) => limits.short_pad() || limits.in_the_climb,
+        (Q::TopSpeed | Q::Burnout, Reason::ShortPad) => limits.in_the_climb,
+        (Q::TopAcceleration, Reason::GravityUnstated) => limits.starts_in_the_thrust(),
+        (Q::DrogueRate | Q::MainOpening | Q::MainRate, Reason::SampledTooSlowly) => {
+            limits.slowest_hz < FIT_HZ
+        }
+        (
+            Q::Landing | Q::DescentRate | Q::DrogueRate | Q::MainOpening | Q::MainRate,
+            Reason::EndsBeforeLanding,
+        ) => limits.in_the_climb,
+        _ => false,
+    }
 }
+
+/// The fewest rows of the pad a synthetic file must keep for its liftoff to count as lost when the
+/// reader withholds it. The reader takes no liftoff from a log's first three samples alone, as one or two of
+/// them may be bad.
+pub const SHORT_PAD_ROWS: f64 = 3.0;
+
+/// The fewest samples a second a one-second fit of a canopy's rate is made of: five in a second, four intervals.
+pub const FIT_HZ: f64 = 4.0;
 
 /// One reading's interval against its truth.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -188,6 +257,9 @@ pub enum Said {
     Floor(ComparedFloor),
     /// Read with neither: a bound no interval can be formed from.
     Unstated,
+    /// A top acceleration read with neither from a file that starts in the thrust
+    /// ([`FileLimits::starts_in_the_thrust`]): counted by that rule, and not as a reading lost.
+    StartsInThrust,
     /// A top acceleration's floor on the flight's log with its top as flown, past the clip by as
     /// much as its design takes it: checked apart, not fitted or tested as [`Said::Floor`] is.
     PastClip(ComparedFloor),
@@ -226,9 +298,26 @@ pub struct FlightSaid {
     /// the flight's lapse was drawn for, the band its corrected readings' shares are fitted in,
     /// and the band [`check`] counts them in.
     pub day_offset_k: f64,
+    /// Seconds of the pad its log keeps before launch, negative where it starts after
+    /// ([`LoggerDraw::kept_in`](super::logger::LoggerDraw::kept_in)).
+    pub kept_s: f64,
 }
 
 impl FlightSaid {
+    /// Whether `quantity` withheld for `reason` is so by the reader's own rule ([`withheld_by_rule`]), for this
+    /// flight's file and its logger's rates.
+    pub fn withheld_by_rule(&self, quantity: Quantity, reason: Reason) -> bool {
+        withheld_by_rule(quantity, reason, self.limits())
+    }
+
+    /// What this flight's file leaves out. A logger by no profile's name leaves out nothing.
+    fn limits(&self) -> FileLimits {
+        let profile = Profile::ALL
+            .into_iter()
+            .find(|profile| profile.name() == self.logger);
+        FileLimits::of(profile, self.kept_s)
+    }
+
     /// The flight with what it said corrected for the day's air in place of what it said, and
     /// its day's offset at the pad as its day's air: the view [`check`] and [`fitted_in_band`]
     /// take for the corrected readings. [`check`] then counts a corrected reading in the band its lapse
@@ -283,6 +372,8 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
     let chord = |from_s: f64, to_s: f64| (height(from_s) - height(to_s)) / (to_s - from_s);
     let deployments = events.deployments.len();
     let two_canopies = deployments >= 2;
+    let kept_s = flight.draw.logger.kept_in(&flight.log);
+    let limits = FileLimits::of(Some(flight.draw.logger.profile), kept_s);
     fn of<T>(reading: &Reading<T>, take: impl Fn(&T) -> Part) -> Result<Part, Said> {
         match reading {
             Reading::Read(value) => Ok(take(value)),
@@ -293,7 +384,7 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
         .iter()
         .map(|&quantity| {
             let part = match quantity {
-                // The shares are of the bound without what no synthetic pad calls for.
+                // The shares are of the bound without what a pad that moves calls for.
                 Quantity::Liftoff => of(&read.liftoff, |l| {
                     Part::of(
                         l.time_s,
@@ -424,6 +515,9 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
                     truth,
                     ..
                 }) => Said::Floor(compared_floor(quantity, reading, bound, low, truth)),
+                Ok(_) if quantity == Quantity::TopAcceleration && limits.starts_in_the_thrust() => {
+                    Said::StartsInThrust
+                }
                 Ok(_) => Said::Unstated,
             };
             (quantity, said)
@@ -470,6 +564,7 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
         said,
         known_air,
         day_offset_k: lapse.offset_k,
+        kept_s,
     })
 }
 
@@ -1103,6 +1198,14 @@ impl Counts {
         self.above += u64::from(above);
         self.inside += u64::from(!below && !above);
     }
+
+    /// Whether they miss no more than a 90% interval states: at least 9 truths in 10 inside, and no more than 1 in 20 on
+    /// either side. It is asked of intervals made wider than their readings need, so chance is given no room.
+    pub fn no_more_than_stated(&self) -> bool {
+        10 * self.inside >= 9 * self.given
+            && 20 * self.below <= self.given
+            && 20 * self.above <= self.given
+    }
 }
 
 /// A share's two-sided 99.9% Clopper–Pearson band.
@@ -1176,6 +1279,8 @@ pub struct Check {
     pub flights: u64,
     /// Read with neither an interval nor a lower end.
     pub unstated: u64,
+    /// Read so from a file that starts in the thrust ([`Said::StartsInThrust`]).
+    pub starts_in_thrust: u64,
     /// Read as floors.
     pub floors: u64,
     /// The floors' test, where any were read.
@@ -1193,12 +1298,16 @@ pub struct Check {
     pub withheld: BTreeMap<Reason, u64>,
     /// The test on the intervals as stated.
     pub test: Test,
-    /// The test on each probe's intervals; each must fail.
+    /// The test on each probe's intervals; each must fail, on this set or, under [`PROBE_LEAST`] readings, on the two test
+    /// sets together.
     pub probes: BTreeMap<Probe, Test>,
     /// The counts by design.
     pub by_design: BTreeMap<String, Counts>,
-    /// The counts by logger.
+    /// The counts by logger, those its interval isn't fitted on with them.
     pub by_logger: BTreeMap<String, Counts>,
+    /// The counts on the logs its interval isn't fitted on ([`fitted_on`]), which no other count here but
+    /// [`Check::by_logger`] holds.
+    pub others: Counts,
     /// The counts by the day's air, in [`AirBand`]'s order.
     pub by_air: BTreeMap<AirBand, Counts>,
     /// The mean error, reading less truth, over the readings with an interval, with its sign
@@ -1210,10 +1319,22 @@ pub struct Check {
 }
 
 impl Check {
-    /// Whether it comes out as it must: the test passes and every probe fails it.
+    /// Whether its set compares enough readings to judge the probes on it alone ([`PROBE_LEAST`]).
+    pub fn probed_alone(&self) -> bool {
+        self.test.counts.given >= PROBE_LEAST
+    }
+
+    /// Whether the logs its interval isn't fitted on see no more misses than it states ([`Counts::no_more_than_stated`]).
+    pub fn others_hold(&self) -> bool {
+        self.others.no_more_than_stated()
+    }
+
+    /// Whether it comes out as it must: the test passes and every probe fails it, where the set can tell, and the logs
+    /// it isn't fitted on miss no more than it states.
     pub fn holds(&self) -> bool {
         self.test.passes()
-            && self.probes.values().all(|t| !t.passes())
+            && self.others_hold()
+            && (!self.probed_alone() || self.probes.values().all(|t| !t.passes()))
             && self.floor.as_ref().is_none_or(FloorCheck::holds)
             && self
                 .past_clip
@@ -1222,7 +1343,24 @@ impl Check {
     }
 }
 
-/// `quantity`'s check over `flights`.
+/// The fewest readings a set's probes are judged on alone. An interval narrowed to 0.8 of its width holds 81.2% of normal
+/// errors, and on 400 readings the band on the share inside leaves out 90% then 96 times in 100, on 300 only 88. Where a set
+/// compares fewer, the two test sets are judged together, as ADR-409 judges the readings corrected for the day's air.
+pub const PROBE_LEAST: u64 = 400;
+
+/// Whether `quantity`'s shares are fitted, and its interval tested, on `logger`'s logs.
+///
+/// The top acceleration's are on the AltOS-like logs alone. Its two parts are far apart: the high-range one's scale is off
+/// by up to 10%, the inertial one's by up to 3%, and the bound is the same share of the reading for both. Fitted on the two
+/// together, the interval held every truth on the second and as few as 7 in 10 on the first, and how many depended on the mix.
+/// Fitted on the first, it holds what it states there and more than that on the second, the safe side (#1070), as
+/// [`Check::others_hold`] asks. A real part worse than the first isn't covered: its truths would miss more often.
+pub fn fitted_on(quantity: Quantity, logger: &str) -> bool {
+    quantity != Quantity::TopAcceleration || logger == Profile::Altos.name()
+}
+
+/// `quantity`'s check over `flights`. The test, its probes and the errors are those of the logs its interval is fitted on
+/// ([`fitted_on`]); the counts by logger are every logger's.
 pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
     let mut counts = Counts::default();
     let mut probes: BTreeMap<Probe, Counts> =
@@ -1231,7 +1369,8 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
     let mut by_logger: BTreeMap<String, Counts> = BTreeMap::new();
     let mut by_air: BTreeMap<AirBand, Counts> = BTreeMap::new();
     let mut withheld: BTreeMap<Reason, u64> = BTreeMap::new();
-    let mut unstated = 0;
+    let mut others = Counts::default();
+    let (mut unstated, mut starts_in_thrust) = (0, 0);
     let mut floors = 0;
     let mut absent = 0;
     let (mut whole_at_clip, mut whole_past_clip) = (0, 0);
@@ -1244,16 +1383,20 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
             }
             match said {
                 Said::Stated(c) => {
+                    by_logger
+                        .entry(flight.logger.to_owned())
+                        .or_default()
+                        .add(c.interval, c.truth);
+                    if !fitted_on(quantity, flight.logger) {
+                        others.add(c.interval, c.truth);
+                        continue;
+                    }
                     counts.add(c.interval, c.truth);
                     for (probe, counted) in &mut probes {
                         counted.add(probe.apply(c.interval), c.truth);
                     }
                     by_design
                         .entry(DESIGNS[flight.design].name.to_owned())
-                        .or_default()
-                        .add(c.interval, c.truth);
-                    by_logger
-                        .entry(flight.logger.to_owned())
                         .or_default()
                         .add(c.interval, c.truth);
                     by_air
@@ -1272,6 +1415,7 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
                 Said::WholeAtClip => whole_at_clip += 1,
                 Said::WholePastClip => whole_past_clip += 1,
                 Said::Unstated => unstated += 1,
+                Said::StartsInThrust => starts_in_thrust += 1,
                 Said::Absent => absent += 1,
                 Said::Withheld(reason) => *withheld.entry(*reason).or_default() += 1,
             }
@@ -1281,6 +1425,7 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
         quantity,
         flights: flights.len() as u64,
         unstated,
+        starts_in_thrust,
         floors,
         past_clip: {
             let (mut given, mut below) = (0, 0);
@@ -1306,6 +1451,7 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
         probes: probes.into_iter().map(|(p, c)| (p, Test::of(c))).collect(),
         by_design,
         by_logger,
+        others,
         by_air,
         mean_error: if counts.given == 0 {
             f64::NAN
@@ -1325,6 +1471,7 @@ pub fn check(quantity: Quantity, flights: &[FlightSaid]) -> Check {
 pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
     let shares: Vec<f64> = flights
         .iter()
+        .filter(|f| fitted_on(quantity, f.logger))
         .flat_map(|f| &f.said)
         .filter_map(|(q, said)| match said {
             Said::Stated(c) if *q == quantity => Some(c.share()),
@@ -1796,6 +1943,7 @@ mod tests {
                     }),
                 )],
                 day_offset_k: -10.1,
+                kept_s: 2.0,
             })
             .collect();
         let known: Vec<FlightSaid> = flights.iter().map(FlightSaid::with_known_air).collect();
@@ -1835,6 +1983,7 @@ mod tests {
                 FlightSaid {
                     known_air: Vec::new(),
                     day_offset_k: f64::NAN,
+                    kept_s: 2.0,
                     index: k,
                     design: (k % 10) as usize,
                     logger: "altos",
@@ -1912,6 +2061,81 @@ mod tests {
         );
         let shifted = check.probes[&Probe::ShiftedDown].counts;
         assert!((255..=265).contains(&shifted.above), "{shifted:?}");
+    }
+
+    /// The top acceleration's interval is fitted and tested on the part that can miss it: the other's logs, which none
+    /// miss, neither narrow it nor make up its count. Every logger is still counted by name.
+    #[test]
+    fn a_top_acceleration_is_judged_on_the_part_that_can_miss_it() {
+        let mut flights = normal_flights();
+        for (k, flight) in flights.iter_mut().enumerate() {
+            let said = flight.said[0].1;
+            flight.said = vec![(Quantity::TopAcceleration, said)];
+            flight.logger = Profile::Altos.name();
+            // Four in ten are the other part's, each read exactly, so inside its interval.
+            if k % 5 < 2 {
+                flight.logger = Profile::Imu500.name();
+                if let Said::Stated(c) = &mut flight.said[0].1 {
+                    c.truth = c.reading;
+                }
+            }
+        }
+        let of = |logger: &str| -> Vec<FlightSaid> {
+            let own = flights.iter().filter(|f| f.logger == logger);
+            own.cloned().collect()
+        };
+        let (altos, imu) = (of(Profile::Altos.name()), of(Profile::Imu500.name()));
+        assert_eq!((altos.len(), imu.len()), (600, 400));
+        let quantity = Quantity::TopAcceleration;
+        assert_eq!(fitted(quantity, &flights), fitted(quantity, &altos));
+        assert!(fitted(quantity, &imu).is_none());
+        let (both, alone) = (check(quantity, &flights), check(quantity, &altos));
+        assert_eq!(both.test, alone.test);
+        assert_eq!(both.probes, alone.probes);
+        assert_eq!(both.largest_error, alone.largest_error);
+        assert_eq!(both.by_logger[Profile::Altos.name()].given, 600);
+        assert_eq!(both.by_logger[Profile::Imu500.name()].given, 400);
+        // The other part's readings are still asked to miss no more than the interval states.
+        assert_eq!((both.others.given, both.others.inside), (400, 400));
+        assert_eq!(alone.others, Counts::default());
+        assert!(both.others_hold() && alone.others_hold());
+        let others = |below: u64, above: u64| {
+            let mut made = both.clone();
+            made.others = Counts {
+                given: 400,
+                below,
+                inside: 400 - below - above,
+                above,
+            };
+            made.others_hold()
+        };
+        assert!(others(20, 20) && !others(21, 0) && !others(0, 21));
+        // No other reading leaves a logger out.
+        for quantity in STATED {
+            for profile in Profile::ALL {
+                let left_out = quantity == Quantity::TopAcceleration && profile != Profile::Altos;
+                assert_eq!(fitted_on(quantity, profile.name()), !left_out);
+            }
+        }
+    }
+
+    /// A set with too few readings to fail a narrowed interval isn't asked to, but its own test still must pass.
+    #[test]
+    fn a_small_sets_probes_are_not_judged_alone() {
+        let few = |given: u64| {
+            let mut made = check(Quantity::ApogeeHeight, &normal_flights());
+            made.test.counts.given = given;
+            for test in made.probes.values_mut() {
+                *test = made.test;
+            }
+            made
+        };
+        assert!(few(PROBE_LEAST - 1).holds());
+        assert!(!few(PROBE_LEAST).holds());
+        let mut fails = few(PROBE_LEAST - 1);
+        fails.test = check(Quantity::ApogeeHeight, &normal_flights()).probes[&Probe::Narrowed];
+        fails.test.counts.given = PROBE_LEAST - 1;
+        assert!(!fails.holds());
     }
 
     #[test]
@@ -2003,6 +2227,7 @@ mod tests {
         let flights = vec![FlightSaid {
             known_air: Vec::new(),
             day_offset_k: nan,
+            kept_s: 2.0,
             index: 0,
             design: 0,
             logger: "altos",
@@ -2032,35 +2257,111 @@ mod tests {
     }
 
     /// Withheld by its own rule: the top speed past its transonic mark, a burnout taken from it,
-    /// and a top acceleration where the log has no accelerometer; no reading for another reason.
+    /// a top acceleration where the log has no accelerometer, what a file that keeps too little of the pad can't show,
+    /// and what a logger's slow descent can't; no reading for another reason. [`FIT_HZ`] is the reader's own fit,
+    /// five samples in a second.
     #[test]
     fn a_reading_withheld_by_rule_is_named() {
+        #[expect(clippy::cast_precision_loss, reason = "five")]
+        let needs_hz = (readings::SPEED_MIN_SAMPLES - 1) as f64 / readings::DESCENT_WINDOW_S;
+        assert_eq!(FIT_HZ, needs_hz);
+        let whole = FileLimits {
+            kept_rows: 40.0,
+            in_the_climb: false,
+            slowest_hz: 20.0,
+        };
+        // A file short of everything a file can be.
+        let poor = FileLimits {
+            kept_rows: -6.0,
+            in_the_climb: true,
+            slowest_hz: 2.0,
+        };
         for (quantity, reason) in [
             (Quantity::TopSpeed, Reason::Transonic),
             (Quantity::Burnout, Reason::Transonic),
             (Quantity::TopAcceleration, Reason::NoAccelerometer),
         ] {
-            assert!(withheld_by_rule(quantity, reason), "{quantity:?}");
+            assert!(withheld_by_rule(quantity, reason, whole), "{quantity:?}");
         }
-        assert!(!withheld_by_rule(Quantity::TopSpeed, Reason::NoClimb));
+        let pad_of = |kept_rows: f64| FileLimits { kept_rows, ..whole };
+        // The landing, and what is read from the fall to it.
+        let down = [
+            Quantity::Landing,
+            Quantity::DescentRate,
+            Quantity::DrogueRate,
+            Quantity::MainOpening,
+            Quantity::MainRate,
+        ];
+        // What each limit excuses, and that no reading is excused for another reason, however poor the file.
+        let excused = |quantity: Quantity, reason: Reason| match reason {
+            Reason::Transonic => matches!(quantity, Quantity::TopSpeed | Quantity::Burnout),
+            Reason::NoAccelerometer | Reason::GravityUnstated => {
+                quantity == Quantity::TopAcceleration
+            }
+            Reason::ShortPad => matches!(
+                quantity,
+                Quantity::Liftoff | Quantity::FlightTime | Quantity::TopSpeed | Quantity::Burnout
+            ),
+            Reason::SampledTooSlowly => matches!(
+                quantity,
+                Quantity::DrogueRate | Quantity::MainOpening | Quantity::MainRate
+            ),
+            Reason::EndsBeforeLanding => down.contains(&quantity),
+            _ => false,
+        };
         for quantity in STATED {
-            assert!(
-                !withheld_by_rule(quantity, Reason::EndsBeforeLanding),
-                "{quantity:?}"
-            );
-            if !matches!(quantity, Quantity::TopSpeed | Quantity::Burnout) {
-                assert!(
-                    !withheld_by_rule(quantity, Reason::Transonic),
-                    "{quantity:?}"
+            for reason in Reason::ALL.iter().copied() {
+                assert_eq!(
+                    withheld_by_rule(quantity, reason, poor),
+                    excused(quantity, reason),
+                    "{quantity:?} {reason:?}"
                 );
             }
-            if quantity != Quantity::TopAcceleration {
-                assert!(
-                    !withheld_by_rule(quantity, Reason::NoAccelerometer),
-                    "{quantity:?}"
-                );
-            }
+            // Under one row of the pad, a file may start in the thrust.
+            let thrust = |kept_rows: f64| pad_of(kept_rows).starts_in_the_thrust();
+            assert!(thrust(-6.0) && thrust(0.9) && !thrust(1.0));
+            assert!(!withheld_by_rule(
+                quantity,
+                Reason::GravityUnstated,
+                pad_of(1.0)
+            ));
+            // Each limit excuses its own readings alone: a file that keeps three rows of its pad has a liftoff to
+            // lose, one that starts by launch a top speed, and one of 4 samples a second a canopy's rate.
+            let by =
+                |limits: FileLimits, reason: Reason| withheld_by_rule(quantity, reason, limits);
+            let pad = pad_of;
+            let timed = matches!(quantity, Quantity::Liftoff | Quantity::FlightTime);
+            assert_eq!(by(pad(2.9), Reason::ShortPad), timed, "{quantity:?}");
+            assert!(!by(pad(3.0), Reason::ShortPad), "{quantity:?}");
+            let climb = FileLimits {
+                in_the_climb: true,
+                ..whole
+            };
+            let sped = matches!(quantity, Quantity::TopSpeed | Quantity::Burnout);
+            assert_eq!(by(climb, Reason::ShortPad), sped || timed, "{quantity:?}");
+            // A file that starts by launch shows where its pad is, so its landing is there to lose.
+            let ends = Reason::EndsBeforeLanding;
+            assert_eq!(by(climb, ends), down.contains(&quantity), "{quantity:?}");
+            assert!(!by(pad(-6.0), ends), "{quantity:?}");
+            let slow = FileLimits {
+                slowest_hz: FIT_HZ,
+                ..poor
+            };
+            assert!(!by(slow, Reason::SampledTooSlowly), "{quantity:?}");
         }
+        // The limits are the logger's own.
+        let of = |logger: &'static str| {
+            let limits = FlightSaid {
+                logger,
+                ..normal_floors()[0].clone()
+            }
+            .limits();
+            (limits.in_the_climb, limits.slowest_hz)
+        };
+        assert_eq!(of("rrc3"), (true, 20.0));
+        assert_eq!(of("eggtimer"), (false, 2.0));
+        assert_eq!(of("altos"), (false, 10.0));
+        assert_eq!(of("no such logger"), (false, f64::INFINITY));
     }
 
     /// 1,000 floors whose errors sit at the standard normal's quantiles: `reading − truth` from
@@ -2072,6 +2373,7 @@ mod tests {
                 FlightSaid {
                     known_air: Vec::new(),
                     day_offset_k: f64::NAN,
+                    kept_s: 2.0,
                     index: k,
                     design: 0,
                     logger: if k % 2 == 0 { "altos" } else { "rrc3" },
@@ -2149,6 +2451,7 @@ mod tests {
                 .map(|k| FlightSaid {
                     known_air: Vec::new(),
                     day_offset_k: f64::NAN,
+                    kept_s: 2.0,
                     index: k,
                     design: 0,
                     logger: "altos",
@@ -2190,6 +2493,7 @@ mod tests {
         let flights = vec![FlightSaid {
             known_air: Vec::new(),
             day_offset_k: f64::NAN,
+            kept_s: 2.0,
             index: 0,
             design: 0,
             logger: "altos",
@@ -2283,6 +2587,7 @@ mod tests {
             FlightSaid {
                 known_air: Vec::new(),
                 day_offset_k: f64::NAN,
+                kept_s: 2.0,
                 index: 0,
                 design: 0,
                 logger: "altos",
@@ -2292,6 +2597,7 @@ mod tests {
             FlightSaid {
                 known_air: Vec::new(),
                 day_offset_k: f64::NAN,
+                kept_s: 2.0,
                 index: 1,
                 design: 0,
                 logger: "altos",
@@ -2315,6 +2621,7 @@ mod tests {
             .map(|k| FlightSaid {
                 known_air: Vec::new(),
                 day_offset_k: f64::NAN,
+                kept_s: 2.0,
                 index: k,
                 design: 0,
                 logger: "altos",

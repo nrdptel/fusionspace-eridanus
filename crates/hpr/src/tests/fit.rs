@@ -360,7 +360,8 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
     // So does one saved while the readings' issues had others in them, since fixed.
     let older = json.replacen(
         "\"reading_issues\":[",
-        "\"reading_issues\":[\"pad_noise\",\"first_samples\",",
+        "\"reading_issues\":[\"pad_noise\",\"first_samples\",\"charge_transient\",\"shorter_pad\",\
+         \"synthetic_rates\",\"gain_band\",",
         1,
     );
     assert_ne!(older, json);
@@ -650,12 +651,11 @@ fn own(fitted: &LogFit) -> Vec<u32> {
         .collect()
 }
 
-/// The fit's own nine issues (ADR-414, M10.2b10, M10.2b19), each from both sides of its
+/// The fit's own eight issues (ADR-414, M10.2b10, M10.2b19), each from both sides of its
 /// condition, on a fit of a log with a track: #725 on every fit, #958 on a barometric log,
-/// #1108 where the heights fit to 1 m RMS or worse, #1221 where the fit holds an impulse scale, #1299 on a Blue Raven's barometric log, #1597
-/// where the fit didn't settle, #1651 where the wind comes from a track, #1654 where the last
-/// pass kept another answer, #1752 on a barometric log past its line of 4,800 m. Each is in the
-/// text under its own number.
+/// #1108 where the heights fit to 1 m RMS or worse, #1221 where the fit holds an impulse scale, #1597 where the fit
+/// didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept another answer, #1752 on a
+/// barometric log past its line of 4,800 m. Each is in the text under its own number.
 #[test]
 fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     let rocket = built();
@@ -672,10 +672,10 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     assert!(!fitted.noise_from_another);
     assert!(row(&fitted, Parameter::ImpulseScale).interval_90.is_some());
     // The log is a table read by its header, its heights a barometer's read as a height climbed:
-    // still a barometer's samples (#958), from a logger the table can't show (#1299).
+    // still a barometer's samples (#958).
     assert_eq!(fitted.log_format, Some(LogFormat::GenericTable));
     assert!(fitted.readings.height_track.source.is_barometric());
-    assert_eq!(own(&fitted), [725, 958, 1221, 1299, 1651]);
+    assert_eq!(own(&fitted), [725, 958, 1221, 1651]);
     for issue in fitted.fit_issues() {
         let said = format!("Warning. {}", issue.message());
         assert!(
@@ -707,12 +707,11 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
         assert!(at(format!("Warning. {}", issue.message())) < first_own);
     }
 
-    // From here the same fit as if its heights were a receiver's, from a named logger, so each
-    // condition below shows on its own.
+    // From here the same fit as if its heights were a receiver's, so each condition below shows
+    // on its own.
     let fitted = {
         let mut geometric = fitted.clone();
         geometric.readings.height_track.source = Source::Gnss;
-        geometric.log_format = Some(LogFormat::AltosCsv);
         geometric
     };
     assert_eq!(own(&fitted), [725, 1221, 1651]);
@@ -789,35 +788,6 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
         at(f64::NAN, HeightKind::Barometric),
         [725, 958, 1221, 1651, 1752]
     );
-    // #1299: a Blue Raven's barometric log, or a barometric one whose record can't show its
-    // logger; neither another logger's nor a receiver's heights.
-    assert_ne!(fitted.log_format, Some(LogFormat::BlueRavenCsv));
-    let rates = |format: Option<LogFormat>, kind: HeightKind| {
-        let fit = LogFit {
-            height_read_as: kind,
-            log_format: format,
-            ..fitted.clone()
-        };
-        fit.fit_issues().contains(&FitIssue::SyntheticRates)
-    };
-    assert!(rates(Some(LogFormat::BlueRavenCsv), HeightKind::Barometric));
-    assert!(rates(None, HeightKind::Barometric));
-    assert!(!rates(Some(LogFormat::AltosCsv), HeightKind::Barometric));
-    assert!(!rates(Some(LogFormat::EggtimerCsv), HeightKind::Barometric));
-    assert!(!rates(Some(LogFormat::BlueRavenCsv), HeightKind::Geometric));
-    // The family's other format, and one that can't show its logger.
-    assert!(rates(Some(LogFormat::BlueRavenUsb), HeightKind::Barometric));
-    assert!(rates(Some(LogFormat::GenericTable), HeightKind::Barometric));
-    // A Blue Raven's barometer read as a height climbed.
-    let blue_climbed = LogFit {
-        log_format: Some(LogFormat::BlueRavenCsv),
-        ..climbed.clone()
-    };
-    assert!(
-        blue_climbed
-            .fit_issues()
-            .contains(&FitIssue::SyntheticRates)
-    );
     // #1651's message names #1817 beside it, the track's sphere and first position channels,
     // on the same condition: a fit with a track, and not one without.
     let track_wind = FitIssue::TrackWind.message();
@@ -826,10 +796,7 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     assert!(!height_alone.fit_issues().contains(&FitIssue::TrackWind));
     // Every issue has a number of its own, rising, and a message that starts with it.
     let numbers: Vec<u32> = FitIssue::ALL.iter().map(|issue| issue.number()).collect();
-    assert_eq!(
-        numbers,
-        [725, 958, 1108, 1221, 1299, 1597, 1651, 1654, 1752]
-    );
+    assert_eq!(numbers, [725, 958, 1108, 1221, 1597, 1651, 1654, 1752]);
     for issue in FitIssue::ALL {
         assert!(
             issue

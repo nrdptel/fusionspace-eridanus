@@ -471,7 +471,8 @@ The keys of a value and its bound name their unit. ``liftoff``, ``burnout``, ``l
 ``flight_time`` hold ``time_s`` and ``bound_s``. ``apogee`` holds ``height_m`` above the
 pad and ``altitude_m`` above the track's own zero, with ``bound_m``, ``time_s`` and
 ``time_bound_s``. On a short pad, a log that holds little or none of the pad, ``height_m``
-is above the track's zero too. ``max_speed`` holds ``speed_m_s`` and ``bound_m_s``, and
+is above the track's zero too, but on an RRC3's file, whose zero is in the climb: its pad is
+placed below that. ``max_speed`` holds ``speed_m_s`` and ``bound_m_s``, and
 ``max_acceleration`` holds ``acceleration_m_s2`` and ``bound_m_s2``. Each descent holds
 ``rate_m_s`` and ``bound_m_s``, and ``landing`` the mean rate from apogee,
 ``mean_descent_rate_m_s`` and ``mean_descent_rate_bound_m_s``.
@@ -513,7 +514,7 @@ interval is known to lean, or isn't checked. Each is a dict of its ``issue`` num
 such as ``"apogee_height"``, ``"top_speed"`` or ``"burnout"``. A log with no reading off
 its height track or its accelerometer lists none. ``pad_s`` is how long the log
 holds before liftoff's earliest time, in seconds, or ``None`` where no liftoff is read,
-and ``log_format`` the format it was read as. Another issue warns of a pad under 2 s.
+and ``log_format`` the format it was read as.
 
 ``sensor_temperature`` is the altimeter's own temperature from the pad to apogee, or
 ``None`` where the log has none or no apogee. ``largest_move_k`` is the furthest it moved

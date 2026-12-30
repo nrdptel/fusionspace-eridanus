@@ -1141,7 +1141,7 @@ mod tests {
     use super::*;
     use crate::synthetic::designs::DesignFiles;
     use crate::synthetic::fits::{Flown, stated_for, weighed_factor};
-    use crate::synthetic::logger::Profile;
+    use crate::synthetic::logger::{self, LoggerDraw, Profile};
     use crate::synthetic::{Flight, Flyer, Set};
 
     /// Every rule but the one that moves a low run on the pad back to it ([#2004][i2004]).
@@ -1235,6 +1235,18 @@ mod tests {
         Some(only)
     }
 
+    /// The log of set A's `flight` written again to hold all the time its logger ran on the pad, 2 to
+    /// 10 s, on the same clock with the same noise. For a test that needs the pad: most families'
+    /// files start within a second of liftoff, before or after it ([`LoggerDraw::kept_s`]).
+    fn holding_its_pad(flight: &Flight) -> FlightLog {
+        let draw = LoggerDraw {
+            kept_s: Some(flight.draw.logger.pad_s),
+            ..flight.draw.logger
+        };
+        logger::log(&draw, &flight.truth, Set::A.seed(), flight.draw.index)
+            .expect("the flight's logger writes its log again")
+    }
+
     /// The first of set A's first 60 flights with a cut that `pick` takes, as it takes it.
     fn first_cut(flyer: &mut Flyer, pick: impl Fn(Flight) -> Option<Flight>) -> (u64, Flight) {
         (0..60)
@@ -1251,7 +1263,9 @@ mod tests {
     /// the first with a cut; the first with a cut whose logger, like a TeleMetrum, writes channels
     /// besides the track (pressure, an accelerometer and a GNSS receiver's fixes); and the first
     /// with a pressure channel and a cut, its own clock's columns taken out so that the channel's
-    /// clock is the track's. The finder decides from the samples up to the cut: on the log cut
+    /// clock is the track's. The last two hold all their pad: the receiver's track is measured from
+    /// its fixes there, and a pressure alone has only its samples there to place the pad by. The
+    /// finder decides from the samples up to the cut: on the log cut
     /// there it finds the same cut, and on the log cut one sample sooner none.
     #[test]
     fn the_prediction_from_the_boost_reads_nothing_past_its_cut() {
@@ -1260,11 +1274,15 @@ mod tests {
         let mut tables = BTreeMap::new();
         let logs = [
             first_cut(&mut flyer, Some),
-            first_cut(&mut flyer, |flight| {
-                (flight.draw.logger.profile == Profile::Altos).then_some(flight)
+            first_cut(&mut flyer, |mut flight| {
+                if flight.draw.logger.profile != Profile::Altos {
+                    return None;
+                }
+                flight.log = holding_its_pad(&flight);
+                Some(flight)
             }),
             first_cut(&mut flyer, |mut flight| {
-                flight.log = channels_only(&flight.log)?;
+                flight.log = channels_only(&holding_its_pad(&flight))?;
                 Some(flight)
             }),
         ];
@@ -1343,7 +1361,9 @@ mod tests {
     /// needs takes under gravity alone, plus a window. Each cut found on a log with one bad sample
     /// put in, or two or three side by side, passes the same checks: 100 m or 15 m up halfway
     /// through the burn, 30 m down at four fifths of it, 12 m up on the pad, or 15 m down at the
-    /// first. A cut the bad samples lose is refused for its speed. A GNSS log is refused as one, and
+    /// first. The last two, and the steps below, go in the flight's log written with all its pad, as
+    /// most files start too near liftoff to hold one; that log's own cut passes the checks too.
+    /// A cut the bad samples lose is refused for its speed. A GNSS log is refused as one, and
     /// any other uncut log for its speed. Measured, not asserted: 51 cut,
     /// 1.08 s to 2.36 s after burnout; 43 GNSS logs and 106 fast ones refused, the slowest of those
     /// at 221.3 m/s. Of the 785 spiked logs of each run's length, 255 of flights that are cut: one
@@ -1367,7 +1387,7 @@ mod tests {
             / hpr_core::gravity::STANDARD_GRAVITY_MPS2
             + SPEED_WINDOW_S;
         let mut flyer = Flyer::new(DesignFiles::committed());
-        let mut cut_count = 0_usize;
+        let (mut cut_count, mut on_pad_count) = (0_usize, 0_usize);
         let (mut early, mut late) = (f64::INFINITY, 0.0_f64);
         #[derive(Default)]
         struct Spiked {
@@ -1437,19 +1457,26 @@ mod tests {
                     );
                 }
             }
+            let on_pad = holding_its_pad(&flight);
+            let on_pad_cut = find_cut(&on_pad);
+            if let Some(cut) = &on_pad_cut {
+                on_pad_count += 1;
+                check(cut, " with all its pad");
+            }
             let burn_s = pad_s + events.burnout_s;
-            for (at_s, by_m) in [
-                (pad_s + 0.5 * events.burnout_s, 100.0),
-                (pad_s + 0.5 * events.burnout_s, 15.0),
-                (pad_s + 0.8 * events.burnout_s, -30.0),
-                (0.5 * pad_s, 12.0),
-                (f64::NEG_INFINITY, -15.0),
+            let half_burn_s = pad_s + 0.5 * events.burnout_s;
+            for (log, clean, at_s, by_m) in [
+                (&flight.log, &cut, half_burn_s, 100.0),
+                (&flight.log, &cut, half_burn_s, 15.0),
+                (&flight.log, &cut, pad_s + 0.8 * events.burnout_s, -30.0),
+                (&on_pad, &on_pad_cut, 0.5 * pad_s, 12.0),
+                (&on_pad, &on_pad_cut, f64::NEG_INFINITY, -15.0),
             ] {
-                let Some(i) = flight.log.time_s.iter().position(|&t| t >= at_s) else {
+                let Some(i) = log.time_s.iter().position(|&t| t >= at_s) else {
                     continue;
                 };
                 for run in 1..=3 {
-                    let mut spiked = flight.log.clone();
+                    let mut spiked = log.clone();
                     let Some(bad) = spiked.altitude_m.get_mut(i..i + run) else {
                         continue;
                     };
@@ -1463,7 +1490,7 @@ mod tests {
                     }
                     let tally = &mut runs[run - 1];
                     tally.logs += 1;
-                    match (&cut, &spiked_found) {
+                    match (clean, &spiked_found) {
                         (Some(a), Some(b)) if a.time_s != b.time_s => {
                             tally.moved += 1;
                             tally.moved_most_s =
@@ -1483,7 +1510,7 @@ mod tests {
             }
             // A step halfway through the pad that stays, every later sample raised.
             for (j, by_m) in STEPS_M.into_iter().enumerate() {
-                let mut stepped = flight.log.clone();
+                let mut stepped = on_pad.clone();
                 for (t, h) in stepped.time_s.iter().zip(&mut stepped.altitude_m) {
                     if *t >= 0.5 * pad_s {
                         *h += by_m;
@@ -1494,7 +1521,7 @@ mod tests {
                     Ok(stepped_cut) => {
                         check(&stepped_cut, &what);
                         assert_eq!(
-                            cut.map(|c| c.index),
+                            on_pad_cut.map(|c| c.index),
                             Some(stepped_cut.index),
                             "flight {k}{what}: not cut where its log is without the step"
                         );
@@ -1505,7 +1532,10 @@ mod tests {
                 }
             }
         }
-        println!("set A: {cut_count} cut, {early:.2} s to {late:.2} s after burnout");
+        println!(
+            "set A: {cut_count} cut, {early:.2} s to {late:.2} s after burnout; {on_pad_count} cut \
+             with all their pad"
+        );
         for (run, tally) in runs.iter().enumerate() {
             println!(
                 "{} bad side by side: of {} spiked logs {} moved, by {:.3} s at most, {} made, {} lost",
@@ -1523,6 +1553,7 @@ mod tests {
             );
         }
         assert!(cut_count >= 51, "{cut_count} cut");
+        assert!(on_pad_count >= 51, "{on_pad_count} cut with all their pad");
     }
 
     /// A barometer's log every 0.05 s, on the pad until 3.0 s with 0.3 m of noise on every
@@ -2474,16 +2505,26 @@ mod tests {
     /// walked without that refusal is cut before the dipless flight's sample (ADR-421 amends
     /// ADR-327 decision 3 so). Among the logs whose falls each last 0.5 s at most and recover
     /// before burnout, as the public logs' did, the falls reach the public logs' deepest, 63.2 m/s, and
-    /// last at least the public logs' longest, 0.48 s. Measured: of 51 flights, 1,801 dipped logs
+    /// last at least the public logs' longest, 0.48 s. Each flight's log is written twice: with all the 2 to 10 s
+    /// its logger ran on the pad, where the counts below were measured, and as its family's files start, most
+    /// within a second of liftoff ([`LoggerDraw::kept_s`]).
+    ///
+    /// Measured with all their pad: of 51 flights, 1,794 dipped logs give such a fall; 1,560 are cut, 0.14 s to 2.36 s after
+    /// burnout, 1,236 of them at the sample the flight without its dip is cut at and none later; 145 are refused as
+    /// transonic and 89 as [`NoCut::TopFromPad`]; 311 have a longer fall, 215 one still running at burnout, and the deepest of
+    /// the rest goes 95.7 m/s. Those are the counts pinned. The next ones were measured before ADR-483 gave the Blue
+    /// Raven-like barometer its 50 Hz and the Eggtimer-like one its 2 Hz after apogee: of 51 flights, 1,801 dipped logs
     /// give such a fall; 1,561 are cut, 0.14 s to 2.36 s after burnout, 1,240 of them at the sample
     /// the flight without its dip is cut at, none later and the rest earlier; 150 are refused as
     /// transonic and 90 as [`NoCut::TopFromPad`] ([#1767][i1767], [#1979][i1979]). Walked without
     /// that refusal, each of the 90 is cut 0.76 to 1.73 s earlier than the flight without its dip,
     /// its top 1.43 to 2.14 times that flight's (the test asserts the early cut and prints both
     /// ranges). When only the window's later half checked the top, 1,570 were cut and 81
-    /// refused; the window after the top refuses 9 more, each one of those earlier cuts. Pinned:
+    /// refused; the window after the top refuses 9 more, each one of those earlier cuts. Pinned then:
     /// the 1,240 as a floor, the 90 as a bound, and the floor of 1,600 on cuts before that rule as
-    /// one on cuts and those refusals together.
+    /// one on cuts and those refusals together. As their files start, 1,587 give such a fall: 1,337 are cut
+    /// after burnout, 1,029 at the dipless sample and none later, 144 are refused as transonic and 106 as
+    /// [`NoCut::TopFromPad`], pinned alike.
     /// Before the pad followed the line down, 1,793 dipped logs gave such a fall, 1,643 cut and
     /// 1,232 of them at the dipless sample.
     /// 1,274 (1,801 less the next two) hold every fall to 0.5 s and recover in the burn, up to
@@ -2551,11 +2592,14 @@ mod tests {
         // The 200 flights are independent: each worker flies every `workers`-th one with a flyer
         // of its own, so the test's wall time is a share of its 2,295 dipped logs, every one still
         // flown and held to the same assertions.
-        let fly = |worker: u64, workers: u64| -> Tally {
+        let fly = |whole_pad: bool, worker: u64, workers: u64| -> Tally {
             let mut flyer = Flyer::new(DesignFiles::committed());
             let mut tally = empty;
             for k in (0..200_u64).filter(|k| k % workers == worker) {
-                let flight = flyer.flight(Set::A, k).expect("set A's flights fly");
+                let mut flight = flyer.flight(Set::A, k).expect("set A's flights fly");
+                if whole_pad {
+                    flight.log = holding_its_pad(&flight);
+                }
                 let Some(clean) = find_cut(&flight.log) else {
                     continue;
                 };
@@ -2654,81 +2698,87 @@ mod tests {
         let workers =
             std::thread::available_parallelism().map_or(1, |n| u64::try_from(n.get()).unwrap_or(1));
         let fly = &fly;
-        let tallies: Vec<Tally> = std::thread::scope(|scope| {
-            let handles: Vec<_> = (0..workers)
-                .map(|worker| scope.spawn(move || fly(worker, workers)))
-                .collect();
-            handles
-                .into_iter()
-                .map(|handle| {
-                    handle
-                        .join()
-                        .expect("a worker's assertion failed; see its message")
-                })
-                .collect()
-        });
-        let mut all = empty;
-        for tally in tallies {
-            all.dipped += tally.dipped;
-            all.cut += tally.cut;
-            all.at_clean += tally.at_clean;
-            all.later += tally.later;
-            all.refused += tally.refused;
-            all.from_pad += tally.from_pad;
-            let (e, r) = (tally.from_pad_early_s, tally.from_pad_ratio);
-            all.from_pad_early_s = (
-                all.from_pad_early_s.0.min(e.0),
-                all.from_pad_early_s.1.max(e.1),
-            );
-            all.from_pad_ratio = (all.from_pad_ratio.0.min(r.0), all.from_pad_ratio.1.max(r.1));
-            all.longer += tally.longer;
-            all.running += tally.running;
-            all.longest_s = all.longest_s.max(tally.longest_s);
-            all.deepest_m_s = all.deepest_m_s.max(tally.deepest_m_s);
-            all.earliest_s = all.earliest_s.min(tally.earliest_s);
-            all.latest_s = all.latest_s.max(tally.latest_s);
-        }
-        let Tally {
-            dipped,
-            cut,
-            at_clean,
-            later,
-            refused,
-            from_pad,
-            from_pad_early_s,
-            from_pad_ratio,
-            longer,
-            running,
-            longest_s,
-            deepest_m_s,
-            earliest_s,
-            latest_s: latest_found_s,
-        } = all;
-        println!(
-            "{dipped} dipped logs, {cut} cut {earliest_s:.2} s to {latest_found_s:.2} s \
+        for (whole_pad, least_cut, most_from_pad, least_at_clean) in
+            [(true, 1600, 89, 1236), (false, 1443, 106, 1029)]
+        {
+            let tallies: Vec<Tally> = std::thread::scope(|scope| {
+                let handles: Vec<_> = (0..workers)
+                    .map(|worker| scope.spawn(move || fly(whole_pad, worker, workers)))
+                    .collect();
+                handles
+                    .into_iter()
+                    .map(|handle| {
+                        handle
+                            .join()
+                            .expect("a worker's assertion failed; see its message")
+                    })
+                    .collect()
+            });
+            let mut all = empty;
+            for tally in tallies {
+                all.dipped += tally.dipped;
+                all.cut += tally.cut;
+                all.at_clean += tally.at_clean;
+                all.later += tally.later;
+                all.refused += tally.refused;
+                all.from_pad += tally.from_pad;
+                let (e, r) = (tally.from_pad_early_s, tally.from_pad_ratio);
+                all.from_pad_early_s = (
+                    all.from_pad_early_s.0.min(e.0),
+                    all.from_pad_early_s.1.max(e.1),
+                );
+                all.from_pad_ratio = (all.from_pad_ratio.0.min(r.0), all.from_pad_ratio.1.max(r.1));
+                all.longer += tally.longer;
+                all.running += tally.running;
+                all.longest_s = all.longest_s.max(tally.longest_s);
+                all.deepest_m_s = all.deepest_m_s.max(tally.deepest_m_s);
+                all.earliest_s = all.earliest_s.min(tally.earliest_s);
+                all.latest_s = all.latest_s.max(tally.latest_s);
+            }
+            let Tally {
+                dipped,
+                cut,
+                at_clean,
+                later,
+                refused,
+                from_pad,
+                from_pad_early_s,
+                from_pad_ratio,
+                longer,
+                running,
+                longest_s,
+                deepest_m_s,
+                earliest_s,
+                latest_s: latest_found_s,
+            } = all;
+            println!(
+                "whole pad {whole_pad}: {dipped} dipped logs, {cut} cut {earliest_s:.2} s to {latest_found_s:.2} s \
              after burnout ({at_clean} at the sample the flight without its dip is cut at, \
              {later} later), {refused} refused as transonic, {from_pad} for a top read across the \
              pad (without that refusal cut {:.2} to {:.2} s early, their tops {:.2} to {:.2} \
              times the dipless flight's); falls up to {longest_s:.2} s and \
              {deepest_m_s:.1} m/s in those whose falls each held 0.5 s at most and recovered in \
              the burn; {longer} with a longer one; {running} with one still running at burnout",
-            from_pad_early_s.0, from_pad_early_s.1, from_pad_ratio.0, from_pad_ratio.1
-        );
-        assert!(
-            longest_s >= 0.48,
-            "the longest fall kept held {longest_s} s"
-        );
-        assert!(
-            deepest_m_s >= 63.2,
-            "the deepest fall kept went {deepest_m_s} m/s"
-        );
-        // A refusal for a top read across the pad stands where an early cut stood (the doc
-        // comment's count): the floor on logs cut or so refused is the one on cuts before it.
-        assert!(
-            cut + from_pad >= 1600 && from_pad <= 90 && at_clean >= 1240,
-            "{cut} dipped logs cut, {at_clean} at the clean sample, {from_pad} refused for a top \
+                from_pad_early_s.0, from_pad_early_s.1, from_pad_ratio.0, from_pad_ratio.1
+            );
+            assert!(
+                longest_s >= 0.48,
+                "the longest fall kept held {longest_s} s"
+            );
+            assert!(
+                deepest_m_s >= 63.2,
+                "the deepest fall kept went {deepest_m_s} m/s"
+            );
+            // A refusal for a top read across the pad stands where an early cut stood (the doc
+            // comment's count): the floor on logs cut or so refused is the one on cuts before it.
+            assert!(
+                cut + from_pad >= least_cut
+                    && from_pad <= most_from_pad
+                    && at_clean >= least_at_clean,
+                "whole pad {whole_pad}: {cut} dipped logs cut, {at_clean} at the clean sample, {from_pad} refused for a top \
              read across the pad"
-        );
+            );
+        }
     }
 
     /// A hostile log is refused without a panic, and each refusal names its reason: no samples, one,
@@ -2821,7 +2871,7 @@ mod tests {
         // samples it can read; its samples 1 µs apart, it reads too fast. An emptied channel is
         // still the log's track, so it is too sparse, where a log with no columns has none.
         let only = (0..60)
-            .find_map(|k| channels_only(&flyer.flight(Set::A, k).ok()?.log))
+            .find_map(|k| channels_only(&holding_its_pad(&flyer.flight(Set::A, k).ok()?)))
             .expect("one of set A's first 60 flights logs pressure");
         let channeled = |change: &dyn Fn(&mut hpr_flightdata::log::Channel)| {
             let mut log = only.clone();

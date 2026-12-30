@@ -3,8 +3,8 @@
 //! share of flights whose truth falls outside the smoother's 90% interval on each side counted.
 //!
 //! **The moments**, on the truth's clock: burnout, the top vertical speed, apogee, and one moment
-//! drawn per flight, uniformly between liftoff and landing, on a stream of its own
-//! ([`moment_drawn`]). Each flight gives one comparison a moment, so the flights' comparisons are
+//! drawn per flight, uniformly between liftoff, or the log's first sample where that is later, and
+//! landing, on a stream of its own ([`moment_drawn`]). Each flight gives one comparison a moment, so the flights' comparisons are
 //! independent. The truth is the center of mass's height above where it stood at launch and its
 //! vertical speed (`truth`'s module).
 //!
@@ -24,6 +24,7 @@ use hpr_flightdata::log::{FlightLog, Quantity};
 use hpr_flightdata::smoother::{self, Deweighted, Health, INTERVAL_Z, Options, Reason, Sensor};
 use serde::{Deserialize, Serialize};
 
+use super::intervals::FileLimits;
 use super::logger::Profile;
 use super::{Flight, Set};
 
@@ -37,7 +38,8 @@ pub enum Moment {
     TopSpeed,
     /// Apogee.
     Apogee,
-    /// A moment drawn uniformly between liftoff and landing.
+    /// A moment drawn uniformly between liftoff, or the log's first sample where that is later, and
+    /// landing.
     Drawn,
 }
 
@@ -113,6 +115,9 @@ pub struct Checked {
     pub profile: Profile,
     /// Why its log wasn't smoothed; `None` if it was.
     pub withheld: Option<Reason>,
+    /// Whether that is for want of a liftoff in a file that keeps fewer than
+    /// [`SHORT_PAD_ROWS`](super::intervals::SHORT_PAD_ROWS) of the pad: the smoother's own rule, not a log lost.
+    pub starts_late: bool,
     /// Each moment and state, compared.
     pub compared: Vec<(Moment, StateName, Compared)>,
     /// Its health card; `None` if it was withheld.
@@ -121,12 +126,12 @@ pub struct Checked {
     pub has_gnss: bool,
 }
 
-/// The moment drawn for flight `index` of `set`, s on the truth's clock, uniformly between
-/// `liftoff_s` and `landing_s`, on a stream keyed by the set's seed, the index and the
-/// smoother's own key, so no other draw moves.
-pub fn moment_drawn(set: Set, index: u64, liftoff_s: f64, landing_s: f64) -> f64 {
+/// The moment drawn for flight `index` of `set`, s on the truth's clock, uniformly between `from_s`
+/// and `landing_s`, on a stream keyed by the set's seed, the index and the smoother's own key, so no
+/// other draw moves.
+pub fn moment_drawn(set: Set, index: u64, from_s: f64, landing_s: f64) -> f64 {
     let mut rng = SeededRng::for_stream(set.seed(), &[index, super::SMOOTHER_MOMENT_KEY]);
-    liftoff_s + rng.uniform() * (landing_s - liftoff_s)
+    from_s + rng.uniform() * (landing_s - from_s)
 }
 
 /// The flight's own log as a logger that writes only from launch would have written it ([#982]):
@@ -168,6 +173,8 @@ pub fn check_log(flight: &Flight, log: &FlightLog, options: Options) -> Checked 
             return Checked {
                 profile,
                 withheld: Some(withheld.reason),
+                starts_late: withheld.reason == Reason::NoLiftoff
+                    && FileLimits::of(Some(profile), flight.draw.logger.kept_in(log)).short_pad(),
                 compared: Vec::new(),
                 health: None,
                 has_gnss,
@@ -176,6 +183,11 @@ pub fn check_log(flight: &Flight, log: &FlightLog, options: Options) -> Checked 
     };
     let truth = &flight.truth;
     let events = &truth.events;
+    // From the log's own first sample, not the smoothed track's: a track that starts later than its
+    // log still misses.
+    let held_from_s = log.time_s.first().map_or(events.liftoff_s, |first| {
+        events.liftoff_s.max(first - flight.draw.logger.pad_s)
+    });
     let moments = [
         (Moment::Burnout, events.burnout_s),
         (Moment::TopSpeed, truth.top_speed().1),
@@ -185,7 +197,7 @@ pub fn check_log(flight: &Flight, log: &FlightLog, options: Options) -> Checked 
             moment_drawn(
                 flight.draw.set,
                 flight.draw.index,
-                events.liftoff_s,
+                held_from_s,
                 events.landing_s,
             ),
         ),
@@ -229,6 +241,7 @@ pub fn check_log(flight: &Flight, log: &FlightLog, options: Options) -> Checked 
     Checked {
         profile,
         withheld: None,
+        starts_late: false,
         compared,
         health: Some(smoothed.health),
         has_gnss,
@@ -344,13 +357,14 @@ impl HealthTally {
 }
 
 impl SetCheck {
-    /// The logs withheld for a reason other than having no barometer: a log the smoother can't
-    /// finish would otherwise leave every cell, its misses with it, so each one fails the check.
+    /// The logs withheld for a reason other than having no barometer, or a file that starts after
+    /// launch: a log the smoother can't finish would otherwise leave every cell, its misses with it,
+    /// so each one fails the check.
     pub fn lost(&self) -> u64 {
         let no_barometer = format!("{:?}", Reason::NoBarometer);
         self.withheld
             .iter()
-            .filter(|(reason, _)| **reason != no_barometer)
+            .filter(|(reason, _)| **reason != no_barometer && *reason != STARTS_LATE)
             .map(|(_, n)| n)
             .sum()
     }
@@ -365,6 +379,10 @@ impl SetCheck {
                 .all(|c| c.holds)
     }
 }
+
+/// The name [`SetCheck::withheld`] counts a file that starts after launch under, whose readings find
+/// no liftoff for the smoother to start from.
+pub const STARTS_LATE: &str = "NoLiftoff, the file starting after launch";
 
 /// The confidence of the band on a miss share.
 pub const BAND_CONFIDENCE: f64 = 0.999;
@@ -436,7 +454,12 @@ pub fn tally(checks: &[Checked]) -> SetCheck {
     let mut withheld = BTreeMap::new();
     for check in checks {
         if let Some(reason) = check.withheld {
-            *withheld.entry(format!("{reason:?}")).or_insert(0) += 1;
+            let name = if check.starts_late {
+                STARTS_LATE.to_owned()
+            } else {
+                format!("{reason:?}")
+            };
+            *withheld.entry(name).or_insert(0) += 1;
         }
     }
     let all: Vec<&Checked> = checks.iter().collect();
@@ -466,6 +489,8 @@ pub fn tally(checks: &[Checked]) -> SetCheck {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::synthetic::designs::DesignFiles;
+    use crate::synthetic::{Flyer, draw};
 
     #[test]
     fn clopper_pearson_matches_the_definition() {
@@ -519,6 +544,7 @@ mod tests {
         let smoothed = |profile: Profile| Checked {
             profile,
             withheld: None,
+            starts_late: false,
             compared: Moment::ALL
                 .iter()
                 .flat_map(|&m| StateName::ALL.iter().map(move |&s| (m, s, inside)))
@@ -529,6 +555,7 @@ mod tests {
         let withheld = |profile: Profile, reason: Reason| Checked {
             profile,
             withheld: Some(reason),
+            starts_late: false,
             compared: Vec::new(),
             health: None,
             has_gnss: false,
@@ -536,7 +563,12 @@ mod tests {
         let profile = Profile::ALL[0];
         let mut checks: Vec<Checked> = (0..100).map(|_| smoothed(profile)).collect();
         checks.push(withheld(profile, Reason::NoBarometer));
+        checks.push(Checked {
+            starts_late: true,
+            ..withheld(profile, Reason::NoLiftoff)
+        });
         let set = tally(&checks);
+        assert_eq!(set.withheld.get(STARTS_LATE), Some(&1));
         assert_eq!(set.lost(), 0);
         assert!(set.holds());
         for reason in [Reason::Diverged, Reason::NoLiftoff, Reason::TooLong] {
@@ -564,6 +596,33 @@ mod tests {
         // 74 misses in 1,000: the band's lower edge 0.0495; 75: 0.0504.
         assert!(cell(Moment::Apogee, StateName::Height, &make(74)).holds);
         assert!(!cell(Moment::Apogee, StateName::Height, &make(75)).holds);
+    }
+
+    /// An RRC3's file starts in the climb, so a moment drawn from liftoff could fall before its first
+    /// sample, where nothing is smoothed.
+    #[test]
+    fn a_moment_is_drawn_from_what_the_log_holds() {
+        let mut flyer = Flyer::new(DesignFiles::committed());
+        let mut drawn = 0;
+        for index in 0..Set::Tuning.count() {
+            // Those drawn in the first hundredth of their flight, a second or two.
+            if draw(Set::Tuning, index).logger.profile != Profile::Rrc3
+                || moment_drawn(Set::Tuning, index, 0.0, 1.0) > 0.01
+            {
+                continue;
+            }
+            let Ok(flight) = flyer.flight(Set::Tuning, index) else {
+                continue;
+            };
+            let from_s = flight.log.time_s[0] - flight.draw.logger.pad_s;
+            let events = &flight.truth.events;
+            let from_liftoff = moment_drawn(Set::Tuning, index, events.liftoff_s, events.landing_s);
+            drawn += u32::from(from_liftoff < from_s);
+            for (moment, state, compared) in check(&flight, Options::default()).compared {
+                assert!(compared.finite(), "flight {index}: {moment:?} {state:?}");
+            }
+        }
+        assert!(drawn > 0, "no moment drawn from liftoff is before its log");
     }
 
     #[test]

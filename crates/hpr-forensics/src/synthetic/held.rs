@@ -28,8 +28,9 @@ use serde::{Deserialize, Serialize};
 
 use super::logger::{
     LOWER_RANGE_G, Recording, Written, accelerometer_log, accelerometer_log_set_lower,
-    barometer_log,
+    barometer_log, log_with,
 };
+use super::noise::Transient;
 use super::{Flight, SyntheticError};
 
 /// The foot, m.
@@ -79,8 +80,8 @@ pub enum Crop {
     BeforeLiftoff,
     /// 0.1 s after liftoff, with nothing of the pad.
     AfterLiftoff,
-    /// 0.5 s after liftoff, its first reading of the pad written first, as an RRC3 or an
-    /// Eggtimer writes its zero and then the climb from launch detection.
+    /// 0.5 s after liftoff, its first reading of the pad written first: a zero on the pad, then the climb
+    /// from launch detection.
     ZeroFirst,
 }
 
@@ -447,11 +448,17 @@ pub fn lower_range_name() -> String {
     format!("its accelerometer set to ±{LOWER_RANGE_G} g")
 }
 
+/// The name in the report of its own logger's log with `transient` at the first charge.
+pub fn transient_name(transient: Transient) -> String {
+    format!("its own, with {}", transient.name())
+}
+
 /// The logs flight `index` is checked on: its own logger's, named by its profile; its
 /// barometer's at each of [`grid`]'s recordings, named by [`name`]; its own logger's log with the
 /// accelerometer at each of [`ACCELEROMETER_RATES_HZ`], and with it set to the lower range its
 /// part offers, named by [`lower_range_name`], so that some tops clip at the range and the rest
-/// don't; and its barometer's at each of [`CROPPED`]'s recordings, cut each [`Crop`] way. A
+/// don't; its own logger's log with each [`Transient`] at its first charge, if it fires one; and its
+/// barometer's at each of [`CROPPED`]'s recordings, cut each [`Crop`] way. A
 /// logger with no barometer gives no grid's or crop's, one with no accelerometer no
 /// accelerometer's, and one whose part has no lower setting no lower range's.
 ///
@@ -484,6 +491,11 @@ pub fn logs(
     if let Some(log) = accelerometer_log_set_lower(&flight.draw.logger, &flight.truth, seed, index)?
     {
         logs.push((lower_range_name(), log));
+    }
+    for transient in Transient::ALL {
+        if let Some(log) = log_with(&flight.draw.logger, transient, &flight.truth, seed, index)? {
+            logs.push((transient_name(transient), log));
+        }
     }
     let liftoff_s = flight.draw.logger.pad_s + flight.truth.events.liftoff_s;
     for recording in CROPPED {
@@ -697,6 +709,7 @@ pub fn errors(flights: &[FlightOutcomes]) -> Vec<Errors> {
 mod tests {
     use super::*;
     use crate::synthetic::designs::DesignFiles;
+    use crate::synthetic::logger::Profile;
     use crate::synthetic::{Flyer, Set};
 
     /// The errors keep a floor apart from the same reading measured, count an infinite miss
@@ -983,6 +996,67 @@ mod tests {
         assert!(2 * long_gusts > mains, "{long_gusts} of {mains}");
     }
 
+    /// Every tuning flight with a barometer and a charge is also logged with each large transient at
+    /// its first charge, and every reading given on those logs holds its bound: #761. The log must
+    /// show the transient, so leaving it out of the log, or its log out of the check, fails here. A dip costs no
+    /// apogee; the two that climb may, each withheld as a disturbed top, and most of the ringing's not.
+    #[test]
+    fn the_readings_hold_with_each_large_transient_at_the_first_charge() {
+        let mut flyer = Flyer::new(DesignFiles::committed());
+        let mut checked = 0;
+        let mut given = BTreeMap::new();
+        for index in 0..24 {
+            let Ok(flight) = flyer.flight(Set::Tuning, index) else {
+                continue;
+            };
+            let draw = &flight.draw.logger;
+            let logs = logs(&flight, Set::Tuning.seed(), index).unwrap();
+            let fires =
+                draw.profile.recording().is_some() && !flight.truth.events.charges.is_empty();
+            for transient in Transient::ALL {
+                let name = transient_name(transient);
+                let written = logs.iter().find(|(other, _)| *other == name);
+                assert_eq!(written.is_some(), fires, "flight {index}: {name}");
+                let Some((_, log)) = written else { continue };
+                let charge_s = draw.pad_s + flight.truth.events.charges[0].1;
+                let heights = log.time_s.iter().zip(&log.altitude_m);
+                let off_m = heights
+                    .zip(&flight.log.altitude_m)
+                    .filter(|((t, _), _)| (charge_s..charge_s + 4.0).contains(*t))
+                    .map(|((_, with), without)| (with - without).abs())
+                    .fold(0.0, f64::max);
+                // At its 2 Hz after apogee an Eggtimer can miss a tenth of a second whole, and
+                // reads 2 Hz of ringing at one phase.
+                let seen_m = match (transient, draw.profile) {
+                    (Transient::Swing, _) => 300.0,
+                    (_, Profile::Eggtimer) => 0.0,
+                    (Transient::Deep, _) => 500.0,
+                    (Transient::Ring, _) => 25.0,
+                };
+                assert!(off_m >= seen_m, "flight {index}, {name}: {off_m} m");
+                let read = outcomes(&flight, log);
+                let apogee = read.iter().find(|(q, _)| *q == Quantity::ApogeeHeight);
+                let counts = given.entry(name.clone()).or_insert((0, 0));
+                match apogee.map(|(_, outcome)| *outcome) {
+                    Some(Outcome::Given { .. }) => counts.0 += 1,
+                    Some(Outcome::Withheld(Reason::DisturbedTop))
+                        if transient != Transient::Deep =>
+                    {
+                        counts.1 += 1;
+                    }
+                    other => panic!("flight {index}, {name}: the apogee is {other:?}"),
+                }
+                for tally in tally(&[(index, vec![(name, read)])]) {
+                    assert!(tally.holds(), "flight {index}: {tally:?}");
+                }
+                checked += 1;
+            }
+        }
+        println!("apogees given and withheld: {given:?}");
+        assert!(given[&transient_name(Transient::Ring)].0 >= 5, "{given:?}");
+        assert!(checked >= 30, "{checked}");
+    }
+
     /// A tuning flight's readings hold on its own log and every grid log; a reading pushed past
     /// its bound is counted as not holding.
     #[test]
@@ -1016,9 +1090,14 @@ mod tests {
                 .accelerometer_lower_range_m_s2()
                 .is_some(),
         );
+        let transients = if flight.truth.events.charges.is_empty() {
+            0
+        } else {
+            Transient::ALL.len()
+        };
         assert_eq!(
             logs.len(),
-            1 + grid().len() + accelerometers + CROPPED.len() * Crop::ALL.len()
+            1 + grid().len() + accelerometers + transients + CROPPED.len() * Crop::ALL.len()
         );
         let results: Vec<(String, Vec<(Quantity, Outcome)>)> = logs
             .iter()

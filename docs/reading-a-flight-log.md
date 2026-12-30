@@ -414,6 +414,11 @@ from that stretch. With less of it the bounds can widen, or readings are withhel
 also be bad. So the readings are checked against the log without its first three
 ([a log's first samples](physics/log-readings.md#a-logs-first-samples)).
 
+An RRC3 can't record that stretch: its file starts in the climb. HPR Sim places its pad from the 300 ft (91 m) arming
+altitude it ships with, and withholds its liftoff and flight time. If you set yours to arm at 100 ft (30 m), the apogee reads about
+61 m (200 ft) high, inside its bound ([an RRC3's zero](physics/log-readings.md#before-the-first-sample)). You can't tell HPR Sim
+your own setting yet.
+
 ### A hot or cold day
 
 Each bound allows for air up to 15 K from the standard atmosphere. That is 30 °C (86 °F) at a
@@ -463,7 +468,7 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
 
 **A warm day short of 15 K matters too.** The bound allows for it, but the 90% interval doesn't hold it
 as often as it says. Some of the [synthetic flights](physics/synthetic-flights.md) flew 10 to 15 K warmer
-than the standard, above about 25 °C (77 °F) at sea level. Of those, a share of 31% had their true
+than the standard, above about 25 °C (77 °F) at sea level. Of those, a share of 27% had their true
 apogee above the interval. The top speeds and the descent rates leaned the same way
 ([the counts](physics/log-readings.md#the-90-intervals)). So on a warm day give the day's air, as
 the next paragraph says. Without it, go by the reading plus its bound, and only up to 15 K: a hotter
@@ -513,7 +518,7 @@ a waiver or a load, unless the reading is a floor, which has no upper figure. A 
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing
-less liftoff, reads short, so its interval lies later (45.00 s, interval 45.39 to 46.12 s).
+less liftoff, reads short, so its interval lies later (45.00 s, interval 45.23 to 46.08 s).
 
 The last rows are [the smoother](physics/smoother.md)'s, every sensor together, also unchecked on a
 real flight ([evidence row G33](evidence.md#g33)). Its apogee is a cross-check: report the reading.
@@ -525,13 +530,13 @@ bound, go by the reading.
 After the readings, the first `warning:` lines are the readings' own. Each names a known issue
 of a reading off the height track or the accelerometer. The issue says where the reading, its
 bound or its interval may lean, or was never checked. Most print on every reading of their kind, because a log can't show the condition is absent. A
-charge's pressure transient in the track's top is one
-([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)), and a
+canopy's filling time before the main's opening is read is one
+([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)), and a
 barometer's port error in the top speed another
 ([#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872)). Others print
-only where the log shows their condition, such as a short pad or a descent read as one canopy's
+only where the log shows their condition, such as a descent read as one canopy's
 ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). Another is an
-accelerometer trace that passes 2 g, falls back through zero on average, then passes 2 g again
+accelerometer trace whose acceleration passes 2 g, falls back through zero on average, then passes 2 g again
 before apogee. A short second burn and a long shock can then be taken for each other. A warning
 withdraws no reading. It tells you which to trust less.
 
@@ -545,10 +550,10 @@ smoothed log has two. The synthetic loggers its intervals were judged on were ne
 real logs ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)), and no real flight has checked the intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). A log with
 no trusted GNSS (GPS) track across its heights has another ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)). The day's air is held
 within 15 K (27 °F) of standard, and on a hotter day the true height lies above the interval.
-Seven more come only where they apply ([the smoother's warnings](physics/smoother.md#its-warnings)).
-Five say where the synthetic flights differ from this log. They are a barometer's noise, a short
-pad, a receiver's lag, a logger's sample rates and a fast Blue Raven's coast. The other two are a
-smoothed apogee past the reading's bound and a flight past 4,800 m (15,748 ft) with no such
+Six more come only where they apply ([the smoother's warnings](physics/smoother.md#its-warnings)).
+Three say where the synthetic flights differ from this log. They are a barometer's noise, a
+receiver's lag and a fast Blue Raven's coast. The other three are a Blue Raven's charge that
+outlasts its window, a smoothed apogee past the reading's bound and a flight past 4,800 m (15,748 ft) with no such
 track. From Python,
 `log.smoothed()["issues"]` lists them, with the one that bears on the smoothed speeds, and
 `log.readings()["issues"]` lists the readings' own.
@@ -570,9 +575,9 @@ Two boards can agree and both be off by the day's air. A log that ends on the cl
 its top height and top speed, each without an interval, and a floor joins no spread. Nothing checks
 that the two logs are of one flight: that's your word.
 
-The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,382
+The offset's bound is the sum of the two liftoffs' bounds, and it held on every one of the 1,138
 offsets the [two-logger synthetic flights](physics/synthetic-flights.md#two-loggers-and-stages)
-gave, the largest error 0.21 s and the median 0.03 s. Its 90% interval passed the same test as the
+gave, the largest error 0.20 s and the median 0.03 s. Its 90% interval passed the same test as the
 readings' ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/two-logs.md)).
 
 One real flight checks it against another clock, though not hard
@@ -638,8 +643,7 @@ only on simulated two-stage flights ([evidence row G36](evidence.md#g36)).
   ([the loggers](physics/synthetic-flights.md#the-loggers)) and rockets leaving the pad at 2 g or
   more. A noisier logger or a slower rocket can be read outside its bound.
 - Tell a charge's spike from the top when the spike climbs into the top no faster than a coast
-  can. Such a spike is read as the apogee, however high it stands
-  ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
+  can. Such a spike is read as the apogee, however high it stands.
 - Fill a gap in the heights, such as a radio's lost packets. A short gap across the top widens the
   apogee's bound and a longer one withholds it. A gap in the boost withholds the top speed.
   ([A gap in the heights](physics/log-readings.md#a-gap-in-the-heights)).

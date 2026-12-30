@@ -1,7 +1,7 @@
 //! The known issues a smoothed track meets: where a smoothed height, a smoothed speed or one of
 //! their intervals is known to lean, or isn't checked ([ADR-414][adr-414]).
 //!
-//! **What it is for.** A smoothed number is a claim, and twelve open issues bear on it. A flyer
+//! **What it is for.** A smoothed number is a claim, and ten open issues bear on it. A flyer
 //! reading a smoothed apogee or a smoothed speed should see which of them this log meets, by
 //! number, beside the number itself: [`Smoothed::issues`] gives them, and `hpr analyze`,
 //! `hpr compare` and Python's `FlightLog.smoothed()` print them.
@@ -12,11 +12,11 @@
 //!
 //! [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use super::{Deweighted, Sensor, Smoothed};
 use crate::log::LogFormat;
-use crate::readings::{SYNTHETIC_PAD_S, TRANSONIC_SPEED_M_S};
+use crate::readings::TRANSONIC_SPEED_M_S;
 
 /// The height above the pad past which a track whose air rests on its prior warns of
 /// [`SmootherIssue::GainHigherUp`] (#1752), m: the highest apogee in the synthetic flights'
@@ -42,12 +42,10 @@ pub const AIR_ON_PRIOR_SHARE: f64 = 0.5;
 /// | #717 | no hobby receiver's altitude lag in a boost has been measured against an independent height | a track that fuses a trusted receiver's fixes ([`super::Health::gnss_trusted_s`]) |
 /// | #725 | the synthetic loggers' noise, which the intervals were judged on, was never compared with real logs of each family | every smoothed track |
 /// | #875 | a supersonic Blue Raven's accelerometer reads its coast's speed high, an error the synthetic Blue Raven never draws | a track that may be a Blue Raven's ([`Smoothed::log_format`], [`LogFormat::may_be_blue_raven`]) that fuses its accelerometer and climbs to [`TRANSONIC_SPEED_M_S`] |
-/// | #876 | the synthetic logs the intervals were judged on start [`SYNTHETIC_PAD_S`] or more before liftoff, where real files start closer | a track whose readings' pad, to liftoff's earliest time, is shorter than that ([`Smoothed::pad_s`]) |
 /// | #958 | the synthetic barometers' noise isn't a real file's | every track that fuses a barometer |
 /// | #981 | the 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them | every smoothed track |
 /// | #1041 | the day's air is held at a prior of 15 K either side of standard that no measurement of launch days backs; on a hotter day the true height lies above the interval | a track whose air rests on its prior |
 /// | #1073 | the smoothed apogee lies past the reading's bound, for causes not all traced | a track whose health card says so |
-/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | a track that may be a Blue Raven's or an Eggtimer's: one, or one whose file can't show its logger |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a track whose air rests on its prior that climbs past [`GAIN_ISSUE_HEIGHT_M`] |
 /// | #1760 | the vertical speed at apogee leans low on the synthetic flights | every smoothed track, on its speeds |
 /// | #1950 | on a public Blue Raven log the main charge's pressure pulse ran on past the barometer's [`super::CHARGE_WINDOW_S`] window, so it reaches the smoothed heights | a track that may be a Blue Raven's whose barometer was de-weighted for a charge ([`super::Deweighted::Charge`]) |
@@ -72,9 +70,6 @@ pub enum SmootherIssue {
     /// [#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875): a supersonic Blue
     /// Raven's accelerometer reads its coast's speed high.
     SupersonicCoast,
-    /// [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876): the log holds less
-    /// before liftoff than any synthetic log does.
-    ShorterPad,
     /// [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958): the synthetic
     /// barometers' noise isn't a real file's.
     BarometerNoiseShape,
@@ -88,10 +83,6 @@ pub enum SmootherIssue {
     /// [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073): the smoothed apogee
     /// lies past the reading's bound.
     ApogeePastReadingBound,
-    /// [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299): the synthetic Blue
-    /// Raven's barometer and the synthetic Eggtimer's descent are written at rates the makers'
-    /// documents don't give.
-    SyntheticRates,
     /// [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752): the prior's part
     /// for the barometer's gain falls short of the gain's error higher up.
     GainHigherUp,
@@ -105,24 +96,53 @@ pub enum SmootherIssue {
     /// measures, the main's window runs from 47.80 to 48.30 s, while the barometer reads
     /// 1445.6 ft at 47.80 s, 4133.7 ft at 48.32 s, 2907.5 ft at 48.68 s and 1208.8 to 2247.3 ft
     /// from 48.84 to 49.20 s: the pulse reaches the smoothed heights and speeds near it. The
-    /// issue gives no sign, and how long Blue Raven pulses last hasn't been measured. It warns,
-    /// as #1299 does, on a log that may be a Blue Raven's, once a charge de-weighted its
-    /// barometer.
+    /// issue gives no sign, and how long Blue Raven pulses last hasn't been measured. It warns
+    /// on a log that may be a Blue Raven's, once a charge de-weighted its barometer.
     BlueRavenCharge,
 }
 
+/// Known issues a record may have been saved with, since fixed.
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Fixed {
+    /// [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876).
+    ShorterPad,
+    /// [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299).
+    SyntheticRates,
+}
+
 impl SmootherIssue {
+    /// Loads a saved list of a smoothed track's known issues, for `#[serde(deserialize_with)]`, as
+    /// [`crate::readings::saved_issues`] does the readings': those fixed since the record was
+    /// saved are left out, so it still loads. A name that never was one is still an error.
+    pub fn load_saved_list<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Vec<Self>, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Saved {
+            Open(SmootherIssue),
+            Fixed(Fixed),
+        }
+        let saved = Vec::<Saved>::deserialize(deserializer)?;
+        Ok(saved
+            .into_iter()
+            .filter_map(|issue| match issue {
+                Saved::Open(issue) => Some(issue),
+                Saved::Fixed(Fixed::ShorterPad | Fixed::SyntheticRates) => None,
+            })
+            .collect())
+    }
+
     /// Every issue, in the order of their numbers.
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 10] = [
         Self::GnssLag,
         Self::SyntheticNoise,
         Self::SupersonicCoast,
-        Self::ShorterPad,
         Self::BarometerNoiseShape,
         Self::NoRealFlight,
         Self::DaysAirPrior,
         Self::ApogeePastReadingBound,
-        Self::SyntheticRates,
         Self::GainHigherUp,
         Self::SpeedAtApogee,
         Self::BlueRavenCharge,
@@ -135,12 +155,10 @@ impl SmootherIssue {
             Self::GnssLag => 717,
             Self::SyntheticNoise => 725,
             Self::SupersonicCoast => 875,
-            Self::ShorterPad => 876,
             Self::BarometerNoiseShape => 958,
             Self::NoRealFlight => 981,
             Self::DaysAirPrior => 1041,
             Self::ApogeePastReadingBound => 1073,
-            Self::SyntheticRates => 1299,
             Self::GainHigherUp => 1752,
             Self::SpeedAtApogee => 1760,
             Self::BlueRavenCharge => 1950,
@@ -197,18 +215,11 @@ impl SmootherIssue {
                  error, so the heights and speeds after burnout may lean with their intervals \
                  not showing it"
             }
-            Self::ShorterPad => {
-                "issue #876: the log holds less than 2 s before liftoff, and every synthetic log \
-                 the smoother's intervals were judged on starts 2 to 10 s before it; a shorter \
-                 pad gives a poorer zero for the barometer and the accelerometer, so the \
-                 intervals were never held to a log cut this close to launch"
-            }
             Self::BarometerNoiseShape => {
                 "issue #958: the synthetic barometers the smoother's intervals were judged on \
                  draw a noise unlike real files'. A real Blue Raven holds each value for two rows \
-                 over white noise at 25 Hz, the fast correlated term fitted to it is drawn on \
-                 every synthetic logger, and about a quarter of real logs dip deeper at a charge \
-                 than the synthetic pulse; how that moves the intervals isn't measured"
+                 over white noise at 25 Hz, and the fast correlated term fitted to it is drawn on \
+                 every synthetic logger; how that moves the intervals isn't measured"
             }
             Self::NoRealFlight => {
                 "issue #981: the smoother's 90% intervals are checked on synthetic flights alone; \
@@ -225,13 +236,6 @@ impl SmootherIssue {
             Self::ApogeePastReadingBound => {
                 "issue #1073: the smoothed apogee lies past the reading's bound, so the track has \
                  gone wrong around its top, for causes not all traced; go by the reading"
-            }
-            Self::SyntheticRates => {
-                "issue #1299: the synthetic flights the smoother's intervals were judged on write \
-                 a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an \
-                 Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by \
-                 default; if this log is of either family, the intervals were judged on samples \
-                 up to ten times as dense as its file's, and how that moves them isn't measured"
             }
             Self::GainHigherUp => {
                 "issue #1752: the track climbs past 4,800 m above its pad, near the top of the \
@@ -283,18 +287,11 @@ impl Smoothed {
         // A format that can't show its logger, or a record saved before the format was kept,
         // may be either family's.
         let blue_raven = LogFormat::may_be_blue_raven(self.log_format);
-        let eggtimer = LogFormat::may_be_eggtimer(self.log_format);
         // Written so that a speed that isn't a number counts as fast.
         let fast = self
             .speed_m_s
             .iter()
             .any(|speed| speed.is_nan() || *speed >= TRANSONIC_SPEED_M_S);
-        // The readings' pad, to liftoff's earliest time. Written so that a pad that isn't a
-        // number, or none read, counts as short.
-        let short_pad = !matches!(
-            self.pad_s.and_then(|pad| pad.partial_cmp(&SYNTHETIC_PAD_S)),
-            Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
-        );
         SmootherIssue::ALL
             .into_iter()
             .filter(|issue| match issue {
@@ -305,9 +302,7 @@ impl Smoothed {
                 SmootherIssue::SupersonicCoast => {
                     blue_raven && fused(Sensor::Accelerometer) && fast
                 }
-                SmootherIssue::ShorterPad => short_pad,
                 SmootherIssue::BarometerNoiseShape => fused(Sensor::Barometer),
-                SmootherIssue::SyntheticRates => blue_raven || eggtimer,
                 SmootherIssue::DaysAirPrior => air_on_its_prior,
                 SmootherIssue::ApogeePastReadingBound => self.health.apogee_past_reading_bound,
                 SmootherIssue::GainHigherUp => air_on_its_prior && past_the_tested,
@@ -334,7 +329,7 @@ mod tests {
     /// reads.
     fn track(top_m: f64, air_share: f64, past_bound: bool) -> Smoothed {
         Smoothed {
-            // Five seconds of pad, more than any synthetic log's least.
+            // Five seconds of pad.
             time_s: vec![-5.0, 10.0, 20.0],
             height_m: vec![0.0, top_m, 0.0],
             height_sd_m: vec![1.0; 3],
@@ -453,9 +448,7 @@ mod tests {
         let numbers: Vec<u32> = SmootherIssue::ALL.iter().map(|i| i.number()).collect();
         assert_eq!(
             numbers,
-            [
-                717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752, 1760, 1950
-            ]
+            [717, 725, 875, 958, 981, 1041, 1073, 1752, 1760, 1950]
         );
         for issue in SmootherIssue::ALL {
             let number = issue.number();
@@ -477,6 +470,31 @@ mod tests {
         assert!((GAIN_ISSUE_HEIGHT_M - 4_800.0).abs() < f64::EPSILON);
     }
 
+    #[test]
+    fn a_record_saved_with_an_issue_since_fixed_still_loads() {
+        #[derive(Deserialize)]
+        struct Record {
+            #[serde(default, deserialize_with = "SmootherIssue::load_saved_list")]
+            issues: Vec<SmootherIssue>,
+        }
+        let load = |json: &str| serde_json::from_str::<Record>(json).map(|record| record.issues);
+        let saved = r#"{"issues": ["synthetic_noise", "shorter_pad", "synthetic_rates",
+            "speed_at_apogee"]}"#;
+        assert_eq!(
+            load(saved).unwrap(),
+            [SmootherIssue::SyntheticNoise, SmootherIssue::SpeedAtApogee]
+        );
+        assert!(load("{}").unwrap().is_empty());
+        assert!(load(r#"{"issues": ["no_such_issue"]}"#).is_err());
+        for issue in SmootherIssue::ALL {
+            let json = serde_json::to_string(&issue).unwrap();
+            assert_eq!(
+                load(&format!(r#"{{"issues": [{json}]}}"#)).unwrap(),
+                [issue]
+            );
+        }
+    }
+
     /// What each surface prints: the speed's issue isn't a height's, and the apogee's place past
     /// its reading's bound isn't a speed's.
     #[test]
@@ -486,19 +504,13 @@ mod tests {
             .filter(|i| i.bears_on_height())
             .map(SmootherIssue::number)
             .collect();
-        assert_eq!(
-            on_height,
-            [717, 725, 875, 876, 958, 981, 1041, 1073, 1299, 1752, 1950]
-        );
+        assert_eq!(on_height, [717, 725, 875, 958, 981, 1041, 1073, 1752, 1950]);
         let on_speed: Vec<u32> = SmootherIssue::ALL
             .into_iter()
             .filter(|i| i.bears_on_speed())
             .map(SmootherIssue::number)
             .collect();
-        assert_eq!(
-            on_speed,
-            [717, 725, 875, 876, 958, 981, 1041, 1299, 1752, 1760, 1950]
-        );
+        assert_eq!(on_speed, [717, 725, 875, 958, 981, 1041, 1752, 1760, 1950]);
     }
 
     /// `track` with these sensors fused.
@@ -557,27 +569,9 @@ mod tests {
         assert!(!fast(Some(LogFormat::EggtimerCsv), 400.0, &both));
     }
 
-    /// #876 on a track whose readings' pad, to liftoff's earliest time, is under the synthetic
-    /// logs' least; at the line not; and with a pad that isn't a number or none read.
+    /// #958 on a track that fuses a barometer, and #725 on every track.
     #[test]
-    fn a_short_pad_warns_and_the_synthetic_least_does_not() {
-        let padded = |pad_s: Option<f64>| {
-            let mut smoothed = track(1_500.0, 1.0, false);
-            smoothed.pad_s = pad_s;
-            warns(&smoothed, SmootherIssue::ShorterPad)
-        };
-        assert!(!padded(Some(SYNTHETIC_PAD_S)));
-        assert!(!padded(Some(5.0)));
-        assert!(padded(Some(SYNTHETIC_PAD_S - 0.01)));
-        assert!(padded(Some(0.0)));
-        assert!(padded(Some(f64::NAN)));
-        assert!(padded(None));
-    }
-
-    /// #958 on a track that fuses a barometer, #1299 on a Blue Raven's or an Eggtimer's, or on
-    /// one that can't show its logger, and #725 on every track.
-    #[test]
-    fn the_barometers_noise_and_the_loggers_rates_warn_where_they_bear() {
+    fn the_barometers_noise_warns_where_it_bears() {
         let base = track(1_500.0, 1.0, false);
         assert!(!warns(&base, SmootherIssue::BarometerNoiseShape));
         assert!(warns(
@@ -585,25 +579,6 @@ mod tests {
             SmootherIssue::BarometerNoiseShape
         ));
         assert!(warns(&base, SmootherIssue::SyntheticNoise));
-        for (format, rates) in [
-            (Some(LogFormat::BlueRavenCsv), true),
-            (Some(LogFormat::EggtimerCsv), true),
-            (Some(LogFormat::EggtimerText), true),
-            (Some(LogFormat::EggtimerRtf), true),
-            (Some(LogFormat::BlueRavenUsb), true),
-            (Some(LogFormat::GenericTable), true),
-            (None, true),
-            (Some(LogFormat::AltosCsv), false),
-            (Some(LogFormat::Rrc3Csv), false),
-        ] {
-            let mut smoothed = base.clone();
-            smoothed.log_format = format;
-            assert_eq!(
-                warns(&smoothed, SmootherIssue::SyntheticRates),
-                rates,
-                "{format:?}"
-            );
-        }
     }
 
     /// #1950 on a track that may be a Blue Raven's whose barometer was de-weighted for a charge:

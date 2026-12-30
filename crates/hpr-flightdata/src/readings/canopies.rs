@@ -831,18 +831,52 @@ pub(super) fn read(
         height_m: (filtered[seen] - pad).max(0.0),
         height_is_floor: let_go < start || opening_gap.is_some_and(|gap| gap.before < seen),
     };
+    let drogue = leg(Leg {
+        from: apex.index,
+        from_s: apex.time_s,
+        to: drogue_to,
+        or_to: (drogue_to < start).then_some(start),
+        opening: None,
+        opening_gap,
+        lands: false,
+        canopies_told: true,
+        shares: interval::DROGUE_RATE_SHARES,
+    });
+    // A disturbance that holds the track's top falls from it too, faster than the main lets the rocket down. So where the
+    // top is past the end of its coast, only a leg long enough to be read past it says there was a drogue.
+    if (apex.over_m > 0.0 || apex.off_s > 0.0) && drogue.value().is_none() {
+        return both(
+            Reason::DisturbedTop,
+            format!(
+                "the track's top is {:.1} m above and {:.2} s from where its coast could end, and the leg from there to \
+                 {opened_s:.2} s can't be read past that. Its fall may be a disturbance's, such as a charge's, so \
+                 whether a drogue let the rocket down can't be told",
+                apex.over_m, apex.off_s
+            ),
+        );
+    }
+    // Nor does a sensor that stood still through the top until just before the opening say what fell so fast in between: a drogue,
+    // or a disturbance's end. It takes as long to tell a leg as it takes to miss one ([`drogue_unseen`]).
+    let stood = apex
+        .beside
+        .iter()
+        .find(|gap| gap.hides != Hides::Lost && gap.after > apex.index);
+    let shown_s = opened_s - apex.within_s.1;
+    if let Some(gap) = stood
+        && drogue.value().is_none()
+        && shown_s < DESCENT_TAIL_S.max(2.0 * window_s)
+    {
+        return both(
+            Reason::TrackGap,
+            format!(
+                "{}, through its top, and falls fast for only {shown_s:.1} s after. Whether a drogue let the rocket down can't be \
+                 told from that",
+                gap.words()
+            ),
+        );
+    }
     (
-        leg(Leg {
-            from: apex.index,
-            from_s: apex.time_s,
-            to: drogue_to,
-            or_to: (drogue_to < start).then_some(start),
-            opening: None,
-            opening_gap,
-            lands: false,
-            canopies_told: true,
-            shares: interval::DROGUE_RATE_SHARES,
-        }),
+        drogue,
         leg(Leg {
             from: seen,
             from_s: seen_s,
@@ -1069,6 +1103,26 @@ fn descent(
         + track.step_at(filtered[leg.to])
         + from_apogee;
     let (rate_m_s, bound_m_s) = (drop / span, bound_m / span);
+    // Where the leg starts at a top past the end of its coast, the rocket was lower there than the track has it: by how far the
+    // top is above the coast, and by what the rocket had fallen since, or had still to climb. That goes in the bound, and withholds the rate
+    // where it is more than the bound itself.
+    let past_m = if leg.from == apex.index {
+        apex.over_m + 0.5 * STANDARD_GRAVITY_MPS2 * apex.off_s * apex.off_s
+    } else {
+        0.0
+    };
+    let past_m_s = past_m / span;
+    if past_m_s > bound_m_s {
+        return Reading::withheld(
+            Reason::DisturbedTop,
+            format!(
+                "the leg from {:.2} s to {to_s:.2} s starts at a top {:.1} m above and {:.2} s from where its coast could end. \
+                 The rocket could have been {past_m:.0} m lower there, which moves the leg's rate by more than its \
+                 {bound_m_s:.1} m/s bound",
+                leg.from_s, apex.over_m, apex.off_s
+            ),
+        );
+    }
     // What the leg's gaps could have moved its rate by goes in the bound, and withholds the rate
     // where it is more than the bound itself. Its rate is worked out again:
     // - without its gaps: a clock's jump in one, or the main's opening, moves it;
@@ -1237,12 +1291,12 @@ fn descent(
     }
     Reading::Read(Descent {
         rate_m_s,
-        bound_m_s: bound_m_s + moved.abs(),
+        bound_m_s: bound_m_s + moved.abs() + past_m_s,
         interval_m_s: leg
             .shares
             .interval(rate_m_s, bound_m_s)
             .map(|stated| Interval {
-                low: stated.low + slower,
+                low: stated.low + slower - past_m_s,
                 high: stated.high + faster,
             }),
         from_s: leg.from_s,

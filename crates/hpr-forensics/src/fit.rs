@@ -39,7 +39,8 @@
 //!
 //! **What it reads.** The height track the readings take, from a second before the reader's liftoff
 //! to its apogee, on the reader's pad; before an ejection charge's pressure spike. Where the log
-//! holds latitude and longitude, it reads the rocket's drift too, which is what speaks to the wind.
+//! holds latitude and longitude, with a fix from before liftoff to measure them from, it reads the
+//! rocket's drift too, which is what speaks to the wind.
 //!
 //! **The Bayesian option.** [`bayesian`] fits as [`fit`] does, then draws the posterior of the same
 //! unknowns about its answer, each draw a flight flown ([ADR-317][adr-317], [ADR-320][adr-320]):
@@ -192,7 +193,8 @@ pub struct Observations {
     pub kind: HeightKind,
     /// Each bin's time on the log's clock, s, and height above the pad, m.
     pub heights: Vec<(f64, f64)>,
-    /// Each bin's time on the log's clock, s, and meters east and north of the pad.
+    /// Each bin's time on the log's clock, s, and meters east and north of the pad; empty where the
+    /// log holds no latitude and longitude, or no fix of them from before liftoff.
     pub horizontal: Vec<(f64, f64, f64)>,
     /// Where the log's clock has the flight's liftoff, s, near enough to start from.
     pub liftoff_s: f64,
@@ -351,8 +353,14 @@ pub(crate) fn observations_until(
     })
 }
 
-/// The log's latitude and longitude as meters from the pad, its median before `liftoff_s` or
-/// else its first fix, binned; empty where it holds no track.
+/// The log's latitude and longitude as meters from the pad, its median before `liftoff_s`, binned;
+/// empty where the log holds no track, or no fix from before `liftoff_s`.
+///
+/// A log with no such fix, as a file that starts at launch may be, doesn't say where the pad is. A
+/// receiver can lose its fix in the boost, so the log's first may be seconds into the climb and well
+/// away from the pad. Measured from there, the track would lack the drift before it. The
+/// least-squares fit has no unknown for where the pad lies, so the lack would go into the fitted
+/// wind with nothing to say so. The log is read as one of height alone instead.
 fn horizontal(log: &FlightLog, from_s: f64, to_s: f64, liftoff_s: f64) -> Vec<(f64, f64, f64)> {
     // A ground station's own position isn't the rocket's.
     let rockets = |quantity| {
@@ -381,7 +389,7 @@ fn horizontal(log: &FlightLog, from_s: f64, to_s: f64, liftoff_s: f64) -> Vec<(f
             .filter(|(t, _)| **t < liftoff_s)
             .map(|(_, v)| *v)
             .collect();
-        median(&mut pad).or_else(|| values.iter().copied().find(|v| v.is_finite()))
+        median(&mut pad)
     };
     let (Some(pad_latitude), Some(pad_longitude)) =
         (before(&latitude.values), before(&longitude.values))
@@ -548,8 +556,10 @@ const STEPS: [f64; FLOWN] = [0.02, 0.01, 0.02, 1.0, 1.0, 0.01];
 const HEIGHT_OFFSET_SD_M: f64 = 5.0;
 /// What is stated of the clock's offset about its search's best, s.
 const CLOCK_OFFSET_SD_S: f64 = 2.0;
-/// What is stated of a barometer's gain on the height above the pad: MS5607's ±0.25% taken as the
-/// logger's model takes it, as a standard deviation of a uniform draw.
+/// What is stated of a barometer's gain on the height above the pad: the ±0.25% the synthetic MS5607
+/// draws ([`MS5607_RELATIVE_GAIN`](crate::synthetic::logger::MS5607_RELATIVE_GAIN)), as the standard
+/// deviation of a uniform draw. It is a margin, between the ±0.125% and ±0.3125% its datasheet's two
+/// rows make; a smaller one would narrow the fit's intervals (ADR-483, #1301).
 const GAIN_SD: f64 = 0.0025 / 1.732_050_807_568_877_2;
 /// What is stated of a barometer's drift, m/s: a pad that moves 1 m in 20 s of flight.
 const DRIFT_SD_M_S: f64 = 0.05;
@@ -1937,6 +1947,8 @@ fn lag_one(series: &[&[f64]]) -> f64 {
 mod tests {
     use super::*;
 
+    use hpr_flightdata::log::Channel;
+
     use crate::residuals::tests_support::simulated_of;
 
     /// The scan's reach is 12 m/s of wind speed in any direction, its edge counted in (ADR-382 §3).
@@ -2392,6 +2404,45 @@ mod tests {
             events: Vec::new(),
             notes: Vec::new(),
         }
+    }
+
+    /// A track is measured from the fixes before liftoff. With none, as in a file that starts at
+    /// launch or whose receiver has no fix until the climb, there is no track, not one measured
+    /// from a fix in the climb; the heights are read as they were.
+    #[test]
+    fn a_track_with_no_fix_before_liftoff_isnt_read() {
+        // The flight lifts off at 2 s; it drifts east at 5 m/s from there.
+        let (latitude_deg, longitude_deg) = (32.99_f64, -106.97_f64);
+        let east_m = |t: f64| 5.0 * (t - 2.0).max(0.0);
+        let with_fixes = |has_fix: &dyn Fn(f64) -> bool| {
+            let mut log = jumping_log(0.0);
+            let time_s: Vec<f64> = (0..70).map(f64::from).filter(|&t| has_fix(t)).collect();
+            let radius_m = EARTH_RADIUS_M * latitude_deg.to_radians().cos();
+            let longitude = time_s
+                .iter()
+                .map(|&t| longitude_deg + (east_m(t) / radius_m).to_degrees())
+                .collect();
+            let latitude = vec![latitude_deg; time_s.len()];
+            log.channels = vec![
+                Channel::new("lat", Quantity::Latitude, time_s.clone(), latitude),
+                Channel::new("lon", Quantity::Longitude, time_s, longitude),
+            ];
+            let read = readings::read(&log);
+            let Reading::Read(liftoff) = &read.liftoff else {
+                panic!("{:?}", read.liftoff);
+            };
+            assert!((1.0..5.0).contains(&liftoff.time_s), "{liftoff:?}");
+            observations(&log, &read).expect("the log's heights are read")
+        };
+        // One fix on the pad, then none until 6 s: the drift until then is in the track.
+        let from_the_pad = with_fixes(&|t| !(0.5..5.5).contains(&t));
+        let (t, east, north) = from_the_pad.horizontal[0];
+        assert!((t - 6.0).abs() <= 0.5 * BIN_S, "{t}");
+        assert!((east - 20.0).abs() < 1e-3 && north.abs() < 1e-3, "{east}");
+        // The same without that one.
+        let from_the_climb = with_fixes(&|t| t > 5.5);
+        assert!(from_the_climb.horizontal.is_empty());
+        assert_eq!(from_the_climb.heights, from_the_pad.heights);
     }
 
     /// A clock that jumps between liftoff and apogee by more than any flight's climb says nothing,

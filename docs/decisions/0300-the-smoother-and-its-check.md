@@ -209,3 +209,8 @@ sample, and never before liftoff. Where a charge's pulse was itself the highest 
 the pulse's opening dip read as the start of the fall: on the calibration set the speed at apogee
 missed above 69 times against 7 below in 1,638 logs, and 8 against 2 after the change. The public
 Pnut log's pulse lasts 0.3 s; a bay that rings longer can still leave its charge outside the span.
+
+**Amended 2026-12-24 ([ADR-483](0483-synthetic-loggers-written-like-their-families-files.md), decision 11).** The synthetic
+files now start where real ones do, many of them after liftoff. So item 11's check also passes over a log whose file starts too
+late for a liftoff to be read, counted by that name, and draws its moment from the file's first sample where that comes after
+liftoff.

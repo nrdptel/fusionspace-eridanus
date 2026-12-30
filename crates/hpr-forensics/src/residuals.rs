@@ -876,7 +876,7 @@ pub struct Comparison {
     /// The known issues the smoothed speeds meet (a [`smoother::SmootherIssue`]'s
     /// `bears_on_speed`), in the order of their numbers; empty where the smoother is withheld,
     /// and in a record saved before they were kept.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "smoother::SmootherIssue::load_saved_list")]
     pub speed_issues: Vec<smoother::SmootherIssue>,
     /// The known issues the log's readings in [`rows`](Self::rows) meet, and its liftoff, which
     /// sets the clock the residuals are on ([`Readings::issues_on`] over
@@ -1694,12 +1694,29 @@ mod tests {
             }
             assert_eq!(comparison.height_m.past_simulation, 0);
             assert!(comparison.reaches_landing);
-            // One saved while the readings' issues had others in them, since fixed, still loads.
+            // One saved while the readings' and the speeds' issues had others in them, since
+            // fixed, still loads without those.
             let mut saved = serde_json::to_value(&comparison).unwrap();
-            let issues = saved["reading_issues"].as_array_mut().unwrap();
-            issues.extend(["pad_noise", "first_samples"].map(serde_json::Value::from));
+            for (list, fixed) in [
+                (
+                    "reading_issues",
+                    &[
+                        "pad_noise",
+                        "first_samples",
+                        "charge_transient",
+                        "shorter_pad",
+                        "synthetic_rates",
+                        "gain_band",
+                    ][..],
+                ),
+                ("speed_issues", &["shorter_pad", "synthetic_rates"][..]),
+            ] {
+                let issues = saved[list].as_array_mut().unwrap();
+                issues.extend(fixed.iter().map(|&name| serde_json::Value::from(name)));
+            }
             let loaded: Comparison = serde_json::from_value(saved).unwrap();
             assert_eq!(loaded.reading_issues, comparison.reading_issues);
+            assert_eq!(loaded.speed_issues, comparison.speed_issues);
             let apogee = row(&comparison, What::ApogeeHeight);
             assert!(
                 apogee.logged_minus_simulated.unwrap().abs() < 1.0,
@@ -1751,23 +1768,22 @@ mod tests {
 
         // The speeds are the smoother's, of a barometer alone: its intervals' issues (the
         // synthetic noise's, the barometer's and no real flight's), the day's air on its prior,
-        // the sample rates' of a table that can't show its logger, and its speed's own, and a
-        // Blue Raven's charge outlasting its window, as the table may be one and a charge
-        // de-weighted its barometer (#1950). The apogee's isn't a speed's.
+        // its speed's own, and a Blue Raven's charge outlasting its window, as the table may be
+        // one and a charge de-weighted its barometer (#1950). The apogee's isn't a speed's.
         assert!(matches!(climbed.speed_m_s, Speed::Read(_)));
         let numbers: Vec<u32> = climbed.speed_issues.iter().map(|i| i.number()).collect();
-        assert_eq!(numbers, [725, 958, 981, 1041, 1299, 1760, 1950]);
+        assert_eq!(numbers, [725, 958, 981, 1041, 1760, 1950]);
         // A track whose apogee is past its reading's bound: that issue is a height's, and the
         // speeds leave it out.
         let mut past = smoother::smooth(&clean).unwrap();
         past.health.apogee_past_reading_bound = true;
         let met: Vec<u32> = past.issues().iter().map(|i| i.number()).collect();
-        assert_eq!(met, [725, 958, 981, 1041, 1073, 1299, 1760, 1950]);
+        assert_eq!(met, [725, 958, 981, 1041, 1073, 1760, 1950]);
         let of_the_speeds: Vec<u32> = issues_of_the_speeds(&past)
             .iter()
             .map(|i| i.number())
             .collect();
-        assert_eq!(of_the_speeds, [725, 958, 981, 1041, 1299, 1760, 1950]);
+        assert_eq!(of_the_speeds, [725, 958, 981, 1041, 1760, 1950]);
     }
 
     /// With ignition between a slower log's samples, the clocks' offset is all that's left, and it

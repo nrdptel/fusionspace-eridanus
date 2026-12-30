@@ -3285,6 +3285,48 @@ why = "The correlation the formula above gives a 20 Hz logger's samples from the
 
 [[figure]]
 page = "docs/physics/synthetic-flights.md"
+figure = "0.5"
+near = "50 Hz logger’s by"
+is = "worked"
+why = "The correlation the formula above gives a 50 Hz logger's samples from the setting of 0.5 at 0.02 s, which is one sample there, a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "3.4 kPa"
+near = "At sea level the largest"
+is = "chosen"
+why = "The top of the range the generator draws a first charge's overpressure from, as the table above it gives it, turned into a height: a setting of the draw, sized on the ejection dip note's logs (§5)."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "18.5 kPa"
+near = "for 0.1 s"
+is = "chosen"
+why = "The overpressure the readings' check adds for its deep dip, sized on the deepest first charge of the ejection dip note's logs (§5): an input of the check, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "821 m"
+near = "from 1.6 s after the charge"
+is = "chosen"
+why = "The swing the readings' check adds after a charge, sized on the one public flight that logged it (the anomalous flights note): an input of the check, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "2,694 ft"
+near = "from 1.6 s after the charge"
+is = "chosen"
+why = "The US conversion of the 821 m swing the readings' check adds: an input of the check, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "1 g"
+near = "IMU’s reads"
+is = "constant"
+why = "Standard gravity, what an accelerometer at rest on the pad reads."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
 figure = "0.707"
 is = "worked"
 why = "The correlation the formula above gives a 100 Hz logger's samples from the setting of 0.5 at 0.02 s (0.5 to the power 0.01/0.02), a step of the paragraph's arithmetic."
@@ -3678,18 +3720,6 @@ why = "The bound's day's-air term, the synthetic flights' 15 K range over the st
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.0 mbar"
-is = "a measurement quoted from a published source"
-why = "The MS5607's accuracy after the pad zero over 0 to 50 °C, as its datasheet states it (the sensor noise note, p. 4 of the sheet), quoted as its source gives it."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
-figure = "400 mbar"
-is = "chosen"
-why = "The span ADR-280 §3 reads the MS5607's ±1.0 mbar over to make it a gain, a choice of the synthetic flights' model (an inference), not a figure the datasheet states."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
 figure = "3 Pa"
 near = "fastest drift"
 is = "chosen"
@@ -3902,20 +3932,6 @@ why = "The bound HPR Sim stated for its liftoff time on the synthetic log the ro
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "212 m"
-near = "(−495 ft) within"
-is = "a logged time, distance, acceleration, pressure or angle"
-why = "The bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
-figure = "696 ft"
-near = "(−495 ft) within"
-is = "a logged time, distance, acceleration, pressure or angle"
-why = "The US conversion of the bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
 figure = "1.13 s"
 near = "−0.779 s within"
 is = "a logged time, distance, acceleration, pressure or angle"
@@ -3951,15 +3967,15 @@ why = "The bound HPR Sim stated for its flight time on the synthetic log the row
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.97 m/s"
-near = "(−3.8 ft/s) within"
+figure = "2.04 m/s"
+near = "(−3.94 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "6.5 ft/s"
-near = "(−3.8 ft/s) within"
+figure = "6.69 ft/s"
+near = "(−3.94 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
 
@@ -4000,7 +4016,7 @@ why = "The bound HPR Sim stated for its main rate on the synthetic log the row n
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "5.62 ft/s"
+figure = "5.61 ft/s"
 near = "(−3.84 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."

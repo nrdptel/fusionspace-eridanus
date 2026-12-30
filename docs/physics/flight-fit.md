@@ -48,7 +48,9 @@ impulse, wind and mass, and where the fit fails its tests.
 
 The fit reads the log's heights, as a median every 0.25 s, from a second before liftoff to apogee.
 A track is the log's latitude and longitude, from a GNSS receiver such as GPS. Where the log holds
-one, the fit reads the drift as well, which is what speaks to the wind. On a log of height alone it
+one with a fix from before liftoff to measure it from, the fit reads the drift as well, which is what
+speaks to the wind. A file that starts at launch may hold no such fix, and is read as a log of height
+alone. On a log of height alone it
 flies the simulation about 80 times a fit, which takes about a second of one processor core. On a log
 with a track it's about 180, with [the wind's scan](#a-second-answer-in-the-wind): the medians on
 set A's slice of [the report][report]. It steps the inputs by the
@@ -287,7 +289,7 @@ Those counts have limits:
 
 ### Its warnings
 
-Nine known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
+Eight known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
 meets, before the warnings of the fitted flight, and `--json` holds them as `fit_issues`.
 `LogFit::fit_issues` in the library gives them, and Python's `fit` lists them under the same name.
 
@@ -297,7 +299,6 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 | [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to that is drawn on every synthetic logger. How that moves the intervals isn't measured | A fit of a barometer's heights, read as a barometer's or as a height climbed |
 | [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) | The fitted flight misses the log's heights by 1 m (3.3 ft) RMS or more. On the two sets' flights fitted no closer than that, the 90% intervals held the true drag scale in 654 of 798, the impulse scale in 694 of 798, and, with a track, the wind toward the east in 685 of 836 and toward the north in 705 of 836, with misses on both sides. Read the drag scale's and the wind's as about 8 in 10. No fit counted missed by more than 2.6% of its heights' spread, so past that the intervals are untested | A fit whose heights' residual is 1 m (3.3 ft) RMS or more |
 | [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
-| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz, so on a Blue Raven's log the intervals were counted on heights ten times as dense as its file's. How that moves them isn't measured | A fit of a barometer's heights from a log that may be a Blue Raven's: its CSV or USB download, or a table, records or capture that can't show its logger |
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found. The warning also names [#1817](https://github.com/nrdptel/fusionspace-eridanus/issues/1817): the fit turns the track's fixes into meters on a sphere, not the pad's WGS 84 frame, so at 33° N a drift of 400 m (1,312 ft) east and 300 m (984 ft) north reads 399.16 m (1,309.6 ft) and 300.79 m (986.8 ft), a few tenths of a percent off; and it takes the log's first latitude and longitude, which on a ground station's log or a GPX file of several segments may not be the rocket's | A fit of a log with a track |
 | [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
@@ -311,14 +312,12 @@ first's, as the scan's own lows are told apart. A synthetic flight flown in 6 m/
 fit told the air was calm, meets it. The same flight told its own wind doesn't
 (`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
 
-Seven issues say where the [synthetic flights](synthetic-flights.md) behind the analyzer's
-intervals differ from real logs. Four reach the fit. Three are its own warnings above: #725,
-#958, and #1299 on a Blue Raven's barometer. The fourth, a pad shorter than the synthetic logs'
-([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), moves the liftoff the fit's window starts at, so it warns among the readings'
-warnings, on liftoff and the apogee. Three don't reach it. The fit's heights come from the
-height track alone, from a second before liftoff to apogee, so a Blue Raven's accelerometer in
-the coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) never enters it, nor does an Eggtimer's descent (#1299's other half).
-A log of a GNSS receiver alone gives no apogee to fit ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). And the fit prints no
+Five issues say where the [synthetic flights](synthetic-flights.md) behind the analyzer's
+intervals differ from real logs. Two reach the fit, and both are its own warnings above: #725 and
+#958. Three don't reach it. The fit's heights come from the height track alone, from a second
+before liftoff to apogee, so a Blue Raven's accelerometer in the coast
+([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) never enters it. A log of a GNSS
+receiver alone gives no apogee to fit ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). And the fit prints no
 reading's interval, which is what [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) bears on.
 
 ## The Bayesian option
@@ -669,8 +668,8 @@ the shortest burn, 0.125 s ([#1774](https://github.com/nrdptel/fusionspace-erida
 (36 to 98 ft) that stay, before climbs with an acceleration of 400 to 640 m/s² (41 to 65 g). None of its 9,600 cuts is moved by the rule for low runs.
 
 The sweeps' climbs have no drag. Drag may slow a light model rocket hard just after a burn shorter than half a second. Such a log can be refused too. No such flight has been flown through the rule. The refusal costs logs:
-on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
-refusal, each of the 90 is cut 0.76 to 1.73 s early
+on 89 of the dip test's 1,794 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
+refusal, each of the 89 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
 One flight of the private collection is refused this way. It had no prediction before either, and whether its log
 holds bad readings isn't checked. So there are three rules: the pad follows the line down, a top read across the pad is refused, and low runs are moved up
@@ -712,7 +711,7 @@ barometer's reading can dip during the boost and catch up
 ([#1307](https://github.com/nrdptel/fusionspace-eridanus/issues/1307)). In the burns of the seven public flights'
 logs compared first, the speed fell that far for up to 0.48 s, then recovered (measured once). The deepest such
 fall was 63.2 m/s (207 ft/s), a one-off measurement not committed. The 0.75 s passes such a
-dip. The catch-up can read above the true speed. On 314 of the 1,801 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
+dip. The catch-up can read above the true speed. On 311 of the 1,794 dipped logs below a fall lasted over 0.5 s, likely the fall back from that overshoot (not traced). But on the synthetic dips the speed
 had begun to rise again while the motor burned, so it wasn't the lowest of the last 0.75 s. So on the
 synthetic flights' motors the cut comes after burnout, and the log keeps the start of the coast. The log up to the cut is fitted, and the fit
 flown on to apogee.
@@ -782,15 +781,19 @@ before ignition, the other 0.04 s after it, and all 2.4 to 7.9 s before burnout.
 spikes, the place of every cut and at least 51 cuts; the counts and times are measured.
 
 A third test puts a dip in each cut flight's height: 0.2 to 0.6 s long, 10 to 40 m (33 to 131 ft) deep. It starts at
-ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs, 1,801 have a speed that falls by the
-cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,561 of them were cut, 0.14 s to 2.36 s
-after burnout. 150 were refused at the speed limit, which a catch-up can reach, and 90 for a top read across the pad
-(above). None was cut in the burn. On 1,274 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
-as the public logs' did. Those falls went as deep as 98.9 m/s (324 ft/s), past the public logs' 63.2 m/s (207 ft/s).
-On 213 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
+ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs, 1,794 have a speed that falls by the
+cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,560 of them were cut, 0.14 s to 2.36 s
+after burnout. 145 were refused at the speed limit, which a catch-up can reach, and 89 for a top read across the pad
+(above). None was cut in the burn. On 1,268 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
+as the public logs' did. Those falls went as deep as 95.7 m/s (314 ft/s), past the public logs' 63.2 m/s (207 ft/s).
+On 215 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
 speed comes back within the cut's fall of its top. It also ends where it climbs back from its lowest as a new climb,
-if its top's window reached back to the pad. Of the 1,561 cut, 1,240 were cut at the same sample as the flight
+if its top's window reached back to the pad. Of the 1,560 cut, 1,236 were cut at the same sample as the flight
 without its dip, none later and the rest earlier.
+
+Those logs hold the 2 to 10 s their logger ran on the pad. The test also writes each as [its family's files start](synthetic-flights.md#the-clock-and-the-files-start),
+most within a second of liftoff. Then 1,587 have such a fall. 1,337 are cut, 1,029 of them at the same sample as the flight without its dip and none
+later. 144 are refused at the speed limit and 106 for a top read across the pad.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS

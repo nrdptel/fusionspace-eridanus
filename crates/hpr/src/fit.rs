@@ -219,7 +219,6 @@ impl Caveat {
 /// | #958 | the synthetic barometers' noise isn't a real file's | a fit of a barometer's heights, read as a barometer's or as a height climbed |
 /// | #1108 | the intervals' widths come from every fit together, so where the heights fit to 1 m RMS or worse they hold fewer truths than they state | a fit whose heights' residual is [`RESIDUAL_SPLIT_M`][calibrated::RESIDUAL_SPLIT_M] or more ([`LogFit::rms_m`]) |
 /// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
-/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz | a fit of a barometer's heights from a Blue Raven, or from a file that can't show its logger ([`LogFit::log_format`], [`LogFormat::may_be_blue_raven`]) |
 /// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
 /// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs; beside it #1817, the track's fixes turned to meters on a sphere and taken from the log's first position channels | a fit of a log with a track |
 /// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
@@ -231,7 +230,7 @@ impl Caveat {
 ///
 /// The sign of each, from the issue's own evidence, is in
 /// `docs/research/flattering-side-sort.toml`: #1221, #1651 and #1752 flattering, #725 and #1108
-/// mixed, #958, #1299, #1597 and #1654 not yet known. #1108's warning is of its flattering half
+/// mixed, #958, #1597 and #1654 not yet known. #1108's warning is of its flattering half
 /// alone, the fits whose intervals are too narrow.
 ///
 /// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
@@ -252,9 +251,6 @@ pub enum FitIssue {
     /// impulse scale's interval holds fewer truths than it states, and the fitted impulse reads
     /// high.
     ImpulseInterval,
-    /// [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299): the synthetic Blue
-    /// Raven's barometer is written at a rate its maker's documents don't give.
-    SyntheticRates,
     /// [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597): the fit stopped
     /// before it settled, and a fit can stop so on one platform and settle on another.
     Unsettled,
@@ -278,12 +274,11 @@ pub enum FitIssue {
 
 impl FitIssue {
     /// Every issue, in the order of their numbers.
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 8] = [
         Self::SyntheticNoise,
         Self::BarometerNoiseShape,
         Self::LooseHeights,
         Self::ImpulseInterval,
-        Self::SyntheticRates,
         Self::Unsettled,
         Self::TrackWind,
         Self::NoiseFromAnother,
@@ -298,7 +293,6 @@ impl FitIssue {
             Self::BarometerNoiseShape => 958,
             Self::LooseHeights => 1108,
             Self::ImpulseInterval => 1221,
-            Self::SyntheticRates => 1299,
             Self::Unsettled => 1597,
             Self::TrackWind => 1651,
             Self::NoiseFromAnother => 1654,
@@ -348,12 +342,6 @@ impl FitIssue {
                  interval held fewer of the truths than 90 in 100, most of the misses below it; \
                  on a rocket like those the fitted impulse reads high and its interval is too \
                  narrow"
-            }
-            Self::SyntheticRates => {
-                "issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \
-                 barometer written at 500 Hz; a real one writes 50 Hz. On a log that may be a \
-                 Blue Raven's, they were judged on samples ten times as dense as its file's. How \
-                 that moves them isn't measured"
             }
             Self::Unsettled => {
                 "issue #1597: the fit stopped before it settled. A fit can stop so on one \
@@ -657,8 +645,8 @@ pub struct LogFit {
     /// saved before they were kept.
     #[serde(default, deserialize_with = "readings::saved_issues")]
     pub reading_issues: Vec<ReadingsIssue>,
-    /// The log's file format, which names the logger's family ([`FitIssue::SyntheticRates`]);
-    /// `None` in a record saved before it was kept.
+    /// The log's file format, which names the logger's family; `None` in a record saved before it
+    /// was kept.
     #[serde(default)]
     pub log_format: Option<LogFormat>,
     /// Where the flight at the fitted parameters, flown to the ground with the launch's recovery,
@@ -713,11 +701,6 @@ impl LogFit {
                 // A residual that isn't a number can't be shown to be a close fit.
                 FitIssue::LooseHeights => {
                     self.rms_m.is_nan() || self.rms_m >= calibrated::RESIDUAL_SPLIT_M
-                }
-                // A format that can't show its logger, or a record saved before the format was
-                // kept, may be a Blue Raven's.
-                FitIssue::SyntheticRates => {
-                    barometer && LogFormat::may_be_blue_raven(self.log_format)
                 }
                 FitIssue::Unsettled => !self.converged,
                 FitIssue::TrackWind => self.readings.horizontal_track.is_some(),

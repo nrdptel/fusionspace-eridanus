@@ -2920,22 +2920,25 @@ mod tests {
         }
     }
 
-    /// A check counts the wind only where a track speaks to it.
+    /// A check counts the wind only where a track speaks to it. The log of height alone is a PerfectFlite's, as an
+    /// RRC3's pad may lie further off than a fit takes.
     #[test]
     fn the_wind_is_counted_on_a_track_alone() {
         let files = files();
         let track = fits::track_flights(Set::A, 1)[0];
         let height = (0..)
-            .find(|k| hpr_forensics::synthetic::draw(Set::A, *k).logger.profile == Profile::Rrc3)
+            .find(|k| {
+                hpr_forensics::synthetic::draw(Set::A, *k).logger.profile == Profile::PerfectFlite
+            })
             .unwrap();
         let made = fit_set(Set::A, &[track, height], &files, None).unwrap();
         assert_eq!(fits::check(Asked::WindEast, &made).test.counts.given, 1);
         assert_eq!(fits::check(Asked::DragScale, &made).test.counts.given, 2);
     }
 
-    /// The slice is part 1 of 21 of every run, 444 of the 9,192 fits: 62 of each test set's first
-    /// 1,300 flights and 61 of the wind's flights past them, 10 of each run of noise, 96 of the
-    /// calibration set's 2,000 (both of its models, half and half) and 32 of its wind's flights
+    /// The slice is part 1 of 21 of every run, 472 of the 9,815 fits: 62 of each test set's first
+    /// 1,300 flights and 69 of the wind's flights past them, 10 of each run of noise, 96 of the
+    /// calibration set's 2,000 (both of its models, half and half) and 44 of its wind's flights
     /// past them; each named once.
     #[test]
     fn the_slice_takes_every_21st_fit_of_each_run() {
@@ -2946,16 +2949,16 @@ mod tests {
             .map(|run| SLICE.of_run(&run.indices).len())
             .collect();
         let fits: Vec<usize> = runs.iter().map(|run| run.indices.len()).collect();
-        assert_eq!(counts[..4], [62, 61, 62, 61]);
+        assert_eq!(counts[..4], [62, 69, 62, 69]);
         assert!(
             counts[4..4 + NOISES.len()].iter().all(|&n| n == 10),
             "{counts:?}"
         );
-        assert_eq!(counts[4 + NOISES.len()..], [96, 32]);
-        assert_eq!(counts.iter().sum::<usize>(), 444);
-        assert_eq!(fits[..4], [1_300, 1_262, 1_300, 1_276]);
-        assert_eq!(fits[4 + NOISES.len()..], [2_000, 654]);
-        assert_eq!(fits.iter().sum::<usize>(), 9_192);
+        assert_eq!(counts[4 + NOISES.len()..], [96, 44]);
+        assert_eq!(counts.iter().sum::<usize>(), 472);
+        assert_eq!(fits[..4], [1_300, 1_445, 1_300, 1_447]);
+        assert_eq!(fits[4 + NOISES.len()..], [2_000, 923]);
+        assert_eq!(fits.iter().sum::<usize>(), 9_815);
         let calibration = SLICE.of_run(&runs[4 + NOISES.len()].indices);
         let odd = calibration.iter().filter(|index| *index % 2 == 1).count();
         assert_eq!(odd * 2, calibration.len());

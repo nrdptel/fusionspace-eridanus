@@ -124,9 +124,9 @@ profile's noise over windows near the real ones (5 s, 15 s, 0.27 s, 1.8 s down t
 
 - **How loggers cut their files, counted.** AltOS eeprom exports start 0.30 s before boost (9 of 9), EasyMini 0.14
   to 0.62 s, AltosUI telemetry exports 1.08 to 1.97 s; none holds a pad-state row. The Blue Raven's low-rate CSV
-  starts 1.90 to 1.92 s before liftoff (2 flights). PerfectFlite and RRC3 files start at launch detection (0.45 s
-  or less before motion), Eggtimer's with none. The synthetic log draws 2 to 10 s of pad, longer than any public
-  barometric file here, which gives an analyzer a better pad zero than a real file allows (**Inference**).
+  starts 1.90 to 1.92 s before liftoff (2 flights). PerfectFlite files start at launch detection (0.45 s
+  or less before motion), Eggtimer's with none; [an RRC3's in the climb](where-a-logger-file-starts.md). The synthetic
+  log drew 2 to 10 s of pad until ADR-483, a better pad zero than a real file allows (**Inference**).
 - **Two license-clear logs per family, on rests only:** PerfectFlite (UND-ARC's MIT StratoLogger SL100 files) and
   TeleMega-class (werocketry/Hyperion-II and RocketPy's Prometheus data, MIT). The Blue Raven has two MIT pads of
   1.4 s (Hyperion-II, rex-mcall/Shred-O-Vision) but one rest; RRC3 and Eggtimer none, as their files end at or

@@ -666,14 +666,15 @@ that moves an interval test's count by one flight, or a figure on a health card 
 last digit, passes them and fails on the Mac that night. Two pull requests that each pass can also
 leave main stale together. Main's own run usually finds that, and the night's does if it doesn't.
 
-The synthetic census is written on macOS in `report-check` and held there byte for byte. One of
-its readings sits on the edge of an interval: set A's drogue descent rate, on 428 flights, under
+The synthetic census is written on macOS in `report-check` and held there byte for byte. A
+reading can sit on the edge of an interval. One did when
+[ADR-372](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)
+was written: set A's drogue descent rate, on 428 flights, under
 the probe that narrows each 90% interval to 0.8 of its width. macOS, both Linux runners and
-Windows on x86-64 count 313 truths inside it and 51 above; Windows on ARM, and the everyday build,
-count 312 and 52. So on the other five platforms an interval test's counts of truths below, inside
+Windows on x86-64 counted 313 truths inside it and 51 above; Windows on ARM, and the everyday build,
+counted 312 and 52. So on the other five platforms an interval test's counts of truths below, inside
 and above may each differ by one flight, and the bands made from those counts move with them.
-Every other number is held exactly, but for a health card's figures (next paragraph)
-([ADR-372, the interval counts](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)).
+Every other number is held exactly, but for a health card's figures (next paragraph).
 
 The synthetic census also keeps a [health card](physics/smoother.md#the-health-card) for each
 logger's first smoothed flight. A card is the smoother's summary of how each sensor fared, as
@@ -688,7 +689,7 @@ A test fails if a set of synthetic flights is left out of the night's run, or if
 condition but a full run's, nightly or started by hand ([the synthetic flights' tests](physics/synthetic-flights.md)). A
 nightly failure opens an issue that is fixed before other work. Pull requests, on all five
 platforms, and `scripts/gate.sh validate` check a slice of each instead: every 21st flight of each set,
-202 flights each, and every 21st fit of each of the fit's runs, 444 fits (below). The command that writes a
+202 flights each, and every 21st fit of each of the fit's runs, 472 fits (below). The command that writes a
 census writes its slice beside the report (`synthetic-flights.slice.json`, `two-logs.slice.json`,
 `fit-intervals.slice.json`): a line for each thing the census makes of each of those flights, to
 the census's digits. `--slice` flies them
@@ -737,12 +738,12 @@ fails, saying why, when it can't read GitHub's runs. It fails when:
   census jobs took 22 min 31 s to 37 min 11 s.
 
 The check on the least-squares fit, `cargo xtask fit`, takes longer than any other
-([the flight fit](physics/flight-fit.md)). Its report rests on 6,538 fits of synthetic flights: the
+([the flight fit](physics/flight-fit.md)). Its report rests on 6,892 fits of synthetic flights: the
 first 1,300 of sets A and B each; the wind's flights, those of each set's first 1,500 flights with a
-track logger that aren't among the 1,300 (1,262 of set A's, 1,276 of set B's); and set A's first
+track logger that aren't among the 1,300 (1,445 of set A's, 1,447 of set B's); and set A's first
 200 again with each of seven kinds of pure noise in place of their logs. Then it tests that each
-fitted value's 90% interval holds the truth as often as a 90% interval should. It also makes 2,654
-fits of the [calibration set](physics/synthetic-flights.md#the-sets), 9,192 in all, to check the
+fitted value's 90% interval holds the truth as often as a 90% interval should. It also makes 2,923
+fits of the [calibration set](physics/synthetic-flights.md#the-sets), 9,815 in all, to check the
 shares (the two factors on a standard error that make each interval, [how it
 works](physics/flight-fit.md#how-it-works)) against those stored in the code, and the
 [Bayesian option](physics/flight-fit.md#the-bayesian-option)'s posterior on each fit of sets A and B
@@ -782,9 +783,9 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 
 | Where | Command | What it holds |
 |---|---|---|
-| A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 444 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
+| A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 472 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
 | The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
-| Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,192 fits: the report and the shares within the allowances above, the slice in its words |
+| Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,815 fits: the report and the shares within the allowances above, the slice in its words |
 | By hand, on the Mac that writes the report | `fit --check`, in one run or with `--parts` | The whole report to the last digit, and the shares to the code's three figures |
 
 Held word for word, its numbers aside, one fit in a comparison (one part, or the whole slice at night) may differ in
@@ -803,7 +804,7 @@ of the slice's fits of sets A and B with something to fit carries its posterior:
 made and how many failed, how many equal draws the 400 it reads are worth, and each parameter's 5% and 95% points
 and median, with the side its truth falls on where the report counts it.
 
-The slice is the same 444 fits every time: part 1 of 21 of each run, its 1st, 22nd and 43rd fit
+The slice is the same 472 fits every time: part 1 of 21 of each run, its 1st, 22nd and 43rd fit
 and on. A change that moves only fits outside it, and by less than the night's allowances (a count
 by 5 flights or fewer), is found only by the check by hand
 ([issue #1177](https://github.com/nrdptel/fusionspace-eridanus/issues/1177)).

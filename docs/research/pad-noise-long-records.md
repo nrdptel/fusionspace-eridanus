@@ -134,14 +134,14 @@ At 60 s, runs under 200 s hold fewer than four independent intervals.
   "OnPad" serial telemetry sends altitude from the continuity beeps onward [M1] p. 27; no public capture found.
 - **Blue Raven.** Low-rate files start 1.90 to 1.92 s before liftoff (2 flights, *gaps* §5). Its flight simulation
   records while on the ground [M2] p. 17; whether its baro column then holds real readings is not stated.
-- **RRC3 and Eggtimer.** Files start at launch detection: 0.45 s or less before motion for RRC3, none for
-  Eggtimer. Rests (*gaps* §5): PerfectFlite 17 (0.13–0.25 m at 20 Hz), Blue Raven 1, RRC3 and Eggtimer none.
+- **RRC3 and Eggtimer.** An RRC3's file starts a second before it passes its arming altitude, in the climb (*gaps* §5); an
+  Eggtimer's at launch detection, with none of the pad. Rests (*gaps* §5): PerfectFlite 17 (0.13–0.25 m at 20 Hz), Blue Raven 1, RRC3 and Eggtimer none.
 
 ## 6. What pad length a synthetic draw should use
 
 - **Follow the file cut for files that mimic a logger.** Real files hold 0.30 s of pad for AltOS logs, 0.14 to
-  0.62 s for EasyMini, about 1.9 s for the Blue Raven, 0.45 s or less for PerfectFlite and RRC3, and none for
-  Eggtimer (*gaps* §5). Today's 2 to 10 s gives an analyzer a better pad zero than any real file allows.
+  0.62 s for EasyMini, about 1.9 s for the Blue Raven, 0.45 s or less for PerfectFlite, and none for the RRC3 and
+  Eggtimer (*gaps* §5). The 2 to 10 s drawn until ADR-483 gave an analyzer a better pad zero than any real file allows.
 - **Long pads are a separate kind of record:** minutes at 1 Hz from AltOS telemetry, an hour at 3 Hz from Juno
   III. With the Allan floor of 1 to 4 Pa at 10 to 60 s, a pad over about 30 s needs drift (**Inference**).
 - **Size the pad zero by the window.** N white samples average to σ/√N: 0.3 s at 100 Hz of 0.6 m gives 0.11 m,

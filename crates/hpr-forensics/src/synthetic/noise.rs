@@ -20,6 +20,7 @@
 //!   `a/ωn²`, with dropouts at ignition and burnout (`gnss-in-boost.md` §3–4).
 
 use hpr_core::random::SeededRng;
+use serde::{Deserialize, Serialize};
 
 /// A number drawn uniformly from `[low, high)`.
 pub fn between(rng: &mut SeededRng, low: f64, high: f64) -> f64 {
@@ -149,6 +150,83 @@ pub fn pulse_m(since_s: f64, scale: f64) -> f64 {
     let i = (x.floor() as usize).min(PULSE_M.len() - 2);
     let f = x - i as f64;
     scale * (PULSE_M[i] + f * (PULSE_M[i + 1] - PULSE_M[i]))
+}
+
+/// The share of first charges whose gas reaches the bay: 7 of the 10 undelayed drogue charges on
+/// public StratoLogger logs (`ejection-dip-cause.md` §5; 35% to 93% at 95%).
+pub const FIRST_DIP_SHARE: f64 = 0.7;
+/// The overpressure those put in the bay, Pa, drawn evenly in its logarithm (a choice, not a
+/// measurement): 0.2 to 3.4 kPa. The deepest of the seven, 18.5 kPa in a subscale, is left to the
+/// readings' check ([`Transient::Deep`]).
+pub const FIRST_DIP_PA: (f64, f64) = (200.0, 3_400.0);
+/// The share of later charges that dip: 7 of the 15 mains on those logs (21% to 73% at 95%).
+pub const LATER_DIP_SHARE: f64 = 7.0 / 15.0;
+/// Their overpressure, Pa: 0.3 to 1.2 kPa, drawn as the first's.
+pub const LATER_DIP_PA: (f64, f64) = (300.0, 1_200.0);
+/// How long an overpressure lasts, s: the one or two samples at 20 Hz every dip on those logs
+/// lasted.
+pub const DIP_S: (f64, f64) = (0.05, 0.10);
+
+/// An overpressure drawn with odds `share` from `range`, Pa, evenly in its logarithm; 0 otherwise.
+/// It takes two draws either way.
+pub fn dip_drawn_pa(rng: &mut SeededRng, share: f64, range: (f64, f64)) -> f64 {
+    let reached = rng.uniform() < share;
+    let size = between(rng, range.0.ln(), range.1.ln()).exp();
+    if reached { size } else { 0.0 }
+}
+
+/// The overpressure `since_s` after a charge, Pa: `size_pa` for `width_s` and none outside it.
+pub fn dip_pa(since_s: f64, size_pa: f64, width_s: f64) -> f64 {
+    if (0.0..width_s).contains(&since_s) {
+        size_pa
+    } else {
+        0.0
+    }
+}
+
+/// The largest transients public logs show near a deployment, past what a flight draws, which the
+/// readings' check ([`super::held`]) writes on every tuning flight at its first charge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Transient {
+    /// 18.5 kPa for 0.1 s: the deepest dip, a subscale's drogue charge (`ejection-dip-cause.md` §5).
+    Deep,
+    /// The bay ringing as the airframe opens, 70 m peak to peak at 2 Hz for a second, as two
+    /// StratoLoggers in one bay read (§1).
+    Ring,
+    /// A swing up of 821 m in 1.1 s from 1.6 s after the drogue's state, as an Altus board read on a
+    /// flight that had lost control (`anomalous-public-flights.md`, UND IREC 2024); back down as
+    /// fast, which is assumed.
+    Swing,
+}
+
+impl Transient {
+    /// Every transient.
+    pub const ALL: [Self; 3] = [Self::Deep, Self::Ring, Self::Swing];
+
+    /// Its name in the report.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Deep => "an 18.5 kPa dip for 0.1 s",
+            Self::Ring => "70 m peak to peak at 2 Hz for 1 s",
+            Self::Swing => "821 m up in 1.1 s and back",
+        }
+    }
+
+    /// What it adds `since_s` after the charge: a pressure, Pa, and an indicated height, m.
+    pub fn at(self, since_s: f64) -> (f64, f64) {
+        match self {
+            Self::Deep => (dip_pa(since_s, 18_500.0, 0.1), 0.0),
+            Self::Ring if (0.0..1.0).contains(&since_s) => {
+                (0.0, 35.0 * (std::f64::consts::TAU * 2.0 * since_s).sin())
+            }
+            Self::Swing if (1.6..3.8).contains(&since_s) => {
+                let from_peak_s = (since_s - 2.7).abs();
+                (0.0, 821.0 * (1.0 - from_peak_s / 1.1))
+            }
+            Self::Ring | Self::Swing => (0.0, 0.0),
+        }
+    }
 }
 
 /// A second-order tracking loop, the shape of a GNSS receiver's navigation filter: its output
@@ -365,5 +443,37 @@ mod tests {
         assert!(lo < -99.0 && hi > 99.0);
         // A uniform's standard deviation is the width over √12.
         assert!((sd(&x) - 200.0 / 12_f64.sqrt()).abs() < 2.0);
+    }
+
+    #[test]
+    fn a_transient_adds_what_its_public_log_shows() {
+        // The deepest dip: 18.5 kPa for 0.1 s.
+        assert_eq!(Transient::Deep.at(-0.01), (0.0, 0.0));
+        assert_eq!(Transient::Deep.at(0.09), (18_500.0, 0.0));
+        assert_eq!(Transient::Deep.at(0.11), (0.0, 0.0));
+        // The ring: 70 m peak to peak at 2 Hz for a second.
+        let ring: Vec<f64> = (0..1_200)
+            .map(|k| Transient::Ring.at(k as f64 / 1_000.0).1)
+            .collect();
+        let highest = ring.iter().copied().fold(f64::MIN, f64::max);
+        let lowest = ring.iter().copied().fold(f64::MAX, f64::min);
+        assert!((highest - lowest - 70.0).abs() < 0.01, "{highest} {lowest}");
+        assert!((Transient::Ring.at(0.125).1 - 35.0).abs() < 1e-9);
+        assert!((Transient::Ring.at(0.625).1 - 35.0).abs() < 1e-9);
+        assert!(ring[1_000..].iter().all(|h| *h == 0.0));
+        // The swing: nothing for 1.6 s, 821 m 1.1 s later.
+        assert_eq!(Transient::Swing.at(1.5), (0.0, 0.0));
+        assert!((Transient::Swing.at(2.7).1 - 821.0).abs() < 1e-9);
+        assert!((Transient::Swing.at(2.15).1 - 410.5).abs() < 1e-9);
+        assert_eq!(Transient::Swing.at(3.9), (0.0, 0.0));
+    }
+
+    #[test]
+    fn a_dip_drawn_takes_two_draws_whether_or_not_it_reaches_the_bay() {
+        let mut never = SeededRng::for_stream(SEED, &[9]);
+        let mut always = SeededRng::for_stream(SEED, &[9]);
+        assert_eq!(dip_drawn_pa(&mut never, 0.0, FIRST_DIP_PA), 0.0);
+        assert!(dip_drawn_pa(&mut always, 1.0, FIRST_DIP_PA) >= FIRST_DIP_PA.0);
+        assert_eq!(never.uniform(), always.uniform());
     }
 }

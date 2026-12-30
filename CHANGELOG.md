@@ -446,6 +446,19 @@ tables below keep them, since those releases have them:
 - **More readings are withheld, and more bounds are wider.** So `hpr compare` now refuses more logs, such as one
   that starts at launch. The library loses `ReadingsIssue::PadNoise`, `ReadingsIssue::FirstSamples` and
   `Readings::pad_noise_half_budgeted`, whose warnings no longer print.
+- **A swing after an Eggtimer's charge no longer passes for the apogee.** An Eggtimer writes 20 samples a second up and 2 a second down. In 0.2.0 a swing of a second or
+  two after its charge can be read as the apogee, past both bounds. How far a top lies above where the coast before it could end, and how far from it in time, now goes in the
+  apogee's bounds. A top past the height's bound, or more than 4 s from the coast's end, is withheld as `disturbed_top`.
+- **An Eggtimer's top speed is read whenever its climb was sampled fast enough.** In 0.2.0 a long descent at 2 samples a second withholds it as `sampled_too_slowly`.
+- **A fit reads a drift track only from a fix before liftoff.** In 0.2.0 a log with none is measured from its first fix in the climb, and the drift missed goes into
+  the fitted wind.
+- **The simulated loggers the readings are checked on now write files like real ones.** In 0.2.0 two of them write ten
+  times the samples a real one does ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), every one starts its file
+  2 to 10 s before liftoff, where most real files start within half a second of it
+  ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), and none carries a charge's gas at the size public logs show
+  ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)). The 90% intervals of a log's readings are fitted again on the new
+  files, so they move a little. The bounds don't. The barometer's gain in those bounds stays at 0.25%, now stated as a margin
+  ([#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301)). The four issues' warnings are gone.
 
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past

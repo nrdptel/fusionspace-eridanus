@@ -951,11 +951,11 @@ fn span(values: &[f64]) -> String {
 
 /// The altitude above the pad at which an RRC3 takes the rocket for launched, m: its *Arming
 /// Altitude*, 300 ft as it ships and the most it can be set to (RRC3 manual pp. 3, 11).
-pub(crate) const ARMING_ALTITUDE_M: f64 = 300.0 * FOOT_M;
+pub const ARMING_ALTITUDE_M: f64 = 300.0 * FOOT_M;
 
 /// The samples a file holds up to the one that passed [`ARMING_ALTITUDE_M`]: a second at 20 Hz (RRC3
 /// manual p. 23).
-pub(crate) const SAMPLES_TO_ARMING: usize = 20;
+pub const SAMPLES_TO_ARMING: usize = 20;
 
 /// The least an RRC3's *Arming Altitude* can be set to, m: 100 ft (RRC3 manual p. 11).
 const LEAST_ARMING_ALTITUDE_M: f64 = 100.0 * FOOT_M;
