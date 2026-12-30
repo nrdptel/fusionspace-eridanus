@@ -1,4 +1,4 @@
-# ADR-481: The search index is packed small and unpacked in the reader's browser (2026-12-24)
+# ADR-481: The search index is packed small and unpacked in the reader's browser (2026-12-30)
 
 - **Status:** accepted; settles [#1522][i1522], by a way the issue didn't list; keeps the size limit of [ADR-354][adr-354] and changes the file it holds
 - **Summary:** The file the site's search reads was 9.31 MB, 689,011 bytes under its limit, with 9 to 14 days of writing left. It is now written as lists and numbers, with a short script that turns it back into the same index in the reader's browser: 2.47 MB, with a year or more left at the rate the guide grows. A search finds the same sections in the same order. Leaving pages or figures out, or splitting the search by part, saved less or changed what a search finds. A reader's download falls from 2.08 to 1.42 MB, and is back at 2.08 MB in 69 to 90 days at that rate.
@@ -64,7 +64,10 @@ section number. The script now makes those lists sparse.
 
 - **The limit means less than it did.** It was mdBook's own bar for an index of one form, and a packed file
   that heavy holds about four times the words. At the limit a reader would download about 5.5 MB, or 29 s on
-  that slow 4G. That was 375 days away at the faster rate when measured, so 11 days later it is under a year.
+  that slow 4G.
+- **The room was measured again on December 30, 2026,** the day this went in: 2,570,778 bytes, with room for 370
+  days at the faster rate, and a download as heavy as before in 62 days. So from about January 5, 2027 the build's
+  line shows under a year.
 - **A reader's download stays lighter than it was for 69 to 90 days,** at 9,534 and 7,291 bytes a day compressed.
   A limit there, at the 2.08 MB that ADR-354 reckoned a reader might pay, would guard the reader better, and
   would stop the guide again within three months. So the build prints the day and doesn't fail on it.

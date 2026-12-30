@@ -1803,8 +1803,6 @@ is the milestone that added or will add that test.
 [adr-478]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0478-each-descent-rate-counts-for-its-time.md
 [adr-479]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0479-ranges-and-bounds-that-held-less-than-they-said.md
 [adr-480]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0480-a-simulated-track-in-a-ghost-file.md
-[adr-481]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0481-synthetic-loggers-written-like-their-families-files.md
-[adr-482]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-a-sensor-that-falls-behind-in-the-climb.md
 [adr-481]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0481-the-search-index-is-packed-small-and-unpacked-in-the-page.md
 [adr-482]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-every-input-is-timed-at-one-cpu-slowdown.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md

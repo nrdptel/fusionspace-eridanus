@@ -1,4 +1,4 @@
-# ADR-482: Every input is timed at one CPU slowdown (2026-12-24)
+# ADR-482: Every input is timed at one CPU slowdown (2026-12-30)
 
 - **Status:** accepted; amends [ADR-232][adr-232] (the CPU slowdown the inputs are timed at) and [ADR-410][adr-410] decision 5 (how [#504][i504] is worked on)
 - **Summary:** The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit passed on one runner and failed on the next. Pages still load at the machine's own factor. The taps and keys are now timed at 15 times or more on every machine: the most a CI runner had been slowed, so no input is timed more easily than before.
