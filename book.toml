@@ -49,7 +49,8 @@ runnable = false
 # with all of them in, it was 7.72 MB, about 1.60 MB compressed. Landing on the `###` section or
 # the `####` one (about 1.73 MB and 1.77 MB, measured the same way) would cost a reader more than
 # before, so the split stays at `##`. No page is left out of search (a test in `search.rs` fails
-# on an `[output.html.search.chapter]` table).
+# on an `[output.html.search.chapter]` table). The build packs the file to about a
+# quarter of its size (`packed.rs`, ADR-481), so the limit holds the packed one.
 [output.html.search]
 heading-split-level = 2
 

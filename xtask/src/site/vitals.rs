@@ -22,6 +22,11 @@
 //!   phone: about 4 for a desktop of the guide's day, and 16 for an Apple M-series laptop
 //!   (BenchmarkIndex about 4,400), where the calculator's last line is carried past the machines
 //!   it was fitted to. That is the least certain step here.
+//! - **The inputs are timed with the CPU slowed at least [`INPUT_SLOWDOWN`] times**, whatever the
+//!   machine (#504, ADR-482). An input's time is nearly all drawing, and CI's runners differ
+//!   less in that than in their BenchmarkIndex, which runs from 1,617 to 4,038: slowed by its
+//!   own factor, a fast runner took longer over the same tap than a slow one. 15 is the most that factor has given
+//!   a CI runner, rounded up, so no input is timed at less than it was before.
 //! - **Every load is a first visit**: the cache off and the site's storage cleared before each.
 //!   The site is served as GitHub Pages serves it, its text compressed with gzip, but over
 //!   HTTP/1.1, where a browser opens at most six connections to one server; GitHub Pages speaks
@@ -112,6 +117,18 @@ const CPU_HELD: f64 = 0.5;
 /// 11.
 const CPU_LEAST_SLOWDOWN: f64 = 2.0;
 
+/// The least CPU slowdown the inputs are timed at (#504, ADR-482): the largest factor
+/// [`cpu_slowdown`] gave a CI runner, 14.7 over 570 readings from December 8 to 24, 2026, and 15.0
+/// before that (BenchmarkIndex 4,101). A mid-tier phone's drawing speed isn't measured, so the
+/// strictest of the factors in use stands for it.
+const INPUT_SLOWDOWN: f64 = 15.0;
+
+/// The CPU slowdown the inputs are timed at on a machine whose pages load slowed `slowdown` times:
+/// never less than that, so no machine times an input under an easier rule than its load.
+pub(super) fn input_slowdown(slowdown: f64) -> f64 {
+    slowdown.max(INPUT_SLOWDOWN)
+}
+
 /// Whether a benchmark that ran `shown` times slower under the throttle confirms a `slowdown`:
 /// at least [`CPU_HELD`] of the slowdown beyond 1, and never below [`CPU_LEAST_SLOWDOWN`].
 fn cpu_held_by(slowdown: f64, shown: f64) -> bool {
@@ -137,7 +154,7 @@ struct Canary {
 const SLOW_CSS: &str = "vitals-slow.css";
 const SLOW_CSS_DELAY: Duration = Duration::from_millis(2500);
 /// The page each browser loads first, where the machine's CPU is measured.
-const BLANK: &str = "vitals-blank.html";
+pub(super) const BLANK: &str = "vitals-blank.html";
 
 const CANARIES: [Canary; 3] = [
     Canary {
@@ -213,7 +230,8 @@ pub(super) fn served(name: &str) -> Option<(&'static str, Vec<u8>, Duration)> {
 pub(super) struct Report {
     pub pages: usize,
     pub browsers: usize,
-    /// The machine's BenchmarkIndex, and the CPU slowdown it gave.
+    /// The machine's BenchmarkIndex, and the CPU slowdown it gave. The inputs were timed at
+    /// [`input_slowdown`] of it.
     pub benchmark: f64,
     pub slowdown: f64,
     pub seconds: f64,
@@ -286,6 +304,29 @@ fn cpu_slowdown(index: f64) -> Result<f64, String> {
     })
 }
 
+/// What is wrong when a page loaded with the CPU slowed `loaded` times and had its inputs timed
+/// with it slowed `inputs` times, on a machine whose pages load slowed `slowdown` times: nothing
+/// at `slowdown` and [`input_slowdown`] of it. Inputs timed at the load's own slowdown would
+/// follow the runner again (#504), and a load at another one stands for no phone.
+fn slowed_wrongly((loaded, inputs): (f64, f64), slowdown: f64) -> Option<String> {
+    let wanted = (slowdown, input_slowdown(slowdown));
+    ((loaded, inputs) != wanted).then(|| {
+        format!(
+            "the vitals check is broken: a page loaded with the CPU slowed {loaded:.1} times and \
+             had its inputs timed at {inputs:.1}, not {:.1} and {:.1}",
+            wanted.0, wanted.1
+        )
+    })
+}
+
+/// The slowdowns of a page's loads as the check judges them: those of a load slowed wrongly
+/// ([`slowed_wrongly`]) if any was, whichever it was, else what every load had.
+fn worst_slowed(mut loads: impl Iterator<Item = (f64, f64)>, slowdown: f64) -> (f64, f64) {
+    loads
+        .find(|&load| slowed_wrongly(load, slowdown).is_some())
+        .unwrap_or((slowdown, input_slowdown(slowdown)))
+}
+
 /// CLS from a page's layout shifts, each `(start time in ms, score)` in the order they came: the
 /// largest sum of one session window (<https://web.dev/articles/cls>).
 fn cls(shifts: &[(f64, f64)]) -> f64 {
@@ -354,6 +395,8 @@ struct Vitals {
     cls_what: String,
     inp_ms: f64,
     inp_what: String,
+    /// The CPU slowdown the page began to load under, and the least its inputs were sent under.
+    slowed: (f64, f64),
 }
 
 impl Vitals {
@@ -499,8 +542,11 @@ pub(super) fn check(output: &Path, pages: &[String], canaries: bool) -> Result<R
                     }
                 };
                 if let Err(err) = tab
-                    .throttle(slowdown)
-                    .and_then(|()| tab.cpu_held(origin, benchmark, slowdown))
+                    .slow_network()
+                    .and_then(|()| tab.slow_cpu(slowdown))
+                    .and_then(|()| tab.cpu_held(origin, benchmark))
+                    .and_then(|()| tab.slow_cpu(input_slowdown(slowdown)))
+                    .and_then(|()| tab.cpu_held(origin, benchmark))
                 {
                     fail(err);
                     return;
@@ -508,8 +554,13 @@ pub(super) fn check(output: &Path, pages: &[String], canaries: bool) -> Result<R
                 loop {
                     let Some(job) = queue.lock().ok().and_then(|mut queue| queue.pop_front())
                     else {
-                        // The throttle read again after the last page, so it held throughout.
-                        if let Err(err) = tab.cpu_held(origin, benchmark, slowdown) {
+                        // The throttle the last page's inputs left on, read as it stands: the
+                        // browser still applies what it is asked for. Then the loads' one.
+                        if let Err(err) = tab
+                            .cpu_held(origin, benchmark)
+                            .and_then(|()| tab.slow_cpu(slowdown))
+                            .and_then(|()| tab.cpu_held(origin, benchmark))
+                        {
                             fail(format!("after its last page, {err}"));
                         }
                         return;
@@ -518,7 +569,7 @@ pub(super) fn check(output: &Path, pages: &[String], canaries: bool) -> Result<R
                         Job::Page(page) => format!("{origin}/{page}"),
                         Job::Canary(i) => format!("{origin}/{CHECK_PREFIX}{}", CANARIES[*i].file),
                     };
-                    let result = tab.vitals(origin, &url, matches!(job, Job::Page(_)));
+                    let result = tab.vitals(origin, &url, matches!(job, Job::Page(_)), slowdown);
                     if let Ok(mut found) = found.lock() {
                         found.push((job, result));
                     }
@@ -540,6 +591,11 @@ pub(super) fn check(output: &Path, pages: &[String], canaries: bool) -> Result<R
     let mut problems = Vec::new();
     let mut readings = BTreeMap::new();
     for (job, result) in found {
+        if let Ok((vitals, _)) = &result
+            && let Some(why) = slowed_wrongly(vitals.slowed, slowdown)
+        {
+            broken.push(why);
+        }
         match (job, result) {
             (Job::Canary(i), Ok((vitals, _))) => {
                 let canary = &CANARIES[i];
@@ -588,16 +644,26 @@ pub(super) fn check(output: &Path, pages: &[String], canaries: bool) -> Result<R
 }
 
 /// One headless browser and the page it has open, attached as `session`; stopped when dropped.
-struct Browser {
+pub(super) struct Browser {
     child: Child,
     cdp: Cdp,
     session: String,
+    /// The CPU slowdown last asked of the browser: 1 until [`Browser::slow_cpu`].
+    cpu: f64,
+    /// The slowdown its page began to load under, and the least any input was sent to it under
+    /// (infinite until one is).
+    page_cpu: (f64, f64),
 }
 
 impl Browser {
     /// Starts browser `index`, attaches to its page and sets the phone's screen, the cold cache
-    /// and the page's observers. The CPU and network are throttled later ([`Browser::throttle`]).
-    fn launch(chrome: &Path, scratch: &Scratch, index: usize) -> Result<Browser, String> {
+    /// and the page's observers. The CPU and network are throttled later ([`Browser::slow_cpu`],
+    /// [`Browser::slow_network`]).
+    pub(super) fn launch(
+        chrome: &Path,
+        scratch: &Scratch,
+        index: usize,
+    ) -> Result<Browser, String> {
         let mut child = pages::launch_debuggable(chrome, scratch, index)?;
         let cdp = Cdp::connect(&scratch.profile(index), || match child.try_wait() {
             Ok(Some(status)) => Some(status.to_string()),
@@ -646,6 +712,8 @@ impl Browser {
             child,
             cdp,
             session,
+            cpu: 1.0,
+            page_cpu: (1.0, f64::INFINITY),
         };
         for (method, params) in [
             ("Page.enable", json!({})),
@@ -678,8 +746,18 @@ impl Browser {
             .call(Some(&self.session), method, params, CALL_TIMEOUT)
     }
 
+    /// Sends the page one input event, noting the CPU slowdown it came under.
+    fn input(&mut self, method: &str, params: Value) -> Result<Value, String> {
+        self.page_cpu.1 = self.page_cpu.1.min(self.cpu);
+        self.call(method, params)
+    }
+
     /// The value of `expression` in the page, awaited when it is a promise.
-    fn evaluate(&mut self, expression: &str, timeout: Duration) -> Result<Value, String> {
+    pub(super) fn evaluate(
+        &mut self,
+        expression: &str,
+        timeout: Duration,
+    ) -> Result<Value, String> {
         let result = self.cdp.call(
             Some(&self.session),
             "Runtime.evaluate",
@@ -697,7 +775,7 @@ impl Browser {
     }
 
     /// Loads `url` cold, after clearing what the site stored, and waits for its load event.
-    fn load(&mut self, origin: &str, url: &str) -> Result<(), String> {
+    pub(super) fn load(&mut self, origin: &str, url: &str) -> Result<(), String> {
         self.call(
             "Storage.clearDataForOrigin",
             json!({ "origin": origin, "storageTypes": "all" }),
@@ -705,6 +783,7 @@ impl Browser {
         // The page before, told apart by when it began: loading the same address again must not
         // find the old page complete before the new one replaces it.
         let before = self.evaluate("performance.timeOrigin", CALL_TIMEOUT)?;
+        self.page_cpu = (self.cpu, f64::INFINITY);
         let navigated = self.call("Page.navigate", json!({ "url": url }))?;
         if let Some(why) = navigated["errorText"]
             .as_str()
@@ -739,12 +818,18 @@ impl Browser {
             .ok_or_else(|| "the benchmark returned no number".to_owned())
     }
 
-    /// Slows the CPU by `slowdown` and the network to slow 4G.
-    fn throttle(&mut self, slowdown: f64) -> Result<(), String> {
+    /// Slows the CPU by `slowdown`, from now on, whatever it was slowed by before.
+    fn slow_cpu(&mut self, slowdown: f64) -> Result<(), String> {
         self.call(
             "Emulation.setCPUThrottlingRate",
             json!({ "rate": slowdown }),
         )?;
+        self.cpu = slowdown;
+        Ok(())
+    }
+
+    /// Slows the network to slow 4G.
+    fn slow_network(&mut self) -> Result<(), String> {
         self.call(
             "Network.emulateNetworkConditions",
             json!({
@@ -757,11 +842,12 @@ impl Browser {
         Ok(())
     }
 
-    /// Fails unless the CPU throttle holds: the benchmark, run again on the blank page, must
+    /// Fails unless the CPU throttle last asked for holds, and asks for none: the benchmark, run again on the blank page, must
     /// come out slower than the machine's `benchmark` by the bar of [`cpu_held_by`]. Nothing else
     /// would notice a browser that took the slowdown and didn't apply it: no canary's vital
     /// depends on the CPU's speed.
-    fn cpu_held(&mut self, origin: &str, benchmark: f64, slowdown: f64) -> Result<(), String> {
+    fn cpu_held(&mut self, origin: &str, benchmark: f64) -> Result<(), String> {
+        let slowdown = self.cpu;
         let slowed = self.benchmark(origin)?;
         let shown = benchmark / slowed.max(f64::MIN_POSITIVE);
         if cpu_held_by(slowdown, shown) {
@@ -776,15 +862,15 @@ impl Browser {
 
     /// The vitals of `url`, and how many loads they are the median of: one, or [`RUNS`] for a
     /// page of the site over a bound. A page of the site (`page`) with a menu button must have it
-    /// on screen to tap; a canary needn't.
-    fn vitals(&mut self, origin: &str, url: &str, page: bool) -> Measured {
-        let once = self.measure_held(origin, url, page)?;
+    /// on screen to tap; a canary needn't. The page loads with the CPU slowed `slowdown` times.
+    fn vitals(&mut self, origin: &str, url: &str, page: bool, slowdown: f64) -> Measured {
+        let once = self.measure_held(origin, url, page, slowdown)?;
         if !page || once.over().is_empty() {
             return Ok((once, 1));
         }
         let mut runs = vec![once];
         for _ in 1..RUNS {
-            runs.push(self.measure_held(origin, url, page)?);
+            runs.push(self.measure_held(origin, url, page, slowdown)?);
         }
         let worst_of = |vital: Vital| -> (f64, String) {
             let value = median(runs.iter().map(|run| run.get(vital)).collect());
@@ -802,6 +888,7 @@ impl Browser {
         let (lcp_ms, lcp_what) = worst_of(Vital::Lcp);
         let (cls, cls_what) = worst_of(Vital::Cls);
         let (inp_ms, inp_what) = worst_of(Vital::Inp);
+        let slowed = worst_slowed(runs.iter().map(|run| run.slowed), slowdown);
         Ok((
             Vitals {
                 lcp_ms,
@@ -810,15 +897,22 @@ impl Browser {
                 cls_what,
                 inp_ms,
                 inp_what,
+                slowed,
             },
             RUNS,
         ))
     }
 
     /// One measurement of `url`, taken again once if the network throttle didn't hold for it.
-    fn measure_held(&mut self, origin: &str, url: &str, page: bool) -> Result<Vitals, String> {
-        match self.measure(origin, url, page) {
-            Err(Unheld(waited)) => match self.measure(origin, url, page) {
+    fn measure_held(
+        &mut self,
+        origin: &str,
+        url: &str,
+        page: bool,
+        slowdown: f64,
+    ) -> Result<Vitals, String> {
+        match self.measure(origin, url, page, slowdown) {
+            Err(Unheld(waited)) => match self.measure(origin, url, page, slowdown) {
                 Err(Unheld(again)) => Err(format!(
                     "the network throttle didn't hold: the page arrived {waited:.0} and then \
                      {again:.0} ms after it was asked for, under the {LATENCY_MS} ms every \
@@ -833,8 +927,17 @@ impl Browser {
     }
 
     /// One cold load of `url`, its LCP read before any input, then its inputs, then its shifts
-    /// and their timing. A page of the site (`page`) fails if its menu button is off screen.
-    fn measure(&mut self, origin: &str, url: &str, page: bool) -> Result<Vitals, Miss> {
+    /// and their timing. The page loads with the CPU slowed `slowdown` times, and its inputs come
+    /// with it slowed [`input_slowdown`] times. A page of the site (`page`) fails if its menu
+    /// button is off screen.
+    fn measure(
+        &mut self,
+        origin: &str,
+        url: &str,
+        page: bool,
+        slowdown: f64,
+    ) -> Result<Vitals, Miss> {
+        self.slow_cpu(slowdown)?;
         self.load(origin, url)?;
         let settled = self.evaluate(
             &format!("window.__hprVitals.settle({QUIET_MS}, {SETTLE_MOST_MS})"),
@@ -866,11 +969,12 @@ impl Browser {
             .lcp
             .ok_or_else(|| Failed("the page reported no largest contentful paint".into()))?;
 
+        self.slow_cpu(input_slowdown(slowdown))?;
         // Tab, then the menu button twice where there is one, found again before each tap: the
         // page moves over when the menu opens.
         let mut inputs = 0;
         for kind in ["rawKeyDown", "keyUp"] {
-            self.call(
+            self.input(
                 "Input.dispatchKeyEvent",
                 json!({
                     "type": kind, "key": "Tab", "code": "Tab",
@@ -914,7 +1018,7 @@ impl Browser {
             };
             {
                 for kind in ["mousePressed", "mouseReleased"] {
-                    self.call(
+                    self.input(
                         "Input.dispatchMouseEvent",
                         json!({ "type": kind, "x": x, "y": y, "button": "left", "clickCount": 1 }),
                     )?;
@@ -953,6 +1057,7 @@ impl Browser {
             cls_what,
             inp_ms: inp(&events),
             inp_what,
+            slowed: self.page_cpu,
         })
     }
 
@@ -1068,6 +1173,46 @@ mod tests {
     }
 
     #[test]
+    fn the_inputs_are_slowed_alike_on_every_ci_runner_and_never_less_than_the_load() {
+        // CI's runners, from the slowest to the fastest seen (#504): one factor for all of them.
+        for index in [1617.0, 1932.0, 2404.0, 3354.0, 3700.0, 4038.0] {
+            let load = cpu_slowdown(index).unwrap();
+            assert!(load < INPUT_SLOWDOWN, "{index}");
+            assert_eq!(input_slowdown(load), INPUT_SLOWDOWN, "{index}");
+        }
+        // The fastest one ever read (4,101) was slowed 15.02 times, and keeps that.
+        let fastest = cpu_slowdown(4101.0).unwrap();
+        assert_eq!(input_slowdown(fastest), fastest);
+        assert!((fastest - INPUT_SLOWDOWN).abs() < 0.05, "{fastest}");
+        // A laptop faster than any runner isn't let off.
+        let laptop = cpu_slowdown(4400.0).unwrap();
+        assert!(laptop > INPUT_SLOWDOWN);
+        assert_eq!(input_slowdown(laptop), laptop);
+    }
+
+    #[test]
+    fn a_reading_taken_at_another_slowdown_breaks_the_check() {
+        assert_eq!(slowed_wrongly((6.4, 15.0), 6.4), None);
+        assert_eq!(slowed_wrongly((16.3, 16.3), 16.3), None);
+        // The load's own slowdown left on for the inputs, as before #504.
+        let why = slowed_wrongly((6.4, 6.4), 6.4).unwrap();
+        assert!(why.ends_with("timed at 6.4, not 6.4 and 15.0"), "{why}");
+        // The inputs' left on for the next page's load, and a load not slowed at all.
+        assert!(slowed_wrongly((15.0, 15.0), 6.4).is_some());
+        assert!(slowed_wrongly((1.0, 15.0), 6.4).is_some());
+        // One wrong load of the three a page over a bound gets is enough, whichever it is.
+        let right = (6.4, 15.0);
+        assert_eq!(worst_slowed([right; 3].into_iter(), 6.4), right);
+        for wrong in 0..3 {
+            let mut loads = [right; 3];
+            loads[wrong] = (6.4, 6.4);
+            assert_eq!(worst_slowed(loads.into_iter(), 6.4), (6.4, 6.4), "{wrong}");
+        }
+        // A fast laptop's inputs let off its own factor.
+        assert!(slowed_wrongly((16.3, 15.0), 16.3).is_some());
+    }
+
+    #[test]
     fn a_machine_slower_than_the_phone_is_refused() {
         assert!(cpu_slowdown(149.9).is_err());
         assert!(cpu_slowdown(f64::NAN).is_err());
@@ -1114,6 +1259,7 @@ mod tests {
             cls_what: "p".into(),
             inp_ms: 200.0,
             inp_what: "a `click`".into(),
+            slowed: (6.4, INPUT_SLOWDOWN),
         };
         // Each bound is the most a page may have, as `web.md` writes them (≤).
         assert_eq!(vitals.over(), [Vital::Cls]);

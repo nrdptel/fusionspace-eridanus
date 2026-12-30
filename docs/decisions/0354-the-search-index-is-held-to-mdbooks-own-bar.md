@@ -90,3 +90,8 @@ pages of [ADR-457](0457-a-gap-in-a-flight-log-goes-in-the-bound.md) took it past
 - **What doesn't.** The limit stays at mdBook's bar. The file grew by about 56,000 bytes a day over
   those five weeks, so the new room is about two weeks' worth, and #1522 still decides what
   follows.
+
+**Amended 2026-12-24: the limit holds a packed file.** [ADR-481](0481-the-search-index-is-packed-small-and-unpacked-in-the-page.md)
+settles [#1522][i-1522]: the same index is written in about a quarter of the bytes, and unpacked in the
+reader's browser. The limit stays at 10,000,000 bytes, which is now over a year of writing away. At that size a
+reader would download about 5.5 MB, not the 2.08 MB that point 3 reckoned.

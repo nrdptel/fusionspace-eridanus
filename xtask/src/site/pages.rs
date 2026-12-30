@@ -5098,7 +5098,7 @@ pub(super) struct Server {
 struct Shared {
     /// The built site.
     site: PathBuf,
-    /// The plan, as `/__check/pages.json` serves it.
+    /// The plan, as `/__check/pages.json` serves it, or the search check's index in its place.
     plan: String,
     /// The pages no tab has taken yet.
     queue: Mutex<VecDeque<String>>,
@@ -5114,6 +5114,13 @@ impl Server {
     pub(super) fn start_compressed(site: PathBuf) -> Result<Server, String> {
         let (sender, _) = mpsc::channel();
         Server::open(site, String::new(), Vec::new(), sender, true)
+    }
+
+    /// The server the search check loads the site from, with `document` where the page check has
+    /// its plan, at `/__check/pages.json`.
+    pub(super) fn start_beside(site: PathBuf, document: String) -> Result<Server, String> {
+        let (sender, _) = mpsc::channel();
+        Server::open(site, document, Vec::new(), sender, false)
     }
 
     fn start(

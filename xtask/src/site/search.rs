@@ -1,4 +1,5 @@
-//! The site's search index, rebuilt so each field holds only its own words (#414).
+//! The site's search index, rebuilt so each field holds only its own words (#414), then packed
+//! small ([`super::packed`], #1522).
 //!
 //! mdBook 0.5.4 builds `searchindex.js` with elasticlunr-rs 3.0.2, which hands each field of a
 //! section the words of every field before it: the body's postings hold the heading's words, and
@@ -29,14 +30,14 @@
 //!   `1.4142135623730951`, or `1.0`. [`shorten_weights`] keeps [`WEIGHT_DIGITS`] of them, and `1`.
 //!   That is why this module stays once mdBook ships elasticlunr-rs 3.1.0. ADR-354's amendment has
 //!   what it saves and how little it moves a search's results.
-//! - **Its size** is checked against [`LIMIT_BYTES`], the size at which mdBook itself warns that
-//!   an index is very large (ADR-354). Until 2026-11-17 the limit was what main's file at
+//! - **Its size,** packed, is checked against [`LIMIT_BYTES`], the size at which mdBook itself
+//!   warns that an index is very large (ADR-354), and the build's summary line says how long the
+//!   room lasts ([`Rebuilt::days_of_room`]). Until 2026-11-17 the limit was what main's file at
 //!   b7313b32 weighed compressed with gzip before the rebuild, 1,675,059 bytes. The index stores
 //!   every section's text, so that held the guide to the words it had that week. What a reader
-//!   downloads when they open the search is the file compressed with gzip, which the build's
-//!   summary line still prints ([`gzip_len`]; GitHub Pages compresses a little less well: for
-//!   main's file at b7313b32 it sent 1,754,850 bytes, measured 2026-11-10 05:10 UTC, against
-//!   1,675,059 here).
+//!   downloads when they open the search is the file compressed with gzip, which the summary line
+//!   prints too ([`gzip_len`]; GitHub Pages compresses a little less well: for main's file at
+//!   b7313b32 it sent 1,754,850 bytes, measured 2026-11-10 05:10 UTC, against 1,675,059 here).
 
 use std::io::Write as _;
 use std::path::Path;
@@ -56,11 +57,22 @@ const SUFFIX: &str = "'));";
 pub(super) const MDBOOK_SIZE_WARNING: &str = "search index is very large (";
 
 /// The most the shipped index may weigh, in bytes of the file as written: 10,000,000, the size
-/// past which mdBook logs [`MDBOOK_SIZE_WARNING`] for the index it builds (ADR-354). mdBook
-/// counts the index's JSON before it is wrapped and escaped for the file, which is a little
-/// less than the file (9,999,756 against 10,020,860 bytes for main's at b7313b32), so this
-/// check trips first.
+/// past which mdBook logs [`MDBOOK_SIZE_WARNING`] for the index it builds (ADR-354). Packed, a
+/// file that heavy would hold about four times the words mdBook's would (ADR-481 has what it
+/// would cost a reader).
 pub(super) const LIMIT_BYTES: usize = 10_000_000;
+
+/// How fast the packed file grew with the guide's words, in bytes a day, from 2026-12-10 to
+/// 2026-12-23: the faster of the two spans ADR-481 measured (13,689 over the 43 days to then).
+const GROWTH_BYTES_A_DAY: usize = 20_062;
+
+/// The same growth compressed with gzip, in bytes a day (7,291 over the 43 days).
+const GROWTH_GZIP_A_DAY: usize = 9_534;
+
+/// What a reader downloaded when they first opened the search on 2026-12-24, before the file was
+/// packed, in bytes compressed with gzip. Nothing fails past it: the summary line says when the
+/// packed file will be as heavy (ADR-481).
+const UNPACKED_GZIP_BYTES: usize = 2_081_543;
 
 /// The significant digits a word's weight keeps in the file. At six, a weight is off by at most
 /// 5 parts in a million, and no two counts up to 10,000 share one.
@@ -76,26 +88,39 @@ pub(super) struct Rebuilt {
     pub sections: usize,
     /// The file as mdBook wrote it, in bytes.
     pub mdbook_bytes: usize,
-    /// The file as rebuilt, in bytes.
+    /// The file as shipped, rebuilt and packed, in bytes.
     pub bytes: usize,
-    /// The rebuilt file compressed with gzip ([`gzip_len`]), in bytes.
+    /// The shipped file compressed with gzip ([`gzip_len`]), in bytes.
     pub gzip_bytes: usize,
     /// A word in a section's field, counted over the three fields: mdBook's, then the rebuild's.
     pub mdbook_postings: usize,
     pub postings: usize,
 }
 
-/// Rebuilds `output`'s [`FILE`] in place and checks it against [`LIMIT_BYTES`].
-pub(super) fn rebuild(output: &Path) -> Result<Rebuilt, String> {
+impl Rebuilt {
+    /// How many days the room under [`LIMIT_BYTES`] lasts at [`GROWTH_BYTES_A_DAY`].
+    pub(super) fn days_of_room(&self) -> usize {
+        LIMIT_BYTES.saturating_sub(self.bytes) / GROWTH_BYTES_A_DAY
+    }
+
+    /// How many days until a reader's download is as heavy as before the file was packed.
+    pub(super) fn days_of_lighter_downloads(&self) -> usize {
+        UNPACKED_GZIP_BYTES.saturating_sub(self.gzip_bytes) / GROWTH_GZIP_A_DAY
+    }
+}
+
+/// Rebuilds and packs `output`'s [`FILE`] in place and checks it against [`LIMIT_BYTES`]. Gives
+/// the index as it was packed too, as JSON, for [`super::searched`] to hold the file to.
+pub(super) fn rebuild(output: &Path) -> Result<(Rebuilt, String), String> {
     rebuild_within(output, LIMIT_BYTES)
 }
 
 /// [`rebuild`], held to `limit` bytes of the file as written.
-fn rebuild_within(output: &Path, limit: usize) -> Result<Rebuilt, String> {
+fn rebuild_within(output: &Path, limit: usize) -> Result<(Rebuilt, String), String> {
     let path = output.join(FILE);
     let text = std::fs::read_to_string(&path)
         .map_err(|err| format!("could not read the search index {}: {err}", path.display()))?;
-    let (rebuilt, report) = rebuild_text(&text)?;
+    let (plain, rebuilt, report) = rebuild_text(&text)?;
     std::fs::write(&path, &rebuilt)
         .map_err(|err| format!("could not write the search index {}: {err}", path.display()))?;
     if report.bytes > limit {
@@ -106,11 +131,12 @@ fn rebuild_within(output: &Path, limit: usize) -> Result<Rebuilt, String> {
             report.bytes
         ));
     }
-    Ok(report)
+    Ok((report, plain))
 }
 
-/// [`rebuild`] on the file's text: the rebuilt text and what changed.
-fn rebuild_text(text: &str) -> Result<(String, Rebuilt), String> {
+/// [`rebuild`] on the file's text: the rebuilt index as JSON, the file that ships and what
+/// changed.
+fn rebuild_text(text: &str) -> Result<(String, String, Rebuilt), String> {
     let json = text
         .strip_prefix(PREFIX)
         .and_then(|rest| rest.strip_suffix(SUFFIX))
@@ -133,7 +159,7 @@ fn rebuild_text(text: &str) -> Result<(String, Rebuilt), String> {
     *old = fresh;
     let json = serde_json::to_string(&root)
         .map_err(|err| format!("could not write the search index's JSON: {err}"))?;
-    let rebuilt = format!("{PREFIX}{}{SUFFIX}", escape(&json));
+    let rebuilt = super::packed::pack(&root)?;
     let report = Rebuilt {
         sections,
         mdbook_bytes: text.len(),
@@ -142,11 +168,11 @@ fn rebuild_text(text: &str) -> Result<(String, Rebuilt), String> {
         mdbook_postings,
         postings: new_postings,
     };
-    Ok((rebuilt, report))
+    Ok((json, rebuilt, report))
 }
 
 /// The three fields an mdBook index holds, in the order mdBook adds them.
-const FIELDS: [&str; 3] = ["title", "body", "breadcrumbs"];
+pub(super) const FIELDS: [&str; 3] = ["title", "body", "breadcrumbs"];
 
 /// A fresh elasticlunr index of the sections `old`'s document store holds, refs `0` to
 /// `sections - 1`, as JSON. Fails unless everything but the fields' postings matches `old`.
@@ -239,7 +265,7 @@ fn shorten_weights(node: &mut Value) {
 }
 
 /// `weight` to [`WEIGHT_DIGITS`] significant digits, a whole number with no `.0`.
-fn shortened(weight: f64) -> Value {
+pub(super) fn shortened(weight: f64) -> Value {
     let digits = WEIGHT_DIGITS - 1;
     let short = format!("{weight:.digits$e}").parse().unwrap_or(weight);
     // `f64` prints 3 for 3.0, and JSON reads that back as a whole number.
@@ -307,7 +333,7 @@ fn unescape(quoted: &str) -> Result<String, String> {
 }
 
 /// The reverse of [`unescape`], as mdBook writes it.
-fn escape(json: &str) -> String {
+pub(super) fn escape(json: &str) -> String {
     json.replace('\\', "\\\\").replace('\'', "\\'")
 }
 
@@ -332,6 +358,17 @@ mod tests {
     /// text.". mdBook curls the apostrophe, splits `rail-exit` and leaves out the 81-byte word:
     /// 9 words in the first body.
     const FIXTURE: &str = include_str!("searchindex-fixture.txt");
+
+    /// The fixture rebuilt, in mdBook's own form, and the report.
+    fn rebuilt() -> (String, Rebuilt) {
+        let (json, _, report) = rebuild_text(FIXTURE).unwrap();
+        (as_mdbook(&json), report)
+    }
+
+    /// An index's JSON as mdBook writes its file.
+    fn as_mdbook(json: &str) -> String {
+        format!("{PREFIX}{}{SUFFIX}", escape(json))
+    }
 
     /// Each section's words in `field`, as the index's postings hold them.
     fn words(file: &str, field: &str) -> Vec<(String, Vec<String>)> {
@@ -381,7 +418,7 @@ mod tests {
         // breadcrumbs hold its body's.
         assert!(section_words(FIXTURE, "body", "0").contains(&"alpha".to_owned()));
         assert!(section_words(FIXTURE, "breadcrumbs", "1").contains(&"mongoos".to_owned()));
-        let (rebuilt, report) = rebuild_text(FIXTURE).unwrap();
+        let (rebuilt, report) = rebuilt();
         let k80 = "k".repeat(80);
         assert_eq!(
             section_words(&rebuilt, "body", "0"),
@@ -406,12 +443,12 @@ mod tests {
         // Title 2 + 2, body 9 + 3, breadcrumbs 2 + 3 (the page name "alpha" repeats in
         // section 0's): mdBook's 37 counted the body twice and the heading three times.
         assert_eq!((report.mdbook_postings, report.postings), (37, 21));
-        assert!(report.bytes < report.mdbook_bytes);
+        assert!(rebuilt.len() < report.mdbook_bytes);
     }
 
     #[test]
     fn the_rebuild_keeps_everything_but_the_postings() {
-        let (rebuilt, _) = rebuild_text(FIXTURE).unwrap();
+        let (rebuilt, _) = rebuilt();
         let parse = |file: &str| -> Value {
             serde_json::from_str(
                 &unescape(
@@ -429,7 +466,7 @@ mod tests {
         }
         assert_eq!(before, after);
         // Rebuilding the rebuilt file changes nothing.
-        assert_eq!(rebuild_text(&rebuilt).unwrap().0, rebuilt);
+        assert_eq!(as_mdbook(&rebuild_text(&rebuilt).unwrap().0), rebuilt);
     }
 
     #[test]
@@ -437,7 +474,7 @@ mod tests {
         // Section 0's breadcrumbs name its page twice ("Alpha", "Alpha page"), a weight of √2,
         // which mdBook writes in full.
         assert!(FIXTURE.contains(r#""tf":1.4142135623730951"#));
-        let (rebuilt, _) = rebuild_text(FIXTURE).unwrap();
+        let (rebuilt, _) = rebuilt();
         assert!(rebuilt.contains(r#""tf":1.41421}"#));
         assert!(rebuilt.contains(r#""tf":1}"#));
         assert!(!rebuilt.contains(r#""tf":1.414213"#) && !rebuilt.contains(r#""tf":1.0"#));
@@ -532,9 +569,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("hpr-search-limit-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(FILE), FIXTURE).unwrap();
-        let report = rebuild_within(&dir, usize::MAX).unwrap();
-        // Written back rebuilt.
+        let (report, json) = rebuild_within(&dir, usize::MAX).unwrap();
+        // Written back rebuilt and packed.
         let written = std::fs::read_to_string(dir.join(FILE)).unwrap();
+        let index: Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(written, super::super::packed::pack(&index).unwrap());
         assert_eq!(written.len(), report.bytes);
         assert_eq!(gzip_len(written.as_bytes()).unwrap(), report.gzip_bytes);
         // At its own size it passes; a byte less fails.
@@ -546,6 +585,21 @@ mod tests {
         // The limit is mdBook's own bar, written out so a moved constant fails here.
         assert_eq!(LIMIT_BYTES, 10_000_000);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_room_left_is_counted_in_days_at_the_measured_growth() {
+        let (_, mut report) = rebuilt();
+        report.bytes = LIMIT_BYTES - 3 * GROWTH_BYTES_A_DAY - 1;
+        assert_eq!(report.days_of_room(), 3);
+        report.bytes = LIMIT_BYTES - 3 * GROWTH_BYTES_A_DAY + 1;
+        assert_eq!(report.days_of_room(), 2);
+        report.bytes = LIMIT_BYTES + 1;
+        assert_eq!(report.days_of_room(), 0);
+        report.gzip_bytes = UNPACKED_GZIP_BYTES - 2 * GROWTH_GZIP_A_DAY;
+        assert_eq!(report.days_of_lighter_downloads(), 2);
+        report.gzip_bytes = UNPACKED_GZIP_BYTES + 1;
+        assert_eq!(report.days_of_lighter_downloads(), 0);
     }
 
     #[test]
