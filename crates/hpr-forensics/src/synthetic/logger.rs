@@ -249,7 +249,8 @@ impl Profile {
 /// to the square root of its heights from 5 to 60 m reaches the pad, as a rocket climbs from rest
 /// under a steady acceleration. The Blue Raven's files say on their own clock that they start 1.9 s
 /// before the liftoff they detect, and read 1.80 s so at their median
-/// (`where-a-logger-file-starts.md` §1; ADR-483).
+/// (`where-a-logger-file-starts.md` §1;
+/// [ADR-483, loggers written like their families' files](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md)).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FileStart {

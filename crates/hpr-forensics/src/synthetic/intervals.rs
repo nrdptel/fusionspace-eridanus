@@ -1345,7 +1345,8 @@ impl Check {
 
 /// The fewest readings a set's probes are judged on alone. An interval narrowed to 0.8 of its width holds 81.2% of normal
 /// errors, and on 400 readings the band on the share inside leaves out 90% then 96 times in 100, on 300 only 88. Where a set
-/// compares fewer, the two test sets are judged together, as ADR-409 judges the readings corrected for the day's air.
+/// compares fewer, the two test sets are judged together, as
+/// [ADR-409, the corrected readings' intervals](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md) judges the readings corrected for the day's air.
 pub const PROBE_LEAST: u64 = 400;
 
 /// Whether `quantity`'s shares are fitted, and its interval tested, on `logger`'s logs.

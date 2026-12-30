@@ -197,7 +197,8 @@ pub const DESCENT_RATE_SHARES: Shares = Shares {
 
 /// The top acceleration's shares of its bound (`MaxAcceleration::bound_m_s2`), where it isn't a
 /// floor, fitted on the calibration set's AltOS-like logs. Their part's scale is off by up to 10%, the other synthetic
-/// part's by up to 3%, and one bound serves both, so these hold what they state on the first and more on the second (ADR-483).
+/// part's by up to 3%, and one bound serves both, so these hold what they state on the first and more on the second
+/// ([ADR-483, the logs these are fitted on](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md)).
 pub const TOP_ACCELERATION_SHARES: Shares = Shares {
     low: -0.546,
     high: 0.554,
