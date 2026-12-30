@@ -755,6 +755,23 @@ impl FlightMetrics {
         &self.stability
     }
 
+    /// Whether the rocket has been unstable under power in the steps watched so far: whether
+    /// [`FlightSummary::envelope_flags`] would hold [`EnvelopeFlag::UnstableUnderPower`] or
+    /// [`EnvelopeFlag::UnstableWithoutMargin`] were the flight to end here. Both look no further
+    /// than the apogee or the first deployment, so from either on it is the whole flight's
+    /// answer, for a watcher that stops there.
+    #[must_use]
+    pub fn unstable_under_power(&self) -> bool {
+        !crate::envelope::flags(
+            None,
+            None,
+            self.min_powered_static_margin,
+            self.min_powered_flight_margin,
+            self.max_powered_moment_slope,
+        )
+        .is_empty()
+    }
+
     /// The top Mach number of each vehicle the flight flew in six degrees of freedom, as the
     /// flight's own is found ([`FlightSummary::max_mach`]) but over that vehicle's steps alone:
     /// the launch stack's first, then after each separation the vehicle that flew on (the
@@ -3475,6 +3492,8 @@ mod tests {
         assert_eq!(metrics.min_powered_static_margin.unwrap().value, 0.21);
         assert_eq!(metrics.min_flight_margin.unwrap().value, -0.6);
         assert_eq!(metrics.min_sustainer_flight_margin, None);
+        // Unstable at its own speed alone is unstable: a scattered flight like it has no apogee to rank.
+        assert!(metrics.unstable_under_power());
         // Only the coast below zero: nothing under power.
         let metrics = watch_at_speed(
             |_| Some(0.21),
@@ -3482,6 +3501,7 @@ mod tests {
             false,
         );
         assert_eq!(metrics.min_powered_flight_margin.unwrap().value, 0.3);
+        assert!(!metrics.unstable_under_power());
         // A NaN under power is kept, and nothing replaces it.
         let metrics = watch_at_speed(
             |_| Some(0.21),

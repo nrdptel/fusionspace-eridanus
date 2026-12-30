@@ -28,14 +28,18 @@ export type ApogeeRange = {
 export type ApogeeRanges = {
   /** The known issues the ranges and the counts beside them meet; none where no range is given. */
   issues: RangeCaution[];
-  /** The median apogee of the flights that reached one, m above the site. */
+  /** The median apogee of the flights a range can rank, m above the site. */
   median_m: number | null;
+  /** Of those, the stable ones with a motor lit after the apogee, which is then the first peak. */
+  motor_lit_after_apogee: number;
   /** Why neither range is given, where neither is. */
   not_given: string | null;
   /** The 50% range, then the 90% range, or neither. */
   ranges: ApogeeRange[];
   /** The scattered flights flown or tried. */
   runs: number;
+  /** Of those, the ones that reached an apogee unstable under power, which is no prediction. */
+  unstable: number;
   /** Of those, the ones that failed or reached no apogee. */
   without_apogee: number;
 };
@@ -237,6 +241,8 @@ export type Flown = {
   predicts: boolean;
   /** Why the speed off the rail is at most what the report gives, where the engine takes the rocket to leave the rail later than it does. The app shows it beside the speed: a number that errs on the side that flatters never stands without its limit. */
   rail_speed_at_most: string | null;
+  /** Why the ranges may be too narrow for a rocket of several stages, or with motors in several mounts, as `hpr sim` says beside them (`hpr::ranges::drawn_apart`). */
+  ranges_apart: string | null;
   /** What it did, and where its figures deserve less trust. */
   report: FlightReport;
   /** Whether the top speed came in a fall from apogee with nothing open yet, where the flight is no prediction. The app says so beside it, as `hpr sim` does. */

@@ -55,15 +55,15 @@ learn something the next person needs. Each bullet is one topic; keep the file u
   example `crates/hpr/examples/sensitivity.rs` (Morris on the MC rocket via
   `MonteCarlo::fly(&Draw)`), page `docs/sensitivity.md`; flights by hand go through `MonteCarlo::fly`.
 - Ellipses (ADR-135) are `hpr_analysis::ellipse`: `Run::landing` → `Scatter` (failures counted),
-  `ellipse` (`k² = −2 ln(1−p)`), `prediction_ellipse` (Hotelling), `share_inside`. Monte Carlo
-  (ADR-134) is `hpr_analysis::montecarlo`: `FlightInputs` (`hpr::FlightBuilder::inputs`;
-- `simulation()` goes through it), `Dispersion` (sds, zero draws nothing), `MonteCarlo::{draw,
-  inputs, sample, run, run_parallel}` (feature `parallel`: rayon, the caller's pool;
-- `inputs` applies any non-nominal `Draw` entry, lengths checked), streams
-  `SeededRng::for_stream(seed, &[sample, input, copy])` (the `Input` numbers are part of every
-  seeded result), `Simulation::with_drag_scale` (passes to a sustainer); `statistics::Distribution`
-  (shifted moments, Hyndman–Fan 7, `Share` bounds); example `crates/hpr/examples/monte_carlo.rs`,
-  page `docs/monte-carlo.md`;
+  `ellipse` (`k² = −2 ln(1−p)`), `prediction_ellipse` (Hotelling), `share_inside` (fixed before the
+  run), `share_inside_own` (each landing by the others', ADR-479).
+- Monte Carlo (ADR-134) is `hpr_analysis::montecarlo`: `FlightInputs` (`hpr::FlightBuilder::inputs`;
+  `simulation()` goes through it), `Dispersion` (sds, zero draws nothing), `MonteCarlo::{draw, inputs,
+  sample, run, run_parallel}` (feature `parallel`: rayon, the caller's pool; `inputs` applies any
+  non-nominal `Draw` entry), `Climb` (is its apogee ranked), streams `SeededRng::for_stream(seed,
+  &[sample, input, copy])` (the `Input` numbers are part of every seeded result),
+  `Simulation::with_drag_scale` (a sustainer too); `statistics::Distribution` (shifted moments,
+  Hyndman–Fan 7, `Share` bounds); `crates/hpr/examples/monte_carlo.rs`, `docs/monte-carlo.md`;
 - NFPA 1125 and four NAR sheets pinned in `refs.lock.toml`. Catalog parts (ADR-133) are
   `hpr::rocket::catalog`: `from_catalog` on `Nose`, `Tube`, `Transition`, `MotorTube` and the new
   `Fitting` (`Rocket::add_fitting`);

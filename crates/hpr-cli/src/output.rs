@@ -593,9 +593,9 @@ pub struct SimFlight {
     /// flights weren't flown or couldn't be ranked; `apogee_spread_not_given` then says why.
     pub apogee_spread: Option<SimApogeeSpread>,
     /// Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the
-    /// apogee itself is not a prediction, the scattered flights couldn't be set up or ranked, or
-    /// too many of them reached no apogee to bound both ranges. `None` when `apogee_spread`
-    /// gives both ranges.
+    /// apogee itself is not a prediction, a motor lit after it, the scattered flights couldn't be
+    /// set up or ranked, or too many of them have no apogee a range can rank to bound both
+    /// ranges. `None` when `apogee_spread` gives both ranges.
     pub apogee_spread_not_given: Option<String>,
     /// The stages the file sets to come away at or after apogee, which the flight leaves on: the
     /// descent, the landing and the drift are one stack's under every device that opens. Apart, a
@@ -620,13 +620,19 @@ pub struct SimApogeeSpread {
     /// one. Each is counted beyond both ends of a range, so each end of a range is as far out as
     /// those flights could have put it.
     pub without_apogee: u64,
+    /// Of the flights tried, the ones that reached an apogee unstable under power, so that it is
+    /// not a prediction. Each is counted beyond both ends of a range too.
+    pub unstable: u64,
+    /// Of the other flights that reached an apogee, the ones that lit a motor after it, so that it
+    /// is their first peak and not their top. Each is counted beyond both ends of a range too.
+    pub motor_lit_after_apogee: u64,
     /// One standard deviation of each input scattered, in the units of `hpr mc`'s options.
     pub dispersion: McDispersion,
-    /// The median of the apogees of the scattered flights that reached one, m above the site,
-    /// the flights without one left out; `None` when none reached an apogee.
+    /// The median of the apogees the ranges rank, m above the site, the flights of the three
+    /// counts above left out; `None` when none is left.
     pub median_m: Option<f64>,
-    /// The 50% range, then the 90% range; empty when too many flights reached no apogee to
-    /// bound both.
+    /// The 50% range, then the 90% range; empty when too many flights are counted beyond both
+    /// ends to bound both.
     pub ranges: Vec<SimApogeeRange>,
     /// The known issues the ranges and the counts beside them meet, each beside the ranges it
     /// bears on; empty when no range is given.
@@ -777,11 +783,15 @@ pub struct McRun {
     pub seed: u64,
     /// The flights tried.
     pub runs: u64,
-    /// The flights that flew to the ground.
+    /// The flights that ran without an error: `runs` less `failed.count`. One that never left the
+    /// rail is among them (`never_left_the_rail`).
     pub flown: usize,
     /// The flights that failed, counted, with why. Each spread counts them as tried with no
     /// value.
     pub failed: McFailed,
+    /// The flights that ran without an error and never left the rail, which have no apogee and no
+    /// landing. Each spread counts them as tried with no value too.
+    pub never_left_the_rail: McNeverLeftTheRail,
     /// The nominal flight's figures: the flight `hpr sim` flies with the same options.
     pub nominal: McNominal,
     /// The apogee's spread, m above the site.
@@ -889,8 +899,25 @@ pub struct McFailed {
     /// (`hpr_analysis::statistics::Share`). With none failed of 100, 2.95%: none failing in a
     /// run doesn't make a failure impossible.
     pub up_to: f64,
-    /// Why, one entry for each distinct reason, in the order each first happened.
+    /// Why, one entry for each cause, in the order each first happened. Flights whose errors
+    /// differ only in a value they state, such as the mass each drew, are of one cause.
     pub reasons: Vec<McFailure>,
+}
+
+/// The flights of a run that never left the rail: their motors burned out before lifting them off
+/// the pad, or off the rail.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct McNeverLeftTheRail {
+    /// How many never left it.
+    pub flights: usize,
+    /// How many of the run's flights failed: any of them may have been another.
+    pub failed: usize,
+    /// The most of all the flights the same scatter could give that may never leave it, at 95%
+    /// confidence: the one-sided Clopper–Pearson upper bound on `flights` and `failed` together of
+    /// the flights tried.
+    pub up_to: f64,
+    /// Whether the nominal flight never left it.
+    pub nominal: bool,
 }
 
 /// A reason flights of a run failed.
@@ -898,7 +925,7 @@ pub struct McFailed {
 pub struct McFailure {
     /// Where: making the flight's inputs from its draw, or flying them.
     pub at: McFailedAt,
-    /// The error.
+    /// The first such flight's error. The others' may state other values.
     pub reason: String,
     /// How many flights failed so.
     pub count: usize,
@@ -1044,7 +1071,7 @@ pub struct McEllipse {
     /// Which kind it is.
     pub kind: EllipseKind,
     /// Its level: the share of a normal scatter it holds, or for the next flight the chance it
-    /// lands inside.
+    /// lands inside, were the landings normal.
     pub level: f64,
     /// Its center, m east of the pad.
     pub center_east_m: f64,
@@ -1059,9 +1086,10 @@ pub struct McEllipse {
     /// The share of the flights tried that landed inside it, a failed flight counted outside.
     pub inside: f64,
     /// The share of all the flights the same scatter could give that land inside it is at least
-    /// this, with about 95% confidence: the one-sided Clopper–Pearson lower bound, a failed flight
-    /// counted outside. The bound is exact for an ellipse fixed before the run; this one is fitted
-    /// to the same landings it counts, so its confidence is a little under 95%.
+    /// this, with about 95% confidence: the one-sided Clopper–Pearson lower bound on the flights
+    /// that land inside the ellipse of the others, a failed flight counted outside. The ellipse is
+    /// fitted to these same landings, so the count in `inside` runs high with few of them, and
+    /// this one leaves each landing out of the ellipse it is judged by.
     pub inside_at_least: f64,
     /// For a `scatter` ellipse, the chance the next flight lands inside it, were the landings
     /// normal, given how many landed (`hpr_analysis::ellipse::prediction_level`, issue #1253):
@@ -1077,7 +1105,8 @@ pub enum EllipseKind {
     /// A share of the landings, were they a normal scatter with the run's mean and covariance.
     Scatter,
     /// Where the next flight lands with the ellipse's chance, allowing for the run's spread being
-    /// only an estimate.
+    /// only an estimate, were the landings normal. It can hold less of landings along an arc, or
+    /// from a wind cut off at calm.
     NextFlight,
 }
 

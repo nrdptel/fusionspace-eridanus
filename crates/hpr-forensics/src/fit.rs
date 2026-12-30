@@ -53,7 +53,9 @@
 //! ([`crate::synthetic::fits`] and the committed report), where the fit knows the design, rail,
 //! site and day's air. They hold there but for the drag scale's on the set flown with a model
 //! unlike the fit's own: too many of its truths lie below the interval, so the fitted drag reads
-//! high ([ADR-368][adr-368], a recorded gap). On a real
+//! high ([ADR-368][adr-368], a recorded gap). Those are the least-squares fit's. The Bayesian
+//! option's fail on the drag scale in both sets and on the impulse scale in the one flown with a
+//! model unlike the fit's own. On a real
 //! flight its model's errors go into the scales with nothing to say so. A scale is the factor that
 //! best fits one flight, not the rocket's drag at every Mach.
 //!

@@ -1,6 +1,7 @@
 //! A flight of an open design, and the ranges beside its apogee.
 
 use hpr::Error;
+use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::hpr_design::checks::{Severity, check};
 use hpr::hpr_design::{ReferenceDiameter, Rocket};
 use hpr::hpr_sim::metrics::Peak;
@@ -71,6 +72,9 @@ pub struct Flown {
     pub predicts: bool,
     /// Why the apogee gets no ranges, where it gets none.
     pub no_ranges: Option<String>,
+    /// Why the ranges may be too narrow for a rocket of several stages, or with motors in several
+    /// mounts, as `hpr sim` says beside them ([`hpr::ranges::drawn_apart`]).
+    pub ranges_apart: Option<String>,
     /// Why the speed off the rail is at most what the report gives, where the engine takes the
     /// rocket to leave the rail later than it does. The app shows it beside the speed: a number
     /// that errs on the side that flatters never stands without its limit.
@@ -185,16 +189,16 @@ impl RangeRun {
     /// How many there are.
     pub const FLIGHTS: u64 = ScatteredFlights::RUNS;
 
-    /// Flight `index`'s apogee above the ground, m, or `None` for one that reached none.
+    /// Flight `index` as far as its apogee, or `None` for one that failed.
     #[must_use]
-    pub fn apogee_m(&self, index: u64) -> Option<f64> {
-        self.0.apogee_m(index)
+    pub fn climb(&self, index: u64) -> Option<Climb> {
+        self.0.climb(index)
     }
 
     /// The ranges over every flight's apogee, in the flights' order.
     #[must_use]
-    pub fn ranges(apogees_m: &[Option<f64>]) -> ApogeeRanges {
-        ApogeeRanges::of(apogees_m)
+    pub fn ranges(climbs: &[Option<Climb>]) -> ApogeeRanges {
+        ApogeeRanges::of(climbs)
     }
 }
 
@@ -214,6 +218,7 @@ impl Design {
             own_launch: OwnLaunch::of(&self.file().simulations, configuration, &launch),
             predicts: flown.no_ranges != Some(hpr::ranges::UNSTABLE),
             no_ranges: flown.no_ranges.map(str::to_owned),
+            ranges_apart: self.drawn_apart(configuration),
             rail_speed_at_most: at_most(&flown.report).map(str::to_owned),
             margin_reads_high: reads_high(&flown.report)
                 .into_iter()
@@ -242,6 +247,14 @@ impl Design {
                     String::new(),
                 )
             })
+    }
+
+    /// The note beside the ranges where stages or mounts are scattered on their own.
+    fn drawn_apart(&self, configuration: &str) -> Option<String> {
+        let rocket = &self.file().rocket;
+        let mut flown = rocket.configurations.iter();
+        let motors = flown.find(|each| each.id == configuration)?.motors.iter();
+        hpr::ranges::drawn_apart(rocket.stages.len(), motors.map(|motor| &*motor.mount))
     }
 
     fn request(&self, configuration: &str, launch: Launch) -> FlightRequest {

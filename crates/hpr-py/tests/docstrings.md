@@ -301,7 +301,11 @@ latitude and longitude is fitted through its drift too.
 
 ``fit(rocket, environment, rail_length_m, *, inclination_deg=90.0, heading_deg=0.0,
 tip_off=True, height_reads=None)``: the launch is given as ``Flight`` takes it. The
-environment's air is flown as given. Its wind, averaged over the climb, is what the fit is
+environment's air is flown as given: give it the day's temperature, as the intervals were
+tested on fits told it. On a day warmer than the air flown the impulse scale fitted to a
+barometer's heights reads low, and so does the drag scale fitted to height climbed; on a colder
+one both read high. Their intervals don't allow for it.
+The environment's wind, averaged over the climb, is what the fit is
 told of the wind before the log. A log with no latitude and longitude can't tell the wind,
 so on one the fit is told a wind of at least 5.16 m/s, the wind its intervals were sized
 in: a slower wind is raised to that along its own direction, and calm air to that toward
@@ -575,7 +579,9 @@ The run reads as a dictionary of NumPy arrays: `run["apogee_m"]`. Each array is 
 flight drew and what it came to. A number is a `float64` array, NaN where a flight has none (a
 failed flight, or a peak its flight didn't reach). `index` is a `uint64` array. `outcome`,
 `failed_at`, `reason`, `termination` and `flags` are arrays of strings, empty where a flight
-has none.
+has none. A failed flight's `flags` is empty too, since what it would have raised isn't known.
+Leave out the flights whose `outcome` is `failed` before taking a share of `flags`, or count
+each as raising it for the most the share could be.
 
 A drag function or a wind function is called from the run's threads, one call at a time. An
 exception one raises stops the flights still to fly, and is raised here. The calls come in no
@@ -604,14 +610,16 @@ The failed flights, grouped by where they failed and why, as `hpr mc`'s JSON lis
 Each group is one dictionary, of:
 
 - `at`: `"inputs"`, making the flight's inputs from its draw, or `"flight"`, flying them.
-- `reason` and `count`.
+- `reason`, the first such flight's error, and `count`. Flights whose errors differ only in
+  a value they state, such as the mass each drew, are in one group.
 - `up_to`, the most of all the flights the same scatter could give that may fail so, at
   95% confidence (the one-sided Clopper–Pearson upper bound on `count` of the flights).
 - `first_index`, the first such flight's row in the table.
 
 ### `MonteCarlo.flown`
 
-How many flights flew: `runs` less `failed`.
+How many flights ran without an error: `runs` less `failed`. One that never left the rail
+is among them: its `termination` is `no_liftoff` or `stalled_on_rail`, and it has no apogee.
 
 ### `MonteCarlo.issue_counts`
 

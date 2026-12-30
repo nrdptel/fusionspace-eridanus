@@ -2494,36 +2494,42 @@ fn library_staged_flight(path: &str) -> (hpr::Flight, Vec<hpr::Device>) {
     (flight, devices)
 }
 
-/// ADR-172: the two-stage example with a second F15 in the booster, in an inner tube lit 1 s after
-/// launch, and the sustainer lit at the booster's `burnout`: the booster's first burnout is its
-/// main tube's, where it separates, and `hpr sim` says the booster drops with the late F15 still
-/// burning and how much of its impulse the booster's flight leaves out.
-#[test]
-fn a_booster_dropped_at_its_first_burnout_names_what_still_burns() {
+/// The two-stage example with a second F15 in the booster, in an inner tube lit `delay_s` after
+/// launch, and the sustainer lit at the booster's `burnout`.
+fn two_f15s_in_the_booster(delay_s: f64) -> String {
     let two = two_stage_ork();
     // The sustainer's mount is the file's first.
     let automatic = "<ignitionevent>automatic</ignitionevent>";
     let at = two.find(automatic).unwrap();
-    let mut ork = format!(
+    let ork = format!(
         "{}<ignitionevent>burnout</ignitionevent>{}",
         &two[..at],
         &two[at + automatic.len()..]
     );
     let fins = "<subcomponents><trapezoidfinset><name>Booster fins</name>";
     assert_eq!(ork.matches(fins).count(), 1);
-    ork = ork.replace(
-        fins,
+    let tube = format!(
         r#"<subcomponents><innertube><name>Late tube</name><id>late</id>
             <material type="bulk" density="680.0">Cardboard</material>
             <axialoffset method="top">0.0</axialoffset><length>0.12</length>
             <outerradius>0.0152</outerradius><thickness>0.0005</thickness>
-            <motormount><ignitionevent>launch</ignitionevent><ignitiondelay>1.0</ignitiondelay>
+            <motormount><ignitionevent>launch</ignitionevent>
+              <ignitiondelay>{delay_s:.1}</ignitiondelay>
               <overhang>0.0</overhang>
               <motor configid="f15-f15"><type>single</type><manufacturer>Estes</manufacturer>
                 <designation>F15</designation><diameter>0.029</diameter><length>0.114</length>
                 <delay>0.0</delay></motor></motormount></innertube>
-          <trapezoidfinset><name>Booster fins</name>"#,
+          <trapezoidfinset><name>Booster fins</name>"#
     );
+    ork.replace(fins, &tube)
+}
+
+/// ADR-172: a second F15 in the booster lit 1 s after launch: the booster's first burnout is its
+/// main tube's, where it separates, and `hpr sim` says the booster drops with the late F15 still
+/// burning and how much of its impulse the booster's flight leaves out.
+#[test]
+fn a_booster_dropped_at_its_first_burnout_names_what_still_burns() {
+    let ork = two_f15s_in_the_booster(1.0);
     let folder = tempfile::tempdir().unwrap();
     let path = folder.path().join("late.ork");
     std::fs::write(&path, &ork).unwrap();
@@ -2609,6 +2615,92 @@ fn a_splits_note_gives_the_time_it_flies_at() {
         assert_eq!(told(&edited), told(&whole), "{name}");
         assert!(!told(&edited).contains("-1.000"), "{name}");
     }
+}
+
+/// Two F15s lit together in the booster burn out together by their curves, but a scattered flight
+/// draws each mount's burn time on its own, and the booster drops at one mount's burnout. About
+/// half the flights have the other's still burning there, which the split drops as it would in the
+/// flight as designed (ADR-172); the flight refused them, and the run counted them as failed. So
+/// too for a split at the sustainer's ignition, itself at the booster's first burnout.
+#[test]
+fn mc_flies_a_booster_of_two_mounts_in_every_sample() {
+    let folder = tempfile::tempdir().unwrap();
+    let twin = two_f15s_in_the_booster(0.0);
+    let at_burnout = "<separationevent>burnout</separationevent>";
+    assert_eq!(twin.matches(at_burnout).count(), 1);
+    let upper = twin.replace(
+        at_burnout,
+        "<separationevent>upperignition</separationevent>",
+    );
+    for (name, ork) in [("twin.ork", &twin), ("upper.ork", &upper)] {
+        let path = folder.path().join(name);
+        std::fs::write(&path, ork).unwrap();
+        let args = [
+            "mc",
+            path.to_str().unwrap(),
+            "--runs",
+            "24",
+            "--burn-time-sd",
+            "0.092",
+        ];
+        let run = json(&args, 0, "mc.schema.json");
+        assert_eq!(run["runs"], 24, "{name}");
+        assert_eq!(run["failed"]["count"], 0, "{name}: {}", run["failed"]);
+        // It says that a flight may drop one still burning; with no burn time scattered none can,
+        // and it says nothing.
+        let noted = |run: &Value| run["notes"].to_string().contains(DROPS_A_BURNING_MOTOR);
+        assert!(noted(&run), "{name}: {}", run["notes"]);
+        let run = json(&args[..4], 0, "mc.schema.json");
+        assert!(!noted(&run), "{name}: {}", run["notes"]);
+    }
+    // So does `hpr sim` beside its ranges, and nothing without them.
+    let twin = folder.path().join("twin.ork");
+    let sim = ["sim", twin.to_str().unwrap(), "--offline"];
+    let ranged = json_of(&sim, 0, "sim.schema.json", hpr_whole);
+    assert!(ranged["apogee_spread"]["ranges"][0].is_object());
+    assert!(ranged["notes"].to_string().contains(DROPS_A_BURNING_MOTOR));
+    let alone = json(&sim, 0, "sim.schema.json");
+    assert!(!alone["notes"].to_string().contains(DROPS_A_BURNING_MOTOR));
+}
+
+/// Words of the note on scattered flights that drop a motor while it burns.
+const DROPS_A_BURNING_MOTOR: &str =
+    "a scattered flight may drop a motor of a stage while it still burns";
+
+/// `hpr sim`'s ranges scatter each stage's mass and each mount's motor on its own, which spreads
+/// the whole rocket by less than the figures they are scattered by. It says so of a rocket of
+/// several, and nothing of a rocket of one.
+#[test]
+fn sim_says_when_its_ranges_scatter_stages_apart() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("two-stage.ork");
+    std::fs::write(&path, two_stage_ork()).unwrap();
+    let two = path.to_str().unwrap();
+    let one = &repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let noted = |args: &[&str]| -> Vec<String> {
+        json_of(args, 0, "sim.schema.json", hpr_whole)["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|note| note.as_str().unwrap().to_owned())
+            .filter(|note| note.contains("the apogee's ranges scatter"))
+            .collect()
+    };
+    let [note] = &noted(&["sim", two, "--offline"])[..] else {
+        panic!("one note of a rocket of two stages")
+    };
+    assert!(
+        note.starts_with(
+            "the apogee's ranges scatter each stage's mass and each mount's motor on its own."
+        ) && note.ends_with("so these ranges may be too narrow"),
+        "{note}"
+    );
+    // One stage and one mount; and no ranges, so nothing of them.
+    assert_eq!(noted(&["sim", one, "--offline"]), Vec::<String>::new());
+    assert_eq!(
+        noted(&["sim", two, "--offline", "--no-spread"]),
+        Vec::<String>::new()
+    );
 }
 
 /// The two-stage example with a copy of its booster stage between the two as a middle stage,
@@ -7666,7 +7758,7 @@ fn sim_counts_the_scattered_flights_that_reached_no_apogee() {
     assert_eq!(
         lines[at + 1],
         format!(
-            "apogee's ranges       {without} of the 1000 scattered flights reached no apogee; \
+            "apogee's ranges       {without} of the 1000 scattered flights failed or reached no apogee; \
              each is counted beyond both ends of a range, so each end is as far out as those \
              flights could have put it"
         ),
@@ -7696,7 +7788,7 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     assert_eq!(spread["issues"], json!([]));
     assert_eq!(spread["runs"], 1000);
     let why = format!(
-        "{without} of the 1000 scattered flights reached no apogee, too many to bound both ranges"
+        "{without} of the 1000 scattered flights failed or reached no apogee, too many to bound both ranges"
     );
     assert_eq!(document["apogee_spread_not_given"], why.as_str());
     assert!(!names_a_range(document["trust"].as_str().unwrap()));
@@ -7704,7 +7796,7 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     assert!(!figure.contains("apogee-range-"), "{figure}");
     assert!(
         figure.contains(&format!(
-            "ranges: {without} of the 1,000 scattered flights reached no apogee, too many to \
+            "ranges: {without} of the 1,000 scattered flights failed or reached no apogee, too many to \
              bound both ranges."
         )),
         "{figure}"
@@ -7720,6 +7812,162 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     assert!(!out.contains("of 60 flights"), "{out}");
     let said = text(&output.stderr);
     assert!(!said.contains("apogee's ranges, issue #"), "{said}");
+}
+
+/// A copy of a design file of the repository in `folder`, changed by `change`, and its path.
+fn changed_design(folder: &Path, name: &str, change: impl FnOnce(&mut Value)) -> String {
+    let mut rocket: Value =
+        serde_json::from_str(&std::fs::read_to_string(repo_file(name)).unwrap()).unwrap();
+    change(&mut rocket);
+    let path = folder.join("changed.json");
+    std::fs::write(&path, serde_json::to_string(&rocket).unwrap()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// Every `span_m` in `value` times `scale`: a rocket with shorter fins.
+fn scale_spans(value: &mut Value, scale: f64) {
+    match value {
+        Value::Object(fields) => {
+            for (name, field) in fields {
+                match field.as_f64() {
+                    Some(span_m) if name == "span_m" => *field = (scale * span_m).into(),
+                    _ => scale_spans(field, scale),
+                }
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(|item| scale_spans(item, scale)),
+        _ => {}
+    }
+}
+
+/// A scattered flight that is unstable under power has no apogee to rank, as the flight itself
+/// has none when it is: `hpr sim` marks that apogee "not a prediction" and gives it no ranges.
+/// The repository's 54 mm rocket with its fins cut to 0.8 of their span is stable as drawn, by a
+/// little; the scattered mass makes a few of its 1,000 flights unstable. They are counted beyond
+/// both ends of each range and said under them. Cut to 0.74, hundreds are, and no range is given.
+/// The counts are those of `hpr mc`'s `unstable_under_power` flag on the same flights.
+#[test]
+fn sim_ranks_no_scattered_flight_unstable_under_power() {
+    let folder = tempfile::tempdir().unwrap();
+    for (scale, given) in [(0.8, true), (0.74, false)] {
+        let path = changed_design(
+            folder.path(),
+            "validation/designs/synthetic-54mm-three-fin.json",
+            |rocket| scale_spans(rocket, scale),
+        );
+        let document = json_of(
+            &["sim", &path, "--offline"],
+            0,
+            "sim.schema.json",
+            hpr_whole,
+        );
+        // The flight itself is stable, so nothing about it says its ranges aren't to be had.
+        let raised = document["flags"].to_string();
+        assert!(!raised.contains("unstable"), "{raised}");
+        let spread = &document["apogee_spread"];
+        let unstable = spread["unstable"].as_u64().unwrap();
+        assert_eq!(spread["without_apogee"], 0);
+        assert_eq!(spread["motor_lit_after_apogee"], 0);
+
+        let csv = folder
+            .path()
+            .join("runs.csv")
+            .to_string_lossy()
+            .into_owned();
+        let mut mc_args = vec!["mc", path.as_str(), "--offline", "--runs", "1000"];
+        mc_args.extend(["--export", &csv]);
+        mc_args.extend(COUNTED_SPREADS);
+        json(&mc_args, 0, "mc.schema.json");
+        let table = std::fs::read_to_string(&csv).unwrap();
+        let flagged = table
+            .lines()
+            .filter(|row| row.contains("unstable_under_power"));
+        // Cast: a count of flights.
+        assert_eq!(unstable, flagged.count() as u64, "{scale}");
+
+        let args = ["sim", &path, "--offline", "--color", "never"];
+        let shown = printed_of(&args, hpr_whole(&args)).out;
+        if given {
+            assert!((1..50).contains(&unstable), "{unstable}");
+            assert_eq!(spread["ranges"].as_array().unwrap().len(), 2);
+            assert!(
+                shown.contains(&format!(
+                    "apogee's ranges       {unstable} of the 1000 scattered flights were unstable \
+                     under power, so their apogees are not a prediction; each is counted beyond \
+                     both ends of a range"
+                )),
+                "{shown}"
+            );
+        } else {
+            assert!(unstable >= 50, "{unstable}");
+            assert_eq!(spread["ranges"], json!([]));
+            let why = format!(
+                "{unstable} of the 1000 scattered flights were unstable under power, so their \
+                 apogees are not a prediction, too many to bound both ranges"
+            );
+            assert_eq!(document["apogee_spread_not_given"], why.as_str());
+            assert!(!shown.contains("% range"), "{shown}");
+        }
+    }
+}
+
+/// An apogee is the first peak, and a motor lit after it can take the rocket higher (#1236). A
+/// range of such peaks would leave out the climb after, so those scattered flights are counted
+/// beyond both ends too. The repository's two-stage rocket, unparted, its upper motor lit by the
+/// clock: at 16 s the flight itself lights it before its apogee, and hundreds of the scattered
+/// ones after; at 17.5 s the flight itself lights it after, and no scattered flight is flown.
+#[test]
+fn sim_ranks_no_apogee_a_motor_lit_after() {
+    let folder = tempfile::tempdir().unwrap();
+    let lit_at = |time_s: f64| {
+        changed_design(
+            folder.path(),
+            "validation/designs/synthetic-two-stage-75mm-54mm.json",
+            |rocket| {
+                rocket["configurations"][0]["motors"][1]["ignition"] =
+                    json!({"time": {"time_s": time_s}});
+            },
+        )
+    };
+    let path = lit_at(16.0);
+    let document = json_of(
+        &["sim", &path, "--offline"],
+        0,
+        "sim.schema.json",
+        hpr_whole,
+    );
+    assert_eq!(document["summary"]["late_ignitions"], json!([]));
+    let spread = &document["apogee_spread"];
+    let late = spread["motor_lit_after_apogee"].as_u64().unwrap();
+    assert!((50..950).contains(&late), "{late}");
+    assert_eq!(spread["ranges"], json!([]));
+    let why = document["apogee_spread_not_given"].as_str().unwrap();
+    assert!(
+        why.contains("lit a motor after their apogees")
+            && why.ends_with("too many to bound both ranges"),
+        "{why}"
+    );
+
+    let path = lit_at(17.5);
+    let document = json_of(
+        &["sim", &path, "--offline"],
+        0,
+        "sim.schema.json",
+        hpr_whole,
+    );
+    assert_eq!(
+        document["summary"]["late_ignitions"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(document["apogee_spread"], Value::Null);
+    assert_eq!(
+        document["apogee_spread_not_given"],
+        "a motor lit after the apogee, so the apogee is the first peak and a range of it would \
+         leave out the climb after"
+    );
 }
 
 /// `--plot` draws the flight: three panels, a numbered marker for each instant with events, each
@@ -11450,7 +11698,7 @@ fn same_runs(csv: &Path, run: &hpr::hpr_analysis::montecarlo::Run, document: &Va
             "{key}"
         );
     }
-    let share = landing.share_inside(&ellipse).unwrap();
+    let share = landing.share_inside_own(&ellipse).unwrap();
     assert_eq!(
         printed["inside"].as_f64().unwrap().to_bits(),
         share.low.to_bits()
@@ -14954,6 +15202,11 @@ fn mc_bounds_its_flags_and_shares() {
         (failures_up_to - 0.061_619_200_396_040_71).abs() < 1e-12,
         "{failures_up_to}"
     );
+    // Every flight that ran left the rail, but a failed one might not have: their bounds are one.
+    let stayed = &document["never_left_the_rail"];
+    assert_eq!(stayed["flights"], 0, "{stayed}");
+    assert_eq!(stayed["failed"], document["failed"]["count"]);
+    assert_eq!(stayed["up_to"], document["failed"]["up_to"]);
     let unraised = document["unraised_flags"].as_array().unwrap();
     assert_eq!(unraised.len(), 6, "{unraised:?}");
     let up_to = unraised[0]["up_to"].as_f64().unwrap();
@@ -14966,9 +15219,10 @@ fn mc_bounds_its_flags_and_shares() {
         ellipse["inside_at_least"].as_f64().unwrap(),
     );
     assert!(at_least < inside, "{ellipse}");
-    // Each count carries its bound: the two flights without a value or a landing are bounded as
-    // 2 of 100 (6.1619%), and each failure's reason as 1 of 100 (4.6560%), each the one-sided
-    // Clopper–Pearson upper bound.
+    // Each count carries its bound, the one-sided Clopper–Pearson upper bound: the two flights
+    // without a value or a landing are bounded as 2 of 100 (6.1619%). So is the failures' cause:
+    // each failed on a mass below zero, and its error states the mass it drew, but the two are of
+    // one cause, and not two each bounded as 1 of 100 (4.6560%).
     for spread in ["apogee_m", "landing_distance_m"] {
         let missing = document[spread]["missing_up_to"].as_f64().unwrap();
         assert!(
@@ -14981,22 +15235,26 @@ fn mc_bounds_its_flags_and_shares() {
         (not_landed - 0.061_619_200_396_040_71).abs() < 1e-12,
         "{not_landed}"
     );
-    for reason in document["failed"]["reasons"].as_array().unwrap() {
-        let up_to = reason["up_to"].as_f64().unwrap();
-        assert!((up_to - 0.046_559_811_453_538_95).abs() < 1e-12, "{reason}");
-    }
+    let reasons = document["failed"]["reasons"].as_array().unwrap();
+    assert_eq!(reasons.len(), 1, "{reasons:?}");
+    assert_eq!(reasons[0]["count"], 2, "{reasons:?}");
+    let up_to = reasons[0]["up_to"].as_f64().unwrap();
+    assert!(
+        (up_to - 0.061_619_200_396_040_71).abs() < 1e-12,
+        "{reasons:?}"
+    );
     let shown = streams(&[&args[..], &["--color", "never"]].concat());
     assert!(
-        shown
-            .err
-            .contains("warning: flight 9 failed, up to 4.7% of flights at 95%; "),
+        shown.err.contains(
+            "warning: 2 flights failed, the first flight 9, up to 6.2% of flights at 95%; "
+        ),
         "{}",
         shown.err
     );
     let out = shown.out.replace('\n', " ");
     for said in [
         "each could still be up to 6.2% of flights at 95%, counting the 2 that failed",
-        "apogee unbounded, too many flights failed;",
+        "apogee unbounded, too many flights gave no value;",
         "on the pad unbounded, too many without one;",
         "98 with an apogee (the rest up to 6.2% of flights at 95%)",
         "2 didn't land, up to 6.2% of flights at 95%",
@@ -15041,6 +15299,78 @@ fn mc_bounds_its_flags_and_shares() {
         "{}",
         shown.err
     );
+}
+
+/// A light motor under a scattered mass and impulse: about half the flights burn out on the rail.
+/// Each ran without an error, so "0 failed" alone would read as if every one had flown. A warning
+/// says how many never left the rail and how many more could have, and the JSON holds the count.
+#[test]
+fn mc_says_how_many_flights_never_left_the_rail() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let args = [
+        "mc",
+        design.as_str(),
+        "--motor",
+        "Estes C6",
+        "--runs",
+        "60",
+        "--mass-sd",
+        "0.1",
+        "--impulse-sd",
+        "0.05",
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    assert_eq!(document["failed"]["count"], 0);
+    let stayed = &document["never_left_the_rail"];
+    let flights = stayed["flights"].as_u64().unwrap();
+    assert!((20..=45).contains(&flights), "{stayed}");
+    assert_eq!(stayed["failed"], 0);
+    assert_eq!(stayed["nominal"], true);
+    // They are the flights with no apogee.
+    assert_eq!(
+        document["apogee_m"]["count"].as_u64(),
+        Some(60 - flights),
+        "{document}"
+    );
+    let up_to = stayed["up_to"].as_f64().unwrap();
+    // Cast: a count of 60 at most.
+    assert!(up_to > flights as f64 / 60.0 && up_to < 1.0, "{stayed}");
+    let shown = streams(&[&args[..], &["--color", "never"]].concat());
+    assert!(
+        shown.err.contains(&format!(
+            "warning: {flights} of 60 flights never left the rail, up to "
+        )),
+        "{}",
+        shown.err
+    );
+    // A mass spread that draws some masses below 0 fails those flights. Each might have been
+    // another that stays, so the bound counts them in: it is the apogee's own bound on the
+    // flights with none, as every flight without one stayed or failed.
+    let mut wide = args;
+    wide[7] = "1";
+    let document = json(&wide, 0, "mc.schema.json");
+    let stayed = &document["never_left_the_rail"];
+    let [flights, failed] = ["flights", "failed"].map(|key| stayed[key].as_u64().unwrap());
+    assert!(flights > 0 && failed > 0, "{stayed}");
+    assert_eq!(document["failed"]["count"], failed);
+    assert_eq!(
+        document["apogee_m"]["count"].as_u64(),
+        Some(60 - flights - failed)
+    );
+    assert_eq!(stayed["up_to"], document["apogee_m"]["missing_up_to"]);
+    let shown = streams(&[&wide[..], &["--color", "never"]].concat());
+    assert!(
+        shown.err.contains(&format!(
+            "warning: {flights} of 60 flights never left the rail, or {} counting the {failed} \
+             that failed, up to ",
+            flights + failed
+        )),
+        "{}",
+        shown.err
+    );
+    // A rocket every flight of which leaves it says nothing.
+    let shown = streams(&["mc", design.as_str(), "--runs", "4", "--mass-sd", "0.01"]);
+    assert!(!shown.err.contains("never left the rail"), "{}", shown.err);
 }
 
 /// One of `hpr fit`'s parameters, by name.
@@ -15113,6 +15443,11 @@ fn mc_says_how_much_of_the_next_flight_few_landings_ellipses_hold() {
     assert!((half_share - by_hand(*half)).abs() < 1e-12, "{half_share}");
     assert!((most_share - by_hand(*most)).abs() < 1e-12, "{most_share}");
     assert!((most_share - 0.849_379).abs() < 1e-6, "{most_share}");
+    // All ten landings lie inside the 95% ellipse and nine inside the ellipse of the others, so
+    // the bound beside it is Clopper and Pearson's on 9 of 10 (SciPy's `beta.ppf`), not 74.1%.
+    assert_eq!(ellipses[1]["inside"].as_f64(), Some(1.0), "{document}");
+    let bound = ellipses[1]["inside_at_least"].as_f64().unwrap();
+    assert!((bound - 0.605_8).abs() < 5e-5, "{bound}");
     let shown = streams(&[&run("10")[..], &["--color", "never"]].concat());
     let out = shown.out.replace('\n', " ");
     assert!(
@@ -15300,8 +15635,9 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
         "    1.000 ± 0.011\n  * This interval fails its test: the caveat below.\n  The burn time \
          scale states no interval: not asked of the fit.\n  The wind states no interval: a log \
          of height alone can't tell the wind.\n  So the fit is told a wind of at least 5.16 m/s \
-         (16.9 ft/s), the wind its intervals were sized in.\n  Caveat. The drag scale's 90% \
-         interval fails its test.",
+         (16.9 ft/s), the wind its intervals were sized in.\n  The structure mass scale mostly \
+         repeats what the fit was told: a climb can't weigh a rocket.\n  Caveat. The drag \
+         scale's 90% interval fails its test.",
         " quarter-second bins from 1 s before liftoff to apogee\n",
         "The fitted flight\n  heights' residual  ",
         "How far to trust it. Fitted: ",
@@ -15517,6 +15853,14 @@ fn fit_carries_the_warnings_its_flight_meets() {
     let args = ["fit", &log, &fast, "--mapping", &mapping];
     let fitted = json(&args, 0, "fit.schema.json");
     assert!(fitted["fitted_max_mach"].as_f64().unwrap() > 1.5);
+    assert!(
+        fitted["notes"].as_array().unwrap().iter().any(|note| note
+            .as_str()
+            .unwrap()
+            .contains("aren't shown to hold there")),
+        "{}",
+        fitted["notes"]
+    );
     let flown = json(&["sim", &fast, "--offline"], 0, "sim.schema.json");
     let met = numbers(&fitted);
     // The same but #1538: on a log of height alone the fit holds the wind to at least the one
@@ -16488,7 +16832,8 @@ fn compare_warns_of_what_makes_it_look_closer() {
 /// M10.2b10: `hpr fit` warns of the fit's own known issues, each by number, in the text and in
 /// the JSON as the library gives them. A log of height alone that states its impulse scale's
 /// interval carries #1221 and not the track's #1651. Every fit carries #725, one whose height
-/// is a barometer's #958, and one of a table that can't show its logger #1299 (M10.2b19).
+/// is a barometer's #958, one that misses the log's heights by 1 m RMS or more #1108, and one of a
+/// table that can't show its logger #1299 (M10.2b19).
 #[test]
 fn fit_warns_of_its_own_known_issues() {
     use hpr::fit::FitIssue;
@@ -16511,11 +16856,12 @@ fn fit_warns_of_its_own_known_issues() {
     );
     assert_eq!(
         listed_issues(&document, &["fit_issues"]),
-        [725, 958, 1221, 1299]
+        [725, 958, 1108, 1221, 1299]
     );
     let met = [
         FitIssue::SyntheticNoise,
         FitIssue::BarometerNoiseShape,
+        FitIssue::LooseHeights,
         FitIssue::ImpulseInterval,
         FitIssue::SyntheticRates,
     ];

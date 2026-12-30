@@ -806,6 +806,13 @@ impl Identification {
 /// its standard errors say, and the shares, one pair for both sides, cover it less.
 pub const RESIDUAL_SPLIT_M: f64 = 1.0;
 
+/// The top Mach number of the fastest synthetic flight whose speed is reported: the greatest of
+/// each set's first 1,000 flights in the committed census
+/// (`validation/reports/synthetic-flights.md`). The fit's 90% intervals were counted on those and
+/// some later ones, whose speeds are in no report, so on a faster flight's fit they aren't shown
+/// to hold.
+pub const TOP_MACH_REPORTED: f64 = 1.18;
+
 /// One parameter's check on one set.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Check {

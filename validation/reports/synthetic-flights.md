@@ -1052,37 +1052,37 @@ Each reading's mean error, the reading less the truth, over the readings compare
 
 ### By design
 
-Below / inside / above.
+Below / inside / above, and in bold where that design's counts alone would fail the test. The test is on each set as a whole, so a reading can hold on the set and miss on a design.
 
 Set A:
 
 | Design | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| rocketpy-bella-lui | 2 / 72 / 2 | 2 / 73 / 1 | 2 / 72 / 2 | 1 / 75 / 0 | 0 / 69 / 7 | 0 / 67 / 9 | 0 / 76 / 0 | 0 / 39 / 0 | 0 / 15 / 0 | none | none | 2 / 73 / 1 |
-| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 80 / 2 | 8 / 72 / 2 | 5 / 69 / 8 | 0 / 3 / 1 | 0 / 82 / 0 | 3 / 79 / 0 | 9 / 71 / 2 | 4 / 28 / 2 | 0 / 34 / 0 | 8 / 72 / 2 | 0 / 82 / 0 | 5 / 75 / 2 |
+| rocketpy-bella-lui | 2 / 72 / 2 | 2 / 73 / 1 | 2 / 72 / 2 | 1 / 75 / 0 | 0 / 69 / 7 | 0 / 67 / 9 | **0 / 76 / 0** | 0 / 39 / 0 | 0 / 15 / 0 | none | none | 2 / 73 / 1 |
+| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 80 / 2 | 8 / 72 / 2 | 5 / 69 / 8 | 0 / 3 / 1 | **0 / 82 / 0** | 3 / 79 / 0 | 9 / 71 / 2 | 4 / 28 / 2 | 0 / 34 / 0 | 8 / 72 / 2 | **0 / 82 / 0** | 5 / 75 / 2 |
 | rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 75 / 7 | 2 / 76 / 4 | 3 / 76 / 3 | 0 / 0 / 2 | 0 / 81 / 1 | 4 / 78 / 0 | 2 / 77 / 3 | 0 / 34 / 3 | 0 / 37 / 0 | 2 / 77 / 3 | 1 / 81 / 0 | 2 / 78 / 2 |
-| rocketpy-cavour | 0 / 64 / 21 | 7 / 72 / 6 | 10 / 67 / 8 | none | 48 / 37 / 0 | 27 / 58 / 0 | 1 / 80 / 4 | 3 / 29 / 1 | 2 / 27 / 4 | none | none | 7 / 71 / 7 |
-| rocketpy-genesis | 0 / 77 / 12 | 8 / 76 / 5 | 4 / 82 / 3 | none | 0 / 87 / 2 | 1 / 88 / 0 | 10 / 71 / 8 | 2 / 36 / 1 | 2 / 37 / 0 | 8 / 76 / 5 | 0 / 60 / 29 | 8 / 77 / 4 |
-| rocketpy-juno-iii | 22 / 54 / 0 | 3 / 65 / 8 | 3 / 70 / 3 | 2 / 23 / 5 | 0 / 74 / 2 | 0 / 66 / 10 | 4 / 64 / 8 | 1 / 30 / 0 | 0 / 24 / 0 | none | none | 4 / 64 / 8 |
-| rocketpy-lince | 0 / 65 / 8 | 9 / 56 / 8 | 5 / 66 / 2 | none | 0 / 73 / 0 | 14 / 59 / 0 | 11 / 51 / 11 | 1 / 29 / 3 | 1 / 26 / 6 | none | none | 9 / 54 / 10 |
-| rocketpy-ndrt-2020-nose-to-tail | 0 / 88 / 4 | 4 / 83 / 5 | 3 / 85 / 4 | 0 / 91 / 1 | 0 / 72 / 20 | 0 / 90 / 2 | 0 / 92 / 0 | 1 / 26 / 7 | 0 / 33 / 1 | 3 / 86 / 3 | 12 / 80 / 0 | 0 / 92 / 0 |
-| rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 8 / 70 / 5 | 3 / 74 / 6 | none | 0 / 83 / 0 | 2 / 81 / 0 | 9 / 67 / 7 | 0 / 38 / 5 | 5 / 38 / 0 | 9 / 70 / 4 | 11 / 72 / 0 | 1 / 80 / 2 |
-| rocketpy-valetudo | 10 / 72 / 0 | 4 / 77 / 1 | 1 / 79 / 2 | 8 / 68 / 6 | 0 / 78 / 4 | 0 / 70 / 12 | 0 / 82 / 0 | 0 / 33 / 0 | 0 / 15 / 0 | none | none | 4 / 75 / 3 |
+| rocketpy-cavour | **0 / 64 / 21** | 7 / 72 / 6 | 10 / 67 / 8 | none | **48 / 37 / 0** | **27 / 58 / 0** | 1 / 80 / 4 | 3 / 29 / 1 | 2 / 27 / 4 | none | none | 7 / 71 / 7 |
+| rocketpy-genesis | 0 / 77 / 12 | 8 / 76 / 5 | 4 / 82 / 3 | none | 0 / 87 / 2 | 1 / 88 / 0 | 10 / 71 / 8 | 2 / 36 / 1 | 2 / 37 / 0 | 8 / 76 / 5 | **0 / 60 / 29** | 8 / 77 / 4 |
+| rocketpy-juno-iii | **22 / 54 / 0** | 3 / 65 / 8 | 3 / 70 / 3 | 2 / 23 / 5 | 0 / 74 / 2 | 0 / 66 / 10 | 4 / 64 / 8 | 1 / 30 / 0 | 0 / 24 / 0 | none | none | 4 / 64 / 8 |
+| rocketpy-lince | 0 / 65 / 8 | 9 / 56 / 8 | 5 / 66 / 2 | none | **0 / 73 / 0** | **14 / 59 / 0** | **11 / 51 / 11** | 1 / 29 / 3 | 1 / 26 / 6 | none | none | **9 / 54 / 10** |
+| rocketpy-ndrt-2020-nose-to-tail | 0 / 88 / 4 | 4 / 83 / 5 | 3 / 85 / 4 | 0 / 91 / 1 | **0 / 72 / 20** | 0 / 90 / 2 | **0 / 92 / 0** | 1 / 26 / 7 | 0 / 33 / 1 | 3 / 86 / 3 | 12 / 80 / 0 | **0 / 92 / 0** |
+| rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 8 / 70 / 5 | 3 / 74 / 6 | none | **0 / 83 / 0** | 2 / 81 / 0 | 9 / 67 / 7 | 0 / 38 / 5 | 5 / 38 / 0 | 9 / 70 / 4 | 11 / 72 / 0 | 1 / 80 / 2 |
+| rocketpy-valetudo | 10 / 72 / 0 | 4 / 77 / 1 | 1 / 79 / 2 | 8 / 68 / 6 | 0 / 78 / 4 | 0 / 70 / 12 | **0 / 82 / 0** | 0 / 33 / 0 | 0 / 15 / 0 | none | none | 4 / 75 / 3 |
 
 Set B:
 
 | Design | liftoff | apogee height | apogee time | top speed | landing | flight time | descent rate | top acceleration | burnout | drogue rate | main opening | main rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| rocketpy-bella-lui | 9 / 77 / 1 | 3 / 83 / 1 | 2 / 85 / 0 | 0 / 82 / 5 | 0 / 79 / 8 | 0 / 76 / 11 | 0 / 87 / 0 | 1 / 40 / 0 | 0 / 24 / 0 | none | none | 4 / 81 / 2 |
-| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 81 / 10 | 5 / 81 / 5 | 5 / 81 / 5 | 0 / 2 / 3 | 0 / 91 / 0 | 3 / 88 / 0 | 5 / 82 / 4 | 2 / 39 / 5 | 0 / 45 / 1 | 5 / 81 / 5 | 0 / 90 / 1 | 5 / 82 / 4 |
-| rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 94 / 8 | 3 / 94 / 5 | 8 / 90 / 4 | 0 / 4 / 2 | 0 / 102 / 0 | 1 / 101 / 0 | 7 / 92 / 3 | 2 / 35 / 4 | 0 / 41 / 0 | 3 / 96 / 3 | 2 / 100 / 0 | 2 / 96 / 4 |
-| rocketpy-cavour | 0 / 64 / 14 | 2 / 71 / 5 | 1 / 69 / 8 | none | 35 / 43 / 0 | 17 / 61 / 0 | 1 / 72 / 5 | 4 / 38 / 1 | 9 / 29 / 5 | none | none | 3 / 68 / 7 |
-| rocketpy-genesis | 0 / 85 / 7 | 5 / 85 / 2 | 4 / 82 / 6 | none | 0 / 91 / 1 | 0 / 92 / 0 | 8 / 80 / 4 | 3 / 33 / 3 | 7 / 32 / 0 | 5 / 86 / 1 | 0 / 70 / 22 | 5 / 84 / 3 |
-| rocketpy-juno-iii | 29 / 55 / 0 | 6 / 71 / 7 | 6 / 72 / 6 | 2 / 31 / 6 | 0 / 81 / 3 | 0 / 69 / 15 | 7 / 65 / 12 | 0 / 36 / 2 | 0 / 26 / 0 | none | none | 6 / 66 / 12 |
-| rocketpy-lince | 0 / 66 / 11 | 2 / 68 / 7 | 4 / 69 / 4 | none | 0 / 76 / 1 | 12 / 65 / 0 | 5 / 59 / 13 | 1 / 28 / 3 | 4 / 15 / 13 | none | none | 4 / 64 / 9 |
-| rocketpy-ndrt-2020-nose-to-tail | 0 / 65 / 3 | 5 / 57 / 6 | 3 / 63 / 2 | 0 / 68 / 0 | 0 / 54 / 14 | 0 / 68 / 0 | 0 / 68 / 0 | 4 / 20 / 1 | 0 / 25 / 0 | 6 / 56 / 6 | 4 / 64 / 0 | 0 / 68 / 0 |
-| rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 3 / 73 / 7 | 6 / 73 / 4 | none | 0 / 83 / 0 | 1 / 82 / 0 | 6 / 69 / 8 | 1 / 34 / 1 | 5 / 31 / 0 | 4 / 73 / 6 | 10 / 73 / 0 | 1 / 80 / 2 |
-| rocketpy-valetudo | 13 / 70 / 0 | 5 / 76 / 2 | 4 / 75 / 4 | 6 / 76 / 1 | 0 / 80 / 3 | 0 / 72 / 11 | 0 / 83 / 0 | 0 / 27 / 0 | 0 / 13 / 0 | none | none | 8 / 72 / 3 |
+| rocketpy-bella-lui | 9 / 77 / 1 | 3 / 83 / 1 | 2 / 85 / 0 | 0 / 82 / 5 | 0 / 79 / 8 | 0 / 76 / 11 | **0 / 87 / 0** | 1 / 40 / 0 | 0 / 24 / 0 | none | none | 4 / 81 / 2 |
+| rocketpy-calisto-getting-started-motor-at-minus-1.255 | 0 / 81 / 10 | 5 / 81 / 5 | 5 / 81 / 5 | 0 / 2 / 3 | **0 / 91 / 0** | 3 / 88 / 0 | 5 / 82 / 4 | 2 / 39 / 5 | 0 / 45 / 1 | 5 / 81 / 5 | 0 / 90 / 1 | 5 / 82 / 4 |
+| rocketpy-calisto-tests-motor-at-minus-1.373 | 0 / 94 / 8 | 3 / 94 / 5 | 8 / 90 / 4 | 0 / 4 / 2 | **0 / 102 / 0** | **1 / 101 / 0** | 7 / 92 / 3 | 2 / 35 / 4 | 0 / 41 / 0 | 3 / 96 / 3 | 2 / 100 / 0 | 2 / 96 / 4 |
+| rocketpy-cavour | **0 / 64 / 14** | 2 / 71 / 5 | 1 / 69 / 8 | none | **35 / 43 / 0** | **17 / 61 / 0** | 1 / 72 / 5 | 4 / 38 / 1 | **9 / 29 / 5** | none | none | 3 / 68 / 7 |
+| rocketpy-genesis | 0 / 85 / 7 | 5 / 85 / 2 | 4 / 82 / 6 | none | 0 / 91 / 1 | **0 / 92 / 0** | 8 / 80 / 4 | 3 / 33 / 3 | 7 / 32 / 0 | 5 / 86 / 1 | **0 / 70 / 22** | 5 / 84 / 3 |
+| rocketpy-juno-iii | **29 / 55 / 0** | 6 / 71 / 7 | 6 / 72 / 6 | 2 / 31 / 6 | 0 / 81 / 3 | **0 / 69 / 15** | 7 / 65 / 12 | 0 / 36 / 2 | 0 / 26 / 0 | none | none | 6 / 66 / 12 |
+| rocketpy-lince | 0 / 66 / 11 | 2 / 68 / 7 | 4 / 69 / 4 | none | 0 / 76 / 1 | **12 / 65 / 0** | **5 / 59 / 13** | 1 / 28 / 3 | **4 / 15 / 13** | none | none | 4 / 64 / 9 |
+| rocketpy-ndrt-2020-nose-to-tail | 0 / 65 / 3 | 5 / 57 / 6 | 3 / 63 / 2 | 0 / 68 / 0 | **0 / 54 / 14** | 0 / 68 / 0 | 0 / 68 / 0 | 4 / 20 / 1 | 0 / 25 / 0 | 6 / 56 / 6 | 4 / 64 / 0 | 0 / 68 / 0 |
+| rocketpy-prometheus-2022-generic-motor | 1 / 82 / 0 | 3 / 73 / 7 | 6 / 73 / 4 | none | **0 / 83 / 0** | 1 / 82 / 0 | 6 / 69 / 8 | 1 / 34 / 1 | 5 / 31 / 0 | 4 / 73 / 6 | 10 / 73 / 0 | 1 / 80 / 2 |
+| rocketpy-valetudo | **13 / 70 / 0** | 5 / 76 / 2 | 4 / 75 / 4 | 6 / 76 / 1 | 0 / 80 / 3 | 0 / 72 / 11 | **0 / 83 / 0** | 0 / 27 / 0 | 0 / 13 / 0 | none | none | 8 / 72 / 3 |
 
 ### By logger and by the day's air
 
@@ -1153,7 +1153,7 @@ Below / inside / above, and in bold where a band's counts fail the test.
 | A | descent rate | 820 | 30 / 759 / 31 | 0 / 127 / 5 | 21 / 511 / 22 | 9 / 121 / 4 | 180 | holds |
 | B | apogee height | 845 | 33 / 777 / 35 | 3 / 151 / 6 | 21 / 488 / 26 | 9 / 138 / 3 | 155 | holds |
 | B | top speed | 270 | 6 / 254 / 10 | 0 / 48 / 2 | 4 / 152 / 7 | 2 / 54 / 1 | 730 | holds |
-| B | descent rate | 845 | 29 / 782 / 34 | 2 / 151 / 7 | 21 / 490 / 24 | 6 / 141 / 3 | 155 | holds |
+| B | descent rate | 845 | 29 / 784 / 32 | 2 / 151 / 7 | 21 / 491 / 23 | 6 / 142 / 2 | 155 | holds |
 
 Truths above the interval on sets A and B together, of the readings compared, by the day's air: the flattering side, where the corrected reading is low. None may pass 1 in 20 (ADR-416).
 
@@ -1161,7 +1161,7 @@ Truths above the interval on sets A and B together, of the readings compared, by
 |---|---:|---:|---:|
 | apogee height | 12 of 292, 4.11% | 49 of 1089, 4.5% | 6 of 284, 2.11% |
 | top speed | 3 of 84, 3.57% | 16 of 353, 4.53% | 1 of 102, 0.98% |
-| descent rate | 12 of 292, 4.11% | 46 of 1089, 4.22% | 7 of 284, 2.46% |
+| descent rate | 12 of 292, 4.11% | 45 of 1089, 4.13% | 6 of 284, 2.11% |
 
 The probes on sets A and B together, their counts summed: a set's top speeds number under 300, too few for the test to tell an interval narrowed to 0.8 from its own. ADR-409 takes ADR-257's remedy for a coverage test a correct implementation fails, the flights doubled on a second seed fixed the same way, which set B is, to these probes. Each must fail the test. Below / inside / above.
 
@@ -1169,4 +1169,4 @@ The probes on sets A and B together, their counts summed: a set's top speeds num
 |---|---:|---:|---:|
 | apogee height | 191 / 1356 / 118, fails | 9 / 1626 / 30, fails | 0 / 1351 / 314, fails |
 | top speed | 36 / 458 / 45, fails | 9 / 520 / 10, fails | 0 / 383 / 156, fails |
-| descent rate | 198 / 1354 / 113, fails | 10 / 1626 / 29, fails | 0 / 1376 / 289, fails |
+| descent rate | 199 / 1357 / 109, fails | 10 / 1627 / 28, fails | 0 / 1387 / 278, fails |

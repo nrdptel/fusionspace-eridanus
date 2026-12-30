@@ -86,7 +86,7 @@ note: the static margin takes the motor's center of mass at its mid-length, full
 note: the fins are not checked for flutter: no flutter margin is given, and a flight's top speed may be past what they can take. How to check: https://hpr.fusionspace.co/when-fins-flutter.html
 warning: apogee's ranges, issue #1814: the counts of logged flights such a range held treat the 60 flights as independent, but flights of one design or one owner share their errors, so how often such a range holds is known less closely than the count reads. For the 90% range's 50 of 60, the 95% bounds of 71.47% to 91.71% widen to 65.2% to 94.4% if the flights count as 30 independent ones
 warning: apogee's ranges, issue #1815: the motors' burn time is scattered by 9.2%, the low end of the 9.2% to 13.0% a flown motor's burn time can differ from its file's by, so the ranges may read a little narrow; the apogee moves little with burn time at a fixed impulse, so they would widen only a little
-warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, the first reading of 24 rockets' design-file and as-built masses; a re-check of those pairs gives 10.4% over 23, so on this count the ranges err a little wide, not narrow
+warning: apogee's ranges, issue #1878: the mass without motors is scattered by 10.75%, from the quartiles of 24 rockets' design-file and as-built masses. A re-check of 23 gives 10.4% the same way, but a standard deviation of 13.6%. Of the masses drawn, 90% lie within 17.7% of the file's, but only 18 of the 23 rockets did, and 4 of the other 5 were heavier. So on this count the ranges may read narrow, mostly at the low edge
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.7 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive it gives 0.006 at Mach 0.7, where the handbook has 0. At Mach 0.9 it is about 9 times the handbook's 0.007 (#1828). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #68: base drag reads high from Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Measured bases held with no sting put the rule 0.028 to 0.084 high on the base area from Mach 0.6 to 0.9 (#1812). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. On Hart's measured free flight of a fin-stabilized body, HPR Sim's formulas worked by hand read the whole drag 19% to 38% high from Mach 0.8 to 1.2. It peaks at Mach 1.08, not 1.04 to 1.05 (#635). What that does to a real flight's apogee is not yet sized (#709). This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -189,9 +189,9 @@ std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
 5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.8  (3)
 median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
-95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
-above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing distance is not a
-prediction, as 2 of 200 flights had no recovery device open soon after apogee
+95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
+value counts above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing
+distance is not a prediction, as 2 of 200 flights had no recovery device open soon after apogee
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -208,11 +208,11 @@ one counted below): on the pad 1.52; off the rail 1.59; least in flight 1.59
 200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.9%)
+50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.4%)
 95%                             0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.0% (≥ 95.4%)
-95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 96.1%)
-(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
-the ellipses are fitted to these same flights, a failed flight counted outside
+95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 95.4%)
+(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
+each landing judged by the ellipse of the others, a failed flight counted outside
 the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after
 apogee
 

@@ -15,7 +15,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use hpr::hpr_analysis::ellipse::{Ellipse, Scatter, gaussian_scale, prediction_level};
-use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, IdleScatter, MonteCarlo, Outcome, Run};
+use hpr::hpr_analysis::montecarlo::{self, Dispersion, FailedAt, IdleScatter, MonteCarlo, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::RunTable;
 use hpr::issue_counts::{IssueCount, IssueTally};
@@ -24,7 +24,7 @@ use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use crate::output::{
     EllipseKind, Export, ExportFormat, FlagKind, InputWarning, McCountedQuantile, McDispersion,
     McEllipse, McExportMeta, McFailed, McFailedAt, McFailure, McFlag, McIssueCount, McLanding,
-    McNominal, McRun, McSpread, WarningKind,
+    McNeverLeftTheRail, McNominal, McRun, McSpread, WarningKind,
 };
 use crate::sim::{self, FlightArgs, Setup};
 use crate::{Failure, Out};
@@ -226,6 +226,10 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     ));
     read.notes
         .extend(crate::motor_cg::note(&setup.flown_motors));
+    if given.burn_time_sd_fraction > 0.0 {
+        read.notes
+            .extend(crate::spread::drops_a_burning_motor(&setup.separations));
+    }
     // `hpr sim`'s notes on the flight's own numbers, said of the nominal flight; a scattered
     // flight may differ, and its figures are in the export.
     let recovery = sim::recovery_flown(
@@ -346,6 +350,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         runs: args.runs,
         flown: run.samples.len() - run.failed().count(),
         failed: failed(&run),
+        never_left_the_rail: never_left_the_rail(&run, summary),
         nominal: McNominal {
             apogee_m: summary
                 .apogee
@@ -631,41 +636,41 @@ fn export_paths(path: &str) -> Result<(String, String), Failure> {
     Ok((path.to_owned(), meta))
 }
 
-/// The failed flights, one entry for each distinct reason, in the order each first happened.
+/// The failed flights, one entry for each cause, in the order each first happened.
 fn failed(run: &Run) -> McFailed {
-    let mut reasons: Vec<McFailure> = Vec::new();
-    for sample in run.failed() {
-        let Outcome::Failed { at, reason } = &sample.outcome else {
-            continue;
-        };
-        let at = match at {
-            FailedAt::Inputs => McFailedAt::Inputs,
-            FailedAt::Flight => McFailedAt::Flight,
-        };
-        match reasons
-            .iter_mut()
-            .find(|failure| failure.at == at && failure.reason == *reason)
-        {
-            Some(failure) => failure.count += 1,
-            None => reasons.push(McFailure {
-                at,
-                reason: reason.clone(),
-                count: 1,
-                up_to: 1.0,
-                first_index: sample.index,
-            }),
-        }
-    }
     let tried = run.samples.len();
-    for failure in &mut reasons {
-        failure.up_to = up_to(failure.count, tried);
-    }
     let count = run.failed().count();
     McFailed {
         count,
         // A run tries at least one flight, so the share exists; 1.0 is the bound that claims nothing.
         up_to: up_to(count, tried),
-        reasons,
+        reasons: run
+            .failure_causes()
+            .into_iter()
+            .map(|cause| McFailure {
+                at: match cause.at {
+                    FailedAt::Inputs => McFailedAt::Inputs,
+                    FailedAt::Flight => McFailedAt::Flight,
+                },
+                reason: cause.reason,
+                count: cause.count,
+                up_to: up_to(cause.count, tried),
+                first_index: cause.first_index,
+            })
+            .collect(),
+    }
+}
+
+/// The flights that ran without an error and never left the rail, and whether the nominal one did
+/// so. A failed flight might have been another, so the bound counts it as one.
+fn never_left_the_rail(run: &Run, nominal: &hpr::hpr_sim::FlightSummary) -> McNeverLeftTheRail {
+    let flights = run.never_left_the_rail();
+    let failed = run.failed().count();
+    McNeverLeftTheRail {
+        flights,
+        failed,
+        up_to: up_to(flights + failed, run.samples.len()),
+        nominal: montecarlo::never_left_the_rail(nominal),
     }
 }
 
@@ -735,9 +740,10 @@ fn landing(
 }
 
 /// An ellipse as the output states it: for a plain one, with the share of the next flight it
-/// holds (#1253).
+/// holds (#1253). It was drawn from `scatter`, so its share's lower bound counts each landing
+/// against the ellipse of the others ([`Scatter::share_inside_own`]).
 fn ellipse_out(kind: EllipseKind, ellipse: &Ellipse, scatter: &Scatter) -> McEllipse {
-    let share = scatter.share_inside(ellipse);
+    let share = scatter.share_inside_own(ellipse);
     let next_flight_share = match kind {
         EllipseKind::Scatter => gaussian_scale(ellipse.level)
             .and_then(|scale| prediction_level(scale, scatter.count()))

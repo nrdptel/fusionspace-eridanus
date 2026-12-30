@@ -101,6 +101,9 @@ pub(crate) fn print(
             ),
         )?;
     }
+    if let Some(said) = never_left_the_rail(run) {
+        diagnostics.line(Level::Warning, &said)?;
+    }
     for flag in &run.flags {
         let failed = match flag.failed {
             0 => String::new(),
@@ -639,7 +642,7 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     }
     for line in crate::trust::wrap(
         "(≥ …) is a lower bound on the share of all the flights this scatter could give, at about \
-         95% as the ellipses are fitted to these same flights, a failed flight counted outside",
+         95%, each landing judged by the ellipse of the others, a failed flight counted outside",
         96,
     ) {
         writeln!(out, "{line}")?;
@@ -718,12 +721,44 @@ fn unraised(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     Ok(())
 }
 
+/// What to say of the flights that never left the rail, the nominal one among them or not: they
+/// ran without an error, so the count of failed flights leaves them out, and every figure above is
+/// of the flights that did leave it. Nothing when none stayed.
+fn never_left_the_rail(run: &McRun) -> Option<String> {
+    let stayed = &run.never_left_the_rail;
+    if stayed.flights == 0 {
+        // The scattered flights all left it; the nominal one may not have.
+        return stayed.nominal.then(|| {
+            "the nominal flight never left the rail: it has no apogee and no landing".to_owned()
+        });
+    }
+    let failed = match stayed.failed {
+        0 => String::new(),
+        failed => format!(
+            ", or {} counting the {failed} that failed",
+            stayed.flights + failed
+        ),
+    };
+    Some(format!(
+        "{} of {} flights never left the rail{failed}, up to {} of flights at 95%{}; they have no \
+         apogee and no landing, and aren't among the failed",
+        stayed.flights,
+        run.runs,
+        percent_up(stayed.up_to),
+        if stayed.nominal {
+            ", and the nominal flight never left it either"
+        } else {
+            ""
+        }
+    ))
+}
+
 /// The apogee's and the landing distance's 95/95 upper bounds (Wilks), beside the 95% row,
 /// which is a sample percentile: the figures for a waiver's ceiling or a field's edge (#1260).
 fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     let said = format!(
-        "95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight \
-         counted above): apogee {}; landing distance {}{}{}",
+        "95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that \
+         gave no value counts above): apogee {}; landing distance {}{}{}",
         upper_bound(run.apogee_m.upper_95_95),
         upper_bound(run.landing_distance_m.upper_95_95),
         unstable(run).map_or_else(String::new, |why| format!("; not a prediction, as {why}")),
@@ -772,7 +807,9 @@ fn unbraked(run: &McRun) -> Option<String> {
 fn upper_bound(bound: Option<McCountedQuantile>) -> String {
     match bound {
         Some(McCountedQuantile::Value(value)) => meters_bound(value),
-        Some(McCountedQuantile::Unbounded) => "unbounded, too many flights failed".to_owned(),
+        Some(McCountedQuantile::Unbounded) => {
+            "unbounded, too many flights gave no value".to_owned()
+        }
         None => "none, it takes 59 flights".to_owned(),
     }
 }
@@ -959,7 +996,7 @@ mod tests {
         assert_eq!(said(1033.42), "1033.5 m (3391 ft)");
         assert_eq!(said(304.8), "304.8 m (1000 ft)");
         let unbounded = upper_bound(Some(McCountedQuantile::Unbounded));
-        assert_eq!(unbounded, "unbounded, too many flights failed");
+        assert_eq!(unbounded, "unbounded, too many flights gave no value");
         assert_eq!(upper_bound(None), "none, it takes 59 flights");
     }
 }

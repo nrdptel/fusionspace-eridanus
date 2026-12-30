@@ -5,7 +5,7 @@ use hpr_flightdata::log::{Channel as LogChannel, FlightLog, LogFormat, Quantity,
 use hpr_flightdata::readings::{Provenance, Source};
 use hpr_forensics::residuals::HeightKind;
 use hpr_forensics::synthetic::Set;
-use hpr_forensics::synthetic::fits::{ASKED, Asked, KNOWN_GAPS, known_gap_of};
+use hpr_forensics::synthetic::fits::{ASKED, Asked, KNOWN_GAPS, TOP_MACH_REPORTED, known_gap_of};
 use hpr_sim::{Channel, Recorder};
 
 use super::{built, environment, trapezoid};
@@ -319,7 +319,8 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
         "  * This interval fails its test: the caveat below.\n  The burn time scale states no \
          interval: not asked of the fit.\n  The wind states no interval: a log of height alone \
          can't tell the wind.\n  So the fit is told a wind of at least 5.16 m/s, the wind its \
-         intervals were sized in.\n",
+         intervals were sized in.\n  The structure mass scale mostly repeats what the fit was \
+         told: a climb can't weigh a rocket.\n",
         "Caveat. The drag scale's 90% interval fails its test.",
         "Warning. issue #172",
     ] {
@@ -649,9 +650,9 @@ fn own(fitted: &LogFit) -> Vec<u32> {
         .collect()
 }
 
-/// The fit's own eight issues (ADR-414, M10.2b10, M10.2b19), each from both sides of its
+/// The fit's own nine issues (ADR-414, M10.2b10, M10.2b19), each from both sides of its
 /// condition, on a fit of a log with a track: #725 on every fit, #958 on a barometric log,
-/// #1221 where the fit holds an impulse scale, #1299 on a Blue Raven's barometric log, #1597
+/// #1108 where the heights fit to 1 m RMS or worse, #1221 where the fit holds an impulse scale, #1299 on a Blue Raven's barometric log, #1597
 /// where the fit didn't settle, #1651 where the wind comes from a track, #1654 where the last
 /// pass kept another answer, #1752 on a barometric log past its line of 4,800 m. Each is in the
 /// text under its own number.
@@ -731,6 +732,19 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
         .parameters
         .retain(|row| row.parameter != Parameter::ImpulseScale);
     assert_eq!(own(&no_impulse), [725, 1651]);
+    // #1108: heights fitted to 1 m RMS or worse, the classes the report counts its coverage in. A
+    // residual that isn't a number can't be shown to be a close fit.
+    let fitted_to = |rms_m: f64| {
+        own(&LogFit {
+            rms_m,
+            ..fitted.clone()
+        })
+    };
+    assert!(fitted.rms_m < 1.0, "{}", fitted.rms_m);
+    assert_eq!(fitted_to(1.0_f64.next_down()), [725, 1221, 1651]);
+    assert_eq!(fitted_to(1.0), [725, 1108, 1221, 1651]);
+    assert_eq!(fitted_to(12.5), [725, 1108, 1221, 1651]);
+    assert_eq!(fitted_to(f64::NAN), [725, 1108, 1221, 1651]);
     // #1597: a fit that stopped before it settled.
     let unsettled = LogFit {
         converged: false,
@@ -812,7 +826,10 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
     assert!(!height_alone.fit_issues().contains(&FitIssue::TrackWind));
     // Every issue has a number of its own, rising, and a message that starts with it.
     let numbers: Vec<u32> = FitIssue::ALL.iter().map(|issue| issue.number()).collect();
-    assert_eq!(numbers, [725, 958, 1221, 1299, 1597, 1651, 1654, 1752]);
+    assert_eq!(
+        numbers,
+        [725, 958, 1108, 1221, 1299, 1597, 1651, 1654, 1752]
+    );
     for issue in FitIssue::ALL {
         assert!(
             issue
@@ -820,6 +837,96 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
                 .starts_with(&format!("issue #{}: ", issue.number()))
         );
     }
+}
+
+/// The loose fit's warning (#1108) gives the committed report's own counts, both sets together:
+/// how many true values lay inside the 90% intervals of the fits whose heights' residual is 1 m or
+/// more. Each falls short of 90 in 100 by more than its sampling, and the closer fits' don't, so the
+/// warning is on the right side of the line.
+#[test]
+fn the_loose_fits_warning_states_the_reports_counts() {
+    let report: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../validation/reports/fit-intervals.json"
+    ))
+    .unwrap();
+    let held = |asked: &str, class: &str| {
+        let mut counts = (0, 0);
+        for set in report["sets"].as_array().unwrap() {
+            let check = set["checks"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|check| check["asked"] == asked)
+                .unwrap();
+            let of = &check["by_residual"][class];
+            counts.0 += of["inside"].as_u64().unwrap();
+            counts.1 += of["given"].as_u64().unwrap();
+        }
+        counts
+    };
+    let message = FitIssue::LooseHeights.message();
+    assert!(message.contains("about 8 in 10"), "{message}");
+    // The largest miss any counted fit came to, a share of its heights' spread, rounded up.
+    let largest = report["sets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|set| set["largest_misfit"].as_f64().unwrap())
+        .fold(0.0, f64::max);
+    let said = format!(
+        "more than {:.1}% of its heights",
+        (largest * 1e3).ceil() / 10.0
+    );
+    assert!(message.contains(&said), "{said}; {message}");
+    let mut drag = [0, 0];
+    for set in report["sets"].as_array().unwrap() {
+        let checks = set["checks"].as_array().unwrap();
+        let check = checks.iter().find(|c| c["asked"] == "drag-scale").unwrap();
+        let of = &check["by_residual"]["heights fit to 1 m or worse"];
+        drag[0] += of["below"].as_u64().unwrap();
+        drag[1] += of["above"].as_u64().unwrap();
+    }
+    // Both sides hold more than the 5% each a 90% interval leaves.
+    assert!(drag.iter().all(|&side| side * 20 > 798), "{drag:?}");
+    for (asked, said) in [
+        ("drag-scale", "the drag scale's "),
+        ("impulse-scale", "the impulse scale's "),
+        ("wind-east", "the wind's "),
+        ("wind-north", "toward the east and "),
+    ] {
+        let (inside, given) = held(asked, "heights fit to 1 m or worse");
+        assert!(
+            message.contains(&format!("{said}{inside} of {given}")),
+            "{asked}: {inside} of {given}; {message}"
+        );
+        // Two standard deviations of a count that holds 9 in 10.
+        let spread = 2.0 * (0.09 * given as f64).sqrt();
+        assert!((inside as f64) < 0.9 * given as f64 - spread, "{asked}");
+        let (inside, given) = held(asked, "heights fit within 1 m");
+        assert!(inside as f64 > 0.9 * given as f64, "{asked}");
+    }
+}
+
+/// The top Mach number past which a fit says its intervals aren't shown to hold is the committed
+/// census's greatest over sets A and B.
+#[test]
+fn the_top_mach_reported_is_the_censuss() {
+    let census = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../validation/reports/synthetic-flights.md"
+    ));
+    let row = census
+        .lines()
+        .find(|line| line.starts_with("| Top Mach number |"))
+        .unwrap();
+    // Least / median / greatest of the tuning set, then of sets A and B.
+    let greatest = row
+        .trim_matches('|')
+        .split('|')
+        .skip(2)
+        .map(|set| set.rsplit('/').next().unwrap().trim().parse().unwrap())
+        .fold(0.0, f64::max);
+    assert_eq!(TOP_MACH_REPORTED, greatest);
 }
 
 /// ADR-163 §4's list, each issue on a fit whose flight meets its condition (M7.3f): #67, #68,
@@ -844,6 +951,14 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         Tail::SteepBoattail,
     ));
     assert!(sharp.fitted_max_mach.unwrap() > 1.2);
+    assert_eq!(sharp.faster_than_reported(), sharp.fitted_max_mach);
+    // At the two decimals the reported Mach is given to: 1.184 reads as 1.18, not past it.
+    let at = |mach| {
+        let mut fit = sharp.clone();
+        fit.fitted_max_mach = Some(mach);
+        fit.faster_than_reported()
+    };
+    assert_eq!((at(1.184), at(1.186)), (None, Some(1.186)));
     let steep_tip = fitted(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = fitted(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));
@@ -957,6 +1072,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     let launch = Flight::builder(&slow, &environment, 1.8);
     let slow = fit::fit(&launch, &logged(&launch, 1.0, false), None).unwrap();
     assert!(slow.fitted_max_mach.unwrap() < 0.8);
+    assert_eq!(slow.faster_than_reported(), None);
     let found = numbers(&slow);
     assert!(found.contains(&172), "{found:?}");
     for number in [67, 68, 70, 72, 222, 87, 120, 121] {

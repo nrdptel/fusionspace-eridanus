@@ -6,6 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use app_engine::{Design, Flown, Launch, RangeRun};
+use hpr::hpr_analysis::montecarlo::Climb;
 use hpr::hpr_design::ReferenceDiameter;
 use hpr::hpr_format::to_json;
 use hpr_cli::Exit;
@@ -290,13 +291,19 @@ fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Fail
             }
             let run = design.range_run(&choice.id, Launch::default())?;
             // Backwards, as a pool of threads might: the order must not matter.
-            let mut apogees: Vec<Option<f64>> = (0..RangeRun::FLIGHTS)
-                .rev()
-                .map(|i| run.apogee_m(i))
-                .collect();
-            apogees.reverse();
-            let app = serde_json::to_value(RangeRun::ranges(&apogees))?;
-            for key in ["runs", "without_apogee", "median_m", "ranges", "issues"] {
+            let mut climbs: Vec<Option<Climb>> =
+                (0..RangeRun::FLIGHTS).rev().map(|i| run.climb(i)).collect();
+            climbs.reverse();
+            let app = serde_json::to_value(RangeRun::ranges(&climbs))?;
+            for key in [
+                "runs",
+                "without_apogee",
+                "unstable",
+                "motor_lit_after_apogee",
+                "median_m",
+                "ranges",
+                "issues",
+            ] {
                 same(
                     &format!("{name}: {key}"),
                     app.get(key).ok_or(key)?,
@@ -309,6 +316,36 @@ fn the_ranges_beside_the_apogee_are_the_ones_hpr_sim_prints() -> Result<(), Fail
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     assert_eq!(compared, FLOWN_AND_REFUSED.0);
+    Ok(())
+}
+
+/// A rocket with motors in two mounts has each mount's motor scattered on its own, so its ranges may
+/// be too narrow. The app must say so beside them, in `hpr sim`'s words, and say nothing for one mount.
+#[test]
+fn ranges_that_may_be_too_narrow_say_so() -> Result<(), Failure> {
+    let file = root().join("validation/fixtures/ork/guides/level-1.ork");
+    let one = std::fs::read_to_string(&file)?;
+    let (from, to) = (one.find("<innertube>"), one.find("</innertube>"));
+    let tube = one.get(from.ok_or("a tube")?..to.ok_or("its end")? + "</innertube>".len());
+    let tube = tube.ok_or("the tube")?;
+    let second = tube.replacen("000000000007</id>", "0000000000a7</id>", 1);
+    assert_ne!(second, tube);
+    let two = one.replacen(tube, &format!("{tube}{second}"), 1);
+    let copy = std::env::temp_dir().join(format!("two-mounts-{}.ork", std::process::id()));
+    for (text, noted) in [(&one, false), (&two, true)] {
+        let design = Design::open("two-mounts.ork", text.as_bytes())?;
+        let first = design.opened().first.clone().ok_or("no configuration")?;
+        let app = flown(&design, &first)?;
+        assert_eq!(app.no_ranges, None);
+        std::fs::write(&copy, text)?;
+        let sim = command_line(&copy, &first, true)?;
+        let notes = sim.get("notes").and_then(Value::as_array).ok_or("notes")?;
+        let mut notes = notes.iter().filter_map(Value::as_str);
+        let said = notes.find(|note| note.contains("may be too narrow"));
+        assert_eq!(said.is_some(), noted);
+        assert_eq!(app.ranges_apart.as_deref(), said);
+    }
+    std::fs::remove_file(&copy)?;
     Ok(())
 }
 

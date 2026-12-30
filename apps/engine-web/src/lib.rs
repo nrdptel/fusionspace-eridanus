@@ -5,7 +5,7 @@
 //! Every answer is JSON text the interface parses once, in the types `apps/ui` generates from
 //! `app-engine`'s own.
 
-use app_engine::{Design, Launch, Problem, RangeRun};
+use app_engine::{Climb, Design, Launch, Problem, RangeRun};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -52,7 +52,7 @@ impl WebDesign {
             .range_run(configuration, read(launch)?)
             .map(|run| WebRangeRun {
                 run,
-                apogees_m: Vec::new(),
+                climbs: Vec::new(),
             })
             .map_err(|problem| thrown(&problem))
     }
@@ -63,7 +63,7 @@ impl WebDesign {
 #[derive(Debug)]
 pub struct WebRangeRun {
     run: RangeRun,
-    apogees_m: Vec<Option<f64>>,
+    climbs: Vec<Option<Climb>>,
 }
 
 #[wasm_bindgen]
@@ -78,26 +78,26 @@ impl WebRangeRun {
     /// Flies up to `count` more and returns how many are done.
     pub fn step(&mut self, count: u32) -> f64 {
         for _ in 0..count {
-            let index = self.apogees_m.len() as u64;
+            let index = self.climbs.len() as u64;
             if index >= RangeRun::FLIGHTS {
                 break;
             }
-            self.apogees_m.push(self.run.apogee_m(index));
+            self.climbs.push(self.run.climb(index));
         }
-        self.apogees_m.len() as f64
+        self.climbs.len() as f64
     }
 
     /// The ranges, once every flight is done. Throws before then: a range over part of the
     /// flights would be a different claim.
     pub fn ranges(&self) -> Result<String, JsValue> {
-        if self.apogees_m.len() as u64 != RangeRun::FLIGHTS {
+        if self.climbs.len() as u64 != RangeRun::FLIGHTS {
             return Err(thrown(&Problem::new(
                 "No range yet",
                 "Its flights aren’t all done",
                 "Wait for them to finish.",
             )));
         }
-        json(&RangeRun::ranges(&self.apogees_m))
+        json(&RangeRun::ranges(&self.climbs))
     }
 }
 

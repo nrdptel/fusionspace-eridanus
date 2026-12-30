@@ -287,7 +287,7 @@ Those counts have limits:
 
 ### Its warnings
 
-Eight known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
+Nine known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
 meets, before the warnings of the fitted flight, and `--json` holds them as `fit_issues`.
 `LogFit::fit_issues` in the library gives them, and Python's `fit` lists them under the same name.
 
@@ -295,6 +295,7 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 |---|---|---|
 | [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The fit's intervals were counted on synthetic loggers whose noise was drawn from datasheets and a few public logs, and no synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say | Every fit |
 | [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to that is drawn on every synthetic logger. How that moves the intervals isn't measured | A fit of a barometer's heights, read as a barometer's or as a height climbed |
+| [#1108](https://github.com/nrdptel/fusionspace-eridanus/issues/1108) | The fitted flight misses the log's heights by 1 m (3.3 ft) RMS or more. On the two sets' flights fitted no closer than that, the 90% intervals held the true drag scale in 654 of 798, the impulse scale in 694 of 798, and, with a track, the wind toward the east in 685 of 836 and toward the north in 705 of 836, with misses on both sides. Read the drag scale's and the wind's as about 8 in 10. No fit counted missed by more than 2.6% of its heights' spread, so past that the intervals are untested | A fit whose heights' residual is 1 m (3.3 ft) RMS or more |
 | [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
 | [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz, so on a Blue Raven's log the intervals were counted on heights ten times as dense as its file's. How that moves them isn't measured | A fit of a barometer's heights from a log that may be a Blue Raven's: its CSV or USB download, or a table, records or capture that can't show its logger |
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
@@ -497,7 +498,10 @@ A third is held out in expectation and the rest are the calibration half; neithe
 On the 12 in the calibration half the prediction's mean absolute apogee error is 3.2%, against the forward simulation's
 9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
-95% interval on it lies below zero: −10.08 to −2.74 and −18.87 to −7.98 points. The numbers are in
+95% interval on it lies below zero: −10.08 to −2.74 and −18.87 to −7.98 points. The bootstrap draws flights, not designs.
+Flights of one design may miss alike, and these intervals are then narrower than 95% needs
+([#2269](https://github.com/nrdptel/fusionspace-eridanus/issues/2269)). And a design flown in both
+halves makes the held-out half less apart than it sounds. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).
 Both methods fly nothing deployed, and 10 of the 21 flights deployed something before apogee. Without them (8 and 3

@@ -2285,10 +2285,12 @@ class Staging(TypedDict):
     """The last stage that stays with the nose; the stages after it drop away."""
 
     drops_burning: NotRequired[bool]
-    """Whether it drops motors of its own stage still burning, as OpenRocket's first burnout of a
-    stage drops the stage's other motors (the decision record on a stage's first burnout,
-    [ADR-172][adr-172]): only a split at the stage's own `burnout` under power does. The flight
-    leaves their thrust out of the dropped part's flight as a point.
+    """Whether it may drop motors of its own stage still burning, as OpenRocket's first burnout of
+    a stage drops the stage's other motors (the decision record on a stage's first burnout,
+    [ADR-172][adr-172]): only a split under power timed from the burnout of one of the stage's
+    mounts, with a motor lit in another, does. It says so even where they all burn out together
+    by their curves, as a Monte Carlo draw stretches each mount's burn time by its own factor.
+    The flight leaves the dropped thrust out of the dropped part's flight as a point.
 
     [adr-172]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0172-a-stage-s-first-burnout.md
     """

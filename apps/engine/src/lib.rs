@@ -18,6 +18,7 @@ mod stored;
 
 pub use drawing::{Drawing, DrawnPart, Fact, FinDrawing, Place, Post, Quantity, Shape, Turned};
 pub use flight::{Caliber, Flown, Launch, RangeRun};
+pub use hpr::hpr_analysis::montecarlo::Climb;
 pub use open::{Choice, Design, FileFormat, FileNote, NoteKind, Opened};
 pub use stored::OwnLaunch;
 

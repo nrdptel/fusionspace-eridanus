@@ -168,7 +168,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("95%, the next flight", landing.prediction_ellipse(0.95)?),
     ] {
         let ellipse = ellipse.ok_or("too few landings")?;
-        let inside = landing.share_inside(&ellipse).ok_or("no flights")?;
+        // The bound counts each landing against the ellipse drawn from the others.
+        let inside = landing.share_inside_own(&ellipse).ok_or("no flights")?;
         println!(
             "{name:<21} {:>9.0} m {:>9.0} m {:>7.0}° {:>15.1}% {:>8.1}%",
             ellipse.semi_major_m,

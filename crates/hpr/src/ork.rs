@@ -50,8 +50,8 @@ pub fn separation(staging: &Staging, assembly: &Assembly) -> Result<Separation, 
         }
     };
     let separation = Separation::new(trigger, staging.after_stage);
-    // A split at a stage's first burnout drops the stage's other motors still burning, as
-    // OpenRocket's does (ADR-172); no other split may.
+    // A split under power timed from one of its stage's burnouts drops the stage's other motors
+    // still burning, as OpenRocket's does at the first (ADR-172); no other split may.
     Ok(if staging.drops_burning {
         separation.dropping_burning()
     } else {

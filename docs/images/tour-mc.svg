@@ -17,9 +17,9 @@
 <text x="52" y="231" xml:space="preserve" fill="#0B0F1C">5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.8  (3)</text>
 <text x="52" y="247" xml:space="preserve" fill="#0B0F1C">median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)</text>
 <text x="52" y="263" xml:space="preserve" fill="#0B0F1C">95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)</text>
-<text x="52" y="279" xml:space="preserve" fill="#0B0F1C">95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted</text>
-<text x="52" y="295" xml:space="preserve" fill="#0B0F1C">above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing distance is not a</text>
-<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">prediction, as 2 of 200 flights had no recovery device open soon after apogee</text>
+<text x="52" y="279" xml:space="preserve" fill="#0B0F1C">95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no</text>
+<text x="52" y="295" xml:space="preserve" fill="#0B0F1C">value counts above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing</text>
+<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">distance is not a prediction, as 2 of 200 flights had no recovery device open soon after apogee</text>
 <text x="52" y="343" xml:space="preserve" fill="#0B0F1C">static margin; the CG from the parts as the file draws them</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">         on the pad  off the rail  least in flight</text>
 <text x="52" y="375" xml:space="preserve" fill="#0B0F1C">           calibers      calibers         calibers</text>
@@ -34,11 +34,11 @@
 <text x="52" y="535" xml:space="preserve" fill="#0B0F1C">200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad</text>
 <text x="52" y="551" xml:space="preserve" fill="#0B0F1C">0 didn&apos;t land, up to 1.5% of flights at 95%</text>
 <text x="52" y="567" xml:space="preserve" fill="#0B0F1C">landing ellipse                   semi-major            semi-minor  heading    flights inside</text>
-<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.9%)</text>
+<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.4%)</text>
 <text x="52" y="599" xml:space="preserve" fill="#0B0F1C">95%                             0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.0% (≥ 95.4%)</text>
-<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 96.1%)</text>
-<text x="52" y="631" xml:space="preserve" fill="#0B0F1C">(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as</text>
-<text x="52" y="647" xml:space="preserve" fill="#0B0F1C">the ellipses are fitted to these same flights, a failed flight counted outside</text>
+<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 95.4%)</text>
+<text x="52" y="631" xml:space="preserve" fill="#0B0F1C">(≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,</text>
+<text x="52" y="647" xml:space="preserve" fill="#0B0F1C">each landing judged by the ellipse of the others, a failed flight counted outside</text>
 <text x="52" y="663" xml:space="preserve" fill="#0B0F1C">the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after</text>
 <text x="52" y="679" xml:space="preserve" fill="#0B0F1C">apogee</text>
 <text x="52" y="711" xml:space="preserve" fill="#0B0F1C">motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at</text>

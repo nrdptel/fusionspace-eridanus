@@ -209,6 +209,14 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     if args.launch_time.is_none() && flight.weather.is_none() && flight.temperature.is_none() {
         notes.push(NO_TEMPERATURE.to_owned());
     }
+    if let Some(mach) = fitted.faster_than_reported() {
+        notes.push(format!(
+            "the fitted flight reached Mach {}, past Mach {}, the fastest of the synthetic \
+             flights whose speeds are reported; the 90% intervals aren't shown to hold there",
+            fixed(mach, 2),
+            fixed(hpr::hpr_forensics::synthetic::fits::TOP_MACH_REPORTED, 2)
+        ));
+    }
     if !setup.devices.is_empty() {
         notes.push(
             "the fit flies the climb with nothing open: a flight whose parachute opened before \
@@ -648,6 +656,11 @@ fn text_lines(document: &Fit) -> (Vec<String>, [usize; 2]) {
             fixed(rounded_down(least, 2), 2),
             fixed(rounded_down(feet(least), 1), 1)
         ));
+    }
+    if document.parameters.iter().any(|fitted| {
+        fitted.parameter == FitParameterName::MassScale && fitted.interval_90.is_some()
+    }) {
+        lines.push(format!("  {}", library::MASS_REPEATS));
     }
     for fitted in &document.parameters {
         if fitted.no_interval == Some(FitNoInterval::NoStandardError) {

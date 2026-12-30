@@ -1534,8 +1534,9 @@ and gives a range of apogees. A 90% range claims that nine real flights in ten e
 [This check](decisions-and-roadmap.md#m2-8a) ([the decision][adr-386]) counts whether they do, on
 the 60 flights above. **In short: with input spreads taken from published figures, the 90% range
 held the logged apogee on 50 of the 60 flights (83.33%), and the 50% range on 18 (30.00%). By this
-count the 50% range is wrong: it holds too few. The 90% range can't be told from a right one,
-nor from one that holds only 71.47% of flights** ([report][ranges-report]).
+count the 50% range is wrong: it holds too few. The 90% range's share can't be told from 90%, nor
+from 71.47%. But it sits too high: 9 logs lie below it and 1 above, where a right range has 3
+each** ([report][ranges-report]).
 
 [`hpr sim`](cli.md#the-apogees-ranges) prints these two ranges under the apogee it predicts,
 unless it's told not to or the run can't give both. Each has its count beside it, from the first
@@ -1577,6 +1578,15 @@ What the misses show:
   the range on 31 of the 60 flights and above it on 11. At 90%, it's below on 9 and above on 1.
   The logged apogee sits a median 6.8% below its run's median apogee. That is the same lean as
   the over-prediction in the table above: a run scatters its inputs about the file's values.
+- **So the 90% range sits too high** ([report][ranges-report]). A right one has 5% of its logs below
+  it and 5% above. This one has 15.00% below, with 95% bounds of 7.09% to 26.58%, and 1.67% above,
+  with bounds of 0.04% to 8.94%. The bounds take the 60 flights as independent, and flights of one
+  design or one flier aren't
+  ([#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814)). Were they worth
+  many fewer independent ones, the bounds on the share below would take in 5%, and the lean
+  wouldn't be shown. Seven of the 9 logs below are among the 19 early deployments (*Early
+  deployments*, below). The 41 flights without them have 2, about what a right range has. Their
+  50% range still sits high: 17 logs lie below it, where 10 are due.
 - **How wide the runs are** ([report][ranges-report]). A run's standard deviation is a median
   10.37% of its apogee, from 8.60% to 17.83%. Its 50% range is a median 13.42% of the apogee wide,
   and its 90% range 33.49%.

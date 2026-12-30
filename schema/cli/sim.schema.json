@@ -27,7 +27,7 @@
       ]
     },
     "apogee_spread_not_given": {
-      "description": "Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the\napogee itself is not a prediction, the scattered flights couldn't be set up or ranked, or\ntoo many of them reached no apogee to bound both ranges. `None` when `apogee_spread`\ngives both ranges.",
+      "description": "Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the\napogee itself is not a prediction, a motor lit after it, the scattered flights couldn't be\nset up or ranked, or too many of them have no apogee a range can rank to bound both\nranges. `None` when `apogee_spread` gives both ranges.",
       "type": [
         "string",
         "null"
@@ -1276,15 +1276,21 @@
           }
         },
         "median_m": {
-          "description": "The median of the apogees of the scattered flights that reached one, m above the site,\nthe flights without one left out; `None` when none reached an apogee.",
+          "description": "The median of the apogees the ranges rank, m above the site, the flights of the three\ncounts above left out; `None` when none is left.",
           "type": [
             "number",
             "null"
           ],
           "format": "double"
         },
+        "motor_lit_after_apogee": {
+          "description": "Of the other flights that reached an apogee, the ones that lit a motor after it, so that it\nis their first peak and not their top. Each is counted beyond both ends of a range too.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
         "ranges": {
-          "description": "The 50% range, then the 90% range; empty when too many flights reached no apogee to\nbound both.",
+          "description": "The 50% range, then the 90% range; empty when too many flights are counted beyond both\nends to bound both.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/SimApogeeRange"
@@ -1302,6 +1308,12 @@
           "format": "uint64",
           "minimum": 0
         },
+        "unstable": {
+          "description": "Of the flights tried, the ones that reached an apogee unstable under power, so that it is\nnot a prediction. Each is counted beyond both ends of a range too.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
         "without_apogee": {
           "description": "Of the flights tried, the ones that gave no apogee: they failed, or flew and never reached\none. Each is counted beyond both ends of a range, so each end of a range is as far out as\nthose flights could have put it.",
           "type": "integer",
@@ -1313,6 +1325,8 @@
         "runs",
         "seed",
         "without_apogee",
+        "unstable",
+        "motor_lit_after_apogee",
         "dispersion",
         "ranges",
         "issues"

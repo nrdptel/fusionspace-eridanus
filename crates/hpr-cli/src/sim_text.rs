@@ -544,7 +544,7 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
 
 /// The apogee's ranges, under the apogee (decision record ADR-387): each range's edges with, on
 /// the same line, the count of logged flights such a range held, so no level stands without it;
-/// the scattered flights that reached no apogee, when there are any; or why no range is given.
+/// the scattered flights no range could rank, when there are any; or why no range is given.
 fn ranges(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
     if let Some(why) = &flight.apogee_spread_not_given {
         figure(out, "apogee's ranges", &format!("not given: {why}"))?;
@@ -564,9 +564,9 @@ fn ranges(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
         )?;
     }
     if !spread.ranges.is_empty()
-        && let Some(failed) = crate::spread::without_apogee_words(spread)
+        && let Some(unranked) = crate::spread::unranked_words(spread)
     {
-        figure(out, "apogee's ranges", &failed)?;
+        figure(out, "apogee's ranges", &unranked)?;
     }
     Ok(())
 }

@@ -89,6 +89,8 @@
 //! close to it is consistent with normal landings, not proof of them. With few landings the share
 //! runs high, as the ellipse is fitted to the same points: three points are each exactly
 //! `√(4/3)` standard deviations out, so even the 50% ellipse holds all three.
+//! [`Scatter::share_inside_own`] bounds the share from below with each landing counted against the
+//! ellipse of the others.
 //!
 //! Every sum runs over the points sorted (east, then north), so an ellipse is bit for bit the same
 //! however the points were computed or ordered.
@@ -675,6 +677,9 @@ impl Scatter {
     /// Bounds on the share of the samples tried that landed inside or on `ellipse` ([`Share`]):
     /// a sample with no point counts as outside for `low` and `low_bound`, inside for `high` and
     /// `high_bound`. `None` with no samples tried.
+    ///
+    /// The two bounds hold at their confidence for an ellipse chosen before the landings were
+    /// seen. For one drawn from this scatter use [`Scatter::share_inside_own`].
     pub fn share_inside(&self, ellipse: &Ellipse) -> Option<Share> {
         if self.attempted == 0 {
             return None;
@@ -685,6 +690,89 @@ impl Scatter {
             .filter(|p| ellipse.contains(p[0], p[1]))
             .count();
         Share::of(inside, self.missing(), self.attempted)
+    }
+
+    /// As [`Scatter::share_inside`], for an `ellipse` drawn from this scatter
+    /// ([`Scatter::ellipse`] or [`Scatter::prediction_ellipse`]), with a `low_bound` that allows
+    /// for that.
+    ///
+    /// An ellipse fits the landings it was drawn from better than the ones to come: every one of
+    /// three landings lies inside their own 50% ellipse, whatever the scatter. So `low_bound`
+    /// counts a landing as inside only if the ellipse of the *other* landings holds it, drawn the
+    /// same number of standard deviations out (the count left out one at a time: M. Stone,
+    /// "Cross-validatory choice and assessment of statistical predictions", *J. R. Statist. Soc.
+    /// B* 36(2), 111–147, 1974). The other three numbers are [`Scatter::share_inside`]'s.
+    ///
+    /// No ellipse is drawn again. With `d²` a landing's squared distance from the mean in
+    /// standard deviations, `(x − x̄)ᵀ S⁻¹ (x − x̄)`, its distance by the mean and covariance of
+    /// the other `n − 1` is
+    ///
+    /// `d²₋ = (n/(n − 1))² · (n − 2)/(n − 1) · d² / (1 − n d²/(n − 1)²)`,
+    ///
+    /// from the rank-one change of the sum of squares, `A = A₋ + n/(n − 1) (x − x̄)(x − x̄)ᵀ`
+    /// (J. Sherman and W. J. Morrison, "Adjustment of an inverse matrix corresponding to a change
+    /// in one element of a given matrix", *Ann. Math. Statist.* 21(1), 124–127, 1950). It is
+    /// never less than `d²`, and has no bound where the others lie on a line this one is off:
+    /// such a landing counts as outside. So does each of one or two landings, whose others make
+    /// no ellipse.
+    ///
+    /// **How far to trust it.** The counts share landings, so the bound isn't exact. A test holds it
+    /// to lie above the ellipse's true share in under 6.8% of runs of 3 to 100 made-up normal
+    /// landings, where a 95% bound should in 5%. [`Scatter::share_inside`]'s lies above the 95%
+    /// ellipse's in at least 40% of those runs of 3 and 10% of those of 10. No test covers landings
+    /// that aren't normal.
+    pub fn share_inside_own(&self, ellipse: &Ellipse) -> Option<Share> {
+        let share = self.share_inside(ellipse)?;
+        let left_out = Share::of(self.inside_the_others(ellipse), 0, self.attempted)?;
+        Some(Share {
+            low_bound: left_out.low_bound,
+            ..share
+        })
+    }
+
+    /// The landings inside or on the ellipse of the other landings, `ellipse`'s scale out
+    /// ([`Scatter::share_inside_own`]).
+    fn inside_the_others(&self, ellipse: &Ellipse) -> usize {
+        // Two others are the fewest an ellipse is drawn from.
+        if self.sorted.len() < 3 {
+            return 0;
+        }
+        let (Some(axes), Some(&shift)) = (self.principal_axes(), self.sorted.first()) else {
+            return 0;
+        };
+        let mean = self.shifted_mean(shift);
+        let (sin, cos) = axes.major_heading_rad.sin_cos();
+        // Cast: a count of points is far below 2⁵³.
+        let n = self.sorted.len() as f64;
+        // An axis as short as rounding leaves it is none, as in `Ellipse::contains`: landings on
+        // a line are judged along it, and landings on one point are all inside.
+        let floor = 1e-12
+            * (ellipse.semi_major_m + ellipse.center_east_m.abs() + ellipse.center_north_m.abs());
+        let term = |distance: f64, variance: f64| {
+            if ellipse.scale * variance.sqrt() > floor {
+                distance * distance / variance
+            } else {
+                0.0
+            }
+        };
+        self.sorted
+            .iter()
+            .filter(|p| {
+                let east = (p[0] - shift[0]) - mean[0];
+                let north = (p[1] - shift[1]) - mean[1];
+                let squared = term(east * sin + north * cos, axes.major_variance_m2)
+                    + term(east * cos - north * sin, axes.minor_variance_m2);
+                let left = 1.0 - n * squared / ((n - 1.0) * (n - 1.0));
+                let squared_by_the_others =
+                    (n / (n - 1.0)).powi(2) * (n - 2.0) / (n - 1.0) * squared / left;
+                // At or below zero, `left` is zero to rounding: the others lie on a line. A
+                // landing the others hold lies in the ellipse of all: saying so keeps a spread
+                // lost to rounding, far from the pad, from counting more than lie in it.
+                left > 0.0
+                    && squared_by_the_others <= ellipse.scale * ellipse.scale
+                    && ellipse.contains(p[0], p[1])
+            })
+            .count()
     }
 }
 
@@ -1298,6 +1386,245 @@ mod tests {
         let ellipse = scatter.ellipse(0.99).unwrap().unwrap();
         let share = scatter.share_inside(&ellipse).unwrap();
         assert_eq!((share.low, share.high), (4.0 / 6.0, 1.0));
+    }
+
+    /// Four landings a unit east or west and a unit north or south of the pad. By hand: `S` is
+    /// `4/3` on both axes, so each has `d² = 2/(4/3) = 1.5`; by the other three it has
+    /// `(4/3)² · 2/3 · 1.5/(1 − 4 · 1.5/9) = 16/3 = 5.333`. That lies outside the 90% ellipse
+    /// (`k² = 4.605`) and inside the 95% one (`k² = 5.991`). All four lie inside both.
+    #[test]
+    fn a_drawn_ellipses_bound_leaves_each_landing_out() {
+        let corners = vec![[1.0, 1.0], [1.0, -1.0], [-1.0, 1.0], [-1.0, -1.0]];
+        let scatter = Scatter::new(corners.clone(), 4).unwrap();
+        let four_of_four = 0.05_f64.powf(0.25);
+        for (level, low_bound) in [(0.9, 0.0), (0.95, four_of_four)] {
+            let ellipse = scatter.ellipse(level).unwrap().unwrap();
+            let plain = scatter.share_inside(&ellipse).unwrap();
+            assert!((plain.low_bound - four_of_four).abs() < 1e-12, "{plain:?}");
+            let own = scatter.share_inside_own(&ellipse).unwrap();
+            assert!(
+                (own.low_bound - low_bound).abs() < 1e-12,
+                "{level}: {own:?}"
+            );
+            // The counts themselves, and the bound from above, are the plain ones.
+            assert_eq!(
+                (own.low, own.high, own.high_bound),
+                (plain.low, plain.high, plain.high_bound)
+            );
+        }
+        // Two more flights gave no landing: four of six at least, not four of four.
+        let scatter = Scatter::new(corners, 6).unwrap();
+        let ellipse = scatter.ellipse(0.95).unwrap().unwrap();
+        let own = scatter.share_inside_own(&ellipse).unwrap();
+        assert_eq!(own.low_bound, Share::of(4, 0, 6).unwrap().low_bound);
+        assert_eq!((own.low, own.high), (4.0 / 6.0, 1.0));
+    }
+
+    /// The landings inside the ellipse of the others, by the closed form and by drawing that
+    /// ellipse again without each: the same count, on scatters round and long, for a plain ellipse
+    /// and for the next flight's, whose scale is its own and not its level's.
+    #[test]
+    fn a_landing_left_out_is_judged_as_by_the_others_drawn_again() {
+        let mut rng = SeededRng::seed_from_u64(71);
+        let mut inside = [0_usize; 2];
+        for count in [4, 5, 7, 12, 30] {
+            for (major, minor) in [(900.0, 400.0), (250_000.0, 25.0)] {
+                for _ in 0..200 {
+                    let sigma = rotated(major, minor, 0.7);
+                    let points = normal_points(&mut rng, [500.0, -80.0], &sigma, count);
+                    let scatter = Scatter::new(points, count).unwrap();
+                    let mut ellipses = vec![
+                        scatter.ellipse(0.5).unwrap().unwrap(),
+                        scatter.ellipse(0.95).unwrap().unwrap(),
+                    ];
+                    // From 4 landings its scale is a level too near 1 to turn back.
+                    if count > 4 {
+                        ellipses.push(scatter.prediction_ellipse(0.95).unwrap().unwrap());
+                    }
+                    for ellipse in ellipses {
+                        // The same scale on the others' mean and covariance: a plain ellipse of
+                        // theirs at the level whose `k` it is, `1 − exp(−k²/2)`.
+                        let level = -(-0.5 * ellipse.scale * ellipse.scale).exp_m1();
+                        let again = (0..count)
+                            .filter(|&k| {
+                                let mut others = scatter.points().to_vec();
+                                let [east, north] = others.remove(k);
+                                Scatter::new(others, count - 1)
+                                    .unwrap()
+                                    .ellipse(level)
+                                    .unwrap()
+                                    .unwrap()
+                                    .contains(east, north)
+                            })
+                            .count();
+                        let got = scatter.inside_the_others(&ellipse);
+                        assert_eq!(
+                            got, again,
+                            "{count} landings at a scale of {}",
+                            ellipse.scale
+                        );
+                        inside[0] += got;
+                        let plain = scatter.share_inside(&ellipse).unwrap().low;
+                        // Cast: a count of landings.
+                        inside[1] += (plain * count as f64).round() as usize;
+                    }
+                }
+            }
+        }
+        // The test has something to tell apart.
+        assert!(inside[0] < inside[1], "{inside:?}");
+    }
+
+    /// How often the bound lies above the ellipse's true share, on normal landings whose spread
+    /// is known: at most the 5% a 95% bound allows, for each ellipse `hpr mc` draws. The plain
+    /// bound, whose count is of the landings the ellipse was drawn from, is above it far more
+    /// often with few landings.
+    #[test]
+    fn a_drawn_ellipses_bound_holds_at_95_percent_on_normal_landings() {
+        // The share of a round normal spread of unit variance inside `ellipse`: its density
+        // summed over 32 rings by 32 angles, the midpoint rule on rings of equal area.
+        let share_of_all = |ellipse: &Ellipse| {
+            let (sin, cos) = ellipse.major_heading_rad.sin_cos();
+            let mut sum = 0.0;
+            for ring in 0..32 {
+                let r = ((f64::from(ring) + 0.5) / 32.0).sqrt();
+                for step in 0..32 {
+                    let angle = 2.0 * PI * (f64::from(step) + 0.5) / 32.0;
+                    let along = r * angle.cos() * ellipse.semi_major_m;
+                    let across = r * angle.sin() * ellipse.semi_minor_m;
+                    let east = ellipse.center_east_m + along * sin + across * cos;
+                    let north = ellipse.center_north_m + along * cos - across * sin;
+                    sum += (-0.5 * (east * east + north * north)).exp();
+                }
+            }
+            ellipse.semi_major_m * ellipse.semi_minor_m * sum / (2.0 * 32.0 * 32.0)
+        };
+        let round = Covariance::new(1.0, 1.0, 0.0).unwrap();
+        let mut rng = SeededRng::seed_from_u64(72);
+        let trials = 4_000_u32;
+        for (count, plain_misses) in [(3, 0.40), (5, 0.18), (10, 0.10), (20, 0.08), (100, 0.055)] {
+            let mut above = [0_u32; 3];
+            let mut plain_above = 0_u32;
+            for _ in 0..trials {
+                let points = normal_points(&mut rng, [0.0, 0.0], &round, count);
+                let scatter = Scatter::new(points, count).unwrap();
+                let ellipses = [
+                    scatter.ellipse(0.5).unwrap().unwrap(),
+                    scatter.ellipse(0.95).unwrap().unwrap(),
+                    scatter.prediction_ellipse(0.95).unwrap().unwrap(),
+                ];
+                for (k, ellipse) in ellipses.iter().enumerate() {
+                    let bound = scatter.share_inside_own(ellipse).unwrap().low_bound;
+                    // Three landings off a line bound nothing, whatever the ellipse holds; the
+                    // next flight's is then too large for the rings.
+                    if bound > 0.0 && bound > share_of_all(ellipse) {
+                        above[k] += 1;
+                    }
+                }
+                let plain = scatter.share_inside(&ellipses[1]).unwrap().low_bound;
+                plain_above += u32::from(plain > share_of_all(&ellipses[1]));
+            }
+            // Five standard errors of a 5% share of the trials: 1.7 points.
+            let most = 0.05 + 5.0 * (0.05 * 0.95 / f64::from(trials)).sqrt();
+            for (k, above) in above.iter().enumerate() {
+                let share = f64::from(*above) / f64::from(trials);
+                assert!(share <= most, "{count} landings, ellipse {k}: {share}");
+            }
+            let plain = f64::from(plain_above) / f64::from(trials);
+            assert!(plain >= plain_misses, "{count} landings: {plain}");
+        }
+    }
+
+    /// The next flight's ellipse is exact for normal landings alone. Drawn for 95% from 200 landings
+    /// along an arc, or from a scattered wind cut off at calm, it holds less of the landings to come.
+    #[test]
+    fn a_next_flights_ellipse_can_hold_less_of_other_landings() {
+        let round = Covariance::new(1.0, 1.0, 0.0).unwrap();
+        // A landing one away along a heading scattered by 45° about north, and one drifted east by
+        // a wind that half its draws put below zero, and so at calm. The other draw scatters each a
+        // little.
+        let arc = |[a, b]: [f64; 2]| {
+            let heading = a * PI / 4.0;
+            let away = 1.0 + 0.05 * b;
+            [away * heading.sin(), away * heading.cos()]
+        };
+        let calm = |[a, b]: [f64; 2]| [a.max(0.0), 0.05 * b];
+        let mut rng = SeededRng::seed_from_u64(479);
+        let share = |rng: &mut SeededRng, land: &dyn Fn([f64; 2]) -> [f64; 2]| {
+            let (mut inside, mut all) = (0_u32, 0_u32);
+            for _ in 0..200 {
+                let points = normal_points(rng, [0.0, 0.0], &round, 200);
+                let points = points.into_iter().map(land).collect();
+                let drawn = Scatter::new(points, 200).unwrap();
+                let ellipse = drawn.prediction_ellipse(0.95).unwrap().unwrap();
+                let next = normal_points(rng, [0.0, 0.0], &round, 200);
+                let next = Scatter::new(next.into_iter().map(land).collect(), 200).unwrap();
+                let held = next.share_inside(&ellipse).unwrap().low;
+                inside += (held * 200.0).round() as u32;
+                all += 200;
+            }
+            f64::from(inside) / f64::from(all)
+        };
+        // Over other seeds these shares scatter by a standard deviation of 0.13 points (normal) to
+        // 0.17 (the arc), about means of 95.0%, 93.0% and 93.6%: each line is five away or more.
+        let normal = share(&mut rng, &|point| point);
+        assert!((normal - 0.95).abs() < 0.0066, "{normal}");
+        let (arc, calm) = (share(&mut rng, &arc), share(&mut rng, &calm));
+        assert!(arc < 0.94 && calm < 0.944, "{arc} {calm}");
+    }
+
+    /// One, two and three landings, landings on a line and landings all on one point.
+    #[test]
+    fn a_drawn_ellipses_bound_with_few_landings_and_on_a_line() {
+        // Two landings, apart or on one point, or three off a line, one by a millimeter: without
+        // any one the rest make no ellipse that holds it, so the bound claims nothing, though all
+        // lie inside their own.
+        for points in [
+            vec![[3.0, 4.0], [8.0, -1.0]],
+            vec![[3.0, 4.0], [3.0, 4.0]],
+            vec![[3.0, 4.0], [8.0, -1.0], [0.0, 2.0]],
+            vec![[0.0, 0.0], [100.0, 0.001], [200.0, 0.0]],
+        ] {
+            let count = points.len();
+            let scatter = Scatter::new(points, count).unwrap();
+            let ellipse = scatter.ellipse(0.5).unwrap().unwrap();
+            let own = scatter.share_inside_own(&ellipse).unwrap();
+            assert_eq!((own.low, own.low_bound), (1.0, 0.0), "{count}: {own:?}");
+        }
+        // Fifty along a line at 30° from north, 10 m apart: judged along it. By hand the end one
+        // is 24.5 steps out, `d² = 24.5²/212.5 = 2.825`, and 3.061 by the others: inside at 95%.
+        let (sin, cos) = (PI / 6.0).sin_cos();
+        let line: Vec<[f64; 2]> = (1..=50)
+            .map(|t| [f64::from(t) * 10.0 * sin, f64::from(t) * 10.0 * cos])
+            .collect();
+        let scatter = Scatter::new(line.clone(), 50).unwrap();
+        let ellipse = scatter.ellipse(0.95).unwrap().unwrap();
+        assert_eq!(scatter.inside_the_others(&ellipse), 50);
+        // Three on that line, evenly spaced: only the middle one lies between the others. By
+        // hand it is at their mean, and each end 1.5 steps from theirs, whose standard deviation
+        // is 1/√2 step: 2.12 of them, inside the 95% ellipse's 2.45 and outside the 50%'s 1.18.
+        let three = Scatter::new(line[..3].to_vec(), 3).unwrap();
+        for (level, inside) in [(0.5, 1), (0.95, 3)] {
+            let ellipse = three.ellipse(level).unwrap().unwrap();
+            assert_eq!(three.inside_the_others(&ellipse), inside, "{level}");
+        }
+        // One landing off that line is outside the others' ellipse, which has no width.
+        let mut off = line;
+        off.push([250.0 * sin + 5.0 * cos, 250.0 * cos - 5.0 * sin]);
+        let scatter = Scatter::new(off, 51).unwrap();
+        let ellipse = scatter.ellipse(0.95).unwrap().unwrap();
+        assert_eq!(scatter.inside_the_others(&ellipse), 50);
+        // All on one point, on the pad or off it: each lies where the others do.
+        for point in [[0.0, 0.0], [120.0, -7.0]] {
+            let scatter = Scatter::new(vec![point; 6], 6).unwrap();
+            let ellipse = scatter.ellipse(0.5).unwrap().unwrap();
+            assert_eq!(scatter.inside_the_others(&ellipse), 6, "{point:?}");
+        }
+        // No landing, or no flight.
+        let none = Scatter::new(vec![], 4).unwrap();
+        assert_eq!(none.share_inside_own(&ellipse).unwrap().low_bound, 0.0);
+        let untried = Scatter::new(vec![], 0).unwrap();
+        assert_eq!(untried.share_inside_own(&ellipse), None);
     }
 
     #[test]

@@ -21,11 +21,11 @@
 //! a flier plans by must not look tighter than the flights allow.
 
 use hpr::FlightBuilder;
-use hpr::hpr_analysis::montecarlo::Dispersion;
+use hpr::hpr_analysis::montecarlo::{Climb, Dispersion};
 use hpr::hpr_core::interp::Side;
 use hpr::hpr_sim::{BeyondTable, Environment, ProfileTable};
 use hpr::ranges::{ApogeeRanges, ScatteredFlights};
-pub(crate) use hpr::ranges::{LOGS, LOGS_HELD, SEED, too_many};
+pub(crate) use hpr::ranges::{LOGS, LOGS_HELD, SEED, Unranked};
 
 use crate::Out;
 use crate::output::{
@@ -44,6 +44,8 @@ pub(crate) enum Skipped {
     Asked,
     /// The apogee itself is marked "not a prediction": the rocket is unstable under power.
     Unstable,
+    /// A motor lit after the apogee, which is then the first peak and not the flight's top.
+    MotorLitAfterApogee,
 }
 
 impl Skipped {
@@ -52,6 +54,7 @@ impl Skipped {
         match self {
             Self::Asked => "--no-spread left out the scattered flights they come from".to_owned(),
             Self::Unstable => hpr::ranges::UNSTABLE.to_owned(),
+            Self::MotorLitAfterApogee => hpr::ranges::MOTOR_LIT_AFTER_APOGEE.to_owned(),
         }
     }
 }
@@ -83,14 +86,16 @@ fn degrees(rad: f64) -> f64 {
 /// Flies the scattered flights of the flight `builder` flies and gives the apogee's ranges, or
 /// what was flown and why no range is given. The progress line is `hpr mc`'s.
 ///
-/// Only the apogees are used, so each flight stops once its apogee is decided
-/// (`MonteCarlo::sample_apogee_m`, decision record ADR-391). That is the apogee of the same
+/// Only the climbs are used, so each flight stops once its apogee is decided
+/// (`MonteCarlo::sample_climb`, decision record ADR-391). That is the apogee of the same
 /// flight flown to the ground, bit for bit, in less time (`docs/perf.md`), and a test holds the
 /// ranges to those of the flights flown to the ground. A flight that would stop with an error
 /// on its way down, past its apogee, counts with the apogee it reached.
 ///
 /// The third item is each scattered flight's apogee height above the ground, m, `None` for one
-/// with no apogee; none where the run wasn't set up. [`past_the_top`] reads them.
+/// with no apogee; none where the run wasn't set up. [`past_the_top`] reads them. They hold the
+/// apogees no range ranks too, those of flights unstable under power or lit again: such a flight
+/// flew in that air all the same.
 pub(crate) fn fly(
     builder: &FlightBuilder<'_>,
     to: &mut Out<'_>,
@@ -99,11 +104,30 @@ pub(crate) fn fly(
         Ok(scattered) => scattered,
         Err(why) => return (None, Some(why), Vec::new()),
     };
-    let heights_m = crate::mc::each_flight(ScatteredFlights::RUNS, to, |index| {
-        scattered.apogee_m(index)
-    });
-    let (spread, not_given) = ranges(&heights_m);
+    let climbs = crate::mc::each_flight(ScatteredFlights::RUNS, to, |index| scattered.climb(index));
+    let (spread, not_given) = ranges(&climbs);
+    let heights_m = climbs.iter().map(|climb| (*climb)?.apogee_m).collect();
     (spread, not_given, heights_m)
+}
+
+/// The note beside scattered flights whose split may drop a motor of its own stage still burning
+/// (`Separation::drops_burning`, ADR-172). Each mount's burn time is drawn on its own, and the split
+/// comes at the burnout of the mount that is first in the flight as designed. So another mount's motor
+/// may still burn there, though none does in the flight as designed. How many flights drop one isn't
+/// known here, and with a long delay after the burnout none does. A dropped
+/// part flies with no thrust, so what that motor had left is in no part's flight. `None` where no
+/// split may.
+pub(crate) fn drops_a_burning_motor(separations: &[hpr::Separation]) -> Option<String> {
+    separations
+        .iter()
+        .any(|separation| separation.drops_burning)
+        .then(|| {
+            "a scattered flight may drop a motor of a stage while it still burns, as each \
+             mount's burn time is scattered on its own, and then leaves out the thrust it had \
+             left. Where the split really waits for the last burnout, such a flight's apogee \
+             reads low"
+                .to_owned()
+        })
 }
 
 /// The warnings for the scattered flights the apogee's ranges come from that rose past the top
@@ -182,10 +206,12 @@ pub(crate) fn past_the_top(
             };
             let unread = match unread {
                 0 => String::new(),
-                1 => ", and 1 more reached no apogee, so its height went unread".to_owned(),
-                unread => {
-                    format!(", and {unread} more reached no apogee, so their heights went unread")
+                1 => {
+                    ", and 1 more failed or reached no apogee, so its height went unread".to_owned()
                 }
+                unread => format!(
+                    ", and {unread} more failed or reached no apogee, so their heights went unread"
+                ),
             };
             InputWarning {
                 at: crate::sim::file_name(path),
@@ -204,14 +230,14 @@ pub(crate) fn past_the_top(
         .collect()
 }
 
-/// The apogee's ranges over a run's apogees, each flight's height in m or `None`
-/// ([`ApogeeRanges::of`]), as the output states them.
-fn ranges(heights_m: &[Option<f64>]) -> (Option<SimApogeeSpread>, Option<String>) {
+/// The apogee's ranges over a run's flights, each as far as its apogee, or `None` for one that
+/// failed ([`ApogeeRanges::of`]), as the output states them.
+fn ranges(climbs: &[Option<Climb>]) -> (Option<SimApogeeSpread>, Option<String>) {
     // No distribution at all: a run of no flights has nothing to state.
-    if heights_m.is_empty() {
-        return (None, ApogeeRanges::of(heights_m).not_given);
+    if climbs.is_empty() {
+        return (None, ApogeeRanges::of(climbs).not_given);
     }
-    stated(ApogeeRanges::of(heights_m))
+    stated(ApogeeRanges::of(climbs))
 }
 
 /// The library's ranges as the output states them, with the run's seed, its spreads and each
@@ -221,6 +247,8 @@ fn stated(found: ApogeeRanges) -> (Option<SimApogeeSpread>, Option<String>) {
         runs: found.runs,
         seed: SEED,
         without_apogee: found.without_apogee,
+        unstable: found.unstable,
+        motor_lit_after_apogee: found.motor_lit_after_apogee,
         dispersion: dispersion(),
         median_m: found.median_m,
         issues: found
@@ -293,15 +321,18 @@ pub(crate) fn held(range: &SimApogeeRange) -> String {
     )
 }
 
-/// What the readout says of the scattered flights that reached no apogee, when there are any.
-pub(crate) fn without_apogee_words(spread: &SimApogeeSpread) -> Option<String> {
-    (spread.without_apogee > 0).then(|| {
-        format!(
-            "{} of the {} scattered flights reached no apogee; each is counted beyond both ends \
-             of a range, so each end is as far out as those flights could have put it",
-            spread.without_apogee, spread.runs
-        )
-    })
+/// The scattered flights of `spread` that no range could rank, by why.
+pub(crate) fn unranked(spread: &SimApogeeSpread) -> Unranked {
+    Unranked {
+        without_apogee: spread.without_apogee,
+        unstable: spread.unstable,
+        motor_lit_after_apogee: spread.motor_lit_after_apogee,
+    }
+}
+
+/// What the readout says of the scattered flights no range could rank, when there are any.
+pub(crate) fn unranked_words(spread: &SimApogeeSpread) -> Option<String> {
+    unranked(spread).beyond_both_ends(spread.runs, |count| count.to_string())
 }
 
 /// The trust note's sentences on the ranges, said when they are shown: what was scattered, what
@@ -323,13 +354,22 @@ mod tests {
     use hpr::hpr_analysis::statistics::Distribution;
     use hpr::hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
     use hpr::hpr_core::geodesy::Geodetic;
-    use hpr::ranges::{STEP_LIMIT, not_set_up, past_step_limit, set_up, step_limit};
+    use hpr::ranges::{RangesIssue, STEP_LIMIT, not_set_up, past_step_limit, set_up, step_limit};
 
     use super::*;
 
-    /// The ranges over a run's apogees as the output states them.
-    fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
-        stated(ApogeeRanges::over(apogees))
+    /// The note on a motor dropped while it burns comes with a split that may drop one, whichever
+    /// of a rocket's splits that is, and with no other.
+    #[test]
+    fn a_split_that_may_drop_a_burning_motor_is_noted() {
+        let plain = hpr::Separation::new(hpr::Trigger::Apogee, 0);
+        assert_eq!(drops_a_burning_motor(&[]), None);
+        assert_eq!(drops_a_burning_motor(&[plain]), None);
+        let note = drops_a_burning_motor(&[plain, plain.dropping_burning()]).unwrap();
+        assert!(
+            note.starts_with("a scattered flight may drop a motor"),
+            "{note}"
+        );
     }
 
     /// Issue #1727: where scattered flights rise past the `--weather` profile's top and the
@@ -364,8 +404,8 @@ mod tests {
             warning.message,
             "2 of the 4 scattered flights the apogee's ranges come from rose above the wind \
              table's highest level at 3000 m above sea level, the highest to 3120 m, 120 m above \
-             it; the flight itself stayed below it, and 1 more reached no apogee, so its height \
-             went unread. Above that level the top level's wind is held, so what those flights \
+             it; the flight itself stayed below it, and 1 more failed or reached no apogee, so \
+             its height went unread. Above that level the top level's wind is held, so what those flights \
              met there, up to their apogees, is no measurement or forecast"
         );
         // The flight past it too, every scattered flight read.
@@ -546,22 +586,116 @@ mod tests {
             runs: DESIGN_FILE_SAMPLES,
             seed: SEED,
             without_apogee: 0,
+            unstable: 0,
+            motor_lit_after_apogee: 0,
             dispersion: dispersion(),
             median_m: Some(1.5),
             issues: Vec::new(),
             ranges,
         };
-        assert_eq!(without_apogee_words(&spread), None);
+        assert_eq!(unranked_words(&spread), None);
         spread.without_apogee = 12;
         assert_eq!(
-            without_apogee_words(&spread).unwrap(),
-            "12 of the 1000 scattered flights reached no apogee; each is counted beyond both \
+            unranked_words(&spread).unwrap(),
+            "12 of the 1000 scattered flights failed or reached no apogee; each is counted beyond both \
              ends of a range, so each end is as far out as those flights could have put it"
         );
+        // The other two kinds, each beside the first, one flight and more.
+        spread.unstable = 25;
+        spread.motor_lit_after_apogee = 1;
+        assert_eq!(
+            unranked_words(&spread).unwrap(),
+            "12 of the 1000 scattered flights failed or reached no apogee; 25 more were unstable under \
+             power, so their apogees are not a prediction; 1 more lit a motor after its apogee, \
+             which is then its first peak and not its top; each is counted beyond both ends of a \
+             range, so each end is as far out as those flights could have put it"
+        );
+        spread.without_apogee = 0;
+        spread.unstable = 0;
+        spread.motor_lit_after_apogee = 2;
+        assert!(unranked_words(&spread).unwrap().starts_with(
+            "2 of the 1000 scattered flights lit a motor after their apogees, which are then \
+             their first peaks and not their tops; each is counted"
+        ));
         assert_eq!(
             Skipped::Asked.reason(),
             "--no-spread left out the scattered flights they come from"
         );
+    }
+
+    /// The climb of a stable flight with every motor lit on the way up, to `apogee_m`.
+    fn climb(apogee_m: f64) -> Climb {
+        Climb {
+            apogee_m: Some(apogee_m),
+            unstable: false,
+            motor_lit_after_apogee: false,
+        }
+    }
+
+    /// 1,000 flights, the first `flown` with apogees 1 m, 2 m and on, the rest failed.
+    fn climbs(flown: usize) -> Vec<Option<Climb>> {
+        // Cast: small whole numbers, exact.
+        (1..=1000)
+            .map(|i| (i <= flown).then(|| climb(i as f64)))
+            .collect()
+    }
+
+    /// A flight unstable under power, or with a motor lit after its apogee, counts as one with no
+    /// apogee: beyond both ends of each range, whatever height it reached, and too many leave no
+    /// range, said by kind. Each is counted once, one that is both as unstable. Ranked by their
+    /// heights, the 40 below would leave the 90% range at 50.95 to 950.05 m, and 200 of them would
+    /// still give both ranges.
+    #[test]
+    fn flights_whose_apogee_is_no_prediction_are_counted_beyond_both_ends() {
+        let marked = |unstable: usize, late: usize| {
+            let mut climbs = climbs(1000);
+            // Spread through the heights, so that where they'd have ranked can't matter.
+            for (index, flight) in climbs.iter_mut().enumerate() {
+                let flight = flight.as_mut().unwrap();
+                let place = (index * 7) % 1000;
+                flight.unstable = place < unstable;
+                flight.motor_lit_after_apogee =
+                    (unstable..unstable + late).contains(&place) || place == 0;
+            }
+            climbs
+        };
+        let (spread, why) = ranges(&marked(30, 10));
+        let spread = spread.unwrap();
+        assert_eq!(why, None);
+        assert_eq!(
+            (
+                spread.without_apogee,
+                spread.unstable,
+                spread.motor_lit_after_apogee
+            ),
+            (0, 30, 10)
+        );
+        // The same as 40 flights that failed: the ranges of the 960 ranked, 40 beyond each end.
+        let failed: Vec<Option<Climb>> = marked(30, 10)
+            .into_iter()
+            .map(|climb| climb.filter(|climb| climb.predicted_apogee_m().is_some()))
+            .collect();
+        assert_eq!(spread.ranges, ranges(&failed).0.unwrap().ranges);
+        let most = spread.ranges[1];
+        assert!(most.low_m < 50.95 && most.high_m > 950.05, "{most:?}");
+
+        let (none, why) = ranges(&marked(200, 0));
+        assert_eq!(none.unwrap().ranges, Vec::new());
+        assert_eq!(
+            why.as_deref(),
+            Some(
+                "200 of the 1000 scattered flights were unstable under power, so their apogees \
+                 are not a prediction, too many to bound both ranges"
+            )
+        );
+        // An apogee that isn't a number is no apogee, stable or not.
+        let mut broken = climbs(1000);
+        broken[3] = Some(Climb {
+            unstable: true,
+            ..climb(f64::NAN)
+        });
+        let broken = ranges(&broken).0.unwrap();
+        assert_eq!((broken.without_apogee, broken.unstable), (1, 0));
     }
 
     /// A flight with no apogee never narrows a range, and too many leave none. Of 1000 flights
@@ -578,7 +712,7 @@ mod tests {
             // Cast: small whole numbers, exact.
             Distribution::new((1..=flown).map(|i| i as f64).collect(), 1000).unwrap()
         };
-        let (all, why) = of(&apogees(1000));
+        let (all, why) = ranges(&climbs(1000));
         let all = all.unwrap();
         assert_eq!(why, None);
         assert_eq!((all.runs, all.without_apogee, all.seed), (1000, 0, SEED));
@@ -591,7 +725,7 @@ mod tests {
         assert!((most.low_m - 50.95).abs() < 1e-9 && (most.high_m - 950.05).abs() < 1e-9);
         assert!((half.low_m - 250.75).abs() < 1e-9 && (half.high_m - 750.25).abs() < 1e-9);
 
-        let (cut, why) = of(&apogees(988));
+        let (cut, why) = ranges(&climbs(988));
         let cut = cut.unwrap();
         assert_eq!(why, None);
         assert_eq!(cut.without_apogee, 12);
@@ -612,35 +746,68 @@ mod tests {
         assert!(cut_most.low_m < plain.0 && cut_most.high_m > plain.1);
         assert!(cut_most.low_m <= most.low_m && cut_most.high_m >= most.high_m);
         assert!(cut_half.low_m <= half.low_m && cut_half.high_m >= half.high_m);
-        assert!(
-            without_apogee_words(&cut)
-                .unwrap()
-                .starts_with("12 of the 1000 ")
-        );
+        assert!(unranked_words(&cut).unwrap().starts_with("12 of the 1000 "));
 
         // 49 without an apogee: the 5% point is still a flight's, the lowest but one.
-        let (edge, why) = of(&apogees(951));
+        let (edge, why) = ranges(&climbs(951));
         assert_eq!(why, None);
         let edge_most = edge.unwrap().ranges[1];
         assert!((edge_most.low_m - 1.95).abs() < 1e-9 && (edge_most.high_m - 950.05).abs() < 1e-9);
 
         // 50: the 5% point falls on a flight with no apogee. Both ranges or neither.
-        let (none, why) = of(&apogees(950));
+        let (none, why) = ranges(&climbs(950));
         let none = none.unwrap();
         assert_eq!(none.ranges, Vec::new());
         assert_eq!(none.without_apogee, 50);
         assert_eq!(
             why.as_deref(),
             Some(
-                "50 of the 1000 scattered flights reached no apogee, too many to bound both \
+                "50 of the 1000 scattered flights failed or reached no apogee, too many to bound both \
                  ranges"
             )
         );
         // None flew: no ranges, no median.
-        let (empty, why) = of(&apogees(0));
+        let (empty, why) = ranges(&climbs(0));
         let empty = empty.unwrap();
         assert_eq!((empty.ranges.len(), empty.median_m), (0, None));
         assert!(why.unwrap().starts_with("1000 of the 1000 "));
+    }
+
+    /// What #1878's warning says of the mass's spread is what the re-checked pairs give: over the
+    /// growths in `docs/research/as-built-mass-growth.md` (§1's 16, then §2's 7, in percent of
+    /// the file's mass), the standard deviation is 13.6%, wider than the 10.75% drawn, and the
+    /// range about the file's mass that holds 90% of the masses drawn holds 18 of the 23, where it
+    /// should hold 20.7. Of the 5 outside, 4 are heavier, whose apogees lie low. So the warning
+    /// leans to narrow, never to wide, which would flatter.
+    #[test]
+    fn the_mass_spread_is_said_to_read_narrow() {
+        let growths_percent: [f64; 23] = [
+            13.0, 20.8, 7.7, 11.3, 39.6, 2.8, 6.2, 1.3, -1.3, 8.2, -20.2, -2.3, -2.9, 14.3, -0.3,
+            -7.3, 7.1, 20.7, 1.5, 39.6, 6.8, 13.3, -2.3,
+        ];
+        let rockets = growths_percent.len() as f64;
+        let mean = growths_percent.iter().sum::<f64>() / rockets;
+        let squares: f64 = growths_percent.iter().map(|g| (g - mean).powi(2)).sum();
+        let deviation_percent = (squares / (rockets - 1.0)).sqrt();
+        let drawn_percent = 100.0 * dispersion().mass_sd_fraction;
+        assert!(deviation_percent > drawn_percent, "{deviation_percent}");
+        // The normal's 95th percentile, 1.645 standard deviations.
+        let reach_percent = 1.645 * drawn_percent;
+        let heavier = growths_percent.iter().filter(|g| **g > reach_percent);
+        let lighter = growths_percent.iter().filter(|g| **g < -reach_percent);
+        let (heavier, outside) = (heavier.clone().count(), heavier.count() + lighter.count());
+        let held = growths_percent.len() - outside;
+        let message = RangesIssue::MassSpreadFromTheFirstReading.message();
+        for said in [
+            format!("a standard deviation of {deviation_percent:.1}%"),
+            format!("90% lie within {reach_percent:.1}% of the file's"),
+            format!("only {held} of the {rockets} rockets did"),
+            format!("{heavier} of the other {outside} were heavier"),
+            "the ranges may read narrow, mostly at the low edge".to_owned(),
+        ] {
+            assert!(message.contains(&said), "{said}: {message}");
+        }
+        assert!(!message.contains("wide"), "{message}");
     }
 
     /// Issues #1814, #1815 and #1878: wherever both ranges are given, the spread carries the
@@ -651,11 +818,7 @@ mod tests {
     /// looked at again.
     #[test]
     fn the_ranges_carry_their_known_issues_and_no_range_none() {
-        let apogees = |flown: usize| {
-            // Cast: small whole numbers, exact.
-            Distribution::new((1..=flown).map(|i| i as f64).collect(), 1000).unwrap()
-        };
-        let (given, _) = of(&apogees(1000));
+        let (given, _) = ranges(&climbs(1000));
         let given = given.unwrap();
         assert_eq!(given.ranges.len(), 2);
         let numbers: Vec<u32> = given.issues.iter().map(|issue| issue.issue).collect();
@@ -687,14 +850,14 @@ mod tests {
         assert!(
             given.issues[2]
                 .message
-                .contains("scattered by 10.75%, the first reading")
+                .contains("scattered by 10.75%, from the quartiles")
         );
         // One flight short of the 50 that leave no range: still both ranges, still warned.
-        let (edge, _) = of(&apogees(951));
+        let (edge, _) = ranges(&climbs(951));
         assert_eq!(edge.unwrap().issues.len(), 3);
         // No range given, no warning beside it.
         for flown in [950, 0] {
-            let (none, why) = of(&apogees(flown));
+            let (none, why) = ranges(&climbs(flown));
             let none = none.unwrap();
             assert!(why.is_some(), "{flown}");
             assert_eq!(none.ranges, Vec::new(), "{flown}");
@@ -720,29 +883,30 @@ mod tests {
 
         // The run flown both ways: why each of its failed flights failed, and its spread.
         let both_ways = |name: &str, monte_carlo: &MonteCarlo| -> (Vec<String>, SimApogeeSpread) {
-            let stopped: Vec<Option<f64>> = (0..DESIGN_FILE_SAMPLES)
+            let stopped: Vec<Option<Climb>> = (0..DESIGN_FILE_SAMPLES)
                 .into_par_iter()
-                .map(|index| monte_carlo.sample_apogee_m(SEED, index))
+                .map(|index| monte_carlo.sample_climb(SEED, index))
                 .collect();
             let run = monte_carlo.run_parallel(SEED, DESIGN_FILE_SAMPLES);
-            let grounded: Vec<Option<f64>> = run
+            let grounded: Vec<Option<Climb>> = run
                 .samples
                 .iter()
-                .map(|sample| {
-                    let summary = sample.summary()?;
-                    Some(summary.apogee.as_ref()?.height_above_ground_m)
-                })
+                .map(|sample| sample.summary().map(Climb::of))
                 .collect();
-            let bits = |heights: &[Option<f64>]| -> Vec<Option<u64>> {
-                heights.iter().map(|m| m.map(f64::to_bits)).collect()
+            let bits = |climbs: &[Option<Climb>]| -> Vec<Option<u64>> {
+                climbs
+                    .iter()
+                    .map(|climb| (*climb)?.apogee_m.map(f64::to_bits))
+                    .collect()
             };
             assert_eq!(bits(&stopped), bits(&grounded), "{name}");
+            assert_eq!(stopped, grounded, "{name}");
             let (spread, why) = ranges(&stopped);
             assert_eq!((&spread, &why), (&ranges(&grounded).0, &None), "{name}");
             let spread = spread.expect(name);
             assert_eq!(spread.runs, 1000, "{name}");
             // As printed: both ranges, each end to the readout's digits.
-            let printed = |heights: &[Option<f64>]| -> Vec<String> {
+            let printed = |heights: &[Option<Climb>]| -> Vec<String> {
                 let (spread, _) = ranges(heights);
                 spread.expect(name).ranges.iter().map(edges).collect()
             };

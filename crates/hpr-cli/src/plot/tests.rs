@@ -2,6 +2,8 @@ use super::*;
 
 use hpr::hpr_sim::{Channel, Recorder};
 
+use crate::spread::Unranked;
+
 /// The note a figure of a flight in the standard atmosphere carries.
 static STANDARD_AIR_NOTE: std::sync::LazyLock<String> =
     std::sync::LazyLock::new(|| crate::trust::flight(crate::trust::Air::Standard, false));
@@ -10,7 +12,11 @@ static STANDARD_AIR_NOTE: std::sync::LazyLock<String> =
 const NO_RANGES: Ranges<'static> = Ranges {
     band: None,
     runs: 0,
-    without_apogee: 0,
+    unranked: Unranked {
+        without_apogee: 0,
+        unstable: 0,
+        motor_lit_after_apogee: 0,
+    },
     why: Some("--no-spread left out the scattered flights they come from"),
 };
 
@@ -75,7 +81,10 @@ fn band(without_apogee: u64) -> Ranges<'static> {
     Ranges {
         band: Some((range(0.5, 80.0, 130.0, 18), range(0.9, 60.0, 180.0, 50))),
         runs: 1000,
-        without_apogee,
+        unranked: Unranked {
+            without_apogee,
+            ..Unranked::default()
+        },
         why: None,
     }
 }
@@ -1211,23 +1220,40 @@ fn the_band_is_worded_with_each_ranges_count() {
     assert!(desc.text().unwrap().ends_with(&words), "{svg}");
     assert!(texts(&document).join(" ").contains(&words), "{svg}");
     assert!(band(7).words().ends_with(
-        "on 18 of 60. 7 of those flights reached no apogee; each is counted beyond both ends of \
-         a range, so each end is as far out as those flights could have put it."
+        "on 18 of 60. 7 of the 1,000 scattered flights failed or reached no apogee; each is counted \
+         beyond both ends of a range, so each end is as far out as those flights could have put \
+         it."
     ));
+    // The other two kinds a range can't rank are said too.
+    let mut kinds = band(7);
+    kinds.unranked.unstable = 12;
+    kinds.unranked.motor_lit_after_apogee = 1;
+    let words = kinds.words();
+    assert!(
+        words.contains(
+            "7 of the 1,000 scattered flights failed or reached no apogee; 12 more were unstable \
+             under power, so their apogees are not a prediction; 1 more lit a motor after its \
+             apogee, which is then its first peak and not its top; each is counted beyond both ends"
+        ),
+        "{words}"
+    );
     // Too many without an apogee: no band, and the figure groups the counts' digits where the
     // readout's reason prints them plain.
     let none = Ranges {
         band: None,
         runs: 1000,
-        without_apogee: 1000,
+        unranked: Unranked {
+            without_apogee: 1000,
+            ..Unranked::default()
+        },
         why: Some(
-            "1000 of the 1000 scattered flights reached no apogee, too many to bound both ranges",
+            "1000 of the 1000 scattered flights failed or reached no apogee, too many to bound both ranges",
         ),
     };
     assert_eq!(
         none.words(),
-        "No band for the apogee's ranges: 1,000 of the 1,000 scattered flights reached no \
-         apogee, too many to bound both ranges."
+        "No band for the apogee's ranges: 1,000 of the 1,000 scattered flights failed or \
+         reached no apogee, too many to bound both ranges."
     );
 }
 

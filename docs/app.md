@@ -73,7 +73,8 @@ is for reading a screen in full sun.
 - **Apogee** is the height of the rocket's center of gravity above the launch site, or above ground
   level (*AGL*) on a flat field. Under it are two ranges, with how many logged flights such ranges
   held. A "90% range" held 50 of 60 logged flights, not 90% of them ([the apogee's
-  ranges](cli.md#the-apogees-ranges)). The air is thinner at a higher site, so a rocket climbs higher
+  ranges](cli.md#the-apogees-ranges)). Where a rocket has motors in more than one mount, a note under the
+  ranges says that they may be too narrow. The air is thinner at a higher site, so a rocket climbs higher
   there: from a site at 1,200 m (3,940 ft), `hpr sim` flies the example about 80 m (260 ft) higher.
 - **Static margin** is how far the CP is behind the CG, in body diameters, called calibers (*cal*;
   [stability margin](glossary.md#stability-margin)). It is given on the pad, off the rail and at its

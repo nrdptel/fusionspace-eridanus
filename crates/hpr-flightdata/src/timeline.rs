@@ -519,6 +519,31 @@ mod tests {
     use super::*;
     use crate::log::{LogFormat, Stated};
 
+    /// A liftoff that states no 90% interval (a disturbed pad, whose truth can lie at the far end
+    /// of its bound) gives the offset none either, whichever log it is in. Here one log's liftoff is
+    /// read at 3.75 s where the rocket left at 3 s, and the other's at 103 s, right: the offset is
+    /// 100 s, inside the summed bound and 0.75 s from the 99.25 s read. A tenth or so of the
+    /// bounds' sum about 99.25 s would leave it out.
+    #[test]
+    fn a_liftoff_with_no_interval_gives_the_offset_none() {
+        let placed = |zero_s: f64, bound_s: f64, interval_s: Option<Interval>| Placed {
+            zero_s,
+            bound_s,
+            unfitted_s: 0.0,
+            interval_s,
+        };
+        let disturbed = placed(3.75, 1.5, None);
+        let clean = placed(103.0, 0.74, interval::LIFTOFF_SHARES.interval(103.0, 0.74));
+        for (first, other, sign) in [(&disturbed, &clean, 1.0), (&clean, &disturbed, -1.0)] {
+            let offset = offset(first, other);
+            assert_eq!(offset.interval_s, None);
+            assert!((offset.offset_s - sign * 100.0).abs() <= offset.bound_s);
+        }
+        // Two clean liftoffs keep theirs.
+        let there = placed(3.0, 0.74, interval::LIFTOFF_SHARES.interval(3.0, 0.74));
+        assert!(offset(&there, &clean).interval_s.is_some());
+    }
+
     /// A log climbing from a pad at `liftoff_s` on its own clock to `peak_m` and down again, with
     /// each height stepping up by a part in `tenths`/10 m, so that two logs differ.
     fn flown(liftoff_s: f64, peak_m: f64) -> FlightLog {

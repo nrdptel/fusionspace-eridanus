@@ -614,6 +614,43 @@ impl Report {
             "A log below its range is a flight the run flew higher than; a log above it, one \
              the run kept lower than.\n"
         );
+        let _ = writeln!(page, "## The ranges' edges\n");
+        let _ = writeln!(
+            page,
+            "A right 50% range has a quarter of its logs past each edge, and a right 90% range a \
+             twentieth. A range that sits too high for its logs can still hold a share near its \
+             level: its misses are then nearly all below it, and its low edge is wrong though \
+             the level is inside the bounds above. The bounds here are on the share past the \
+             edge, taken the same way, as if the flights were independent. Flights of one design \
+             or one flier aren't, so the true bounds are wider.\n"
+        );
+        let _ = writeln!(
+            page,
+            "| flights | edge | logs past it | share | {:.0}% bounds | due | due inside the \
+             bounds |",
+            100.0 * self.bounds_confidence
+        );
+        let _ = writeln!(page, "|---|---|---:|---:|---|---:|---|");
+        for (index, level) in LEVELS.into_iter().enumerate() {
+            for set in &self.sets {
+                let edges = set.coverage.levels[index].edges();
+                for (edge, side) in edges.into_iter().zip(["low", "high"]) {
+                    let _ = writeln!(
+                        page,
+                        "| {} | {:.0}% range, {side} | {} | {:.2}% | {:.2}% to {:.2}% | {}% | {} |",
+                        set.name,
+                        100.0 * level,
+                        edge.past,
+                        edge.past_percent,
+                        edge.lower_percent,
+                        edge.upper_percent,
+                        trimmed(edge.due_percent),
+                        if edge.due_inside { "yes" } else { "no" }
+                    );
+                }
+            }
+        }
+        let _ = writeln!(page);
         let _ = writeln!(page, "## Where the logs fall in their runs\n");
         let _ = writeln!(
             page,
