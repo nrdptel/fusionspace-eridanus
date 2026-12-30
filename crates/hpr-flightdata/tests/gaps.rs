@@ -2715,10 +2715,9 @@ fn a_stop_found_twice_gives_no_speed_of_the_sensors() {
     }
 }
 
-/// A stay found only from a fall doesn't show in the climb asked whole. Yet the sensor's jump after it is no speed of the
-/// rocket's.
+/// A fall beside a stop counts against the top speed. Without that, this sensor's readings pass for the rocket's speed.
 #[test]
-fn a_stop_found_from_a_fall_gives_no_speed_of_the_sensors() {
+fn a_fall_beside_a_stop_gives_no_speed_of_the_sensors() {
     let (_, _, flown) = dragless(22.5, 4.23, 10.4);
     let burnt_m_s = 22.5 * 4.23;
     let log = stepped_to(175.0, 0.01, 0.0, |t| {
@@ -2741,8 +2740,8 @@ fn a_stop_found_from_a_fall_gives_no_speed_of_the_sensors() {
     }
 }
 
-/// The pad's own jump half an hour before a low flight is no climb of the rocket's, though the level read lies below it. And a
-/// sensor that sticks at that level, once the pad has gone down from it, hides a faster climb.
+/// The pad's own jump half an hour before a low flight is no climb of the rocket's, though the level read lies below it. And
+/// three sensors that stick and then jump on, two on pads that move, give no top speed outside its bound.
 #[test]
 fn the_top_speed_is_asked_from_the_level_the_pad_is_followed_to() {
     let (_, _, flown) = dragless(25.0, 0.9, 10.0);
