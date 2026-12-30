@@ -2225,7 +2225,7 @@ The level falls with the track at once. It rises by no more than a step and 1 m 
 HPR Sim then also follows the track from the new height, apart from the level and by the same rule. After more than 20 minutes of that, the height followed counts as the pad's. HPR Sim takes no flight to last longer, so that stretch began on the pad.
 Towards those 20 minutes, a gap in the log, or a jump of its clock, counts for 10 s at most.
 
-So a pad that jumps up soon before liftoff can stand well above the level followed. So can one that falls and then jumps back up. Its rest there counts as a stay, and a sound flight can lose its apogee.
+So a pad that jumps up soon before liftoff can stand well above the level followed. So can one that falls and then jumps back up. Its rest there counts as a stay, and a sound flight can lose its apogee and its top speed.
 Liftoff's time isn't read from the level followed, and [can read early](#what-it-leaves-out) on a pad that drifts.
 
 **The stay.** HPR Sim asks how long the track stays within a step and 1 m (3.3 ft) of its top. The true heights then
@@ -2257,9 +2257,9 @@ interval, though within the bound. Take a flight to 60.9 m (200 ft) logged every
 holds 50 m (164 ft) for 2.5 s near the top. The interval then ends at 57.2 m (188 ft).
 
 A stay before the top can also end in a fall of more than twice the noise plus a step. So HPR Sim asks the climb twice: once as a whole, and once starting over from the lower height after each such fall.
-A stay that ends in a fall gets the limits a stay at the top does. Without the second check, a pad that had stood higher would hide a sensor that sticks below that height. The top speed takes no account of what the second check finds.
+At the fall, such a stay gets the limits a stay at the top does. If the track later climbs past it, the first check asks it again, with the shorter limit above. Without the second check, a pad that had stood higher would hide a sensor that sticks below that height.
 
-A stay told so counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
+A stay longer than these limits counts as a gap. It starts at the last sample before the stay that is twice the noise and a step below it.
 It ends at the first such after, or at the higher sample the track jumps to
 ([or later](#a-sensor-that-catches-up)). The two curves above say how
 high the rocket could have been. The speed it climbs in at is used, except in two cases. In one a
@@ -2287,6 +2287,10 @@ The top speed is treated the same. A fit of it that reaches into the stay reads 
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
 speed is then withheld. Take a sensor that stopped at a height of 150 m (492 ft), in a burn to a top speed of 160 m/s (525 ft/s).
 Without this rule, the top speed read 98.9 m/s (324 ft/s), with a bound of 37.1 m/s (122 ft/s).
+
+A sensor's own jump, or the pad's, can still look like the fastest climb. So where the second check finds a stay, or the pad's level was [followed](#a-pad-that-drifts) away from the one read, the top speed is read once more.
+This time the fits near those stays are left out too, and the climb is taken from where the track leaves the level followed. If that reading is withheld, or is further from the first than its own bound, the top speed is withheld. Otherwise its bound grows to hold both.
+And a sensor that only stops never reads a fall. So a fall beside a stay counts towards `noisy_speed` like any other. Both rules can withhold a sound top speed where a sensor did stick.
 
 A logger that repeats the pad's own height as the rocket climbs shows no stay but the pad's. But its log then holds
 none of the climb. From the pad's level, its next sample is within twice the noise and a step of the track's top. That
@@ -2378,7 +2382,7 @@ These figures come from one-off runs that aren't in the repository, so no test r
 
 Noise can still hide a stay, and lost samples make it worse. An apogee can then read low past its bound, with no note. The louder the
 noise, the more often. A sensor stuck within about 6 m (20 ft) and two steps of the pad's level, as read or as followed, can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down to within that distance of the pad before it lets go. The apogee can then read low past its bound, with no note, and the top speed
-far low.
+can be far off, high or low. If the pad's level falls in the last few seconds before liftoff, the level followed can still be the old one.
 
 On the way down, a stop too short for the limit can't be told from a canopy that held the rocket there. It can read the main's rate too fast, past its
 bound, and its opening too high, with no floor marked. A short stop just before landing can read the opening late and low, and the drogue too slow

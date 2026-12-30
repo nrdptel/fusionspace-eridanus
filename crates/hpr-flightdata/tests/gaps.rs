@@ -2692,6 +2692,128 @@ fn a_dip_in_a_stop_gives_no_speed_of_the_sensors() {
     }
 }
 
+/// A stop that a longer one holds hides none of it. This sensor sticks twice. It creeps up in the first stop, so that one is
+/// found from two heights, and jumps on from it faster than the rocket ever climbed.
+#[test]
+fn a_stop_found_twice_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(80.0, 2.0, 15.0);
+    for (lets_go_s, late_s) in [(9.3, 2.0), (9.3, 3.0), (8.8, 3.0)] {
+        let log = stepped_to(165.0, 0.05, 0.0, |t| {
+            let flight_s = t - 15.0;
+            let crept_m = if flight_s > 7.3 { 701.5 } else { 700.0 };
+            let first_m = crept_m + 200.0 * (flight_s - lets_go_s).max(0.0);
+            let last_m = 1400.0 + 40.0 * (flight_s - 14.5 - late_s).max(0.0);
+            flown(flight_s).min(first_m).min(last_m)
+        });
+        let top = readings::read(&log).max_speed;
+        if let Some(top) = top.value() {
+            assert!(
+                (top.speed_m_s - 160.0).abs() <= top.bound_m_s,
+                "lets go at {lets_go_s} s, then {late_s} s late: {top:?}"
+            );
+        }
+    }
+}
+
+/// A stay found only from a fall doesn't show in the climb asked whole. Yet the sensor's jump after it is no speed of the
+/// rocket's.
+#[test]
+fn a_stop_found_from_a_fall_gives_no_speed_of_the_sensors() {
+    let (_, _, flown) = dragless(22.5, 4.23, 10.4);
+    let burnt_m_s = 22.5 * 4.23;
+    let log = stepped_to(175.0, 0.01, 0.0, |t| {
+        let flight_s = t - 80.0;
+        let first_m = (210.0 + 70.0 * (flight_s - 7.25).max(0.0)).min(442.0);
+        let dips_m = if (6.22..6.65).contains(&flight_s) {
+            32.0
+        } else if (7.31..8.21).contains(&flight_s) {
+            29.0
+        } else {
+            0.0
+        };
+        flown(flight_s).min(first_m + 12.0 * (flight_s - 12.2).max(0.0) - dips_m)
+    });
+    if let Some(top) = readings::read(&log).max_speed.value() {
+        assert!(
+            (top.speed_m_s - burnt_m_s).abs() <= top.bound_m_s,
+            "{top:?}"
+        );
+    }
+}
+
+/// The pad's own jump half an hour before a low flight is no climb of the rocket's, though the level read lies below it. And a
+/// sensor that sticks at that level, once the pad has gone down from it, hides a faster climb.
+#[test]
+fn the_top_speed_is_asked_from_the_level_the_pad_is_followed_to() {
+    let (_, _, flown) = dragless(25.0, 0.9, 10.0);
+    let log = stepped_to(2230.0, 0.1, 0.0, |t| {
+        let pad_m = if t < 350.0 { 0.0 } else { 40.0 };
+        pad_m + flown(t - 2155.6)
+    });
+    if let Some(top) = readings::read(&log).max_speed.value() {
+        assert!((top.speed_m_s - 22.5).abs() <= top.bound_m_s, "{top:?}");
+    }
+    // Each pad as times and its levels then, with the rocket's burn and when it flies, where its sensor sticks, what it dips to
+    // and when, when and how fast it jumps on, and how the log is written. The last pad stays at one level.
+    let cases = [
+        (
+            [
+                (374.0, 0.0),
+                (3029.0, -30.0),
+                (3029.0, -30.0),
+                (3029.0, -30.0),
+            ],
+            (65.0, 1.3, 3033.8),
+            (15.4, 15.4, 2.0),
+            (4.4, 200.0),
+            (0.1, 1.0),
+        ),
+        (
+            [(192.0, 0.0), (192.0, -15.0), (792.0, -15.0), (792.0, 46.0)],
+            (44.0, 1.7, 2116.7),
+            (20.5, 11.9, 1.7),
+            (3.1, 200.0),
+            (0.05, 0.3048),
+        ),
+        (
+            [(60.0, 0.0); 4],
+            (29.7, 2.54, 66.0),
+            (111.9, 104.0, 3.07),
+            (4.73, 120.0),
+            (0.02, 0.3048),
+        ),
+    ];
+    for (
+        levels,
+        (accel, burn_s, up_s),
+        (stuck_m, dips_m, dips_s),
+        (lets_go_s, jumps_m_s),
+        (every_s, step_m),
+    ) in cases
+    {
+        let (_, _, flown) = dragless(accel, burn_s, 15.0);
+        let pad_m = |t: f64| match levels.partition_point(|(at_s, _)| *at_s <= t) {
+            0 => levels[0].1,
+            4 => levels[3].1,
+            next => {
+                let ((from_s, from_m), (to_s, to_m)) = (levels[next - 1], levels[next]);
+                from_m + (to_m - from_m) * (t - from_s) / (to_s - from_s)
+            }
+        };
+        let log = stepped_to(up_s + 60.0, every_s, step_m, |t| {
+            let flight_s = t - up_s;
+            let held_m = if flight_s < dips_s { stuck_m } else { dips_m };
+            pad_m(t) + flown(flight_s).min(held_m + jumps_m_s * (flight_s - lets_go_s).max(0.0))
+        });
+        if let Some(top) = readings::read(&log).max_speed.value() {
+            assert!(
+                (top.speed_m_s - accel * burn_s).abs() <= top.bound_m_s,
+                "stuck at {stuck_m} m: {top:?}"
+            );
+        }
+    }
+}
+
 /// A log whose first samples stand far off the logger's own zero, and whose sensor sticks later, is refused
 /// though the pad's level is followed down from them.
 #[test]

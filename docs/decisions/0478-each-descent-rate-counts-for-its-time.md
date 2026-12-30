@@ -51,8 +51,10 @@
    a chord can't show just when a motor stopped. A stay is now looked for wherever the track climbs on by a step and 1 m, not
    only where one sample does, as a fast log's seldom do. Twice the noise and a step, and half an interval, are
    left as room in both. One stop is found again from each height the track climbs past, so every stay that shares samples with the last is taken to the top.
-   The climb is asked twice: whole, and again from each fall of more than twice the noise and a step, which ends a stay as a climb does. Asked only whole, the climb missed a sensor stuck below a height where the pad had stood. Asked only from each fall, a dip split one stop in two, and the later part had no climb left to say how high the rocket went.
-   The top speed takes no account of what the second finds. When it did, it left out the fits of the speed that swing the wrong way, and a sensor's own jump was read as the top speed.
+   The climb is asked twice: whole, and again from each fall of more than twice the noise and a step, which ends a stay as a climb does. Asked only whole, the climb missed a sensor stuck below a height where the pad had stood. When it was asked only from each fall, a dip split one stop in two, and the later part had no climb left to say how high the rocket went.
+   The top speed is read with the stays the first check finds. It stands only as far as a stricter reading bears it out: one that leaves out the second check's stays too, and takes the climb from where the track leaves the pad's level as followed in 6.
+   Joining both checks' stays for one reading was tried. A short stay inside a longer one then hid part of it, and a sensor's own jump was read as the top speed. Overlapping stays now count as one.
+   A fall beside a stay counts against the top speed too, as a sensor that only stops reads no fall. These rules can withhold a sound top speed where a sensor stuck.
 6. **The pad's level is followed as it drifts.** A stay is looked for from where the track last stood at the pad's level, within
    its noise. A barometer on the pad for hours drifts past that, and its rest there then counted as a sensor stuck in the climb. Looking for
    stays wherever the track climbs on, as in 5, made that likelier: one sound sample log lost its apogee. The median of each 10 s is now followed from the
@@ -69,14 +71,14 @@ mains open at once, read as they did. Where the main hangs near the mark, the dr
 **What it leaves out.**
 
 - **A pad that jumps up soon before the flight, or falls and comes back.** Where it moves up by more than a step and 1 m (3.3 ft) in 10 s and then rests for less than 20 minutes, the level isn't followed there. Its rest can then
-  withhold a sound apogee. After a fall, that includes some that were given before. Liftoff still reads early on a long drift ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
+  withhold a sound apogee, and the top speed with it. After a fall, that includes some that were given before. Liftoff still reads early on a long drift ([#2248](https://github.com/nrdptel/fusionspace-eridanus/issues/2248)).
 - **A main that opens just before landing, in a log slowed to a sample every second or two.** The log holds too little of it, and
   the descent can still read as one canopy, its main's rate too fast. It did before too.
 - **A main that hangs above the mark for most of a short drogue's leg.** It counts with the drogue. The drogue's rate reads low
   and the opening late, both past their bounds.
 - **A weak second motor.** The climb all but stops, then goes on too slowly for a coast, and a sound apogee is withheld.
 - **A sensor stuck near the pad.** Within about 6 m (20 ft) and two steps of the pad it can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down to within that distance of the pad before it lets go. The apogee can then read low past its bound, with no
-  note. Where the pad's level is followed, that is asked from where it drifted to.
+  note, and the top speed can be far off. Where the pad's level is followed, that is asked from where it drifted to. If it falls in the last few seconds before liftoff, the level followed can still be the old one.
 - **A sensor that catches up slowly** ([#2265](https://github.com/nrdptel/fusionspace-eridanus/issues/2265)). After a stay that is told, a steady catch-up can pass for a coast at up to about 20 m/s
   (66 ft/s) at 20 samples a second or more, and at faster speeds in slower logs. At one sample a second that is 80 m/s (262 ft/s). After a stay of about a second or less none is asked, and
   any that meets the rocket on its way down can. One that slows as it nears comes into the top as smoothly as a coast. The apogee then

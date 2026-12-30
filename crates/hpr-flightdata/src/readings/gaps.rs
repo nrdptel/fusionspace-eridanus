@@ -222,7 +222,24 @@ pub(super) fn up_to(
     found
 }
 
-/// Whether a gap comes within `reach_s` of time `t`, of `gaps` in time order.
+/// `gaps`, in the order they begin, with each run of those that overlap as one: one stop of the sensor is found
+/// from several heights, and a longer stay may hold a shorter.
+pub(super) fn joined(gaps: &[Gap]) -> Vec<Gap> {
+    let mut joined: Vec<Gap> = Vec::with_capacity(gaps.len());
+    for gap in gaps {
+        match joined.last_mut() {
+            Some(last) if gap.from_s <= last.to_s => {
+                if gap.to_s > last.to_s {
+                    (last.after, last.to_s) = (gap.after, gap.to_s);
+                }
+            }
+            _ => joined.push(*gap),
+        }
+    }
+    joined
+}
+
+/// Whether a gap comes within `reach_s` of time `t`, of `gaps` in time order, none overlapping another.
 pub(super) fn within(gaps: &[Gap], t: f64, reach_s: f64) -> bool {
     gaps.get(gaps.partition_point(|gap| gap.to_s + reach_s <= t))
         .is_some_and(|gap| gap.from_s - reach_s < t)
@@ -1895,6 +1912,39 @@ mod tests {
                 .iter()
                 .any(|gap| gap.from_s - 0.4 < t && t < gap.to_s + 0.4);
             assert_eq!(within(&gaps, t, 0.4), near, "{index}");
+        }
+    }
+
+    /// Stays may overlap: a short one starts with a longer or lies inside it. Joined, a search still finds what a scan does.
+    #[test]
+    fn a_search_of_joined_stays_finds_what_a_scan_does() {
+        let gaps: Vec<Gap> = [
+            (2, 9),
+            (2, 4),
+            (3, 5),
+            (8, 11),
+            (14, 15),
+            (18, 24),
+            (19, 20),
+        ]
+        .into_iter()
+        .map(|(before, after)| Gap {
+            before,
+            after,
+            from_s: number(before),
+            to_s: number(after),
+            hides: Hides::Stuck,
+        })
+        .collect();
+        let joined = joined(&gaps);
+        let ends: Vec<(usize, usize)> = joined.iter().map(|gap| (gap.before, gap.after)).collect();
+        assert_eq!(ends, [(2, 11), (14, 15), (18, 24)]);
+        for index in 0..60 {
+            let t = 0.5 * number(index) + 0.1;
+            let near = gaps
+                .iter()
+                .any(|gap| gap.from_s - 0.7 < t && t < gap.to_s + 0.7);
+            assert_eq!(within(&joined, t, 0.7), near, "{t}");
         }
     }
 }
