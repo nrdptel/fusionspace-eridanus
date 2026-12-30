@@ -19,7 +19,7 @@ It is called a ghost for the simulated flight that flies beside the real one
 > A simulated track is HPR Sim's model of the flight, not a measurement
 > ([how far off that can be](../accuracy.md)). On a real log, nothing has checked that the clocks and
 > the pad are lined up right ([evidence row G44](../evidence.md#g44)). Don't take an apogee off either
-> track: use [the readings](../reading-a-flight-log.md) or [`hpr sim`](../cli.md#hpr-sim).
+> track: use [the readings](../reading-a-flight-log.md) or `hpr sim`.
 
 ## Writing one
 
@@ -195,10 +195,10 @@ So give the day's air, by `--temperature` and `--pressure` or by `--weather`, an
 alike. Without it the simulated flight is in standard air. On a day 20 °C (36 °F) warmer than that, the
 log alone reads low, by about 7%.
 
-**So a simulated track's top isn't the apogee [`hpr sim`](../cli.md#hpr-sim) predicts.** Beside a
+**So a simulated track's top isn't the apogee [`hpr sim`](../cli.md#the-apogees-ranges) predicts.** Beside a
 barometer's height, on a warm day, it is lower. Take the flight below from a field at 1,400 m (4,593 ft),
-at an air temperature of 35 °C (95 °F) and a pressure of 850 hPa. Its track peaks at 1,120 m (3,670 ft),
-and `hpr sim` gives an apogee of 1,240 m (4,060 ft).
+at an air temperature of 35 °C (95 °F) and a pressure of 850 hPa. Its track peaks at 1,120 m (3,675 ft),
+and `hpr sim` gives an apogee of 1,240 m (4,068 ft).
 For a waiver or a ceiling, use `hpr sim`'s.
 
 A log's main altitude, or a column you mapped, is taken as a barometer's, and a note says so. If it is
