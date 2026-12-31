@@ -6065,8 +6065,7 @@ fn retimed_copies(saved: &Design, n: usize, stacked: bool, alike: usize) -> Vec<
     flies.motors.iter().map(lit_s).collect()
 }
 
-/// A saved design's charges are worked out again with a look at each motor from each stage and no
-/// more: 4,000 motors on 2,000 stages, a file of 2.9 MB, took 26 s, and 32,000 on one charge 50 s.
+/// A saved design's charges are worked out again in work that grows with the stages times the motors.
 /// One of more stages, motors or both than a rocket that flies has keeps its times.
 fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     let most = hpr_design::config::MAX_MOTORS;

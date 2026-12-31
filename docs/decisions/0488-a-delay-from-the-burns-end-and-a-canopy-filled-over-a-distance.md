@@ -45,9 +45,9 @@
    $n D_0/v$ from its speed then.** Its drag area grows as $(\max(s/s_f,\,t/t_f))^j$, with $s$ the distance through the
    air.
    - At speed the time comes first, though a falling rocket still speeds up at first. From 20 m/s (66 ft/s) up the peak
-     load reads about 3% under the time law's at most for that canopy and weight, and about 4% for a 2.5 m (8.2 ft)
+     load reads about 3% under the time law's at most for a 1.5 m canopy on 8.3 kg (18.3 lb), and about 4% for a 2.5 m (8.2 ft)
      canopy. The distance alone would read it lower: the side that flatters a harness.
-   - Slow, it reads lower still: at most about 14% under moving level and 5% straight down, and for a rocket of 12 kg
+   - At 1 to 15 m/s (3.3 to 49 ft/s) it reads lower still: at most about 14% under moving level and 5% straight down, and for a rocket of 12 kg
      (26 lb) about 28% and 22%. There the time law let the rocket speed up first. Tests hold each of these.
    - Near rest the distance comes first. It is finite and continuous as the speed goes to zero, so ADR-012's special
      case goes.

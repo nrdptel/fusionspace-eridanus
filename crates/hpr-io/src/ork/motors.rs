@@ -1535,7 +1535,7 @@ const MAX_RETIMED: usize = 1 << 25;
 /// rocket of more stages than a design may hold parts
 /// ([`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS)): both are refused before they fly. And so
 /// does every time of a document whose stages, times its configurations and all their motors, come
-/// to more than 33,554,432 (2²⁵): one far past any rocket's, which would take many seconds to read.
+/// to more than 33,554,432 (2²⁵): one far past any rocket's.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {

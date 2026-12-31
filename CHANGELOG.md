@@ -501,8 +501,8 @@ tables below keep them, since those releases have them:
 - **`hpr sim`'s delay line says what its band is:** the tolerance NFPA 1125 sets for certification
   firings, which some flown delays leave, most of those early ([#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830)).
 - **In the library, a canopy on Knacke's fill constant fills over a distance.** One that opens near
-  rest, as at apogee, could take many seconds in 0.2.0. A 1.5 m (4.9 ft) canopy moving level at 1 m/s (3.3 ft/s) took 12 s and 216 m
-  (709 ft); it now takes 1.6 s and 12 m (39 ft) ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811)).
+  rest, as at apogee, could take many seconds in 0.2.0. A 1.5 m (4.9 ft) canopy moving level at 1 m/s (3.3 ft/s) under an
+  8.3 kg (18.3 lb) rocket took 12 s and 216 m (709 ft); it now takes 1.6 s and 12 m (39 ft) ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811)).
 - **The warning about a part wedged in a nose cone** now names #367, the open issue. Its words on the stability
   margin are 0.2.0's ([#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870)).
 

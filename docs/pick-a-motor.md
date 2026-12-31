@@ -375,8 +375,8 @@ model motors. It isn't the mean above, though the figures match.
   and take the larger `95%` opening airspeed of the two runs.
 - A long delay flown at its full length may run shorter still. Twelve firings of one motor's 14 s delay
   averaged 11.7 s ([the 2018 study](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tmt-delay-study-2018.md)).
-  Don't drill it for that, which would fire it sooner yet. Run `hpr mc` once more with `--delay 11.7`, to see
-  how fast it would open.
+  Don't drill it for that, which would fire it sooner yet. For a 14 s delay, run `hpr mc` once more
+  with `--delay 11.7`, to see how fast it would open.
 - In the `opening airspeed` column, one flight in twenty opened faster than the `95%` row.
 - That column also counts charges more than 1 s past apogee. Their speeds come from a fall the simulator
   doesn't predict
