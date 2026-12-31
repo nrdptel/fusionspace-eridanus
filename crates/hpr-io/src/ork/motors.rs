@@ -1519,42 +1519,52 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
 /// The largest [`retiming_work`] [`retime_charges`] takes on.
 pub(super) const MAX_RETIMED: usize = 1 << 26;
 
-/// A count of the main costs of [`retime_charges`] on a document, to hold a hostile one off: each
-/// configuration's motors and one more, times the rocket's stages, the separations, the longest
-/// curve's points and the longest of the motors' names (a mount's id, a designation and an ignition
-/// event); and each parallel stage times the rocket's parts.
+/// What [`MAX_RETIMED`] caps, counted from how many bytes each part of a document takes written out
+/// as JSON, so that every name, curve point and setting in it counts. For each configuration, that is
+/// its separations' bytes, and its motors and one more, times the rocket's stages and the longest
+/// motor's bytes; and for each parallel stage, the bytes of all the stages.
 pub(super) fn retiming_work(
     rocket: &Rocket,
     motors: &Motors,
     separations: &[StageSeparation],
 ) -> usize {
-    fn parts(components: &[hpr_design::Component]) -> usize {
-        components
-            .iter()
-            .map(|part| 1 + parts(&part.children))
-            .sum()
-    }
     let stages = &rocket.stages;
     let hanging = stages.iter().filter(|stage| stage.parallel.is_some());
-    let parts = stages.iter().map(|stage| parts(&stage.components)).sum();
-    let asked = stages.len().saturating_add(separations.len());
+    let hung = match hanging.count() {
+        0 => 0,
+        hanging => hanging.saturating_mul(written(stages)),
+    };
+    let separations = written(&separations);
     motors
         .configurations
         .iter()
         .map(|configuration| {
             let motors = &configuration.motors;
-            let curve =
-                |motor: &OrkMotor| motor.curve.motor().map_or(0, |m| m.curve().times_s().len());
-            let points = motors.iter().map(curve).max().unwrap_or(0);
-            let letters = motors
-                .iter()
-                .map(|m| m.mount.len() + m.designation.len() + m.ignition.event.as_str().len())
-                .max()
-                .unwrap_or(0);
-            let each = asked.saturating_add(points).saturating_add(letters);
+            let longest = motors.iter().map(written).max().unwrap_or(0);
+            let each = stages.len().saturating_add(longest);
             each.saturating_mul(motors.len().saturating_add(1))
+                .saturating_add(separations)
         })
-        .fold(hanging.count().saturating_mul(parts), usize::saturating_add)
+        .fold(hung, usize::saturating_add)
+}
+
+/// How many bytes `value` takes written out as JSON; the most there are if it can't be.
+pub(super) fn written(value: &impl Serialize) -> usize {
+    struct Count(usize);
+    impl std::io::Write for Count {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0 = self.0.saturating_add(bytes.len());
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut count = Count(0);
+    match serde_json::to_writer(&mut count, value) {
+        Ok(()) => count.0,
+        Err(_) => usize::MAX,
+    }
 }
 
 /// Works out again each time a saved design's motor lights or stage parts on a motor's ejection
@@ -1568,9 +1578,8 @@ pub(super) fn retiming_work(
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
 /// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
-/// flown as its events say, and of a document that would take too long to work out, far past any
-/// rocket's: one whose stages, separations, longest thrust curve and longest names, times its
-/// motors, come past a cap.
+/// flown as its events say, and of a document past a cap on its motors, times its stages and the
+/// longest motor's length as JSON, with its separations' and parallel stages' added.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {

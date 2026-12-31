@@ -293,7 +293,8 @@ fn delay(delay_s: f64, what: &str) -> Result<f64, String> {
 
 /// When `motor` lights in HPR Sim's terms, given every motor of its configuration, the stage each
 /// stage hangs on (`None` for a stage on the axis, [`hpr_design::ParallelStage`]), the first
-/// burnout of each stage aft of `motor`'s ([`ignitions`]) and each stage's [`Charge`]; or why HPR Sim can't light it as the file says.
+/// burnout of each stage aft of `motor`'s ([`ignitions`]) and each stage's [`Charge`]; or why HPR
+/// Sim can't light it as the file says.
 ///
 /// The stage below is the next stage on the axis: a parallel stage is beside its stage, not below
 /// it. A motor in a parallel stage lights `automatic`ally as one in the stage it hangs on does, at

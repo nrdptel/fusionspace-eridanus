@@ -6106,35 +6106,46 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     assert!(retimed_copies(saved, 1_000, true, 30)[0] < 2.0);
     assert_eq!(retimed_copies(saved, 1_000, true, 36)[0], 2.0);
 
-    // The count takes the stages, the separations, a curve's points, the letters of a motor's names,
-    // and a parallel stage's search through the parts.
+    // The count takes every letter a motor or a separation is written in: its names, its curve, its
+    // settings for each configuration.
     let mut one = saved.clone();
     one.motors.configurations.truncate(1);
     let work = |design: &Design| {
         let separations = &design.recovery.separations;
         motors::retiming_work(&design.rocket, &design.motors, separations)
     };
-    let looks = |motor: &OrkMotor| motor.curve.motor().unwrap().curve().times_s().len();
     let three = &one.motors.configurations[0].motors;
-    let points = three.iter().map(looks).max().unwrap();
-    let letters = three.iter().map(|motor| {
-        motor.mount.len() + motor.designation.len() + motor.ignition.event.as_str().len()
-    });
-    let letters = letters.max().unwrap();
-    let separations = one.recovery.separations.len();
+    let longest = three.iter().map(motors::written).max().unwrap();
     assert_eq!(three.len(), 3);
-    assert_eq!(work(&one), 4 * (3 + separations + points + letters));
+    let separations = motors::written(&one.recovery.separations);
+    assert_eq!(work(&one), 4 * (3 + longest) + separations);
     let base = work(&one);
+    // An event no release knows, whose word a refusal repeats for each configuration.
     let mut more = one.clone();
-    let last = more.recovery.separations[0].clone();
-    more.recovery.separations.resize(separations + 1_000, last);
-    assert_eq!(work(&more), base + 4 * 1_000);
+    let word = SeparationEvent::Other("e".repeat(1_000));
+    let setting = &mut more.recovery.separations[0].separation;
+    let was = motors::written(&setting.event);
+    setting.event = Some(word);
+    assert_eq!(work(&more), base + 1_000 + "{\"other\":\"\"}".len() - was);
+    // A separation's own setting for a configuration.
     let mut more = one.clone();
-    let motor = &mut more.motors.configurations[0].motors[2];
-    motor.mount = "m".repeat(letters);
-    motor.designation = "d".repeat(400);
-    motor.ignition.event = IgnitionEvent::Other("e".repeat(600));
-    assert_eq!(work(&more), base + 4 * 1_000);
+    let separation = &mut more.recovery.separations[0];
+    let setting = separation.separation.clone();
+    separation.configurations.insert("c".repeat(1_000), setting);
+    assert!(work(&more) > base + 1_000);
+    // Any of a motor's names, for every motor that may copy it.
+    let names: [fn(&mut OrkMotor, String); 3] = [
+        |motor, name| motor.mount = name,
+        |motor, name| motor.designation = name,
+        |motor, name| motor.ignition.event = IgnitionEvent::Other(name),
+    ];
+    for name in names {
+        let mut more = one.clone();
+        let motor = &mut more.motors.configurations[0].motors[2];
+        name(motor, "n".repeat(longest + 1_000));
+        assert!(work(&more) >= base + 4 * 1_000);
+    }
+    // A parallel stage looks through the stages' parts for the one it hangs on.
     let mut more = one.clone();
     more.rocket.stages[2].parallel = Some(hpr_design::ParallelStage {
         on: "top-tube".to_owned(),
@@ -6145,8 +6156,8 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
             angle_rad: 0.0,
         },
     });
-    // A nose and a tube in the top stage, and a tube in each of the others.
-    assert_eq!(work(&more), base + 5);
+    let stages = motors::written(&more.rocket.stages);
+    assert_eq!(work(&more), base + stages);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.
