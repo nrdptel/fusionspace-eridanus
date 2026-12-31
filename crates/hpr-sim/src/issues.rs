@@ -105,7 +105,7 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#1236][i1236] | the apogee is the first peak, so a climb after a late ignition isn't in it | a motor lit after the apogee ([`late_ignition_issue_warnings`]) |
-//! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin, or the margin at the flight's own Mach number, below zero after the first separation, or a pitch-moment slope above zero where it has no static one ([`sustainer_issue_warnings`]) |
+//! | [#670][i670] | no logged flight checks an unstable sustainer, and when one turns over depends on what first tips it | a static margin, or the margin at the flight's own Mach number, below zero after the first separation, or a pitch-moment slope above zero where it has no static one ([`sustainer_issue_warnings`]) |
 //! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the tip-off or the first second off the rail ([`off_rail_issue_warnings`]) |
 //!
 //! Two more bear on the weather a flight is flown in, at any speed, whatever the drag
@@ -1146,7 +1146,7 @@ pub enum KnownIssue {
     /// margin, or whose margin at the flight's own Mach number, falls below zero after the stages
     /// part, or whose pitching moment turns it away from its path where HPR Sim can give no static
     /// margin. No logged flight checks how HPR Sim flies an
-    /// unstable sustainer, and its flights of one differ off a rod and off a rail, untraced
+    /// unstable sustainer, and when one turns over depends on what first tips it
     /// ([`IssueDetail::SustainerMargin`]).
     UnstableSustainer,
     /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): an angle of attack
@@ -2464,13 +2464,14 @@ impl IssueWarning {
                           no static margin"
                         .to_owned(),
                 };
-                // The rod and the rail: `docs/format/ork.md`, *Flights OpenRocket aborted*.
+                // The two launches: `docs/format/ork.md`, *Flights OpenRocket aborted*.
                 format!(
                     "{falls}, after the stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
-                     unstable sustainer checks how it turns. How it is launched matters too: one \
-                     such sustainer turns over off a 0.15 m (0.49 ft) rod and not off a 1.5 m \
-                     (4.9 ft) rail, both with no wind, and why is not traced. So its apogee and \
-                     drift may read high or low"
+                     unstable sustainer checks how it turns. When it turns over depends on what \
+                     first tips it. A vertical rail on the equator in calm air, the defaults of \
+                     `hpr sim`, can hardly tip it. One such sustainer turned over about 3 s after \
+                     launch there, and about 2 s after, under thrust, with the rail leaned 0.1°. \
+                     So its apogee and drift may read high or low, and its turn late"
                 )
             }
             KnownIssue::OffRailAngleOfAttack => {
@@ -10106,7 +10107,8 @@ mod tests {
         // The margin rounds down, the side that warns more.
         for needle in [
             "issue #670: the sustainer's static margin falls to -0.26 calibers at 1.25 s",
-            "0.15 m (0.49 ft) rod and not off a 1.5 m (4.9 ft) rail",
+            "turned over about 3 s after launch there, and about 2 s after, under thrust, with \
+             the rail leaned 0.1°",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
@@ -10784,6 +10786,48 @@ mod tests {
             message.contains("So the rail-exit speed reads high, the side that flatters."),
             "{message}"
         );
+    }
+
+    #[test]
+    fn the_cli_page_lists_every_warning_that_names_a_second_issue() {
+        // `issues` in the JSON keeps one number a warning. The page says which messages name
+        // others, or point at them, so a reader who looks an issue up by number finds the warning
+        // that holds it.
+        use std::collections::{BTreeMap, BTreeSet};
+        let number = |word: &str| -> Option<u32> {
+            let digits: String = word
+                .strip_prefix('#')?
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            digits.parse().ok()
+        };
+        let mut said: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
+        for issue in EVERY_ISSUE {
+            let warning = longest_warning(issue);
+            let message = warning.message();
+            let own = warning.number();
+            for at in message.match_indices('#').map(|(at, _)| at) {
+                if let Some(other) = number(&message[at..]).filter(|other| *other != own) {
+                    said.entry(own).or_default().insert(other);
+                }
+            }
+        }
+        let page = include_str!("../../../docs/cli.md");
+        let (_, list) = page.split_once("keeps the one number:").unwrap();
+        let list = list.replace("\r\n", "\n");
+        let (list, _) = list.split_once("\n\n").unwrap();
+        let mut listed: BTreeMap<u32, BTreeSet<u32>> = BTreeMap::new();
+        let mut own = None;
+        for word in list.split_whitespace() {
+            let Some(named) = number(word) else { continue };
+            if word.ends_with("'s") {
+                own = Some(named);
+            } else {
+                listed.entry(own.unwrap()).or_default().insert(named);
+            }
+        }
+        assert_eq!(listed, said);
     }
 
     #[test]

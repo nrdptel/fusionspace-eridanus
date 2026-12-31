@@ -168,7 +168,8 @@ What else real files do, and what the reader and writer do with each case.
    of them, and warn. `auto-calc-*` flags read `1` or `0`; anything else is left out with a
    warning.
 5. Numbers: trim XML whitespace, then parse with Rust's f64 parser. Reject non-finite values:
-   Rust accepts `inf`, `infinity` and `NaN`. Warn if `propWt` ≥ `initWt`.
+   Rust accepts `inf`, `infinity` and `NaN`. Warn if `propWt` ≥ `initWt`, unless `initWt` is 0: a
+   flight refuses that motor.
    Keep file units (g, mm) in the file model, in fields named for them (`initial_mass_g`). Convert
    to SI only when building the physical motor. The round trip g → kg → g is not bit-exact
    (`4030.` comes back as `4030.0000000000005`). 14 of 1,330 distinct mass and length values in
@@ -236,8 +237,8 @@ Round-trip stable: a file the simulator writes reads back to exactly the values 
 
   Delays trade `-` for `,` and `P` for `1000`. Masses move from kg to g by moving the decimal
   point in their shortest digits, not by multiplying. Converting to `.eng` drops the attributes
-  above, plus `throatDia` and `exitDia`, each named in a warning. It refuses a hybrid, and a
-  motor with no delays the simulator can read until `--delays` gives them.
+  above, plus `throatDia` and `exitDia`, each named in a warning. It refuses a hybrid, a motor with
+  no maker, and a motor with no delays the simulator can read until `--delays` gives them.
   OpenRocket 24.12 opens every file converted from the 32 curves first bundled
   ([`motor_files.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/motor_files.py));
   whether RockSim does is unverified.

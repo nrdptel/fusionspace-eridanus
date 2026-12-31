@@ -1986,6 +1986,7 @@ mod tests {
     fn ordinary_rockets_keep_their_margin() {
         // The other side of the limit: every design in `validation/designs/`, at Mach 0 to 2 and
         // angles of attack of 0° to 20° (the points below), is far from it. Its slopes nearly all push one way.
+        // `xtask/src/stated.rs` holds this list, and `metrics.md`'s count, to the folder.
         let mut worst: f64 = 0.0;
         for name in [
             "synthetic-54mm-three-fin",
@@ -1996,9 +1997,15 @@ mod tests {
             "rocketpy-juno-iii",
             "synthetic-two-stage-75mm-54mm",
             "mil-hdbk-762-sample-rocket",
+            "range-basic-finner",
+            "rocketpy-andromeda",
+            "rocketpy-astra",
             "rocketpy-bella-lui",
             "rocketpy-calisto-getting-started-motor-at-minus-1.255",
             "rocketpy-cavour",
+            "rocketpy-erebus-11",
+            "rocketpy-genesis",
+            "rocketpy-lince",
             "wind-tunnel-arcas-robin-long",
             "wind-tunnel-arcas-robin-short",
         ] {

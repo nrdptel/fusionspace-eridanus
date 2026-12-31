@@ -63,8 +63,8 @@ pub enum Phase {
     /// Guided along the rail: one degree of freedom, no rotation.
     Rail,
     /// Tip-off: sliding along the rail on the last guide alone, free to pitch and yaw about it,
-    /// roll held (`docs/physics/flight.md`). Only a flight that asks for it has this phase
-    /// ([`crate::Simulation::with_tip_off`]).
+    /// roll held (`docs/physics/flight.md`). A rocket with two or more guides at different stations
+    /// has this phase unless [`crate::Simulation::without_tip_off`] turns it off.
     TipOff,
     /// Free flight: six degrees of freedom.
     Free,

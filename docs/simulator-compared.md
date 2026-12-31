@@ -29,8 +29,8 @@ this site that covers it, and a *no* links the roadmap entry that brings it.
 
 A *yes* says nothing of accuracy, least of all past the speed of sound. HPR Sim's own drag there
 is rough and can be off either way ([Drag through the speed of sound](drag-through-mach-1.md)).
-OpenRocket's documentation aims only at low supersonic speeds. And no tool's accuracy there has
-been set against a logged flight here.
+OpenRocket's documentation aims only at low supersonic speeds. And no tool's error is given here
+for the flights past the speed of sound alone.
 
 The rows also leave out much that a tool may have, such as plots, parts catalogs and recovery
 design. Check a tool's own pages before you switch.
@@ -219,8 +219,8 @@ and the largest change was 0.000052%; 2 of 75 designs didn't make the trip
   the known gaps that bear on that flight. Each gap comes with the side it pushes, where that's
   known.
 - If you fly past the speed of sound, treat every tool's apogee there as rough. HPR Sim's
-  supersonic drag is known to be off, either way. Neither HPR Sim's accuracy nor OpenRocket's has
-  been measured against a logged flight there yet
+  supersonic drag is known to be off, either way. A few of the logged flights pass it, but neither
+  HPR Sim's error nor OpenRocket's has been worked out for those alone yet
   ([the planned milestone for published flights faster than sound](decisions-and-roadmap.md#m2-3c7)).
 - If you need airbrakes, a hybrid or liquid motor, or a window to draw in, HPR Sim doesn't have
   them yet. The list above names the tools that do and the milestone that brings each.

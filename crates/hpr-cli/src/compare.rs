@@ -473,7 +473,7 @@ pub(crate) fn launch_day(
         environment = environment.with_atmosphere(profile);
         let said = format!(
             "Open-Meteo's archive of past forecasts for {} ({when}), at its grid point {}, {}, \
-             nearest {}; {}. {}",
+             near {}; {}. {}",
             crate::weather::format_utc(fetched.time_unix_s),
             crate::sim_text::hemisphere(fetched.position.latitude_deg, "N", "S"),
             crate::sim_text::hemisphere(fetched.position.longitude_deg, "E", "W"),

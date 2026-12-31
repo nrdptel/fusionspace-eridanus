@@ -177,8 +177,8 @@ pub(crate) const COMMANDS: &[CommandHelp] = &[
         path: &["motors", "fetch"],
         examples: &[
             Example {
-                what: "Fetch a motor the bundled catalog lacks, so `hpr sim` flies it offline",
-                line: "hpr motors fetch F27",
+                what: "Fetch a motor's curve file from ThrustCurve.org into the cache",
+                line: "hpr motors fetch H128W",
             },
             Example {
                 what: "Name its maker where the name alone matches several motors",

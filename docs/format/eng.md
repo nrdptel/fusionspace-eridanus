@@ -232,8 +232,8 @@ Round-trip stable: a file the simulator writes reads back to exactly the values 
   reader.
 - Invariant (test it): whenever `write(parse(x))` succeeds, `parse(write(parse(x))) == parse(x)`,
   with f64 compared by bits. Dropping empty comments is what keeps the writer's `;` separator
-  stable. A lenient read the writer cannot represent (a manufacturer containing spaces) is a
-  write error, not a changed value.
+  stable. A value the writer cannot represent (a manufacturer set in code with two spaces together)
+  is a write error, not a changed value.
 - Leading and trailing whitespace inside comment text: the reader trims only trailing whitespace,
   and the writer never adds any, so `; text` round-trips as ` text`.
 - Converting to and from `.rse` (`hpr_motor::convert`, `hpr convert`, since

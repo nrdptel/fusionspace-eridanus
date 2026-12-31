@@ -52,7 +52,7 @@ one with a fix from before liftoff to measure it from, the fit reads the drift a
 speaks to the wind. A file that starts at launch may hold no such fix, and is read as a log of height
 alone. On a log of height alone it
 flies the simulation about 80 times a fit, which takes about a second of one processor core. On a log
-with a track it's about 180, with [the wind's scan](#a-second-answer-in-the-wind): the medians on
+with a track it's about 160, with [the wind's scan](#a-second-answer-in-the-wind): the medians on
 set A's slice of [the report][report]. It steps the inputs by the
 Levenberg-Marquardt rule, a damped Gauss-Newton search, until the sum $\chi^2$ stops falling. It
 has three parts, the heights', the track's and the stated ranges':
@@ -113,7 +113,7 @@ Jacobian with itself as Gauss-Newton does ([standard error](../glossary.md#stand
 - **A wind heights can't tell.** On a log of height alone the wind is unknown, and its loss grows as
   its speed squared. The fit moves its answer, to first order, to a calm and to a strong wind: the
   stated wind's speed plus half its 90% width. On the synthetic flights that's 5.16 m/s (16.9 ft/s)
-  plus 6.35 m/s (20.8 ft/s), 11.5 m/s (37.7 ft/s) at 18.3 m (60 ft) above the pad, past the 8.94 m/s (29.3 ft/s)
+  plus 6.37 m/s (20.9 ft/s), 11.5 m/s (37.7 ft/s) at 18.3 m (60 ft) above the pad, past the 8.94 m/s (29.3 ft/s)
   they draw. It's grown with height as $(z/18.3\,\text{m})^{0.2}$. With $\delta$ the larger of the
   two moves, $\delta^2/3$ joins the variance, as a uniform spread over $\pm\delta$ would.
 
@@ -171,7 +171,9 @@ prints and what to do about it.
 
 ### When a log has nothing to fit
 
-A log with nothing to fit gives back its stated range and says so. That's any of these:
+A log with nothing to fit gets no answer: `hpr fit` stops with the reason, and Python raises it as an
+error. Inside it, the solver `hpr_forensics::fit::fit` gives back the stated range, marked as not fitted, so
+that the tests can count it. That's any of these:
 
 - the log has no height channel, or the log reader finds no apogee or pad height in it;
 - the pad its samples place may be more than 19.9 m (65 ft) from where the log reader takes it to
@@ -219,7 +221,8 @@ the mass is nearly its stated ±2%: this flight doesn't weigh the rocket any bet
 
 [ADR-257][adr-257] sets the test. Set B's drag curve, thrust and wind are shaped otherwise, so it
 has no flown drag or impulse scale or wind. Their truth is the same fit run on the flight's
-noise-free samples; only the mass keeps its flown value. On each set, the truths below an interval, inside it and above it
+noise-free samples; only the mass keeps its flown value. That fit is also given the flight's drift,
+even where the log held no track. Height alone can't tell the wind's loss from the drag's. On each set, the truths below an interval, inside it and above it
 are counted. Each count must fit a 99.9% Clopper-Pearson band (an exact binomial interval) around
 5%, 90% and 5%. An
 interval narrowed to 0.8, widened to 1.25, or shifted down one standard error must fail it.
@@ -394,7 +397,7 @@ How it draws:
   set as it then was, many of them among the 1,500 counted. A receiver of another shape is outside this model. So is one that also measures its
   speed from the satellites' Doppler shift and lags under 1 m (3.3 ft). No real flight has checked it.
 
-A fit with something to fit flies about 1,000 times. Least squares flies about 80 on set A's logs of height alone, and 180 on those with a track.
+A fit with something to fit flies about 1,000 times. Least squares flies about 80 on set A's logs of height alone, and 160 on those with a track.
 On a log with a track, the search for the posterior's peak adds about 21. In one run on a 10-core
 Mac before the wind's scan, the whole report took 1 hour 48 minutes, against about 16 minutes by least squares alone
 ([ADR-320](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0320-m7-3c2-the-bayesian-option-in-two-blocks.md), the Bayesian option in two blocks). So each pull request checks every

@@ -105,8 +105,9 @@ of rows, and:
   it exports keeps `2026-10-28`. The day of the run itself is left out, so the same run writes the
   same bytes.
 - `kind` and `trust`: what the numbers are, and the
-  [accuracy note](cli.md#the-accuracy-note-on-every-result) `hpr sim` ends with, word for word.
-  The kind is `simulated` for a flight, and `hpr motors show` says `copied` of a catalog motor's
+  [accuracy note](cli.md#the-accuracy-note-on-every-result) `hpr sim` ends with. The file's copy
+  leaves out the note's two sentences on the apogee's ranges, since an export holds one flight and
+  no range. The kind is `simulated` for a flight, and `hpr motors show` says `copied` of a catalog motor's
   figures.
 
 A JSON recording from `hpr sim` carries the same three, with `design` and `configuration`, between

@@ -1405,8 +1405,9 @@ impl CatalogMotor {
     /// procedures (revision of January 1, 2022) say "Manufacturer's designations, not
     /// certification test data, will be used to identify suitability for the certification level
     /// being attempted". [`CatalogMotor::impulse_class`] is the default curve file's integrated
-    /// impulse's class instead, which lies in another class on 22 of the bundled 1,004 motors: 6
-    /// a class lower (the AeroTech I218R's curve gives 319.15 N·s, an H) and 16 higher.
+    /// impulse's class instead, which lies in another class on 20 of the bundled 1,004 motors: 6
+    /// a class lower (the AeroTech I218R's curve gives 319.15 N·s, an H) and 14 higher. Two more,
+    /// the K1000S and the K1400F, have no curve file, and their records' impulse is a class higher.
     pub fn designated_class(&self) -> Option<ImpulseClass> {
         let name = self.common_name.trim();
         let (label, rest) = ["1/8A", "1/4A", "1/2A"]
@@ -1931,7 +1932,8 @@ mod tests {
     }
 
     /// Issue #1831: every bundled motor's common name leads with its designated class, and on
-    /// 22 of them the curve's class differs, 6 a class lower and 16 higher, as the issue counted.
+    /// 22 of them the listed impulse's class differs, 6 a class lower and 16 higher, as the issue
+    /// counted. Two of the higher have no curve file, so 20 say so when shown.
     #[test]
     fn the_designated_class_leads_the_common_name() {
         let class = |name: &str| bundled().find(name).next().unwrap().designated_class();
@@ -1942,6 +1944,7 @@ mod tests {
         assert_eq!(label("I600R"), "I");
         assert_eq!(label("1266J760-19A"), "J");
         let (mut lower, mut higher) = (0, 0);
+        let mut no_file = Vec::new();
         for motor in &bundled().motors {
             let designated = motor
                 .designated_class()
@@ -1952,8 +1955,12 @@ mod tests {
             } else if curve > designated {
                 higher += 1;
             }
+            if curve != designated && motor.curves.is_empty() {
+                no_file.push(motor.designation.as_str());
+            }
         }
         assert_eq!((lower, higher), (6, 16));
+        assert_eq!(no_file, ["K1000S", "K1400F"]);
         // The fractions of an A class, and a name that doesn't lead with a class.
         let named = |common_name: &str| CatalogMotor {
             common_name: common_name.to_owned(),

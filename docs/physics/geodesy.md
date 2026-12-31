@@ -22,8 +22,9 @@ and measures distance and bearing between places.
   downloaded, and has been measured on macOS.
 - **What it leaves out:** height above sea level, which needs the geoid, up to about 100 m (328 ft) from
   the ellipsoid ([Frames](frames.md#earth-centered-earth-fixed-ecef)). HPR Sim has no geoid model.
-  A flight takes that difference at the site as an input. Nothing in a flight uses distance and
-  bearing yet. The landing distance `hpr` prints is measured on a flat map from the pad's east
+  A flight takes that difference at the site as an input. No flight's motion uses distance and
+  bearing. `hpr sim` and `hpr mc` use the distance once, to warn when a weather profile was taken more
+  than 100 km (62 mi) from the site. The landing distance `hpr` prints is measured on a flat map from the pad's east
   and north offsets, and there is no command for geodesics.
 
 ## Sources
@@ -246,7 +247,7 @@ holds the 15 nm bound without comparing the table.
 sea level. Only WGS 84 is measured. On any other ellipsoid up to a flattening of 1/150, the
 accuracy is Karney's claim, not something this project has measured. A distance of many trips
 round the Earth carries its own rounding: one step of `f64` in the distance. That is at least
-14.9 nm past 67,109 km (41,700 mi). Nothing in a flight uses geodesics yet, and `hpr` has no command for them.
+14.9 nm past 67,109 km (41,700 mi). No flight's motion uses geodesics, and `hpr` has no command for them.
 
 [Karney2013]: https://arxiv.org/abs/1109.4448
 [GeodTest]: https://doi.org/10.5281/zenodo.32156

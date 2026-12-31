@@ -13,8 +13,8 @@ follows on from [The builder](the-builder.md), and needs some Rust. From Python,
 can be plain functions ([Python](python.md#drag-and-wind-of-your-own)).
 
 > **How far to trust it.** As far as your model, and no further than the simulator's other models.
-> They still fly the rest of the rocket, and they aren't yet validated against real flights
-> ([Accuracy](accuracy.md)).
+> They still fly the rest of the rocket. Against real flights' logs, their apogees miss by more than
+> the project's target ([Accuracy](accuracy.md)).
 >
 > - The simulator refuses a drag coefficient that's negative or not finite, and wind or air it
 >   can't use. A refused drag names the coefficient and its value, but not the height. A refused

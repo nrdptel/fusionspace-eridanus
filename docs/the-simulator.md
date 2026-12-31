@@ -36,6 +36,9 @@ It comes three ways, all from one code base, and none needs a network to fly a r
 - The Rust library puts the simulator inside a program of your own
   ([Getting started](getting-started.md)).
 
+A C interface and a WebAssembly package, not published yet, fly a rocket from C or JavaScript
+([C and the browser](c-and-the-browser.md)).
+
 Every model cites a published source, and tests pin each one. The results against RocketPy,
 OpenRocket and real flights are committed to the repository ([Accuracy](accuracy.md)). The first
 release is out, but HPR Sim isn't ready to rely on yet. [Start here](start-here.md) lists what works today and what doesn't

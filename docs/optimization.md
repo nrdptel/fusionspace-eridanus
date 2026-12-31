@@ -21,8 +21,8 @@ Using any of them needs some Rust.
 
 > **How far to trust it.** All three optimizers are tested against answers known exactly; CMA-ES
 > and NSGA-II also against outside implementations, EGO not yet. On a rocket, their answers are only
-> as good as the simulator's flight models, which aren't yet validated against real flights
-> ([Accuracy](accuracy.md)).
+> as good as the simulator's flight models. Against real flights' logs, their apogees miss by
+> more than the project's target ([Accuracy](accuracy.md)).
 
 What was checked:
 
@@ -77,8 +77,8 @@ What was checked:
   runs it instead whenever a change touches EGO's code ([Few evaluations](#few-evaluations-ego)).
 - **Left out, for now:** optimizing a [Monte Carlo](glossary.md#monte-carlo) run's statistics,
   and EGO beyond six variables. Also left out is a rule that stops NSGA-II when its front has
-  settled (it runs the generations it's given). All three are the next steps of
-  [the optimization milestone](decisions-and-roadmap.md#m6-2). There's no command-line or Python
+  settled (it runs the generations it's given). The first is planned
+  ([robust mode](decisions-and-roadmap.md#m6-2e)); no milestone plans the other two. There's no command-line or Python
   front end yet.
 
 ## The optimizer

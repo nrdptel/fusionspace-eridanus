@@ -12,7 +12,7 @@ provenance.
 
 > **How far to trust it.** A plan and an inventory, not results. It gives the rules for how HPR
 > Sim's physics is checked, and the papers, programs, flight logs and data it's checked against.
-> Its 93 outside sources are each pinned by a commit or a sha256 hash in
+> Its 105 outside sources are each pinned by a commit or a sha256 hash in
 > [`validation/refs.lock.toml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/refs.lock.toml).
 > `cargo xtask refs verify` hashes them against it, and a test fails if one has no row in the
 > third-party notices. For how well HPR Sim actually does, rely on [Accuracy](accuracy.md) and the
@@ -146,7 +146,7 @@ recovery deployment* raise `unstable_under_power`, at −4.21 calibers.
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0180-the-drag-issue-warnings.md)).
 #18 and #913 warn on every flight, so they name no shape; #913's adds its high side past
 Mach 0.5. #1513 warns on every rocket past Mach 1, so it names no shape either. #73, #858, #69,
-#870, #864, #1572 and #228 have a shape and warn at any speed: #69's adds its low side past Mach 0.8,
+#870, #864, #1572, #228 and #1984 have a shape and warn at any speed. #69's adds its low side past Mach 0.8,
 and #864 judges a step down at the flight's top speed. The rest have both, each edge exclusive as
 the flags' are. Where two issues hold on the same condition, one warning names both rather than
 print two lines on one condition. #18's names #585 and #782, #858's #614, #69's #484 and #68's
@@ -205,7 +205,8 @@ top Mach number, whatever the flight's drag.
 
 Of the same 37 flown off an 85° rail in calm air, 8 raised at least one other when this was
 counted. #68 was raised on all 8, #67 on 4 and #222 on 2. #70 and #72 were raised on none, as no
-public design flown past Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges.
+public design flown past Mach 1 has airfoil fins or a steep boattail. #70 has since come to warn on
+fins of any section past Mach 1, and #68 from Mach 0.6. Both counts would be higher today. Unit tests pin their edges.
 That count was taken before #73, #18, #179, #354 and the flight-path warnings below joined the list
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)). The six subsonic drag warnings of
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
@@ -397,7 +398,7 @@ measured flight:
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236) | the apogee is the flight's first peak, where recovery set for apogee fires. A motor lit later can climb the rocket past it, or drive it sideways or down. The summary keeps the highest height from that ignition on. The wind's and the weather profile's warnings use that highest height, so they see a second climb; the apogee doesn't | a motor lit after the apogee; the message names each, with its ignition time, the time since the apogee and how high the rocket went from there |
-| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, or, where no static margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
+| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and when one turns over depends on what first tips it ([evidence row G17](evidence.md#g17)) | a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, or, where no static margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
 | [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | just off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6° on RocketPy's thirteen example designs ([the tip-off report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md)). A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17° ([the body-lift note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)) | an angle of attack past 5° from when the rocket is first free to turn, with one rail guide left ([tip-off](physics/flight.md#tip-off)), to 1 s after the rail exit. The [15° high angle of attack flag](#operating-envelope) skips that time. It warns on HPR Sim's own normal force |
 
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python.
@@ -469,9 +470,11 @@ Why these edges:
 (2.5 mi). The fastest public one is OpenRocket's example at Mach 1.147
 ([Accuracy: results by model](accuracy.md#results-by-model);
 [HPR Sim's flights against OpenRocket's](format/ork.md#the-simulators-flights-against-openrockets)).
-One private flight is supersonic, and reads 13.60% high in apogee against OpenRocket.
+One flight of the private design library is supersonic, and reads 13.60% high in apogee against
+OpenRocket. In the private collection of logged flights, 7 of 68 go past Mach 1.2 in the simulation.
+All 7 have a logged apogee ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md)).
 
-Real flights reach about Mach 1.0 and 3.9 km (2.4 mi) ([Accuracy: real flights](accuracy.md#real-flights)).
+The public real flights reach about Mach 1.0 and 3.9 km (2.4 mi) ([Accuracy: real flights](accuracy.md#real-flights)).
 HPR Sim's peak Mach for each flight is the last column of the
 [real-flight report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md).
 So most of the core band is checked part by part, not as whole flights.

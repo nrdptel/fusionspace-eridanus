@@ -169,8 +169,8 @@ In the three recorded soundings every row fits the one before it, missing by at 
 1 m (3.3 ft) beyond rounding. So the allowance's 30 m (98 ft) and 5% are margin, and the check is
 for gross errors, not small ones:
 
-- The allowance's 30 m (98 ft) leaves room for the heights of a coded-message sounding from
-  500 hPa up, which are rounded to 10 m (33 ft). A row off by the allowance's 30 m (98 ft) is
+- The allowance's 30 m (98 ft) leaves room for a coded-message sounding's standard levels from
+  500 hPa up, whose heights are rounded to 10 m (33 ft). A row off by the allowance's 30 m (98 ft) is
   misplaced by about as much as by a 0.33% to 0.55% pressure error. The two percentages come from
   the air's *scale height*, which ranges from 5.5 km (18,000 ft) to 9 km (30,000 ft). That's the
   climb over which pressure falls by a factor of e.

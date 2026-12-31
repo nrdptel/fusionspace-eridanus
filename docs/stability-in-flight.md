@@ -15,7 +15,7 @@ numbers HPR Sim prints.
 > comparison with NASA's wind-tunnel tests of the Arcas Robin rocket
 > ([comparison][tunnel]).
 >
-> That's one shape in one tunnel at small angles. No hobby rocket's center of pressure
+> That's one shape, in two lengths, at small angles. No hobby rocket's center of pressure
 > has been measured for them. HPR Sim's whole rocket at a larger angle hasn't been
 > checked against a measurement.
 >
@@ -132,10 +132,10 @@ calibers aft of the tunnel's. In the join the tunnel's center of pressure moved 
 steeply than the straight line between Mach 0.8 and 1.2 puts it. HPR Sim's didn't follow it there
 either: it sat up to 1.35 calibers aft of the tunnel's, at Mach 0.9.
 
-From Mach 1.2 up, HPR Sim's stayed within 0.35 calibers of the tunnel's. On the model drawn, 9 of
-the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the
-longer model the tunnel also tested, it sat up to 2.37 calibers aft, at Mach 1. On that model, 5
-of its 10 speeds are within the target ([Aerodynamics](physics/aero.md#verification) has the
+On the model drawn, HPR Sim's stayed within 0.35 calibers of the tunnel's from Mach 1.2 up. There, 9
+of the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the
+longer model the tunnel also tested, it sat up to 2.37 calibers aft, at Mach 1. At Mach 1.2 it still
+sat 0.67 calibers aft. On that model, 5 of its 10 speeds are within the target ([Aerodynamics](physics/aero.md#verification) has the
 tables and the slopes).
 
 ## Which error flatters
@@ -188,8 +188,8 @@ side.
 - **Dynamic stability:** how quickly a disturbed rocket settles, which also depends on its mass,
   its length and the air's damping, and coning or roll. HPR Sim flies these, but this guide covers
   only where the air's push acts.
-- **Parts the tunnel comparison doesn't cover.** Tube fins, pods and freeform fins are checked
-  only against OpenRocket. Compare the margin in both programs
+- **Parts the tunnel comparison doesn't cover.** The margin of a rocket with tube fins, pods or
+  freeform fins is checked only against OpenRocket. Compare the margin in both programs
   ([Check stability for a certification flight](stability-for-certification.md#accuracy-of-the-margin)).
 - **A rule for how much margin is enough.** That's the safety code's, the RSO's and the published
   guidance's ([Compare with published guidance](stability-for-certification.md#compare-with-published-guidance)),

@@ -216,8 +216,9 @@ An `auto` list names dimensions that the tree resolves. The part's stored value 
   body tube. That tube is behind a nose; ahead of a transition for its forward shoulder, behind it
   for its aft one.
 - **Centering rings:** the outer radius is the parent's inner radius. The inner radius is the
-  widest outer radius among on-axis sibling inner tubes that overlap it along the axis (by a
-  positive length). With none, it is zero: a bulkhead.
+  widest outer radius among on-axis sibling inner tubes that are narrower than the ring and overlap
+  it along the axis (by a positive length). With none, it is zero: a bulkhead. So a ring over a
+  coupler as wide as itself is a solid disc.
 - **Packed parts** (mass components and recovery parts) take the parent tube's inner radius, less
   the distance from the parent's axis to the part's axis. An offset outside the bore is refused.
 - **Tube fin sets:** the outer radius $r$ is the one at which the tubes close a ring around their
@@ -920,7 +921,7 @@ raises one.
 | `attachment_off_body` | error | an external part's extent (a fin root) doesn't overlap its body tube at all ([Loft lesson L50](../decisions-and-roadmap.md#l50)) |
 | `part_outside_rocket` | error | an internal part lies wholly forward of the nose tip or aft of the rocket's end, and touches none of the parts it hangs from |
 | `internal_part_wider_than_parent` | error | an internal part reaches farther from its parent's axis than the parent's bore (in a nose cone or transition, [the most room along the part](#in-a-nose-cone-or-transition)) by more than the [fit tolerance](#wider-than-its-parent) for the bore's size, and is no [cap](#wider-than-its-parent) at its parent's end, nor a [packed part](#a-packed-part-wider-than-its-bore) whose center is in the bore. A [ring around its tube](#wider-than-its-parent) is measured in the part around it |
-| `center_outside_rocket` | error | a stage with an axial center-of-mass override (`cg_aft_m`, its own or a component's) has its center off the rocket although its parts aren't |
+| `center_outside_rocket` | error | a stage with an axial center-of-mass override (`cg_aft_m`, its own or a component's), or with an added mass at a station, has its center off the rocket although its parts aren't |
 | `roughness_past_boundary_layer` | error | a body part's or attachment's custom surface roughness is more than 1% of the rocket's length, about as tall as the boundary layer ([roughness](#surfaces-shoulders-and-the-exhaust)) |
 | `exhaust_blocked` | error | a body part of the motor's stage, aft of its nozzle, leaves no opening at the motor's axis (a motor stating no nozzle, as catalog, `.eng` and `.rse` motors don't), or one narrower than the nozzle's stated exit radius ([the exhaust](#surfaces-shoulders-and-the-exhaust)) |
 | `shoulder_wider_than_tube` | error | a nose cone's or transition's shoulder reaches past the narrowest room of the body part it fits into by more than the [fit tolerance](#wider-than-its-parent) ([shoulders](#surfaces-shoulders-and-the-exhaust)) |
@@ -959,7 +960,7 @@ raises one.
 - Fins may sweep past the rocket's end, and a heavy part may run past its tube's. So a stage's
   center can leave the rocket without an override. Neither a mass override nor a sideways center
   override (`cg_xy_m`) can move a center past its parts. It is an error only when an axial center
-  override (`cg_aft_m`) is involved. No component-level center is checked.
+  override (`cg_aft_m`) or a stage's added mass at a station is involved. No component-level center is checked.
 
 #### Surfaces, shoulders and the exhaust
 

@@ -51,8 +51,9 @@ withholds one instead of guessing.
   Loggers noisier than the tuning set's [six simulated logger
   profiles](synthetic-flights.md#the-loggers) and rockets slower off the pad than 2 g can be read
   outside their bound. A [sensor that stops](#a-sensor-that-stays-at-one-height) can go unnoticed if the stay is
-  short, or the log is noisy, coarse or slow. The apogee can then read low past its bound, with no note. On the way down, a stop can also pass unnoticed: one that hides little height, one in loud noise or a coarse or slow log, or one where the sensor drifts back or comes back higher. Under a drogue not much faster than the main, a stop just before the main opens can also leave the opening read too high. A canopy's rate or the main's opening can then be past its bound with no note, and a rate can read too slow. Gusts can also make a sound log read a canopy wrong. A sensor that lets go and [catches up slowly](#a-slow-catch-up) can also still leave the apogee low past its bound, with no note. Air more than 15 K from standard is out too, and so is any correction for
-  the day's air, which sits in the bound instead. Where the log records the pad's temperature and
+  short, or the log is noisy, coarse or slow. The apogee can then read low past its bound, with no note. On the way down, a stop can also pass unnoticed: one that hides little height, one in loud noise or a coarse or slow log, or one where the sensor drifts back or comes back higher. Under a drogue not much faster than the main, a stop just before the main opens can also leave the opening read too high. A canopy's rate or the main's opening can then be past its bound with no note, and a rate can read too slow. Gusts can also make a sound log read a canopy wrong. A sensor that lets go and [catches up slowly](#a-slow-catch-up) can also still leave the apogee low past its bound, with no note. Air more than 15 K from standard is out too. The day's air is corrected for
+  only where you give the pad's temperature ([With the day's air given](#with-the-days-air-given)).
+  Otherwise it sits in the bound. Where the log records the pad's temperature and
   its height above sea level (from its pressure, an altitude above sea level, or a stated ground
   elevation), a day past 15 K is noted with its size ([A day past 15 K](#a-day-past-15-k)). A
   canopy's filling time isn't in the opening's bound
@@ -2855,8 +2856,8 @@ These counts come from one-off runs that aren't in the repository, so no test re
 - **The day's air.** A logger's height is its own conversion of the pressure, which assumes a
   standard atmosphere. On a warm day a barometric altimeter reads low, 6.5% on a day 20 K warmer
   than standard ([Atmosphere](atmosphere.md#pressure-altitude-what-a-barometric-altimeter-reads)).
-  HPR Sim doesn't correct it: it widens the bound by 6.92% of the height instead, which covers air
-  up to 15 K from standard. On a day further off, a height can pass its bound. Where the log
+  Unless you give the pad's temperature, HPR Sim doesn't correct it. It widens the bound by 6.92% of
+  the height instead, which covers air up to 15 K from standard. On a day further off, a height can pass its bound. Where the log
   records the pad's temperature and its height above sea level (from its pressure, an altitude
   above sea level, or a stated ground elevation), `hpr analyze` notes such a day with its size,
   and leaves the bound as it is ([A day past 15 K](#a-day-past-15-k)).

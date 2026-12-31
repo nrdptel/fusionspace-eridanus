@@ -336,8 +336,10 @@ calibers and is now −4.21, at 0.86 s. That is the sustainer's margin at the sp
 the booster drops. The sustainer's own motor is just lit and still full, and the air is at Mach 0.07. The −3.44
 is a later instant, at Mach 0.2. In the conditions of OpenRocket's record, both programs' flights of
 that configuration turn over before apogee. OpenRocket's record has its site at 28.61° N, where the Earth's rotation tips
-HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.25 s. At `hpr sim`'s default site, on the
-equator, nothing tips HPR Sim's flight: it stays upright and reaches 251 m (823 ft)
+HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.25 s. `hpr sim`'s defaults tip it only in the plane its strakes hold steady: an exactly vertical rail,
+on the equator, in calm air. So it turns over late, at about 5 s, and its apogee reads about 250 m (820 ft). Turn the
+rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 2.1 s and 2.9 s, and its apogee
+is 91 m (299 ft) to 135 m (443 ft)
 ([the format guide](../format/ork.md#the-simulators-flights-against-openrockets)).
 
 The simulator finds the least in closed form, not by a scan
@@ -441,7 +443,7 @@ part's slope moves the center of pressure by at most about $\varepsilon \kappa^2
 is a pure couple on its own (below) has no station, and $\kappa$ doesn't count it.
 
 - A rocket whose parts all push the same way has $\kappa = 1$. A 1% error then moves its center of
-  pressure by at most 1% of its length. All 13 designs in
+  pressure by at most 1% of its length. All 19 designs in
   [`validation/designs/`](https://github.com/nrdptel/fusionspace-eridanus/tree/main/validation/designs) stay
   below 1.5. That holds at Mach 0, 0.3, 0.8, 1.2 and 2 and at angles of attack of 0°, 5°, 10° and 20°.
 - At $\kappa = \sqrt{10} = 3.16$, a 1% error in one slope can move the center of pressure by a tenth of the
@@ -552,7 +554,7 @@ from the first separation to apogee or the first deployment, on the sustainer's 
 found as `min_static_margin_cal` is, powered or coasting. `min_sustainer_flight_margin_cal` is the
 least at the flight's own Mach number over the same span. With either below zero, the flight warns of
 [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
-unstable sustainer, and HPR Sim's flights of one differ off a rod and off a rail
+unstable sustainer, and when one turns over depends on what first tips it
 ([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee. Where
 the sustainer's margin is undefined, `max_sustainer_moment_slope_per_rad` keeps the largest
 pitch-moment slope there, as below for a rocket under power; above zero, the flight warns of
@@ -641,7 +643,7 @@ least static margin over the whole span, `min_static_margin_cal`, still prints i
 there.
 
 For example, OpenRocket's example *Pods-\-powered with recovery deployment*, flown on `[C6-7; B6-0]`
-or `[C6-7; 2× A3-4, B6-0]`, separates at 0.86 s. The sustainer left has a static margin of −4.21
+or `[C6-7; B6-0; A3-4; A3-4]`, separates at 0.86 s. The sustainer left has a static margin of −4.21
 calibers with its C6 still burning. On `[C6-7; B6-0]`, `hpr sim` warns:
 
 ```text
@@ -654,13 +656,14 @@ narrows from the body's 40.45 mm (1.6 in) radius to 22 mm (0.87 in) over 0.08 m 
 radian:
 
 ```text
-apogee                399.1 m above the site at 8.46 s, not a prediction: unstable under power
+apogee                421.2 m (1382 ft) above the site at 8.67 s, not a prediction: unstable under power
 warning: unstable: while a motor burns, the pitching moment turns the rocket away from its path (C_mα +43.9 per radian at 0.25 s). HPR Sim can give no static margin then. The rocket is unstable under power, so its apogee is not a prediction
 ```
 
 With the tail ending at 30 mm (1.2 in) instead, the margin is defined, −34.37 calibers, and the first flag
-fires in its place. These figures are from a run on October 6, 2026; the test
-(`sim_flags_a_rocket_unstable_where_it_has_no_margin`) pins only the flag and a slope above 1.
+fires in its place. These figures are from a run on December 24, 2026; the test
+(`sim_flags_a_rocket_unstable_where_it_has_no_margin`) pins the flag and a slope above 1, and holds the
+apogee and the slope above to 1%.
 
 `hpr sim` prints the `warning: unstable:` line and marks the apogee for either flag. Its JSON
 lists the flag under `flags`. The library has it in `FlightSummary::envelope_flags`, and Python in
@@ -739,7 +742,7 @@ In `crates/hpr-sim/src/metrics.rs`, unless named otherwise:
 | Test | What it pins |
 |---|---|
 | `static_margin_undefined_when_cn_alpha_near_zero` | The boattail table above, against Barrowman by hand, to 1e-9 relative, on both sides of the limit ([L33](../decisions-and-roadmap.md#l33)) |
-| `ordinary_rockets_keep_their_margin` | All 13 validation designs keep their margin at Mach 0, 0.3, 0.8, 1.2 and 2 and at 0°, 5°, 10° and 20°, with $\kappa$ below 1.5 |
+| `ordinary_rockets_keep_their_margin` | All 19 validation designs keep their margin at Mach 0, 0.3, 0.8, 1.2 and 2 and at 0°, 5°, 10° and 20°, with $\kappa$ below 1.5 |
 | `a_pure_couple_keeps_its_moment` | The step and flare above: $C_{m\alpha}$ against the hand value, to 1e-9 |
 | `a_normal_force_table_gives_its_own_margin` | A table's margin and $C_{m\alpha}$ against its own numbers |
 | `the_least_margin_is_the_weakest_plane_s` | Six layouts of a single fin and a two-fin set, at Mach 0.1, 0.6 and 1.5 and three centers of mass: the least margin is never above any of 3,600 scanned planes', and within 1e-5 calibers of the scan's least, including where the weakest plane lies between the fins' planes; fin sets of three or more fins keep the margin along the axis, bit for bit |

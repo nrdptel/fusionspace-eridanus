@@ -13,8 +13,9 @@
 //! eq. 200 with the local angular rate `ω_L`; the same Hamilton convention and local-to-global
 //! mapping, eq. 206.)
 //!
-//! A general-purpose integrator applied to `q̇` does not preserve `|q| = 1`, so the flight engine
-//! projects back onto the unit sphere after every accepted step ([`renormalize`]). For a rate that
+//! A general-purpose integrator applied to `q̇` does not preserve `|q| = 1`. The flight engine lets
+//! the norm drift and divides by it wherever it turns `q` into a rotation; [`renormalize`] projects
+//! back onto the unit sphere for a caller that wants it. For a rate that
 //! is constant over the step, [`step_constant_rate`] is exact up to rounding:
 //! `q(t + Δt) = q(t) ⊗ exp(½ ω_B Δt)` (Solà eq. 215, zeroth-order integration).
 
@@ -124,7 +125,7 @@ mod tests {
     }
 
     /// M1.1 *done when*: the norm stays within 1e-12 of one over 1e6 steps. Classical RK4 on
-    /// `q̇`, renormalized after each step as the flight engine does. Measured after
+    /// `q̇`, renormalized after each step with [`renormalize`]. Measured after
     /// renormalization the bound is met by construction, so the test also bounds the drift of
     /// each raw step before renormalization (a derivative with a spurious real part grows the
     /// norm and fails it) and checks the attitude against the closed form (a wrong rotation

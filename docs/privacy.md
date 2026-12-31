@@ -10,7 +10,8 @@ the Rust library and the Python package. It covers this website too.
 > request in the program's source.
 > [Tests in `privacy.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/privacy.rs)
 > hold the page to the program's services and to the requests they list: a new host
-> in a web address, or a new parameter or header on a listed request, fails them.
+> in a web address, or a new parameter or header on a listed request, fails them. Another
+> test holds the list of commands below to the program.
 > [Online data and the cache](online-data.md) has the technical detail.
 
 HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.
@@ -25,9 +26,9 @@ the network. These commands can:
 
 - `hpr weather` fetches weather, unless it reads a file you name.
 - `hpr motors search`, `hpr motors fetch` and `hpr motors update` fetch motor data.
-- `hpr sim`, `hpr mc`, `hpr compare` and `hpr fit` fetch a thrust curve when neither your design file
-  nor the bundled catalog has it. They send the motor's maker and name, as you gave them or as your
-  design file has them.
+- `hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and, with `--design`, `hpr analyze` fetch a thrust
+  curve when neither your design file nor the bundled catalog has it. They send the motor's maker and
+  name, as you gave them or as your design file has them.
 - `hpr compare` and `hpr fit` also fetch the launch day's weather when you give `--launch-time`. If
   you don't type the launch site, they take it from the GPS fixes in your flight log. With
   `--launch-time log` they take the hour from the log too. So the place you launched from, and
@@ -119,8 +120,10 @@ The simulator's cache folder is:
   `~/.cache/fusionspace-hpr` when that variable isn't set;
 - wherever you choose, if you set the environment variable `HPR_CACHE_DIR`.
 
-An answer stays fresh for a time that depends on its source. That's an hour for a forecast or a
-motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stale answer again.
+An answer stays fresh for a time that depends on its source. That's an hour for an
+Open-Meteo forecast, a motor's stock or a balloon sounding less than a day old, and a day for an answer
+from ThrustCurve.org. It's 30 days for a GFS or RAP forecast, Open-Meteo's archive of past forecasts or
+an older sounding, and a year for a site's elevation. Online, HPR Sim fetches a stale answer again.
 Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
 until you delete it.
 
@@ -133,7 +136,9 @@ that site's data there.
 
 This site, hpr.fusionspace.co, is a set of static pages that GitHub Pages hosts. It sets no
 cookies, runs no analytics or ads, and loads nothing from other sites. Your browser remembers your
-color theme and whether the sidebar is open, in its own storage, and neither choice leaves it.
+color theme and whether the sidebar is open, in its own storage. Until you close the tab, it also
+remembers how far down the sidebar was scrolled and whether you last used a link in it. None of that
+leaves the browser.
 The short notice under the page's header is picked by your browser from today's date, with no
 look-up of where you are. To hide a notice, press the × at its end. It stays hidden in this
 browser until its dates next come round, and other notices still show. For that your browser
@@ -146,9 +151,10 @@ that under
 ## Downloads
 
 HPR Sim comes from [GitHub's releases](https://github.com/nrdptel/fusionspace-eridanus/releases),
-winget, [PyPI](https://pypi.org/project/fusionspace-hpr/) and
-[crates.io](https://crates.io/crates/fusionspace-hpr). Winget downloads it from GitHub, PyPI holds
-the Python package and crates.io the Rust library. Each handles your download under its own privacy
+[PyPI](https://pypi.org/project/fusionspace-hpr/) and
+[crates.io](https://crates.io/crates/fusionspace-hpr). Homebrew, Scoop, winget and `cargo binstall`
+download the command line from GitHub. PyPI holds the Python package, and crates.io the source of the
+Rust library and the command line. Each handles your download under its own privacy
 policy. They tell FusionSpace how many times a release was downloaded, never who downloaded it.
 
 ## Changes and questions
@@ -156,7 +162,7 @@ policy. They tell FusionSpace how many times a release was downloaded, never who
 A release that changes what HPR Sim sends or keeps changes this page in the same release. The
 page's history is its
 [source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
-It last changed on December 26, 2026.
+It last changed on December 31, 2026.
 
 Questions about privacy go in an
 [issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).

@@ -25,8 +25,9 @@ liftoff to be read, so nothing lines its clock up with a flight.
 
 ## What it is
 
-It's three commands of the `hpr` command line. Each runs with no network, though `compare` and
-`fit` can fetch the launch day's weather when you ask:
+It's three commands of the `hpr` command line. `hpr analyze` never uses the network. `compare` and
+`fit` do in two cases. They fetch the launch day's weather when you ask. They also fetch a motor's
+curve when neither the design file nor the bundled catalog has it, unless you give `--offline`:
 
 - `hpr analyze` reads a log on its own, with no design file. It gives the liftoff, the apogee,
   the top speed, the landing, the flight time and the descent rates. Each comes with the bound

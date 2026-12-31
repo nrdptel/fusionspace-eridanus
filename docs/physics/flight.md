@@ -418,7 +418,7 @@ The phase is on by default. To turn it off:
 
 - in the Rust library, `Simulation::without_tip_off`, or `FlightBuilder::tip_off(false)` in the
   `hpr` crate;
-- on the command line, `--no-tip-off` on `hpr sim`, `hpr mc` and `hpr compare`
+- on the command line, `--no-tip-off` on `hpr sim`, `hpr mc`, `hpr compare` and `hpr fit`
   ([the launch options](../cli.md#the-launch)); the JSON output's `launch.tip_off` says which was
   flown;
 - in the Python package, `tip_off=False` on `Flight` and `MonteCarlo`
@@ -524,7 +524,7 @@ real flight checks any of it.
   apogee ([Released mass](released-mass.md)).
 - Ground hit is the center of mass's ellipsoidal height reaching the launch site's, descending
   ([Frames](frames.md), [Loft lesson L35](../decisions-and-roadmap.md#l35)).
-- A user event is a function of the `Sample`, in free flight.
+- A user event is a function of the `Sample`, watched in free flight and in the descent.
 - A mass shift (`Shift`) is a part starting to move along the airframe, and a release
   (`MassRelease`) a part leaving it. Each comes on its trigger ([Moving mass](moving-mass.md),
   [Released mass](released-mass.md)).
@@ -536,6 +536,8 @@ real flight checks any of it.
   - `GroundHit`;
   - `NoLiftoff` (the last burnout passes on the pad);
   - `StalledOnRail` (it lifted off, then stopped on the rail after burnout);
+  - `Separated` (an ejection split the stack, or a separation with no motor left to burn ahead of it
+    did: [Recovery](recovery.md#separation));
   - `TimeCap`;
   - `StepLimit`.
 
@@ -655,8 +657,8 @@ default settings. The numbers were measured on September 17, 2026.
 - On a rail at 60°, friction with $\mu = 0.3$ removes exactly $\mu g \cos E$ from the acceleration along the
   rail.
 - Valetudo weathercocks ([Loft lesson L20](../decisions-and-roadmap.md#l20)). In a 5 m/s (16 ft/s)
-  wind from the west, its unit axis has an east component of −0.12 at burnout. Its apogee is 96 m (315 ft) upwind, against 1.0 m (3.3 ft, Earth
-  rotation) in calm air.
+  wind from the west, its unit axis has an east component of −0.10 at burnout. Its apogee is 70.5 m (231 ft) upwind,
+  against 0.95 m (3.1 ft, the Earth's turn) in calm air. Both fly [tip-off](../glossary.md#tip-off), measured on December 24, 2026.
 - In a calm vertical flight with no Earth rotation, the rocket falls tail first after apogee and
   still lands, in under 20,000 evaluations.
 - RK4 at 2, 1 and 0.5 ms gives the same apogee as Dormand-Prince to 2e-5 m
@@ -895,7 +897,7 @@ and motor, and a declared wind.
 | result | value |
 |---|---|
 | cases scored | 6, one of them (Prometheus 2022) past Mach 1, since [M1.8a](../decisions-and-roadmap.md#m1-8a) |
-| height, speed, time, acceleration | all scored, all within 3% of RocketPy's |
+| height, speed, time, acceleration | all within 3% of RocketPy's but three, which are reported and not scored: Calisto's time of peak acceleration (−96.8%), and the peak as the main opens on NDRT 2020 (+83.1%) and Prometheus 2022 (+19.1%), explained below |
 | largest of those | +1.783%, Bella Lui's peak acceleration, on the rail |
 | largest in apogee | +1.208%, Prometheus 2022; RocketPy flown with HPR Sim's body lift and rail release comes within 0.01% ([case file](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/cases/flight-prometheus-2022-generic-motor.toml)) |
 | path without wind (drift of apogee and landing) | all scored, within 2% (largest −1.811%, Valetudo's landing, in still air) |
@@ -934,8 +936,8 @@ What the two codes still do differently, and how much it moves:
 - **Calisto's two peaks.** Its acceleration peaks twice, 0.9% apart, and the rail terms make
   HPR Sim's maximum the other peak. So the time of the peak, which differs by −96.8%, is reported but not scored.
 - **The parachutes.** RocketPy counts the air a canopy drags along (added mass). HPR Sim has none. So
-  the peak deceleration as NDRT 2020's main opens is 83% higher in HPR Sim, and that number is
-  reported but not scored. The speeds at landing agree within 0.03%.
+  the peak deceleration as the main opens is 83% higher in HPR Sim on NDRT 2020, and 19% higher on
+  Prometheus 2022. Both are reported but not scored. The speeds at landing agree within 0.03%.
 
 The metrics are measured as RocketPy defines them. Speeds and accelerations are at the center of
 dry mass. Heights are from that point's height at launch, since RocketPy's starts at the ground.

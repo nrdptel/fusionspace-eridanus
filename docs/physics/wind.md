@@ -691,7 +691,6 @@ other fields are that model's inputs:
 - Vertical mean wind.
 - Terrain effects.
 - A blend below the lowest tabulated level (the table holds the lowest level's wind).
-- Reporting during a flight that the wind was held beyond a table's levels.
 
 A flight takes one wind model, so it can't join a power or log law near the ground to a table of
 levels aloft. How to join them isn't decided yet

@@ -1062,10 +1062,11 @@ pub(crate) fn flyable_profile(
 
 /// How far a `--weather` profile's position may lie from the site, m, before `hpr sim` and
 /// `hpr mc` warn (#1222): 100 km, a judgment, not a measured limit. `hpr weather`'s GFS, RAP and
-/// ERA5 profiles are interpolated to the site itself. Open-Meteo answers for its model's grid
-/// point nearest the site, which on a 0.25° grid is at most half a cell's diagonal away, 19.6 km
-/// at the equator, about a fifth of the threshold. A balloon sounding is measured at its station,
-/// which may be farther: the warning then says how far.
+/// ERA5 profiles are interpolated to the site itself. Open-Meteo answers for a grid point of its
+/// model near the site: by default one on land at a like height, not always the nearest
+/// (<https://open-meteo.com/en/docs>, `cell_selection`). The nearest on a 0.25° grid is at most
+/// half a cell's diagonal away, 19.6 km at the equator, about a fifth of the threshold. A balloon
+/// sounding is measured at its station, which may be farther: the warning then says how far.
 pub const PROFILE_DISTANCE_WARNING_M: f64 = 100_000.0;
 
 /// A warning, at the profile's file, when the site lies more than [`PROFILE_DISTANCE_WARNING_M`]

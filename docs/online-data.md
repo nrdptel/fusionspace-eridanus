@@ -17,8 +17,9 @@ flight. At the field, start with [At a launch site](#at-a-launch-site).
 - Open-Meteo's ground elevation ([A launch site's elevation](elevation.md));
 - motor.fusionspace.co's motor stock and prices ([Motor stock and prices](motor-stock.md));
 - ThrustCurve.org's motor records and thrust curves (also on
-  [Motor stock and prices](motor-stock.md)). `hpr sim` and `hpr motors fetch` fetch a curve the
-  bundled catalog lacks ([Motors from ThrustCurve.org](cli.md#motors-from-thrustcurveorg)).
+  [Motor stock and prices](motor-stock.md)). `hpr sim`, `hpr mc`, `hpr compare`, `hpr fit`,
+  `hpr motors fetch` and, with `--design`, `hpr analyze` fetch a curve the bundled catalog lacks
+  ([Motors from ThrustCurve.org](cli.md#motors-from-thrustcurveorg)).
 
 > **How far to trust it.** What the crate returns is a copy of what each source served, not a
 > measurement by HPR Sim. Each answer says how fresh it is. The crate's tests replay answers recorded from
@@ -130,7 +131,7 @@ feature. So a program that depends on `hpr-net` alone and needs only the cache a
 builds no network code.
 
 The `hpr` library's `net` feature turns HTTP on: with
-`fusionspace-hpr = { version = "0.1", features = ["net"] }` in `Cargo.toml` it's
+`fusionspace-hpr = { version = "0.2", features = ["net"] }` in `Cargo.toml` it's
 `hpr::hpr_net::Http`. Its API page has
 an example, compiled in CI, that fetches into the platform's cache folder. Building with HTTP needs
 a C compiler, since the encryption library compiles some C and assembly.

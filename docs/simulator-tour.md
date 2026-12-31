@@ -47,11 +47,14 @@ marked:
   rate. The line under the configuration says what the summary's numbers are: a simulated
   flight, not a measurement.
 - **C, the warnings.** Each names a known gap in HPR Sim's models that bears on this flight. It
-  also names the issue that tracks the gap, and which way the gap pushes the numbers. Here most
-  say the drag may read high. If it does, the apogee reads low, the side that flatters a field's
-  ceiling ([Trusting a simulation](trusting-a-simulation.md#which-miss-flatters)). Some name the
-  other side too, and [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019) says the
-  top Mach number may read low.
+  also names the issue that tracks the gap, and which way the gap pushes the numbers. Read them
+  all. Here six say the drag may read high. If it does, the apogee reads low, the side that
+  flatters a field's ceiling
+  ([Trusting a simulation](trusting-a-simulation.md#which-miss-flatters)). Three say the static
+  margin may read high, one that the rail-exit speed does, and one that the opening shock may read
+  low. Each of those five flatters the rocket. Some name the other side too, and
+  [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019) says the top Mach number may
+  read low.
 - **D, the events.** Liftoff, rail exit, burnout, apogee, the charge, the parachute's deployment
   and the ground hit, each with its time, height and speed.
 
@@ -335,8 +338,8 @@ above Mach 0.8 from 1.45 s to 1.89 s, in the recording
   warnings as data: each a GitHub issue number, a kind, a message and a link.
 - `flight["mach"]` and the rest are the recording: the flight's values at each recorded time, one
   NumPy array per column. The last lines find when the rocket flew faster than the Mach number in
-  the code. It's the Mach number from which the warnings on the nose's and the base's drag say the
-  drag reads high.
+  the code. The warnings on the nose's and the base's drag say it reads high from lower Mach numbers,
+  which the run above prints.
 
 [Python](python.md) covers building a rocket part by part, Monte Carlo runs, and the recording's
 columns.

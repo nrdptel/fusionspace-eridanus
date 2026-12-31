@@ -184,7 +184,7 @@ force acts. Its distance behind the center of gravity is the
 [normal force](glossary.md#normal-force). That's the sideways force when the rocket flies at an
 angle to the airflow, its [angle of attack](glossary.md#angle-of-attack). For small angles of attack, both
 run from [Mach](glossary.md#mach-number) 0 to 5. Both are checked against a wind tunnel from Mach
-0.6 to 4.63, and the drag reads high at most speeds. A part's own drag coefficient, stated in a
+0.6 to 4.63, and the drag reads high at every speed measured. A part's own drag coefficient, stated in a
 `.ork` file, flies as OpenRocket flies it
 ([A part's stated drag coefficient](physics/aero.md#a-parts-stated-drag-coefficient)). OpenRocket's
 *Base drag hack* example relies on that. With recovery in both programs, it flies inside the 5%
@@ -383,10 +383,12 @@ an error.
 Near and above the speed of sound, the
 [transonic and supersonic](glossary.md#transonic-and-supersonic) speeds, the drag is Niskanen's
 2009 method. It's semi-empirical: formulas fitted to measurements. Against NASA's wind-tunnel tests
-of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at most speeds. It's
+of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. It's
 highest with fins past Mach 1
-([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So for a rocket that
-goes past Mach 1, expect HPR Sim's apogee to come out low rather than high. Its base drag, on the
+([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So a rocket of
+that shape that goes past Mach 1 would come out low rather than high. Against other references the
+drag reads low faster than sound, so for your rocket expect neither side
+([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)). The base drag, on the
 flat aft end, has been compared with three references. The first is
 MIL-HDBK-762's worked example, a handbook calculation from Mach 0.5 to 3.2. The second is Love's
 correlation of measured bases. The base drag reads high from Mach 0.7 to 1.2 against the first,
@@ -472,7 +474,8 @@ These are left out of a flight, or approximated:
 - turbulence: the model exists, but a flight doesn't use it. No milestone plans these last two
   yet, though turbulence has
   [an open issue of its own, #39](https://github.com/nrdptel/fusionspace-eridanus/issues/39);
-- the shock load when a parachute opens, and the canopy's overshoot of its steady drag
+- the canopy's overshoot of its steady drag as it opens, so the opening shock it gives is no
+  bound to size hardware from
   ([Recovery](physics/recovery.md));
 - the [internal momentum](glossary.md#internal-momentum) of the burning propellant, counted twice,
   as RocketPy counts it. A thrust curve measured on a test stand already includes its effect, and
@@ -719,9 +722,10 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   height is read the way each log's barometric altimeter reads the air. Seven of the 12
   altimeters are assumed to be barometric. Four are from the seven flights compared first
   ([the register's row on those altimeters](evidence.md#g21)), and three from EuRoC 2022
-  ([the register's row on those three](evidence.md#g39)). Drift and speed
-  aren't compared yet
-  ([real flights](accuracy.md#real-flights),
+  ([the register's row on those three](evidence.md#g39)). Drift
+  isn't compared yet. Speed is, for six of the seven compared first, and on five of them along the descent too
+  ([a log against its simulation](comparing-a-flight.md);
+  [real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
 - **OpenRocket's apogees miss the same 12 flights by 9.3% on average.** That's too close to HPR
   Sim's for 12 flights to say which is better. HPR Sim was also developed with these flights in
@@ -782,8 +786,8 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   worked examples where it prints them. Several parts are also tested against RocketPy. Each test
   states its [tolerance](glossary.md#tolerance). The largest known gaps:
   - The drag was checked at Mach 0.3 against other programs' curves (below), and from Mach 0.6 to
-    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at most speeds, most of all
-    with fins past Mach 1. 2 of 44 measurements are within the 10% target set before measuring
+    4.63 against NASA's Arcas Robin wind tunnel. There it reads high at every speed measured, most of all
+    with fins past Mach 1. Only 2 of 44 measurements are within the 10% target set before measuring
     ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). The normal force
     and center of pressure were checked at Mach 0 against Barrowman's worked examples. From Mach
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the
@@ -814,8 +818,11 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
     fins alone it's 3.42% above. Most of that comes from a different rule for six fins
     ([Aerodynamics](physics/aero.md#verification)).
   - [Tumbling](glossary.md#tumble-recovery) drag is −10 to +19% off its source's own drop tests.
-    A separated body falls with no drag until its parachute opens. So the parachute can open at a
-    higher speed than it would for real ([Recovery](physics/recovery.md)).
+    A part that separates falls with no drag until its parachute opens, except a dropped booster or
+    middle stage, which tumbles from the split. So the speed its parachute opens at can read high
+    after a long fall. It can also read low for a light part split off while still climbing. A
+    booster's can too, as its tumble slows it more than a real one slows
+    ([Recovery](physics/recovery.md)).
 - **You can check it yourself.** [Getting started](getting-started.md#checking-it-yourself) shows
   how. Run a program that shows how much the drag moves the apogee, or trace any number with
   [Checking a claim](checking-a-claim.md). Or compare HPR Sim's apogee by hand with your own

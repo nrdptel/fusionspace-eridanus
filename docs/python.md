@@ -759,15 +759,18 @@ no motor in the bundled catalog matches `Z9000`
 ### Names and units
 
 Every argument and attribute that carries a unit names it, as the Rust API does: `length_m`,
-`mass_kg`, `apogee_m`, `max_speed_m_s`, `wind_from_deg`. The units are SI's, except where an
-angle is in degrees. An angle you give is in degrees: `latitude_deg`, `wind_from_deg`,
+`mass_kg`, `apogee_m`, `max_speed_m_s`, `wind_from_deg`. The units are SI's, except for an
+angle in degrees and the pad's air, in °C (`temperature_c`) and hPa (`pressure_hpa`). An
+angle you give is in degrees: `latitude_deg`, `wind_from_deg`,
 `inclination_deg`, `heading_deg`, `cant_deg` and the Monte Carlo's `*_sd_deg`. An angle you get
 back is in radians, such as `angle_of_attack_rad`, an angle of attack in `envelope_flags` and a
 Monte Carlo run's `wind_turn_rad`. A landing's `latitude_deg` and `longitude_deg` stay in degrees,
-as does a wind's `from_deg` in what `log.fit` returns.
+as does a wind's `from_deg` in what `log.fit` returns. So do a flight log's `channels`:
+an angle is in degrees and a turn rate in degrees per second, as each one's `unit` says.
 
-Names that pick one of several things are strings, in any case. A space or hyphen is allowed
-where the name has an underscore:
+The names in this table are strings, in any case. A space or hyphen is allowed
+where the name has an underscore. A material's name, and `log.fit`'s `height_reads`, are taken only
+as they're written:
 
 | argument | the choices |
 |---|---|
@@ -785,6 +788,8 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 
 | call | what it does |
 |---|---|
+| `materials()` | the ids of the built-in materials, the ones `material` takes |
+| `HprError` | the exception every refusal raises, a `ValueError` |
 | `Environment(latitude_deg, longitude_deg, elevation_m, wind_speed_m_s=, wind_from_deg=, gravity=, wind=, temperature_c=, pressure_hpa=)` | the launch site, a wind, the pad's air (the standard atmosphere's unless given), and the gravity model: `"ellipsoidal"` (the default), `"vertical"` or `"vertical_taylor"` (RocketPy's); `wind=` is a wind function, `wind(height_m) -> (east_m_s, north_m_s)` ([Drag and wind of your own](#drag-and-wind-of-your-own)) |
 | `DragTable(power_off, power_on=, reference_diameter_m=)`, `DragTable.from_csv(power_off, power_on=, reference_diameter_m=)` | a drag coefficient against Mach number, from `(mach, cd)` rows or CSV files; its `cd0(mach, thrusting=)`, `has_power_on` and `reference_diameter_m` |
 | `Motor.from_catalog(name, delay_s=)`, `Motor.from_file(path, delay_s=)`, `Motor.from_eng(text, delay_s=)`, `Motor.from_rse(text, delay_s=)` | a motor; its `designation`, `diameter_m`, `length_m`, `delay_s`, `total_impulse_ns`, `propellant_mass_kg`, `warnings` (the problems found with the motor's file) and `thrust_curve()`, two arrays |
@@ -797,11 +802,12 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 | `add_mass(mass_kg, position=, offset_m=, packed_length_m=, packed_diameter_m=, name=)` | a mass, at a point or packed in a cylinder |
 | `set_motor(motor)`, `add_parachute(name, ..., released_by=)` | the motor, and a parachute, cut away once parachute `released_by` is fully open |
 | `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin, at Mach 0 unless `mach` is given; the design as JSON |
-| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `tip_off_speed_m_s` (with one rail guide left), `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
-| `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `dispersion`, `columns`, `run[name]`, `spread(name)` and `to_csv()` |
+| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `tip_off_speed_m_s` (with one rail guide left), `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns` (also as `keys()`), `series`, `flight[name]` and `to_json()` |
+| `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `issue_counts` (how many flights met each), `dispersion`, `columns` (also as `keys()`), `run[name]`, `spread(name)` and `to_csv()` |
 | `FlightLog.read(path, mapping=, layout=, sheet=, recording=, fip_header=)`, `FlightLog.header_mapping(path, sheet=)` | a flight log, read by its format's own reader, by a column mapping, by a record layout or, for a Raven FIP export below no header, by a FIP header, each a dict or a JSON file's path ([Reading your own logger](your-own-logger.md#from-python)); `sheet=` picks a workbook's sheet, `recording=` a raw dump's recording, each from 0 ([A file of several records](cli.md#a-file-of-several-records)); its `format`, `logger`, `serial_number`, `firmware`, `flight_number`, `time_s`, `altitude_m`, `channels`, `events`, `stated`, `notes`, `to_dict()`, `smoothed()`, [the smoother](physics/smoother.md)'s track, card and [`issues`](physics/smoother.md#its-warnings), and `readings()`, a dict of the readings `hpr analyze` takes, each within its bound, some with a 90% interval, or withheld ([Flight-log readings](physics/log-readings.md#the-90-intervals)), their known [`issues`](physics/log-readings.md#warnings-that-name-an-issue) and the [`sensor_temperature`](physics/log-readings.md#the-altimeters-own-temperature); and what a table's header states, as a mapping to edit |
 | `log.fit(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=)` | a least-squares fit of the rocket's simulation to a `FlightLog`, as `hpr fit` runs it: a dict of the `parameters`, each with its `value`, `interval_90` or `no_interval`, what the fit was told (`stated`) and a `caveat` on an interval that fails its test; the `readings` taken from the log, each with its `source` and `provenance`; the `reading_issues` of the log's liftoff and apogee, the fit's own `fit_issues` ([its warnings](physics/flight-fit.md#its-warnings)) and the fitted flight's `issue_warnings`; and `text`, the result as lines to print ([Fitting a simulation to a flight](fitting-a-flight.md#from-python)) |
 | `log.ghost(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=, pad=, name=)` | the log's path as a `Ghost` for a 3D viewer, with the rocket's simulated flight beside it, marked as simulated; `log.ghost()` is the log alone. Its `to_json()`, `to_czml()` and `to_gltf()` are text to write to a file, `to_dict()` is the same for a program, and `issue_warnings` are the simulated flight's ([Ghost files](format/ghost-files.md#a-simulated-flight-beside-the-log)) |
+| `Ghost` | what `log.ghost()` gives: `to_dict()` as a dict, `to_json()`, `to_czml()` and `to_gltf()` as text to write to a file, and `issue_warnings`, the known issues its simulated flight meets |
 
 An argument written `name=` above can be left out, and is given by name. `add_fins`' lengths
 have no default, but are named too. Each class and method has a docstring that says what its
@@ -824,8 +830,9 @@ The package covers the Rust builder, not the whole library. Not yet:
 - Separations stored in a design file, as above.
 - Monte Carlo's landing ellipses, which `hpr mc` prints and Rust programs get from
   `hpr_analysis`. From Python, NumPy finds them from the run's landing arrays.
-- The library's built-in winds that change with height (power law, log law, layers) and weather
-  files fly only from Rust. From Python you can write any of them as a wind function
+- The library's built-in winds that change with height (power law, log law, layers) fly only from
+  Rust. A weather file flies from Rust or with
+  [`hpr sim --weather`](cli.md#hpr-weather). From Python you can write any of them as a wind function
   ([Drag and wind of your own](#drag-and-wind-of-your-own)).
 - Parts from a parts catalog, which only Rust programs build with
   ([Parts from a catalog](the-builder.md#parts-from-a-catalog)).

@@ -27,7 +27,7 @@ from the schema, each with a reader that checks a document
 > ([close to the original, not the same](ork.md#writing-a-ork-back-out)). Of the designs' 170 motor
 > configurations, the 161 that fly each reach the same apogee, bit for bit, all three ways. These
 > counts include private designs; the automatic checks repeat the checks, not the counts,
-> on the 17 public ones ([checked on real designs](#checked-on-real-designs)).
+> on 17 public ones ([checked on real designs](#checked-on-real-designs)).
 
 **Keep your `.ork` too.** The format is version 0.2, and while its major number is 0 it can still change.
 A document of version 0.1 still reads, but version 0.1 didn't record whether the rocket's airframe was read
@@ -477,7 +477,7 @@ read demo-dual-deploy.hpr: stages 1, parts 7, motor configurations 1
 Both are checked on every change:
 
 - `cargo xtask format` writes both files from the schema, and a test fails when either is stale.
-- Both readers read the 17 public designs' documents
+- Both readers read 17 public designs' documents
   ([checked on real designs](#checked-on-real-designs)), plus the committed version 0.1 document
   after the simulator migrates it to version 0.2. They print the same counts of stages, parts and motor
   configurations as a count of the same JSON in Rust.
@@ -561,7 +561,7 @@ as written, 1 an airframe not read exactly as written, and 1 stages it can't sep
 ([which configurations fly](ork.md#which-configurations-the-rocket-flies)).
 
 **In CI**, the automatic checks that run on every change don't have the private designs. So
-`hpr-format`'s tests take the 17 public `.ork` designs under `validation/fixtures/ork/` through the
+`hpr-format`'s tests take 17 of the 20 public `.ork` designs under `validation/fixtures/ork/` through the
 same checks. None carries a curve the simulator can fly, so
 [bundled motors](../physics/motor.md#the-bundled-motors) stand in. Each motor gets the bundled motor
 of its designation, or the one nearest its diameter. 18 configurations fly, one per design and two
@@ -580,7 +580,7 @@ The tests also cover the rest of this page:
   the curve it embeds, and writes that `.ork` back. Other tests migrate edited 0.1 documents. They
   cover each way the airframe can be recovered, found read as written, or marked unknown. They also
   cover old documents that already hold a 0.2 key, which are refused. A last one migrates each of
-  the 17 public designs from its 0.1 shape, plus two made from them. One has a parallel stage the
+  those 17 public designs from its 0.1 shape, plus two made from them. One has a parallel stage the
   simulator leaves out, and one has an invented embedded curve. All 19 come back as the document
   first written, but for the airframe's answer, which is never wrong. With no motor catalog in these
   tests, no public design's configuration flies. So all 17 come out unknown, and only the
@@ -655,7 +655,8 @@ Sources:
 
 - **The generated types aren't on npm or PyPI.** Copy the file you need from the repository
   ([TypeScript and Python](#typescript-and-python)).
-- **Reading `.rkt`, `.CDX1` or `.rpy`**: no milestone yet.
+- **Reading `.rkt`, `.CDX1` or `.rpy`**: planned, each with
+  [a milestone of its own](../decisions-and-roadmap.md). None is started.
 - **The motors are held twice.** `motors.configurations` holds every configuration in the file as
   the `.ork` holds it. `rocket.configurations` holds the ones that fly, each motor ready to fly.
   `hpr sim` uses the second and the `.ork` writer the first. Editing one doesn't change the other.
@@ -666,5 +667,5 @@ Sources:
 - **Some type names come from `.ork`**, such as `OrkMotor`, because the document holds the design
   as the simulator's `.ork` reader models it. A later version can rename them, with a migration.
 - **A container's attachments aren't read by anything yet.** `hpr sim` flies the design and says how
-  many it leaves unread. Reading a flight log from a `.hprz` waits for the commands that compare a
-  flight with its simulation.
+  many it leaves unread. `hpr compare` and `hpr fit` take a flight log as a file of its own: neither
+  reads one from a `.hprz`.

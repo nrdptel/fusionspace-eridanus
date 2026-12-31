@@ -926,6 +926,23 @@ pub(crate) mod tests {
         assert!(step.contains("`IN PREPARATION` to `RELEASED`"));
     }
 
+    /// The `Cargo.toml` line for a program that goes online asks for the workspace's release: Cargo
+    /// reads `"0.1"` as at least 0.1.0 and below 0.2, so a stale one installs the old library.
+    #[test]
+    fn the_net_pages_ask_for_the_workspaces_version() {
+        let root = root();
+        let workspace = read(&root.join("Cargo.toml"));
+        let version = workspace["workspace"]["package"]["version"]
+            .as_str()
+            .unwrap();
+        let (minor, _) = version.rsplit_once('.').unwrap();
+        let line = format!("fusionspace-hpr = {{ version = \"{minor}\", features = [\"net\"] }}");
+        for page in ["docs/motor-stock.md", "docs/online-data.md"] {
+            let text = fs::read_to_string(root.join(page)).unwrap();
+            assert!(text.contains(&line), "{page} doesn't give `{line}`");
+        }
+    }
+
     /// M10.2b6 (ADR-412): the README, *Getting started*, *Python* and *The API reference* say how
     /// to install the workspace's version on each of the six systems: each names all six and a
     /// line that installs that version by number, and *Getting started* names each system's

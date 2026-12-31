@@ -633,7 +633,8 @@ pub enum Trigger {
         height_above_ground_m: f64,
     },
     /// At a time after launch, s. Charges are checked in free flight and during the descent, so a
-    /// time that passes on the pad or the rail fires at rail exit.
+    /// device's charge whose time passes on the pad or the rail fires at rail exit. A separation or
+    /// an ejection that comes there ends the flight with an error.
     Time {
         /// The time after launch, s.
         time_s: f64,
@@ -651,8 +652,8 @@ pub enum Trigger {
     },
     /// A delay after a motor's burnout, its thrust curve's last point, whatever its ejection
     /// delay: a stage separation timed from the booster's burnout. The motor is its index in [`hpr_design::Assembly::motors`].
-    /// As [`Self::MotorDelay`], it fires no earlier than the rail exit, and never if the motor
-    /// never lights.
+    /// As [`Self::Time`], a device's charge fires no earlier than the rail exit, and a separation
+    /// that comes sooner is refused. It never fires if the motor never lights.
     Burnout {
         /// The motor's index.
         motor: usize,
@@ -665,8 +666,8 @@ impl Trigger {
     /// When it fires on a flight of `assembly`, if that is known before the flight: a
     /// [`Self::Time`], or a delay after the burnout of a motor `assembly` lights at a known time
     /// (one lit by a separation has none yet). `None` for [`Self::Apogee`] and
-    /// [`Self::Altitude`], which the flight watches for. A time that passes on the pad or the
-    /// rail fires at the rail exit in flight, which this does not know.
+    /// [`Self::Altitude`], which the flight watches for. A device's charge whose time passes on the
+    /// pad or the rail fires at the rail exit in flight, which this does not know.
     ///
     /// # Errors
     ///
