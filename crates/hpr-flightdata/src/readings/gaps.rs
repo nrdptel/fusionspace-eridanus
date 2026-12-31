@@ -917,7 +917,7 @@ pub(super) fn comes_in_straight(
     let &(_, top_s, top_m) = points.get(at)?;
     let mut coasts = Coasts::into(points, at, stirs_m);
     let mut first_s = None;
-    // The samples the corner is asked of, and the place of their top, which the median puts up to a sample early or two late.
+    // The samples the corner is asked of, and the place of their top, which the median puts up to a sample late or two early.
     let turning: Vec<(usize, f64, f64)> = points
         .iter()
         .map(
@@ -966,13 +966,17 @@ pub(super) fn comes_in_straight(
 
 /// How long each of the two chords is that show a coast before a straight stretch ([`coasts_into`]), s, and how much the rocket
 /// slows from one to the next, in g. HPR Sim's choices: it slows by 1 g without drag, the half is room for noise, and a coast
-/// with more drag than the most isn't told. On invented flights one of 5,200 with a charge at the top then lost its apogee, not 21.
+/// with more drag than the most isn't told. Without it a charge at the top costs more sound flights their apogee.
 const COAST_SEEN_S: f64 = 1.0;
 const COAST_SLOWS_G: std::ops::RangeInclusive<f64> = 0.5..=2.5;
 
 /// Whether the track slows into place `j` of `points`, from place `from` on, as a coast does. A sensor that catches up at a
 /// steady speed doesn't slow, and one that lets go speeds up.
-fn coasts_into(points: &[(usize, f64, f64)], (from, j): (usize, usize), interval_s: f64) -> bool {
+pub(super) fn coasts_into(
+    points: &[(usize, f64, f64)],
+    (from, j): (usize, usize),
+    interval_s: f64,
+) -> bool {
     let over_s = COAST_SEEN_S.max(interval_s);
     let (_, last_s, last_m) = points[j];
     // A quarter of a chord short is still two chords.
@@ -1039,8 +1043,7 @@ fn coasts_s(within_m: f64) -> f64 {
     (2.0 * within_m / STANDARD_GRAVITY_MPS2).sqrt()
 }
 
-/// How many times the level of a stay that was told is read again ([`stays_on_the_way_down`]), HPR Sim's choice: on 10,270 invented
-/// flights more reads moved nothing.
+/// How many times the level of a stay that was told is read again ([`stays_on_the_way_down`]), HPR Sim's choice.
 const LEVEL_READS: usize = 2;
 
 /// How many times as long as a height lasts a stay that ends on the ground must be ([`stays_on_the_way_down`]), HPR Sim's choice. Two

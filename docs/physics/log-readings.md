@@ -51,7 +51,7 @@ withholds one instead of guessing.
   Loggers noisier than the tuning set's [six simulated logger
   profiles](synthetic-flights.md#the-loggers) and rockets slower off the pad than 2 g can be read
   outside their bound. A [sensor that stops](#a-sensor-that-stays-at-one-height) can go unnoticed if the stay is
-  short, or the log is noisy, coarse or slow. The apogee can then read low past its bound, with no note. On the way down, a stop that hides little height goes unnoticed, as one in such a log can. A sensor that lets go and [catches up slowly](#a-slow-catch-up) can also still leave the apogee low past its bound, with no note. Air more than 15 K from standard is out too, and so is any correction for
+  short, or the log is noisy, coarse or slow. The apogee can then read low past its bound, with no note. On the way down, a stop can also pass unnoticed: one that hides little height, one in loud noise or a coarse or slow log, or one where the sensor drifts back or comes back higher. A canopy's rate or the main's opening can then be past its bound with no note, and a rate can read too slow. Gusts can also make a sound log read a canopy wrong. A sensor that lets go and [catches up slowly](#a-slow-catch-up) can also still leave the apogee low past its bound, with no note. Air more than 15 K from standard is out too, and so is any correction for
   the day's air, which sits in the bound instead. Where the log records the pad's temperature and
   its height above sea level (from its pressure, an altitude above sea level, or a stated ground
   elevation), a day past 15 K is noted with its size ([A day past 15 K](#a-day-past-15-k)). A
@@ -1105,8 +1105,8 @@ An invented main falls at 6 m/s (20 ft/s) and tears 40 m (131 ft) up, so the roc
 Its leg's mean rate read a little over half of that, within a bound that didn't reach it, and nothing said more. It is now withheld.
 
 The track can't tell a failed canopy from rising air. A light rocket that hangs in lift and then sinks also lands
-faster than its mean, and its rate is withheld the same way. On the project's sample logs the rule withholds 26 of the
-454 main rates read without it. No truth stands beside those logs, so how many were canopies that failed isn't known.
+faster than its mean, and its rate is withheld the same way. On the project's sample logs the rule withholds 25 of the
+451 main rates read without it. No truth stands beside those logs, so how many were canopies that failed isn't known.
 
 On ground below the pad the landing is read early, at the pad's level. So the last seconds run on while the
 track falls by more than the noise, and the reason says so. A pressure port under water just after touchdown looks the same.
@@ -1365,7 +1365,7 @@ Where liftoff's bound reaches a later sample because the pad drifted, its interv
 | top acceleration | −0.546 | 0.554 |
 | burnout | −0.0653 | 0.0686 |
 | drogue rate | −0.611 | 0.591 |
-| main opening | 0.134 | 0.545 |
+| main opening | 0.133 | 0.545 |
 | main rate | −0.583 | 0.57 |
 
 Some points lean. Liftoff is the last sample within the pad's allowance, which the rocket leaves
@@ -1390,7 +1390,7 @@ the flight time reads short, so the interval says the flight most likely lasted 
 
 **Checked against sets A and B.** The points never saw the two test sets. But three of the
 rules here were chosen after counts on those sets were read: which logs' top accelerations are fitted, which readings' narrowed intervals are judged on both sets together, and which offsets
-between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md), the record of making the synthetic logs like real loggers' files). The two sets each pass the
+between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md), the record of making the synthetic logs like real loggers' files). A fourth came the same way: how long [a stop that ends on the ground](#a-sensor-that-stops-on-the-way-down) must last. The two sets each pass the
 test of [ADR-257, calibrated intervals][adr-257]
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#the-readings-90-intervals)).
 The truths below an interval and those above it are each counted, so an interval that misses on
@@ -1416,13 +1416,13 @@ count rules in. The test fails unless both sides' bands hold 5% and the inside c
 | A | top acceleration | 88 | 5 | 82 | 1 |
 | A | burnout | 307 | 10 | 286 | 11 |
 | A | drogue rate | 333 | 27 | 292 | 14 |
-| A | main opening | 333 | 20 | 286 | 27 |
+| A | main opening | 333 | 21 | 286 | 26 |
 | A | main rate | 638 | 36 | 575 | 27 |
 | B | top acceleration | 90 | 6 | 78 | 6 |
 | B | burnout | 325 | 25 | 281 | 19 |
 | B | drogue rate | 352 | 20 | 316 | 16 |
 | B | main opening | 352 | 21 | 312 | 19 |
-| B | main rate | 676 | 35 | 612 | 29 |
+| B | main rate | 676 | 34 | 613 | 29 |
 
 The GNSS-only logs, 180 of A's and 155 of B's, give none of these readings. The transonic
 mark withholds 535 more top speeds on A and 558 on B. An RRC3's file that starts past the fastest of the climb withholds one on B. So the top speed is tested on fewer than 300 readings a set. There a tail passes with a
@@ -2318,13 +2318,13 @@ bound. Where that is more than the bound was, the rate is withheld as `track_gap
 <a id="a-sensor-that-catches-up"></a>A sensor that lets go in the climb still has to catch up. If it meets the rocket on its way down, the track's top is that
 meeting, and the rocket was higher. Take an invented flight to 1,210 m (3,970 ft) whose sensor stuck at 121 m (397 ft) until 2 s before the top.
 It read 1,110 m (3,642 ft) that way, low by more than its bound. A stay too short to be told does as much harm where the sensor
-catches up slowly. Take an invented flight to 769 m (2,524 ft), logged 100 times a second. Its sensor sticks at 600 m (1,969 ft) for 1 s, until 4.7 s before the top, and catches up at 10 m/s (33 ft/s).
-It read 702 m (2,302 ft), within 55 m (179 ft). So HPR Sim asks how the track comes into its top ([ADR-478][adr-478], [ADR-485][adr-485]).
+catches up slowly. Take an invented flight to 769 m (2,523 ft), logged 100 times a second. Its sensor sticks at 600 m (1,969 ft) for 1 s, until 4.9 s before the top, and catches up at 10 m/s (33 ft/s).
+It read 695 m (2,280 ft), within 54 m (177 ft). HPR Sim now withholds that apogee. To tell such a sensor, it asks how the track comes into its top ([ADR-478][adr-478], [ADR-485][adr-485]).
 
-**After a stay it has told,** it asks whether the track climbs as a coast can. It asks at any time $t$ before the top since the stay. A coast is at least $g t^2/2$ under
+**After a stay it has told,** HPR Sim asks whether the track climbs as a coast can. It asks at any time $t$ before the top since the stay. A coast is at least $g t^2/2$ under
 its top then, and HPR Sim asks for 0.9 of that. It doesn't ask from where the track still speeds up, as a motor makes it. With the most drag, a coast is
 $(v^2/g) \ln \sec(g t/v)$ under its top and no more. Here $v$ is the steady fall nose first, taken as 30 m/s (98 ft/s). Both leave room for twice the noise and a
-step, and for half an interval. A track that is past either counts as stuck to its top. A log that ends on the climb isn't asked: its apogee is a floor already.
+step, and for half an interval. A track that climbs less than the first or more than the second counts as stuck to its top. A log that ends on the climb isn't asked: its apogee is a floor already.
 
 **After any climb,** it looks for the two marks of a sensor that catches up at a steady speed:
 
@@ -2335,13 +2335,13 @@ step, and for half an interval. A track that is past either counts as stuck to i
   catches up at a speed $u$ climbs $u t$, and then falls as the rocket does. For a short $t$ that is more. HPR Sim allows the most drag above, half
   an interval, a step and 2 m (6.6 ft).
 
-In the flight above, the track meets the rocket at 698 m (2,290 ft), 4.9 s after its true top. Over the last 2.4 s it climbs 24 m (79 ft) in a straight line, where a coast stands 7.1 m
+In the flight above, the track meets the rocket at 695.6 m (2,282 ft), 4.7 s after its true top. Over the last 2.4 s it climbs 24 m (79 ft) in a straight line, where a coast stands 7.1 m
 (23 ft) above one. In the half second either side of its top it climbs 5.0 m (16 ft) and falls 9.9 m (32 ft). Gravity allows 2.5 m (8.2 ft) in all.
 
 Neither mark is enough alone. A weak second motor that burns almost to the top makes a sound climb straight, but the rocket turns there as gravity turns it.
 A canopy that opens in the climb stops the rocket at once, but bends its track. A track with both marks has its apogee withheld as `track_gap`, with its top speed
-and landing, unless it was plainly coasting into the stretch. An ejection charge at a coast's top can lift the track by 10 m (33 ft) or 20 m (66 ft) for a moment. That makes both
-marks. So HPR Sim compares the two seconds before the stretch. A track that slowed by 0.5 to 2.5 g from one to the next was a rocket's, and its apogee stands. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
+and landing, unless it was plainly coasting into the stretch. An ejection charge at a coast's top can lift the track by 5 to 15 m (16 to 49 ft) for a moment. That makes both
+marks. So HPR Sim compares the climb speed over the two seconds before the stretch. If it fell by 0.5 to 2.5 g from one second to the next, the track was a rocket's, and its apogee stands. A track that didn't coast so into a stay it has told, as after an earlier one, is asked for the two marks too. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
@@ -2422,10 +2422,11 @@ Once a stay is told, it starts at the first sample within $w$ of its level. None
 stay. What was left out would read as a slow canopy.
 
 The stay must also last longer than the median's window, 0.3 s. And it must last longer than the heights beside it do, as some loggers write each height several times.
+
 Where the log lost its samples as the stay ended, how the track came down can't be seen. A fall from rest makes any drop in time. There a stay must last longer than a canopy
 could hold the rocket at one height. That is the longer of two times, plus the median's window. One is how long a canopy at 3 m/s (9.8 ft/s) takes through $d$, two
-steps and 1 m (3.3 ft). The other is $2\sqrt{2d/g}$, for a main that throws the rocket up as it opens. In steps of 0.3048 m (1 ft) at 20 samples a second, that is
-0.5 s and 1.1 s, or 1.4 s. A stay that long needs no drop larger than $w$ and the fall.
+steps and 1 m (3.3 ft). The other is $2\sqrt{2d/g}$, for a main that throws the rocket up as it opens. In steps of 0.3048 m (1 ft) at 20 samples a second, the two are
+0.5 s and 1.1 s. The longer, with the 0.3 s window, is 1.4 s. A stay that long needs no drop larger than $w$ and the fall.
 
 The canopies are then read as if the log had lost the stay's samples, but for its clock. That ran on, so a canopy's rate is still the
 height it lost over the time it took. With the first stop, the main now reads 6.0 m/s (20 ft/s), with a bound of 0.8 m/s (2.6 ft/s). Where the main
@@ -2436,7 +2437,11 @@ it may hide another.
 A stop of a second or two does as much harm ([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234)). Take a flight under a drogue at 30 m/s (98 ft/s), then a main at 6 m/s (20 ft/s)
 from 100 m (328 ft). It is logged 5 times a second in steps of 0.83 m (2.7 ft). Stop its sensor for 2 s from just over 2 s before the main opens. The main then read as opened at
 161 m (528 ft), with no word that it may be off. Its rate read 8.8 m/s (29 ft/s) within 1.1 m/s (3.6 ft/s). It now reads 100 m (328 ft), as a floor, and 6.0 m/s (20 ft/s). A stop of 1.5 s just before another flight's landing read
-its main 23 s late. Its drogue read 14.4 m/s (47 ft/s) within 1.2 m/s (3.9 ft/s), of a true 19.5 m/s (64 ft/s). Both its rates are now withheld, and the reason names the stop.
+its main as opened 23 s late. Both its rates are now withheld, and the reason names the stop.
+
+A stop can also hide the opening from just after the place where it is read. A drogue may fall nearer the [mark that tells the two canopies apart](#the-canopies) than the main does. Then noise and steps can take it for the main
+seconds too soon. Take a drogue at 13 m/s (43 ft/s), then a main at 8 m/s (26 ft/s) from 150 m (492 ft). A stop of 1 s, begun 2.5 s before the main opened, made it read as opened at 195.7 m (642 ft), with no
+word that it may be off. So beside a stop or lost samples, the opening under such a drogue is read only once the rates have stayed slow for 2.5 s or more, and it is given as a floor. That one now reads at least 148.4 m (487 ft).
 
 **On the sample logs**, no truth stands beside the readings. The rules here and for
 [a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574 when they were added, and those with
@@ -2453,16 +2458,16 @@ in the climb of a log whose first samples are bad too, or that takes a sample a 
 stops, then goes on more slowly than a coast, and its apogee is withheld.
 
 <a id="a-slow-catch-up"></a>**A slow catch-up.** A sensor that lets go and [catches up](#a-sensor-that-catches-up) can still pass for a coast. The apogee then reads low past its bound, with no note.
-Take 21,693 invented flights whose sensor stuck for 0.4 to 12 s in the climb. It then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). Before these questions, 2,283 of them
+Take 21,693 invented flights whose sensor stuck for 0.4 to 12 s in the climb. It then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). Before the straight climb and the corner were asked for ([ADR-485][adr-485]), 2,283 of them
 read low that way, and 134 still do. Most were logged too slowly: 102 once a second, and 25 two to 2.5 times a second. In the other seven the
-sensor stuck within 0.7 s of liftoff, on flights to about 140 m (460 ft) or less.
+sensor stuck within 0.7 s of liftoff. A steady catch-up slower than the 10 m/s (33 ft/s) tried here can pass too.
 
 A catch-up that isn't steady passes more often. Of 7,237 flights whose sensor caught up ever more slowly, as a leaking port does, 379 read low, where 431 did. A sensor that sticks again
 and again as it catches up can read low too.
 
-The questions cost some sound readings. Of the 21,693, 8,750 gave an apogee within its bound before, and 3,553 of those are now withheld. A flight with no fault seldom
-loses its apogee: 1 of 13,927 did, and none of 9,990 with a second motor. A charge near the top cost 4 of 10,472 theirs. A weak second motor and then a canopy that opens in the climb
-make both marks more often.
+The questions cost some sound readings. Of the 21,693, 8,750 gave an apogee within its bound before, and 3,559 of those are now withheld. A flight with no fault seldom
+loses its apogee: 1 of 13,927 did, and none of 9,990 with a second motor. A charge near the top cost 4 of 10,472 theirs. A flight with both a weak second motor and a canopy that opens in the climb
+can show both marks.
 
 A sensor that catches up before the top leaves the apogee right, but [the smoothed track](smoother.md) can overshoot it.
 It did by about 350 m (1,150 ft) on an invented flight to 1,210 m (3,970 ft) whose track caught up at a speed of 200 m/s (656 ft/s) ([#2264](https://github.com/nrdptel/fusionspace-eridanus/issues/2264)).
@@ -2472,25 +2477,27 @@ Noise can still hide a stay, and lost samples make it worse. An apogee can then 
 noise, the more often. A sensor stuck within about 6 m (20 ft) and two steps of the pad's level, as read or as followed, can't be told from the pad and its noise. Nor can one that sticks higher, then reads back down to within that distance of the pad before it lets go. The apogee can then read low past its bound, with no note, and the top speed
 can be far off, high or low. If the pad's level falls in the last few seconds before liftoff, the level followed can still be the old one.
 
-On the way down, a stop isn't told where the drop that ends it is under 4.3 m (14 ft), unless it outlasts the limit above or ends on the ground. In coarse steps or a slow log that is more. What it hides is
+On the way down, a stop isn't told where the drop that ends it is under 4.3 m (14 ft), in steps of 0.3048 m (1 ft), unless it outlasts the limit above or ends on the ground. In coarser steps or a slow log that is more. What it hides is
 as small, but for a stop that ends on the ground (below). A log that writes each height several times hides a stop of up to twice as long as each lasts. One that lost samples as the
 stop ended hides a stop of up to the limit above. Three more can pass untold. One is a sensor that drifts back to the right height over many samples. Another is one that
 comes back higher than it stuck. The last is a stop in a log so slow that a fall covers the drop by the next sample.
 
 Noise hides some stops too. Take 20,478 invented flights with a stop of 1 to 4 s, in loud noise. Its standard deviation is 0.5 to 1 m (1.6 to 3.3 ft). Of those, 14 read a canopy past its bound, where 218 did
-before this rule. Eight of the 14 read the main's opening 0.8 to 1.5 s off, all but one of them late. None read it more than 20 m (66 ft) too high, where 87 did. One kind is left by name: a stop that begins 5.5 to 7.3 m (18 to 24 ft) up and lasts to
+before this rule. Eight of the 14 read the main's opening 0.8 to 1.6 s off, all but one of them late. None read it more than 20 m (66 ft) too high, where 87 did. One kind is left by name: a stop that begins 5.5 to 7.3 m (18 to 24 ft) up and lasts to
 the ground. In such noise it can still read as the main. On an invented flight of that kind the drogue then read 12.1 m/s (40 ft/s) within 1.0 m/s (3.3 ft/s), with nothing said. The truth was 24.2 m/s (79 ft/s).
 
 A gust can look like a stop, often just above the ground, where a small drop is enough. The rule then moves a sound reading. Of 10,552 invented flights in gusts, 6 that read nothing wrong before now read a canopy past its
-bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (3 ft/s), of a true 11.8 m/s (39 ft/s). It read the main's opening at 9 m (29 ft), of a true 158 m (519 ft). Another read the opening 33 m (107 ft)
+bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (2.6 ft/s), of a true 11.8 m/s (39 ft/s). It read the main's opening at 9 m (29 ft), of a true 158 m (519 ft). Another read the opening 33 m (107 ft)
 too high. Another 50 rates that held are withheld there, on 44 flights. In these gusts every drogue's rate past its bound read too slow, which makes the descent look gentler than it was. With this rule or without it, about 2 in 100 flights in such gusts read a canopy past its bound.
 Both kinds near the ground are [#2282](https://github.com/nrdptel/fusionspace-eridanus/issues/2282).
 
-The rule was made on invented flights. An opening given as a floor can itself stand too high on them. After a stop in a quiet log it did so by up to 2.7 m (9 ft), and in loud noise by 5.9 m (19 ft).
-Where a charge jolted the barometer as the main opened, one stood 15.3 m (50 ft) too high.
+The rule was made on invented flights. An opening given as a floor can itself stand too high on them. After a stop in a quiet log it did so by up to 2.2 m (7.2 ft), and in loud noise by 3.5 m (11.5 ft).
+Where a charge jolted the barometer as the main opened, one stood 11.7 m (38.4 ft) too high. Under a drogue 1.4 to 2.6 times as fast as the main, it can be up to 7 m (23 ft).
 
-It can also take a sound log for a stopped sensor's. Noise of 3 m (9.8 ft) or more can make such a drop. After a charge's jolt the main's opening is then most often given as a floor.
-After a gust it seldom is. A jolt can also move a canopy's rate past its bound, with this rule or without it ([#2281](https://github.com/nrdptel/fusionspace-eridanus/issues/2281)). A rocket that hung in a tree, in a log that then lost samples, can lose its canopies' rates.
+The counts on the way down, for stops, noise and gusts, also come from one-off runs that aren't in the repository, so no test reproduces them. [ADR-461][adr-461] records them. No real flight with a known truth has checked this rule.
+
+The rule can also take a sound log for a stopped sensor's. Noise of 3 m (9.8 ft) or more can make such a drop. After a charge's jolt the main's opening is then most often given as a floor.
+After a gust it is less often. A jolt can also move a canopy's rate past its bound, with this rule or without it ([#2281](https://github.com/nrdptel/fusionspace-eridanus/issues/2281)). A rocket that hung in a tree, in a log that then lost samples, can lose its canopies' rates.
 
 A short stay in the coast can read the top speed high, as a fit takes the jump that ends it for a fast climb. Its bound grows with such a
 jump. A bound wider than the speed itself can be a sign of it. Burnout is told
@@ -3090,13 +3097,13 @@ The sign each issue's evidence gives is in
   log's end. So too one height repeated until after the top, the pad's or the burn's among them. One flight's sensor stopped for 2 to 45 s,
   begun every 2.3 s on the way down, at four loggers' settings: each canopy's rate and the main's opening within its bound or withheld. The same with samples lost as the stop
   ends, on lower flights, and with the clock jumping in the stop. Stops of 1 to 2 s begun every 1.1 s down three flights, in steps to 1 m (3.3 ft), and in noise of
-  1.2 m (3.9 ft) about the main's opening. Stops of a second at 6 to 30 m/s (20 to 98 ft/s), each told by its drop. A stop in noise, left out whole, and one that lasts to the
+  1.2 m (3.9 ft) about the main's opening. Stops of 1 to 2 s begun up to 3 s before the main opens, under a drogue about 1.6 times as fast, and samples lost there: no opening too high past its time's bound, and no floor by more than 7 m (23 ft). Stops of a second at 6 to 30 m/s (20 to 98 ft/s), each told by its drop. A stop in noise, left out whole, and one that lasts to the
   ground, which hides no opening. Two heights that noise brings together above the ground, taken for no stop. A rocket that hangs in a tree, one thrown up as
   its main opens, and a logger that repeats each height for up to a second, not taken for one. A pad that drifts by up to 30 m (98 ft) before the flight, its apogee given. A sensor stuck as its
 logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s, and just past each. Whole tops in steps to
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. A sensor that
-  sticks for 0.4 to 1.5 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s), no apogee low past its bound. So too one that leaks back after a long stay, and a stop broken by one dip in the pressure. Sound climbs that come in
+  sticks for 0.4 to 3 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s): at 5 samples a second or more, no apogee low past its bound, and at 2.5 and 1 a second fewer than 1 in 50. None low either from one that sticks twice, one that leaks back after a long stay, and a stop broken by one dip in the pressure. Sound climbs that come in
   straight or turn sharply, and a coast with a charge at its top, their apogees kept. A log that ends on the climb after a stay, its floor kept. Logs that slow just off the
   pad. 432 low flights
   that hang in rising air, no apogee read low past its bound.

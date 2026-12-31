@@ -3151,7 +3151,7 @@ fn fell_behind(
 
 /// A sensor that sticks for about a second in the climb, too short to be told by, then catches up slowly, or sticks for longer
 /// and catches up at about a coast's own pace. On an invented flight to 769 m, stuck at 600 m for 1 s and catching up at 10 m/s,
-/// the apogee read 701.5 m within 54.5 and nothing said so. At 5 samples a second and more, no apogee past its bound is given.
+/// the apogee read 694.6 m within 54.0 and nothing said so. At 5 samples a second and more, no apogee past its bound is given.
 /// At 1 to 2.5 a few still are, as the page says, and that first flight's isn't.
 #[test]
 fn a_sensor_that_falls_behind_in_the_climb_never_reads_a_low_apogee() {
@@ -3234,6 +3234,37 @@ fn a_stop_broken_by_a_dip_in_the_climb_reads_no_low_apogee() {
         };
         assert_eq!(read(&dipped), None, "a dip of {lasts_s} s");
     }
+}
+
+/// A sensor that sticks twice in the climb. The first stay is told, but the climb to the second bounds nothing of what the second
+/// hides: on an invented flight to 296.7 m the apogee read about 218 m within 24, with both of the climb's marks there and unused.
+#[test]
+fn a_sensor_that_sticks_twice_in_the_climb_reads_no_low_apogee() {
+    let (flown, top_m, _) = thrown(0.9, 20.0);
+    assert!((top_m - 296.7).abs() < 0.1, "{top_m}");
+    let mut asked = 0;
+    for held_s in [0.5, 0.8] {
+        for climbs_m_s in [25.0, 30.0] {
+            for slow_m_s in [6.0, 8.0, 10.0] {
+                let once = fell_behind(&flown, (12.5, held_s), climbs_m_s);
+                let twice = fell_behind(&once, (12.5 + held_s + 2.0, 2.5), slow_m_s);
+                for every_s in [0.02, 0.05, 0.1] {
+                    for step_m in [0.0, 0.304_8] {
+                        let read = readings::read(&stepped(every_s, step_m, &twice));
+                        let low = read.apogee.value().filter(|apogee| {
+                            !apogee.is_floor && apogee.height_m + apogee.bound_m < top_m
+                        });
+                        assert!(
+                            low.is_none(),
+                            "{held_s} s, {climbs_m_s} then {slow_m_s} m/s, every {every_s} s to {step_m} m: {low:?}"
+                        );
+                        asked += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(asked, 72);
 }
 
 /// A sensor that sticks for seconds in the climb, then nears the rocket ever more slowly, as a leak lets it. It comes into its top
@@ -5241,7 +5272,7 @@ impl TwoCanopies {
 
 /// A sensor that stops for a second or two under a canopy (#2234). One between the two canopies' speeds read the main as
 /// opened at 161 m, of a true 100, at 8.8 m/s within 1.1 of a true 6. Another, just before landing, read the opening 23 s
-/// late and the drogue at 14.4 m/s within 1.2 of a true 19.5. Neither said so. On those two flights and one more, over stops
+/// late. Neither said so. On those two flights and one more, over stops
 /// of 1 to 2 s begun every 1.1 s from the top to the ground, both canopies' rates and the opening hold the truth or are
 /// withheld.
 #[test]
@@ -5302,8 +5333,67 @@ fn a_short_stop_on_the_way_down_reads_no_canopy_past_its_bound() {
     assert!(10 * given > 9 * asked, "{given} of {asked}");
 }
 
-/// A short stop is told through noise. 2 s at 56 m under a drogue, in steps of 0.83 m, hid the main's opening and read it at
-/// 11.5 m/s within 2.5 of a true 7.7.
+/// A short stop begun up to 3 s before the main opens, under a drogue about 1.6 times as fast as the main. The rate's running
+/// median put the opening before the stop, and nothing there said that the stop may hide it: on an invented flight whose main
+/// opened at 150 m it read as opened at 195.7 m, past its time's bound, with no floor said. So it did where the samples were lost.
+/// A floor stands no more than 7 m too high.
+#[test]
+fn a_short_stop_just_before_the_opening_reads_none_too_high() {
+    let (mut given, mut asked, mut ones, mut floors) = (0, 0, 0, 0);
+    for (drogue_m_s, main_m_s) in [(13.0, 8.0), (14.0, 8.5), (14.5, 9.0), (15.5, 9.5)] {
+        let flown = TwoCanopies {
+            accel_m_s2: 80.0,
+            burn_s: 1.5,
+            coasts_m_s: None,
+            drogue_m_s,
+            main_m_s,
+            main_m: 150.0,
+        };
+        for logger in [(0.05, 0.304_8), (0.05, 1.0), (0.1, 0.304_8), (0.2, 0.304_8)] {
+            for held_s in [1.0, 1.5, 2.0] {
+                for before in 0..=12 {
+                    let from_s = flown.opens_s() - 0.25 * f64::from(before);
+                    for lost in [false, true] {
+                        let log = if lost {
+                            less(
+                                &stepped(logger.0, logger.1, |t| flown.at(t)),
+                                (from_s, from_s + held_s),
+                            )
+                        } else {
+                            stopped(logger, (from_s, held_s), 0.0, |t| flown.at(t))
+                        };
+                        let what = format!(
+                            "lost {lost}, {drogue_m_s} and {main_m_s} m/s, {logger:?}, {held_s} s from {} s before the opening",
+                            0.25 * f64::from(before)
+                        );
+                        let opened = (flown.opens_s(), flown.main_m);
+                        let read = readings::read(&log);
+                        // 13 m/s is just past the mark that tells a drogue from a main at 8, so about a quarter of the logs read as one canopy.
+                        if read.drogue_descent.reason() == Some(readings::Reason::OneCanopy) {
+                            ones += 1;
+                            continue;
+                        }
+                        given += canopies_hold(&what, &read, flown.rates_m_s(), opened);
+                        asked += 2;
+                        let opening = read.main_descent.value().and_then(|main| main.opening);
+                        if let Some(floor) = opening.filter(|opening| opening.height_is_floor) {
+                            assert!(floor.height_m < flown.main_m + 7.0, "{what}: {floor:?}");
+                            floors += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!(
+        "{ones} logs read as one canopy; {floors} floors; {given} of {asked} legs with a stop just before the opening given"
+    );
+    assert!(10 * given > 9 * asked, "{given} of {asked}");
+    assert!(floors > 0);
+}
+
+/// A short stop is told through noise. 1.7 s at 66 m under a drogue, in steps of 0.83 m, hid the main's opening and read it at
+/// about 11 m/s within 2.1 of a true 7.7.
 #[test]
 fn a_short_stop_is_told_through_noise() {
     let flown = TwoCanopies {
@@ -5336,8 +5426,7 @@ fn a_short_stop_is_told_through_noise() {
 }
 
 /// A sensor that stops about the main's opening in loud noise, a standard deviation of 1 m. The running median's last height
-/// before the drop is then the stop's lowest, and the stop went untold: on an invented flight the main read as opened at 422 m, of a
-/// true 372, with nothing said. Over rates, steps and stops of 1.6 to 3.5 s, each opening holds or is a floor, and so do the rates.
+/// before the drop is then the stop's lowest, and the stop went untold. Over rates, steps and stops of 1.6 to 3.5 s, each opening holds or is a floor, and so do the rates.
 #[test]
 fn a_stop_in_loud_noise_reads_no_opening_too_high() {
     let slow = TwoCanopies {

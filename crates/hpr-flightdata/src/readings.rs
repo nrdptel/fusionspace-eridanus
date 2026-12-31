@@ -2144,9 +2144,16 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // The climb asked again from each fall can only show that the rocket may have gone higher, or that the top speed doesn't
     // stand.
     let after_falls = stays_by(gaps::Walk::FromEachFall);
-    // Where a stay before the top was told, it holds what the straight climb shows. Else that stands on its own.
+    // A stay before the top that was told holds what the straight climb shows, where the track coasted into it: then its bound
+    // is off the climb's speed. After an earlier stay the track only catches up, which bounds nothing. Then, and where none was
+    // told, the straight climb stands on its own.
     let told = |stay: &gaps::Stay| {
-        !stay.to_the_end && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
+        let from = held
+            .partition_point(|(k, ..)| *k < stay.gap.before)
+            .min(top_place);
+        !stay.to_the_end
+            && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
+            && gaps::coasts_into(&held, (in_flight.min(from), from), interval_s)
     };
     let fell_behind = straight.filter(|_| !stays.iter().any(told));
     let is_floor = climbs_out || stays.iter().any(|stay| stay.to_the_end);
