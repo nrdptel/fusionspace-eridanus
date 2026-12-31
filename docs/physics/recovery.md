@@ -458,7 +458,7 @@ A device's charge fires at its `Trigger`:
   ignition to that detection. For a timer set past apogee, the simulated canopy then opens slower
   than the real one, the side that flatters it.
 - `MotorDelay { motor }`: that motor's [ejection charge](../glossary.md#ejection-delay). It fires
-  its delay after its burn ends, where the thrust last falls to 5% of its peak, and never before its
+  its delay after its burn ends, where the thrust falls past a threshold, 5% of its peak, and never before its
   burnout ([Delays](motor.md#delays)). The motor must have a delay in seconds; a plugged motor or
   one with no delay set is refused.
 - `Burnout { motor, delay_s }`: a given delay after that motor's burnout, whatever its ejection
@@ -591,8 +591,8 @@ $$
 
 Tests hold how far under his time law the peak load reads, straight down unless the table says level:
 
-| a flat circular canopy | the rocket | opens at | the most its peak load reads under, rounded |
-|---|--:|--:|--:|
+| a flat circular canopy | the rocket | its airspeed as it opens | the most its peak load reads under, rounded |
+|--:|--:|--:|--:|
 | 1.5 m (4.9 ft) | 8.3 kg (18.3 lb) | 20 to 60 m/s (66 to 197 ft/s) | 3% under |
 | 2.5 m (8.2 ft) | 8.3 kg (18.3 lb) | 20 to 60 m/s (66 to 197 ft/s) | 4% under |
 | 1.5 m (4.9 ft) | 8.3 kg (18.3 lb) | 1 to 15 m/s (3.3 to 49 ft/s) | 5% under, and 14% moving level |
