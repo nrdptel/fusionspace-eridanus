@@ -2402,7 +2402,7 @@ So a stay there counts as a gap for the two canopies. It is told by the drop tha
 
 - **No fall makes that drop.** Nothing falls faster than gravity lets it. Say the track stood $h$ higher a time $T$ ago. Let $w$ be a step and 1 m (3.3 ft), for
   what a sound track may wander. The rocket now falls at no more than $(h + w)/T + g T/2$. So by the next height, $\Delta$ later, it is no more than
-  $\Delta\,((h + w)/T + g T/2) + g \Delta^2/2$ lower still. Each sample of the stay sets such a limit, and the least counts.
+  $\Delta\,((h + w)/T + g T/2)$ lower for that speed, and $g \Delta^2/2$ more for the fall since. Each sample of the stay sets such a limit, and the least counts.
   HPR Sim allows $w$ more. A track that drops further fell on unseen: the sensor stopped, not the rocket. A rocket that hung in a tree starts down from rest. One that its main threw up falls back the same way. So neither makes such a drop.
 - **It is more than noise.** The drop must be larger than $w$ and 3 m (9.8 ft) together, the noise the readings allow for. In steps of 0.3048 m (1 ft) that is
   4.3 m (14 ft). In a slow log the fall above is the larger: with $w$, 12.4 m (41 ft) at one sample a second. The ground
