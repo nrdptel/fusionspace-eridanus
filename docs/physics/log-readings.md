@@ -1390,7 +1390,7 @@ the flight time reads short, so the interval says the flight most likely lasted 
 
 **Checked against sets A and B.** The points never saw the two test sets. But three of the
 rules here were chosen after counts on those sets were read: which logs' top accelerations are fitted, which readings' narrowed intervals are judged on both sets together, and which offsets
-between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md), which wrote the synthetic logs like real files). The two sets each pass the
+between two logs are counted ([ADR-483](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md), the record of making the synthetic logs like real loggers' files). The two sets each pass the
 test of [ADR-257, calibrated intervals][adr-257]
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#the-readings-90-intervals)).
 The truths below an interval and those above it are each counted, so an interval that misses on

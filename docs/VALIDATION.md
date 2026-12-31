@@ -791,11 +791,13 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 Held word for word, its numbers aside, one fit in a comparison (one part, or the whole slice at night) may differ in
 how it stopped: converged on one platform, at its step limit on another. The check names that fit
 and fails on a second ([the record of that allowance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md)).
-A truth may also fall just by an interval's end, so that a platform's rounding decides the side. When the
-slice is written, each flight of sets A and B with a log is fitted twice more, with its heights moved by 1e-12 of themselves up and then down. A
-side that turns is given with the side it turns to, "inside or above", and another platform may make either on that line alone. A third
-flight with such a line fails the check
+
+The slice also says which side of its 90% interval each true value falls on: below, inside or above. A platform's rounding can
+decide that side. So when the whole report is written, or checked on the Mac that writes it, each of the slice's 262 fits of sets A
+and B (not those of pure noise) is made twice more. The heights in its log are moved by one part in a trillion, up and then down. A line whose side changes gives both, its own first: "inside or above".
+Another platform may give either, on that line only. Two flights are marked so today, one in each set, and a third would fail the check
 ([the record of that rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0484-a-side-that-turns-on-rounding.md)).
+
 One least-squares verdict is held as failing, not passing: the drag scale's on set B
 ([why it stands](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md);
 [the counts](physics/flight-fit.md#how-well-it-holds)).

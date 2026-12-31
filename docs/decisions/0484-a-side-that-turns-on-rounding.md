@@ -1,7 +1,7 @@
 # ADR-484: A side of the fit's slice that turns on rounding gives both (2026-12-30)
 
 - **Status:** accepted; amends [ADR-369][adr-369], decision 2: on another platform a truth may fall on another side of its interval, on a line shown to turn on rounding and on no other; [#1597][issue] stays open
-- **Summary:** Two flights of the fit's slice fall on another side of an interval on Windows than on the Mac that writes it. Moving their heights by 1e-12 of themselves does the same on the Mac. Such a line now gives both sides, "inside or above". Another platform may make either. The Mac shows the turn again each time it checks the slice. At most two flights may be marked so.
+- **Summary:** Two flights of the fit's slice fall on another side of an interval on Windows than on the Mac that writes it. Moving their heights by 1e-12 of themselves does the same on the Mac. Such a line now gives both sides, "inside or above". Another platform may make either. The Mac that writes the slice shows the turn again each time it checks it. At most two flights may be marked so.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-369]: 0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md
@@ -25,11 +25,11 @@ The sets were fitted again on new logs ([ADR-483][adr-483]), and two flights' si
 
 They turn for two reasons. Flight 2690's truth stood 0.032 of a standard error inside its interval's end, and the fit moves
 by 0.042. Flight 5198's *truth* moves. On set B a truth is itself a fit, to the flight without its noise. That fit ends at its
-limit of 60 steps, still going down, so its last steps' rounding decides where.
+limit of 60 steps, with its misfit still falling, so its last steps' rounding decides where.
 
-**Measured.**
+**Measured,** by temporary probes that aren't in the repository. Their results are in the comments of [#1597][issue].
 
-- **Rounding alone does it.** Multiplying every height by 1 + 1e-12, a millionth of a millimeter on a kilometer, turns both sides
+- **Rounding alone does it.** Multiplying every height in a log's altitude column by 1 + 1e-12, a millionth of a millimeter on a kilometer, turns both sides
   on the Mac too. Of the 1,022 parameters the slice counts on sets A and B, by least squares or by the Bayesian option, three
   change side: the two above, and flight 5198's wind toward the east by the Bayesian option.
 - **Few truths stop short.** Of the 2,544 flights of set B fitted, four truths end at the 60-step limit. Allowed 1,000 steps all four converge. Their drag scales move by 0.57 to 6.00 of
@@ -38,32 +38,33 @@ limit of 60 steps, still going down, so its last steps' rounding decides where.
 **Decision.**
 
 1. **A line whose side turns on rounding gives both,** its own first: "inside or above". When the slice is written, each of its flights of
-   sets A and B is fitted twice more, its heights moved by 1e-12 of themselves up and then down. A side that differs from the
+   sets A and B is fitted twice more, the heights in its altitude column moved by 1e-12 of themselves up and then down. A side that differs from the
    line's own is added to it.
 2. **Another platform may make either side, on that line alone.** Every other side holds as before, and the check names each side that
    turned.
 3. **The mark is checked, not trusted.** Wherever the slice is held byte for byte, the marked flights are fitted again with their heights moved, and a mark that no
-   longer shows fails. Whether an unmarked flight has begun to turn is asked only when the slice is written.
+   longer shows fails. Whether an unmarked flight has begun to turn is asked only when the whole report is written, or checked on the
+   platform that writes it.
 4. **Two flights at most.** Two is what was measured. A slice with a third fails its check, on every platform, until someone
    looks into why.
-5. **The fits don't change.** Flight 5198's truth needs a better stop, and that is [#1597][issue]'s. It would not help flight 2690, whose
-   fit converges either way.
+5. **The fits don't change.** How a fit should stop is [#1597][issue]'s, for flight 2690's fit to its log as for flight 5198's truth.
 
 **Rejected.**
 
-- **Any side near an interval's end may turn.** With 0.05 of a standard error for "near", about 2% of the sides would no longer be
-  held, some twenty of them, where two or three turn.
-- **More steps for the truths now.** It would move no least-squares count of the report, as above, and every number of four flights. How a fit should stop
-  is one question for the log's fits and the truths alike, so it stays whole in [#1597][issue].
+- **Any side near an interval's end may turn.** It would stop holding every side near an end, not only those that turn.
+- **A better stop now.** It would change the fits' numbers, so the report, its shares and its slice would all be fitted again. It is one question for the
+  log's fits and the truths alike, so it stays whole in [#1597][issue].
 - **A count of sides that may differ, as ADR-369 has for a fit's stop.** It would let any side turn, a wrong one among them.
 
-**What this leaves out.** 1e-12 stands in for another platform's math library. It reproduced every side that turned on CI's five platforms,
-but a platform could still turn one it doesn't. That would fail the check, as it should. The slice's fits of pure noise aren't moved: none has turned.
-The report's totals already have their room on another platform, 5 flights a count.
+**What this leaves out.** Moving the heights by 1e-12 stands in for another platform's math library, and only in part: the simulated
+flights stay as they were. It reproduced every side that turned on CI's five platforms, but a platform could still turn one it doesn't. That would fail the check, as it
+should. The slice's fits of pure noise aren't moved: none has turned. The count of truths that stop short is set B's, by least squares: the Bayesian
+option's sides and the calibration set weren't asked. The report's totals already have their room on another platform, 5 flights a count.
 
 **Consequences.**
 
-- `cargo xtask fit` takes two more passes of the slice's 262 fits on sets A and B each time it writes or checks the whole report.
+- `cargo xtask fit` takes two more passes of the slice's 262 fits on sets A and B each time it writes the whole report, or checks it on
+  the platform that writes it.
   `fit --slice` fits the marked flights twice more.
 - `a_side_that_turns_on_rounding_is_marked_and_no_other_side_may_turn` holds the rule. Either side passes, a third side fails, another
   line or flight fails, and so does a slice with three such flights.
