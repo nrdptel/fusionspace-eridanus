@@ -6106,8 +6106,7 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     assert!(retimed_copies(saved, 1_000, true, 30)[0] < 2.0);
     assert_eq!(retimed_copies(saved, 1_000, true, 36)[0], 2.0);
 
-    // The count takes every letter a motor or a separation is written in: its names, its curve, its
-    // settings for each configuration.
+    // The count takes each separation whole, and each motor at the longest one's length.
     let mut one = saved.clone();
     one.motors.configurations.truncate(1);
     let work = |design: &Design| {

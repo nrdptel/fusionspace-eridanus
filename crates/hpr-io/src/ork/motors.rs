@@ -1519,10 +1519,9 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
 /// The largest [`retiming_work`] [`retime_charges`] takes on.
 pub(super) const MAX_RETIMED: usize = 1 << 26;
 
-/// What [`MAX_RETIMED`] caps, counted from how many bytes each part of a document takes written out
-/// as JSON, so that every name, curve point and setting in it counts. For each configuration, that is
-/// its separations' bytes, and its motors and one more, times the rocket's stages and the longest
-/// motor's bytes; and for each parallel stage, the bytes of all the stages.
+/// What [`MAX_RETIMED`] caps, with a length taken as the bytes written out as JSON. For each
+/// configuration: the separations' length, and its motors and one more times the sum of the rocket's
+/// stage count and its longest motor's length. For each parallel stage: the length of all the stages.
 pub(super) fn retiming_work(
     rocket: &Rocket,
     motors: &Motors,
@@ -1578,8 +1577,7 @@ pub(super) fn written(value: &impl Serialize) -> usize {
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
 /// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
-/// flown as its events say, and of a document past a cap on its motors, times its stages and the
-/// longest motor's length as JSON, with its separations' and parallel stages' added.
+/// flown as its events say, and of a document whose motors, stages and separations come past a cap.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
