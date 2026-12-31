@@ -89,7 +89,8 @@ European Commission nor ECMWF is responsible for any use made of it.
 - Motors other than commercial solid ones: no hybrids, liquids or research motors before
   release 1.0.
 - Effects a flight leaves out: gusts, a motor's thrust off its axis, and a canopy's
-  overshoot of its steady drag as it opens. So the opening shock it prints can read low: don't size recovery hardware from
+  overshoot of its steady drag as it opens. So the opening shock HPR Sim prints can read low:
+  don't size recovery hardware from
   it. A turbulence model exists, but no flight uses it.
 - Tip-off, the rocket pitching as it leaves the rail, is flown by default for a design with two or
   more rail guides at different stations along the body. It's held to another simulator's in

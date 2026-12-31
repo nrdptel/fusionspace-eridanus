@@ -2470,7 +2470,7 @@ impl IssueWarning {
                      unstable sustainer checks how it turns. When it turns over depends on what \
                      first tips it. The defaults of `hpr sim`, a vertical rail on the \
                      equator in calm air, tip it in one plane only. If its fins hold it steady in \
-                     that plane, it can turn over late: one such sustainer about 3 s after launch, \
+                     that plane, it can turn over late: one such sustainer did, about 3 s after launch, \
                      and about 2 s after, under thrust, with the rail leaned 0.1°. So its apogee \
                      and drift may read high or low, and its turn may come late"
                 )
@@ -10108,7 +10108,7 @@ mod tests {
         // The margin rounds down, the side that warns more.
         for needle in [
             "issue #670: the sustainer's static margin falls to -0.26 calibers at 1.25 s",
-            "If its fins hold it steady in that plane, it can turn over late: one such sustainer \
+            "If its fins hold it steady in that plane, it can turn over late: one such sustainer did, \
              about 3 s after launch, and about 2 s after, under thrust, with the rail leaned 0.1°",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");

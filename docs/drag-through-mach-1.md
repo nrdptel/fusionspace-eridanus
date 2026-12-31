@@ -187,7 +187,7 @@ Sim's drag alone on a hobby rocket, so neither direction is a rule for yours.
   flew from just below the speed of sound to well past it with their motors burning. Their bases
   pushed instead of dragging. There HPR Sim's rule reads high, so an apogee reads low, the side that
   flatters a waiver's ceiling ([its limits](physics/aero.md#drag-limits)). Tests with a jet, just
-  below the speed of sound, put it low instead. No hobby rocket's base has
+  below the speed of sound, put the rule low instead. No hobby rocket's base has
   been measured ([power-on drag](glossary.md#power-on-and-power-off-drag)).
 - **Drag at an angle of attack.** A rocket flying at an angle meets more drag. HPR Sim scales its
   drag coefficient by a factor of the angle, which no comparison here checks.

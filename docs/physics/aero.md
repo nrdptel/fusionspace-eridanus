@@ -24,8 +24,8 @@ and, less certainly, supersonic.
     against RASAero II. Treat a supersonic flight's drag, and its apogee, as rough.
   - *Against OpenRocket, faster than sound,* HPR Sim's supersonic pressure drag (mostly [wave
     drag](../glossary.md#wave-drag)) is about twice OpenRocket's on the one supersonic flight
-    whose parts were compared. Above Mach 1.2 its whole drag is the lower on all 7 private logged
-    flights with a part there ([by band](../accuracy.md#the-drag-part-by-mach-band)). The comparison by part was read from OpenRocket's per-component output, not kept as a record
+    whose parts were compared. Above Mach 1.2 its whole drag is the lower on all 7 private logged flights
+    whose drag reaches that band ([by band](../accuracy.md#the-drag-part-by-mach-band)). The comparison by part was read from OpenRocket's per-component output, not kept as a record
     ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
     [a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)). For the nose
     alone a public probe keeps a record: at Mach 1.3, 1.5 and 2, OpenRocket 24.12 gives a tangent ogive
