@@ -989,7 +989,25 @@ pub(super) fn coasts_into(
         (middle_m - first_m) / (middle_s - first_s) - (last_m - middle_m) / (last_s - middle_s);
     // Two samples at one place or time give no number, and that is no coast.
     let slows = slows_by_m_s / (0.5 * (last_s - first_s));
-    COAST_SLOWS_G.contains(&(slows / STANDARD_GRAVITY_MPS2))
+    if !COAST_SLOWS_G.contains(&(slows / STANDARD_GRAVITY_MPS2)) {
+        return false;
+    }
+    // A sensor that stuck for a moment in there and then climbed on slows over the whole of it too, but climbs faster in a later
+    // half of a chord than in the one before. Where the samples are too far apart for halves, only the chords are asked.
+    let ends = [2.0, 1.5, 1.0, 0.5, 0.0].map(|chords| {
+        let (_, t, m) = points[nearest(points, (from, j), last_s - chords * over_s)];
+        (t, m)
+    });
+    let climbs = |k: usize| {
+        let ((from_s, from_m), (to_s, to_m)) = (ends[k], ends[k + 1]);
+        (to_s - from_s > 0.25 * over_s).then(|| (to_m - from_m) / (to_s - from_s))
+    };
+    let most_m_s = 0.5 * STANDARD_GRAVITY_MPS2 * over_s;
+    !(0..3).any(|k| {
+        climbs(k)
+            .zip(climbs(k + 1))
+            .is_some_and(|(before, after)| after - before > most_m_s)
+    })
 }
 
 /// The place in `first..=last` of the sample nearest to `at_s`, s.

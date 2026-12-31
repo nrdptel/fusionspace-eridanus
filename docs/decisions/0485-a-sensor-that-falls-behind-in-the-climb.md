@@ -20,12 +20,13 @@ That left two ways through. A stay of up to about a second is too short to be to
    $g T^2/8$ over its last $T$, and turns it by $g t^2$, and a little more with drag, in the $t$ either side of its top. A sensor that catches up at a steady speed does
    neither. Where both marks show, the apogee is withheld as `track_gap`, with the top speed and the landing.
 2. **After a stay that is told, both marks count it as lasting to the top,** as ADR-478's question does. The stay's own bound speaks for the apogee only where the track coasted into it.
-   After an earlier stay the track was only catching up, which bounds nothing. So the marks then withhold the apogee as they do on their own.
+   After an earlier stay the track was only catching up, which bounds nothing. Nor does an earlier stay bound what a later one hides. So the marks then withhold the apogee as they do on their own.
 3. **ADR-478's question takes the exact law for the most drag** in place of 0.6 of the time over the last second. Each asks how far a coast can have
    climbed in a time. The law holds for any time, so the question no longer stops at one second.
 4. **A log slower than 10 samples a second is asked for its corner in the heights as logged.** Its running median takes three samples, and that cuts a corner off.
 5. **A track that coasted into that stretch keeps its apogee.** An ejection charge at a coast's top can lift the track by 5 to 15 m (16 to 49 ft) for a
    moment, which makes both marks. A rocket that slowed by 0.5 to 2.5 g over the two seconds before was coasting. A sensor that catches up doesn't slow.
+   One that stopped for a moment in those seconds seems to, but climbs faster again after it, so a track that does isn't taken for a coast.
    Three real flights showed this, and a set of invented ones was added for it.
 6. **A log that ends on the climb isn't asked.** Its apogee is a floor: the rocket went at least that high, whatever its sensor did before.
 7. **A sensor stopped through the top until less than 2 s before the main opens tells no drogue.** What fell so fast in between may be a disturbance's end. Both
@@ -33,14 +34,14 @@ That left two ways through. A stay of up to about a second is too short to be to
 
 **What it gives.** On 21,693 invented flights the sensor stuck for 0.4 to 12 s in the climb, then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). The apogees that read low past their
 bound went from 2,283 to 134. Of 13,927 sound flights 1 lost its apogee. None of 9,990 with a second motor did, nor any of 6,951 whose canopy opened in the climb. Of 10,472 with a charge near the
-top, 4 did, and of 7,086 from a logger that writes each height several times, 5. The seeds, sizes and shares allowed were written down before each set ran. The rules were settled on other flights, and these counts are from the code as merged.
+top, 10 did, and of 7,086 from a logger that writes each height several times, 5. The seeds, sizes and shares allowed were written down before each set ran. The rules were settled on other flights, and these counts are from the code as merged.
 
 Of the 1,029 sample files that can be read, 2 lose their apogee, and one of them most of its other readings too. One of the two then falls faster than gravity allows. No truth stands beside these logs,
 so whether the other was sound isn't known.
 
 **What it leaves out.** Of the 134, 102 were logged once a second, and 25 two to 2.5 times a second: a few samples can't show a bend or a corner. In the other seven the sensor stuck within 0.7 s of
 liftoff. A sensor that catches up ever more slowly bends its track as a coast does: of 7,237, 379 still read low, where 431 did. The marks also withhold apogees that
-were within their bounds: 3,559 of 8,750 on those flights, as the track alone can't say how far a meeting is from the top. [The page][limits] gives the rest.
+were within their bounds: 3,569 of 8,750 on those flights, as the track alone can't say how far a meeting is from the top. [The page][limits] gives the rest.
 
 **Alternatives considered.**
 

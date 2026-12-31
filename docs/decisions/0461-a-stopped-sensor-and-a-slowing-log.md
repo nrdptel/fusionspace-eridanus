@@ -75,10 +75,11 @@ as the main, the opening read as 195.7 m (642 ft), of a true 150 m (492 ft), wit
 
 On 31,455 invented flights with a stop on the way down, the canopies' readings past their bounds went from 655 to 1, a main's rate that read 0.3 m/s (1 ft/s) further too slow than its bound. A main's rate was allowed 3% of itself on top. On the bounds as given, 682 readings on 436 flights missed before, and the same 1 after. Of 13,874 sound flights, 2 read their
 canopies otherwise, within their bounds. An opening's height states no bound of its own, so it was held to 20 m (66 ft), or to its time's bound at the drogue's rate if that is more. In noise with a standard deviation of 0.5 to 1 m (1.6 to 3.3 ft), 14 of 20,478 flights with a stop still read a canopy past its bound, where 218 did.
-Of 10,552 sound flights in gusts, 6 that read nothing wrong before now read one past its bound, and 50 rates that held, on 44 flights, are withheld ([the page][down]). Of the 1,029 sample files that can be read, 26 read otherwise: 2 lose their apogee, and of the other 24, 2 lose a rate and 10 openings become floors.
+Of 10,552 sound flights in gusts, 6 that read nothing wrong before now read one past its bound, and 50 rates that held, on 44 flights, are withheld ([the page][down]). Of the 1,029 sample files that can be read, 26 read otherwise with this change and [ADR-485][adr-485]'s together: 2 lose their apogee, and of the other 24, 2 lose a rate and 10 openings become floors.
 
 Other ways were rejected. Giving every opening beside a level stretch as a floor marks sound flights whose main throws the rocket up.
 A shorter time limit alone still takes such a flight for a stopped sensor's, as its drop was never asked to be too large. Judging every stop by its median height changed 69 of the sample files on the branch it was tried on, where this changes 26. Two tests failed, one of them on a real swinging flight.
 Giving a canopy in noise only where the whole track reads it too kept 2 of 48,637 flights in noise from reading past a bound, and withheld 1,253 rates of 48,641. No reason or JSON field is added.
 
 [down]: ../physics/log-readings.md#a-sensor-that-stops-on-the-way-down
+[adr-485]: 0485-a-sensor-that-falls-behind-in-the-climb.md

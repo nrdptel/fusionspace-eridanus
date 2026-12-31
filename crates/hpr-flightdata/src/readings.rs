@@ -2146,13 +2146,14 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     let after_falls = stays_by(gaps::Walk::FromEachFall);
     // A stay before the top that was told holds what the straight climb shows, where the track coasted into it: then its bound
     // is off the climb's speed. After an earlier stay the track only catches up, which bounds nothing. Then, and where none was
-    // told, the straight climb stands on its own.
+    // told, the straight climb stands on its own. An earlier stay that ended below the top bounds nothing of it either.
     let told = |stay: &gaps::Stay| {
         let from = held
             .partition_point(|(k, ..)| *k < stay.gap.before)
             .min(top_place);
         !stay.to_the_end
-            && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
+            && (stay.gap.hides == gaps::Hides::Behind
+                || climbs_out && stay.gap.after < apogee_index)
             && gaps::coasts_into(&held, (in_flight.min(from), from), interval_s)
     };
     let fell_behind = straight.filter(|_| !stays.iter().any(told));

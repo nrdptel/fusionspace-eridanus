@@ -2341,7 +2341,7 @@ In the flight above, the track meets the rocket at 696 m (2,282 ft), 4.7 s after
 Neither mark is enough alone. A weak second motor that burns almost to the top makes a sound climb straight, but the rocket turns there as gravity turns it.
 A canopy that opens in the climb stops the rocket at once, but bends its track. A track with both marks has its apogee withheld as `track_gap`, with its top speed
 and landing, unless it was plainly coasting into the stretch. An ejection charge at a coast's top can lift the track by 5 to 15 m (16 to 49 ft) for a moment. That makes both
-marks. So HPR Sim compares the climb speed over the two seconds before the stretch. If the track slowed at 0.5 to 2.5 g from one second to the next, it was a rocket's, and its apogee stands. A track that didn't coast so into a stay it has told, as after an earlier one, is asked for the two marks too. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
+marks. So HPR Sim compares the climb speed over the two seconds before the stretch. If the track slowed at 0.5 to 2.5 g from one second to the next, it was a rocket's, and its apogee stands. It must not climb faster again on the way, by more than 4.9 m/s (16 ft/s) from one half second to the next, as it does after a moment's stop. Sometimes the track didn't coast like that into the last stay HPR Sim has told, as after an earlier stay. The two marks can then withhold the apogee too. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
@@ -2439,9 +2439,14 @@ from 100 m (328 ft). It is logged 5 times a second in steps of 0.83 m (2.7 ft). 
 161 m (528 ft), with no word that it may be off. Its rate read 8.8 m/s (29 ft/s) within 1.1 m/s (3.6 ft/s). It now reads 100 m (328 ft), as a floor, and 6.0 m/s (20 ft/s). A stop of 1.5 s just before another flight's landing read
 its main as opened 23 s late. Both its rates are now withheld, and the reason names the stop.
 
-A stop can also hide the opening from just after the place where it is read. A drogue may fall nearer the [mark that tells the two canopies apart](#the-canopies) than the main does. Then noise and steps can take it for the main
-seconds too soon. Take a drogue at 13 m/s (43 ft/s), then a main at 8 m/s (26 ft/s) from 150 m (492 ft). A stop of 1 s, begun 2.5 s before the main opened, made it read as opened at 195.7 m (642 ft), with no
-word that it may be off. So beside a stop or lost samples, the opening under such a drogue is read only once the rates have stayed slow for 2.5 s or more, and it is given as a floor. That one now reads at least 148.4 m (487 ft).
+**A reading that comes too early.** A drogue's rate may be nearer the [mark that tells the two canopies apart](#the-canopies) than the main's rate is. The log's steps or noise can then make the drogue look like the main,
+seconds too soon, and a stop just after that can hide the real opening.
+
+Take a drogue at 13 m/s (43 ft/s), then a main at 8 m/s (26 ft/s) from 150 m (492 ft). The mark is about 12.8 m/s (42 ft/s). The log has 20 samples a second in steps of 0.3048 m (1 ft). With a stop of 1 s begun 2.5 s
+before the main opened, the main read as opened at 195.7 m (642 ft), with nothing said. So beside a stop or lost samples, HPR Sim now takes such an opening no sooner than 2.5 s after the rates first turn slow, not
+counting the stop. It gives the height as a floor: here, at least 148.4 m (487 ft).
+
+A stop that begins later than that isn't covered. Under a drogue at 8.1 m/s (27 ft/s) and a main at 5 m/s (16 ft/s), a stop of 1 s begun 0.25 s before the main opened at 150 m (492 ft) reads it as opened at 174 m (571 ft), with nothing said.
 
 **On the sample logs**, no truth stands beside the readings. The rules here and for
 [a log that slows](#a-log-that-slows-before-its-top) took the records with an apogee from 590 to 574 when they were added, and those with
@@ -2465,8 +2470,8 @@ sensor stuck within 0.7 s of liftoff. Steady catch-ups slower than 10 m/s (33 ft
 A catch-up that isn't steady passes more often. Of 7,237 flights whose sensor caught up ever more slowly, as a leaking port does, 379 read low, where 431 did. A sensor that sticks again
 and again as it catches up can read low too.
 
-The questions cost some sound readings. Of the 21,693, 8,750 gave an apogee within its bound before, and 3,559 of those are now withheld. A flight with no fault seldom
-loses its apogee: 1 of 13,927 did, and none of 9,990 with a second motor. A charge near the top cost 4 of 10,472 theirs. A flight with both a weak second motor and a canopy that opens in the climb
+The questions cost some sound readings. Of the 21,693, 8,750 gave an apogee within its bound before, and 3,569 of those are now withheld. A flight with no fault seldom
+loses its apogee: 1 of 13,927 did, and none of 9,990 with a second motor. A charge near the top cost 10 of 10,472 theirs. A flight with both a weak second motor and a canopy that opens in the climb
 can show both marks.
 
 A sensor that catches up before the top leaves the apogee right, but [the smoothed track](smoother.md) can overshoot it.
@@ -3097,13 +3102,13 @@ The sign each issue's evidence gives is in
   log's end. So too one height repeated until after the top, the pad's or the burn's among them. One flight's sensor stopped for 2 to 45 s,
   begun every 2.3 s on the way down, at four loggers' settings: each canopy's rate and the main's opening within its bound or withheld. The same with samples lost as the stop
   ends, on lower flights, and with the clock jumping in the stop. Stops of 1 to 2 s begun every 1.1 s down three flights, in steps to 1 m (3.3 ft), and in noise of
-  1.2 m (3.9 ft) about the main's opening. Stops of 1 to 2 s begun up to 3 s before the main opens, under a drogue about 1.6 times as fast, and samples lost there: no opening too high past its time's bound, and no floor by more than 7 m (23 ft). Stops of a second at 6 to 30 m/s (20 to 98 ft/s), each told by its drop. A stop in noise, left out whole, and one that lasts to the
+  1.2 m (3.9 ft) about the main's opening. Stops of 1 to 2 s begun up to 3 s before the main opens, under a drogue about 1.6 times as fast, and samples lost there: each opening's time within its bound, its height within 25 m (82 ft) unless it is a floor, and no floor more than 7 m (23 ft) too high. Stops of a second at 6 to 30 m/s (20 to 98 ft/s), each told by its drop. A stop in noise, left out whole, and one that lasts to the
   ground, which hides no opening. Two heights that noise brings together above the ground, taken for no stop. A rocket that hangs in a tree, one thrown up as
   its main opens, and a logger that repeats each height for up to a second, not taken for one. A pad that drifts by up to 30 m (98 ft) before the flight, its apogee given. A sensor stuck as its
 logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s, and just past each. Whole tops in steps to
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. A sensor that
-  sticks for 0.4 to 3 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s): at 5 samples a second or more, no apogee low past its bound, and at 2.5 and 1 a second fewer than 1 in 50. None low either from one that sticks twice, one that leaks back after a long stay, and a stop broken by one dip in the pressure. Sound climbs that come in
+  sticks for 0.4 to 3 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s): at 5 samples a second or more, no apogee low past its bound, and at 2.5 and 1 a second fewer than 1 in 50. None low either from one that sticks twice, 1 to 2 s apart, one that leaks back after a long stay, and a stop broken by one dip in the pressure. Sound climbs that come in
   straight or turn sharply, and a coast with a charge at its top, their apogees kept. A log that ends on the climb after a stay, its floor kept. Logs that slow just off the
   pad. 432 low flights
   that hang in rising air, no apogee read low past its bound.

@@ -3238,33 +3238,53 @@ fn a_stop_broken_by_a_dip_in_the_climb_reads_no_low_apogee() {
 
 /// A sensor that sticks twice in the climb. The first stay is told, but the climb to the second bounds nothing of what the second
 /// hides: on an invented flight to 296.7 m the apogee read about 218 m within 24, with both of the climb's marks there and unused.
+/// So it did where the first stay was long enough to be told and the second wasn't: 1022 m within 108 of a true 1465.
 #[test]
 fn a_sensor_that_sticks_twice_in_the_climb_reads_no_low_apogee() {
+    let mut asked = 0;
+    let mut none_low = |flown: &dyn Fn(f64) -> f64, top_m: f64, stuck: [(f64, f64, f64); 2]| {
+        let [
+            (first_s, first_held_s, first_m_s),
+            (then_s, then_held_s, then_m_s),
+        ] = stuck;
+        let once = fell_behind(flown, (first_s, first_held_s), first_m_s);
+        let twice = fell_behind(&once, (then_s, then_held_s), then_m_s);
+        for every_s in [0.02, 0.05, 0.1] {
+            for step_m in [0.0, 0.304_8] {
+                let read = readings::read(&stepped(every_s, step_m, &twice));
+                let low = read
+                    .apogee
+                    .value()
+                    .filter(|apogee| !apogee.is_floor && apogee.height_m + apogee.bound_m < top_m);
+                assert!(
+                    low.is_none(),
+                    "{stuck:?} (from, for and then at m/s), every {every_s} s to {step_m} m: {low:?} of {top_m:.1}"
+                );
+                asked += 1;
+            }
+        }
+    };
     let (flown, top_m, _) = thrown(0.9, 20.0);
     assert!((top_m - 296.7).abs() < 0.1, "{top_m}");
-    let mut asked = 0;
     for held_s in [0.5, 0.8] {
         for climbs_m_s in [25.0, 30.0] {
             for slow_m_s in [6.0, 8.0, 10.0] {
-                let once = fell_behind(&flown, (12.5, held_s), climbs_m_s);
-                let twice = fell_behind(&once, (12.5 + held_s + 2.0, 2.5), slow_m_s);
-                for every_s in [0.02, 0.05, 0.1] {
-                    for step_m in [0.0, 0.304_8] {
-                        let read = readings::read(&stepped(every_s, step_m, &twice));
-                        let low = read.apogee.value().filter(|apogee| {
-                            !apogee.is_floor && apogee.height_m + apogee.bound_m < top_m
-                        });
-                        assert!(
-                            low.is_none(),
-                            "{held_s} s, {climbs_m_s} then {slow_m_s} m/s, every {every_s} s to {step_m} m: {low:?}"
-                        );
-                        asked += 1;
-                    }
+                for between_s in [1.0, 1.5, 2.0] {
+                    let then = (12.5 + held_s + between_s, 2.5, slow_m_s);
+                    none_low(&flown, top_m, [(12.5, held_s, climbs_m_s), then]);
                 }
             }
         }
     }
-    assert_eq!(asked, 72);
+    let (flown, top_m, _) = thrown(2.0, 20.0);
+    assert!((top_m - 1465.2).abs() < 0.1, "{top_m}");
+    for held_s in [1.2, 1.6, 2.0, 2.5] {
+        for then_held_s in [1.2, 2.5] {
+            let then = (15.263 + held_s + 1.0, then_held_s, 10.0);
+            none_low(&flown, top_m, [(15.263, held_s, 80.0), then]);
+        }
+    }
+    assert_eq!(asked, 264);
 }
 
 /// A sensor that sticks for seconds in the climb, then nears the rocket ever more slowly, as a leak lets it. It comes into its top
@@ -5368,8 +5388,13 @@ fn a_short_stop_just_before_the_opening_reads_none_too_high() {
                         );
                         let opened = (flown.opens_s(), flown.main_m);
                         let read = readings::read(&log);
-                        // 13 m/s is just past the mark that tells a drogue from a main at 8, so about a quarter of the logs read as one canopy.
-                        if read.drogue_descent.reason() == Some(readings::Reason::OneCanopy) {
+                        // 13 m/s is just past the mark that tells a drogue from a main at 8, so about a quarter of the logs read as one
+                        // canopy. Each does without the stop too.
+                        let one = Some(readings::Reason::OneCanopy);
+                        if read.drogue_descent.reason() == one {
+                            let sound =
+                                readings::read(&stepped(logger.0, logger.1, |t| flown.at(t)));
+                            assert_eq!(sound.drogue_descent.reason(), one, "{what}");
                             ones += 1;
                             continue;
                         }
