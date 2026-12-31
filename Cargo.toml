@@ -203,8 +203,8 @@ opt-level = 3
 # apogee's relative error 1.2320332389% → 1.2320332403% in `ork-flights`), so they stay as they are.
 [profile.test.package.fusionspace-hpr-aero]
 opt-level = 3
-# The flight crates at opt-level 1 in the test profile, for the tests that fly many flights (a
-# fit flies about 160 with a track and the wind scan). Unoptimized, `test (windows-latest, 2/3)` ran
+# The flight crates at opt-level 1 in the test profile, for the tests that fly many flights, as a
+# fit does. Unoptimized, `test (windows-latest, 2/3)` ran
 # 1,023 to 1,160 s on main's runs at 50af2af6, 8f2074a4 and 2b685c71, over the 17 minutes (1,020 s)
 # issue #1658 asks of a job; the CLI test that fits eight tracked flights took 362 s of it at
 # 50af2af6. On a 10-core Mac (docs/perf.md, #1658) that test took 128 s unoptimized, 38 s here and

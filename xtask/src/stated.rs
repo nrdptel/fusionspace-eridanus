@@ -162,7 +162,8 @@ fn two_pages_count_their_own_warnings() {
         };
         let part = |name: &str| format!("warning: {name}{by_part}");
         let drag = count(&|line| {
-            line.starts_with(&part("drag")) && line.contains("the apogee, top speed and drift read")
+            line.starts_with(&part("drag"))
+                && line.contains("the apogee, top speed and drift read low")
         });
         let margin =
             count(&|line| line.starts_with(&part("stability")) && line.contains("may read high"));
@@ -283,6 +284,16 @@ fn the_margins_limit_is_tried_on_every_validation_design() {
             format!("All {} validation designs keep their margin", names.len()),
         ],
     );
+}
+
+/// The glossary counts its own terms, one to a heading.
+#[test]
+fn the_glossary_counts_its_terms() {
+    let terms = text("docs/glossary.md")
+        .lines()
+        .filter(|line| line.starts_with("### "))
+        .count();
+    states("docs/glossary.md", &[format!("each of the {terms} terms")]);
 }
 
 /// The `.ork` files in a folder and the folders under it.

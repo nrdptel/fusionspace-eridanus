@@ -385,8 +385,8 @@ Near and above the speed of sound, the
 2009 method. It's semi-empirical: formulas fitted to measurements. Against NASA's wind-tunnel tests
 of the Arcas Robin sounding rocket, from Mach 0.6 to 4.63, it reads high at every speed measured. It's
 highest with fins past Mach 1
-([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So a rocket of
-that shape that goes past Mach 1 would come out low rather than high. Against other references the
+([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)). So for a rocket
+of that shape that goes past Mach 1, HPR Sim's apogee would read low, and the real one could climb higher. Against other references the
 drag reads low faster than sound, so for your rocket expect neither side
 ([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)). The base drag, on the
 flat aft end, has been compared with three references. The first is
@@ -397,7 +397,9 @@ and low from Mach 1.5 against the second. See
 [the handbook's calculation](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation).
 Below Mach 0.8 the third, one long-boattailed NACA missile model's measured flight, checks it
 coasting and with the motor burning: coasting it reads high, and under power the rule as flown
-reads low ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
+reads low ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)). Two
+other models, flown from Mach 0.8 to 1.8 with their motors burning, put it high under power
+([its limits](physics/aero.md#drag-limits)).
 A [research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cylinder-base-drag.md)
 reads more measured bases. Against them the base drag reads high from Mach 0.6 to 0.9, and against one
 of them it reads low by Mach 1.28.
@@ -724,7 +726,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   ([the register's row on those altimeters](evidence.md#g21)), and three from EuRoC 2022
   ([the register's row on those three](evidence.md#g39)). Drift
   isn't compared yet. Speed is, for six of the seven compared first, and on five of them along the descent too
-  ([a log against its simulation](comparing-a-flight.md);
+  ([that report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md);
   [real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
 - **OpenRocket's apogees miss the same 12 flights by 9.3% on average.** That's too close to HPR

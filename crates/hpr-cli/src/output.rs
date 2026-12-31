@@ -376,8 +376,8 @@ pub struct MotorFigures {
     /// certification levels go by (issue #1831); for a motor from a file the one its total
     /// impulse falls in.
     pub impulse_class: String,
-    /// The impulse class the total impulse falls in, which differs from `impulse_class` on 22 of
-    /// the catalog's motors (issue #1831).
+    /// The impulse class the total impulse falls in, which differs from `impulse_class` on 20 of
+    /// the catalog's motors with a curve file (issue #1831).
     pub curve_impulse_class: String,
     /// Average thrust, N: total impulse over the burn time.
     pub average_thrust_n: f64,

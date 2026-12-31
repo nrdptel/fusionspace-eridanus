@@ -922,7 +922,7 @@ title = "Evidence G17: an unstable sustainer's flight, and rod against rail"
 sort = "unknown"
 bears_on = "apogee of an unstable sustainer; flight off a rod or rail"
 side = "sign not measured"
-evidence = "Register row G17: when an unstable sustainer turns over depends on what first tips it, and hpr sim's default launch can leave one almost untipped; evidence is reasoning only, no logged flight sets a sign."
+evidence = "Register row G17: when an unstable sustainer turns over depends on what first tips it, and hpr sim's default launch tips it in one plane only; evidence is reasoning only, no logged flight sets a sign."
 warned = true
 warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442; ADR-477): a static margin, or a margin at the flight's own Mach number, below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and one sustainer's turn on two launches"
 

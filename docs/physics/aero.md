@@ -24,8 +24,8 @@ and, less certainly, supersonic.
     against RASAero II. Treat a supersonic flight's drag, and its apogee, as rough.
   - *Against OpenRocket, faster than sound,* HPR Sim's supersonic pressure drag (mostly [wave
     drag](../glossary.md#wave-drag)) is about twice OpenRocket's on the one supersonic flight
-    whose parts were compared. Its whole drag is the lower on all 7 private logged flights that pass
-    Mach 1.2 ([by band](../accuracy.md#the-drag-part-by-mach-band)). The comparison by part was read from OpenRocket's per-component output, not kept as a record
+    whose parts were compared. Above Mach 1.2 its whole drag is the lower on all 7 private logged
+    flights with a part there ([by band](../accuracy.md#the-drag-part-by-mach-band)). The comparison by part was read from OpenRocket's per-component output, not kept as a record
     ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
     [a supersonic flight](../format/ork.md#a-supersonic-flight-and-a-cause-in-the-drag)). For the nose
     alone a public probe keeps a record: at Mach 1.3, 1.5 and 2, OpenRocket 24.12 gives a tangent ogive
@@ -4126,8 +4126,8 @@ other programs.
   - Between Mach 0.8 and linear theory's start $M_s$, the normal force is the straight-line join
     of [Fins through Mach 1](#fins-through-mach-1). Against the wind tunnel its slope reads up to
     27.1% high (Mach 1.2), and its CP 0.67 to 1.35 calibers aft at Mach 0.9: the flight margin reads high
-    ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone
-    reads 14% to 17% high at Mach 2.96, and within 5% from Mach 3.96 to 4.63 ([Normal force through Mach 1](#normal-force-through-mach-1)).
+    ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) warns). The body alone reads up to 37.7% high, at Mach 1.5, still 14% to 17% high at Mach 2.96, and within
+    5% from Mach 3.96 to 4.63 ([Normal force through Mach 1](#normal-force-through-mach-1)).
   - Below the join, from Mach 0.6 (the slowest point of the TN D-4013 tunnel tests) to 0.8, the
     fins are still on Prandtl-Glauert, yet the short Arcas Robin model's CP reads 0.117 calibers
     aft of the report's curve at Mach 0.6 and 0.912 at 0.8, each beyond the reading's ±0.055. The

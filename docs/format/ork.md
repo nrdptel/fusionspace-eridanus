@@ -3114,7 +3114,7 @@ OpenRocket's on ordinary hobby rockets.
   tilt, OpenRocket aborts the flight at 1.71 s and 51 m (167 ft) up (a scratch run, not
   committed). HPR Sim's sustainer turns over as the Earth's rotation at the record's site,
   28.61° N, tips it. Its angle of attack passes 90° at 2.25 s. `hpr sim`'s defaults, an exactly
-  vertical rail on the equator in calm air, hardly tip it, so it turns over late, at about 5 s
+  vertical rail on the equator in calm air, tip it only in the plane its fins hold steady, so it turns over late, at about 5 s
   ([Stability margin](../physics/metrics.md#stability-margins)). Its descent lands at OpenRocket's
   speed (+0.00%), but its flight time is 52.62% short. Since
   [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
@@ -3466,7 +3466,7 @@ section has the row.
 **When HPR Sim's sustainer turns over depends on what first tips it.** In the record's
 conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's sustainer turns over at
 2.04 s. Its angle of attack is then past 90°. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the
-equator with no wind, it turns over at about 3 s, short of an apogee of about 200 m (660 ft).
+equator with no wind, it turns over at about 3 s, before its apogee of about 200 m (660 ft).
 That launch tips it only in the plane its fins hold steady
 ([Stability margin](../physics/metrics.md#stability-margins)). In the other plane, only rounding error does.
 Turn the rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 1.9 s and

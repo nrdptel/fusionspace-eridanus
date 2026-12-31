@@ -51,9 +51,9 @@ A track is the log's latitude and longitude, from a GNSS receiver such as GPS. W
 one with a fix from before liftoff to measure it from, the fit reads the drift as well. The drift is what
 speaks to the wind. A file that starts at launch may hold no such fix, and is read as a log of height
 alone. On a log of height alone it
-flies the simulation about 80 times a fit, which takes about a second of one processor core. On a log
-with a track it's about 160, with [the wind's scan](#a-second-answer-in-the-wind): the medians on
-set A's slice of [the report][report]. It steps the inputs by the
+flies the simulation about 70 times a fit, which takes about a second of one processor core. On a log
+with a track it's about 190, with [the wind's scan](#a-second-answer-in-the-wind) and the search for
+the posterior's peak: the medians on set A's slice of [the report][report]. It steps the inputs by the
 Levenberg-Marquardt rule, a damped Gauss-Newton search, until the sum $\chi^2$ stops falling. It
 has three parts, the heights', the track's and the stated ranges':
 
@@ -173,7 +173,7 @@ prints and what to do about it.
 
 A log with nothing to fit gets no answer: `hpr fit` stops with the reason, and Python raises it as an
 error. Inside it, the solver `hpr_forensics::fit::fit` gives back the stated range, marked as not fitted, so
-that the tests can count it. That's any of these:
+that the tests can count it. A log has nothing to fit when any of these holds:
 
 - the log has no height channel, or the log reader finds no apogee or pad height in it;
 - the pad its samples place may be more than 19.9 m (65 ft) from where the log reader takes it to
@@ -397,7 +397,7 @@ How it draws:
   set as it then was, many of them among the 1,500 counted. A receiver of another shape is outside this model. So is one that also measures its
   speed from the satellites' Doppler shift and lags under 1 m (3.3 ft). No real flight has checked it.
 
-A fit with something to fit flies about 1,000 times. Least squares flies about 80 on set A's logs of height alone, and 160 on those with a track.
+A fit with something to fit flies about 1,000 times. Least squares flies about 70 on set A's logs of height alone, and 170 on those with a track.
 On a log with a track, the search for the posterior's peak adds about 21. In one run on a 10-core
 Mac before the wind's scan, the whole report took 1 hour 48 minutes, against about 16 minutes by least squares alone
 ([ADR-320](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0320-m7-3c2-the-bayesian-option-in-two-blocks.md), the Bayesian option in two blocks). So each pull request checks every

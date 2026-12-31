@@ -205,8 +205,8 @@ fn the_privacy_page_names_every_command_that_goes_online() {
         .iter()
         // `hpr weather` stands for the services under it.
         .filter(|path| {
-            let group = path.split(' ').take(2).collect::<Vec<_>>().join(" ");
-            !section.contains(&format!("`{path}`")) && !section.contains(&format!("`{group}`"))
+            let weather = path.starts_with("hpr weather ") && section.contains("`hpr weather`");
+            !weather && !section.contains(&format!("`{path}`"))
         })
         .collect();
     assert!(

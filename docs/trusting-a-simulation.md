@@ -250,7 +250,8 @@ read low.
 The note at the end is the miss on real flights from the sections above, which the spread leaves
 out. The rest is the flight's setup and its landing ([Monte Carlo dispersion](monte-carlo.md)).
 
-The warnings don't settle which way this rocket will miss. The six on drag push its apogee low, yet across
+The warnings don't settle which way this rocket will miss. The six that say the drag may read high
+would push its apogee low, yet across
 the 60 flights the misses leaned high on average. So causes not yet found can outweigh the known
 ones. A warning says which way one known gap pushes, not which way the flight will miss.
 

@@ -206,7 +206,7 @@ top Mach number, whatever the flight's drag.
 Of the same 37 flown off an 85° rail in calm air, 8 raised at least one other when this was
 counted. #68 was raised on all 8, #67 on 4 and #222 on 2. #70 and #72 were raised on none, as no
 public design flown past Mach 1 has airfoil fins or a steep boattail. #70 has since come to warn on
-fins of any section past Mach 1, and #68 from Mach 0.6. Both counts would be higher today. Unit tests pin their edges.
+fins of any section past Mach 1, and #68 from Mach 0.6. Both counts predate that. Unit tests pin their edges.
 That count was taken before #73, #18, #179, #354 and the flight-path warnings below joined the list
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)). The six subsonic drag warnings of
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and

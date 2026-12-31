@@ -23,7 +23,7 @@ and measures distance and bearing between places.
 - **What it leaves out:** height above sea level, which needs the geoid, up to about 100 m (328 ft) from
   the ellipsoid ([Frames](frames.md#earth-centered-earth-fixed-ecef)). HPR Sim has no geoid model.
   A flight takes that difference at the site as an input. No flight's motion uses distance and
-  bearing. `hpr sim` and `hpr mc` use the distance once, to warn when a weather profile was taken more
+  bearing. `hpr` uses the distance once, to warn when a weather profile was taken more
   than 100 km (62 mi) from the site. The landing distance `hpr` prints is measured on a flat map from the pad's east
   and north offsets, and there is no command for geodesics.
 

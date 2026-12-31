@@ -2468,10 +2468,11 @@ impl IssueWarning {
                 format!(
                     "{falls}, after the stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
                      unstable sustainer checks how it turns. When it turns over depends on what \
-                     first tips it. A vertical rail on the equator in calm air, the defaults of \
-                     `hpr sim`, can hardly tip it. One such sustainer turned over about 3 s after \
-                     launch there, and about 2 s after, under thrust, with the rail leaned 0.1°. \
-                     So its apogee and drift may read high or low, and its turn late"
+                     first tips it. The defaults of `hpr sim`, a vertical rail on the \
+                     equator in calm air, tip it in one plane only. If its fins hold it steady in \
+                     that plane, it turns over late: one such sustainer about 3 s after launch, \
+                     and about 2 s after, under thrust, with the rail leaned 0.1°. So its apogee \
+                     and drift may read high or low, and its turn may come late"
                 )
             }
             KnownIssue::OffRailAngleOfAttack => {
@@ -10107,8 +10108,8 @@ mod tests {
         // The margin rounds down, the side that warns more.
         for needle in [
             "issue #670: the sustainer's static margin falls to -0.26 calibers at 1.25 s",
-            "turned over about 3 s after launch there, and about 2 s after, under thrust, with \
-             the rail leaned 0.1°",
+            "If its fins hold it steady in that plane, it turns over late: one such sustainer \
+             about 3 s after launch, and about 2 s after, under thrust, with the rail leaned 0.1°",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }

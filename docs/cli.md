@@ -103,7 +103,7 @@ It named its products after the stars of project Eridanus in October 2026
 what kind of figure this is, what the apogee was checked against, with numbers, and what to rely on
 instead. The note is on standard output, so `> flight.txt` keeps it. `--json` carries it as `trust`,
 with `kind` set to `simulated`. So do the files `--export` writes, a JSON recording and the sidecar
-beside a CSV, but for its sentences on the apogee's ranges
+beside a CSV, both without the note's two sentences on the apogee's ranges
 ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0211-how-far-to-trust-a-result.md)).
 
 `hpr weather`, `hpr analyze`, `hpr compare`, `hpr fit` and `hpr motors show` end the same way. Each
@@ -1021,8 +1021,9 @@ section holds.
 This sustainer is unstable, with a least margin of −4.21 calibers. OpenRocket's record flies it from
 a 0.15 m (5.9 in) rod at 28.61° N with no wind. In those conditions, HPR Sim's sustainer turns over
 at 2.04 s. `hpr sim`'s defaults are a 1.5 m (4.9 ft) rail on the equator with no wind. From there it turns
-over at about 3 s, still before its apogee. That launch hardly tips it. Lean the rail 0.1° and it turns over
-at about 2 s, under thrust. Its apogee then falls from about 200 m (660 ft) to 120 m (390 ft)
+over at about 3 s, still before its apogee. That launch tips it only in the plane
+its fins hold steady. Lean the rail 0.1° and it turns over at about 2 s, under thrust. Its apogee then
+falls from about 200 m (660 ft) to under 135 m (443 ft)
 ([evidence row G17](evidence.md#g17)).
 
 `hpr sim` warns that the rocket is unstable under power and marks that apogee as not a prediction

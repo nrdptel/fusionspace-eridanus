@@ -679,8 +679,8 @@ breaking up. When OpenRocket aborts is its own call, too: its probe of the same 
 with nothing deployed aborts at 2.40 s, not 1.81 s. The sustainer's least static margin is −4.21
 calibers at the split. In the record's conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's
 sustainer turns over at 2.04 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the equator with no
-wind, it turns over at about 3 s, still before its apogee. That launch hardly tips it. Lean the rail 0.1° and it
-turns over at about 2 s, under thrust
+wind, it turns over at about 3 s, still before its apogee. That launch tips it only in the plane its fins hold steady.
+Lean the rail 0.1° and it turns over at about 2 s, under thrust
 ([evidence row G17](../evidence.md#g17)). `hpr sim` warns that the sustainer is unstable under
 power and that its apogee is not a prediction
 ([Flight metrics: unstable under power](metrics.md#unstable-under-power);

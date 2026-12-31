@@ -6714,8 +6714,8 @@ why = "The long Arcas Robin model's forebody axial force at Mach 4.63, fins off,
 page = "docs/physics/aero.md"
 figure = "0.8"
 near = "with the joins at Mach 0.8, 1 and 1.2"
-is = "chosen"
-why = "A Mach number the step's test checks its coefficient at (the test pins the step's value at Mach 0.8): a test's input."
+is = "constant"
+why = "Where the boattail's transonic join starts, TRANSONIC_ONSET_MACH in crates/hpr-aero/src/afterbody.rs, which the test calistos_boattail_by_hand works through."
 
 [[figure]]
 page = "docs/physics/aero.md"

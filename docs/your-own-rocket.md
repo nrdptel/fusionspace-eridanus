@@ -22,8 +22,7 @@ catalog. Then it finds the rocket's
 > ([What else a design can hold](#what-else-a-design-can-hold)). This rocket's flight isn't
 > validated ([evidence row G24](evidence.md#g24);
 > [Getting started](getting-started.md#accuracy-of-these-numbers)). Whole flights of other rockets have been
-> compared with RocketPy's, OpenRocket's and 72 real flights'. On the 60 private ones the
-> apogee missed by 12.1% on average, mostly high
+> compared with RocketPy's, OpenRocket's and 72 real flights'
 > ([Accuracy](accuracy.md#real-flights)).
 
 ## Running the example

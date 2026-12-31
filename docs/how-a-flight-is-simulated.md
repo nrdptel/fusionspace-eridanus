@@ -184,8 +184,9 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
   ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
-  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too, its
-  apogee within 2% of OpenRocket's. A nose cone or a payload ejected from within a stage, to land on
+  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too. On the
+  six such flights, flown again as they come apart, its apogee is within 2% of OpenRocket's
+  ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). A nose cone or a payload ejected from within a stage, to land on
   its own, isn't compared yet. Those pieces are checked against exact answers only
   ([Recovery: ejected pieces](physics/recovery.md#ejected-pieces)).
 - Moving and released mass are checked against exact answers only. That's ballast or a payload

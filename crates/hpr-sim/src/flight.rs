@@ -25,8 +25,8 @@
 //! A flight ends on the ground ([`Termination::GroundHit`]), with no liftoff by the last burnout
 //! ([`Termination::NoLiftoff`]), stalled back onto the pad ([`Termination::StalledOnRail`]), at
 //! the time cap ([`Termination::TimeCap`]), at the step limit ([`Termination::StepLimit`]), or where
-//! the stack comes apart with nothing left to burn ([`Termination::Separated`]). Anything else that stops it is an error. With no recovery device the flight is ballistic to
-//! the ground.
+//! the stack comes apart with nothing left to burn ([`Termination::Separated`]). Anything else that
+//! stops it is an error. With no recovery device the flight is ballistic to the ground.
 //!
 //! Method: `docs/physics/flight.md` and `docs/physics/recovery.md`.
 //!

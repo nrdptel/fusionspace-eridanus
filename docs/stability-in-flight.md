@@ -132,8 +132,8 @@ calibers aft of the tunnel's. In the join the tunnel's center of pressure moved 
 steeply than the straight line between Mach 0.8 and 1.2 puts it. HPR Sim's didn't follow it there
 either: it sat up to 1.35 calibers aft of the tunnel's, at Mach 0.9.
 
-On the model drawn, HPR Sim's stayed within 0.35 calibers of the tunnel's from Mach 1.2 up. There, 9
-of the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the
+On the model drawn, HPR Sim's stayed within 0.35 calibers of the tunnel's from Mach 1.2 up. Over
+the whole range, 9 of the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the
 longer model the tunnel also tested, it sat up to 2.37 calibers aft, at Mach 1. At Mach 1.2 it still
 sat 0.67 calibers aft. On that model, 5 of its 10 speeds are within the target ([Aerodynamics](physics/aero.md#verification) has the
 tables and the slopes).
