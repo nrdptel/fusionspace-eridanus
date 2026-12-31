@@ -1,6 +1,6 @@
 # ADR-049: What a step in radius costs, and why the obvious fix is not taken yet (2026-09-20)
 
-- **Status:** accepted
+- **Status:** accepted; decided the other way by [ADR-489](0489-a-shape-the-march-cant-turn-costs-its-own-share.md): a step costs its own share
 - **Summary:** What a step in radius costs, and why the obvious fix is not taken yet
 
 **Status:** accepted. **Milestone:** M1.8e15.

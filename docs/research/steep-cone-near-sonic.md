@@ -6,7 +6,7 @@ shock-expansion march refuses a tip whose surface flow is subsonic, so its cone 
 the sonic angle; a table extended past 30° ([#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121), among
 [M1.14d](../ROADMAP.md)'s first items) needs to know how far short of that edge the theory holds. It builds on
 [a sharp cone's normal force past 30°](steep-cone-normal-force.md), whose one near-sonic point read 8% low. Read
-2026-12-17; **Inference** marks this note's arithmetic. Slopes are per radian on the base area at α → 0; Δs is the
+2026-12-17, before [ADR-489](../decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md), which reads a tip no closer than 2° to that angle; **Inference** marks this note's arithmetic. Slopes are per radian on the base area at α → 0; Δs is the
 half-angle minus the sonic angle (negative: short of it), Δd the detachment angle minus the half-angle; theory: [S].
 
 **In short: 1.6° to 5° short of the sonic angle, measured slopes sit −3% to +5% from Stone's theory, as they do far

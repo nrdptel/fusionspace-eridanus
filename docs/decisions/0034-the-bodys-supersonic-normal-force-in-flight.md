@@ -1,6 +1,6 @@
 # ADR-034: The body's supersonic normal force in flight: tabulated shock-expansion shares, joined linearly from Mach 1.2 (2026-09-19)
 
-- **Status:** accepted
+- **Status:** accepted; the rule that a body has the method whole or not at all amended by [ADR-489](0489-a-shape-the-march-cant-turn-costs-its-own-share.md), which gives each part its own share
 - **Summary:** The body's supersonic normal force in flight: tabulated shock-expansion shares, joined linearly from Mach 1.2
 
 **Context.** M1.8e1 built the second-order shock-expansion method (ADR-033) as a library model,

@@ -563,9 +563,18 @@
     }
   ],
   "reads_from_mach": {
+    "held_at_1_5": {
+      "cp_calibers": 0.9892459709237765,
+      "cp_error_calibers": 0.17915916536822096,
+      "fitted_c_n_alpha": 1.8280635937939889,
+      "fitted_c_n_alpha_error": 0.10783780026198908,
+      "flare_share_c_n_alpha": 0.9858467350669918,
+      "zero_alpha_c_n_alpha": 1.636701217136494,
+      "zero_alpha_cp_calibers": 0.9993420543048818
+    },
     "mach": 1.5288695987434653,
     "march_edge_deg_just_below": 16.28442752303358,
-    "note": "The slowest flow hpr reads model 2 in: below it the march refuses, so a flared body drops to slender-body theory however the flare is drawn out. The refusal is the corner's isentropic turn running out (ADR-045), not the shock detaching (ADR-047). Swept every 0.005 Mach from 1.05 to 4.63, where the reading turns on exactly once, and that one crossing bisected to f64 resolution.",
+    "note": "The slowest flow the march reads model 2 in, however the flare is drawn out. Below it a flight's flare holds the share it has here (ADR-489). The refusal is the corner's isentropic turn running out (ADR-045), not the shock detaching (ADR-047). Swept every 0.005 Mach from 1.05 to 4.63, where the reading turns on exactly once, and that one crossing bisected to f64 resolution. held_at_1_5 is that share at the report's Mach 1.50, with the nose's and the cone's own there, against the measured fit.",
     "refused_just_below": "the flow at Mach 1.555181 can't turn through -0.236220 rad supersonically at 1.100616 m",
     "swept": [
       1.05,

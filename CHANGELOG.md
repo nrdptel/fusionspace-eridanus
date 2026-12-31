@@ -419,6 +419,16 @@ correction.
 **Fixed since 0.2.0,** but in no 0.2 release after it: on the project's main branch, and in the next minor release. The
 tables below keep them, since those releases have them:
 
+- **Faster than sound, one odd shape no longer switches the whole body to a cruder theory**
+  ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87),
+  [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120),
+  [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121),
+  [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)). Past Mach 1.2, 0.2.0 to 0.2.3 move the whole
+  body to another theory if it has a step in radius, a long lip, a steep nose tip or a flare that isn't quite a cone.
+  With full-size fins that puts the center of pressure too far aft, so the margin reads high: by up to 1.03 calibers at
+  Mach 3 on the test rockets. With small fins or none it can go the other way. Now each shape changes its own share
+  alone. #87, #120 and #121 stay open for what is left: no wind-tunnel test of some of these shapes was found, so their
+  share is an estimate, and the flight still warns.
 - **The rail's travel is measured from the lowest part.** A motor mount past the tube, an aft shoulder with
   nothing behind it or a fin's tab is what the rocket stands on. 0.2.0 warned of one and still measured from the tube or
   the nozzle, so the speed off the rail read high
@@ -487,12 +497,9 @@ tables below keep them, since those releases have them:
   The nose warning adds an ogive's sizes at Mach 1 and 1.1 ([#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828)).
 - **The warning about supersonic drag beside OpenRocket's says whose the gap is.** 0.2.0 calls it unresolved. On a 3:1 tangent ogive
   most of it is HPR Sim reading high at Mach 1 and 1.1, and an OpenRocket 24.12 defect from Mach 1.3 ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)).
-- **The warnings about a step in radius and a steep tip say the margin can err either way.** With fins about a caliber in span it reads high.
-  With much smaller fins or none the center of pressure can move forward instead ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87), [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)).
-- **The warning about a flare gives the size at zero angle of attack,** where the flight margin is taken, and the JSON names that flare. On test
-  rockets, a flare that isn't a cone, or has a slight boattail or another flare behind it, makes that margin read high faster than sound. 0.2.0 sizes it at 4° angle
-  of attack: up to 0.91 calibers, at Mach 4 on a test rocket. It now quotes 1.67 calibers there, at zero angle, on one with
-  smaller fins and a second part behind its flare ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
+- **The warning about a flare names that flare,** in the JSON too, also with a boattail or another flare behind it. Its size
+  is at zero angle of attack, where the flight margin is taken: on a test rocket the center of pressure sits 0.06 calibers
+  forward to 0.05 aft of a true cone's, so which way the margin errs isn't known ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 - **A motor's ejection delay starts where NFPA 1125 starts it,** where the thrust falls to 5% of its peak.
   0.2.0 starts it at the thrust curve's last point, a median 0.07 s later over 924 motors, and 3.65 s later on AeroTech's
   L400W. So charges fire that much sooner, and the optimum delay reads that much longer. In 0.2.0, a charge that fires

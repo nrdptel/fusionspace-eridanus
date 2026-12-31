@@ -136,7 +136,7 @@ names it, and M10.2b3 decides whether that warning can name them too.
 
 ## 4. The warnings that name a closed issue
 
-These issues are closed, and a warning still names each: #1788 and #1790 in `known_air.rs`, the others in `issues.rs`. Each was closed by a pull request that added, sized or counted its warning, not by a fix, and the error it warns of is unchanged:
+These issues are closed, and a warning still names each: #1788 and #1790 in `known_air.rs`, the others in `issues.rs`. Each was closed by a pull request that added, sized or counted its warning, not by a fix, and the error it warns of is unchanged, except #2127's, which [ADR-489](../decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md) made smaller:
 
 - **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
   of the tunnel's center of pressure at Mach 0.9 on NASA TN D-4013's two Arcas Robin models.
@@ -145,12 +145,12 @@ These issues are closed, and a warning still names each: #1788 and #1790 in `kno
 - **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
 - **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes and sized the bias. #18's warning names it, and the default finish is unchanged.
 - **#1264** (a streamer past its fit, and a motor's curve flown as measured), closed by [ADR-466](../decisions/0466-every-part-past-the-tube-is-the-rails-aft-end.md)'s pull request, which counts each known issue over `hpr mc`'s scattered flights, the last thing it asked for. The streamer still flies past its fit and the curve as measured, and the warning says which way each can err.
-- **#2127** (a flare that takes the whole body off the supersonic method), closed by [ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request, which names the flare and sizes the switch. It quotes 1.67 calibers at Mach 4 and zero angle of attack, on one test rocket.
+- **#2127** (a flare the supersonic method has no rule for), closed by [ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request, which names the flare. Since ADR-489 the flare costs only its own share, and the warning quotes 0.06 calibers forward to 0.05 aft of a true cone's.
 - **#1812, #1826, #1827 and #1828** (the base's, a beveled fin's, a steep boattail's and the closed-form nose's drag reading high), closed by the same pull request, which holds the sizes these issues asked for to their sources. The drag rules are unchanged.
 - **#2169** (a shape the supersonic method has no rule for), sorted by neither note. #2171 closed it by adding its warning.
 - **#741** (one drag coefficient at every descent speed), closed by [ADR-488](../decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md)'s pull request, which put its two signs on the recovery page and on each descent output, with a test. The warning gives both signs and no size; the page gives a descent 3.5% to 12% longer than printed on long lines, and a landing energy 3.5% to 14% low on short ones.
 
-The warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic join is still open under #618, #619, #710 and #1346. `the_humid_fields_warning_gives_the_notes_measured_size` holds #1790's figures to the research note, and `each_corrected_readings_issue_warns_on_its_side_of_its_condition` holds that #1788's prints on any reading corrected. `each_switch_warns_just_past_mach_1_2_naming_its_part` holds #2127's size to `hpr-aero`'s own pin.
+The warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic join is still open under #618, #619, #710 and #1346. `the_humid_fields_warning_gives_the_notes_measured_size` holds #1790's figures to the research note, and `each_corrected_readings_issue_warns_on_its_side_of_its_condition` holds that #1788's prints on any reading corrected. `each_unmeasured_reading_warns_just_past_mach_1_2_naming_its_parts` holds #2127's size to `hpr-aero`'s own pin.
 
 ## 5. The blind audit
 
@@ -179,8 +179,8 @@ One such disagreement is under ADR-412's limit of 3, so the sort stands without 
 ADR-188 sorted 37 issues on 2026-10-06 and added #1198 on 2026-11-06; 34 of the 38 are in this population. Eleven
 are sorted differently now, ten on evidence added since and #64 on a second reading of its text:
 
-- **#87, #120, #121**, flattering then, are mixed: the aerodynamics guide's sweep moves the center of pressure aft
-  with full-size fins and forward with small fins or none. All three are warned.
+- **#87, #120, #121**, flattering then, are mixed: until [ADR-489](../decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md) each moved the center of pressure aft with full-size fins, and could move it forward with small fins or none. Each now
+  costs its own share, and only #121's has been measured, on pointed tips to Mach 2. All three are warned.
 - **#64**, flattering then, is unknown: its text also says the half-load overstates the loss, and nothing compares
   it with exact loading. It is warned.
 - **#222**, unknown then, is mixed: a fineness-3 ogive reads high at Mach 1.5 against references (2026-10-17). Warned.

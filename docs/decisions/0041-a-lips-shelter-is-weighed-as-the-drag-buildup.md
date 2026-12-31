@@ -1,6 +1,6 @@
 # ADR-041: A lip's shelter is weighed as the drag buildup weighs it, not switched at a threshold (2026-09-20)
 
-- **Status:** accepted
+- **Status:** accepted; a lip partly out of its wake amended by [ADR-489](0489-a-shape-the-march-cant-turn-costs-its-own-share.md), which weighs the lip alone, not the whole body
 - **Summary:** A lip's shelter is weighed as the drag buildup weighs it, not switched at a threshold
 
 **Context.** Issue #87 lists five places where the body's supersonic normal force is continuous in

@@ -395,11 +395,11 @@ audit = "mixed"
 
 [[issue]]
 number = 87
-title = "A step in radius takes the whole body off the shock-expansion method"
+title = "A step in radius has no measured normal force faster than sound"
 sort = "mixed"
 bears_on = "normal force, center of pressure, stability margin"
-side = "margin high on finned rockets past Mach 1.2"
-evidence = "A radius step drops the body to slender-body theory: CP moves 0.7-1.4 cal aft on the finned test rocket; the guide's sweep shows it forward with no fins."
+side = "margin may read high past Mach 1.2"
+evidence = "Nothing measures one. It takes a 16 deg boattail's share down, slender-body theory's up (ADR-489): at most 0.09 cal too far aft per mm of radius at Mach 3 on a 54 mm rocket (0.35 with half-size fins)."
 warned = true
 warned_by = "issues.rs KnownIssue::RadiusStepFallback (hpr sim, compare, fit, Python)"
 
@@ -423,21 +423,21 @@ warned_by = "issues.rs KnownIssue::BodyDampingStation (hpr sim, compare, fit, Py
 
 [[issue]]
 number = 120
-title = "A lip longer than its boattail's drop in diameter loses the method for the whole"
+title = "A lip that reaches out of its boattail's wake has no measured normal force faster"
 sort = "mixed"
 bears_on = "normal force, center of pressure, stability margin"
-side = "margin high with full-size fins; low with small or none"
-evidence = "A long lip moves the whole body to slender-body theory (-33% normal force, 1.77 cal); the guide's sweep shows CP aft with full fins, forward with small fins or none."
+side = "margin may read high past Mach 1.2"
+evidence = "Since ADR-489 a long lip costs only its own unmeasured share. Were that nothing, the CP is up to 0.11 cal too far aft per mm of rise at Mach 3 on lips to 300 mm (0.32 with half-size fins)."
 warned = true
 warned_by = "issues.rs KnownIssue::LongLipFallback (hpr sim, compare, fit, Python)"
 
 [[issue]]
 number = 121
-title = "A pointed tip steeper than the cone tables' 30° loses the method for the whole b"
+title = "A tip steeper than 30° is checked to Mach 2 only, and a blunt nose steep to its "
 sort = "mixed"
 bears_on = "normal force, center of pressure, stability margin"
-side = "margin high with full-size fins from Mach 2"
-evidence = "A tip past 30 deg drops the body to slender-body theory (-7.7%, 0.81 cal); the guide's sweep moves CP aft with full fins from Mach 2, forward with no fins."
+side = "margin high on most measured runs"
+evidence = "Since ADR-489 the tip flies the method, read up to 2 deg short of its sonic angle. On CR-413's 33 and 40 deg cone-cylinders the body's moment reads 22% low (flattering) to 7% high. Slender-body theory: 9% to 27% low."
 warned = true
 warned_by = "issues.rs KnownIssue::SteepTipFallback (hpr sim, compare, fit, Python)"
 
@@ -1013,7 +1013,7 @@ title = "Evidence G29: measured supersonic forces on a boattail and on a blunt t
 sort = "unknown"
 bears_on = "boattail and blunt-tip supersonic normal force and CP, so stability margin"
 side = "sign not measured"
-evidence = "Row G29: the boattail's supersonic share is unvalidated and a blunt tip is checked only on one sphere-cone; comments list candidate reports, none yet compared."
+evidence = "Row G29: the boattail's supersonic share is unvalidated and a blunt tip is checked on one sphere-cone. A tube behind a boattail well forward puts CP 1.33 calibers forward to 0.77 aft of first-order theory's (ADR-489)."
 warned = true
 warned_by = "KnownIssue::SupersonicBoattailOrBluntTip in crates/hpr-sim/src/issues.rs (M10.2b22): a boattail the shock-expansion method flies, or a blunt or vertical nose tip, on a vehicle past its join's start, the margin either way"
 
@@ -3513,13 +3513,13 @@ since = true
 
 [[issue]]
 number = 2127
-title = "A flare that isn't conical takes the whole body off the supersonic method, and t"
+title = "A flare the march has no rule for carries slender-body theory's share"
 sort = "flattering"
 bears_on = "supersonic center of pressure, stability margin"
-side = "CP aft, margin reads high"
-evidence = "A flare not conical, or ahead of a boattail or second flare, drops the body to slender-body theory past Mach 1.2; CP aft 1.67 calibers at Mach 4, 0 deg, with a boattail or second flare behind a 2 deg flare (0.4-caliber fin span), further on smaller fins."
+side = "CP either way; aft at most by 0.05 calibers, margin high"
+evidence = "Since ADR-489 such a flare costs its own share, not the whole body's. Against a true cone's on the flared test rocket the CP sits 0.06 calibers forward to 0.05 aft, Mach 1.5 to 4."
 warned = true
-warned_by = "issues.rs KnownIssue::FlareFallback (#2127; hpr sim, compare, fit, Python), past Mach 1.2 on a flare the supersonic method doesn't take or stops at, naming the flare"
+warned_by = "issues.rs KnownIssue::FlareFallback (#2127; hpr sim, compare, fit, Python), past Mach 1.2 on a flare the supersonic method has no rule for"
 since = true
 
 [[issue]]
@@ -3613,7 +3613,7 @@ title = "Fly the measured cone-cylinders through the supersonic march and pin wh
 sort = "flattering"
 bears_on = "supersonic center of pressure of cone-cylinders, stability margin"
 side = "CP aft, margin reads high"
-evidence = "Re-implementations of TN 3527's march put CP 0.16 to 0.56 caliber aft of measured on 4 to 5.1 caliber cylinders at Mach 1.4 to 2.2, so an aft CP reads margin high; not yet flown through HPR Sim."
+evidence = "Flown through HPR Sim (ADR-489, cone-cylinders.json): on twenty runs of ten cone-cylinders at Mach 1.42 to 2.00 the CP reads 0.46 calibers forward to 0.56 aft of the tunnel's and the body's moment 22% low to 10% high."
 warned = true
 warned_by = "issues.rs KnownIssue::MarchedCenterOfPressure (#2139; hpr sim, compare, fit, Python), a vehicle the march flies past its join and past Mach 1.4"
 since = true
@@ -3624,7 +3624,7 @@ title = "A measured cone fixture: the replots' 14 points and the ten rows near t
 sort = "unknown"
 bears_on = "cone normal-force slope near the sonic angle, nose center of pressure, margin"
 side = "slope reads high near the sonic angle; margin sign not given"
-evidence = "Running cone tables to the sonic angle overstates slope 9% to 35% within 0.7 deg of it (measured 0.74 to 0.92 of theory), then measured 0.81 to 1.09 of theory out to 2.5 deg; tip CP unscored."
+evidence = "A tip is read 2 deg short of its sonic angle (ADR-489). On 26 measured cones the slope reads 5% low to 46% high within 2.5 deg of it, 2% to 113% high past it (a_steep_tip_reads_high_against_measured_cones); tip CP unscored."
 warned = true
 warned_by = "issues.rs KnownIssue::ConeTableNearSonic (#2140; hpr sim, compare, fit, Python), a pointed tip within 2.5° of its sonic angle, past its join"
 since = true

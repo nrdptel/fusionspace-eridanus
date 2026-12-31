@@ -88,8 +88,8 @@ Faster than sound, what `hpr_aero` flies depends on the body's shape:
   checked on a sphere-cone only.
 - A conical flare flush with the part ahead of it flies the method too and ends the run. It's
   checked against [one measured flare](physics/aero.md#what-a-marched-flare-is-worth).
-- Any other widening shape, or any step, behind the nose keeps slender-body theory, which reads
-  low past Mach 3.
+- Any other widening shape, or a step, costs only its own share, by [a rule no tunnel run
+  checks](physics/aero.md#a-step-in-radius). The rest of the body keeps the method.
 
 ### Staging, clusters and parts that leave
 

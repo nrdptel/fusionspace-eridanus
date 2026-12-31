@@ -186,18 +186,16 @@ pub fn generate(root: &Path) -> Result<Value, String> {
             .ok_or(format!("no moment reading accuracy for {id}"))?;
         let committed = arcas_model(root, design, None, false, BodyModel::CURRENT)?;
         let without = arcas_model_without_lip(root, design, BodyModel::CURRENT)?;
-        // Four covered bodies, and the wake covering the lip wholly: since M1.8e10 the shelter
-        // is a weight, so a lip drawn into the band would make this a blend of the two models
-        // and the comparison below would no longer be the method's alone.
+        // Four covered bodies, and the wake covering the lip wholly: a lip partly out of it adds
+        // slender-body theory's share, so the comparison below would no longer be the method's
+        // alone.
         let table = committed
             .supersonic_body()
             .ok_or(format!("{id}: the committed design doesn't fly the method"))?;
-        // Exact on purpose: anything short of the whole method makes the comparison below a
-        // blend of two models rather than the method's own share.
-        if table.covered != 4 || (table.shape_weight - 1.0).abs() > 0.0 {
+        if table.covered != 4 || (0..4).any(|index| table.has_own_share(index)) {
             return Err(format!(
-                "{id}: the method covers {} bodies at a shape weight of {}",
-                table.covered, table.shape_weight
+                "{id}: the method covers {} bodies, or one adds slender-body theory's share",
+                table.covered
             ));
         }
         let lip = Lip::of(root, design)?;

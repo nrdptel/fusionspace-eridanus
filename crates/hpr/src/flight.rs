@@ -509,8 +509,8 @@ impl Flight {
             .collect();
         // The stability issues are hpr's normal force's (ADR-181): a drag of the flight's own
         // keeps them, and a normal-force table of its own swaps them for its own, #672. Asking
-        // why the supersonic run stopped may build its table, so only a flight the switches can
-        // matter to asks.
+        // which parts are read by an unmeasured rule may build the method's table, so only a
+        // flight those rules can matter to asks.
         let aero = simulation.aero();
         issue_warnings.extend(hpr_sim::issues::normal_force_table_issue_warnings(
             aero,
@@ -520,10 +520,10 @@ impl Flight {
             let supersonic = summary.max_mach.is_some_and(|mach| {
                 mach.value.is_nan() || mach.value > hpr_sim::issues::SUPERSONIC_SWITCH_MACH
             });
-            let fallback = if supersonic {
-                aero.supersonic_fallback()
+            let readings = if supersonic {
+                aero.supersonic_readings()
             } else {
-                None
+                Vec::new()
             };
             let layout = &simulation.assembly().layout;
             issue_warnings.extend(hpr_sim::issues::layout_stability_issue_warnings(
@@ -542,7 +542,7 @@ impl Flight {
                 summary.max_mach,
             ));
             issue_warnings.extend(hpr_sim::issues::stability_issue_warnings(
-                fallback.as_ref(),
+                &readings,
                 summary.min_static_margin_cal,
                 summary.max_mach,
             ));

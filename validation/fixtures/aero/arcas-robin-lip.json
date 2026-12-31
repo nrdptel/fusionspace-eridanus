@@ -15,16 +15,16 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 2.4577075885106363,
-              "cp_error_calibers": 1.4566152688566159,
-              "fitted_c_n_alpha": 3.0173945837020706,
-              "fitted_c_n_alpha_error": 0.37654878884779563
+              "cp_calibers": 2.5508298453279354,
+              "cp_error_calibers": 1.549737525673915,
+              "fitted_c_n_alpha": 3.059101537557456,
+              "fitted_c_n_alpha_error": 0.3955756861340374
             },
             "lip_off": {
-              "cp_calibers": 2.4019184133006948,
-              "cp_error_calibers": 1.4008260936466743,
-              "fitted_c_n_alpha": 3.0066202068231913,
-              "fitted_c_n_alpha_error": 0.3716334703397952
+              "cp_calibers": 2.6207247256810366,
+              "cp_error_calibers": 1.6196324060270162,
+              "fitted_c_n_alpha": 3.072724026695518,
+              "fitted_c_n_alpha_error": 0.40179032608380627
             }
           },
           "lip": {
@@ -33,10 +33,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 2.6836791471536006,
-            "cp_with_slender_body": 3.3330243465437035,
-            "implied_share_per_rad": -0.255721839673776,
-            "implied_share_standard_error": 0.06783867730652753
+            "cp_with_seiff": 2.7724445122962487,
+            "cp_with_slender_body": 3.409753358632839,
+            "implied_share_per_rad": -0.27583088772157666,
+            "implied_share_standard_error": 0.06836921567887658
           },
           "mach": 1.5,
           "measured": {
@@ -48,10 +48,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 3.0642905518799295,
-              "cp_error_calibers": 0.7072121048134998,
-              "fitted_c_n_alpha": 3.2904884143119144,
-              "fitted_c_n_alpha_error": 0.25930655173591877
+              "cp_calibers": 3.0082422341536703,
+              "cp_error_calibers": 0.6511637870872407,
+              "fitted_c_n_alpha": 3.278338917339234,
+              "fitted_c_n_alpha_error": 0.2546568039746304
             },
             "lip_off": {
               "cp_calibers": 3.059193060332181,
@@ -66,10 +66,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.238641265213582,
-            "cp_with_slender_body": 3.8395896748797536,
-            "implied_share_per_rad": -0.14699124826203885,
-            "implied_share_standard_error": 0.06204197918358497
+            "cp_with_seiff": 3.183880103370091,
+            "cp_with_slender_body": 3.7891500673894827,
+            "implied_share_per_rad": -0.13484210263708193,
+            "implied_share_standard_error": 0.06204197224917181
           },
           "mach": 1.8,
           "measured": {
@@ -81,10 +81,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 3.6861537473866934,
-              "cp_error_calibers": 0.1238630915065948,
-              "fitted_c_n_alpha": 3.598301946338325,
-              "fitted_c_n_alpha_error": 0.1692188564066741
+              "cp_calibers": 3.6451976336016023,
+              "cp_error_calibers": 0.08290697772150368,
+              "fitted_c_n_alpha": 3.5881682451619157,
+              "fitted_c_n_alpha_error": 0.16592604922224496
             },
             "lip_off": {
               "cp_calibers": 3.681485296999272,
@@ -99,10 +99,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.8119884981735157,
-            "cp_with_slender_body": 4.368973745755172,
-            "implied_share_per_rad": -0.030472577065120066,
-            "implied_share_standard_error": 0.05518687984831501
+            "cp_with_seiff": 3.7717410408720435,
+            "cp_with_slender_body": 4.331788559510026,
+            "implied_share_per_rad": -0.02033918502394306,
+            "implied_share_standard_error": 0.05518687506663765
           },
           "mach": 2.3,
           "measured": {
@@ -114,10 +114,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 3.7469365995830177,
-              "cp_error_calibers": 0.5333730008865398,
-              "fitted_c_n_alpha": 3.8381518825339596,
-              "fitted_c_n_alpha_error": 0.16871829307391795
+              "cp_calibers": 3.7121235518724416,
+              "cp_error_calibers": 0.4985599531759637,
+              "fitted_c_n_alpha": 3.8295848437286844,
+              "fitted_c_n_alpha_error": 0.16610962742554647
             },
             "lip_off": {
               "cp_calibers": 3.743232981407867,
@@ -132,10 +132,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 3.8466726890324026,
-            "cp_with_slender_body": 4.433244742416078,
-            "implied_share_per_rad": -0.12691928991381923,
-            "implied_share_standard_error": 0.07292143711476971
+            "cp_with_seiff": 3.8123394124251506,
+            "cp_with_slender_body": 4.4016655998472,
+            "implied_share_per_rad": -0.11835001090836414,
+            "implied_share_standard_error": 0.07292143146078386
           },
           "mach": 2.96,
           "measured": {
@@ -147,10 +147,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 4.569105194354945,
-              "cp_error_calibers": -0.31457384565536994,
-              "fitted_c_n_alpha": 3.9457331055839004,
-              "fitted_c_n_alpha_error": 0.01576939456831239
+              "cp_calibers": 4.544478479738428,
+              "cp_error_calibers": -0.3392005602718866,
+              "fitted_c_n_alpha": 3.9386109736337973,
+              "fitted_c_n_alpha_error": 0.013935909265225366
             },
             "lip_off": {
               "cp_calibers": 4.565122898438312,
@@ -165,10 +165,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.628838192754145,
-            "cp_with_slender_body": 5.156323823226539,
-            "implied_share_per_rad": 0.09329167199518448,
-            "implied_share_standard_error": 0.046338067679485076
+            "cp_with_seiff": 4.604427222440689,
+            "cp_with_slender_body": 5.133776759571874,
+            "implied_share_per_rad": 0.10041352354694189,
+            "implied_share_standard_error": 0.04633806446259034
           },
           "mach": 3.96,
           "measured": {
@@ -180,10 +180,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 4.722050038926919,
-              "cp_error_calibers": -0.32499847557524486,
-              "fitted_c_n_alpha": 3.9495067284061984,
-              "fitted_c_n_alpha_error": -0.04801995260364533
+              "cp_calibers": 4.6999594689101425,
+              "cp_error_calibers": -0.34708904559202125,
+              "fitted_c_n_alpha": 3.943038208581411,
+              "fitted_c_n_alpha_error": -0.04957910979284463
             },
             "lip_off": {
               "cp_calibers": 4.71805805742835,
@@ -198,10 +198,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.768425818080915,
-            "cp_with_slender_body": 5.302143350887643,
-            "implied_share_per_rad": 0.0976747840584833,
-            "implied_share_standard_error": 0.043152488257950095
+            "cp_with_seiff": 4.746487264878228,
+            "cp_with_slender_body": 5.281916451860531,
+            "implied_share_per_rad": 0.10414302073084936,
+            "implied_share_standard_error": 0.043152485238878296
           },
           "mach": 4.63,
           "measured": {
@@ -227,10 +227,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 4.309828002708832,
-              "cp_error_calibers": -0.2965035106287264,
-              "fitted_c_n_alpha": 3.770195329768984,
-              "fitted_c_n_alpha_error": 0.19365195087633036
+              "cp_calibers": 4.24692702136141,
+              "cp_error_calibers": -0.3594044919761483,
+              "fitted_c_n_alpha": 3.7580455843827223,
+              "fitted_c_n_alpha_error": 0.1898053153536423
             },
             "lip_off": {
               "cp_calibers": 4.303803048214027,
@@ -245,10 +245,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.5058699245948945,
-            "cp_with_slender_body": 5.186019374869289,
-            "implied_share_per_rad": 0.05834457909877077,
-            "implied_share_standard_error": 0.07969584999999689
+            "cp_with_seiff": 4.44423215544537,
+            "cp_with_slender_body": 5.128664555651048,
+            "implied_share_per_rad": 0.07049403417368916,
+            "implied_share_standard_error": 0.0796958439568029
           },
           "mach": 1.8,
           "measured": {
@@ -260,10 +260,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 4.89402952433807,
-              "cp_error_calibers": -0.14763972659695668,
-              "fitted_c_n_alpha": 4.071434022457123,
-              "fitted_c_n_alpha_error": 0.1548685734317139
+              "cp_calibers": 4.84692182622054,
+              "cp_error_calibers": -0.19474742471448625,
+              "fitted_c_n_alpha": 4.061296208939527,
+              "fitted_c_n_alpha_error": 0.15199296690826158
             },
             "lip_off": {
               "cp_calibers": 4.888472441029152,
@@ -278,10 +278,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 5.0388982481240125,
-            "cp_with_slender_body": 5.683661815271997,
-            "implied_share_per_rad": 0.03210251220113214,
-            "implied_share_standard_error": 0.07390139406419394
+            "cp_with_seiff": 4.992511897417572,
+            "cp_with_slender_body": 5.640418277551539,
+            "implied_share_per_rad": 0.04224008418656782,
+            "implied_share_standard_error": 0.07390138971439389
           },
           "mach": 2.3,
           "measured": {
@@ -293,10 +293,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 4.6438692786066555,
-              "cp_error_calibers": -0.6838610886116312,
-              "fitted_c_n_alpha": 4.399743973777455,
-              "fitted_c_n_alpha_error": 0.1374686805953309
+              "cp_calibers": 4.6018518850253045,
+              "cp_error_calibers": -0.7258784821929822,
+              "fitted_c_n_alpha": 4.391161263019762,
+              "fitted_c_n_alpha_error": 0.13524978678249333
             },
             "lip_off": {
               "cp_calibers": 4.63931930163562,
@@ -311,10 +311,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 4.764112045367412,
-            "cp_with_slender_body": 5.4743288768247105,
-            "implied_share_per_rad": 0.1452428846169889,
-            "implied_share_standard_error": 0.09755054627997731
+            "cp_with_seiff": 4.722621986841759,
+            "cp_with_slender_body": 5.435885470440294,
+            "implied_share_per_rad": 0.15382879820533923,
+            "implied_share_standard_error": 0.09755054107656642
           },
           "mach": 2.96,
           "measured": {
@@ -326,10 +326,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 5.201600176488464,
-              "cp_error_calibers": -0.9869550329096519,
-              "fitted_c_n_alpha": 4.427567404164892,
-              "fitted_c_n_alpha_error": -0.006228247422506494
+              "cp_calibers": 5.168924653184205,
+              "cp_error_calibers": -1.0196305562139107,
+              "fitted_c_n_alpha": 4.420406063985419,
+              "fitted_c_n_alpha_error": -0.007835617097841974
             },
             "lip_off": {
               "cp_calibers": 5.197263141126787,
@@ -344,10 +344,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 5.28041593778964,
-            "cp_with_slender_body": 5.977382352274789,
-            "implied_share_per_rad": 0.22890547221004115,
-            "implied_share_standard_error": 0.08448883037260306
+            "cp_with_seiff": 5.2480175180930795,
+            "cp_with_slender_body": 5.9473829143729064,
+            "implied_share_per_rad": 0.2360684244431406,
+            "implied_share_standard_error": 0.08448882619570003
           },
           "mach": 3.96,
           "measured": {
@@ -359,10 +359,10 @@
         {
           "hpr": {
             "committed": {
-              "cp_calibers": 5.962078720306735,
-              "cp_error_calibers": -0.43430208448670093,
-              "fitted_c_n_alpha": 4.425488426079873,
-              "fitted_c_n_alpha_error": -0.041073417433795445
+              "cp_calibers": 5.935830628162187,
+              "cp_error_calibers": -0.46055017663124875,
+              "fitted_c_n_alpha": 4.418973464438571,
+              "fitted_c_n_alpha_error": -0.04248509662053268
             },
             "lip_off": {
               "cp_calibers": 5.957232901867565,
@@ -377,10 +377,10 @@
               "slender_body": 0.1777919999999998,
               "zero": 0.0
             },
-            "cp_with_seiff": 6.016818552642399,
-            "cp_with_slender_body": 6.649726480852769,
-            "implied_share_per_rad": 0.11065144802482126,
-            "implied_share_standard_error": 0.05993201380188635
+            "cp_with_seiff": 5.99073173560095,
+            "cp_with_slender_body": 6.625468200816759,
+            "implied_share_per_rad": 0.1171661947494855,
+            "implied_share_standard_error": 0.059932010962382445
           },
           "mach": 4.63,
           "measured": {
@@ -396,24 +396,24 @@
   "note": "The lip behind a boattail faster than sound (M1.8e8): hpr flies a lip wholly in a boattail's wake with no potential-flow slope above the supersonic join, so the committed Arcas Robin designs fly the shock-expansion method to their base. Rows hold the design as committed and the same design with the lip left off (M1.8e7), both through the flight's path with hpr's current body model, fitted at the tunnel's plotted angles as arcas-robin-crossflow.json fits them, against TN D-4014's fins-off measurement. Slopes are per radian on the body's cross-section; centers of pressure are calibers aft of the nose tip, hpr's from the same fits over |alpha| <= 4.5 deg. candidates_per_rad holds the lip's share under the rule flown (zero), slender-body theory (2 dA/A_ref, which hpr flies below the join) and Seiff's embedded Newtonian bound (NASA TN D-1304 eq. 9). implied_share is the share at the lip's station that would put hpr on the measured center of pressure, with the standard error the readings leave. No targets.",
   "one_share_fitted_to_each_model": [
     {
-      "chi_squared_per_degree_of_freedom": 6.365880490592673,
+      "chi_squared_per_degree_of_freedom": 6.816778903883318,
       "id": "arcas-robin-short",
       "rows": 6,
-      "share_per_rad": -0.015893345147600737,
-      "standard_error": 0.0223818208273129
+      "share_per_rad": -0.010178451490384988,
+      "standard_error": 0.022400675160475014
     },
     {
-      "chi_squared_per_degree_of_freedom": 0.9096195505817074,
+      "chi_squared_per_degree_of_freedom": 0.8730761386482034,
       "id": "arcas-robin-long",
       "rows": 5,
-      "share_per_rad": 0.10785447710670609,
-      "standard_error": 0.034018150233892167
+      "share_per_rad": 0.11652047533834094,
+      "standard_error": 0.0340181483270491
     }
   ],
   "one_share_fitted_to_every_row": {
-    "chi_squared_per_degree_of_freedom": 4.470301759289679,
+    "chi_squared_per_degree_of_freedom": 4.725213603575442,
     "rows": 11,
-    "share_per_rad": 0.021491587639923863,
-    "standard_error": 0.018697787273063447
+    "share_per_rad": 0.02814303177518446,
+    "standard_error": 0.018708775237485823
   }
 }

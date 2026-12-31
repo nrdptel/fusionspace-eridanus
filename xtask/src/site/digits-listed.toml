@@ -149,7 +149,7 @@ why = "The nose radius of NASA TN D-4865's sphere-cone, in diameters: the tested
 [[figure]]
 page = "docs/accuracy.md"
 figure = "0.178"
-near = "sits 8.4 standard errors"
+near = "sits 8.0 standard errors"
 is = "constant"
 why = "Slender-body theory's normal-force slope for the lip, a closed form of its areas: a theory's value set against the fit, not a measured or simulated result."
 
@@ -159,13 +159,6 @@ figure = "0.178"
 near = "it rejects slender-body"
 is = "constant"
 why = "The same slender-body value for the lip, named again in the row's conclusion."
-
-[[figure]]
-page = "docs/accuracy.md"
-figure = "0.3"
-near = "carried up over"
-is = "chosen"
-why = "The width in Mach number of the join that carries the slender-body reading up, a setting of the model."
 
 [[figure]]
 page = "docs/accuracy.md"
@@ -4429,27 +4422,6 @@ why = "The normal-force slope per radian NASA's wind tunnel measured on the Arca
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0°"
-near = "At 0° it moves"
-is = "chosen"
-why = "The angle of attack the sweep sets for its printed margins, a setting of the test, not a result."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "4°"
-near = "At 4° the two short lips"
-is = "chosen"
-why = "One of the angles of attack the sweep sets, a setting of the test, not a result."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "0.0051 calibers"
-near = "where it used to switch"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "The step in center of pressure left at the corner's crossing on the tests' rocket: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "0.635"
 near = "passing it at an argument"
 is = "a measurement quoted from a published source"
@@ -4527,41 +4499,6 @@ why = "The Arcas Robin's boattail angle, the tested model's nominal geometry in 
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "20°"
-near = "the same for the 20° cone"
-is = "chosen"
-why = "The half-angle of the test's cone, a shape the test picks, not a result."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "20.5°"
-near = "and the 20.5° cone"
-is = "chosen"
-why = "The half-angle of the test's steeper cone, a shape the test picks, not a result."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "2.7e-8"
-near = "millionth of a degree"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How far the join's start moved when the test steepened the cone by a millionth of a degree, as measured (the comment in hpr-aero's the_joins_start_moves_with_the_nose_not_in_steps): a difference between two runs, not a bound; the bound is the 1e-7 before it."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "3"
-near = "On that rocket, at Mach 3"
-is = "chosen"
-why = "The Mach number the table below is taken at, a setting of the comparison."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "4°"
-near = "On that rocket, at Mach 3"
-is = "chosen"
-why = "The angle of attack the table below is taken at, a setting of the comparison."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "90°"
 near = "ramp will invariably"
 is = "constant"
@@ -4583,7 +4520,7 @@ why = "The Arcas Robin's boattail angle, the turn the flow expands through ahead
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "−0.256"
+figure = "−0.276"
 near = "It runs from"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The lip's share per radian that would put HPR Sim's center of pressure on the tunnel's, short model at Mach 1.5 (implied_share_per_rad in arcas-robin-lip.json, which aero_lip's test pins): a figure fitted from the measured moment, with its standard error after it, not a center of pressure in calibers."
@@ -4681,13 +4618,6 @@ why = "How far the flare's share differs, as a fraction, between Mach numbers 1e
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "8.5e-10"
-near = "of itself"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How far a ±1e-9 probe at the join's start moves the slope, as a fraction of itself (8.54736e-10 in hpr-aero's model.rs test of the flared rocket's join): a measured difference between two runs, not a bound."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "0.0051 calibers"
 near = "the one step that is left"
 is = "a difference between two codes' or two runs' results, not a bound"
@@ -4701,41 +4631,6 @@ is = "a difference between two codes' or two runs' results, not a bound"
 why = "The larger of the two steps in center of pressure at the corner's crossing on the bodies with a short shoulder (the table's fourth row, quoted as it reads): the difference between the readings either side of it (A near-flat flare), not a center of pressure."
 
 # --- docs/physics/aero.md (A step in radius) ---
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "2.8e−11 m"
-near = "the first size past the threshold"
-is = "chosen"
-why = "The step size the test a_step_takes_the_whole_body_off_the_method sets, the first past the 2.7e-11 m threshold: an input of the test, not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "2.8e−11 m"
-near = "up 2.8e−11 m, at any joint"
-is = "chosen"
-why = "The step size the test a_step_takes_the_whole_body_off_the_method sets for a step up, the first past the 2.7e-11 m threshold: an input of the test, not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "2.7e−11 m"
-near = "1e−9 × 27 mm"
-is = "worked"
-why = "The product the cell works out, the march's merge tolerance of a billionth of the radius times the 27 mm radius: a step of the cell's arithmetic (which the test bisects to), not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "1.3e−13 m"
-near = "× 0.1 ="
-is = "worked"
-why = "The product the cell works out, the corner-ordering tolerance of 1e-12 times the body's 1.3 m length times its 0.1 change of slope: a step of the cell's arithmetic (which the test bisects to), not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "1.3e−13 m"
-near = "corner ordering that refuses the body"
-is = "chosen"
-why = "The corner-ordering limit at a boattail's joint, worked out in the threshold table above (1e-12 × 1.3 m × 0.1): a limit of the march, not how far two codes agree."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -5054,7 +4949,7 @@ why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone 
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "3.007"
+figure = "3.073"
 near = "short"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 1.5, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
@@ -6028,20 +5923,6 @@ why = "The larger of the two steps in center of pressure at the corner's crossin
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "2.7e−11 m"
-near = "between two tubes"
-is = "chosen"
-why = "The merge limit between two tubes, worked out in the threshold table of A step in radius (the march's tolerance of a billionth of the 27 mm radius): a limit of the march, not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "1.3e−13 m"
-near = "stepping up at a"
-is = "chosen"
-why = "The corner-ordering limit at a boattail's joint, worked out in the threshold table of A step in radius (1e-12 × 1.3 m × 0.1): a limit of the march, not how far two codes agree."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "16°"
 near = "of doubt"
 is = "chosen"
@@ -6427,7 +6308,7 @@ why = "How far the report's own values sit from its tunnel's on three rows: a di
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "38%"
+figure = "40%"
 near = "Below that HPR Sim reads"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's body alone reads above NASA's fins-off tunnel measurement at worst, below Mach 3.96: a difference from a tunnel's figure, not how far two codes agree."
@@ -9385,6 +9266,300 @@ figure = "1,977 ft/s"
 near = "Take an invented two-stage rocket"
 is = "chosen"
 why = "The speed the invented example rocket is set up to light its sustainer at (ADR-477; unstable_at_speed in crates/hpr-cli/tests/cli.rs)."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "33°"
+near = "On four cone-cylinders with tips"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "40°"
+near = "On four cone-cylinders with tips"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "boattail between the same radii"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24°"
+near = "a blunt tip steeper than 24° all the way to its base"
+is = "constant"
+why = "The handover's angle to the Newtonian cap, a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3"
+near = "These were its sizes"
+is = "chosen"
+why = "The Mach number the comparison is made at, a setting."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "These were its sizes"
+is = "chosen"
+why = "The angle of attack the comparison is made at, a setting."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "a pointed tip past 30°"
+is = "constant"
+why = "The angle past which the old rule took the body off the method, a constant of that rule."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2°"
+near = "a flare a hair off a cone"
+is = "chosen"
+why = "The angle of a drawn flare, a setting of the comparison."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "18.5°"
+near = "a flare a hair off a cone"
+is = "chosen"
+why = "The angle of a drawn flare, a setting of the comparison."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "20°"
+near = "a pointed tip from 20° to 60°"
+is = "chosen"
+why = "Where the drawn shapes start, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "60°"
+near = "a pointed tip from 20° to 60°"
+is = "chosen"
+why = "Where the drawn shapes end, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "14°"
+near = "a blunt nose, its base from"
+is = "chosen"
+why = "Where the drawn shapes start, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "44°"
+near = "a blunt nose, its base from"
+is = "chosen"
+why = "Where the drawn shapes end, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "a boattail from 10° to 90°"
+is = "chosen"
+why = "Where the drawn shapes start, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "90°"
+near = "a boattail from 10° to 90°"
+is = "chosen"
+why = "Where the drawn shapes end, a setting of the sweep."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "HPR Sim already reads a boattail steeper"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "A step down takes the same reading"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "Their boattails ran from"
+is = "chosen"
+why = "The shallowest boattail Washington and Pettis tested, a model's drawn angle."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "9.5°"
+near = "Their boattails ran from"
+is = "chosen"
+why = "The steepest boattail Washington and Pettis tested, a model's drawn angle."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "already stretches the correlation"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "33°"
+near = "the shock stands off"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "40°"
+near = "the shock stands off"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "13%"
+near = "the shock stands off"
+is = "worked"
+why = "The join's weight at Mach 1.46, 1 - (1.46 - 1.2) / 0.3 = 0.13, worked out from the method's own constants."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "The march crosses a step, and the step adds"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "33°"
+near = "On four cone-cylinders with tips of 33°"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "40°"
+near = "On four cone-cylinders with tips of 33°"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "16°"
+near = "a step down in radius takes the share"
+is = "constant"
+why = "The steepest boattail the rule reads (Cubbage's separation angle), a constant of the method."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "23°"
+near = "the steepest cone the supersonic method starts from"
+is = "worked"
+why = "The sonic-surface cone's angle at Mach 1.5 less the 2° margin, worked out from Taylor-Maccoll's theory."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "1.5"
+near = "the steepest cone the supersonic method starts from"
+is = "chosen"
+why = "The Mach number the example is worked at, a setting."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "44°"
+near = "the steepest cone the supersonic method starts from"
+is = "worked"
+why = "The sonic-surface cone's angle at Mach 3 less the 2° margin, worked out from Taylor-Maccoll's theory."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "33°"
+near = "On four measured cone-cylinders"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "40°"
+near = "On four measured cone-cylinders"
+is = "chosen"
+why = "A tested body's tip angle, set by the wind-tunnel model, not a result."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "24°"
+near = "A blunt nose steeper than"
+is = "constant"
+why = "The handover's angle to the Newtonian cap, a constant of the method."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "30°"
+near = "a pointed tip steeper than 30°"
+is = "constant"
+why = "The steepest cone in the published tables the old rule read, the angle the warning starts at."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.05"
+near = "Slender-body theory for the whole body, the old rule"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The least by which slender-body theory's center of pressure sat aft of the one with first-order supersonic theory's share for the tail tube, on two test rockets (a_tail_tube_against_first_order_theory): one theory against another."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.57 calibers"
+near = "Slender-body theory for the whole body, the old rule"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The most by which slender-body theory's center of pressure sat aft of the one with first-order supersonic theory's share for the tail tube, on two test rockets (a_tail_tube_against_first_order_theory): one theory against another."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "60°"
+near = "A blunt nose steeper than"
+is = "chosen"
+why = "The steepest base of the test noses, a setting of the sweep (a_steep_blunt_nose_against_slender_body_theory)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1"
+near = "With the lip left off entirely"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The least by which leaving the lip off moves the slope's error on ten rows of arcas-robin-lip.json, percentage points: one HPR Sim run against another."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4"
+near = "With the lip left off entirely"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The most by which leaving the lip off moves the slope's error on ten rows of arcas-robin-lip.json, percentage points: one HPR Sim run against another."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6"
+near = "With the lip left off entirely"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "What leaving the lip off moves the slope's error by at Mach 1.5 in arcas-robin-lip.json, percentage points: one HPR Sim run against another."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.02"
+near = "Their centers of pressure sit"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The least by which leaving the lip off moves the center of pressure in arcas-robin-lip.json, calibers: one HPR Sim run against another."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.07 calibers"
+near = "Their centers of pressure sit"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The most by which leaving the lip off moves the center of pressure in arcas-robin-lip.json, calibers: one HPR Sim run against another."
 
 [[figure]]
 page = "docs/physics/log-readings.md"

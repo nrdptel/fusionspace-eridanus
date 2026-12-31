@@ -373,9 +373,7 @@ impl Flyer {
             .heading_deg(270.0)
             .settings(self.settings)
             .simulation()?;
-        // The flight is the same, bit for bit, on a shared table as on its own. A shape with no
-        // table keeps slender-body theory past Mach 1.2, and has none to share: the PNC26K-W is
-        // 0.05 mm narrower than the tube, a step at the joint the table's method doesn't take.
+        // The flight is the same, bit for bit, on a shared table as on its own.
         match &self.shapes[design.nose] {
             Some(shape) => {
                 let _shared = simulation.share_supersonic_table(shape);

@@ -900,7 +900,7 @@ fn the_top_mach_reported_is_the_censuss() {
 
 /// ADR-163 §4's list, each issue on a fit whose flight meets its condition (M7.3f): #67, #68,
 /// #70, #72 and #222 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121 on a
-/// conical tip past the cone tables' 30°; #120 on a lip longer than its boattail's drop; #87 on a
+/// conical tip steeper than 30°; #120 on a lip longer than its boattail's drop; #87 on a
 /// step in radius; #172 on every one. A subsonic flight's fit carries none whose condition is a
 /// speed it never reached.
 #[test]
@@ -934,8 +934,8 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
     // flight path's, which aren't on the list but are the same flight's (#1020 on all four,
     // whose centers of pressure pass their fins' leading edge between Mach 1 and 1.25). Every flight
-    // that leaves the rail meets #2134 and one past Mach 0.4 #2137; the supersonic one #2139 and
-    // #2140 for its marched nose.
+    // that leaves the rail meets #2134 and one past Mach 0.4 #2137; one past Mach 1.2 #2140 for its
+    // marched nose, and past Mach 1.4 #2139.
     assert_eq!(
         numbers(&sharp),
         [
@@ -947,21 +947,21 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         numbers(&steep_tip),
         [
             67, 68, 70, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198,
-            1538, 1201, 2134, 2137, 1521, 1019
+            1538, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
             67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172,
-            1290, 1198, 1538, 1201, 2134, 2137, 1521, 1019
+            1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
-            1020, 87, 172, 1290, 1198, 1538, 1201, 2134, 2137, 1521, 1019
+            1020, 87, 172, 1290, 1198, 1538, 681, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of

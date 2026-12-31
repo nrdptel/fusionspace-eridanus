@@ -12222,7 +12222,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // center of pressure, #172, which every flight with a margin raises
     // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
     // Mach 0.8, and #680, its conical interstage, a flare the supersonic method marches, past the
-    // body's join, and #2139, the march's center of pressure past Mach 1.4, naming the nose; then
+    // body's join, and #2139, the march's center of pressure past Mach 1.4, naming the nose, and
+    // #2140, its nose's tip near the angle a cone's flow turns sonic at, as the join starts; then
     // two of the flight's path, whose signs depend on the case (ADR-201): #219, its rail buttons
     // putting its center of gravity off the axis, then #1777, its interstage's fore shoulder
     // through the sustainer's aft centering ring, #2134, a built rocket's center of gravity off
@@ -12241,7 +12242,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         numbers,
         [
             67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680,
-            2139, 219, 1777, 2134, 106, 2137, 1521, 1019
+            2139, 2140, 219, 1777, 2134, 106, 2137, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -12266,6 +12267,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "stability",
             "stability",
             "stability",
+            "stability",
             "flight",
             "stability",
             "flight",
@@ -12275,15 +12277,16 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "flight"
         ]
     );
-    for empty in [7, 9, 10, 13, 14, 15, 18, 20, 22, 23, 24] {
+    for empty in [7, 9, 10, 13, 14, 15, 19, 21, 23, 24, 25] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
     assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
     assert_eq!(issues[17]["parts"], serde_json::json!(["nose"]));
-    assert_eq!(issues[19]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[18]["parts"], serde_json::json!(["nose"]));
+    assert_eq!(issues[20]["parts"], serde_json::json!(["interstage"]));
     assert_eq!(issues[12]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[21]["parts"],
+        issues[22]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
     assert_eq!(issues[6]["parts"], serde_json::json!(["nose"]));

@@ -680,8 +680,8 @@ What it leaves out:
 - The flight margin may read high, the side that flatters, so a rocket unstable at speed can pass
   with no flag. From Mach 0.6 to 1.2 the center of pressure sat up to 2.37 calibers too far aft of a
   wind tunnel's ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
-  [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). From Mach 1.4 to 2.2 the
-  method for the body put it 0.16 to 0.56 too far aft on test bodies
+  [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). From Mach 1.42 to 2.00
+  the method for the body put it 0.05 to 0.56 too far aft on twelve wind-tunnel runs
   ([#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139)).
 - $C_{m\alpha}$ is read only at each step's start, middle and end, not searched between. A moment
   slope above zero for less than half a step, with no margin, can pass unseen.

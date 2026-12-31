@@ -470,7 +470,7 @@ their ends.
 For the upper limits the example uses the largest static and flight margins seen at the end of
 each integration step. The static margin only grows during the burn and stays put after it, so
 its largest is exact. A peak of the flight margin between two step ends could be missed. The
-winner's largest flight margin, 4.83 calibers, is well under its limit of 6.
+winner's largest flight margin, 4.82 calibers, is well under its limit of 6.
 
 The heart of it, abridged from the example. Set a choice's bounds with `within`, then mark it
 `integer`. With limits, use the run's steps yourself ([`Run`]) and give `tell_constrained` an
@@ -530,7 +530,7 @@ K940                  1636.1              19   3150 m
 Found: the K400C with the PNC26K-W nose (3:1 ogive, plastic), 0.35 kg of ballast, fins 8.9 cm in span
 (stopped: Target, after 360 flights)
 Flown again: apogee 3048.0 m, top speed Mach 1.23, rail exit 33.8 m/s, liftoff mass 2.60 kg;
-margins over the ascent: flight 3.04 to 4.83 calibers, static at most 3.88
+margins over the ascent: flight 3.04 to 4.82 calibers, static at most 3.88
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 Flown again, tolerances 100 times tighter: apogee 3048.0 m, rail exit 33.8 m/s
 Both flights within 0.1 m of 3,048 m and within the margin and rail-exit limits: yes
@@ -592,21 +592,16 @@ design that keeps the limits.
 
 The body tube's length is fixed on purpose. Past Mach 1.2 a flight needs a table of the body's
 supersonic pressures, which takes a fifth of a second or more to build. Designs with the same
-outside shape can share one table. So with the length fixed, the example builds at most three,
-one per fiberglass nose cone; the plastic one has none (below).
+outside shape can share one table. So with the length fixed, the example builds at most four,
+one per nose cone.
 
 With the length a variable, every design would build its own, and the run would take minutes.
 The example shows how to share the table, in its `Flyer::fly`.
 
-The winning plastic nose cone gets no table. The catalog lists it 0.05 mm (0.0020 in) narrower than
-the tube (2.638 in, against the tube's 2.640 in). The method behind the table doesn't yet take a
-step in the body's outline larger than a millionth of its area
-([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
-
-So the simulator falls back on slender-body theory for the body's normal force, its lift at an angle
-([Bodies faster than sound](physics/aero.md#bodies-faster-than-sound)). It does so for the short
-stretch of the flight past Mach 1.2 (the rocket's simulated top speed is Mach 1.23). How much that
-moves the apogee hasn't been measured; the flight spends only a moment above Mach 1.2.
+The winning plastic nose cone is 0.05 mm (0.0020 in) narrower than the tube in the catalog
+(2.638 in, against the tube's 2.640 in). So the body has a small step up in radius at their joint.
+The table's method reads the bodies on both sides of it, and the step carries
+[a share no measurement checks](physics/aero.md#a-step-in-radius), here less than 0.01 per radian.
 
 ### Checked against
 

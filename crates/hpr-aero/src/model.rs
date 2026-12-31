@@ -72,8 +72,8 @@ pub const MAX_CANT_RAD: f64 = 15.0 * std::f64::consts::PI / 180.0;
 /// Table 3.1, p. 19). [`AeroModel::normal_force`] refuses it and anything faster.
 pub const NORMAL_FORCE_MACH_LIMIT: f64 = 5.0;
 
-/// The lowest Mach number at which the body's supersonic join can start ([`SupersonicBody`]):
-/// below it every body keeps slender-body theory's terms. A judgment: the first body that TN
+/// The Mach number at which every body's supersonic join starts ([`SupersonicBody`]): below it a
+/// body keeps slender-body theory's terms. A judgment: the first body that TN
 /// 3527's method covers and TN D-4014 measured is at Mach 1.5, the join's end from here.
 pub const SUPERSONIC_JOIN_START_MACH: f64 = 1.2;
 
@@ -89,83 +89,87 @@ const SUPERSONIC_LAST_STEP: usize = 100;
 /// Rows across the join.
 const SUPERSONIC_JOIN_STEPS: usize = 6;
 
-/// The most halvings of the 0.05 step in which the method starts to hold. Bisection stops sooner,
-/// after about 48, when no `f64` lies between its ends: the join's start is then as exact as the
-/// number allows, so it moves with the body's shape, not in 0.05 steps
-/// ([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)). It has to be that exact: the
-/// shares climb from zero like `√(M − M_start)` there, so a start off by `δ` puts `√δ`-sized
-/// shares in the table's first row.
-const SUPERSONIC_JOIN_BISECTIONS: usize = 64;
+/// The most halvings of the 0.05 step in which the march stops reaching a part. Bisection stops
+/// sooner, after about 48, when no `f64` lies between its ends: the Mach number is then as exact
+/// as the number allows, so the share held past it moves with the body's shape, not in 0.05 steps
+/// ([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
+const SUPERSONIC_EDGE_BISECTIONS: usize = 64;
 
-/// The smallest share of shelter worth a table: below this a lip counts as out of its boattail's
-/// wake, since weighing the method in at under a millionth changes no number anyone can read and
-/// building the table costs half a second ([`SupersonicBody::shape_weight`]).
-const SUPERSONIC_SHELTER_FLOOR: f64 = 1e-6;
+/// The smallest slender-body share of its own, per radian, at which a part read by a rule nothing
+/// measured checks is reported ([`AeroModel::supersonic_readings`]): a hundredth of a nose's 2. On
+/// a 54 mm tube it is a step in radius of 0.14 mm, past what tubes and couplers differ by.
+const REPORTED_SHARE_PER_RAD: f64 = 0.02;
 
 /// The width of the body's supersonic join in Mach, 0.3: over it the shock-expansion shares
 /// replace slender-body theory's linearly ([`SupersonicBody`]).
 pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
     SUPERSONIC_JOIN_STEPS as f64 / SUPERSONIC_STEPS_PER_MACH;
 
-/// Why the shock-expansion method doesn't fly a body faster than sound, so that slender-body
-/// theory flies it whole: the first switch along the body that stopped the run
-/// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the four named switches has
-/// its issue, and `Other` has issue #2169. On the tests' rockets with full-size fins, a span of
-/// 0.06 m (1.11 calibers of a plain 54 mm body, 0.24 to 0.80 of the flared rockets' wider one),
-/// each moves the center of pressure aft or leaves it, which overstates the margin.
-/// The flare's is in `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`
-/// and `a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named`, and a widening
-/// transition leading the body, one of `Other`'s shapes, in
-/// `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`. With fins of half
-/// that size or less the long lip's moves it either way. Without fins the step's and the steep
-/// tip's turn forward at an angle of attack of 0°
-/// (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`), as a leading transition's does;
-/// a flare's with a part that lifts behind it stays aft.
+/// Part of a body that HPR Sim reads, faster than sound, by a rule no measurement of that shape
+/// checks ([`AeroModel::supersonic_readings`], [ADR-489][adr-489]). The shock-expansion method
+/// marches the body through each of the first four, so what they cost is their own share; the last
+/// is a body the method doesn't fly at all, which takes slender-body theory whole.
 ///
-/// [adr-181]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md
+/// [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case", tag = "switch")]
+#[serde(rename_all = "snake_case", tag = "reading")]
 #[non_exhaustive]
-pub enum SupersonicFallback {
-    /// [Issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87): a step in area at the
-    /// component's fore end larger than a millionth of that area.
+pub enum SupersonicReading {
+    /// [Issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87): a step in radius at
+    /// the component's fore end. The march crosses it with the flow unchanged
+    /// ([`ShockExpansionBody::new`]). A step up adds slender-body theory's `2 ΔA/A_ref`, and a
+    /// step down what a boattail steeper than 16° does.
     RadiusStep {
         /// The component's id.
         component: String,
     },
-    /// [Issue #120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): a lip in a boattail's wake
-    /// longer than the boattail's drop in diameter.
+    /// [Issue #120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): a widening part
+    /// behind a boattail that reaches out of the boattail's wake, by its length or its rise. The
+    /// part of it out of the wake carries slender-body theory's share.
     LongLip {
         /// The component's id.
         component: String,
     },
-    /// [Issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip cone steeper
-    /// than the cone tables' 30° ([`crate::blunt_tip::CONE_TABLE_CAP_RAD`]).
+    /// [Issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip past
+    /// 30°, read as the steepest cone the march starts from
+    /// ([`crate::shock_expansion::steepest_tip_rad`]), or a blunt nose steeper than 24° all the
+    /// way to its base, whose Newtonian cap covers it whole
+    /// ([`ShockExpansionBody::has_steep_tip`]).
     SteepTip,
-    /// [Issue #2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the run
-    /// doesn't fly the body past: one that isn't conical (a curved flare, or one drawn a hair off
-    /// a cone), one behind a boattail, or one ahead of another part that carries lift, such as a
-    /// second flare or a boattail. The run takes a flare only when it is conical, flush with the
-    /// part ahead, behind no boattail and last among the parts that carry lift. Of two flares it
-    /// names the first.
+    /// [Issue #2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the
+    /// march has no rule for: one that isn't conical, or one ahead of another part that carries
+    /// lift. It carries slender-body theory's share.
     Flare {
         /// The flare's id.
         component: String,
     },
-    /// [Issue #2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): any other
-    /// rule: a shape the run doesn't take, such as a widening transition leading the body, or the
-    /// method failing past its tables.
-    Other,
+    /// [Issue #2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): the method
+    /// doesn't fly the body: one led by anything but a nose, or one with a part that lifts behind a
+    /// gap. So would be one whose nose, a tube ahead of any boattail, a marched flare or a boattail
+    /// by TN 3527's footnote 8 the march reached at no speed; none is known.
+    WholeBody,
 }
 
 /// The second-order shock-expansion method's share of each body component it covers, tabulated in
 /// Mach, and where it joins slender-body theory (the decision record on flying it,
 /// [ADR-034][adr-034]).
 ///
-/// The method ([`crate::shock_expansion`]) covers a pointed nose, the cylinders straight behind
-/// it, and boattails and cylinders behind those, up to the first other body (a flare), step in
-/// radius or gap. It flies only if no body after them has a potential-flow slope of its own (a
-/// flare, a step). A boattail doesn't take slender-body theory's share: the method's nose and
+/// The method ([`crate::shock_expansion`]) covers a nose and everything behind it up to a gap or a
+/// conical flare that is the last part to carry lift, which it marches and ends at
+/// ([`SupersonicFlare::Marched`]). Faster than sound nothing aft changes the flow ahead of it, so
+/// a shape the march has no rule for costs its own share and not the body's
+/// ([ADR-489][adr-489]):
+///
+/// - **A step in radius** is marched across. A step up adds slender-body theory's `2 ΔA/A_ref` at
+///   the joint; a step down is a boattail of no length, and adds what one steeper than 16° does
+///   ([`crate::supersonic_boattail`]). A boattail steeper than 16° passes the flow on as one held at 16° that ends in a step
+///   ([`ShockExpansionBody::new`]).
+/// - **Any other widening part** (a lip behind a boattail, a curved flare, a flare with a lifting
+///   part behind it) is marched as a cylinder of its fore radius, and adds slender-body theory's
+///   share. In a boattail's wake ([`crate::drag::WakeTerm`]) it adds only the part that reaches
+///   out of the wake, by its rise or by being longer than the boattail's drop in diameter.
+///
+/// A boattail doesn't take slender-body theory's share: the method's nose and
 /// cylinder beside slender-body theory's boattail would put the body's center of pressure further
 /// off than slender-body theory alone (milestone
 /// [M1.8e4](https://hpr.fusionspace.co/decisions-and-roadmap.html#m1-8e4)). By default
@@ -177,55 +181,81 @@ pub enum SupersonicFallback {
 /// parts keep slender-body theory's station ([`AeroModel::component_station_m`]).
 ///
 /// The method is too slow to run at each step of a flight, so [`AeroModel::supersonic_body`] tabulates each covered segment's slope and moment
-/// every 0.05 in Mach, from Mach 5 down to the lowest Mach from which the method holds, and a
-/// flight interpolates linearly between rows. Where the method stops holding above
-/// [`SUPERSONIC_JOIN_START_MACH`], bisection finds that Mach to the last bit of an `f64` and the
-/// table gains a row there, so the join's start moves with the body's shape rather than in 0.05 steps.
-/// The join starts at that Mach, or at
-/// [`SUPERSONIC_JOIN_START_MACH`] if higher: at Mach `M`, a covered component's potential-flow
-/// slope and moment, and a nose's or cylinder's station, are slender-body theory's plus
-/// `w (shock-expansion − slender-body)`, `w = `[`SupersonicBody::weight`]`(M)`: the join's own
-/// `(M − M_join)/`[`SUPERSONIC_JOIN_WIDTH_MACH`] clamped to `[0, 1]`, times
-/// [`SupersonicBody::shape_weight`], which is 1 unless a lip rides along only partly inside its
-/// boattail's wake. Everything is linear in Mach and in that share of shape, so nothing jumps.
+/// every 0.05 in Mach from [`SUPERSONIC_JOIN_START_MACH`] to Mach 5, and a flight interpolates
+/// linearly between rows. The march stops at a corner it can't turn: a flare's, at a Mach number
+/// too low for its shock to attach, a tube's behind a boattail near Mach 1.2, or a tube's behind a
+/// tip of 40° or more past Mach 4.4. It is downstream-only, so the parts ahead of the corner keep
+/// their shares, and a part it doesn't reach holds the share it had at the last Mach number it
+/// did, found by bisection to the last bit of an `f64`. A tube behind a boattail that it reaches at
+/// no Mach number, as on a short body, takes nothing, slender-body theory's share of a tube. One it
+/// does reach relaxes no slower than a tube in the boattail's place would
+/// ([`ShockExpansionBody::new`]).
+/// The join starts at [`SUPERSONIC_JOIN_START_MACH`] for every body: at Mach `M`, a covered
+/// component's potential-flow slope and moment, and a nose's or cylinder's station, are
+/// slender-body theory's plus `w (shock-expansion − slender-body)`,
+/// `w = `[`SupersonicBody::weight`]`(M)`:
+/// `(M − M_join)/`[`SUPERSONIC_JOIN_WIDTH_MACH`] clamped to `[0, 1]`. Everything is linear in
+/// Mach, so nothing jumps.
 ///
+/// [adr-489]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0489-a-shape-the-march-cant-turn-costs-its-own-share.md
 /// [adr-034]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-034-the-bodys-supersonic-normal-force-in-flight-tabulated-shock-expansion-shares-joined-linearly-from-mach-12-2026-09-19
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[non_exhaustive]
 pub struct SupersonicBody {
     /// How many body components the method covers: the first entries of [`AeroModel::bodies`].
-    /// The last of them may be lips in a covered boattail's wake, which the method doesn't march:
-    /// the method gives them nothing at any Mach number, so what such a lip carries is
-    /// `(1 − `[`SupersonicBody::weight`]`(M))` of slender-body theory's share, none of it above
-    /// the join where the wake covers it wholly ([`crate::drag::WakeTerm`]; the decision record on
-    /// the lip, [ADR-039][adr-039]).
-    ///
-    /// [adr-039]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-039-a-lip-in-a-boattails-wake-carries-nothing-faster-than-sound-2026-09-19
     pub covered: usize,
-    /// The Mach number where the join starts; the shares count in full from
-    /// [`SUPERSONIC_JOIN_WIDTH_MACH`] above it.
+    /// The Mach number where the join starts, [`SUPERSONIC_JOIN_START_MACH`]; the shares count in
+    /// full from [`SUPERSONIC_JOIN_WIDTH_MACH`] above it.
     pub join_start_mach: f64,
-    /// The table's first even row is at Mach `first_step / 20`.
-    first_step: usize,
-    /// Each even row's shares, one per covered component: slope per radian and its moment about
-    /// the nose tip, m per radian. Every share with a station is positive.
+    /// Each row's shares, one per covered component: slope per radian and its moment about the
+    /// nose tip, m per radian. Every share with a station is positive. The first row is at
+    /// [`SUPERSONIC_JOIN_START_MACH`], the rest every 0.05 in Mach.
     rows: Vec<Vec<SegmentSlope>>,
     /// Whether each covered component's share has a station of its own: a nose's and a
     /// cylinder's do, a boattail's and those behind it don't (they may cross zero).
     stationed: Vec<bool>,
-    /// The shares at `join_start_mach`, where the method starts to hold, when that lies between
-    /// even rows: the table's first row.
-    lead: Option<Vec<SegmentSlope>>,
-    /// How much of the method the body's shape takes, in `(0, 1]`, which multiplies the join's
-    /// weight: below 1 where a lip rides along only partly inside its boattail's wake
-    /// ([`crate::drag::WakeTerm`], [issue #87: the body's normal force jumps with small changes of
-    /// shape](https://github.com/nrdptel/fusionspace-eridanus/issues/87), [ADR-041: a lip's shelter weighed,
-    /// not switched][adr-041]). Slender-body theory takes the rest, so a
-    /// lip drawn a hair taller moves the body between the models continuously instead of
-    /// switching it.
-    ///
-    /// [adr-041]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-041-a-lips-shelter-is-weighed-as-the-drag-buildup-weighs-it-not-switched-at-a-threshold-2026-09-20
-    pub shape_weight: f64,
+    /// What each covered component adds to the march's share.
+    own: Vec<OwnShare>,
+}
+
+/// What a part adds to the march's share of it ([`SupersonicBody`]): nothing, but for a step at
+/// its fore end and for a widening the march has no rule for. Slopes per radian on the model's
+/// reference area, moments about the nose tip.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+struct OwnShare {
+    /// Slender-body theory's, for a step up and a widening, less what a boattail's wake shelters.
+    slender: SegmentSlope,
+    /// A step down, read as the steepest boattail ([`boattail_increment`]).
+    step_down: Option<StepDown>,
+}
+
+/// A step down in radius at a part's fore end.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+struct StepDown {
+    fore_radius_m: f64,
+    aft_radius_m: f64,
+    station_m: f64,
+    reference_area_m2: f64,
+}
+
+impl OwnShare {
+    /// The share at `mach`.
+    fn at(&self, mach: f64) -> SegmentSlope {
+        let mut share = self.slender;
+        if let Some(step) = &self.step_down
+            && let Some(slope) = boattail_increment(
+                mach,
+                step.fore_radius_m,
+                step.aft_radius_m,
+                0.0,
+                step.reference_area_m2,
+            )
+        {
+            share.slope_per_rad += slope;
+            share.moment_slope_m += slope * step.station_m;
+        }
+        share
+    }
 }
 
 /// How a boattail that the shock-expansion method covers takes its share of the normal force
@@ -255,10 +285,9 @@ pub enum SupersonicFlare {
     /// The shock-expansion method's own share, marched through the flare's corner where the shock
     /// there is attached: HPR Sim's rule since [M1.8e17](https://hpr.fusionspace.co/decisions-and-roadmap.html#m1-8e17) (the decision record,
     /// [ADR-047](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-047-a-flare-flies-the-method-where-its-corners-shock-is-attached-and-is-read-drawn-out-where-it-is-not-2026-09-20)).
-    /// Only a **conical** flare, flush with the part ahead of it and not behind a boattail, joins
-    /// the run, which then ends at it. A widening part behind a boattail is a lip in its wake and
-    /// keeps [`SupersonicBody::shape_weight`]'s rule instead; any other widening shape ends the
-    /// run without joining it, as every flare did before that milestone.
+    /// Only a **conical** flare not behind a boattail, and the last part to carry lift, is marched
+    /// so, and the run ends at it. Any other widening part is marched as a cylinder and adds
+    /// slender-body theory's share ([`SupersonicBody`]).
     #[default]
     Marched,
     /// None: a flare ends the method's run, so the whole body takes slender-body theory's share
@@ -267,8 +296,8 @@ pub enum SupersonicFlare {
 }
 
 /// The choices in the bodies' normal-force model ([`AeroModel::with_body_model`]). The default is
-/// HPR Sim's current model, [`BodyModel::CURRENT`]; [`BodyModel::BEFORE_M1_8E6`] reproduces earlier
-/// results. Change one choice with [`BodyModel::with_body_lift`],
+/// HPR Sim's current model, [`BodyModel::CURRENT`]; [`BodyModel::BEFORE_M1_8E6`] takes each of these
+/// choices as it was before M1.8e6. What a step, a lip or a steep tip costs (ADR-489) isn't a choice. Change one choice with [`BodyModel::with_body_lift`],
 /// [`BodyModel::with_supersonic_boattail`] or [`BodyModel::with_supersonic_flare`]. In JSON, for
 /// example `{"body_lift": {"kind": "galejs", "k": 1.1}, "supersonic_boattail": "footnote8"}`; a
 /// missing field takes the current choice.
@@ -351,6 +380,9 @@ struct RunFlare {
     aft_radius_m: f64,
     length_m: f64,
     clipped: bool,
+    /// How much of the flare reaches out of the wake of a step down ahead of it, in `[0, 1]`: 1
+    /// behind none.
+    exposed: f64,
 }
 
 /// The segments the shock-expansion method covers, the station of the nose's tip, and each
@@ -368,25 +400,20 @@ struct SupersonicRun {
     boattails: Vec<Option<RunBoattail>>,
     /// The flare that ends the run, where one does ([`SupersonicFlare::Marched`]).
     flare: Option<RunFlare>,
-    /// How many bodies behind the marched segments are lips wholly in a covered boattail's wake
-    /// ([`crate::drag::WakeTerm`]): they widen the body, carry nothing faster than sound, and so
-    /// the run covers them with a share of zero.
-    sheltered_lips: usize,
-    /// How much of the run's shape the method takes, in `(0, 1]`: the smallest share of the wake
-    /// covering a sheltered lip: its rise, the tube between it and the boattail, and anything
-    /// else in the way (issue #87). One where no lip rides along, or where the wake covers it
-    /// wholly.
-    shape_weight: f64,
-    // `segments`, `bounds_m`, `fore_m` and `boattails` hold one entry per segment: `from_design`
-    // pushes all four in the same branch, and `shares` indexes them together; `shares` then adds
-    // one zero for each sheltered lip.
+    /// What each segment adds to the method's share ([`SupersonicBody`]).
+    own: Vec<OwnShare>,
+    // `segments`, `bounds_m`, `fore_m`, `boattails` and `own` hold one entry per segment:
+    // `with_body_model` pushes the first four in the same branch and fills the last from them,
+    // and `shares` indexes them together.
 }
 
 impl SupersonicRun {
-    /// The method's shares at `mach`, moments about the nose tip, or `None` where it fails or a
-    /// nose's or cylinder's share isn't positive with its station on its own segment (a share
+    /// The method's share of each segment at `mach`, its moment about the nose tip: `None` for one
+    /// the march doesn't reach there ([`ShockExpansionBody::reached_segment_slopes`]), and for a
+    /// nose or cylinder whose share isn't positive with its station on its own segment (a share
     /// that crosses zero has no station, and one that is positive but small could put a part's
-    /// damping station far off the rocket). A boattail's share, and those behind it, may take
+    /// damping station far off the rocket). The march is downstream-only, so neither changes a
+    /// segment ahead. A boattail's share, and those behind it, may take
     /// either sign: their damping stations stay slender-body theory's
     /// ([`AeroModel::component_station_m`]). A boattail with `in_its_place`, the method's body
     /// with a cylinder in its place, takes that cylinder's share plus Washington and Pettis's
@@ -398,141 +425,221 @@ impl SupersonicRun {
         ahead: Option<&ShockExpansionBody>,
         mach: f64,
         reference_area_m2: f64,
-    ) -> Option<Vec<SegmentSlope>> {
+    ) -> Vec<Option<SegmentSlope>> {
         let vertex_m = self.vertex_m;
-        // A flare steeper than its corner's shock can stay attached to is read as one of the same
-        // radii drawn out to that turn (ADR-047 in `docs/DECISIONS.md`). The march is
-        // downstream-only, so the flow reaching the corner comes from the run ahead of the flare,
-        // and the drawn-out body differs from the real one in its last segment alone.
-        let held = match (&self.flare, ahead) {
-            // `SupersonicBody::new` builds one whenever the run has a flare; a run that has one
-            // without it would read the real flare however steep, so refuse the row instead.
-            (Some(_), None) => return None,
-            (Some(flare), Some(ahead)) => {
-                let aft = ahead.aft_flow(mach).ok()?;
-                let rise_m = flare.aft_radius_m - flare.fore_radius_m;
-                let angle_rad = (rise_m / flare.length_m).atan();
-                // The corner's turn is bounded by the shock staying attached; the flare's own
-                // surface angle by the cone tables, which an element's tangent cone is looked up
-                // by. They are bounds on different things, so each caps its own quantity.
-                let turn_limit_rad = flare_corner_limit_rad(aft.surface_mach).ok()?;
-                let angle_limit_rad =
-                    (turn_limit_rad + aft.angle_rad).min(crate::blunt_tip::CONE_TABLE_CAP_RAD);
-                if angle_rad > angle_limit_rad {
-                    // A surface ahead already steeper than the limit turns the flow past it
-                    // however the flare is drawn, and a flare drawn to nothing has no length:
-                    // the method has no reading there. Unreachable while only a flare not behind
-                    // a boattail joins the run, since the angle ahead is then zero or positive.
-                    if angle_limit_rad <= 0.0 || !angle_limit_rad.is_finite() {
-                        return None;
-                    }
-                    let length_m = rise_m / angle_limit_rad.tan();
-                    let mut segments = flare.ahead.clone();
-                    segments.push(BodySegment::Profile {
-                        profile: hpr_design::Profile::transition(
-                            NoseShape::Conical {},
-                            length_m,
-                            flare.fore_radius_m,
-                            flare.aft_radius_m,
-                            flare.clipped,
-                        )
-                        .ok()?,
-                    });
-                    Some((
-                        ShockExpansionBody::new(&segments, DEFAULT_ELEMENTS_PER_CURVE).ok()?,
-                        length_m,
-                    ))
-                } else {
-                    None
-                }
-            }
-            _ => None,
+        let Ok(mut shares) = body.reached_segment_slopes(mach, reference_area_m2) else {
+            return vec![None; self.segments.len()];
         };
-        let mut shares = match &held {
-            Some((drawn, _)) => drawn.segment_slopes(mach, reference_area_m2).ok()?,
-            None => body.segment_slopes(mach, reference_area_m2).ok()?,
-        };
-        // The length only enters the march: the center of pressure stays on the real flare, at
-        // the same fraction along it as the drawn-out one reads. At the limit the two lengths are
-        // equal, so this is continuous in the flare's angle and in the Mach number.
-        if let (Some(flare), Some((_, drawn_length_m))) = (&self.flare, &held) {
-            let index = flare.index;
-            let share = *shares.get(index)?;
-            if share.slope_per_rad > 0.0 {
-                let fore_m = self.fore_m[index] - vertex_m;
-                let along = (share.moment_slope_m / share.slope_per_rad - fore_m) / drawn_length_m;
-                shares[index].moment_slope_m =
-                    share.slope_per_rad * (fore_m + along * flare.length_m);
-            }
+        if let Some(flare) = &self.flare {
+            // `SupersonicBody::new` builds the march ahead whenever the run has a flare; a run that
+            // has one without it would read the real flare however steep, so it reads none.
+            shares[flare.index] = ahead.and_then(|ahead| {
+                self.flare_share(flare, ahead, shares[flare.index], mach, reference_area_m2)
+            });
         }
-        // A lip in a boattail's wake carries nothing faster than sound (ADR-039).
-        shares.extend(std::iter::repeat_n(
-            SegmentSlope::default(),
-            self.sheltered_lips,
-        ));
         for (index, (boattail, cylinder_body)) in
             self.boattails.iter().zip(in_its_place).enumerate()
         {
-            let (Some(boattail), Some(cylinder_body)) = (boattail, cylinder_body) else {
-                continue;
-            };
-            // The cylinder in its place is that body's last segment; its moment is about the
-            // vertex, as the method's shares are.
-            let cylinder = *cylinder_body
-                .segment_slopes(mach, reference_area_m2)
-                .ok()?
-                .last()?;
-            let fore_radius_m = boattail.fore_radius_m;
-            // Issue #90's cap. Washington and Pettis measured boattails of 4° to 9.5°, whose
-            // flow follows the surface; past about 16° it separates (Cubbage, the angle the drag
-            // buildup uses, `crate::afterbody::SEPARATION_ONSET_RAD`) and nothing measures what
-            // the body then carries. So the correlation is read no steeper than 16°: a boattail
-            // past it takes the increment of one of the same radii drawn out to that angle. The
-            // length only enters the correlation; the center of pressure stays on the real
-            // boattail. Continuous in shape (at 16° the two lengths are equal), and it holds the
-            // lift the boattail takes off rather than letting it go to zero, which would move the
-            // center of pressure aft and make a steep boattail look more stable than measured.
-            let drop_m = fore_radius_m - boattail.aft_radius_m;
-            let read = |length_m| wp_slope(mach, fore_radius_m, boattail.aft_radius_m, length_m);
-            let at_true_angle = read(boattail.length_m).ok()?;
-            let held = read(boattail.length_m.max(drop_m / SEPARATION_ONSET_RAD.tan())).ok()?;
-            // How far the holding may go. Reading a longer boattail walks Fig. 5's argument
-            // toward zero, where the curve comes from the report's lowest supersonic runs
-            // (`crate::supersonic_boattail`) and passes Munk's slender-body line, which
-            // RD-TM-68-5 plots for comparison at subsonic speeds (p. 3). hpr does not invent a
-            // length and then read that branch: the *extra* the holding removes stops at
-            // potential flow's `2 (A_aft − A_fore)/A_fore`. A boattail's read at its own length
-            // is never clipped, whatever it says: that is the correlation as published, and a
-            // genuinely long boattail reads the same branch unbounded. At 16° the two reads are
-            // equal, so this is continuous in shape.
-            let ratio = boattail.aft_radius_m / fore_radius_m;
-            let measured = held.max(at_true_angle.min(2.0 * (ratio * ratio - 1.0)));
-            let increment = measured * PI * fore_radius_m * fore_radius_m / reference_area_m2;
-            let center_m =
-                self.fore_m[index] + wp_center_fraction(mach) * boattail.length_m - vertex_m;
-            shares[index] = SegmentSlope {
-                slope_per_rad: cylinder.slope_per_rad + increment,
-                moment_slope_m: cylinder.moment_slope_m + increment * center_m,
-            };
+            if let (Some(boattail), Some(cylinder_body)) = (boattail, cylinder_body) {
+                shares[index] =
+                    self.boattail_share(index, boattail, cylinder_body, mach, reference_area_m2);
+            }
         }
-        let on_segment = shares.iter().zip(&self.bounds_m).all(|(s, bounds)| {
-            let Some((fore, aft)) = *bounds else {
-                return s.slope_per_rad.is_finite() && s.moment_slope_m.is_finite();
-            };
-            let station = (s.moment_slope_m + s.slope_per_rad * vertex_m) / s.slope_per_rad;
-            let slack = 1e-9 * (aft - vertex_m);
-            s.slope_per_rad > 0.0 && station >= fore - slack && station <= aft + slack
-        });
-        on_segment.then(|| {
-            shares
-                .into_iter()
-                .map(|s| SegmentSlope {
+        shares
+            .into_iter()
+            .zip(&self.bounds_m)
+            .map(|(share, bounds)| {
+                let s = share?;
+                let holds = match *bounds {
+                    Some((fore, aft)) => {
+                        let station =
+                            (s.moment_slope_m + s.slope_per_rad * vertex_m) / s.slope_per_rad;
+                        let slack = 1e-9 * (aft - vertex_m);
+                        s.slope_per_rad > 0.0 && station >= fore - slack && station <= aft + slack
+                    }
+                    None => s.slope_per_rad.is_finite() && s.moment_slope_m.is_finite(),
+                };
+                holds.then_some(SegmentSlope {
                     slope_per_rad: s.slope_per_rad,
                     moment_slope_m: s.moment_slope_m + s.slope_per_rad * vertex_m,
                 })
-                .collect()
+            })
+            .collect()
+    }
+
+    /// The flare's share at `mach`, its moment about the vertex: `drawn`, the march's of the flare
+    /// as it is, unless its corner turns the flow further than a shock can stay attached to. Then
+    /// it is the share of one of the same radii drawn out to that turn (ADR-047 in
+    /// `docs/DECISIONS.md`). The march is downstream-only, so the flow reaching the corner comes
+    /// from the run `ahead` of the flare.
+    fn flare_share(
+        &self,
+        flare: &RunFlare,
+        ahead: &ShockExpansionBody,
+        drawn: Option<SegmentSlope>,
+        mach: f64,
+        reference_area_m2: f64,
+    ) -> Option<SegmentSlope> {
+        let aft = ahead.aft_flow(mach).ok()?;
+        let rise_m = flare.aft_radius_m - flare.fore_radius_m;
+        let angle_rad = (rise_m / flare.length_m).atan();
+        // The corner's turn is bounded by the shock staying attached; the flare's own surface
+        // angle by the cone tables, which an element's tangent cone is looked up by. They are
+        // bounds on different things, so each caps its own quantity.
+        let turn_limit_rad = flare_corner_limit_rad(aft.surface_mach).ok()?;
+        let angle_limit_rad =
+            (turn_limit_rad + aft.angle_rad).min(crate::blunt_tip::CONE_TABLE_CAP_RAD);
+        let mut share = if angle_rad > angle_limit_rad {
+            // A surface ahead already steeper than the limit turns the flow past it however the
+            // flare is drawn, and a flare drawn to nothing has no length: the method has no
+            // reading there. Unreachable while only a flare not behind a boattail joins the run,
+            // since the angle ahead is then zero or positive.
+            if angle_limit_rad <= 0.0 || !angle_limit_rad.is_finite() {
+                return None;
+            }
+            let length_m = rise_m / angle_limit_rad.tan();
+            let mut segments = flare.ahead.clone();
+            segments.push(BodySegment::Profile {
+                profile: hpr_design::Profile::transition(
+                    NoseShape::Conical {},
+                    length_m,
+                    flare.fore_radius_m,
+                    flare.aft_radius_m,
+                    flare.clipped,
+                )
+                .ok()?,
+            });
+            let held = ShockExpansionBody::new(&segments, DEFAULT_ELEMENTS_PER_CURVE).ok()?;
+            let mut share = (*held
+                .reached_segment_slopes(mach, reference_area_m2)
+                .ok()?
+                .last()?)?;
+            // The length only enters the march: the center of pressure stays on the real flare, at
+            // the same fraction along it as the drawn-out one reads. At the limit the two lengths
+            // are equal, so this is continuous in the flare's angle and in the Mach number.
+            if share.slope_per_rad > 0.0 {
+                let fore_m = self.fore_m[flare.index] - self.vertex_m;
+                let along = (share.moment_slope_m / share.slope_per_rad - fore_m) / length_m;
+                share.moment_slope_m = share.slope_per_rad * (fore_m + along * flare.length_m);
+            }
+            share
+        } else {
+            drawn?
+        };
+        // A flare in the wake of a step down carries what reaches out of it.
+        share.slope_per_rad *= flare.exposed;
+        share.moment_slope_m *= flare.exposed;
+        Some(share)
+    }
+
+    /// Washington and Pettis's boattail, segment `index`, at `mach`: the share of the cylinder in
+    /// its place, the last segment of `cylinder_body`, plus their measured increment at their
+    /// center of pressure. The moment is about the vertex, as the method's shares are.
+    fn boattail_share(
+        &self,
+        index: usize,
+        boattail: &RunBoattail,
+        cylinder_body: &ShockExpansionBody,
+        mach: f64,
+        reference_area_m2: f64,
+    ) -> Option<SegmentSlope> {
+        let cylinder = (*cylinder_body
+            .reached_segment_slopes(mach, reference_area_m2)
+            .ok()?
+            .last()?)?;
+        let increment = self.boattail_own(index, boattail, mach, reference_area_m2)?;
+        Some(SegmentSlope {
+            slope_per_rad: cylinder.slope_per_rad + increment.slope_per_rad,
+            moment_slope_m: cylinder.moment_slope_m + increment.moment_slope_m,
         })
     }
+
+    /// Washington and Pettis's increment of a boattail, segment `index`, at `mach`, at their center
+    /// of pressure: what [`Self::boattail_share`] adds to the cylinder's in its place. The moment
+    /// is about the vertex.
+    fn boattail_own(
+        &self,
+        index: usize,
+        boattail: &RunBoattail,
+        mach: f64,
+        reference_area_m2: f64,
+    ) -> Option<SegmentSlope> {
+        let increment = boattail_increment(
+            mach,
+            boattail.fore_radius_m,
+            boattail.aft_radius_m,
+            boattail.length_m,
+            reference_area_m2,
+        )?;
+        let center_m =
+            self.fore_m[index] + wp_center_fraction(mach) * boattail.length_m - self.vertex_m;
+        Some(SegmentSlope {
+            slope_per_rad: increment,
+            moment_slope_m: increment * center_m,
+        })
+    }
+
+    /// What segment `index` takes at `mach`, its moment about the nose tip, where the march
+    /// reaches it at no Mach number. Behind a boattail a tube takes nothing, which is slender-body
+    /// theory's share of one, and a boattail Washington and Pettis's increment alone, which needs no
+    /// march. `None` for a part with no share but the march's: the nose, a tube ahead of any
+    /// boattail, a marched flare, and a boattail by TN 3527's footnote 8.
+    fn unmarched_share(
+        &self,
+        index: usize,
+        mach: f64,
+        reference_area_m2: f64,
+    ) -> Option<SegmentSlope> {
+        if self.bounds_m[index].is_some() {
+            return None;
+        }
+        if let Some(boattail) = &self.boattails[index] {
+            let own = self.boattail_own(index, boattail, mach, reference_area_m2)?;
+            return Some(SegmentSlope {
+                slope_per_rad: own.slope_per_rad,
+                moment_slope_m: own.moment_slope_m + own.slope_per_rad * self.vertex_m,
+            });
+        }
+        matches!(self.segments[index], BodySegment::Cylinder { .. }).then(SegmentSlope::default)
+    }
+}
+
+/// Washington and Pettis's measured increment of a boattail's normal-force slope at `mach`, per
+/// radian on `reference_area_m2`: negative. A step down is the boattail of no length.
+///
+/// Issue #90's cap. Washington and Pettis measured boattails of 4° to 9.5°, whose flow follows
+/// the surface; past about 16° it separates (Cubbage, the angle the drag buildup uses,
+/// [`SEPARATION_ONSET_RAD`]) and nothing measures what the body then carries. So the correlation
+/// is read no steeper than 16°: a boattail past it takes the increment of one of the same radii
+/// drawn out to that angle. The length only enters the correlation; the center of pressure stays
+/// on the real boattail. Continuous in shape (at 16° the two lengths are equal, and a step is the
+/// limit of a steepening boattail), and it holds the lift the boattail takes off rather than
+/// letting it go to zero, which would move the center of pressure aft and make a steep boattail
+/// look more stable than measured.
+///
+/// How far the holding may go. Reading a longer boattail walks Fig. 5's argument toward zero,
+/// where the curve comes from the report's lowest supersonic runs
+/// ([`crate::supersonic_boattail`]) and passes Munk's slender-body line, which RD-TM-68-5 plots
+/// for comparison at subsonic speeds (p. 3). HPR Sim does not invent a length and then read that
+/// branch: the *extra* the holding removes stops at potential flow's
+/// `2 (A_aft − A_fore)/A_fore`. A boattail's read at its own length is never clipped, whatever it
+/// says: that is the correlation as published, and a long boattail reads the same branch
+/// unbounded. At 16° the two reads are equal, so this is continuous in shape.
+fn boattail_increment(
+    mach: f64,
+    fore_radius_m: f64,
+    aft_radius_m: f64,
+    length_m: f64,
+    reference_area_m2: f64,
+) -> Option<f64> {
+    let read = |length_m| wp_slope(mach, fore_radius_m, aft_radius_m, length_m).ok();
+    // The correlation holds its curve's end for a shorter boattail than it measured, so a step's
+    // is that end, which any length this small gives.
+    let at_true_angle = read(length_m.max(1e-9 * fore_radius_m))?;
+    let held = read(length_m.max((fore_radius_m - aft_radius_m) / SEPARATION_ONSET_RAD.tan()))?;
+    let ratio = aft_radius_m / fore_radius_m;
+    let measured = held.max(at_true_angle.min(2.0 * (ratio * ratio - 1.0)));
+    Some(measured * PI * fore_radius_m * fore_radius_m / reference_area_m2)
 }
 
 /// The table, built once and shared by a model's clones. It follows from the covered segments, so
@@ -557,8 +664,9 @@ static KEPT: Mutex<KeptTables> = Mutex::new(KeptTables::new(KEPT_TABLES));
 /// on the same reference area, where there is one, keeping up to 64 tables, the first kept dropped
 /// first. The run and the reference area are the only inputs the table is built from: the run is
 /// compared as [`AeroModel::share_supersonic_table`] compares it, and the area by its bits, so a
-/// flight flies the same either way. Building a table takes up to about 125 runs of the shock-expansion method,
-/// a fifth of a second or more.
+/// flight flies the same either way. Building a table takes 77 runs of the shock-expansion method,
+/// one each 0.05 Mach from 1.2 to 5, and about 50 more to find each Mach number where a part of
+/// the body starts or stops being reached: a fifth of a second or more.
 ///
 /// For a process that flies a few shapes many times through a path that builds a model each time,
 /// such as the command line run in-process: the motor catalog's check flies 924 motors in 24
@@ -642,10 +750,22 @@ impl PartialEq for SupersonicTable {
     }
 }
 
+/// Where the march stops reaching a part between two of the table's rows
+/// ([`SupersonicBody::new`]): the row it still does at and the one it doesn't, counted from the
+/// table's first, with every part's share at the last Mach number bisection found on each side.
+struct Edge {
+    holds: usize,
+    fails: usize,
+    last: Vec<Option<SegmentSlope>>,
+    past: Vec<Option<SegmentSlope>>,
+}
+
 impl SupersonicBody {
     /// Tabulates the method's shares of `run`'s segments, whose vertex is at `run.vertex_m` aft
-    /// of the nose tip, or `None` where the method can't take the body or doesn't hold across a
-    /// whole join below Mach 5.
+    /// of the nose tip, or `None` where the method can't lay the body out or never reaches a part
+    /// that has no other share ([`SupersonicRun::unmarched_share`]). A part the march doesn't reach
+    /// at every Mach number holds, past the last one it does, its share there; between two it
+    /// does, the rows between are interpolated.
     fn new(run: &SupersonicRun, reference_area_m2: f64) -> Option<Self> {
         let body = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).ok()?;
         let ahead = match &run.flare {
@@ -672,111 +792,155 @@ impl SupersonicBody {
                 reference_area_m2,
             )
         };
-        let mut rows = Vec::new();
-        let mut first_step = SUPERSONIC_LAST_STEP + 1;
-        // From Mach 5 down, until the method first fails or a share isn't on its segment.
-        for step in (SUPERSONIC_FIRST_STEP..=SUPERSONIC_LAST_STEP).rev() {
-            let Some(row) = at(step as f64) else {
-                break;
+        let reached: Vec<Vec<Option<SegmentSlope>>> = (SUPERSONIC_FIRST_STEP
+            ..=SUPERSONIC_LAST_STEP)
+            .map(|step| at(step as f64))
+            .collect();
+        let mut rows = vec![Vec::with_capacity(run.segments.len()); reached.len()];
+        // Where the march stops reaching a part between two rows, bisect for that Mach number:
+        // `holds` does, `fails` doesn't. The share held past it then moves continuously with the
+        // body's shape. Parts the same corner stops share an edge, so each is found once.
+        let mut edges: Vec<Edge> = Vec::new();
+        let mut held = |index: usize, holds: usize, fails: usize| -> Option<SegmentSlope> {
+            let known = edges.iter().find(|edge| {
+                (edge.holds, edge.fails) == (holds, fails)
+                    && edge.last[index].is_some()
+                    && edge.past[index].is_none()
+            });
+            if let Some(edge) = known {
+                return edge.last[index];
+            }
+            let (mut high, mut low) = (holds as f64, fails as f64);
+            let first = SUPERSONIC_FIRST_STEP as f64;
+            let row = |step: usize| reached[step].clone();
+            let mut edge = Edge {
+                holds,
+                fails,
+                last: row(holds),
+                past: row(fails),
             };
-            rows.push(row);
-            first_step = step;
-        }
-        rows.reverse();
-        // The join needs its whole width inside the table.
-        if first_step + SUPERSONIC_JOIN_STEPS > SUPERSONIC_LAST_STEP {
-            return None;
-        }
-        // Where the method stops holding between two rows, bisect for that Mach: `high` holds,
-        // `low` doesn't. The join's start then moves continuously with the body's shape, except
-        // where the table itself appears or vanishes: the guard above near Mach 4.7, and the
-        // model switches of issue #87.
-        let mut lead = None;
-        let mut join_start_mach = first_step as f64 / SUPERSONIC_STEPS_PER_MACH;
-        if first_step > SUPERSONIC_FIRST_STEP {
-            let (mut low, mut high) = (first_step as f64 - 1.0, first_step as f64);
-            let mut held = None;
-            for _ in 0..SUPERSONIC_JOIN_BISECTIONS {
+            for _ in 0..SUPERSONIC_EDGE_BISECTIONS {
                 let mid = 0.5 * (low + high);
-                if mid <= low || mid >= high {
+                if mid == low || mid == high {
                     break;
                 }
-                match at(mid) {
-                    Some(row) => {
-                        high = mid;
-                        held = Some(row);
-                    }
-                    None => low = mid,
+                let shares = at(first + mid);
+                if shares[index].is_some() {
+                    (high, edge.last) = (mid, shares);
+                } else {
+                    (low, edge.past) = (mid, shares);
                 }
             }
-            if let Some(row) = held {
-                join_start_mach = high / SUPERSONIC_STEPS_PER_MACH;
-                lead = Some(row);
+            let share = edge.last[index];
+            edges.push(edge);
+            share
+        };
+        for index in 0..run.segments.len() {
+            let holds = |row: &Vec<Option<SegmentSlope>>| row[index].is_some();
+            let (Some(first), Some(last)) = (
+                reached.iter().position(holds),
+                reached.iter().rposition(holds),
+            ) else {
+                // Reached nowhere, so there is no share to hold: this part takes what needs no
+                // march, and no other part loses its own.
+                for (step, row) in (SUPERSONIC_FIRST_STEP..).zip(&mut rows) {
+                    let mach = step as f64 / SUPERSONIC_STEPS_PER_MACH;
+                    row.push(run.unmarched_share(index, mach, reference_area_m2)?);
+                }
+                continue;
+            };
+            let below = match first {
+                0 => None,
+                _ => held(index, first, first - 1),
+            };
+            let above = match last + 1 {
+                past if past < reached.len() => held(index, last, past),
+                _ => None,
+            };
+            let mut before = first;
+            for step in 0..reached.len() {
+                let share = if step < first {
+                    below?
+                } else if step > last {
+                    above?
+                } else if let Some(share) = reached[step][index] {
+                    before = step;
+                    share
+                } else {
+                    let after = (step..=last).find(|&step| holds(&reached[step]))?;
+                    let t = (step - before) as f64 / (after - before) as f64;
+                    SegmentSlope::between(reached[before][index]?, reached[after][index]?, t)
+                };
+                rows[step].push(share);
             }
         }
         Some(Self {
-            covered: run.segments.len() + run.sheltered_lips,
-            join_start_mach,
-            first_step,
+            covered: run.segments.len(),
+            join_start_mach: SUPERSONIC_JOIN_START_MACH,
             rows,
-            lead,
-            shape_weight: run.shape_weight,
-            stationed: run
-                .bounds_m
-                .iter()
-                .map(Option::is_some)
-                // A sheltered lip keeps slender-body theory's station, as a boattail does.
-                .chain(std::iter::repeat_n(false, run.sheltered_lips))
-                .collect(),
+            own: run.own.clone(),
+            stationed: run.bounds_m.iter().map(Option::is_some).collect(),
         })
     }
 
-    /// How much of the method the body takes at `mach`, in `[0, 1]`: the join's own weight, 0 at
-    /// [`Self::join_start_mach`] and below and 1 from [`SUPERSONIC_JOIN_WIDTH_MACH`] above it,
-    /// times [`Self::shape_weight`]. Slender-body theory takes the rest, so this is the single
-    /// definition of how the two models blend.
+    /// How much of the method the body takes at `mach`, in `[0, 1]`: 0 at
+    /// [`Self::join_start_mach`] and below and 1 from [`SUPERSONIC_JOIN_WIDTH_MACH`] above it.
+    /// Slender-body theory takes the rest, so this is the single definition of how the two models
+    /// blend.
     #[must_use]
     pub fn weight(&self, mach: f64) -> f64 {
-        self.shape_weight
-            * ((mach - self.join_start_mach) / SUPERSONIC_JOIN_WIDTH_MACH).clamp(0.0, 1.0)
+        ((mach - self.join_start_mach) / SUPERSONIC_JOIN_WIDTH_MACH).clamp(0.0, 1.0)
     }
 
     /// Whether covered component `index` takes a station of its own from the method past the
     /// join's start ([`AeroModel::component_station_m`]): a nose's and a cylinder's ahead of any
     /// boattail do, joined from slender-body theory's station to the method's center of pressure
-    /// as the weight rises. A boattail's, a cylinder's behind it and a sheltered lip's keep
-    /// slender-body theory's station at every Mach number, since their shares may cross zero.
+    /// as the weight rises. A boattail's and everything behind one keep slender-body theory's
+    /// station at every Mach number, since their shares may cross zero.
     /// `false` past [`Self::covered`].
     #[must_use]
     pub fn has_station(&self, index: usize) -> bool {
         self.stationed.get(index).copied().unwrap_or(false)
     }
 
-    /// Covered component `index`'s share at `mach`, interpolated linearly between rows (clamped
-    /// to the table's ends): slope per radian and moment about the nose tip, m per radian. A
-    /// boattail's share, and a cylinder's behind it, may be negative or cross zero, so their
-    /// moment over slope need not lie on the part.
+    /// Covered component `index`'s share at `mach`, the method's with what the component adds of
+    /// its own (a step's, or a widening's the march has no rule for): slope per radian and moment
+    /// about the nose tip, m per radian. A boattail's share, and those behind it, may be negative
+    /// or cross zero, so their moment over slope need not lie on the part.
     pub fn share(&self, index: usize, mach: f64) -> Option<(f64, f64)> {
-        let x = mach * SUPERSONIC_STEPS_PER_MACH - self.first_step as f64;
-        let (a, b, t) = match &self.lead {
-            // Between the lead row and the first even row.
-            Some(lead) if x < 0.0 => {
-                let lead_x =
-                    self.join_start_mach * SUPERSONIC_STEPS_PER_MACH - self.first_step as f64;
-                let t = ((x - lead_x) / -lead_x).clamp(0.0, 1.0);
-                (lead.get(index)?, self.rows[0].get(index)?, t)
-            }
-            _ => {
-                // `new` keeps at least `SUPERSONIC_JOIN_STEPS + 1` even rows.
-                let i = (x.floor().max(0.0) as usize).min(self.rows.len() - 2);
-                let t = (x - i as f64).clamp(0.0, 1.0);
-                (self.rows[i].get(index)?, self.rows[i + 1].get(index)?, t)
-            }
-        };
-        Some((
-            a.slope_per_rad + t * (b.slope_per_rad - a.slope_per_rad),
-            a.moment_slope_m + t * (b.moment_slope_m - a.moment_slope_m),
-        ))
+        let (slope, moment) = self.marched_share(index, mach)?;
+        let own = self.own.get(index)?.at(mach);
+        Some((slope + own.slope_per_rad, moment + own.moment_slope_m))
+    }
+
+    /// What covered component `index` adds at `mach` to the march's share of it
+    /// ([`Self::share`] counts it), slope per radian and moment about the nose tip, m per radian: a
+    /// step's at its fore end, and slender-body theory's for a widening the march has no rule for,
+    /// less what a boattail's wake shelters. Zero for a part the march reads whole.
+    pub fn own_share(&self, index: usize, mach: f64) -> Option<(f64, f64)> {
+        let own = self.own.get(index)?.at(mach);
+        Some((own.slope_per_rad, own.moment_slope_m))
+    }
+
+    /// Whether covered component `index` has a share of its own to add ([`Self::own_share`]).
+    #[must_use]
+    pub fn has_own_share(&self, index: usize) -> bool {
+        self.own
+            .get(index)
+            .is_some_and(|own| *own != OwnShare::default())
+    }
+
+    /// The method's part of [`Self::share`], interpolated linearly between rows (clamped to the
+    /// table's ends): the one that places a covered component's station, so that a step at its
+    /// fore end doesn't.
+    fn marched_share(&self, index: usize, mach: f64) -> Option<(f64, f64)> {
+        let x = mach * SUPERSONIC_STEPS_PER_MACH - SUPERSONIC_FIRST_STEP as f64;
+        // The table always has both of its ends' rows, so there are two at least.
+        let i = (x.floor().max(0.0) as usize).min(self.rows.len() - 2);
+        let t = (x - i as f64).clamp(0.0, 1.0);
+        let share =
+            SegmentSlope::between(*self.rows[i].get(index)?, *self.rows[i + 1].get(index)?, t);
+        Some((share.slope_per_rad, share.moment_slope_m))
     }
 }
 
@@ -1099,12 +1263,14 @@ pub struct AeroModel {
     /// The nose, the cylinders and boattails behind it, for the shock-expansion method.
     #[serde(skip)]
     supersonic_run: Option<SupersonicRun>,
-    /// Why there is no run, when there is none ([`Self::supersonic_fallback`]).
+    /// The steps and widenings in that run that add enough of their own to report
+    /// ([`Self::supersonic_readings`]). Not the run's, whose table a body of the same shape
+    /// under other names shares.
     #[serde(skip)]
-    supersonic_stop: Option<SupersonicFallback>,
+    own_readings: Vec<SupersonicReading>,
     /// Their tabulated shares, built the first time a flow faster than
-    /// [`SUPERSONIC_JOIN_START_MACH`] needs them: building takes up to about 125 runs of the
-    /// method.
+    /// [`SUPERSONIC_JOIN_START_MACH`] needs them: building takes 77 runs of the method or more
+    /// ([`keep_supersonic_tables`]).
     #[serde(skip)]
     supersonic: SupersonicTable,
     fin_sets: Vec<FinSetAero>,
@@ -1352,14 +1518,17 @@ impl AeroModel {
         let mut previous_aft_area: Option<f64> = None;
         let mut body_terms_at = Vec::new();
         let mut last_body_terms: Option<usize> = None;
-        // The nose, the cylinders and boattails behind it, for the shock-expansion method: the
-        // run stops at the first other body (a flare), step in radius or gap.
+        // The nose and what is behind it, for the shock-expansion method: the run stops at a gap,
+        // or at the conical flare it marches (ADR-489).
         let mut supersonic_segments = Vec::new();
         let mut supersonic_bounds = Vec::new();
         let mut supersonic_fore = Vec::new();
         let mut supersonic_boattails = Vec::new();
+        // Whether each part of the run sits behind a boattail.
+        let mut supersonic_tail = Vec::new();
         let mut flare: Option<RunFlare> = None;
         let mut proposed_flare: Option<&hpr_design::Transition> = None;
+        let last_lifting = last_lifting_body(layout, reference_area_m2);
         let mut supersonic_open = true;
         let mut behind_boattail = false;
         let (mut vertex_m, mut supersonic_end_m) = (0.0, 0.0);
@@ -1577,29 +1746,21 @@ impl AeroModel {
                     .map_err(in_component)?,
                 );
                 body_terms_at.push((drag_terms.len() - 1, geometry));
+                // Every part behind the nose joins, whatever its step, unless a gap parts them.
+                let joined = !bodies.is_empty()
+                    && (component.fore_station_m - supersonic_end_m).abs() <= 1e-9 * length_m;
                 let segment = match &component.part {
                     Part::NoseCone(nose) if bodies.is_empty() => nose
                         .profile()
                         .ok()
                         .map(|profile| BodySegment::Profile { profile }),
-                    Part::BodyTube(tube)
-                        if !bodies.is_empty()
-                            && step.abs() <= 1e-6 * geometry.fore_area_m2
-                            && (component.fore_station_m - supersonic_end_m).abs()
-                                <= 1e-9 * length_m =>
-                    {
-                        Some(BodySegment::Cylinder {
-                            length_m: tube.length_m,
-                            radius_m: tube.outer_radius_m,
-                        })
-                    }
+                    Part::BodyTube(tube) if joined => Some(BodySegment::Cylinder {
+                        length_m: tube.length_m,
+                        radius_m: tube.outer_radius_m,
+                    }),
                     // A boattail: footnote 8's tangent cone for its elements.
                     Part::Transition(transition)
-                        if !bodies.is_empty()
-                            && transition.aft_radius_m < transition.fore_radius_m
-                            && step.abs() <= 1e-6 * geometry.fore_area_m2
-                            && (component.fore_station_m - supersonic_end_m).abs()
-                                <= 1e-9 * length_m =>
+                        if joined && transition.aft_radius_m < transition.fore_radius_m =>
                     {
                         transition
                             .profile()
@@ -1607,27 +1768,36 @@ impl AeroModel {
                             .map(|profile| BodySegment::Profile { profile })
                     }
                     // A conical flare: the march turns the flow at its corner, and the run ends
-                    // there (ADR-047). Any other widening shape ends the run without joining it,
-                    // as every flare did before M1.8e17: the corner's turn is then the profile's
-                    // own slope at its fore end, which the attachment test is not written for.
-                    // A widening part behind a boattail is not a flare in the free stream but a
-                    // lip in the boattail's wake, whose flow the march does not compute: it keeps
-                    // its own rule (ADR-039, `sheltered_lips` below).
+                    // there (ADR-047), so only the last part that carries lift is read so. The
+                    // corner's attachment test is a cone's, and a flare behind a boattail is a lip
+                    // in its wake, whose flow the march does not compute (ADR-039).
                     Part::Transition(transition)
-                        if !bodies.is_empty()
+                        if joined
                             && !behind_boattail
+                            && last_lifting == Some(index)
                             && transition.aft_radius_m > transition.fore_radius_m
                             && matches!(transition.shape, NoseShape::Conical {})
-                            && body_model.supersonic_flare == SupersonicFlare::Marched
-                            && step.abs() <= 1e-6 * geometry.fore_area_m2
-                            && (component.fore_station_m - supersonic_end_m).abs()
-                                <= 1e-9 * length_m =>
+                            && body_model.supersonic_flare == SupersonicFlare::Marched =>
                     {
                         proposed_flare = Some(transition);
                         transition
                             .profile()
                             .ok()
                             .map(|profile| BodySegment::Profile { profile })
+                    }
+                    // Any other widening part is marched as a cylinder of its fore radius, and
+                    // adds slender-body theory's share of its own below (ADR-489). The rule that
+                    // came before the marched flare ends the run at one in the free stream.
+                    Part::Transition(transition)
+                        if joined
+                            && (behind_boattail
+                                || transition.aft_radius_m <= transition.fore_radius_m
+                                || body_model.supersonic_flare == SupersonicFlare::Marched) =>
+                    {
+                        Some(BodySegment::Cylinder {
+                            length_m: transition.length_m,
+                            radius_m: transition.fore_radius_m,
+                        })
                     }
                     _ => None,
                 };
@@ -1646,6 +1816,7 @@ impl AeroModel {
                                 aft_radius_m: transition.aft_radius_m,
                                 length_m: transition.length_m,
                                 clipped: transition.clipped,
+                                exposed: 1.0,
                             });
                         }
                         // Washington and Pettis's boattail: the run so far with a cylinder of its
@@ -1672,6 +1843,7 @@ impl AeroModel {
                             }
                             _ => None,
                         });
+                        supersonic_tail.push(behind_boattail);
                         supersonic_segments.push(segment);
                         let fore_m = component.fore_station_m;
                         supersonic_fore.push(fore_m);
@@ -1682,8 +1854,12 @@ impl AeroModel {
                         // there, so nothing behind it is marched.
                         behind_boattail |= matches!(&component.part, Part::Transition(t)
                             if t.aft_radius_m < t.fore_radius_m);
-                        supersonic_bounds
-                            .push((!behind_boattail).then_some((fore_m, supersonic_end_m)));
+                        // Nor has a widening part read as a cylinder a station of the method's:
+                        // most of its share is slender-body theory's, and so is its station.
+                        let widens_as_a_cylinder = geometry.aft_area_m2 > geometry.fore_area_m2
+                            && matches!(segment, BodySegment::Cylinder { .. });
+                        let stationed = !behind_boattail && !widens_as_a_cylinder;
+                        supersonic_bounds.push(stationed.then_some((fore_m, supersonic_end_m)));
                         // The run ends at the flare it just took.
                         supersonic_open &= flare.is_none();
                     }
@@ -1712,131 +1888,90 @@ impl AeroModel {
         }
         // Drag coefficients stated in place of the parts' own (ADR-167).
         apply_drag_overrides(layout, &mut drag_terms, &body_terms_at)?;
-        // The method flies only a body it covers to the end, or whose later bodies carry no
-        // potential-flow slope: its shares beside slender-body theory's for a flare or step would
-        // mix the models the way a boattail did before M1.8e4 (physics review, ADR-034).
+        // What each part of the run adds of its own: a step down's as the steepest boattail, and
+        // slender-body theory's for a step up and for a widening the march read as a cylinder, less
+        // what a boattail's wake shelters (ADR-489). A boattail's share and a marched flare's are the run's.
         let marched = supersonic_segments.len();
-        // A lip wholly in a covered boattail's wake carries nothing faster than sound (ADR-039),
-        // so the run may cover it; the drag buildup's wake already measures the shelter
-        // ([`crate::drag::WakeTerm`]), and takes the lip's own drag away at the same threshold.
-        let mut shelter_weight = 1.0_f64;
-        // Whether the lip rule last refused a lip for its length (issue #120): the take stops
-        // there, so it speaks for the first body the run doesn't cover.
-        let mut lip_too_long = false;
-        let sheltered_lips = (marched..bodies.len())
-            .take_while(|&index| {
-                let (term, geometry) = body_terms_at[index];
-                // A lip widens the body: a narrowing part behind the run is a boattail the method
-                // hasn't covered, whatever its drag takes from the wake, and it keeps its
-                // slender-body share.
-                if bodies[index].slope_per_rad <= 0.0 {
-                    return false;
-                }
-                // It must be short enough to stay in the wake, whose scale is the boattail's own
-                // drop in diameter; a longer flare grows out of it.
-                let Some(wake) = drag_terms[term].in_wake_of else {
-                    return false;
+        let mut supersonic_own = Vec::with_capacity(marched);
+        let mut readings = Vec::new();
+        for (index, body) in bodies.iter().enumerate().take(marched) {
+            let (term, geometry) = body_terms_at[index];
+            let (step_sheltered, shoulder_sheltered) =
+                sheltered(drag_terms[term].in_wake_of.as_ref(), geometry.length_m);
+            let mut own = OwnShare::default();
+            let step_slope = 2.0 * body.step_area_m2 / reference_area_m2;
+            let step_slope = if step_slope.abs() <= NO_SLOPE_PER_RAD {
+                0.0
+            } else if body.step_area_m2 < 0.0
+                && body_model.supersonic_boattail == SupersonicBoattail::WashingtonPettis
+            {
+                // A step down is a boattail of no length.
+                own.step_down = Some(StepDown {
+                    fore_radius_m: ((geometry.fore_area_m2 - body.step_area_m2) / PI).sqrt(),
+                    aft_radius_m: (geometry.fore_area_m2 / PI).sqrt(),
+                    station_m: body.fore_station_m,
+                    reference_area_m2,
+                });
+                step_slope
+            } else {
+                // A step up is a lip by its top; a step down is what makes a wake.
+                let exposed = if step_slope > 0.0 {
+                    1.0 - step_sheltered
+                } else {
+                    1.0
                 };
-                let boattail = &wake.boattail;
-                if geometry.length_m > boattail.fore_diameter_m - boattail.aft_diameter_m {
-                    lip_too_long = true;
-                    return false;
-                }
-                // Whatever it widens by, a step at its fore end or its own shoulder, must be
-                // wholly in the wake. The geometry says which it has: a drag term can be missing
-                // for reasons of its own (a shape the buildup has no curve for).
-                let steps = body_terms_at[index.saturating_sub(1)]
-                    .1
-                    .aft_area_m2
-                    .lt(&geometry.fore_area_m2);
-                let shoulders = geometry.aft_area_m2 > geometry.fore_area_m2;
-                // How much of it the wake covers: the drag buildup's whole fraction, which fades
-                // with the lip's rise (a quarter of the boattail's drop in diameter to a half),
-                // with any tube between it and the boattail, and with anything else in the way
-                // (`crate::drag::WakeTerm`). The normal force now reads the same
-                // number rather than a threshold on it: the method's share is weighed by it
-                // ([`SupersonicBody::weight`]), so a lip drawn a hair taller no longer switches
-                // the whole body between the two models (issue #87, ADR-041 in DECISIONS.md).
-                let mut covered = 1.0_f64;
-                if steps {
-                    covered = covered.min(wake.step_fraction);
-                }
-                if shoulders {
-                    covered = covered.min(wake.shoulder_fraction);
-                }
-                // Not `<=`, so a share that somehow came out NaN falls out of the wake rather
-                // than reading as full shelter through `f64::min`.
-                if !covered.is_finite() || covered <= SUPERSONIC_SHELTER_FLOOR {
-                    return false;
-                }
-                shelter_weight = shelter_weight.min(covered);
-                true
-            })
-            .count();
-        let covered = marched + sheltered_lips;
-        let rest_carries_nothing = bodies[covered..]
-            .iter()
-            .all(|body| body.slope_per_rad.abs() <= 1e-9);
-        // Why the run doesn't fly the body (ADR-181), from the body `rest_carries_nothing` fails
-        // on: the first one past the run that carries a slope (a NaN counting), not merely the
-        // first past it, which may be a flush tube behind a flare.
-        let carrying = (covered..bodies.len()).find(|&index| {
-            let nothing = bodies[index].slope_per_rad.abs() <= 1e-9;
-            !nothing
-        });
-        // The flare the run took, by the component's id: the run's segments are the first bodies.
-        let run_flare = flare
-            .as_ref()
-            .and_then(|flare| bodies.get(flare.index))
-            .map(|body| body.id.clone());
-        let supersonic_stop = if marched > 0 && rest_carries_nothing {
-            None
-        } else {
-            Some(match (carrying, run_flare) {
-                (Some(index), _) if lip_too_long && index == covered => {
-                    SupersonicFallback::LongLip {
-                        component: bodies[index].id.clone(),
+                let slope = exposed * step_slope;
+                own.slender.slope_per_rad += slope;
+                own.slender.moment_slope_m += slope * body.fore_station_m;
+                slope
+            };
+            if step_slope.abs() >= REPORTED_SHARE_PER_RAD {
+                readings.push(SupersonicReading::RadiusStep {
+                    component: body.id.clone(),
+                });
+            }
+            if geometry.aft_area_m2 > geometry.fore_area_m2 {
+                let exposed = 1.0 - shoulder_sheltered;
+                match &mut flare {
+                    Some(flare) if flare.index == index => {
+                        flare.exposed = exposed;
+                        // With nothing of it out of the wake it has no center of pressure.
+                        if exposed < 1.0 {
+                            supersonic_bounds[index] = None;
+                        }
                     }
-                }
-                // Written as the run's own test, negated, so a NaN step counts as a step.
-                (Some(index), _)
-                    if marched > 0
-                        && (bodies[index].step_area_m2.abs()
-                            > 1e-6 * bodies[index].geometry.fore_area_m2
-                            || bodies[index].step_area_m2.is_nan()) =>
-                {
-                    SupersonicFallback::RadiusStep {
-                        component: bodies[index].id.clone(),
+                    _ if index > 0 => {
+                        let slope = exposed * geometry.normal_force_slope(reference_area_m2);
+                        own.slender.slope_per_rad += slope;
+                        own.slender.moment_slope_m += slope * body.fore_station_m
+                            + exposed * geometry.moment_slope_m(reference_area_m2);
+                        if slope >= REPORTED_SHARE_PER_RAD {
+                            let component = body.id.clone();
+                            readings.push(if supersonic_tail[index] {
+                                SupersonicReading::LongLip { component }
+                            } else {
+                                SupersonicReading::Flare { component }
+                            });
+                        }
                     }
+                    // The nose's is the march's.
+                    _ => {}
                 }
-                // The run took a flare and stops there, so a part behind it that carries lift, a
-                // second flare or a boattail, takes the body off the method. The flare is the one
-                // to name (#2127), not the part behind it.
-                (Some(_), Some(component)) => SupersonicFallback::Flare { component },
-                // A part that widens aft is a flare the run didn't take (#2127), once the run
-                // has marched: with nothing marched the part is the body's first, a transition
-                // used as a nose, and no flare. Not `>=`, so a NaN area reads as another rule.
-                (Some(index), None)
-                    if marched > 0
-                        && bodies[index].geometry.aft_area_m2
-                            > bodies[index].geometry.fore_area_m2 =>
-                {
-                    SupersonicFallback::Flare {
-                        component: bodies[index].id.clone(),
-                    }
-                }
-                _ => SupersonicFallback::Other,
-            })
-        };
-        let supersonic_run = (marched > 0 && rest_carries_nothing).then_some(SupersonicRun {
+            }
+            supersonic_own.push(own);
+        }
+        let supersonic_run = (marched > 0
+            && bodies[marched..]
+                .iter()
+                .all(|body| body.slope_per_rad.abs() <= NO_SLOPE_PER_RAD))
+        .then_some(SupersonicRun {
             segments: supersonic_segments,
             vertex_m,
             bounds_m: supersonic_bounds,
             fore_m: supersonic_fore,
             boattails: supersonic_boattails,
             flare,
-            sheltered_lips,
-            shape_weight: shelter_weight,
+            own: supersonic_own,
         });
         Ok(Self {
             reference_area_m2,
@@ -1849,7 +1984,7 @@ impl AeroModel {
             bodies,
             pods: pod_sets,
             supersonic_run,
-            supersonic_stop,
+            own_readings: readings,
             supersonic: SupersonicTable::default(),
             fin_sets,
             tube_fin_sets,
@@ -1964,15 +2099,14 @@ impl AeroModel {
     /// own, when the two would build the same table: when they cover the same segments on the
     /// same reference area, the only inputs the table is built from. Then whichever model first
     /// needs the table builds it once for both, and for every clone of either, and the flights
-    /// they fly are unchanged, bit for bit. Building the table takes up to about 125 runs of the
-    /// shock-expansion method, a fifth of a second or more, so many flights of one airframe
+    /// they fly are unchanged, bit for bit. Building the table takes 77 runs of the
+    /// shock-expansion method or more, a fifth of a second or more, so many flights of one airframe
     /// share it this way: a Monte Carlo run, whose samples change masses, motors, drag scale and
     /// weather but not the shape.
     ///
     /// Returns `true` if the table is now shared. It returns `false`, and changes nothing, for
-    /// another shape or reference area, or for a model with no table to build: one whose body
-    /// the shock-expansion method doesn't cover from the nose (a blunt nose, for one), which
-    /// keeps slender-body theory past Mach 1.2.
+    /// another shape or reference area, or for a model with no run to build one from: a body led
+    /// by a tube, for one, which keeps slender-body theory past Mach 1.2.
     pub fn share_supersonic_table(&mut self, other: &AeroModel) -> bool {
         let shared = self.supersonic_run.is_some()
             && self.supersonic_run == other.supersonic_run
@@ -2270,13 +2404,13 @@ impl AeroModel {
         &self.bodies
     }
 
-    /// The shock-expansion method's shares of the nose, the cylinders and boattails behind it,
-    /// and where they join slender-body theory; `None` where the method can't take the body (a nose
-    /// steeper than a blunt tip's handover all the way to its base, a tangent cone past TN 3527's
-    /// Fig. 2, a later body with a slope of its own such as a flare) or doesn't hold across a
-    /// whole join below Mach 5.
+    /// The shock-expansion method's shares of the nose and of each part behind it, with what a
+    /// part adds of its own ([`SupersonicBody`]); `None` where the method can't take the body
+    /// ([`SupersonicReading::WholeBody`]): its first part is a transition or a tube, a part that
+    /// lifts sits behind a gap, or the march reaches its nose, a tube ahead of any boattail, a
+    /// marched flare or a boattail by footnote 8 at no tabulated Mach number.
     ///
-    /// The first call builds the table, which takes up to about 125 runs of the method, or, in a
+    /// The first call builds the table, which takes 77 runs of the method or more, or, in a
     /// process that keeps its tables ([`keep_supersonic_tables`]), copies one it built from an
     /// equal run on the same reference area; a flow no faster than [`SUPERSONIC_JOIN_START_MACH`]
     /// never needs it.
@@ -2289,19 +2423,25 @@ impl AeroModel {
     }
 
     /// The body components the shock-expansion method marches faster than sound, the first of
-    /// [`Self::bodies`]: the nose, the cylinders and boattails behind it and, where one ends the
-    /// run, a conical flare ([`SupersonicFlare::Marched`]). Empty where it marches none. The lips
-    /// in a boattail's wake that [`SupersonicBody::covered`] also counts carry nothing faster
-    /// than sound and are not marched, so they are not here. It doesn't build the method's table,
-    /// which may still fail ([`Self::supersonic_body`]).
+    /// [`Self::bodies`]: the nose and everything behind it, up to a gap or the conical flare that
+    /// ends the run ([`Self::supersonic_marched_flare`]). Empty where it marches none. A widening
+    /// part the march has no rule for is here, marched as a cylinder ([`SupersonicBody`]). It
+    /// doesn't build the method's table, which may still fail ([`Self::supersonic_body`]).
     pub fn supersonic_marched(&self) -> &[BodyAero] {
         let marched = self
             .supersonic_run
             .as_ref()
             .map_or(0, |run| run.segments.len());
-        // One segment per body, in order from the nose: `from_design` pushes a body's segment
+        // One segment per body, in order from the nose: `with_body_model` pushes a body's segment
         // only while the run is open, so the run's segments are the bodies' first entries.
         &self.bodies[..marched.min(self.bodies.len())]
+    }
+
+    /// The conical flare the method marches as one, which ends its run
+    /// ([`SupersonicFlare::Marched`]), or `None`. It doesn't build the method's table.
+    pub fn supersonic_marched_flare(&self) -> Option<&BodyAero> {
+        let flare = self.supersonic_run.as_ref()?.flare.as_ref()?;
+        self.bodies.get(flare.index)
     }
 
     /// Whether the body's nose has a blunt or vertical tip, which faster than sound the
@@ -2326,48 +2466,24 @@ impl AeroModel {
         (!body.has_blunt_tip()).then(|| body.vertex_angle_rad())
     }
 
-    /// Why the shock-expansion method doesn't fly this body faster than sound, or `None` when it
-    /// does ([`Self::supersonic_body`] is `Some`). Like that, the first call may build the table.
-    /// A body with no run at all, such as one read back from JSON, gives `Other`.
-    pub fn supersonic_fallback(&self) -> Option<SupersonicFallback> {
-        if self.supersonic_run.is_none() {
-            return Some(
-                self.supersonic_stop
-                    .clone()
-                    .unwrap_or(SupersonicFallback::Other),
-            );
+    /// The parts of the body that HPR Sim reads, faster than sound, by a rule no measurement of
+    /// that shape checks ([`SupersonicReading`]), nose first; empty where there are none. A step
+    /// or a widening counts from a slender-body share of its own of 0.02 per radian, a hundredth
+    /// of a nose's. Like [`Self::supersonic_body`], the first call may build the method's table.
+    pub fn supersonic_readings(&self) -> Vec<SupersonicReading> {
+        let Some(run) = &self.supersonic_run else {
+            return vec![SupersonicReading::WholeBody];
+        };
+        if self.supersonic_body().is_none() {
+            return vec![SupersonicReading::WholeBody];
         }
-        if self.supersonic_body().is_some() {
-            return None;
-        }
-        // A pointed tip past the cone tables fails the method at every Mach number (#121).
-        let steep_tip = self.supersonic_run.as_ref().is_some_and(|run| {
-            ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).is_ok_and(|body| {
-                !body.has_blunt_tip()
-                    && crate::shock_expansion::past_cone_tables(body.vertex_angle_rad())
-            })
-        });
-        if steep_tip {
-            return Some(SupersonicFallback::SteepTip);
-        }
-        // A step the run's coverage gate (a millionth of the area) lets through can still be
-        // more than the march merges (a billionth of the radius, `shock_expansion::lay_out`):
-        // the table then fails, and the step is why (#87).
-        let marched = self
-            .supersonic_run
-            .as_ref()
-            .map_or(0, |run| run.segments.len());
-        let stepped = self
-            .bodies
-            .iter()
-            .take(marched)
-            .find(|body| body.step_area_m2 != 0.0);
-        Some(match stepped {
-            Some(body) => SupersonicFallback::RadiusStep {
-                component: body.id.clone(),
-            },
-            None => SupersonicFallback::Other,
-        })
+        let steep = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE)
+            .is_ok_and(|body| body.has_steep_tip());
+        steep
+            .then_some(SupersonicReading::SteepTip)
+            .into_iter()
+            .chain(self.own_readings.iter().cloned())
+            .collect()
     }
 
     /// [`Self::supersonic_body`] where `mach` is past the earliest join, and `None` below it
@@ -2631,7 +2747,7 @@ impl AeroModel {
             // method's.
             Ok(match self.supersonic_at(mach) {
                 Some(s) if index < s.covered && s.stationed[index] && mach > s.join_start_mach => {
-                    match s.share(index, mach) {
+                    match s.marched_share(index, mach) {
                         // Every tabulated share with a station is positive, so the interpolated
                         // one is.
                         Some((slope, moment)) => {
@@ -3080,6 +3196,57 @@ fn pod_fins(
         ],
         fins,
     })
+}
+
+/// How much of a part's step up and of its widening a boattail's wake shelters, each in `[0, 1]`:
+/// the share the drag buildup takes off them ([`crate::drag::WakeTerm`]), which falls as the part
+/// rises. A widening's load is spread along it, so its share is also times that of its length
+/// that lies within the wake's scale, the boattail's drop in diameter (ADR-039, ADR-489). A step's
+/// is at its joint, whatever length of tube follows.
+fn sheltered(wake: Option<&crate::drag::WakeTerm>, length_m: f64) -> (f64, f64) {
+    let Some(wake) = wake else {
+        return (0.0, 0.0);
+    };
+    let drop_m = wake.boattail.fore_diameter_m - wake.boattail.aft_diameter_m;
+    // A part with no length is all within it.
+    let within = if length_m > drop_m {
+        drop_m / length_m
+    } else {
+        1.0
+    };
+    (wake.step_fraction, wake.shoulder_fraction * within)
+}
+
+/// The slender-body slope, per radian on the reference area, that a part has to pass to count as
+/// lifting: below it, two radii that are one length in two units differ only by their rounding.
+const NO_SLOPE_PER_RAD: f64 = 1e-9;
+
+/// Which of `layout`'s components is the last of the airframe's body to carry a slope of its own
+/// ([`NO_SLOPE_PER_RAD`]): the last nose or transition, or tube whose radius isn't the one ahead
+/// of it.
+fn last_lifting_body(layout: &Layout, reference_area_m2: f64) -> Option<usize> {
+    let lifts = |fore_m: f64, aft_m: f64| {
+        let added_m2 = PI * (aft_m * aft_m - fore_m * fore_m);
+        (2.0 * added_m2 / reference_area_m2).abs() > NO_SLOPE_PER_RAD
+    };
+    let mut last = None;
+    let mut before_m: Option<f64> = None;
+    for (index, component) in layout.components.iter().enumerate() {
+        if layout.pod_set_of(index).is_some() {
+            continue;
+        }
+        let (fore_m, aft_m) = match &component.part {
+            Part::NoseCone(nose) => (0.0, nose.base_radius_m),
+            Part::Transition(transition) => (transition.fore_radius_m, transition.aft_radius_m),
+            Part::BodyTube(tube) => (tube.outer_radius_m, tube.outer_radius_m),
+            _ => continue,
+        };
+        if lifts(fore_m, aft_m) || before_m.is_some_and(|before| lifts(before, fore_m)) {
+            last = Some(index);
+        }
+        before_m = Some(aft_m);
+    }
+    last
 }
 
 fn body_terms(
@@ -5001,15 +5168,15 @@ mod tests {
         }
     }
 
-    /// The method marches the Arcas Robin's nose, cylinder and boattail but not the lip in the
-    /// boattail's wake, which the table still covers; a conical flare ends the run it joins, and
-    /// one flown by slender-body theory leaves nothing marched.
+    /// The method marches the Arcas Robin's nose, cylinder and boattail, and the lip in the
+    /// boattail's wake as a tube; a conical flare ends the run it joins, and one flown by
+    /// slender-body theory leaves nothing marched.
     #[test]
-    fn the_method_marches_its_run_and_not_a_lip_in_its_wake() {
+    fn the_method_marches_every_part_to_its_runs_end() {
         let rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
         let robin = model(&rocket);
         let marched = robin.supersonic_marched();
-        assert_eq!(marched.len(), 3);
+        assert_eq!(marched.len(), 4);
         assert_eq!(robin.supersonic_body().unwrap().covered, 4);
         let boattail = &marched[2].geometry;
         assert!(boattail.aft_area_m2 < boattail.fore_area_m2);
@@ -5030,69 +5197,11 @@ mod tests {
         assert!(slender.supersonic_marched().is_empty());
     }
 
-    /// A blunt tip's join starts where its cap first ends on the nose: at the Mach number whose
-    /// handover angle is the nose's slope at its base, found without the method from
-    /// [`crate::blunt_tip::handover_angle_rad`]. The method holds on one side of it only, with no
-    /// flicker from corners too close to place (the handover packs the nose's elements into
-    /// nanometers there; issue found when CI's Linux and Windows runs bisected a different start).
+    /// A lip is reported once the part of it out of its boattail's wake carries
+    /// [`REPORTED_SHARE_PER_RAD`] (issue #120), whether it gets out by its length or by its rise.
+    /// A lip a hair longer than the boattail's drop in diameter is not: a hair of it is out.
     #[test]
-    fn a_blunt_tips_join_starts_where_its_cap_first_ends_on_the_nose() {
-        let mut rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
-        // The nose, the cylinder and the boattail; the lip left off.
-        rocket.stages[0].components.truncate(3);
-        let model = model(&rocket);
-        let table = model.supersonic_body().unwrap();
-        let Part::NoseCone(cone) = &rocket.stages[0].components[0].part else {
-            unreachable!("the committed design starts with its nose")
-        };
-        let profile = cone.profile().unwrap();
-        let base_angle = profile.radius_and_slope(profile.length_m()).1.atan();
-        let (mut low, mut high) = (1.0 + 1e-9, 2.0);
-        for _ in 0..200 {
-            let mid = 0.5 * (low + high);
-            if crate::blunt_tip::handover_angle_rad(mid).unwrap() < base_angle {
-                low = mid;
-            } else {
-                high = mid;
-            }
-        }
-        assert!(
-            (table.join_start_mach - high).abs() <= 1e-12,
-            "{} against {high}",
-            table.join_start_mach
-        );
-        let run = model.supersonic_run.as_ref().unwrap();
-        let body = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).unwrap();
-        let in_its_place: Vec<Option<ShockExpansionBody>> = run
-            .boattails
-            .iter()
-            .map(|b| {
-                b.as_ref().map(|b| {
-                    ShockExpansionBody::new(&b.in_its_place, DEFAULT_ELEMENTS_PER_CURVE).unwrap()
-                })
-            })
-            .collect();
-        let holds = |m: f64| {
-            run.shares(&body, &in_its_place, None, m, model.reference_area_m2())
-                .is_some()
-        };
-        for i in 1..=2000 {
-            let d = f64::from(i) * 1e-10;
-            assert!(
-                !holds(table.join_start_mach - d),
-                "holds {d} below the start"
-            );
-            assert!(
-                holds(table.join_start_mach + d),
-                "fails {d} above the start"
-            );
-        }
-    }
-
-    #[test]
-    fn a_long_lip_is_reported_as_the_runs_fallback() {
-        // A lip drawn longer than its boattail's drop in diameter is the run's fallback (issue
-        // #120, ADR-181); one a hair shorter keeps the run.
+    fn a_lip_out_of_the_wake_is_reported() {
         let rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
         let components = &rocket.stages[0].components;
         let drop_m = components
@@ -5105,7 +5214,7 @@ mod tests {
             })
             .unwrap();
         let lip_index = components.iter().position(|c| c.id == "lip").unwrap();
-        let with_lip = |length_m: f64| {
+        let read = |length_m: f64| {
             let mut rocket = rocket.clone();
             let lip = &mut rocket.stages[0].components[lip_index];
             match &mut lip.part {
@@ -5113,61 +5222,88 @@ mod tests {
                 Part::BodyTube(t) => t.length_m = length_m,
                 other => panic!("the lip is a {}", other.kind_name()),
             }
-            model(&rocket).supersonic_fallback()
+            let model = model(&rocket);
+            let own = model.supersonic_body().expect("the method flies it").own[lip_index].slender;
+            (own.slope_per_rad, model.supersonic_readings())
         };
-        assert_eq!(with_lip(drop_m * (1.0 - 1e-9)), None);
+        for length_m in [drop_m * (1.0 - 1e-9), drop_m * (1.0 + 1e-9)] {
+            let (own, readings) = read(length_m);
+            assert!(own < 1e-8, "{own}");
+            assert_eq!(readings, []);
+        }
+        // Twice the drop: half the lip is out of the wake, and half its potential-flow share.
+        let (own, readings) = read(2.0 * drop_m);
+        let whole = model(&rocket).bodies()[lip_index].slope_per_rad;
+        assert!(
+            (own - 0.5 * whole).abs() < 1e-12 * whole,
+            "{own} of {whole}"
+        );
         assert_eq!(
-            with_lip(drop_m * (1.0 + 1e-9)),
-            Some(SupersonicFallback::LongLip {
+            readings,
+            [SupersonicReading::LongLip {
                 component: "lip".to_owned()
-            })
+            }]
         );
     }
 
-    /// A lip in a boattail's wake carries nothing faster than sound (M1.8e8): the committed Arcas
-    /// Robin designs fly the method to their base, the lip's share is zero above the join and
-    /// slender-body theory's below it, and nothing jumps at ±1e-9 in Mach. A lip that rises too
-    /// far out of the wake still keeps the whole body on slender-body theory.
+    /// A lip in a boattail's wake adds nothing of its own faster than sound (M1.8e8): on the
+    /// committed Arcas Robin designs it carries what a straight tube in its place does, under 1%
+    /// of the body's slope, slender-body theory's share below the join, and nothing jumps at
+    /// ±1e-9 in Mach.
     #[test]
-    fn a_lip_in_a_boattails_wake_carries_nothing() {
+    fn a_lip_in_a_boattails_wake_carries_a_straight_tubes_share() {
         for name in [
             "wind-tunnel-arcas-robin-short.json",
             "wind-tunnel-arcas-robin-long.json",
         ] {
             let rocket = crate::testing::committed_design(name);
-            let model = model(&rocket);
-            let table = model
+            let robin = model(&rocket);
+            let table = robin
                 .supersonic_body()
                 .unwrap_or_else(|| panic!("{name}: no table"));
             // The nose, the tube, the boattail and the lip.
             assert_eq!(table.covered, 4, "{name}");
-            let lip = model.bodies().last().unwrap();
+            let lip = robin.bodies().last().unwrap();
             assert!(lip.slope_per_rad > 0.1, "{name}: the lip is a flare");
-            for mach in [1.3, 2.0, 3.0, 5.0] {
+            // The same rocket with a straight tube where the lip is.
+            let mut straight = rocket.clone();
+            let part = &mut straight.stages[0].components.last_mut().unwrap().part;
+            let Part::Transition(transition) = part else {
+                panic!("{name} ends in its lip")
+            };
+            *part = body_part(
+                transition.length_m,
+                transition.fore_radius_m,
+                transition.fore_radius_m,
+            );
+            let straight = model(&straight);
+            let tube = straight.supersonic_body().unwrap();
+            assert_eq!(table.own[3], OwnShare::default(), "{name}");
+            for mach in [1.6, 2.0, 3.0, 5.0] {
                 let (slope, moment) = table.share(3, mach).unwrap();
-                assert_eq!((slope, moment), (0.0, 0.0), "{name} at Mach {mach}");
+                assert_eq!(Some((slope, moment)), tube.share(3, mach), "{name}, {mach}");
+                let body: f64 = (0..3).map(|i| table.share(i, mach).unwrap().0).sum();
+                assert!(
+                    slope < 0.0 && slope.abs() < 0.007 * body,
+                    "{name} at Mach {mach}: {slope} of {body}"
+                );
             }
-            // Below the join the lip keeps slender-body theory's share; above it, nothing.
+            // Below the join the lip keeps slender-body theory's share.
             let start = table.join_start_mach;
             // At zero angle body lift vanishes, so this is the potential-flow share alone.
-            let lip_slope = |mach: f64| {
-                model
-                    .components(&Flow::axial(mach))
-                    .unwrap()
-                    .into_iter()
-                    .find(|c| c.id == "lip")
-                    .unwrap()
-                    .normal_force
-                    .slope_per_rad
-            };
-            let below = lip_slope(1.0);
+            let below = robin
+                .components(&Flow::axial(1.0))
+                .unwrap()
+                .into_iter()
+                .find(|c| c.id == "lip")
+                .unwrap()
+                .normal_force
+                .slope_per_rad;
             assert!(
                 (below - lip.slope_per_rad).abs() <= 0.01 * lip.slope_per_rad,
                 "{name}: {below} against slender-body theory's {}",
                 lip.slope_per_rad
             );
-            let above = lip_slope(start + SUPERSONIC_JOIN_WIDTH_MACH);
-            assert!(above.abs() <= 1e-12, "{name}: {above} above the join");
             for alpha_deg in [1.0_f64, 10.0] {
                 let mut machs = vec![start, start + SUPERSONIC_JOIN_WIDTH_MACH, 4.999];
                 machs.extend(
@@ -5178,7 +5314,7 @@ mod tests {
                 );
                 for mach in machs {
                     let at = |m: f64| {
-                        let f = model
+                        let f = robin
                             .normal_force(&flow(m, alpha_deg.to_radians(), 0.0))
                             .unwrap();
                         [f.coefficient, f.cp_station_m.unwrap()]
@@ -5194,206 +5330,164 @@ mod tests {
                 }
             }
         }
-        // The shelter, weighed. The drag buildup's wake takes a lip rising a quarter of the
-        // boattail's drop in diameter wholly (`crate::drag::WAKE_FULL_RISE`) and one rising half
-        // of it not at all, grading between; the method reads the same number as its weight, so
-        // the body moves between the two models continuously as the lip is drawn taller.
-        let lipped = |rise: f64| {
+    }
+
+    /// A conical flare behind a step down is marched, and comes out of the step's wake as a lip out
+    /// of a boattail's does: by its rise and its length, against the step's 0.010 m of diameter.
+    /// The march's share of it, force and moment, is scaled by what is out.
+    #[test]
+    fn a_marched_flare_in_a_steps_wake_carries_what_reaches_out_of_it() {
+        for (length_m, rise, want) in [
+            (0.01, 0.2, 0.0),
+            (0.01, 0.3, 0.2),
+            (0.01, 0.375, 0.5),
+            (0.01, 0.5, 1.0),
+            (0.02, 0.2, 0.5),
+            (0.02, 0.375, 0.75),
+        ] {
             let mut rocket = crate::testing::finned_rocket(4);
-            // The nose, the tube and the boattail, which drops from 0.027 m to 0.022 m in radius:
-            // 0.010 m in diameter. The lip sits straight behind it, since a wake fades over any
-            // tube between them.
-            rocket.stages[0].components.truncate(3);
-            rocket.stages[0].components.push(component(
-                "lip",
-                body_part(0.01, 0.022, 0.022 + 0.5 * rise * 0.010),
-                None,
-            ));
+            let parts = &mut rocket.stages[0].components;
+            parts.truncate(2);
+            let aft_r = 0.022 + 0.5 * rise * 0.010;
+            parts.push(component("flare", body_part(length_m, 0.022, aft_r), None));
+            let model = model(&rocket);
+            assert_eq!(model.supersonic_marched_flare().unwrap().id, "flare");
+            let mut run = model.supersonic_run.clone().unwrap();
+            run.flare.as_mut().unwrap().exposed = 1.0;
+            let bare = SupersonicBody::new(&run, model.reference_area_m2()).unwrap();
+            for mach in [1.5, 2.0, 3.0] {
+                let share = |body: &SupersonicBody| body.marched_share(2, mach).unwrap();
+                let (got, whole) = (share(model.supersonic_body().unwrap()), share(&bare));
+                assert!(whole.0 > 1e-3 && whole.1 > 0.0, "{whole:?}");
+                assert!(
+                    (got.0 / whole.0 - want).abs() < 1e-9 && (got.1 / whole.1 - want).abs() < 1e-9,
+                    "a {length_m} m flare rising {rise} at Mach {mach}: {got:?} of {whole:?}"
+                );
+            }
+        }
+    }
+
+    /// How a lip comes out of its boattail's wake: the wake covers the whole of one rising a
+    /// quarter of the boattail's drop in diameter and none of one rising half of it, less with
+    /// any tube between them ([`crate::drag::WakeTerm`]), and of a lip longer than that drop it
+    /// covers the drop's length. What is out of it carries slender-body theory's share. The body
+    /// ahead keeps the method through all of it, so nothing jumps.
+    #[test]
+    fn a_lip_comes_out_of_the_wake_by_its_rise_its_length_and_the_tube_ahead_of_it() {
+        // The tests' nose, tube and boattail, which drops 0.010 m in diameter, then a tube of
+        // `gap_m` and a lip.
+        let lipped = |gap_m: f64, length_m: f64, rise: f64| {
+            let mut rocket = crate::testing::finned_rocket(4);
+            let parts = &mut rocket.stages[0].components;
+            parts.truncate(3);
+            if gap_m > 0.0 {
+                parts.push(component("gap", body_part(gap_m, 0.022, 0.022), None));
+            }
+            let aft_r = 0.022 + 0.5 * rise * 0.010;
+            parts.push(component("lip", body_part(length_m, 0.022, aft_r), None));
             model(&rocket)
         };
-        assert_eq!(lipped(0.2).supersonic_body().map(|t| t.covered), Some(4));
-        assert!(lipped(0.6).supersonic_body().is_none());
-        let at = |rise: f64| {
-            let model = lipped(rise);
-            let f = model
+        // How much of the lip is out of the wake, as its own share over potential flow's.
+        let exposed = |model: &AeroModel| {
+            let own = model
+                .supersonic_body()
+                .unwrap()
+                .own
+                .last()
+                .unwrap()
+                .slender
+                .slope_per_rad;
+            own / model.bodies().last().unwrap().slope_per_rad
+        };
+        // By its rise, linearly, as the wake's own fraction goes. A smoothstep through the same
+        // ends would read 0.104 at a rise of 0.3.
+        for (rise, want) in [
+            (0.2, 0.0),
+            (0.25, 0.0),
+            (0.3, 0.2),
+            (0.375, 0.5),
+            (0.45, 0.8),
+            (0.5, 1.0),
+            (0.9, 1.0),
+        ] {
+            let got = exposed(&lipped(0.0, 0.01, rise));
+            assert!(
+                (got - want).abs() < 1e-9,
+                "a rise of {rise}: {got}, not {want}"
+            );
+        }
+        // By its length, against the drop's 0.010 m; and by both, the share the rise shelters
+        // times the length's.
+        for (length_m, rise, want) in [
+            (0.0099, 0.2, 0.0),
+            (0.02, 0.2, 0.5),
+            (0.04, 0.2, 0.75),
+            (1.0, 0.2, 0.99),
+            (0.02, 0.375, 0.75),
+        ] {
+            let got = exposed(&lipped(0.0, length_m, rise));
+            assert!(
+                (got - want).abs() < 1e-9,
+                "a {length_m} m lip rising {rise}: {got}, not {want}"
+            );
+        }
+        // By a tube of the drop's own length between them.
+        assert!(exposed(&lipped(1e-6, 0.01, 0.17)) < 1e-3);
+        assert!((exposed(&lipped(0.010, 0.01, 0.17)) - 1.0).abs() < 1e-12);
+        // And no jump at any end of any of the three.
+        let at = |model: &AeroModel| {
+            let force = model
                 .normal_force(&flow(3.0, 4f64.to_radians(), 0.0))
                 .unwrap();
-            (f.coefficient, f.cp_station_m.unwrap())
-        };
-        // Across the old threshold, a quarter of the drop: before M1.8e10 the whole rocket's
-        // normal force fell by a third here and its center of pressure jumped 1.8 calibers
-        // forward (issue #87). What is left is the weight ramping off its clamp, proportional to
-        // the change in shape: a ten-thousandth of the force over a ten-thousandth of the drop.
-        let (below, above) = (at(0.2499), at(0.2501));
-        assert!(
-            (above.0 - below.0).abs() <= 2e-4 * below.0.abs()
-                && (above.1 - below.1).abs() <= 2e-4 * below.1.abs(),
-            "{below:?} to {above:?} across the wake's full-shelter rise"
-        );
-        // How far apart the two models are at one shape, which is what a lip in the band is
-        // uncertain by: take the same rocket out of the wake by making the lip a hair longer
-        // than the boattail's drop, which changes no radius and no angle.
-        let out_of_wake = {
-            let mut rocket = crate::testing::finned_rocket(4);
-            rocket.stages[0].components.truncate(3);
-            rocket.stages[0].components.push(component(
-                "lip",
-                body_part(0.0101, 0.022, 0.022 + 0.5 * 0.25 * 0.010),
-                None,
-            ));
-            let m = model(&rocket);
-            assert!(
-                m.supersonic_body().is_none(),
-                "out of the wake by its length"
-            );
-            let f = m.normal_force(&flow(3.0, 4f64.to_radians(), 0.0)).unwrap();
             (
-                f.coefficient,
-                f.cp_station_m.unwrap() / m.reference_diameter_m(),
+                force.coefficient,
+                force.cp_station_m.unwrap() / model.reference_diameter_m(),
             )
         };
-        let in_wake = at(0.25);
-        let diameter_m = model(&crate::testing::finned_rocket(4)).reference_diameter_m();
-        let gap_force = out_of_wake.0 / in_wake.0 - 1.0;
-        let gap_calibers = out_of_wake.1 - in_wake.1 / diameter_m;
-        assert!(
-            (gap_force + 0.3295).abs() < 5e-4 && (gap_calibers + 1.774).abs() < 5e-3,
-            "at one shape the two models differ by {gap_force} in force and {gap_calibers} \
-             calibers in center of pressure"
-        );
-        // What the band is worth, end to end: the jump is gone, but the same difference between
-        // the two models is spread over it, and the guide quotes these numbers.
-        let (full, nearly_none) = (at(0.25), at(0.4999));
-        let calibers = (nearly_none.1 - full.1) / diameter_m;
-        assert!(
-            (nearly_none.0 / full.0 - 1.0 + 0.291).abs() < 5e-4 && (calibers + 0.932).abs() < 5e-3,
-            "across the band: {full:?} to {nearly_none:?}, {calibers} calibers"
-        );
-        // The weight is the wake's own share, and it carries the body to slender-body theory by
-        // the far edge: at half the drop the method is gone, and just inside it is nearly gone.
-        assert!((lipped(0.25).supersonic_body().unwrap().shape_weight - 1.0).abs() < 1e-12);
-        // The ramp's shape, not just its ends: linear in the rise, as the wake's own fraction
-        // is. A smoothstep through the same ends would read 0.896 at a rise of 0.3.
-        for (rise, want) in [(0.3_f64, 0.8_f64), (0.375, 0.5), (0.45, 0.2)] {
-            let weight = lipped(rise).supersonic_body().unwrap().shape_weight;
+        let mut sides = Vec::new();
+        for rise in [0.25, 0.375, 0.5] {
+            sides.push((
+                lipped(0.0, 0.01, rise - 1e-9),
+                lipped(0.0, 0.01, rise + 1e-9),
+            ));
+        }
+        sides.push((lipped(0.0, 0.01, 0.2), lipped(0.0, 0.01 + 1e-9, 0.2)));
+        sides.push((
+            lipped(0.01 - 1e-9, 0.01, 0.17),
+            lipped(0.01 + 1e-9, 0.01, 0.17),
+        ));
+        for (index, (before, after)) in sides.iter().enumerate() {
+            let (before, after) = (at(before), at(after));
             assert!(
-                (weight - want).abs() < 1e-9,
-                "at a rise of {rise} the wake covers {weight}, not {want}"
+                (after.0 - before.0).abs() < 1e-5 && (after.1 - before.1).abs() < 1e-5,
+                "side {index}: {before:?} to {after:?}"
             );
         }
-        // Just inside the far edge the weight is all but gone; at the edge itself there is no
-        // run, since a share of shelter under a millionth is not worth a table.
-        assert!(
-            lipped(0.49999).supersonic_body().unwrap().shape_weight < 1e-4,
-            "a hair inside the wake's far edge the method has almost no weight left"
-        );
-        assert!(
-            lipped(0.5).supersonic_body().is_none(),
-            "at the wake's far edge there is no run"
-        );
-        // The rise is not the only way out of the wake: it fades with any tube between the
-        // boattail and the lip, and the weight follows that too.
-        let gapped = |gap_m: f64| {
-            let mut rocket = crate::testing::finned_rocket(4);
-            rocket.stages[0].components.truncate(3);
-            rocket.stages[0].components.push(component(
-                "gap",
-                body_part(gap_m, 0.022, 0.022),
-                None,
-            ));
-            rocket.stages[0].components.push(component(
-                "lip",
-                body_part(0.01, 0.022, 0.022 + 0.5 * 0.17 * 0.010),
-                None,
-            ));
-            let m = model(&rocket);
-            let weight = m.supersonic_body().map_or(0.0, |t| t.shape_weight);
-            let f = m.normal_force(&flow(3.0, 4f64.to_radians(), 0.0)).unwrap();
-            (
-                weight,
-                f.coefficient,
-                f.cp_station_m.unwrap() / m.reference_diameter_m(),
-            )
-        };
-        let (near, far) = (gapped(1e-6), gapped(0.010));
-        assert!(
-            near.0 > 0.999 && far.0 == 0.0,
-            "a tube of the boattail's own drop in diameter carries the lip out of the wake: \
-             {near:?} to {far:?}"
-        );
-        assert!(
-            (far.2 - near.2 + 1.973).abs() < 0.01 && (far.1 / near.1 - 1.0 + 0.3381).abs() < 5e-4,
-            "over that tube the force moves {} and the center of pressure {} calibers",
-            far.1 / near.1 - 1.0,
-            far.2 - near.2
-        );
-        // Where the method is weighed in only partly, a component's station and its own center of
-        // pressure part company: the station blends stations, the force blends slopes and
-        // moments, and the two agree only at the ends (issue #106). At half weight the tube's
-        // station sits 0.114 m (about two calibers) behind its own center of pressure.
-        let half = lipped(0.375);
-        let tube = half
-            .component_normal_force(1, &flow(3.0, 0.0, 0.0))
-            .unwrap();
-        let station = half.component_station_m(1, 3.0).unwrap();
-        assert!(
-            (station - tube.cp_station_m.unwrap() - 0.1142).abs() < 5e-4,
-            "the tube's station {station} against its center of pressure {:?}",
-            tube.cp_station_m
-        );
-        assert!(
-            lipped(0.55).supersonic_body().is_none(),
-            "past the wake there is no run at all"
-        );
-        // And no jump anywhere across the band, at either end or inside it.
-        for rise in [0.2499_f64, 0.25, 0.3, 0.375, 0.45, 0.4999] {
-            let (low, high) = (at(rise - 1e-9), at(rise + 1e-9));
-            assert!(
-                (high.0 - low.0).abs() <= 1e-7 * low.0.abs().max(1.0)
-                    && (high.1 - low.1).abs() <= 1e-7 * low.1.abs().max(1.0),
-                "at a rise of {rise}: {low:?} to {high:?}"
-            );
-        }
-        // The shelter follows the geometry, not the drag buildup's tables: a lip out of the wake
-        // is refused whatever its shape, including one whose drag curve the buildup has none for
-        // (a Haack series past C = 1/3; the physics review found this).
+        // The shelter follows the geometry, not the drag buildup's tables: a lip wholly out of
+        // the wake carries its whole share whatever its shape, including one whose drag curve
+        // the buildup has none for (a Haack series past C = 1/3; a physics review found this).
         for shape in [NoseShape::Conical {}, NoseShape::Haack { parameter: 0.5 }] {
             let mut rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
-            let components = &mut rocket.stages[0].components;
-            let last = components.len() - 1;
-            let Part::Transition(lip) = &mut components[last].part else {
+            let Part::Transition(lip) = &mut rocket.stages[0].components.last_mut().unwrap().part
+            else {
                 unreachable!("the committed design ends in its lip")
             };
             // Raised to 0.60 of the boattail's drop, past the wake's far edge.
             lip.aft_radius_m = lip.fore_radius_m + 0.60 * (0.028575 - 0.0166116);
             lip.shape = shape;
-            assert!(
-                model(&rocket).supersonic_body().is_none(),
-                "{shape:?} out of the wake"
-            );
+            assert!((exposed(&model(&rocket)) - 1.0).abs() < 1e-12, "{shape:?}");
         }
-        // A flare longer than the boattail's drop in diameter grows out of the wake, however
-        // little it rises.
-        let mut rocket = finned_rocket(4);
-        rocket.stages[0].components.truncate(3);
-        rocket.stages[0].components.push(component(
-            "long flare",
-            body_part(1.0, 0.022, 0.0229),
-            None,
-        ));
-        assert!(model(&rocket).supersonic_body().is_none());
-        // A narrowing part behind the run is a boattail the method hasn't covered, not a lip,
-        // even where the wake takes its drag: it keeps slender-body theory's share.
+        // A narrowing part behind the run is a boattail like any other, not a lip.
         let mut rocket = finned_rocket(4);
         rocket.stages[0].components.truncate(3);
         rocket.stages[0].components.push(component(
             "second boattail",
-            body_part(0.03, 0.0231, 0.021),
+            body_part(0.03, 0.022, 0.020),
             None,
         ));
-        let narrowing = model(&rocket);
-        assert!(narrowing.bodies().last().unwrap().slope_per_rad < 0.0);
-        assert!(narrowing.supersonic_body().is_none());
+        let table = model(&rocket).supersonic_body().cloned().unwrap();
+        assert_eq!(table.own[3], OwnShare::default());
+        assert!(table.share(3, 3.0).unwrap().0 < 0.0);
     }
 
     /// Washington and Pettis's correlation is read no steeper than the angle where the flow
@@ -5467,9 +5561,7 @@ mod tests {
             close(flown, raw, "read at the true angle");
         }
         // Steeper: held at the 16° geometry, the same for every angle past it, never zero, and
-        // strictly more lift taken off than reading the true angle would give. Past about 45° the
-        // method no longer covers the body at all and the rocket keeps slender-body theory (a
-        // switch of its own, issue #87), so the cap is read below that.
+        // strictly more lift taken off than reading the true angle would give.
         // Scaled onto the rocket's reference area, as the flown increment is.
         let a_ref = model(&finned_rocket(4)).reference_area_m2();
         let at_16_read = crate::supersonic_boattail::wp_slope(mach, 0.027, 0.022, at_16).unwrap()
@@ -5669,7 +5761,7 @@ mod tests {
     }
 
     /// How far the potential-flow bound reaches, read back out of the table rather than
-    /// recomputed. Over the boattails swept below (16° to 53.6°, narrowing to between a
+    /// recomputed. Over the boattails swept below (16° to 89.9°, narrowing to between a
     /// thousandth and three tenths of the fore radius), this pins three things: at the table's
     /// rows a boattail never takes off more than potential flow, **except** where its own read
     /// already passes it, since the bound never clips that; there, the table carries the
@@ -5683,9 +5775,10 @@ mod tests {
             unreachable!("`nose` builds a nose cone")
         };
         let mut worst = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
-        let mut steepest_tabled = 0.0_f64;
         let mut floor_angles: Vec<f64> = Vec::new();
-        for angle_deg in [16.0_f64, 16.5, 17.0, 17.25, 17.5, 30.0, 53.0, 53.5, 53.6] {
+        for angle_deg in [
+            16.0_f64, 16.5, 17.0, 17.25, 17.5, 18.0, 30.0, 53.6, 75.0, 89.9,
+        ] {
             for ratio in [0.001_f64, 0.02, 0.25, 0.3] {
                 let aft_radius_m = ratio * fore_radius_m;
                 let drop_m = fore_radius_m - aft_radius_m;
@@ -5706,10 +5799,7 @@ mod tests {
                     body_part(length_m, fore_radius_m, aft_radius_m);
                 rocket.stages[0].components[3].part = body_part(0.3, aft_radius_m, aft_radius_m);
                 let flown = model(&rocket);
-                let Some(table) = flown.supersonic_body() else {
-                    continue;
-                };
-                steepest_tabled = steepest_tabled.max(angle_deg);
+                let table = flown.supersonic_body().expect("every boattail tables");
                 let a_ref = flown.reference_area_m2();
                 let per_area = PI * fore_radius_m * fore_radius_m / a_ref;
                 // The method's share for a cylinder of the boattail's length in its place, which
@@ -5791,17 +5881,11 @@ mod tests {
         // closes as the angle or the Mach number rises.
         assert_eq!(
             floor_angles,
-            [16.0, 16.5, 17.0, 17.25],
+            [16.0, 16.5, 17.0, 17.25, 17.5, 18.0],
             "the swept angles where a boattail's own read already passes potential flow"
         );
-        // The steepest shape this sweep both tables and can bind: the method refuses steeper
-        // bodies, at an angle that depends on how far the boattail narrows.
         assert!(
-            (steepest_tabled - 53.5).abs() < 1e-12,
-            "the steepest boattail swept that the method tables is {steepest_tabled}°"
-        );
-        assert!(
-            (worst.0 - 0.060).abs() < 5e-4,
+            (worst.0 - 0.150).abs() < 5e-4,
             "the bound moves a printed coefficient by at most {:.4} per rad, at {}° to {} of the \
              radius at Mach {:.3}",
             worst.0,
@@ -6167,69 +6251,395 @@ mod tests {
         assert!(high[1][0] > 0.1, "{:?}", high[1]);
     }
 
+    /// Every nose joins at Mach 1.2 and is slender-body theory's there and below: a slender cone,
+    /// a 20° one, whose own flow is subsonic up to Mach 1.342, one past the cone tables, and two
+    /// blunt noses whose handover lies off the nose near Mach 1.2 (the committed Arcas Robin's to
+    /// Mach 1.216) or is a hemisphere's. The join's start used to move with the nose to where the
+    /// method first held (issue #87).
     #[test]
-    fn a_blunter_cone_joins_where_the_method_starts_to_hold() {
-        // A 20° cone's shock detaches, or its surface flow turns subsonic, above Mach 1.2, so its
-        // join starts at the table's first row and still doesn't jump.
-        let mut rocket = straight_rocket();
-        let length = 0.027 / 20.0_f64.to_radians().tan();
-        rocket.stages[0].components[0].part = nose(NoseShape::Conical {}, length, 0.027);
-        let model = model(&rocket);
-        let join = model.supersonic_body().unwrap();
-        let start = join.join_start_mach;
-        assert!(start > SUPERSONIC_JOIN_START_MACH, "{start}");
-        for mach in [start, start + SUPERSONIC_JOIN_WIDTH_MACH, start + 0.5] {
-            no_jump(&model, mach);
-        }
-        // Below its join the terms are slender-body theory's.
-        assert_eq!(body_values(&model, start), body_values(&model, 0.5));
-    }
-
-    #[test]
-    fn the_joins_start_moves_with_the_nose_not_in_steps() {
-        // Issue #87: the start used to snap to the table's 0.05 grid in Mach, so a steeper cone
-        // moved it in steps. It now sits where the method starts to hold.
-        let start_at = |degrees: f64| {
+    fn every_nose_joins_at_mach_1_2() {
+        let coned = |half_angle_deg: f64| {
+            let length_m = 0.027 / half_angle_deg.to_radians().tan();
+            nose(NoseShape::Conical {}, length_m, 0.027)
+        };
+        for part in [
+            coned(6.0),
+            coned(20.0),
+            coned(45.0),
+            nose(NoseShape::PowerSeries { exponent: 0.6369 }, 0.225, 0.027),
+            nose(NoseShape::Elliptical {}, 0.027, 0.027),
+        ] {
             let mut rocket = straight_rocket();
-            let length = 0.027 / degrees.to_radians().tan();
-            rocket.stages[0].components[0].part = nose(NoseShape::Conical {}, length, 0.027);
+            rocket.stages[0].components[0].part = part;
             let model = model(&rocket);
             let start = model.supersonic_body().unwrap().join_start_mach;
-            (model, start)
+            assert_eq!(start, SUPERSONIC_JOIN_START_MACH);
+            for mach in [start, start + SUPERSONIC_JOIN_WIDTH_MACH, start + 0.5] {
+                no_jump(&model, mach);
+            }
+            // At the join's start the terms are slender-body theory's.
+            assert_eq!(body_values(&model, start), body_values(&model, 0.5));
+        }
+    }
+
+    /// **A part the march doesn't reach holds its last share, and costs no other part its own.**
+    /// Three bodies whose march stops short of their end: a tube behind the Arcas Robin's
+    /// boattail up to Mach 1.289, an 18.5° flare up to Mach 1.555, and a tube behind a 45° tip
+    /// past Mach 4.524. Each keeps every other share to the last bit, and its own is held at the
+    /// Mach number bisection finds, where it is the march's.
+    #[test]
+    fn a_part_the_march_does_not_reach_holds_its_share_and_costs_no_other_its_own() {
+        let robin = {
+            let mut rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
+            rocket.reference_diameter = ReferenceDiameter::Custom { diameter_m: 0.054 };
+            rocket
         };
-        let (model, start) = start_at(20.0);
-        let grid = start * SUPERSONIC_STEPS_PER_MACH;
-        assert!((grid - grid.round()).abs() > 1e-3, "on the grid: {start}");
-        // Nothing jumps at the start, at the first even row after it, or across the join.
-        let first_row = grid.ceil() / SUPERSONIC_STEPS_PER_MACH;
-        for mach in [start, first_row, start + SUPERSONIC_JOIN_WIDTH_MACH] {
-            no_jump(&model, mach);
+        let flared = {
+            let mut rocket = flared_rocket(18.5);
+            rocket.reference_diameter = ReferenceDiameter::Custom { diameter_m: 0.054 };
+            rocket
+        };
+        // (the body, which part the march loses, the last Mach number it holds it at, whether it
+        // is lost below that)
+        for (rocket, lost, edge, below) in [
+            (robin, 3, 1.288_7, true),
+            (flared, 2, 1.555_2, true),
+            (coned(45.0), 1, 4.524, false),
+        ] {
+            let whole = model(&rocket);
+            let table = whole.supersonic_body().unwrap();
+            // The same body cut off ahead of that part.
+            let mut cut = rocket.clone();
+            cut.stages[0].components.truncate(lost);
+            let cut = model(&cut);
+            let ahead = cut.supersonic_body().unwrap();
+            let scale = cut.reference_area_m2() / whole.reference_area_m2();
+            for index in 0..lost {
+                for mach in [1.2, 1.35, 1.9, 3.0, 4.5, 4.99] {
+                    let (cut, whole) = (
+                        ahead.share(index, mach).unwrap(),
+                        table.share(index, mach).unwrap(),
+                    );
+                    assert!(
+                        (cut.0 * scale - whole.0).abs() <= 1e-11 * whole.0.abs(),
+                        "part {index} at Mach {mach}: {cut:?} and {whole:?}"
+                    );
+                }
+            }
+            // Its own share is one number past the edge and moves on the other side of it.
+            let share = |mach: f64| table.share(lost, mach).unwrap();
+            let (outer, inner) = if below {
+                (SUPERSONIC_JOIN_START_MACH, edge + 0.2)
+            } else {
+                (4.99, edge - 0.2)
+            };
+            let step = 1.0 / SUPERSONIC_STEPS_PER_MACH;
+            let past = if below {
+                edge - step
+            } else {
+                edge + 2.0 * step
+            };
+            assert_eq!(share(outer), share(past), "part {lost}");
+            assert_ne!(share(outer), share(inner), "part {lost}");
+            // And that number is the march's own just inside the edge.
+            let run = whole.supersonic_run.as_ref().unwrap();
+            let body = ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE).unwrap();
+            let ahead = run.flare.as_ref().map(|flare| {
+                ShockExpansionBody::new(&flare.ahead, DEFAULT_ELEMENTS_PER_CURVE).unwrap()
+            });
+            let marched = |mach: f64| {
+                run.shares(
+                    &body,
+                    &vec![None; run.segments.len()],
+                    ahead.as_ref(),
+                    mach,
+                    whole.reference_area_m2(),
+                )[lost]
+            };
+            let (mut holds, mut fails) = (inner, outer);
+            for _ in 0..60 {
+                let mid = 0.5 * (holds + fails);
+                if marched(mid).is_some() {
+                    holds = mid;
+                } else {
+                    fails = mid;
+                }
+            }
+            let at_edge = marched(holds).unwrap().slope_per_rad;
+            assert!(
+                (share(outer).0 - at_edge).abs() <= 1e-6 * at_edge.abs(),
+                "part {lost}: {} held, {at_edge} marched",
+                share(outer).0
+            );
+            let printed = |mach: f64| (mach * 1e3).round() / 1e3;
+            assert!((printed(holds) - printed(edge)).abs() < 1.5e-3, "{holds}");
+            for mach in [holds, outer] {
+                no_jump(&whole, mach);
+            }
         }
-        assert_eq!(body_values(&model, start), body_values(&model, 0.5));
-        // The start the aerodynamics page quotes, found by the method, not on the grid (1.35).
-        assert!((start - 1.341910).abs() < 1e-6, "{start}");
-        // The lead row is the method's own run there, where the cylinder's share climbs from zero
-        // like the root of the distance in Mach (0.41 per radian at the first even row), not a
-        // copy of that row. A start exact to the last bit leaves about 1e-7; 24 halvings of the
-        // 0.05 step left 2.2e-5 to 2.5e-4, a sawtooth as the nose changed (issue #87).
-        let join = model.supersonic_body().unwrap();
-        let (lead, row) = (
-            join.share(1, start).unwrap(),
-            join.share(1, first_row).unwrap(),
+    }
+
+    /// A nose's shape and its length, m, the calibers of tube behind it, and the boattail's angle,
+    /// degrees, and aft radius over its fore one ([`forward_boattail`]).
+    type ForwardBoattail = (NoseShape, f64, f64, f64, f64);
+
+    /// The tests' rocket with a boattail well forward: a nose, `fore_calibers` of 54 mm tube, a
+    /// boattail of `deg` to `ratio` of the radius, and `tail_m` of tube with four fins at `fins` of
+    /// their full size.
+    fn forward_boattail(
+        (shape, nose_m, fore_calibers, deg, ratio): ForwardBoattail,
+        tail_m: f64,
+        fins: f64,
+    ) -> AeroModel {
+        let r = 0.027;
+        let aft_r = r * ratio;
+        let boat_m = (r - aft_r) / deg.to_radians().tan();
+        let mut tail = component("tail", body_part(tail_m, aft_r, aft_r), None);
+        tail.children = vec![fins_at(fins)];
+        model(&one_stage(
+            vec![
+                component("nose", nose(shape, nose_m, r), None),
+                component("body", body_part(fore_calibers * 2.0 * r, r, r), None),
+                component("boattail", body_part(boat_m, r, aft_r), None),
+                tail,
+            ],
+            ReferenceDiameter::Maximum {},
+        ))
+    }
+
+    /// How far aft, in calibers, `model`'s center of pressure at `mach` and 0° sits of where it
+    /// would with this much more slope and moment about the nose tip.
+    fn calibers_aft_of(model: &AeroModel, mach: f64, more: f64, moment: f64) -> f64 {
+        let force = model.normal_force(&flow(mach, 0.0, 0.0)).unwrap();
+        let (slope, center_m) = (force.slope_per_rad, force.cp_station_m.unwrap());
+        let other_m = (slope * center_m + moment) / (slope + more);
+        (center_m - other_m) / model.reference_diameter_m()
+    }
+
+    const CONE: NoseShape = NoseShape::Conical {};
+    const OGIVE: NoseShape = NoseShape::Ogive { radius_ratio: 1.0 };
+
+    /// Rockets with a boattail 0.75 to 2 calibers behind the nose ([`forward_boattail`]), and
+    /// whether the march reads their tail tube at any speed. The cones first.
+    const FORWARD_BOATTAILS: [(ForwardBoattail, Reached); 8] = [
+        ((CONE, 0.15, 1.0, 16.0, 0.95), Reached::Nowhere),
+        ((CONE, 0.15, 2.0, 60.0, 0.7), Reached::Nowhere),
+        ((CONE, 0.15, 1.0, 10.0, 0.85), Reached::Somewhere),
+        ((CONE, 0.15, 0.75, 16.0, 0.95), Reached::Somewhere),
+        ((CONE, 0.15, 2.0, 30.0, 0.95), Reached::Somewhere),
+        (
+            (NoseShape::Haack { parameter: 0.0 }, 0.27, 1.0, 30.0, 0.95),
+            Reached::Nowhere,
+        ),
+        ((OGIVE, 0.27, 2.0, 30.0, 0.95), Reached::Somewhere),
+        ((OGIVE, 0.27, 1.0, 16.0, 0.7), Reached::Somewhere),
+    ];
+
+    /// Whether the march reaches a part at any Mach number of the table.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    enum Reached {
+        Nowhere,
+        Somewhere,
+    }
+
+    /// **A tail tube's share settles with its length**, on eight rockets with a boattail well
+    /// forward. Behind one the pressure can be left almost no gradient, and TN 3527's eq. 9 then
+    /// carries the loading along the whole tube: 1 m of it read 3 to 8 per radian on two of these,
+    /// more than the rest of the body. Relaxing no slower than a tube in the boattail's place would,
+    /// the share stays from 0.09 below nothing to 0.87, under half a nose's, and 1 m carries at most
+    /// 0.07 more than 0.3 m. A tube the march reaches nowhere takes nothing. A small change of shape
+    /// can take one from reached somewhere to nowhere, and its share to nothing: worth 0.12 calibers
+    /// forward to 0.21 aft on 0.3 m of tail, and 1.06 forward to 0.15 aft on 1 m.
+    #[test]
+    fn a_tail_tube_behind_a_boattail_carries_no_more_the_longer_it_is() {
+        let widen = |ends: &mut (f64, f64), by: f64| *ends = (ends.0.min(by), ends.1.max(by));
+        let nothing = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut shares, mut longer) = (nothing, nothing);
+        let mut worth = [nothing; 2];
+        for (shape, reached) in FORWARD_BOATTAILS {
+            let rockets = [0.3, 1.0]
+                .map(|tail_m| [1.0, 0.5].map(|fins| forward_boattail(shape, tail_m, fins)));
+            for mach in [1.2, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 4.95] {
+                let mut slopes = [0.0; 2];
+                for (long, rockets) in rockets.iter().enumerate() {
+                    let table = rockets[0].supersonic_body().unwrap();
+                    let (slope, moment) = table.share(3, mach).unwrap();
+                    if reached == Reached::Nowhere {
+                        assert_eq!((slope, moment), (0.0, 0.0), "{shape:?} at Mach {mach}");
+                    }
+                    slopes[long] = slope;
+                    widen(&mut shares, slope);
+                    for rocket in rockets.iter().filter(|_| mach >= 1.5) {
+                        assert_eq!(rocket.supersonic_readings(), [], "#681 warns of these");
+                        widen(
+                            &mut worth[long],
+                            calibers_aft_of(rocket, mach, -slope, -moment),
+                        );
+                    }
+                }
+                widen(&mut longer, slopes[1].abs() - slopes[0].abs());
+            }
+        }
+        assert_ends(shares, (-0.0879, 0.8661), "per rad, a tail tube's share");
+        assert_ends(longer, (0.0, 0.0614), "per rad more on 1 m than on 0.3 m");
+        assert_ends(
+            worth[0],
+            (-0.1213, 0.2098),
+            "calibers aft, a 0.3 m tail's share",
         );
-        assert!(lead.0 < 1e-5 && row.0 > 0.3, "{lead:?} against {row:?}");
-        // A millionth of a degree moves the start by 2.7e-8.
-        let (_, nudged) = start_at(20.0 + 1e-6);
-        assert!((nudged - start).abs() < 1e-7, "{start} to {nudged}");
-        // Steeper cones start later, each a little: no two share a grid row's Mach.
-        let starts: Vec<f64> = [20.0, 20.1, 20.2, 20.3, 20.4, 20.5]
-            .into_iter()
-            .map(|degrees| start_at(degrees).1)
-            .collect();
-        assert!((starts[5] - 1.355500).abs() < 1e-6, "{starts:?}");
-        for pair in starts.windows(2) {
-            assert!(pair[1] > pair[0] && pair[1] - pair[0] < 0.02, "{starts:?}");
+        assert_ends(
+            worth[1],
+            (-1.0619, 0.1469),
+            "calibers aft, a 1 m tail's share",
+        );
+    }
+
+    /// The normal-force slope, per rad on `area_m2`, that first-order supersonic theory gives a body
+    /// at `mach` from `from_m` aft, and its moment about the tip. `wall` is the body's corners,
+    /// `(x, r)` from a pointed tip.
+    ///
+    /// The crossflow's potential is `cos θ` times doublets on the axis, their strength a broken line
+    /// found station by station from the wall's condition: the way NACA TN 2744 (pp. 11-12) lays
+    /// out sources for a body at no angle, with its condition for bodies with corners (eq. 10), here
+    /// `∂φ/∂r = −α`. The doublets' terms are derived here from the same linearized equation. A line that starts at `ξ` adds, with `X = x − ξ`, `b = βr`,
+    /// `S = √(X² − b²)` and `A = arcosh(X/b)`, `∂φ/∂x = S/r` and `∂φ/∂r = −(β²A + XS/r²)/2`. The pressure is
+    /// `C_p = −2 ∂φ/∂x`, so the slope is `(2π/A_ref) ∫ (∂φ/∂x) r dx`.
+    fn first_order_share(wall: &[(f64, f64)], mach: f64, from_m: f64, area_m2: f64) -> (f64, f64) {
+        let beta2 = mach * mach - 1.0;
+        let end_m = wall[wall.len() - 1].0;
+        let stations = wall.windows(2).flat_map(|corners| {
+            let [(x0, r0), (x1, r1)] = [corners[0], corners[1]];
+            let count = (300.0 * (x1 - x0) / end_m).max(10.0) as usize;
+            // Closer together just behind a corner, where the loading moves fastest.
+            (1..=count).map(move |i| {
+                let t = (i as f64 / count as f64).powf(1.5);
+                (x0 + t * (x1 - x0), r0 + t * (r1 - r0))
+            })
+        });
+        let (mut lines, mut starts_m) = (Vec::<f64>::new(), vec![0.0]);
+        let (mut share, mut before) = ((0.0, 0.0), (0.0, 0.0));
+        for (x, r) in stations {
+            let (mut across, mut along, mut newest) = (-1.0, 0.0, (0.0, 0.0));
+            for (index, start_m) in starts_m.iter().enumerate() {
+                let (reach, b) = (x - start_m, beta2.sqrt() * r);
+                let s = (reach * reach - b * b).max(0.0).sqrt();
+                let turn = (reach / b).max(1.0).acosh();
+                newest = (-(beta2 * turn + reach * s / (r * r)) / 2.0, s / r);
+                if let Some(line) = lines.get(index) {
+                    across -= line * newest.0;
+                    along += line * newest.1;
+                }
+            }
+            lines.push(across / newest.0);
+            along += across / newest.0 * newest.1;
+            starts_m.push(x - beta2.sqrt() * r);
+            let now = (x, 2.0 * PI / area_m2 * along * r);
+            if before.0 >= from_m - 1e-9 * end_m {
+                let slope = (now.0 - before.0) * (now.1 + before.1) / 2.0;
+                share.0 += slope;
+                share.1 += slope * (now.0 + before.0) / 2.0;
+            }
+            before = now;
         }
+        share
+    }
+
+    /// **A tail tube against first-order theory**, the one reading of it here that isn't HPR
+    /// Sim's own: nothing measured says what a tube behind a boattail carries. On the five of the
+    /// rockets with a cone for a nose, from Mach 1.5 to 3.5, it gives the tube from 0.85 per radian
+    /// below nothing to 0.64 above, and 1 m of tube within 0.2 of what 0.3 m carries. Against that
+    /// share, the flown one puts the center of pressure from 0.20 calibers forward to 0.25 aft with
+    /// 0.3 m of tail, and from 1.33 forward to 0.77 aft with 1 m. The aft end grows with the speed:
+    /// through Mach 2.5 it is 0.12 aft with 0.3 m and 0.02 forward with 1 m. Slender-body theory for
+    /// the whole body, which two of these once took, sits 0.05 to 2.57 aft.
+    ///
+    /// The flow behind a boattail past 16° closes in at 16° here too ([`ShockExpansionBody::new`]).
+    /// The theory's tube is counted from where it has: what the closing takes off is the
+    /// boattail's, which reads it already ([`boattail_increment`]).
+    #[test]
+    fn a_tail_tube_against_first_order_theory() {
+        let r = 0.027;
+        // A slender cone alone carries slender-body theory's 2.
+        let area_m2 = PI * r * r;
+        let slender = [(0.0, 0.0), (r / 0.02, r)];
+        let (alone, _) = first_order_share(&slender, 1.5, 0.0, area_m2);
+        assert!((alone - 2.0).abs() < 0.01, "{alone}");
+        let widen = |ends: &mut (f64, f64), by: f64| *ends = (ends.0.min(by), ends.1.max(by));
+        let nothing = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut shares, mut longer) = (nothing, nothing);
+        // By the tail's length, then through Mach 2.5 and through 3.5.
+        let (mut calibers, mut whole_body) = ([[nothing; 2]; 2], nothing);
+        for (shape, reached) in &FORWARD_BOATTAILS[..5] {
+            let (_, nose_m, fore_calibers, deg, ratio) = *shape;
+            let fore_m = nose_m + fore_calibers * 2.0 * r;
+            let drop_m = r * (1.0 - ratio);
+            let boat_m = drop_m / deg.to_radians().tan();
+            let closing_m = drop_m / deg.min(16.0).to_radians().tan();
+            let rockets = [0.3, 1.0]
+                .map(|tail_m| [1.0, 0.5].map(|fins| forward_boattail(*shape, tail_m, fins)));
+            for mach in [1.5, 2.0, 2.5, 3.0, 3.5] {
+                let mut slopes = [0.0; 2];
+                for (long, tail_m) in [0.3, 1.0].into_iter().enumerate() {
+                    let wall = [
+                        (0.0, 0.0),
+                        (nose_m, r),
+                        (fore_m, r),
+                        (fore_m + closing_m, r * ratio),
+                        (fore_m + boat_m + tail_m, r * ratio),
+                    ];
+                    let (theirs, their_moment) =
+                        first_order_share(&wall, mach, fore_m + boat_m.max(closing_m), area_m2);
+                    slopes[long] = theirs;
+                    widen(&mut shares, theirs);
+                    for rocket in &rockets[long] {
+                        let table = rocket.supersonic_body().unwrap();
+                        let (ours, our_moment) = table.share(3, mach).unwrap();
+                        let aft =
+                            calibers_aft_of(rocket, mach, theirs - ours, their_moment - our_moment);
+                        widen(&mut calibers[long][1], aft);
+                        if mach <= 2.5 {
+                            widen(&mut calibers[long][0], aft);
+                        }
+                        if *reached == Reached::Nowhere {
+                            // Slender-body theory for the whole body, as this shape once flew.
+                            let more = rocket.bodies().iter().enumerate().fold(
+                                (0.0, 0.0),
+                                |sum, (index, body)| {
+                                    let (slope, moment) = table.share(index, mach).unwrap();
+                                    (
+                                        sum.0 + body.slope_per_rad - slope,
+                                        sum.1 + body.moment_slope_m - moment,
+                                    )
+                                },
+                            );
+                            let once = aft - calibers_aft_of(rocket, mach, more.0, more.1);
+                            widen(&mut whole_body, once);
+                        }
+                    }
+                }
+                widen(&mut longer, slopes[1] - slopes[0]);
+            }
+        }
+        assert_ends(shares, (-0.8469, 0.6359), "per rad, a tail tube's share");
+        assert_ends(
+            longer,
+            (-0.1948, 0.0369),
+            "per rad more on 1 m than on 0.3 m",
+        );
+        let [[short_core, short], [long_core, long]] = calibers;
+        assert_ends(short_core, (-0.2001, 0.1207), "calibers aft to Mach 2.5");
+        assert_ends(short, (-0.2001, 0.2510), "calibers aft");
+        assert_ends(
+            long_core,
+            (-1.3277, -0.0152),
+            "calibers aft to Mach 2.5, 1 m",
+        );
+        assert_ends(long, (-1.3277, 0.7695), "calibers aft, 1 m");
+        assert_ends(
+            whole_body,
+            (0.0527, 2.5654),
+            "calibers aft, the whole body's",
+        );
     }
 
     #[test]
@@ -6293,453 +6703,82 @@ mod tests {
         }
     }
 
-    /// **A flare that isn't conical loses the method for the whole body.** The run takes a conical
-    /// flare only, so a flare drawn as a power series with an exponent of 0.9999, a hair off a
-    /// cone, ends the run without joining it: something past the run carries a slope, and the
-    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Flare`], which
-    /// issue #2127's warning names). On [`flared_rocket`], against the same flare drawn as a
-    /// cone, at 0° and at 4°, from Mach 1.5 to 4 and flares of 2° to 18.5°, its center of pressure
-    /// sits aft, or where both fly slender-body theory (18.5° at Mach 1.5, below that flare's
-    /// join start of about Mach 1.56) within 1e-4 calibers. So on this rocket the margin reads
-    /// high. At 4° the center of pressure moves at most 0.9058 calibers (2° at Mach 4) and the
-    /// normal force −4.35% (2° at Mach 4) to +12.34% (18.5° at Mach 3). The aero page's table of
-    /// switches quotes the Mach 3 rows. This sizes the switch against the method, which one
-    /// measured flare checks (#680), not the error against a tunnel.
+    /// A flare drawn a hair off a cone has no corner the march knows how to turn, so it carries
+    /// slender-body theory's share on a marched cylinder in place of the marched flare's (issue
+    /// #2127). The two readings of one shape differ by the flare's own share: at no angle of attack, from Mach
+    /// 1.5 to 4 and flares of 2° to 18.5°, the force by 1.3% to 15.5% more and the center of pressure
+    /// from 0.06 calibers forward to 0.05 aft. It was up to 0.91 calibers aft while such a flare took the whole body off the method.
+    /// This sizes the difference against the marched flare, which one measured flare checks
+    /// (#680), not against a tunnel.
     #[test]
-    fn a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft() {
-        let read = |model: &AeroModel, mach: f64, alpha_deg: f64| {
-            let force = model
-                .normal_force(&flow(mach, alpha_deg.to_radians(), 0.0))
-                .unwrap();
+    fn a_flare_not_quite_conical_costs_its_own_share() {
+        // At no angle of attack, where a flight takes its margins.
+        let read = |model: &AeroModel, mach: f64| {
+            let force = model.normal_force(&flow(mach, 0.0, 0.0)).unwrap();
             (
-                force.coefficient,
+                force.slope_per_rad,
                 force.cp_station_m.unwrap() / model.reference_diameter_m(),
             )
         };
-        // (flare angle, Mach number, the force's share and the calibers at 4°, drawn less conical)
-        let pinned = [
-            (2.0, 3.0, -0.0345, 0.7362),
-            (10.0, 3.0, 0.0597, 0.1593),
-            (18.5, 3.0, 0.1234, 0.0497),
-            (2.0, 4.0, -0.0435, 0.9058),
-        ];
-        let (mut least_force, mut most_force, mut most_calibers) =
-            (f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+        let (mut forces, mut calibers) = (Vec::new(), Vec::new());
         for deg in [2.0, 5.0, 10.0, 18.5] {
             let rocket = flared_rocket(deg);
             let conical = model(&rocket);
-            let join_start = conical
-                .supersonic_body()
-                .expect("a cone marches")
-                .join_start_mach;
+            assert_eq!(conical.supersonic_readings(), []);
+            assert_eq!(conical.supersonic_marched_flare().unwrap().id, "flare");
             let mut drawn = rocket.clone();
             let Part::Transition(transition) = &mut drawn.stages[0].components[2].part else {
                 panic!("the flared rocket's third part is its flare")
             };
             transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
             let bent = model(&drawn);
-            assert!(
-                bent.supersonic_body().is_none(),
-                "a {deg}° power series doesn't"
-            );
+            assert!(bent.supersonic_body().is_some());
+            assert_eq!(bent.supersonic_marched_flare(), None);
             assert_eq!(
-                bent.supersonic_fallback(),
-                Some(SupersonicFallback::Flare {
-                    component: drawn.stages[0].components[2].id.clone()
-                })
+                bent.supersonic_readings(),
+                [SupersonicReading::Flare {
+                    component: "flare".to_owned()
+                }]
             );
+            // So does a part behind the cone that lifts, however little: here a tail that narrows
+            // by a micrometer.
+            let mut tailed = rocket.clone();
+            let aft_r = 0.027 + 0.3 * f64::to_radians(deg).tan();
+            let tail = body_part(1e-5, aft_r, aft_r - 1e-6);
+            tailed.stages[0]
+                .components
+                .push(component("end", tail, None));
+            let tailed = model(&tailed);
+            assert_eq!(tailed.supersonic_readings(), bent.supersonic_readings());
             for mach in [1.5, 2.0, 3.0, 4.0] {
-                for alpha_deg in [0.0, 4.0] {
-                    let (cone, other) = (
-                        read(&conical, mach, alpha_deg),
-                        read(&bent, mach, alpha_deg),
-                    );
-                    let calibers = other.1 - cone.1;
-                    if mach <= join_start {
-                        // Both fly slender-body theory: the drawn shape alone, a hair off the
-                        // cone, moves it by about 2e-5 calibers.
-                        assert!(
-                            calibers.abs() < 1e-4,
-                            "{deg}° at Mach {mach}, {alpha_deg}°: below the join they differ by \
-                             {calibers:e} calibers"
-                        );
-                    } else {
-                        assert!(
-                            calibers > 0.0,
-                            "{deg}° at Mach {mach}, {alpha_deg}°: the center of pressure moves \
-                             {calibers:e} calibers"
-                        );
-                    }
-                    if alpha_deg == 0.0 {
-                        continue;
-                    }
-                    let force = other.0 / cone.0 - 1.0;
-                    least_force = least_force.min(force);
-                    most_force = most_force.max(force);
-                    most_calibers = most_calibers.max(calibers);
-                    if let Some((_, _, want_force, want_calibers)) =
-                        pinned.iter().find(|(d, m, _, _)| *d == deg && *m == mach)
-                    {
-                        assert!(
-                            (force - want_force).abs() < 5e-4
-                                && (calibers - want_calibers).abs() < 5e-4,
-                            "{deg}° at Mach {mach}: the force moves {force:.4} and the center of \
-                             pressure {calibers:.4} calibers, against {want_force} and \
-                             {want_calibers}"
-                        );
-                    }
-                }
-            }
-        }
-        // The extremes over the whole grid at 4° are the pinned rows'.
-        assert!((least_force + 0.0435).abs() < 5e-4, "least {least_force}");
-        assert!((most_force - 0.1234).abs() < 5e-4, "most {most_force}");
-        assert!(
-            (most_calibers - 0.9058).abs() < 5e-4,
-            "most {most_calibers}"
-        );
-    }
-
-    /// **A widening transition used as the nose is no flare.** With nothing marched, the first
-    /// sloped part is the body's first: a transition from a tip of 4 mm radius to the body, ahead of a tube
-    /// and fins, leaves the method as [`SupersonicFallback::Other`], as it did before the flare
-    /// had its own switch, so #2127's warning doesn't name the nose. A flare behind a nose, the
-    /// 10° one drawn a hair off a cone, still takes the flare's switch.
-    #[test]
-    fn a_transition_leading_the_body_is_no_flare() {
-        let fore_r = 0.027;
-        let mut tail = component("tail", body_part(0.7, fore_r, fore_r), None);
-        tail.children = vec![component(
-            "fins",
-            fin_set(
-                4,
-                FinPlanform::Trapezoidal {
-                    root_chord_m: 0.12,
-                    tip_chord_m: 0.05,
-                    span_m: 0.06,
-                    sweep_m: 0.07,
-                },
-            ),
-            Some(Position::Bottom { aft_offset_m: 0.0 }),
-        )];
-        let lead = component("lead", body_part(0.25, 0.004, fore_r), None);
-        let leading = one_stage(vec![lead, tail], ReferenceDiameter::Maximum {});
-        assert_eq!(
-            model(&leading).supersonic_fallback(),
-            Some(SupersonicFallback::Other)
-        );
-        let flared = flared_rocket(10.0);
-        let mut drawn = flared.clone();
-        let Part::Transition(transition) = &mut drawn.stages[0].components[2].part else {
-            panic!("the flared rocket's third part is its flare")
-        };
-        transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
-        assert!(matches!(
-            model(&drawn).supersonic_fallback(),
-            Some(SupersonicFallback::Flare { .. })
-        ));
-    }
-
-    /// The shape tests' four fins, `scale` times their full size: none at 0.
-    fn scaled_fins(scale: f64) -> Vec<hpr_design::Component> {
-        if scale == 0.0 {
-            return Vec::new();
-        }
-        vec![component(
-            "fins",
-            fin_set(
-                4,
-                FinPlanform::Trapezoidal {
-                    root_chord_m: 0.12 * scale,
-                    tip_chord_m: 0.05 * scale,
-                    span_m: 0.06 * scale,
-                    sweep_m: 0.07 * scale,
-                },
-            ),
-            Some(Position::Bottom { aft_offset_m: 0.0 }),
-        )]
-    }
-
-    /// The normal-force coefficient, and the center of pressure in calibers; 0° is read at
-    /// 1e-4 rad.
-    fn force_and_cp(model: &AeroModel, mach: f64, alpha_deg: f64) -> (f64, f64) {
-        let force = model
-            .normal_force(&flow(mach, alpha_deg.to_radians().max(1e-4), 0.0))
-            .unwrap();
-        (
-            force.coefficient,
-            force.cp_station_m.unwrap() / model.reference_diameter_m(),
-        )
-    }
-
-    /// **A shape the run has no rule for moves the center of pressure aft on a finned rocket**
-    /// (issue #2169). A widening conical transition leading the body, from a point or from a 4 mm
-    /// tip, takes [`SupersonicFallback::Other`]. It is measured against a conical nose cone of the
-    /// same length and base, which the run takes: from the point the same outline, so that only
-    /// the switch differs; from the 4 mm tip a cut-off cone against a pointed one. With the tests'
-    /// fins at full size or half size, at 0°, 4° and 10° and from Mach 1.1 to 4, the center of
-    /// pressure sits aft past the run's join start. Where both fly slender-body theory (Mach 1.1)
-    /// the same outline agrees within 1e-3 calibers, and the 4 mm tip differs by its outline
-    /// alone, within 0.08 calibers. So on these rockets the margin reads high: by up to 0.78
-    /// calibers at 0°, where the margins are read (the 4 mm tip, full-size fins, Mach 4), which
-    /// the warning of #2169 quotes, and 0.62 at 4°. Without fins it moves forward instead (1.59
-    /// calibers at Mach 3 and 0°), as the doc on [`SupersonicFallback`] says the switches do on a
-    /// finless body. This sizes the switch against the method, not against a tunnel.
-    #[test]
-    fn a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins() {
-        let r = 0.027;
-        // (the tip's radius, the fins' scale, Mach, angle, the calibers and the force's share)
-        let pinned = [
-            (0.0, 1.0, 3.0, 4.0, 0.5881, -0.0957),
-            (0.0, 0.0, 3.0, 0.0, -1.5902, -0.3704),
-        ];
-        // The extremes with fins past the join, at 4° and at 0°, where the margins are read.
-        let (mut least_4, mut most_4) = (f64::INFINITY, f64::NEG_INFINITY);
-        let (mut least_0, mut most_0) = (f64::INFINITY, f64::NEG_INFINITY);
-        let mut most_0_at = String::new();
-        let mut pins_read = 0;
-        for scale in [0.0, 0.5, 1.0] {
-            for tip in [0.0, 0.004] {
-                let mut tail = component("tail", body_part(0.7, r, r), None);
-                tail.children = scaled_fins(scale);
-                let lead = component("lead", body_part(0.25, tip, r), None);
-                let nose = component("nose", nose(NoseShape::Conical {}, 0.25, r), None);
-                let other = model(&one_stage(
-                    vec![lead, tail.clone()],
-                    ReferenceDiameter::Maximum {},
-                ));
-                let run = model(&one_stage(vec![nose, tail], ReferenceDiameter::Maximum {}));
-                let case = format!("leading transition from {tip} m, fins {scale}");
-                assert_eq!(
-                    other.supersonic_fallback(),
-                    Some(SupersonicFallback::Other),
-                    "{case}"
-                );
-                assert_eq!(run.supersonic_fallback(), None, "{case}: the run takes it");
-                let join_start = run.supersonic_body().expect("it marches").join_start_mach;
-                for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
-                    for alpha_deg in [0.0, 4.0, 10.0] {
-                        let (o, n) = (
-                            force_and_cp(&other, mach, alpha_deg),
-                            force_and_cp(&run, mach, alpha_deg),
-                        );
-                        let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
-                        let cell = format!("{case}, Mach {mach}, {alpha_deg}°");
-                        if let Some(want) = pinned
-                            .iter()
-                            .find(|p| (p.0, p.1, p.2, p.3) == (tip, scale, mach, alpha_deg))
-                        {
-                            pins_read += 1;
-                            assert!(
-                                (calibers - want.4).abs() < 5e-4 && (force - want.5).abs() < 5e-4,
-                                "{cell}: {calibers:.4} calibers and {force:.4} of the force, \
-                                 against {} and {}",
-                                want.4,
-                                want.5
-                            );
-                        }
-                        if scale == 0.0 {
-                            continue;
-                        }
-                        assert_eq!(mach <= join_start, mach == 1.1, "{cell}: below the join");
-                        if mach <= join_start {
-                            // A cut-off cone against a pointed one differs by its outline alone.
-                            let within = if tip > 0.0 { 0.08 } else { 1e-3 };
-                            assert!(
-                                calibers.abs() < within,
-                                "{cell}: below the join they differ by {calibers:e} calibers"
-                            );
-                            continue;
-                        }
-                        assert!(
-                            calibers > 0.0,
-                            "{cell}: the center of pressure moves {calibers:e} calibers"
-                        );
-                        if alpha_deg == 4.0 {
-                            least_4 = least_4.min(calibers);
-                            most_4 = most_4.max(calibers);
-                        } else if alpha_deg == 0.0 {
-                            least_0 = least_0.min(calibers);
-                            if calibers > most_0 {
-                                (most_0, most_0_at) = (calibers, cell.clone());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        assert_eq!(pins_read, pinned.len(), "every pinned row is read");
-        assert!(
-            (least_4 - 0.0541).abs() < 5e-4 && (most_4 - 0.6234).abs() < 5e-4,
-            "at 4°, {least_4} to {most_4}"
-        );
-        assert!(
-            (least_0 - 0.0736).abs() < 5e-4 && (most_0 - 0.7820).abs() < 5e-4,
-            "at 0°, {least_0} to {most_0} ({most_0_at})"
-        );
-        assert!(
-            most_0_at.ends_with("from 0.004 m, fins 1, Mach 4, 0°"),
-            "{most_0_at}"
-        );
-    }
-
-    /// **A flare ahead of a part that lifts loses the method, and is the part named** (issue
-    /// #2127). The run takes a conical flare and stops there, so a boattail or a second flare
-    /// behind it takes the whole body off the method, and [`SupersonicFallback::Flare`] names the
-    /// flare the run took, not the part behind. The part behind is a ten-thousandth of its radius
-    /// deep, narrowing or widening, against a tube in its place, so that only the switch differs.
-    /// Past the run's join start the center of pressure sits aft at 0°, 4° and 10° and every Mach
-    /// number read, with full-size fins, half-size, quarter-size and none, so the margin reads
-    /// high. Half-size fins on the 2° flare's rocket, a span of 0.4 calibers, move it the most of
-    /// the two larger sizes, at Mach 4: 1.67 calibers at 0°, where the margins are read, which the
-    /// warning of #2127 quotes, and 1.20 at 4°. Quarter-size fins move it further there at 0°, and
-    /// none further still. Below the join (Mach 1.1, and the 10° flare's at 1.3) both fly
-    /// slender-body theory and agree to the lift of so slight a part. This sizes the switch against the method, not against a tunnel.
-    #[test]
-    fn a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named() {
-        // (the part behind, the flare's angle, the fins' scale, Mach, angle, the calibers and the
-        // force's share)
-        let pinned = [
-            ("boattail", 2.0, 1.0, 3.0, 4.0, 0.7314, -0.0343),
-            ("boattail", 10.0, 1.0, 3.0, 4.0, 0.1570, 0.0591),
-            ("second flare", 2.0, 1.0, 3.0, 4.0, 0.7305, -0.0344),
-            ("second flare", 2.0, 0.5, 4.0, 0.0, 1.6668, -0.0911),
-        ];
-        // With half-size and full-size fins past the join: every move at 4°, with the part behind
-        // and its cell, and the most at 0°.
-        let mut at_4: Vec<(&str, f64, String)> = Vec::new();
-        let mut most_0 = f64::NEG_INFINITY;
-        // Behind the 2° flare at Mach 4 and 0°, by the part behind: the fins' scale and the move.
-        let mut by_fins: Vec<(&str, f64, f64)> = Vec::new();
-        let mut pins_read = 0;
-        for deg in [2.0, 10.0] {
-            for scale in [0.0, 0.25, 0.5, 1.0] {
-                let aft_r = 0.027 + 0.3 * f64::to_radians(deg).tan();
-                let mut tube = flared_rocket(deg);
-                tube.stages[0].components[3].children = scaled_fins(scale);
-                let with_end = |end_r: f64| {
-                    let mut rocket = tube.clone();
-                    let end = component("end", body_part(0.05, aft_r, end_r), None);
-                    rocket.stages[0].components.push(end);
-                    model(&rocket)
-                };
-                let run = with_end(aft_r);
-                assert_eq!(run.supersonic_fallback(), None, "the run takes a tube");
-                let join_start = run.supersonic_body().expect("it marches").join_start_mach;
-                for (behind, end_r) in [
-                    ("boattail", aft_r * (1.0 - 1e-4)),
-                    ("second flare", aft_r * (1.0 + 1e-4)),
-                ] {
-                    let lost = with_end(end_r);
-                    assert_eq!(
-                        lost.supersonic_fallback(),
-                        Some(SupersonicFallback::Flare {
-                            component: "flare".to_owned()
-                        }),
-                        "a {behind} behind a {deg}° flare"
-                    );
-                    for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
-                        for alpha_deg in [0.0, 4.0, 10.0] {
-                            let (o, n) = (
-                                force_and_cp(&lost, mach, alpha_deg),
-                                force_and_cp(&run, mach, alpha_deg),
-                            );
-                            let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
-                            let cell = format!(
-                                "a {behind} behind a {deg}° flare, fins {scale}, Mach {mach}, \
-                                 {alpha_deg}°"
-                            );
-                            if let Some(want) = pinned.iter().find(|p| {
-                                (p.0, p.1, p.2, p.3, p.4) == (behind, deg, scale, mach, alpha_deg)
-                            }) {
-                                pins_read += 1;
-                                assert!(
-                                    (calibers - want.5).abs() < 5e-4
-                                        && (force - want.6).abs() < 5e-4,
-                                    "{cell}: {calibers:.4} calibers and {force:.4} of the force, \
-                                     against {} and {}",
-                                    want.5,
-                                    want.6
-                                );
-                            }
-                            // The cells where both fly slender-body theory.
-                            assert_eq!(
-                                mach <= join_start,
-                                mach == 1.1 || (deg, mach) == (10.0, 1.3),
-                                "{cell}: below the join, {join_start}"
-                            );
-                            if mach <= join_start {
-                                // The part's own slight lift moves it: least a boattail's with
-                                // half-size fins or larger.
-                                let within = if behind == "boattail" && scale >= 0.5 {
-                                    1e-3
-                                } else {
-                                    3e-3
-                                };
-                                assert!(
-                                    calibers.abs() < within,
-                                    "{cell}: below the join they differ by {calibers:e} calibers"
-                                );
-                                continue;
-                            }
-                            assert!(
-                                calibers > 0.0,
-                                "{cell}: the center of pressure moves {calibers:e} calibers"
-                            );
-                            if (deg, mach, alpha_deg) == (2.0, 4.0, 0.0) {
-                                by_fins.push((behind, scale, calibers));
-                            }
-                            if scale < 0.5 {
-                                continue;
-                            }
-                            if alpha_deg == 4.0 {
-                                at_4.push((behind, calibers, cell));
-                            } else if alpha_deg == 0.0 {
-                                most_0 = most_0.max(calibers);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        assert_eq!(pins_read, pinned.len(), "every pinned row is read");
-        // Each part's least and most at 4°, and where.
-        for (behind, least, most) in [
-            ("boattail", 0.0099, 1.1953),
-            ("second flare", 0.0095, 1.1958),
-        ] {
-            let mut moves: Vec<_> = at_4.iter().filter(|row| row.0 == behind).collect();
-            moves.sort_by(|a, b| a.1.total_cmp(&b.1));
-            for (row, want, at) in [
-                (moves[0], least, "10° flare, fins 1, Mach 1.5, 4°"),
-                (
-                    moves[moves.len() - 1],
-                    most,
-                    "2° flare, fins 0.5, Mach 4, 4°",
-                ),
-            ] {
+                let (cone, other) = (read(&conical, mach), read(&bent, mach));
+                let behind = read(&tailed, mach);
                 assert!(
-                    (row.1 - want).abs() < 5e-4 && row.2 == format!("a {behind} behind a {at}"),
-                    "{row:?}, against {want} on the {at}"
+                    (behind.0 / other.0 - 1.0).abs() < 1e-3 && (behind.1 - other.1).abs() < 1e-3,
+                    "{deg}° at Mach {mach}: {behind:?} against {other:?}"
                 );
+                forces.push(other.0 / cone.0 - 1.0);
+                calibers.push(other.1 - cone.1);
             }
         }
-        assert!((most_0 - 1.6668).abs() < 5e-4, "at 0°, {most_0}");
-        // The smaller the fins, the further it moves: the size the warning quotes is no bound.
-        for behind in ["boattail", "second flare"] {
-            let moves: Vec<f64> = by_fins
-                .iter()
-                .filter(|row| row.0 == behind)
-                .map(|row| row.2)
-                .collect();
-            assert_eq!(moves.len(), 4);
-            // Half-size fins: what the warning quotes, behind either part.
-            assert!((moves[2] - 1.67).abs() < 5e-3, "a {behind}: {moves:?}");
-            assert!(
-                moves.windows(2).all(|pair| pair[0] > pair[1]),
-                "a {behind}: {by_fins:?}"
-            );
-        }
+        let ends = |xs: &[f64]| {
+            xs.iter()
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), x| {
+                    (low.min(*x), high.max(*x))
+                })
+        };
+        assert_ends(ends(&forces), (0.0127, 0.1553), "of the force");
+        assert_ends(ends(&calibers), (-0.0621, 0.0447), "calibers aft");
+    }
+
+    /// A smallest and largest value, each within 5e-4 of what a doc quotes.
+    fn assert_ends(got: (f64, f64), want: (f64, f64), what: &str) {
+        assert!(
+            (got.0 - want.0).abs() < 5e-4 && (got.1 - want.1).abs() < 5e-4,
+            "{:.4} to {:.4} {what}, against {want:?}",
+            got.0,
+            got.1
+        );
     }
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
@@ -7050,10 +7089,8 @@ mod tests {
         assert!(corner_limit_deg(&ahead, high - 1e-9) < 18.5);
         assert!(corner_limit_deg(&ahead, high + 1e-9) > 18.5);
         let flare_share = |mach: f64| {
-            let shares = run
-                .shares(&body, &in_its_place, Some(&ahead), mach, area)
-                .expect("the row holds either side of the crossing");
-            shares[2]
+            run.shares(&body, &in_its_place, Some(&ahead), mach, area)[2]
+                .expect("the flare is reached either side of the crossing")
         };
         for (epsilon, want) in [(1e-9, 3.622e-10), (1e-7, 3.622e-8), (1e-5, 3.622e-6)] {
             let (below, above) = (flare_share(high - epsilon), flare_share(high + epsilon));
@@ -7103,8 +7140,7 @@ mod tests {
     ///
     /// The low-Mach band is a different thing and has not moved: below about Mach 1.56 on this
     /// body the corner's isentropic turn runs out before its shock detaches (ADR-045), the table
-    /// simply starts there, and the join carries the reading across in Mach
-    /// ([`where_the_corners_turn_runs_out_the_join_carries_the_reading`]).
+    /// simply starts there, and the join carries the reading across in Mach.
     #[test]
     fn a_near_flat_flare_marches_every_row_and_the_fallback_is_still_measured() {
         // Every row from Mach 1.2 to Mach 5 marches, at the angles that used to lose whole runs
@@ -7179,56 +7215,6 @@ mod tests {
             "at the join's shallowest step the fallback moves the force {force:.4} and the center \
              of pressure {calibers:.4} calibers"
         );
-    }
-
-    /// The low-Mach band moves the join, and the join moves the reading continuously: below the
-    /// Mach number where the march first takes the flare there is no table row, and the weight
-    /// the method's share carries rises from zero over [`SUPERSONIC_JOIN_WIDTH_MACH`].
-    #[test]
-    fn where_the_corners_turn_runs_out_the_join_carries_the_reading() {
-        let model = model(&flared_rocket(18.5));
-        let body = model.supersonic_body().unwrap();
-        assert!(
-            (body.join_start_mach - 1.555_220_046_128_9).abs() < 5e-13,
-            "the table starts at Mach {}",
-            body.join_start_mach
-        );
-        // No lip rides along here, so the join is the whole of the method's weight: zero at the
-        // start and the shape's full share a join's width above it.
-        assert_eq!(body.shape_weight, 1.0);
-        assert_eq!(body.weight(body.join_start_mach), 0.0);
-        assert_eq!(
-            body.weight(body.join_start_mach + SUPERSONIC_JOIN_WIDTH_MACH),
-            1.0
-        );
-        // At the join's start the method carries nothing, so the reading is slender-body
-        // theory's, and it stays continuous through it.
-        let old = AeroModel::with_body_model(
-            &flared_rocket(18.5).layout().unwrap(),
-            BodyModel::CURRENT.with_supersonic_flare(SupersonicFlare::SlenderBody),
-        )
-        .unwrap();
-        let at = |model: &AeroModel, mach| {
-            model
-                .normal_force(&flow(mach, 1e-4, 0.0))
-                .unwrap()
-                .coefficient
-                / 1e-4
-        };
-        assert!((at(&model, body.join_start_mach) - at(&old, body.join_start_mach)).abs() < 1e-12);
-        for (epsilon, want) in [
-            (1e-9, 8.547_36e-10),
-            (1e-7, 8.547_36e-8),
-            (1e-5, 8.547_38e-6),
-        ] {
-            let below = at(&model, body.join_start_mach - epsilon);
-            let above = at(&model, body.join_start_mach + epsilon);
-            let gap = (above / below - 1.0).abs();
-            assert!(
-                (gap - want).abs() < 1e-5 * want,
-                "±{epsilon} across the join's start moves the slope by {gap}, not {want}"
-            );
-        }
     }
 
     /// **What the drawn-out rule does not give: a smooth first derivative.** The reading is
@@ -7347,8 +7333,7 @@ mod tests {
                 join(deg)
             );
         }
-        // The whole rocket either side of an angle, as `issue_87s_switches_are_this_big` reads
-        // the switches it lists: the force's fraction and the center of pressure in calibers.
+        // The whole rocket either side of an angle: the force's fraction and the center of pressure in calibers.
         let at = |deg: f64, mach: f64| {
             let model = model(&flared_rocket(deg));
             let force = model
@@ -7451,743 +7436,675 @@ mod tests {
         }
     }
 
-    /// The size of each switch issue #87 lists, measured at Mach 3 and 4° on two test bodies: the
-    /// flare behind a boattail on a finless body (`finned_rocket(4)` with its tail and fins cut
-    /// off, then a bare flare), so its share is of a body's normal force alone; the other three on
-    /// the straight rocket, which keeps its four fins. Each is the whole test body's normal force
-    /// and center of pressure either side of the threshold, as a share and in calibers. The lip's is gone since M1.8e10; these are what remain, and
-    /// ADR-041 and the guide quote them from here.
+    /// The angles of attack and Mach numbers the shape tests read at.
+    const SHAPE_MACHS: [f64; 6] = [1.3, 1.5, 2.0, 2.5, 3.0, 3.5];
+    const SHAPE_ANGLES_DEG: [f64; 3] = [0.0, 4.0, 15.0];
+
+    /// The whole rocket's `C_N/α` (its slope at 0°) and center of pressure in calibers, over
+    /// [`SHAPE_MACHS`] by [`SHAPE_ANGLES_DEG`].
+    fn read_shape(rocket: &hpr_design::Rocket) -> Vec<(f64, f64)> {
+        let model = model(rocket);
+        assert!(model.supersonic_body().is_some(), "the method flies it");
+        let mut read = Vec::new();
+        for mach in SHAPE_MACHS {
+            for angle_deg in SHAPE_ANGLES_DEG {
+                let force = model
+                    .normal_force(&flow(mach, f64::to_radians(angle_deg), 0.0))
+                    .unwrap();
+                read.push((
+                    force.slope_per_rad,
+                    force.cp_station_m.unwrap() / model.reference_diameter_m(),
+                ));
+            }
+        }
+        read
+    }
+
+    /// The most the force (as a share of itself) and the center of pressure (calibers) differ
+    /// between two rockets, over [`read_shape`]'s grid.
+    fn most_moved(a: &[(f64, f64)], b: &[(f64, f64)]) -> (f64, f64) {
+        a.iter()
+            .zip(b)
+            .fold((0.0, 0.0), |(force, calibers), (a, b)| {
+                (
+                    f64::max(force, (b.0 / a.0 - 1.0).abs()),
+                    f64::max(calibers, (b.1 - a.1).abs()),
+                )
+            })
+    }
+
+    /// The tests' four fins at `scale` of their size.
+    fn fins_at(scale: f64) -> hpr_design::Component {
+        component(
+            "fins",
+            fin_set(
+                4,
+                FinPlanform::Trapezoidal {
+                    root_chord_m: 0.12 * scale,
+                    tip_chord_m: 0.05 * scale,
+                    span_m: 0.06 * scale,
+                    sweep_m: 0.07 * scale,
+                },
+            ),
+            Some(Position::Bottom { aft_offset_m: 0.0 }),
+        )
+    }
+
+    /// `rocket` with its fins at `scale` of their size.
+    fn with_fins(mut rocket: hpr_design::Rocket, scale: f64) -> hpr_design::Rocket {
+        let parts = &mut rocket.stages[0].components;
+        let finned = parts.iter_mut().find(|part| !part.children.is_empty());
+        finned.unwrap().children = vec![fins_at(scale)];
+        rocket
+    }
+
+    /// The straight rocket with its last tube stepped down by `drop_m` (up where negative), its
+    /// fins kept, and the reference held at 54 mm so that every row is divided by one area.
+    fn stepped_at(joint: usize, drop_m: f64) -> hpr_design::Rocket {
+        let mut rocket = straight_rocket();
+        rocket.reference_diameter = ReferenceDiameter::Custom { diameter_m: 0.054 };
+        for (part, length_m) in rocket.stages[0]
+            .components
+            .iter_mut()
+            .zip([0.0, 0.7, 0.05, 0.3])
+            .skip(joint)
+        {
+            part.part = body_part(length_m, 0.027 - drop_m, 0.027 - drop_m);
+        }
+        rocket
+    }
+
+    /// The 5° flared rocket with the tube behind its flare `proud_m` larger in radius.
+    fn tail_off(proud_m: f64) -> hpr_design::Rocket {
+        let mut rocket = flared_rocket(5.0);
+        let tail = rocket.stages[0].components.last_mut().unwrap();
+        let Part::BodyTube(tube) = &mut tail.part else {
+            panic!("the flared rocket ends in a tube");
+        };
+        let flush_m = tube.outer_radius_m;
+        tube.outer_radius_m += proud_m;
+        assert!(
+            tube.outer_radius_m > flush_m,
+            "{proud_m} m is lost to rounding"
+        );
+        rocket
+    }
+
+    /// The straight rocket with a 40° boattail, a flush one of `second_deg` straight behind it, and
+    /// a tail tube: the flow has left the first boattail's wall when it reaches the second.
+    fn boattailed_twice(second_deg: f64) -> hpr_design::Rocket {
+        let (fore_r, middle_r, aft_r) = (0.027, 0.017, 0.012);
+        let mut rocket = straight_rocket();
+        let parts = &mut rocket.stages[0].components;
+        let length_m = |fore: f64, aft: f64, deg: f64| (fore - aft) / deg.to_radians().tan();
+        parts.truncate(2);
+        for (id, length, fore, aft) in [
+            ("first", length_m(fore_r, middle_r, 40.0), fore_r, middle_r),
+            (
+                "second",
+                length_m(middle_r, aft_r, second_deg),
+                middle_r,
+                aft_r,
+            ),
+            ("tail", 0.3, aft_r, aft_r),
+        ] {
+            parts.push(component(id, body_part(length, fore, aft), None));
+        }
+        rocket
+    }
+
+    /// The straight rocket with its nose in two: a power-series one 25° steep at its base, and a
+    /// conical flare of `flare_deg` drawn straight onto it.
+    fn nosed_flare(flare_deg: f64) -> hpr_design::Rocket {
+        let (base_r, r) = (0.02, 0.027);
+        let mut rocket = straight_rocket();
+        let parts = &mut rocket.stages[0].components;
+        parts[0].part = nose(
+            NoseShape::PowerSeries { exponent: 0.5 },
+            0.5 * base_r / 25f64.to_radians().tan(),
+            base_r,
+        );
+        let length_m = (r - base_r) / flare_deg.to_radians().tan();
+        parts.insert(1, component("flare", body_part(length_m, base_r, r), None));
+        rocket
+    }
+
+    /// The straight rocket under a cone of `half_angle_deg`.
+    fn coned(half_angle_deg: f64) -> hpr_design::Rocket {
+        let mut rocket = straight_rocket();
+        rocket.stages[0].components[0].part = nose(
+            NoseShape::Conical {},
+            0.027 / half_angle_deg.to_radians().tan(),
+            0.027,
+        );
+        rocket
+    }
+
+    /// The straight rocket under a power-series nose of exponent 0.5, whose slope at its base is
+    /// `base_slope_deg`.
+    fn paraboloid(base_slope_deg: f64) -> hpr_design::Rocket {
+        let mut rocket = straight_rocket();
+        rocket.stages[0].components[0].part = nose(
+            NoseShape::PowerSeries { exponent: 0.5 },
+            0.5 * 0.027 / base_slope_deg.to_radians().tan(),
+            0.027,
+        );
+        rocket
+    }
+
+    /// The tests' nose, tube and boattail with a lip of `length_m` rising `rise_m` behind them.
+    fn lipped(length_m: f64, rise_m: f64) -> hpr_design::Rocket {
+        let mut rocket = finned_rocket(4);
+        let parts = &mut rocket.stages[0].components;
+        let fins = parts[3].children.clone();
+        parts.truncate(3);
+        parts[1].children = fins;
+        let lip = body_part(length_m, 0.022, 0.022 + rise_m);
+        parts.push(component("lip", lip, None));
+        rocket
+    }
+
+    /// The straight rocket stepping down 5 mm in radius through a boattail of `half_angle_deg`
+    /// ahead of its last tube, or straight down at 90°. The parts' lengths are kept, so the tube
+    /// ahead gives up the boattail's.
+    fn chamfered(half_angle_deg: f64) -> hpr_design::Rocket {
+        let (drop_m, tail_r) = (0.005, 0.022);
+        let mut rocket = straight_rocket();
+        let parts = &mut rocket.stages[0].components;
+        parts[3].part = body_part(0.3, tail_r, tail_r);
+        if half_angle_deg == 90.0 {
+            return rocket;
+        }
+        let length_m = drop_m / half_angle_deg.to_radians().tan();
+        parts[2].part = body_part(0.05 - length_m, 0.027, 0.027);
+        parts.insert(
+            3,
+            component("chamfer", body_part(length_m, 0.027, tail_r), None),
+        );
+        rocket
+    }
+
+    /// **No shape switches the method off** (issues #87, #120, #121 and the vertical tip). Each
+    /// pair is two drawings nobody could tell apart, either side of where the whole body used to
+    /// go over to slender-body theory. There the finned rocket's center of pressure moved by up
+    /// to 1.4 calibers; now neither it nor the force moves by more than the drawings do.
     #[test]
-    fn issue_87s_switches_are_this_big() {
-        let at = |rocket: &hpr_design::Rocket| {
-            let model = model(rocket);
-            let force = model
-                .normal_force(&flow(3.0, 4f64.to_radians(), 0.0))
-                .unwrap();
+    fn no_shape_switches_the_method_off() {
+        let pairs = [
+            ("a step down", stepped_at(3, 0.0), stepped_at(3, 1e-9)),
+            ("a step up", stepped_at(3, 0.0), stepped_at(3, -1e-9)),
             (
-                force.coefficient,
-                force.cp_station_m.unwrap() / model.reference_diameter_m(),
-                model.supersonic_body().is_some(),
-            )
-        };
-        // A step in radius, past a millionth of the cylinder's area: the run stops at it.
-        let stepped = |drop_m: f64| {
-            let mut rocket = straight_rocket();
-            // The nose and its first tubes stay at 0.027 m; the last tube steps down, which is
-            // where the run stops once the step passes a millionth of the cylinder's area.
-            rocket.stages[0].components[3].part = body_part(0.3, 0.027 - drop_m, 0.027 - drop_m);
-            rocket
-        };
-        // A flare behind a boattail, however small: not a flare in the free stream but a lip in
-        // the boattail's wake, and too long for the wake to cover, so the run stops at it
-        // (ADR-039). A conical flare not behind a boattail flies the method since M1.8e17.
-        let flared = |rise_m: f64| {
-            let mut rocket = crate::testing::finned_rocket(4);
-            rocket.stages[0].components.truncate(3);
-            rocket.stages[0].components.push(component(
-                "flare",
-                body_part(1.0, 0.022, 0.022 + rise_m),
-                None,
-            ));
-            rocket
-        };
-        // A pointed tip at TN 3527 Fig. 2's edge, 24°.
-        let coned = |half_angle_deg: f64| {
-            let mut rocket = straight_rocket();
-            rocket.stages[0].components[0].part = nose(
-                NoseShape::Conical {},
-                0.027 / half_angle_deg.to_radians().tan(),
-                0.027,
-            );
-            rocket
-        };
-        // A vertical tip whose base slope is steeper than the cap's handover, at 24°.
-        let blunt = |length_m: f64| {
-            let mut rocket = straight_rocket();
-            rocket.stages[0].components[0].part =
-                nose(NoseShape::PowerSeries { exponent: 0.5 }, length_m, 0.027);
-            rocket
-        };
-        let at_16 = 0.027 / 24.0_f64.to_radians().tan();
-        // Where the step's threshold sits, bracketed: a billionth of the radius, which is the
-        // tangent body's own tolerance for two elements parallel but apart
-        // (`shock_expansion::lay_out`), not the coverage gate's millionth of the area.
-        assert!(model(&stepped(2.6e-11)).supersonic_body().is_some());
-        assert!(model(&stepped(2.8e-11)).supersonic_body().is_none());
-        // (what it is, the covered side, the bare side, what the docs say it is worth); a side
-        // is (force, calibers, covered), and the expected pair is signed: bare over covered less
-        // one, and bare's center of pressure less covered's, in calibers.
-        type Side = (f64, f64, bool);
-        let switches: [(&str, Side, Side, (f64, f64)); 4] = [
-            (
-                "a step in radius",
-                at(&stepped(1e-12)),
-                at(&stepped(1e-9)),
-                (-0.0865, 1.0285),
+                "a step at the nose",
+                stepped_at(1, 0.0),
+                stepped_at(1, 1e-9),
             ),
             (
-                "a flare behind a boattail",
-                at(&flared(1e-12)),
-                at(&flared(1e-9)),
-                (-0.2749, 0.2872),
+                "a step past a millionth of the area",
+                stepped_at(3, 1.3e-8),
+                stepped_at(3, 1.4e-8),
             ),
             (
-                "a pointed tip past the cone tables' 30°",
-                at(&coned(29.999)),
-                at(&coned(30.002)),
-                (-0.0770, 0.8107),
+                "a tube a rounding off the flare ahead of it",
+                flared_rocket(5.0),
+                tail_off(1e-17),
             ),
             (
-                "a vertical tip steeper than the handover",
-                at(&blunt(0.5 * at_16 * 1.0002)),
-                at(&blunt(0.5 * at_16 * 0.9998)),
-                (-0.0699, 0.6383),
+                "a tube a picometer proud of the flare ahead of it",
+                flared_rocket(5.0),
+                tail_off(1e-12),
+            ),
+            ("a long lip", lipped(1.0, 0.0), lipped(1.0, 1e-9)),
+            (
+                "a lip as long as the drop",
+                lipped(0.01, 0.00125),
+                lipped(0.01 + 1e-9, 0.00125),
+            ),
+            ("a tip at 30°", coned(29.999_999), coned(30.000_002)),
+            ("a tip at 47.5°", coned(47.499_999), coned(47.500_001)),
+            (
+                "a vertical tip",
+                paraboloid(23.999_999),
+                paraboloid(24.000_001),
+            ),
+            (
+                "a 16° boattail behind a steeper one",
+                boattailed_twice(15.999_999),
+                boattailed_twice(16.000_001),
+            ),
+            (
+                "a flare on a blunt nose, as steep as its handover",
+                nosed_flare(23.999_999),
+                nosed_flare(24.000_001),
             ),
         ];
-        // Since M1.8e11 the cone tables reach 30°, so a tip at TN 3527 Fig. 2's old 24° edge no
-        // longer switches anything: both sides fly the method and agree to a part in a million.
-        let (below, above) = (at(&coned(23.999)), at(&coned(24.002)));
-        assert!(
-            below.2 && above.2,
-            "a 24° tip flies the method on both sides now"
-        );
-        assert!(
-            (above.0 / below.0 - 1.0).abs() < 1e-4 && (above.1 - below.1).abs() < 1e-4,
-            "across Fig. 2's old edge: {below:?} to {above:?}"
-        );
-        for (what, covered, bare, (want_force, want_calibers)) in switches {
+        for (what, inside, past) in &pairs {
+            let (force, calibers) = most_moved(&read_shape(inside), &read_shape(past));
             assert!(
-                covered.2 && !bare.2,
-                "{what}: the method should cover one side only ({covered:?}, {bare:?})"
-            );
-            let force = bare.0 / covered.0 - 1.0;
-            let calibers = bare.1 - covered.1;
-            assert!(
-                (force - want_force).abs() < 5e-4 && (calibers - want_calibers).abs() < 5e-4,
-                "{what}: the force moves {force:.4} and the center of pressure {calibers:.4} \
-                 calibers, against {want_force} and {want_calibers}"
+                force < 2e-6 && calibers < 2e-6,
+                "{what}: the force moves {force:e} and the center of pressure {calibers:e} calibers"
             );
         }
     }
 
-    /// Which way each named switch moves the center of pressure when the method is lost (issue
-    /// #1705): bare over covered, either side of each switch's threshold, at Mach 1.3 to 3.5 and
-    /// angles of attack of 0° (the angle the printed margins use), 4° and 15°, with the tests'
-    /// fins at four sizes.
-    ///
-    /// The force a body loses, and the station it acts at, are the same with and without fins.
-    /// So the center of pressure moves aft when it sits behind that station and forward when it
-    /// sits ahead of it, and no switch has one direction. With three or four fins of full size
-    /// (a span of 1.11 calibers) every switch moves it **aft** at every point, the flattering
-    /// side, except the steep tip below Mach 2, where nothing moves. With smaller fins or none
-    /// the long lip goes either way; the step and the steep tip stay aft down to half-size fins
-    /// and can turn forward at 0° below that. The warnings and the guide quote these from here.
+    /// And none jumps between those edges: over each shape's range, the center of pressure and
+    /// the force move by at most a few times an even share of the way from one end to the other.
     #[test]
-    fn a_lost_methods_center_of_pressure_moves_by_the_fins_size() {
-        const MACHS: [f64; 6] = [1.3, 1.5, 2.0, 2.5, 3.0, 3.5];
-        const ANGLES_DEG: [f64; 3] = [0.0, 4.0, 15.0];
-        // The tests' fins (`crate::testing::finned_rocket`), every length scaled.
-        let fins = |count: u32, scale: f64| {
-            vec![component(
-                "fins",
-                fin_set(
-                    count,
-                    FinPlanform::Trapezoidal {
-                        root_chord_m: 0.12 * scale,
-                        tip_chord_m: 0.05 * scale,
-                        span_m: 0.06 * scale,
-                        sweep_m: 0.07 * scale,
-                    },
-                ),
-                Some(Position::Bottom { aft_offset_m: 0.0 }),
-            )]
+    fn the_shapes_move_the_reading_smoothly() {
+        type Sweep = (&'static str, Vec<hpr_design::Rocket>, f64, f64);
+        let even = |from: f64, to: f64, count: usize| -> Vec<f64> {
+            (0..=count)
+                .map(|i| from + (to - from) * i as f64 / count as f64)
+                .collect()
         };
-        // Issue #120's body: the nose, the tube (which carries the fins here, so that all three
-        // lips fly the same fins), the boattail and a lip behind it.
-        let lipped = |length_m: f64, rise_m: f64, (count, scale): (u32, f64)| {
+        let sweeps: [Sweep; 6] = [
+            (
+                "a step, from 3 mm up to 3 mm down",
+                even(-0.003, 0.003, 12)
+                    .iter()
+                    .map(|d| stepped_at(3, *d))
+                    .collect(),
+                0.0096,
+                0.0371,
+            ),
+            (
+                "a lip rising 1 mm, from 5 mm long to 105 mm",
+                even(0.005, 0.105, 20)
+                    .iter()
+                    .map(|l| lipped(*l, 0.001))
+                    .collect(),
+                0.0037,
+                0.0270,
+            ),
+            (
+                "a lip 10 mm long, rising up to 5 mm",
+                even(0.0, 0.005, 20)
+                    .iter()
+                    .map(|r| lipped(0.01, *r))
+                    .collect(),
+                0.0092,
+                0.0550,
+            ),
+            (
+                "a tip from 20° to 60°",
+                even(20.0, 60.0, 20).iter().map(|deg| coned(*deg)).collect(),
+                0.0210,
+                0.2650,
+            ),
+            (
+                "a vertical tip, its base at 14° to 44°",
+                even(14.0, 44.0, 15)
+                    .iter()
+                    .map(|deg| paraboloid(*deg))
+                    .collect(),
+                0.0086,
+                0.1086,
+            ),
+            (
+                "a boattail from 10° to a step",
+                even(10.0, 90.0, 20)
+                    .iter()
+                    .map(|deg| chamfered(*deg))
+                    .collect(),
+                0.0061,
+                0.0107,
+            ),
+        ];
+        let mut moved = Vec::new();
+        for (what, rockets, most_force, most_calibers) in &sweeps {
+            let read: Vec<_> = rockets.iter().map(read_shape).collect();
+            let (mut force, mut calibers) = (0.0_f64, 0.0_f64);
+            for pair in read.windows(2) {
+                let moved = most_moved(&pair[0], &pair[1]);
+                (force, calibers) = (force.max(moved.0), calibers.max(moved.1));
+            }
+            moved.push((what, force, calibers, *most_force, *most_calibers));
+        }
+        for (what, force, calibers, most_force, most_calibers) in moved {
+            assert!(
+                force <= most_force && calibers <= most_calibers,
+                "{what}: a step of the sweep moves the force {force:.5} and the center of \
+                 pressure {calibers:.5} calibers"
+            );
+        }
+    }
+
+    /// A step up in a boattail's wake, by less than a quarter of the boattail's drop, carries
+    /// nothing, however long the tube behind it (ADR-489); out of the wake it carries slender-body
+    /// theory's share.
+    #[test]
+    fn a_step_up_in_a_wake_is_sheltered_whatever_follows_it() {
+        let own = |rise_m: f64, length_m: f64| {
             let mut rocket = crate::testing::finned_rocket(4);
-            rocket.stages[0].components.truncate(3);
-            if count > 0 {
-                rocket.stages[0].components[1].children = fins(count, scale);
-            }
-            rocket.stages[0].components.push(component(
-                "lip",
-                body_part(length_m, 0.022, 0.022 + rise_m),
-                None,
-            ));
-            rocket
+            let parts = &mut rocket.stages[0].components;
+            let (fore_r, aft_r) = (0.027, 0.022);
+            parts[2].part = body_part(0.05, fore_r, aft_r);
+            parts[3].part = body_part(length_m, aft_r + rise_m, aft_r + rise_m);
+            parts[3].children.clear();
+            let model = model(&rocket);
+            let (slope, _) = model.supersonic_body().unwrap().own_share(3, 3.0).unwrap();
+            let step = PI * ((aft_r + rise_m).powi(2) - aft_r * aft_r);
+            slope / (2.0 * step / model.reference_area_m2())
         };
-        // Issues #87's and #121's: the straight rocket, its fins on the last tube.
-        let straight = |(count, scale): (u32, f64)| {
-            let mut rocket = straight_rocket();
-            rocket.stages[0].components[3].children = if count > 0 {
-                fins(count, scale)
-            } else {
-                Vec::new()
-            };
-            rocket
-        };
-        let stepped = |drop_m: f64, fins: (u32, f64)| {
-            let mut rocket = straight(fins);
-            rocket.stages[0].components[3].part = body_part(0.3, 0.027 - drop_m, 0.027 - drop_m);
-            rocket
-        };
-        let coned = |half_angle_deg: f64, fins: (u32, f64)| {
-            let mut rocket = straight(fins);
-            rocket.stages[0].components[0].part = nose(
-                NoseShape::Conical {},
-                0.027 / half_angle_deg.to_radians().tan(),
-                0.027,
-            );
-            rocket
-        };
-        #[derive(Clone, Copy, PartialEq, Debug)]
-        enum Switch {
-            Step,
-            MeterLip,
-            QuarterLip,
-            TenthLip,
-            SteepTip,
-        }
-        // One point of the sweep: each side's normal-force slope `C_N/α` (the slope itself at
-        // 0°) and its center of pressure in calibers from the nose's tip.
-        #[derive(Clone, Copy, Debug)]
-        struct Row {
-            mach: f64,
-            angle_deg: f64,
-            covered: (f64, f64),
-            bare: (f64, f64),
-        }
-        impl Row {
-            /// The bare side's normal force over the covered side's, less one.
-            fn force(&self) -> f64 {
-                self.bare.0 / self.covered.0 - 1.0
-            }
-            /// How far the center of pressure moves when the method is lost, calibers, aft
-            /// positive.
-            fn shift(&self) -> f64 {
-                self.bare.1 - self.covered.1
-            }
-            /// The force that is lost, as a slope.
-            fn lost(&self) -> f64 {
-                self.covered.0 - self.bare.0
-            }
-            /// Where the lost force acts, calibers from the nose's tip: the difference of the
-            /// two sides' moments over the difference of their forces.
-            fn lost_at(&self) -> f64 {
-                (self.covered.0 * self.covered.1 - self.bare.0 * self.bare.1) / self.lost()
-            }
-        }
-        let sweep = |switch: Switch, fins: (u32, f64)| -> Vec<Row> {
-            let (covered, bare) = match switch {
-                Switch::Step => (stepped(1e-12, fins), stepped(1e-9, fins)),
-                // A lip rising a billionth over a meter, as `issue_87s_switches_are_this_big`'s
-                // flare behind a boattail.
-                Switch::MeterLip => (lipped(1.0, 1e-12, fins), lipped(1.0, 1e-9, fins)),
-                // Two short lips, rising a quarter and a tenth of the boattail's 0.010 m drop
-                // in diameter: 0.0100 m long, at the drop, and 0.0101 m, past it.
-                Switch::QuarterLip => (lipped(0.01, 0.00125, fins), lipped(0.0101, 0.00125, fins)),
-                Switch::TenthLip => (lipped(0.01, 0.0005, fins), lipped(0.0101, 0.0005, fins)),
-                Switch::SteepTip => (coned(29.999, fins), coned(30.002, fins)),
-            };
-            let (covered, bare) = (model(&covered), model(&bare));
-            assert_eq!(covered.supersonic_fallback(), None, "{switch:?} {fins:?}");
-            let named = matches!(
-                (switch, bare.supersonic_fallback()),
-                (Switch::Step, Some(SupersonicFallback::RadiusStep { .. }))
-                    | (
-                        Switch::MeterLip | Switch::QuarterLip | Switch::TenthLip,
-                        Some(SupersonicFallback::LongLip { .. }),
-                    )
-                    | (Switch::SteepTip, Some(SupersonicFallback::SteepTip))
-            );
-            assert!(
-                named,
-                "{switch:?} {fins:?}: {:?}",
-                bare.supersonic_fallback()
-            );
-            let mut rows = Vec::new();
-            for mach in MACHS {
-                for angle_deg in ANGLES_DEG {
-                    let side = |model: &AeroModel| {
-                        let force = model
-                            .normal_force(&flow(mach, angle_deg.to_radians(), 0.0))
-                            .unwrap();
-                        (
-                            force.slope_per_rad,
-                            force.cp_station_m.unwrap() / model.reference_diameter_m(),
-                        )
-                    };
-                    rows.push(Row {
-                        mach,
-                        angle_deg,
-                        covered: side(&covered),
-                        bare: side(&bare),
-                    });
-                }
-            }
-            rows
-        };
-        // Each case is swept once and kept: building its two models is most of the time.
-        type Kept = (Switch, (u32, f64), Vec<Row>);
-        let kept: std::cell::RefCell<Vec<Kept>> = Default::default();
-        let rows = |switch: Switch, fins: (u32, f64)| -> Vec<Row> {
-            let found = kept
-                .borrow()
-                .iter()
-                .find(|(kept_switch, kept_fins, _)| *kept_switch == switch && *kept_fins == fins)
-                .map(|(_, _, rows)| rows.clone());
-            found.unwrap_or_else(|| {
-                let rows = sweep(switch, fins);
-                kept.borrow_mut().push((switch, fins, rows.clone()));
-                rows
-            })
-        };
-        const LIPS: [Switch; 3] = [Switch::MeterLip, Switch::QuarterLip, Switch::TenthLip];
-        const NONE: (u32, f64) = (0, 1.0);
-        const QUARTER_SIZE: (u32, f64) = (3, 0.25);
-        const HALF_SIZE: (u32, f64) = (3, 0.5);
-        const FULL: [(u32, f64); 2] = [(3, 1.0), (4, 1.0)];
-        let at = |rows: &[Row], mach: f64, angle_deg: f64| -> Row {
-            *rows
-                .iter()
-                .find(|row| row.mach == mach && row.angle_deg == angle_deg)
-                .unwrap()
-        };
-        let least = |rows: &[Row]| rows.iter().map(Row::shift).fold(f64::INFINITY, f64::min);
-        let most = |rows: &[Row]| {
-            rows.iter()
-                .map(Row::shift)
-                .fold(f64::NEG_INFINITY, f64::max)
-        };
-        // A figure as the pages print it, so a page's digits can't drift from the model's.
-        let prints = |value: f64, decimals: usize, want: &str| {
-            assert_eq!(format!("{value:.decimals$}"), want, "{value}");
-        };
-        // The full-size fins' span in calibers of the 0.054 m body.
-        prints(0.06 / 0.054, 2, "1.11");
-
-        // Full-size fins, three or four: aft at every point, for every switch but the steep
-        // tip below Mach 2, where nothing moves.
-        let mut lips_aft = (f64::INFINITY, f64::NEG_INFINITY);
-        for fins in FULL {
-            for switch in LIPS {
-                let rows = rows(switch, fins);
-                lips_aft = (lips_aft.0.min(least(&rows)), lips_aft.1.max(most(&rows)));
-            }
-            assert!(least(&rows(Switch::Step, fins)) > 0.06, "a step, {fins:?}");
-            for row in rows(Switch::SteepTip, fins) {
-                if row.mach < 2.0 {
-                    assert!(row.shift().abs() < 5e-4, "a steep tip, {fins:?}: {row:?}");
-                } else {
-                    assert!(row.shift() > 0.3, "a steep tip, {fins:?}: {row:?}");
-                }
-            }
-        }
-        // The lips' range, 0.03 to 0.69 calibers, rounded outward.
-        assert!(
-            (0.03..0.035).contains(&lips_aft.0) && lips_aft.1 > 0.68 && lips_aft.1 <= 0.69,
-            "the long lips with full-size fins: {lips_aft:?}"
-        );
-
-        // Why: at Mach 3 and 4°, the short lip rising a quarter of the drop loses the same force
-        // at the same station, 8.49 calibers, whatever its fins. Without fins the center of
-        // pressure is ahead of that station (4.88) and moves 1.77 calibers forward; with four
-        // full-size fins it is behind it (12.58) and moves 0.53 aft; with three of a quarter
-        // the size it is still ahead (6.11) and moves 1.01 forward.
-        let bare_body = at(&rows(Switch::QuarterLip, NONE), 3.0, 4.0);
-        let four_fins = at(&rows(Switch::QuarterLip, FULL[1]), 3.0, 4.0);
-        let small_fins = at(&rows(Switch::QuarterLip, QUARTER_SIZE), 3.0, 4.0);
-        prints(bare_body.lost_at(), 2, "8.49");
-        for finned in [four_fins, small_fins] {
-            assert!(
-                (finned.lost_at() - bare_body.lost_at()).abs() < 1e-6,
-                "{finned:?}"
-            );
-            assert!(
-                (finned.lost() - bare_body.lost()).abs() < 1e-6,
-                "{finned:?}"
-            );
-        }
-        prints(bare_body.covered.1, 2, "4.88");
-        prints(100.0 * bare_body.force(), 1, "-32.9");
-        prints(bare_body.shift(), 2, "-1.77");
-        prints(four_fins.covered.1, 2, "12.58");
-        prints(100.0 * four_fins.force(), 1, "-11.6");
-        prints(four_fins.shift(), 2, "0.53");
-        prints(small_fins.covered.1, 2, "6.11");
-        prints(small_fins.shift(), 2, "-1.01");
-
-        // Three fins of half the size: the step never moves it forward, nor the steep tip
-        // (which moves nothing below Mach 2). The short lip goes either way at 0°: 0.37
-        // calibers aft at Mach 1.5 and 0.71 forward at Mach 3.5.
-        assert!(least(&rows(Switch::Step, HALF_SIZE)) > 0.08);
-        for row in rows(Switch::SteepTip, HALF_SIZE) {
-            if row.mach < 2.0 {
-                assert!(row.shift().abs() < 5e-4, "{row:?}");
-            } else {
-                assert!(row.shift() > 0.29, "{row:?}");
-            }
-        }
-        let half = rows(Switch::QuarterLip, HALF_SIZE);
-        prints(at(&half, 1.5, 0.0).shift(), 2, "0.37");
-        prints(at(&half, 3.5, 0.0).shift(), 2, "-0.71");
-
-        // Three fins of a quarter the size, or none. At 0° every lip moves it forward at every
-        // Mach number, and at 4° the two short ones still do. The meter-long one moves it aft
-        // at Mach 3 and 4°: 0.29 calibers with no fins (`issue_87s_switches_are_this_big`'s
-        // row) and 0.44 with the small ones. So small fins don't mean the margin reads low.
-        for fins in [NONE, QUARTER_SIZE] {
-            for switch in LIPS {
-                for row in rows(switch, fins) {
-                    let short = switch != Switch::MeterLip;
-                    if row.angle_deg == 0.0 {
-                        assert!(row.shift() < -0.1, "{switch:?} {fins:?}: {row:?}");
-                    } else if row.angle_deg == 4.0 && short {
-                        assert!(row.shift() < -0.04, "{switch:?} {fins:?}: {row:?}");
-                    }
-                }
-            }
-        }
-        prints(
-            at(&rows(Switch::MeterLip, NONE), 3.0, 4.0).shift(),
-            2,
-            "0.29",
-        );
-        prints(
-            at(&rows(Switch::MeterLip, QUARTER_SIZE), 3.0, 4.0).shift(),
-            2,
-            "0.44",
-        );
-
-        // The step and the steep tip turn too, at 0°. Without fins the step moves it forward at
-        // every Mach number (1.41 calibers at Mach 3) and the steep tip from Mach 2 (1.23 at
-        // Mach 3). With the quarter-size fins the step turns only at Mach 3.5 (0.25 calibers
-        // forward), and the steep tip at Mach 3 and 3.5 (0.03 and 0.23).
-        let (step, tip) = (rows(Switch::Step, NONE), rows(Switch::SteepTip, NONE));
-        for mach in MACHS {
-            assert!(at(&step, mach, 0.0).shift() < -0.1, "a step at Mach {mach}");
-            if mach >= 2.0 {
-                assert!(at(&tip, mach, 0.0).shift() < -1.1, "a tip at Mach {mach}");
-            }
-        }
-        prints(at(&step, 3.0, 0.0).shift(), 2, "-1.41");
-        prints(at(&tip, 3.0, 0.0).shift(), 2, "-1.23");
-        let step = rows(Switch::Step, QUARTER_SIZE);
-        let tip = rows(Switch::SteepTip, QUARTER_SIZE);
-        prints(at(&step, 3.5, 0.0).shift(), 2, "-0.25");
-        prints(at(&tip, 3.5, 0.0).shift(), 2, "-0.23");
-        prints(at(&tip, 3.0, 0.0).shift(), 2, "-0.03");
-        for mach in MACHS {
-            assert!(
-                mach == 3.5 || at(&step, mach, 0.0).shift() > 0.0,
-                "a step at Mach {mach}"
-            );
-            assert!(
-                mach >= 3.0 || at(&tip, mach, 0.0).shift() > -5e-4,
-                "a tip at Mach {mach}"
-            );
+        for length_m in [0.01, 0.3, 1.0] {
+            assert_eq!(own(0.001, length_m), 0.0, "{length_m} m");
+            assert!((own(0.0049, length_m) - 1.0).abs() < 1e-12, "{length_m} m");
         }
     }
 
+    /// A pointed tip past Sims's 30° and a blunt nose steeper than 24° to its base are reported
+    /// (issue #121), and neither a shallower one nor a hemisphere is.
     #[test]
-    fn a_steep_tip_is_reported_as_the_runs_fallback() {
-        // A pointed conical tip a hair steeper than the cone tables' 30° is the run's fallback
-        // (issue #121, ADR-181); one a hair shallower keeps the run.
-        let with_tip = |half_angle_deg: f64| {
+    fn a_steep_tip_is_reported() {
+        let hemisphere = {
             let mut rocket = straight_rocket();
-            let Part::NoseCone(nose) = &mut rocket.stages[0].components[0].part else {
-                panic!("the first part is the nose");
-            };
-            nose.shape = NoseShape::Conical {};
-            nose.length_m = nose.base_radius_m / half_angle_deg.to_radians().tan();
-            model(&rocket).supersonic_fallback()
+            rocket.stages[0].components[0].part = nose(NoseShape::Elliptical {}, 0.027, 0.027);
+            rocket
         };
-        assert_eq!(with_tip(29.99), None);
-        assert_eq!(with_tip(30.01), Some(SupersonicFallback::SteepTip));
-    }
-
-    #[test]
-    fn a_step_is_reported_as_the_runs_fallback() {
-        // The fallback names the first stepped part (issue #87, ADR-181), and only once the step
-        // is past the run's millionth of the area; a flush body has none.
-        let stepped = |drop_m: f64| {
-            let mut rocket = straight_rocket();
-            for (i, length_m) in [0.0, 0.7, 0.05, 0.3].iter().enumerate().skip(2) {
-                rocket.stages[0].components[i].part =
-                    body_part(*length_m, 0.027 - drop_m, 0.027 - drop_m);
-            }
-            let id = rocket.stages[0].components[2].id.clone();
-            (model(&rocket).supersonic_fallback(), id)
-        };
-        assert_eq!(stepped(0.0).0, None);
-        let (fallback, id) = stepped(1e-3);
-        assert_eq!(
-            fallback,
-            Some(SupersonicFallback::RadiusStep { component: id })
-        );
-        let (fallback, id) = stepped(-1e-3);
-        assert_eq!(
-            fallback,
-            Some(SupersonicFallback::RadiusStep { component: id })
-        );
-        // At the edge, where the march refuses a step (a billionth of the 0.027 m radius, pinned
-        // by `a_step_takes_the_whole_body_off_the_method`), and between it and the run's looser
-        // gate (13.5 nm here), where the table is what fails.
-        assert_eq!(stepped(2.6e-11).0, None);
-        for drop_m in [2.8e-11, 1e-9, -1e-9, 1e-8] {
-            let (fallback, id) = stepped(drop_m);
+        for rocket in [coned(29.99), paraboloid(23.99), hemisphere] {
+            assert_eq!(model(&rocket).supersonic_readings(), []);
+        }
+        for rocket in [
+            coned(30.01),
+            coned(80.0),
+            paraboloid(24.01),
+            paraboloid(60.0),
+        ] {
             assert_eq!(
-                fallback,
-                Some(SupersonicFallback::RadiusStep { component: id }),
+                model(&rocket).supersonic_readings(),
+                [SupersonicReading::SteepTip]
+            );
+        }
+    }
+
+    /// A step is reported once its own share reaches [`REPORTED_SHARE_PER_RAD`] (issue #87),
+    /// 0.136 mm of radius on a 54 mm tube, and names the part it is at the fore end of.
+    #[test]
+    fn a_step_is_reported() {
+        for (drop_m, reported) in [
+            (0.0, false),
+            (1.3e-4, false),
+            (-1.3e-4, false),
+            (1.4e-4, true),
+            (-1.4e-4, true),
+            (1e-3, true),
+        ] {
+            let model = model(&stepped_at(2, drop_m));
+            let want = reported.then(|| SupersonicReading::RadiusStep {
+                component: model.bodies()[2].id.clone(),
+            });
+            assert_eq!(
+                model.supersonic_readings(),
+                Vec::from_iter(want),
                 "a step of {drop_m} m"
             );
         }
-        // Behind a flare the run took, the step is still the one named, not the flare (#2127).
+        // Behind a flare, the step is a part that lifts, so the flare is named too, and first.
         let mut flared = flared_rocket(10.0);
         let aft_r = 0.027 + 0.3 * f64::to_radians(10.0).tan() - 1e-3;
         let end = component("end", body_part(0.05, aft_r, aft_r), None);
         flared.stages[0].components.push(end);
         assert_eq!(
-            model(&flared).supersonic_fallback(),
-            Some(SupersonicFallback::RadiusStep {
-                component: "end".to_owned()
-            })
+            model(&flared).supersonic_readings(),
+            [
+                SupersonicReading::Flare {
+                    component: "flare".to_owned()
+                },
+                SupersonicReading::RadiusStep {
+                    component: "end".to_owned()
+                }
+            ]
         );
     }
 
-    /// What a **step in radius** costs, measured (M1.8e15, ADR-049).
+    /// What a **step in radius** adds, and which way it can be wrong (issue #87). The march crosses
+    /// it with the flow unchanged. A step up adds potential flow's `2 ΔA/A_ref` at the joint, as
+    /// below the join; a step down adds what a boattail steeper than 16° does, whose measured
+    /// share at Mach 3 is under a quarter of potential flow's. No tunnel run of a bare step checks
+    /// either, so this sizes them against the two ends the real share should lie between, nothing
+    /// and potential flow's, for a millimeter of radius on the tests' finned rocket at Mach 3.
     ///
-    /// A step is a joint where one component's fore radius does not match the previous one's aft
-    /// radius. The march cannot cross one (its tangent body needs a profile without a jump in it),
-    /// and the model around it then takes the *whole* body off the method, because mixing the
-    /// method's shares with slender-body theory's is what ADR-034 rejected.
-    ///
-    /// This pins where that switch sits and what it is worth, so that a fix can be measured
-    /// against it rather than argued about.
-    /// What a **step in radius** costs, and where the march refuses one (M1.8e15, ADR-049).
-    ///
-    /// A step is a joint where one part's radius does not match the next one's. The tangent body
-    /// the march walks needs a profile without a jump in it, so a step takes the **whole** body
-    /// back to slender-body theory, at every speed. Nothing measures a stepped body faster than
-    /// sound, so the size of that switch is published rather than modeled.
+    /// It is at no angle of attack, where a flight takes its margins: body lift, which grows with
+    /// the angle and would hide some of the move, is none there. A share `Δ` too large at `x_s`
+    /// puts the center of pressure `Δ (x_s − x_cp)/(C_Nα − Δ)` too far aft, so the worst place is
+    /// the farthest from it: at the rocket's base a step up whose real share is nothing reads 0.09
+    /// calibers too far aft, the side that flatters. Fins half the size leave the rocket half its
+    /// lift and its center of pressure 5.6 calibers farther forward, and it reads 0.35.
     #[test]
-    fn a_step_takes_the_whole_body_off_the_method() {
-        use hpr_design::ReferenceDiameter;
-        // The tests' straight rocket: a tangent-ogive nose 0.25 m and three tubes, 0.7, 0.05 and
-        // 0.3 m, all at 0.027 m. `joint` is which tube the step is at: 1 is the nose's own joint,
-        // 3 the last. A positive `drop_m` steps the body **down** from that joint aft, a negative
-        // one steps it **up**. The reference is pinned at 54 mm so that every row is divided by
-        // the same area: left on `Maximum`, a step up would widen the reference with it and the
-        // rows would not be comparable.
-        let at_joint = |joint: usize, drop_m: f64| {
-            let mut rocket = straight_rocket();
-            rocket.reference_diameter = ReferenceDiameter::Custom { diameter_m: 0.054 };
-            let lengths = [0.0, 0.7, 0.05, 0.3];
-            for (i, length_m) in lengths.iter().enumerate().skip(joint) {
-                rocket.stages[0].components[i].part =
-                    body_part(*length_m, 0.027 - drop_m, 0.027 - drop_m);
+    fn a_step_reads_between_nothing_and_potential_flow() {
+        let [full, half] = [1.0, 0.5].map(step_reading);
+        // By row: a step down at the nose's joint and at the last, behind the center of pressure,
+        // and a step up at each. Whether the real share is nothing, or potential flow's.
+        let want = [
+            [0.0406, -0.1350],
+            [-0.0028, 0.0092],
+            [-0.1749, 0.0],
+            [0.0113, 0.0],
+        ];
+        for (got, want) in full.0.iter().zip(want) {
+            let close = |i: usize| (got[i] - want[i]).abs() < 6e-5;
+            assert!(close(0) && close(1), "{got:.4?} calibers aft, not {want:?}");
+        }
+        for (worst_aft, want) in [(full.1, 0.0898), (half.1, 0.3465)] {
+            assert!((worst_aft - want).abs() < 6e-5, "{worst_aft:.4} calibers");
+        }
+    }
+
+    /// [`a_step_reads_between_nothing_and_potential_flow`]'s readings with the fins at `fins` of
+    /// their size: row by row, and the farthest aft of any with the step at its joint or the base.
+    fn step_reading(fins: f64) -> (Vec<[f64; 2]>, f64) {
+        let base_m = 1.3;
+        let mut got = Vec::new();
+        let mut worst_aft = 0.0_f64;
+        for (joint, drop_m) in [(1, 1e-3), (3, 1e-3), (1, -1e-3), (3, -1e-3)] {
+            let model = model(&with_fins(stepped_at(joint, drop_m), fins));
+            let force = model.normal_force(&flow(3.0, 0.0, 0.0)).unwrap();
+            let (slope, flown_m) = (force.slope_per_rad, force.cp_station_m.unwrap());
+            let table = model.supersonic_body().unwrap();
+            let (own, moment) = table.own_share(joint, 3.0).unwrap();
+            let station_m = model.bodies()[joint].fore_station_m;
+            assert!((moment - own * station_m).abs() < 1e-12, "{own} {moment}");
+            let ratio = (0.027 - drop_m) / 0.027;
+            let potential = 2.0 * (ratio * ratio - 1.0);
+            let share = own / potential;
+            let wanted = if drop_m < 0.0 {
+                (1.0 - 1e-12, 1.0 + 1e-12)
+            } else {
+                (0.2337, 0.2339)
+            };
+            assert!((wanted.0..wanted.1).contains(&share), "{drop_m}: {share}");
+            // How far aft of a real share at `real` of potential flow's the flown reading sits,
+            // calibers, with the step at `at_m`.
+            let aft = |real: f64, at_m: f64| {
+                let over = own - real * potential;
+                over * (at_m - flown_m) / (slope - over) / 0.054
+            };
+            got.push([aft(0.0, station_m), aft(1.0, station_m)]);
+            for at_m in [station_m, base_m] {
+                worst_aft = worst_aft.max(aft(0.0, at_m)).max(aft(1.0, at_m));
             }
-            rocket
-        };
-        let read = |joint: usize, drop_m: f64| {
-            let rocket = at_joint(joint, drop_m);
+        }
+        (got, worst_aft)
+    }
+
+    /// What a **lip out of its boattail's wake** adds, and how far it can be wrong (issue #120). What is
+    /// out of the wake takes potential flow's share of its widening, and no measurement checks that.
+    /// Were the real one nothing, the center of pressure on the tests' rocket would sit too far aft:
+    /// at Mach 3, on lips of 20 to 300 mm rising 1 to 5 mm, by up to 0.103 calibers for each millimeter
+    /// of rise, and by up to 0.314 with fins half the size. The longest lip is the worst, and a longer
+    /// one would be worse.
+    #[test]
+    fn a_lip_out_of_its_wake_reads_too_far_aft_if_it_carries_nothing() {
+        for (fins, want) in [(1.0, 0.1026), (0.5, 0.3137)] {
+            let mut most = f64::NEG_INFINITY;
+            for length_m in [0.02, 0.05, 0.1, 0.2, 0.3] {
+                for rise_mm in [1.0, 3.0, 5.0] {
+                    let model = model(&with_fins(lipped(length_m, rise_mm * 1e-3), fins));
+                    let lip = SupersonicReading::LongLip {
+                        component: model.bodies()[3].id.clone(),
+                    };
+                    assert_eq!(model.supersonic_readings(), [lip]);
+                    let (own, moment) = model.supersonic_body().unwrap().own_share(3, 3.0).unwrap();
+                    assert!(own > 0.0);
+                    let aft = calibers_aft_of(&model, 3.0, -own, -moment) / rise_mm;
+                    assert!(aft > 0.0, "{length_m} m rising {rise_mm} mm: {aft}");
+                    most = most.max(aft);
+                }
+            }
+            assert!((most - want).abs() < 6e-5, "{most:.4}, not {want}");
+        }
+    }
+
+    /// How far a **blunt nose steep to its base** moves the center of pressure (issue #121). It is
+    /// read as a Newtonian cap whole, which nothing measured checks, so the nose and the tubes behind
+    /// it are set against slender-body theory, the whole body's until now. On the tests' rocket under
+    /// noses 25° to 60° steep at the base, 0.14 to 0.54 calibers long, from Mach 1.5 to 3.5, the two
+    /// differ by up to 0.76 calibers either way, and by up to 1.60 with fins half the size. The
+    /// steeper the nose the less it takes, and the farther aft HPR Sim's reading sits.
+    #[test]
+    fn a_steep_blunt_nose_against_slender_body_theory() {
+        for (fins, want) in [(1.0, (-0.7612, 0.6813)), (0.5, (-0.9956, 1.6034))] {
+            let mut ends = (f64::INFINITY, f64::NEG_INFINITY);
+            for mach in [1.5, 2.0, 2.5, 3.0, 3.5] {
+                let mut before = f64::NEG_INFINITY;
+                for base_deg in [25.0, 30.0, 35.0, 40.0, 45.0, 60.0] {
+                    let model = model(&with_fins(paraboloid(base_deg), fins));
+                    assert_eq!(model.supersonic_readings(), [SupersonicReading::SteepTip]);
+                    let table = model.supersonic_body().unwrap();
+                    let (mut slope, mut moment) = (0.0, 0.0);
+                    for index in 0..4 {
+                        let share = table.share(index, mach).unwrap();
+                        slope += share.0;
+                        moment += share.1;
+                    }
+                    // Slender-body theory's 2 acts half way down a paraboloid, and its tubes take
+                    // nothing.
+                    let center_m = 0.5 * model.bodies()[1].fore_station_m;
+                    let aft = calibers_aft_of(&model, mach, 2.0 - slope, 2.0 * center_m - moment);
+                    assert!(aft > before, "{base_deg}° at Mach {mach}: {aft}");
+                    before = aft;
+                    ends = (ends.0.min(aft), ends.1.max(aft));
+                }
+            }
+            assert_ends(ends, want, "calibers aft of slender-body theory's");
+        }
+    }
+
+    /// The two rows of the guide's table on a lip leaving its wake (issue #120), at Mach 3 and no
+    /// angle of attack: the center of pressure moves aft as the lip's share comes out of the wake.
+    #[test]
+    fn a_lip_leaving_its_wake_moves_the_center_of_pressure_aft() {
+        let read = |gap_m: f64, rise_m: f64| {
+            let mut rocket = lipped(0.01, rise_m);
+            if gap_m > 0.0 {
+                let gap = component("gap", body_part(gap_m, 0.022, 0.022), None);
+                rocket.stages[0].components.insert(3, gap);
+            }
             let model = model(&rocket);
-            let force = model
-                .normal_force(&flow(3.0, 4f64.to_radians(), 0.0))
-                .unwrap();
+            let force = model.normal_force(&flow(3.0, 0.0, 0.0)).unwrap();
             (
-                force.coefficient,
+                force.slope_per_rad,
                 force.cp_station_m.unwrap() / model.reference_diameter_m(),
-                model.supersonic_body().is_some(),
             )
         };
-        let (flush, flush_cp, marched) = read(3, 0.0);
-        assert!(marched, "with no step the method covers the body");
-        assert!(
-            (flush - 0.899_591_695).abs() < 5e-7 && (flush_cp - 16.949_177_4).abs() < 5e-5,
-            "the flush rocket reads {flush} at {flush_cp} calibers"
-        );
-
-        // What it costs. At the threshold the body is flush to a part in 1e9, so the whole
-        // difference is the method itself: the same −8.65% and 1.03 calibers wherever the step is
-        // and whichever way it goes. It grows with a step **down**, which takes area off the body;
-        // it shrinks with a step **up**, because the area a step up adds carries slender-body
-        // normal force of its own. Either way the center of pressure moves aft.
-        for (joint, drop_m, want_force, want_calibers) in [
-            (1, 2.8e-11, -0.086_518_790, 1.028_480_4),
-            (2, 2.8e-11, -0.086_518_790, 1.028_480_4),
-            (3, 2.8e-11, -0.086_518_789, 1.028_480_4),
-            (1, 1e-3, -0.106_197_868, 1.193_751_6),
-            (3, 1e-3, -0.102_873_512, 0.994_855_8),
-            (1, 2e-3, -0.125_539_709, 1.359_310_7),
-            (3, 2e-3, -0.118_890_998, 0.959_745_0),
-            (1, -2.8e-11, -0.086_518_788, 1.028_480_4),
-            (3, -2.8e-11, -0.086_518_789, 1.028_480_4),
-            (1, -1e-3, -0.067_194_034, 0.867_387_3),
-            (3, -1e-3, -0.070_503_028, 1.064_443_7),
-            (1, -2e-3, -0.047_519_789, 0.706_432_7),
-            (3, -2e-3, -0.054_109_172, 1.098_652_0),
+        let sheltered = read(0.0, 0.00125);
+        for (gap_m, rise_m, force, calibers) in [
+            (0.0, 0.0025, 0.0297, 0.1650),
+            (0.01, 0.00125, 0.0119, 0.0694),
         ] {
-            let (force, cp, marched) = read(joint, drop_m);
+            let out = read(gap_m, rise_m);
             assert!(
-                !marched,
-                "a {drop_m} m step at joint {joint} kept the method"
-            );
-            let (force, calibers) = (force / flush - 1.0, cp - flush_cp);
-            assert!(
-                (force - want_force).abs() < 5e-6 && (calibers - want_calibers).abs() < 5e-5,
-                "a {drop_m} m step at joint {joint} moves the force {force:.9} and the center of \
-                 pressure {calibers:.7} calibers, against {want_force} and {want_calibers}"
-            );
-        }
-
-        // Where the switch sits at a joint whose slope does not change: the tangent body merges
-        // two elements within a billionth of the radius of each other and refuses them past that
-        // (`shock_expansion::lay_out`), so the step the march refuses is 1e-9 × 0.027 m. Bisected
-        // at the last joint to a part in 1e6; the other joints and the other direction are
-        // bracketed either side of it, which is what "wherever it sits, whichever way" means.
-        let (mut low, mut high) = (1e-13, 1e-8);
-        assert!(
-            read(3, low).2 && !read(3, high).2,
-            "the bisection has to start with the march covering one end and refusing the other"
-        );
-        while high - low > 1e-6 * high {
-            let mid = 0.5 * (low + high);
-            if read(3, mid).2 {
-                low = mid
-            } else {
-                high = mid
-            }
-        }
-        assert!(
-            (high / 2.7e-11 - 1.0).abs() < 2e-6,
-            "the march refuses a step of {high} m, not a billionth of the 0.027 m radius"
-        );
-        for joint in [1, 2, 3] {
-            for sign in [1.0, -1.0] {
-                assert!(
-                    read(joint, sign * 2.6e-11).2 && !read(joint, sign * 2.8e-11).2,
-                    "at joint {joint} with sign {sign} the switch is not at 2.7e-11 m"
-                );
-            }
-        }
-
-        // The run's own coverage gate is a different, much looser test (a millionth of the fore
-        // area, 13.5 nm of radius here), and it owns every step anyone could draw. Below it the
-        // stepped tube still joins the run and `lay_out` is what refuses the body; above it the
-        // run never forms. Both give the same reading, so this pins which one owns which range.
-        let run_segments = |drop_m: f64| {
-            let rocket = at_joint(3, drop_m);
-            model(&rocket)
-                .supersonic_run
-                .as_ref()
-                .map(|run| run.segments.len())
-        };
-        for drop_m in [1e-8, -1e-8] {
-            assert_eq!(
-                run_segments(drop_m),
-                Some(4),
-                "{drop_m} m is inside the gate"
-            );
-        }
-        for drop_m in [2e-8, -2e-8] {
-            assert_eq!(run_segments(drop_m), None, "{drop_m} m is outside the gate");
-        }
-
-        // At a joint where the slope **does** change, the binding constraint is not the merge
-        // tolerance but the corner ordering (`shock_expansion::lay_out`'s `corner_x <= x + 1e-12 *
-        // length_m`), so a step **up** is refused at 1e-12 × the body's length × the change of
-        // slope. On the tests' finned rocket (the same body with a 0.027 → 0.022 m boattail, so
-        // 1.3 m and a slope change of 0.1), that is 1.3e-13 m, 208× finer than the 2.7e-11 m a
-        // tube-to-tube joint needs, and it costs more: −11.34% and 1.095 calibers. The threshold
-        // is a pair, not a number, and this is the common shape it bites on.
-        let boattail = |drop_m: f64| {
-            let mut rocket = crate::testing::finned_rocket(4);
-            rocket.reference_diameter = ReferenceDiameter::Custom { diameter_m: 0.054 };
-            rocket.stages[0].components[2].part = body_part(0.05, 0.027 - drop_m, 0.022);
-            let model = model(&rocket);
-            let force = model
-                .normal_force(&flow(3.0, 4f64.to_radians(), 0.0))
-                .unwrap();
-            (
-                force.coefficient,
-                force.cp_station_m.unwrap() / model.reference_diameter_m(),
-                model.supersonic_body().is_some(),
-            )
-        };
-        let (boattail_flush, boattail_flush_cp, marched) = boattail(0.0);
-        assert!(marched, "flush, the method covers the boattailed body too");
-        let (mut low, mut high) = (1e-18, 1e-8);
-        assert!(boattail(-low).2 && !boattail(-high).2);
-        while high - low > 1e-6 * high {
-            let mid = 0.5 * (low + high);
-            if boattail(-mid).2 {
-                low = mid
-            } else {
-                high = mid
-            }
-        }
-        assert!(
-            (high / (1e-12 * 1.3 * 0.1) - 1.0).abs() < 2e-4,
-            "a step up at the boattail's joint is refused at {high} m, not 1e-12 × 1.3 m × 0.1"
-        );
-        assert!(
-            boattail(2.6e-11).2 && !boattail(2.8e-11).2,
-            "stepping down at that joint, the merge tolerance still binds"
-        );
-        for drop_m in [-1.4e-13, -2.8e-11, 2.8e-11] {
-            let (force, cp, marched) = boattail(drop_m);
-            assert!(
-                !marched,
-                "a {drop_m} m step at the boattail kept the method"
-            );
-            let (force, calibers) = (force / boattail_flush - 1.0, cp - boattail_flush_cp);
-            assert!(
-                (force + 0.113_409_121).abs() < 5e-6 && (calibers - 1.095_116_4).abs() < 5e-5,
-                "a {drop_m} m step at the boattail moves the force {force:.9} and the center of \
-                 pressure {calibers:.7} calibers"
+                (out.0 / sheltered.0 - 1.0 - force).abs() < 6e-5
+                    && (out.1 - sheltered.1 - calibers).abs() < 6e-5,
+                "a lip rising {rise_m} m, {gap_m} m back: {out:?} against {sheltered:?}"
             );
         }
     }
 
+    /// A boattail steeper than 16° turns the march's flow no further than 16°, the angle it
+    /// separates at, so every boattail flies the method (issue #2169), and one that closes on 90°
+    /// closes on the step's reading: nothing jumps where a chamfer is drawn as a step. One of 53°
+    /// or more used to take the whole body off the method.
     #[test]
-    fn a_body_the_method_cannot_finish_keeps_slender_body_terms() {
-        let at = |m: &AeroModel, mach| body_values(m, mach);
-        // A flare the method cannot take (a boattail flies it since M1.8e4, a conical flare
-        // since M1.8e17), a vertical tip steeper than the blunt tip's handover all the way to
-        // its base (a power-series nose one radius long;
-        // longer ones fly the method since M1.8e7), a step in radius behind the nose.
-        let mut rocket = straight_rocket();
-        // A conical flare flies the method since M1.8e17
-        // (`a_flared_body_flies_the_method`); any other widening shape still ends the run.
-        rocket.stages[0].components[2].part = body_part(0.05, 0.027, 0.032);
-        if let Part::Transition(transition) = &mut rocket.stages[0].components[2].part {
-            transition.shape = NoseShape::Ogive { radius_ratio: 1.0 };
+    fn a_steepening_boattail_becomes_a_step() {
+        let step = read_shape(&chamfered(90.0));
+        let mut before = f64::INFINITY;
+        for (deg, most) in [
+            (60.0, 4e-3),
+            (80.0, 2e-3),
+            (89.0, 1.5e-3),
+            (89.99, 1e-4),
+            (89.9999, 2e-6),
+        ] {
+            let (force, calibers) = most_moved(&read_shape(&chamfered(deg)), &step);
+            assert!(
+                force < most && calibers < most && calibers < before,
+                "{deg}°: {force} of the force and {calibers} calibers from a step"
+            );
+            before = calibers;
         }
-        rocket.stages[0].components[3].part = body_part(0.3, 0.032, 0.032);
-        let flared = model(&rocket);
-        // A boattail followed by a flare (a lip), and a boattail at a step down: each leaves a
-        // body with a slope of its own behind the run.
-        let mut rocket = crate::testing::finned_rocket(4);
-        rocket.stages[0]
-            .components
-            .push(component("lip", body_part(0.01, 0.022, 0.025), None));
-        let lipped = model(&rocket);
-        let mut rocket = crate::testing::finned_rocket(4);
-        rocket.stages[0].components[2].part = body_part(0.05, 0.026, 0.022);
-        let stepped_boattail = model(&rocket);
-        let mut rocket = straight_rocket();
-        rocket.stages[0].components[0].part =
-            nose(NoseShape::PowerSeries { exponent: 0.5 }, 0.027, 0.027);
-        let blunt = model(&rocket);
-        let mut rocket = straight_rocket();
-        rocket.stages[0].components[1].part = body_part(0.7, 0.03, 0.03);
-        let stepped = model(&rocket);
-        for model in [&flared, &lipped, &stepped_boattail, &blunt, &stepped] {
-            assert!(model.supersonic_body().is_none());
-            assert_eq!(at(model, 3.0), at(model, 0.5));
+    }
+
+    /// The bodies the method still doesn't fly, which take slender-body theory whole at every
+    /// speed (issue #2169): one led by a transition instead of a nose, and one whose parts leave
+    /// a gap. Both read [`SupersonicReading::WholeBody`]. A transition from a point is a cone by
+    /// another name, so the same rocket under a conical nose says what the method's loss is worth:
+    /// at no angle of attack with the tests' fins at full or half size, from Mach 1.5 to 4, the center of
+    /// pressure sits 0.26 to 0.78 calibers aft of the method's, the side that flatters. Without
+    /// fins it sits 1.59 calibers forward at Mach 3.
+    #[test]
+    fn a_body_the_method_cannot_start_on_keeps_slender_body_terms() {
+        let r = 0.027;
+        let tail = |scale: f64| {
+            let mut tail = component("tail", body_part(0.7, r, r), None);
+            tail.children = vec![fins_at(scale)];
+            tail
+        };
+        let led = |part: Part, scale: f64| {
+            model(&one_stage(
+                vec![component("lead", part, None), tail(scale)],
+                ReferenceDiameter::Maximum {},
+            ))
+        };
+        let mut layout = stepped_at(3, 1e-3).layout().unwrap();
+        for component in &mut layout.components[2..] {
+            component.fore_station_m += 0.01;
         }
+        let gapped = AeroModel::new(&layout).unwrap();
+        for (what, model) in [
+            ("led by a point", &led(body_part(0.25, 0.0, r), 1.0)),
+            ("led by a flat face", &led(body_part(0.25, 0.004, r), 1.0)),
+            ("with a gap", &gapped),
+        ] {
+            assert!(model.supersonic_body().is_none(), "{what}");
+            assert_eq!(model.supersonic_readings(), [SupersonicReading::WholeBody]);
+            assert_eq!(body_values(model, 3.0), body_values(model, 0.5));
+        }
+        let mut calibers = (f64::INFINITY, f64::NEG_INFINITY);
+        for scale in [0.5, 1.0] {
+            let point = led(body_part(0.25, 0.0, r), scale);
+            let cone = led(nose(NoseShape::Conical {}, 0.25, r), scale);
+            assert_eq!(cone.supersonic_readings(), []);
+            for mach in [1.5, 2.0, 3.0, 4.0] {
+                let at = |model: &AeroModel| {
+                    let force = model.normal_force(&flow(mach, 0.0, 0.0));
+                    force.unwrap().cp_station_m.unwrap() / model.reference_diameter_m()
+                };
+                let aft = at(&point) - at(&cone);
+                calibers = (calibers.0.min(aft), calibers.1.max(aft));
+            }
+        }
+        assert_ends(calibers, (0.2646, 0.7750), "calibers aft");
+        // Without fins the pointed one's sits forward instead, which the warning also says.
+        let bare = |part: Part| {
+            let mut tail = tail(1.0);
+            tail.children.clear();
+            let parts = vec![component("lead", part, None), tail];
+            let model = model(&one_stage(parts, ReferenceDiameter::Maximum {}));
+            let force = model.normal_force(&flow(3.0, 0.0, 0.0)).unwrap();
+            force.cp_station_m.unwrap() / model.reference_diameter_m()
+        };
+        let aft = bare(body_part(0.25, 0.0, r)) - bare(nose(NoseShape::Conical {}, 0.25, r));
+        assert!((aft + 1.5932).abs() < 5e-4, "{aft:.4} calibers aft");
     }
 
     #[test]
@@ -8301,7 +8218,7 @@ mod tests {
         let built = second.supersonic_body().unwrap() as *const SupersonicBody;
         assert!(first.supersonic_table_built());
         assert!(std::ptr::eq(built, first.supersonic_body().unwrap()));
-        // A longer nose covers other segments; a blunt one has no table.
+        // A longer nose covers other segments; a body led by a tube has no table.
         let mut longer = rocket.clone();
         longer.stages[0].components[0].part =
             nose(NoseShape::Ogive { radius_ratio: 1.0 }, 0.4, 0.027);
@@ -8318,8 +8235,7 @@ mod tests {
         assert!(!wider.share_supersonic_table(&nominal));
         assert!(!wider.supersonic_table_built());
         let mut blunt = rocket;
-        blunt.stages[0].components[0].part =
-            nose(NoseShape::PowerSeries { exponent: 0.5 }, 0.027, 0.027);
+        blunt.stages[0].components.remove(0);
         let mut blunt = model(&blunt);
         assert!(!blunt.share_supersonic_table(&nominal));
         assert!(blunt.supersonic_body().is_none());
