@@ -588,7 +588,7 @@ found = "nothing new: the file specification defines `radialdirection` only as a
 [[row]]
 id = "G17"
 surface = "Flight models"
-claim = "When an unstable sustainer turns over depends on what first tips it, and `hpr sim`'s default launch tips it in one plane only: one whose fins hold that plane steady turns over late, and its apogee comes out above a slightly tipped launch's"
+claim = "When an unstable sustainer turns over depends on what first tips it, and `hpr sim`'s default launch tips it in one plane only: one whose fins hold that plane steady can turn over late, and its apogee then comes out above a slightly tipped launch's"
 pages = [
   "cli.md#separation",
   "physics/staging.md#against-openrocket",

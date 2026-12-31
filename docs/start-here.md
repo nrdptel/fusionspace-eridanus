@@ -389,7 +389,7 @@ highest with fins past Mach 1
 of that shape that goes past Mach 1, HPR Sim's apogee would read low, and the real one could climb higher. Against other references the
 drag reads low faster than sound, so for your rocket expect neither side
 ([the other comparisons](drag-through-mach-1.md#what-this-guide-leaves-out)). The base drag, on the
-flat aft end, has been compared with three references. The first is
+flat aft end, has been compared with several references. The first is
 MIL-HDBK-762's worked example, a handbook calculation from Mach 0.5 to 3.2. The second is Love's
 correlation of measured bases. The base drag reads high from Mach 0.7 to 1.2 against the first,
 and low from Mach 1.5 against the second. See
