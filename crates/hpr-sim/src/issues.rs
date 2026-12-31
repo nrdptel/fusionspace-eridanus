@@ -2507,7 +2507,7 @@ impl IssueWarning {
                  these are assumed figures. In boost the offset turns the path as a thrust offset \
                  does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near \
                  nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on \
-                 two example rockets off a vertical rail in calm air. That flatters a range or a \
+                 two invented rockets off a vertical rail in calm air. That flatters a range or a \
                  safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and \
                  1.2% to 1.8% at the limit, the safe side for a waiver"
                 .to_owned(),

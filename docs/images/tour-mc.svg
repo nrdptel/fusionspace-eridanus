@@ -180,7 +180,7 @@
 <text x="52" y="2887" xml:space="preserve" fill="#0B0F1C">    with every tolerance at its limit. No hobby offset is published, so these are assumed figures.</text>
 <text x="52" y="2903" xml:space="preserve" fill="#0B0F1C">    In boost the offset turns the path as a thrust offset does, 2.0° to 4.4° per mm by burnout. So</text>
 <text x="52" y="2919" xml:space="preserve" fill="#0B0F1C">    the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and 56 m to 262</text>
-<text x="52" y="2935" xml:space="preserve" fill="#0B0F1C">    m at the limit, on two example rockets off a vertical rail in calm air. That flatters a range</text>
+<text x="52" y="2935" xml:space="preserve" fill="#0B0F1C">    m at the limit, on two invented rockets off a vertical rail in calm air. That flatters a range</text>
 <text x="52" y="2951" xml:space="preserve" fill="#0B0F1C">    or a safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and 1.2% to</text>
 <text x="52" y="2967" xml:space="preserve" fill="#0B0F1C">    1.8% at the limit, the safe side for a waiver</text>
 <text x="52" y="2983" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight and 200 of 200 scattered, issue #2137: HPR Sim&apos;s pitch</text>

@@ -95,7 +95,7 @@ readings on the Arcas: a fin slope that is too high plus a real K_B, or no carry
 ## 4. Where K_B acts, and where it fades
 
 - **Subsonic CP.** 1307 places the carryover on a quarter-chord lifting line with an image in the body, as Barrowman
-  does (eq. 3-101) [B2]. Chart 16 (pp. 68–70, by eye) puts it 0 to 0.5 root chord behind the root leading edge. It is 0
+  does (eq. 3-101) [B2]. Chart 16 (pp. 68–70, by eye) puts it 0 to about 0.5 root chord behind the root leading edge. It is 0
   at βA 0 with no taper or an unswept leading edge, as in slender-body theory (p. 19): long, low strakes, and such fins
   near Mach 1. The Arcas fin's is about 0.27, 0.1 chord ahead of its own CP [N1], moving the CP aft by nearly the fin
   share's lever. At the fin CP, the shifts below change by up to 0.05 caliber (Arcas) and 0.11 (census; Inference).

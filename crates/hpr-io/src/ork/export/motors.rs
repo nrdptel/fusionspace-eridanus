@@ -583,7 +583,7 @@ fn stale(motor: &OrkMotor) -> Option<String> {
         }
         Curve::Unresolved { .. } => false,
     };
-    // The digest first: another curve's nozzle often differs too.
+    // The digest first: another curve's nozzle may differ too.
     if let Some(digest) = motor.digest.as_deref().filter(|digest| another(digest)) {
         return Some(format!(
             "`{}` in mount `{}` keeps the digest `{digest}`, which names another thrust curve than \
