@@ -111,14 +111,16 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 /// theory flies it whole: the first switch along the body that stopped the run
 /// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the four named switches has
 /// its issue, and `Other` has issue #2169. On the tests' rockets with full-size fins, a span of
-/// 1.11 calibers, each moves the
-/// center of pressure aft or leaves it, which overstates the margin (the flare's in
-/// `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`, two of
-/// `Other`'s shapes, with full-size and half-size fins, in
-/// `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`). With fins of half that size
-/// or less the long lip's moves it either way, and without fins the other two turn forward at
-/// an angle of attack of 0° (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`), as a
-/// widening transition leading the body does.
+/// 0.06 m (1.11 calibers of a plain 54 mm body, 0.24 to 0.80 of the flared rockets' wider one),
+/// each moves the center of pressure aft or leaves it, which overstates the margin.
+/// The flare's is in `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`
+/// and `a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named`, and a widening
+/// transition leading the body, one of `Other`'s shapes, in
+/// `a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins`. With fins of half
+/// that size or less the long lip's moves it either way. Without fins the step's and the steep
+/// tip's turn forward at an angle of attack of 0°
+/// (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`), as a leading transition's does;
+/// a flare's with a part that lifts behind it stays aft.
 ///
 /// [adr-181]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -141,18 +143,18 @@ pub enum SupersonicFallback {
     /// than the cone tables' 30° ([`crate::blunt_tip::CONE_TABLE_CAP_RAD`]).
     SteepTip,
     /// [Issue #2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the run
-    /// doesn't take, the first part past the run that carries a slope and widens aft: one that
-    /// isn't conical (a curved flare, or one drawn a hair off a cone), one behind a boattail, or
-    /// one ahead of another part that carries lift, such as a second flare. The run takes a flare
-    /// only when it is conical, flush with the part ahead, behind no boattail and last among the
-    /// parts that carry lift.
+    /// doesn't fly the body past: one that isn't conical (a curved flare, or one drawn a hair off
+    /// a cone), one behind a boattail, or one ahead of another part that carries lift, such as a
+    /// second flare or a boattail. The run takes a flare only when it is conical, flush with the
+    /// part ahead, behind no boattail and last among the parts that carry lift. Of two flares it
+    /// names the first.
     Flare {
         /// The flare's id.
         component: String,
     },
     /// [Issue #2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169): any other
-    /// rule: a shape the run doesn't take, such as a widening transition leading the body or a
-    /// part that carries a slope behind the run's flare, or the method failing past its tables.
+    /// rule: a shape the run doesn't take, such as a widening transition leading the body, or the
+    /// method failing past its tables.
     Other,
 }
 
@@ -1782,33 +1784,45 @@ impl AeroModel {
             let nothing = bodies[index].slope_per_rad.abs() <= 1e-9;
             !nothing
         });
+        // The flare the run took, by the component's id: the run's segments are the first bodies.
+        let run_flare = flare
+            .as_ref()
+            .and_then(|flare| bodies.get(flare.index))
+            .map(|body| body.id.clone());
         let supersonic_stop = if marched > 0 && rest_carries_nothing {
             None
         } else {
-            Some(match carrying.map(|index| (index, &bodies[index])) {
-                Some((index, body)) if lip_too_long && index == covered => {
+            Some(match (carrying, run_flare) {
+                (Some(index), _) if lip_too_long && index == covered => {
                     SupersonicFallback::LongLip {
-                        component: body.id.clone(),
+                        component: bodies[index].id.clone(),
                     }
                 }
                 // Written as the run's own test, negated, so a NaN step counts as a step.
-                Some((_, body))
+                (Some(index), _)
                     if marched > 0
-                        && (body.step_area_m2.abs() > 1e-6 * body.geometry.fore_area_m2
-                            || body.step_area_m2.is_nan()) =>
+                        && (bodies[index].step_area_m2.abs()
+                            > 1e-6 * bodies[index].geometry.fore_area_m2
+                            || bodies[index].step_area_m2.is_nan()) =>
                 {
                     SupersonicFallback::RadiusStep {
-                        component: body.id.clone(),
+                        component: bodies[index].id.clone(),
                     }
                 }
+                // The run took a flare and stops there, so a part behind it that carries lift, a
+                // second flare or a boattail, takes the body off the method. The flare is the one
+                // to name (#2127), not the part behind it.
+                (Some(_), Some(component)) => SupersonicFallback::Flare { component },
                 // A part that widens aft is a flare the run didn't take (#2127), once the run
                 // has marched: with nothing marched the part is the body's first, a transition
                 // used as a nose, and no flare. Not `>=`, so a NaN area reads as another rule.
-                Some((_, body))
-                    if marched > 0 && body.geometry.aft_area_m2 > body.geometry.fore_area_m2 =>
+                (Some(index), None)
+                    if marched > 0
+                        && bodies[index].geometry.aft_area_m2
+                            > bodies[index].geometry.fore_area_m2 =>
                 {
                     SupersonicFallback::Flare {
-                        component: body.id.clone(),
+                        component: bodies[index].id.clone(),
                     }
                 }
                 _ => SupersonicFallback::Other,
@@ -6426,205 +6440,306 @@ mod tests {
         ));
     }
 
+    /// The shape tests' four fins, `scale` times their full size: none at 0.
+    fn scaled_fins(scale: f64) -> Vec<hpr_design::Component> {
+        if scale == 0.0 {
+            return Vec::new();
+        }
+        vec![component(
+            "fins",
+            fin_set(
+                4,
+                FinPlanform::Trapezoidal {
+                    root_chord_m: 0.12 * scale,
+                    tip_chord_m: 0.05 * scale,
+                    span_m: 0.06 * scale,
+                    sweep_m: 0.07 * scale,
+                },
+            ),
+            Some(Position::Bottom { aft_offset_m: 0.0 }),
+        )]
+    }
+
+    /// The normal-force coefficient, and the center of pressure in calibers; 0° is read at
+    /// 1e-4 rad.
+    fn force_and_cp(model: &AeroModel, mach: f64, alpha_deg: f64) -> (f64, f64) {
+        let force = model
+            .normal_force(&flow(mach, alpha_deg.to_radians().max(1e-4), 0.0))
+            .unwrap();
+        (
+            force.coefficient,
+            force.cp_station_m.unwrap() / model.reference_diameter_m(),
+        )
+    }
+
     /// **A shape the run has no rule for moves the center of pressure aft on a finned rocket**
-    /// (issue #2169). Two such shapes take [`SupersonicFallback::Other`], each measured against the
-    /// nearest shape the run takes: a widening conical transition leading the body, from a point
-    /// or from a 4 mm tip, against a conical nose cone of the same length and base (from the point
-    /// the same outline, so that only the switch differs; from the 4 mm tip a cut-off cone against
-    /// a pointed one); and a boattail a ten-thousandth of its radius deep behind a conical flare
-    /// of 2° or 10°, against a tube in its place. With the tests' fins at full size or half size,
-    /// at 0°, 4° and 10° and from Mach 1.1 to 4, the center of pressure sits aft past the run's
-    /// join start. Where both fly slender-body theory (every pair at Mach 1.1, and the 10°
-    /// flare's at 1.3, below its join start) the same outlines agree within 1e-3 calibers, and
-    /// the 4 mm tip differs by its outline alone, within 0.08 calibers. So on these
-    /// rockets the margin reads high. At 4° past the join the least is 0.0099 calibers (the
-    /// boattail behind the 10° flare, full fins, Mach 1.5) and the most 1.1953 (behind the 2°
-    /// flare, half fins, Mach 4). Without fins the leading transition's center of pressure moves
-    /// forward instead (1.59 calibers at Mach 3 and 0°), as the doc on [`SupersonicFallback`]
-    /// says the switches do on a finless body. This sizes the switch against the method, not
-    /// against a tunnel.
+    /// (issue #2169). A widening conical transition leading the body, from a point or from a 4 mm
+    /// tip, takes [`SupersonicFallback::Other`]. It is measured against a conical nose cone of the
+    /// same length and base, which the run takes: from the point the same outline, so that only
+    /// the switch differs; from the 4 mm tip a cut-off cone against a pointed one. With the tests'
+    /// fins at full size or half size, at 0°, 4° and 10° and from Mach 1.1 to 4, the center of
+    /// pressure sits aft past the run's join start. Where both fly slender-body theory (Mach 1.1)
+    /// the same outline agrees within 1e-3 calibers, and the 4 mm tip differs by its outline
+    /// alone, within 0.08 calibers. So on these rockets the margin reads high: by up to 0.78
+    /// calibers at 0°, where the margins are read (the 4 mm tip, full-size fins, Mach 4), which
+    /// the warning of #2169 quotes, and 0.62 at 4°. Without fins it moves forward instead (1.59
+    /// calibers at Mach 3 and 0°), as the doc on [`SupersonicFallback`] says the switches do on a
+    /// finless body. This sizes the switch against the method, not against a tunnel.
     #[test]
     fn a_shape_the_run_has_no_rule_for_moves_the_center_of_pressure_aft_with_fins() {
-        let fins = |scale: f64| {
-            if scale == 0.0 {
-                return Vec::new();
-            }
-            vec![component(
-                "fins",
-                fin_set(
-                    4,
-                    FinPlanform::Trapezoidal {
-                        root_chord_m: 0.12 * scale,
-                        tip_chord_m: 0.05 * scale,
-                        span_m: 0.06 * scale,
-                        sweep_m: 0.07 * scale,
-                    },
-                ),
-                Some(Position::Bottom { aft_offset_m: 0.0 }),
-            )]
-        };
-        // The force, and the center of pressure in calibers; 0° is read at 1e-4 rad.
-        let read = |model: &AeroModel, mach: f64, alpha_deg: f64| {
-            let force = model
-                .normal_force(&flow(mach, alpha_deg.to_radians().max(1e-4), 0.0))
-                .unwrap();
-            (
-                force.coefficient,
-                force.cp_station_m.unwrap() / model.reference_diameter_m(),
-            )
-        };
         let r = 0.027;
-        // (the case, the fins' scale, the other rocket and the run's), each with the other's
-        // fallback checked.
-        let mut pairs = Vec::new();
+        // (the tip's radius, the fins' scale, Mach, angle, the calibers and the force's share)
+        let pinned = [
+            (0.0, 1.0, 3.0, 4.0, 0.5881, -0.0957),
+            (0.0, 0.0, 3.0, 0.0, -1.5902, -0.3704),
+        ];
+        // The extremes with fins past the join, at 4° and at 0°, where the margins are read.
+        let (mut least_4, mut most_4) = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut least_0, mut most_0) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut most_0_at = String::new();
+        let mut pins_read = 0;
         for scale in [0.0, 0.5, 1.0] {
             for tip in [0.0, 0.004] {
                 let mut tail = component("tail", body_part(0.7, r, r), None);
-                tail.children = fins(scale);
+                tail.children = scaled_fins(scale);
                 let lead = component("lead", body_part(0.25, tip, r), None);
                 let nose = component("nose", nose(NoseShape::Conical {}, 0.25, r), None);
-                pairs.push((
-                    format!("leading transition from {tip} m"),
-                    scale,
-                    model(&one_stage(
-                        vec![lead, tail.clone()],
-                        ReferenceDiameter::Maximum {},
-                    )),
-                    model(&one_stage(vec![nose, tail], ReferenceDiameter::Maximum {})),
+                let other = model(&one_stage(
+                    vec![lead, tail.clone()],
+                    ReferenceDiameter::Maximum {},
                 ));
-            }
-            for deg in [2.0, 10.0] {
-                let aft_r = r + 0.3 * f64::to_radians(deg).tan();
-                let mut tube = flared_rocket(deg);
-                tube.stages[0].components[3].children = fins(scale);
-                let mut tailed = tube.clone();
-                tube.stages[0].components.push(component(
-                    "end",
-                    body_part(0.05, aft_r, aft_r),
-                    None,
-                ));
-                tailed.stages[0].components.push(component(
-                    "end",
-                    body_part(0.05, aft_r, aft_r * (1.0 - 1e-4)),
-                    None,
-                ));
-                pairs.push((
-                    format!("boattail behind a {deg}° flare"),
-                    scale,
-                    model(&tailed),
-                    model(&tube),
-                ));
-            }
-        }
-        // (the case, the fins' scale, Mach, angle, the calibers and the force's share)
-        let pinned = [
-            (
-                "leading transition from 0 m",
-                1.0,
-                3.0,
-                4.0,
-                0.5881,
-                -0.0957,
-            ),
-            ("boattail behind a 2° flare", 1.0, 3.0, 4.0, 0.7314, -0.0343),
-            ("boattail behind a 10° flare", 1.0, 3.0, 4.0, 0.1570, 0.0591),
-            (
-                "leading transition from 0 m",
-                0.0,
-                3.0,
-                0.0,
-                -1.5902,
-                -0.3704,
-            ),
-        ];
-        let mut least = (f64::INFINITY, String::new(), 0.0, 0.0);
-        let mut most = (f64::NEG_INFINITY, String::new(), 0.0, 0.0);
-        let (mut pins_read, mut below_join) = (0, Vec::new());
-        for (case, scale, other, run) in &pairs {
-            assert_eq!(
-                other.supersonic_fallback(),
-                Some(SupersonicFallback::Other),
-                "{case}"
-            );
-            assert_eq!(run.supersonic_fallback(), None, "{case}: the run takes it");
-            let join_start = run.supersonic_body().expect("it marches").join_start_mach;
-            for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
-                for alpha_deg in [0.0, 4.0, 10.0] {
-                    let (o, n) = (read(other, mach, alpha_deg), read(run, mach, alpha_deg));
-                    let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
-                    if let Some(want) = pinned
-                        .iter()
-                        .find(|p| p.0 == case && p.1 == *scale && p.2 == mach && p.3 == alpha_deg)
-                    {
-                        pins_read += 1;
-                        assert!(
-                            (calibers - want.4).abs() < 5e-4 && (force - want.5).abs() < 5e-4,
-                            "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: {calibers:.4} \
-                             calibers and {force:.4} of the force, against {} and {}",
-                            want.4,
-                            want.5
+                let run = model(&one_stage(vec![nose, tail], ReferenceDiameter::Maximum {}));
+                let case = format!("leading transition from {tip} m, fins {scale}");
+                assert_eq!(
+                    other.supersonic_fallback(),
+                    Some(SupersonicFallback::Other),
+                    "{case}"
+                );
+                assert_eq!(run.supersonic_fallback(), None, "{case}: the run takes it");
+                let join_start = run.supersonic_body().expect("it marches").join_start_mach;
+                for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
+                    for alpha_deg in [0.0, 4.0, 10.0] {
+                        let (o, n) = (
+                            force_and_cp(&other, mach, alpha_deg),
+                            force_and_cp(&run, mach, alpha_deg),
                         );
-                    }
-                    if *scale == 0.0 {
-                        continue;
-                    }
-                    if mach <= join_start && case.contains("0.004") {
-                        // A cut-off cone against a pointed one: below the join they differ by
-                        // the outline alone, up to 0.0766 calibers (Mach 1.1, half fins, 10°).
-                        assert!(
-                            calibers.abs() < 0.08,
-                            "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: the outline alone \
-                             moves it {calibers:e} calibers"
-                        );
-                        continue;
-                    }
-                    if mach <= join_start {
-                        if alpha_deg == 0.0 && *scale == 1.0 {
-                            below_join.push(format!("{case} at Mach {mach}"));
+                        let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
+                        let cell = format!("{case}, Mach {mach}, {alpha_deg}°");
+                        if let Some(want) = pinned
+                            .iter()
+                            .find(|p| (p.0, p.1, p.2, p.3) == (tip, scale, mach, alpha_deg))
+                        {
+                            pins_read += 1;
+                            assert!(
+                                (calibers - want.4).abs() < 5e-4 && (force - want.5).abs() < 5e-4,
+                                "{cell}: {calibers:.4} calibers and {force:.4} of the force, \
+                                 against {} and {}",
+                                want.4,
+                                want.5
+                            );
+                        }
+                        if scale == 0.0 {
+                            continue;
+                        }
+                        assert_eq!(mach <= join_start, mach == 1.1, "{cell}: below the join");
+                        if mach <= join_start {
+                            // A cut-off cone against a pointed one differs by its outline alone.
+                            let within = if tip > 0.0 { 0.08 } else { 1e-3 };
+                            assert!(
+                                calibers.abs() < within,
+                                "{cell}: below the join they differ by {calibers:e} calibers"
+                            );
+                            continue;
                         }
                         assert!(
-                            calibers.abs() < 1e-3,
-                            "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: below the join \
-                             they differ by {calibers:e} calibers"
+                            calibers > 0.0,
+                            "{cell}: the center of pressure moves {calibers:e} calibers"
                         );
-                        continue;
-                    }
-                    assert!(
-                        calibers > 0.0,
-                        "{case}, fins {scale}, Mach {mach}, {alpha_deg}°: the center of \
-                         pressure moves {calibers:e} calibers"
-                    );
-                    if alpha_deg == 4.0 && calibers < least.0 {
-                        least = (calibers, case.clone(), *scale, mach);
-                    }
-                    if alpha_deg == 4.0 && calibers > most.0 {
-                        most = (calibers, case.clone(), *scale, mach);
+                        if alpha_deg == 4.0 {
+                            least_4 = least_4.min(calibers);
+                            most_4 = most_4.max(calibers);
+                        } else if alpha_deg == 0.0 {
+                            least_0 = least_0.min(calibers);
+                            if calibers > most_0 {
+                                (most_0, most_0_at) = (calibers, cell.clone());
+                            }
+                        }
                     }
                 }
             }
         }
         assert_eq!(pins_read, pinned.len(), "every pinned row is read");
-        assert_eq!(
-            below_join,
-            [
-                "leading transition from 0 m at Mach 1.1",
-                "boattail behind a 2° flare at Mach 1.1",
-                "boattail behind a 10° flare at Mach 1.1",
-                "boattail behind a 10° flare at Mach 1.3",
-            ],
-            "the cells of the same outline that both fly slender-body theory"
+        assert!(
+            (least_4 - 0.0541).abs() < 5e-4 && (most_4 - 0.6234).abs() < 5e-4,
+            "at 4°, {least_4} to {most_4}"
         );
         assert!(
-            (least.0 - 0.0099).abs() < 5e-4
-                && (least.1.as_str(), least.2, least.3)
-                    == ("boattail behind a 10° flare", 1.0, 1.5),
-            "least {least:?}"
+            (least_0 - 0.0736).abs() < 5e-4 && (most_0 - 0.7820).abs() < 5e-4,
+            "at 0°, {least_0} to {most_0} ({most_0_at})"
         );
         assert!(
-            (most.0 - 1.1953).abs() < 5e-4
-                && (most.1.as_str(), most.2, most.3) == ("boattail behind a 2° flare", 0.5, 4.0),
-            "most {most:?}"
+            most_0_at.ends_with("from 0.004 m, fins 1, Mach 4, 0°"),
+            "{most_0_at}"
         );
+    }
+
+    /// **A flare ahead of a part that lifts loses the method, and is the part named** (issue
+    /// #2127). The run takes a conical flare and stops there, so a boattail or a second flare
+    /// behind it takes the whole body off the method, and [`SupersonicFallback::Flare`] names the
+    /// flare the run took, not the part behind. The part behind is a ten-thousandth of its radius
+    /// deep, narrowing or widening, against a tube in its place, so that only the switch differs.
+    /// Past the run's join start the center of pressure sits aft at 0°, 4° and 10° and every Mach
+    /// number read, with full-size fins, half-size, quarter-size and none, so the margin reads
+    /// high. Half-size fins on the 2° flare's rocket, a span of 0.4 calibers, move it the most of
+    /// the two larger sizes, at Mach 4: 1.67 calibers at 0°, where the margins are read, which the
+    /// warning of #2127 quotes, and 1.20 at 4°. Quarter-size fins move it further there at 0°, and
+    /// none further still. Below the join (Mach 1.1, and the 10° flare's at 1.3) both fly
+    /// slender-body theory and agree to the lift of so slight a part. This sizes the switch against the method, not against a tunnel.
+    #[test]
+    fn a_flare_ahead_of_a_part_that_lifts_loses_the_method_and_is_named() {
+        // (the part behind, the flare's angle, the fins' scale, Mach, angle, the calibers and the
+        // force's share)
+        let pinned = [
+            ("boattail", 2.0, 1.0, 3.0, 4.0, 0.7314, -0.0343),
+            ("boattail", 10.0, 1.0, 3.0, 4.0, 0.1570, 0.0591),
+            ("second flare", 2.0, 1.0, 3.0, 4.0, 0.7305, -0.0344),
+            ("second flare", 2.0, 0.5, 4.0, 0.0, 1.6668, -0.0911),
+        ];
+        // With half-size and full-size fins past the join: every move at 4°, with the part behind
+        // and its cell, and the most at 0°.
+        let mut at_4: Vec<(&str, f64, String)> = Vec::new();
+        let mut most_0 = f64::NEG_INFINITY;
+        // Behind the 2° flare at Mach 4 and 0°, by the part behind: the fins' scale and the move.
+        let mut by_fins: Vec<(&str, f64, f64)> = Vec::new();
+        let mut pins_read = 0;
+        for deg in [2.0, 10.0] {
+            for scale in [0.0, 0.25, 0.5, 1.0] {
+                let aft_r = 0.027 + 0.3 * f64::to_radians(deg).tan();
+                let mut tube = flared_rocket(deg);
+                tube.stages[0].components[3].children = scaled_fins(scale);
+                let with_end = |end_r: f64| {
+                    let mut rocket = tube.clone();
+                    let end = component("end", body_part(0.05, aft_r, end_r), None);
+                    rocket.stages[0].components.push(end);
+                    model(&rocket)
+                };
+                let run = with_end(aft_r);
+                assert_eq!(run.supersonic_fallback(), None, "the run takes a tube");
+                let join_start = run.supersonic_body().expect("it marches").join_start_mach;
+                for (behind, end_r) in [
+                    ("boattail", aft_r * (1.0 - 1e-4)),
+                    ("second flare", aft_r * (1.0 + 1e-4)),
+                ] {
+                    let lost = with_end(end_r);
+                    assert_eq!(
+                        lost.supersonic_fallback(),
+                        Some(SupersonicFallback::Flare {
+                            component: "flare".to_owned()
+                        }),
+                        "a {behind} behind a {deg}° flare"
+                    );
+                    for mach in [1.1, 1.3, 1.5, 2.0, 3.0, 4.0] {
+                        for alpha_deg in [0.0, 4.0, 10.0] {
+                            let (o, n) = (
+                                force_and_cp(&lost, mach, alpha_deg),
+                                force_and_cp(&run, mach, alpha_deg),
+                            );
+                            let (calibers, force) = (o.1 - n.1, o.0 / n.0 - 1.0);
+                            let cell = format!(
+                                "a {behind} behind a {deg}° flare, fins {scale}, Mach {mach}, \
+                                 {alpha_deg}°"
+                            );
+                            if let Some(want) = pinned.iter().find(|p| {
+                                (p.0, p.1, p.2, p.3, p.4) == (behind, deg, scale, mach, alpha_deg)
+                            }) {
+                                pins_read += 1;
+                                assert!(
+                                    (calibers - want.5).abs() < 5e-4
+                                        && (force - want.6).abs() < 5e-4,
+                                    "{cell}: {calibers:.4} calibers and {force:.4} of the force, \
+                                     against {} and {}",
+                                    want.5,
+                                    want.6
+                                );
+                            }
+                            // The cells where both fly slender-body theory.
+                            assert_eq!(
+                                mach <= join_start,
+                                mach == 1.1 || (deg, mach) == (10.0, 1.3),
+                                "{cell}: below the join, {join_start}"
+                            );
+                            if mach <= join_start {
+                                // The part's own slight lift moves it: least a boattail's with
+                                // half-size fins or larger.
+                                let within = if behind == "boattail" && scale >= 0.5 {
+                                    1e-3
+                                } else {
+                                    3e-3
+                                };
+                                assert!(
+                                    calibers.abs() < within,
+                                    "{cell}: below the join they differ by {calibers:e} calibers"
+                                );
+                                continue;
+                            }
+                            assert!(
+                                calibers > 0.0,
+                                "{cell}: the center of pressure moves {calibers:e} calibers"
+                            );
+                            if (deg, mach, alpha_deg) == (2.0, 4.0, 0.0) {
+                                by_fins.push((behind, scale, calibers));
+                            }
+                            if scale < 0.5 {
+                                continue;
+                            }
+                            if alpha_deg == 4.0 {
+                                at_4.push((behind, calibers, cell));
+                            } else if alpha_deg == 0.0 {
+                                most_0 = most_0.max(calibers);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(pins_read, pinned.len(), "every pinned row is read");
+        // Each part's least and most at 4°, and where.
+        for (behind, least, most) in [
+            ("boattail", 0.0099, 1.1953),
+            ("second flare", 0.0095, 1.1958),
+        ] {
+            let mut moves: Vec<_> = at_4.iter().filter(|row| row.0 == behind).collect();
+            moves.sort_by(|a, b| a.1.total_cmp(&b.1));
+            for (row, want, at) in [
+                (moves[0], least, "10° flare, fins 1, Mach 1.5, 4°"),
+                (
+                    moves[moves.len() - 1],
+                    most,
+                    "2° flare, fins 0.5, Mach 4, 4°",
+                ),
+            ] {
+                assert!(
+                    (row.1 - want).abs() < 5e-4 && row.2 == format!("a {behind} behind a {at}"),
+                    "{row:?}, against {want} on the {at}"
+                );
+            }
+        }
+        assert!((most_0 - 1.6668).abs() < 5e-4, "at 0°, {most_0}");
+        // The smaller the fins, the further it moves: the size the warning quotes is no bound.
+        for behind in ["boattail", "second flare"] {
+            let moves: Vec<f64> = by_fins
+                .iter()
+                .filter(|row| row.0 == behind)
+                .map(|row| row.2)
+                .collect();
+            assert_eq!(moves.len(), 4);
+            // Half-size fins: what the warning quotes, behind either part.
+            assert!((moves[2] - 1.67).abs() < 5e-3, "a {behind}: {moves:?}");
+            assert!(
+                moves.windows(2).all(|pair| pair[0] > pair[1]),
+                "a {behind}: {by_fins:?}"
+            );
+        }
     }
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
@@ -7828,6 +7943,17 @@ mod tests {
                 "a step of {drop_m} m"
             );
         }
+        // Behind a flare the run took, the step is still the one named, not the flare (#2127).
+        let mut flared = flared_rocket(10.0);
+        let aft_r = 0.027 + 0.3 * f64::to_radians(10.0).tan() - 1e-3;
+        let end = component("end", body_part(0.05, aft_r, aft_r), None);
+        flared.stages[0].components.push(end);
+        assert_eq!(
+            model(&flared).supersonic_fallback(),
+            Some(SupersonicFallback::RadiusStep {
+                component: "end".to_owned()
+            })
+        );
     }
 
     /// What a **step in radius** costs, measured (M1.8e15, ADR-049).

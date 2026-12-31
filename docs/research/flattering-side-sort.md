@@ -23,7 +23,7 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 - **110 of the 110 are warned by name, 0 are not.** Those 0 are what is left of [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16, M10.2b18, M10.2b19
   to M10.2b25, M10.2b27, M10.2b31, M10.2b32 and M10.2b34 warned of 97 more (§2), 88 of them with their error still there. Fixes have closed #1726, #1786, #1767, #1494, #773, #1103, #1091, #761, #876, #1299 and #1301 (nine of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251, #1201, #1253, #1474, #1727, #1236, #1272 and #1239 (§3).
-- **The six warnings that name a closed issue still hold** (#1198, #1290, #1788, #1790, #585 and #1264, §4).
+- **The warnings that name a closed issue still hold** (#1198, #1290, #1788, #1790, #585, #1264, #1812, #1826, #1827, #1828, #2127 and #2169, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
 ## 1. The population
@@ -136,7 +136,7 @@ names it, and M10.2b3 decides whether that warning can name them too.
 
 ## 4. The warnings that name a closed issue
 
-Four of the issues `issues.rs` warns of, #1198, #1290, #585 and #1264, are closed, and #1788 and #1790 of those `known_air.rs` warns of. Each was closed by a pull request that added, sized or counted its warning, not by a fix, and the error it warns of is unchanged:
+These issues are closed, and a warning still names each: #1788 and #1790 in `known_air.rs`, the others in `issues.rs`. Each was closed by a pull request that added, sized or counted its warning, not by a fix, and the error it warns of is unchanged:
 
 - **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
   of the tunnel's center of pressure at Mach 0.9 on NASA TN D-4013's two Arcas Robin models.
@@ -145,12 +145,11 @@ Four of the issues `issues.rs` warns of, #1198, #1290, #585 and #1264, are close
 - **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
 - **#585** (the default finish's apogee bias), closed by #2148, which flew the real-flight collection at two smooth finishes and sized the bias. #18's warning names it, and the default finish is unchanged.
 - **#1264** (a streamer past its fit, and a motor's curve flown as measured), closed by [ADR-466](../decisions/0466-every-part-past-the-tube-is-the-rails-aft-end.md)'s pull request, which counts each known issue over `hpr mc`'s scattered flights, the last thing it asked for. The streamer still flies past its fit and the curve as measured, and the warning says which way each can err.
+- **#2127** (a flare that takes the whole body off the supersonic method), closed by [ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request, which names the flare and sizes the switch. It quotes 1.67 calibers at Mach 4 and zero angle of attack, on one test rocket.
+- **#1812, #1826, #1827 and #1828** (the base's, a beveled fin's, a steep boattail's and the closed-form nose's drag reading high), closed by the same pull request, which holds the sizes these issues asked for to their sources. The drag rules are unchanged.
+- **#2169** (a shape the supersonic method has no rule for), sorted by neither note. #2171 closed it by adding its warning.
 
-The six warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
-`the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture,
-`validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's
-points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic
-join is still open under #618, #619, #710 and #1346. `the_humid_fields_warning_gives_the_notes_measured_size` holds #1790's figures to the research note, and `each_corrected_readings_issue_warns_on_its_side_of_its_condition` holds that #1788's prints on any reading corrected.
+The warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic join is still open under #618, #619, #710 and #1346. `the_humid_fields_warning_gives_the_notes_measured_size` holds #1790's figures to the research note, and `each_corrected_readings_issue_warns_on_its_side_of_its_condition` holds that #1788's prints on any reading corrected. `each_switch_warns_just_past_mach_1_2_naming_its_part` holds #2127's size to `hpr-aero`'s own pin.
 
 ## 5. The blind audit
 

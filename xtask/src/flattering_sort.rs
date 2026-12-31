@@ -543,6 +543,8 @@ struct Added {
 /// and `audit` are the record's sort and the audit's of a fixed issue that is one of the audit's 30,
 /// and of no other: the audit drew its sample and counted its agreements before the fix. `listed_as`
 /// is the sort of the row a fixed issue had when release 0.2.0's changelog listed it.
+/// `after_audit` marks one of the issues since that closed, with its error and its row still there,
+/// after their audit drew its ten: it was open then, so the draw still counts it.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Closed {
@@ -552,6 +554,7 @@ struct Closed {
     first_sort: Option<String>,
     audit: Option<String>,
     listed_as: Option<String>,
+    after_audit: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -1495,7 +1498,7 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     let since_the_release = flat(between(
         gaps,
         "**Fixed since 0.2.0,",
-        "One more closed without",
+        "Closed without removing the error",
         "CHANGELOG.md",
     ));
     for closed in &fixed_since_the_release {
@@ -1562,9 +1565,15 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
 }
 
 /// The 10 of M10.2b8's sample (ADR-451): the lowest SHA-256 of `ADR-412:<n>` over the issues
-/// since that are still open, M10.2b8's rows less those closed since.
+/// since that were open when it was drawn, M10.2b8's rows less those closed by then.
 fn since_sample(record: &Record) -> Vec<u32> {
-    let closed: BTreeSet<u32> = record.since.closed.iter().map(|c| c.number).collect();
+    let closed: BTreeSet<u32> = record
+        .since
+        .closed
+        .iter()
+        .filter(|c| c.after_audit != Some(true))
+        .map(|c| c.number)
+        .collect();
     let mut digests: Vec<(String, u32)> = record
         .issue
         .iter()
@@ -1622,6 +1631,10 @@ fn the_issues_since_are_the_ones_m10_2b8_adds_each_once() {
         assert!(
             closed.first_sort.is_none() && closed.audit.is_none(),
             "closed #{n}: the issues since were sampled after it closed"
+        );
+        assert!(
+            closed.after_audit.is_none() || !closed.fixed,
+            "closed #{n}: only an issue whose row stays was still in the audit's draw"
         );
         if closed.fixed {
             wanted.remove(&n);

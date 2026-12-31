@@ -409,8 +409,8 @@ covered the issues open on December 8, 2026. The update covered the 149 opened f
 December 20. Each prints
 a warning naming it where a flight, a log, a fit or a comparison meets its condition. Near a limit,
 leave room on the side the error leans: a margin to spare above the minimum, an apogee estimate
-below the waiver's ceiling with room above it, a recovery area wider than the drift printed. Three
-of them have closed since the sort without removing their error, and their warnings still print:
+below the waiver's ceiling with room above it, a recovery area wider than the drift printed. Some
+of them have closed since the sort without removing their error, and their warnings still print, among them
 [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585), which sized the bias a smooth
 finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) and
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the day's-air
@@ -482,9 +482,20 @@ tables below keep them, since those releases have them:
   points were edited in place, or when no table lists the digest.
 - **An `RMC` position a GPS receiver estimated is not a fix.** In 0.2.0 one whose status says valid goes into the track though its
   mode says dead reckoned, or no fix.
+- **Several drag and shape warnings quote sizes that tests hold to their sources.** 0.2.0 says base drag reads up to 0.084 too high as a
+  coefficient on the base area; a finned body flown free makes it 0.101 ([#1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812)).
+  The nose warning adds an ogive's sizes at Mach 1 and 1.1 ([#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828)).
+- **The warning about supersonic drag beside OpenRocket's says whose the gap is.** 0.2.0 calls it unresolved. On a 3:1 tangent ogive
+  most of it is HPR Sim reading high at Mach 1 and 1.1, and an OpenRocket 24.12 defect from Mach 1.3 ([#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)).
+- **The warnings about a step in radius and a steep tip say the margin can err either way.** With fins about a caliber in span it reads high.
+  With much smaller fins or none the center of pressure can move forward instead ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87), [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)).
+- **The warning about a flare gives the size at zero angle of attack,** where the flight margin is taken, and the JSON names that flare. On test
+  rockets, a flare that isn't a cone, or has a slight boattail or another flare behind it, makes that margin read high faster than sound. 0.2.0 sizes it at 4° angle
+  of attack: up to 0.91 calibers, at Mach 4 on a test rocket. It now quotes 1.67 calibers there, at zero angle, on one with
+  smaller fins and a second part behind its flare ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 
-One more closed without removing its error, and its warning still prints
-([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
+Closed without removing the error, so their warnings still print: #1812, #1828 and #2127 above,
+[#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.
 
 **The 54 that err on the flattering side:**
@@ -493,7 +504,7 @@ the range of its drag fit, and a motor whose nozzle exit or test-stand pressure 
 |---|---|---|
 | [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction drag, apogee, top speed | drag reads high, apogee low |
 | [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67) | nose pressure drag, apogee, top speed | drag reads high Mach 0.7 to 1.5 (#1828) |
-| [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70) | fin drag, apogee, top speed | drag reads high past Mach 1 |
+| [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70) | fin drag, apogee, top speed | drag reads high past Mach 1, drawn as an airfoil, square or rounded (#1826) |
 | [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | boattail wave drag, apogee, top speed | drag reads high from Mach 0.8 (#1827) and past Mach 1 |
 | [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) | stability margin | margin reads high |
 | [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179) | booster drift and apogee | booster apogee low, landing too close |
@@ -550,13 +561,13 @@ the range of its drag fit, and a motor whose nozzle exit or test-stand pressure 
 
 | issue | the number it bears on | which way it errs |
 |---|---|---|
-| [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68) | base drag, apogee, top speed | drag high Mach ~0.55 to 1.2; low below 0.5 and above 1.5 |
+| [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68) | base drag, apogee, top speed | drag high Mach 0.6 to 1.2 (#1812); low below 0.5 and above 1.5 |
 | [#69](https://github.com/nrdptel/fusionspace-eridanus/issues/69) | fin interference drag, apogee | drag low near Mach 1 and above; high below Mach 0.8 |
 | [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73) | subsonic boattail drag, apogee | high on steep boattails; low on long ones |
 | [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) | normal force, center of pressure, stability margin | margin high on finned rockets past Mach 1.2 |
 | [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | normal force, center of pressure, stability margin | margin high with full-size fins; low with small or none |
 | [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121) | normal force, center of pressure, stability margin | margin high with full-size fins from Mach 2 |
-| [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) | supersonic pressure and base drag, apogee | nose drag high past Mach 1.3; powered base drag low |
+| [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) | supersonic pressure and base drag, apogee | nose drag high from Mach 1 to 1.5, close by Mach 2; powered base drag low |
 | [#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484) | fin skin friction drag, apogee | drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering) |
 | [#614](https://github.com/nrdptel/fusionspace-eridanus/issues/614) | apogee (subsonic fin-edge drag) | LE terms read high (apogee low); square TE reads low |
 | [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | apogee, top speed (nose wave drag) | drag high on slender noses near Mach 2 and at 1.4-1.5; low at Mach 3 |
