@@ -1298,7 +1298,11 @@
     ],
     "split": {
       "in_the_wind": null,
-      "in_still_air": null,
+      "in_still_air": {
+        "raised": 0,
+        "not_moved": 15,
+        "lowered": 8
+      },
       "away": 14,
       "toward": 9,
       "away_points": 0.0142,
@@ -1372,14 +1376,14 @@
             "flights": 34,
             "errors": {
               "mean_absolute_percent": 16.8664,
-              "mean_percent": 15.7832
+              "mean_percent": 15.7833
             }
           },
           {
             "name": "no stage's override covering its parts",
             "flights": 26,
             "errors": {
-              "mean_absolute_percent": 11.3062,
+              "mean_absolute_percent": 11.3063,
               "mean_percent": 10.4027
             }
           }
@@ -1390,7 +1394,7 @@
         "roughness_um": 0.5,
         "errors": {
           "mean_absolute_percent": 14.4917,
-          "mean_percent": 13.4968
+          "mean_percent": 13.4969
         },
         "mean_move_percent": 5.4199,
         "by_stage_override": [
@@ -1407,7 +1411,7 @@
             "flights": 26,
             "errors": {
               "mean_absolute_percent": 11.3204,
-              "mean_percent": 10.4416
+              "mean_percent": 10.4417
             }
           }
         ]
@@ -1429,7 +1433,7 @@
         "flights": 26,
         "errors": {
           "mean_absolute_percent": 7.8421,
-          "mean_percent": 2.1534
+          "mean_percent": 2.1535
         }
       }
     ],
@@ -1438,8 +1442,8 @@
         "name": "an assembly's override, covering its parts",
         "flights": 6,
         "errors": {
-          "mean_absolute_percent": 7.2937,
-          "mean_percent": 0.675
+          "mean_absolute_percent": 7.2936,
+          "mean_percent": 0.6751
         }
       },
       {
