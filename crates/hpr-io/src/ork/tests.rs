@@ -6106,8 +6106,8 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     assert!(retimed_copies(saved, 1_000, true, 30)[0] < 2.0);
     assert_eq!(retimed_copies(saved, 1_000, true, 36)[0], 2.0);
 
-    // The work counts the stages, the separations, a curve's points, the letters of a mount's id and
-    // its motor's designation, and a parallel stage's search through the parts.
+    // The count takes the stages, the separations, a curve's points, the letters of a motor's names,
+    // and a parallel stage's search through the parts.
     let mut one = saved.clone();
     one.motors.configurations.truncate(1);
     let work = |design: &Design| {
@@ -6117,9 +6117,9 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     let looks = |motor: &OrkMotor| motor.curve.motor().unwrap().curve().times_s().len();
     let three = &one.motors.configurations[0].motors;
     let points = three.iter().map(looks).max().unwrap();
-    let letters = three
-        .iter()
-        .map(|motor| motor.mount.len() + motor.designation.len());
+    let letters = three.iter().map(|motor| {
+        motor.mount.len() + motor.designation.len() + motor.ignition.event.as_str().len()
+    });
     let letters = letters.max().unwrap();
     let separations = one.recovery.separations.len();
     assert_eq!(three.len(), 3);
@@ -6132,7 +6132,8 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     let mut more = one.clone();
     let motor = &mut more.motors.configurations[0].motors[2];
     motor.mount = "m".repeat(letters);
-    motor.designation = "d".repeat(1_000);
+    motor.designation = "d".repeat(400);
+    motor.ignition.event = IgnitionEvent::Other("e".repeat(600));
     assert_eq!(work(&more), base + 4 * 1_000);
     let mut more = one.clone();
     more.rocket.stages[2].parallel = Some(hpr_design::ParallelStage {

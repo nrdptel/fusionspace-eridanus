@@ -1516,15 +1516,13 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
         .collect()
 }
 
-/// The most work [`retime_charges`] takes on ([`retiming_work`]): just under two configurations of
-/// the most motors a design may place, in a rocket of as many stages.
+/// The largest [`retiming_work`] [`retime_charges`] takes on.
 pub(super) const MAX_RETIMED: usize = 1 << 26;
 
-/// The work of [`retime_charges`] on a document past a pass over it, in looks at one thing from
-/// another and letters copied. Each motor of a configuration is looked at from each of its stages and
-/// separations, may read the whole curve of another, and copies the id of the mount it waits on, or
-/// its motor's designation to say why it can't.
-/// Each parallel stage looks through the rocket's parts for the one it hangs on.
+/// A count of the main costs of [`retime_charges`] on a document, to hold a hostile one off: each
+/// configuration's motors and one more, times the rocket's stages, the separations, the longest
+/// curve's points and the longest of the motors' names (a mount's id, a designation and an ignition
+/// event); and each parallel stage times the rocket's parts.
 pub(super) fn retiming_work(
     rocket: &Rocket,
     motors: &Motors,
@@ -1550,7 +1548,7 @@ pub(super) fn retiming_work(
             let points = motors.iter().map(curve).max().unwrap_or(0);
             let letters = motors
                 .iter()
-                .map(|m| m.mount.len() + m.designation.len())
+                .map(|m| m.mount.len() + m.designation.len() + m.ignition.event.as_str().len())
                 .max()
                 .unwrap_or(0);
             let each = asked.saturating_add(points).saturating_add(letters);
@@ -1570,9 +1568,9 @@ pub(super) fn retiming_work(
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
 /// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
-/// flown as its events say, and of a document that would take too long to work out: its
-/// configurations' motors, each times the document's stages and separations, its longest curve's
-/// points and its longest mount id's and designation's letters, come past 67,108,864 (2²⁶), far past any rocket's.
+/// flown as its events say, and of a document that would take too long to work out, far past any
+/// rocket's: one whose stages, separations, longest thrust curve and longest names, times its
+/// motors, come past a cap.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
