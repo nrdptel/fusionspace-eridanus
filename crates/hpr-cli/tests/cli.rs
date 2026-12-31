@@ -11708,6 +11708,25 @@ fn sim_flags_a_rocket_unstable_where_it_has_no_margin() {
     assert_eq!(flags.len(), 1, "{flags:?}");
     assert_eq!(flags[0]["flag"], "unstable_without_margin");
     assert_eq!(&flags[0]["peak"], slope);
+    // The page prints this flight, to within 1%: it tumbles, so its last digits are a platform's.
+    let page = std::fs::read_to_string(repo_file("docs/physics/metrics.md")).unwrap();
+    let printed = |before: &str, after: &str| -> f64 {
+        let (_, rest) = page.split_once(before).unwrap();
+        rest.split_once(after).unwrap().0.trim().parse().unwrap()
+    };
+    let near = |printed: f64, flown: &Value| {
+        let flown = flown.as_f64().unwrap();
+        assert!(
+            (printed / flown - 1.0).abs() < 0.01,
+            "metrics.md prints {printed}, flown {flown}"
+        );
+    };
+    let apogee = &summary["apogee"]["height_above_ground_m"];
+    near(printed("```text\napogee  ", " m ("), apogee);
+    near(
+        printed("path (C_mα +", " per radian at 0.25 s"),
+        &slope["value"],
+    );
     let message = flags[0]["message"].as_str().unwrap();
     assert!(
         message.starts_with(&format!(
@@ -12077,6 +12096,77 @@ fn mc_gives_the_margin_at_the_flights_own_mach_number_where_it_is_lower() {
     ]);
     assert!(calm.out.contains("\nstatic margin; "), "{}", calm.out);
     assert!(!calm.out.contains("flight margin"), "{}", calm.out);
+}
+
+/// When an unstable rocket turns over depends on what first tips it, as #670's warning says. A rocket
+/// with two fins is unstable in one plane. Off a vertical rail on the equator in calm air, `hpr sim`'s
+/// defaults, turning that rail a quarter turn moves the turn by most of a second, and the apogee with it.
+#[test]
+fn sim_turns_an_unstable_rocket_over_by_what_first_tips_it() {
+    let stock = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let mut rocket: Value = serde_json::from_str(&std::fs::read_to_string(stock).unwrap()).unwrap();
+    let children = rocket["stages"][0]["components"][1]["children"]
+        .as_array_mut()
+        .unwrap();
+    // The buttons go too: their weight, off the axis, tips it on its own.
+    let before = children.len();
+    children.retain(|child| child["id"] != "sustainer-rail-buttons");
+    assert_eq!(children.len(), before - 1);
+    let fins = children
+        .iter_mut()
+        .find(|child| child["id"] == "sustainer-fins")
+        .unwrap();
+    fins["part"]["fin_set"]["count"] = 2.into();
+    let folder = tempfile::tempdir().unwrap();
+    let path = |name: &str| folder.path().join(name).to_string_lossy().into_owned();
+    let design = path("two-fins.json");
+    std::fs::write(&design, serde_json::to_string(&rocket).unwrap()).unwrap();
+    // When the angle of attack passes 90°, s, and the apogee, s and m.
+    let flown = |heading: &str| -> (f64, f64, f64) {
+        let export = path(&format!("heading-{heading}.csv"));
+        let args = [
+            "sim",
+            &design,
+            "--offline",
+            "--heading",
+            heading,
+            "--export",
+            &export,
+        ];
+        let document = json(&args, 0, "sim.schema.json");
+        let recording = std::fs::read_to_string(&export).unwrap();
+        let mut rows = recording.lines().filter(|line| !line.starts_with('#'));
+        let column = rows
+            .next()
+            .unwrap()
+            .split(',')
+            .position(|name| name == "angle of attack [rad]")
+            .unwrap();
+        let turned_s = rows
+            .find_map(|row| {
+                let cells: Vec<&str> = row.split(',').collect();
+                let angle_rad: f64 = cells[column].parse().ok()?;
+                (angle_rad > std::f64::consts::FRAC_PI_2).then(|| cells[0].parse().unwrap())
+            })
+            .unwrap();
+        let apogee = &document["summary"]["apogee"];
+        (
+            turned_s,
+            apogee["time_s"].as_f64().unwrap(),
+            apogee["height_above_ground_m"].as_f64().unwrap(),
+        )
+    };
+    let (first, second) = (flown("0"), flown("90"));
+    for (turned_s, apogee_s, _) in [first, second] {
+        assert!(
+            turned_s < apogee_s,
+            "{turned_s} s, its apogee at {apogee_s} s"
+        );
+    }
+    assert!(
+        (first.0 - second.0).abs() > 0.4 && (first.2 - second.2).abs() > 100.0,
+        "{first:?} and {second:?}"
+    );
 }
 
 #[test]
@@ -15234,7 +15324,7 @@ fn compare_flies_the_weather_sources_launch_day() {
     let detail = document["flown_in"]["detail"].as_str().unwrap();
     for said in [
         "Open-Meteo's archive of past forecasts for 2025-06-21T15:30:00Z (the time given)",
-        "nearest the site given; from the cache, fetched ",
+        "near the site given; from the cache, fetched ",
         "Weather data by Open-Meteo.com (CC BY 4.0)",
     ] {
         assert!(detail.contains(said), "{detail}");
@@ -15426,7 +15516,7 @@ fn compare_plots_a_public_flight_on_its_logs_own_site_and_day() {
         "{detail}"
     );
     assert!(
-        detail.contains("nearest the log's GNSS fixes before liftoff"),
+        detail.contains("near the log's GNSS fixes before liftoff"),
         "{detail}"
     );
     let data = std::fs::read_to_string(document["plot"]["data"].as_str().unwrap()).unwrap();

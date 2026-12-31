@@ -24,9 +24,9 @@
 //!
 //! A flight ends on the ground ([`Termination::GroundHit`]), with no liftoff by the last burnout
 //! ([`Termination::NoLiftoff`]), stalled back onto the pad ([`Termination::StalledOnRail`]), at
-//! the time cap ([`Termination::TimeCap`]) or at the step limit ([`Termination::StepLimit`]).
-//! Anything else that stops it is an error. With no recovery device the flight is ballistic to
-//! the ground.
+//! the time cap ([`Termination::TimeCap`]), at the step limit ([`Termination::StepLimit`]), or where
+//! the stack comes apart with nothing left to burn ([`Termination::Separated`]). Anything else that
+//! stops it is an error. With no recovery device the flight is ballistic to the ground.
 //!
 //! Method: `docs/physics/flight.md` and `docs/physics/recovery.md`.
 //!
@@ -118,7 +118,7 @@ pub struct FlightSettings {
 
 impl Default for FlightSettings {
     /// Dormand–Prince 5(4) with `rtol = atol = 1e-8` and unit weights (1.1 ms and an apogee
-    /// converged to 3e-5 m for a Level 2 flight, `docs/physics/flight.md`), a one-hour time cap, a
+    /// converged to 2e-6 m for a Level 2 flight, `docs/physics/flight.md`), a one-hour time cap, a
     /// limit of 10⁶ steps, and design errors refused.
     fn default() -> Self {
         Self {
@@ -280,8 +280,8 @@ impl FlightResult {
     }
 }
 
-/// A user event: `function(sample)` crossing zero in `direction` during free flight. It is
-/// recorded and the flight continues.
+/// A user event: `function(sample)` crossing zero in `direction` in free flight or the descent. It
+/// is recorded and the flight continues.
 pub struct UserEvent {
     /// A name for reports.
     pub name: String,

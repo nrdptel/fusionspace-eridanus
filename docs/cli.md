@@ -102,16 +102,18 @@ It named its products after the stars of project Eridanus in October 2026
 `hpr sim` and `hpr mc` end their text result, and the plot, with a three-part trust note. It says
 what kind of figure this is, what the apogee was checked against, with numbers, and what to rely on
 instead. The note is on standard output, so `> flight.txt` keeps it. `--json` carries it as `trust`,
-with `kind` set to `simulated`. So do the files `--export` writes: a JSON recording, and the sidecar
-beside a CSV
+with `kind` set to `simulated`. So do the files `--export` writes, a JSON recording and the sidecar
+beside a CSV, both without the note's two sentences on the apogee's ranges
 ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0211-how-far-to-trust-a-result.md)).
 
-`hpr weather`, `hpr analyze` and `hpr motors show` end the same way. Each note has the same three
-parts and a link to the page that says more. `kind` names what their figures are:
+`hpr weather`, `hpr analyze`, `hpr compare`, `hpr fit` and `hpr motors show` end the same way. Each
+note has the same three parts and a link to the page that says more. `kind` names what their figures are:
 
 - `forecast` for Open-Meteo, GFS and RAP;
 - `measured` for a Wyoming balloon sounding and a flight log;
 - `reanalysis` for an ERA5 file;
+- `compared` for a flight log set beside its simulation, by `hpr compare`;
+- `fitted` for a simulation's inputs moved until it passes through a log, by `hpr fit`;
 - `copied` for a motor's figures, taken from its curve file or computed from it.
 
 Where nothing has compared a figure with a measurement of what it stands for, the note says "not yet
@@ -512,7 +514,7 @@ and #2137, the pitch damping. One more concerns the descent: #2133, a drogue sti
 such as a widening transition leading the body; #2139, the method's center of pressure; and
 #2140, a pointed tip near its sonic angle.
 A flight on a drag table of your own
-prints no drag warning except a separated part's (#179 and #354) and the descent's (#741, #756, #1038 and #1165), and keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
+prints no drag warning except a separated part's (#179 and #354) and the descent's (#741, #756, #1038, #1165 and #2133). It keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
 on one, from the Rust library's `FlightBuilder::normal_force_table`, prints #672 in place of HPR
 Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 
@@ -530,13 +532,16 @@ or long by NFPA 1125's tolerance for certification firings (some flown delays le
 climbing at 25.3 m/s (83 ft/s) with an airspeed of 25.3 m/s (83 ft/s) to falling at 5.7 m/s (19 ft/s) with an
 airspeed of 5.7 m/s (19 ft/s)`.
 
-In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #595, #670, #890, #913, #1019, #1198, #1290, #1513, #1521 or #1538; for #1236 the mounts of the motors lit late, for #1033 and #1348 the canted fin sets) and its `message`. The JSON's `summary` holds what the warnings after a split, a late ignition and the rail read ([when they warn](VALIDATION.md#the-late-split-and-off-rail-warnings)), which the readout doesn't print: `late_ignitions` and `max_height_after_late_ignition_m` (the top of a climb after a late ignition, which #1236's message gives), `min_sustainer_static_margin_cal` and `max_sustainer_moment_slope_per_rad` (#670), and `max_angle_of_attack_off_rail_rad` (#1538, in radians).
+In the JSON, `issues` lists the drag, stability and flight warnings. Each has an `issue` number, a `kind` (`drag`, `stability` or `flight`), a `url` and a `message`. Its `max_mach` is the flight's peak. Its `parts` are the ids of the parts that meet it. There are none where the warning isn't about particular parts, as for skin friction, #18. [The schema](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/cli/sim.schema.json) says which those are, and which parts the others give. The JSON's `summary` holds what the warnings after a split, a late ignition and the rail read ([when they warn](VALIDATION.md#the-late-split-and-off-rail-warnings)), which the readout doesn't print: `late_ignitions` and `max_height_after_late_ignition_m` (the top of a climb after a late ignition, which #1236's message gives), `min_sustainer_static_margin_cal` and `max_sustainer_moment_slope_per_rad` (#670), and `max_angle_of_attack_off_rail_rad` (#1538, in radians).
 
 Where two issues hold on the same condition, one warning's `message` names both and its `issue`
-keeps the one number: #18's names #585 and #782, #69's names #484, #858's names #614, #68's
-names #635 and #709, #706's names #616, #1514's names #622, #1513's names #678 and #219's
-names #668. #913's names
-#633 and #667 on a flight whose motor burned.
+keeps the one number: #18's names #585 and #782, #67's names #1828, #68's names #635, #709 and
+#1812, #69's names #484, #70's names #1826, #72's names #1827, #219's names #668, #228's names #767,
+#679's names #234 and #767, #706's names #616, #858's names #614, #1033's names #2138, #1198's names #618, #619, #710 and #1346, #1201's names
+#2114, #1348's names #2080, #1424's names #2078, #1513's names #678 and #1514's names #622. #913's names
+#633 and #667 on a flight whose motor burned, and #2137's names #2136 on one past Mach 1.
+A few point at another warning instead: #73's at #1572, #179's at #354, #222's at #67 and #228's at #858. So do
+#666's at #179, #679's at #228, #913's at #68, #1984's at #69 and #2124's at #1236.
 
 The text names configurations and parts by their names, in backticks, not by the long ids an
 OpenRocket file gives them. A part with no name is called by its id. `--json` prints the same flight
@@ -1007,16 +1012,18 @@ So some of them can drop a burning motor where the flight as designed drops none
 beside `hpr sim`'s ranges and in `hpr mc`.
 
 The first configuration of OpenRocket's *Pods-\-powered with recovery deployment* is
-`[C6-7; 2× A3-4, B6-0]`. That lists its motors by stage, sustainer first, the stages separated by
-`;`. Its note begins with the time of the drop, "part 1 drops at 0.860 s with `A3`, `A3` still burning". The impulse it gives,
+`[C6-7; B6-0; A3-4; A3-4]`: the sustainer's C6-7, then the booster's B6-0 and two A3-4s. The report
+linked below writes it by stage, `[C6-7; 2× A3-4, B6-0]`. Its note begins with the time of the drop, "part 1 drops at 0.860 s with `A3`, `A3` still burning". The impulse it gives,
 0.509 N·s, is the one the report's
 [*Parts dropped still burning*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#parts-dropped-still-burning)
 section holds.
 
 This sustainer is unstable, with a least margin of −4.21 calibers. OpenRocket's record flies it from
 a 0.15 m (5.9 in) rod at 28.61° N with no wind. In those conditions, HPR Sim's sustainer turns over
-at 2.04 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail with no wind, it does not. So the apogee
-printed assumes it stays upright, and why the two differ is not traced
+at 2.04 s. `hpr sim`'s defaults are a 1.5 m (4.9 ft) rail on the equator with no wind. From there it turns
+over at about 3 s, still before its apogee. That launch tips it only in the plane
+its fins hold steady. Lean the rail 0.1° and it turns over at about 2 s, under thrust. Its apogee then
+falls from about 200 m (660 ft) to under 135 m (443 ft)
 ([evidence row G17](evidence.md#g17)).
 
 `hpr sim` warns that the rocket is unstable under power and marks that apogee as not a prediction
@@ -2072,12 +2079,12 @@ its records show the bundle lacks ([newer motors](#newer-motors-and-the-bundles-
 
 - `--class` takes an [impulse class](glossary.md#impulse-class), such as `J`. A motor's class is
   the one its designation names, which certification levels go by, as `hpr motors search`'s is.
-  On 22 motors the curve's total impulse falls in another class
+  On 20 motors the curve's total impulse falls in another class
   ([The whole catalog](physics/motor.md#the-whole-catalog)).
 - `--diameter` takes a casing diameter in millimeters, such as `54`, and matches to a tolerance of
   0.5 mm (0.020 in).
-- `--manufacturer` takes a maker as the `maker` column spells it (`AeroTech`, `Cesaroni`, `Loki`,
-  `Estes`, `Quest`, `AMW`) or its full name (`Cesaroni Technology`), in any case.
+- `--manufacturer` takes a maker as the `maker` column spells it, such as `AeroTech` or `Cesaroni`,
+  or its full name (`Cesaroni Technology`), in any case.
 
 A class or diameter the catalog has no motor for lists none, and exits with 0. A class that
 doesn't exist, a diameter that isn't a positive number, or a maker the catalog doesn't know is
@@ -2214,8 +2221,8 @@ file:
 - The [total impulse](glossary.md#total-impulse) is the area under the curve, with its points
   joined by straight lines. For a motor from a file it sets the
   [impulse class](glossary.md#impulse-class). A catalog motor's class is the one its designation
-  names, which certification levels go by. Where the curve's total impulse falls in another class,
-  as on 22 of the 1,004 motors, a line under the class names that one
+  names, which certification levels go by. On 20 of the 1,004 motors the curve's total impulse falls in another class.
+  A line under the class then names that one
   ([issue #1831](https://github.com/nrdptel/fusionspace-eridanus/issues/1831)).
 - The [burn time](glossary.md#burn-time) is measured the [NFPA 1125](glossary.md#nfpa-1125) way.
   It runs from when the thrust first rises past a threshold, 5% of its peak, to when it last falls
@@ -2422,7 +2429,7 @@ motor it can fly, not that its curve is right.
   NAME`), or fly the design once online; either fills its cache. Without `--manufacturer`,
   `hpr motors fetch NAME` fills the cache for `hpr sim --motor NAME` instead.
 - **Which motor.** `NAME` is a [designation](glossary.md#motor-designation) (`F27R/L`) or common
-  name (`F27`), as ThrustCurve.org spells it. `--manufacturer` adds the maker, by name or
+  name (`H128`), as ThrustCurve.org spells it. `--manufacturer` adds the maker, by name or
   abbreviation. ThrustCurve matches a designation exactly, any case. If no motor has it, the
   simulator asks for the common name. Exactly one motor must answer: `J450` names four makers'
   motors, and the refusal lists them, so give the designation or `--manufacturer`. A hybrid is
@@ -2441,7 +2448,7 @@ motor it can fly, not that its curve is right.
   and its license, as ThrustCurve states them, and ThrustCurve's credit.
 - **OpenRocket's curve for a `.ork` motor.** ThrustCurve can hold several files of one motor with
   different curves. OpenRocket may fly another than the first by that order. The Estes A8's first
-  certification file burns for 0.536 s, and the one OpenRocket's examples fly burns for 0.73 s.
+  certification file burns for 0.53 s, and the one OpenRocket's examples fly burns for 0.73 s.
 
   A `.ork` records which curve OpenRocket flies by a [digest](glossary.md#digest), a fingerprint
   of the curve. `hpr sim` keeps a table from digest to the ThrustCurve file with that curve, for
@@ -2569,11 +2576,9 @@ motor of the bundled catalog by its name:
 hpr convert H170M H170M.eng
 ```
 
-A catalog motor is written with the size and masses the catalog gives, the ones the simulator
-flies. Where its curve file's header says otherwise, a warning says so. Written as `.rse`, the
-figures worked out from them are rescaled to match, and a warning says that too. Those are the mass
-fraction, the specific impulse, and the mass and center of gravity at each point. The delays are
-the curve file's, which can differ from the ones `hpr motors show` lists.
+A catalog motor is written with the size, masses and delays from its curve file's header, the ones
+`hpr motors show` lists. The simulator flies that size and those masses. It flies no delay from the
+file: you choose one with `--delay`.
 
 After the line naming the program, the file says where the curve came from. The line is "Copied
 from the bundled motor catalog as of" the catalog's date, written YYYY-MM-DD, "the day its curve
@@ -3545,7 +3550,8 @@ cache. They run ERA5 from its file.
   when the run started, and `--hour` is how many hours after it the forecast is for. GFS runs every
   6 hours and RAP every hour. [What the simulator asks for](nomads.md#what-the-simulator-asks-for)
   lists the hours each run covers, and how long NOAA keeps them.
-- **ERA5** reads a file you downloaded, at your site and time
+- **ERA5** reads a file you downloaded, at your site and time. The service's files are netCDF-4,
+  which `hpr` doesn't read: convert one to netCDF classic first
   ([Getting a file](format/era5.md#getting-a-file)).
 
 #### Online, offline, and saved answers
@@ -3574,8 +3580,8 @@ most ([At a launch site](online-data.md#at-a-launch-site)).
 A fetch that takes more than a tenth of a second says so on standard error when that's a
 terminal. It shows `waiting for nomads.ncep.noaa.gov, 1 s`, then, once the answer starts to
 arrive, `fetching from nomads.ncep.noaa.gov: 48.2 kB so far, 2 s`. Each goes over the one before,
-gone when the answer is in. `hpr motors fetch`, `hpr motors search` and `hpr sim` fetching a motor do the
-same ([Fetching over HTTP](online-data.md#fetching-over-http)).
+gone when the answer is in. `hpr motors fetch`, `hpr motors search` and any command that fetches a
+motor to fly, such as `hpr sim`, do the same ([Fetching over HTTP](online-data.md#fetching-over-http)).
 
 The simulator reads the small GRIB2 files that NOAA's download server, NOMADS, cuts out around a
 site. It reads whole GFS files you download yourself too, which are packed more tightly
@@ -3631,7 +3637,7 @@ More: https://hpr.fusionspace.co/weather.html
 
 The first line says where and when the profile is for:
 
-- for Open-Meteo, its model's [grid point](glossary.md#grid-point) nearest the site
+- for Open-Meteo, one of its model's [grid points](glossary.md#grid-point) near the site
 - for GFS and RAP, the site itself, blended from the four grid points around it
 - for Wyoming, where the balloon was released
 
@@ -3735,8 +3741,9 @@ with no winds. The text output and `--json` give the same levels with the direct
 - **The site's distance from the profile.** `hpr sim` and `hpr mc` warn when the site given by
   `--latitude` and `--longitude` lies more than 100 km (62 mi) from where the profile was
   measured, along the ground. The distance is a judgment, not a measured limit. GFS, RAP and
-  ERA5 profiles are interpolated to the site itself, and Open-Meteo answers for its model's grid
-  point nearest the site, at most about 20 km (12 mi) away on a 0.25° grid. A balloon sounding
+  ERA5 profiles are interpolated to the site itself. Open-Meteo answers for a grid point of its
+  model near the site. It picks one on land at a similar height, which may not be the nearest. On a
+  0.25° grid the nearest is at most about 20 km (12 mi) away. A balloon sounding
   is measured at its station, which may be farther. A profile without a longitude is compared by
   latitude alone.
 
@@ -3973,7 +3980,7 @@ you press Tab. Save it where your shell looks for completions:
   catalog's October 28, 2026 capture needs its `.eng` or `.rse` file, or its curve
   [fetched from ThrustCurve.org](#motors-from-thrustcurveorg) into the cache. `hpr motors search`
   lists motors you can buy, not their curves.
-- **Downloads for three systems** ([Running it](#running-it)). On other systems, `hpr` is built
+- **Downloads for six systems** ([Running it](#running-it)). On other systems, `hpr` is built
   from source with Rust.
 - **The text output is for people.** Its layout may change between versions. Scripts should read
   `--json`, whose schemas are published.

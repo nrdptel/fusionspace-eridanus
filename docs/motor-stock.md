@@ -22,8 +22,8 @@ the library, as below.
 
 > **How far to trust it.** The values are copied: the simulator gives back the site's values
 > unchanged, and the saved copy does offline. That's checked on recorded answers, below.
-> The tests replay eight answers from motor.fusionspace.co and, from ThrustCurve.org, three
-> searches and two curve files ([evidence row G23](evidence.md#g23)).
+> The tests of the code on this page replay eight answers from motor.fusionspace.co and, from
+> ThrustCurve.org, three searches and two curve files ([evidence row G23](evidence.md#g23)).
 >
 > Whether a vendor has a motor, at that price, is the vendor's to say. The site's data is
 > up to about an hour old when built. It counts its saved copy as fresh for
@@ -49,7 +49,7 @@ The code is `hpr_net::motor_finder` ([API reference](api/hpr_net/motor_finder/in
 written for [the first motor-stock increment](decisions-and-roadmap.md#m5-4a), and
 `hpr_net::thrustcurve` ([API reference](api/hpr_net/thrustcurve/index.html)), written for
 [the second](decisions-and-roadmap.md#m5-4b). They need the `net` feature of the `hpr` crate:
-`fusionspace-hpr = { version = "0.1", features = ["net"] }` in `Cargo.toml`, then
+`fusionspace-hpr = { version = "0.2", features = ["net"] }` in `Cargo.toml`, then
 `hpr::hpr_net::motor_finder`.
 
 The choices are in
@@ -204,8 +204,8 @@ first motor's curve.
 
 Each file says who measured it: `cert`, a certification test; `mfr`, the maker; or `user`. It also
 gives its license: `PD` for public domain, `free` or `other`, or none given. ThrustCurve.org's API
-doesn't define `free` and `other`, and the simulator doesn't interpret them; only `PD` files are
-recorded for the tests. An answer with no files gives an empty list, not an error. That's how the
+doesn't define `free` and `other`, and the simulator doesn't interpret them. The two files this
+page's tests replay are both `PD`. An answer with no files gives an empty list, not an error. That's how the
 API answered an unknown id when tried by hand on 1 October 2026.
 
 **What the simulator refuses.** A search or download is refused, and not saved, when:
@@ -246,7 +246,7 @@ and reads one curve. It makes these calls:
    three makers, and `thrustcurve::join(&in_stock.motors, &records)` matches the motors in stock.
 6. `Download::new(id, Format::Rasp)` and `thrustcurve::fetch_download` fetch AeroTech J450DM's
    `.eng` file by its matched id, and `read()?.thrust_curve()?` reads it. It uses J450DM because
-   the tests record only public-domain files.
+   that motor's file is in the public domain.
 
 Run it from a copy of the repository with
 `cargo run --example motor_stock -p fusionspace-hpr --features net`. It prints:
@@ -410,14 +410,16 @@ That test runs the command on the recorded lists, from the file and offline from
 ## What it leaves out
 
 - `hpr motors search` lists stock and prices: it doesn't match motors to ThrustCurve.org or
-  download their curves. A program does, as in the example.
+  download their curves. [`hpr motors fetch`](cli.md#motors-from-thrustcurveorg) downloads one
+  motor's curve by its name, and a program does both, as in the example.
 - The match is by name only. A motor ThrustCurve.org spells differently from the finder is a miss;
   the simulator doesn't fall back on impulse or diameter. None missed on the recording.
 - `Curve::thrust_curve()` reads only the first motor of a file; the two recorded files hold one
   each.
-- There's no choice among files. A motor may have several files in one format (from a
-  certification test, the maker or a user). The simulator gives them all, in the API's order, and
-  leaves the choice to the program.
+- A download makes no choice among files. A motor may have several files in one format (from a
+  certification test, the maker or a user). The library gives them all, in the API's order, and
+  leaves the choice to the program. `hpr motors fetch` does choose
+  ([which curve](cli.md#motors-from-thrustcurveorg)).
 - Prices are as listed: the simulator doesn't screen out a shop's placeholder price.
 - It covers U.S. vendors and dollars only, and only the three makers the site reads.
 - There's no history. Each answer is the stock of one hour; the simulator keeps only the latest

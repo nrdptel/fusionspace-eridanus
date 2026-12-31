@@ -166,24 +166,28 @@ Each model page lists what its model leaves out. These gaps matter most for a wh
 
   Near and above the speed of sound the drag is Niskanen's semi-empirical method (formulas fitted
   to measurements). Against [Calisto](glossary.md#example-rockets)'s curve, the one real
-  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.2% low to 16.5% high from Mach
-  0.85 to 1.15. From Mach 1.2 to 2.0 it reads 5.1% to 15.0% low, the most at Mach 2
+  [RASAero II](glossary.md#rasaero-ii) export, the drag reads 10.1% low to 13.4% high from Mach
+  0.85 to 1.15. From Mach 1.2 to 2.0 it reads 5.1% to 14.9% low, the most at Mach 2
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2);
   [the drag against RASAero II](decisions-and-roadmap.md#m1-8b2);
   [what backs it](evidence.md#g26)).
 - The aerodynamics are for small angles of attack, with no [stall](glossary.md#stall). But a
   flight uses them at every angle: just off the rail in a strong crosswind, and near apogee.
-- Staging, clusters and air starts are checked against OpenRocket on three of its examples. Each
+- Staging, clusters and air starts are checked against OpenRocket on six of its examples. Each
   motor lights at its own time, and a sustainer flies on after a powered separation
-  ([Staging](physics/staging.md)). The two-stage, cluster and air-start examples' 12 flights are
-  each within 5% of OpenRocket's apogee and largest speed. Three cluster apogees are compared with
-  OpenRocket's flight with no parachute, since its parachute opened before apogee
-  ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)).
+  ([Staging](physics/staging.md)). The two-stage, three-stage, cluster, air-start and
+  parallel-booster examples' 17 flights are each within 5% of OpenRocket's apogee and largest speed.
+  Five of those apogees are compared with OpenRocket's flight with no parachute, since its parachute
+  opened before apogee ([a two-stage and a cluster design](decisions-and-roadmap.md#m1-9c)). On the
+  sixth example one flight misses. Its unstable sustainer turns over before apogee in both programs,
+  and HPR Sim's apogee reads 37.93% low
+  ([against OpenRocket](format/ork.md#the-simulators-flights-against-openrockets)).
 
   A motor that fails to light in a cluster is checked by tests only
-  ([Clusters](physics/design.md#clusters)). A rocket that separates more than once isn't compared
-  yet. Neither is one that ejects a nose cone or a payload to land on its own. Those pieces are
-  checked against exact answers only
+  ([Clusters](physics/design.md#clusters)). A payload dropped at a stage's split is compared too. On the
+  six such flights, flown again as they come apart, its apogee is within 2% of OpenRocket's
+  ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)). A nose cone or a payload ejected from within a stage, to land on
+  its own, isn't compared yet. Those pieces are checked against exact answers only
   ([Recovery: ejected pieces](physics/recovery.md#ejected-pieces)).
 - Moving and released mass are checked against exact answers only. That's ballast or a payload
   that slides along the airframe in flight, or leaves it. The exact answers are hand calculations

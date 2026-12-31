@@ -304,7 +304,7 @@ the command, so a later run can be compared like for like.
   `-design`, `-motor`, `-atmos`) and the library crate `fusionspace-hpr` are built at
   `opt-level = 1` in the test profile, which `cargo test` and `cargo nextest` use, but not in the
   dev profile that `cargo xtask` writes the reports with. A test that fits a flight flies it many
-  times (about 180 with a track and the wind scan), and these crates run slowly unoptimized (one
+  times and these crates run slowly unoptimized (one
   such test took 128 s, against 38 s at opt-level 1; below). On CI, `test (windows-latest, 2/3)` ran 1,023 to 1,160 s on main's runs at
   50af2af6, 8f2074a4 and 2b685c71, over the 17 minutes (1,020 s) that
   [issue #1658](https://github.com/nrdptel/fusionspace-eridanus/issues/1658), CI's slowest jobs,

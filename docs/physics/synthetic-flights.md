@@ -2,7 +2,7 @@
 
 See the 2,200 simulated flights, with known truths and their loggers'
 [flight logs](../glossary.md#flight-log), on which [readings](log-readings.md) and 90% intervals
-will be tested.
+are tested.
 
 ## In short
 
@@ -41,11 +41,11 @@ that a reading takes it from. So the two agreeing shows they read the trace alik
 either is right ([Flight-log readings](log-readings.md#checked-against)). To learn how often a
 90% interval holds the truth, the truth must be known, on many flights.
 
-Each reading and fit is to state a 90% interval.
+Most readings, and the fit, state a 90% interval.
 [ADR-257, calibrated intervals](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md)
 asks that each be tested on at least 1,000 flights whose truth is known. It must miss about 5%
 of the time on each side. The sets were fixed before any interval was written. By rule, no
-interval is tuned on the flights it is judged on
+interval is tuned on the flights it is judged on; [the sets](#the-sets) says where that wasn't kept
 ([ADR-280, the synthetic flights first](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md)).
 
 A simulated flight knows its truth, but a check on it is only as good as its noise. A model that
@@ -69,8 +69,10 @@ The census's three sets, each on its own seed, written down before any method wa
 | A | 1,000 | `2026101701` | HPR Sim's |
 | B | 1,000 | `2026101702` | its drag, wind and thrust reshaped |
 
-By rule, anything fitted or tuned uses the tuning set, and sets A and B only judge. A fourth set,
-the calibration set, fits the points that scale the readings' 90% intervals
+By rule, anything fitted or tuned uses the tuning set, and sets A and B only judge. The rule wasn't
+kept whole: some choices in [the smoother](smoother.md#how-well-it-holds) and
+[the fit](flight-fit.md#how-well-it-holds) were made after seeing how sets A and B came out. So their
+counts aren't a blind test of those two. A fourth set, the calibration set, fits the points that scale the readings' 90% intervals
 ([The 90% intervals](log-readings.md#the-90-intervals)). Its 2,000 flights are drawn as the tuning
 set's are, alternating A's model and B's, on seed `2026102900`. That seed was fixed on
 October 29, 2026, after the readings and the smoother were tuned and before any reading's interval

@@ -14,8 +14,8 @@ with one wind.
 > wind, to rounding error. That's checked on two recorded answers, below.
 >
 > How good the forecast is depends on the weather model behind it, and nothing here measures that.
-> No flight has been flown in Open-Meteo's weather and compared with its log. Nor has any forecast
-> been compared with a weather balloon.
+> One public flight has been compared with its log in Open-Meteo's weather
+> ([the example](comparing-a-flight.md)). No forecast has been compared with a weather balloon.
 >
 > The wind on the launch rail is the model's wind 10 m (33 ft) above the ground. The tests replay
 > recorded answers. The live, encrypted (HTTPS) connection to Open-Meteo was checked once by hand,

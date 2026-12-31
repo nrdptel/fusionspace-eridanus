@@ -14,9 +14,8 @@ rocket's apogee and landing. It needs some Rust, and follows on from
 [Monte Carlo dispersion](monte-carlo.md).
 
 > **How far to trust it.** The two methods are tested against answers known in closed form. On a
-> rocket, the ranking is only as good as the ranges you give. It's also only as good as the
-> simulator's flight models, which aren't yet validated against real flights
-> ([Accuracy](accuracy.md)).
+> rocket, the ranking is only as good as the ranges you give. It's also no better than the
+> flight models, which miss real apogees by more than their target ([Accuracy](accuracy.md)).
 >
 > - Both methods match the known answers of two standard test functions within four of their own
 >   [standard errors](glossary.md#standard-error), over 500 to 1,000 seeds ([how](#checked-against)).

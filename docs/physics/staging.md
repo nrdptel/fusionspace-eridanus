@@ -18,7 +18,10 @@ part to its own landing.
   burns, and which rocket is flying.
 - **How well it is validated:** against OpenRocket, not against a real flight. OpenRocket's
   two-stage, three-stage, cluster and air-start examples are read from their `.ork` files. They
-  all fly within 5% of OpenRocket's apogee and largest speed, on OpenRocket's own curves. Five
+  all fly within 5% of OpenRocket's apogee and largest speed, on OpenRocket's own curves. One more
+  staged example misses. The second configuration of *Pods-\-powered with recovery deployment* reads
+  37.93% low in apogee, as its sustainer turns over before apogee in both programs
+  ([the flights](../format/ork.md#the-simulators-flights-against-openrockets)). Five
   apogees are compared with OpenRocket's flight with no parachute, since its parachute opened
   before apogee ([Against OpenRocket](#against-openrocket)). `hpr sim`, on the curves it
   fetches, flies the three-stage example within 5% too. A payload dropped with nothing left to
@@ -55,7 +58,8 @@ part to its own landing.
 
 ## Using it today
 
-Staging is set in a JSON design file or in code, or read from a `.ork` file. `hpr sim` flies a
+A JSON design file sets when each motor lights. The separation is set in code, or read from a `.ork`
+or `.hpr` file. `hpr sim` flies a
 `.ork` file's powered separation, each parachute and streamer on its own part
 ([Separation](../cli.md#separation); [M4.5g1](../decisions-and-roadmap.md#m4-5g1), powered
 separation in `hpr sim`). It flies several powered separations in turn
@@ -159,6 +163,8 @@ What the simulator refuses:
   booster with `Trigger::Time { time_s: 0.0 }` and no
   [lag](recovery.md#triggers-lag-and-release) opens there, because a booster's devices
   act only once it flies on its own.
+- **A separation on the rail.** It must come once the rocket has left the rail. One that comes sooner
+  ends `run` with an error.
 - **A separation that could never fire**, such as one timed from the burnout of the sustainer it
   lights.
 
@@ -374,7 +380,7 @@ How to read it:
   read 1.17%, 0.60% and 1.37% below OpenRocket's own record, which opens them too. Against its
   flight with nothing deployed, the table's figures, the first two read 1.30% and 2.50% below.
   Before HPR Sim kept a table of which ThrustCurve file holds each OpenRocket curve, the first
-  configuration flew another A8 file. That file burns out 0.536 s after lighting where
+  configuration flew another A8 file. That file burns out 0.534 s after lighting where
   OpenRocket's burns 0.73 s. The configuration's largest speed read 5.7% high.
 
 **What it leaves out.**
@@ -543,7 +549,7 @@ still burning ([M4.5n](../decisions-and-roadmap.md#m4-5n), a stage's first burno
   can be one lit late, with most of its impulse left. `hpr mc` notes that a flight may drop one, but no
   line says how much was left.
 - **What `hpr sim` says.** It names the motors and gives the number. On the first configuration of
-  OpenRocket's *Pods-\-powered with recovery deployment*, `[C6-7; 2× A3-4, B6-0]`, the booster
+  OpenRocket's *Pods-\-powered with recovery deployment*, `[C6-7; B6-0; A3-4; A3-4]`, the booster
   drops at 0.860 s with both A3s still burning. Its flight as a point leaves out 0.509 N·s, as
   the report's
   [*Parts dropped still burning*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#parts-dropped-still-burning)
@@ -580,7 +586,7 @@ HPR Sim turns them into its own:
 | a motor lit at `burnout` of the stage below, plus $d$ | lit $d$ after the stage below's first burnout: the first of its motors to burn out, by each one's ignition and curve, in whichever mount ([ADR-172][adr-172]) |
 | `ejectioncharge`, or `automatic` in a stage above | lit $d$ after the stage below's ejection charge, which fires its delay after its burn ends ([Delays](motor.md#delays)) |
 | `never`; `burnout` or `ejectioncharge` in the bottom stage; `ejectioncharge` or `automatic` over a plugged motor; or a motor lit by one of these | never lit: carried loaded, with no thrust |
-| a stage separating at `launch` plus a delay, at its motor's `ignition`, `burnout` or `ejection`, or at the `upperignition` of the stage above | a separation at that instant, plus its delay, if at that moment a motor ahead of it is burning or has yet to light (one timed before the rocket leaves the rod fires as it leaves, [#231](https://github.com/nrdptel/fusionspace-eridanus/issues/231)) |
+| a stage separating at `launch` plus a delay, at its motor's `ignition`, `burnout` or `ejection`, or at the `upperignition` of the stage above | a separation at that instant, plus its delay, if at that moment a motor ahead of it is burning or has yet to light (one that comes before the rocket leaves the rod is refused then: the flight ends with an error, [#231](https://github.com/nrdptel/fusionspace-eridanus/issues/231)) |
 | a stage separating at `apogee`, or at a height on the way down (`altitudedescending`) | no separation: it belongs to the descent, which HPR Sim's flights of a `.ork` don't fly yet, so the configuration flies whole |
 
 HPR Sim flies such a separation when it is powered. A motor ahead of it is then burning or has
@@ -672,8 +678,9 @@ weaker evidence than an apogee: two points on the way up, the second where OpenR
 breaking up. When OpenRocket aborts is its own call, too: its probe of the same configuration
 with nothing deployed aborts at 2.40 s, not 1.81 s. The sustainer's least static margin is −4.21
 calibers at the split. In the record's conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's
-sustainer turns over at 2.04 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail with no wind, it does
-not. Why the two differ is not traced
+sustainer turns over at 2.04 s. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the equator with no
+wind, it turns over at about 3 s, still before its apogee. That launch tips it only in the plane its fins hold steady.
+Lean the rail 0.1° and it turns over at about 2 s, under thrust
 ([evidence row G17](../evidence.md#g17)). `hpr sim` warns that the sustainer is unstable under
 power and that its apogee is not a prediction
 ([Flight metrics: unstable under power](metrics.md#unstable-under-power);

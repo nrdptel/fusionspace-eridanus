@@ -470,7 +470,9 @@ A device's charge fires at its `Trigger`:
 
 Charges are only checked in free flight and during the descent. So a `Time` or `MotorDelay`
 trigger whose time passes while the rocket is still on the pad or the rail fires at
-[rail exit](../glossary.md#rail-exit-and-rail-exit-velocity).
+[rail exit](../glossary.md#rail-exit-and-rail-exit-velocity). That's a device's charge. A separation or
+an ejection that comes on the pad or the rail is refused instead: the flight ends with an error
+([Staging](staging.md#using-it-today)).
 
 `lag_s` seconds after the trigger the device **deploys** (line stretch, where the lines pull taut)
 and starts to fill. The first deployment of a flight switches it to the descent phase. The lag
@@ -1226,9 +1228,11 @@ How each device flies:
 - **Opening.** Each device opens fully at once, the file's delay after its event, with no filling
   time.
 - **Events.** `apogee` opens at apogee. `altitude` opens the first time, on the way down, that the
-  center of mass is at or below the stated height above the ground. `ejection` opens at the
-  [ejection delay](../glossary.md#ejection-delay) of the first motor that lights in the device's
-  own stage. `launch` opens the delay after launch.
+  center of mass is at or below the stated height above the ground. `ejection` opens at the first
+  [ejection charge](../glossary.md#ejection-delay) to fire in the device's own stage. Of the motors
+  there that light and have a delay, that is the one whose charge fires first: its delay runs from
+  the burn's end.
+  `launch` opens the delay after launch.
 - **The descent.** Once a device opens, the rocket is a point mass under the open devices' drag
   alone, the airframe's left out ([The descent](#the-descent)). That is OpenRocket's own model:
   "the entire drag coefficient of the rocket is assumed to come from the deployed recovery

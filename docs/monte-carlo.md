@@ -217,7 +217,8 @@ spread. So the ellipse can be smaller than the area all the parts come down in, 
 where a booster lands. When the design can come apart, `hpr mc` heads its landing lines
 `where each flight's part that keeps the nose landed; the other parts are left out`, and its JSON's
 `landing.separates` is `true`. `--export` writes each dropped part's landing in its own columns:
-`part 1 landing east [m]` and the rest in the CSV's header, `part_1_landing_east_m` in Python. An
+`part 1 landing east [m]` and the rest in the CSV's header. Python can't fly a rocket that drops a
+part yet, so its table has no such columns. An
 [ejection](glossary.md#ejection), a piece let go at a joint, is flown only by the Rust library's
 `Simulation`. Neither `hpr mc` nor a Monte Carlo run flies one: a `.ork`'s nose cone on a shock cord
 comes down with the rest, as one piece under its recovery devices. In the API, [`Run::landing`] takes
@@ -337,8 +338,8 @@ inside for its `high` and `high_bound`
 >   `prediction_level` gives, within five standard errors.
 
 The tests can catch a wrong ellipse. Take a spread 200 m (656 ft) long and 30 m (98 ft) wide,
-one standard deviation each way. Its 95% ellipse, turned 6° off the spread's axes, holds a share of
-90.6%, and the test pins that.
+one standard deviation each way. Its 95% ellipse, turned 5.7° (0.1 rad) off the spread's axes, holds a
+share of 90.6%, and the test pins that.
 
 ## What each dispersion does
 
@@ -553,8 +554,8 @@ A two-stage rocket's sustainer, built when the stages separate, still builds its
 flight. Issue [#285](https://github.com/nrdptel/fusionspace-eridanus/issues/285) is about making
 each flight itself faster.
 
-The times say nothing about how accurate a Mach 2 flight is. No validation flight goes past
-Mach 1.06
+The times say nothing about how accurate a Mach 2 flight is. The fastest public flight HPR Sim is
+compared on reaches Mach 1.15, and that's against OpenRocket, not a log
 ([The body faster than sound in a flight](physics/aero.md#the-body-faster-than-sound-in-a-flight)).
 
 ## Choosing the numbers

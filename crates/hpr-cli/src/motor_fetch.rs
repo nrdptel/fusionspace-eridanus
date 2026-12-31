@@ -26,7 +26,7 @@ use crate::{Failure, Out, printable};
 /// `hpr motors fetch`'s arguments.
 #[derive(Debug, clap::Args)]
 pub struct FetchArgs {
-    /// The motor: its designation (F27R/L) or common name (F27), as ThrustCurve.org spells it
+    /// The motor: its designation (F27R/L) or common name (H128), as ThrustCurve.org spells it
     pub motor: String,
     /// Its manufacturer, by name or abbreviation, where the name alone matches several motors
     #[arg(long)]
@@ -489,7 +489,7 @@ pub(crate) fn command(wanted: &Wanted) -> Option<String> {
 
 /// What to do about a name ThrustCurve.org has no motor for.
 const NOT_FOUND_HELP: &str = "check the name as ThrustCurve.org spells it, its designation \
-                              (F27R/L) or common name (F27); `hpr motors list` lists the bundled \
+                              (F27R/L) or common name (H128); `hpr motors list` lists the bundled \
                               catalog's motors";
 
 /// ThrustCurve.org's refusal by its HTTP status, as a sentence with no end stop; `service` names

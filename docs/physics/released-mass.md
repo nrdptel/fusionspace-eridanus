@@ -57,6 +57,7 @@ the part and the rule:
   component around it that includes it. The override doesn't say how much of the mass is the
   part's;
 - a part released twice, or inside another part that is released;
+- a part in a stage that carries an added mass, which isn't flown yet;
 - a part with no mass, or releases that would leave the airframe, its motors aside, with none;
 - a drag area that is zero, negative or not finite. A part with no drag would fall as if in a
   vacuum, which is a wrong number rather than a model;

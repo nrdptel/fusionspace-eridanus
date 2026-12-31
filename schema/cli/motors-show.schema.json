@@ -329,7 +329,7 @@
           "format": "double"
         },
         "curve_impulse_class": {
-          "description": "The impulse class the total impulse falls in, which differs from `impulse_class` on 22 of\nthe catalog's motors (issue #1831).",
+          "description": "The impulse class the total impulse falls in, which differs from `impulse_class` on 20 of\nthe catalog's motors with a curve file (issue #1831).",
           "type": "string"
         },
         "delays": {

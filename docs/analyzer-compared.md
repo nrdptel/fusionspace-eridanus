@@ -196,7 +196,8 @@ sets out these gaps, with the sources and the dates they were read.
   reading. It reads any table whose columns you describe too
   ([Reading your own logger](your-own-logger.md)).
 - The analyzer sets a flight beside its simulation from the command line. It fits the
-  simulation to it from the command line or Python. Both run offline. Its fitted drag can read high
+  simulation to it from the command line or Python. Both run offline, unless you ask for the
+  launch day's weather, or the design's motor has a curve in neither its file nor the bundled catalog. Its fitted drag can read high
   ([the caveat](fitting-a-flight.md#the-caveat)).
 - If you want a summary on your phone or a replay in 3D with a viewer of its own, it doesn't have
   them yet. The table names the tools that do and the roadmap step that brings each.

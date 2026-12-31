@@ -226,7 +226,7 @@ hpr compare 2022-06-24-serial-5115-flight-0001-TeleMetrum.csv \
 
 The site comes from the log's fixes, 32.93950° N, 106.91145° W, and the time from its GPS at
 liftoff, 15:17:16 UTC on June 24, 2022. The launch day's air and wind are Open-Meteo's for that hour at
-its nearest grid point. The log's apogee reads 3,892.1 m (12,769 ft) above the pad. The two
+a grid point near it. The log's apogee reads 3,892.1 m (12,769 ft) above the pad. The two
 simulations' apogees, read the way its barometer reads them, are 4,052.5 m (13,296 ft) as designed
 and 3,955.4 m (12,977 ft) on the launch day, so the apogee's residual against the launch day is
 −63.3 m (−208 ft). A test runs this command on a recorded copy of Open-Meteo's answer and checks

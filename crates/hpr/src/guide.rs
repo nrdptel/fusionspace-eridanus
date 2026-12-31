@@ -211,7 +211,8 @@ pub mod custom_models {
     //! ```
     //!
     //! > **How far to trust it.** As far as the model, and no further than HPR Sim's other models,
-    //! > which still fly the rest of the rocket and are not yet validated against real flights.
+    //! > which still fly the rest of the rocket. Against real flights' logs, their apogees miss by
+    //! > more than the project's target.
     //! > HPR Sim refuses a drag coefficient that is negative or not finite; it can't know whether a
     //! > model is right. A model is asked many times a step, so keep it quick, and give the same
     //! > answer to the same question: a flight is only as repeatable as its models.

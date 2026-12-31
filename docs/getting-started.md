@@ -84,11 +84,11 @@ Release 0.2.3's files, by system:
 | Linux on 64-bit ARM | `fusionspace-hpr-0.2.3-aarch64-unknown-linux-gnu.tar.gz` | Homebrew | CPython 3.10 and later |
 | Macs with Apple silicon | `fusionspace-hpr-0.2.3-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
 | Intel Macs | `fusionspace-hpr-0.2.3-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
-| Windows on x86-64 | `fusionspace-hpr-0.2.3-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
-| Windows on ARM | `fusionspace-hpr-0.2.3-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
+| Windows on x86-64 | `fusionspace-hpr-0.2.3-x86_64-pc-windows-msvc.zip` | Scoop or winget | CPython 3.10 and later |
+| Windows on ARM | `fusionspace-hpr-0.2.3-aarch64-pc-windows-msvc.zip` | Scoop or winget | CPython 3.11 and later, the first for Windows on ARM |
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
-  download it yourself. Packages for winget and conda-forge are planned
+  download it yourself. A package for conda-forge is planned
   ([issue #434](https://github.com/nrdptel/fusionspace-eridanus/issues/434)). Whichever way you
   install it, the command is `hpr`. `hpr --version` shows the install worked: it prints
   `FusionSpace HPR` and the version. [The command line](cli.md) documents its commands.
@@ -98,6 +98,10 @@ Release 0.2.3's files, by system:
     `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
     `scoop install fusionspace/fusionspace-hpr`. `scoop update fusionspace-hpr` takes each new
     release.
+  - **Winget**, on Windows: `winget install FusionSpace.HPR`. Microsoft reviews each new release
+    before winget offers it, so it can lag the others by days. `winget show FusionSpace.HPR` prints
+    the version it installs: if that's older than the release above, use Scoop.
+    `winget upgrade FusionSpace.HPR` takes a new release once it's listed.
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
     installed: `cargo binstall fusionspace-hpr-cli@0.2.3` downloads the release's archive instead
     of compiling. Where it finds no archive, it compiles the crate, as `cargo install` does.
@@ -105,8 +109,8 @@ Release 0.2.3's files, by system:
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
     put `hpr` in a folder on your path. On macOS or Linux, from the unpacked folder,
     `sudo mkdir -p /usr/local/bin && sudo mv hpr /usr/local/bin/` puts it in a usual one. On
-    Windows, add the unpacked folder to `Path`, or use Scoop. The package managers install the
-    same files.
+    Windows, add the unpacked folder to `Path`, or use Scoop or winget. The package managers
+    install the same files.
   - **From source,** anywhere else, or with Rust installed:
     `cargo install fusionspace-hpr-cli --version 0.2.3 --locked` builds it.
 - The Python package installs with `pip install fusionspace-hpr==0.2.3`, and it imports as
@@ -346,7 +350,7 @@ Below the table:
     it). That leaves out the file's fin fillets, which HPR Sim's drag doesn't model.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
-    peaks 10% lower than HPR Sim's on its own drag
+    peaks 9% lower than HPR Sim's on its own drag
     ([Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)).
 
   A second program,

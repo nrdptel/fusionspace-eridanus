@@ -497,7 +497,7 @@ pages = [
 ]
 kind = "reasoning"
 wanted = "real"
-not_checked = "any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low"
+not_checked = "any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low; two RM-10 models measured a base thrust from Mach 0.8 to 1.8, where the rule reads high"
 issue = 667
 
 [[row.searched]]
@@ -588,7 +588,7 @@ found = "nothing new: the file specification defines `radialdirection` only as a
 [[row]]
 id = "G17"
 surface = "Flight models"
-claim = "The apogee printed for an unstable sustainer assumes it stays upright, and flights off a rod and off a rail differ"
+claim = "When an unstable sustainer turns over depends on what first tips it, and `hpr sim`'s default launch tips it in one plane only: one whose fins hold that plane steady can turn over late, and its apogee then comes out above a slightly tipped launch's"
 pages = [
   "cli.md#separation",
   "physics/staging.md#against-openrocket",
@@ -598,7 +598,7 @@ pages = [
 ]
 kind = "reasoning"
 wanted = "real"
-not_checked = "an unstable sustainer's real flight; where the rod and the rail differ, not traced"
+not_checked = "an unstable sustainer's real flight"
 issue = 670
 
 [[row.searched]]
@@ -1028,7 +1028,7 @@ found = "Washington and Humphrey, MICOM RD-TM-69-11 (1969; DTIC AD0699359; US Go
 [[row]]
 id = "G29"
 surface = "Aerodynamics"
-claim = "Faster than sound, a boattail's share of the body's force comes from the shock-expansion method, and a blunt tip flies it behind a Newtonian cap"
+claim = "Faster than sound, a boattail takes the shock-expansion method's share for a cylinder in its place plus a wind tunnel's measured increment, and a blunt tip flies the method behind a Newtonian cap"
 pages = [
   "api.md#the-crates",
   "VALIDATION.md#the-stability-warnings",
@@ -1036,7 +1036,7 @@ pages = [
 ]
 kind = "spec"
 wanted = "real"
-not_checked = "the boattail's share, unvalidated; a blunt tip, checked on a sphere-cone only"
+not_checked = "the boattail's increment on a whole rocket, or outside conical boattails of 4° to 9.5°; a blunt tip, checked on a sphere-cone only"
 issue = 681
 
 [[row.searched]]

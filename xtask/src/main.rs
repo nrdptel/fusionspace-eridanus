@@ -115,6 +115,8 @@ mod scoreboard;
 mod site;
 mod slice;
 mod spelling;
+#[cfg(test)]
+mod stated;
 mod steps;
 mod synthetic;
 #[cfg(test)]

@@ -164,3 +164,109 @@ fn the_usage_line_says_hpr_whatever_the_file_is_called() {
         assert_eq!(words[1], "hpr", "{args:?}: {usage}");
     }
 }
+
+/// The privacy page's *When it goes online* names every command that can: the ones that take
+/// `--offline`. One left out would send a motor's name, a site or a flight's hour that the page
+/// says nothing of.
+#[test]
+fn the_privacy_page_names_every_command_that_goes_online() {
+    fn online(command: &clap::Command, path: &str, found: &mut Vec<String>) {
+        let mut subcommands = command
+            .get_subcommands()
+            .filter(|sub| sub.get_name() != "help")
+            .peekable();
+        // A command of commands counts by the commands under it.
+        if subcommands.peek().is_none()
+            && command
+                .get_arguments()
+                .any(|argument| argument.get_long() == Some("offline"))
+        {
+            found.push(path.to_owned());
+        }
+        for sub in subcommands {
+            online(sub, &format!("{path} {}", sub.get_name()), found);
+        }
+    }
+    let mut commands = Vec::new();
+    online(&hpr_cli::command(), "hpr", &mut commands);
+    for expected in ["hpr sim", "hpr mc", "hpr compare", "hpr fit", "hpr analyze"] {
+        assert!(
+            commands.iter().any(|path| path == expected),
+            "{expected} takes no --offline: {commands:?}"
+        );
+    }
+    let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/privacy.md");
+    let page = fs::read_to_string(&page).unwrap_or_else(|e| panic!("{}: {e}", page.display()));
+    let (_, section) = page
+        .split_once("\n## When it goes online\n")
+        .unwrap_or_else(|| panic!("the page's section moved"));
+    let section = section.split("\n## ").next().unwrap_or(section);
+    let missing: Vec<&String> = commands
+        .iter()
+        // `hpr weather` stands for the services under it.
+        .filter(|path| {
+            let weather = path.starts_with("hpr weather ") && section.contains("`hpr weather`");
+            !weather && !section.contains(&format!("`{path}`"))
+        })
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "docs/privacy.md names no {missing:?} among the commands that go online"
+    );
+}
+
+/// Each example of `hpr motors fetch` names one motor, or it is refused: ThrustCurve.org's whole
+/// list, as recorded, holds one solid motor of that designation, or failing that of that common
+/// name, and of the maker where the example gives one.
+#[test]
+fn each_motor_the_fetch_examples_name_is_one_motor() {
+    let list = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../hpr-net/tests/fixtures/replay/thrustcurve-search-all.json");
+    let list = fs::read(&list).unwrap_or_else(|e| panic!("{}: {e}", list.display()));
+    let list = hpr::hpr_net::thrustcurve::parse_search(&list).unwrap_or_else(|e| panic!("{e}"));
+    let text = help(&["motors".to_owned(), "fetch".to_owned()]);
+    let examples: Vec<Vec<&str>> = text
+        .lines()
+        .filter_map(|line| line.strip_prefix("      hpr motors fetch "))
+        .map(|line| line.split(' ').collect())
+        .collect();
+    assert_eq!(examples.len(), 2, "{text}");
+    for example in examples {
+        let (name, maker) = match example[..] {
+            [name] => (name, None),
+            [name, "--manufacturer", maker] => (name, Some(maker)),
+            _ => panic!("an example this test can't read: {example:?}"),
+        };
+        let same = |stated: Option<&str>, wanted: &str| {
+            stated.is_some_and(|stated| stated.eq_ignore_ascii_case(wanted))
+        };
+        let of = |by_designation: bool| {
+            list.results
+                .iter()
+                .filter(|motor| {
+                    let stated = if by_designation {
+                        Some(motor.designation.as_str())
+                    } else {
+                        motor.common_name.as_deref()
+                    };
+                    let made = maker.is_none_or(|maker| {
+                        same(Some(&motor.manufacturer), maker)
+                            || same(motor.manufacturer_abbrev.as_deref(), maker)
+                    });
+                    same(stated, name) && made && !same(motor.motor_type.as_deref(), "hybrid")
+                })
+                .map(|motor| format!("{} {}", motor.manufacturer, motor.designation))
+                .collect::<Vec<_>>()
+        };
+        let found = match of(true) {
+            none if none.is_empty() => of(false),
+            found => found,
+        };
+        assert_eq!(
+            found.len(),
+            1,
+            "`hpr motors fetch {}`: {found:?}",
+            example.join(" ")
+        );
+    }
+}

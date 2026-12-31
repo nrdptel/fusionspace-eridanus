@@ -2299,6 +2299,7 @@ why = "The ignition time OpenRocket's Airstart timing example sets for its three
 [[figure]]
 page = "docs/physics/staging.md"
 figure = "2 s"
+near = "Airstart timing"
 is = "chosen"
 why = "The ignition time OpenRocket's Airstart timing example sets for its three I211W in this configuration (named Airstart @2s), an input of the design, not a result."
 
@@ -2386,28 +2387,28 @@ why = "The US conversion of the test's chosen wind-layer height of 300 m, a set 
 [[figure]]
 page = "docs/physics/metrics.md"
 figure = "0°"
-near = "All 13 validation designs keep their margin"
+near = "All 19 validation designs keep their margin"
 is = "chosen"
 why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
 
 [[figure]]
 page = "docs/physics/metrics.md"
 figure = "5°"
-near = "All 13 validation designs keep their margin"
+near = "All 19 validation designs keep their margin"
 is = "chosen"
 why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
 
 [[figure]]
 page = "docs/physics/metrics.md"
 figure = "10°"
-near = "All 13 validation designs keep their margin"
+near = "All 19 validation designs keep their margin"
 is = "chosen"
 why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
 
 [[figure]]
 page = "docs/physics/metrics.md"
 figure = "20°"
-near = "All 13 validation designs keep their margin"
+near = "All 19 validation designs keep their margin"
 is = "chosen"
 why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
 
@@ -2453,7 +2454,7 @@ why = "The worked example's 35.9 deg/s² held for 0.07 s, the last step of its a
 
 [[figure]]
 page = "docs/physics/flight.md"
-figure = "−0.12"
+figure = "−0.10"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "A unit test's simulated direction: the east component of the rocket's unit axis at burnout (the sine of its lean east), a flight's result with no sourced uncertainty."
 
@@ -6712,9 +6713,9 @@ why = "The long Arcas Robin model's forebody axial force at Mach 4.63, fins off,
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.8"
-near = "A step from 0.8 to the flat face"
-is = "chosen"
-why = "A Mach number the step's test checks its coefficient at (the test pins the step's value at Mach 0.8): a test's input."
+near = "with the joins at Mach 0.8, 1 and 1.2"
+is = "constant"
+why = "Where the boattail's transonic join starts, TRANSONIC_ONSET_MACH in crates/hpr-aero/src/afterbody.rs, which the test calistos_boattail_by_hand works through."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -9399,3 +9400,16 @@ near = "None between may be further off"
 is = "constant"
 why = "The same constant in feet."
 
+# --- docs/privacy.md ---
+
+[[figure]]
+page = "docs/privacy.md"
+figure = "1 km"
+is = "worked"
+why = "How closely a NOMADS request places the site: crates/hpr-net/src/nomads.rs rounds each edge of its box to 0.01°, at most 0.6 km of latitude off, and the box's middle is the site."
+
+[[figure]]
+page = "docs/privacy.md"
+figure = "0.6 mi"
+is = "worked"
+why = "The same distance in miles."

@@ -19,6 +19,8 @@ import platform
 import re
 import sys
 
+from fusionspace import hpr
+
 BLOCK = re.compile(r"```(python|text)(?:,wrap)?\n(.*?)```", re.DOTALL)
 PYTHON_EXAMPLE = "<!-- python: example -->"
 PYTHON_END = "<!-- python: end -->"
@@ -210,3 +212,37 @@ def test_words_keep_all_but_numbers_and_widths():
     assert words("leaves 50.\n") != words("leaves 50\n")
     assert words("1, 2\n") != words("1 2\n")
     assert words("wind (−3 ft/s) -0.1\n") == "wind (# ft/s) #\n"
+
+
+def test_the_python_pages_table_names_every_class_and_method(repo):
+    """The page's *Every class and method* holds what it says: each public name, by reading the
+    package itself, and each class's members in that class's own rows."""
+    page = (repo / "docs" / "python.md").read_text(encoding="utf-8")
+    section = page.split("\n### Every class and method\n", 1)[1].split("\n#", 1)[0]
+    public = {name for name in vars(hpr) if not name.startswith("_")}
+    classes = {name for name in public if isinstance(getattr(hpr, name), type)}
+    assert {"Rocket", "Flight", "MonteCarlo", "FlightLog"} <= classes
+    # A row that starts with a class's name opens its rows; those after it are its methods'.
+    named = {}
+    of = None
+    for row in section.splitlines():
+        if not row.startswith("| `"):
+            continue
+        first = re.match(r"\| `(\w+)", row)[1]
+        of = first if first in public else of
+        code = " ".join(re.findall(r"`([^`]*)`", row))
+        named.setdefault(of, set()).update(re.findall(r"\w+", code))
+    members = {
+        f"{name}.{member}"
+        for name in classes
+        if not issubclass(getattr(hpr, name), BaseException)
+        for member in vars(getattr(hpr, name))
+        if not member.startswith("_")
+    }
+    missing = sorted(public - named.keys())
+    missing += [
+        name
+        for name in sorted(members)
+        if name.split(".")[1] not in named.get(name.split(".")[0], set())
+    ]
+    assert missing == []

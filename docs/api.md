@@ -82,7 +82,8 @@ Faster than sound, what `hpr_aero` flies depends on the body's shape:
 
 - A pointed nose, its cylinder and a boattail behind them take the
   [shock-expansion method](physics/aero.md#the-body-faster-than-sound-in-a-flight). The
-  boattail's share is unvalidated ([evidence row G29](evidence.md#g29)).
+  boattail's share is the method's for a cylinder in its place plus a wind tunnel's measured
+  increment, unchecked on a whole rocket ([evidence row G29](evidence.md#g29)).
 - A blunt or vertical tip flies the method behind a [Newtonian cap](physics/aero.md#blunt-tips),
   checked on a sphere-cone only.
 - A conical flare flush with the part ahead of it flies the method too and ends the run. It's
@@ -93,10 +94,11 @@ Faster than sound, what `hpr_aero` flies depends on the body's shape:
 ### Staging, clusters and parts that leave
 
 - Staging and [air starts](glossary.md#air-start) fly. Tests check them, and so does a comparison
-  with OpenRocket's two-stage, cluster and air-start examples. Each flight is within a tolerance of
-  5% of OpenRocket's in apogee and largest speed ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c)).
-  Three cluster apogees are compared with OpenRocket's flight with no parachute, since its
-  parachute opened before apogee. The flight of a dropped booster or middle stage after its split
+  with OpenRocket's two-stage, three-stage, cluster, air-start and parallel-booster examples. Each
+  flight is within a tolerance of 5% of OpenRocket's in apogee and largest speed ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c)).
+  Five of the apogees are compared with OpenRocket's flight with no parachute, since its
+  parachute opened before apogee. On a sixth example, one flight's unstable sustainer turns over
+  before apogee in both programs, and its apogee reads 37.93% low. The flight of a dropped booster or middle stage after its split
   isn't validated at all ([evidence row G13](evidence.md#g13)).
 - A [cluster](glossary.md#cluster) flies, one mount of several tubes or one mount per motor, and
   so does a motor out. Tests check them against a hand calculation.

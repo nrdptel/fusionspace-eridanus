@@ -86,6 +86,7 @@ has those for a flight log's text.
   read that runs out of memory or stack ends the program. That fails the test and names no place.
 - Other readers aren't on the list: a Mach table's CSV in `hpr-aero`, and the JSON the command line
   reads for a design or a sounding ([#1079](https://github.com/nrdptel/fusionspace-eridanus/issues/1079)).
+  Nor is the flight request C and JavaScript pass.
 - Deep in a design, cuts reach nothing. A `.ork` is a zip with its directory at its end, and its XML
   must close. So a cut of either is refused first. A changed byte in the XML reaches further. Other
   checked layers stop damage early too: a workbook's zip, a `.hprz`'s, and an RTx raw file's slots.

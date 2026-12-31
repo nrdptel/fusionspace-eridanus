@@ -181,8 +181,14 @@ Sim's drag alone on a hobby rocket, so neither direction is a rule for yours.
 ## What this guide leaves out
 
 - **The base while the motor burns.** HPR Sim takes the burning motor's cross-section off the
-  base's area, as Niskanen does. OpenRocket keeps the whole base. No measurement here checks
-  either ([power-on drag](glossary.md#power-on-and-power-off-drag)).
+  base's area, as Niskanen does. OpenRocket keeps the whole base. On one missile model's flight
+  slower than sound, HPR Sim's rule read low, so its apogee would read high. The whole base read high
+  ([the flight](physics/aero.md#base-drag-under-power-against-the-hermes-a-3as-flight)). Two other models
+  flew from just below the speed of sound to well past it with their motors burning. Their bases
+  pushed instead of dragging. There HPR Sim's rule reads high, so an apogee reads low, the side that
+  flatters a waiver's ceiling ([its limits](physics/aero.md#drag-limits)). Tests with a jet, just
+  below the speed of sound, put the rule low instead. No hobby rocket's base has
+  been measured ([power-on drag](glossary.md#power-on-and-power-off-drag)).
 - **Drag at an angle of attack.** A rocket flying at an angle meets more drag. HPR Sim scales its
   drag coefficient by a factor of the angle, which no comparison here checks.
 - **Launch lugs, rail buttons and fillets.** The guides' rocket has none modeled. Each adds drag,
@@ -191,7 +197,11 @@ Sim's drag alone on a hobby rocket, so neither direction is a rule for yours.
   ([Aerodynamics](physics/aero.md#validity-and-open-questions)).
 - **The other comparisons.** HPR Sim's drag is also compared with RASAero II's curves and with a
   handbook's worked calculation, neither a measurement
-  ([Aerodynamics](physics/aero.md#drag-verification)).
+  ([Aerodynamics](physics/aero.md#drag-verification)). A second test body, the Basic Finner, flew
+  free, with wedge fins HPR Sim can't draw. With those fins' drag taken from published figures, the
+  whole drag read low well past the speed of sound, and just past it the side isn't settled
+  ([the flights](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)). With
+  the square fins HPR Sim draws instead, it read high at every speed. So faster than sound it can err either way.
 
 **Sources.** The tunnel readings are NASA's, works of the US Government. The logged flights'
 weather is ERA5, generated using Copernicus Climate Change Service information 2026, and contains

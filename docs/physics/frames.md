@@ -146,8 +146,8 @@ $$
 
 - $q$ and $-q$ are the same attitude.
 - The body angular velocity $\boldsymbol{\omega}_B$ is the rate of $B$ relative to $L$, in $B$ components.
-- The kinematics are $\dot{q} = \tfrac12\, q \otimes (0, \boldsymbol{\omega}_B)$ (Solà 2017, eq. 200). The integrator renormalizes $q$
-  after every step (`attitude::renormalize`).
+- The kinematics are $\dot{q} = \tfrac12\, q \otimes (0, \boldsymbol{\omega}_B)$ (Solà 2017, eq. 200). A flight never resets
+  $q$'s length: it divides by the norm wherever it turns $q$ into a rotation.
 - $L$ itself turns at $\boldsymbol{\Omega}$ (above), so $\boldsymbol{\omega}_B$ differs from the inertial rate by $R(q)^{\mathsf{T}} \boldsymbol{\Omega}$, at most
   7.292115e-5 rad/s. The flight engine's rotational equations leave that term out
   ([the rigid-body flight decision][adr-011]).

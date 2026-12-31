@@ -131,8 +131,8 @@ with feet or feet per second in parentheses:
 
 - `static margin` is how far the [center of pressure](glossary.md#center-of-pressure-cp) sits
   behind the [center of gravity](glossary.md#center-of-gravity-cg), in body diameters
-  ([calibers](glossary.md#caliber)). The line gives it as the rocket leaves the rail, and its
-  least value before apogee. A rocket with a fin set of one or two fins has a different margin
+  ([calibers](glossary.md#caliber)). The line gives it on the pad with the motor
+  loaded, again off the rail, and at its least before apogee. A rocket with a fin set of one or two fins has a different margin
   for each direction the air crosses it. `hpr sim` prints the least
   ([Flight metrics](physics/metrics.md#stability-margins)). [Check stability for a certification flight](stability-for-certification.md)
   says how to use it.

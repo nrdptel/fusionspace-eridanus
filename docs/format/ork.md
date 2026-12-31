@@ -590,7 +590,8 @@ Only these stop a read:
   ([`hpr_core::xml`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-core/src/xml.rs));
 - a design of more than 4,096 components, every element inside a `<subcomponents>` counted, its
   stages too ([the design model: the tree](../physics/design.md#the-tree));
-- an archive that unpacks to more than 256 MiB;
+- a gzip, or a zip's design entry, that unpacks to more than 256 MiB. Another entry of a zip that
+  would pass that limit is left out, with a warning.
 - a document that [holds or repeats more than any design does](#what-a-design-holds-and-repeats):
   over 2,000,000 elements and pieces of text, a path of element names over 1,024 bytes, or a
   `configid`, `<id>` or event word over 256 bytes.
@@ -970,9 +971,9 @@ How the tree of elements becomes a rocket: the stages and body first, then every
 The trunk of a design is its **spine**. It is the stages and, inside each, the nose cones, body
 tubes and transitions that stack end to end along the axis. `hpr_io::ork::rocket` turns a
 document's spine into an [`hpr_design::Rocket`][api], with its shapes, lengths, radii, walls,
-materials and overrides. Everything else is counted and left for
-[M3.1b3](../decisions-and-roadmap.md#m3-1b3): the tubes and rings inside the body, the fins and
-lugs on it, the recovery gear.
+materials and overrides. The rest is read too, as the next sections say
+([its own milestone](../decisions-and-roadmap.md#m3-1b3)). That's the tubes and rings inside the body,
+the fins and lugs on it, and the recovery gear.
 
 **An automatic radius is marked, not filled in.** Where the file says `auto`, the component carries
 the dimension's name. `Rocket::layout()` then works the radius out from the neighbors, including
@@ -1158,10 +1159,11 @@ this is on the list of [readings that are not settled](#not-settled).
 
 **An override that covers the parts inside a component** is read from the mass flag. A `.ork` says
 "this figure covers the components inside this one". It says it once for the mass, once for the
-center of gravity and once for the drag. `hpr-design` says it once for the whole component, so
-the two cannot always agree. Mass is the quantity the flag is written for: 95 of the 104 written in the corpus
-are the mass flag. So the mass flag decides. A center-of-gravity flag that disagrees with it
-raises a warning. Nothing in the corpus disagrees. This matters from this milestone on and not
+center of gravity and once for the drag. `hpr-design` says it once for the mass and the center of
+gravity together, and once for the drag. So the first two cannot always agree. Mass is the quantity
+the flag is written for: 95 of the 104 written in the corpus are the mass flag. So where a component
+overrides both, the mass flag decides, and a center-of-gravity flag that disagrees with it raises a
+warning. A component that overrides only its center of gravity takes that flag. Nothing in the corpus disagrees. This matters from this milestone on and not
 before: until a component had parts inside it, "covers the parts inside" covered nothing.
 
 **What a part takes from its parent** is resolved by [`Rocket::layout()`][p-layout], never here. A coupler's or
@@ -1918,11 +1920,12 @@ One older statement disagrees. The 2021 change that started writing the number,
 [OpenRocket PR #998](https://github.com/openrocket/openrocket/pull/998), calls it the "manual
 value", the last one typed in. So a file saved by some release between then and OpenRocket 24.12 may cache a
 hand-typed number rather than an answer. Which releases wrote which is not settled. That is one
-more reason HPR Sim never reads the number as a radius.
+more reason HPR Sim never takes the number as the tube's own radius.
 
-HPR Sim reads the number in one place only: as the wall of a `filled` tube whose radius is automatic
-but reachable. Such a tube has no other number to be solid to, and a warning says so. No file in the
-corpus has one. (A tube whose radius takes OpenRocket's default is solid to that default instead,
+HPR Sim reads the number in two places, and a warning says so each time. One is where it places a pod
+set or a parallel stage on a tube with an automatic radius ([Pods](#pods)). The other is the wall of a
+`filled` tube whose radius is automatic but reachable. Such a tube has no other number to be solid
+to. No file in the corpus has one. (A tube whose radius takes OpenRocket's default is solid to that default instead,
 [below](#when-an-automatic-radius-has-nothing-to-take).)
 
 **What the oracle does not reach.** A cached answer only exists where OpenRocket wrote one. It never
@@ -2409,17 +2412,18 @@ lighting a sustainer on the pad.
   The dropped part flies with no thrust, and `hpr sim` notes the impulse it leaves out
   ([A booster dropped still burning](../physics/staging.md#a-booster-dropped-still-burning)). A
   motor behind it still to light, or lit at the split itself, is refused. So is any other
-  separation while a motor behind it burns. Any other separation must come only at apogee or on
-  the way down; the configuration then flies whole
-  ([below](#when-parachutes-open-and-stages-separate)). A separation at the burnout or charge of
+  separation while a motor behind it burns. A separation at apogee or on the way down is left out,
+  and the configuration flies whole ([below](#when-parachutes-open-and-stages-separate)). An earlier
+  one with nothing ahead of it left to burn is flown on two conditions. It's the only one, and the
+  part that keeps the nose has a device open from the split. A separation at the burnout or charge of
   the stage's own motor that never lights never comes, and is left out
   ([above](#delays-and-ignition)). Otherwise its reason is *stages HPR Sim can't
   separate as written*. Examples include a separation at or after apogee beside another, one that
-  comes before the separation behind it, and a negative delay. Others are a sustainer already
-  burnt out at the split and one at the ignition of a motor that never lights. A separation at
-  launch is another.
-  A separation timed after launch but before the rocket leaves the rod fires only as it leaves.
-  HPR Sim's flight fires none on the rod
+  comes before the separation behind it, and a negative delay. Another is a sustainer already
+  burnt out at a split that has another separation beside it. So is one at the ignition of a motor
+  that never lights. A separation at launch is another.
+  A separation timed after launch but before the rocket leaves the rod is read, but HPR
+  Sim's flight ends with an error when it comes
   ([#231](https://github.com/nrdptel/fusionspace-eridanus/issues/231)).
 - No stored simulation of the design flies on aerodynamic tables. OpenRocket 26.xx lets a
   simulation fly on tables of the whole rocket's drag, or of its normal force, pitch moment and
@@ -2669,8 +2673,9 @@ Since [the several-separations milestone](../decisions-and-roadmap.md#m4-5g2), a
 several powered separations are flown in turn, from the tail forward. A separation at apogee or
 on the way down is part of the descent. It is left out, and the configuration flies whole, even
 when a sustainer sits ahead of it. That assumes every motor is spent by apogee, which the report's
-tool checks of every flight. Any other separation, such as one after a sustainer has already burnt
-out, is not flown
+tool checks of every flight. An earlier separation with nothing ahead of it left to burn is
+flown on two conditions: it's the only one, and the part that keeps the nose has a device open from the
+split
 ([which configurations the rocket flies](#which-configurations-the-rocket-flies)). Every device
 and stage in the reference library is read. The separations of its 2 parallel stages are read since
 [the parallel-stage milestone](../decisions-and-roadmap.md#m4-5m)
@@ -2906,8 +2911,8 @@ exercises that implementation policy. The rule has not been independently valida
 multi-stage OpenRocket output. A single altitude-bearing branch is checked even when its apogee
 event is missing. Multiple branches without an apogee event are uninspectable because their summary
 branch cannot be identified. Times in rows and events must be finite, non-negative and ordered.
-When the summary is present, no time may exceed the stored flight time beyond the 1 ms allowance
-for stored precision. The first apogee event must also agree within 1 ms with `timetoapogee`. Fatal
+When the summary is present, no row's time may exceed the stored flight time by more than the 1 ms
+allowance for stored precision. No event's may exceed it at all. The first apogee event must also agree within 1 ms with `timetoapogee`. Fatal
 events (such as `SIM_ABORT`, with case, underscore and hyphen variants normalized) are excluded.
 A run flown on [aerodynamic tables](#which-configurations-the-rocket-flies) is excluded with its
 own reason, `aerodynamic-tables`: its numbers are the tables', not the parts'.
@@ -3108,8 +3113,8 @@ OpenRocket's on ordinary hobby rockets.
   Its calm, vertical flight holds the angle of attack at zero until then. Seeded with a 0.5° rod
   tilt, OpenRocket aborts the flight at 1.71 s and 51 m (167 ft) up (a scratch run, not
   committed). HPR Sim's sustainer turns over as the Earth's rotation at the record's site,
-  28.61° N, tips it. Its angle of attack passes 90° at 2.25 s. At `hpr sim`'s default site, on the
-  equator, nothing tips it and it stays upright
+  28.61° N, tips it. Its angle of attack passes 90° at 2.25 s. `hpr sim`'s defaults, an exactly
+  vertical rail on the equator in calm air, tip it only in the plane its fins hold steady, so it turns over late, at about 5 s
   ([Stability margin](../physics/metrics.md#stability-margins)). Its descent lands at OpenRocket's
   speed (+0.00%), but its flight time is 52.62% short. Since
   [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
@@ -3170,8 +3175,9 @@ The record holds 57 powered configurations. These fly since the milestone each i
   OpenRocket aborts, flies since [a stage's first burnout](../decisions-and-roadmap.md#m4-5n).
 - Both of *Parallel booster staging*, since [parallel stages](../decisions-and-roadmap.md#m4-5m).
 
-The other 3 are listed in the report with the reason HPR Sim doesn't fly them yet. The reason is a
-motor with no thrust curve, among them the one powered Loft demo.
+The other 3 are listed in the report with the reason HPR Sim doesn't fly them yet. Two hold a motor
+with no thrust curve. The third is the one powered Loft demo. HPR Sim finds its motor's curve only by
+the motor's name, and OpenRocket may not fly that curve.
 
 Of the other six Loft demos, five have no motor OpenRocket finds, and OpenRocket does not open
 `demo-quirks.ork`.
@@ -3457,11 +3463,15 @@ The report's
 [*Flights OpenRocket aborted*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#flights-openrocket-aborted)
 section has the row.
 
-**Whether HPR Sim's sustainer turns over depends on how it is launched.** In the record's
+**When HPR Sim's sustainer turns over depends on what first tips it.** In the record's
 conditions, a 0.15 m (0.49 ft) rod at 28.61° N with no wind, HPR Sim's sustainer turns over at
-2.04 s. Its angle of attack is then past 90°. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail with no
-wind, it does not. So the apogee `hpr sim` prints assumes the unstable sustainer stays upright.
-Why the two launches differ is not traced
+2.04 s. Its angle of attack is then past 90°. From `hpr sim`'s defaults, a 1.5 m (4.9 ft) rail on the
+equator with no wind, it turns over at about 3 s, before its apogee of about 200 m (660 ft).
+That launch tips it only in the plane its fins hold steady
+([Stability margin](../physics/metrics.md#stability-margins)). In the other plane, only rounding error does.
+Turn the rail 90°, lean it 0.1° or move the site 1° from the equator. It then turns over between 1.9 s and
+2.4 s, still under thrust. Its apogee is then 114 m (374 ft) to 137 m (449 ft). The rail's length hardly
+matters. At either site, a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail put the turn within 0.03 s of each other
 ([evidence row G17](../evidence.md#g17)). `hpr sim` prints the least margin of −4.21 calibers with
 a warning. The warning says the rocket is unstable under power and its apogee is not a prediction
 ([Flight metrics: unstable under power](../physics/metrics.md#unstable-under-power);
@@ -3772,11 +3782,12 @@ and part on the coast, where drag matters most.
   OpenRocket's rocket clears the rod at an angle of attack, as on
   [the probes](#a-tilted-launch-rod). With HPR Sim's CP taken at that angle (the report's *at OR's
   $\alpha$*), `C12` reads +0.0033 to +0.0074. So most of its gap is the angle each program looks at.
-- HPR Sim's [design checks](../physics/design.md#checks) find errors on 8 of the flights. On
+- HPR Sim's [design checks](../physics/design.md#checks) find errors on 18 of the flights. On
+  `C02`'s five, `C03`'s five and `C11`'s two, a shoulder is wider than the tube it fits into. On
   `C07/1`, `C11`'s two and `C12`'s three, an inner part is wider than its parent's bore by more
   than the fit tolerance. On `C06/1` a motor's case can't fit its mount. On `C08/1` a fin is off
-  its body tube. On all of `C03`'s flights the inner part is within the tolerance, so it only
-  warns ([the decision on which fits warn][adr-155]). Such a part puts mass in a slightly
+  its body tube, and the motor's exhaust is blocked. `C03`'s inner parts are within the tolerance,
+  so they only warn ([the decision on which fits warn][adr-155]). Such a part puts mass in a slightly
   different place, not lift, so it cannot move the CP. `C03`'s CG agrees within 0.02 calibers.
 - The one design HPR Sim does not fly waits on stages HPR Sim can't separate as written. In that
   design, a separation comes while a motor behind it still burns. The report lists each

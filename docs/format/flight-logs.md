@@ -464,8 +464,9 @@ CRC is noise and is left out, counted: 13.6% and 4.1% of the two files' packets
 
 - **The clock** is the board's tick, a hundredth of a second, which turns over every 655.36 s.
   Each packet's tick goes on the turn nearest the latest so far. So a GPS packet, which carries the
-  earlier tick of its fix, falls behind instead of a turn ahead. The clock counts from the first
-  packet heard, not from liftoff.
+  earlier tick of its fix, falls behind instead of a turn ahead. The clock counts from the start of
+  the turn the first packet was heard in, not from liftoff. So the first packet can read anything
+  from 0 to 655.35 s.
 - **A board switched off and on** starts its tick again. Each switching on is a power-on, and one
   sample file holds three. The record keeps the power-on that leaves the pad, a state from `boost`
   to `main` (or the last, if none does). It counts the others' packets in a note, and refuses a
@@ -552,8 +553,9 @@ after every other layout has passed on it
 
 The table that writes its altitude and
 speed in both feet and meters agrees with itself to 4.5 × 10⁻¹³ m. The readings come from a
-pressure, or from an altitude whose header says it is above the ground or above sea level.
-An altitude headed only `Altitude` says nothing of its sensor. So it gives none
+pressure, or from an altitude whose header says two things: that a barometer measured it, and that
+it's above the ground or above sea level, as `Baro Alt AGL (ft)` does.
+An altitude headed only `Altitude`, or `Alt AGL (ft)`, says nothing of its sensor. So it gives none
 (`unstated_sensor`), unless a column mapping marks it as the barometer's
 ([Flight-log readings](../physics/log-readings.md#the-height-track)).
 

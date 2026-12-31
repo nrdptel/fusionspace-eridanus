@@ -69,6 +69,7 @@ Some parts can't move, and the simulator says which rule a refused one breaks:
 - a body component, or a part on the outside of the airframe;
 - a part holding a motor, since the motor would not go with it;
 - a part inside another part that moves;
+- a part in a stage that carries an added mass, which isn't flown yet;
 - one tube of a [cluster](../glossary.md#cluster);
 - a part covered by a mass [override](../glossary.md#override) on its stage, or by one on a
   component around it that covers what that component holds. The override doesn't say how much

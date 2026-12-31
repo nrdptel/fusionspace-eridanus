@@ -375,14 +375,24 @@ pub(super) fn quotes() -> Vec<Quote> {
         },
         Quote {
             template: "On the longer model the tunnel also tested, it sat up to {} calibers aft, \
-                       at Mach {}. On that model, {} of its {} speeds are within the target",
+                       at Mach {}. At Mach {} it still sat {} calibers aft. On that model, {} of \
+                       its {} speeds are within the target",
             holes: |r| {
                 let rows = r.tunnel_rows_of(TUNNEL_LONG)?;
                 let worst = furthest_aft(&rows)?;
                 let (within, _) = within_target(r, &rows)?;
+                // The first speed past the join, where the model drawn is already back in bounds.
+                let (_, above) = join_edges(&rows)?;
+                let past = rows
+                    .iter()
+                    .find(|row| row.mach.total_cmp(&above).is_eq())
+                    .filter(|row| row.error_calibers > 0.0)
+                    .ok_or("the longer model's CP isn't aft just past the join")?;
                 Ok(vec![
                     bound(worst.error_calibers),
                     mach(worst.mach),
+                    mach(past.mach),
+                    calibers(past.error_calibers),
                     within.to_string(),
                     rows.len().to_string(),
                 ])
@@ -455,7 +465,8 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "From Mach {} up, HPR Sim's stayed within {} calibers of the tunnel's",
+            template: "On the model drawn, HPR Sim's stayed within {} calibers of the tunnel's \
+                       from Mach {} up",
             holes: |r| {
                 let rows = r.tunnel_rows()?;
                 let (_, above) = join_edges(&rows)?;
@@ -465,7 +476,7 @@ pub(super) fn quotes() -> Vec<Quote> {
                     .map(|row| row.error_calibers.abs())
                     .reduce(f64::max)
                     .ok_or("no supersonic row")?;
-                Ok(vec![mach(above), bound(worst)])
+                Ok(vec![bound(worst), mach(above)])
             },
         },
         Quote {

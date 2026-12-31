@@ -4,7 +4,7 @@ Usage: hpr motors fetch [OPTIONS] <MOTOR>
 
 Arguments:
   <MOTOR>
-          The motor: its designation (F27R/L) or common name (F27), as ThrustCurve.org spells it
+          The motor: its designation (F27R/L) or common name (H128), as ThrustCurve.org spells it
 
 Options:
       --json
@@ -32,8 +32,8 @@ Options:
           Print version
 
 Examples:
-  Fetch a motor the bundled catalog lacks, so `hpr sim` flies it offline:
-      hpr motors fetch F27
+  Fetch a motor's curve file from ThrustCurve.org into the cache:
+      hpr motors fetch H128W
   Name its maker where the name alone matches several motors:
       hpr motors fetch G80 --manufacturer AeroTech
 

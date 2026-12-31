@@ -20,10 +20,10 @@ catalog. Then it finds the rocket's
 > The mass and CG come from each part's shape and a published density. So glue, paint and hardware
 > are missing until you weigh the parts and enter the weights
 > ([What else a design can hold](#what-else-a-design-can-hold)). This rocket's flight isn't
-> validated ([evidence row G24](evidence.md#g24)). Whole flights of other rockets have been
-> compared with RocketPy's, OpenRocket's and 12 real flights'
-> ([Accuracy](accuracy.md#real-flights)), but not this one's ([Getting
-> started](getting-started.md#accuracy-of-these-numbers)).
+> validated ([evidence row G24](evidence.md#g24);
+> [Getting started](getting-started.md#accuracy-of-these-numbers)). Whole flights of other rockets have been
+> compared with RocketPy's, OpenRocket's and 72 real flights'
+> ([Accuracy](accuracy.md#real-flights)).
 
 ## Running the example
 
@@ -219,8 +219,10 @@ This motor has three times near the end of its burn, and they measure different 
 | 3.13 s | the burn time the simulator works out from this motor's thrust curve, by the same [NFPA 1125](glossary.md#nfpa-1125) rule: from when the thrust first reaches 5% of its peak to when it last falls to 5%. The ejection delay counts from its end | [Solid motors](physics/motor.md#the-bundled-motors) lists it |
 | 3.50 s | [burnout](glossary.md#burnout): the curve's last point, where the thrust reaches zero | the thrust curve |
 
-- The first two differ by 0.01 s. The simulator bundles a motor only if its computed burn time is
-  within 1% of ThrustCurve.org's ([Solid motors](physics/motor.md#the-bundled-motors)).
+- The first two differ by 0.01 s. Many motors' differ by more. The catalog has
+  924 motors with a curve. For 685 of them, some figure worked out from the curve misses ThrustCurve.org's
+  by more than the limits the simulator checks. It flies them with a warning
+  ([Solid motors](physics/motor.md#the-bundled-motors)).
 - From 3.13 s to 3.50 s the motor still pushes, with under 5% of its peak thrust. The curve's peak
   is 103 N, so that's under about 5 N. The burn time leaves that tail out; the flight doesn't.
 
@@ -753,8 +755,9 @@ What the example can't do yet, and where to go from here.
   [`ork_two_stage.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/ork_two_stage.rs)
   does both. It has one separation, so it takes the configuration's `staging` and maps it with
   `hpr::ork::separation`. The flights of OpenRocket's two-stage, three-stage, cluster, air-start and
-  parallel-booster examples are within 5% of OpenRocket's apogee and largest speed, with three
-  cluster apogees compared with OpenRocket's flight without the cluster's parachute, which opened
+  parallel-booster examples are within 5% of OpenRocket's apogee and largest speed. Five of the
+  apogees, three of the cluster's and two of the three-stage example's, are compared with
+  OpenRocket's flight with nothing deployed, since its parachute opened
   before apogee ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c);
   [results](format/ork.md#staged-clustered-and-air-start-flights)). One of a pod example's staged
   flights isn't: in the conditions of OpenRocket's recorded flight its sustainer turns over before

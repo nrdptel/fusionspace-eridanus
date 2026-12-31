@@ -667,10 +667,12 @@ fn stable_rocket_weathercocks_into_crosswind() {
     let windy_apogee = at(&windy, EventKind::Apogee);
     let burnout = at(&windy, EventKind::Burnout);
     let axis_east = burnout.state.unit_attitude().mul_vec3(DVec3::Z).x;
-    // Measured: calm −0.86 m (Earth rotation), windy −86 m, axis 0.12 west of vertical at burnout.
-    assert!(calm_apogee.cg_enu_m.x.abs() < 5.0);
-    assert!(axis_east < -0.05, "{axis_east}");
-    assert!(windy_apogee.cg_enu_m.x - calm_apogee.cg_enu_m.x < -50.0);
+    // As `docs/physics/flight.md` and the glossary give them, tip-off flown: calm −0.95 m (the
+    // Earth's turn), windy −70.5 m, the axis 0.103 west of vertical at burnout.
+    let (calm_m, windy_m) = (calm_apogee.cg_enu_m.x, windy_apogee.cg_enu_m.x);
+    assert!((calm_m + 0.95).abs() < 0.05, "{calm_m} m");
+    assert!((windy_m + 70.5).abs() < 0.5, "{windy_m} m");
+    assert!((axis_east + 0.103).abs() < 0.002, "{axis_east}");
 }
 
 #[test]

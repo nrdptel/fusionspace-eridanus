@@ -240,15 +240,18 @@ the 60 logged flights and the lowest of the public ones, the furthest low of bot
 guide has no number for that room ([which miss flatters](#which-miss-flatters)).
 
 The warnings name the known model gaps that bear on this flight, each with the side it pushes the
-numbers to. Here most say the drag may read high. If it does, the apogee reads low, the side
-that flatters a ceiling. Some name the other side too, and
+numbers to. Here six say the drag may read high. If it does, the apogee reads low, the side
+that flatters a ceiling. Three say the static margin may read high, one that the rail-exit speed
+does, and one that the opening shock may read low. Each of those five flatters the rocket. Some
+warnings name the other side too, and
 [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019) says the top Mach number may
 read low.
 
 The note at the end is the miss on real flights from the sections above, which the spread leaves
 out. The rest is the flight's setup and its landing ([Monte Carlo dispersion](monte-carlo.md)).
 
-The warnings don't settle which way this rocket will miss. Most push its apogee low, yet across
+The warnings don't settle which way this rocket will miss. The six that say the drag may read high
+would push its apogee low, yet across
 the 60 flights the misses leaned high on average. So causes not yet found can outweigh the known
 ones. A warning says which way one known gap pushes, not which way the flight will miss.
 

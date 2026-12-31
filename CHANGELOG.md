@@ -505,6 +505,10 @@ tables below keep them, since those releases have them:
   rocket moving level at 1 m/s (3.3 ft/s) took 12 s and 216 m (709 ft); it now takes 1.6 s and 12 m (39 ft) ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811)).
 - **The warning about a part wedged in a nose cone** now names #367, the open issue. Its words on the stability
   margin are 0.2.0's ([#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870)).
+- **The pages say what the program does.** Stale and wrong sentences across them are corrected. The warning
+  on an unstable sustainer ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)) no longer suggests a rail
+  keeps one upright. It turns over from `hpr sim`'s default site too, and it can do so late there, with
+  an apogee above a slightly tipped launch's. Two pages asked for release 0.1 of the library, and the first example in `hpr motors fetch`'s help was refused.
 
 Closed without removing the error, so their warnings still print: #1812, #1828 and #2127 above,
 [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past

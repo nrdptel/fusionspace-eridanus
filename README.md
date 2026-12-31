@@ -69,7 +69,8 @@ This is what `main` does, which holds release 0.2.3 and any work since, and
 **How far to trust it:** every figure is an estimate from a model, not a measurement, and never a
 go/no-go verdict. Against 60 logged flights of fliers' own designs, the simulated apogee missed by
 12.1% on average without signs (the mean absolute miss), outside the 5% target. On average it read high, by 8.0%. It
-can err either way: from about Mach 0.8 the drag reads high, so a fast rocket's apogee reads low.
+can err either way. From about Mach 0.8 to Mach 1 the drag reads high, so a fast rocket's apogee can
+read low. Past Mach 1 the drag can read high or low.
 Plan a waiver or a field's ceiling with room above the simulated apogee
 ([Accuracy at a glance](#accuracy-at-a-glance) below). The motor's printed data and your range
 safety officer (RSO) are authoritative.
@@ -87,8 +88,10 @@ European Commission nor ECMWF is responsible for any use made of it.
   ([The app](https://hpr.fusionspace.co/app.html)).
 - Motors other than commercial solid ones: no hybrids, liquids or research motors before
   release 1.0.
-- Effects a flight leaves out: gusts, a motor's thrust off its axis, and a parachute's opening
-  shock. A turbulence model exists, but no flight uses it.
+- Effects a flight leaves out: gusts, a motor's thrust off its axis, and a canopy's
+  overshoot of its steady drag as it opens. So the opening shock HPR Sim prints can read low:
+  don't size recovery hardware from
+  it. A turbulence model exists, but no flight uses it.
 - Tip-off, the rocket pitching as it leaves the rail, is flown by default for a design with two or
   more rail guides at different stations along the body. It's held to another simulator's in
   still air, not yet in a crosswind, and no real flight checks it
@@ -109,6 +112,8 @@ or the library:
 - **The command line with Scoop,** on Windows:
   `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
   `scoop install fusionspace/fusionspace-hpr`.
+- **The command line with winget,** on Windows: `winget install FusionSpace.HPR`. It can lag a
+  release by days.
 - **The command line by hand,** on any of the six: download your system's archive, such as
   `fusionspace-hpr-0.2.3-x86_64-unknown-linux-gnu.tar.gz`, from
   [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or, with Rust,
