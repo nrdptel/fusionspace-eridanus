@@ -364,7 +364,8 @@ often by far.
   14.6 m/s (48 ft/s). A 7 s delay meets 25.0 m/s (82 ft/s), 2.9 times the
   [dynamic pressure](glossary.md#dynamic-pressure).
 
-To see what scatter does to your rocket, run
+To see what scatter does to your rocket, give [`hpr mc`](cli.md#hpr-mc) a `--delay-sd`; the Rust library does
+the same ([Monte Carlo dispersion](monte-carlo.md)). Run
 `hpr mc my-rocket.ork --motor H125-CT --delay 10 --delay-sd 1.03`. This 1.03 s is a [standard
 deviation](glossary.md#standard-deviation), of 30 logged flights' delays about their labels, 26 of them on
 model motors. It isn't the mean above, though the figures match.

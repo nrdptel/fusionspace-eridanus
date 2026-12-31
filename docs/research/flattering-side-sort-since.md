@@ -13,7 +13,7 @@ way each issue opened, reopened or labeled `P-critical` or `env-core` after the 
 opened in that time, none reopened or labeled later. A merged fix had closed 43 of them by then, and
 pull request #2168 fixes 7 more. Since then
 [ADR-488](../decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md)'s pull request closes 4: #1811, #1813, #1830 and #1870. None of those has a row.
-#2150, a night run's timing flake closed by hand, keeps one.
+#2150, a night run's timing flake closed by hand, keeps one. So does #1847, one sentence of the motor guide, which the same pull request closes.
 [ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request closed five more, #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
 better one. The errors stay, so their rows do too. So 95 rows are left, each marked `since = true`.
 
