@@ -5389,12 +5389,18 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
             .map(|m| m.ignition.clone())
             .collect()
     };
-    let burn_s = configuration("hh").motors[1]
-        .curve
-        .motor()
-        .expect("the catalog's F15")
-        .burnout_time_s();
+    let booster = configuration("hh").motors[1].curve.motor().cloned();
+    let booster = booster.expect("the catalog's F15");
+    let burn_s = booster.burnout_time_s();
     assert!((3.0..4.0).contains(&burn_s), "{burn_s}");
+    // A charge's delay runs from the end of the burn, where the thrust falls to 5% of its peak,
+    // just before the burnout (#1813).
+    let charge_s = |delay_s: f64| booster.charge_after_burnout_s(delay_s);
+    let early_s = burn_s - booster.curve().burn_window_s().1;
+    assert!(
+        early_s > 0.001 && (1.0 - charge_s(1.0) - early_s).abs() < 1e-12,
+        "{early_s}"
+    );
     let after_booster = |delay_s: f64| hpr_design::Ignition::Burnout {
         mount: "booster".to_owned(),
         delay_s,
@@ -5441,11 +5447,11 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
         &[after_booster(0.5), launch.clone()],
         staged(booster_burnout(0.5), burn_s + 0.5),
     );
-    // `ejection`: the booster's charge, 1 s after its burnout, which lights the sustainer too.
+    // `ejection`: the booster's charge, 1 s after its burn ends, which lights the sustainer too.
     flies(
         "ej",
-        &[after_booster(1.0), launch.clone()],
-        staged(booster_burnout(1.0), burn_s + 1.0),
+        &[after_booster(charge_s(1.0)), launch.clone()],
+        staged(booster_burnout(charge_s(1.0)), burn_s + charge_s(1.0)),
     );
     // A sustainer lit at 6 s, the booster dropped at 4 s: at `launch` plus 4, or at its own
     // motor's `ignition` (at launch) plus 5.
@@ -5463,7 +5469,11 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
     // sustainer lit on it.
     flies("apo", &[after_booster(0.0), launch.clone()], None);
     flies("desc", &[after_booster(0.0), launch.clone()], None);
-    flies("never", &[after_booster(2.0), launch.clone()], None);
+    flies(
+        "never",
+        &[after_booster(charge_s(2.0)), launch.clone()],
+        None,
+    );
     // A payload with no motor: at apogee plus a delay, after the climb, so the climb flies whole.
     flies("payapo", std::slice::from_ref(&launch), None);
 
@@ -5514,7 +5524,7 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
     flies(
         "pay",
         std::slice::from_ref(&launch),
-        staged(booster_burnout(3.0), burn_s + 3.0),
+        staged(booster_burnout(charge_s(3.0)), burn_s + charge_s(3.0)),
     );
     flies(
         "both",
@@ -5966,6 +5976,204 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
     let pair = out("pair");
     assert_eq!(pair.why, NotFlown::IgnitionNotFlown);
     assert!(pair.message.contains("in 2 mounts"), "{}", pair.message);
+
+    // With a 2 s charge in each stage, a design as release 0.2.3 saved it, each charge 2 s after its
+    // motor's burnout, is worked out again to what the file reads as now: the second split moves
+    // by both motors' tails.
+    let charged = xml(upper, upper).replace("<delay>0.0</delay>", "<delay>2.0</delay>");
+    let now = design(&read(charged.as_bytes()).expect("a readable design").value).value;
+    let mut saved = now.clone();
+    let mut configurations = saved.motors.configurations.iter_mut();
+    let three = configurations.find(|c| c.id == "three").expect("three");
+    let tail_s = {
+        let motor = three.motors[2].curve.motor().expect("the F15's curve");
+        motor.burnout_time_s() - motor.burn_end_s()
+    };
+    assert!(tail_s > 1e-3, "{tail_s}");
+    let splits = three.staging.iter_mut().chain(&mut three.later_stagings);
+    for (split, before_s) in splits.zip([burn_s + 2.0, 2.0 * (burn_s + 2.0)]) {
+        let StagingTrigger::Burnout { delay_s, .. } = &mut split.trigger else {
+            panic!("each split waits on a burnout");
+        };
+        *delay_s = 2.0;
+        assert!(split.time_s < before_s - 0.9 * tail_s, "{}", split.time_s);
+        split.time_s = before_s;
+    }
+    for motor in &mut saved.rocket.configurations[0].motors {
+        if let hpr_design::Ignition::Burnout { delay_s, .. } = &mut motor.ignition {
+            *delay_s = 2.0;
+        }
+    }
+    assert_ne!(saved.rocket, now.rocket);
+    many_charges_retime_in_time_with_their_count(&saved);
+    // A configuration under an id an earlier one has keeps its times: the earlier one is worked out
+    // alone, so repeats don't cost a pass each over the rocket's motors.
+    let mut repeated = saved.clone();
+    let three = repeated
+        .motors
+        .configurations
+        .iter()
+        .find(|c| c.id == "three");
+    let three = three.expect("three").clone();
+    repeated.motors.configurations.push(three.clone());
+    retime_charges(
+        &mut repeated.rocket,
+        &mut repeated.motors,
+        &repeated.recovery.separations,
+    );
+    assert_eq!(repeated.rocket, now.rocket);
+    assert_eq!(repeated.motors.configurations.pop(), Some(three));
+    assert_eq!(repeated.motors, now.motors);
+    // So does a motor in a mount an earlier one has, which no flight takes, so that repeats don't
+    // copy the name of the mount they wait on.
+    let mut repeated = saved.clone();
+    let mounted = saved.rocket.configurations[0].motors[0].clone();
+    let on_charge = |ignition: &hpr_design::Ignition| matches!(ignition, hpr_design::Ignition::Burnout { delay_s, .. } if *delay_s == 2.0);
+    assert!(on_charge(&mounted.ignition));
+    let motors = &mut repeated.rocket.configurations[0].motors;
+    motors.push(mounted.clone());
+    retime_charges(
+        &mut repeated.rocket,
+        &mut repeated.motors,
+        &repeated.recovery.separations,
+    );
+    let motors = &mut repeated.rocket.configurations[0].motors;
+    assert_eq!(motors.pop(), Some(mounted));
+    assert_eq!(repeated.rocket, now.rocket);
+    retime_charges(
+        &mut saved.rocket,
+        &mut saved.motors,
+        &saved.recovery.separations,
+    );
+    assert_eq!(saved.rocket, now.rocket);
+    assert_eq!(saved.motors, now.motors);
+}
+
+/// Works the charges of `saved` out again with its bottom stage and motor copied `n` times: `stacked`
+/// as `n` stages, each lit and dropped by the charge of the one behind it, or as one stage of
+/// `n` - 1 mounts lit by one charge, in each of `alike` configurations of one id. Gives how long
+/// after a burnout each motor then lights, s.
+fn retimed_copies(saved: &Design, n: usize, stacked: bool, alike: usize) -> Vec<f64> {
+    let mut many = saved.clone();
+    let stages = if stacked { n } else { 2 };
+    let stage_of = |k: usize| if stacked { k } else { usize::from(k == n - 1) };
+    many.rocket.stages = vec![many.rocket.stages[2].clone(); stages];
+    let separations: Vec<StageSeparation> = (1..stages)
+        .map(|stage| {
+            let mut separation = many.recovery.separations[1].clone();
+            separation.stage = stage;
+            separation.configurations.clear();
+            separation.separation.event = Some(SeparationEvent::Ejection);
+            separation
+        })
+        .collect();
+    let mut three = many.motors.configurations[0].clone();
+    assert_eq!(three.id, "three");
+    let motor = three.motors[2].clone();
+    let mounts = (0..n).map(|k| {
+        let mut motor = motor.clone();
+        (motor.mount, motor.stage) = (format!("m{k}"), stage_of(k));
+        motor.ignition.event = IgnitionEvent::Automatic;
+        motor
+    });
+    three.motors = mounts.collect();
+    many.motors.configurations = vec![three; alike];
+    let flies = &mut many.rocket.configurations[0];
+    let motor = flies.motors[1].clone();
+    let mounts = (0..n).map(|k| {
+        let mut motor = motor.clone();
+        motor.mount = format!("m{k}");
+        motor.ignition = hpr_design::Ignition::Burnout {
+            mount: format!("m{}", if stacked { k + 1 } else { n - 1 }),
+            delay_s: 2.0,
+        };
+        motor
+    });
+    flies.motors = mounts.collect();
+    retime_charges(&mut many.rocket, &mut many.motors, &separations);
+    let flies = &many.rocket.configurations[0];
+    let lit_s = |motor: &hpr_design::MountedMotor| match motor.ignition {
+        hpr_design::Ignition::Burnout { delay_s, .. } => delay_s,
+        _ => panic!("each motor waits on a burnout"),
+    };
+    flies.motors.iter().map(lit_s).collect()
+}
+
+/// A saved design's charges are worked out again in work that grows with the stages times the motors,
+/// up to [`motors::MAX_RETIMED`]: a document past it keeps its times.
+fn many_charges_retime_in_time_with_their_count(saved: &Design) {
+    let most = hpr_design::config::MAX_MOTORS;
+    for (stacked, what) in [(true, "stages on charges"), (false, "motors on one charge")] {
+        let lit_s = retimed_copies(saved, most, stacked, 1);
+        // The last lights at launch, whatever the document says.
+        let (at_launch, on_charges) = lit_s.split_last().expect("motors");
+        assert_eq!(*at_launch, 2.0);
+        assert!(
+            on_charges.iter().all(|s| *s < 2.0 - 1e-3 && *s > 1.0),
+            "{what}: {:?}",
+            &on_charges[..3]
+        );
+        assert_grows_with_its_size(what, most, 1.0, |n| {
+            retimed_copies(saved, n, stacked, 1);
+        });
+    }
+    // Each configuration asks every stage again: 30 of 1,000 stages and motors are worked out again,
+    // and 36 keep their times.
+    assert!(retimed_copies(saved, 1_000, true, 30)[0] < 2.0);
+    assert_eq!(retimed_copies(saved, 1_000, true, 36)[0], 2.0);
+
+    // The count takes each separation whole, and each motor at the longest one's length.
+    let mut one = saved.clone();
+    one.motors.configurations.truncate(1);
+    let work = |design: &Design| {
+        let separations = &design.recovery.separations;
+        motors::retiming_work(&design.rocket, &design.motors, separations)
+    };
+    let three = &one.motors.configurations[0].motors;
+    let longest = three.iter().map(motors::written).max().unwrap();
+    assert_eq!(three.len(), 3);
+    let separations = motors::written(&one.recovery.separations);
+    assert_eq!(work(&one), 4 * (3 + longest) + separations);
+    let base = work(&one);
+    // An event no release knows, whose word a refusal repeats for each configuration.
+    let mut more = one.clone();
+    let word = SeparationEvent::Other("e".repeat(1_000));
+    let setting = &mut more.recovery.separations[0].separation;
+    let was = motors::written(&setting.event);
+    setting.event = Some(word);
+    assert_eq!(work(&more), base + 1_000 + "{\"other\":\"\"}".len() - was);
+    // A separation's own setting for a configuration.
+    let mut more = one.clone();
+    let separation = &mut more.recovery.separations[0];
+    let setting = separation.separation.clone();
+    separation.configurations.insert("c".repeat(1_000), setting);
+    assert!(work(&more) > base + 1_000);
+    // Any of a motor's names, for every motor that may copy it.
+    let names: [fn(&mut OrkMotor, String); 3] = [
+        |motor, name| motor.mount = name,
+        |motor, name| motor.designation = name,
+        |motor, name| motor.ignition.event = IgnitionEvent::Other(name),
+    ];
+    for name in names {
+        let mut more = one.clone();
+        let motor = &mut more.motors.configurations[0].motors[2];
+        name(motor, "n".repeat(longest + 1_000));
+        assert!(work(&more) >= base + 4 * 1_000);
+    }
+    // A parallel stage looks through the stages' parts for the one it hangs on.
+    let mut more = one.clone();
+    more.rocket.stages[2].parallel = Some(hpr_design::ParallelStage {
+        on: "top-tube".to_owned(),
+        position: hpr_design::Position::Top { aft_offset_m: 0.0 },
+        pods: hpr_design::parts::PodSet {
+            count: 2,
+            radial_offset_m: 0.1,
+            angle_rad: 0.0,
+        },
+    });
+    more.rocket.stages[1].parallel = more.rocket.stages[2].parallel.clone();
+    let stages = motors::written(&more.rocket.stages);
+    assert_eq!(work(&more), base + 2 * stages);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.

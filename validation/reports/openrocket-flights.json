@@ -49,14 +49,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999998899,
-            "expected_difference_s": null,
-            "hpr_height_m": 37.123029180256744,
-            "hpr_s": 3.73,
+            "charge_sooner_s": 0.028037588652482293,
+            "difference_s": -0.02903758865248207,
+            "expected_difference_s": -0.028037588652482293,
+            "hpr_height_m": 37.29363166644649,
+            "hpr_s": 3.701962411347518,
             "openrocket_height_m": 37.02611608399644,
             "openrocket_s": 3.731,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999997788,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -64,19 +65,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 12.194136574666711,
+          "hpr": 12.216946837202434,
           "openrocket": 12.237062628086832,
-          "relative_percent": -0.35078723321719557
+          "relative_percent": -0.16438414589975392
         },
         "landing_speed_m_s": {
-          "hpr": 4.3233952250384275,
+          "hpr": 4.323395322445615,
           "openrocket": 4.32280762784827,
-          "relative_percent": 0.013592952561011885
+          "relative_percent": 0.013595205892540624
         },
         "last_deployment_speed_m_s": {
-          "hpr": 6.2219782382767015,
+          "hpr": 5.952385084649549,
           "openrocket": 6.21534675699178,
-          "relative_percent": 0.10669527452288723
+          "relative_percent": -4.230844756109853
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -188,12 +189,12 @@
       "deployed_before_apogee_s": 0.09899999999999931,
       "descent": {
         "apogee_m": {
-          "hpr": 112.49949889575292,
+          "hpr": 112.49929707934609,
           "openrocket": 112.86675774145215,
-          "relative_percent": -0.32539150857909693
+          "relative_percent": -0.32557031800967456
         },
         "apogee_s": {
-          "hpr": 4.9123264711799965,
+          "hpr": 4.911983902709275,
           "openrocket": 4.925704126128981
         },
         "deploy_height_above_apogee": false,
@@ -203,14 +204,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 112.60444960549158,
-            "hpr_s": 4.86,
+            "charge_sooner_s": 0.013514631043257008,
+            "difference_s": -0.014514631043257786,
+            "expected_difference_s": -0.013514631043257008,
+            "hpr_height_m": 112.59655388656962,
+            "hpr_s": 4.846485368956743,
             "openrocket_height_m": 112.8467535702114,
             "openrocket_s": 4.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000778,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -218,19 +220,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 31.251694905642907,
+          "hpr": 31.25128448360526,
           "openrocket": 31.307973520928755,
-          "relative_percent": -0.17975809021374936
+          "relative_percent": -0.18106900878013896
         },
         "landing_speed_m_s": {
-          "hpr": 4.310186357489338,
+          "hpr": 4.310186386379392,
           "openrocket": 4.309597516991658,
-          "relative_percent": 0.013663468464495131
+          "relative_percent": 0.013664138829971044
         },
         "last_deployment_speed_m_s": {
-          "hpr": 0.7884682195023924,
+          "hpr": 0.8815200189381178,
           "openrocket": 0.6477137369009662,
-          "relative_percent": 21.73097073328664
+          "relative_percent": 36.09716279228766
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -342,12 +344,12 @@
       "deployed_before_apogee_s": 2.588882812500107,
       "descent": {
         "apogee_m": {
-          "hpr": 244.892148703198,
+          "hpr": 244.71251004600416,
           "openrocket": 244.46099966440497,
-          "relative_percent": 0.1763672076056725
+          "relative_percent": 0.10288364276692874
         },
         "apogee_s": {
-          "hpr": 5.484732127233404,
+          "hpr": 5.47803733886445,
           "openrocket": 5.43879122741891
         },
         "deploy_height_above_apogee": false,
@@ -357,14 +359,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 241.4772720174718,
-            "hpr_s": 4.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 241.29179454396308,
+            "hpr_s": 4.853087924528302,
             "openrocket_height_m": 241.17389979330392,
             "openrocket_s": 4.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -372,19 +375,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 62.407025159764395,
+          "hpr": 62.35904056567837,
           "openrocket": 62.23103943518224,
-          "relative_percent": 0.28279412682067734
+          "relative_percent": 0.2056869556701721
         },
         "landing_speed_m_s": {
-          "hpr": 4.300329645201005,
+          "hpr": 4.300329678355648,
           "openrocket": 4.299740455558791,
-          "relative_percent": 0.013702911799079247
+          "relative_percent": 0.01370368288382098
         },
         "last_deployment_speed_m_s": {
-          "hpr": 26.8280218713588,
+          "hpr": 26.911723430705702,
           "openrocket": 27.053066270434886,
-          "relative_percent": -0.8318628166819951
+          "relative_percent": -0.5224651369137081
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -496,12 +499,12 @@
       "deployed_before_apogee_s": 0.5888828125002004,
       "descent": {
         "apogee_m": {
-          "hpr": 273.66655800196156,
+          "hpr": 273.6440897787551,
           "openrocket": 273.96167633380776,
-          "relative_percent": -0.10772248724548289
+          "relative_percent": -0.11592371579217624
         },
         "apogee_s": {
-          "hpr": 7.2496525755350065,
+          "hpr": 7.245519470931207,
           "openrocket": 7.235069512879924
         },
         "deploy_height_above_apogee": false,
@@ -511,14 +514,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 272.90160960770703,
-            "hpr_s": 6.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 272.8643363846303,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 273.1041162052274,
             "openrocket_s": 6.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -526,19 +530,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 70.78396467868889,
+          "hpr": 70.77463237896517,
           "openrocket": 70.80514554752739,
-          "relative_percent": -0.029914307321466677
+          "relative_percent": -0.04309456371605244
         },
         "landing_speed_m_s": {
-          "hpr": 4.300329727076932,
+          "hpr": 4.300329729765437,
           "openrocket": 4.299740481004982,
-          "relative_percent": 0.01370422411660266
+          "relative_percent": 0.013704286643758199
         },
         "last_deployment_speed_m_s": {
-          "hpr": 5.488177150159652,
+          "hpr": 5.5550875413425675,
           "openrocket": 5.621336814843853,
-          "relative_percent": -2.3688255849138242
+          "relative_percent": -1.1785323613120995
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -657,14 +661,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 264.6234336947683,
-            "hpr_s": 8.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 264.70885433268853,
+            "hpr_s": 8.853087924528301,
             "openrocket_height_m": 265.0975729183906,
             "openrocket_s": 8.860999999999999,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -672,19 +677,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 69.69317813674498,
+          "hpr": 69.70670825363725,
           "openrocket": 69.90831626410989,
-          "relative_percent": -0.307743254110325
+          "relative_percent": -0.28838916633462547
         },
         "landing_speed_m_s": {
-          "hpr": 4.300329649145589,
+          "hpr": 4.300329752402776,
           "openrocket": 4.299740464541911,
-          "relative_percent": 0.0137027945881266
+          "relative_percent": 0.013705196062998222
         },
         "last_deployment_speed_m_s": {
-          "hpr": 12.46747720715253,
+          "hpr": 12.428896746097681,
           "openrocket": 12.499601126685238,
-          "relative_percent": -0.25699955708288286
+          "relative_percent": -0.5656530946144454
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -803,14 +808,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999998899,
-            "expected_difference_s": null,
-            "hpr_height_m": 50.75103678557466,
-            "hpr_s": 3.73,
+            "charge_sooner_s": 0.028037588652482293,
+            "difference_s": -0.02903758865248207,
+            "expected_difference_s": -0.028037588652482293,
+            "hpr_height_m": 50.81993559281363,
+            "hpr_s": 3.701962411347518,
             "openrocket_height_m": 50.723446539015946,
             "openrocket_s": 3.731,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999997788,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -818,19 +824,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 15.95166667485994,
+          "hpr": 15.957740794193942,
           "openrocket": 15.962010700750655,
-          "relative_percent": -0.06480402804283801
+          "relative_percent": -0.02675043036095889
         },
         "landing_speed_m_s": {
-          "hpr": 4.1634367029375285,
+          "hpr": 4.163436852335842,
           "openrocket": 4.16305493568696,
-          "relative_percent": 0.009170363025868263
+          "relative_percent": 0.00917395169610164
         },
         "last_deployment_speed_m_s": {
-          "hpr": 2.5954656855894602,
+          "hpr": 2.3214210987092074,
           "openrocket": 2.5290781256957446,
-          "relative_percent": 2.624970704511253
+          "relative_percent": -8.210779448713595
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -942,12 +948,12 @@
       "deployed_before_apogee_s": 0.369644531250489,
       "descent": {
         "apogee_m": {
-          "hpr": 135.4261283890586,
+          "hpr": 135.4135766924491,
           "openrocket": 136.41371945373987,
-          "relative_percent": -0.7239675515307615
+          "relative_percent": -0.733168749665187
         },
         "apogee_s": {
-          "hpr": 5.310014388919787,
+          "hpr": 5.306182008825331,
           "openrocket": 5.310002832922046
         },
         "deploy_height_above_apogee": false,
@@ -957,14 +963,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 135.1829390095433,
-            "hpr_s": 5.03,
+            "charge_sooner_s": 0.010167464114832603,
+            "difference_s": -0.011167464114833159,
+            "expected_difference_s": -0.010167464114832603,
+            "hpr_height_m": 135.1496534654696,
+            "hpr_s": 5.019832535885167,
             "openrocket_height_m": 135.97451760838894,
             "openrocket_s": 5.031000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000556,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -972,19 +979,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 38.06800929596263,
+          "hpr": 38.06117523042457,
           "openrocket": 38.264962359857435,
-          "relative_percent": -0.5147086309469892
+          "relative_percent": -0.5325684826666778
         },
         "landing_speed_m_s": {
-          "hpr": 4.158331659528912,
+          "hpr": 4.158331651756829,
           "openrocket": 4.157950330903587,
-          "relative_percent": 0.00917107216242938
+          "relative_percent": 0.009170885241424688
         },
         "last_deployment_speed_m_s": {
-          "hpr": 3.2273828110068083,
+          "hpr": 3.3274093524479182,
           "openrocket": 3.546523892421834,
-          "relative_percent": -8.998701012474836
+          "relative_percent": -6.178290253228428
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -1096,12 +1103,12 @@
       "deployed_before_apogee_s": 2.9888828125001057,
       "descent": {
         "apogee_m": {
-          "hpr": 279.2873354942016,
+          "hpr": 279.0762581722274,
           "openrocket": 280.2138887908856,
-          "relative_percent": -0.3306593048196343
+          "relative_percent": -0.40598652107039884
         },
         "apogee_s": {
-          "hpr": 5.474597174776131,
+          "hpr": 5.467840225920199,
           "openrocket": 5.428360483216629
         },
         "deploy_height_above_apogee": false,
@@ -1111,14 +1118,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 275.8376968325271,
-            "hpr_s": 4.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 275.62165124788567,
+            "hpr_s": 4.853087924528302,
             "openrocket_height_m": 276.81783705890575,
             "openrocket_s": 4.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -1126,19 +1134,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 72.81689454610434,
+          "hpr": 72.75980216102883,
           "openrocket": 72.96168906460761,
-          "relative_percent": -0.19845280497146858
+          "relative_percent": -0.2767026177258734
         },
         "landing_speed_m_s": {
-          "hpr": 4.137850458552301,
+          "hpr": 4.137850418736857,
           "openrocket": 4.13746914168084,
-          "relative_percent": 0.009216186475449329
+          "relative_percent": 0.009215224161461925
         },
         "last_deployment_speed_m_s": {
-          "hpr": 31.213591355571626,
+          "hpr": 31.302746243467862,
           "openrocket": 32.055473966255036,
-          "relative_percent": -2.62633025351509
+          "relative_percent": -2.348203378866195
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -1250,12 +1258,12 @@
       "deployed_before_apogee_s": 0.9888828125001989,
       "descent": {
         "apogee_m": {
-          "hpr": 316.4168759032948,
+          "hpr": 316.3664165850562,
           "openrocket": 319.136127593905,
-          "relative_percent": -0.8520663928310799
+          "relative_percent": -0.8678776137727645
         },
         "apogee_s": {
-          "hpr": 7.344268083204626,
+          "hpr": 7.338636774910982,
           "openrocket": 7.317788536902217
         },
         "deploy_height_above_apogee": false,
@@ -1265,14 +1273,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 315.04701318194094,
-            "hpr_s": 6.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 314.98509113663613,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 317.6354935760408,
             "openrocket_s": 6.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -1280,19 +1289,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 83.53295751532532,
+          "hpr": 83.5153133086865,
           "openrocket": 84.1261491876747,
-          "relative_percent": -0.7051216275525012
+          "relative_percent": -0.726095137940405
         },
         "landing_speed_m_s": {
-          "hpr": 4.137850499321616,
+          "hpr": 4.137850490448943,
           "openrocket": 4.137469128992551,
-          "relative_percent": 0.009217478540027618
+          "relative_percent": 0.00921726409315234
         },
         "last_deployment_speed_m_s": {
-          "hpr": 8.92854523767077,
+          "hpr": 8.99812503867169,
           "openrocket": 9.706680885348465,
-          "relative_percent": -8.016495616459741
+          "relative_percent": -7.299671793540563
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -1411,14 +1420,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 313.2653682942982,
-            "hpr_s": 8.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 313.334068148125,
+            "hpr_s": 8.853087924528301,
             "openrocket_height_m": 317.3048765848505,
             "openrocket_s": 8.860999999999999,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -1426,19 +1436,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 83.73947007529702,
+          "hpr": 83.74972396358767,
           "openrocket": 84.82532335402358,
-          "relative_percent": -1.280105086301512
+          "relative_percent": -1.2680168467461455
         },
         "landing_speed_m_s": {
-          "hpr": 4.137850497302226,
+          "hpr": 4.1378504899527915,
           "openrocket": 4.1374691120566265,
-          "relative_percent": 0.009217839100924517
+          "relative_percent": 0.009217661469753396
         },
         "last_deployment_speed_m_s": {
-          "hpr": 9.988893514943785,
+          "hpr": 9.957167267137825,
           "openrocket": 9.574101244414617,
-          "relative_percent": 4.332440820710463
+          "relative_percent": 4.001065091584262
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -1557,10 +1567,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
+            "charge_sooner_s": null,
+            "difference_s": -0.17414871744277782,
             "expected_difference_s": null,
-            "hpr_height_m": 434.16380658031267,
-            "hpr_s": 10.43,
+            "hpr_height_m": 437.58674456998773,
+            "hpr_s": 10.256851282557221,
             "openrocket_height_m": 431.44597608245215,
             "openrocket_s": 10.431,
             "residual_s": null,
@@ -1572,19 +1583,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 110.48094034302835,
+          "hpr": 111.1182280860257,
           "openrocket": 110.1257330703442,
-          "relative_percent": 0.3225470221907729
+          "relative_percent": 0.9012380558207318
         },
         "landing_speed_m_s": {
-          "hpr": 4.273953386856357,
+          "hpr": 4.273953370261842,
           "openrocket": 4.273936124315962,
-          "relative_percent": 0.0004039026296426063
+          "relative_percent": 0.0004035143572255016
         },
         "last_deployment_speed_m_s": {
-          "hpr": 20.433659294378963,
+          "hpr": 19.09608607322563,
           "openrocket": 14.376172777723252,
-          "relative_percent": 42.13559902425597
+          "relative_percent": 32.831500904163946
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -1661,7 +1672,7 @@
           "relative_percent": 1.054615012988171
         },
         "separation_s": {
-          "hpr": 10.43,
+          "hpr": 10.256851282557221,
           "openrocket": 10.43
         }
       }
@@ -1716,6 +1727,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": 0.026302987932263378,
             "expected_difference_s": 0.027302987932262823,
             "hpr_height_m": 1331.2009251116763,
@@ -1729,6 +1741,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.13394904402119323,
             "expected_difference_s": 0.11688829380610588,
             "hpr_height_m": 182.87999999889493,
@@ -1876,6 +1889,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": 0.031545348104732085,
             "expected_difference_s": 0.03254534810473331,
             "hpr_height_m": 1308.1664373114809,
@@ -1889,6 +1903,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.3602142033825473,
             "expected_difference_s": 0.3037836139570608,
             "hpr_height_m": 182.87999999891508,
@@ -2036,6 +2051,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": 0.04277398926884857,
             "expected_difference_s": 0.04377398926884979,
             "hpr_height_m": 1307.0836280325348,
@@ -2049,6 +2065,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.33482572678008893,
             "expected_difference_s": 0.2830782328232557,
             "hpr_height_m": 182.87999999890087,
@@ -2196,6 +2213,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.0006418717744445246,
             "expected_difference_s": 0.00035812822555669754,
             "hpr_height_m": 1312.6909223557018,
@@ -2209,6 +2227,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.4167460016118625,
             "expected_difference_s": 0.38598324864065425,
             "hpr_height_m": 182.87999999894828,
@@ -2356,6 +2375,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.005171883255162157,
             "expected_difference_s": -0.004171883255160935,
             "hpr_height_m": 1281.6522962618153,
@@ -2369,6 +2389,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.31806844822653346,
             "expected_difference_s": 0.2834851727398686,
             "hpr_height_m": 182.879999999001,
@@ -2515,14 +2536,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 94.85402705415181,
-            "hpr_s": 5.8100000000000005,
+            "charge_sooner_s": 0.01169117647058826,
+            "difference_s": -0.012691176470588594,
+            "expected_difference_s": -0.01169117647058826,
+            "hpr_height_m": 94.96350832128769,
+            "hpr_s": 5.798308823529412,
             "openrocket_height_m": 92.27699954119598,
             "openrocket_s": 5.811000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000334,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -2530,19 +2552,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 27.932260399718217,
+          "hpr": 27.947852992304046,
           "openrocket": 27.459915738459994,
-          "relative_percent": 1.720124219451494
+          "relative_percent": 1.7769073237200566
         },
         "landing_speed_m_s": {
-          "hpr": 4.2243097377231615,
+          "hpr": 4.224309738453475,
           "openrocket": 4.2194784139394725,
-          "relative_percent": 0.1145004976854067
+          "relative_percent": 0.11450051499355514
         },
         "last_deployment_speed_m_s": {
-          "hpr": 9.448950651696357,
+          "hpr": 9.38982558530665,
           "openrocket": 10.27036991847964,
-          "relative_percent": -7.997952102049308
+          "relative_percent": -8.57363795230601
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -2669,12 +2691,12 @@
       "deployed_before_apogee_s": 1.7989999999999933,
       "descent": {
         "apogee_m": {
-          "hpr": 208.2198472880557,
+          "hpr": 207.97996873395002,
           "openrocket": 199.22069577077485,
-          "relative_percent": 4.517177034476048
+          "relative_percent": 4.396768583347216
         },
         "apogee_s": {
-          "hpr": 5.241879447572148,
+          "hpr": 5.2302150494844435,
           "openrocket": 5.184929207582864
         },
         "deploy_height_above_apogee": false,
@@ -2684,14 +2706,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 205.6136492579822,
-            "hpr_s": 4.65,
+            "charge_sooner_s": 0.012245176674615221,
+            "difference_s": -0.013245176674616665,
+            "expected_difference_s": -0.012245176674615221,
+            "hpr_height_m": 205.3617511346016,
+            "hpr_s": 4.637754823325384,
             "openrocket_height_m": 196.72546587261394,
             "openrocket_s": 4.651000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0010000000000014442,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -2699,19 +2722,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 54.891772159743674,
+          "hpr": 54.82353449638444,
           "openrocket": 52.7267650216373,
-          "relative_percent": 4.106087557652985
+          "relative_percent": 3.9766700534096815
         },
         "landing_speed_m_s": {
-          "hpr": 4.198290004166659,
+          "hpr": 4.198290003595073,
           "openrocket": 4.193430061559189,
-          "relative_percent": 0.11589420918261398
+          "relative_percent": 0.11589419555209372
         },
         "last_deployment_speed_m_s": {
-          "hpr": 20.50076686691965,
+          "hpr": 20.641737620183807,
           "openrocket": 18.27973561148334,
-          "relative_percent": 12.150237304532235
+          "relative_percent": 12.921423257438459
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -2902,12 +2925,12 @@
       "deployed_before_apogee_s": 1.2395858192678224,
       "descent": {
         "apogee_m": {
-          "hpr": 340.9887471788912,
+          "hpr": 340.8274035845898,
           "openrocket": 316.32380458761236,
-          "relative_percent": 7.797371627922284
+          "relative_percent": 7.746365794038951
         },
         "apogee_s": {
-          "hpr": 7.012859342940054,
+          "hpr": 7.002619631305234,
           "openrocket": 6.937115229767582
         },
         "deploy_height_above_apogee": false,
@@ -2917,14 +2940,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 338.7966230624957,
-            "hpr_s": 6.4399999999999995,
+            "charge_sooner_s": 0.011083361344538023,
+            "difference_s": -0.012083361344537913,
+            "expected_difference_s": -0.011083361344538023,
+            "hpr_height_m": 338.62195372944143,
+            "hpr_s": 6.428916638655462,
             "openrocket_height_m": 314.4409433006975,
             "openrocket_s": 6.441,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999998899,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -2932,19 +2956,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 87.19104650925793,
+          "hpr": 87.14332005250192,
           "openrocket": 81.4303325455975,
-          "relative_percent": 7.074408004455444
+          "relative_percent": 7.015797833940317
         },
         "landing_speed_m_s": {
-          "hpr": 4.2343845051818265,
+          "hpr": 4.23438460422759,
           "openrocket": 4.2295650038813015,
-          "relative_percent": 0.11394791890188082
+          "relative_percent": 0.11395026065011024
         },
         "last_deployment_speed_m_s": {
-          "hpr": 15.699887494344585,
+          "hpr": 15.819418022780901,
           "openrocket": 12.177174419164063,
-          "relative_percent": 28.928821694765126
+          "relative_percent": 29.910416638894386
         },
         "meets_targets": false,
         "meets_targets_once_sized": false,
@@ -3137,26 +3161,28 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 303.0986405189126,
-            "hpr_s": 9.3,
+            "charge_sooner_s": 0.16879186754630782,
+            "difference_s": -0.16979186754630682,
+            "expected_difference_s": -0.16879186754630782,
+            "hpr_height_m": 304.4658286525796,
+            "hpr_s": 9.131208132453693,
             "openrocket_height_m": 306.3985707487728,
             "openrocket_s": 9.301,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999990017,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
           },
           {
-            "difference_s": -0.35969448547880845,
-            "expected_difference_s": -0.4246020534304814,
-            "hpr_height_m": 152.39999999966813,
-            "hpr_s": 20.154194645683113,
+            "charge_sooner_s": null,
+            "difference_s": -0.32607202435987404,
+            "expected_difference_s": -0.424602053396628,
+            "hpr_height_m": 152.3999999992204,
+            "hpr_s": 20.187817106802047,
             "openrocket_height_m": 150.4117506850871,
             "openrocket_s": 20.51388913116192,
-            "residual_s": 0.06490756795167296,
+            "residual_s": 0.09853002903675395,
             "residual_within_target": true,
             "set_height_m": 152.4,
             "trigger": "altitude",
@@ -3165,19 +3191,19 @@
         ],
         "devices": 2,
         "flight_time_s": {
-          "hpr": 51.64921295879061,
+          "hpr": 51.682835423459515,
           "openrocket": 51.794805371757896,
-          "relative_percent": -0.28109462314278594
+          "relative_percent": -0.2161798803851365
         },
         "landing_speed_m_s": {
-          "hpr": 4.751252780610175,
+          "hpr": 4.751252781323347,
           "openrocket": 4.750524770670661,
-          "relative_percent": 0.015324831985055428
+          "relative_percent": 0.015324846997557552
         },
         "last_deployment_speed_m_s": {
-          "hpr": 14.235915620795454,
+          "hpr": 14.235915473125523,
           "openrocket": 14.230602812978622,
-          "relative_percent": 0.03733368070667168
+          "relative_percent": 0.03733264301393768
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -3296,26 +3322,28 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 463.2098145255542,
-            "hpr_s": 11.8079,
+            "charge_sooner_s": 0.09408704425645231,
+            "difference_s": -0.0950870442564522,
+            "expected_difference_s": -0.09408704425645231,
+            "hpr_height_m": 464.79994357179714,
+            "hpr_s": 11.713812955743547,
             "openrocket_height_m": 474.31169177345413,
             "openrocket_s": 11.8089,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999998899,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
           },
           {
-            "difference_s": -0.9060448321745156,
-            "expected_difference_s": -0.7496299751046573,
-            "hpr_height_m": 152.39999999952877,
-            "hpr_s": 33.40535516782548,
+            "charge_sooner_s": null,
+            "difference_s": -0.9018555383063145,
+            "expected_difference_s": -0.7496299750803276,
+            "hpr_height_m": 152.39999999919098,
+            "hpr_s": 33.409544461693685,
             "openrocket_height_m": 152.03608729896737,
             "openrocket_s": 34.3114,
-            "residual_s": -0.15641485706985825,
+            "residual_s": -0.1522255632259869,
             "residual_within_target": true,
             "set_height_m": 152.4,
             "trigger": "altitude",
@@ -3324,19 +3352,19 @@
         ],
         "devices": 2,
         "flight_time_s": {
-          "hpr": 64.95848377301294,
+          "hpr": 64.96267306281726,
           "openrocket": 65.98949328296018,
-          "relative_percent": -1.5623843412864433
+          "relative_percent": -1.5560359218701092
         },
         "landing_speed_m_s": {
-          "hpr": 4.7427609294997195,
+          "hpr": 4.742760929956739,
           "openrocket": 4.7420327907781346,
-          "relative_percent": 0.015354991281396543
+          "relative_percent": 0.015355000919020985
         },
         "last_deployment_speed_m_s": {
-          "hpr": 14.210453539954553,
+          "hpr": 14.210453498585817,
           "openrocket": 14.206239202285392,
-          "relative_percent": 0.029665399893331855
+          "relative_percent": 0.02966510869215325
         },
         "meets_targets": false,
         "meets_targets_once_sized": true,
@@ -3456,14 +3484,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999998899,
-            "expected_difference_s": null,
-            "hpr_height_m": 58.238756433075224,
-            "hpr_s": 3.73,
+            "charge_sooner_s": 0.028037588652482293,
+            "difference_s": -0.02903758865248207,
+            "expected_difference_s": -0.028037588652482293,
+            "hpr_height_m": 58.26151264482943,
+            "hpr_s": 3.701962411347518,
             "openrocket_height_m": 58.185933910926984,
             "openrocket_s": 3.731,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999997788,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -3471,19 +3500,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 13.791718538292415,
+          "hpr": 13.792168988557473,
           "openrocket": 13.786912298885609,
-          "relative_percent": 0.034860883297228834
+          "relative_percent": 0.038128114242727607
         },
         "landing_speed_m_s": {
-          "hpr": 5.949796687606906,
+          "hpr": 5.949796551721817,
           "openrocket": 5.948571096376605,
-          "relative_percent": 0.020603119815572234
+          "relative_percent": 0.020600835483978022
         },
         "last_deployment_speed_m_s": {
-          "hpr": 0.9499849254560911,
+          "hpr": 0.6755524198825754,
           "openrocket": 0.8548600664617131,
-          "relative_percent": 11.127535689917321
+          "relative_percent": -20.975087457447444
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -3596,12 +3625,12 @@
       "deployed_before_apogee_s": 0.369644531250489,
       "descent": {
         "apogee_m": {
-          "hpr": 141.89219600250325,
+          "hpr": 141.8853507195752,
           "openrocket": 142.9693657686375,
-          "relative_percent": -0.7534269739136848
+          "relative_percent": -0.7582149107498404
         },
         "apogee_s": {
-          "hpr": 5.321792300407036,
+          "hpr": 5.319620880486895,
           "openrocket": 5.336283351037737
         },
         "deploy_height_above_apogee": false,
@@ -3611,14 +3640,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 141.71609925807917,
-            "hpr_s": 5.03,
+            "charge_sooner_s": 0.010167464114832603,
+            "difference_s": -0.011167464114833159,
+            "expected_difference_s": -0.010167464114832603,
+            "hpr_height_m": 141.68405284706,
+            "hpr_s": 5.019832535885167,
             "openrocket_height_m": 142.4784556124653,
             "openrocket_s": 5.031000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000556,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -3626,19 +3656,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 29.54422316630152,
+          "hpr": 29.540906948988944,
           "openrocket": 29.69052781008004,
-          "relative_percent": -0.49276538535919856
+          "relative_percent": -0.5039346624222045
         },
         "landing_speed_m_s": {
-          "hpr": 5.941755533989636,
+          "hpr": 5.941755524070792,
           "openrocket": 5.94053140406916,
-          "relative_percent": 0.02060640433004558
+          "relative_percent": 0.020606237361070284
         },
         "last_deployment_speed_m_s": {
-          "hpr": 3.1029818632077126,
+          "hpr": 3.203128618164988,
           "openrocket": 3.4368627812010435,
-          "relative_percent": -9.714700273155888
+          "relative_percent": -6.800799971256778
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -3751,12 +3781,12 @@
       "deployed_before_apogee_s": 2.588882812500107,
       "descent": {
         "apogee_m": {
-          "hpr": 279.55829205343434,
+          "hpr": 279.3829775684364,
           "openrocket": 279.9524376759852,
-          "relative_percent": -0.14079020915940266
+          "relative_percent": -0.2034131627058413
         },
         "apogee_s": {
-          "hpr": 5.685792341457569,
+          "hpr": 5.679297285386067,
           "openrocket": 5.642811398215051
         },
         "deploy_height_above_apogee": false,
@@ -3766,14 +3796,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 274.21237681555664,
-            "hpr_s": 4.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 274.02570645121483,
+            "hpr_s": 4.853087924528302,
             "openrocket_height_m": 274.6163205073045,
             "openrocket_s": 4.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -3781,19 +3812,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 53.10017209161045,
+          "hpr": 53.06440210897759,
           "openrocket": 53.083528741527054,
-          "relative_percent": 0.031353134348769976
+          "relative_percent": -0.0360312002666517
         },
         "landing_speed_m_s": {
-          "hpr": 5.909488687985485,
+          "hpr": 5.909488599582248,
           "openrocket": 5.908263039599213,
-          "relative_percent": 0.020744648267312486
+          "relative_percent": 0.020743152002908914
         },
         "last_deployment_speed_m_s": {
-          "hpr": 26.962912612148873,
+          "hpr": 27.05142829746934,
           "openrocket": 27.64233110605435,
-          "relative_percent": -2.457891453867533
+          "relative_percent": -2.13767357867871
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -3906,12 +3937,12 @@
       "deployed_before_apogee_s": 0.5888828125002004,
       "descent": {
         "apogee_m": {
-          "hpr": 306.03264242008055,
+          "hpr": 306.0181750072489,
           "openrocket": 308.0464947836608,
-          "relative_percent": -0.653749481874347
+          "relative_percent": -0.658445984862256
         },
         "apogee_s": {
-          "hpr": 7.288025588914882,
+          "hpr": 7.285181210833903,
           "openrocket": 7.300058990682627
         },
         "deploy_height_above_apogee": false,
@@ -3921,14 +3952,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 305.29365811917364,
-            "hpr_s": 6.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 305.2585068297226,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 306.95692633982435,
             "openrocket_s": 6.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -3936,19 +3968,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 59.120460117631225,
+          "hpr": 59.115202165719786,
           "openrocket": 59.43066260402968,
-          "relative_percent": -0.521956971042452
+          "relative_percent": -0.5308041749622049
         },
         "landing_speed_m_s": {
-          "hpr": 5.909488582400323,
+          "hpr": 5.909488585437713,
           "openrocket": 5.908262971630982,
-          "relative_percent": 0.02074401182253483
+          "relative_percent": 0.02074406323172074
         },
         "last_deployment_speed_m_s": {
-          "hpr": 5.053720785627322,
+          "hpr": 5.122266858919135,
           "openrocket": 5.661625523644878,
-          "relative_percent": -10.737282702268786
+          "relative_percent": -9.526569047585316
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4068,14 +4100,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 295.96252450017903,
-            "hpr_s": 8.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 296.0582127640101,
+            "hpr_s": 8.853087924528301,
             "openrocket_height_m": 298.9784788546922,
             "openrocket_s": 8.860999999999999,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -4083,19 +4116,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 58.24020861516406,
+          "hpr": 58.250780879999624,
           "openrocket": 58.91667679769201,
-          "relative_percent": -1.1481777644228146
+          "relative_percent": -1.1302333293151292
         },
         "landing_speed_m_s": {
-          "hpr": 5.909488617686276,
+          "hpr": 5.909488685769864,
           "openrocket": 5.908263082837055,
-          "relative_percent": 0.020742726450025298
+          "relative_percent": 0.020743878795252683
         },
         "last_deployment_speed_m_s": {
-          "hpr": 13.895953193800509,
+          "hpr": 13.84371374374314,
           "openrocket": 12.361634699747423,
-          "relative_percent": 12.411938479984649
+          "relative_percent": 11.98934509871901
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4214,10 +4247,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999998899,
+            "charge_sooner_s": null,
+            "difference_s": -0.02903758865248207,
             "expected_difference_s": null,
-            "hpr_height_m": 28.753744639243138,
-            "hpr_s": 3.73,
+            "hpr_height_m": 28.98768507967236,
+            "hpr_s": 3.701962411347518,
             "openrocket_height_m": 28.474698826827048,
             "openrocket_s": 3.731,
             "residual_s": null,
@@ -4229,19 +4263,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 10.801024619296458,
+          "hpr": 10.840983653975572,
           "openrocket": 10.806425275187742,
-          "relative_percent": -0.049976340498874346
+          "relative_percent": 0.31979473237258554
         },
         "landing_speed_m_s": {
-          "hpr": 3.948924194901128,
+          "hpr": 3.9489243455313345,
           "openrocket": 3.948900353627542,
-          "relative_percent": 0.0006037446238447251
+          "relative_percent": 0.00060755910871497
         },
         "last_deployment_speed_m_s": {
-          "hpr": 8.478448022402963,
+          "hpr": 8.209126306252074,
           "openrocket": 8.468235116241383,
-          "relative_percent": 0.12060253431075654
+          "relative_percent": -3.0597734525858797
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4327,7 +4361,7 @@
           "relative_percent": 0.09278559693799403
         },
         "separation_s": {
-          "hpr": 3.73,
+          "hpr": 3.701962411347518,
           "openrocket": 3.73
         }
       }
@@ -4381,10 +4415,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
+            "charge_sooner_s": null,
+            "difference_s": -0.011167464114833159,
             "expected_difference_s": null,
-            "hpr_height_m": 96.23335898255675,
-            "hpr_s": 5.03,
+            "hpr_height_m": 96.26360441109175,
+            "hpr_s": 5.019832535885167,
             "openrocket_height_m": 96.22130105581675,
             "openrocket_s": 5.031000000000001,
             "residual_s": null,
@@ -4396,19 +4431,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 29.37298259003599,
+          "hpr": 29.37623263732807,
           "openrocket": 29.37474943188807,
-          "relative_percent": -0.006014832079429755
+          "relative_percent": 0.00504925307852829
         },
         "landing_speed_m_s": {
-          "hpr": 3.948924199380112,
+          "hpr": 3.9489242927201533,
           "openrocket": 3.948900372787157,
-          "relative_percent": 0.0006033728558671501
+          "relative_percent": 0.000605736552913472
         },
         "last_deployment_speed_m_s": {
-          "hpr": 3.0254158644352875,
+          "hpr": 2.9260653785869937,
           "openrocket": 2.933417451131873,
-          "relative_percent": 3.1362196085632603
+          "relative_percent": -0.25063164951318573
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4494,7 +4529,7 @@
           "relative_percent": -0.19513979024118544
         },
         "separation_s": {
-          "hpr": 5.03,
+          "hpr": 5.019832535885167,
           "openrocket": 5.03
         }
       }
@@ -4541,12 +4576,12 @@
       "deployed_before_apogee_s": 2.115307855916692,
       "descent": {
         "apogee_m": {
-          "hpr": 233.30119506746132,
+          "hpr": 233.11521632816053,
           "openrocket": 233.2092725820511,
-          "relative_percent": 0.03941630810493043
+          "relative_percent": -0.04033126678421112
         },
         "apogee_s": {
-          "hpr": 5.4410128627480505,
+          "hpr": 5.434266450432391,
           "openrocket": 5.394577041023701
         },
         "deploy_height_above_apogee": false,
@@ -4556,10 +4591,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
+            "charge_sooner_s": null,
+            "difference_s": -0.007912075471698365,
             "expected_difference_s": null,
-            "hpr_height_m": 230.22195969988465,
-            "hpr_s": 4.86,
+            "hpr_height_m": 230.03132597506038,
+            "hpr_s": 4.853087924528302,
             "openrocket_height_m": 230.27758349016852,
             "openrocket_s": 4.861000000000001,
             "residual_s": null,
@@ -4571,19 +4607,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 64.47328192376109,
+          "hpr": 64.41996134030974,
           "openrocket": 64.36590807432037,
-          "relative_percent": 0.16681788955224527
+          "relative_percent": 0.0839780989758651
         },
         "landing_speed_m_s": {
-          "hpr": 3.948924206757404,
+          "hpr": 3.948924281151449,
           "openrocket": 3.948900335873422,
-          "relative_percent": 0.0006044944655875904
+          "relative_percent": 0.000606378383610808
         },
         "last_deployment_speed_m_s": {
-          "hpr": 27.53979748218967,
+          "hpr": 27.621151923283225,
           "openrocket": 27.936964009659626,
-          "relative_percent": -1.4216524291352122
+          "relative_percent": -1.1304452633693614
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4664,12 +4700,12 @@
       "unpowered_separation": {
         "before_apogee": true,
         "coast_apogee_m": {
-          "hpr": 268.8171782385462,
+          "hpr": 268.8553733832194,
           "openrocket": 258.4837181994056,
-          "relative_percent": 3.99772183374774
+          "relative_percent": 4.012498449056143
         },
         "separation_s": {
-          "hpr": 4.86,
+          "hpr": 4.853087924528302,
           "openrocket": 4.86
         }
       }
@@ -4716,12 +4752,12 @@
       "deployed_before_apogee_s": 0.6888828125002,
       "descent": {
         "apogee_m": {
-          "hpr": 264.4162934394801,
+          "hpr": 264.38499647231436,
           "openrocket": 265.2780321630394,
-          "relative_percent": -0.3248436052291317
+          "relative_percent": -0.3366414035279834
         },
         "apogee_s": {
-          "hpr": 7.270384558361711,
+          "hpr": 7.265458157516679,
           "openrocket": 7.246243609745658
         },
         "deploy_height_above_apogee": false,
@@ -4731,10 +4767,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
+            "charge_sooner_s": null,
+            "difference_s": -0.007912075471698365,
             "expected_difference_s": null,
-            "hpr_height_m": 263.4733954733551,
-            "hpr_s": 6.86,
+            "hpr_height_m": 263.4294899249893,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 264.30027475170834,
             "openrocket_s": 6.861000000000001,
             "residual_s": null,
@@ -4746,19 +4783,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 74.08892222974033,
+          "hpr": 74.07616896667615,
           "openrocket": 74.24390238390937,
-          "relative_percent": -0.20874462305018449
+          "relative_percent": -0.22592214558696824
         },
         "landing_speed_m_s": {
-          "hpr": 3.9489241982236303,
+          "hpr": 3.948924197507299,
           "openrocket": 3.9489003621818273,
-          "relative_percent": 0.0006036121354511723
+          "relative_percent": 0.0006035939954280541
         },
         "last_deployment_speed_m_s": {
-          "hpr": 6.319962298058251,
+          "hpr": 6.388510883851165,
           "openrocket": 6.709619362470007,
-          "relative_percent": -5.8074391908323015
+          "relative_percent": -4.785792774102057
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -4839,12 +4876,12 @@
       "unpowered_separation": {
         "before_apogee": true,
         "coast_apogee_m": {
-          "hpr": 265.4311551562404,
+          "hpr": 265.43167102822997,
           "openrocket": 266.5721067234107,
-          "relative_percent": -0.4280086094506995
+          "relative_percent": -0.4278150888322325
         },
         "separation_s": {
-          "hpr": 6.86,
+          "hpr": 6.853087924528302,
           "openrocket": 6.86
         }
       }
@@ -4898,10 +4935,11 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
+            "charge_sooner_s": null,
+            "difference_s": -0.007912075471697477,
             "expected_difference_s": null,
-            "hpr_height_m": 256.69443228453355,
-            "hpr_s": 8.86,
+            "hpr_height_m": 256.7750645954225,
+            "hpr_s": 8.853087924528301,
             "openrocket_height_m": 258.3065733058798,
             "openrocket_s": 8.860999999999999,
             "residual_s": null,
@@ -4913,19 +4951,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 73.1530744383632,
+          "hpr": 73.16682047995072,
           "openrocket": 73.6748324505418,
-          "relative_percent": -0.7081902935155672
+          "relative_percent": -0.6895325767209787
         },
         "landing_speed_m_s": {
-          "hpr": 3.9489242521691232,
+          "hpr": 3.948924232973786,
           "openrocket": 3.948900371706862,
-          "relative_percent": 0.0006047370157152244
+          "relative_percent": 0.0006042509224864062
         },
         "last_deployment_speed_m_s": {
-          "hpr": 11.754637473662001,
+          "hpr": 11.764013419862401,
           "openrocket": 11.380393257668036,
-          "relative_percent": 3.2884998569078587
+          "relative_percent": 3.3708866952895877
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -5011,7 +5049,7 @@
           "relative_percent": -0.4835910594068043
         },
         "separation_s": {
-          "hpr": 8.86,
+          "hpr": 8.853087924528301,
           "openrocket": 8.86
         }
       }
@@ -5065,6 +5103,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.18228643653347376,
             "expected_difference_s": -0.18128643653347432,
             "hpr_height_m": 580.4132627406084,
@@ -5078,6 +5117,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -0.9571805949943126,
             "expected_difference_s": -1.083640883247241,
             "hpr_height_m": 152.39999999954549,
@@ -5224,6 +5264,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.17790606091441497,
             "expected_difference_s": -0.17690606091441552,
             "hpr_height_m": 685.4143818794851,
@@ -5237,6 +5278,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -1.0045606293446383,
             "expected_difference_s": -1.1615452485531224,
             "hpr_height_m": 152.39999999894164,
@@ -5383,6 +5425,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.4998488441432869,
             "expected_difference_s": -0.4988488441432857,
             "hpr_height_m": 2128.6722651378564,
@@ -5396,6 +5439,7 @@
             "within_target": false
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -4.360556957770612,
             "expected_difference_s": -4.687172466742387,
             "hpr_height_m": 152.39999999969103,
@@ -5542,6 +5586,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.22745678017766302,
             "expected_difference_s": -0.22645678017766357,
             "hpr_height_m": 872.2113956685739,
@@ -5555,6 +5600,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -1.39471599782199,
             "expected_difference_s": -1.5379076694655718,
             "hpr_height_m": 152.39999999888212,
@@ -5701,6 +5747,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.3322844930178128,
             "expected_difference_s": -0.3312844930178134,
             "hpr_height_m": 1121.1846774087626,
@@ -5714,6 +5761,7 @@
             "within_target": false
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -1.9371942538934164,
             "expected_difference_s": -2.097529310491384,
             "hpr_height_m": 152.39999999963382,
@@ -5860,6 +5908,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.03723582128151204,
             "expected_difference_s": -0.036235821281511704,
             "hpr_height_m": 226.55799603588866,
@@ -5873,6 +5922,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -0.40064103026292486,
             "expected_difference_s": -0.6238627614101699,
             "hpr_height_m": 152.39999999881584,
@@ -6020,14 +6070,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 1136.48223980092,
-            "hpr_s": 13.514,
+            "charge_sooner_s": 0.03539829138342787,
+            "difference_s": -0.03639829138342776,
+            "expected_difference_s": -0.03539829138342787,
+            "hpr_height_m": 1136.6548200667457,
+            "hpr_s": 13.478601708616571,
             "openrocket_height_m": 1122.634565309454,
             "openrocket_s": 13.514999999999999,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999998899,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6035,19 +6086,19 @@
         ],
         "devices": 2,
         "flight_time_s": {
-          "hpr": 227.3025560162932,
+          "hpr": 227.31737217597927,
           "openrocket": 224.86362607769098,
-          "relative_percent": 1.084626260433767
+          "relative_percent": 1.091215213900587
         },
         "landing_speed_m_s": {
-          "hpr": 5.171908414628535,
+          "hpr": 5.171908322075689,
           "openrocket": 5.171814904682891,
-          "relative_percent": 0.0018080682964858024
+          "relative_percent": 0.0018062787342531701
         },
         "last_deployment_speed_m_s": {
-          "hpr": 5.051183061880066,
+          "hpr": 4.706490275966653,
           "openrocket": 4.400997998230352,
-          "relative_percent": 14.773582353619675
+          "relative_percent": 6.941431872024019
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6175,14 +6226,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 831.2833977151562,
-            "hpr_s": 13.514,
+            "charge_sooner_s": 0.03539829138342787,
+            "difference_s": -0.03639829138342776,
+            "expected_difference_s": -0.03539829138342787,
+            "hpr_height_m": 831.9342546566346,
+            "hpr_s": 13.478601708616571,
             "openrocket_height_m": 827.5495872420496,
             "openrocket_s": 13.514999999999999,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999998899,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6190,19 +6242,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 163.8328732025641,
+          "hpr": 163.90555444154015,
           "openrocket": 163.39012925474208,
-          "relative_percent": 0.2709734975065268
+          "relative_percent": 0.31545674708076643
         },
         "landing_speed_m_s": {
-          "hpr": 5.403578794204683,
+          "hpr": 5.4035788350768,
           "openrocket": 5.403473750956463,
-          "relative_percent": 0.0019439947904086757
+          "relative_percent": 0.001944751194883464
         },
         "last_deployment_speed_m_s": {
-          "hpr": 18.6372090369823,
+          "hpr": 18.873929494071604,
           "openrocket": 16.004618191881733,
-          "relative_percent": 16.44894500785989
+          "relative_percent": 17.92802094863666
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6321,14 +6373,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999998899,
-            "expected_difference_s": null,
-            "hpr_height_m": 29.836169499753407,
-            "hpr_s": 3.534,
+            "charge_sooner_s": 0.00023046309696095335,
+            "difference_s": -0.0012304630969608432,
+            "expected_difference_s": -0.00023046309696095335,
+            "hpr_height_m": 29.837801889562364,
+            "hpr_s": 3.533769536903039,
             "openrocket_height_m": 29.69708369329011,
             "openrocket_s": 3.5349999999999997,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999998899,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6336,19 +6389,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 10.236880571877538,
+          "hpr": 10.237109298217293,
           "openrocket": 10.300283050935025,
-          "relative_percent": -0.6155411336170175
+          "relative_percent": -0.6133205505648489
         },
         "landing_speed_m_s": {
-          "hpr": 4.340027574418926,
+          "hpr": 4.3400275740782135,
           "openrocket": 4.339770301408158,
-          "relative_percent": 0.005928263315795473
+          "relative_percent": 0.005928255464865042
         },
         "last_deployment_speed_m_s": {
-          "hpr": 7.084611257177006,
+          "hpr": 7.082455445323743,
           "openrocket": 6.907859095347463,
-          "relative_percent": 2.55871116347159
+          "relative_percent": 2.527503059433757
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6485,14 +6538,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 89.53786863564152,
-            "hpr_s": 4.86,
+            "charge_sooner_s": 0.013514631043257008,
+            "difference_s": -0.014514631043257786,
+            "expected_difference_s": -0.013514631043257008,
+            "hpr_height_m": 89.60628754492731,
+            "hpr_s": 4.846485368956743,
             "openrocket_height_m": 89.1723955146832,
             "openrocket_s": 4.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000778,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6500,19 +6554,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 24.99612817963397,
+          "hpr": 25.004191949566504,
           "openrocket": 24.97659698497929,
-          "relative_percent": 0.07819798136000944
+          "relative_percent": 0.11048328402707469
         },
         "landing_speed_m_s": {
-          "hpr": 4.420389741568647,
+          "hpr": 4.4203896896564325,
           "openrocket": 4.42013699497251,
-          "relative_percent": 0.005718071553530714
+          "relative_percent": 0.0057168971054504395
         },
         "last_deployment_speed_m_s": {
-          "hpr": 5.127209843880373,
+          "hpr": 4.998020956974254,
           "openrocket": 5.140769303765292,
-          "relative_percent": -0.2637632440535118
+          "relative_percent": -2.7767895884081693
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6649,14 +6703,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 198.8233867151635,
-            "hpr_s": 6.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 198.86620090070804,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 197.64470248996486,
             "openrocket_s": 6.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6664,19 +6719,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 51.60321777477515,
+          "hpr": 51.60855393673862,
           "openrocket": 51.41975565567509,
-          "relative_percent": 0.3567930589335955
+          "relative_percent": 0.36717070833201504
         },
         "landing_speed_m_s": {
-          "hpr": 4.41046109151423,
+          "hpr": 4.410461125145209,
           "openrocket": 4.410210066503552,
-          "relative_percent": 0.005691905983892164
+          "relative_percent": 0.005692668554798844
         },
         "last_deployment_speed_m_s": {
-          "hpr": 6.226182947154096,
+          "hpr": 6.1641864763854075,
           "openrocket": 6.262565633870644,
-          "relative_percent": -0.5809549766596459
+          "relative_percent": -1.5709082065848559
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6813,14 +6868,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 202.12096425382435,
-            "hpr_s": 6.889,
+            "charge_sooner_s": 0.04662134502923987,
+            "difference_s": -0.0476213450292402,
+            "expected_difference_s": -0.04662134502923987,
+            "hpr_height_m": 202.4796322324797,
+            "hpr_s": 6.84237865497076,
             "openrocket_height_m": 201.53717567030932,
             "openrocket_s": 6.890000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000334,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6828,19 +6884,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 51.99079463498178,
+          "hpr": 52.03952657521587,
           "openrocket": 51.931037981572786,
-          "relative_percent": 0.11506924515970669
+          "relative_percent": 0.2089089643877021
         },
         "landing_speed_m_s": {
-          "hpr": 4.441408216742902,
+          "hpr": 4.44140829936186,
           "openrocket": 4.441158169864051,
-          "relative_percent": 0.005630217823520905
+          "relative_percent": 0.005632078125602869
         },
         "last_deployment_speed_m_s": {
-          "hpr": 7.937152895579983,
+          "hpr": 7.551315002084411,
           "openrocket": 8.798662317346706,
-          "relative_percent": -9.791368172730563
+          "relative_percent": -14.176556279505458
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -6977,14 +7033,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 242.3928820609338,
-            "hpr_s": 6.838,
+            "charge_sooner_s": 0.0435569087688219,
+            "difference_s": -0.04455690876882201,
+            "expected_difference_s": -0.0435569087688219,
+            "hpr_height_m": 242.73028241717753,
+            "hpr_s": 6.794443091231178,
             "openrocket_height_m": 242.03119928425835,
             "openrocket_s": 6.839,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -6992,19 +7049,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 60.954390332917576,
+          "hpr": 60.99008411567649,
           "openrocket": 60.96494116727591,
-          "relative_percent": -0.017306396358825943
+          "relative_percent": 0.041241651216542545
         },
         "landing_speed_m_s": {
-          "hpr": 4.438322513955077,
+          "hpr": 4.438322667772659,
           "openrocket": 4.438073063628149,
-          "relative_percent": 0.005620689956014076
+          "relative_percent": 0.005624155820130722
         },
         "last_deployment_speed_m_s": {
-          "hpr": 7.871057889630981,
+          "hpr": 7.711594626106531,
           "openrocket": 7.961556115964285,
-          "relative_percent": -1.1366901773365614
+          "relative_percent": -3.139605954124202
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -7284,14 +7341,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 28.52944232794318,
-            "hpr_s": 9.72,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 28.584539535896067,
+            "hpr_s": 9.713087924528303,
             "openrocket_height_m": 108.2933695251924,
             "openrocket_s": 9.721,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -7299,19 +7357,19 @@
         ],
         "devices": 2,
         "flight_time_s": {
-          "hpr": 15.826940770463986,
+          "hpr": 15.831778352102798,
           "openrocket": 33.41580980418765,
-          "relative_percent": -52.63636924196115
+          "relative_percent": -52.62189231721457
         },
         "landing_speed_m_s": {
-          "hpr": 4.535046317821158,
+          "hpr": 4.535046318046558,
           "openrocket": 4.534969976954113,
-          "relative_percent": 0.001683381972377495
+          "relative_percent": 0.0016833869426450853
         },
         "last_deployment_speed_m_s": {
-          "hpr": 8.994227914536072,
+          "hpr": 9.0503138120167,
           "openrocket": 8.723137323773518,
-          "relative_percent": 3.107718939878894
+          "relative_percent": 3.7506745119272074
         },
         "meets_targets": false,
         "meets_targets_once_sized": false,
@@ -7460,14 +7518,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 123.72731469878582,
-            "hpr_s": 6.86,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471698365,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 123.78611680509864,
+            "hpr_s": 6.853087924528302,
             "openrocket_height_m": 122.02215052144443,
             "openrocket_s": 6.861000000000001,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000112,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -7475,19 +7534,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 30.033844072039127,
+          "hpr": 30.040226569528205,
           "openrocket": 29.776867376403633,
-          "relative_percent": 0.8630078254609566
+          "relative_percent": 0.8844422410037264
         },
         "landing_speed_m_s": {
-          "hpr": 5.2776375864734275,
+          "hpr": 5.277637590984924,
           "openrocket": 5.277618331101419,
-          "relative_percent": 0.000364849649990613
+          "relative_percent": 0.00036493513355123793
         },
         "last_deployment_speed_m_s": {
-          "hpr": 8.535495913572117,
+          "hpr": 8.479414252704586,
           "openrocket": 10.54287024866796,
-          "relative_percent": -19.040112301007074
+          "relative_percent": -19.57205151248144
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -7624,6 +7683,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": 0.0,
             "expected_difference_s": null,
             "hpr_height_m": 111.99928251103523,
@@ -7637,6 +7697,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": 0.0,
             "expected_difference_s": null,
             "hpr_height_m": 111.99928251103523,
@@ -7794,12 +7855,12 @@
       "deployed_before_apogee_s": 0.44899999999999807,
       "descent": {
         "apogee_m": {
-          "hpr": 273.1331169804393,
+          "hpr": 273.0832767573242,
           "openrocket": 276.74445959753575,
-          "relative_percent": -1.3049376389859302
+          "relative_percent": -1.3229471135703823
         },
         "apogee_s": {
-          "hpr": 7.756171398505405,
+          "hpr": 7.743372775522853,
           "openrocket": 7.766102566244175
         },
         "deploy_height_above_apogee": false,
@@ -7809,14 +7870,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.001000000000000334,
-            "expected_difference_s": null,
-            "hpr_height_m": 272.8014971768154,
-            "hpr_s": 7.444,
+            "charge_sooner_s": 0.028037588652482293,
+            "difference_s": -0.02903758865248296,
+            "expected_difference_s": -0.028037588652482293,
+            "hpr_height_m": 272.69246813121356,
+            "hpr_s": 7.415962411347517,
             "openrocket_height_m": 276.13904526747007,
             "openrocket_s": 7.445,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000667,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -7824,19 +7886,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 73.28174259356594,
+          "hpr": 73.25709735707557,
           "openrocket": 74.11737264732722,
-          "relative_percent": -1.1274415483363902
+          "relative_percent": -1.160693180996983
         },
         "landing_speed_m_s": {
-          "hpr": 4.160109194862232,
+          "hpr": 4.1601092270401745,
           "openrocket": 4.159756682716236,
-          "relative_percent": 0.008474345325554074
+          "relative_percent": 0.008475118879022294
         },
         "last_deployment_speed_m_s": {
-          "hpr": 3.7617679859083464,
+          "hpr": 4.037552329302027,
           "openrocket": 4.409003726362099,
-          "relative_percent": -14.679863765680944
+          "relative_percent": -8.42483744885738
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -7978,12 +8040,12 @@
       "deployed_before_apogee_s": 1.5656717577866388,
       "descent": {
         "apogee_m": {
-          "hpr": 492.41453855001265,
+          "hpr": 492.321752564626,
           "openrocket": 495.70934120672354,
-          "relative_percent": -0.6646642261552356
+          "relative_percent": -0.6833820467960076
         },
         "apogee_s": {
-          "hpr": 9.130056114835346,
+          "hpr": 9.123713068949266,
           "openrocket": 9.09323784987333
         },
         "deploy_height_above_apogee": false,
@@ -7993,14 +8055,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 490.2757682352257,
-            "hpr_s": 8.574,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 490.1746621687042,
+            "hpr_s": 8.567087924528302,
             "openrocket_height_m": 493.4771138928634,
             "openrocket_s": 8.575,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -8008,19 +8071,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 127.1310679906183,
+          "hpr": 127.10280614579517,
           "openrocket": 127.85218157510555,
-          "relative_percent": -0.5640213374565144
+          "relative_percent": -0.586126431382137
         },
         "landing_speed_m_s": {
-          "hpr": 4.1345045053371,
+          "hpr": 4.134504519748885,
           "openrocket": 4.13415047509608,
-          "relative_percent": 0.008563554789617813
+          "relative_percent": 0.00856390339293135
         },
         "last_deployment_speed_m_s": {
-          "hpr": 14.597965426921276,
+          "hpr": 14.670187813310093,
           "openrocket": 15.575928642275967,
-          "relative_percent": -6.2786832028770165
+          "relative_percent": -5.815003713534772
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -8169,14 +8232,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 678.9779823198165,
-            "hpr_s": 12.58,
+            "charge_sooner_s": 0.0069120754716982535,
+            "difference_s": -0.007912075471697477,
+            "expected_difference_s": -0.0069120754716982535,
+            "hpr_height_m": 679.0007445196128,
+            "hpr_s": 12.573087924528302,
             "openrocket_height_m": 689.239158199658,
             "openrocket_s": 12.581,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.0009999999999992237,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -8184,19 +8248,19 @@
         ],
         "devices": 3,
         "flight_time_s": {
-          "hpr": 174.1594553890539,
+          "hpr": 174.1617388498564,
           "openrocket": 176.65547269295536,
-          "relative_percent": -1.4129295095430063
+          "relative_percent": -1.4116369026581594
         },
         "landing_speed_m_s": {
-          "hpr": 4.13450213203303,
+          "hpr": 4.134501995023211,
           "openrocket": 4.134150496422055,
-          "relative_percent": 0.00850563159904186
+          "relative_percent": 0.008502317500544278
         },
         "last_deployment_speed_m_s": {
-          "hpr": 3.3762261028387464,
+          "hpr": 3.310998227426565,
           "openrocket": 2.3949467572066245,
-          "relative_percent": 40.97290859094709
+          "relative_percent": 38.2493459390466
         },
         "meets_targets": true,
         "meets_targets_once_sized": true,
@@ -8345,14 +8409,15 @@
         },
         "deployments": [
           {
-            "difference_s": -0.0009999999999994458,
-            "expected_difference_s": null,
-            "hpr_height_m": 279.9136171269448,
-            "hpr_s": 8.65,
+            "charge_sooner_s": 0.012245176674615221,
+            "difference_s": -0.013245176674615777,
+            "expected_difference_s": -0.012245176674615221,
+            "hpr_height_m": 280.0265782633164,
+            "hpr_s": 8.637754823325384,
             "openrocket_height_m": 262.5016122645999,
             "openrocket_s": 8.651,
-            "residual_s": null,
-            "residual_within_target": null,
+            "residual_s": -0.001000000000000556,
+            "residual_within_target": true,
             "set_height_m": null,
             "trigger": "ejection",
             "within_target": true
@@ -8360,19 +8425,19 @@
         ],
         "devices": 1,
         "flight_time_s": {
-          "hpr": 79.89064410080454,
+          "hpr": 79.90447026571154,
           "openrocket": 75.52719689282763,
-          "relative_percent": 5.777319147920442
+          "relative_percent": 5.795625354791354
         },
         "landing_speed_m_s": {
-          "hpr": 3.8947550323725744,
+          "hpr": 3.894755064638519,
           "openrocket": 3.8947203255391254,
-          "relative_percent": 0.0008911251783956446
+          "relative_percent": 0.0008919536318373783
         },
         "last_deployment_speed_m_s": {
-          "hpr": 12.94978422170386,
+          "hpr": 12.963748650397983,
           "openrocket": 10.121651153317233,
-          "relative_percent": 27.941420085988096
+          "relative_percent": 28.079386001653415
         },
         "meets_targets": false,
         "meets_targets_once_sized": false,
@@ -8561,6 +8626,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.04221127175881634,
             "expected_difference_s": -0.04121127175881689,
             "hpr_height_m": 667.0130770517954,
@@ -8574,6 +8640,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -1.0915591467869135,
             "expected_difference_s": -1.1564622638135447,
             "hpr_height_m": 152.39999999988376,
@@ -8739,6 +8806,7 @@
         },
         "deployments": [
           {
+            "charge_sooner_s": null,
             "difference_s": -0.047748504611274,
             "expected_difference_s": -0.04674850461127278,
             "hpr_height_m": 1383.0912958620613,
@@ -8752,6 +8820,7 @@
             "within_target": true
           },
           {
+            "charge_sooner_s": null,
             "difference_s": -0.4735227182202806,
             "expected_difference_s": -0.5475982805483268,
             "hpr_height_m": 152.3999999999886,
@@ -9916,18 +9985,18 @@
         "deployments_within": 2,
         "flight_time_percent": {
           "count": 2,
-          "max": 5.777319147920442,
-          "mean_absolute": 29.206844194940796,
-          "median": -23.429525047020352,
-          "min": -52.63636924196115
+          "max": 5.795625354791354,
+          "mean_absolute": 29.20875883600296,
+          "median": -23.413133481211606,
+          "min": -52.62189231721457
         },
         "flights": 2,
         "landing_speed_percent": {
           "count": 2,
-          "max": 0.001683381972377495,
-          "mean_absolute": 0.00128725357538657,
-          "median": 0.00128725357538657,
-          "min": 0.0008911251783956446
+          "max": 0.0016833869426450853,
+          "mean_absolute": 0.0012876702872412318,
+          "median": 0.0012876702872412318,
+          "min": 0.0008919536318373783
         },
         "meeting_targets": 0,
         "meeting_targets_once_sized": 0
@@ -9937,16 +10006,16 @@
         "deployments_within": 43,
         "flight_time_percent": {
           "count": 51,
-          "max": 7.074408004455444,
-          "mean_absolute": 0.8909566713430609,
-          "median": -0.017306396358825943,
+          "max": 7.015797833940317,
+          "mean_absolute": 0.9037819599601099,
+          "median": 0.00504925307852829,
           "min": -1.571322785435797
         },
         "flights": 51,
         "landing_speed_percent": {
           "count": 51,
-          "max": 0.11589420918261398,
-          "mean_absolute": 0.013942799005729412,
+          "max": 0.11589419555209372,
+          "mean_absolute": 0.013943127806177357,
           "median": 0.00663707408366838,
           "min": 0.00022894909666728458
         },

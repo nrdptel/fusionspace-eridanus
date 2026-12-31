@@ -638,7 +638,9 @@ pub enum Trigger {
         /// The time after launch, s.
         time_s: f64,
     },
-    /// A motor's ejection delay after that motor's burnout. The motor is its index in
+    /// When a motor's ejection charge fires: its delay after its burn ends, where its thrust last
+    /// falls to 5% of its peak, and never before its burnout
+    /// ([`hpr_motor::SolidMotor::charge_after_burnout_s`]). The motor is its index in
     /// [`hpr_design::Assembly::motors`], and it must have a [`hpr_motor::Delay::Seconds`] delay.
     /// As [`Self::Time`], a delay that expires before the rail exit fires there. A motor that
     /// never lights never fires it, so on a cluster with a motor out
@@ -647,8 +649,8 @@ pub enum Trigger {
         /// The motor's index.
         motor: usize,
     },
-    /// A delay after a motor's burnout, whatever its ejection delay: a stage separation timed
-    /// from the booster's burnout. The motor is its index in [`hpr_design::Assembly::motors`].
+    /// A delay after a motor's burnout, its thrust curve's last point, whatever its ejection
+    /// delay: a stage separation timed from the booster's burnout. The motor is its index in [`hpr_design::Assembly::motors`].
     /// As [`Self::MotorDelay`], it fires no earlier than the rail exit, and never if the motor
     /// never lights.
     Burnout {
@@ -704,15 +706,16 @@ pub enum Inflation {
     /// cannot be used in SI as printed. [`Inflation::FILL_CONSTANT_RANGE_M_S`] holds the range,
     /// and `docs/physics/recovery.md` says what using it outside costs.
     ///
-    /// # Known issue
-    ///
-    /// The filling time is fixed once, from the airspeed at line stretch, and the drag area grows
-    /// on elapsed time, so a deployment near rest, as at apogee with a short lag in light wind,
-    /// fills over a long time and falls nearly drag-free meanwhile. Knacke's law is a filling
-    /// distance, `n D₀` ([#1811]). [`Inflation::issues`] gives the warning to print beside any
-    /// number from a flight that flies this law.
-    ///
-    /// [#1811]: https://github.com/nrdptel/fusionspace-eridanus/issues/1811
+    /// **Near rest it fills over a distance.** Knacke's law is a filling distance: "parachutes
+    /// should open within a fixed distance", `s_f = n D_p` (printed page 5-42), which `t_f` turns
+    /// into a time by the speed at line stretch (printed page 5-43). A canopy that opens slowly
+    /// and speeds up, as at apogee, covers that distance long before that time is up. So the
+    /// canopy is full at whichever comes first: `t_f` after line stretch, or once it has moved
+    /// `n D₀` through the air since. Its drag area is
+    /// `(C_D S)₀ max((t − t_d)/t_f, s/(n D₀))^j` until then, `s` being the distance through the
+    /// air. A canopy that only slows down while it fills never covers `n D₀` first, so it fills
+    /// in Knacke's `t_f` exactly; one at rest at line stretch has no `t_f` and fills over the
+    /// distance alone.
     FillConstant {
         /// The fill constant `n` (Table 5-6).
         constant: f64,
@@ -726,11 +729,8 @@ impl Inflation {
     /// to hold, m/s (150 to 500 ft/s, printed page 5-44).
     pub const FILL_CONSTANT_RANGE_M_S: (f64, f64) = (45.72, 152.4);
 
-    /// Knacke's filling time and growth exponent for `kind`, where his tables print both.
-    ///
-    /// The law given is [`Inflation::FillConstant`], which meets a known issue: a flight whose
-    /// device opens on it carries its warning ([`crate::issues::recovery_issue_warnings`]), and
-    /// [`Inflation::issues`] gives it to a caller without a flight.
+    /// Knacke's fill constant and growth exponent for `kind`, as [`Inflation::FillConstant`],
+    /// where his tables print both.
     #[must_use]
     pub const fn knacke(kind: CanopyType) -> Option<Self> {
         match (kind.fill_constant(), kind.growth_exponent()) {
@@ -739,30 +739,25 @@ impl Inflation {
         }
     }
 
-    /// The known issues a device filling by this law meets ([`InflationIssue`]): #1811 for
-    /// [`Self::FillConstant`], whatever the airspeed at line stretch, which only the flight
-    /// knows; none for [`Self::Instant`], which `hpr sim` and an OpenRocket file's flight fly, or
-    /// [`Self::FillingTime`], whose time is the caller's.
-    #[must_use]
-    pub fn issues(self) -> Vec<InflationIssue> {
-        match self {
-            Self::FillConstant { .. } => vec![InflationIssue::FillTimeFromLineStretch],
-            Self::Instant | Self::FillingTime { .. } => Vec::new(),
-        }
-    }
-
     /// The filling time, s, for a device of nominal diameter `diameter_m` deployed at airspeed
-    /// `airspeed_m_s`. Zero means the drag area appears at once.
+    /// `airspeed_m_s`. Zero means the drag area appears at once. Knacke's `n D₀/v` is infinite
+    /// at rest, where the filling distance alone fills the canopy ([`Self::filling_distance_m`]).
     fn filling_time_s(&self, diameter_m: Option<f64>, airspeed_m_s: f64) -> f64 {
         match *self {
             Self::Instant => 0.0,
             Self::FillingTime { time_s, .. } => time_s,
-            Self::FillConstant { constant, .. } => match diameter_m {
-                // A deployment at rest has no filling time: there is no flow to fill the canopy,
-                // and `n D₀/v` diverges. The canopy opens as the rocket picks up speed instead.
-                Some(diameter_m) if airspeed_m_s > 0.0 => constant * diameter_m / airspeed_m_s,
-                _ => 0.0,
-            },
+            Self::FillConstant { .. } => self
+                .filling_distance_m(diameter_m)
+                .map_or(0.0, |distance_m| distance_m / airspeed_m_s),
+        }
+    }
+
+    /// Knacke's filling distance `n D₀`, m, for a device of nominal diameter `diameter_m`: the
+    /// most it moves through the air while it fills. `None` for a law with no such distance.
+    fn filling_distance_m(&self, diameter_m: Option<f64>) -> Option<f64> {
+        match *self {
+            Self::Instant | Self::FillingTime { .. } => None,
+            Self::FillConstant { constant, .. } => diameter_m.map(|d| constant * d),
         }
     }
 
@@ -771,63 +766,6 @@ impl Inflation {
         match *self {
             Self::Instant => 1.0,
             Self::FillingTime { exponent, .. } | Self::FillConstant { exponent, .. } => exponent,
-        }
-    }
-}
-
-/// A known issue an inflation law meets, by its number on GitHub ([`Inflation::issues`]).
-///
-/// Nothing `hpr sim`, an OpenRocket file's flight or the Python package flies meets one: they
-/// open every device at once ([`Inflation::Instant`]). A library caller who flies another law
-/// prints the warning beside the descent's numbers.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum InflationIssue {
-    /// [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811):
-    /// [`Inflation::FillConstant`] fixes `t_f = n D₀/v` once, from the airspeed `v` at line
-    /// stretch, and grows the drag area on elapsed time. Knacke's law is a filling distance:
-    /// "parachutes should open within a fixed distance", `s_f = n D_p` (*Parachute Recovery
-    /// Systems Design Manual*, NWC TP 6575, 1991, printed pp. 5-42 to 5-43). Near rest the time
-    /// grows without bound and the canopy falls almost drag-free while it fills. The issue's case,
-    /// an 8.3 kg rocket under a 1.5 m flat circular canopy deployed at apogee at sea level: at
-    /// 1 m/s the time law loses 216 m before full against 12 m filled over the distance, and
-    /// tops out at 29.3 against 11.7 m/s; at 20 m/s the two agree (1.6 against 1.9 m). The peak
-    /// load barely moves (116 against 110 N). The descent's time reads short, and with it the
-    /// drift, the flattering side for a field; its speeds and the fill speed read high.
-    FillTimeFromLineStretch,
-}
-
-impl InflationIssue {
-    /// The issue's number on GitHub.
-    #[must_use]
-    pub const fn number(self) -> u32 {
-        match self {
-            Self::FillTimeFromLineStretch => 1811,
-        }
-    }
-
-    /// The issue's address.
-    #[must_use]
-    pub fn url(self) -> String {
-        format!(
-            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
-            self.number()
-        )
-    }
-
-    /// The warning's text, which names the issue first.
-    #[must_use]
-    pub const fn message(self) -> &'static str {
-        match self {
-            Self::FillTimeFromLineStretch => {
-                "issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \
-                 its airspeed at line stretch, not over his filling distance of n nominal \
-                 diameters, so one deployed near rest falls almost drag-free for a long \
-                 stretch. In the issue's case, an 8.3 kg rocket's 1.5 m canopy deployed at \
-                 1 m/s lost 216 m before full against 12 m. The descent's time and drift read \
-                 short, its speeds high"
-            }
         }
     }
 }
@@ -923,7 +861,8 @@ impl Device {
         }
     }
 
-    /// The same device, released when device `index` is fully open.
+    /// The same device, released when device `index` is fully open, or would have been if it is cut
+    /// away before then.
     #[must_use]
     pub fn with_release_by(mut self, index: usize) -> Self {
         self.released_by = Some(index);
@@ -1327,7 +1266,8 @@ pub(crate) fn trigger_time_s(
                     value: delay_s,
                 });
             }
-            Ok(burnout_s(motor).map(|t| t + delay_s))
+            let after_burnout_s = placed.mounted.motor.charge_after_burnout_s(delay_s);
+            Ok(burnout_s(motor).map(|t| t + after_burnout_s))
         }
         Trigger::Burnout { motor, delay_s } => {
             if motor >= motors.len() {
@@ -1409,14 +1349,90 @@ pub(crate) struct DeviceRun {
     pub(crate) deploy_s: Option<f64>,
     /// When it deployed (line stretch), s.
     pub(crate) deployed_s: Option<f64>,
-    /// Its filling time, s, fixed at deployment.
+    /// Its filling time, s, fixed at deployment: the longest it can take to fill.
     pub(crate) filling_time_s: f64,
+    /// How far it has moved while it fills, for a law with a filling distance.
+    fill: Option<Fill>,
+    /// When it is full, s, once that is known: from its deployment for a filling time, and from
+    /// the last stretch of its fill for a filling distance ([`Run::fill_on`]).
+    full_s: Option<f64>,
     /// When it is released, s: the time the device that releases it is fully open.
     pub(crate) released_s: Option<f64>,
     /// Whether that release has been recorded.
     pub(crate) release_recorded: bool,
     /// Whether it was cut away before its own charge fired, so it never deploys.
     pub(crate) abandoned: bool,
+}
+
+/// How many stretches a canopy's fill over a distance is cut into, of the time a free fall from
+/// its airspeed at line stretch takes to cover that distance, `2 S/(v + √(v² + 2 g S))`: the
+/// flight stops at the end of each and measures the distance afresh ([`Run::fill_on`]). Between
+/// two stops the drag area follows the distance a constant acceleration gives, which is off by
+/// the acceleration's change alone, the third order in the stretch.
+const FILL_STRETCHES: f64 = 32.0;
+
+/// Standard gravity, m/s², which only sizes the stretches of a fill ([`FILL_STRETCHES`]).
+const STRETCH_GRAVITY_M_S2: f64 = 9.806_65;
+
+/// How far a canopy has moved through the air since its line stretch, while it fills.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Fill {
+    /// The filling distance `S = n D₀`, m.
+    distance_m: f64,
+    /// The longest stretch between two measurements, s ([`FILL_STRETCHES`]).
+    stretch_s: f64,
+    /// When the distance was last measured, s.
+    at_s: f64,
+    /// The distance by then, m.
+    gone_m: f64,
+    /// The velocity through the air then, m/s.
+    air_velocity_m_s: DVec3,
+    /// Its rate then, m/s².
+    air_acceleration_m_s2: DVec3,
+}
+
+impl Fill {
+    /// The fill of a canopy whose lines stretch at `t`, moving at `airspeed_m_s`.
+    fn new(distance_m: f64, t: f64, airspeed_m_s: f64) -> Self {
+        let free_fall_s = 2.0 * distance_m
+            / (airspeed_m_s + airspeed_m_s.hypot((2.0 * STRETCH_GRAVITY_M_S2 * distance_m).sqrt()));
+        Self {
+            distance_m,
+            stretch_s: free_fall_s / FILL_STRETCHES,
+            at_s: t,
+            gone_m: 0.0,
+            air_velocity_m_s: DVec3::ZERO,
+            air_acceleration_m_s2: DVec3::ZERO,
+        }
+    }
+
+    /// The distance by `t`, m, from the last measurement on at its acceleration.
+    fn gone_at_m(&self, t: f64) -> f64 {
+        let after_s = (t - self.at_s).max(0.0);
+        let velocity = |s: f64| self.air_velocity_m_s + self.air_acceleration_m_s2 * s;
+        self.gone_m + path_m(after_s, [0.0, 0.5 * after_s, after_s].map(velocity))
+    }
+
+    /// Measures the distance at `t`, where the canopy moves at `air_velocity_m_s`: the velocity
+    /// between is the quadratic through the last one, its rate then and this one.
+    fn measure(&mut self, t: f64, air_velocity_m_s: DVec3) {
+        let after_s = t - self.at_s;
+        if after_s > 0.0 {
+            let start = self.air_velocity_m_s;
+            let halfway = start * 0.75
+                + air_velocity_m_s * 0.25
+                + self.air_acceleration_m_s2 * (0.25 * after_s);
+            self.gone_m += path_m(after_s, [start, halfway, air_velocity_m_s]);
+        }
+        self.at_s = t;
+        self.air_velocity_m_s = air_velocity_m_s;
+    }
+}
+
+/// The length of a path flown in `time_s` at the velocities given at its start, halfway and its
+/// end, m: Simpson's rule on the speed.
+fn path_m(time_s: f64, [start, halfway, end]: [DVec3; 3]) -> f64 {
+    time_s / 6.0 * (start.length() + 4.0 * halfway.length() + end.length())
 }
 
 /// Every device's progress through one flight. The [`crate::Simulation`] is not mutated by a run
@@ -1446,39 +1462,129 @@ impl Run {
         deploy_s
     }
 
-    /// Deploys device `index` at `t` with airspeed `airspeed_m_s`, schedules the release of
-    /// whatever it releases for the moment its own canopy is full, and returns that time.
+    /// Deploys device `index` at `t` with airspeed `airspeed_m_s`, and returns when it is full,
+    /// if that is known: a canopy filling over a distance is full when it has covered it
+    /// ([`Self::fill_on`]).
     pub(crate) fn deploy(
         &mut self,
         devices: &[Device],
         index: usize,
         t: f64,
         airspeed_m_s: f64,
-    ) -> f64 {
+    ) -> Option<f64> {
         let device = &devices[index];
-        let filling_time_s = device
+        let diameter_m = device.drag.nominal_diameter_m();
+        let filling_time_s = device.inflation.filling_time_s(diameter_m, airspeed_m_s);
+        let fill = device
             .inflation
-            .filling_time_s(device.drag.nominal_diameter_m(), airspeed_m_s);
-        self.devices[index].deployed_s = Some(t);
-        self.devices[index].filling_time_s = filling_time_s;
-        let full_s = t + filling_time_s;
+            .filling_distance_m(diameter_m)
+            .map(|distance_m| Fill::new(distance_m, t, airspeed_m_s));
+        let run = &mut self.devices[index];
+        run.deployed_s = Some(t);
+        run.filling_time_s = filling_time_s;
+        run.fill = fill;
+        let full_s = fill.is_none().then_some(t + filling_time_s);
+        self.full_at(devices, index, full_s);
+        full_s
+    }
+
+    /// Sets when device `index` is full, and schedules the release of whatever it releases for
+    /// that moment.
+    fn full_at(&mut self, devices: &[Device], index: usize, full_s: Option<f64>) {
+        self.devices[index].full_s = full_s;
         for (other, run) in devices.iter().zip(&mut self.devices) {
-            if other.released_by == Some(index) && run.released_s.is_none() {
-                run.released_s = Some(full_s);
+            if other.released_by == Some(index) && !run.release_recorded {
+                run.released_s = full_s;
             }
         }
-        full_s
+    }
+
+    /// The devices among those for which `member` is true that are filling over a distance at
+    /// `t`. One cut away while it fills still counts: a device it releases goes when it would have
+    /// been full, as with a filling time, which is known from the line stretch on.
+    fn filling(&self, member: impl Fn(usize) -> bool, t: f64) -> Vec<usize> {
+        (0..self.devices.len())
+            .filter(|&index| {
+                let run = &self.devices[index];
+                run.fill.is_some() && run.full_s.is_none_or(|full_s| t < full_s) && member(index)
+            })
+            .collect()
+    }
+
+    /// Whether a device among those for which `member` is true is filling over a distance at `t`,
+    /// so that the flight has to measure it ([`Self::fill_to`], [`Self::fill_on`]).
+    pub(crate) fn fills(&self, member: impl Fn(usize) -> bool, t: f64) -> bool {
+        !self.filling(member, t).is_empty()
+    }
+
+    /// Measures how far the filling devices for which `member` is true have moved through the air
+    /// by `t`, the end of a stretch of the flight, where they move at `air_velocity_m_s`.
+    pub(crate) fn fill_to(
+        &mut self,
+        member: impl Fn(usize) -> bool,
+        t: f64,
+        air_velocity_m_s: DVec3,
+    ) {
+        for index in self.filling(member, t) {
+            if let Some(fill) = &mut self.devices[index].fill {
+                fill.measure(t, air_velocity_m_s);
+            }
+        }
+    }
+
+    /// Sets the filling devices for which `member` is true off from `t` at `air_velocity_m_s`,
+    /// whose rate is `air_acceleration_m_s2`, and returns when each needs the flight to stop: at
+    /// the end of its stretch ([`FILL_STRETCHES`]), or when it is full if that comes first. The
+    /// two may have stepped at `t`, as another device opened or a piece left.
+    pub(crate) fn fill_on(
+        &mut self,
+        devices: &[Device],
+        member: impl Fn(usize) -> bool,
+        t: f64,
+        (air_velocity_m_s, air_acceleration_m_s2): (DVec3, DVec3),
+    ) -> Vec<f64> {
+        let mut stops = Vec::new();
+        for index in self.filling(member, t) {
+            let run = &mut self.devices[index];
+            let (Some(fill), Some(deployed_s)) = (&mut run.fill, run.deployed_s) else {
+                continue;
+            };
+            fill.at_s = t;
+            fill.air_velocity_m_s = air_velocity_m_s;
+            fill.air_acceleration_m_s2 = air_acceleration_m_s2;
+            let next_s = t + fill.stretch_s;
+            let mut full_s = (deployed_s + run.filling_time_s <= next_s)
+                .then_some(deployed_s + run.filling_time_s);
+            if fill.gone_at_m(next_s) >= fill.distance_m {
+                // Covered by the stretch's end and not by its start, so halving it closes on where
+                // it is covered.
+                let (mut short_s, mut covered_s) = (t, next_s);
+                loop {
+                    let middle_s = 0.5 * (short_s + covered_s);
+                    if middle_s <= short_s || middle_s >= covered_s {
+                        break;
+                    }
+                    if fill.gone_at_m(middle_s) >= fill.distance_m {
+                        covered_s = middle_s;
+                    } else {
+                        short_s = middle_s;
+                    }
+                }
+                full_s = Some(full_s.map_or(covered_s, |full_s| full_s.min(covered_s)));
+            }
+            stops.push(full_s.unwrap_or(next_s));
+            self.full_at(devices, index, full_s);
+        }
+        stops
     }
 
     /// Every time device `index` already has that a descent must not step past: its deployment,
     /// the end of its filling and its release.
     pub(crate) fn times_of(&self, index: usize) -> Vec<f64> {
-        let run = self.devices[index];
+        let run = &self.devices[index];
         let mut times = Vec::new();
         times.extend(run.deploy_s);
-        if let Some(deployed_s) = run.deployed_s {
-            times.push(deployed_s + run.filling_time_s);
-        }
+        times.extend(run.full_s);
         times.extend(run.released_s);
         times.retain(|time| time.is_finite());
         times
@@ -1556,7 +1662,9 @@ impl Run {
     /// The total drag area of the open devices at `t`, m².
     ///
     /// A device deployed at `t_d` with filling time `t_f` and growth exponent `j` contributes
-    /// `(C_D S)₀ min(1, (t − t_d)/t_f)^j`, and nothing once it is released.
+    /// `(C_D S)₀ min(1, (t − t_d)/t_f)^j`, and nothing once it is released. One with a filling
+    /// distance `S` too, having moved `s` through the air, contributes
+    /// `(C_D S)₀ min(1, max((t − t_d)/t_f, s/S))^j`.
     pub(crate) fn drag_area_m2(&self, devices: &[Device], t: f64) -> f64 {
         (0..devices.len())
             .map(|index| self.one_drag_area_m2(devices, index, t))
@@ -1566,7 +1674,7 @@ impl Run {
     /// The drag area of device `index` at `t`, m²: nothing before it deploys or after it is
     /// released, and its inflation law in between.
     fn one_drag_area_m2(&self, devices: &[Device], index: usize, t: f64) -> f64 {
-        let (device, run) = (&devices[index], self.devices[index]);
+        let (device, run) = (&devices[index], &self.devices[index]);
         let Some(deployed_s) = run.deployed_s else {
             return 0.0;
         };
@@ -1578,10 +1686,15 @@ impl Run {
         if elapsed < 0.0 {
             return 0.0;
         }
-        if run.filling_time_s <= 0.0 {
+        let covered = run.fill.is_some() && run.full_s.is_some_and(|full_s| t >= full_s);
+        if run.filling_time_s <= 0.0 || covered {
             return full;
         }
-        let fraction = (elapsed / run.filling_time_s).min(1.0);
+        let of_time = elapsed / run.filling_time_s;
+        let of_distance = run
+            .fill
+            .map_or(0.0, |fill| fill.gone_at_m(t) / fill.distance_m);
+        let fraction = of_time.max(of_distance).min(1.0);
         // `j` is 1 (ribbon and ringslot) or 2 (solid cloth) for every canopy Knacke's method
         // names, so the common cases avoid `powf`.
         let growth = match device.inflation.exponent() {
@@ -2052,25 +2165,6 @@ mod tests {
         }
 
         assert_eq!(Inflation::knacke(CanopyType::Hemispherical), None);
-        // Issue #1811: Knacke's fill-constant law warns that it fills on time, not distance;
-        // the instant opening `hpr sim` flies, and a time the caller fixes, don't.
-        let knacke = Inflation::knacke(CanopyType::FlatCircular).unwrap();
-        assert_eq!(
-            knacke.issues(),
-            vec![InflationIssue::FillTimeFromLineStretch]
-        );
-        for law in [
-            Inflation::Instant,
-            Inflation::FillingTime {
-                time_s: 1.0,
-                exponent: 2.0,
-            },
-        ] {
-            assert!(law.issues().is_empty(), "{law:?}");
-        }
-        let issue = InflationIssue::FillTimeFromLineStretch;
-        assert!(issue.message().starts_with("issue #1811: "));
-        assert!(issue.url().ends_with("/issues/1811"));
         assert_eq!(
             Inflation::knacke(CanopyType::FlatCircular),
             Some(Inflation::FillConstant {
@@ -2445,25 +2539,30 @@ mod tests {
     }
 
     #[test]
-    fn a_charge_on_a_motor_delay_warns_of_1813_with_its_curves_tail() {
-        // #1813 on both sides: a device fired by the motor's delay meets it, quoting how far the
-        // curve's last point runs past its 5%-of-peak burn end; one fired at apogee doesn't, nor
-        // one whose delay the flight ends before; no top Mach number, none.
-        use crate::issues::{IssueDetail, KnownIssue, delay_clock_issue_warnings};
-        use crate::metrics::Peak;
-        let peak = Peak {
-            value: 0.5,
-            time_s: 3.0,
-            height_above_ground_m: 100.0,
-        };
-        let fly = |trigger: Trigger, max_time_s: f64| {
-            let sim = Simulation::new(
-                &with_delay(design("rocketpy-valetudo"), 2.0),
+    fn a_motors_delay_runs_from_where_its_thrust_falls_to_5_percent_of_its_peak() {
+        // #1813: NFPA 1125 §7.8.4 starts a delay "at the point where thrust falls below 5 percent
+        // of peak thrust". On AeroTech's L400 that is 3.65 s before the curve's last point, the
+        // longest tail of the catalog's default curves, so it tells the two apart: the charge, the
+        // known time of its trigger and the optimum delay all count from the 5% point.
+        let l400 = hpr_motor::Catalog::bundled()
+            .unwrap()
+            .find("L400W")
+            .next()
+            .unwrap()
+            .bundled_motor()
+            .unwrap();
+        let fly = |delay_s: f64| {
+            let mut rocket = with_delay(design("rocketpy-valetudo"), delay_s);
+            for configuration in &mut rocket.configurations {
+                configuration.motors[0].motor = l400.clone();
+            }
+            Simulation::new(
+                &rocket,
                 "example",
                 analytic_environment(UniformAir::sea_level(), G),
                 Rail::vertical(3.0),
                 FlightSettings {
-                    max_time_s,
+                    accept_design_errors: true,
                     ..FlightSettings::default()
                 },
             )
@@ -2471,68 +2570,36 @@ mod tests {
             .with_recovery(vec![Device::new(
                 "ejection",
                 DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
-                trigger,
+                Trigger::MotorDelay { motor: 0 },
             )])
-            .unwrap();
+            .unwrap()
+        };
+        let (curve, burnout_s) = (l400.curve(), l400.burnout_time_s());
+        for delay_s in [4.0, 6.0] {
+            let sim = fly(delay_s);
             let result = sim.run(&mut ()).unwrap();
-            (sim, result)
-        };
-        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 3600.0);
-        let placed = &sim.assembly().motors[0];
-        let motor = &placed.mounted.motor;
-        let gap_s = motor.burnout_time_s() - motor.curve().burn_window_s().1;
-        assert!(gap_s > 0.0, "{gap_s}");
-        let warnings =
-            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak));
-        let [warning] = &warnings[..] else {
-            panic!("{warnings:?}")
-        };
-        assert_eq!(warning.issue, KnownIssue::DelayFromCurveEnd);
-        assert_eq!(warning.number(), 1813);
-        assert_eq!(warning.parts, std::slice::from_ref(&placed.mount));
-        assert_eq!(warning.detail, Some(IssueDetail::DelayClock { gap_s }));
-        let message = warning.message();
-        for words in [
-            "issue #1813: a motor's ejection delay is timed from its thrust curve's last point.",
-            "NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below \
-             5% of its peak.",
-            "a median 0.067 s later, up to 3.65 s",
-            "the optimum delay reads that much short",
-            "the deployment speed reads low, the side that flatters",
-        ] {
-            assert!(message.contains(words), "{words:?} not in {message}");
+            let fired_s = result.event(EventKind::Trigger(0)).unwrap().sample.time_s;
+            let started_s = fired_s - delay_s;
+            // Where the clock started, the curve is at 5% of its peak and falls from there, 3.65 s
+            // before its last point.
+            let share = curve.thrust_n(started_s) / curve.peak_thrust_n();
+            assert!((share - 0.05).abs() < 1e-9, "{share} at {started_s} s");
+            assert!((burnout_s - started_s - 3.65).abs() < 0.01, "{started_s} s");
+            let known_s = sim.recovery()[0].trigger.known_time_s(sim.assembly());
+            assert_eq!(known_s.unwrap(), Some(fired_s));
+            let best = crate::metrics::optimum_delays(&sim).unwrap().unwrap()[0];
+            assert!((best.apogee_s - best.delay_s - started_s).abs() < 1e-9);
+            assert_eq!(best.burnout_s, burnout_s);
         }
-        // The flight's own tail, to two figures rounded up.
-        let quoted: f64 = message
-            .split("On this flight's motor that point comes ")
-            .nth(1)
-            .and_then(|rest| rest.split(" s before the curve's last.").next())
-            .and_then(|figure| figure.parse().ok())
-            .unwrap_or_else(|| panic!("{message}"));
-        assert!(
-            quoted >= gap_s && quoted < gap_s * 1.1,
-            "{quoted} for {gap_s}"
-        );
-        assert!(
-            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, None)
-                .is_empty()
-        );
-        let (sim, result) = fly(Trigger::Apogee, 3600.0);
-        assert!(
-            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
-                .is_empty()
-        );
-        // Cut before burnout: the delay never fires.
-        let (sim, result) = fly(Trigger::MotorDelay { motor: 0 }, 1.0);
-        assert!(
-            delay_clock_issue_warnings(sim.assembly(), sim.recovery(), &[], &result, Some(peak))
-                .is_empty()
-        );
+        // A delay of zero waits for the propellant to go: it fires at burnout, not in the tail.
+        let result = fly(0.0).run(&mut ()).unwrap();
+        let fired_s = result.event(EventKind::Trigger(0)).unwrap().sample.time_s;
+        assert_eq!(fired_s, burnout_s);
     }
 
     #[test]
     fn a_motor_delay_fires_a_device_and_a_canopy_fills_by_knackes_law() {
-        // The ejection charge of Valetudo's motor (a 2 s delay after its 3.26 s burn) fires the
+        // The ejection charge of Valetudo's motor (a 2 s delay from the end of its burn) fires the
         // canopy, which then fills over t_f = n D₀/v from the airspeed at line stretch, its drag
         // area growing as (t/t_f)^j.
         let kind = CanopyType::FlatCircular;
@@ -2559,7 +2626,7 @@ mod tests {
             Some(hpr_motor::Delay::Seconds(delay_s)) => delay_s,
             other => panic!("Valetudo's motor has no delay in seconds: {other:?}"),
         };
-        let burnout_s = sim.assembly().motors[0].mounted.motor.burnout_time_s();
+        let burn_end_s = sim.assembly().motors[0].mounted.motor.burn_end_s();
         let mut recorder =
             Recorder::new(vec![Channel::Time, Channel::RecoveryDragArea], None).unwrap();
         let result = sim.run(&mut recorder).unwrap();
@@ -2567,10 +2634,10 @@ mod tests {
         let trigger = result.event(EventKind::Trigger(0)).unwrap().sample;
         let deployment = result.event(EventKind::Deployment(0)).unwrap().sample;
         assert!(
-            (trigger.time_s - (burnout_s + delay_s)).abs() < 1e-12,
+            (trigger.time_s - (burn_end_s + delay_s)).abs() < 1e-12,
             "{} vs {}",
             trigger.time_s,
-            burnout_s + delay_s
+            burn_end_s + delay_s
         );
         assert_eq!(deployment.time_s, trigger.time_s, "no lag was given");
         assert_eq!(deployment.recovery_drag_area_m2, 0.0, "it starts empty");
@@ -5969,66 +6036,573 @@ mod tests {
         assert!(!KnownIssue::DrogueBesideMain.has_mach_condition());
     }
 
+    /// Where a canopy on Knacke's fill constant is full, and how it got there.
+    #[derive(Debug, Clone, Copy)]
+    struct Filled {
+        /// After line stretch, s.
+        after_s: f64,
+        /// The height lost since, m.
+        lost_m: f64,
+        /// The largest airspeed on the way, m/s.
+        top_m_s: f64,
+    }
+
+    /// The fill of `kind` at `diameter_m` under `mass_kg`, whose lines stretch while it moves at
+    /// `through_air_m_s`, in still or uniformly moving air of density `rho`: an integration apart
+    /// from the flight's, with the distance through the air as a state of its own and fixed small
+    /// steps (fourth-order Runge–Kutta). In air moving at one velocity the equations are those of
+    /// still air, seen from the air.
+    fn filled_by_hand(
+        kind: CanopyType,
+        diameter_m: f64,
+        mass_kg: f64,
+        rho: f64,
+        through_air_m_s: DVec3,
+    ) -> Filled {
+        let distance_m = kind.fill_constant().unwrap() * diameter_m;
+        let filling_s = distance_m / through_air_m_s.length();
+        let k_per_m =
+            rho * kind.drag_coefficient() * PI * diameter_m * diameter_m / 4.0 / (2.0 * mass_kg);
+        let fraction = |t: f64, gone_m: f64| (t / filling_s).max(gone_m / distance_m).min(1.0);
+        let rates = |t: f64, (velocity, gone_m): (DVec3, f64)| {
+            let growth = fraction(t, gone_m).powf(kind.growth_exponent().unwrap());
+            let speed = velocity.length();
+            (
+                DVec3::new(0.0, 0.0, -G) - velocity * (k_per_m * growth * speed),
+                speed,
+            )
+        };
+        let step = |t: f64, state: (DVec3, f64), step_s: f64| {
+            let along = |(a, v): (DVec3, f64), h: f64| (state.0 + a * h, state.1 + v * h);
+            let k1 = rates(t, state);
+            let k2 = rates(t + 0.5 * step_s, along(k1, 0.5 * step_s));
+            let k3 = rates(t + 0.5 * step_s, along(k2, 0.5 * step_s));
+            let k4 = rates(t + step_s, along(k3, step_s));
+            (
+                state.0 + (k1.0 + (k2.0 + k3.0) * 2.0 + k4.0) * (step_s / 6.0),
+                state.1 + (k1.1 + (k2.1 + k3.1) * 2.0 + k4.1) * (step_s / 6.0),
+            )
+        };
+        let (mut t, mut lost_m, mut step_s) = (0.0, 0.0, 1e-3);
+        let (mut state, mut top_m_s) = ((through_air_m_s, 0.0), through_air_m_s.length());
+        // Steps that would pass the end are halved, down to 1e-9 s from it.
+        while step_s > 1e-9 {
+            let next = step(t, state, step_s);
+            if fraction(t + step_s, next.1) >= 1.0 {
+                step_s *= 0.5;
+                continue;
+            }
+            lost_m -= 0.5 * step_s * (state.0.z + next.0.z);
+            (state, t) = (next, t + step_s);
+            top_m_s = top_m_s.max(state.0.length());
+        }
+        Filled {
+            after_s: t,
+            lost_m,
+            top_m_s,
+        }
+    }
+
+    /// The same from a recorded flight: from its first row at `opened_s` to its first with the
+    /// whole drag area `full_m2`.
+    fn filled_in_flight(recorder: &Recorder, opened_s: f64, full_m2: f64) -> Filled {
+        let of = |name| column(recorder, name);
+        let (times, heights) = (of("time_s"), of("height_above_ground_m"));
+        let (airspeeds, areas) = (of("airspeed_m_s"), of("recovery_drag_area_m2"));
+        let start = times.iter().position(|t| *t >= opened_s).unwrap();
+        let end = areas.iter().position(|a| *a >= full_m2).unwrap();
+        assert!(areas[start..end].iter().all(|area| *area < full_m2));
+        Filled {
+            after_s: times[end] - times[start],
+            lost_m: heights[start] - heights[end],
+            top_m_s: airspeeds[start..=end].iter().copied().fold(0.0, f64::max),
+        }
+    }
+
+    /// What [`filled_in_flight`] reads.
+    fn fill_recorder() -> Recorder {
+        Recorder::new(
+            vec![
+                Channel::Time,
+                Channel::HeightAboveGround,
+                Channel::Airspeed,
+                Channel::RecoveryDragArea,
+            ],
+            None,
+        )
+        .unwrap()
+    }
+
     #[test]
-    fn a_canopy_opened_on_knackes_fill_constant_warns_of_1811() {
-        // #1811 on both sides: a canopy that opens on Knacke's fill constant meets it, in a
-        // flight's own warnings and not only by the law's `issues()`; one opening at once, one
-        // on a filling time, and a fill-constant canopy that never opens don't.
-        use crate::issues::{KnownIssue, recovery_issue_warnings};
-        use crate::metrics::Peak;
-        let peak = Peak {
-            value: 0.2,
-            time_s: 0.0,
-            height_above_ground_m: 0.0,
-        };
-        let air = UniformAir::sea_level();
-        let warns = |devices: Vec<Device>| -> bool {
-            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
-            let result = sim
-                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
-                .unwrap();
-            recovery_issue_warnings(&devices, &result, Some(peak))
-                .iter()
-                .any(|warning| warning.issue == KnownIssue::FillTimeFromLineStretch)
-        };
-        let canopy = |inflation: Option<Inflation>, time_s: f64| {
-            let device = Device::new(
+    fn a_canopy_opened_at_apogee_fills_over_knackes_distance() {
+        // #1811: Knacke's law is a filling distance, `n D₀` (printed page 5-42). Its time form,
+        // `t_f = n D₀/v` (page 5-43), runs away at an apogee, where the airspeed at line stretch
+        // is near zero: on a time fixed there the rocket fell nearly drag-free for most of its
+        // height. A whole flight off a vertical rail in still air opens at its apogee, falls
+        // straight down, and is full `n D₀` lower.
+        let kind = CanopyType::FlatCircular;
+        let diameter_m = 1.5;
+        let sim = Simulation::new(
+            &design("rocketpy-valetudo"),
+            "example",
+            analytic_environment(UniformAir::sea_level(), G),
+            Rail::vertical(3.0),
+            FlightSettings::default(),
+        )
+        .unwrap()
+        .with_recovery(vec![
+            Device::new(
                 "main",
-                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
-                Trigger::Time { time_s },
+                DeviceDrag::canopy(kind, diameter_m),
+                Trigger::Apogee,
+            )
+            .with_inflation(Inflation::knacke(kind).unwrap()),
+        ])
+        .unwrap();
+        let mut recorder = fill_recorder();
+        let result = sim.run(&mut recorder).unwrap();
+        assert_eq!(result.termination, Termination::GroundHit);
+        let opened = result.event(EventKind::Deployment(0)).unwrap().sample;
+        assert!(opened.airspeed_m_s < 0.1, "{opened:?}");
+        let full_m2 = sim.recovery()[0].drag.drag_area_m2();
+        let flown = filled_in_flight(&recorder, opened.time_s, full_m2);
+        let distance_m = kind.fill_constant().unwrap() * diameter_m;
+        assert_eq!(distance_m, 12.0);
+        assert!((flown.lost_m - distance_m).abs() < 1e-3, "{flown:?}");
+        // Knacke's time from that airspeed would be over a hundred times as long.
+        assert!(
+            distance_m / opened.airspeed_m_s > 100.0 * flown.after_s,
+            "{flown:?} from {} m/s",
+            opened.airspeed_m_s
+        );
+    }
+
+    #[test]
+    fn a_filling_canopy_follows_an_integration_of_its_own_at_every_speed() {
+        // #1811: from rest to 60 m/s, straight down, across and up, in still air and in wind, the
+        // flight's fill is an independent integration's. From rest and slow, the distance fills
+        // the canopy; fast, Knacke's time does, as before.
+        let kind = CanopyType::FlatCircular;
+        let diameter_m = 1.5;
+        let distance_m = kind.fill_constant().unwrap() * diameter_m;
+        let air = UniformAir::sea_level();
+        let rho = air.0.density_kg_m3;
+        let down = |speed: f64| DVec3::new(0.0, 0.0, -speed);
+        let mut fills = Vec::new();
+        for (velocity, wind_m_s) in [
+            (down(0.0), 0.0),
+            (down(0.01), 0.0),
+            (down(1.0), 0.0),
+            (down(5.0), 0.0),
+            (down(20.0), 0.0),
+            (down(60.0), 0.0),
+            // Climbing still, and across the air: a wind from the west carries the air east.
+            (DVec3::new(0.0, 0.0, 6.0), 0.0),
+            (DVec3::ZERO, 8.0),
+            (DVec3::new(-15.0, 0.0, 3.0), 8.0),
+        ] {
+            let environment = if wind_m_s > 0.0 {
+                analytic_wind_environment(air, G, ConstantWind::new(wind_m_s, 1.5 * PI).unwrap())
+            } else {
+                analytic_environment(air, G)
+            };
+            let device = open_at_start(DeviceDrag::canopy(kind, diameter_m))
+                .with_inflation(Inflation::knacke(kind).unwrap());
+            let full_m2 = device.drag.drag_area_m2();
+            let sim = flight(environment, vec![device], 3600.0);
+            let mass_kg = sim.assembly().mass_properties(START_S).mass_kg;
+            let mut recorder = fill_recorder();
+            let result = sim
+                .run_free(START_S, dropped(&sim, 2_000.0, velocity), &mut recorder)
+                .unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            let opened = result.event(EventKind::Deployment(0)).unwrap().sample;
+            let through_air = velocity - DVec3::new(wind_m_s, 0.0, 0.0);
+            assert!(
+                (opened.airspeed_m_s - through_air.length()).abs() < 1e-9,
+                "the wind blows the other way: {} m/s",
+                opened.airspeed_m_s
             );
-            match inflation {
-                Some(inflation) => device.with_inflation(inflation),
-                None => device,
+            let flown = filled_in_flight(&recorder, START_S, full_m2);
+            let by_hand = filled_by_hand(kind, diameter_m, mass_kg, rho, through_air);
+            for (flown, by_hand, slack) in [
+                (flown.after_s, by_hand.after_s, 2e-5),
+                (flown.lost_m, by_hand.lost_m, 3e-4),
+                // Read off the flight's rows, which miss a top between two of them.
+                (flown.top_m_s, by_hand.top_m_s, 3e-3),
+            ] {
+                assert!(
+                    (flown - by_hand).abs() < slack,
+                    "{velocity} m/s, wind {wind_m_s}: {flown} against {by_hand}"
+                );
+            }
+            fills.push(flown);
+        }
+        // A deployment at rest is the limit of a slow one, not an opening at once.
+        let (rest, slow) = (fills[0], fills[1]);
+        assert!((rest.lost_m - distance_m).abs() < 1e-3, "{rest:?}");
+        assert!(
+            (rest.lost_m - slow.lost_m).abs() < 1e-2,
+            "{rest:?} {slow:?}"
+        );
+        assert!(
+            (rest.after_s - slow.after_s).abs() < 1e-2,
+            "{rest:?} {slow:?}"
+        );
+        // Fast, and climbing at 6 m/s through its apogee, the canopy covers less than `n D₀` in
+        // Knacke's `n D₀/v`, so it is full then to the last figure.
+        for (flown, airspeed_m_s) in [(fills[5], 60.0), (fills[6], 6.0)] {
+            let filling_s = distance_m / airspeed_m_s;
+            assert!(
+                (flown.after_s - filling_s).abs() < 1e-9,
+                "{flown:?} against {filling_s} s"
+            );
+        }
+    }
+
+    /// A device whose drag is too small to matter, open at once from `time_s`.
+    fn token(name: &str, time_s: f64) -> Device {
+        Device::new(
+            name,
+            DeviceDrag::DragArea { cd_s_m2: 1e-6 },
+            Trigger::Time { time_s },
+        )
+    }
+
+    /// Flies `devices` from rest at 500 m in still air, all their times on the flight's clock, and
+    /// gives the time and height at which each of the first `count` is released.
+    fn releases(devices: Vec<Device>, count: usize) -> Vec<(f64, f64)> {
+        let air = UniformAir::sea_level();
+        let sim = flight(analytic_environment(air, G), devices, 3600.0);
+        let result = sim
+            .run_free(START_S, dropped(&sim, 500.0, DVec3::ZERO), &mut ())
+            .unwrap();
+        assert_eq!(result.termination, Termination::GroundHit);
+        (0..count)
+            .map(|index| {
+                let sample = result
+                    .event(EventKind::Release(index))
+                    .unwrap_or_else(|| panic!("device {index} was never released"))
+                    .sample;
+                (sample.time_s, 500.0 - sample.height_above_ground_m)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn two_canopies_each_fill_over_their_own_distance_through_another_devices_opening() {
+        // Two canopies on Knacke's fill constant open together at rest, 1 m and 1.5 m across, each
+        // letting a token device go when it is full: 8 m and 12 m lower, as each fills over its own
+        // `n D₀`. Then a third device opens halfway through the first fill, and 5 ms before its
+        // end, inside the last stretch, where the time it was going to be full is already set. Its
+        // 20 m² stop the rocket within a meter or two, so that time is well wrong, and the
+        // distances still have to be `n D₀`.
+        let kind = CanopyType::FlatCircular;
+        let main = |diameter_m| {
+            open_at_start(DeviceDrag::canopy(kind, diameter_m))
+                .with_inflation(Inflation::knacke(kind).unwrap())
+        };
+        let pair = || {
+            vec![
+                token("small one's", START_S).with_release_by(2),
+                token("large one's", START_S).with_release_by(3),
+                main(1.0),
+                main(1.5),
+            ]
+        };
+        let check = |released: &[(f64, f64)], what: &str| {
+            for (&(_, lost_m), distance_m) in released.iter().zip([8.0, 12.0]) {
+                assert!(
+                    (lost_m - distance_m).abs() < 5e-3,
+                    "{what}: {lost_m} m, not {distance_m}"
+                );
             }
         };
-        let knacke = Inflation::knacke(CanopyType::FlatCircular);
-        assert!(knacke.is_some());
-        assert!(warns(vec![canopy(knacke, START_S)]));
-        assert!(!warns(vec![canopy(None, START_S)]));
-        assert!(!warns(vec![canopy(
-            Some(Inflation::FillingTime {
-                time_s: 0.5,
-                exponent: 2.0
-            }),
-            START_S
-        )]));
-        // Its charge fires after the landing, so it never opens.
-        assert!(!warns(vec![canopy(knacke, 5_000.0)]));
-        let message = crate::issues::IssueWarning {
-            issue: KnownIssue::FillTimeFromLineStretch,
-            max_mach: peak,
-            parts: Vec::new(),
-            detail: None,
+        let alone = releases(pair(), 2);
+        check(&alone, "alone");
+        let full_s = alone[0].0;
+        for opens_s in [START_S + 0.5 * (full_s - START_S), full_s - 0.005] {
+            let mut devices = pair();
+            devices.push(Device::new(
+                "third",
+                DeviceDrag::DragArea { cd_s_m2: 20.0 },
+                Trigger::Time { time_s: opens_s },
+            ));
+            let braked = releases(devices, 2);
+            check(&braked, "with a third");
+            assert!(braked[0].0 > full_s + 1e-4, "{braked:?} against {full_s} s");
         }
-        .message();
-        assert!(
-            message
-                .starts_with("issue #1811: a canopy on Knacke's fill constant fills over a time"),
-            "{message}"
+    }
+
+    #[test]
+    fn a_device_goes_when_the_canopy_that_releases_it_would_be_full_though_that_one_is_cut() {
+        // A reserve cuts a main away while it fills, and the main was to let a drogue go when full.
+        // The drogue still goes when the main would have been full, by either filling law: were it
+        // to hang on, its drag would read the landing gently, the side that flatters.
+        let kind = CanopyType::FlatCircular;
+        let chain = |inflation, cut_s: f64| {
+            let devices = vec![
+                token("drogue", START_S).with_release_by(1),
+                open_at_start(DeviceDrag::canopy(kind, 1.5))
+                    .with_inflation(inflation)
+                    .with_release_by(2),
+                token("reserve", START_S + cut_s),
+            ];
+            let released = releases(devices, 2);
+            assert_eq!(released[1].0, START_S + cut_s);
+            released[0]
+        };
+        // From rest the canopy is full after 1.64 s, so the later cut falls in the last stretch.
+        for cut_s in [0.3, 1.0, 1.62] {
+            let (_, lost_m) = chain(Inflation::knacke(kind).unwrap(), cut_s);
+            assert!((lost_m - 12.0).abs() < 5e-3, "cut at {cut_s} s: {lost_m} m");
+            let filling_s = 1.7;
+            let (released_s, _) = chain(
+                Inflation::FillingTime {
+                    time_s: filling_s,
+                    exponent: 2.0,
+                },
+                cut_s,
+            );
+            assert!((released_s - START_S - filling_s).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn filling_by_distance_or_time_reads_a_fast_openings_peak_no_higher_and_a_few_percent_low() {
+        // The larger of the two fractions fills a canopy a little ahead of Knacke's time law, so
+        // the rocket slows sooner and the peak load reads a little lower: the side that flatters a
+        // harness, so its size is pinned. Straight down, 8.3 kg under a 1.5 m canopy: 1.4% at
+        // 20 m/s, 2.8% at 23 m/s, the most, and under 0.1% at 60 m/s. Under a 2.5 m canopy it is
+        // 4.1% at 21 m/s.
+        for (diameter_m, least, reached) in [(1.5, 0.97, 0.98), (2.5, 0.955, 0.965)] {
+            let mut lowest: f64 = 1.0;
+            for speed_m_s in [20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 30.0, 40.0, 60.0] {
+                let moving = DVec3::new(0.0, 0.0, -speed_m_s);
+                let (law_n, time_n) = peaks_by_either_law_n(diameter_m, 1.0, moving);
+                let ratio = law_n / time_n;
+                assert!(
+                    ratio > least && ratio < 1.0 + 1e-3,
+                    "{ratio} at {speed_m_s} m/s under {diameter_m} m"
+                );
+                lowest = lowest.min(ratio);
+            }
+            assert!(lowest < reached, "{lowest} under {diameter_m} m");
+        }
+    }
+
+    #[test]
+    fn a_slow_openings_peak_reads_well_under_knackes_time_law() {
+        // Near rest his `n D₀/v` lets the rocket speed up before the canopy fills, so the peak load
+        // by the filling distance is well under his: the recovery page gives the most, moving level
+        // and straight down, for 8.3 kg under 1.5 m, and for 12 kg. The rocket's mass is its
+        // motor's and airframe's, so the heavier one is flown as this one in air thinner by the
+        // ratio of the masses: its accelerations are the same, and so is the ratio of two loads.
+        let level = |speed: f64| DVec3::new(speed, 0.0, 0.0);
+        let down = |speed: f64| DVec3::new(0.0, 0.0, -speed);
+        let speeds = [
+            1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0,
+        ];
+        for (heavier, level_low, down_low) in [(1.0, 0.86, 0.948), (12.0 / 8.3, 0.72, 0.78)] {
+            let lowest = |moving: &dyn Fn(f64) -> DVec3| {
+                let ratios = speeds.map(|speed| {
+                    let (law_n, time_n) = peaks_by_either_law_n(1.5, 1.0 / heavier, moving(speed));
+                    law_n / time_n
+                });
+                ratios.into_iter().fold(1.0, f64::min)
+            };
+            let (across, falling) = (lowest(&level), lowest(&down));
+            assert!((across - level_low).abs() < 5e-3, "{heavier}: {across}");
+            assert!((falling - down_low).abs() < 5e-3, "{heavier}: {falling}");
+        }
+    }
+
+    #[test]
+    fn a_canopy_opened_level_at_1_m_s_fills_in_12_m_not_over_knackes_12_s() {
+        // The recovery page's worked example (#1811): a 1.5 m flat circular canopy on 8.3 kg.
+        let kind = CanopyType::FlatCircular;
+        let filled = |inflation| {
+            let device = open_at_start(DeviceDrag::canopy(kind, 1.5)).with_inflation(inflation);
+            let full_m2 = device.drag.drag_area_m2();
+            let environment = analytic_environment(UniformAir::sea_level(), G);
+            let sim = flight(environment, vec![device], 3600.0);
+            let mass_kg = sim.assembly().mass_properties(START_S).mass_kg;
+            assert!((mass_kg - 8.3).abs() < 0.05, "{mass_kg} kg");
+            let mut recorder = fill_recorder();
+            let start = dropped(&sim, 2_000.0, DVec3::new(1.0, 0.0, 0.0));
+            sim.run_free(START_S, start, &mut recorder).unwrap();
+            filled_in_flight(&recorder, START_S, full_m2)
+        };
+        let by_time = filled(Inflation::FillingTime {
+            time_s: 12.0,
+            exponent: 2.0,
+        });
+        assert!((by_time.lost_m - 216.0).abs() < 0.5, "{by_time:?}");
+        assert!((by_time.top_m_s - 29.3).abs() < 0.05, "{by_time:?}");
+        let by_distance = filled(Inflation::knacke(kind).unwrap());
+        assert!((by_distance.after_s - 1.62).abs() < 5e-3, "{by_distance:?}");
+        assert!((by_distance.lost_m - 11.8).abs() < 0.05, "{by_distance:?}");
+        assert!((by_distance.top_m_s - 11.7).abs() < 0.05, "{by_distance:?}");
+    }
+
+    /// The peak loads, N, of the test rocket under a flat circular canopy `diameter_m` across that
+    /// opens as it moves at `velocity`, in still air of `thinner` times sea level's density: on
+    /// Knacke's fill constant, and on his time `n D₀/v` alone.
+    fn peaks_by_either_law_n(diameter_m: f64, thinner: f64, velocity: DVec3) -> (f64, f64) {
+        let mut air = UniformAir::sea_level();
+        air.0.density_kg_m3 *= thinner;
+        let kind = CanopyType::FlatCircular;
+        let peak_n = |inflation: Inflation| {
+            let device =
+                open_at_start(DeviceDrag::canopy(kind, diameter_m)).with_inflation(inflation);
+            let sim = flight(analytic_environment(air, G), vec![device], 3600.0);
+            let mut recorder = Recorder::new(
+                vec![Channel::DynamicPressure, Channel::RecoveryDragArea],
+                None,
+            )
+            .unwrap();
+            let start = dropped(&sim, 500.0, velocity);
+            let result = sim.run_free(START_S, start, &mut recorder).unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            peak_load_n(&result, &recorder)
+        };
+        let by_time = Inflation::FillingTime {
+            time_s: 8.0 * diameter_m / velocity.length(),
+            exponent: 2.0,
+        };
+        (peak_n(Inflation::knacke(kind).unwrap()), peak_n(by_time))
+    }
+
+    #[test]
+    fn a_separated_bodys_canopy_fills_over_knackes_distance_and_then_lets_its_drogue_go() {
+        // #1811 on a separated body, which the engine flies by itself: its main opens at rest on
+        // Knacke's fill constant and lets its drogue go when it is full.
+        let kind = CanopyType::FlatCircular;
+        let diameter_m = 1.5;
+        let air = UniformAir::sea_level();
+        let split_s = START_S;
+        let sim = staged_flight(
+            analytic_environment(air, G),
+            vec![
+                Device::new(
+                    "nose part",
+                    DeviceDrag::DragArea { cd_s_m2: 1.0 },
+                    Trigger::Time { time_s: split_s },
+                ),
+                Device::new(
+                    "aft main",
+                    DeviceDrag::canopy(kind, diameter_m),
+                    Trigger::Time { time_s: split_s },
+                )
+                .with_inflation(Inflation::knacke(kind).unwrap())
+                .on_body(1),
+                Device::new(
+                    "aft drogue",
+                    DeviceDrag::DragArea { cd_s_m2: 1e-6 },
+                    Trigger::Time { time_s: split_s },
+                )
+                .with_release_by(1)
+                .on_body(1),
+            ],
+            Separation::new(Trigger::Time { time_s: split_s }, 0),
         );
-        assert!(!message.contains(".."), "{message}");
-        assert!(!KnownIssue::FillTimeFromLineStretch.has_mach_condition());
+        let start = dropped(&sim, 1_000.0, DVec3::ZERO);
+        let result = sim.run_free(split_s, start, &mut ()).unwrap();
+        // The drogue holds nothing, near enough, so the body falls `n D₀` while its main fills; the
+        // release says when that is.
+        let body = result.bodies.iter().find(|body| body.body == 1).unwrap();
+        let at = |kind| body.event(kind).unwrap().sample;
+        let (opened, freed) = (at(EventKind::Deployment(1)), at(EventKind::Release(2)));
+        let by_hand = filled_by_hand(
+            kind,
+            diameter_m,
+            body.mass_kg,
+            air.0.density_kg_m3,
+            DVec3::ZERO,
+        );
+        let lost_m = opened.height_above_ground_m - freed.height_above_ground_m;
+        assert!((lost_m - 12.0).abs() < 2e-3, "{lost_m} m");
+        assert!(
+            (freed.time_s - opened.time_s - by_hand.after_s).abs() < 2e-3,
+            "{} s against {by_hand:?}",
+            freed.time_s - opened.time_s
+        );
+    }
+
+    #[test]
+    fn one_canopy_drag_coefficient_flatters_the_drift_on_long_lines_and_the_landing_on_short_ones()
+    {
+        // #741: a canopy flies one `C_D0` at every speed, by default the middle of its type's range
+        // in Knacke's Table 5-1 (printed page 5-3). His curves by speed for flat circular canopies
+        // 45 in across, on lines taken as about one `D₀` long, read 0.83 at 22 ft/s to 0.97 at
+        // 15 ft/s (Figures 5-16 and 5-18, printed pages 5-16 and 5-18). Lines of 0.6 `D₀` cost 12% to 20% of
+        // the drag (Figures 5-19a and 5-20, printed pages 5-19 and 5-20), 0.664 to 0.748 at 20 to 22 ft/s
+        // (`docs/research/small-canopy-speed-cd.md`, §1 and §6). Each case is flown on the default and
+        // on both ends of its real range, in a steady wind, and compared.
+        let default = CanopyType::FlatCircular.drag_coefficient();
+        assert_eq!(default, 0.775);
+        let wind_m_s = 5.0;
+        let landing = |diameter_m: f64, drag_coefficient: f64| {
+            let canopy = DeviceDrag::Canopy {
+                nominal_diameter_m: diameter_m,
+                drag_coefficient,
+                kind: Some(CanopyType::FlatCircular),
+            };
+            let environment = analytic_wind_environment(
+                UniformAir::sea_level(),
+                G,
+                ConstantWind::new(wind_m_s, 1.5 * PI).unwrap(),
+            );
+            let sim = flight(environment, vec![open_at_start(canopy)], 3600.0);
+            // Drifting with the air from the start, so the drift is the wind times the time.
+            let start = dropped(&sim, 300.0, DVec3::new(wind_m_s, 0.0, 0.0));
+            let result = sim.run_free(START_S, start, &mut ()).unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            let hit = result.final_sample;
+            (
+                hit.time_s - START_S,
+                hit.cg_enu_m.x,
+                -hit.cg_velocity_enu_m_s.z,
+            )
+        };
+        const FOOT_M: f64 = 0.3048;
+        // Each case: the canopy, the real coefficients, the speeds (ft/s) they are read at, and the
+        // ranges of the default's figure over the real one's, less 1: the descent time and
+        // drift, then the landing energy.
+        let long_lines = (
+            2.6,
+            [0.83, 0.97],
+            (15.0, 22.0),
+            (-0.107, -0.032),
+            (0.070, 0.253),
+        );
+        let short_lines = (
+            2.35,
+            [0.664, 0.748],
+            (20.0, 22.5),
+            (0.016, 0.081),
+            (-0.144, -0.034),
+        );
+        for (diameter_m, real, speeds_ft_s, time, energy) in [long_lines, short_lines] {
+            let (default_s, default_m, default_m_s) = landing(diameter_m, default);
+            for drag_coefficient in real {
+                let (real_s, real_m, real_m_s) = landing(diameter_m, drag_coefficient);
+                let speed_ft_s = real_m_s / FOOT_M;
+                assert!(
+                    speed_ft_s > speeds_ft_s.0 && speed_ft_s < speeds_ft_s.1,
+                    "{drag_coefficient}: {speed_ft_s} ft/s"
+                );
+                let in_range = |value: f64, (low, high): (f64, f64), what: &str| {
+                    assert!(
+                        value > low && value < high,
+                        "{drag_coefficient}: {what} {value}, not in {low} to {high}"
+                    );
+                };
+                in_range(default_s / real_s - 1.0, time, "time");
+                in_range(default_m / real_m - 1.0, time, "drift");
+                in_range((default_m_s / real_m_s).powi(2) - 1.0, energy, "energy");
+            }
+        }
     }
 
     #[test]

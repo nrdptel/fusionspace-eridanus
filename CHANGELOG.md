@@ -493,10 +493,25 @@ tables below keep them, since those releases have them:
   rockets, a flare that isn't a cone, or has a slight boattail or another flare behind it, makes that margin read high faster than sound. 0.2.0 sizes it at 4° angle
   of attack: up to 0.91 calibers, at Mach 4 on a test rocket. It now quotes 1.67 calibers there, at zero angle, on one with
   smaller fins and a second part behind its flare ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
+- **A motor's ejection delay starts where NFPA 1125 starts it,** where the thrust falls to 5% of its peak.
+  0.2.0 starts it at the thrust curve's last point, a median 0.07 s later over 924 motors, and 3.65 s later on AeroTech's
+  L400W. So charges fire that much sooner, and the optimum delay reads that much longer. In 0.2.0, a charge that fires
+  before apogee shows an opening speed that is too low
+  ([#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813)).
+- **`hpr sim`'s delay line says what its band is:** the tolerance NFPA 1125 sets for certification
+  firings, which some flown delays leave, most of those early ([#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830)).
+- **In the library, a canopy on Knacke's fill constant fills over a distance.** One that opens near
+  rest, as at apogee, could take many seconds in 0.2.0. A 1.5 m (4.9 ft) canopy on an 8.3 kg (18.3 lb)
+  rocket moving level at 1 m/s (3.3 ft/s) took 12 s and 216 m (709 ft); it now takes 1.6 s and 12 m (39 ft) ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811)).
+- **The warning about a part wedged in a nose cone** now names #367, the open issue. Its words on the stability
+  margin are 0.2.0's ([#1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870)).
 
 Closed without removing the error, so their warnings still print: #1812, #1828 and #2127 above,
 [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.
+[#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741): one parachute drag coefficient still flies at every speed. The recovery
+page now gives which way that errs for a flat circular canopy on Knacke's middle figure: the drift reads short on long lines, the
+landing energy low on short ones.
 
 **The 54 that err on the flattering side:**
 

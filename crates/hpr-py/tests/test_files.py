@@ -86,11 +86,11 @@ def test_a_files_parachute_flies_with_recovery(repo):
     slowed = hpr.Rocket.from_file(repo / LEVEL_1, recovery=True)
     assert not any("recovery device" in note for note in slowed.notes)
     falls, descends = hpr.Flight(unslowed, site, 1.5), hpr.Flight(slowed, site, 1.5)
-    # `hpr sim` lands it at 4.4 m/s under `Parachute`, opened at the charge, 12.14 s.
+    # `hpr sim` lands it at 4.4 m/s under `Parachute`, opened at the charge, 11.92 s.
     assert descends.landing["descent_rate_m_s"] == pytest.approx(4.4, abs=0.05)
     assert falls.landing["descent_rate_m_s"] > 20.0
     (deployment,) = [event for event in descends.events if event["kind"] == "deployment"]
-    assert deployment["time_s"] == pytest.approx(12.14, abs=0.005)
+    assert deployment["time_s"] == pytest.approx(11.92, abs=0.005)
     # The file's parachute is parachute 0, so one added after it can be released by it.
     slowed.add_parachute("main", cd_s_m2=2.0, trigger="altitude", altitude_m=300.0, released_by=0)
     assert hpr.Flight(slowed, site, 1.5).landing is not None

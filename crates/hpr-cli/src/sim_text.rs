@@ -643,7 +643,7 @@ fn figure(out: &mut dyn Write, name: &str, value: &str) -> io::Result<()> {
     writeln!(out, "{name:<NAME$}{value}")
 }
 
-/// The ejection delay: how long the rocket coasts from its last burnout to apogee, beside the
+/// The ejection delay: how long after its last burn ends the rocket reaches apogee, beside the
 /// delays the design sets and, for one motor lit at launch, when its charge fires against apogee
 /// and how fast the rocket moves at either end of the delay's tolerance, where the flight with the
 /// charges held predicts it ([`crate::output::SimDelayBand::speeds_until_s`]).
@@ -674,14 +674,17 @@ fn delay(flight: &SimFlight) -> Option<String> {
         .held
         .as_ref()
         .filter(|held| burnouts().all(|e| e.time_s <= held.apogee_s));
-    // Burnout is the thrust curve's last point, where NFPA 1125 times a delay from the burn's
-    // end, where the thrust falls below 5% of its peak: so the coast, the delay that fires at
-    // apogee, reads short by the gap, as a real delay runs from the earlier point (#1813).
+    // A delay runs from the end of the burn, where the thrust falls to 5% of its peak (NFPA 1125,
+    // §7.8.4), not from the curve's last point, the burnout: so this is the delay to fire there.
     let coast = held.map(|held| {
         format!(
-            "apogee {:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
-             1125's burn end (#1813), with the charges held",
-            held.coast_s
+            "apogee {:.2} s after {} burn ends (thrust at 5% of its peak, where a delay starts), \
+             with the charges held",
+            held.optimum_delay_s,
+            match &flight.motors[..] {
+                [_] => "the",
+                _ => "the last",
+            }
         )
     });
     let mut set: Vec<String> = Vec::new();
@@ -710,7 +713,9 @@ fn delay(flight: &SimFlight) -> Option<String> {
     let fires = match (&flight.motors[..], held) {
         ([motor], Some(held)) if motor.ignition == "at launch" => match motor.delay {
             Some(Delay::Seconds(s)) if s > 0.0 => {
-                let early_s = held.coast_s - s;
+                // The charge fires no sooner than burnout, whatever its delay.
+                let after_burnout_s = (s - (held.optimum_delay_s - held.coast_s)).max(0.0);
+                let early_s = held.coast_s - after_burnout_s;
                 Some(if early_s.abs() < 0.005 {
                     "its charge fires at apogee".to_owned()
                 } else if early_s > 0.0 {
@@ -752,7 +757,9 @@ fn delay(flight: &SimFlight) -> Option<String> {
         };
         // Rounded up: a band printed narrower than it is would flatter the delay.
         let tolerance_s = (band.tolerance_s * 10.0 - 1e-9).ceil() / 10.0;
-        let soonest = if band.tolerance_s > band.delay_s {
+        let shortest_s =
+            held.apogee_s - held.optimum_delay_s + (band.delay_s - band.tolerance_s);
+        let soonest = if band.shortest_s > shortest_s + 1e-6 {
             ", but no sooner than burnout"
         } else {
             ""
@@ -779,12 +786,12 @@ fn delay(flight: &SimFlight) -> Option<String> {
             format!("{shortest} to {longest}")
         };
         // The band is NFPA 1125's tolerance for a motor type's certification firings, which
-        // flown delays leave, most often early (#1830): 9 of 69 logged field flights, and 12 of
+        // some flown delays leave, most of those early: 9 of 69 logged field flights, and 12 of
         // 40 certified motors Tripoli Motor Testing re-fired, 11 of them early
         // (`docs/research/delay-offset-in-flight-logs.md`, `docs/research/tmt-delay-study-2018.md`).
         format!(
             "the delay may fire {tolerance_s:.1} s short or long by NFPA 1125's tolerance for \
-             certification firings (flown delays leave it, most often early, #1830){soonest}: \
+             certification firings (some flown delays leave it, most of those early){soonest}: \
              {ends}{}",
             if unbraked {
                 " (no speed for a fall with nothing open, which HPR Sim doesn't predict)"

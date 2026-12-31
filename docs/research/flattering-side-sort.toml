@@ -69,6 +69,7 @@ closed = [
   { number = 876, by = "ADR-483's pull request: each profile's file starts where its family's real files do, and the logger still takes its zero on the pad it stood on", fixed = true, listed_as = "flattering" },
   { number = 1299, by = "ADR-483's pull request: the Blue Raven-like profile writes its barometer at 50 Hz beside 500 Hz of acceleration, and the Eggtimer-like one 20 Hz climbing and 2 Hz after apogee", fixed = true, listed_as = "unknown" },
   { number = 1301, by = "ADR-483's pull request: the 0.25% gain is kept, as a stated margin between the MS5607 datasheet's two rows, 0.125% at 0 to 50 C and 0.3125% at -20 to 85 C; narrowing it would err on the flattering side", fixed = true, listed_as = "unknown" },
+  { number = 741, by = "ADR-488's pull request: the recovery page gives Knacke's speed curves and which way one coefficient errs, and each descent output says which end it takes; a test flies both cases. One coefficient still flies at every speed, so its row and its warning stay", fixed = false },
 ]
 
 [audit]
@@ -289,6 +290,10 @@ closed = [
   { number = 1882, by = "pull request #2168 (ADR-451): Python's static_margin_cal() and margin() default to Mach 0, as hpr sim's margin; a test holds them to a flight's", fixed = true },
   { number = 1942, by = "pull request #2168 (ADR-451): the corrected readings' turn to geometric height states its latitude's part (WGS 84's Somigliana gravity), on the readings page and in a test, and #1788's warning names it", fixed = true },
   { number = 2045, by = "pull request #2168 (ADR-451): a motor's overhang is defined from the end its stated length is counted from, in the design format, both pages and Python", fixed = true },
+  { number = 1811, by = "ADR-488's pull request: a canopy on Knacke's fill constant is full after n nominal diameters through the air or Knacke's time, whichever comes first; tests against an integration of their own, and a mutation back to a time fixed at deployment fails them", fixed = true, listed_as = "mixed" },
+  { number = 1813, by = "ADR-488's pull request: every delay runs from where the curve falls to 5% of its peak, NFPA 1125's start: the device, the separation, the air start, the optimum delay and hpr sim's band; a test pins it on the L400, whose curve runs 3.65 s on", fixed = true, listed_as = "mixed" },
+  { number = 1830, by = "ADR-488's pull request: the delay line, its schema and three pages call the band NFPA 1125's tolerance for certification firings, and the motor page asks for room past the short end, with the spread logged flights show", fixed = true, listed_as = "flattering" },
+  { number = 1870, by = "pull request #2168 (ADR-451), which gave the warning its clause and tests; ADR-488's pull request has it name #367, which keeps the size", fixed = true, listed_as = "mixed" },
 ]
 
 [since.audit]
@@ -2771,17 +2776,6 @@ warned_by = "crates/hpr-sim/src/flutter.rs FlutterIssue::NoHobbyFinMeasured's me
 since = true
 
 [[issue]]
-number = 1811
-title = "Fill Knacke's canopies over a distance, so a near-rest deployment doesn't fall d"
-sort = "mixed"
-bears_on = "descent drift and time, fill speed, opening load (library Inflation::knacke callers)"
-side = "drift short; descent and fill speed high"
-evidence = "FillConstant canopy deployed near rest falls almost drag-free: at 1 m/s, 216 m lost before full vs 12 m, top speed 29.3 vs 11.7 m/s, load 116 vs 110 N; a descent too short reads drift short (flattering), speeds high."
-warned = true
-warned_by = "issues.rs KnownIssue::FillTimeFromLineStretch (#1811; the Rust library's flights, as nothing hpr sim, a .ork or Python flies opens on the law), a device opened on Knacke's fill constant; and crates/hpr-sim/src/recovery.rs InflationIssue::FillTimeFromLineStretch from the law's issues()"
-since = true
-
-[[issue]]
 number = 1812
 title = "Start the base-drag warning where measured bases put the rule high, near Mach 0."
 sort = "flattering"
@@ -2791,17 +2785,6 @@ evidence = "The rule reads 0.024 to 0.101 high on the base area at Mach 0.6 to 0
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::BaseDrag's message names it from Mach 0.6 (hpr sim, compare, fit, Python)"
 audit = "flattering"
-since = true
-
-[[issue]]
-number = 1813
-title = "Time a motor's ejection delay from a sourced burnout; the curve's last point run"
-sort = "mixed"
-bears_on = "a motor delay's firing time and deployment speed, and the optimum delay"
-side = "charge fires late in the simulation: speed low where it fires near or before apogee, high well after; optimum delay short"
-evidence = "MotorDelay times the delay from the curve's last sample; NFPA 1125 7.8.4 and CAR start at the 5%-of-peak fall, a median 0.067 s (up to 3.65 s, L400) earlier; the optimum delay reads short and fires before apogee."
-warned = true
-warned_by = "issues.rs KnownIssue::DelayFromCurveEnd (#1813; hpr sim, compare, fit, Python), a charge fired on a motor's delay, quoting that motor's own gap; and crates/hpr-cli/src/sim_text.rs, hpr sim's delay line (text), on every coast it prints"
 since = true
 
 [[issue]]
@@ -2889,17 +2872,6 @@ side = "bound too narrow for a part that reads low"
 evidence = "Scale term 0.10 of reading; a part 10% low errs 0.111 of it: under a true 50 g top a quiet part reads 441.3 m/s2, reading plus bound about 488.6, 0.35% under truth (hand estimate); no flight miss seen."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ScaleShare (hpr analyze, compare and fit's readings, Python; every top acceleration)"
-since = true
-
-[[issue]]
-number = 1830
-title = "Say on hpr sim's delay line that its band is NFPA 1125's tolerance for certifica"
-sort = "flattering"
-bears_on = "hpr sim's delay band and the deployment speed at its short end"
-side = "band holds less than it claims, mostly early"
-evidence = "The line's 'may fire 2.0 s short or long', but flown delays leave the band 9 of 69 and TMT's re-fires 12 of 40, 11 early; a delay 1.0 s shorter meets 24.5 m/s, 2.8 times the printed end's pressure."
-warned = true
-warned_by = "crates/hpr-cli/src/sim_text.rs, hpr sim's delay line (text), names it"
 since = true
 
 [[issue]]
@@ -3075,17 +3047,6 @@ bears_on = "none"
 side = "-"
 evidence = "Bookkeeping: the impulse spread's evidence is described loosely; the issue says 3.56%, 2.5% and 5.03% hold."
 audit = "not-accuracy"
-since = true
-
-[[issue]]
-number = 1870
-title = "Design checks: say on the wedged-part warning that the stability margin may read"
-sort = "mixed"
-bears_on = "center of gravity, stability margin (part wedged in a nose or transition)"
-side = "margin high where room widens aft, low where it narrows"
-evidence = "A part fitting only aft of its drawn place flies its CG forward: the nose example's 0.3 kg bay sits 13.6 mm forward, about +0.2 calibers on the printed margin; a transition narrowing aft reads margin low instead."
-warned = true
-warned_by = "crates/hpr-design/src/checks.rs: Finding::InternalPartWedgedInParent names it where the room widens aft (hpr sim, Python)"
 since = true
 
 [[issue]]

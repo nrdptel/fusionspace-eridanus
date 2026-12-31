@@ -210,7 +210,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("{:<10} {slope:>5.2} at {cp_m:.3} m", "rocket");
 
     // Fly it from a 1.8 m vertical rail, 1,400 m up in New Mexico, with no wind. The parachute
-    // opens when the motor's ejection charge fires, 10 s after burnout.
+    // opens when the motor's ejection charge fires, 10 s after its burn ends.
     let site = Geodetic::from_degrees(32.99, -106.97, 1400.0)?;
     let parachute = Device::new(
         "parachute",

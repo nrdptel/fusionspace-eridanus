@@ -512,7 +512,9 @@ on the pieces can be given to the ejection as an impulse in newton-seconds. See
 
 ### Ejection delay
 
-The time from a motor's [burnout](#burnout) to its ejection charge, in seconds. Motor files list
+The time from the end of a motor's [burn time](#burn-time) to its ejection charge, in seconds. It
+starts where the thrust falls to 5% of its peak, as the motors' certifiers time it
+([NFPA 1125](#nfpa-1125), §7.8.4). That is a little before [burnout](#burnout). Motor files list
 the delays available, and `P` means plugged, with no ejection charge. HPR Sim reads a `0` as "zero
 or plugged" rather than as ejection at burnout, because most files mean plugged. A `.ork` design
 says `none` for plugged, so its `0` is a charge at burnout
@@ -782,9 +784,9 @@ limits are inclusive. See [Solid motors](physics/motor.md#thrust-curve).
 ### Inflation and filling time
 
 How a parachute opens: from [deployment](#deployment), its drag area grows over the filling time
-$t_f$ to its full value. HPR Sim can open it at once (RocketPy's model), over a fixed time, or over
-Knacke's $t_f = n D_0/v$. Here $n$ is the canopy's fill constant, $D_0$ its nominal diameter and $v$ the
-airspeed. The simulator leaves out the drag's overshoot as a canopy fills. Opening at once, it
+$t_f$ to its full value. HPR Sim can open it at once (RocketPy's model), over a fixed time, or on
+Knacke's fill constant $n$. Then it is full after $n D_0$ through the air or his $t_f = n D_0/v$, whichever
+comes first, with $D_0$ its nominal diameter and $v$ the airspeed as it opens. The simulator leaves out the drag's overshoot as a canopy fills. Opening at once, it
 ignores how a light rocket slows while the canopy fills. So the opening load it reports is no safe
 bound either way. See [Recovery](physics/recovery.md#inflation).
 

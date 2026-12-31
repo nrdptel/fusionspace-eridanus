@@ -14,5 +14,5 @@ At rail exit (0.37 s): static margin 3.09 cal, flight margin 3.09 cal at Mach 0.
 Least static margin:    3.09 cal at 0.37 s, 4 m up
 Least flight margin:    3.09 cal at 0.37 s, 4 m up
 
-Optimum delay:        10.6 s after burnout at 3.26 s (flown: 6.0 s), for an apogee of 780.0 m at 13.83 s
+Optimum delay:        10.6 s from the burn's end at 3.19 s, for an apogee of 780.0 m at 13.83 s
 Landing:              32.990000° N, 106.966932° W: 286.8 m east and 0.0 m north of the site, at 11.6 m/s, at 78.77 s

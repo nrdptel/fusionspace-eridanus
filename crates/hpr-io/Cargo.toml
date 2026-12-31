@@ -40,6 +40,8 @@ roxmltree.workspace = true
 schemars.workspace = true
 # `rc`: a variable's dimension names share one allocation per dimension.
 serde = { workspace = true, features = ["rc"] }
+# How long a part of a saved design is as written, which caps the work of `ork::retime_charges`.
+serde_json.workspace = true
 thiserror.workspace = true
 tiff.workspace = true
 zip.workspace = true
@@ -48,7 +50,6 @@ zip.workspace = true
 insta.workspace = true
 proptest.workspace = true
 roxmltree.workspace = true
-serde_json.workspace = true
 sha2.workspace = true
 # `time`: the export's zip dates are tested with the default that reads the clock turned on,
 # as a program depending on hpr-io could turn it on.

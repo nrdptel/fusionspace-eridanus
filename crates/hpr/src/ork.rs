@@ -452,7 +452,10 @@ fn map_devices(
                     .filter_map(|(index, (motor, ignition_s))| {
                         let charge_s = match motor.mounted.delay {
                             Some(Delay::Seconds(delay_s)) => ignition_s.map(|ignition_s| {
-                                ignition_s + motor.mounted.motor.burnout_time_s() + delay_s
+                                let motor = &motor.mounted.motor;
+                                ignition_s
+                                    + motor.burnout_time_s()
+                                    + motor.charge_after_burnout_s(delay_s)
                             }),
                             _ => None,
                         };
@@ -1280,6 +1283,18 @@ mod tests {
         assembly.motors[1].mounted.delay = Some(Delay::Seconds(8.0));
         assembly.motors[0].mounted.delay = Some(Delay::Plugged);
         assert_eq!(streamer(&assembly), Trigger::MotorDelay { motor: 1 });
+        // Each delay runs from its burn's end, not its curve's last point (#1813): the L400's
+        // charge, 5 s after a burn that ends 3.65 s before its curve does, is the first, though 5 s
+        // after its last point would be later than the other's.
+        let l400 = crate::Motor::from_catalog("L400W").unwrap();
+        assembly.motors[0].mounted.motor = l400.solid_motor().clone();
+        assembly.motors[0].mounted.delay = Some(Delay::Seconds(5.0));
+        let other_s = assembly.motors[1].mounted.motor.burn_end_s();
+        assembly.motors[1].mounted.delay = Some(Delay::Seconds(19.0 - other_s));
+        let l400 = &assembly.motors[0].mounted.motor;
+        assert!(l400.burn_end_s() + 5.0 < 19.0 && l400.burnout_time_s() + 5.0 > 19.0);
+        assert_eq!(streamer(&assembly), Trigger::MotorDelay { motor: 0 });
+        assembly.motors[1].mounted.delay = Some(Delay::Seconds(8.0));
         // A motor that never lights has no charge to give.
         assembly.motors[0].mounted.delay = Some(Delay::Seconds(1.0));
         assembly.motors[0].fails = true;

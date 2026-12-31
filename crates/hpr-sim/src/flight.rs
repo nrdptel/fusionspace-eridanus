@@ -311,7 +311,7 @@ pub struct Simulation {
     user_events: Vec<UserEvent>,
     devices: Vec<Device>,
     /// The trigger times known before the flight, one per device: a time after launch or a
-    /// motor's delay after its burnout, and `None` for the triggers the flight watches for.
+    /// motor's delay after its burn ends, and `None` for the triggers the flight watches for.
     trigger_times_s: Vec<Option<f64>>,
     /// The separations, in the order they fire, each further forward than the one before.
     separations: Vec<Separation>,
@@ -2069,8 +2069,11 @@ impl Simulation {
                     let evaluation = cached(&mut here, || {
                         self.evaluate(vehicle, phase, window, t, &y, area)
                     })?;
-                    let full_s = run.deploy(&self.devices, index, t, evaluation.airspeed_m_s);
-                    insert_stop(&mut stops, full_s, cap);
+                    if let Some(full_s) =
+                        run.deploy(&self.devices, index, t, evaluation.airspeed_m_s)
+                    {
+                        insert_stop(&mut stops, full_s, cap);
+                    }
                     if phase != Phase::Descent {
                         // The descent is a point mass: the attitude freezes where it deployed and
                         // the body rates go, snubbed by the lines and the canopy. The state's
@@ -2388,6 +2391,20 @@ impl Simulation {
                 }
             }
 
+            // A canopy filling over a distance: its next stretch, from the state every event at
+            // `t` has left.
+            let filling = |index: usize| self.acts_before_separation(index);
+            if run.fills(filling, t) {
+                let window = (t, next_stop(&stops, t, cap));
+                let area = self.ascent_drag_area_m2(&run, t);
+                let e = self.evaluate(vehicle, phase, window, t, &y, area)?;
+                let (_, wind_enu) = self.up_and_wind_enu(e.cg_enu_m)?;
+                let moving = (e.cg_velocity_enu_m_s - wind_enu, e.acceleration_enu_m_s2);
+                for stop_s in run.fill_on(&self.devices, filling, t, moving) {
+                    insert_stop(&mut stops, stop_s, cap);
+                }
+            }
+
             let next = next_stop(&stops, t, cap);
             let window = (t, next);
             if phase == Phase::Pad {
@@ -2454,6 +2471,12 @@ impl Simulation {
             };
             let t = integrator.time_s();
             let y = *integrator.state();
+            if run.fills(filling, t) {
+                let area = self.ascent_drag_area_m2(&run, t);
+                let e = self.evaluate(vehicle, phase, window, t, &y, area)?;
+                let (_, wind_enu) = self.up_and_wind_enu(e.cg_enu_m)?;
+                run.fill_to(filling, t, e.cg_velocity_enu_m_s - wind_enu);
+            }
             let area = self.ascent_drag_area_m2(&run, t);
             // Burnout is a stop time, but an event can end the step on it first.
             if !burnout_recorded && t >= burnout_s {
@@ -2851,8 +2874,9 @@ impl Simulation {
                         again = true;
                         continue;
                     }
-                    let full_s = run.deploy(&self.devices, index, t, sample.airspeed_m_s);
-                    insert_stop(&mut stops, full_s, cap);
+                    if let Some(full_s) = run.deploy(&self.devices, index, t, sample.airspeed_m_s) {
+                        insert_stop(&mut stops, full_s, cap);
+                    }
                     events.push(BodyEvent {
                         kind: EventKind::Deployment(index),
                         sample: self.body_sample(body, mass_kg, t, &y, run)?,
@@ -2981,6 +3005,20 @@ impl Simulation {
                 continue;
             }
 
+            // A canopy filling over a distance: its next stretch, as in the main loop.
+            let filling = |index: usize| self.devices[index].body == body;
+            if run.fills(filling, t) {
+                let area = run.body_drag_area_m2(&self.devices, body, t);
+                let rates = self.point_mass_derivative(&y, mass_kg, area)?;
+                let moving = (
+                    self.air_velocity_enu_m_s(&y)?,
+                    DVec3::new(rates[3], rates[4], rates[5]),
+                );
+                for stop_s in run.fill_on(&self.devices, filling, t, moving) {
+                    insert_stop(&mut stops, stop_s, cap);
+                }
+            }
+
             let next = next_stop(&stops, t, cap);
             // The heights this body watches for: its devices' and its splits'.
             let mut watches: Vec<f64> = mine
@@ -3025,6 +3063,10 @@ impl Simulation {
                 Err(IntegrationError::Derivative { source, .. }) => return Err(source),
                 Err(error) => return Err(SimError::Integration(Box::new(error))),
             };
+            if run.fills(filling, integrator.time_s()) {
+                let moving = self.air_velocity_enu_m_s(integrator.state())?;
+                run.fill_to(filling, integrator.time_s(), moving);
+            }
             if let Advance::Events = outcome {
                 let fired = integrator.fired_events().to_vec();
                 let t = integrator.time_s();
@@ -3203,6 +3245,13 @@ impl Simulation {
         } else {
             through_air / speed_m_s
         })
+    }
+
+    /// The velocity through the air of a point mass whose position and velocity in the launch
+    /// frame are `y`, m/s.
+    fn air_velocity_enu_m_s(&self, y: &[f64; 6]) -> Result<DVec3, SimError> {
+        let (_, wind_enu) = self.up_and_wind_enu(DVec3::new(y[0], y[1], y[2]))?;
+        Ok(DVec3::new(y[3], y[4], y[5]) - wind_enu)
     }
 
     /// The local vertical and the wind at the point `cg_enu_m` of the launch frame.

@@ -86,9 +86,9 @@
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.374548,
+        "flight_time_percent": 0.381286,
         "in_scope": true,
-        "landing_speed_percent": -1.529545,
+        "landing_speed_percent": -1.530102,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -124,9 +124,9 @@
       "chute_early_s": 1.45,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.486387,
+        "flight_time_percent": 0.442952,
         "in_scope": true,
-        "landing_speed_percent": -0.051005,
+        "landing_speed_percent": -0.051156,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -162,9 +162,9 @@
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.223087,
+        "flight_time_percent": -0.219439,
         "in_scope": true,
-        "landing_speed_percent": -0.041996,
+        "landing_speed_percent": -0.042009,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -200,7 +200,7 @@
       "chute_early_s": 0.55,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.252039,
+        "flight_time_percent": 0.247311,
         "in_scope": true,
         "landing_speed_percent": 0.002428,
         "meets_targets": true,
@@ -238,7 +238,7 @@
       "chute_early_s": 0.04,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -0.155297,
+        "flight_time_percent": -0.15529,
         "in_scope": true,
         "landing_speed_percent": 0.002482,
         "meets_targets": true,
@@ -276,9 +276,9 @@
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -2.297982,
+        "flight_time_percent": -2.281415,
         "in_scope": true,
-        "landing_speed_percent": 0.019896,
+        "landing_speed_percent": 0.019895,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -314,9 +314,9 @@
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -4.297468,
+        "flight_time_percent": -4.283503,
         "in_scope": true,
-        "landing_speed_percent": 0.019593,
+        "landing_speed_percent": 0.01959,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -352,7 +352,7 @@
       "chute_early_s": 0.08,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -3.016588,
+        "flight_time_percent": -3.016138,
         "in_scope": true,
         "landing_speed_percent": 0.020558,
         "meets_targets": true,
@@ -390,9 +390,9 @@
       "chute_early_s": 0.4,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -2.642122,
+        "flight_time_percent": -2.665959,
         "in_scope": true,
-        "landing_speed_percent": 0.020631,
+        "landing_speed_percent": 0.020632,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -428,9 +428,9 @@
       "chute_early_s": null,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": -4.975282,
+        "flight_time_percent": -4.967216,
         "in_scope": true,
-        "landing_speed_percent": 0.019529,
+        "landing_speed_percent": 0.019532,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -732,9 +732,9 @@
       "chute_early_s": 0.55,
       "descent": {
         "deployments_within": true,
-        "flight_time_percent": 0.506363,
+        "flight_time_percent": 0.467575,
         "in_scope": true,
-        "landing_speed_percent": 0.001009,
+        "landing_speed_percent": 0.00101,
         "meets_targets": true,
         "meets_targets_once_sized": true,
         "outcome": "compared"
@@ -1362,17 +1362,17 @@
         "flight_time_percent": {
           "count": 34,
           "max": 3.716487,
-          "mean_absolute": 1.530979294117647,
+          "mean_absolute": 1.5280652058823532,
           "median": 0.228074,
-          "min": -4.975282
+          "min": -4.967216
         },
         "flights": 34,
         "landing_speed_percent": {
           "count": 34,
           "max": 0.039714,
-          "mean_absolute": 0.059765323529411746,
+          "mean_absolute": 0.05978655882352941,
           "median": 0.0075910000000000005,
-          "min": -1.529545
+          "min": -1.530102
         },
         "meeting_targets": 31,
         "meeting_targets_once_sized": 34

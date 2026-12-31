@@ -188,8 +188,8 @@ table. A flight flown here meets neither: it flies no weather profile or wind ta
 wind given as a function is no table. Issues 1033 and 1348 are of kind flight too: the roll
 damping that canted fins spin against. So is 1521, the Earth's rate left out of the turning.
 So are 2137, the pitch damping, and 2134 and 2135, a built rocket's center of gravity off
-its axis and a tilted rail's guide play. So are 1813, a charge on a motor's delay timed from
-its curve's end, and 2124, a motor lit falling with no apogee before it.
+its axis and a tilted rail's guide play. So is 2124, a motor lit falling with no apogee before
+it.
 
 Some messages name another issue on the same condition. Issue 18's names 585 and 782, 68's
 names 635, 709 and 1812, and 69's names 484. Issue 67's names 1828, 70's names 1826, 72's
@@ -202,9 +202,8 @@ names 2138, 1348's names 2080, 1424's names 2078, and 2137's names 2136 past Mac
 whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
 670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521, 1538, 2134, 2135, 2137 and 2169 too. So is it
 for the descent's and the motor's: 741, 756, 1038, 1165, 2133, 1264 and 2073. For 1236 and
-2124 it names the mounts of the motors lit late. For 1813 it names the mounts of the motors
-whose delay fired a charge. For 1033 and 1348 it
-names the canted fin sets, for 2127 the flare, and for 2139 and 2140 the nose.
+2124 it names the mounts of the motors lit late. For 1033 and 1348 it names the canted fin
+sets, for 2127 the flare, and for 2139 and 2140 the nose.
 
 ### `Flight.keys`
 
@@ -216,8 +215,10 @@ dictionary of arrays.
 Where and how it landed, as a dictionary; `None` if it didn't land. The dictionary holds
 `time_s`, `latitude_deg`, `longitude_deg`, `east_m` and `north_m` of the pad, `distance_m`,
 `ground_hit_speed_m_s` and `descent_rate_m_s`. Its `body` is the separated body it is
-about: `None`, the rocket itself, for a flight with no separation. Of a rocket that falls
-with no parachute open these are not a prediction: `notes` says so.
+about: `None`, the rocket itself, for a flight with no separation. Under a parachute the time,
+the drift and the speeds rest on one drag coefficient at every speed. That can read the drift
+short, or on short lines the landing speed low (issue 741). Of a rocket that falls with no
+parachute open these are not a prediction: `notes` says so.
 
 ### `Flight.max_mach`
 

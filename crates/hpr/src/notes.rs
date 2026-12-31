@@ -76,9 +76,9 @@ pub fn at_mid_length(motor: &SolidMotor) -> bool {
 /// A charge is heard when a device or split in `devices` and `separations`, or a motor's
 /// ignition, set to a charge or a burnout of a motor of its stage fires at the charge's own
 /// instant: a `.ork` file's `ejection` opens at its stage's first charge, an `ejectioncharge`
-/// split or ignition comes at the burnout plus that delay, and a cluster's motors of one delay
-/// fire together. One set later than the charge, as a `burnout` split with a longer delay, leaves
-/// it unheard: the charge comes first.
+/// split or ignition comes with the charge, and a cluster's motors of one delay fire together. One
+/// set later than the charge, as a `burnout` split with a longer delay, leaves it unheard: the
+/// charge comes first.
 ///
 /// HPR Sim flies only the charges something is set to, so the note names the motor, its delay and
 /// when its charge fires: against the apogee, or, in a stage already dropped, against that
@@ -103,7 +103,10 @@ pub fn unheard_charges(
     let burnout_s =
         |index: usize| Some(ignition_s(index)? + placed.get(index)?.mounted.motor.burnout_time_s());
     let fires_s = |index: usize| match placed.get(index)?.mounted.delay {
-        Some(Delay::Seconds(delay_s)) => Some(burnout_s(index)? + delay_s),
+        Some(Delay::Seconds(delay_s)) => {
+            let motor = &placed.get(index)?.mounted.motor;
+            Some(burnout_s(index)? + motor.charge_after_burnout_s(delay_s))
+        }
         _ => None,
     };
     // Each instant something is set to a charge or a burnout, with the stage of the motor it is
@@ -173,8 +176,11 @@ pub fn unheard_charges(
         };
         let after = if delay_s == 0.0 {
             "at its burnout".to_owned()
+        } else if motor.mounted.motor.charge_after_burnout_s(delay_s) == 0.0 {
+            // The charge waits for the propellant to burn through (`charge_after_burnout_s`).
+            format!("at its burnout, as its {delay_s} s delay is up before the thrust ends")
         } else {
-            format!("{delay_s} s after its burnout")
+            format!("{delay_s} s after its burn ends")
         };
         let climb = if climbing {
             ", and can part the rocket while it climbs"

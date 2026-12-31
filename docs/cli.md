@@ -417,7 +417,7 @@ apogee                846.1 m (2776 ft) above the site at 11.21 s
 apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       21.3 m/s (69 ft/s)
-delay                 apogee 7.71 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
+delay                 apogee 8.08 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
@@ -484,7 +484,7 @@ What each part says:
 | `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
 | `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity), rounded down in both units, so 49.51 ft/s prints as 49, never as meeting a 50 ft/s guideline. The events table's `rail exit` row rounds it the same way |
 | `with one guide left` | the speed as the guide ahead of the last one leaves the rail, rounded down as the line above is. It is an earlier instant than the line above's, so a rocket still speeding up is slower there, and it is the one the International Rocket Engineering Competition's minimum counts ([rail exit speed](stability-for-certification.md#rail-exit-speed)). It prints for a design with two or more guides at different stations, unless `--no-tip-off` is given |
-| `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed and the airspeed at either end where the simulator predicts them, rounded up in both units, since a deployment speed that reads low flatters the harness and the canopy ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
+| `delay` | the time from the burn's end to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. The burn ends, and a delay starts, where the thrust falls to 5% of its peak ([where the delay starts](physics/motor.md#delays)). Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires. Last, the band the delay may fire in by NFPA 1125's tolerance for certification firings, described below the table. `--motor` sets no delay without `--delay`, so the example shows the time to apogee alone |
 | `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift, rounded up in both units, as are the landing's speed and the events table's `ground hit`, `charge` and `deployment` rows, the deployments' airspeeds and the `top speed` line: a top speed that reads low flatters a fin's flutter margin ([issue #2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041)). It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
 | `motor: ...` | the motor, how many of it fly (a [cluster](glossary.md#cluster)'s tubes and a [pod](glossary.md#pod) set's pods each carry one), and the motor mount it sits in, by name |
 | `recovery: ...` | each parachute or streamer the file flies: its name, its event and delay, its drag area, and when it opened, such as ``recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s`` (`recovery` in the JSON, [below](#the-landing)); the example's file has none |
@@ -497,7 +497,7 @@ What each part says:
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.146, rounded down; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
 | `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514, #1572 or #1984), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201, [when it warns](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
-| the last figures | the top speed and [Mach number](glossary.md#mach-number), both rounded up, and the landing |
+| the last figures | the top speed and [Mach number](glossary.md#mach-number), both rounded up, and the landing. Its drift and speed rest on one drag coefficient for each parachute ([which way that errs](physics/recovery.md#which-way-one-drag-coefficient-errs)) |
 
 Each known issue's `warning:` line says which way its numbers lean, and one `help:` line after them
 gives the issues' address, where `<number>` is the issue's. Three more flight warnings concern
@@ -507,8 +507,7 @@ Mach 1.5, and #1521 on every flight where the Earth turns
 Four flight warnings concern the flight's path
 ([these](VALIDATION.md#the-turn-and-late-ignition-warnings)): #2124, a motor lit while falling with no apogee before it;
 #2134 and #2135, a built rocket's center of gravity off its axis and a tilted rail's guide play;
-and #2137, the pitch damping. Two warnings concern the descent: #1813, a charge on a motor's delay (flight),
-and #2133, a drogue still open beside a main (drag). Four stability warnings concern the margin faster than sound:
+and #2137, the pitch damping. One more concerns the descent: #2133, a drogue still open beside a main (drag). Four stability warnings concern the margin faster than sound:
 #2127, a flare the supersonic method doesn't take, or one with a boattail or a second flare behind it; #2169, another body shape it has no rule for,
 such as a widening transition leading the body; #2139, the method's center of pressure; and
 #2140, a pointed tip near its sonic angle.
@@ -517,13 +516,19 @@ prints no drag warning except a separated part's (#179 and #354) and the descent
 on one, from the Rust library's `FlightBuilder::normal_force_table`, prints #672 in place of HPR
 Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 
-OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay` line:
-`apogee 5.91 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end
-(#1813), with the charges held; the motor's delay is 5 s; its charge fires
-0.91 s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's tolerance for
-certification firings (flown delays leave it, most often early, #1830): climbing at 25.2 m/s
-(83 ft/s) with an airspeed of 25.2 m/s (83 ft/s) to falling at 5.8 m/s (19 ft/s) with an
-airspeed of 5.8 m/s (19 ft/s)`.
+A delay starts at the burn's end, and the events table's `burnout` is the thrust curve's last point. That
+comes later by the motor's tail: 0.07 s on a typical motor, and up to 2.64 s on one sold with a delay.
+
+The `delay` line's band gives the vertical speed at either end, where the simulator predicts it. Each
+is rounded up in both units, since a deployment speed that reads low flatters the harness and the canopy.
+Some flown delays leave the band, most of those early, so leave room past its short end ([Choose the
+delay](pick-a-motor.md#choose-the-delay)). OpenRocket's example *A simple model rocket*, with its C6-5,
+prints this line:
+`apogee 5.92 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges
+held; the motor's delay is 5 s; its charge fires 0.92 s before apogee; the delay may fire 1.5 s short
+or long by NFPA 1125's tolerance for certification firings (some flown delays leave it, most of those early):
+climbing at 25.3 m/s (83 ft/s) with an airspeed of 25.3 m/s (83 ft/s) to falling at 5.7 m/s (19 ft/s) with an
+airspeed of 5.7 m/s (19 ft/s)`.
 
 In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #595, #670, #890, #913, #1019, #1198, #1290, #1513, #1521 or #1538; for #1236 the mounts of the motors lit late, for #1033 and #1348 the canted fin sets) and its `message`. The JSON's `summary` holds what the warnings after a split, a late ignition and the rail read ([when they warn](VALIDATION.md#the-late-split-and-off-rail-warnings)), which the readout doesn't print: `late_ignitions` and `max_height_after_late_ignition_m` (the top of a climb after a late ignition, which #1236's message gives), `min_sustainer_static_margin_cal` and `max_sustainer_moment_slope_per_rad` (#670), and `max_angle_of_attack_off_rail_rad` (#1538, in radians).
 
@@ -771,7 +776,7 @@ apogee                324.0 m (1063 ft) above the site at 9.12 s
 apogee, 50% range     285.4 to 370.3 m (936 to 1215 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     239.1 to 441.9 m (784 to 1450 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       11.2 m/s (36 ft/s)
-delay                 apogee 5.62 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
+delay                 apogee 5.99 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
 vertical descent      14.2 m/s (47 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (16 ft/s) at landing with `Main parachute` open too
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Booster / motor bay`, lit at launch
@@ -881,6 +886,14 @@ the rocket comes apart with nothing left to burn. Its `landing` is `null` if the
 fails or doesn't reach the ground.
 [The recovery page](physics/recovery.md#airframe-drag) has the model, its sources and a table of
 sizes.
+
+**The parachute's own drag coefficient errs too, either way.** The descent flies the drag
+area the file gives, the same at every speed. Take a flat circular main given the middle of Knacke's table. On lines about as long as the canopy is
+wide, its real descent and drift run 3.5% to 12% longer than printed. That is at 15 to 22 ft/s (4.6 to 6.7 m/s). On lines 0.6
+as long, the landing energy reads 3.5% to 14% low at 20 to 22 ft/s (6.1 to 6.7 m/s). A file with a maker's figure can be further out. On five flights, two
+makers' mains had 0.54 to 0.85 times their table's drag area. So they landed harder than it says. Allow for both a
+longer drift and a harder landing. The recovery
+page gives [the figures and their sources](physics/recovery.md#which-way-one-drag-coefficient-errs).
 
 **With no device open soon after apogee, the landing is not a prediction.** The rocket then falls
 from apogee on its airframe alone, as the example's does. The simulator's aerodynamics hold only at
@@ -1024,7 +1037,7 @@ separation at …". To fly it, set one of the payload's devices to open at the s
 that's its deployment event "Lower stage separation" with no delay.
 
 The payload is part 0, and its apogee is the flight's. Its own events, such as its apogee and its
-landing, follow the stack's in the events table. The note begins "the stack comes apart at 4.860 s
+landing, follow the stack's in the events table. The note begins "the stack comes apart at 4.853 s
 with nothing left to burn: part 1, `Booster`, drops away". A dropped part that climbs higher gets a
 note, "part 1 peaks at … above the flight's apogee". It matters because a waiver's height is the
 highest any part reaches.
@@ -1044,7 +1057,7 @@ drawn. Their width sets only their own inertia
 ([a packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
 
 - **What the refusal avoids.** Coasting from the split with no drag, the *Deployable payload*'s C6-3
-  payload would reach an apogee of 269 m (883 ft). That's 4.00% above OpenRocket's apogee of 258 m
+  payload would reach an apogee of 269 m (883 ft). That's 4.01% above OpenRocket's apogee of 258 m
   (846 ft) for the same payload flying on its own airframe, a difference taken from the two
   unrounded heights.
 - **Not validated:** the booster's flight after the split, as above (issue
@@ -1132,7 +1145,7 @@ apogee                877.4 m (2879 ft) above the site at 11.48 s
 apogee, 50% range     818.8 to 932.1 m (2686 to 3058 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     762.2 to 1045.9 m (2500 to 3432 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       30.1 m/s (98 ft/s)
-delay                 apogee 7.98 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held
+delay                 apogee 8.35 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
@@ -1332,7 +1345,7 @@ profile of the day's air instead.
   ([what is checked](physics/motor.md#a-motor-from-a-file)). By name or by file, the motor
   goes in the configuration's motor mount, in place of the file's motor. It lights at launch.
 - `--delay S` gives `--motor`'s motor an [ejection delay](glossary.md#ejection-delay) of `S`
-  seconds after burnout. `--delay P` makes it a plugged motor. Without it, the motor fires no
+  seconds from the end of its burn, where its thrust falls to 5% of its peak. `--delay P` makes it a plugged motor. Without it, the motor fires no
   ejection charge, so a parachute set to open on the charge stays shut. With it, the first line
   says `with --motor H125-CT --delay 10`. The `delay` line says how far from apogee the charge
   fires ([Pick a motor](pick-a-motor.md#choose-the-delay)).
@@ -1982,7 +1995,7 @@ takes:
 | `device_N_deployment_lag_offset_s` | each recovery device's, a tumble's always 0 |
 | `termination`, `apogee_m`, `apogee_time_s` | why the flight ended, and its apogee above the site |
 | `rail_exit_speed_m_s`, `tip_off_speed_m_s`, `max_speed_m_s`, `max_mach`, `max_dynamic_pressure_pa`, `max_acceleration_m_s2`, `max_descent_acceleration_m_s2`, `max_deployment_airspeed_m_s`, `min_static_margin_cal`, `min_flight_margin_cal`, `max_angle_of_attack_rad` | the flight's peaks, as `hpr sim --json`'s `summary` has them; `max_descent_acceleration_m_s2` is the opening shock, and `tip_off_speed_m_s` the [slower speed with one rail guide left](physics/metrics.md#heights), empty with fewer than two guides |
-| `landing_time_s`, `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`, `landing_longitude_deg`, `ground_hit_speed_m_s` | where and when it landed; after a split with nothing left to burn, where the part that keeps the nose landed |
+| `landing_time_s`, `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`, `landing_longitude_deg`, `ground_hit_speed_m_s` | where and when it landed; after a split with nothing left to burn, where the part that keeps the nose landed. All rest on one drag coefficient for each parachute ([which way that errs](physics/recovery.md#which-way-one-drag-coefficient-errs)) |
 | `part_N_landing_time_s`, `part_N_landing_east_m`, `part_N_landing_north_m`, `part_N_ground_hit_speed_m_s` | for a staged flight, each dropped part's landing |
 | `flags` | the [operating envelope](VALIDATION.md#operating-envelope)'s flags the flight raised, and [`unstable_under_power` or `unstable_without_margin`](physics/metrics.md#unstable-under-power), separated by `;`; empty for a flight that raised none, and for a failed one, whose flags aren't known: leave out the rows whose `outcome` is `failed` before taking a share, or count each as raising the flag for the most it could be |
 

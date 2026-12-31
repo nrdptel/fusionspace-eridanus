@@ -57,9 +57,9 @@ rocket      6.82 at 0.779 m
 
 From a 1.8 m vertical rail, with no wind:
 Rail exit:  21.7 m/s
-Apogee:     1144.5 m above the pad, at 13.92 s
+Apogee:     1142.7 m above the pad, at 13.67 s
 Top speed:  187 m/s (Mach 0.56)
-Ejection:   at 13.50 s, at 5.5 m/s
+Ejection:   at 13.13 s, at 9.2 m/s
 
 The fin set, as the design file stores it:
 {
@@ -202,23 +202,22 @@ which opens when the motor's ejection charge fires.
 - **Rail exit:** 21.7 m/s (71 ft/s). The design has no rail buttons, so the simulator takes the
   rocket as off the rail when its aft end passes the top
   ([rail exit](glossary.md#rail-exit-and-rail-exit-velocity)).
-- **Apogee:** 1,140 m (3,740 ft) above the pad, 13.92 s after ignition
+- **Apogee:** 1,140 m (3,740 ft) above the pad, 13.67 s after ignition
   ([apogee](glossary.md#apogee)).
 - **Top speed:** 187 m/s (614 ft/s), Mach 0.56: the fastest airspeed at the end of any [time
   step](glossary.md#adaptive-time-step). With no wind, the airspeed is also the speed over the
   ground.
-- **Ejection:** at 13.50 s, at 5.5 m/s (18 ft/s). The charge fires the 10 s delay after
-  [burnout](glossary.md#burnout). In the simulator, burnout is the thrust curve's last point,
-  3.50 s for this motor. The ejection comes 0.42 s before apogee, while the rocket is still
-  climbing slowly.
+- **Ejection:** at 13.13 s, at 9.2 m/s (30 ft/s). The charge fires 10 s after the burn's end, where the
+  thrust has fallen past a threshold, 5% of its peak, and a motor's [delay starts](physics/motor.md#delays): 3.13 s
+  for this motor. The ejection comes 0.54 s before apogee, while the rocket is still climbing.
 
 This motor has three times near the end of its burn, and they measure different things:
 
 | time | what it is | where it comes from |
 |--:|---|---|
 | 3.12 s | the [burn time](glossary.md#burn-time) [ThrustCurve.org](glossary.md#thrustcurveorg) publishes for the motor | the bundled catalog, which copies ThrustCurve.org's values |
-| 3.13 s | the burn time the simulator works out from this motor's thrust curve, by the same [NFPA 1125](glossary.md#nfpa-1125) rule: from when the thrust first reaches 5% of its peak to when it last falls to 5% | [Solid motors](physics/motor.md#the-bundled-motors) lists it |
-| 3.50 s | [burnout](glossary.md#burnout): the curve's last point, where the thrust reaches zero | the thrust curve; the ejection delay counts from here |
+| 3.13 s | the burn time the simulator works out from this motor's thrust curve, by the same [NFPA 1125](glossary.md#nfpa-1125) rule: from when the thrust first reaches 5% of its peak to when it last falls to 5%. The ejection delay counts from its end | [Solid motors](physics/motor.md#the-bundled-motors) lists it |
+| 3.50 s | [burnout](glossary.md#burnout): the curve's last point, where the thrust reaches zero | the thrust curve |
 
 - The first two differ by 0.01 s. The simulator bundles a motor only if its computed burn time is
   within 1% of ThrustCurve.org's ([Solid motors](physics/motor.md#the-bundled-motors)).
@@ -448,7 +447,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("{:<10} {slope:>5.2} at {cp_m:.3} m", "rocket");
 
     // Fly it from a 1.8 m vertical rail, 1,400 m up in New Mexico, with no wind. The parachute
-    // opens when the motor's ejection charge fires, 10 s after burnout.
+    // opens when the motor's ejection charge fires, 10 s after its burn ends.
     let site = Geodetic::from_degrees(32.99, -106.97, 1400.0)?;
     let parachute = Device::new(
         "parachute",

@@ -37,7 +37,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let environment =
         Environment::standard(site)?.with_wind(ConstantWind::new(5.0, 270.0_f64.to_radians())?);
 
-    // One parachute, fired 6 s after the motor burns out (a guess at the motor's delay), which
+    // One parachute, fired by a timer 6 s after the motor burns out, which
     // opens fully half a second after its charge.
     let simulation = Simulation::new(
         &rocket,
@@ -139,9 +139,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     // The delay that would fire the charge at apogee, from a flight with the charge held.
     for best in optimum_delays(&simulation)?.unwrap_or_default() {
         println!(
-            "Optimum delay:        {:.1} s after burnout at {:.2} s (flown: 6.0 s), for an apogee \
-             of {:.1} m at {:.2} s",
-            best.delay_s, best.burnout_s, best.apogee_height_above_ground_m, best.apogee_s
+            "Optimum delay:        {:.1} s from the burn's end at {:.2} s, for an apogee of {:.1} m \
+             at {:.2} s",
+            best.delay_s, best.burn_end_s, best.apogee_height_above_ground_m, best.apogee_s
         );
     }
     // Within 5 cm is none at all: the wind here is due east, and a digit's sign on a

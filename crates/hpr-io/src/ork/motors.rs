@@ -49,7 +49,7 @@ use hpr_motor::{Catalog, Delay, MotorError, SolidMotor, rse};
 use serde::{Deserialize, Serialize};
 
 use super::recovery::StageSeparation;
-use super::staging::{self, Staging};
+use super::staging::{self, Staging, StagingTrigger};
 
 use super::component::subcomponents;
 use super::container::Attachment;
@@ -327,8 +327,8 @@ pub struct OrkMotor {
     /// `<length>`: the case length, m.
     pub length_m: Option<f64>,
     /// `<delay>`: `none` is a plugged motor, with no ejection charge; a number is the seconds from
-    /// burnout to the charge, and `0` fires it at burnout (OpenRocket's technical documentation,
-    /// pages 8 and 10).
+    /// the end of the burn to the charge, and `0` fires it at burnout (OpenRocket's technical
+    /// documentation, pages 8 and 10).
     pub delay: Option<Delay>,
     /// `<nozzleexitdiameter>`, m, as written: the nozzle exit OpenRocket's development line lets a
     /// design state (schema 1.11; `0` is none). Where it is more than zero, the curve's motor flies
@@ -870,15 +870,7 @@ pub(super) fn read(
     }
     let mut configurations = configurations.list;
 
-    // The stage each parallel stage hangs on; `None` for a stage on the axis.
-    let hung_on: Vec<Option<usize>> = rocket
-        .stages
-        .iter()
-        .map(|stage| {
-            let parallel = stage.parallel.as_ref()?;
-            stage_of(rocket, &parallel.on)
-        })
-        .collect();
+    let hung_on = hung_on(rocket);
     for configuration in &mut configurations {
         match flyable(configuration, &hung_on, airframe) {
             Ok((lit, stagings)) => {
@@ -1513,6 +1505,184 @@ pub(super) fn flyable(
         message: format!("its stages can't be flown apart as written: {why}"),
     })?;
     Ok((lit, staging))
+}
+
+/// The stage each of `rocket`'s parallel stages hangs on; `None` for a stage on the axis.
+pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
+    rocket
+        .stages
+        .iter()
+        .map(|stage| stage_of(rocket, &stage.parallel.as_ref()?.on))
+        .collect()
+}
+
+/// The largest [`retiming_work`] [`retime_charges`] takes on.
+pub(super) const MAX_RETIMED: usize = 1 << 26;
+
+/// What [`MAX_RETIMED`] caps, with a length taken as the bytes written out as JSON. For each
+/// configuration: the separations' length, and its motors and one more times the sum of the rocket's
+/// stage count and its longest motor's length. For each parallel stage: the length of all the stages.
+pub(super) fn retiming_work(
+    rocket: &Rocket,
+    motors: &Motors,
+    separations: &[StageSeparation],
+) -> usize {
+    let stages = &rocket.stages;
+    let hanging = stages.iter().filter(|stage| stage.parallel.is_some());
+    let hung = match hanging.count() {
+        0 => 0,
+        hanging => hanging.saturating_mul(written(stages)),
+    };
+    let separations = written(&separations);
+    motors
+        .configurations
+        .iter()
+        .map(|configuration| {
+            let motors = &configuration.motors;
+            let longest = motors.iter().map(written).max().unwrap_or(0);
+            let each = stages.len().saturating_add(longest);
+            each.saturating_mul(motors.len().saturating_add(1))
+                .saturating_add(separations)
+        })
+        .fold(hung, usize::saturating_add)
+}
+
+/// How many bytes `value` takes written out as JSON; the most there are if it can't be.
+pub(super) fn written(value: &impl Serialize) -> usize {
+    struct Count(usize);
+    impl std::io::Write for Count {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0 = self.0.saturating_add(bytes.len());
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut count = Count(0);
+    match serde_json::to_writer(&mut count, value) {
+        Ok(()) => count.0,
+        Err(_) => usize::MAX,
+    }
+}
+
+/// Works out again each time a saved design's motor lights or stage parts on a motor's ejection
+/// charge, where the time saved is the one a release before 0.3 worked out.
+///
+/// A saved design holds both what its `.ork` said (each ignition and separation event, each
+/// delay) and the times worked out from it. Releases before 0.3 counted a charge's delay from the thrust
+/// curve's last point; it runs from the burn's end
+/// ([`hpr_motor::SolidMotor::charge_after_burnout_s`], [ADR-488][adr-488]). A parachute on the
+/// same charge is timed as it flies, so without this one charge would fire at two times.
+///
+/// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
+/// stays. So does the time of a motor in a mount an earlier one of its configuration has, and every
+/// time of a configuration whose id an earlier one has, of one that couldn't be flown as its events
+/// say, and of a document whose motors, stages and separations come past a cap.
+///
+/// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
+pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
+    if retiming_work(rocket, motors, separations) > MAX_RETIMED {
+        return;
+    }
+    let hung_on = hung_on(rocket);
+    let airframe = Airframe {
+        incomplete: None,
+        separations,
+    };
+    let mut flown: BTreeMap<&str, &mut Vec<MountedMotor>> = BTreeMap::new();
+    for configuration in &mut rocket.configurations {
+        let Configuration { id, motors, .. } = configuration;
+        flown.entry(id.as_str()).or_insert(motors);
+    }
+    for configuration in &mut motors.configurations {
+        // Taken out, so an id the document repeats costs its rocket's motors once.
+        let Some(flies) = flown.remove(configuration.id.as_str()) else {
+            continue;
+        };
+        // Those releases' times are today's for delays longer by each motor's tail.
+        let mut before = configuration.clone();
+        let mut tails = false;
+        for motor in &mut before.motors {
+            if let (Some(Delay::Seconds(delay_s)), Some(curve)) =
+                (&mut motor.delay, motor.curve.motor())
+            {
+                let tail_s = curve.burnout_time_s() - curve.burn_end_s();
+                tails |= tail_s > 0.0;
+                *delay_s += tail_s;
+            }
+        }
+        if !tails {
+            continue;
+        }
+        let (Ok((lit_before, parted_before)), Ok((lit, parted))) = (
+            flyable(&before, &hung_on, airframe),
+            flyable(configuration, &hung_on, airframe),
+        ) else {
+            continue;
+        };
+        let mut lights = BTreeMap::new();
+        for ((motor, before), now) in configuration.motors.iter().zip(lit_before).zip(lit) {
+            lights.entry(motor.mount.as_str()).or_insert((before, now));
+        }
+        // Taken out too, so a mount the rocket's motors repeat is timed once: each time names the
+        // mount it waits on, however long that is, and would be copied for each of them.
+        for mounted in flies.iter_mut() {
+            if let Some((before, now)) = lights.remove(mounted.mount.as_str())
+                && same_ignition(&mounted.ignition, &before)
+            {
+                mounted.ignition = now;
+            }
+        }
+        let saved = configuration
+            .staging
+            .iter_mut()
+            .chain(&mut configuration.later_stagings);
+        for ((saved, before), now) in saved.zip(parted_before).zip(parted) {
+            if same_staging(saved, &before) {
+                *saved = now;
+            }
+        }
+    }
+}
+
+/// Whether two times are one, s: a saved time comes back to the last digit, and a sum of the same
+/// numbers in another order differs by far less.
+fn same_time(a_s: f64, b_s: f64) -> bool {
+    (a_s - b_s).abs() <= 1e-9
+}
+
+/// Whether `a` and `b` light a motor at one event and time.
+fn same_ignition(a: &hpr_design::Ignition, b: &hpr_design::Ignition) -> bool {
+    use hpr_design::Ignition::Burnout;
+    match (a, b) {
+        (
+            Burnout { mount, delay_s },
+            Burnout {
+                mount: other,
+                delay_s: other_s,
+            },
+        ) => mount == other && same_time(*delay_s, *other_s),
+        _ => a == b,
+    }
+}
+
+/// Whether `a` and `b` part the same stages at one event and time.
+fn same_staging(a: &Staging, b: &Staging) -> bool {
+    let same_trigger = match (&a.trigger, &b.trigger) {
+        (
+            StagingTrigger::Burnout { mount, delay_s },
+            StagingTrigger::Burnout {
+                mount: other,
+                delay_s: other_s,
+            },
+        ) => mount == other && same_time(*delay_s, *other_s),
+        (a, b) => a == b,
+    };
+    same_trigger
+        && a.after_stage == b.after_stage
+        && a.drops_burning == b.drops_burning
+        && same_time(a.time_s, b.time_s)
 }
 
 /// Why `configuration`'s motors cannot be flown as written, or `None` when they can: every motor

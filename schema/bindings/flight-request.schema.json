@@ -582,7 +582,7 @@
       "oneOf": [
         {
           "additionalProperties": false,
-          "description": "The ejection charge fires this many seconds after burnout: positive, or zero where a file\nsays so plainly, as a `.ork` does for a charge at burnout (`hpr_io::ork`).",
+          "description": "The ejection charge fires this many seconds after the burn ends, where the thrust last falls\nto 5% of its peak ([`crate::SolidMotor::burn_end_s`]), and no sooner than burnout: positive,\nor zero where a file says so plainly, as a `.ork` does for a charge at burnout\n(`hpr_io::ork`).",
           "properties": {
             "kind": {
               "const": "seconds",
@@ -1617,7 +1617,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "A delay after another mount's motor burns out: a sustainer lit by the booster's burnout,\nor by its ejection charge with the charge's delay.",
+          "description": "A delay after another mount's motor burns out, at its thrust curve's last point: a sustainer\nlit by the booster's burnout, or by its ejection charge. A charge's own delay runs from the\nburn's end, a little earlier, so for one give\n[`hpr_motor::SolidMotor::charge_after_burnout_s`] here.",
           "properties": {
             "burnout": {
               "additionalProperties": false,
@@ -2758,7 +2758,7 @@
               "type": "null"
             }
           ],
-          "description": "`<delay>`: `none` is a plugged motor, with no ejection charge; a number is the seconds from\nburnout to the charge, and `0` fires it at burnout (OpenRocket's technical documentation,\npages 8 and 10)."
+          "description": "`<delay>`: `none` is a plugged motor, with no ejection charge; a number is the seconds from\nthe end of the burn to the charge, and `0` fires it at burnout (OpenRocket's technical\ndocumentation, pages 8 and 10)."
         },
         "designation": {
           "description": "`<designation>`, such as `H148R`.",
@@ -4713,7 +4713,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "At a motor's ejection delay after its burnout.",
+          "description": "At a motor's ejection delay after its burn ends, where its thrust last falls to 5% of its\npeak, and no sooner than its burnout.",
           "properties": {
             "kind": {
               "const": "motor_delay",

@@ -12,7 +12,7 @@ const PRINTED = {
   cp_m: 0.923,
   rail_speed_m_s: 26.3,
   half_m: [988.3, 1139.4],
-  most_m: [915.9, 1281.4],
+  most_m: [915.9, 1281.2],
 };
 
 /** Whether `value` is the one printed as `printed`, whichever way its last digit was rounded. */

@@ -47,7 +47,7 @@ use super::super::Design;
 use super::super::document::Element;
 use super::super::extensions::{Counter, configuration_key};
 use super::super::motors::{
-    Airframe, Curve, Ignition, MotorConfiguration, OrkMotor, flown, flyable, stage_of,
+    Airframe, Curve, Ignition, MotorConfiguration, OrkMotor, flown, flyable, hung_on,
 };
 use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
@@ -324,12 +324,7 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
         ));
     };
     // The stage each parallel stage hangs on, as the reader finds it.
-    let hung_on: Vec<Option<usize>> = design
-        .rocket
-        .stages
-        .iter()
-        .map(|stage| stage_of(&design.rocket, &stage.parallel.as_ref()?.on))
-        .collect();
+    let hung_on = hung_on(&design.rocket);
     let mounts = mount_stages(&design.rocket);
     // What the file holds of each configuration: the first motor in each motor mount, each in its
     // mount's stage, which is all the reader reads back.
@@ -549,6 +544,12 @@ fn said_delay(delay: Option<Delay>) -> String {
     }
 }
 
+/// A time to the millisecond, s: one worked out from an ejection charge has as many digits as the
+/// motor's thrust curve gives it.
+fn to_ms(time_s: f64) -> f64 {
+    (time_s * 1e3).round() / 1e3
+}
+
 /// When a motor lights, in words, for a warning.
 fn said_ignition(ignition: &hpr_design::Ignition) -> String {
     match ignition {
@@ -557,12 +558,12 @@ fn said_ignition(ignition: &hpr_design::Ignition) -> String {
         hpr_design::Ignition::Burnout { mount, delay_s } => {
             format!(
                 "lights {} s after mount `{mount}` burns out",
-                xml::number(*delay_s)
+                xml::number(to_ms(*delay_s))
             )
         }
         hpr_design::Ignition::Separation { delay_s } => format!(
             "lights {} s after its stage separates",
-            xml::number(*delay_s)
+            xml::number(to_ms(*delay_s))
         ),
         hpr_design::Ignition::Never => "never lights".to_owned(),
         other => format!("lights {other:?}"),

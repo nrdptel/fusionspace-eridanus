@@ -580,7 +580,7 @@ How motors, clusters, pods and parallel stages join the rocket.
   puts at most one [`MountedMotor`](../api/hpr_design/config/struct.MountedMotor.html) in each
   mount. A mounted motor is a [`SolidMotor`](../api/hpr_motor/motor/struct.SolidMotor.html) with
   its case diameter and length (for the checks). It can have an
-  [ejection delay](../glossary.md#ejection-delay), the time from burnout to its ejection charge,
+  [ejection delay](../glossary.md#ejection-delay), the time from its burn's end to its ejection charge,
   which doesn't delay ignition. It also has its
   [`ignition`](../api/hpr_design/config/enum.Ignition.html): at launch unless told otherwise
   ([Staging](staging.md#when-a-motor-lights)).
@@ -1106,7 +1106,7 @@ moves the center of gravity forward and raises the stability margin.
   cone from its base. Where the room widens aft of the part, as in a nose cone, it can sit only
   farther aft, so the center of gravity flies forward of where it can be and the stability margin
   may read high: the warning says so and names
-  [issue #1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870). In the worked
+  [issue #367](https://github.com/nrdptel/fusionspace-eridanus/issues/367). In the worked
   example below, the tube's forward end can come no nearer the tip than 190 mm (7.5 in), 90 mm
   (3.5 in) aft of where it is drawn. As a 0.3 kg bay in a 2 kg rocket 66 mm (2.6 in) across, that
   reads the margin about 0.2 calibers high. In a transition that narrows aft the part can sit only

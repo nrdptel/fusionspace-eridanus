@@ -880,13 +880,41 @@ $$
 
 ### Delays
 
-A motor's [ejection delay](../glossary.md#ejection-delay) is the time from burnout to its ejection
-charge, which deploys the recovery. [TC-G] lists every achievable delay, adjustable ones included.
+A motor's [ejection delay](../glossary.md#ejection-delay) is the time from the end of its burn to its
+ejection charge, which deploys the recovery. [TC-G] lists every achievable delay, adjustable ones included.
 A plugged motor has no ejection charge, and files mark it `P`. See
 [`hpr_motor::delay`](../api/hpr_motor/delay/index.html) and [`.eng` files](../format/eng.md) for
 the markers files use. A `0` is read as its own "zero or plugged" setting. The RASP spec says it
 means ejection at burnout, but most files mean plugged. HPR Sim never turns it into an ejection
 event by itself: the user has to decide.
+
+**Where the delay starts.** It starts where the thrust last falls to 5% of its peak, the end of the
+[burn time](../glossary.md#burn-time). That is how the motors' certifiers time it. NFPA 1125, the US
+code for making these motors, starts a delay "at the point where thrust falls below 5 percent of peak
+thrust" (§7.8.4). The Canadian Association of Rocketry's test manual says the same (§12.1), and the
+US certifiers' manuals defer to the code. The texts and how each was read are in
+[where a delay's clock starts](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-clock-start.md).
+
+[Burnout](../glossary.md#burnout), the thrust curve's last point, comes later: the tail still pushes
+after the delay has started. Over the catalog's 924 motors with a curve, it comes a median 0.067 s
+later and 0.300 s at the 90th percentile. AeroTech's L400W has the longest tail. Its thrust falls to 5%
+at 12.29 s and its curve ends at 15.94 s, so a 10 s delay would fire at 22.29 s. It is sold plugged. Of the
+motors whose file lists a delay, Cesaroni's I100 has the longest tail, 2.64 s.
+
+**A charge never fires before burnout.** For the catalog's motors that matters only at a delay of 0,
+whose charge fires once the propellant has burned through. A stage dropped by that charge has to be
+spent. All 1,702 of the catalog's delays above 0 are longer than their motors' tails. A shorter one typed by hand fires
+at burnout, later than its label says. Before apogee, that makes the opening speed read low.
+
+- `SolidMotor::burn_end_s` is where the delay starts, and `charge_after_burnout_s` how long after
+  burnout the charge fires. A device, a separation and an air start on a motor's charge all use them.
+- OpenRocket 24.12 starts the delay at the curve's last point. So a charge fires sooner here by the
+  motor's tail, and the best delay reads longer by it ([flights against OpenRocket][ork-flights]).
+- A delay's own scatter is larger than most tails. The code lets a motor type's test firings run
+  1.5 s or 20% either side of the label, whichever is more, up to 3 s
+  ([choosing a delay](../pick-a-motor.md#choose-the-delay)).
+
+[ork-flights]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md
 
 ## Validation and example
 

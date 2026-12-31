@@ -11,24 +11,24 @@ project's: `env-core` marks an issue inside the core envelope, Mach 0 to 2.5, an
 [ADR-451](../decisions/0451-m10-2b8-the-checklist.md), for [M10.2b8](../decisions-and-roadmap.md#m10-2b8), sorts the same
 way each issue opened, reopened or labeled `P-critical` or `env-core` after the record's day, to December 20, 2026: 149, all
 opened in that time, none reopened or labeled later. A merged fix had closed 43 of them by then, and
-pull request #2168 fixes 7 more; none of those has a row.
-#2150, a night run's timing flake closed by hand, keeps one.
-So 99 rows are sorted, each marked `since = true`.
-[ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request later closed five of them, #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
-better one. The errors stay, so their rows do too.
+pull request #2168 fixes 7 more. Since then
+[ADR-488](../decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md)'s pull request closes 4: #1811, #1813, #1830 and #1870. None of those has a row.
+#2150, a night run's timing flake closed by hand, keeps one. So does #1847, one sentence of the motor guide, which the same pull request closes.
+[ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request closed five more, #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
+better one. The errors stay, so their rows do too. So 95 rows are left, each marked `since = true`.
 
 ## What the sort found
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 17 | 17 | 0 |
-| mixed | 8 | 8 | 0 |
+| flattering | 16 | 16 | 0 |
+| mixed | 5 | 5 | 0 |
 | unknown sign | 11 | 11 | 0 |
 | safe side | 3 | not needed | not needed |
 | not an accuracy error | 60 | not needed | not needed |
-| all | 99 | 36 | 0 |
+| all | 95 | 32 | 0 |
 
-**Warned by name (36):** #1805, #1807, #1811, #1812, #1813, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1830, #1870, #1878, #1888, #1936, #1950, #1977, #1984, #2059, #2078, #2080, #2109, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139, #2140 and #2149. **Not warned (0):** none.
+**Warned by name (32):** #1805, #1807, #1812, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1878, #1888, #1936, #1950, #1977, #1984, #2059, #2078, #2080, #2109, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139, #2140 and #2149. **Not warned (0):** none.
 
 ## The blind audit
 

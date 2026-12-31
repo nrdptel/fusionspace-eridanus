@@ -260,7 +260,7 @@ pub enum Finding {
         /// Whether the parent has more room aft of the part than its least along it, as a nose
         /// cone does: the part can sit only farther aft than drawn, so its center of gravity
         /// flies forward of where it can be and the stability margin may read high, the side that
-        /// flatters ([issue #1870](https://github.com/nrdptel/fusionspace-eridanus/issues/1870);
+        /// flatters ([issue #367](https://github.com/nrdptel/fusionspace-eridanus/issues/367);
         /// a 0.3 kg bay drawn so in a 2 kg rocket 66 mm across reads about 0.2 calibers high).
         /// In a transition that narrows aft it can sit only farther forward, and the margin reads
         /// low instead. Read as `false` from a finding saved before it was kept.
@@ -707,9 +707,8 @@ impl Finding {
                     text.push_str(
                         ". The room widens aft of it, so it can sit only farther aft. The center \
                          of gravity flies forward of where it can be, and the stability margin \
-                         may read high (issue #1870, \
-                         https://github.com/nrdptel/fusionspace-eridanus/issues/1870; #367 sizes \
-                         how far such a mass moves)",
+                         may read high (issue #367, \
+                         https://github.com/nrdptel/fusionspace-eridanus/issues/367)",
                     );
                 }
                 text
@@ -1591,7 +1590,7 @@ fn attached_findings(
             .map(|packing| reach_m - packing.radius_m <= least_m + LENGTH_TOLERANCE_M);
         let rigid = packed_center_inside.is_none();
         // Room anywhere aft of the part, to the container's end, that is more than the least
-        // along it: the part could fit only farther aft (#367, #1870). A NaN room counts.
+        // along it: the part could fit only farther aft (#367). A NaN room counts.
         // A part that runs past the container's aft end is measured at that end.
         let end = container.aft_station_m();
         let room_widens_aft = room_m(container, aft.min(end), end).is_none_or(|aft_room| {
@@ -3389,13 +3388,13 @@ mod tests {
         let _ = check_layout(&layout);
     }
 
-    /// #1870: a rigid part wedged in a transition (#313) could sit only where the transition is
+    /// #1870, #367: a rigid part wedged in a transition (#313) could sit only where the transition is
     /// wider. Where that is aft (widening aft, as a nose cone does) its drawn center of gravity is
     /// forward of where it can be, the flattering side, and the warning says the margin may read
-    /// high and names #1870; where it is forward (narrowing aft) it is the safe side, and the
+    /// high and names #367; where it is forward (narrowing aft) it is the safe side, and the
     /// warning doesn't. The nose cone's case is pinned in `a_part_in_a_nose_cone_needs_room_where_it_sits`.
     #[test]
-    fn a_wedged_part_names_1870_only_where_the_room_widens_aft_of_it() {
+    fn a_wedged_part_says_its_margin_may_read_high_only_where_the_room_widens_aft_of_it() {
         let wedged = |fore_radius_m: f64, aft_radius_m: f64| {
             let transition = Part::Transition(crate::Transition {
                 shape: crate::NoseShape::Conical {},
@@ -3444,7 +3443,7 @@ mod tests {
         };
         let clause = "The room widens aft of it, so it can sit only farther aft. The center of \
                       gravity flies forward of where it can be, and the stability margin may read \
-                      high (issue #1870";
+                      high (issue #367";
         let (widens, text) = wedged(0.015, 0.025);
         assert!(widens, "{text}");
         assert!(text.contains(clause), "{text}");
@@ -3454,10 +3453,7 @@ mod tests {
             text.contains("It can't slide in that far as drawn"),
             "{text}"
         );
-        assert!(
-            !text.contains("#1870") && !text.contains("margin"),
-            "{text}"
-        );
+        assert!(!text.contains("#367") && !text.contains("margin"), "{text}");
     }
 
     /// #367: a packed mass too wide for a transition's room where it is drawn could sit only
@@ -3621,10 +3617,10 @@ mod tests {
             other => panic!("{other:?}"),
         }
         // The cone widens aft of it, so it can sit only farther aft: the margin may read high,
-        // and the warning names #1870 (and #367, which sizes how far).
+        // and the warning names #367, which sizes how far.
         let text = wedged[0].describe(&|id: &str| id.to_owned());
         assert!(
-            text.contains("the stability margin may read high (issue #1870"),
+            text.contains("the stability margin may read high (issue #367"),
             "{text}"
         );
         // Past fit tolerance even at the base: an error, on the widest room.

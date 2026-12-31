@@ -2258,6 +2258,58 @@ mod tests {
         assert_eq!(bytes, 4_196_056);
     }
 
+    /// #1813: an ejection delay runs from where the thrust falls to 5% of its peak (NFPA 1125,
+    /// §7.8.4), not from the curve's last point. AeroTech's L400 has the longest tail of the
+    /// catalog's default curves, 3.65 s: its burn ends at 12.29 s and its curve at 15.94 s. No
+    /// delay but 0 that a bundled motor offers is shorter than its curve's tail, so the rule that no
+    /// charge fires before burnout moves the charge of a zero delay alone.
+    #[test]
+    fn a_delay_runs_from_the_burns_end_and_no_offered_one_ends_inside_the_tail() {
+        let catalog = Catalog::bundled().unwrap();
+        let l400 = catalog.find("L400W").next().unwrap();
+        let motor = l400.bundled_motor().unwrap();
+        assert!((motor.burnout_time_s() - 15.938).abs() < 1e-9);
+        assert!((motor.burn_end_s() - 12.286).abs() < 1e-3);
+        let peak_n = motor.curve().peak_thrust_n();
+        let at_end_n = motor.curve().thrust_n(motor.burn_end_s());
+        assert!((at_end_n - 0.05 * peak_n).abs() < 1e-9 * peak_n);
+        let fires_s = motor.burnout_time_s() + motor.charge_after_burnout_s(10.0);
+        assert!((fires_s - (motor.burn_end_s() + 10.0)).abs() < 1e-12);
+        // No charge fires before the propellant has gone.
+        for delay_s in [0.0, 1.0, 3.65] {
+            assert_eq!(motor.charge_after_burnout_s(delay_s), 0.0);
+        }
+        assert!(motor.charge_after_burnout_s(f64::NAN).is_nan());
+
+        let (mut tails_s, mut offered) = (Vec::new(), 0);
+        for entry in &catalog.motors {
+            let Ok(motor) = entry.bundled_motor() else {
+                continue;
+            };
+            let tail_s = motor.burnout_time_s() - motor.burn_end_s();
+            assert!(tail_s >= 0.0, "{}", entry.designation);
+            tails_s.push((tail_s, entry.designation.as_str()));
+            for delay in entry.delays().delays {
+                if let Delay::Seconds(delay_s) = delay {
+                    offered += 1;
+                    assert!(
+                        delay_s > tail_s,
+                        "{} offers {delay_s} s inside its {tail_s} s tail",
+                        entry.designation
+                    );
+                }
+            }
+        }
+        tails_s.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let count = tails_s.len();
+        assert_eq!((count, offered), (924, 1_702));
+        // The sizes the motor page and `docs/research/delay-clock-start.md` give.
+        assert!((tails_s[count / 2].0 - 0.067).abs() < 5e-4);
+        assert!((tails_s[count * 9 / 10].0 - 0.300).abs() < 5e-3);
+        let (longest_s, name) = tails_s[count - 1];
+        assert!((longest_s - 3.65).abs() < 5e-3 && name == "L400W", "{name}");
+    }
+
     /// Every bundled entry's size, masses and delays are its default curve file header's (#295):
     /// the masses to the microgram, as `cargo xtask motor-catalog` writes a `.eng` header's
     /// kilograms in grams. A motor with no file that reads lists its record's (`xtask`'s

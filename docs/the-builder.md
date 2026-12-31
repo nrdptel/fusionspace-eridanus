@@ -62,9 +62,9 @@ stability margin (calibers)         1.92      2.99
 From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:
 Rail exit:  21.7 m/s
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
-Apogee:     1106.6 m above the pad, at 13.69 s, 282 m west of it
+Apogee:     1105.2 m above the pad, at 13.44 s, 277 m west of it
 Top speed:  186 m/s (Mach 0.56)
-Landing:    877 m east of the pad, at 4.6 m/s, at 246.3 s
+Landing:    881 m east of the pad, at 4.6 m/s, at 245.7 s
 ```
 
 What the lines say:
@@ -79,8 +79,8 @@ What the lines say:
   speed is taken where the aft end passes the rail's top, an upper bound. The rail leans 5° west,
   into the wind. The rocket turns further into the wind as
   it climbs, a rocket's usual [weathercocking](glossary.md#weathercocking). The lean and the turn
-  together carry it 282 m (925 ft) west of the pad by [apogee](glossary.md#apogee). Under the
-  parachute the wind carries it back, to land 877 m (2,877 ft) east of the pad.
+  together carry it 277 m (909 ft) west of the pad by [apogee](glossary.md#apogee). Under the
+  parachute the wind carries it back, to land 881 m (2,890 ft) east of the pad.
 - Heights are the height of the rocket's CG above the launch site. The CG starts above the
   ground, sitting on the rail, so the apogee includes that starting height.
 
@@ -215,8 +215,8 @@ Not yet validated: see the Accuracy page before trusting these numbers.
 motor        liftoff  margin  rail exit   apogee  top speed  best delay
                (kg)   (cal)     (m/s)      (m)     (m/s)        (s)
 F15            0.569    3.00       10.0    206.9         55         4.6
-F52C           0.548    3.32       18.5    438.6        106         8.0
-168H54-10A     0.675    1.92       21.7   1134.6        186        10.5
+F52C           0.548    3.32       18.5    438.6        106         8.1
+168H54-10A     0.675    1.92       21.7   1134.6        186        10.9
 warning: flight, issue #1201: the design has no rail button or launch lug. So the rail exit is taken where its aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward of its aft end. So, while it still speeds up on the rail, the rail-exit speed is an upper bound and reads high, the side that flatters (#2114). Add the guides to the design for the speed it leaves at (https://github.com/nrdptel/fusionspace-eridanus/issues/1201)
 ```
 
@@ -226,13 +226,13 @@ warning: flight, issue #1201: the design has no rail button or launch lug. So th
 1,110 m (3,640 ft) at the top of this page, from a leaning rail. The parachutes open at different
 times too: here at apogee, there at the motor's charge.
 
-The best delay is the time from [burnout](glossary.md#burnout), the end of the thrust curve, to
-apogee, so the charge fires at the top. In the table's flight the H54 reaches apogee 10.5 s after
-burnout, near the 10 s delay that motor's designation names. The H54 burns for 3.5 s. So on the
-leaning rail at the top of this page, a different flight, its 10 s delay fires at 13.5 s. That's
-0.2 s before its apogee there.
+The best delay is the time from the burn's end to apogee, so the charge fires at the top. A motor's
+[delay starts](physics/motor.md#delays) where its thrust falls to 5% of its peak: 3.13 s after ignition
+for the H54. In the table's flight the H54 reaches apogee 10.9 s after that, about 1 s past the 10 s delay
+that motor's designation names. So on the leaning rail at the top of this page, a different flight, its
+10 s delay fires at 13.13 s. That's 0.3 s before its apogee there, and the open canopy cuts the climb short.
 
-The F52 reaches apogee 8 s after burnout. The F15 leaves the rail at only 10 m/s (33 ft/s), the
+The F52 reaches apogee 8.1 s after its burn ends. The F15 leaves the rail at only 10 m/s (33 ft/s), the
 slowest of the three. A slow rocket's fins have the least air to steer with.
 
 ### Sizing fins

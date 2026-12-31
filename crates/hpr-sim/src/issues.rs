@@ -116,7 +116,7 @@
 //! | [#595][i595] | a profile with no humidity is flown dry, denser than a humid day's air, so the apogee reads low | air from a profile whose levels give no humidity ([`hpr_atmos::Atmosphere::table_without_humidity`]), as ERA5's do |
 //! | [#890][i890] | a wind table holds its lowest level's wind below it and runs in straight lines between its levels, where the real wind near the ground curves; no power or log law joins it | a wind from a table ([`hpr_atmos::Wind::table_heights_msl_m`]) that isn't calm |
 //!
-//! Nine more came from the issues sorted after the flattering-side record. Each holds whatever
+//! Eight more came from the issues sorted after the flattering-side record. Each holds whatever
 //! the drag but #2127, #2139 and #2140, which are HPR Sim's normal force's, and the message says
 //! which way its number errs:
 //!
@@ -126,7 +126,6 @@
 //! | [#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134) | a built rocket's center of gravity off its axis is left out, so the drift reads too near nominal | a flight that leaves the rail ([`launch_issue_warnings`]) |
 //! | [#2135](https://github.com/nrdptel/fusionspace-eridanus/issues/2135) | guide play and launcher motion are left out, so a tilted rail's turn reads low | a flight that leaves a tilted rail ([`launch_issue_warnings`]) |
 //! | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a drogue beside an open main adds its whole drag, so the descent rate reads low | a device still attached when a later one on its body opens ([`recovery_issue_warnings`]) |
-//! | [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) | a motor's delay is timed from its curve's last point, not NFPA 1125's 5%-of-peak burn end | a charge fired on a motor's delay ([`delay_clock_issue_warnings`]) |
 //! | [#2124](https://github.com/nrdptel/fusionspace-eridanus/issues/2124) | a motor lit falling with no apogee before it isn't counted as late, and the starting height is in no top | a flight begun in the air on its way down ([`late_ignition_issue_warnings`]) |
 //! | [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127) | a flare the method doesn't take, or takes and stops at with a part that lifts behind it, puts the whole body on slender-body theory, the margin high | that switch, past [`SUPERSONIC_SWITCH_MACH`] ([`stability_issue_warnings`]) |
 //! | [#2139](https://github.com/nrdptel/fusionspace-eridanus/issues/2139) | the march's center of pressure reads aft on measured cone-cylinders, the margin high | a vehicle marched past its join and [`MARCHED_CP_MACH`] ([`supersonic_body_issue_warnings`]) |
@@ -1075,13 +1074,6 @@ pub enum KnownIssue {
     /// r of 0.2 (`docs/research/drogue-beside-main-drag.md`). So the descent rate reads low, the
     /// side that flatters ([`recovery_issue_warnings`]).
     DrogueBesideMain,
-    /// [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811): a canopy on Knacke's
-    /// fill constant ([`crate::Inflation::FillConstant`]) fills over a time fixed from its
-    /// airspeed at line stretch, not over his filling distance of n nominal diameters, so one
-    /// deployed near rest falls almost drag-free for a long stretch: the descent's time and drift
-    /// read short, the side that flatters ([`recovery_issue_warnings`]). `hpr sim` and an
-    /// OpenRocket file's flight open at once, so only a library flight given the law meets it.
-    FillTimeFromLineStretch,
     /// [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165): neither streamer
     /// correlation takes pleats, which slow a streamer's fall, and a rolled streamer falls faster
     /// than the default predicts.
@@ -1100,16 +1092,6 @@ pub enum KnownIssue {
     /// body with no attitude of its own, so the push's direction was taken from the body's flight
     /// through the air, an assumption no logged deployment has checked (evidence row G20).
     PushDirectionAssumed,
-    /// [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813): a motor's ejection
-    /// delay is timed from its thrust curve's last point
-    /// ([`hpr_motor::SolidMotor::burnout_time_s`]), where NFPA 1125 §7.8.4 and the certifiers
-    /// start it as the thrust falls below 5% of peak ([`hpr_motor::ThrustCurve::burn_window_s`]):
-    /// on the 924 catalog motors' default curves a median 0.067 s later, up to 3.65 s
-    /// (`docs/research/delay-clock-start.md`). So a charge on the delay fires that much late, and
-    /// the optimum delay reads that much short: the deployment speed reads low where the charge
-    /// fires near or before apogee, the side that flatters, and high well after it
-    /// ([`IssueDetail::DelayClock`], [`delay_clock_issue_warnings`]).
-    DelayFromCurveEnd,
     /// [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038): the opening shock is
     /// flown on an inflation law no hobby opening has checked; logged section peaks put the
     /// default instant opening below the measured peak on some flights and above it on others.
@@ -1333,12 +1315,10 @@ impl KnownIssue {
             Self::ShoulderOutOfPlace => 1777,
             Self::CanopyDragAtSpeed => 741,
             Self::DrogueBesideMain => 2133,
-            Self::FillTimeFromLineStretch => 1811,
             Self::AirframeDragUnderDevice => 756,
             Self::PleatedStreamer => 1165,
             Self::PastItsFit => 1264,
             Self::DroppedPartUnchecked => 666,
-            Self::DelayFromCurveEnd => 1813,
             Self::PushDirectionAssumed => 673,
             Self::OpeningLoadUnmeasured => 1038,
             Self::StageCenterInertia => 1424,
@@ -1368,9 +1348,8 @@ impl KnownIssue {
     /// for #1264, whose models are a streamer's drag and a motor's thrust, for #2073, a motor's
     /// thrust, for #1201, the rail-exit speed, for #666 and #673, a dropped part's
     /// flight and a pushed piece's path, for #670, #1236, #1538 and #2124, the flight's path after a
-    /// split, a late ignition and the rail, for #2134 and #2135, the launch's, for #2137, the pitch
-    /// damping, and for #1813, a charge on a motor's delay; the drag
-    /// for the rest, the descent's
+    /// split, a late ignition and the rail, for #2134 and #2135, the launch's, and for #2137, the
+    /// pitch damping; the drag for the rest, the descent's
     /// (#741, #756, #1165, #2133) and the opening shock's (#1038) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
@@ -1399,7 +1378,6 @@ impl KnownIssue {
             | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
             | Self::LitWithoutApogee
-            | Self::DelayFromCurveEnd
             | Self::RailPlayLeftOut
             | Self::BuiltCenterOfGravityOffAxis
             | Self::PitchDampingReadsLow
@@ -1424,7 +1402,6 @@ impl KnownIssue {
             | Self::EarthRateLeftOut => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::DrogueBesideMain
-            | Self::FillTimeFromLineStretch
             | Self::BaseDrag
             | Self::SharpFinDrag
             | Self::SteepBoattailDrag
@@ -1464,7 +1441,7 @@ impl KnownIssue {
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
-    /// #741, #756, #1038, #1165, #2133, #1811, #1264, #1813 and #2073, which are the descent's
+    /// #741, #756, #1038, #1165, #2133, #1264 and #2073, which are the descent's
     /// and the motor's, #1984, a fin's thickness, #1201, which is the rail's, #670,
     /// #1236, #1538 and #2124, which are the
     /// path's, #2134 and #2135, which are the launch's,
@@ -1481,9 +1458,7 @@ impl KnownIssue {
             self,
             Self::MarginReadsHigh
                 | Self::LitWithoutApogee
-                | Self::DelayFromCurveEnd
                 | Self::DrogueBesideMain
-                | Self::FillTimeFromLineStretch
                 | Self::ThickFinJunctionDrag
                 | Self::RailPlayLeftOut
                 | Self::BuiltCenterOfGravityOffAxis
@@ -1556,14 +1531,13 @@ pub struct IssueWarning {
     /// angle off the rail (#1538), for the weather's (#595, #890), for the Earth's rate
     /// (#1521), the pitch damping (#2137), the launch's (#2134, #2135) and a drogue beside a main
     /// (#2133). For the roll damping (#1033, #1348) it holds the canted fin sets. For a late
-    /// ignition (#1236, #2124) it holds the mounts of the motors lit late, and for a charge on a
-    /// motor's delay (#1813) the mounts of the motors whose delay fired one. For a flare the method
+    /// ignition (#1236, #2124) it holds the mounts of the motors lit late. For a flare the method
     /// doesn't take (#2127) it holds the flare, and for the march's center of pressure and a tip
     /// near its sonic angle (#2139, #2140) the nose. For a stage's inertia (#1424, #1432) it
     /// holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106, #219,
-    /// #670, #1236, #1264, #1538, #1813, #2073), and whether a motor burned, for #913; `None` for the rest, and in a
+    /// #670, #1236, #1264, #1538, #2073), and whether a motor burned, for #913; `None` for the rest, and in a
     /// record saved before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
@@ -1617,12 +1591,6 @@ pub enum IssueDetail {
     StandPressure {
         /// The exit's area, m².
         exit_area_m2: f64,
-    },
-    /// #1813: how long after the 5%-of-peak burn end the curve's last point comes, s, on the motor
-    /// whose fired delay has the longest such tail ([`delay_clock_issue_warnings`]).
-    DelayClock {
-        /// The gap, s.
-        gap_s: f64,
     },
     /// #1236: the motors lit after the apogee, in the order they lit, and the flight's heights
     /// ([`late_ignition_issue_warnings`]).
@@ -2445,15 +2413,6 @@ impl IssueWarning {
                  The descent rate and landing speed read low, the side that flatters. A harness \
                  that keeps the two canopies close loses more. No flight checks it"
                 .to_owned(),
-            // The words: `crate::recovery::InflationIssue::FillTimeFromLineStretch`'s, which the
-            // law's own `issues()` gives a caller without a flight.
-            KnownIssue::FillTimeFromLineStretch => {
-                crate::recovery::InflationIssue::FillTimeFromLineStretch
-                    .message()
-                    .trim_start_matches("issue #1811: ")
-                    .trim_end_matches('.')
-                    .to_owned()
-            }
             // `docs/research/streamer-pleat-nar-reports.md`'s table of Stenberg's drops.
             KnownIssue::PleatedStreamer => "neither streamer correlation takes pleats. On \
                  Stenberg's drops the default one predicted pleated streamers 37% to 109% faster \
@@ -2649,25 +2608,6 @@ impl IssueWarning {
                  off by up to twice the push over its mass. Its peak, and where and when it lands, \
                  may read either way"
                 .to_owned(),
-            // The clause and the sizes: `docs/research/delay-clock-start.md` §1 to §3.
-            KnownIssue::DelayFromCurveEnd => {
-                let here = match &self.detail {
-                    Some(IssueDetail::DelayClock { gap_s }) => format!(
-                        " On this flight's motor that point comes {} s before the curve's last.",
-                        two_figures_up(*gap_s)
-                    ),
-                    _ => String::new(),
-                };
-                format!(
-                    "a motor's ejection delay is timed from its thrust curve's last point. NFPA \
-                     1125 §7.8.4, and the certifiers with it, start it where the thrust falls \
-                     below 5% of its peak.{here} On the 924 catalog motors' curves the last point \
-                     comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires \
-                     that much late, and the optimum delay reads that much short. Where the charge \
-                     fires near or before apogee, the deployment speed reads low, the side that \
-                     flatters; well after it, high"
-                )
-            }
             // `docs/research/hobby-deployment-fast-logs.md` §4 and `canopy-opening-loads.md` §4.
             KnownIssue::OpeningLoadUnmeasured => "the opening shock is flown with a device's \
                  whole drag area at once, the default, or growing over a filling time. No measured \
@@ -3170,82 +3110,6 @@ pub fn ejection_issue_warnings(
     }]
 }
 
-/// The delay's clock a flight meets ([#1813][i1813]): a charge fired on a motor's ejection delay
-/// ([`crate::Trigger::MotorDelay`]), a device's in `devices` (its [`crate::EventKind::Trigger`]) or
-/// an ejection's in `ejections` (its [`crate::EventKind::Ejection`]), on the flight or a separated
-/// body. Such a charge fires the delay after the motor's curve ends, where NFPA 1125 times it from
-/// the 5%-of-peak burn end. The warning lists the fired motors' mounts, each once in the
-/// assembly's order, and keeps the longest gap between the two
-/// ([`IssueDetail::DelayClock`]). A fired motor whose curve ends at its burn end exactly has no
-/// gap; a flight whose every fired motor has none meets nothing. A NaN gap warns. At any speed,
-/// whatever the drag; none for a flight with no top Mach number.
-///
-/// [i1813]: https://github.com/nrdptel/fusionspace-eridanus/issues/1813
-#[must_use]
-pub fn delay_clock_issue_warnings(
-    assembly: &hpr_design::Assembly,
-    devices: &[Device],
-    ejections: &[crate::Ejection],
-    result: &FlightResult,
-    max_mach: Option<Peak>,
-) -> Vec<IssueWarning> {
-    use crate::flight::EventKind;
-    use crate::recovery::Trigger;
-    let Some(max_mach) = max_mach else {
-        return Vec::new();
-    };
-    let kinds = result.events.iter().map(|event| event.kind).chain(
-        result
-            .bodies
-            .iter()
-            .flat_map(|body| body.events.iter().map(|event| event.kind)),
-    );
-    let mut fired = vec![false; assembly.motors.len()];
-    for kind in kinds {
-        let trigger = match kind {
-            EventKind::Trigger(index) => devices.get(index).map(|device| device.trigger),
-            EventKind::Ejection(index) => ejections.get(index).map(|ejection| ejection.trigger),
-            _ => None,
-        };
-        if let Some(Trigger::MotorDelay { motor }) = trigger
-            && let Some(slot) = fired.get_mut(motor)
-        {
-            *slot = true;
-        }
-    }
-    let mut parts: Vec<String> = Vec::new();
-    let mut gap_s: Option<f64> = None;
-    for (placed, _) in assembly
-        .motors
-        .iter()
-        .zip(&fired)
-        .filter(|(_, fired)| **fired)
-    {
-        let motor = &placed.mounted.motor;
-        let gap = motor.burnout_time_s() - motor.curve().burn_window_s().1;
-        if gap == 0.0 {
-            continue;
-        }
-        if !parts.contains(&placed.mount) {
-            parts.push(placed.mount.clone());
-        }
-        // A NaN gap is kept over any number, so a broken curve can't hide behind another.
-        gap_s = Some(match gap_s {
-            Some(longest) if !(gap.is_nan() || gap > longest) => longest,
-            _ => gap,
-        });
-    }
-    let Some(gap_s) = gap_s else {
-        return Vec::new();
-    };
-    vec![IssueWarning {
-        issue: KnownIssue::DelayFromCurveEnd,
-        max_mach,
-        parts,
-        detail: Some(IssueDetail::DelayClock { gap_s }),
-    }]
-}
-
 /// One flight's events as `(kind, time s, airspeed m/s)`, for [`opened_devices`]: the flight's
 /// own (the stack's) or a separated body's, with its last sample's time and airspeed and, for a
 /// body, its first's ([`crate::BodyFlight::start_sample`]) and the pieces it lands with.
@@ -3417,9 +3281,6 @@ fn devices_beside_later_ones(devices: &[Device], result: &FlightResult) -> Vec<u
 ///   A tumble has no inflation: its drag is the airframe's own from the instant it starts.
 /// - [#2133][i2133], where a device but a tumble stays attached when a later one on its body, not
 ///   a tumble, opens: a drogue beside a main, whose drag areas the descent adds whole.
-/// - [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), where a device opened
-///   on Knacke's fill constant: its filling time is fixed from its airspeed at line stretch, so
-///   one deployed near rest falls almost drag-free for a long stretch.
 ///
 /// Each warns once, whatever the number of devices that meet it, and only for a flight with a
 /// top Mach number (`max_mach`), as the others. A device index past `devices` is another
@@ -3445,10 +3306,6 @@ pub fn recovery_issue_warnings(
         .collect();
     let opened: Vec<&DeviceDrag> = opened_devices.iter().map(|device| &device.drag).collect();
     let any = |meets: fn(&DeviceDrag) -> bool| opened.iter().any(|drag| meets(drag));
-    // A device opened on Knacke's fill constant (#1811), whatever its airspeed at line stretch.
-    let fills_on_knackes_constant = opened_devices
-        .iter()
-        .any(|device| matches!(device.inflation, crate::Inflation::FillConstant { .. }));
     [
         (
             any(|drag| {
@@ -3474,10 +3331,6 @@ pub fn recovery_issue_warnings(
         (
             !devices_beside_later_ones(devices, result).is_empty(),
             KnownIssue::DrogueBesideMain,
-        ),
-        (
-            fills_on_knackes_constant,
-            KnownIssue::FillTimeFromLineStretch,
         ),
     ]
     .into_iter()
@@ -10057,7 +9910,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 71] = [
+    const EVERY_ISSUE: [KnownIssue; 69] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -10122,12 +9975,10 @@ mod tests {
         KnownIssue::BuiltCenterOfGravityOffAxis,
         KnownIssue::RailPlayLeftOut,
         KnownIssue::DrogueBesideMain,
-        KnownIssue::DelayFromCurveEnd,
         KnownIssue::LitWithoutApogee,
         KnownIssue::FlareFallback,
         KnownIssue::MarchedCenterOfPressure,
         KnownIssue::ConeTableNearSonic,
-        KnownIssue::FillTimeFromLineStretch,
         KnownIssue::OtherShapeFallback,
     ];
 
@@ -10199,13 +10050,11 @@ mod tests {
             KnownIssue::BuiltCenterOfGravityOffAxis => 61,
             KnownIssue::RailPlayLeftOut => 62,
             KnownIssue::DrogueBesideMain => 63,
-            KnownIssue::DelayFromCurveEnd => 64,
-            KnownIssue::LitWithoutApogee => 65,
-            KnownIssue::FlareFallback => 66,
-            KnownIssue::MarchedCenterOfPressure => 67,
-            KnownIssue::ConeTableNearSonic => 68,
-            KnownIssue::FillTimeFromLineStretch => 69,
-            KnownIssue::OtherShapeFallback => 70,
+            KnownIssue::LitWithoutApogee => 64,
+            KnownIssue::FlareFallback => 65,
+            KnownIssue::MarchedCenterOfPressure => 66,
+            KnownIssue::ConeTableNearSonic => 67,
+            KnownIssue::OtherShapeFallback => 68,
         }
     }
 
@@ -10806,8 +10655,6 @@ mod tests {
             KnownIssue::AssumedStandPressure => Some(IssueDetail::StandPressure {
                 exit_area_m2: 0.123_456,
             }),
-            // A curve's tail of six figures.
-            KnownIssue::DelayFromCurveEnd => Some(IssueDetail::DelayClock { gap_s: 3.654_321 }),
             // Three motors with long designations lit long after the apogee, below it.
             KnownIssue::MotorLitAfterApogee => Some(IssueDetail::LateIgnitions {
                 motors: (0..3)

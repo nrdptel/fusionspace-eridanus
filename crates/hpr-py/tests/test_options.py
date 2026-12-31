@@ -112,13 +112,18 @@ def small_rocket() -> hpr.Rocket:
     return rocket
 
 
+# Where the H54's thrust falls to 5% of its 103.061 N peak: on its file's straight line from 6.491 N
+# at 3.097 s to 2.058 N at 3.199 s.
+H54_BURN_END_S = 3.097 + (3.199 - 3.097) * (6.491 - 0.05 * 103.061) / (6.491 - 2.058)
+
+
 @pytest.mark.parametrize(
     ("options", "fires_at"),
     [
         ({"trigger": "Apogee"}, "apogee"),
         ({"trigger": "altitude", "altitude_m": 300.0}, 300.0),
         ({"trigger": "time", "time_s": 8.0}, 8.0),
-        ({"trigger": "motor-delay", "motor": 0}, 13.5),
+        ({"trigger": "motor-delay", "motor": 0}, H54_BURN_END_S + 10.0),
     ],
 )
 def test_each_trigger_fires(options, fires_at):
@@ -134,7 +139,7 @@ def test_each_trigger_fires(options, fires_at):
         assert trigger["sample"]["height_above_ground_m"] == pytest.approx(fires_at, abs=1e-6)
         assert trigger["time_s"] > events["apogee"]["time_s"]
     else:
-        # The H54 burns out at 3.5 s, so its 10 s delay ends at 13.5 s.
+        # The H54's 10 s delay runs from its burn's end, not from its curve's last point at 3.5 s.
         assert trigger["time_s"] == pytest.approx(fires_at, abs=1e-9)
 
 

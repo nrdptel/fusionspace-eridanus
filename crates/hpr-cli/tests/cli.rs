@@ -2761,6 +2761,27 @@ fn payload_ork(delay_s: f64, payload_opens: &str) -> String {
     )
 }
 
+/// How long before its burnout the burn of the catalog motor `name` ends, s, its thrust falling to
+/// 5% of its peak: an ejection delay's clock starts there (#1813).
+fn tail_s(name: &str) -> f64 {
+    let [end_s, burnout_s] = burn_s(name);
+    burnout_s - end_s
+}
+
+/// When the burn of the catalog's motor `name` ends, where its thrust falls to 5% of its peak, and
+/// its thrust curve's last point, s after ignition.
+fn burn_s(name: &str) -> [f64; 2] {
+    let motor = Catalog::bundled()
+        .unwrap()
+        .find(name)
+        .next()
+        .unwrap()
+        .bundled_motor()
+        .unwrap();
+    let curve = motor.curve();
+    [curve.burn_window_s().1, curve.end_time_s()]
+}
+
 /// #1274: a motor's ejection charge that nothing fires with is noted with the motor, its delay
 /// and when it fires: against the apogee, and that it can part the rocket only where it fires
 /// before apogee, or after its stage was dropped. A charge a device or split fires with, or one
@@ -2802,7 +2823,7 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
             .as_f64()
             .unwrap();
         let apogee_s = document["summary"]["apogee"]["time_s"].as_f64().unwrap();
-        let fires_s = burnout_s + delay_s;
+        let fires_s = burnout_s - tail_s("H170M") + delay_s;
         let against = if fires_s < apogee_s {
             format!("{:.2} s before apogee", apogee_s - fires_s)
         } else {
@@ -2814,13 +2835,19 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
             ""
         };
         let note = format!(
-            "note: `H170M`'s ejection charge fires {delay_s} s after its burnout, at {fires_s:.2} \
+            "note: `H170M`'s ejection charge fires {delay_s} s after its burn ends, at {fires_s:.2} \
              s, {against}, and nothing in the design fires with it, so this flight \
              leaves it out. A real one fires then unless it is taken out{climb} (issue #1274)\n"
         );
         assert!(notes.contains(&note), "{note}\n{notes}");
         assert_eq!(notes.matches("issue #1274").count(), 1, "{notes}");
     }
+    // A delay shorter than the thrust's tail fires at burnout, and the note says so.
+    let short = at_apogee.replacen("<delay>10.0</delay>", "<delay>0.1</delay>", 1);
+    let (notes, _) = fly("short.ork", &short);
+    let said = "`H170M`'s ejection charge fires at its burnout, as its 0.1 s delay is up before \
+                the thrust ends, at ";
+    assert!(tail_s("H170M") > 0.1 && notes.contains(said), "{notes}");
     // A split timed to the booster's charge fires with it: no note, though no device does.
     let payload = payload_ork(2.0, "lowerstageseparation").replace(
         "<deployevent>ejection</deployevent>",
@@ -2852,14 +2879,14 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
             .as_f64()
             .unwrap()
     };
-    let fires_s = time_of("burnout") + 2.0;
+    let fires_s = time_of("burnout") - tail_s("F15") + 2.0;
     assert!(
         (time_of("separation") - fires_s - 1.0).abs() < 0.01,
         "{document:#}"
     );
     let apogee_s = document["summary"]["apogee"]["time_s"].as_f64().unwrap();
     let note = format!(
-        "note: `F15`'s ejection charge fires 2 s after its burnout, at {fires_s:.2} s, {:.2} s \
+        "note: `F15`'s ejection charge fires 2 s after its burn ends, at {fires_s:.2} s, {:.2} s \
          before apogee, and nothing in the design fires with it, so this flight leaves it \
          out. A real one fires then unless it is taken out, and can part the rocket while it \
          climbs (issue #1274)\n",
@@ -2883,9 +2910,9 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
     // The booster separates at its burnout, the sustainer lighting there.
     let separation_s = time_of_in(&document, "separation");
     assert_eq!(separation_s, time_of_in(&document, "ignition"));
-    let fires_s = separation_s + 6.0;
+    let fires_s = separation_s - tail_s("F15") + 6.0;
     let note = format!(
-        "note: `F15`'s ejection charge fires 6 s after its burnout, at {fires_s:.2} s, after its \
+        "note: `F15`'s ejection charge fires 6 s after its burn ends, at {fires_s:.2} s, after its \
          stage was dropped at {separation_s:.2} s, and nothing in the design fires with \
          it, so this flight leaves it out. A real one fires then unless it is taken out (issue \
          #1274)\n"
@@ -3322,8 +3349,8 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
     let booster_m_s = recovery[1]["opened_airspeed_m_s"].as_f64().unwrap();
 
     let text = streams(&["sim", &path]);
-    let coast_s = document["held"]["coast_s"].as_f64().unwrap();
-    assert!(coast_s > 2.0 + 1.5, "{coast_s}");
+    let optimum_s = document["held"]["optimum_delay_s"].as_f64().unwrap();
+    assert!(optimum_s > 2.0 + 1.5, "{optimum_s}");
     let landing = summary
         .body_landings
         .iter()
@@ -3347,13 +3374,14 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         // while the rocket climbs, measured against that apogee. The band's long end comes after
         // the payload's parachute opens at the split, which the held flight leaves shut.
         &format!(
-            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not NFPA \
-             1125's burn end (#1813), with the charges held; the stack comes apart \
-             2.00 s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
+            "apogee {optimum_s:.2} s after the burn ends (thrust at 5% of its peak, where a delay \
+             starts), with the charges held; the stack comes apart \
+             {:.2} s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
              {:.2} s before apogee; the delay may fire 1.5 s short or long by NFPA 1125's \
-             tolerance for certification firings (flown delays leave it, most often early, #1830): climbing \
+             tolerance for certification firings (some flown delays leave it, most of those early): climbing \
              at ",
-            coast_s - 2.0
+            split_s - time_of_in(&document, "burnout"),
+            optimum_s - 2.0
         ),
         &format!(
             " to past {split_s:.2} s, when `Payload chute` opens as flown (no speed, since the flight \
@@ -5435,8 +5463,8 @@ fn sim_refuses_what_it_cant_fly() {
     );
 }
 
-/// `--delay` gives `--motor`'s motor its ejection delay: the charge fires that long after
-/// burnout, so a parachute set to the charge opens; `P` plugs the motor, and without `--delay`
+/// `--delay` gives `--motor`'s motor its ejection delay: the charge fires that long after its burn
+/// ends, so a parachute set to the charge opens; `P` plugs the motor, and without `--delay`
 /// it fires no charge. The label names the delay; a delay without `--motor`, below zero or not a
 /// number is refused.
 #[test]
@@ -5466,8 +5494,8 @@ fn sim_delay_sets_the_motors_charge() {
     );
     assert_eq!(ten["motors"][0]["delay"]["kind"], "seconds");
     assert_eq!(ten["motors"][0]["delay"]["value"], 10.0);
-    let after_burnout = opened(&ten).unwrap() - burnout(&ten);
-    assert!((after_burnout - 10.0).abs() < 1e-6, "{after_burnout} s");
+    let after_burn = opened(&ten).unwrap() - (burnout(&ten) - tail_s("H125-CT"));
+    assert!((after_burn - 10.0).abs() < 1e-6, "{after_burn} s");
     // A shorter delay opens it earlier, by the difference.
     let six = flown(&["--delay", "6"]);
     let earlier = opened(&ten).unwrap() - opened(&six).unwrap();
@@ -6755,7 +6783,7 @@ fn sim_refuses_a_motor_it_cant_place() {
     assert!(
         got.contains(
             "configuration [F50T-8] can't be flown with a motor of your own: stage 1 drops away \
-             at 9.430 s, a time set by the file's motors, so hpr sim can't tell when it would \
+             at 9.257 s, a time set by the file's motors, so hpr sim can't tell when it would \
              with your motor"
         ),
         "{got}"
@@ -7008,8 +7036,9 @@ fn sim_text_reads_by_name() {
         flown.contains("\nconfiguration 1 of 1: [168H54-10A]\n"),
         "{flown}"
     );
-    // The coast is the flight's with the charges held. This probe opens nothing at the charge,
-    // so that is the flight's own: apogee less burnout, from its events.
+    // The delay to apogee is the flight's with the charges held. This probe opens nothing at the
+    // charge, so that is the flight's own: its apogee less its motor's burn end, a little before
+    // the burnout among its events.
     let document = json(&["sim", &delayed], 0, "sim.schema.json");
     let at = |kind: &str| {
         document["events"]
@@ -7022,15 +7051,17 @@ fn sim_text_reads_by_name() {
             .unwrap()
     };
     let coast_s = at("apogee") - at("burnout");
-    assert!(coast_s > 3.0 && coast_s < 10.0, "{coast_s}");
+    assert!((document["held"]["coast_s"].as_f64().unwrap() - coast_s).abs() < 1e-9);
+    let optimum_s = coast_s + tail_s("168H54-10A");
+    assert!(optimum_s > 3.0 && optimum_s < 10.0, "{optimum_s}");
     // Set 10 s, the charge fires after apogee; set 3 s, before. The sign is the check.
     let late = format!(
-        "\ndelay                 apogee {coast_s:.2} s after burnout, timed from the thrust curve's \
-         last point, not NFPA 1125's burn end (#1813), with the charges held; the \
+        "\ndelay                 apogee {optimum_s:.2} s after the burn ends (thrust at 5% of its \
+         peak, where a delay starts), with the charges held; the \
          motor's delay is 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
          s short or long by NFPA 1125's tolerance for \
-         certification firings (flown delays leave it, most often early, #1830): ",
-        10.0 - coast_s
+         certification firings (some flown delays leave it, most of those early): ",
+        10.0 - optimum_s
     );
     assert!(flown.contains(&late), "{late}: {flown}");
     let early = probe_with(
@@ -7046,8 +7077,8 @@ fn sim_text_reads_by_name() {
     let early = format!(
         "; the motor's delay is 3 s; its charge fires {:.2} s before apogee; the delay may \
          fire 1.5 s short or long by NFPA 1125's tolerance for \
-         certification firings (flown delays leave it, most often early, #1830): climbing at ",
-        coast_s - 3.0
+         certification firings (some flown delays leave it, most of those early): climbing at ",
+        optimum_s - 3.0
     );
     assert!(flown.contains(&early), "{early}: {flown}");
 
@@ -10310,11 +10341,11 @@ fn analyze_flies_a_ghost_in_the_days_air() {
         "1400",
     ];
     let (beside, _) = beside_level_1(&log, &day);
-    assert_eq!(format!("{:.0}", top(&beside)), "1119");
+    assert_eq!(format!("{:.0}", top(&beside)), "1118");
     // Its options are the design's own, after --design.
     let flown = hpr(&[&["sim"], &LEVEL_1_LAUNCH[1..], &day].concat());
     let said = text(&flown.stdout);
-    assert!(said.contains("1238.9 m (4065 ft) above the site"), "{said}");
+    assert!(said.contains("1238.0 m (4062 ft) above the site"), "{said}");
 }
 
 /// A simulated track warns of each known issue its flight meets, as `hpr sim` of the same launch
@@ -15433,8 +15464,48 @@ fn compare_plots_a_public_flight_on_its_logs_own_site_and_day() {
     }
 }
 
+/// In a cluster of unlike motors the last to burn out need not be the last whose burn ends. The
+/// delay to apogee runs from the last burn's end, whichever motor's that is, and the coast from the
+/// last burnout (#1813). Here AeroTech's G64W burns out last, and Estes's G40 has the last burn's end.
+#[test]
+fn the_delay_line_counts_a_clusters_delay_from_its_last_burn_to_end() {
+    let ([g64_end_s, g64_burnout_s], [g40_end_s, g40_burnout_s]) =
+        (burn_s("AeroTech G64W"), burn_s("Estes G40"));
+    assert!(g64_burnout_s > g40_burnout_s + 0.1, "{g64_burnout_s}");
+    assert!(g40_end_s > g64_end_s + 0.2, "{g40_end_s}");
+    let folder = tempfile::tempdir().unwrap();
+    let motor = |manufacturer: &str, designation: &str| {
+        format!(
+            "<manufacturer>{manufacturer}</manufacturer><designation>{designation}</designation>\
+             <diameter>0.029</diameter><length>0.124</length>"
+        )
+    };
+    let (g64, g40) = (motor("AeroTech", "G64W"), motor("Estes", "G40"));
+    // Either mount may hold either motor: the order must not matter.
+    for (first, second) in [(&g64, &g40), (&g40, &g64)] {
+        let design = probe_edited(folder.path(), "cluster.ork", |xml| {
+            let xml = two_mounts(xml, str::to_owned);
+            assert_eq!(xml.matches(PROBE_MOTOR).count(), 2);
+            xml.replacen(PROBE_MOTOR, first, 1)
+                .replacen(PROBE_MOTOR, second, 1)
+        });
+        let document = json(&["sim", &design], 0, "sim.schema.json");
+        assert_eq!(document["motors"].as_array().map(Vec::len), Some(2));
+        let held = |key: &str| document["held"][key].as_f64().expect("a number");
+        assert!((held("coast_s") - (held("apogee_s") - g64_burnout_s)).abs() < 1e-9);
+        let delay_s = held("optimum_delay_s");
+        assert!((delay_s - (held("apogee_s") - g40_end_s)).abs() < 1e-9);
+        let printed = streams(&["sim", &design]).out;
+        let line = printed.lines().find(|line| line.starts_with("delay "));
+        assert!(
+            line.is_some_and(|line| line.contains(&format!("apogee {delay_s:.2} s after"))),
+            "{line:?}"
+        );
+    }
+}
+
 /// Issue #1257: a delay too short fires the charge while the rocket climbs, so the flown apogee
-/// comes early and the flown coast is cut short. The `delay` line's coast is the flight's with
+/// comes early and the flown coast is cut short. The `delay` line's time to apogee is the flight's with
 /// the charge held (Loft lesson L94), and "fires N s before apogee" is measured against that
 /// apogee. With no delay given no charge fires, so that flight is the held one. The delay's
 /// tolerance band reads the held flight's vertical speed, which a flight whose delay is the
@@ -15457,6 +15528,10 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
     assert_eq!(number(&short["held"]["apogee_s"]), held_apogee_s);
     let coast_s = number(&short["held"]["coast_s"]);
     assert_eq!(coast_s, number(&held["held"]["coast_s"]));
+    // The delay to apogee runs from the burn's end, before the burnout the coast runs from.
+    let optimum_s = number(&short["held"]["optimum_delay_s"]);
+    assert!(tail_s("H125-CT") > 0.01, "{}", tail_s("H125-CT"));
+    assert!((optimum_s - coast_s - tail_s("H125-CT")).abs() < 1e-9);
     // The parachute opened at the charge, climbing, well before the held apogee.
     let flown_apogee_s = number(&short["summary"]["apogee"]["time_s"]);
     assert!(flown_apogee_s < held_apogee_s - 2.0, "{flown_apogee_s}");
@@ -15468,12 +15543,12 @@ fn the_delay_lines_coast_is_the_flights_with_the_charges_held() {
         .expect("a delay line");
     for words in [
         format!(
-            "apogee {coast_s:.2} s after burnout, timed from the thrust curve's last point, not \
-             NFPA 1125's burn end (#1813), with the charges held"
+            "apogee {optimum_s:.2} s after the burn ends (thrust at 5% of its peak, where a delay \
+             starts), with the charges held"
         ),
-        format!("its charge fires {:.2} s before apogee", coast_s - 6.0),
+        format!("its charge fires {:.2} s before apogee", optimum_s - 6.0),
         "the delay may fire 1.5 s short or long by NFPA 1125's tolerance for \
-         certification firings (flown delays leave it, most often early, #1830): climbing at "
+         certification firings (some flown delays leave it, most of those early): climbing at "
             .to_owned(),
     ] {
         assert!(line.contains(&words), "{words:?} not in {line}");
@@ -15607,8 +15682,8 @@ fn both_static_margins_print_rounded_down() {
 
 /// Issue #2041: the delay line rounds its band to the cautious side. A half-width that reads narrow
 /// flatters the delay, and a speed that reads low flatters the harness and the canopy, so each
-/// rounds up. An 8.6 s delay's band is 1.72 s either way, 1.7 to nearest: its short end climbs at
-/// 25.73 m/s, 25.7 to nearest, and its long end falls at 8.73 m/s, 8.7 to nearest.
+/// rounds up. An 8.51 s delay's band is 1.702 s either way, 1.7 to nearest: its short end climbs at
+/// 27.02 m/s, 27.0 to nearest, and its long end falls at 7.23 m/s, 7.2 to nearest.
 #[test]
 fn the_delay_line_rounds_its_band_up() {
     let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
@@ -15618,7 +15693,7 @@ fn the_delay_line_rounds_its_band_up() {
         "--motor",
         "H125-CT",
         "--delay",
-        "8.6",
+        "8.51",
     ];
     let number = |value: &Value| value.as_f64().expect("a number");
     let band = json(&args, 0, "sim.schema.json")["held"]["delay_band"].clone();
@@ -15629,7 +15704,7 @@ fn the_delay_line_rounds_its_band_up() {
         number(&band["shortest_vertical_speed_m_s"]),
         -number(&band["longest_vertical_speed_m_s"]),
     );
-    assert!((tolerance_s - 1.72).abs() < 1e-9, "{band}");
+    assert!((tolerance_s - 1.702).abs() < 1e-9, "{band}");
     assert!(climbing > 0.0 && below(climbing), "{band}");
     assert!(falling > 0.0 && below(falling), "{band}");
     let up = |speed: f64| {
@@ -15653,6 +15728,49 @@ fn the_delay_line_rounds_its_band_up() {
     }
 }
 
+/// A delay's clock starts before burnout (#1813), and no charge fires while the thrust curve still
+/// has thrust: a delay, or its band's short end, that would come up inside the curve's last
+/// moments waits for burnout. The line says so, and gives the speeds and times from there.
+#[test]
+fn a_delay_inside_the_curves_tail_fires_at_burnout() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let tail = tail_s("H54");
+    assert!(tail > 0.3 && tail < 0.45, "{tail}");
+    let number = |value: &Value| value.as_f64().expect("a number");
+    let line = |delay: &str| {
+        let printed = streams(&["sim", &design, "--motor", "H54", "--delay", delay]);
+        let line = printed.out.lines().find(|line| line.starts_with("delay "));
+        line.expect("a delay line").to_owned()
+    };
+    let fly = |delay: &str| {
+        let args = ["sim", design.as_str(), "--motor", "H54", "--delay", delay];
+        json(&args, 0, "sim.schema.json")
+    };
+    // 1.6 s less its 1.5 s tolerance is 0.1 s, inside the tail; 3 s less it is past the tail.
+    for (delay, clamped) in [("1.6", true), ("3", false)] {
+        let flown = fly(delay);
+        let held = &flown["held"];
+        let burnout_s = number(&held["apogee_s"]) - number(&held["coast_s"]);
+        let shortest_s = number(&held["delay_band"]["shortest_s"]);
+        let said = line(delay).contains(", but no sooner than burnout");
+        assert_eq!(said, clamped, "{}", line(delay));
+        if clamped {
+            assert!((shortest_s - burnout_s).abs() < 1e-9, "{shortest_s}");
+        } else {
+            assert!((shortest_s - burnout_s - (1.5 - tail)).abs() < 1e-9);
+        }
+    }
+    // A 0.2 s delay is all inside the tail: the charge fires at burnout, a whole coast early.
+    let flown = fly("0.2");
+    let coast_s = number(&flown["held"]["coast_s"]);
+    let said = format!("its charge fires {coast_s:.2} s before apogee");
+    assert!(
+        line("0.2").contains(&said),
+        "{said:?} not in {}",
+        line("0.2")
+    );
+}
+
 /// Issue #1257: past the held apogee the held flight falls tail first with nothing open, which
 /// the aerodynamics don't hold for more than `BRAKED_WITHIN_S` (1 s) after apogee, and once
 /// another device opens it isn't the flight a charge meets at all. The band then gives no speed
@@ -15674,7 +15792,7 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     let apogee_s = number(&flight["held"]["apogee_s"]);
     assert_eq!(number(&band["speeds_until_s"]), apogee_s + 1.0);
     assert!(band["until_opens"].is_null());
-    // The short end climbs, before the held apogee; the long end is 2.58 s past it.
+    // The short end climbs, before the held apogee; the long end is 2.53 s past it.
     assert!(number(&band["shortest_vertical_speed_m_s"]) > 0.0);
     assert!(number(&band["longest_s"]) > apogee_s + 1.0);
     assert!(band["longest_vertical_speed_m_s"].is_null(), "{band}");
@@ -15687,7 +15805,7 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
         .to_owned();
     assert!(
         line.contains("the delay may fire 2.0 s short or long by NFPA 1125's tolerance for \
-                       certification firings (flown delays leave it, most often early, #1830): climbing at "),
+                       certification firings (some flown delays leave it, most of those early): climbing at "),
         "{line}"
     );
     let past = format!(
@@ -15716,7 +15834,7 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     assert!(
         printed.contains(&format!(
             "the delay may fire 1.6 s short or long by NFPA 1125's tolerance for \
-             certification firings (flown delays leave it, most often early, #1830): past {:.2} s, when `Drogue \
+             certification firings (some flown delays leave it, most of those early): past {:.2} s, when `Drogue \
                  parachute` opens as flown (no speed, since the flight with the charges held leaves \
                  it shut) at either end",
             number(&drogue["opened_s"])

@@ -3,8 +3,8 @@
 Where do NFPA 1125 (the US code for making hobby motors) and the three certifiers (NAR's Standards and Testing, Tripoli
 Motor Testing or TMT, and Canada's CAR) start and stop a motor's ejection delay? What does a thrust curve file's last
 point mean in each body's files, and which instant should a simulator start the delay from? This note serves issue
-[#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) (HPR Sim fires a delay from the curve's last point)
-and builds on [motor delay spread](motor-delay-spread.md) §1, which it corrects, [TMT's 2018 delay
+[#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) (HPR Sim fired a delay from the curve's last point
+when it was read) and builds on [motor delay spread](motor-delay-spread.md) §1, which it corrects, [TMT's 2018 delay
 study](tmt-delay-study-2018.md) and [ThrustCurve data](thrustcurve-data.md) §2. Read 2026-12-10: NFPA 1125's revision
 reports from 2001 to 2025, the certifiers' manuals, the Thrust Curve Tool's manual, 1,701 catalog curve files and four
 simulators' documents or source; OpenRocket was run as an oracle, its source not read. **Inference** marks this note's

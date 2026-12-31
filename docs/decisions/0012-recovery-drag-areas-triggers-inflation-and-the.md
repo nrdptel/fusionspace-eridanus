@@ -50,8 +50,16 @@
       hpr's. Near the canopy's terminal speed, as at apogee, a filling time gives hpr a higher
       peak than an instant opening. `docs/physics/recovery.md` states the corrected limits.
   - A deployment at zero airspeed has no filling time in `n D₀/v`, so the canopy opens at once.
+    - *Corrected 2026-12-22 ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811),
+      [ADR-488](0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md)):* it doesn't. Knacke's
+      law is a distance: "parachutes should open within a fixed distance" (printed page 5-42). So a canopy on
+      the fill constant is full after `n D₀` through the air, or after `n D₀/v`, whichever comes first. One that
+      opens at rest fills as it falls. And near rest, `t_f` fixed at deployment had it fall for seconds
+      before it filled.
 - **Triggers: apogee, a height above the site while descending, a time after ignition, and a
-  motor's ejection delay after its burnout.** Both the apogee and the height trigger are numeric as
+  motor's ejection delay after its burnout.** (*Corrected 2026-12-22 by
+  [ADR-488](0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md):* the delay runs from where the
+  thrust falls to 5% of its peak, not from the curve's last point.) Both the apogee and the height trigger are numeric as
   well as event-driven — "descending", and "descending at or below the height" — which is
   RocketPy's own form (`y[5] < 0`) and an altimeter's behaviour, and which means a flight that
   starts past its apogee still deploys (found in review: an event-only apogee trigger fell

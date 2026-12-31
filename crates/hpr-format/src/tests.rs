@@ -966,6 +966,109 @@ fn a_document_of_an_older_version_is_migrated_to_the_current_one() {
     assert_eq!(flown, apogees(&fresh.design()));
 }
 
+/// The two-stage guide's document, its stages parting and its sustainer lighting on the booster's
+/// ejection charge, with the times `after_burnout_s` and `at_s` saved for it.
+///
+/// The booster is an H170M: its thrust falls to 5% of its 205.821 N peak at 1.923 s, on its file's
+/// line from 18.145 N at 1.886 s to 8.813 N at 1.930 s, and its curve ends at 2.138 s.
+fn staged_on_a_charge(after_burnout_s: f64, at_s: f64) -> String {
+    let guide = include_str!("../../../validation/fixtures/ork/guides/two-stage.hpr");
+    let mut whole: serde_json::Value = serde_json::from_str(guide).unwrap();
+    let mut set = |at: &str, value: serde_json::Value| *whole.pointer_mut(at).unwrap() = value;
+    let one_second = serde_json::json!({ "kind": "seconds", "value": 1.0 });
+    set(
+        "/motors/configurations/0/motors/1/delay",
+        one_second.clone(),
+    );
+    set(
+        "/motors/configurations/0/motors/0/ignition/event",
+        serde_json::json!("ejection_charge"),
+    );
+    set(
+        "/recovery/separations/0/separation/event",
+        serde_json::json!("ejection"),
+    );
+    set(
+        "/motors/configurations/0/staging/trigger/burnout/delay_s",
+        serde_json::json!(after_burnout_s),
+    );
+    set(
+        "/motors/configurations/0/staging/time_s",
+        serde_json::json!(at_s),
+    );
+    set(
+        "/rocket/configurations/0/motors/0/ignition/burnout/delay_s",
+        serde_json::json!(after_burnout_s),
+    );
+    let booster = whole.pointer_mut("/rocket/configurations/0/motors/1");
+    let booster = booster.and_then(serde_json::Value::as_object_mut).unwrap();
+    booster.insert("delay".to_owned(), one_second);
+    serde_json::to_string(&whole).unwrap()
+}
+
+/// When `document`'s sustainer lights and its stages part, s after the booster's burnout, and when
+/// they part, s after launch.
+fn charge_times_s(document: &DesignFile) -> (f64, f64, f64) {
+    let hpr_design::Ignition::Burnout { delay_s: lit_s, .. } =
+        document.rocket.configurations[0].motors[0].ignition
+    else {
+        panic!("the sustainer lights after the booster's burnout");
+    };
+    let staging = document.motors.configurations[0].staging.as_ref().unwrap();
+    let ork::StagingTrigger::Burnout { delay_s, .. } = staging.trigger else {
+        panic!("the stages part after the booster's burnout");
+    };
+    (lit_s, delay_s, staging.time_s)
+}
+
+/// Releases before 0.3 saved a stage's charge as its delay after the thrust curve's last point. A
+/// document one wrote is read with the charge where it fires, that delay after the burn's end, as a
+/// parachute on the same motor's charge is timed (#1813). A time anyone set since stays.
+#[test]
+fn a_stage_saved_on_the_old_charge_clock_is_read_on_the_burns_end() {
+    // What 0.2.3 wrote: the 1 s delay after the 2.138 s burnout.
+    let read = from_json(&staged_on_a_charge(1.0, 3.138)).unwrap();
+    // By hand: 1 s after 1.92303 s.
+    let (lit_s, parted_s, at_s) = charge_times_s(&read);
+    assert!((lit_s - 0.785_03).abs() < 1e-5, "{lit_s}");
+    assert_eq!(lit_s, parted_s);
+    assert!((at_s - 2.923_03).abs() < 1e-5, "{at_s}");
+    // Written and read again it is the same, and its `.ork` reads back to it with no warning.
+    let again = to_json(&read).unwrap();
+    assert_eq!(from_json(&again).unwrap(), read);
+    let ork = read.to_ork().unwrap();
+    let warned: Vec<_> = ork.warnings.iter().map(|w| &w.message).collect();
+    assert!(
+        !warned.iter().any(|w| w.contains("when it lights")),
+        "{warned:?}"
+    );
+    assert_eq!(
+        charge_times_s(&document(&ork.value)),
+        (lit_s, parted_s, at_s)
+    );
+
+    // A time set by hand, here 1.2 s after burnout, is flown as set.
+    let edited = from_json(&staged_on_a_charge(1.2, 3.338)).unwrap();
+    assert_eq!(charge_times_s(&edited), (1.2, 1.2, 3.338));
+    // One built in code on the old clock is still written, as it stands.
+    let mut built = read;
+    let ignition = &mut built.rocket.configurations[0].motors[0].ignition;
+    if let hpr_design::Ignition::Burnout { delay_s, .. } = ignition {
+        *delay_s = 1.0;
+    }
+    assert!(to_json(&built).is_ok());
+}
+
+/// The guide's own two-stage document parts at the booster's burnout, not on a charge, so it reads
+/// with every time as written.
+#[test]
+fn a_stage_parted_at_burnout_keeps_its_times() {
+    let guide = include_str!("../../../validation/fixtures/ork/guides/two-stage.hpr");
+    let read = from_json(guide).unwrap();
+    assert_eq!(charge_times_s(&read), (0.0, 0.0, 2.138));
+    assert_eq!(read, read_as_written(guide).unwrap().value);
+}
+
 /// The designation is optional: a document written before it was, here the 0.1 fixture and a 0.2
 /// document without the key, reads with none and writes none back, so its bytes don't change.
 /// [`DesignFile::stamped`] names this build in each, keeping the source exactly as read, and

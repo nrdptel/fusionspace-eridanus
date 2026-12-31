@@ -61,7 +61,7 @@ H500-LW      Loki   H      38 (1.50)    292 (11.5)    319.8    517.5  0.62  5-7-
 
 The figures are worked out from each motor's default ThrustCurve.org curve file, the curve
 the simulator flies ([The bundled motors](physics/motor.md#the-bundled-motors)). The `delays` column
-lists the ejection delays as the file's header writes them, in seconds after burnout. A `-` separates
+lists the ejection delays as the file's header writes them, in seconds from the burn's end. A `-` separates
 the settings: `5-9-13` is 5, 9 and 13 s, and `8-18` is 8 and 18 s. The header can list fewer delays
 than the maker sells, so check the motor's instructions. `P` (or `1000`) is a plugged motor with no
 ejection charge.
@@ -135,14 +135,14 @@ a simulated flight, not a measurement
 static margin         1.53 calibers on the pad, 1.58 calibers off the rail; least in flight 1.58 calibers, at 0.17 s, before apogee
 CG and CP             0.818 m (32.2 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                914.5 m (3000 ft) above the site at 11.42 s
-apogee, 50% range     851.2 to 975.7 m (2792 to 3202 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     791.0 to 1102.4 m (2595 to 3617 ft); such a range held the logged apogee on 50 of 60 flights
+apogee, 50% range     851.2 to 975.7 m (2792 to 3201 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     791.0 to 1102.1 m (2595 to 3616 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       25.9 m/s (85 ft/s)
-delay                 apogee 9.42 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 0.58 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 14.1 m/s (47 ft/s) with an airspeed of 14.1 m/s (47 ft/s) to 2.58 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
+delay                 apogee 9.47 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held; the motor's delay is 10 s; its charge fires 0.53 s after apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (some flown delays leave it, most of those early): climbing at 14.6 m/s (48 ft/s) with an airspeed of 14.6 m/s (48 ft/s) to 2.53 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
 vertical descent      4.7 m/s (16 ft/s) at landing under `Parachute`
 
 motor: 1 × H125-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
-recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 12.00 s
+recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 11.95 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
@@ -155,7 +155,6 @@ warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimens
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.64 at 1.6 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.64 at 1.6 s
-warning: flight, issue #1813: a motor's ejection delay is timed from its thrust curve's last point. NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its peak. On this flight's motor that point comes 0.048 s before the curve's last. On the 924 catalog motors' curves the last point comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires that much late, and the optimum delay reads that much short. Where the charge fires near or before apogee, the deployment speed reads low, the side that flatters; well after it, high
 warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
 warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
@@ -174,15 +173,15 @@ liftoff               0.02 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.17 s      1.9 m      (6 ft)    25.9 m/s    (85 ft/s)
 burnout               2.00 s    303.8 m    (997 ft)   201.2 m/s   (660 ft/s)
 apogee               11.42 s    914.5 m   (3000 ft)     0.1 m/s     (0 ft/s)
-charge               12.00 s    912.8 m   (2995 ft)     5.7 m/s    (19 ft/s)
-deployment           12.00 s    912.8 m   (2995 ft)     5.7 m/s    (19 ft/s), airspeed 5.7 m/s (19 ft/s)
-ground hit          202.71 s      0.0 m      (0 ft)     4.7 m/s    (16 ft/s)
+charge               11.95 s    913.1 m   (2996 ft)     5.2 m/s    (17 ft/s)
+deployment           11.95 s    913.1 m   (2996 ft)     5.2 m/s    (17 ft/s), airspeed 5.2 m/s (17 ft/s)
+ground hit          202.74 s      0.0 m      (0 ft)     4.7 m/s    (16 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             217.1 m/s (712 ft/s) at 1.56 s
 top Mach number       0.640
-landing               0.7 m (2 ft) from the pad at 202.71 s, at 4.7 m/s (16 ft/s)
+landing               0.7 m (2 ft) from the pad at 202.74 s, at 4.7 m/s (16 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -214,15 +213,15 @@ a simulated flight, not a measurement
 
 static margin         1.11 calibers on the pad, 1.17 calibers off the rail; least in flight 1.17 calibers, at 0.08 s, before apogee
 CG and CP             0.845 m (33.3 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                1320.4 m (4332 ft) above the site at 12.02 s
-apogee, 50% range     1226.8 to 1418.7 m (4025 to 4655 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     1131.2 to 1599.4 m (3711 to 5248 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                1320.1 m (4331 ft) above the site at 11.99 s
+apogee, 50% range     1226.8 to 1418.3 m (4024 to 4654 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     1131.2 to 1598.6 m (3711 to 5245 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       42.3 m/s (138 ft/s)
-delay                 apogee 11.02 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 10 s; its charge fires 1.02 s before apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 30.9 m/s (102 ft/s) with an airspeed of 30.9 m/s (102 ft/s) to falling at 9.5 m/s (32 ft/s) with an airspeed of 9.5 m/s (32 ft/s)
+delay                 apogee 11.06 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held; the motor's delay is 10 s; its charge fires 1.06 s before apogee; the delay may fire 2.0 s short or long by NFPA 1125's tolerance for certification firings (some flown delays leave it, most of those early): climbing at 31.3 m/s (103 ft/s) with an airspeed of 31.3 m/s (103 ft/s) to falling at 9.2 m/s (31 ft/s) with an airspeed of 9.2 m/s (31 ft/s)
 vertical descent      5.0 m/s (17 ft/s) at landing under `Parachute`
 
 motor: 1 × I377-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
-recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 11.43 s
+recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 11.39 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
@@ -242,7 +241,6 @@ warning: drag, issue #706: an ogive nose's or shoulder's supersonic pressure dra
 warning: drag, issue #1513: faster than sound, HPR Sim's zero-lift drag of the Basic Finner, a measured finned body, read 10.1% high at Mach 1.08 against its free flights. Its wedge fins, which HPR Sim can't draw, took published figures, whose spread puts that from 9.5% low to 17.1% high. The cause is not found. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. From Mach 1.83 to 3.15 it read 16.5% to 21.3% low, so there the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. On RocketPy's Calisto on its 2018 fins, HPR Sim's drag read 10.1% below RASAero II's at Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2, a code's curve that no measurement checks (#678). This flight reaches Mach 1.10 at 1.1 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 1.10 at 1.1 s
-warning: flight, issue #1813: a motor's ejection delay is timed from its thrust curve's last point. NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its peak. On this flight's motor that point comes 0.037 s before the curve's last. On the 924 catalog motors' curves the last point comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires that much late, and the optimum delay reads that much short. Where the charge fires near or before apogee, the deployment speed reads low, the side that flatters; well after it, high
 warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
 warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
@@ -261,16 +259,16 @@ event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.08 s      1.8 m      (6 ft)    42.3 m/s   (138 ft/s)
 burnout               1.43 s    384.0 m   (1260 ft)   335.1 m/s  (1099 ft/s)
-charge               11.43 s   1318.2 m   (4325 ft)    10.1 m/s    (34 ft/s)
-deployment           11.43 s   1318.2 m   (4325 ft)    10.1 m/s    (34 ft/s), airspeed 10.1 m/s (34 ft/s)
-apogee               12.02 s   1320.4 m   (4332 ft)     0.0 m/s     (0 ft/s)
-ground hit          269.86 s      0.0 m      (0 ft)     5.0 m/s    (17 ft/s)
+charge               11.39 s   1317.8 m   (4323 ft)    10.5 m/s    (35 ft/s)
+deployment           11.39 s   1317.8 m   (4323 ft)    10.5 m/s    (35 ft/s), airspeed 10.5 m/s (35 ft/s)
+apogee               11.99 s   1320.1 m   (4331 ft)     0.0 m/s     (0 ft/s)
+ground hit          269.78 s      0.0 m      (0 ft)     5.0 m/s    (17 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             371.7 m/s (1220 ft/s) at 1.08 s
 top Mach number       1.096
-landing               0.8 m (3 ft) from the pad at 269.86 s, at 5.0 m/s (17 ft/s)
+landing               0.8 m (3 ft) from the pad at 269.78 s, at 5.0 m/s (17 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -294,7 +292,7 @@ The 292 mm (11.5 in) case sits 10 mm (0.39 in) out of the back of the rocket's 2
 mount tube. The simulator flies it as drawn. If a ring or bulkhead closes the mount's forward
 end, the real case stops there and sits 22.0 mm (0.87 in) further aft. The warning gives the static
 margin at ignition both ways, as drawn and moved aft. Moving the case aft moves the center of
-gravity aft, so the second figure, 0.94 calibers, is the lower one. The simulator flies the first.
+gravity aft, so the second figure, 0.93 calibers, is the lower one. The simulator flies the first.
 Whether the case fits the real rocket is for you to check.
 
 `--motor` replaces the motor of the configuration flown. `--config` picks which of the file's
@@ -327,45 +325,77 @@ flight as data, for a script that tabulates many.
 
 ## Choose the delay
 
-**The `delay` line's first figure is the coast, from burnout to apogee, with the charges held. A
-delay near it fires the charge near apogee, where the rocket moves slowest.** The coast is taken
-from the same flight flown with no charge firing. A charge that fires early opens the parachute
-while the rocket climbs, and the coast would come out short. A delay that is too short would then
-look nearly right. So the `delay` line's apogee can come later than the `apogee` line's, which is
-the flight as flown. The gap is the climb an early parachute cost. The second figure is the delay
-you gave, and the third says how far from the held apogee the charge fires. In the events table,
+**The `delay` line's first figure is the time from the burn's end to apogee, with the charges held. A
+delay near it fires the charge near apogee, where the rocket moves slowest.** The burn ends, and the
+delay's clock starts, where the thrust falls to 5% of its peak ([where the delay
+starts](physics/motor.md#delays)). The events table's `burnout` is the thrust curve's last point,
+later than that by the motor's tail: 0.07 s on a typical motor, but 2.64 s on Cesaroni's I100
+([motor tails](physics/motor.md#delays)). So the charge fires sooner than the `burnout` time plus the
+delay, by that tail. The figure is taken from the same flight flown with no charge firing. A charge that
+fires early opens the parachute while the rocket climbs, and the time to apogee would come out short. A
+delay that is too short would then look nearly right. So the `delay` line's apogee can come later than
+the `apogee` line's, which is the flight as flown. The gap is the climb an early parachute cost.
+Releases before 0.3 count from the thrust curve's last point instead, so their figure is shorter by the
+motor's tail.
+
+The second figure is the delay you gave, and the third says how far from the held apogee the charge fires. In the events table,
 the `charge` row gives the speed at that moment. The further the charge is from apogee, the faster
 the rocket moves when the parachute comes out.
 
-The last figure is how far the delay may fire from its label. Then come the speeds at its short
-end and its long end. NFPA 1125, the code commercial motors are certified to, lets a delay miss
-its label by 1.5 s or 20%, whichever is greater, up to 3 s
-([Choosing the numbers](monte-carlo.md#choosing-the-numbers)). The limit holds for a motor type's
-certification firings. It doesn't bound every motor, nor a delay drilled to a time no label gives.
-So the band is the code's tolerance, not an interval that holds a stated share of firings. Of 30
-public flight logs, 26 of them model motors, 4 fired outside it, three of them early. With one flyer's
-39 field flights of F motors, 9 of 69 did: 13%, between 6.1% and 23.3% at 95%
-confidence, most of them early
-([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)).
-At each end the line gives the vertical speed, up or down, and the airspeed. The load on an opening
-parachute follows the airspeed. A flight that leans, off a tilted rail or into the wind, still moves sideways at its apogee, so
-the airspeed is the higher of the two, often by far.
+The last figures are a tolerance and the speeds at its short end and its long end. NFPA 1125, the
+code commercial motors are certified to, lets a delay miss its label by 1.5 s or 20%, whichever is
+greater, up to 3 s ([Choosing the numbers](monte-carlo.md#choosing-the-numbers)). It is the pass mark for
+a motor type's certification firings, not a limit on the motor you fly. At each end the line gives the
+vertical speed, up or down, and the airspeed. The load on an opening parachute follows the airspeed. A flight that leans, off a
+tilted rail or into the wind, still moves sideways at its apogee, so the airspeed is the higher of the two,
+often by far.
+
+**Leave room past the band's short end: some flown delays leave the band, most of those early.**
+
+- Of 69 logged field flights, 9 (13%, or 6.1% to 23.3% at 95% confidence) fired outside it, 7 of them early
+  ([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)).
+  Nearly all flew model motors, so this says little of high power.
+- Of 40 motors of certified types that Tripoli Motor Testing timed, 12 fired outside it, 11 of them early
+  ([its 2018 study](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tmt-delay-study-2018.md)).
+- 24 high-power certification firings ran a mean 1.03 s early
+  ([motor delay spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-delay-spread.md)).
+- Near apogee each second changes the climb by about 9.8 m/s (32 ft/s), so an early charge meets a much
+  faster rocket. In the H125 flight above, the band's short end, an 8 s delay, meets a climb of
+  14.6 m/s (48 ft/s). A 7 s delay meets 25.0 m/s (82 ft/s), 2.9 times the
+  [dynamic pressure](glossary.md#dynamic-pressure).
+
+To see what scatter does to your rocket, give [`hpr mc`](cli.md#hpr-mc) a `--delay-sd`; the Rust library does
+the same ([Monte Carlo dispersion](monte-carlo.md)). Run
+`hpr mc my-rocket.ork --motor H125-CT --delay 10 --delay-sd 1.03`. This 1.03 s is a [standard
+deviation](glossary.md#standard-deviation), of 30 logged flights' delays about their labels, 26 of them on
+model motors. It isn't the mean above, though the figures match.
+
+- The scatter is centered on the delay you give, so this run leaves out the early mean. As a share of
+  the label, that mean was 9%. So run it again with a delay at least a tenth shorter, here `--delay 9`,
+  and take the larger `95%` opening airspeed of the two runs.
+- A long delay flown at its full length may run shorter still. Twelve firings of one motor's 14 s delay
+  averaged 11.7 s ([the 2018 study](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tmt-delay-study-2018.md)).
+  Don't drill it for that, which would fire it sooner yet. For a 14 s delay, run `hpr mc` once more
+  with `--delay 11.7`, to see how fast it would open.
+- In the `opening airspeed` column, one flight in twenty opened faster than the `95%` row.
+- That column also counts charges more than 1 s past apogee. Their speeds come from a fall the simulator
+  doesn't predict
+  ([Monte Carlo dispersion](monte-carlo.md)).
 
 An end gets no speed where the flight with the charges held stops matching the one a charge
 meets. That happens more than 1 s past apogee, where it falls tail first with nothing open, a fall
 the simulator doesn't predict. It also happens after another parachute or streamer opens, such as
-a drogue at apogee. The line says which. Pick a delay whose two ends both suit your recovery.
-Compare the airspeed at each end with your parachute's and harness's ratings.
+a drogue at apogee. The line says which. Compare the airspeed at the short end, with room past it, and
+at the long end with your parachute's and harness's ratings.
 
-In the H125 flight above, the coast is 9.42 s, and the 10 s delay fires the charge 0.58 s after
-apogee. A delay 2.0 s short fires it climbing at 14.1 m/s (46 ft/s), which the line
-rounds up to 47 in feet. One 2.0 s long fires it 2.58 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
+In the H125 flight above, apogee comes 9.47 s after the burn ends, and the 10 s delay fires the
+charge 0.53 s after apogee. A delay 2.0 s short fires it climbing at 14.6 m/s (48 ft/s). One 2.0 s
+long fires it 2.53 s after apogee, in the fall the simulator gives no speed for. The H125 comes in delays of 8,
 10, 12, 14 and 18 s, more than its file's header lists, so 10 s is the nearest. The simulator
 flies any delay you give. Give one the maker sells, or one your motor's delay can be adjusted to.
 
-A delay is a burning fuse, and real ones vary from motor to motor. The simulator flies the stated
-time exactly. The band on the `delay` line shows what the code's tolerance means for your rocket.
-[Monte Carlo dispersion](monte-carlo.md), in the library, can scatter the delay.
+A delay is a burning fuse, and real ones vary from motor to motor. `hpr sim` flies the stated
+time exactly.
 
 The guide rocket's own second configuration, `[I175WS-9]`, is an example where the set delay
 fires before apogee:
@@ -381,15 +411,15 @@ a simulated flight, not a measurement
 
 static margin         1.61 calibers on the pad, 1.67 calibers off the rail; least in flight 1.67 calibers, at 0.14 s, before apogee
 CG and CP             0.813 m (32.0 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
-apogee                1100.7 m (3611 ft) above the site at 11.48 s
-apogee, 50% range     1023.1 to 1174.6 m (3356 to 3854 ft); such a range held the logged apogee on 18 of 60 flights
-apogee, 90% range     948.3 to 1313.1 m (3111 to 4308 ft); such a range held the logged apogee on 50 of 60 flights
+apogee                1100.2 m (3610 ft) above the site at 11.42 s
+apogee, 50% range     1023.0 to 1173.6 m (3356 to 3851 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     948.3 to 1311.4 m (3111 to 4303 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       28.8 m/s (94 ft/s)
-delay                 apogee 9.82 s after burnout, timed from the thrust curve's last point, not NFPA 1125's burn end (#1813), with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (flown delays leave it, most often early, #1830): climbing at 26.6 m/s (88 ft/s) with an airspeed of 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s) with an airspeed of 9.6 m/s (32 ft/s)
+delay                 apogee 9.89 s after the burn ends (thrust at 5% of its peak, where a delay starts), with the charges held; the motor's delay is 9 s; its charge fires 0.89 s before apogee; the delay may fire 1.8 s short or long by NFPA 1125's tolerance for certification firings (some flown delays leave it, most of those early): climbing at 27.4 m/s (90 ft/s) with an airspeed of 27.4 m/s (90 ft/s) to falling at 8.9 m/s (30 ft/s) with an airspeed of 8.9 m/s (30 ft/s)
 vertical descent      4.6 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
-recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 10.97 s
+recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 10.90 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the static margin takes the motor's center of mass at its mid-length, full or spent, as only its catalog data are known. A parts model of commercial motors puts it aft on most (no measured center of mass turned up), so the margin on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs
@@ -403,7 +433,6 @@ warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimens
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Near Mach 1 and above, the drag a tunnel model's fins added measured about twice what the fins alone give, so the drag there reads low too. This flight reaches Mach 0.83 at 1.8 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.83 at 1.8 s
-warning: flight, issue #1813: a motor's ejection delay is timed from its thrust curve's last point. NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its peak. On this flight's motor that point comes 0.070 s before the curve's last. On the 924 catalog motors' curves the last point comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires that much late, and the optimum delay reads that much short. Where the charge fires near or before apogee, the deployment speed reads low, the side that flatters; well after it, high
 warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
 warning: drag, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it
@@ -422,16 +451,16 @@ event                   time                 height                    speed
 liftoff               0.02 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.14 s      1.9 m      (6 ft)    28.8 m/s    (94 ft/s)
 burnout               1.97 s    385.2 m   (1264 ft)   260.5 m/s   (855 ft/s)
-charge               10.97 s   1099.1 m   (3606 ft)     8.1 m/s    (27 ft/s)
-deployment           10.97 s   1099.1 m   (3606 ft)     8.1 m/s    (27 ft/s), airspeed 8.1 m/s (27 ft/s)
-apogee               11.48 s   1100.7 m   (3611 ft)     0.0 m/s     (0 ft/s)
-ground hit          247.48 s      0.0 m      (0 ft)     4.6 m/s    (15 ft/s)
+charge               10.90 s   1098.5 m   (3604 ft)     8.8 m/s    (29 ft/s)
+deployment           10.90 s   1098.5 m   (3604 ft)     8.8 m/s    (29 ft/s), airspeed 8.8 m/s (29 ft/s)
+apogee               11.42 s   1100.2 m   (3610 ft)     0.0 m/s     (0 ft/s)
+ground hit          247.33 s      0.0 m      (0 ft)     4.6 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             281.3 m/s (923 ft/s) at 1.75 s
 top Mach number       0.830
-landing               0.7 m (2 ft) from the pad at 247.48 s, at 4.6 m/s (15 ft/s)
+landing               0.7 m (2 ft) from the pad at 247.33 s, at 4.6 m/s (15 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in

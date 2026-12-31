@@ -23,7 +23,8 @@
 //!   `landing_east_m`, `landing_north_m`, `landing_distance_m`, `landing_latitude_deg`,
 //!   `landing_longitude_deg` and `ground_hit_speed_m_s`; for each part `n` that a separation
 //!   dropped, `part_n_landing_time_s`, `part_n_landing_east_m`, `part_n_landing_north_m` and
-//!   `part_n_ground_hit_speed_m_s`; and `flags`, the flags the flight raised ([`EnvelopeFlag`]:
+//!   `part_n_ground_hit_speed_m_s` (which way a landing errs under a canopy: [`Landing`]); and
+//!   `flags`, the flags the flight raised ([`EnvelopeFlag`]:
 //!   the operating envelope's, and one for a rocket unstable under power), by name, separated by
 //!   `;`.
 

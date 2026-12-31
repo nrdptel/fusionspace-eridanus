@@ -289,7 +289,8 @@ pub enum TriggerInput {
         /// The time after launch, s.
         time_s: f64,
     },
-    /// At a motor's ejection delay after its burnout.
+    /// At a motor's ejection delay after its burn ends, where its thrust last falls to 5% of its
+    /// peak, and no sooner than its burnout.
     MotorDelay {
         /// The motor, by its place in the design's list of motors for the configuration, from 0. A
         /// cluster is one entry of that list, and its first motor that lights fires the charge.

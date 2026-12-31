@@ -1845,9 +1845,10 @@ impl Observer for Touchdown {
     }
 }
 
-/// How much of a deployment's difference from OpenRocket's, s, comes from the apogee and from
-/// where OpenRocket's step put an altitude's deployment, for a device fired by `trigger`; `None`
-/// for a trigger timed from a motor or the launch, or where a number is missing.
+/// How much of a deployment's difference from OpenRocket's, s, comes from the apogee, from where
+/// OpenRocket's step put an altitude's deployment and from where each starts a motor's delay, for
+/// a device fired by `trigger`; `None` for a trigger timed from the launch, or where a number is
+/// missing.
 ///
 /// - **Apogee:** hpr's apogee time less OpenRocket's apogee event, which can come a step after its
 ///   highest row.
@@ -1857,8 +1858,9 @@ impl Observer for Touchdown {
 ///   caller passes where hpr opened the device, below the set height by any delay); OpenRocket
 ///   falls from its highest row's height, at its time, to its deployment's row,
 ///   `openrocket_height_m`, which its step puts below the set height.
+/// - **A motor's charge:** `sooner_s`, how much sooner hpr fires it ([`charge_sooner_s`]).
 fn expected_difference_s(
-    trigger: Trigger,
+    (trigger, sooner_s): (Trigger, Option<f64>),
     (openrocket_apogee_event_s, openrocket_top_s, openrocket_top_m): (
         Option<f64>,
         Option<f64>,
@@ -1877,6 +1879,23 @@ fn expected_difference_s(
             let hpr_fall_m = apogee_m? + start_m? - height_above_ground_m;
             let expected = apogee_s? - openrocket_top_s? + (hpr_fall_m - openrocket_fall_m) / speed;
             expected.is_finite().then_some(expected)
+        }
+        Trigger::MotorDelay { .. } => sooner_s.map(|sooner_s| -sooner_s),
+        _ => None,
+    }
+}
+
+/// How much sooner than OpenRocket hpr fires `motor`'s charge, s. OpenRocket runs the delay from
+/// the thrust curve's last point, hpr from where the thrust falls to 5% of its peak, as the motor's
+/// certifiers do (NFPA 1125, §7.8.4), and neither before the last point. `None` for a motor with
+/// no delay in seconds.
+fn charge_sooner_s(motor: &hpr_design::MountedMotor) -> Option<f64> {
+    match motor.delay {
+        // From the curve, not from the flight's own clock, so the difference it explains can't
+        // agree with a clock that is wrong.
+        Some(hpr_motor::Delay::Seconds(delay_s)) => {
+            let curve = motor.motor.curve();
+            Some((curve.end_time_s() - curve.burn_window_s().1).min(delay_s))
         }
         _ => None,
     }
@@ -1947,6 +1966,11 @@ fn descent_flight(
         return not_flown(DESCENT_NO_DEVICE);
     }
     let triggers: Vec<Trigger> = recovered.devices.iter().map(|d| d.trigger).collect();
+    let sooner_s: Vec<Option<f64>> = assembly
+        .motors
+        .iter()
+        .map(|motor| charge_sooner_s(&motor.mounted))
+        .collect();
     let devices = triggers.len();
     let mut touchdown = Touchdown::default();
     let result = match simulation
@@ -2030,8 +2054,12 @@ fn descent_flight(
                 },
                 other => other,
             };
+            let sooner_s = match trigger {
+                Trigger::MotorDelay { motor } => sooner_s.get(motor).copied().flatten(),
+                _ => None,
+            };
             let expected = expected_difference_s(
-                sizing,
+                (sizing, sooner_s),
                 openrocket_apogee,
                 (apogee_s, apogee_m, start_m),
                 (openrocket, openrocket_height_m),
@@ -2056,6 +2084,7 @@ fn descent_flight(
                     } => Some(height_above_ground_m),
                     _ => None,
                 },
+                "charge_sooner_s": sooner_s,
                 "expected_difference_s": expected,
                 "residual_s": residual,
                 "residual_within_target": residual.map(|residual| residual.abs() <= allowed),
@@ -2419,10 +2448,14 @@ fn descents_table(report: &Value) -> String {
          targets, set before measuring: each deployment within 0.1 s of OpenRocket's or 2% of its \
          time, whichever is larger; the landing speed and the flight time within 5%. A deployment \
          timed from the apogee or a height carries the apogee's difference in it, and OpenRocket \
-         opens a device set to a height at the end of its step, below that height: the *left* \
-         column is the difference less those two, computed from the record and hpr's flight. \
+         opens a device set to a height at the end of its step, below that height. One on a motor's \
+         ejection charge opens sooner in hpr by the tail of the motor's thrust curve: OpenRocket runs \
+         the delay from the curve's last point, and hpr from where the thrust falls to 5% of its peak, \
+         as NFPA 1125 does (decision [ADR-488][adr-488]). The *left* column is the difference less \
+         those three, computed from the record and hpr's flight. \
          Times are seconds from launch, OpenRocket's then hpr's.\n\n\
-         [adr-153]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0153-a-orks-recovery-flown-as-openrocket-flies-it.md\n\n",
+         [adr-153]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0153-a-orks-recovery-flown-as-openrocket-flies-it.md\n\
+         [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md\n\n",
     );
     out.push_str(&descent_lines(&report["summary"]["descent"]));
     out.push_str(
@@ -4086,7 +4119,7 @@ mod tests {
                     _ => Trigger::Time { time_s: 0.0 },
                 };
                 let expected = expected_difference_s(
-                    trigger,
+                    (trigger, number(&deployment["charge_sooner_s"])),
                     openrocket_apogee,
                     hpr,
                     (openrocket, number(&deployment["openrocket_height_m"])),
@@ -4118,8 +4151,40 @@ mod tests {
         assert!(compared > 0, "the report compares no descent");
     }
 
-    /// The share of a deployment's difference the apogee and OpenRocket's step explain, by hand:
-    /// none for a motor's charge or a time; the apogee's time for an apogee; for a height, the
+    /// How much sooner than OpenRocket hpr fires a charge, by the curve's own points: AeroTech's
+    /// L400W falls through 5% of its peak 3.65 s before its last point (#1813). A delay shorter
+    /// than that waits for the last point, so nothing separates the two but the delay itself.
+    #[test]
+    fn a_charge_fires_sooner_than_openrocket_s_by_the_motors_tail() {
+        let motor = hpr_motor::Catalog::bundled()
+            .unwrap()
+            .find("L400W")
+            .next()
+            .unwrap()
+            .bundled_motor()
+            .unwrap();
+        let sooner = |delay| {
+            charge_sooner_s(&hpr_design::MountedMotor {
+                mount: "mount".to_owned(),
+                designation: "L400W".to_owned(),
+                diameter_m: 0.098,
+                length_m: 0.7,
+                motor: motor.clone(),
+                delay,
+                ignition: hpr_design::Ignition::default(),
+                failed_tubes: Vec::new(),
+            })
+        };
+        let ten = sooner(Some(hpr_motor::Delay::Seconds(10.0))).unwrap();
+        assert!((ten - 3.65).abs() < 0.01, "{ten}");
+        assert_eq!(sooner(Some(hpr_motor::Delay::Seconds(2.0))), Some(2.0));
+        assert_eq!(sooner(Some(hpr_motor::Delay::Plugged)), None);
+        assert_eq!(sooner(None), None);
+    }
+
+    /// The share of a deployment's difference the apogee, OpenRocket's step and the start of a
+    /// motor's delay explain, by hand: none for a time; the delay's start for a motor's charge; the
+    /// apogee's time for an apogee; for a height, the
     /// apogee's time plus the two falls' difference at OpenRocket's mean speed.
     #[test]
     fn a_deployments_expected_difference_is_the_apogee_and_openrocket_s_step() {
@@ -4127,16 +4192,16 @@ mod tests {
         let hpr = (Some(9.9), Some(590.0), Some(0.5));
         assert_eq!(
             expected_difference_s(
-                Trigger::MotorDelay { motor: 0 },
+                (Trigger::MotorDelay { motor: 0 }, Some(0.3)),
                 openrocket_apogee,
                 hpr,
                 (12.0, None)
             ),
-            None
+            Some(-0.3)
         );
         assert_eq!(
             expected_difference_s(
-                Trigger::Time { time_s: 3.0 },
+                (Trigger::Time { time_s: 3.0 }, None),
                 openrocket_apogee,
                 hpr,
                 (3.0, None)
@@ -4144,13 +4209,21 @@ mod tests {
             None
         );
         // The apogee's own time, against OpenRocket's apogee event (a step after its top).
-        let apogee = expected_difference_s(Trigger::Apogee, openrocket_apogee, hpr, (10.06, None));
+        let apogee = expected_difference_s(
+            (Trigger::Apogee, None),
+            openrocket_apogee,
+            hpr,
+            (10.06, None),
+        );
         assert!((apogee.unwrap() - (9.9 - 10.05)).abs() < 1e-12);
         // OpenRocket falls 600 - 145 = 455 m in 20 s, 22.75 m/s; hpr 590 + 0.5 - 150 = 440.5 m.
         let height = expected_difference_s(
-            Trigger::Altitude {
-                height_above_ground_m: 150.0,
-            },
+            (
+                Trigger::Altitude {
+                    height_above_ground_m: 150.0,
+                },
+                None,
+            ),
             openrocket_apogee,
             hpr,
             (30.0, Some(145.0)),
@@ -4160,9 +4233,12 @@ mod tests {
         // A missing number gives none, not a made-up share.
         assert_eq!(
             expected_difference_s(
-                Trigger::Altitude {
-                    height_above_ground_m: 150.0
-                },
+                (
+                    Trigger::Altitude {
+                        height_above_ground_m: 150.0
+                    },
+                    None
+                ),
                 openrocket_apogee,
                 hpr,
                 (30.0, None)

@@ -403,8 +403,10 @@ export type Curve =
  */
 export type Delay =
   /**
-   * The ejection charge fires this many seconds after burnout: positive, or zero where a file
-   * says so plainly, as a `.ork` does for a charge at burnout (`hpr_io::ork`).
+   * The ejection charge fires this many seconds after the burn ends, where the thrust last falls
+   * to 5% of its peak (`crate::SolidMotor::burn_end_s`), and no sooner than burnout: positive,
+   * or zero where a file says so plainly, as a `.ork` does for a charge at burnout
+   * (`hpr_io::ork`).
    */
   | {
     kind: "seconds";
@@ -1083,8 +1085,10 @@ export type Ignition =
     };
   }
   /**
-   * A delay after another mount's motor burns out: a sustainer lit by the booster's burnout,
-   * or by its ejection charge with the charge's delay.
+   * A delay after another mount's motor burns out, at its thrust curve's last point: a sustainer
+   * lit by the booster's burnout, or by its ejection charge. A charge's own delay runs from the
+   * burn's end, a little earlier, so for one give
+   * `hpr_motor::SolidMotor::charge_after_burnout_s` here.
    */
   | {
     burnout: {
@@ -1232,6 +1236,13 @@ export interface KeptAttribute {
 /**
  * Where something landed: the center of mass as it reached the launch site's ellipsoidal
  * height.
+ *
+ * **Under a canopy, which way these err.** A canopy flies one `C_D0` at every speed: the design's
+ * own, or the middle of Knacke's range for its type (`crate::CanopyType::drag_coefficient`), at
+ * neither end of it. By his curves against speed, a flat circular main on lines about as long as
+ * the canopy is wide comes down 3.5% to 12% longer than that default gives, and drifts that much
+ * farther. On lines 0.6 as long its landing energy reads 3.5% to 14% low. Each is the side that
+ * flatters (`docs/physics/recovery.md`, "Which way one drag coefficient errs"; #741).
  */
 export interface Landing {
   /**
@@ -1737,8 +1748,8 @@ export interface OrkMotor {
   curve: Curve;
   /**
    * `<delay>`: `none` is a plugged motor, with no ejection charge; a number is the seconds from
-   * burnout to the charge, and `0` fires it at burnout (OpenRocket's technical documentation,
-   * pages 8 and 10).
+   * the end of the burn to the charge, and `0` fires it at burnout (OpenRocket's technical
+   * documentation, pages 8 and 10).
    */
   delay?: Delay | null;
   /** `<designation>`, such as `H148R`. */
@@ -2815,7 +2826,10 @@ export type TriggerInput =
     /** The time after launch, s. */
     time_s: number;
   }
-  /** At a motor's ejection delay after its burnout. */
+  /**
+   * At a motor's ejection delay after its burn ends, where its thrust last falls to 5% of its
+   * peak, and no sooner than its burnout.
+   */
   | {
     kind: "motor_delay";
     /**

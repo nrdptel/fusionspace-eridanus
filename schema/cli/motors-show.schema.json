@@ -126,7 +126,7 @@
       "description": "One ejection delay setting.",
       "oneOf": [
         {
-          "description": "The ejection charge fires this many seconds after burnout.",
+          "description": "The ejection charge fires this many seconds after the burn ends, where the thrust falls to\n5% of its peak, and no sooner than burnout.",
           "type": "object",
           "properties": {
             "kind": {

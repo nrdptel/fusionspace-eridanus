@@ -446,6 +446,29 @@ impl SolidMotor {
         self.curve.end_time_s()
     }
 
+    /// The time the burn ends as an ejection delay counts it, s after ignition: where the thrust
+    /// last falls to 5% of its peak ([`crate::ThrustCurve::burn_window_s`]). NFPA 1125 (2026
+    /// edition, §7.8.4) and the bodies that certify motors by it start a delay there, not at the
+    /// curve's last point ([`Self::burnout_time_s`]), which comes after it.
+    pub fn burn_end_s(&self) -> f64 {
+        self.curve.burn_window_s().1
+    }
+
+    /// How long after burnout ([`Self::burnout_time_s`]) the ejection charge of a delay of
+    /// `delay_s` fires, s: the delay runs from the burn's end ([`Self::burn_end_s`]), so this is
+    /// `delay_s` less the time between the two.
+    ///
+    /// It is never less than zero: a charge whose delay is shorter than the tail of the curve fires
+    /// at burnout. A motor of no delay is the case that matters: its charge fires once the
+    /// propellant has burned through, and a stage that comes apart on it has to be spent. A NaN delay
+    /// gives NaN.
+    pub fn charge_after_burnout_s(&self, delay_s: f64) -> f64 {
+        if delay_s.is_nan() {
+            return f64::NAN;
+        }
+        (delay_s - (self.burnout_time_s() - self.burn_end_s())).max(0.0)
+    }
+
     /// The propellant left at time `t`, `m_p0 (1 − I(t)/I_total)`, kg. A NaN time gives NaN.
     pub fn propellant_mass_kg(&self, t: f64) -> f64 {
         if t.is_nan() {

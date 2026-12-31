@@ -336,7 +336,7 @@ fn every_hint_is_a_help_line() {
         ),
         (
             &["sim", &probe, "--delay", "soon", "--motor", "H54"],
-            "give the seconds from burnout",
+            "give the seconds from the burn's end",
         ),
         (
             &["sim", &probe, "--motr", "H54"],
