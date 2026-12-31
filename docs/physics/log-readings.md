@@ -2335,7 +2335,7 @@ step, and for half an interval. A track that climbs less than the first or more 
   catches up at a speed $u$ climbs $u t$, and then falls as the rocket does. For a short $t$ that is more. HPR Sim allows the most drag above, half
   an interval, a step and 2 m (6.6 ft).
 
-In the flight above, the track meets the rocket at 695.6 m (2,282 ft), 4.7 s after its true top. Over the last 2.4 s it climbs 24 m (79 ft) in a straight line, where a coast stands 7.1 m
+In the flight above, the track meets the rocket at 696 m (2,282 ft), 4.7 s after its true top. Over the last 2.4 s it climbs 24 m (79 ft) in a straight line, where a coast stands 7.1 m
 (23 ft) above one. In the half second either side of its top it climbs 5.0 m (16 ft) and falls 9.9 m (32 ft). Gravity allows 2.5 m (8.2 ft) in all.
 
 Neither mark is enough alone. A weak second motor that burns almost to the top makes a sound climb straight, but the rocket turns there as gravity turns it.
@@ -2487,7 +2487,7 @@ before this rule. Eight of the 14 read the main's opening 0.8 to 1.6 s off, all 
 the ground. In such noise it can still read as the main. On an invented flight of that kind the drogue then read 12.1 m/s (40 ft/s) within 1.0 m/s (3.3 ft/s), with nothing said. The truth was 24.2 m/s (79 ft/s).
 
 A gust can look like a stop, often just above the ground, where a small drop is enough. The rule then moves a sound reading. Of 10,552 invented flights in gusts, 6 that read nothing wrong before now read a canopy past its
-bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (2.6 ft/s), of a true 11.8 m/s (39 ft/s). It read the main's opening at 9 m (29 ft), of a true 158 m (519 ft). Another read the opening 33 m (107 ft)
+bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (3 ft/s), of a true 11.8 m/s (39 ft/s). It read the main's opening at 9 m (29 ft), of a true 158 m (519 ft). Another read the opening 33 m (107 ft)
 too high. Another 50 rates that held are withheld there, on 44 flights. In these gusts every drogue's rate past its bound read too slow, which makes the descent look gentler than it was. With this rule or without it, about 2 in 100 flights in such gusts read a canopy past its bound.
 Both kinds near the ground are [#2282](https://github.com/nrdptel/fusionspace-eridanus/issues/2282).
 

@@ -9399,16 +9399,3 @@ near = "None between may be further off"
 is = "constant"
 why = "The same constant in feet."
 
-[[figure]]
-page = "docs/physics/log-readings.md"
-figure = "15.3 m"
-near = "Where a charge jolted the barometer"
-is = "worked"
-why = "How far one invented flight's opening stood from its own truth, worked out from the flight that was made; nothing was measured."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
-figure = "50 ft"
-near = "Where a charge jolted the barometer"
-is = "worked"
-why = "The same difference in feet."
