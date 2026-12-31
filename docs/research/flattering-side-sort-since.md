@@ -12,7 +12,9 @@ project's: `env-core` marks an issue inside the core envelope, Mach 0 to 2.5, an
 way each issue opened, reopened or labeled `P-critical` or `env-core` after the record's day, to December 20, 2026: 149, all
 opened in that time, none reopened or labeled later. A merged fix had closed 43 of them by then, and
 pull request #2168 fixes 7 more; none of those has a row.
-#2150, a night run's timing flake closed by hand, keeps one. So 99 rows are sorted, each marked `since = true`.
+#2150, a night run's timing flake closed by hand, keeps one.
+[ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request closes #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
+better one. The errors stay, so their rows do too. So 99 rows are sorted, each marked `since = true`.
 
 ## What the sort found
 

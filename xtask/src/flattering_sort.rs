@@ -1495,7 +1495,7 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     let since_the_release = flat(between(
         gaps,
         "**Fixed since 0.2.0,",
-        "One more closed without",
+        "Two more closed without",
         "CHANGELOG.md",
     ));
     for closed in &fixed_since_the_release {

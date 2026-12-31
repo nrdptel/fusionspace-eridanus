@@ -2137,6 +2137,61 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
     assert_eq!(parts(&tabled, 672), Some(Vec::new()));
 }
 
+/// #2127 through a flight: a conical flare with a boattail or a second flare behind it takes the
+/// whole body off the shock-expansion method, and past Mach 1.2 the warning names that flare, not
+/// the part behind it, in place of #2169's, which names no part. Below Mach 1.2 it meets neither;
+/// with a tube behind the flare the method flies the body, and it meets neither either.
+#[test]
+fn a_flare_ahead_of_a_boattail_or_a_second_flare_is_named_on_a_fast_flight() {
+    let environment = environment();
+    let parts = |flight: &Flight, number: u32| -> Option<Vec<String>> {
+        flight
+            .issue_warnings()
+            .iter()
+            .find(|warning| warning.number() == number)
+            .map(|warning| warning.parts.clone())
+    };
+    let cone = |aft_diameter_m: f64| {
+        Transition::conical(0.05, aft_diameter_m, 0.0015, material("abs").unwrap())
+    };
+    let build = |behind_m: Option<f64>| {
+        let haack = NoseShape::Haack { parameter: 0.0 };
+        let mut rocket = fit::shaped(haack, 0.25, FinCrossSection::Rounded, fit::Tail::Plain);
+        rocket.add_transition(cone(0.065)).unwrap();
+        if let Some(aft_diameter_m) = behind_m {
+            rocket.add_transition(cone(aft_diameter_m)).unwrap();
+        }
+        rocket
+    };
+    let fly = |rocket: &Rocket| Flight::builder(rocket, &environment, 1.8).fly().unwrap();
+    for behind_m in [0.060, 0.070] {
+        let mut rocket = build(Some(behind_m));
+        let flare = rocket.design().stages[0].components[2].id.clone();
+        let fast = fly(&rocket);
+        let top = fast.max_mach().unwrap();
+        assert!(top > hpr_sim::issues::SUPERSONIC_SWITCH_MACH, "{top}");
+        assert_eq!(parts(&fast, 2127), Some(vec![flare]), "{behind_m} m");
+        assert_eq!(parts(&fast, 2169), None, "{behind_m} m");
+        let message = warning(&fast, 2127).message();
+        assert!(
+            message.contains("the flight margin may read high"),
+            "{message}"
+        );
+        rocket
+            .set_motor(Motor::from_catalog("H54").unwrap())
+            .unwrap();
+        let slow = fly(&rocket);
+        let top = slow.max_mach().unwrap();
+        assert!(top < hpr_sim::issues::SUPERSONIC_SWITCH_MACH, "{top}");
+        assert_eq!(parts(&slow, 2127), None, "{behind_m} m");
+        assert_eq!(parts(&slow, 2169), None, "{behind_m} m");
+    }
+    let alone = fly(&build(None));
+    assert!(alone.max_mach().unwrap() > hpr_sim::issues::SUPERSONIC_SWITCH_MACH);
+    assert_eq!(parts(&alone, 2127), None);
+    assert_eq!(parts(&alone, 2169), None);
+}
+
 /// #1020 through a flight (M10.2b22): a rocket's fins standing a centimeter past its tube's end,
 /// or canards ahead of its center of pressure, meet it, named; the same rocket with its fins
 /// flush with the end, on a motor that takes it to Mach 1.12, its center of pressure ahead of their

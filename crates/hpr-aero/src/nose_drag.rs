@@ -226,7 +226,7 @@ pub fn subsonic_pressure_drag_coefficient(
 /// times eq. B.8 for an ogive) in its transonic pressure drag ([`PressureDragCurve::new`]): a cone
 /// and an ogive wholly; a power series of exponent above ¾ and a parabolic series of parameter
 /// below ½ in part, as they blend toward the 3:1 cone. That closed form reads high against
-/// measurement from Mach 0.8 ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67)), so a
+/// reference data from Mach 0.7 ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67)), so a
 /// shape that takes it carries that issue's warning.
 #[must_use]
 pub fn takes_cone_formula(shape: NoseShape) -> bool {

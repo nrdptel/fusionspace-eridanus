@@ -153,8 +153,9 @@ its strut may strike the model (p. 10). Cubbage's rows are the fixture's, for co
   0.12 to 0.17 ([2]), 23% to 24% less at Mach 0.8 and 0.9 for 0.1 to 0.19 ([1] against [3]), none at 1.2. A hobby
   rocket's tail sits near Cubbage's thickness (§3), so his levels are likely the nearer ones for hobby rockets, and
   the gap below Mach 1 is not a test artifact (**Inference**).
-- **Re-read one fixture row.** Cubbage's 16° boattail at closure 0.55, Mach 1.2, is 0.212 ± 0.018 in the fixture,
-  whose notes say his two models differ; Payne's chart reads 0.235 to 0.246 there. A bounded reading task.
+- **One fixture row, re-read.** Cubbage's 16° boattail at closure 0.55, Mach 1.2, holds at 0.212 ± 0.018. His two
+  models read 0.194 (Fig. 7(h)) and 0.230 (Fig. 8(h)), and should not differ (p. 8); Payne's chart reads 0.235 to
+  0.246. The first model's pressures (Fig. 5(f)) give 0.203 to 0.212, so its force may be low (**Inference**).
 - **Separation's angles.** The blend's 16° start fits every cone tested (15° and 16° attached) and ESDU's split at
   16°; design advice is warier: under 8° ([12] p. 5-12), 5° to 10° for projectiles ([15]). Its 30° end is later than
   [4]'s 25°, separated above Mach 0.8 at an unstated δ/d; that row can join the fixture once its base share is split.

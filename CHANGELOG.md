@@ -482,9 +482,16 @@ tables below keep them, since those releases have them:
   points were edited in place, or when no table lists the digest.
 - **An `RMC` position a GPS receiver estimated is not a fix.** In 0.2.0 one whose status says valid goes into the track though its
   mode says dead reckoned, or no fix.
+- **The drag and shape warnings quote sizes that tests hold to their sources.** 0.2.0 says base drag reads up to 0.084 too high as a
+  coefficient on the base area; two more measured bodies make it 0.101 ([#1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812)).
+  The nose warning adds an ogive's sizes ([#1828](https://github.com/nrdptel/fusionspace-eridanus/issues/1828)).
+- **The warning about a flare gives the size at zero angle of attack,** where the flight margin is taken, and the JSON names that flare. A
+  flare that isn't a cone, or has a boattail or another flare behind it, makes that margin read high faster than sound. 0.2.0 sizes it at 4° angle
+  of attack: up to 0.91 calibers, at Mach 4 on a test rocket. It now quotes 1.67 calibers there, at zero angle, on one with
+  smaller fins and a second part behind its flare ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 
-One more closed without removing its error, and its warning still prints
-([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past
+Two more closed without removing their error, and their warnings still print. #2127 above is one, since the margin still
+reads high. The other is [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.
 
 **The 54 that err on the flattering side:**
