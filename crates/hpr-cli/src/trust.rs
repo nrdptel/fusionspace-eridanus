@@ -529,6 +529,24 @@ mod tests {
             note.contains("On a separate set, 12 public logged flights, it read low on 7, the lowest by 29.2%. "),
             "{note}"
         );
+        // So the guide can't say that the note leaves that flight out, nor that a real flight read
+        // lower than the note's lowest.
+        let guide = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/trusting-a-simulation.md"
+        );
+        let guide = std::fs::read_to_string(guide).unwrap_or_else(|e| panic!("{guide}: {e}"));
+        let guide = guide.split_whitespace().collect::<Vec<_>>().join(" ");
+        for stale in ["the note's lowest", "lowest miss isn't the furthest"] {
+            assert!(!guide.contains(stale), "{stale:?} is in the trust guide");
+        }
+        assert!(
+            guide.contains(
+                "it adds the public flights. They read low more often, and their lowest, which \
+                 the note gives too,"
+            ),
+            "the trust guide no longer says the note gives the public flights' lowest"
+        );
     }
 
     #[test]

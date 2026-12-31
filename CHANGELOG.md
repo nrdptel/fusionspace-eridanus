@@ -466,6 +466,19 @@ tables below keep them, since those releases have them:
   ([#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301)). The four issues' warnings are gone. The library loses
   `ReadingsIssue::{ChargeTransient, ShorterPad, SyntheticRates, GainBand}`, `SmootherIssue::{ShorterPad, SyntheticRates}`, `FitIssue::SyntheticRates`,
   `SYNTHETIC_PAD_S` and `LogFormat::may_be_eggtimer`.
+- **Eight warnings give their size and side again, from the source.** Most now quote a larger error or a second side.
+  0.2.0 says a center of gravity a little off the axis makes the drift at apogee read 14 to 76 m (46 to 249 ft) too near
+  nominal. That is a typical build, on two example rockets; with every tolerance at its limit it is 56 to 262 m (184 to
+  860 ft) ([#2134](https://github.com/nrdptel/fusionspace-eridanus/issues/2134)). The warning about fins near the center of
+  pressure ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020)) now prints on more designs. Nine warnings had
+  no row on the pages that size them, and have one.
+- **`hpr mc` rounds the opening shock and the opening airspeed up,** as `hpr sim` does the airspeed. 0.2.0 rounds them to
+  the nearest figure ([#2041](https://github.com/nrdptel/fusionspace-eridanus/issues/2041)). It also says when the
+  landing ellipses leave out flights that never landed.
+- **A light motor case is warned of where the record has no loaded mass.** In 0.2.0 such a record's burnout mass goes unchecked.
+- **`hpr convert` warns when a design's motor was changed** but its curve's digest or nozzle exit was not. In 0.2.0 a program that
+  finds curves by their digest would fly the old motor.
+- **A position a GPS receiver estimated is not a fix.** In 0.2.0 a position marked as dead reckoned, or as no fix, goes into the track.
 
 One more closed without removing its error, and its warning still prints
 ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)): a large streamer is flown past

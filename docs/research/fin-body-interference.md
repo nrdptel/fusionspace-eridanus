@@ -94,11 +94,11 @@ readings on the Arcas: a fin slope that is too high plus a real K_B, or no carry
 
 ## 4. Where K_B acts, and where it fades
 
-- **Subsonic CP.** 1307 places the carryover on a lifting line at the quarter chord with an image in the body; Chart 16
-  puts it 0.1 to 0.5 root chord behind the root leading edge by planform and βA (pp. 68–70, read by eye), about 0.27
-  on the Arcas fin, 0.1 chord ahead of its own CP [N1]. So it moves the rocket's CP aft by nearly the fin share's lever.
-  Barrowman's thesis uses the same lifting line (eq. 3-101) [B2]. Placing it at the fin CP instead changes the CP shifts
-  below by up to 0.05 caliber on the Arcas and 0.11 on the census (Inference).
+- **Subsonic CP.** 1307 places the carryover on a quarter-chord lifting line with an image in the body, as Barrowman
+  does (eq. 3-101) [B2]. Chart 16 (pp. 68–70, by eye) puts it 0 to 0.5 root chord behind the root leading edge. It is 0
+  at βA 0 with no taper or an unswept leading edge, as in slender-body theory (p. 19): long, low strakes, and such fins
+  near Mach 1. The Arcas fin's is about 0.27, 0.1 chord ahead of its own CP [N1], moving the CP aft by nearly the fin
+  share's lever. At the fin CP, the shifts below change by up to 0.05 caliber (Arcas) and 0.11 (census; Inference).
 - **Through Mach 1.** 1307 keeps the slender K_B until βA(1 + λ)(1/(βm) + 1) passes 4 (eq. 22, pp. 7–8), and DATCOM
   keeps slender interference transonically [D1]. That switch falls at Mach 1.08 (Calisto) to 1.44 (Arcas) on the rockets
   here, 1.41 for the Basic Finner's rectangle (Inference). 1307 applies its slender factors through the transonic range

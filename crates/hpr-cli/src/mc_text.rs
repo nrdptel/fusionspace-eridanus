@@ -212,6 +212,9 @@ enum Rounding {
     /// as the margin does (#1223): a margin just short of a round number never prints as it,
     /// and the spread never as narrower than it is.
     Down,
+    /// A value and the standard deviation up, for a figure that flatters when it reads low, as the
+    /// opening shock and airspeed do: `hpr sim` rounds the airspeed so (#2041).
+    Up,
 }
 
 /// The figures the table gives: the apogee and the landing distance, then the opening shock and the
@@ -247,7 +250,7 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
             nominal: run.nominal.opening_shock_m_s2,
             spread: &run.opening_shock_m_s2,
             has: "an opening shock",
-            rounding: Rounding::Nearest,
+            rounding: Rounding::Up,
         });
     }
     if run.deployment_airspeed_m_s.count > 0 || run.nominal.deployment_airspeed_m_s.is_some() {
@@ -257,7 +260,7 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
             nominal: run.nominal.deployment_airspeed_m_s,
             spread: &run.deployment_airspeed_m_s,
             has: "a device opened",
-            rounding: Rounding::Nearest,
+            rounding: Rounding::Up,
         });
     }
     figures
@@ -448,7 +451,7 @@ fn spreads_table(figures: &[Figure<'_>]) -> ([String; 2], Vec<String>) {
                 let value = match (figure.rounding, up) {
                     (Rounding::Nearest, _) => value,
                     (Rounding::Down, false) => rounded_down(value, places),
-                    (Rounding::Down, true) => rounded_up(value, places),
+                    (Rounding::Down, true) | (Rounding::Up, _) => rounded_up(value, places),
                 };
                 fixed(value, decimals)
             };
@@ -647,7 +650,7 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     ) {
         writeln!(out, "{line}")?;
     }
-    if let Some(note) = few_landings(landing.count, &landing.ellipses) {
+    if let Some(note) = few_landings(landing.count, run.runs, &landing.ellipses) {
         for line in crate::trust::wrap(&note, 96) {
             writeln!(out, "{line}")?;
         }
@@ -662,11 +665,29 @@ pub(crate) const FEW_LANDINGS: usize = 50;
 
 /// The note under ellipses drawn from fewer than [`FEW_LANDINGS`] landings (#1253): the plain
 /// ellipses hold less of the next flight than their levels, how much at this count, each rounded
-/// down, and which row to plan by.
-fn few_landings(count: usize, ellipses: &[McEllipse]) -> Option<String> {
-    if count >= FEW_LANDINGS || ellipses.is_empty() {
+/// down, and which row to plan by. Where some of the `tried` flights never landed, every ellipse,
+/// the next flight's too, speaks only of a flight that lands, and the note says so at any count.
+fn few_landings(count: usize, tried: u64, ellipses: &[McEllipse]) -> Option<String> {
+    if ellipses.is_empty() {
         return None;
     }
+    let all_landed = u64::try_from(count).is_ok_and(|count| count >= tried);
+    if count >= FEW_LANDINGS {
+        return (!all_landed).then(|| {
+            format!(
+                "{count} of {tried} flights landed, and each ellipse, the next flight's too, says \
+                 where a flight that lands comes down"
+            )
+        });
+    }
+    let (next, comes_down) = if all_landed {
+        ("the next flight", "the next flight lands")
+    } else {
+        (
+            "the next flight that lands",
+            "the next flight that lands comes down",
+        )
+    };
     let shares: Vec<String> = ellipses
         .iter()
         .filter(|ellipse| ellipse.kind == EllipseKind::Scatter)
@@ -680,15 +701,15 @@ fn few_landings(count: usize, ellipses: &[McEllipse]) -> Option<String> {
         })
         .collect();
     let lead = format!(
-        "from {count} landings, fewer than {FEW_LANDINGS}, the plain ellipses hold less of the \
-         next flight than their levels"
+        "from {count} landings, fewer than {FEW_LANDINGS}, the plain ellipses hold less of {next} \
+         than their levels"
     );
     Some(if shares.is_empty() {
         format!("{lead}, by how much {count} landings can't say; the next flight's takes three")
     } else {
         format!(
-            "{lead}, were the landings normal: {}; for where the next flight lands, use \
-             `95%, the next flight`",
+            "{lead}, were the landings normal: {}; for where {comes_down}, use `95%, the next \
+             flight`",
             shares.join(" and ")
         )
     })
@@ -964,7 +985,7 @@ mod tests {
             ellipse(EllipseKind::Scatter, 0.95, None),
         ];
         assert_eq!(
-            few_landings(2, &two).as_deref(),
+            few_landings(2, 2, &two).as_deref(),
             Some(
                 "from 2 landings, fewer than 50, the plain ellipses hold less of the next flight \
                  than their levels, by how much 2 landings can't say; the next flight's takes three"
@@ -975,7 +996,7 @@ mod tests {
             ellipse(EllipseKind::Scatter, 0.95, Some(0.849_379)),
             ellipse(EllipseKind::NextFlight, 0.95, None),
         ];
-        let note = few_landings(10, &many).unwrap();
+        let note = few_landings(10, 10, &many).unwrap();
         assert!(
             note.ends_with(
                 "were the landings normal: the 50% holds 40.7% and the 95% holds 84.9%; for where \
@@ -983,9 +1004,30 @@ mod tests {
             ),
             "{note}"
         );
-        assert_eq!(few_landings(49, &many).map(|_| ()), Some(()));
-        assert_eq!(few_landings(FEW_LANDINGS, &many), None);
-        assert_eq!(few_landings(1, &[]), None);
+        assert_eq!(few_landings(49, 49, &many).map(|_| ()), Some(()));
+        assert_eq!(few_landings(FEW_LANDINGS, 50, &many), None);
+        assert_eq!(few_landings(1, 1, &[]), None);
+        // Where some flights never landed, the shares are of those that do: of 100 flights, 40
+        // landing, a 95% ellipse that holds 92.9% of the landings holds 37% of the flights.
+        let some = few_landings(40, 100, &many).unwrap();
+        assert!(
+            some.contains("hold less of the next flight that lands than their levels"),
+            "{some}"
+        );
+        assert!(
+            some.ends_with(
+                "for where the next flight that lands comes down, use `95%, the next flight`"
+            ),
+            "{some}"
+        );
+        assert_eq!(
+            few_landings(90, 100, &many).as_deref(),
+            Some(
+                "90 of 100 flights landed, and each ellipse, the next flight's too, says where a \
+                 flight that lands comes down"
+            )
+        );
+        assert_eq!(few_landings(90, 100, &[]), None);
     }
 
     /// The 95/95 bound of an apogee against a waiver, or of a landing against a field, rounds up

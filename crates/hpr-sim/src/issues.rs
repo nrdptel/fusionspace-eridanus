@@ -20,7 +20,7 @@
 //! | [#70][i70] | a sharp fin section's drag reads high, supersonic; its warning also names [#1826][i1826], a beveled fin drawn square or rounded | a fin set of any section, past Mach 1 |
 //! | [#72][i72] | a steep boattail's drag reads high, from its transonic rise; its warning also names [#1827][i1827], the rise from Mach 0.8 | a boattail steeper than 10°, past Mach 0.8 |
 //! | [#222][i222] | supersonic pressure drag about twice OpenRocket's | an `Ogive` nose or an `Airfoil` fin set, past Mach 1 |
-//! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +41.7% on a measured one | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
+//! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +41.7% on a measured 16° one and 83% to 92% low on 10° ones | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
 //! | [#18][i18] | skin friction taken as fully turbulent reads high on a surface smooth enough for a laminar run; its warning also names [#585][i585], the finish drawn rougher than most hobby finishes, and [#782][i782], a bare print rougher than drawn | every flight ([`friction_issue_warnings`]) |
 //! | [#858][i858] | a fin's edges by Niskanen's rules: square and round leading edges read high, a square trailing edge low; its warning names [#614][i614], which sizes them against real flights | a fin or tube fin set, any flight |
 //! | [#1984][i1984] | the fin-body junction left out reads low on fins thicker than about 7% of their root chord, where Hoerner's term turns unfavorable | a fin set thicker than [`THICK_FIN_JUNCTION_RATIO`] of its root chord, any flight |
@@ -291,7 +291,7 @@ pub const BASE_DRAG_LOW_MACH: f64 = 1.5;
 /// [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514)). Their measured gaps start at Mach 1.0
 /// to 1.5; the warning starts at the lowest. A square trailing edge takes the supersonic base
 /// rule, `0.25/M`, from Mach 1 ([`hpr_aero::drag::base_drag_coefficient`]); its gap is measured
-/// from Mach 1.293.
+/// from Mach 1.293, and against two sources that disagree at Mach 1.077.
 pub const SUPERSONIC_DRAG_MACH: f64 = 1.0;
 
 /// Where the power-off base rule, `0.12 + 0.13 M²` below Mach 1
@@ -304,7 +304,8 @@ pub const SUPERSONIC_DRAG_MACH: f64 = 1.0;
 /// four holding the body without a rear sting (a rear sting lowers the base drag measured), the
 /// rule reads 0.017 to 0.040 low from Mach 0.06 to 0.30. Every flight is below Mach 0.5 for a time,
 /// so the low side warns on every one. Past Mach 0.5, the last point that doesn't read high, the
-/// warning adds the high side; Mach 0.5 to 0.71 is unmeasured.
+/// warning adds the high side. That body wasn't tabulated between Mach 0.5 and 0.71; Cubbage's
+/// tunnel cylinder puts the rule 0.050 high at 0.6 ([`BASE_DRAG_HIGH_MACH`]).
 pub const BASE_RULE_HIGH_MACH: f64 = 0.5;
 
 /// The slowest Mach number at which a measured tangent ogive's supersonic pressure drag reads
@@ -465,8 +466,10 @@ pub const FORWARD_SWEEP_MACH: f64 = 1.0;
 /// ratio `γ = l/(d₁ − d₂)` is 3, so `atan(1/6)`, 9.46° (Niskanen 2009 eq. 3.88,
 /// [`hpr_aero::drag::boattail_factor`]). A steeper one takes a share of base drag below Mach 0.8,
 /// which read from −30.2% to +41.7% on Cubbage's measured 16° boattails and high on the Arcas
-/// Robin's 15° one ([issue #73](https://github.com/nrdptel/fusionspace-eridanus/issues/73)); between 9.46° and
-/// 15° is unmeasured, so the warning takes it in.
+/// Robin's 15° one ([issue #73](https://github.com/nrdptel/fusionspace-eridanus/issues/73)). On Compton's 10°
+/// ones, the gentlest measured past the edge, it read 83.5% to 91.4% low from Mach 0.3 to 0.8 (NASA
+/// TN D-6789, `validation/fixtures/aero/drag-vs-mach.json`, `boattails`). Between 10° and 15° is
+/// unmeasured, so the warning takes it in.
 pub const SUBSONIC_BOATTAIL_RULE_RAD: f64 = 0.165_148_677_414_626_83;
 
 /// The most fins that one station can hold before the fin–fin interference factor drops below
@@ -508,13 +511,16 @@ pub const FREEFORM_FIN_MARGIN_CAL: f64 = 0.047;
 pub const FINS_PAST_BODY_END_M: f64 = 1e-6;
 
 /// How far behind a flat fin set's root leading edge the body's carryover can act, at the most
-/// forward, as a fraction of the root chord: 0.1, the forward end of the 0.1 to 0.5 root chord
-/// NACA Report 1307's Chart 16 gives by planform and `βA` (read by eye; the fin-body interference
-/// note, `docs/research/fin-body-interference.md` §4). Where the rocket's center of pressure lies
+/// forward, as a fraction of the root chord: 0, the leading edge itself. NACA Report 1307's Chart
+/// 16 (pp. 68-70, read by eye) puts it from 0 to 0.5 of the root chord by planform and `βA`. A
+/// straight fin with no taper (panels c, f and i) has 0.10 at `βA` 0.5 and falls to 0 at `βA` 0,
+/// slender-body theory's value (p. 19; `docs/research/fin-body-interference.md` §4): a long strake
+/// at any speed, or any such fin near Mach 1, where Chart 15 falls toward 0 from above it as well.
+/// Where the rocket's center of pressure lies
 /// aft of that point or of the set's own center of pressure, adding the carryover can move the
 /// center of pressure forward ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020),
 /// [`fin_carryover_issue_warnings`]).
-pub const CARRYOVER_FORE_CHORD_FRACTION: f64 = 0.1;
+pub const CARRYOVER_FORE_CHORD_FRACTION: f64 = 0.0;
 
 /// The highest Mach number #1020 reads a vehicle's center of pressure at: the normal force's range
 /// ends short of Mach 5 ([`hpr_aero::Flow`]).
@@ -588,9 +594,10 @@ fn past_fits_message(detail: Option<&IssueDetail>) -> String {
             "A motor's thrust is flown as its curve was measured, at every air pressure, since \
              no nozzle exit or no test-stand pressure is given, and motor files carry neither. \
              In thinner air than at its test stand a motor pushes harder, by the drop in pressure \
-             times its exit area. From a site above that stand the apogee then reads low, the \
-             side that flatters a waiver. From below it the apogee reads high if the motor burns \
-             out below the stand's height, and either way if not."
+             times its exit area. From a site above that stand the apogee and top speed then read \
+             low, the side that flatters a waiver. The flutter margin reads high. From below \
+             it the rail-exit speed reads high, the side that flatters. The apogee and top speed \
+             do too if the motor burns out below the stand's height, and either way if not."
                 .to_owned(),
         );
     }
@@ -678,9 +685,9 @@ pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 pub const MARCHED_CP_MACH: f64 = 1.4;
 
 /// How near its sonic angle a pointed tip's cone meets #2140 ([`KnownIssue::ConeTableNearSonic`]),
-/// rad: 2.5°, the span short of the sonic angle the near-sonic note's ten rows hold, over which
-/// measured slopes read 0.74 to 0.92 of the cone tables' theory
-/// (`docs/research/steep-cone-near-sonic.md`).
+/// rad: 2.5°, the span short of the sonic angle the near-sonic note's ten rows hold. Measured
+/// slopes read 0.74 to 0.92 of the cone tables' theory within 0.7° of it, and 0.81 to 1.09 from
+/// there to 2.5° (`docs/research/steep-cone-near-sonic.md` §2).
 pub const NEAR_SONIC_CONE_RAD: f64 = 2.5 * std::f64::consts::PI / 180.0;
 
 /// The highest free-stream Mach number [`sonic_surface_mach`] looks to: past it a cone whose
@@ -724,8 +731,9 @@ pub const SUPERSONIC_ROLL_DAMPING_MACH: f64 = 1.5;
 
 /// The Mach number past which a flight meets #2137 ([`KnownIssue::PitchDampingReadsLow`]): the
 /// lowest of the wire and INCAS sets' 24 test cases, Mach 0.4 to 1.28, against which HPR Sim's
-/// pitch damping reads low (`docs/research/finner-pitch-damping-subsonic.md`). Below it no set
-/// scores the damping, and a flight that slow swings little. Exclusive, as every Mach edge here.
+/// pitch damping reads low (`docs/research/finner-pitch-damping-subsonic.md`). Below it one
+/// tunnel point on the Air Force Finner, at Mach 0.31, reads 38% low, and a flight that slow swings
+/// little. Exclusive, as every Mach edge here.
 pub const PITCH_DAMPING_LOW_MACH: f64 = 0.4;
 
 /// The Mach number past which #2137's warning names #2136 too: Mach 1, below the Basic Finner's
@@ -847,7 +855,7 @@ pub enum KnownIssue {
     ForwardSweptFinSlope,
     /// [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73): below Mach 0.8, Niskanen's rule gives
     /// a boattail steeper than 9.46° a share of base drag that read up to +41.7% on a measured
-    /// one.
+    /// 16° one and 83.5% to 91.4% low on 10° ones ([`SUBSONIC_BOATTAIL_RULE_RAD`]).
     SubsonicBoattailDrag,
     /// [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325): fin sets at one station are counted
     /// apart for fin–fin interference, where OpenRocket counts them together.
@@ -907,7 +915,9 @@ pub enum KnownIssue {
     /// [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514): faster than sound, a
     /// square fin's trailing edge takes a rocket base's `0.25/M`, which reads 21% to 61% below
     /// two-dimensional turbulent bases from Mach 3.147 to 1.293 (Hoerner 1965, NACA TN 3819, NACA
-    /// Report 1109), and about 42% below the X-15's blunt fin at Mach 2.375 (NASA TN D-6348).
+    /// Report 1109), and about 42% below the X-15's blunt fin at Mach 2.375 (NASA TN D-6348). At
+    /// Mach 1.077, where the sources disagree (Love's estimates 0.43 to 0.49, Hoerner's curve 0.59
+    /// to 0.72), it reads 46% to 68% below them.
     SquareTrailingEdgeDrag,
     /// [#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870): a rail button's screw head
     /// has its mass and no drag. On a 1010-class button a pan head 2 to 2.5 mm proud would add 5%
@@ -920,7 +930,9 @@ pub enum KnownIssue {
     /// [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572): below Mach 0.8 the base
     /// behind a boattail keeps `d_B/d₁` of a flat base's drag
     /// ([`hpr_aero::afterbody::boattail_base_pressure_ratio`]), a rule held to one missile's
-    /// measured free flight, the Hermes A-3A's, and no hobby rocket's, so its sign is unknown.
+    /// measured free flight, the Hermes A-3A's. It reads high there and on NASA TN D-4821's six
+    /// tunnel cones (`docs/research/boattail-base-relief-law.md` §2). No hobby rocket's base is
+    /// measured, so the warning gives both sides.
     BoattailBaseDrag,
     /// [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706): an ogive's supersonic
     /// pressure drag is its equivalent cone's (Niskanen 2009 eq. B.8), which reads high against
@@ -1004,9 +1016,10 @@ pub enum KnownIssue {
     MarchedCenterOfPressure,
     /// [#2140](https://github.com/nrdptel/fusionspace-eridanus/issues/2140): faster than sound the
     /// method takes a pointed nose tip's normal force from its cone tables, which run right up to
-    /// the sonic angle, where the cone's surface flow turns sonic. Measured cones within 2.5° of
+    /// the sonic angle, where the cone's surface flow turns sonic. Measured cones within 0.7° of
     /// it read 0.74 to 0.92 of the theory, so the tables overstate the tip's normal-force slope by
-    /// 9% to 35% (`docs/research/steep-cone-near-sonic.md`). That moves the nose's center of
+    /// 9% to 35% there; from there to 2.5° they read 0.81 to 1.09, so the slope reads 8% low to
+    /// 23% high (`docs/research/steep-cone-near-sonic.md` §2). That moves the nose's center of
     /// pressure, the tip's own unscored, so which way the margin errs isn't known
     /// ([`supersonic_body_issue_warnings`], [`NEAR_SONIC_CONE_RAD`]).
     ConeTableNearSonic,
@@ -1177,13 +1190,17 @@ pub enum KnownIssue {
     SupersonicRollDamping,
     /// [#2137](https://github.com/nrdptel/fusionspace-eridanus/issues/2137): the pitch damping,
     /// which slows the rocket's swing about its path, reads low against finned test bodies: 4% to
-    /// 30% below Mach 0.97 on the wire and INCAS sets, and 3% to 56% on the Air Force Finner,
-    /// worst near Mach 1.05 (`docs/research/finner-pitch-damping-subsonic.md`). No committed
-    /// comparison scores those sets yet. Past [`PITCH_DAMPING_NEAR_SONIC_MACH`] the warning names
+    /// 30% below Mach 0.97 on the wire and INCAS sets, and 3% to 56% on the Air Force Finner, worst
+    /// near Mach 1.05, but for DRDC's three points near Mach 0.7 to 0.8: two are undamped, which it
+    /// puts down to possible fin damage, and HPR Sim reads above the third. DRDC's 2000 range fits
+    /// of the Basic Finner go the other way: 40% and 46% above them near Mach 0.64 and 0.77
+    /// (`docs/research/finner-pitch-damping-subsonic.md`). No committed comparison scores those
+    /// sets yet. Past [`PITCH_DAMPING_NEAR_SONIC_MACH`] the warning names
     /// [#2136](https://github.com/nrdptel/fusionspace-eridanus/issues/2136) too: on the Basic
-    /// Finner at Mach 1.077 HPR Sim's reads 14% to 25.4% above DREV's fits, the side that
-    /// flatters, and 22% to 41% below DRDC's 2000 fits, cause not found
-    /// (`docs/research/basic-finner-damping-split-near-mach-1.md`)
+    /// Finner from Mach 1.06 to 1.14 HPR Sim's reads 14% to 44% above DREV's fits and up to 86%
+    /// above BRL's 1955 rounds, the side that flatters (its round 59, whose magnet had lost its
+    /// field by Report 934's Table II, is left out), and 22% to 41% below DRDC's 2000 fits, cause
+    /// not found (`docs/research/basic-finner-damping-split-near-mach-1.md`)
     /// ([`pitch_damping_issue_warnings`]).
     PitchDampingReadsLow,
     /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
@@ -2043,7 +2060,7 @@ impl IssueWarning {
                  Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
                  center of pressure sits forward of the measured one, the safe side (#619). On \
                  one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 \
-                 than in NASA TN 3671 and DATCOM (#1346)",
+                 than in NACA TN 3671 and DATCOM (#1346)",
                 TRANSONIC_CP_AFT_CAL.0, TRANSONIC_CP_AFT_CAL.1
             ),
             KnownIssue::SubsonicCenterOfPressure => format!(
@@ -2062,8 +2079,10 @@ impl IssueWarning {
             ),
             KnownIssue::SubsonicBoattailDrag => format!(
                 "below Mach {}, a boattail steeper than {:.1}° takes its share of base drag by a \
-                 rule. On measured 16° boattails, that rule read from −30.2% to +41.7%. Where its \
-                 drag reads high, {low}",
+                 rule. On measured 16° boattails, that rule read from −30.2% to +41.7%, and on 10° \
+                 ones 83% to 92% low. Where its drag reads high, {low}. Where it reads low, \
+                 {high}. The base behind reads high (#1572), and on two more 10° ones the two \
+                 together read from 0.015 low to 0.004 high as a drag coefficient",
                 hpr_aero::drag::SUBSONIC_MACH_LIMIT,
                 SUBSONIC_BOATTAIL_RULE_RAD.to_degrees()
             ),
@@ -2247,7 +2266,8 @@ impl IssueWarning {
                 "faster than sound, a square fin's trailing edge takes a rocket base's drag, \
                  0.25/M. That reads 21% to 61% below two-dimensional bases measured from about \
                  Mach 1.3 to 3.1, and about 42% below the X-15's blunt fin at Mach 2.4 (#622 \
-                 will size what that does to a whole rocket's drag). So the drag reads low: \
+                 will size what that does to a whole rocket's drag). Near Mach 1.1, where two \
+                 sources disagree, it reads about 46% to 68% below them. So the drag reads low: \
                  {high}"
             ),
             KnownIssue::RailButtonScrewDrag => format!(
@@ -2266,9 +2286,11 @@ impl IssueWarning {
             KnownIssue::BoattailBaseDrag => format!(
                 "below Mach 0.8, the base behind a boattail keeps a share of a flat base's drag, \
                  its diameter over the boattail's fore diameter. The rule rests on one missile's \
-                 measured flight, the Hermes A-3A's, where it read 0.025 to 0.035 high as a drag \
-                 coefficient on the largest cross-section; no hobby rocket's measures it. If the \
-                 base drag reads high, {low}. If it reads low, {high}"
+                 measured flight, the Hermes A-3A's. There it read 0.025 to 0.035 high as a drag \
+                 coefficient on the largest cross-section. On six cones in a tunnel (NASA TN \
+                 D-4821) it read 0.010 to 0.040 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it \
+                 read 0.024 to 0.065 high. No hobby rocket's measures it. If the base drag reads high, \
+                 {low}. If it reads low, {high}"
             ),
             // #616 is to score the same nose drag against the same measured noses, on the same
             // condition, so this warning names it.
@@ -2307,7 +2329,8 @@ impl IssueWarning {
                     what.push_str(&format!(
                         ". While a motor burns, its case's area comes off the base first. Tests \
                          with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 \
-                         low on a minimum-diameter rocket (#633). So {high}. Two rockets flown \
+                         low on a minimum-diameter rocket, and cold sonic jets up to 0.31 low \
+                         near Mach 1.1 (#633). So {high}. Two rockets flown \
                          with their motors burning measured a base thrust from Mach 0.8 to \
                          1.8 (#667). So while a motor burns it may read high: {low}"
                     ));
@@ -2483,9 +2506,11 @@ impl IssueWarning {
                  axis. A research note infers 0.5 mm to 0.75 mm for a typical build, and 1.8 mm \
                  to 3.1 mm with every tolerance at its limit. No hobby offset is published, so \
                  these are assumed figures. In boost the offset turns the path as a thrust offset \
-                 does, 2.0° to 4.4° per mm by burnout. So the drift reads too near nominal, by 14 \
-                 m to 76 m, the side that flatters a range or a safety area. The mean apogee reads \
-                 0.07% to 0.13% high, the safe side for a waiver"
+                 does, 2.0° to 4.4° per mm by burnout. So the drift at apogee reads too near \
+                 nominal: by 14 m to 76 m for a typical build and 56 m to 262 m at the limit, on \
+                 two example rockets off a vertical rail in calm air. That flatters a range or a \
+                 safety area. The mean apogee reads 0.07% to 0.13% high for a typical build and \
+                 1.2% to 1.8% at the limit, the safe side for a waiver"
                 .to_owned(),
             // The sizes: `docs/research/launcher-tip-off-measured.md`, its summary.
             KnownIssue::RailPlayLeftOut => "the rocket leaves a tilted rail with no play in its \
@@ -2541,15 +2566,21 @@ impl IssueWarning {
                 let mut what = "HPR Sim's pitch damping slows the rocket's swing about its path. \
                      It reads low against finned test bodies: 4% to 30% below Mach 0.97 on the \
                      wire and INCAS sets. On the Air Force Finner it reads 3% to 56% low, worst \
-                     near Mach 1.05. So a swing after a gust or the rail dies out slower than it \
-                     would, the side that doesn't flatter its steadiness. No committed comparison \
-                     scores those sets yet, and how far the path and drift move isn't sized"
+                     near Mach 1.05, but for three points near Mach 0.7 to 0.8. Two of those \
+                     didn't damp, which DRDC puts down to possible fin damage. So a swing after a \
+                     gust or the rail dies out slower than it would, the side that doesn't flatter \
+                     its steadiness. DRDC's 2000 range fits of the Basic Finner go the other way: \
+                     HPR Sim reads 40% and 46% above them near Mach 0.64 and 0.77. No committed \
+                     comparison scores those sets yet, and how far the path and drift move isn't \
+                     sized"
                     .to_owned();
                 if past(mach, PITCH_DAMPING_NEAR_SONIC_MACH) {
                     what.push_str(
-                        ". Near Mach 1 the sets disagree. On the Basic Finner at Mach 1.077, HPR \
-                         Sim's reads 14% to 25.4% above DREV's fits, the side that flatters. It \
-                         reads 22% to 41% below DRDC's 2000 fits, cause not found (#2136)",
+                        ". Near Mach 1 the sets disagree. On the Basic Finner from Mach 1.06 to \
+                         1.14, HPR Sim's reads 14% to 44% above DREV's fits. It reads up to 86% \
+                         above BRL's 1955 rounds, whose printed errors reach 41%, leaving out one \
+                         whose magnet had lost its field. Those are the side that flatters. It \
+                         reads 22% to 41% below DRDC's fits, cause not found (#2136)",
                     );
                 }
                 what
@@ -2710,8 +2741,9 @@ impl IssueWarning {
             KnownIssue::ConeTableNearSonic => "faster than sound, HPR Sim takes the pointed nose \
                  tip's normal force from its cone tables. They run right up to the sonic angle, \
                  where the cone's surface flow turns sonic. This flight passes Mach numbers where \
-                 the tip is within 2.5° of it. There measured cones read 0.74 to 0.92 of the \
-                 theory, so the tip's normal-force slope reads 9% to 35% high. That moves the \
+                 the tip is within 2.5° of it. Within 0.7° of it, measured cones read 0.74 to \
+                 0.92 of the theory, so the tip's normal-force slope reads 9% to 35% high. From \
+                 there to 2.5° they read 0.81 to 1.09, so it reads 8% low to 23% high. That moves the \
                  nose's center of pressure, and which way the margin errs isn't known"
                 .to_owned(),
             // The sizes: the issue's, from `docs/research/steep-tip-body-measured.md`.
@@ -5060,10 +5092,10 @@ pub fn layout_stability_issue_warnings(
 ///
 /// What it can miss, and where it over-warns: it reads the center of pressure at 0° alone, so a
 /// shift the angle of attack brings is not read, and a window narrower than a step of 0.05 in Mach
-/// could fall between two steps. Its point, a tenth of the root chord, is the forward end of Report
-/// 1307's range at low speed, and the rule keeps it at every speed, though faster than sound the
-/// carryover acts further back; there it can warn of a set whose carryover would move the
-/// center of pressure aft.
+/// could fall between two steps. Its point, the root's leading edge, is the forward end of Report
+/// 1307's range, reached by long strakes and near Mach 1, and the rule keeps it for every fin at
+/// every speed, though most carryovers act further back; there it can warn of a set whose
+/// carryover would move the center of pressure aft.
 fn fin_sets_ahead_of_the_cp(layout: &Layout, aero: &AeroModel, top_mach: f64) -> Vec<String> {
     let top_mach = if top_mach.is_nan() {
         CARRYOVER_TOP_MACH
@@ -5832,7 +5864,7 @@ mod tests {
                  The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
                  HPR Sim's center of pressure sits forward of the measured one, the safe side \
                  (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach \
-                 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.95"
+                 0.8 to 1 than in NACA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.95"
             ),
             "{message}"
         );
@@ -6123,6 +6155,102 @@ mod tests {
         assert!(message.contains("steeper than 9.5°"), "{message}");
         assert!(message.contains("below Mach 0.8, "), "{message}");
         assert!(!message.contains("This flight reaches"), "{message}");
+        // Both sides: the rule reads high on some measured 16° boattails and low on 10° ones, whose
+        // rows in the committed fixture (Compton, NASA TN D-6789) hold the message's range.
+        assert!(message.contains(&format!("Where its drag reads high, {LOW}")));
+        assert!(message.contains(&format!("Where it reads low, {HIGH}")));
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../validation/fixtures/aero/drag-vs-mach.json"
+        ))
+        .unwrap();
+        let errors: Vec<f64> = fixture["boattails"]["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| {
+                let number = |key: &str| row[key].as_f64().unwrap();
+                (9.9..10.1).contains(&number("half_angle_deg")) && number("mach") <= 0.8
+            })
+            .map(|row| 100.0 * row["error"].as_f64().unwrap())
+            .collect();
+        let (lowest, highest) = errors
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), error| {
+                (low.min(*error), high.max(*error))
+            });
+        assert!(errors.len() > 5, "{errors:?}");
+        assert_eq!((lowest.floor(), highest.ceil()), (-92.0, -83.0));
+        assert!(message.contains("on 10° ones 83% to 92% low"), "{message}");
+        // The boattail and its base together, on TN D-4821's two 10° cones at Mach 0.6 and 0.8: the
+        // measured totals of `docs/research/subsonic-afterbody-total-drag.md` §3, by diameter ratio.
+        let together = [(0.652, 1.0, [0.048, 0.060]), (0.479, 1.5, [0.035, 0.047])]
+            .into_iter()
+            .flat_map(|(ratio, length_cal, measured): (f64, f64, [f64; 2])| {
+                let area = ratio * ratio;
+                [0.6, 0.8]
+                    .into_iter()
+                    .zip(measured)
+                    .map(move |(mach, total)| {
+                        let base = hpr_aero::drag::base_drag_coefficient(mach).unwrap();
+                        let relief =
+                            hpr_aero::afterbody::boattail_base_pressure_ratio(mach, area).unwrap();
+                        let factor =
+                            hpr_aero::drag::boattail_factor(length_cal, 1.0, ratio).unwrap();
+                        base * (relief * area + factor * (1.0 - area)) - total
+                    })
+            })
+            .collect::<Vec<_>>();
+        let (lowest, highest) = together
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), &error| {
+                (low.min(error), high.max(error))
+            });
+        assert!((lowest + 0.015).abs() < 0.0015, "{together:?}");
+        assert!((highest - 0.004).abs() < 0.0015, "{together:?}");
+        assert!(message.contains("0.015 low to 0.004 high"), "{message}");
+    }
+
+    /// #1572's message quotes how far the base behind a boattail reads high on NASA TN D-4821's
+    /// six cones, held here to the pressures read off its Fig. 15 (printed pp. 38-39;
+    /// `docs/research/boattail-base-relief-law.md` §2): base drag on the largest cross-section, HPR
+    /// Sim's less the measured. Every one reads high.
+    #[test]
+    fn the_boattail_base_warning_holds_tn_d_4821s_cones() {
+        // Base over fore diameter, and the base pressure coefficient at each Mach number.
+        const MACH: [f64; 4] = [0.3, 0.4, 0.6, 0.8];
+        let cones = [
+            (0.895, [-0.102, -0.103, -0.105, -0.102]),
+            (0.837, [-0.095, -0.098, -0.102, -0.099]),
+            (0.825, [-0.081, -0.081, -0.081, -0.079]),
+            (0.739, [-0.066, -0.065, -0.063, -0.061]),
+            (0.652, [-0.006, 0.001, 0.012, 0.020]),
+            (0.479, [0.022, 0.022, 0.026, 0.042]),
+        ];
+        let span = |columns: std::ops::Range<usize>| {
+            let mut span = (f64::INFINITY, f64::NEG_INFINITY);
+            for (ratio, pressures) in cones {
+                let area: f64 = ratio * ratio;
+                for column in columns.clone() {
+                    let mach = MACH[column];
+                    let base = hpr_aero::drag::base_drag_coefficient(mach).unwrap()
+                        * hpr_aero::afterbody::boattail_base_pressure_ratio(mach, area).unwrap();
+                    let high = area * (base + pressures[column]);
+                    span = (span.0.min(high), span.1.max(high));
+                }
+            }
+            // Outward, to a thousandth.
+            ((span.0 * 1e3).floor() / 1e3, (span.1 * 1e3).ceil() / 1e3)
+        };
+        assert_eq!(span(0..2), (0.010, 0.040));
+        assert_eq!(span(2..4), (0.024, 0.065));
+        let message = message_at(KnownIssue::BoattailBaseDrag, 0.3);
+        assert!(
+            message.contains(
+                "it read 0.010 to 0.040 high at Mach 0.3 to 0.4. At Mach 0.6 to 0.8 it read \
+                 0.024 to 0.065 high."
+            ),
+            "{message}"
+        );
     }
 
     /// The 54 mm test design with its fin set replaced by `sets`, each a count of fins and how
@@ -6852,6 +6980,67 @@ mod tests {
             ["fins0".to_owned()]
         );
         assert!(fin_sets_ahead_of_the_cp(&one, &aero_of(&one), 0.3).is_empty());
+    }
+
+    /// A long, low strake whose root's leading edge sits just ahead of the center of pressure
+    /// meets #1020. NACA Report 1307's Chart 16(c) (p. 68) puts the carryover of an untapered,
+    /// unswept fin of aspect ratio 0.13 about 0.03 of its chord behind the leading edge, so with
+    /// the center of pressure 0.05 of the chord behind it the carryover acts ahead of it and moves
+    /// it forward. Taken a tenth of a chord back, it read as behind.
+    #[test]
+    fn a_strake_just_ahead_of_the_center_of_pressure_meets_1020() {
+        const CHORD_M: f64 = 0.3;
+        let straked = |from_aft_m: f64| {
+            let mut layout_of = finned(&[(4, from_aft_m), (3, 0.005)]);
+            let index = component_index(&layout_of, "fins0");
+            // The rule reads the root chord as the component's length.
+            layout_of.components[index].length_m = CHORD_M;
+            let Part::FinSet(set) = &mut layout_of.components[index].part else {
+                panic!("a flat fin set")
+            };
+            set.planform = FinPlanform::Trapezoidal {
+                root_chord_m: CHORD_M,
+                tip_chord_m: CHORD_M,
+                span_m: 0.02,
+                sweep_m: 0.0,
+            };
+            layout_of
+        };
+        // The set's own lift moves the center of pressure, so its place is found by bisection.
+        let behind_chords = |from_aft_m: f64| {
+            let aero = aero_of(&straked(from_aft_m));
+            let cp_m = aero
+                .normal_force(&hpr_aero::Flow::new(0.3, 0.0, 0.0))
+                .unwrap()
+                .cp_station_m
+                .unwrap();
+            let set = aero
+                .fin_sets()
+                .iter()
+                .find(|set| set.id == "fins0")
+                .unwrap();
+            (cp_m - set.fore_station_m) / CHORD_M
+        };
+        let (mut near, mut far) = (0.0, 0.6);
+        assert!(behind_chords(near) < 0.05 && behind_chords(far) > 0.05);
+        for _ in 0..40 {
+            let middle = 0.5 * (near + far);
+            if behind_chords(middle) < 0.05 {
+                near = middle;
+            } else {
+                far = middle;
+            }
+        }
+        assert!((behind_chords(far) - 0.05).abs() < 1e-6);
+        let strake = straked(far);
+        assert_eq!(
+            fin_sets_ahead_of_the_cp(&strake, &aero_of(&strake), 0.3),
+            ["fins0".to_owned()]
+        );
+        // Its leading edge behind the center of pressure, all its lift acts aft of it.
+        let behind = straked(far - 0.1 * CHORD_M);
+        assert!(behind_chords(far - 0.1 * CHORD_M) < 0.0);
+        assert!(fin_sets_ahead_of_the_cp(&behind, &aero_of(&behind), 0.3).is_empty());
     }
 
     /// #1020's message gives the side the margin errs on where the center of pressure lies aft
@@ -7964,8 +8153,9 @@ mod tests {
         for words in [
             "issue #2140: faster than sound, HPR Sim takes the pointed nose tip's normal force",
             "within 2.5° of it",
-            "0.74 to 0.92 of the theory",
+            "Within 0.7° of it, measured cones read 0.74 to 0.92 of the theory",
             "reads 9% to 35% high",
+            "From there to 2.5° they read 0.81 to 1.09, so it reads 8% low to 23% high",
             "which way the margin errs isn't known",
         ] {
             assert!(message.contains(words), "{words:?} not in {message}");
@@ -8969,6 +9159,13 @@ mod tests {
                 && square.contains("about 42% below the X-15's blunt fin"),
             "{square}"
         );
+        // Mach 1.077: 0.25/M against Hoerner's 0.59 to 0.72 and Love's estimates, 0.43 to 0.49.
+        let below = |measured: f64| 100.0 * (1.0 - 0.25 / 1.077 / measured);
+        assert_eq!((below(0.43).floor(), below(0.72).ceil()), (46.0, 68.0));
+        assert!(
+            square.contains("Near Mach 1.1, where two sources disagree, it reads about 46% to 68%"),
+            "{square}"
+        );
     }
 
     const LOW: &str = "the apogee, top speed and drift read low, and the flutter margin and \
@@ -9080,8 +9277,8 @@ mod tests {
                          0.035 at 0.82. So ";
         let powered = [
             format!(
-                "put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So \
-                 {HIGH}."
+                "put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket, and cold \
+                 sonic jets up to 0.31 low near Mach 1.1 (#633). So {HIGH}."
             ),
             format!(
                 "measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it \
@@ -9177,7 +9374,8 @@ mod tests {
         let message = message_at(KnownIssue::SquareTrailingEdgeDrag, 2.0);
         assert!(
             message.contains(
-                "(#622 will size what that does to a whole rocket's drag). So the drag reads \
+                "(#622 will size what that does to a whole rocket's drag). Near Mach 1.1, where \
+                 two sources disagree, it reads about 46% to 68% below them. So the drag reads \
                  low: "
             ),
             "{message}"
@@ -9359,7 +9557,17 @@ mod tests {
             motor.ends_with("burns out below the stand's height, and either way if not"),
             "{motor}"
         );
-        assert!(motor.contains("the apogee then reads low, the side that flatters a waiver"));
+        assert!(
+            motor.contains(
+                "the apogee and top speed then read low, the side that flatters a waiver. The \
+                 flutter margin reads high"
+            ),
+            "{motor}"
+        );
+        assert!(motor.contains(
+            "From below it the rail-exit speed reads high, the side that flatters. The apogee and \
+             top speed do too if the motor burns out below"
+        ));
         let both = warning(vec![streamer.clone(), streamer.clone()], true);
         assert!(
             both.contains(" One more streamer is past its fit too. "),
@@ -9879,8 +10087,10 @@ mod tests {
             "issue #2134: a built rocket's center of gravity sits a little off its axis",
             "0.5 mm to 0.75 mm for a typical build",
             "2.0° to 4.4° per mm by burnout",
-            "the drift reads too near nominal, by 14 m to 76 m, the side that flatters",
-            "0.07% to 0.13% high, the safe side for a waiver",
+            "the drift at apogee reads too near nominal: by 14 m to 76 m for a typical build and \
+             56 m to 262 m at the limit",
+            "That flatters a range or a safety area",
+            "0.07% to 0.13% high for a typical build and 1.2% to 1.8% at the limit",
         ] {
             assert!(offset.contains(words), "{words:?} not in {offset}");
         }
@@ -9929,15 +10139,21 @@ mod tests {
                 said.contains("the side that doesn't flatter its steadiness"),
                 "{said}"
             );
+            assert!(
+                said.contains("40% and 46% above them near Mach 0.64 and 0.77"),
+                "{said}"
+            );
             assert!(!said.contains("#2136"), "{said}");
         }
         for mach in [1.01, 2.5, f64::NAN] {
             let said = message(mach).unwrap_or_else(|| panic!("{mach}"));
             assert!(
-                said.contains("14% to 25.4% above DREV's fits, the side that flatters"),
+                said.contains("14% to 44% above DREV's fits")
+                    && said.contains("up to 86% above BRL's"),
                 "{said}"
             );
-            assert!(said.contains("22% to 41% below DRDC's 2000 fits"), "{said}");
+            assert!(said.contains("Those are the side that flatters"), "{said}");
+            assert!(said.contains("22% to 41% below DRDC's fits"), "{said}");
             assert!(said.contains("cause not found (#2136)."), "{said}");
         }
     }

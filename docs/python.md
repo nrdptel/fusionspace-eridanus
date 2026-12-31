@@ -156,7 +156,11 @@ Line by line:
   pad's air as `temperature_c=` and `pressure_hpa=`, as `hpr sim`'s `--temperature` and
   `--pressure`; either one is the standard's where it isn't given, and the standard is shifted to
   pass through them. The wind is the same at every height, and blows **from** `wind_from_deg`,
-  clockwise from north.
+  clockwise from north. By day it blows harder aloft than at the field. So a handheld reading near
+  2 m (6.6 ft), flown at every height, puts a dual-deploy descent's drift 34% to 59% short by the
+  measured sites' medians, and by more under an overcast sky ([a ground reading flown at every
+  height](physics/wind.md#a-ground-reading-flown-at-every-height)), and a landing area drawn from
+  it is too small. `hpr sim` says so beside `--wind`; Python doesn't.
 - `Environment(...)` raises `HprError` for a longitude outside −180 to 180, as `hpr sim` refuses
   one. The Rust library would wrap it, so a slip such as `-1069.7` would put the site at 10.3° E.
 - `Rocket` takes a name and the airframe's outside diameter, m.
@@ -309,7 +313,9 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
   low.
 
 None of the three is about the fins, which HPR Sim doesn't check for flutter. `hpr sim`, `hpr mc`, `hpr compare` and
-`hpr fit` print a note saying so. Python gives none ([When fins flutter](when-fins-flutter.md)).
+`hpr fit` print a note saying so. Python gives none ([When fins flutter](when-fins-flutter.md)). Nor does Python
+say when a motor's ejection charge fires that no parachute is set to, which `hpr sim` does. With a
+delay that is too short, that charge would open the rocket while it still climbs.
 
 ## Files and RocketPy
 

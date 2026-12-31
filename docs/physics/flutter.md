@@ -471,7 +471,8 @@ specific heats, and $r$ the recovery factor. In the turbulent boundary layer of 
 Mach 2.4, TN 2077 measured $0.884 \le r \le 0.897$ (p. 1). With $r = 0.89$ in the standard
 atmosphere, a fin at Mach 1.05 at sea level, the example rocket's top Mach number, heats toward a
 temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C) at Mach 1.5,
-460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3.
+460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3. Lower down it is hotter: at Mach 2 at sea
+level, 493 K (220 °C), and 528 K (254 °C) there on a day at 35 °C.
 
 The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2
 and an altitude of 3 km (1.9 mi), that temperature is 484 K (210 °C).

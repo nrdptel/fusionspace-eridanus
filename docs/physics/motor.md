@@ -325,7 +325,10 @@ Five things to know about a motor built from a file:
 
   A heavy propellant mass alone draws none. Half of the files more than 2% heavy give the mass
   expended, and fly the burnout mass that was measured
-  ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md)). A record with no loaded mass leaves the propellant check alone.
+  ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md)). A record with no loaded mass holds no
+  burnout mass, so there the file's own loaded mass less the record's propellant stands in: a burnout
+  mass more than 5% below that warns. It names the case where the file is right all the same, one
+  that counts other mass the motor loses as propellant. Six of the bundled motors draw it.
 - Where its mass sits is a rough guess, the *envelope default*
   ([The whole motor](#the-whole-motor)). If you know the grain sizes, `SolidMotor::new` with
   `Propellant::Grains` does better
@@ -829,7 +832,8 @@ $$
   `.rse` format's `exitDia` attribute is always 0 ([`.rse` files](../format/rse.md#engine-attributes)).
   So a motor read from a file or the catalog gets no correction. A flight on such a motor gets
   issue #1264's warning that its thrust is the curve's as measured, at every air pressure: from a
-  site above the motor's test stand its apogee reads low ([recovery's warnings](recovery.md#its-warnings)).
+  site above the motor's test stand its apogee and top speed read low, and its flutter margin high
+  ([recovery's warnings](recovery.md#its-warnings)).
 - A `.ork` written by OpenRocket 26.xx can state a motor's exit diameter
   ([the `.ork` page](../format/ork.md#where-the-thrust-curve-comes-from)). HPR Sim then flies the
   correction with standard sea-level pressure (101,325 Pa) as $p_{\mathrm{ref}}$, the guess above,

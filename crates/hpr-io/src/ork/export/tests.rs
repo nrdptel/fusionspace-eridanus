@@ -1858,3 +1858,48 @@ fn a_word_the_reader_refuses_is_not_written() {
         );
     }
 }
+
+/// The single older override flag, kept beside a drag override, gives way to an edited override it
+/// contradicts, on a part and on a stage; unedited it goes back as written.
+#[test]
+fn an_edited_override_beside_the_single_older_flag_is_written() {
+    let xml = RINGS.replace(
+        "<radius>0.05</radius>",
+        "<radius>0.05</radius><overridesubcomponents>false</overridesubcomponents>\
+         <overridecd>0.4</overridecd>",
+    );
+    let original = design_of(xml.as_bytes());
+    let (back, text, _) = written_and_read(&original);
+    assert_eq!(back, original, "{text}");
+    assert_eq!(
+        text.matches("<overridesubcomponents>false<").count(),
+        1,
+        "{text}"
+    );
+    // Weighed with its parts in it.
+    let mut weighed = original.clone();
+    let tube = &mut weighed.rocket.stages[0].components[1];
+    tube.overrides.mass_kg = Some(1.2);
+    tube.overrides_include_children = true;
+    let (back, text, _) = written_and_read(&weighed);
+    assert_eq!(back.rocket, weighed.rocket, "{text}");
+    // Its drag override alone edited to cover them (#2085).
+    let mut covering = original.clone();
+    let tube = &mut covering.rocket.stages[0].components[1];
+    tube.drag_override.as_mut().unwrap().include_children = true;
+    let (back, text, _) = written_and_read(&covering);
+    assert_eq!(back.rocket, covering.rocket, "{text}");
+
+    let original = a_stage_overridden(
+        "<overridesubcomponents>true</overridesubcomponents><overridecd>0.4</overridecd>",
+    );
+    let (back, text, _) = written_and_read(&original);
+    assert_eq!(back, original, "{text}");
+    let mut added = original.clone();
+    added.rocket.stages[0].added_mass = Some(hpr_design::AddedMass {
+        mass_kg: 0.25,
+        cg_aft_m: None,
+    });
+    let (back, text, _) = written_and_read(&added);
+    assert_eq!(back.rocket, added.rocket, "{text}");
+}

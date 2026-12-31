@@ -106,3 +106,12 @@ short conical tip prints #1020: near Mach 1.2 its center of pressure reaches its
 HPR Sim's own stability warnings ([the stability warnings][validation]). The record marks the four
 rows warned, and [its note][note]'s counts follow: 96 of the 146 are warned by name. #1020's message is pinned whole by a test, the other three's by
 a quoted figure and their ending, and each condition is tested on both sides.
+
+**Amended 2026-12-21: the carryover's forward end is the root's leading edge.** Decision 1 took a
+tenth of the root chord from Chart 16. The chart's own curves run from 0 to 0.5 of it: with no taper,
+or with a leading edge that isn't swept, they start at the root's leading edge, for long, low
+strakes at any speed and for any such fin near Mach 1
+([the note](../research/fin-body-interference.md) §4). So `CARRYOVER_FORE_CHORD_FRACTION` is 0, and a vehicle whose center of pressure lies aft of a
+set's leading edge by less than a tenth of its root chord now meets #1020 as well. An ordinary
+design can: the 54 mm test rocket with an ogive nose does past about Mach 1.15. No warning is dropped
+by it.

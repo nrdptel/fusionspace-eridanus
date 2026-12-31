@@ -1242,6 +1242,6 @@ expression: log
     "1 lines hold no sentence, no `$`: noise, or a sentence cut at its start, the first line 1, \"��Rq��\": skipped",
     "1 lines hold a sentence cut off before its checksum, the first line 56, \"$GPGSA,A,3,03,07,1�\\0\\0�\\0\\0\\0�\\0\\0\\0�\\0\\0\": skipped",
     "the file holds 18 NUL bytes, or stand-ins (U+FFFD) for bytes that aren't UTF-8, on 2 lines, the last line 56: left out",
-    "2 `GGA` or `RMC` sentences write a position the receiver marks as not measured, a `GGA` fix quality of 0 (no fix) or 6 (dead reckoning) or an `RMC` status of `V` (void): their latitude and longitude are gaps, so no track takes them for fixes"
+    "2 `GGA` or `RMC` sentences write a position the receiver marks as not measured, a `GGA` fix quality of 0 (no fix) or 6 (dead reckoning) or an `RMC` status of `V` (void) or mode of `N` (no fix) or `E` (dead reckoning): their latitude and longitude are gaps, so no track takes them for fixes"
   ]
 }

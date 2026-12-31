@@ -227,7 +227,13 @@ parachutes and streamers, as it does a `.ork`'s, and its powered separations
 ([Separation](../cli.md#separation)).) The motors are the exception: they are held twice
 ([what is not there yet](#what-is-not-there-yet)). `hpr sim` flies the motors under
 `rocket.configurations`. The `.ork` writer takes its motors from `motors.configurations`. So change
-a motor in both places, or convert the `.ork` again.
+a motor in both places, and change its `digest` too or take it out, or convert the `.ork` again. A
+digest names one thrust curve, and OpenRocket finds a motor by it. Change its
+`nozzle_exit_diameter_m` too, if it has one. `hpr convert` warns when either is another curve's.
+
+The simulations OpenRocket stored go back as they were, each with the status the file gave it, usually up
+to date, and the old design's apogee. OpenRocket's own setting reruns only the ones marked out of date. So run each again in
+OpenRocket after an edit.
 
 `hpr convert` to `.ork` compares the two lists and warns of each difference: a configuration one
 list holds and the other doesn't, or a mount whose motor differs in its designation, thrust curve,

@@ -459,7 +459,8 @@ the rail holds the rocket):
   [flight metrics](physics/metrics.md) define it;
 - a *static* margin, the one at Mach 0, of no more than 4 calibers, and a flight margin of no more
   than 6. Both keep the rocket from being over-stable (§10.4.1);
-- a rail-exit speed of at least 30 m/s (98 ft/s) (§10.2.1).
+- a rail-exit speed of at least 30 m/s (98 ft/s) (§10.2.1); the 2026 and 2027 guides ask for
+  25 m/s (82 ft/s).
 
 The margins change through the flight. The center of mass moves forward as the motor burns, so the
 margin grows, and the flight margin changes with speed. For the lower limit the example uses the

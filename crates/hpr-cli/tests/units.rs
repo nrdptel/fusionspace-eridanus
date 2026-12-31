@@ -204,12 +204,12 @@ fn mc_gives_feet_beside_meters() {
         &[
             "                apogee  landing distance  opening shock  opening airspeed",
             "            m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)",
-            "nominal  1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
-            "mean     1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "nominal  1058.3 (3472)     1325.1 (4347)     21.7 (2.3)          7.0 (23)",
+            "mean     1058.3 (3472)     1325.1 (4347)     21.7 (2.3)          7.0 (23)",
             "std dev     0.0    (0)        0.0    (0)      0.0 (0.0)          0.0  (0)",
-            "5%       1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
-            "median   1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
-            "95%      1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "5%       1058.3 (3472)     1325.1 (4347)     21.7 (2.3)          7.0 (23)",
+            "median   1058.3 (3472)     1325.1 (4347)     21.7 (2.3)          7.0 (23)",
+            "95%      1058.3 (3472)     1325.1 (4347)     21.7 (2.3)          7.0 (23)",
             "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1325.1 m (4347 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
@@ -281,36 +281,55 @@ fn mc_gives_feet_beside_meters() {
         assert_eq!(figures.next(), None, "{line}");
     }
     // Each bracket's figure is its SI cell's in its unit, to both cells' rounding: feet whole
-    // from meters to a tenth, and gravities to a tenth from m/s² to a tenth.
-    for (column, si, us, per_si, us_half) in [
-        (0, "apogee (m AGL)", "apogee (ft AGL)", 1.0 / 0.3048, 0.5),
+    // from meters to a tenth, and gravities to a tenth from m/s² to a tenth. The apogee's and the
+    // distance's are to the nearest, half a step each way. The opening's two are rounded up, each
+    // from the figure itself, so a cell stands up to a whole step above it and never below.
+    for (column, si, us, per_si, us_step, up) in [
+        (
+            0,
+            "apogee (m AGL)",
+            "apogee (ft AGL)",
+            1.0 / 0.3048,
+            1.0,
+            false,
+        ),
         (
             1,
             "landing distance (m)",
             "landing distance (ft)",
             1.0 / 0.3048,
-            0.5,
+            1.0,
+            false,
         ),
         (
             3,
             "opening airspeed (m/s)",
             "opening airspeed (ft/s)",
             1.0 / 0.3048,
-            0.5,
+            1.0,
+            true,
         ),
         (
             2,
             "opening shock (m/s²)",
             "opening shock (g)",
             1.0 / 9.80665,
-            0.05,
+            0.1,
+            true,
         ),
     ] {
         let column = &cells[column];
         assert_eq!(column.len(), 6, "{text}");
         for (a, b) in column {
+            let over = b - a * per_si;
+            let (below, above) = if up {
+                (0.1 * per_si, us_step)
+            } else {
+                let half = 0.5 * us_step + 0.05 * per_si;
+                (half, half)
+            };
             assert!(
-                (a * per_si - b).abs() <= us_half + 0.05 * per_si,
+                (-below - 1e-9..=above + 1e-9).contains(&over),
                 "{a} {si}, {b} {us}"
             );
         }

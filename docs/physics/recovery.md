@@ -77,9 +77,13 @@ part drifts and lands.
     landing under its landing line.
   - Canopies open together: after the main opens, its drag area and the drogue's are added, as
     OpenRocket adds them. Any drag the two cost each other is left out. Knacke reports such a
-    loss for canopies clustered side by side, in his section on clusters. Nothing cited here gives one for a
-    drogue flying beside a main. If there is a loss, the real fall under both is faster than
-    the simulated one. The landing speed then reads low, the side that flatters it.
+    loss for canopies clustered side by side, in his section on clusters. For a drogue flying
+    beside an open main, [a research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/drogue-beside-main-drag.md)
+    estimates that it adds 50% to 90% of its own drag, from a measured wake and 14 drogues seen in photos. The real fall under both is then 0.5% to 2.7% faster
+    than the simulated one on typical designs, so the landing speed reads low, the side that flatters
+    it. Should the drogue add nothing, it is 9.5% faster with a drogue a fifth of the main's drag
+    area. No flight checks that estimate. `hpr sim` warns of it
+    ([#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133)).
   - The push of a separation's charge on the two stages (an ejection's is modeled, a
     separation's is not).
   - [Added mass](../glossary.md#added-mass) (air carried along), the swing (the attitude freezes at
@@ -91,8 +95,9 @@ part drifts and lands.
     parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
     (#756), a streamer's pleats (#1165), an opening shock no measured hobby opening checks (#1038),
     a streamer past its correlation's fit or a motor's curve flown as measured at every air
-    pressure (#1264), and a motor's thrust corrected from a test stand assumed at sea level
-    (#2073). [Its warnings](#its-warnings) gives each one's condition.
+    pressure (#1264), a motor's thrust corrected from a test stand assumed at sea level
+    (#2073), a drogue still open beside a main (#2133), and a charge timed from the end of the
+    motor's curve (#1813). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -793,9 +798,9 @@ both landings, and let the range safety officer decide.
 
 ### Its warnings
 
-`hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name six known issues of the
+`hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name eight known issues of the
 descent and the motor wherever a flight meets them. #741, #1038, #1165 and #1264 give both signs;
-#756's descent time and drift read short; #2073's thrust reads high unless its stand's pressure was
+#756's descent time and drift read short; #2133's landing speed reads low; #2073's thrust reads high unless its stand's pressure was
 above standard sea level's
 ([ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md),
 the nozzle's reference;
@@ -815,8 +820,14 @@ push's assumed direction ([#673](https://github.com/nrdptel/fusionspace-eridanus
 | [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756) | any device but a tumble opens | the descent time and drift read short, most under a drogue ([what the airframe's drag would add](#airframe-drag)) |
 | [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038) | any device but a tumble opens | the opening shock, opening at once or over a filling time, may read low or high: low on four of six public 500 Hz logs of hobby mains, high on two load-cell flights ([Against measured hobby openings](#the-opening-load)) |
 | [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | a streamer whose drag a correlation gives opens | a pleated streamer's descent time and drift read short; a rolled one's descent rate may read low |
-| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low, and from below it high if the motor burns out below the stand's height |
+| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee and top speed read low, and the flutter margin high; from below it the rail-exit speed reads high, and the apogee and top speed do too if the motor burns out below the stand's height |
 | [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073) | a motor burns with a nozzle whose test-stand pressure is standard sea level's, 101,325 Pa: every `.ork` motor with a nozzle exit, and a design file's that gives that pressure ([Thrust at altitude](motor.md#thrust-at-altitude)) | from a stand in thinner air the thrust reads high. That flatters two numbers: the rail-exit speed reads high, and a fixed delay's deployment speed soon after apogee reads low. The apogee and top speed read high too, the safe side for a waiver and for flutter. Only a stand at a higher pressure than standard sea level's turns each around |
+| [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a device opens while an earlier one on its body is still open, as a main beside its drogue | their whole drag areas are added, so the descent rate and landing speed read low: the real fall is about 1% faster on a typical design, 0.5% to 2.7% by a research note's estimate, and 9.5% faster should a drogue a fifth of the main's drag area add nothing |
+| [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) | a device opens on a motor's delay | the delay is timed from the thrust curve's last point, where NFPA 1125 starts it as the thrust falls below 5% of its peak. So the charge fires late and the optimum delay reads short: by a median 0.067 s over the catalog's curves, and by up to 3.65 s. Near the apogee the deployment speed can read low, the side that flatters |
+
+A library flight on Knacke's fill law, which no command flies, names
+[#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811) too: that law's filling time runs from the line's stretch
+([Opening over a filling time](#the-opening-load)).
 
 - A drag area given directly may be a streamer's with a stated drag coefficient. It then warns as a
   parachute, an over-warning.

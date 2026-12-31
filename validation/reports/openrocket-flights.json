@@ -9234,6 +9234,12 @@
         "hpr": 1.077830286033381,
         "openrocket": 1.0778302759508531
       },
+      "margin_issues": [
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. OpenRocket's Base drag hack example has a tail that widens behind its fins. There, acting at the fins' center of pressure, it lowers the margin 0.015 calibers; acting a quarter of the way back along their root chord, 0.054. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.8068163350730029,
       "metrics": {
         "apogee_m": {
