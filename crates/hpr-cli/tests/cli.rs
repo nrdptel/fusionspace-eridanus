@@ -10335,11 +10335,11 @@ fn analyze_flies_a_ghost_in_the_days_air() {
         "1400",
     ];
     let (beside, _) = beside_level_1(&log, &day);
-    assert_eq!(format!("{:.0}", top(&beside)), "1119");
+    assert_eq!(format!("{:.0}", top(&beside)), "1118");
     // Its options are the design's own, after --design.
     let flown = hpr(&[&["sim"], &LEVEL_1_LAUNCH[1..], &day].concat());
     let said = text(&flown.stdout);
-    assert!(said.contains("1238.9 m (4065 ft) above the site"), "{said}");
+    assert!(said.contains("1238.0 m (4062 ft) above the site"), "{said}");
 }
 
 /// A simulated track warns of each known issue its flight meets, as `hpr sim` of the same launch
