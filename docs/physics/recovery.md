@@ -1437,7 +1437,7 @@ gaps, in order:
   isolated it yet.
 - Valetudo's north drift: −1.77%. That drift is 19 µm, from the Earth's rotation alone, so a
   tiny difference is a large fraction ([its own section](#valetudos-north-drift) below).
-- Valetudo's whole drift: −0.89% from RocketPy's, of 0.19 m (0.62 ft), also from the Earth's rotation alone.
+- Valetudo's whole drift: −0.889% from RocketPy's, of 0.19 m (0.62 ft), also from the Earth's rotation alone.
 - NDRT 2020's descent time: +0.71% longer in HPR Sim, likely the same added mass.
 
 **How the comparison is run:**
