@@ -589,7 +589,8 @@ $$
   canopy that slows down later than his time does, so it would read a fast opening's peak load lower:
   the side that flatters a harness.
 
-Tests hold how far under his time law the peak load reads, straight down unless the table says level:
+A low peak load is the side that flatters a harness. Tests hold how far under his time law it reads, on these
+canopies and weights alone, straight down unless the table says level:
 
 | a flat circular canopy | the rocket | its airspeed as it opens | the most its peak load reads under, rounded |
 |--:|--:|--:|--:|

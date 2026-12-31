@@ -6083,8 +6083,8 @@ fn retimed_copies(saved: &Design, n: usize, stacked: bool, alike: usize) -> Vec<
     flies.motors.iter().map(lit_s).collect()
 }
 
-/// A saved design's charges are worked out again in work that grows with the stages times the motors.
-/// One of more stages, motors or both than a rocket that flies has keeps its times.
+/// A saved design's charges are worked out again in work that grows with the stages times the motors,
+/// up to [`motors::MAX_RETIMED`]: a document past it keeps its times.
 fn many_charges_retime_in_time_with_their_count(saved: &Design) {
     let most = hpr_design::config::MAX_MOTORS;
     for (stacked, what) in [(true, "stages on charges"), (false, "motors on one charge")] {
@@ -6100,13 +6100,47 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
         assert_grows_with_its_size(what, most, 1.0, |n| {
             retimed_copies(saved, n, stacked, 1);
         });
-        let past = retimed_copies(saved, most + 1, stacked, 1);
-        assert!(past.iter().all(|s| *s == 2.0), "{what}: {:?}", &past[..3]);
     }
-    // Each configuration asks every stage again: 33 of 1,000 stages and motors are worked out again,
-    // and 34 keep their times.
-    assert!(retimed_copies(saved, 1_000, true, 33)[0] < 2.0);
-    assert_eq!(retimed_copies(saved, 1_000, true, 34)[0], 2.0);
+    // Each configuration asks every stage again: 30 of 1,000 stages and motors are worked out again,
+    // and 36 keep their times.
+    assert!(retimed_copies(saved, 1_000, true, 30)[0] < 2.0);
+    assert_eq!(retimed_copies(saved, 1_000, true, 36)[0], 2.0);
+
+    // The work counts each thing a file can hold many of, or a long one of: stages, separations, a
+    // curve's points, a mount id's letters, and a parallel stage's search through the parts.
+    let mut one = saved.clone();
+    one.motors.configurations.truncate(1);
+    let work = |design: &Design| {
+        let separations = &design.recovery.separations;
+        motors::retiming_work(&design.rocket, &design.motors, separations)
+    };
+    let looks = |motor: &OrkMotor| motor.curve.motor().unwrap().curve().times_s().len();
+    let three = &one.motors.configurations[0].motors;
+    let points = three.iter().map(looks).max().unwrap();
+    let letters = three.iter().map(|motor| motor.mount.len()).max().unwrap();
+    let separations = one.recovery.separations.len();
+    assert_eq!(three.len(), 3);
+    assert_eq!(work(&one), 4 * (3 + separations + points + letters));
+    let base = work(&one);
+    let mut more = one.clone();
+    let last = more.recovery.separations[0].clone();
+    more.recovery.separations.resize(separations + 1_000, last);
+    assert_eq!(work(&more), base + 4 * 1_000);
+    let mut more = one.clone();
+    more.motors.configurations[0].motors[2].mount = "m".repeat(letters + 1_000);
+    assert_eq!(work(&more), base + 4 * 1_000);
+    let mut more = one.clone();
+    more.rocket.stages[2].parallel = Some(hpr_design::ParallelStage {
+        on: "top-tube".to_owned(),
+        position: hpr_design::Position::Top { aft_offset_m: 0.0 },
+        pods: hpr_design::parts::PodSet {
+            count: 2,
+            radial_offset_m: 0.1,
+            angle_rad: 0.0,
+        },
+    });
+    // A nose and a tube in the top stage, and a tube in each of the others.
+    assert_eq!(work(&more), base + 5);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.
