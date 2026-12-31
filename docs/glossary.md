@@ -582,9 +582,10 @@ The aerodynamics leaves them out. See [Mass properties](physics/mass.md#fin-fill
 
 The lift a fin set puts on the body tube beside its root: the fins turn the flow, and the body
 between them carries some of the push. NACA Report 1307 gives it as a share of the fins' lift,
-acting from the root's leading edge to halfway back along it: at the front on long, low strakes and
-near Mach 1, and further back well past Mach 1. HPR Sim, like Barrowman's 1966 method and OpenRocket 24.12, counts the body's effect on
-the fins' own lift but leaves the carryover out. That usually reads the margin low, the safe side.
+acting from the root's leading edge to about halfway back along it. On a fin with no taper, or whose
+leading edge isn't swept, it sits at the front on long, low strakes and near Mach 1. HPR Sim, like
+Barrowman's 1966 method and OpenRocket 24.12, counts the body's effect on the fins' own lift but
+leaves the carryover out. That usually reads the margin low, the safe side.
 Lift added ahead of the [center of pressure](#center-of-pressure-cp) moves it forward, which cuts
 the margin. So where the center of pressure sits aft of where a set's carryover acts, a flight
 warns of [#1020, the fins' carryover](https://github.com/nrdptel/fusionspace-eridanus/issues/1020).

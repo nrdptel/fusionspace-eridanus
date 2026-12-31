@@ -103,12 +103,12 @@
 <text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    reads high on a full-scale base: 0.024 at Mach 0.71, 0.035 at 0.82. So the apogee, top speed</text>
 <text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    and drift read low, and the flutter margin and largest dynamic pressure look better than they</text>
 <text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    are. While a motor burns, its case&apos;s area comes off the base first. Tests with a jet near Mach</text>
-<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket, and cold sonic</text>
-<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    jets up to 0.31 low near Mach 1.1 (#633). So the apogee and top speed read high, and where a</text>
-<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">    fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with</text>
-<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns</text>
-<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    it may read high: the apogee, top speed and drift read low, and the flutter margin and largest</text>
-<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment</text>
+<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">    speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach</text>
+<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift</text>
+<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    read low, and the flutter margin and largest dynamic pressure look better than they are. This</text>
+<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #1813: a motor&apos;s ejection delay is timed from its thrust curve&apos;s last point.</text>
 <text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its</text>
 <text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    peak. On this flight&apos;s motor that point comes 0.22 s before the curve&apos;s last. On the 924</text>
@@ -139,8 +139,8 @@
 <text x="52" y="2199" xml:space="preserve" fill="#0B0F1C">    neither. In thinner air than at its test stand a motor pushes harder, by the drop in pressure</text>
 <text x="52" y="2215" xml:space="preserve" fill="#0B0F1C">    times its exit area. From a site above that stand the apogee and top speed then read low, the</text>
 <text x="52" y="2231" xml:space="preserve" fill="#0B0F1C">    side that flatters a waiver. The flutter margin reads high. From below it the rail-exit speed</text>
-<text x="52" y="2247" xml:space="preserve" fill="#0B0F1C">    reads high, the side that flatters. The apogee and top speed do too if the motor burns out</text>
-<text x="52" y="2263" xml:space="preserve" fill="#0B0F1C">    below the stand&apos;s height, and either way if not</text>
+<text x="52" y="2247" xml:space="preserve" fill="#0B0F1C">    reads high, the side that flatters. The apogee and top speed read high, the safe side for a</text>
+<text x="52" y="2263" xml:space="preserve" fill="#0B0F1C">    waiver, if the motor burns out below the stand&apos;s height, and either way if not</text>
 <text x="52" y="2279" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket&apos;s on</text>
 <text x="52" y="2295" xml:space="preserve" fill="#0B0F1C">    four private designs, cause unknown; this flight&apos;s may read high by as much</text>
 <text x="52" y="2311" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11</text>
@@ -172,11 +172,11 @@
 <text x="52" y="2727" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #2137: HPR Sim&apos;s pitch damping slows the rocket&apos;s swing about its path. It</text>
 <text x="52" y="2743" xml:space="preserve" fill="#0B0F1C">    reads low against finned test bodies: 4% to 30% below Mach 0.97 on the wire and INCAS sets. On</text>
 <text x="52" y="2759" xml:space="preserve" fill="#0B0F1C">    the Air Force Finner it reads 3% to 56% low, worst near Mach 1.05, but for three points near</text>
-<text x="52" y="2775" xml:space="preserve" fill="#0B0F1C">    Mach 0.7 to 0.8. Two of those didn&apos;t damp, which DRDC puts down to possible fin damage. So a</text>
-<text x="52" y="2791" xml:space="preserve" fill="#0B0F1C">    swing after a gust or the rail dies out slower than it would, the side that doesn&apos;t flatter its</text>
-<text x="52" y="2807" xml:space="preserve" fill="#0B0F1C">    steadiness. DRDC&apos;s 2000 range fits of the Basic Finner go the other way: HPR Sim reads 40% and</text>
-<text x="52" y="2823" xml:space="preserve" fill="#0B0F1C">    46% above them near Mach 0.64 and 0.77. No committed comparison scores those sets yet, and how</text>
-<text x="52" y="2839" xml:space="preserve" fill="#0B0F1C">    far the path and drift move isn&apos;t sized. This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="2775" xml:space="preserve" fill="#0B0F1C">    Mach 0.7 to 0.8, which DRDC puts down to possible fin damage. So a swing after a gust or the</text>
+<text x="52" y="2791" xml:space="preserve" fill="#0B0F1C">    rail dies out slower than it would, the side that doesn&apos;t flatter its steadiness. DRDC&apos;s 2000</text>
+<text x="52" y="2807" xml:space="preserve" fill="#0B0F1C">    range fits of the Basic Finner go the other way: HPR Sim reads 40% and 46% above them near Mach</text>
+<text x="52" y="2823" xml:space="preserve" fill="#0B0F1C">    0.64 and 0.77. No committed comparison scores those sets yet, and how far the path and drift</text>
+<text x="52" y="2839" xml:space="preserve" fill="#0B0F1C">    move isn&apos;t sized. This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="2855" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #1521: the rotational equations take the launch frame as inertial, so the</text>
 <text x="52" y="2871" xml:space="preserve" fill="#0B0F1C">    Earth&apos;s rate turns the flight only through the Coriolis force on its center of gravity. Where</text>
 <text x="52" y="2887" xml:space="preserve" fill="#0B0F1C">    the air barely turns the rocket, its attitude relative to the ground may drift by about the</text>

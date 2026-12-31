@@ -574,20 +574,7 @@ fn said_ignition(ignition: &hpr_design::Ignition) -> String {
 /// with the tags, so it reads back with another curve or nozzle than the design flies. A digest
 /// in no table of the catalog's files can't be told from a right one.
 fn stale(motor: &OrkMotor) -> Option<String> {
-    let stated_m = motor.nozzle_exit_diameter_m.filter(|d| 0.5 * d > 0.0);
-    let flown_m = motor
-        .curve
-        .motor()
-        .map(|flown| flown.nozzle().map(|nozzle| 2.0 * nozzle.exit_radius_m));
-    if flown_m.is_some_and(|flown_m| flown_m != stated_m) {
-        return Some(format!(
-            "`{}` in mount `{}` has another nozzle exit in its thrust curve than its \
-             `nozzle_exit_diameter_m`, which the `.ork` is written with",
-            motor.designation, motor.mount
-        ));
-    }
-    let digest = motor.digest.as_deref()?;
-    let another = match &motor.curve {
+    let another = |digest: &str| match &motor.curve {
         Curve::Embedded { entry, .. } => *entry != format!("thrustcurves/{digest}.rse"),
         Curve::Supplied { digest: own, .. } => own != digest,
         Curve::Catalog { simfile_id, .. } => {
@@ -596,11 +583,25 @@ fn stale(motor: &OrkMotor) -> Option<String> {
         }
         Curve::Unresolved { .. } => false,
     };
-    another.then(|| {
-        format!(
+    // The digest first: another curve's nozzle often differs too.
+    if let Some(digest) = motor.digest.as_deref().filter(|digest| another(digest)) {
+        return Some(format!(
             "`{}` in mount `{}` keeps the digest `{digest}`, which names another thrust curve than \
              the one it holds. The `.ork` is written with it, so a program that finds a curve by \
              its digest flies the other one. Change the digest too, or take it out",
+            motor.designation, motor.mount
+        ));
+    }
+    let stated_m = motor.nozzle_exit_diameter_m.filter(|d| 0.5 * d > 0.0);
+    let flown_m = motor
+        .curve
+        .motor()?
+        .nozzle()
+        .map(|nozzle| 2.0 * nozzle.exit_radius_m);
+    (flown_m != stated_m).then(|| {
+        format!(
+            "`{}` in mount `{}` has another nozzle exit in its thrust curve than its \
+             `nozzle_exit_diameter_m`, which the `.ork` is written with",
             motor.designation, motor.mount
         )
     })
@@ -733,6 +734,9 @@ pub(super) mod tests {
         // This curve has no nozzle, so a stated exit is another's.
         let nozzle = said(Some("0a1b2c3d"), embedded(), Some(0.012)).unwrap();
         assert!(nozzle.contains("another nozzle exit"), "{nozzle}");
+        // Another curve's digest is told first.
+        let both = said(Some("feedf00d"), embedded(), Some(0.012)).unwrap();
+        assert!(both.contains("keeps the digest `feedf00d`"), "{both}");
         assert_eq!(said(Some("0a1b2c3d"), embedded(), Some(0.0)), None);
         // One with a nozzle is held to its exit's diameter, twice the radius the curve keeps.
         let with_nozzle = || Curve::Embedded {

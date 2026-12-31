@@ -1,7 +1,7 @@
 # ADR-486: The December 21 audit of shipped physics, and the fixes it brought (2026-12-21)
 
 - **Status:** accepted; changes one rule of the boost cut, which `RMC` positions count as fixes and two printed roundings; adds warnings and rows; amends [ADR-427][adr-427] and [ADR-434][adr-434]; changes no drag, stability or recovery model, tolerance or reference
-- **Summary:** Every change to shipped physics from December 9 to 21, 2026 was checked against its source again. Each finding this change mends was read twice. No equation or constant in the flight simulator computes a wrong number. Two errors flattered with no warning, and each has its own record: the rail exit speed with one guide left (ADR-453), and `hpr compare` on a log that slows after apogee (ADR-458). This one mends the smaller things: warnings' sizes and sides, a row for every warning, two motor checks, two roundings, one rule of the boost cut and one log reading
+- **Summary:** Every change to shipped physics from December 9 to 21, 2026 was checked against its source again. Each finding this change mends was read twice. It found no wrong equation or constant in the flight simulator. Two of its larger finds flattered with no warning, and each has its own record: the rail exit speed with one guide left (ADR-453), and `hpr compare` on a log that slows after apogee (ADR-458). This one mends the rest: warnings' sizes and sides, a row for every warning, two motor checks, two roundings, one rule of the boost cut and one log reading
 
 [adr-453]: 0453-the-speed-with-one-rail-guide-left.md
 [adr-458]: 0458-the-simulated-flight-is-read-at-the-climbs-rate.md
@@ -46,7 +46,8 @@ against the note it quotes. Three of its finds were mended before this change:
 4. **A motor record with no loaded mass, and a digest that names another curve.** ADR-434's
    amendment gives the first. For the second, `hpr convert` warns when a design's motor was changed
    and its curve's digest or nozzle was not, as a program that finds curves by digest would fly the
-   old one. An override flag kept from a `.ork` gives way when an edit contradicts it.
+   old one. It can't tell where thrust points were edited in place, or where no table lists the
+   digest. An override flag kept from a `.ork` gives way when an edit contradicts it.
 
 5. **A dead-reckoned position isn't a fix.** An `RMC` sentence with status `A` and mode `E` is held
    out of the track, as one with status `V` is, and so is mode `N`, no fix. A receiver writes `E`
@@ -59,7 +60,8 @@ against the note it quotes. Three of its finds were mended before this change:
    edge, so more flights meet it ([ADR-427][adr-427]'s amendment).
 
 7. **Pages that said less than was known.** The flutter warning (#675) and guide say where the fin's
-   temperatures hold, that one wing fluttered though it passed both readings, and what sweep does.
+   temperatures hold, and that one wing fluttered though it passed both readings; the guide adds that leaving sweep out
+   can flatter.
    The Python page gives two notes only the command line prints. The trust guide's sentence on the
    note's lowest flight is mended, and the known-air correction names its right equation.
 
@@ -71,8 +73,9 @@ against the note it quotes. Three of its finds were mended before this change:
 - **Changing the fin friction or the transonic drag warnings here.** [#1828][i1828] and its
   neighbors have their own work.
 
-**Consequences.** No simulated number moves, and no report over a logged or an invented flight does:
-each was flown or read again and reproduces. `openrocket-flights` names #1020 on more of its flights.
+**Consequences.** No simulated number moves. Each report over logged flights was flown or read again and
+reproduces; those over invented flights and the fit's intervals were checked on their slices.
+`openrocket-flights` names #1020 on one more of its flights.
 In the sample logs' report nine NMEA logs have a new digest, which covers the reader's notes too, and
 the note on held positions has new words. The light burnout mass's warning still names only the
 margin and the coast, not the descent rate it also lowers ([#2068][i2068]).

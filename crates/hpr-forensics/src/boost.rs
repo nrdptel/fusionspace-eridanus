@@ -1633,7 +1633,7 @@ mod tests {
     /// A run of readings 20 m low beside ignition is still moved after an earlier step down that
     /// stays on the pad, 15 m a second into the log or from a start 30 m high: the cut is the clean
     /// log's. Held to the step as one long run, the low readings were left where they were, and the
-    /// jump back read as a climb: the cut came a second early.
+    /// jump back read as a climb: the cut came early.
     #[test]
     fn a_low_run_after_a_step_down_on_the_pad_is_still_moved() {
         let climb = |_tau: f64| 640.0;
@@ -1703,6 +1703,16 @@ mod tests {
         assert_eq!(
             then(&[(-15.0, -30.0), (-15.0, -20.0), (-15.0, -8.0)]),
             (vec![None; 6], 0)
+        );
+        // A dip that had begun to climb doesn't jump back to the first pad; the step's own run,
+        // once the dip has ended on its level, does.
+        assert_eq!(then(&[(-15.0, -30.0), (-15.0, 0.0)]), (vec![None; 5], 0));
+        assert_eq!(
+            then(&[(-15.0, -15.0), (-15.0, 0.0)]),
+            (
+                vec![None, None, None, Some((-15.0, 2.0)), Some((0.0, 0.0))],
+                0
+            )
         );
         // The outer run goes on through a climb's first readings and keeps the lowest of them, so
         // the rise shows that the next, near the first pad, isn't a jump back to it.

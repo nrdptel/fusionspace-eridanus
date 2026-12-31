@@ -157,8 +157,8 @@ Line by line:
   `--pressure`; either one is the standard's where it isn't given, and the standard is shifted to
   pass through them. The wind is the same at every height, and blows **from** `wind_from_deg`,
   clockwise from north. By day it blows harder aloft than at the field. So a handheld reading near
-  2 m (6.6 ft), flown at every height, puts a dual-deploy descent's drift 34% to 59% short by the
-  measured sites' medians, and by more under an overcast sky ([a ground reading flown at every
+  2 m (6.6 ft), flown at every height, puts a dual-deploy descent's drift 34% to 59% short over
+  open land by the measured sites' medians, toward the top of that under an overcast sky ([a ground reading flown at every
   height](physics/wind.md#a-ground-reading-flown-at-every-height)), and a landing area drawn from
   it is too small. `hpr sim` says so beside `--wind`; Python doesn't.
 - `Environment(...)` raises `HprError` for a longitude outside −180 to 180, as `hpr sim` refuses

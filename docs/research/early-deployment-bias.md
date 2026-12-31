@@ -80,7 +80,7 @@ collection here is an aggregate (ADR-151). How sure: high that 18 of the 19 char
 - **Two sources carry 15 of the 19.** One source has all 10 of its flights flagged, at +17.6% (OpenRocket); on 4 of
   those 10, its notes put the flights well below the flier's own pre-flight simulation. The rockets overshoot in
   their builder's own tool too: that miss is the rockets' or the files', not the charges' (**Inference**).
-- **Each source counted once,** the early group still reads higher than the rest; all 53 flights, +3.70%
+- **Each source counted once,** the early group still reads higher than the rest; over all 53 flights that way, +3.70%
   (OpenRocket) and +4.40% (HPR Sim). The 12 sources with no early flight, ten of them of one to three flights, spread
   from well below their logs to well above.
 - **Without that one source** the 43 flights read +5.51% (OpenRocket) and +6.62% (HPR Sim). The 9 early flights left

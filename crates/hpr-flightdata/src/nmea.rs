@@ -1564,6 +1564,12 @@ mod tests {
         assert!(latitude[1].is_nan(), "{latitude:?}");
         let marked = &channel(&log, "GPRMC position not measured").values;
         assert!(marked[0].is_nan() && marked[1] == 1.0, "{marked:?}");
+        // Mode `N`, no fix, is held as well.
+        let none = sentence_line("GPRMC,123521,A,4807.040,N,01131.000,E,022.4,084.4,230394,,,N");
+        assert!(
+            channel(&read(&none).unwrap(), "GPRMC latitude").values[0].is_nan(),
+            "no fix"
+        );
         let old = sentence_line("GPRMC,123521,A,4807.040,N,01131.000,E,022.4,084.4,230394,,");
         let log = read(&old).unwrap();
         assert!(channel(&log, "GPRMC latitude").values[0].is_finite());

@@ -325,6 +325,8 @@ fn light_propellant_warning(
 /// - a propellant mass more than [`PROPELLANT_SHORT_BOUND`] below the record's;
 /// - a loaded mass more than [`LOADED_MASS_BOUND`] from the record's, either way, or else a burnout
 ///   mass, loaded less propellant, more than [`BURNOUT_MASS_BOUND`] from it, either way;
+/// - where the record states no loaded mass, a burnout mass more than [`BURNOUT_MASS_BOUND`] lighter
+///   than the file's loaded mass less the record's propellant;
 /// - a propellant share outside [`PROPELLANT_SHARE_SPAN`].
 ///
 /// Each names the file's mass and the record's. Masses are compared as [`CatalogMotor::mass_warnings`]
@@ -1697,8 +1699,9 @@ impl CatalogMotor {
     /// more than [`LOADED_MASS_BOUND`] from the record's, either way, naming both, and how far the
     /// propellant and the burnout mass each are from it where it states them; else a burnout mass,
     /// loaded less propellant, more than [`BURNOUT_MASS_BOUND`] of the record's from it, either way,
-    /// naming both; and a propellant share outside [`PROPELLANT_SHARE_SPAN`], the span the records
-    /// state. Empty when none holds, or when the file isn't bundled or doesn't read. Compared as
+    /// naming both, or, where the record states no loaded mass, that much lighter than the flown loaded
+    /// mass less the record's propellant; and a propellant share outside [`PROPELLANT_SHARE_SPAN`],
+    /// the span the records state. Empty when none holds, or when the file isn't bundled or doesn't read. Compared as
     /// masses, so one exactly at its bound draws none. A NaN flown mass warns. A record loaded
     /// mass that is NaN, infinite or not above zero, or a record propellant mass that is NaN,
     /// infinite, below zero or not below the loaded mass, counts as no record.

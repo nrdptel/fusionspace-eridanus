@@ -1611,6 +1611,43 @@ fn many_kept_tags_go_back_in_linear_time() {
     });
 }
 
+/// Each part's kept override flags are looked up at the part, not among every part's: a design of
+/// many parts, each with ten flags beside a drag override, is written in time that grows with them.
+#[test]
+fn many_kept_override_flags_go_back_in_linear_time() {
+    const EACH: usize = 10;
+    const FLAGS: usize = 40_000;
+    let flags = "<overridesubcomponents>false</overridesubcomponents>".repeat(EACH);
+    let flagged = |n: usize| {
+        let rings: String = (0..n / EACH)
+            .map(|i| {
+                format!(
+                    "<centeringring><name>Ring {i}</name><id>ring{i}</id>\
+                     {flags}<overridecd>0.4</overridecd>\
+                     <axialoffset method=\"top\">0.1</axialoffset>\
+                     <material type=\"bulk\" density=\"600.0\">Invented plywood</material>\
+                     <length>0.005</length><outerradius>0.0485</outerradius>\
+                     <innerradius>0.0127</innerradius></centeringring>"
+                )
+            })
+            .collect();
+        let list = "<subcomponents>\n          <centeringring>";
+        assert_eq!(RINGS.matches(list).count(), 1);
+        let xml = RINGS.replace(list, &format!("<subcomponents>{rings}<centeringring>"));
+        design_of(xml.as_bytes())
+    };
+    let (whole, quarter) = (flagged(FLAGS), flagged(FLAGS / 4));
+    let text = document(&whole).value.to_xml();
+    assert_eq!(
+        text.matches("<overridesubcomponents>false<").count(),
+        FLAGS,
+        "each goes back"
+    );
+    super::super::tests::assert_grows_with_its_size("kept flags", FLAGS, 1.0, |n| {
+        document(if n == FLAGS { &whole } else { &quarter });
+    });
+}
+
 /// A design of `n` configurations, each with a motor of its own that flies, and a main parachute
 /// set for each of them and for two the rocket has no configuration of, listed last to first.
 fn flying_configurations(n: usize) -> Design {
@@ -1902,4 +1939,10 @@ fn an_edited_override_beside_the_single_older_flag_is_written() {
     });
     let (back, text, _) = written_and_read(&added);
     assert_eq!(back.rocket, added.rocket, "{text}");
+    // Its drag override alone edited, to leave the stage's parts their own.
+    let mut alone = original.clone();
+    let drag = alone.rocket.stages[0].drag_override.as_mut().unwrap();
+    drag.include_children = !drag.include_children;
+    let (back, text, _) = written_and_read(&alone);
+    assert_eq!(back.rocket, alone.rocket, "{text}");
 }

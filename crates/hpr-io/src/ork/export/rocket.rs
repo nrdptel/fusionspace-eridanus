@@ -1445,16 +1445,19 @@ impl<'a> Writer<'a> {
         [mass_kg, cg_aft_m, cd]: [Option<f64>; 3],
         holds: impl FnOnce(&mut Values<'_>) -> bool,
     ) {
-        let kept = self.kept;
         // In the file's order: where the older flag and a newer one disagree, the later wins (ADR-095).
-        let flags: Vec<&Kept> = kept
-            .tags
-            .iter()
-            .filter(|tag| OVERRIDE_FLAGS.contains(&tag.element.name.as_str()))
-            .filter(|tag| {
-                self.written_at(&tag.at)
-                    .is_some_and(|written| written.rsplit_once('/').is_some_and(|(on, _)| on == at))
+        // Its own tags alone ([`Self::held`]), so the time doesn't grow with the parts times the tags.
+        let flags: Vec<&Kept> = self
+            .held_at(at)
+            .into_iter()
+            .flat_map(|(read, held)| held.tags.iter().map(move |kept| (read, *kept)))
+            .filter(|(read, tag)| {
+                OVERRIDE_FLAGS.contains(&tag.element.name.as_str())
+                    && tag.at[read.len()..]
+                        .rsplit_once('/')
+                        .is_some_and(|(on, _)| on.is_empty())
             })
+            .map(|(_, tag)| tag)
             .collect();
         if flags.is_empty() {
             return;

@@ -2658,8 +2658,8 @@ the point keeps its place with its time a gap.
   - *Positions not measured.* A `GGA` whose fix quality is 0 (no fix) or 6 (estimated, by dead
     reckoning), and an `RMC` whose status is `V` (void) or whose mode is `N` (no fix) or `E` (dead
     reckoning), give no measured position. A log from before version 2.3 of the standard has no
-    mode field, so there a dead-reckoned `RMC` can't be told from a fix. Receivers write such sentences repeating the last fix's position while they report a speed, so the
-    reader keeps their latitude and longitude as gaps, with a note counting them, and a track
+    mode field, so there a dead-reckoned `RMC` whose status is `A` can't be told from a fix. Receivers
+    write such sentences repeating the last fix's position while they report a speed, so the reader keeps their latitude and longitude as gaps, with a note counting them, and a track
     takes no fix from them ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)).
     A channel such as `GPGGA position not measured` marks each such sentence with 1, so a [ghost
     file](ghost-files.md#what-is-left-out) counts them apart. The rest of each sentence is read

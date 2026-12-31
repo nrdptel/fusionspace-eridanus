@@ -368,7 +368,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
     (
         633,
         "crates/hpr-sim/src/issues.rs",
-        "near Mach 1.1 (#633). So {high}. Two rockets flown \\",
+        "rocket (#633). So {high}. Two rockets flown \\",
     ),
     (
         667,
@@ -790,12 +790,14 @@ const WARNINGS_IN_PROSE: [u32; 2] = [1019, 1811];
 #[test]
 fn every_known_issue_has_a_row_on_a_warning_page() {
     let pages = WARNING_PAGES.map(read);
+    // The row's own issue is its first cell's: a link in another's text doesn't size it.
     let linked = |number: u32, rows_only: bool| {
         let link = format!("/issues/{number})");
+        let own = format!("| [#{number}](");
         pages
             .iter()
             .flat_map(|page| page.lines())
-            .any(|l| l.contains(&link) && (!rows_only || l.starts_with('|')))
+            .any(|l| l.contains(&link) && (!rows_only || l.starts_with(&own)))
     };
     let missing: Vec<u32> = known_issues()
         .into_keys()

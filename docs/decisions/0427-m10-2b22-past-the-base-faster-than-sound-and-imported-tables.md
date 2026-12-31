@@ -108,7 +108,7 @@ rows warned, and [its note][note]'s counts follow: 96 of the 146 are warned by n
 a quoted figure and their ending, and each condition is tested on both sides.
 
 **Amended 2026-12-21: the carryover's forward end is the root's leading edge.** Decision 1 took a
-tenth of the root chord from Chart 16. The chart's own curves run from 0 to 0.5 of it: with no taper,
+tenth of the root chord from Chart 16. The chart's own curves run from 0 to about 0.5 of it: with no taper,
 or with a leading edge that isn't swept, they start at the root's leading edge, for long, low
 strakes at any speed and for any such fin near Mach 1
 ([the note](../research/fin-body-interference.md) §4). So `CARRYOVER_FORE_CHORD_FRACTION` is 0, and a vehicle whose center of pressure lies aft of a

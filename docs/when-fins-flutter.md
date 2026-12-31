@@ -175,7 +175,7 @@ root. How stiff a fin glued to a tube is there has not been measured against a c
 tests a softer root spring cut the flutter speed by a third or more, the flattering side ([Fin
 flutter](physics/flutter.md#in-short)). Sweep, which the guides' rocket's fins have, is left out.
 How the error changes with sweep isn't settled, but it can flatter: on solid swept wings in tests,
-HPR Sim's speed read more than a third too high at the worst points. So a flutter speed only a
+HPR Sim's speed read more than a third too high at worst. So a flutter speed only a
 little above the top speed isn't a margin anyone has measured.
 
 ## What this guide leaves out

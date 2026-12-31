@@ -2141,7 +2141,7 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
 /// or canards ahead of its center of pressure, meet it, named; the same rocket with its fins
 /// flush with the end, on a motor that takes it to Mach 1.12, its center of pressure ahead of their
 /// root chord at every speed it reaches, doesn't. On one that takes it past Mach 1.2 it does: the
-/// center of pressure passes the fins' leading edge between Mach 1.14 and 1.17. On a normal-force table of its own it meets #672 in its place.
+/// center of pressure passes the fins' leading edge. On a normal-force table of its own it meets #672 in its place.
 #[test]
 fn a_flight_warns_of_its_fins_carryover() {
     let environment = environment();
