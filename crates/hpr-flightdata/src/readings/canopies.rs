@@ -788,7 +788,7 @@ pub(super) fn read(
         .fold(0.0, f64::max);
     let fit_s = window_at(start).max(window_at(walked.min(landing)));
     let about_one_s = slowing_s + 0.5 * fit_s + 2.0 * sampling_s;
-    // A drogue may fall nearer the mark than the main does. Then noise and steps bring the start down to well before the opening,
+    // A drogue may fall nearer the mark than the main does. Then noise and steps may bring the start down to well before the opening,
     // so slow rates tell a main only over as long as they tell a leg, seen through half a fit. A stop or gap sooner after the
     // start than that may hold the opening all the same. So it is read once the rates have been slow for so long, the stops and
     // gaps left out, and so is the main's leg where enough of it is left to tell one.

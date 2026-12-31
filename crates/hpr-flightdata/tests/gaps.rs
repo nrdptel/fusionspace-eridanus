@@ -3236,9 +3236,10 @@ fn a_stop_broken_by_a_dip_in_the_climb_reads_no_low_apogee() {
     }
 }
 
-/// A sensor that sticks twice in the climb. The first stay is told, but the climb to the second bounds nothing of what the second
-/// hides: on an invented flight to 296.7 m the apogee read about 218 m within 24, with both of the climb's marks there and unused.
-/// So it did where the first stay was long enough to be told and the second wasn't: 1022 m within 108 of a true 1465.
+/// A sensor that sticks twice in the climb, 1 to 2 s apart. A told stay stood in for the climb's two marks though the sensor had
+/// stuck twice. On an invented flight to 296.7 m, where only the second stay was told, the apogee read about 218 m within 24, with
+/// both marks there and unused. On one to 1465.2 m, where both stays were told, it read 1022 m within 108. Other pairs of stays can
+/// still read low, as the page says.
 #[test]
 fn a_sensor_that_sticks_twice_in_the_climb_reads_no_low_apogee() {
     let mut asked = 0;

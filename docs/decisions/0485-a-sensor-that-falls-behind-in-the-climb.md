@@ -26,7 +26,7 @@ That left two ways through. A stay of up to about a second is too short to be to
 4. **A log slower than 10 samples a second is asked for its corner in the heights as logged.** Its running median takes three samples, and that cuts a corner off.
 5. **A track that coasted into that stretch keeps its apogee.** An ejection charge at a coast's top can lift the track by 5 to 15 m (16 to 49 ft) for a
    moment, which makes both marks. A rocket that slowed by 0.5 to 2.5 g over the two seconds before was coasting. A sensor that catches up doesn't slow.
-   One that stopped for a moment in those seconds seems to, but climbs faster again after it, so a track that does isn't taken for a coast.
+   One that stopped for a moment in those seconds seems to, but climbs faster again after it, so in a log with two samples a second or more a track that does isn't taken for a coast.
    Three real flights showed this, and a set of invented ones was added for it.
 6. **A log that ends on the climb isn't asked.** Its apogee is a floor: the rocket went at least that high, whatever its sensor did before.
 7. **A sensor stopped through the top until less than 2 s before the main opens tells no drogue.** What fell so fast in between may be a disturbance's end. Both
@@ -40,7 +40,7 @@ Of the 1,029 sample files that can be read, 2 lose their apogee, and one of them
 so whether the other was sound isn't known.
 
 **What it leaves out.** Of the 134, 102 were logged once a second, and 25 two to 2.5 times a second: a few samples can't show a bend or a corner. In the other seven the sensor stuck within 0.7 s of
-liftoff. A sensor that catches up ever more slowly bends its track as a coast does: of 7,237, 379 still read low, where 431 did. The marks also withhold apogees that
+liftoff. A sensor that catches up ever more slowly bends its track as a coast does: of 7,237, 379 still read low, where 431 did. One that sticks twice or more can read low too. The marks also withhold apogees that
 were within their bounds: 3,569 of 8,750 on those flights, as the track alone can't say how far a meeting is from the top. [The page][limits] gives the rest.
 
 **Alternatives considered.**

@@ -2152,8 +2152,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             .partition_point(|(k, ..)| *k < stay.gap.before)
             .min(top_place);
         !stay.to_the_end
-            && (stay.gap.hides == gaps::Hides::Behind
-                || climbs_out && stay.gap.after < apogee_index)
+            && stay.gap.hides == gaps::Hides::Behind
             && gaps::coasts_into(&held, (in_flight.min(from), from), interval_s)
     };
     let fell_behind = straight.filter(|_| !stays.iter().any(told));
