@@ -71,7 +71,8 @@ against the note it quotes. Three of its finds were mended before this change:
 - **Changing the fin friction or the transonic drag warnings here.** [#1828][i1828] and its
   neighbors have their own work.
 
-**Consequences.** The boost cut's rule can move the boost predictions, and #1020's wider condition can
-lengthen `openrocket-flights`' list of warnings, so both reports are to be generated again. The light
-burnout mass's warning still names only the margin and the coast, not the descent rate it also lowers
-([#2068][i2068]).
+**Consequences.** No simulated number moves, and no report over a logged or an invented flight does:
+each was flown or read again and reproduces. `openrocket-flights` names #1020 on more of its flights.
+In the sample logs' report nine NMEA logs have a new digest, which covers the reader's notes too, and
+the note on held positions has new words. The light burnout mass's warning still names only the
+margin and the coast, not the descent rate it also lowers ([#2068][i2068]).
