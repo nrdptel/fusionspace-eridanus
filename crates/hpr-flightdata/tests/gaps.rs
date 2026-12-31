@@ -3127,6 +3127,478 @@ fn a_sensor_that_catches_up_past_the_top_never_reads_a_low_apogee() {
     assert!(8 * given > asked, "{given} of {asked}");
 }
 
+/// `flown` as a sensor reads it that holds the height it had at `sticks_s` for `held_s`, then climbs at a steady
+/// `catches_up_m_s` until it meets the rocket, on its way up or down.
+fn fell_behind(
+    flown: impl Fn(f64) -> f64,
+    (sticks_s, held_s): (f64, f64),
+    catches_up_m_s: f64,
+) -> impl Fn(f64) -> f64 {
+    let (stuck_m, released_s) = (flown(sticks_s), sticks_s + held_s);
+    let behind = move |t: f64| stuck_m + catches_up_m_s * (t - released_s).max(0.0);
+    let met_s = (0..)
+        .map(|k| released_s + 0.001 * f64::from(k))
+        .find(|t| flown(*t) <= behind(*t))
+        .unwrap_or(f64::INFINITY);
+    move |t| {
+        if (sticks_s..met_s).contains(&t) {
+            behind(t)
+        } else {
+            flown(t)
+        }
+    }
+}
+
+/// A sensor that sticks for about a second in the climb, too short to be told by, then catches up slowly, or sticks for longer
+/// and catches up at about a coast's own pace. On an invented flight to 769 m, stuck at 600 m for 1 s and catching up at 10 m/s,
+/// the apogee read 701.5 m within 54.5 and nothing said so. At 5 samples a second and more, no apogee past its bound is given.
+/// At 1 to 2.5 a few still are, as the page says, and that first flight's isn't.
+#[test]
+fn a_sensor_that_falls_behind_in_the_climb_never_reads_a_low_apogee() {
+    let low = |every_s, step_m, flight: &dyn Fn(f64) -> f64, (top_m, what): (f64, &str)| {
+        let read = readings::read(&stepped(every_s, step_m, flight));
+        let given = read.apogee.value().filter(|apogee| !apogee.is_floor);
+        let is_low = given.is_some_and(|apogee| apogee.height_m + apogee.bound_m < top_m);
+        if given.is_none() {
+            assert!(read.landing.value().is_none(), "{what}: {:?}", read.landing);
+        }
+        (given.is_some(), is_low)
+    };
+    let (flown, top_m, _) = thrown(1.448_9, 20.0);
+    assert!((top_m - 769.0).abs() < 0.5, "{top_m}");
+    let at_600_s = (0..)
+        .map(|k| 10.0 + 0.001 * f64::from(k))
+        .find(|t| flown(*t) >= 600.0)
+        .unwrap_or(f64::NAN);
+    for every_s in [0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.5, 1.0] {
+        let behind = fell_behind(&flown, (at_600_s, 1.0), 10.0);
+        let read = low(every_s, 0.0, &behind, (top_m, "at 600 m"));
+        assert_eq!(read, (false, false), "every {every_s} s");
+    }
+    let (mut given, mut asked, mut slow_low, mut slow) = (0, 0, 0, 0);
+    for burn_s in [0.8, 1.448_9, 2.0] {
+        let (flown, top_m, top_s) = thrown(burn_s, 20.0);
+        for share in [0.15, 0.4, 0.7, 0.9] {
+            let sticks_s = 10.0 + share * (top_s - 10.0);
+            for held_s in [0.4, 0.8, 1.2, 3.0] {
+                for catches_up_m_s in [10.0, 15.0, 22.0, 35.0, 50.0, 100.0] {
+                    let behind = fell_behind(&flown, (sticks_s, held_s), catches_up_m_s);
+                    for every_s in [0.01, 0.05, 0.1, 0.2, 0.4, 1.0] {
+                        for step_m in [0.0, 0.304_8, 1.0] {
+                            let what = format!(
+                                "{burn_s} s of burn, stuck {held_s} s from {sticks_s:.2} s, then {catches_up_m_s} m/s, every \
+                                 {every_s} s to {step_m} m"
+                            );
+                            let (whole, is_low) = low(every_s, step_m, &behind, (top_m, &what));
+                            if every_s > 0.3 {
+                                slow += 1;
+                                slow_low += usize::from(is_low);
+                            } else {
+                                assert!(!is_low, "{what}");
+                                asked += 1;
+                                given += usize::from(whole);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!("{given} of {asked} apogees given; {slow_low} of {slow} low in the slow logs");
+    assert!(3 * given > asked, "{given} of {asked}");
+    assert!(50 * slow_low < slow, "{slow_low} of {slow}");
+}
+
+/// A sensor that sticks for seconds in the climb, then nears the rocket ever more slowly, as a leak lets it. It comes into its top
+/// more slowly than any coast does, so the stay counts as lasting to there, and what it may hide withholds the apogee. That is
+/// so on these two flights. A leak that starts back closer to the top can still pass, as the page says.
+#[test]
+fn a_sensor_that_leaks_back_after_a_long_stay_reads_no_low_apogee() {
+    let mut asked = 0;
+    for burn_s in [1.6, 2.0] {
+        let (flown, top_m, top_s) = thrown(burn_s, 20.0);
+        for before_s in [6.0, 5.0] {
+            for held_s in [3.0, 4.0, 5.0] {
+                for nears_in_s in [2.5, 3.5, 4.5] {
+                    let sticks_s = top_s - before_s;
+                    let (mut reads_m, mut heights_m) = (flown(sticks_s), Vec::new());
+                    for k in 0..60_000_u32 {
+                        let t = sticks_s + held_s + 0.001 * f64::from(k);
+                        heights_m.push(reads_m);
+                        reads_m += (flown(t) - reads_m) * 0.001 / nears_in_s;
+                    }
+                    let leaks = |t: f64| {
+                        if t < sticks_s {
+                            return flown(t);
+                        }
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            clippy::cast_sign_loss,
+                            reason = "a step's place in a flight of a minute"
+                        )]
+                        let k = (1000.0 * (t - sticks_s - held_s).max(0.0)).round() as usize;
+                        heights_m.get(k).copied().unwrap_or(0.0)
+                    };
+                    for logger in [(0.01, 0.0), (0.05, 0.304_8), (0.1, 0.83), (0.2, 0.1)] {
+                        let read = readings::read(&stepped(logger.0, logger.1, leaks));
+                        let low = read.apogee.value().filter(|apogee| {
+                            !apogee.is_floor && apogee.height_m + apogee.bound_m < top_m
+                        });
+                        asked += 1;
+                        assert!(
+                            low.is_none(),
+                            "{burn_s} s of burn, stuck {before_s} s before the top for {held_s} s, nears it in {nears_in_s} s, \
+                             {logger:?}: {top_m:.1} of {low:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(asked, 144);
+}
+
+/// A stay long enough to be told, of a sensor that lets go 0.7 to 2 s before the top and climbs at a steady 10 to 30 m/s until it
+/// meets the rocket coming down. The stay counts as lasting to that meeting, so what it may hide withholds the apogee. Counted
+/// only to where the sensor let go, a true 527.5 m read 464.2 within 46.0. At 2.5 samples a second and more none reads low. At
+/// one a second one flight still does, to either step.
+#[test]
+fn a_told_stay_that_catches_up_past_the_top_counts_to_there() {
+    let (mut given, mut asked, mut slow_low) = (0, 0, 0);
+    for burn_s in [1.2, 1.6, 2.0] {
+        let (flown, top_m, top_s) = thrown(burn_s, 25.0);
+        for sticks_s in [8.0, 6.4, 5.0, 4.0] {
+            for lets_go_s in [2.0, 1.5, 1.1, 0.7] {
+                for catches_up_m_s in [10.0, 15.0, 20.0, 30.0] {
+                    let stuck = (top_s - sticks_s, sticks_s - lets_go_s);
+                    let behind = fell_behind(&flown, stuck, catches_up_m_s);
+                    for every_s in [0.05, 0.1, 0.2, 0.4, 1.0] {
+                        for step_m in [0.0, 0.304_8] {
+                            let read = readings::read(&stepped(every_s, step_m, &behind));
+                            asked += 1;
+                            let whole = read.apogee.value().filter(|apogee| !apogee.is_floor);
+                            given += usize::from(whole.is_some());
+                            let low = whole
+                                .is_some_and(|apogee| apogee.height_m + apogee.bound_m < top_m);
+                            slow_low += usize::from(low);
+                            assert!(
+                                !low || every_s > 0.5,
+                                "{burn_s} s of burn, stuck {sticks_s} s before the top to {lets_go_s}, then {catches_up_m_s} m/s, \
+                                 every {every_s} s to {step_m} m: {top_m:.1} of {:?}",
+                                read.apogee
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!("{given} of {asked} apogees given, {slow_low} low at one a second");
+    assert!(8 * given > asked, "{given} of {asked}");
+    assert!(slow_low <= 2, "{slow_low}");
+}
+
+/// A climb worked out in steps of 1 ms, off the pad at 10 s: its heights from there, and its top's.
+struct Climb {
+    heights_m: Vec<f64>,
+    top_m: f64,
+}
+
+impl Climb {
+    /// A motor of 90 m/s² for 1.2 s, and where `relit` a second as the climb slows to its first number, m/s, for its second, s,
+    /// at its third, m/s². Nose first the rocket would fall at `falls_at_m_s`. A canopy of 20 m/s opens at the top, or in the
+    /// climb once it slows to `opens_at_m_s`.
+    fn new(relit: Option<(f64, f64, f64)>, falls_at_m_s: f64, opens_at_m_s: f64) -> Self {
+        let (mut height, mut speed, mut topped) = (0.0_f64, 0.0_f64, false);
+        let mut heights_m = vec![height];
+        let (mut open, mut lit_s) = (false, None);
+        for k in 0..200_000_u32 {
+            let t = 0.001 * f64::from(k);
+            let (mut thrust, mut burnt) = (if t < 1.2 { 90.0 } else { 0.0 }, t >= 1.2);
+            if let Some((lit_at_m_s, lasts_s, pushes_m_s2)) = relit.filter(|_| burnt) {
+                if lit_s.is_none() && speed <= lit_at_m_s {
+                    lit_s = Some(t);
+                }
+                burnt = lit_s.is_some_and(|lit_s| t >= lit_s + lasts_s);
+                thrust = if lit_s.is_some() && !burnt {
+                    pushes_m_s2
+                } else {
+                    0.0
+                };
+            }
+            open |= burnt && speed <= opens_at_m_s;
+            let steady = if open { 20.0 } else { falls_at_m_s };
+            speed += 0.001 * (thrust - G - G * speed * speed.abs() / (steady * steady));
+            height += 0.001 * speed;
+            if height <= 0.0 && topped {
+                break;
+            }
+            topped |= burnt && speed <= 0.0;
+            heights_m.push(height.max(0.0));
+        }
+        Self {
+            top_m: heights_m.iter().copied().fold(0.0, f64::max),
+            heights_m,
+        }
+    }
+
+    fn at(&self, t: f64) -> f64 {
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a step's place in a flight of a few minutes"
+        )]
+        let k = ((t - 10.0).max(0.0) * 1000.0).round() as usize;
+        self.heights_m.get(k).copied().unwrap_or(0.0)
+    }
+}
+
+/// What a sound climb does that a sensor catching up does too. A weak second motor that burns almost to the top
+/// takes the bend out of the climb, but it turns at its top as gravity turns it. A canopy that opens in the climb, at 5 to
+/// 60 m/s, turns it sooner, but bends it more. Each keeps its apogee.
+#[test]
+fn a_sound_climb_that_comes_in_straight_or_turns_sharply_keeps_its_apogee() {
+    let mut climbs = Vec::new();
+    for lit_at_m_s in [15.0, 25.0, 40.0] {
+        for pushes_m_s2 in [11.0, 13.0, 16.0, 25.0] {
+            for lasts_s in [1.0, 2.5, 4.0] {
+                for falls_at_m_s in [50.0, 150.0] {
+                    let relit = Some((lit_at_m_s, lasts_s, pushes_m_s2));
+                    let climb = Climb::new(relit, falls_at_m_s, 0.0);
+                    let what = format!(
+                        "{pushes_m_s2} m/s² for {lasts_s} s from {lit_at_m_s} m/s, {falls_at_m_s} m/s"
+                    );
+                    climbs.push((what, climb));
+                }
+            }
+        }
+    }
+    for opens_at_m_s in [5.0, 15.0, 30.0, 45.0, 60.0] {
+        for falls_at_m_s in [50.0, 150.0] {
+            let climb = Climb::new(None, falls_at_m_s, opens_at_m_s);
+            let what = format!("a canopy at {opens_at_m_s} m/s up, {falls_at_m_s} m/s");
+            climbs.push((what, climb));
+        }
+    }
+    for (what, climb) in &climbs {
+        for every_s in [0.01, 0.05, 0.1, 0.2, 0.4, 0.5, 1.0] {
+            for step_m in [0.0, 0.304_8, 1.0] {
+                for phase in [0.0, 0.4, 0.8] {
+                    let log = stepped(every_s, step_m, |t| climb.at(t + phase * every_s));
+                    let read = readings::read(&log);
+                    let apogee = read.apogee.value();
+                    let holds = apogee.is_some_and(|apogee| {
+                        !apogee.is_floor && (apogee.height_m - climb.top_m).abs() <= apogee.bound_m
+                    });
+                    let top_m = climb.top_m;
+                    assert!(
+                        holds,
+                        "{what}, every {every_s} s to {step_m} m, {phase}: {top_m:.1} of {:?}",
+                        read.apogee
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// A charge that fires at a sound flight's top and lifts the track by 5 to 15 m for a moment makes a straight end and a corner of it. The
+/// track coasted right up to there, so no sensor fell behind, and the apogee is given and holds the truth.
+#[test]
+fn a_charge_at_the_top_of_a_coast_is_no_sensor_that_catches_up() {
+    for falls_at_m_s in [60.0, 150.0] {
+        let climb = Climb::new(None, falls_at_m_s, 0.0);
+        let top_s = (0..)
+            .map(|k| 10.0 + 0.01 * f64::from(k))
+            .find(|t| climb.at(*t) >= climb.top_m - 1e-3)
+            .unwrap_or(f64::NAN);
+        for lifts_m in [5.0, 10.0, 15.0] {
+            for fires_s in [-0.3, 0.1, 0.5, 0.9] {
+                for lasts_s in [0.3, 0.6, 0.9] {
+                    for (every_s, step_m) in [(0.02, 0.0), (0.05, 0.304_8), (0.1, 0.304_8)] {
+                        let log = stepped(every_s, step_m, |t| {
+                            let share = (t - top_s - fires_s) / lasts_s;
+                            let lifted = (0.0..1.0).contains(&share);
+                            climb.at(t)
+                                + if lifted {
+                                    lifts_m * (std::f64::consts::PI * share).sin()
+                                } else {
+                                    0.0
+                                }
+                        });
+                        let read = readings::read(&log);
+                        let holds = read.apogee.value().is_some_and(|apogee| {
+                            (apogee.height_m - climb.top_m).abs() <= apogee.bound_m
+                        });
+                        let disturbed =
+                            read.apogee.reason() == Some(readings::Reason::DisturbedTop);
+                        assert!(
+                            holds || disturbed,
+                            "{falls_at_m_s} m/s, {lifts_m} m from {fires_s} s for {lasts_s} s, every {every_s} s to {step_m} m: \
+                             {:.1} of {:?}",
+                            climb.top_m,
+                            read.apogee
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A charge that fires near a sound flight's top and presses the track down by 6 to 25 m, then up by half of that. At one sample
+/// a second a single low sample makes a straight end and a corner. The track coasted right up to there, so none of those is
+/// called a sensor that fell behind: 13 of 360 were without the look at the coast. In faster logs a few still are.
+#[test]
+fn a_charge_that_presses_on_a_coasts_top_is_no_sensor_that_catches_up() {
+    let (mut held, mut asked, mut behind) = (0, 0, 0);
+    for falls_at_m_s in [60.0, 100.0, 150.0] {
+        let climb = Climb::new(None, falls_at_m_s, 0.0);
+        let top_s = (0..)
+            .map(|k| 10.0 + 0.01 * f64::from(k))
+            .find(|t| climb.at(*t) >= climb.top_m - 1e-3)
+            .unwrap_or(f64::NAN);
+        for presses_m in [6.0, 8.0, 12.0, 16.0, 25.0] {
+            for fires_s in [-0.5, -0.35, -0.2, 0.0, 0.3, 0.8] {
+                for lasts_s in [0.2, 0.3, 0.5, 0.8] {
+                    for (every_s, step_m) in [
+                        (0.05, 0.304_8),
+                        (0.1, 0.304_8),
+                        (0.2, 0.0),
+                        (0.4, 0.0),
+                        (1.0, 0.0),
+                    ] {
+                        let log = stepped(every_s, step_m, |t| {
+                            let share = (t - top_s - fires_s) / lasts_s;
+                            let swings_m = presses_m * (std::f64::consts::PI * share).sin();
+                            climb.at(t)
+                                - match share {
+                                    0.0..1.0 => swings_m,
+                                    1.0..2.0 => 0.5 * swings_m,
+                                    _ => 0.0,
+                                }
+                        });
+                        let what = format!(
+                            "{falls_at_m_s} m/s, {presses_m} m from {fires_s} s for {lasts_s} s, every {every_s} s to {step_m} m"
+                        );
+                        let read = readings::read(&log);
+                        asked += 1;
+                        if let Some(apogee) = read.apogee.value() {
+                            let off_m = (apogee.height_m - climb.top_m).abs();
+                            assert!(off_m <= apogee.bound_m, "{what}: {apogee:?}");
+                            held += 1;
+                        } else if read.apogee.reason() != Some(readings::Reason::DisturbedTop) {
+                            assert!(every_s < 0.5, "{what}: {:?}", read.apogee);
+                            behind += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!("{held} of {asked} apogees hold; {behind} withheld as a sensor's");
+    assert!(4 * held > 3 * asked, "{held} of {asked}");
+    assert!(300 * behind < asked, "{behind} of {asked}");
+}
+
+/// A sensor that stuck in the climb and reads right again, in a log that ends before the top. The rocket went at least that
+/// high, so the apogee is a floor, though no coast climbs so fast into its top. It was withheld for the stay.
+#[test]
+fn a_stay_in_a_log_that_ends_on_the_climb_leaves_the_floor() {
+    let (flown, top_m, top_s) = thrown(1.448_9, 20.0);
+    for (sticks_s, held_s) in [(11.6, 2.0), (13.0, 3.0), (12.5, 1.6)] {
+        for every_s in [0.02, 0.05, 0.2] {
+            for before_s in [0.7, 1.0, 1.5, 2.0] {
+                let mut log = stepped(every_s, 0.0, |t| {
+                    let stuck = (sticks_s..sticks_s + held_s).contains(&t);
+                    flown(if stuck { sticks_s } else { t })
+                });
+                let kept = log.time_s.partition_point(|t| *t <= top_s - before_s);
+                log.time_s.truncate(kept);
+                log.altitude_m.truncate(kept);
+                let read = readings::read(&log);
+                let what = format!(
+                    "stuck {held_s} s from {sticks_s} s, every {every_s} s, to {before_s} s before the top"
+                );
+                let holds = read.apogee.value().is_some_and(|apogee| {
+                    apogee.is_floor && apogee.height_m - apogee.bound_m <= top_m
+                });
+                assert!(holds, "{what}: {:?}", read.apogee);
+            }
+        }
+    }
+}
+
+/// A sensor that stuck in the climb, below the top, and caught up says nothing of the canopies. A main at 4 m/s that opened
+/// 2 s after the top reads as it does without the stay, and so does its opening.
+#[test]
+fn a_stay_in_the_climb_leaves_the_main_and_its_opening() {
+    let (up, top_m, top_s) = thrown(0.8, 15.0);
+    let opened_s = top_s + 2.0;
+    let opened_m = up(opened_s);
+    let flown = |t: f64| {
+        if t < opened_s {
+            up(t)
+        } else {
+            (opened_m - 4.0 * (t - opened_s)).max(0.0)
+        }
+    };
+    let mut told = 0;
+    for catches_up_m_s in [30.0, 45.0, 60.0] {
+        for held_s in [1.5, 2.0] {
+            let behind = fell_behind(flown, (top_s - 4.0, held_s), catches_up_m_s);
+            let read = readings::read(&stepped(0.05, 0.0, &behind));
+            let what = format!("{catches_up_m_s} m/s after {held_s} s");
+            assert!((top_m - 234.4).abs() < 0.5, "{top_m}");
+            // Where the apogee is withheld, so is all that is timed from it.
+            let Some(main) = read.main_descent.value() else {
+                assert!(
+                    read.apogee.value().is_none(),
+                    "{what}: {:?}",
+                    read.main_descent
+                );
+                continue;
+            };
+            told += 1;
+            assert!(
+                (main.rate_m_s - 4.0).abs() <= main.bound_m_s,
+                "{what}: {main:?}"
+            );
+            let opening = main.opening.unwrap_or_else(|| panic!("{what}: {main:?}"));
+            assert!(
+                (opening.time_s - opened_s).abs() <= opening.bound_s,
+                "{what}: {opening:?}"
+            );
+        }
+    }
+    assert!(told >= 3, "{told}");
+}
+
+/// The reasons say what the track did. One that stuck, let go and was still catching up at its top didn't stay at one height
+/// until then, and one too short to tell isn't said to have stayed at all.
+#[test]
+fn a_reason_for_a_sensor_that_fell_behind_says_what_the_track_did() {
+    let (flown, _, _) = thrown(1.448_9, 20.0);
+    let withheld = |stay: (f64, f64), catches_up_m_s| {
+        let behind = fell_behind(&flown, stay, catches_up_m_s);
+        let read = readings::read(&stepped(0.05, 0.0, behind));
+        match read.apogee {
+            Reading::Withheld(withheld) => withheld.detail,
+            Reading::Read(apogee) => panic!("{apogee:?}"),
+        }
+    };
+    let told = withheld((14.0, 5.0), 15.0);
+    assert!(
+        told.contains("as no coast does") && told.contains("from 13."),
+        "{told}"
+    );
+    let untold = withheld((17.4, 1.0), 10.0);
+    assert!(
+        untold.contains("nearly straight and turns there at once") && !untold.contains("stays at"),
+        "{untold}"
+    );
+}
+
 /// A sensor that holds the top's own height hides none of the climb, but it hides when the descent began. Held
 /// 30 s, the middle of the stay read the drogue at 25.3 m/s within 2.0, of a true 20. Each canopy's rate
 /// holds the truth, or is withheld for the stay, and the reason says so.
@@ -4667,6 +5139,306 @@ fn a_sensor_that_stops_on_the_way_down_reads_no_canopy_past_its_bound() {
             "{given} of {asked}"
         );
     }
+}
+
+/// A flight of two canopies: off the pad at 10 s at `accel_m_s2` for `burn_s`, then a coast, with a steady fall nose first at
+/// `coasts_m_s` where there is one, a drogue, and a main from `main_m`.
+struct TwoCanopies {
+    accel_m_s2: f64,
+    burn_s: f64,
+    coasts_m_s: Option<f64>,
+    drogue_m_s: f64,
+    main_m_s: f64,
+    main_m: f64,
+}
+
+impl TwoCanopies {
+    /// The height and speed at burnout.
+    fn burnt(&self) -> (f64, f64) {
+        let speed = self.accel_m_s2 * self.burn_s;
+        (0.5 * speed * self.burn_s, speed)
+    }
+
+    /// How high the coast is `t` after burnout. With a steady fall `v`, its speed is `v tan(φ - g t/v)`.
+    fn coast(&self, t: f64) -> f64 {
+        let (burnt_m, speed) = self.burnt();
+        self.coasts_m_s
+            .map_or(burnt_m + speed * t - 0.5 * G * t * t, |v| {
+                let at = (speed / v).atan();
+                burnt_m + v * v / G * ((at - G * t / v).cos() / at.cos()).ln()
+            })
+    }
+
+    /// The top's height and time.
+    fn top(&self) -> (f64, f64) {
+        let (_, speed) = self.burnt();
+        let coasts_s = self
+            .coasts_m_s
+            .map_or(speed / G, |v| (speed / v).atan() * v / G);
+        (self.coast(coasts_s), 10.0 + self.burn_s + coasts_s)
+    }
+
+    fn opens_s(&self) -> f64 {
+        let (top_m, top_s) = self.top();
+        top_s + (top_m - self.main_m) / self.drogue_m_s + 0.5 * self.drogue_m_s / G
+    }
+
+    fn lands_s(&self) -> f64 {
+        self.opens_s() + self.main_m / self.main_m_s
+    }
+
+    /// Each leg's rate, its height over its time.
+    fn rates_m_s(&self) -> (f64, f64) {
+        let (top_m, top_s) = self.top();
+        (
+            (top_m - self.main_m) / (self.opens_s() - top_s),
+            self.main_m_s,
+        )
+    }
+
+    fn at(&self, t: f64) -> f64 {
+        let (top_m, top_s) = self.top();
+        if t < 10.0 {
+            0.0
+        } else if t < 10.0 + self.burn_s {
+            0.5 * self.accel_m_s2 * (t - 10.0).powi(2)
+        } else if t < top_s {
+            self.coast(t - 10.0 - self.burn_s)
+        } else if t < self.opens_s() {
+            top_m - fallen(t - top_s, self.drogue_m_s)
+        } else {
+            (self.main_m - self.main_m_s * (t - self.opens_s())).max(0.0)
+        }
+    }
+}
+
+/// A sensor that stops for a second or two under a canopy (#2234). One between the two canopies' speeds read the main as
+/// opened at 161 m, of a true 100, at 8.8 m/s within 1.1 of a true 6. Another, just before landing, read the opening 23 s
+/// late and the drogue at 14.4 m/s within 1.2 of a true 19.5. Neither said so. On those two flights and one more, over stops
+/// of 1 to 2 s begun every 1.1 s from the top to the ground, both canopies' rates and the opening hold the truth or are
+/// withheld.
+#[test]
+fn a_short_stop_on_the_way_down_reads_no_canopy_past_its_bound() {
+    let high = TwoCanopies {
+        accel_m_s2: 120.0,
+        burn_s: 1.2,
+        coasts_m_s: None,
+        drogue_m_s: 30.0,
+        main_m_s: 6.0,
+        main_m: 100.0,
+    };
+    let late = TwoCanopies {
+        accel_m_s2: 80.0,
+        burn_s: 2.0,
+        coasts_m_s: Some(120.0),
+        drogue_m_s: 20.0,
+        main_m_s: 6.0,
+        main_m: 150.0,
+    };
+    let near = TwoCanopies {
+        accel_m_s2: 60.0,
+        burn_s: 1.5,
+        coasts_m_s: Some(80.0),
+        drogue_m_s: 14.0,
+        main_m_s: 5.0,
+        main_m: 60.0,
+    };
+    let holds = |what: &str, flown: &TwoCanopies, logger, stop: (f64, f64)| {
+        let log = stopped(logger, stop, 0.0, |t| flown.at(t));
+        let opened = (flown.opens_s(), flown.main_m);
+        let what = format!("{what}, {logger:?}, {:.2} s from {:.2} s", stop.1, stop.0);
+        canopies_hold(&what, &readings::read(&log), flown.rates_m_s(), opened)
+    };
+    // Those two.
+    holds("too high", &high, (0.2, 0.83), (60.18, 2.0));
+    holds("too late", &late, (0.2, 0.304_8), (85.65, 1.5));
+    let (mut given, mut asked) = (0, 0);
+    for (what, flown) in [("high", &high), ("late", &late), ("near", &near)] {
+        for logger in [
+            (0.05, 0.0),
+            (0.05, 0.304_8),
+            (0.1, 1.0),
+            (0.2, 0.304_8),
+            (0.2, 0.83),
+        ] {
+            for held_s in [1.0, 1.2, 1.5, 2.0] {
+                let mut from_s = flown.top().1;
+                while from_s < flown.lands_s() {
+                    given += holds(what, flown, logger, (from_s, held_s));
+                    asked += 2;
+                    from_s += 1.1;
+                }
+            }
+        }
+    }
+    println!("{given} of {asked} legs with a sensor stopped for a second or two given");
+    assert!(10 * given > 9 * asked, "{given} of {asked}");
+}
+
+/// A short stop is told through noise. 2 s at 56 m under a drogue, in steps of 0.83 m, hid the main's opening and read it at
+/// 11.5 m/s within 2.5 of a true 7.7.
+#[test]
+fn a_short_stop_is_told_through_noise() {
+    let flown = TwoCanopies {
+        accel_m_s2: 120.0,
+        burn_s: 1.5,
+        coasts_m_s: Some(70.0),
+        drogue_m_s: 24.0,
+        main_m_s: 7.7,
+        main_m: 40.0,
+    };
+    for (first, held_s) in [(0.3, 1.5), (0.7, 2.0), (1.1, 1.7)] {
+        for seed in 0..20 {
+            let from_s = flown.opens_s() - first;
+            let log = stepped(0.05, 0.83, |t| {
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss,
+                    reason = "a sample's place in a log of a few thousand"
+                )]
+                let k = (t / 0.05).round() as u32;
+                let stands = (from_s..from_s + held_s).contains(&t);
+                let true_s = if stands { from_s } else { t };
+                flown.at(true_s) + noise(k + 977 * seed, 1.2)
+            });
+            let what = format!("{held_s} s from {first} s before the opening, {seed}");
+            let opened = (flown.opens_s(), flown.main_m);
+            canopies_hold(&what, &readings::read(&log), flown.rates_m_s(), opened);
+        }
+    }
+}
+
+/// A sensor that stops about the main's opening in loud noise, a standard deviation of 1 m. The running median's last height
+/// before the drop is then the stop's lowest, and the stop went untold: on an invented flight the main read as opened at 422 m, of a
+/// true 372, with nothing said. Over rates, steps and stops of 1.6 to 3.5 s, each opening holds or is a floor, and so do the rates.
+#[test]
+fn a_stop_in_loud_noise_reads_no_opening_too_high() {
+    let slow = TwoCanopies {
+        accel_m_s2: 110.0,
+        burn_s: 1.9,
+        coasts_m_s: Some(62.0),
+        drogue_m_s: 16.0,
+        main_m_s: 6.0,
+        main_m: 240.0,
+    };
+    let fast = TwoCanopies {
+        drogue_m_s: 28.0,
+        main_m_s: 8.0,
+        ..slow
+    };
+    let mut given = 0;
+    for (name, flown) in [("slow", &slow), ("fast", &fast)] {
+        for (every_s, step_m) in [
+            (0.01, 0.0),
+            (0.02, 0.304_8),
+            (0.05, 0.83),
+            (0.1, 0.0),
+            (0.2, 0.1),
+        ] {
+            for (first_s, held_s) in [(1.8, 3.2), (3.2, 3.5), (1.5, 1.6), (2.4, 2.8)] {
+                for seed in 0..6 {
+                    let from_s = flown.opens_s() - first_s;
+                    let log = stepped(every_s, step_m, |t| {
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            clippy::cast_sign_loss,
+                            reason = "a sample's place in a log of a few thousand"
+                        )]
+                        let k = (t / every_s).round() as u32;
+                        let stands = (from_s..from_s + held_s).contains(&t);
+                        let true_s = if stands { from_s } else { t };
+                        flown.at(true_s) + noise(k + 7_919 * seed, 1.75)
+                    });
+                    let what = format!(
+                        "{name}, every {every_s} s in {step_m} m, {held_s} s from {first_s} s before the opening, {seed}"
+                    );
+                    let opened = (flown.opens_s(), flown.main_m);
+                    given += canopies_hold(&what, &readings::read(&log), flown.rates_m_s(), opened);
+                }
+            }
+        }
+    }
+    println!("{given} of 480 legs with a sensor stopped in loud noise given");
+    assert!(given > 400, "{given} of 480");
+}
+
+/// A sensor that stops 7.5 to 16 m up in loud noise, for 1.6 s, and starts again on the ground or just above it. Untold, such a stop read
+/// as the main: a drogue read 14.5 m/s within 1.2, of a true 25.3, down to 15 m.
+#[test]
+fn a_stop_into_the_ground_in_loud_noise_hides_no_opening() {
+    let mut given = 0;
+    for (main_m, main_m_s) in [(420.0, 8.7), (190.0, 6.2), (95.0, 7.5)] {
+        let flown = TwoCanopies {
+            accel_m_s2: 90.0,
+            burn_s: 1.8,
+            coasts_m_s: Some(90.0),
+            drogue_m_s: 27.0,
+            main_m_s,
+            main_m,
+        };
+        for (every_s, step_m) in [(0.01, 0.0), (0.02, 0.304_8), (0.05, 1.0), (0.1, 0.83)] {
+            for above_m in [7.5, 9.0, 12.0, 14.0, 16.0] {
+                for seed in 0..5 {
+                    let from_s = flown.lands_s() - above_m / main_m_s;
+                    let log = stepped(every_s, step_m, |t| {
+                        #[expect(
+                            clippy::cast_possible_truncation,
+                            clippy::cast_sign_loss,
+                            reason = "a sample's place in a log of a few thousand"
+                        )]
+                        let k = (t / every_s).round() as u32;
+                        let stands = (from_s..from_s + 1.6).contains(&t);
+                        let true_s = if stands { from_s } else { t };
+                        flown.at(true_s) + noise(k + 7_919 * seed, 1.5)
+                    });
+                    let what = format!(
+                        "{main_m} m at {main_m_s} m/s, every {every_s} s in {step_m} m, from {above_m} m up, {seed}"
+                    );
+                    let opened = (flown.opens_s(), flown.main_m);
+                    given += canopies_hold(&what, &readings::read(&log), flown.rates_m_s(), opened);
+                }
+            }
+        }
+    }
+    println!("{given} of 600 legs with a sensor stopped by the ground in loud noise given");
+    assert!(given > 450, "{given} of 600");
+}
+
+/// A sensor that stops less than a second before landing starts again on the ground, by less of a drop than noise may make. A
+/// main that opened at 232 m went unseen that way: the drogue's leg read 11.9 m/s within 1.0, of a true 26.0, down to 5 m. The
+/// ground cuts that drop short, so there the time stood tells it.
+#[test]
+fn a_sensor_that_stops_as_the_rocket_lands_hides_no_opening() {
+    let mut given = 0;
+    for (main_m, main_m_s) in [(232.0, 5.29), (368.0, 5.63), (95.0, 5.41), (150.0, 7.5)] {
+        let flown = TwoCanopies {
+            accel_m_s2: 100.0,
+            burn_s: 1.6,
+            coasts_m_s: Some(97.0),
+            drogue_m_s: 28.0,
+            main_m_s,
+            main_m,
+        };
+        for logger in [
+            (0.02, 0.1),
+            (0.1, 0.304_8),
+            (0.1, 0.83),
+            (0.2, 0.1),
+            (0.2, 0.83),
+        ] {
+            for before_s in [0.6, 0.7, 0.8, 0.9, 1.0, 1.2] {
+                let from_s = flown.lands_s() - before_s;
+                let log = stopped(logger, (from_s, 1.3), 0.0, |t| flown.at(t));
+                let what = format!(
+                    "{main_m} m at {main_m_s} m/s, {logger:?}, {before_s} s before landing"
+                );
+                let opened = (flown.opens_s(), flown.main_m);
+                given += canopies_hold(&what, &readings::read(&log), flown.rates_m_s(), opened);
+            }
+        }
+    }
+    println!("{given} of 240 legs with a sensor stopped as the rocket lands given");
+    assert!(given > 140, "{given} of 240");
 }
 
 /// A stop soon after the top of a low flight can hide most of the drogue's leg. In fine steps and coarse, the descent

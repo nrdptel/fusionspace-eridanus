@@ -1,12 +1,13 @@
 # ADR-478: Each descent rate counts for the time it stands for, and a slow log's clock is held to the flight (2026-12-25)
 
-- **Status:** accepted; changes the drogue's rule of [ADR-366][adr-366], the clock's of [ADR-457][adr-457] and the stuck sensor's of [ADR-461][adr-461]
+- **Status:** accepted; changes the drogue's rule of [ADR-366][adr-366], the clock's of [ADR-457][adr-457] and the stuck sensor's of [ADR-461][adr-461]; its decision 5 is changed by [ADR-485][adr-485]
 - **Summary:** A drogue and a main could read as one canopy where the logger slowed after the top or the main opened slowly, a clock's jump could pass for flight in a slow log, and a sensor that stuck and let go just before the top read the apogee low. The canopies' rates now count by time, not by sample. A main seen to open slowly is followed back to where the drogue let go. In a slow log a gap is crossed at the mean of the speeds beside it, not the slower. A sensor seen still catching up at the top counts as stuck to there.
 
 [adr-366]: 0366-the-mains-opening-at-the-likeliest-split.md
 [adr-374]: 0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 [adr-457]: 0457-a-gap-in-a-flight-log-goes-in-the-bound.md
 [adr-461]: 0461-a-stopped-sensor-and-a-slowing-log.md
+[adr-485]: 0485-a-sensor-that-falls-behind-in-the-climb.md
 [page]: ../physics/log-readings.md
 
 **Context.** Three faults in shipped readings, each on a flight log that looks whole:
@@ -82,7 +83,8 @@ mains open at once, read as they did. Where the main hangs near the mark, the dr
 - **A sensor that catches up slowly** ([#2265](https://github.com/nrdptel/fusionspace-eridanus/issues/2265)). After a stay that is told, a steady catch-up can pass for a coast at up to about 20 m/s
   (66 ft/s) at 20 samples a second or more, and at faster speeds in slower logs. At one sample a second that is 80 m/s (262 ft/s). After a stay of about a second or less none is asked, and
   any that meets the rocket on its way down can. One that slows as it nears comes into the top as smoothly as a coast. The apogee then
-  reads low, past its bound, with no note ([the measured limits][page]).
+  reads low, past its bound, with no note ([the measured limits][page]). [ADR-485][adr-485]
+  since tells most of the steady ones.
 - **A canopy's filling time** ([#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779)). The opening's bound still holds
   only the time an open canopy takes to slow the fall, but where the rate hangs near the mark.
 

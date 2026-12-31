@@ -2047,6 +2047,21 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             |place| place + 1,
         )
         .min(top_place);
+    // Whether the track comes into its top straighter than any coast. A stay may be too short to be told, so every climb is
+    // asked. A log that ends on the climb has no top to ask of: the rocket went at least that high.
+    let climbs_out = run_end + half >= last_held;
+    let interval_s = local_interval(time, apogee_index);
+    let straight = (!climbs_out)
+        .then(|| {
+            gaps::comes_in_straight(
+                &held,
+                (half == 1).then_some(heights),
+                (in_flight, top_place),
+                interval_s,
+                stirs_m,
+            )
+        })
+        .flatten();
     // Where the track stays at one height longer than a flight can. If the log ends in such a stay, the
     // rocket may have gone on up, and the apogee is a floor. So it is where the median's count of samples
     // reaches the log's end, even if the log's rate there asks for fewer.
@@ -2104,12 +2119,9 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
             .filter(|after| *after < apogee_index)
             .max();
         if let Some(after) = last
-            && gaps::caught_up_late(
-                &held,
-                (after, top_place),
-                local_interval(time, apogee_index),
-                stirs_m,
-            )
+            && !climbs_out
+            && (straight.is_some()
+                || gaps::caught_up_late(&held, (after, top_place), interval_s, stirs_m))
         {
             stays.sort_by_key(|stay| std::cmp::Reverse(stay.gap.after));
             let mut from = after;
@@ -2123,6 +2135,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 from = from.min(stay.gap.before);
                 stay.gap.after = apogee_index;
                 stay.gap.to_s = time[apogee_index];
+                stay.gap.hides = gaps::Hides::Behind;
             }
         }
         stays
@@ -2131,7 +2144,13 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     // The climb asked again from each fall can only show that the rocket may have gone higher, or that the top speed doesn't
     // stand.
     let after_falls = stays_by(gaps::Walk::FromEachFall);
-    let is_floor = run_end + half >= last_held || stays.iter().any(|stay| stay.to_the_end);
+    // Where a stay before the top was told, it holds what the straight climb shows. Else that stands on its own.
+    let told = |stay: &gaps::Stay| {
+        !stay.to_the_end
+            && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
+    };
+    let fell_behind = straight.filter(|_| !stays.iter().any(told));
+    let is_floor = climbs_out || stays.iter().any(|stay| stay.to_the_end);
     readings.ends_on_the_climb = is_floor;
     // The rocket flew on through a stay that ends, so it hides a speed as it hides a top.
     let still_in = |walks: &[&[gaps::Stay]]| {
@@ -2708,14 +2727,23 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
         .iter()
         .find(|(_, past_m)| *past_m >= stuck_m && stuck_m > 0.5 * hiding_bound)
         .map(|(stay, _)| {
+            let (from_s, to_s) = (stay.gap.from_s, stay.gap.to_s);
+            let sticks = if stay.gap.hides == gaps::Hides::Behind {
+                format!(
+                    "from {from_s:.2} s for longer than a flight does, and then comes into its top at {to_s:.2} s as no \
+                     coast does. The sensor may have stuck, let go and still have been catching up"
+                )
+            } else {
+                format!(
+                    "from {from_s:.2} s to {to_s:.2} s, longer than a flight does. The sensor may have reached the end \
+                     of its range, or stuck"
+                )
+            };
             format!(
-                "the track stays at one height, {:.1} m above the pad, from {:.2} s to {:.2} s, longer \
-                 than a flight does. The sensor may have reached the end of its range, or stuck. The \
+                "the track stays at one height, {:.1} m above the pad, {sticks}. The \
                  rocket could have coasted {stuck_m:.0} m above the track's top in that time, more than \
                  half the apogee's {hiding_bound:.1} m bound",
-                stay.altitude_m - pad,
-                stay.gap.from_s,
-                stay.gap.to_s
+                stay.altitude_m - pad
             )
         });
     // Or the log holds none of the climb: from the pad's level its next sample is at the top already, to within
@@ -2770,8 +2798,23 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
                 (detail, from_m <= pad + stirs_m)
             })
         });
+    // Or it climbs into its top straighter than any coast, as a sensor that fell behind and catches up does.
+    let fell_behind = fell_behind.filter(|_| !is_floor).map(|straight| {
+        format!(
+            "the track climbs the last {:.1} m into its top in {:.2} s nearly straight and turns there at once: it stands no \
+             more than {:.1} m above the line between the two, and gravity alone bends a coast {:.1} m or more above it. The \
+             sensor may have stuck or fallen behind and still have been catching up, and then nothing says the rocket went \
+             no higher",
+            straight.climbs_m,
+            straight.over_s,
+            straight.bends_m.max(0.0),
+            straight.least_m
+        )
+    });
     let off_the_pad = from_the_pad.is_some() || too_soon.as_ref().is_some_and(|(_, pad)| *pad);
-    let no_climb_seen = from_the_pad.or(too_soon.map(|(detail, _)| detail));
+    let no_climb_seen = from_the_pad
+        .or(too_soon.map(|(detail, _)| detail))
+        .or(fell_behind);
     // Nor does such a log say how fast the rocket climbed, or, where the jump starts at the pad, when it left.
     if let Some(detail) = &no_climb_seen {
         readings.max_speed = Reading::withheld(Reason::TrackGap, detail.clone());
@@ -3777,10 +3820,13 @@ fn max_speed(
             .iter()
             .find(|stay| stay.from_s < gap.to_s && gap.from_s < stay.to_s)
             .map(|stay| {
+                let (from_s, to_s) = (stay.from_s, stay.to_s);
+                if stay.hides == gaps::Hides::Behind {
+                    return stay.words();
+                }
                 format!(
-                    "the track stays at one height from {:.2} s to {:.2} s, longer than a flight does. The sensor \
-                     may have reached the end of its range, or stuck",
-                    stay.from_s, stay.to_s
+                    "the track stays at one height from {from_s:.2} s to {to_s:.2} s, longer than a flight does. The sensor \
+                     may have reached the end of its range, or stuck"
                 )
             })
     };

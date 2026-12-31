@@ -9384,3 +9384,45 @@ figure = "1,977 ft/s"
 near = "Take an invented two-stage rocket"
 is = "chosen"
 why = "The speed the invented example rocket is set up to light its sustainer at (ADR-477; unstable_at_speed in crates/hpr-cli/tests/cli.rs)."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3 m"
+near = "None between may be further off"
+is = "constant"
+why = "What the stay rule allows beside the log's own noise, a constant in crates/hpr-flightdata/src/readings/gaps.rs."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "9.8 ft"
+near = "None between may be further off"
+is = "constant"
+why = "The same constant in feet."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "200 m/s"
+near = "that caught up at"
+is = "chosen"
+why = "The rate the invented sensor was made to catch up at, an input of the test flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "656 ft/s"
+near = "that caught up at"
+is = "chosen"
+why = "The same input in feet a second."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "15.3 m"
+near = "Where a charge jolted the barometer"
+is = "worked"
+why = "How far one invented flight's opening stood from its own truth, worked out from the flight that was made; nothing was measured."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "50 ft"
+near = "Where a charge jolted the barometer"
+is = "worked"
+why = "The same difference in feet."

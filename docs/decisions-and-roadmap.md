@@ -513,6 +513,7 @@ until someone rewrites it in plainer words.
 | [ADR-482: The taps have a CPU slowdown of their own][adr-482] | The site's speed check slows the CPU so that any machine stands in for one phone, by a factor from a JavaScript benchmark. The benchmark says one CI runner is over twice as fast as another, but the speeds they draw a page at differ less. So a fast runner, slowed more, took longer over the same tap, and a page near the limit could pass on one runner and fail on the next. The taps and keys are timed at the geometric mean of 15 and that factor, as 44 readings of the same pages showed a runner's drawing to need, and never at less than the factor itself. In 40 readings since, slow and fast runners agree. |  |
 | [ADR-483: Synthetic loggers written like their families' files][adr-483] | each synthetic logger writes at its family's own rates and starts its file where that family's real files start; a charge's gas dips the height as public logs show; an RRC3's log starts a second before 300 ft and counts its heights from there, as the readings now expect; the MS5607's 0.25% gain stays, now as a stated margin; the 90% intervals are fitted and judged again on the sets as they now are |  |
 | [ADR-484: A side of the fit's slice that turns on rounding gives both][adr-484] | Two flights of the fit's slice fall on another side of an interval on Windows than on the Mac that writes it. Moving their heights by 1e-12 of themselves does the same on the Mac. Such a line now gives both sides, "inside or above". Another platform may make either. The Mac that writes the slice shows the turn again each time it checks it. At most two flights may be marked so. |  |
+| [ADR-485: A sensor that falls behind in the climb is told by how it comes into its top][adr-485] | A barometer that stuck for about a second in the climb, then caught up slowly, read the apogee low, past its bound, with nothing said. A stay that short can't be told from a coast near its top. How the track comes into its top can: straight, and with a corner. A coast does neither. A track that does both now has its apogee withheld. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1807,6 +1808,7 @@ is the milestone that added or will add that test.
 [adr-482]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0482-the-taps-have-a-cpu-slowdown-of-their-own.md
 [adr-483]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0483-synthetic-loggers-written-like-their-families-files.md
 [adr-484]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0484-a-side-that-turns-on-rounding.md
+[adr-485]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0485-a-sensor-that-falls-behind-in-the-climb.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

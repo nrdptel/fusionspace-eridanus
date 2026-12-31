@@ -1,6 +1,6 @@
 # ADR-461: A stopped sensor counts as a gap, and a slowing log is read at its rate there (2026-12-24)
 
-- **Status:** accepted; amended 2026-12-26 (below: a sensor that stops on the way down); widens bounds, makes some apogees floors and withholds some readings that were given; loosens no tolerance and edits no reference
+- **Status:** accepted; amended 2026-12-26 (below: a sensor that stops on the way down, for long and for a second or two); widens bounds, makes some apogees floors and withholds some readings that were given; loosens no tolerance and edits no reference
 - **Summary:** `hpr analyze` could read an apogee far too low, past its own bound, with nothing said. A barometer at the end of its range, or stuck, gives whole samples of one height, and they read as the top of the flight. Such a stay now counts as a gap in the log. A logger that writes fewer samples by the top had its top smoothed over seconds. It is now smoothed at the rate it samples there.
 
 [stuck]: ../physics/log-readings.md#a-sensor-that-stays-at-one-height
@@ -56,7 +56,24 @@ too high. Such a stay now counts as a gap for the two canopies ([the rule][down]
 canopy could hold the rocket at one height, and end in a drop that no fall from rest makes by the next sample, or in lost samples and a drop. The second tells a stopped sensor from
 a rocket that hung in a tree. The canopies are then read as if its samples were lost, by the rules ADR-457 set for that. The clock
 ran on over it, so between a drogue and a main told apart it moves no rate by itself. In a descent that shows one canopy it may hide another, so it counts whole.
-Looking for the stay alone, without the drop, was rejected: it withholds the rate of a rocket that hung in a tree under one canopy, though no sensor stopped. A stop too short for the rule still passes
-([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234)). No reason or JSON field is added.
+Looking for the stay alone, without the drop, was rejected: it withholds the rate of a rocket that hung in a tree under one canopy, though no sensor stopped. A stop too short for the rule still passed
+([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234), below). No reason or JSON field is added.
+
+**Amended 2026-12-26 ([#2234](https://github.com/nrdptel/fusionspace-eridanus/issues/2234)): a stop of a second or two.**
+The amendment above asked a stay to last longer than a canopy could hold the rocket. A shorter stop still read as a canopy. On an invented flight the main read as
+opened at 161 m (528 ft), of a true 100 m (328 ft), with nothing said. The drop alone now tells a stay ([the rule][down]). Nothing falls faster than gravity
+lets it, so a track that was level for a while can drop only so far by the next height. A larger drop is a stopped sensor's, however short the stay. It must also
+be more than noise. The time limit stays beside it: a stay that long needs no drop larger than a step, 1 m (3.3 ft) and the fall. Where the log lost samples as the stay ended, it is the only test, as a fall makes any drop in time.
+
+In loud noise the last height before the drop is the lowest of the stop's, as the running median takes it from the drop's both sides. So a large drop is looked at again, from the median of the last 0.3 s. It must be twice as large,
+or once in the last 2 s, and the track level.
+
+On 31,455 invented flights with a stop on the way down, the canopies' readings past their bounds went from 656 to 1, a main's rate that read 0.3 m/s (1 ft/s) further too slow than its bound. A main's rate was allowed 3% of itself on top. On the bounds as given, 683 readings on 437 flights missed before, and the same 1 after. Of 13,874 sound flights, 2 read their
+canopies otherwise, within their bounds. An opening's height states no bound of its own, so it was held to 20 m (66 ft), or to its time's bound at the drogue's rate if that is more. In noise with a standard deviation of 0.5 to 1 m (1.6 to 3.3 ft), 14 of 20,478 flights with a stop still read a canopy past its bound, where 219 did.
+Of 10,552 sound flights in gusts, 6 that read nothing wrong before now read one past its bound, and 51 rates that held, on 45 flights, are withheld ([the page][down]). Of the 1,029 sample records that can be read, 24 read their canopies otherwise: 3 lose a rate, and 9 openings become floors.
+
+Other ways were rejected. Giving every opening beside a level stretch as a floor marks sound flights whose main throws the rocket up.
+A shorter time limit alone still takes such a flight for a stopped sensor's, as its drop was never asked to be too large. Judging every stop by its median height changed 69 of the sample records on the branch it was tried on, where this changes 24. Two tests failed, one of them on a real swinging flight.
+Giving a canopy in noise only where the whole track reads it too kept 2 of 48,637 flights in noise from reading past a bound, and withheld 1,253 rates of 48,641. No reason or JSON field is added.
 
 [down]: ../physics/log-readings.md#a-sensor-that-stops-on-the-way-down
