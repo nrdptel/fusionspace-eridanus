@@ -409,8 +409,8 @@ covered the issues open on December 8, 2026. The update covered the 149 opened f
 December 20. Each prints
 a warning naming it where a flight, a log, a fit or a comparison meets its condition. Near a limit,
 leave room on the side the error leans: a margin to spare above the minimum, an apogee estimate
-below the waiver's ceiling with room above it, a recovery area wider than the drift printed. Three
-of them have closed since the sort without removing their error, and their warnings still print:
+below the waiver's ceiling with room above it, a recovery area wider than the drift printed. Some
+of them have closed since the sort without removing their error, and their warnings still print, among them
 [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585), which sized the bias a smooth
 finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) and
 [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the day's-air

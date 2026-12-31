@@ -5598,17 +5598,17 @@ mod tests {
         assert_eq!(STEEP_BOATTAIL_MACH, TRANSONIC_ONSET_MACH);
     }
 
-    /// Issues #1812 and #68: the base-drag warning's range is the shared rule less the six sets of
+    /// Issues #1812 and #68: the base-drag warning's range is the shared rule less the sets of
     /// bases that the two base-drag notes trace to a report, measured near zero angle of attack
     /// with no support behind them, from Mach 0.6 to 0.9; and its edge the slowest point where one
-    /// of the six puts the rule high. The measured values are on the
+    /// of them puts the rule high. The measured values are on the
     /// base area, from the tables of `docs/research/cylinder-base-drag.md` §2 (Hart, NACA RM
     /// L52E06, Fig. 8, his finless and finned bodies in free flight; Peck's finned flights, their
     /// edge orifice; Cubbage, NACA RM L56C21, Fig. 11(a), a cylinder held from upstream) and
     /// `docs/research/subsonic-base-drag-low-mach.md` §1 and §2 (Lee and Summers, held from the
     /// side; Powers, Huffman and Fox, NASA TP-2638, tabulated, held on a strut ahead of the base).
-    /// Two more levels stand on Hoerner's compiled chart with their bodies unstated, and are left
-    /// out: a Johns Hopkins finned flight's, about 0.056 at Mach 0.5 to 0.6, would put the rule
+    /// MIL-HDBK-762's Fig. 5-140 points, whose holding is unstated, are left out. So are two levels
+    /// on Hoerner's compiled chart with their bodies unstated: a Johns Hopkins finned flight's, about 0.056 at Mach 0.5 to 0.6, would put the rule
     /// 0.111 high at Mach 0.6, and a smooth projectile's, about 0.23, would put it 0.063 low. The
     /// handbook's figure is the drag fixture's.
     #[test]
