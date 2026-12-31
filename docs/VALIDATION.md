@@ -784,13 +784,18 @@ Where each part of the fit's check runs ([the time budget](https://github.com/nr
 | Where | Command | What it holds |
 |---|---|---|
 | A pull request, on all five platforms | `fit --slice --other-platform --part K/N`, part K of N: N is 4 on Linux, macOS and Windows on ARM, 3 on Linux on ARM and 6 on Windows | The slice's 472 fits, each line in its words (a calibration fit's lines carry no side, so only its first line's words can differ), the Bayesian option's posterior among them; the committed report's verdicts, as its stored bands give them; its stored shares against the code's |
-| The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte |
+| The gate, when `validate` is named | `fit --slice` | The same, each line byte for byte, and each side marked as turning on rounding shown to turn |
 | Each night, on Linux | `fit --part K/16`, then `fit --check --other-platform --parts` | All 9,815 fits: the report and the shares within the allowances above, the slice in its words |
 | By hand, on the Mac that writes the report | `fit --check`, in one run or with `--parts` | The whole report to the last digit, and the shares to the code's three figures |
 
 Held word for word, its numbers aside, one fit in a comparison (one part, or the whole slice at night) may differ in
 how it stopped: converged on one platform, at its step limit on another. The check names that fit
 and fails on a second ([the record of that allowance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0369-the-fits-slice-on-another-platform-one-fit-may-stop-otherwise.md)).
+A truth may also fall just by an interval's end, so that a platform's rounding decides the side. When the
+slice is written, each flight of sets A and B with a log is fitted twice more, with its heights moved by 1e-12 of themselves up and then down. A
+side that turns is given with the side it turns to, "inside or above", and another platform may make either on that line alone. A third
+flight with such a line fails the check
+([the record of that rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0484-a-side-that-turns-on-rounding.md)).
 One least-squares verdict is held as failing, not passing: the drag scale's on set B
 ([why it stands](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0368-the-fits-drag-interval-fails-set-bs-test-on-the-default-flight-recorded.md);
 [the counts](physics/flight-fit.md#how-well-it-holds)).

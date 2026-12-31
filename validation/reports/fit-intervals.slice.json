@@ -1,5 +1,5 @@
 {
-  "about": "The fit's slice (M0.16a2, ADR-149 amended): every 21st fit of each run, from the first, what it came to and each parameter's interval, by least squares and, where the fit drew a posterior, by the Bayesian option (ADR-320), written by `cargo run --profile report-check -p xtask -- fit`; `fit --slice` holds it.",
+  "about": "The fit's slice (M0.16a2, ADR-149 amended): every 21st fit of each run, from the first, what it came to and each parameter's interval, by least squares and, where the fit drew a posterior, by the Bayesian option (ADR-320), written by `cargo run --profile report-check -p xtask -- fit`; `fit --slice` holds it. A side that turns when the log's heights move by 1e-12 of themselves is given with the side it turns to (ADR-484).",
   "every": 21,
   "flights": [
     {
@@ -1131,7 +1131,7 @@
         "fit: fitted, with a track, converged, residual 0.001 of the spread, residual RMS 0.937 m, 216 flown, rocketpy-prometheus-2022-generic-motor",
         "drag scale: 1.02 ± 0.0201, truth 0.995, share 1.350, inside",
         "impulse scale: 0.971 ± 0.0097, truth 0.951, share 2.025, below",
-        "wind toward the east, m/s: -0.785 ± 0.0552, truth -0.687, share -1.788, inside",
+        "wind toward the east, m/s: -0.785 ± 0.0552, truth -0.687, share -1.788, inside or above",
         "wind toward the north, m/s: 2.25 ± 0.0331, truth 2.25, share 0.121, inside",
         "mass on the weighed mass: 1 ± 0.0106, truth 0.981, share 2.003, below",
         "posterior: 211 effective of the 400 draws read, 500 made, 0 failed, enough",
@@ -3541,7 +3541,7 @@
       "index": 5198,
       "made": [
         "fit: fitted, with a track, at its step limit, residual 0.004 of the spread, residual RMS 4.9 m, 3336 flown, rocketpy-prometheus-2022-generic-motor",
-        "drag scale: 0.871 ± 0.0341, truth 0.857, share 0.403, inside",
+        "drag scale: 0.871 ± 0.0341, truth 0.857, share 0.403, inside or below",
         "impulse scale: 1.08 ± 0.016, truth 1, share 4.760, below",
         "wind toward the east, m/s: -11.3 ± 2.69, truth -9.43, share -0.678, inside",
         "wind toward the north, m/s: 9.09 ± 2.43, truth 7.27, share 0.750, inside",
@@ -3549,7 +3549,7 @@
         "posterior: 2.39 effective of the 400 draws read, 500 made, 0 failed, too few effective",
         "drag scale, Bayesian: 0.923 to 0.951, median 0.923, below",
         "impulse scale, Bayesian: 1.06 to 1.07, median 1.07, below",
-        "wind toward the east, m/s, Bayesian: -9.64 to -8.35, median -8.77, inside",
+        "wind toward the east, m/s, Bayesian: -9.64 to -8.35, median -8.77, inside or below",
         "wind toward the north, m/s, Bayesian: 6.68 to 7.02, median 6.9, above",
         "mass on the weighed mass, Bayesian: 1.01 to 1.04, median 1.04, below"
       ]
