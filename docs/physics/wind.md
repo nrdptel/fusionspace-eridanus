@@ -490,7 +490,8 @@ applies.
   handheld reading's height as 0.84 of the mast's). A handheld reading overstates the drift in a share of up to 5% of the
   US profiles each hour ([hourly profiles note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md), §4).
 - **Cloud matters.** From 11 h a handheld reading's drift falls 51–59% short of the measured
-  profile's under overcast, against 38–49% under clear sky, at the two lidar sites. Over 9 to 16 h
+  profile's under overcast, against 38–49% under clear sky, at the two lidar sites. At 9 to 10 h it
+  falls 58–64% short there under overcast. Over 9 to 16 h
   the US profilers measured 51–58% and 38–46%
   ([hourly profiles note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md), §3).
 - **A clay playa is less short.** Over one it is 15–40% at 12–16 h. That is about equally its

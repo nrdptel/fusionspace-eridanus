@@ -1,7 +1,7 @@
 # ADR-486: The December 21 audit of shipped physics, and the fixes it brought (2026-12-21)
 
 - **Status:** accepted; changes one rule of the boost cut, which `RMC` positions count as fixes and two printed roundings; adds warnings and rows; amends [ADR-427][adr-427] and [ADR-434][adr-434]; changes no drag, stability or recovery model, tolerance or reference
-- **Summary:** Every change to shipped physics from December 9 to 21, 2026 was checked against its source again. Each finding this change mends was read twice. It found no wrong equation or constant in the flight simulator. Two of its larger finds flattered with no warning, and each has its own record: the rail exit speed with one guide left (ADR-453), and `hpr compare` on a log that slows after apogee (ADR-458). This one mends warnings' sizes and sides, a row for every warning, two motor checks, two roundings, one rule of the boost cut and one log reading
+- **Summary:** Every change to shipped physics from December 9 to 21, 2026 was checked against its source again. Each finding this change mends was read twice. It found no wrong equation or constant in the flight simulator. Two of its larger finds flattered with no warning, and each has its own record: the rail exit speed with one guide left (ADR-453), and `hpr compare` on a log that slows after apogee (ADR-458). This one mends warnings' sizes and sides, a row for each of ten warnings, two motor checks, two roundings, one rule of the boost cut and one log reading
 
 [adr-453]: 0453-the-speed-with-one-rail-guide-left.md
 [adr-458]: 0458-the-simulated-flight-is-read-at-the-climbs-rate.md
