@@ -1043,6 +1043,11 @@ fn coasts_s(within_m: f64) -> f64 {
 /// flights more reads moved nothing.
 const LEVEL_READS: usize = 2;
 
+/// How many times as long as a height lasts a stay that ends on the ground must be ([`stays_on_the_way_down`]), HPR Sim's choice. Two
+/// samples a second in 0.8 m of noise bring two heights of a sound descent together, then a drop past any fall's: it took 2 of the 2,000
+/// synthetic flights of sets A and B for stopped sensors at 1.
+const LANDS_AFTER: f64 = 2.0;
+
 /// The stays on the way down, among the samples from `from` to `to`: stretches over which the track holds one
 /// height while the rocket falls on. [`stays`] finds those before the top and about it.
 ///
@@ -1061,7 +1066,8 @@ const LEVEL_READS: usize = 2;
 ///
 /// The first look ends at the last drop, the second at the last that was as large as it asks. So the work goes as the samples.
 ///
-/// The ground cuts the last drop short, so there the stay must instead last longer than the slowest canopy takes through `w`. And a
+/// The ground cuts the last drop short, so there the stay must instead last longer than the slowest canopy takes through `w`, and
+/// at least [`LANDS_AFTER`] times as long as a height lasts. And a
 /// logger may write each height several times before the next. So a stay lasts a height longer than the heights beside it do
 /// ([`heights_last_s`]), and `Δ` is no less than they last. Nor is one shorter than the median's window told.
 ///
@@ -1158,8 +1164,11 @@ pub(super) fn stays_on_the_way_down(
             !parted(last)
                 && stood_s >= MEDIAN_WINDOW_S.max(usual_s * (1.0 - CLOCK_SHARE))
                 && drop_m > wanders_m + falls_on_m(fastest_m_s, usual_s)
-                // The ground cuts the last drop short, so there it is the time stood that tells it from noise.
-                && (!lands || stood_s > wanders_m / SLOWEST_CANOPY_M_S)
+                // The ground cuts the last drop short, so there it is the time stood that tells it from noise. In a slow log two
+                // samples stand that long, and noise alone brings two together.
+                && (!lands
+                    || (stood_s > wanders_m / SLOWEST_CANOPY_M_S
+                        && stood_s >= LANDS_AFTER * usual_s * (1.0 - CLOCK_SHARE)))
         };
         let mut first = back_to(last_m, wanders_m, last, past_any);
         let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, before, 0.0));
@@ -2155,6 +2164,22 @@ mod tests {
             let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 1.0);
             assert_eq!(told.len(), stays, "{stands_s} s: {told:?}");
         }
+    }
+
+    /// Two descents of the synthetic census, sampled twice a second in about half a meter of noise. The last two heights above the
+    /// ground came together by chance, and then a drop larger than any fall's. Neither sensor stopped. A stay of three heights at
+    /// one level before that drop is one.
+    #[test]
+    fn two_heights_that_noise_brings_together_above_the_ground_are_no_stop() {
+        let last_of = |heights: &[f64]| {
+            let time: Vec<f64> = (0..heights.len()).map(|k| 0.5 * number(k)).collect();
+            stays_on_the_way_down(&time, heights, (0, heights.len() - 1), &[], 0.304_8).len()
+        };
+        let a_895 = [19.51, 15.85, 12.19, 8.23, 7.32, 1.22];
+        let b_426 = [16.76, 13.41, 10.06, 8.23, 6.4, 3.96, 3.96, -1.22];
+        assert_eq!((last_of(&a_895), last_of(&b_426)), (0, 0));
+        let stopped = [19.51, 15.85, 12.19, 8.23, 7.32, 7.62, 1.22];
+        assert_eq!(last_of(&stopped), 1);
     }
 
     /// Two stops with a tenth to half a second of the fall between them, in noise and without, are told as one or two stays, in

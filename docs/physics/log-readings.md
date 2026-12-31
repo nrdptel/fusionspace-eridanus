@@ -2407,7 +2407,7 @@ So a stay there counts as a gap for the two canopies. It is told by the drop tha
 - **It is more than noise.** The drop must be larger than $w$ and 3 m (9.8 ft) together, the noise the readings allow for. In steps of 0.3048 m (1 ft) that is
   4.3 m (14 ft). In a slow log the fall above is the larger: with $w$, 12.4 m (41 ft) at one sample a second. The ground
   cuts the last drop short. So a stop that lasts to the ground is let off this. It must then last longer than a canopy at 3 m/s (9.8 ft/s) takes through $w$: 0.4 s in the
-  same steps.
+  same steps. And it must last at least twice as long as each height does, as noise alone can bring two heights together.
 
 **Loud noise** hides a stay from that test, as the samples must lie within $w$ of the last height before the drop. The running median takes that height from both sides of
 the drop, so in noise it is the lowest of the stay's. So a large drop is asked again, against the median of the last 0.3 s. The samples may then stand $w$ and 3 m (9.8 ft)
@@ -2453,14 +2453,14 @@ in the climb of a log whose first samples are bad too, or that takes a sample a 
 stops, then goes on more slowly than a coast, and its apogee is withheld.
 
 <a id="a-slow-catch-up"></a>**A slow catch-up.** A sensor that lets go and [catches up](#a-sensor-that-catches-up) can still pass for a coast. The apogee then reads low past its bound, with no note.
-Take 21,693 invented flights whose sensor stuck for 0.4 to 12 s in the climb. It then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). Before these questions, 2,287 of them
-read low that way, and 136 still do. Most were logged too slowly: 102 once a second, and 25 two to 2.5 times a second. In seven of the other nine the
-sensor stuck within 0.7 s of liftoff, on flights to 140 m (460 ft) or less.
+Take 21,693 invented flights whose sensor stuck for 0.4 to 12 s in the climb. It then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). Before these questions, 2,283 of them
+read low that way, and 134 still do. Most were logged too slowly: 102 once a second, and 25 two to 2.5 times a second. In the other seven the
+sensor stuck within 0.7 s of liftoff, on flights to about 140 m (460 ft) or less.
 
 A catch-up that isn't steady passes more often. Of 7,237 flights whose sensor caught up ever more slowly, as a leaking port does, 379 read low, where 431 did. A sensor that sticks again
 and again as it catches up can read low too.
 
-The questions cost some sound readings. Of the 21,693, 8,777 gave an apogee within its bound before, and 3,571 of those are now withheld. A flight with no fault seldom
+The questions cost some sound readings. Of the 21,693, 8,750 gave an apogee within its bound before, and 3,553 of those are now withheld. A flight with no fault seldom
 loses its apogee: 1 of 13,927 did, and none of 9,990 with a second motor. A charge near the top cost 4 of 10,472 theirs. A weak second motor and then a canopy that opens in the climb
 make both marks more often.
 
@@ -2477,19 +2477,20 @@ as small, but for a stop that ends on the ground (below). A log that writes each
 stop ended hides a stop of up to the limit above. Three more can pass untold. One is a sensor that drifts back to the right height over many samples. Another is one that
 comes back higher than it stuck. The last is a stop in a log so slow that a fall covers the drop by the next sample.
 
-Noise hides some stops too. Take 20,478 invented flights with a stop of 1 to 4 s, in loud noise. Its standard deviation is 0.5 to 1 m (1.6 to 3.3 ft). Of those, 14 read a canopy past its bound, where 219 did
-before this rule. Eight of the 14 read the main's opening 0.8 to 1.5 s off, all but one of them late. None read it more than 20 m (66 ft) too high, where 88 did. One kind is left by name: a stop that begins 5.5 to 7.3 m (18 to 24 ft) up and lasts to
+Noise hides some stops too. Take 20,478 invented flights with a stop of 1 to 4 s, in loud noise. Its standard deviation is 0.5 to 1 m (1.6 to 3.3 ft). Of those, 14 read a canopy past its bound, where 218 did
+before this rule. Eight of the 14 read the main's opening 0.8 to 1.5 s off, all but one of them late. None read it more than 20 m (66 ft) too high, where 87 did. One kind is left by name: a stop that begins 5.5 to 7.3 m (18 to 24 ft) up and lasts to
 the ground. In such noise it can still read as the main. On an invented flight of that kind the drogue then read 12.1 m/s (40 ft/s) within 1.0 m/s (3.3 ft/s), with nothing said. The truth was 24.2 m/s (79 ft/s).
 
 A gust can look like a stop, often just above the ground, where a small drop is enough. The rule then moves a sound reading. Of 10,552 invented flights in gusts, 6 that read nothing wrong before now read a canopy past its
 bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (3 ft/s), of a true 11.8 m/s (39 ft/s). It read the main's opening at 9 m (29 ft), of a true 158 m (519 ft). Another read the opening 33 m (107 ft)
-too high. Another 51 rates that held are withheld there, on 45 flights. In these gusts every drogue's rate past its bound read too slow, which makes the descent look gentler than it was. With this rule or without it, about 2 in 100 flights in such gusts read a canopy past its bound.
+too high. Another 50 rates that held are withheld there, on 44 flights. In these gusts every drogue's rate past its bound read too slow, which makes the descent look gentler than it was. With this rule or without it, about 2 in 100 flights in such gusts read a canopy past its bound.
+Both kinds near the ground are [#2282](https://github.com/nrdptel/fusionspace-eridanus/issues/2282).
 
 The rule was made on invented flights. An opening given as a floor can itself stand too high on them. After a stop in a quiet log it did so by up to 2.7 m (9 ft), and in loud noise by 5.9 m (19 ft).
 Where a charge jolted the barometer as the main opened, one stood 15.3 m (50 ft) too high.
 
 It can also take a sound log for a stopped sensor's. Noise of 3 m (9.8 ft) or more can make such a drop. After a charge's jolt the main's opening is then most often given as a floor.
-After a gust it seldom is. A rocket that hung in a tree, in a log that then lost samples, can lose its canopies' rates.
+After a gust it seldom is. A jolt can also move a canopy's rate past its bound, with this rule or without it ([#2281](https://github.com/nrdptel/fusionspace-eridanus/issues/2281)). A rocket that hung in a tree, in a log that then lost samples, can lose its canopies' rates.
 
 A short stay in the coast can read the top speed high, as a fit takes the jump that ends it for a fast climb. Its bound grows with such a
 jump. A bound wider than the speed itself can be a sign of it. Burnout is told
@@ -2674,7 +2675,7 @@ error's third figure, the digits every platform shares:
 | burnout, from the accelerometer | 371 | −0.0128 s | −0.0943 s | 0.0476 s | 0.606 s |
 | burnout, a floor | 1,297 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
 | drogue rate | 2,897 | 0.03 m/s (0.1 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.33 m/s (4.36 ft/s) | 1.82 m/s (5.97 ft/s) |
-| main opening | 2,897 | 0.72 s | −0.0666 s | 5.3 s | 2.02 s |
+| main opening | 2,897 | 0.72 s | −0.26 s | 5.3 s | 2.03 s |
 | main rate | 5,558 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.73 m/s (5.68 ft/s) |
 
 Burnout from the accelerometer lands within 0.0943 s of the truth, to three figures, against a mean
@@ -2780,10 +2781,10 @@ flew on the same flight, and Debrief reports it agreeing at about 1,009 ft.
 logs hold. Those are other flyers' files kept outside the repository. The command counts each reading given or
 withheld, by logger family and by reason
 ([the survey's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/log-import.md#readings)).
-Of the 1,058 records, summed over the report's families, an apogee is given from 584, liftoff from
-506 and the top speed from 320. Landing is given from 463, the flight time from 373 and burnout
-from 400. The top acceleration is given from 157, the drogue's descent from 281 and the main's
-from 428. Each of the 31
+Of the 1,058 records, summed over the report's families, an apogee is given from 582, liftoff from
+506 and the top speed from 319. Landing is given from 462, the flight time from 372 and burnout
+from 399. The top acceleration is given from 155, the drogue's descent from 280 and the main's
+from 426. Each of the 31
 reasons has a case. For 26, the case is the first file the survey withholds a reading of for it, by an
 anonymous id. For the five that none of
 the sample logs triggers (`bad_record`, `faster_than_free_fall`, `implausible_speed`, `starts_off_the_pad` and
@@ -2798,7 +2799,7 @@ flights are fast. Liftoff is withheld as `short_pad` on 182, 86 of them from log
 start close to liftoff. Those are 50 of 51 RRC3 CSV records and 36 of 44 Eggtimer CSV records. And the
 apogee, top speed and landing are withheld as `disturbed_top` on 77. The top speed is withheld as
 `disturbed_pad` on 11, liftoff on 5. A gap, or [a sensor that stays at one height](#a-sensor-that-stays-at-one-height), withholds the apogee
-of 14, liftoff of 16 and the top speed of 22. Landing on ground above the pad withholds
+of 16, liftoff of 16 and the top speed of 24. Landing on ground above the pad withholds
 the landing of 2.
 
 The new readings' reasons follow the loggers. The top acceleration is withheld as `no_accelerometer`
@@ -2806,8 +2807,8 @@ on 682 records, 17 of them the AltOS files above. It is withheld as
 `axis_unstated` on 136, whose boards or tables don't say which accelerometer lies along the rocket.
 It is withheld as `gravity_unstated` on 10, and as `direction_unstated` on 8. On one, the coast reads near +1 g, nose down, against a pad and a thrust that say nose up. On
 the others the pad says nothing. Their thrust says nothing either, or speaks alone in a log whose liftoff is withheld. The drogue's descent is withheld
-as `short_leg` on 12, and as `one_canopy` on 158, where the descent showed no drogue's leg. The main's is withheld
-as `lands_faster` on 26. With no
+as `short_leg` on 12, and as `one_canopy` on 155, where the descent showed no drogue's leg. The main's is withheld
+as `lands_faster` on 25. With no
 truth beside the logs, that doesn't say how each rocket came down.
 
 <a id="slow-logs-checked"></a>**Slow logs, slow openings and clock jumps.** These rules ([ADR-478][adr-478]) were set on invented flights. They were then counted on others kept apart, from seeds
@@ -3090,12 +3091,12 @@ The sign each issue's evidence gives is in
   begun every 2.3 s on the way down, at four loggers' settings: each canopy's rate and the main's opening within its bound or withheld. The same with samples lost as the stop
   ends, on lower flights, and with the clock jumping in the stop. Stops of 1 to 2 s begun every 1.1 s down three flights, in steps to 1 m (3.3 ft), and in noise of
   1.2 m (3.9 ft) about the main's opening. Stops of a second at 6 to 30 m/s (20 to 98 ft/s), each told by its drop. A stop in noise, left out whole, and one that lasts to the
-  ground, which hides no opening. A rocket that hangs in a tree, one thrown up as
+  ground, which hides no opening. Two heights that noise brings together above the ground, taken for no stop. A rocket that hangs in a tree, one thrown up as
   its main opens, and a logger that repeats each height for up to a second, not taken for one. A pad that drifts by up to 30 m (98 ft) before the flight, its apogee given. A sensor stuck as its
 logger slows down, every apogee withheld. Stays just short of 1.4, 2.1 and 9.4 s, and just past each. Whole tops in steps to
   10 m (33 ft), noise to 3 m (9.8 ft) and at 0.5 to 100 samples a second, their bounds as they were. Logs that slow before
   the top, the truth within the bound, and one that slows as a charge fires, its jolt not read as the top. A sensor that
-  sticks for 0.4 to 1.5 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s), no apogee low past its bound. So too one that leaks back after a long stay. Sound climbs that come in
+  sticks for 0.4 to 1.5 s in the climb and catches up at 10 to 100 m/s (33 to 328 ft/s), no apogee low past its bound. So too one that leaks back after a long stay, and a stop broken by one dip in the pressure. Sound climbs that come in
   straight or turn sharply, and a coast with a charge at its top, their apogees kept. A log that ends on the climb after a stay, its floor kept. Logs that slow just off the
   pad. 432 low flights
   that hang in rising air, no apogee read low past its bound.

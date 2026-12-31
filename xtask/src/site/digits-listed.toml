@@ -9401,20 +9401,6 @@ why = "The same constant in feet."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "200 m/s"
-near = "that caught up at"
-is = "chosen"
-why = "The rate the invented sensor was made to catch up at, an input of the test flight."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
-figure = "656 ft/s"
-near = "that caught up at"
-is = "chosen"
-why = "The same input in feet a second."
-
-[[figure]]
-page = "docs/physics/log-readings.md"
 figure = "15.3 m"
 near = "Where a charge jolted the barometer"
 is = "worked"

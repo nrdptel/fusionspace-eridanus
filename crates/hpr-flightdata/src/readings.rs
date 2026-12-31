@@ -2146,8 +2146,7 @@ fn heights_by(log: &FlightLog, track: &Track, part: f64, clock: &mut Clock) -> R
     let after_falls = stays_by(gaps::Walk::FromEachFall);
     // Where a stay before the top was told, it holds what the straight climb shows. Else that stands on its own.
     let told = |stay: &gaps::Stay| {
-        !stay.to_the_end
-            && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
+        !stay.to_the_end && (stay.gap.after < apogee_index || stay.gap.hides == gaps::Hides::Behind)
     };
     let fell_behind = straight.filter(|_| !stays.iter().any(told));
     let is_floor = climbs_out || stays.iter().any(|stay| stay.to_the_end);

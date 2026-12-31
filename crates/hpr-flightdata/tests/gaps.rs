@@ -3209,6 +3209,33 @@ fn a_sensor_that_falls_behind_in_the_climb_never_reads_a_low_apogee() {
     assert!(50 * slow_low < slow, "{slow_low} of {slow}");
 }
 
+/// A stop in the climb broken by one dip in the pressure, 3 m of height for 0.2 to 0.4 s, so that each part is too short to be told
+/// (#2265). On an invented flight to 480.5 m, stuck at 300 m for 1.8 s in all and catching up at 15 m/s, the apogee read 444.4 m within
+/// 36.0. No apogee is given now, with the dip or without it, and the flight's own is given where nothing stuck.
+#[test]
+fn a_stop_broken_by_a_dip_in_the_climb_reads_no_low_apogee() {
+    let (flown, top_m, top_s) = boosted(60.0, 1.5, 7.0);
+    assert!((top_m - 480.5).abs() < 0.1, "{top_m}");
+    let read = |flight: &dyn Fn(f64) -> f64| {
+        let log = stepped(0.05, 0.304_8, flight);
+        readings::read(&log)
+            .apogee
+            .value()
+            .map(|apogee| (apogee.height_m, apogee.bound_m))
+    };
+    let whole = read(&flown).unwrap_or((f64::NAN, 0.0));
+    assert!((whole.0 - top_m).abs() <= whole.1, "{whole:?}");
+    let sticks_s = top_s - (2.0 * (top_m - 300.0) / G).sqrt();
+    let behind = fell_behind(&flown, (sticks_s, 1.8), 15.0);
+    for lasts_s in [0.0, 0.2, 0.3, 0.4] {
+        let dipped = |t: f64| {
+            let dips = (0.9..0.9 + lasts_s).contains(&(t - sticks_s));
+            behind(t) + if dips { 3.0 } else { 0.0 }
+        };
+        assert_eq!(read(&dipped), None, "a dip of {lasts_s} s");
+    }
+}
+
 /// A sensor that sticks for seconds in the climb, then nears the rocket ever more slowly, as a leak lets it. It comes into its top
 /// more slowly than any coast does, so the stay counts as lasting to there, and what it may hide withholds the apogee. That is
 /// so on these two flights. A leak that starts back closer to the top can still pass, as the page says.

@@ -11,8 +11,8 @@
 **Context.** A barometer that sticks in the climb still has to catch up when it lets go. If it meets the rocket on its way down, the track's
 top is that meeting, and the apogee reads low: the flattering side for a waiver. ADR-478 asks how the track climbs after a stay it has told.
 That left two ways through. A stay of up to about a second is too short to be told, and then nothing asked. And a steady catch-up at up to
-20 m/s (66 ft/s) climbs in a second or two about as far as a coast. An invented 769 m (2,523 ft) flight, stuck at 600 m (1,969 ft) for 1 s, read
-about 70 m (230 ft) low, on a bound of 54 m (177 ft).
+20 m/s (66 ft/s) climbs in a second or two about as far as a coast. An invented 769 m (2,524 ft) flight, stuck at 600 m (1,969 ft) for 1 s, read
+702 m (2,302 ft), within 55 m (179 ft).
 
 **Decision.**
 
@@ -31,15 +31,15 @@ about 70 m (230 ft) low, on a bound of 54 m (177 ft).
    canopies' rates are then withheld. A test of a disturbed top showed it once this work met the stops of [ADR-461][adr-461].
 
 **What it gives.** On 21,693 invented flights the sensor stuck for 0.4 to 12 s in the climb, then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). The apogees that read low past their
-bound went from 2,287 to 136. Of 13,927 sound flights 1 lost its apogee. None of 9,990 with a second motor did, nor any of 6,951 whose canopy opened in the climb. Of 10,472 with a charge near the
-top, 4 did. The seeds, sizes and shares allowed were written down before each set ran. These flights were read once, after the rules were settled on others.
+bound went from 2,283 to 134. Of 13,927 sound flights 1 lost its apogee. None of 9,990 with a second motor did, nor any of 6,951 whose canopy opened in the climb. Of 10,472 with a charge near the
+top, 4 did, and of 7,086 from a logger that writes each height several times, 5. The seeds, sizes and shares allowed were written down before each set ran. The rules were settled on other flights, and these counts are from the code as merged.
 
-Of the 1,029 sample records that can be read, 2 lose their apogee, and most of their other readings. One of the two then falls faster than gravity allows. No truth stands beside these logs,
+Of the 1,029 sample files that can be read, 2 lose their apogee, and most of their other readings. One of the two then falls faster than gravity allows. No truth stands beside these logs,
 so whether the other was sound isn't known.
 
-**What it leaves out.** Of the 136, 102 were logged once a second, and 25 two to 2.5 times a second: a few samples can't show a bend or a corner. In seven of the other nine the sensor stuck within 0.7 s of
-liftoff on a flight to 140 m (460 ft) or less. A sensor that catches up ever more slowly bends its track as a coast does: of 7,237, 379 still read low, where 431 did. The marks also withhold apogees that
-were within their bounds: 3,571 of 8,777 on those flights, as the track alone can't say how far a meeting is from the top. [The page][limits] gives the rest.
+**What it leaves out.** Of the 134, 102 were logged once a second, and 25 two to 2.5 times a second: a few samples can't show a bend or a corner. In the other seven the sensor stuck within 0.7 s of
+liftoff on a flight to about 140 m (460 ft) or less. A sensor that catches up ever more slowly bends its track as a coast does: of 7,237, 379 still read low, where 431 did. The marks also withhold apogees that
+were within their bounds: 3,553 of 8,750 on those flights, as the track alone can't say how far a meeting is from the top. [The page][limits] gives the rest.
 
 **Alternatives considered.**
 

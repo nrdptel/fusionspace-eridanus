@@ -5345,37 +5345,37 @@
         },
         "readings": {
           "apogee": {
-            "given": 15,
+            "given": 14,
             "withheld": {
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "burnout": {
             "given": 7,
             "withheld": {
-              "sampled_too_slowly": 7,
-              "track_gap": 2
+              "sampled_too_slowly": 6,
+              "track_gap": 3
             }
           },
           "drogue_descent": {
             "given": 8,
             "withheld": {
-              "ends_before_landing": 7,
-              "track_gap": 1
+              "ends_before_landing": 6,
+              "track_gap": 2
             }
           },
           "flight_time": {
             "given": 7,
             "withheld": {
-              "ends_before_landing": 7,
-              "track_gap": 2
+              "ends_before_landing": 6,
+              "track_gap": 3
             }
           },
           "landing": {
             "given": 8,
             "withheld": {
-              "ends_before_landing": 7,
-              "track_gap": 1
+              "ends_before_landing": 6,
+              "track_gap": 2
             }
           },
           "liftoff": {
@@ -5387,36 +5387,36 @@
           "main_descent": {
             "given": 8,
             "withheld": {
-              "ends_before_landing": 7,
-              "track_gap": 1
+              "ends_before_landing": 6,
+              "track_gap": 2
             }
           },
           "max_acceleration": {
-            "given": 12,
+            "given": 11,
             "withheld": {
               "clock_out_of_order": 1,
               "direction_unstated": 2,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "max_speed": {
             "given": 1,
             "withheld": {
-              "sampled_too_slowly": 7,
-              "track_gap": 2,
+              "sampled_too_slowly": 6,
+              "track_gap": 3,
               "transonic": 6
             }
           }
         },
         "smoother": {
-          "own_pad": 14,
+          "own_pad": 13,
           "assumed_pad": 0,
           "own_pad_past_bound": 4,
           "assumed_pad_past_bound": 0,
           "accelerometer_set_aside": 0,
           "withheld": {
             "no_liftoff": 1,
-            "track_gap": 1
+            "track_gap": 2
           }
         }
       },
@@ -6596,14 +6596,14 @@
             }
           },
           "drogue_descent": {
-            "given": 98,
+            "given": 97,
             "withheld": {
               "disturbed_top": 14,
               "ends_before_landing": 8,
-              "one_canopy": 49,
+              "one_canopy": 48,
               "short_leg": 2,
               "short_pad": 1,
-              "track_gap": 3
+              "track_gap": 5
             }
           },
           "flight_time": {
@@ -6638,9 +6638,9 @@
             "withheld": {
               "disturbed_top": 14,
               "ends_before_landing": 8,
-              "lands_faster": 6,
+              "lands_faster": 5,
               "short_pad": 1,
-              "track_gap": 3
+              "track_gap": 4
             }
           },
           "max_acceleration": {
@@ -7008,20 +7008,20 @@
         },
         "readings": {
           "apogee": {
-            "given": 69,
+            "given": 68,
             "withheld": {
               "disturbed_top": 9,
               "sampled_too_fast": 1,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "burnout": {
-            "given": 65,
+            "given": 64,
             "withheld": {
               "disturbed_top": 9,
               "sampled_too_fast": 1,
               "sampled_too_slowly": 1,
-              "track_gap": 2,
+              "track_gap": 3,
               "transonic": 2
             }
           },
@@ -7030,29 +7030,29 @@
             "withheld": {
               "disturbed_top": 9,
               "ends_before_landing": 4,
-              "one_canopy": 30,
+              "one_canopy": 29,
               "sampled_too_fast": 1,
               "short_leg": 1,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "flight_time": {
-            "given": 63,
+            "given": 62,
             "withheld": {
               "disturbed_top": 9,
               "ends_before_landing": 3,
               "sampled_too_fast": 1,
               "short_pad": 1,
-              "track_gap": 3
+              "track_gap": 4
             }
           },
           "landing": {
-            "given": 65,
+            "given": 64,
             "withheld": {
               "disturbed_top": 9,
               "ends_before_landing": 4,
               "sampled_too_fast": 1,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "liftoff": {
@@ -7064,46 +7064,46 @@
             }
           },
           "main_descent": {
-            "given": 60,
+            "given": 59,
             "withheld": {
               "disturbed_top": 9,
               "ends_before_landing": 4,
               "lands_faster": 5,
               "sampled_too_fast": 1,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "max_acceleration": {
-            "given": 59,
+            "given": 58,
             "withheld": {
               "direction_unstated": 4,
               "disturbed_top": 9,
               "gravity_unstated": 6,
               "sampled_too_fast": 1,
-              "track_gap": 1
+              "track_gap": 2
             }
           },
           "max_speed": {
-            "given": 34,
+            "given": 33,
             "withheld": {
               "disturbed_pad": 2,
               "disturbed_top": 9,
               "sampled_too_fast": 1,
               "sampled_too_slowly": 1,
-              "track_gap": 2,
+              "track_gap": 3,
               "transonic": 31
             }
           }
         },
         "smoother": {
           "own_pad": 1,
-          "assumed_pad": 75,
+          "assumed_pad": 74,
           "own_pad_past_bound": 0,
           "assumed_pad_past_bound": 2,
-          "accelerometer_set_aside": 59,
+          "accelerometer_set_aside": 58,
           "withheld": {
             "no_liftoff": 3,
-            "track_gap": 1
+            "track_gap": 2
           }
         }
       },
@@ -7373,7 +7373,8 @@
               "disturbed_pad": 1,
               "disturbed_top": 8,
               "ends_before_landing": 5,
-              "one_canopy": 4
+              "one_canopy": 3,
+              "track_gap": 1
             }
           },
           "flight_time": {
@@ -7399,12 +7400,13 @@
             }
           },
           "main_descent": {
-            "given": 36,
+            "given": 35,
             "withheld": {
               "disturbed_pad": 1,
               "disturbed_top": 8,
               "ends_before_landing": 5,
-              "lands_faster": 1
+              "lands_faster": 1,
+              "track_gap": 1
             }
           },
           "max_acceleration": {
@@ -8032,7 +8034,7 @@
       },
       {
         "reason": "ends_before_landing",
-        "records": 118,
+        "records": 117,
         "first": "00d315962a4eccb3",
         "invented": null
       },
@@ -8092,7 +8094,7 @@
       },
       {
         "reason": "sampled_too_slowly",
-        "records": 25,
+        "records": 24,
         "first": "061c084cf2d6155c",
         "invented": null
       },
@@ -8170,7 +8172,7 @@
       },
       {
         "reason": "one_canopy",
-        "records": 158,
+        "records": 155,
         "first": "0040ac8c3e5af57b",
         "invented": null
       },
@@ -8182,8 +8184,8 @@
       },
       {
         "reason": "track_gap",
-        "records": 35,
-        "first": "091416562386c8ca",
+        "records": 40,
+        "first": "013c6fd5d14cb8a1",
         "invented": null
       },
       {
@@ -8194,7 +8196,7 @@
       },
       {
         "reason": "lands_faster",
-        "records": 26,
+        "records": 25,
         "first": "15e2e147e3797e26",
         "invented": null
       }
