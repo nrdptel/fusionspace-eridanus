@@ -6006,6 +6006,24 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
     }
     assert_ne!(saved.rocket, now.rocket);
     many_charges_retime_in_time_with_their_count(&saved);
+    // A configuration under an id an earlier one has keeps its times: the earlier one is worked out
+    // alone, so repeats don't cost a pass each over the rocket's motors.
+    let mut repeated = saved.clone();
+    let three = repeated
+        .motors
+        .configurations
+        .iter()
+        .find(|c| c.id == "three");
+    let three = three.expect("three").clone();
+    repeated.motors.configurations.push(three.clone());
+    retime_charges(
+        &mut repeated.rocket,
+        &mut repeated.motors,
+        &repeated.recovery.separations,
+    );
+    assert_eq!(repeated.rocket, now.rocket);
+    assert_eq!(repeated.motors.configurations.pop(), Some(three));
+    assert_eq!(repeated.motors, now.motors);
     retime_charges(
         &mut saved.rocket,
         &mut saved.motors,

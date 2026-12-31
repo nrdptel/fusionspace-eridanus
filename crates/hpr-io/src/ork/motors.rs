@@ -1530,8 +1530,8 @@ const MAX_RETIMED: usize = 1 << 25;
 /// same charge is timed as it flies, so without this one charge would fire at two times.
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
-/// stays. So does every time of a configuration that couldn't be flown as its events say, of one of
-/// more motors than a design may place ([`MAX_MOTORS`](hpr_design::config::MAX_MOTORS)) and of a
+/// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
+/// flown as its events say, of one of more motors than a design may place ([`MAX_MOTORS`](hpr_design::config::MAX_MOTORS)) and of a
 /// rocket of more stages than a design may hold parts
 /// ([`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS)): both are refused before they fly. And so
 /// does every time of a document whose stages, times its configurations and all their motors, come
@@ -1560,7 +1560,8 @@ pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[S
         flown.entry(id.as_str()).or_insert(motors);
     }
     for configuration in &mut motors.configurations {
-        let Some(flies) = flown.get_mut(configuration.id.as_str()) else {
+        // Taken out, so an id the document repeats costs its rocket's motors once.
+        let Some(flies) = flown.remove(configuration.id.as_str()) else {
             continue;
         };
         if configuration.motors.len() > hpr_design::config::MAX_MOTORS {

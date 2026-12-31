@@ -26,7 +26,7 @@
 - **#1811.** Knacke's filling law is a distance: "parachutes should open within a fixed distance", $s_f = n D_p$
   (NWC TP 6575, 1991, printed page 5-42). His time form, $t_f = n D_0/v$ (page 5-43), follows only while the
   speed holds. HPR Sim fixed $t_f$ from the airspeed at deployment. Moving level at 1 m/s, that gave a 1.5 m
-  (4.9 ft) canopy 12 s to fill. The rocket fell 216 m (709 ft), reaching 29.3 m/s (96 ft/s) on the way.
+  (4.9 ft) canopy 12 s to fill. An 8.3 kg (18.3 lb) rocket fell 216 m (709 ft), reaching 29.3 m/s (96 ft/s) on the way.
   [ADR-012][adr-012] patched the end point alone: at zero airspeed the canopy opened at once.
 - **#1813.** A delay ran from the thrust curve's last point. NFPA 1125 §7.8.4 starts it "at the point where
   thrust falls below 5 percent of peak thrust". The balloted 2022 and 2026 texts keep the clause, and the certifiers defer
