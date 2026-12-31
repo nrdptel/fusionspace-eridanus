@@ -571,8 +571,8 @@ The margin's checks, case by case:
 
   Where the #2127 warning prints, don't rely on the flight margin past Mach 1.2: it probably reads too
   high. `hpr sim` also uses that margin to call a rocket unstable, so a rocket that is unstable at its
-  flight speed may not be called unstable. If the flare sits behind a boattail, the margin can be off
-  either way. Where the #2169 warning prints, it can also be off either way. On a leading transition
+  flight speed may not be called unstable. If the flare sits behind a boattail, or has a deep boattail
+  behind it, the margin can be off either way. Where the #2169 warning prints, it can also be off either way. On a leading transition
   with fins 0.56 or 1.11 calibers in span, it reads too high.
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,

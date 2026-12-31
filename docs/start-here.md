@@ -390,9 +390,9 @@ goes past Mach 1, expect HPR Sim's apogee to come out low rather than high. Its 
 flat aft end, has been compared with three references. The first is
 MIL-HDBK-762's worked example, a handbook calculation from Mach 0.5 to 3.2. The second is Love's
 correlation of measured bases. The base drag reads high from Mach 0.7 to 1.2 against the first,
-and low from Mach 1.5 against the second.
-([issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68);
-[the handbook's calculation](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation)).
+and low from Mach 1.5 against the second. See
+[issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68), and
+[the handbook's calculation](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation).
 Below Mach 0.8 the third, one long-boattailed NACA missile model's measured flight, checks it
 coasting and with the motor burning: coasting it reads high, and under power the rule as flown
 reads low ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
