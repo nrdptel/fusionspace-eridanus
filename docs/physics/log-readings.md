@@ -2341,7 +2341,7 @@ In the flight above, the track meets the rocket at 696 m (2,282 ft), 4.7 s after
 Neither mark is enough alone. A weak second motor that burns almost to the top makes a sound climb straight, but the rocket turns there as gravity turns it.
 A canopy that opens in the climb stops the rocket at once, but bends its track. A track with both marks has its apogee withheld as `track_gap`, with its top speed
 and landing, unless it was plainly coasting into the stretch. An ejection charge at a coast's top can lift the track by 5 to 15 m (16 to 49 ft) for a moment. That makes both
-marks. So HPR Sim compares the climb speed over the two seconds before the stretch. If it fell by 0.5 to 2.5 g from one second to the next, the track was a rocket's, and its apogee stands. A track that didn't coast so into a stay it has told, as after an earlier one, is asked for the two marks too. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
+marks. So HPR Sim compares the climb speed over the two seconds before the stretch. If the track slowed at 0.5 to 2.5 g from one second to the next, it was a rocket's, and its apogee stands. A track that didn't coast so into a stay it has told, as after an earlier one, is asked for the two marks too. In a log slower than 10 samples a second the running median takes only three samples, which cuts a corner off. There the corner is asked of the heights as logged.
 
 The top speed is treated the same. A fit of it that reaches into the stay reads the sensor, not the rocket, so it is left
 out. If no other fit shows the speed fall again before the stay, the rocket may have gone faster in it. The top
@@ -2460,7 +2460,7 @@ stops, then goes on more slowly than a coast, and its apogee is withheld.
 <a id="a-slow-catch-up"></a>**A slow catch-up.** A sensor that lets go and [catches up](#a-sensor-that-catches-up) can still pass for a coast. The apogee then reads low past its bound, with no note.
 Take 21,693 invented flights whose sensor stuck for 0.4 to 12 s in the climb. It then caught up at a steady 10 to 100 m/s (33 to 328 ft/s). Before the straight climb and the corner were asked for ([ADR-485][adr-485]), 2,283 of them
 read low that way, and 134 still do. Most were logged too slowly: 102 once a second, and 25 two to 2.5 times a second. In the other seven the
-sensor stuck within 0.7 s of liftoff. A steady catch-up slower than the 10 m/s (33 ft/s) tried here can pass too.
+sensor stuck within 0.7 s of liftoff. Steady catch-ups slower than 10 m/s (33 ft/s) weren't in that count.
 
 A catch-up that isn't steady passes more often. Of 7,237 flights whose sensor caught up ever more slowly, as a leaking port does, 379 read low, where 431 did. A sensor that sticks again
 and again as it catches up can read low too.
@@ -2491,10 +2491,10 @@ bound. The worst read the drogue at 7.8 m/s (26 ft/s) within 0.8 m/s (3 ft/s), o
 too high. Another 50 rates that held are withheld there, on 44 flights. In these gusts every drogue's rate past its bound read too slow, which makes the descent look gentler than it was. With this rule or without it, about 2 in 100 flights in such gusts read a canopy past its bound.
 Both kinds near the ground are [#2282](https://github.com/nrdptel/fusionspace-eridanus/issues/2282).
 
-The rule was made on invented flights. An opening given as a floor can itself stand too high on them. After a stop in a quiet log it did so by up to 2.2 m (7.2 ft), and in loud noise by 3.5 m (11.5 ft).
-Where a charge jolted the barometer as the main opened, one stood 11.7 m (38.4 ft) too high. Under a drogue 1.4 to 2.6 times as fast as the main, it can be up to 7 m (23 ft).
+The rule was made on invented flights. An opening given as a floor can itself stand too high on them. On the sweeps behind these counts, after a stop in a quiet log it did so by up to 2.2 m (7.2 ft), and in loud noise by 3.5 m (11.5 ft).
+Where a charge jolted the barometer as the main opened, one stood 11.7 m (38.4 ft) too high. Under a drogue about 1.6 times as fast as the main, the tests hold it to 7 m (23 ft).
 
-The counts on the way down, for stops, noise and gusts, also come from one-off runs that aren't in the repository, so no test reproduces them. [ADR-461][adr-461] records them. No real flight with a known truth has checked this rule.
+The counts on the way down, for stops, noise and gusts, also come from one-off runs that aren't in the repository, so no test reproduces them. [ADR-461][adr-461] records the main ones. No real flight with a known truth has checked this rule.
 
 The rule can also take a sound log for a stopped sensor's. Noise of 3 m (9.8 ft) or more can make such a drop. After a charge's jolt the main's opening is then most often given as a floor.
 After a gust it is less often. A jolt can also move a canopy's rate past its bound, with this rule or without it ([#2281](https://github.com/nrdptel/fusionspace-eridanus/issues/2281)). A rocket that hung in a tree, in a log that then lost samples, can lose its canopies' rates.

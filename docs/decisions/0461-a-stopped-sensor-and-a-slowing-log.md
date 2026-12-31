@@ -70,7 +70,7 @@ does. Held to one height, the rule took 2 of the 2,000 [synthetic flights](../ph
 In loud noise the last height before the drop is the lowest of the stop's, as the running median takes it from the drop's both sides. So a large drop is looked at again, from the median of the last 0.3 s. It must be twice as large,
 or once in the last 2 s, and the track level.
 
-A stop may also begin just after the place where the main's opening is read. A drogue nearer the mark than the main is taken for the main seconds too soon, by noise and steps. On an invented flight, under a drogue about 1.6 times as fast
+A stop may also begin just after the place where the main's opening is read. A drogue nearer the mark than the main can be taken for the main seconds too soon, by noise and steps. On an invented flight, under a drogue about 1.6 times as fast
 as the main, the opening read as 195.7 m (642 ft), of a true 150 m (492 ft), with nothing said. So beside a stop or lost samples it is read once the rates have been slow for the 2 s that tell a leg and half a fit, and given as a floor.
 
 On 31,455 invented flights with a stop on the way down, the canopies' readings past their bounds went from 655 to 1, a main's rate that read 0.3 m/s (1 ft/s) further too slow than its bound. A main's rate was allowed 3% of itself on top. On the bounds as given, 682 readings on 436 flights missed before, and the same 1 after. Of 13,874 sound flights, 2 read their
