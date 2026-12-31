@@ -9384,3 +9384,18 @@ figure = "1,977 ft/s"
 near = "Take an invented two-stage rocket"
 is = "chosen"
 why = "The speed the invented example rocket is set up to light its sustainer at (ADR-477; unstable_at_speed in crates/hpr-cli/tests/cli.rs)."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3 m"
+near = "None between may be further off"
+is = "constant"
+why = "The noise the stay rule allows beside a step and 1 m, NOISE_M in crates/hpr-flightdata/src/readings.rs."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "9.8 ft"
+near = "None between may be further off"
+is = "constant"
+why = "The same constant in feet."
+

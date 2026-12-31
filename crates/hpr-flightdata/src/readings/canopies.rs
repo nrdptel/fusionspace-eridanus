@@ -788,7 +788,33 @@ pub(super) fn read(
         .fold(0.0, f64::max);
     let fit_s = window_at(start).max(window_at(walked.min(landing)));
     let about_one_s = slowing_s + 0.5 * fit_s + 2.0 * sampling_s;
-    let between_s = (walked_s - seen_s).max(seen_s - time[let_go].min(opened_s));
+    // A drogue may fall nearer the mark than the main does. Then noise and steps may bring the start down to well before the opening,
+    // so slow rates tell a main only over as long as they tell a leg, seen through half a fit. A stop or gap sooner after the
+    // start than that may hold the opening all the same. So it is read once the rates have been slow for so long, the stops and
+    // gaps left out, and so is the main's leg where enough of it is left to tell one.
+    let tells_s = tail_s + 0.5 * window_s;
+    let near_the_mark = drogue_median.is_some_and(|fell| fell - mark < mark - main_rate);
+    let met_s = gaps::met_s(
+        &gaps[gaps.partition_point(|gap| gap.before < start)..],
+        opened_s,
+        tells_s,
+    );
+    let opens_by = (near_the_mark && (met_s > 0.0 || opening_gap.is_some()))
+        .then(|| {
+            let from = time
+                .partition_point(|t| *t < opened_s + tells_s + met_s)
+                .max(seen);
+            (from..landing).find(|&k| rates[k - first] <= mark && parted[k - first] <= mark)
+        })
+        .flatten()
+        .unwrap_or(seen);
+    let opens_by_s = time[opens_by];
+    let main_from = if time[landing] - opens_by_s >= tells_s {
+        opens_by
+    } else {
+        seen
+    };
+    let between_s = (walked_s - opens_by_s).max(opens_by_s - time[let_go].min(opened_s));
     // The 90% interval's shares were fitted on the bound about one place, which puts it wholly
     // before that place's reading. So it is taken about the split and about the walk's start,
     // and runs from the first's lower end to the second's upper end. They were fitted on logs with no
@@ -818,18 +844,20 @@ pub(super) fn read(
                 })
         })
         .map(|stated| {
-            if hidden || let_go < start {
-                stated.reaching(time[let_go].min(opened_s), seen_s)
+            if hidden || let_go < start || opens_by > seen {
+                stated.reaching(time[let_go].min(opened_s), opens_by_s)
             } else {
                 stated
             }
         });
     let opening = Opening {
-        time_s: seen_s,
+        time_s: opens_by_s,
         bound_s: about_one_s + between_s,
         interval_s,
-        height_m: (filtered[seen] - pad).max(0.0),
-        height_is_floor: let_go < start || opening_gap.is_some_and(|gap| gap.before < seen),
+        height_m: (filtered[opens_by] - pad).max(0.0),
+        height_is_floor: let_go < start
+            || opens_by > seen
+            || opening_gap.is_some_and(|gap| gap.before < seen),
     };
     let drogue = leg(Leg {
         from: apex.index,
@@ -878,8 +906,8 @@ pub(super) fn read(
     (
         drogue,
         leg(Leg {
-            from: seen,
-            from_s: seen_s,
+            from: main_from,
+            from_s: time[main_from],
             to: landing,
             or_to: None,
             opening: Some(opening),

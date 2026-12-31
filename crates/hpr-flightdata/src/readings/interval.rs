@@ -223,7 +223,7 @@ pub const DROGUE_RATE_SHARES: Shares = Shares {
 ///
 /// [adr-374]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0374-the-mains-opening-bound-holds-the-split-and-the-walk.md
 pub const MAIN_OPENING_SHARES: Shares = Shares {
-    low: 0.134,
+    low: 0.133,
     high: 0.545,
 };
 

@@ -20,14 +20,14 @@ Written by `cargo xtask fixture-flights`; do not edit. It is the third of four s
 | a file read, but none gives an apogee on a barometer's track | 3 |
 | a log chosen | 66 |
 | chosen, then refused a cut | 41 |
-| … refused: a log slower than 8 Hz | 2 |
+| … refused: a log slower than 8 Hz | 1 |
 | … refused: a top read across the pad that its window's later half or the next window doesn't bear out | 1 |
-| … refused: the transonic limit before a cut | 38 |
+| … refused: the transonic limit before a cut | 39 |
 | chosen and cut | 25 |
 | … cut less than the motor's burn after liftoff | 0 |
 | … cut, the motor's burn or the log's liftoff not known | 6 |
 
-Of the flights not left out, 241 files were tried, 199 read on their own and 123 gave an apogee on a barometer's track. Of the chosen logs, 3 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
+Of the flights not left out, 241 files were tried, 199 read on their own and 122 gave an apogee on a barometer's track. Of the chosen logs, 3 read an apogee more than 2% from the logged one: the nearest log may be another altimeter's, or a reading the analyzer takes differently. The 2% is a line for counting, not a filter.
 
 **The refusals.** The finder refuses a log whose fitted climb speed reaches 227.7 m/s (747 ft/s), Mach 0.8 in the coldest air, before its cut: nearer the [speed of sound](../../docs/glossary.md#transonic-and-supersonic) a barometer's reading may follow the airflow, not the height. A log in which no half second holds 5 samples (under 8 a second) is too sparse to follow the climb.
 

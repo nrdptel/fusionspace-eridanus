@@ -77,6 +77,8 @@ pub(super) enum Hides {
     Stuck,
     /// The same, with samples lost among them.
     StuckAndLost,
+    /// Its samples are all there, as from a sensor that stopped, let go and still had to catch up at the end. The clock ran on.
+    Behind,
 }
 
 impl Gap {
@@ -106,6 +108,12 @@ impl Gap {
     /// The gap in words, to open a reason with.
     pub(super) fn words(&self) -> String {
         let (from_s, to_s) = (self.from_s, self.to_s);
+        if self.hides == Hides::Behind {
+            return format!(
+                "the track stays at one height for a time and then still catches up, between {from_s:.2} s and {to_s:.2} s, as \
+                 a sensor that sticks and lets go does"
+            );
+        }
         if self.hides != Hides::Lost {
             return format!(
                 "the track stays at about one height for a time between {from_s:.2} s and {to_s:.2} s, \
@@ -770,24 +778,329 @@ fn stay(
     })
 }
 
+/// The interval past which a log is slow, s: under about 2.2 samples a second, HPR Sim's choice. A clock that jumps in such a log
+/// with nothing lost leaves a gap that holds an interval's flight too, and near the top a rocket's speed changes by much of
+/// itself in one. The slower of the speeds beside the gap then takes any time to cover that height, and hides the jump. In
+/// a faster log what it hides is less than the bounds on the times leave room for.
+const SLOW_LOG_S: f64 = 0.45;
+
+/// The share of what gravity alone makes of a coast that one is surely seen to keep ([`caught_up_late`], [`comes_in_straight`]).
+/// It is all of it for a coast. The tenth is HPR Sim's choice, room for the end of a burn, as a chord can't show just when the
+/// motor stopped.
+const LEAST_COAST_SHARE: f64 = 0.9;
+
+/// The slowest steady fall nose first a coast is taken to have, m/s, HPR Sim's choice: the most drag slows a climb by.
+const SLOWEST_NOSE_FIRST_M_S: f64 = 30.0;
+
+/// How far under its top a coast is `t` before it, m, with the most drag: `(v²/g) ln sec(g t/v)`, `v` being
+/// [`SLOWEST_NOSE_FIRST_M_S`] ([`FASTEST_COAST_SHARE`] has where it comes from). Any distance once `g t/v` is a right angle.
+fn most_coast_m(before_s: f64) -> f64 {
+    let angle = STANDARD_GRAVITY_MPS2 * before_s / SLOWEST_NOSE_FIRST_M_S;
+    if angle < std::f64::consts::FRAC_PI_2 {
+        -SLOWEST_NOSE_FIRST_M_S.powi(2) / STANDARD_GRAVITY_MPS2 * angle.cos().ln()
+    } else {
+        f64::INFINITY
+    }
+}
+
+/// Whether a sensor that stayed at one height until sample `after` was still catching up as its track reached its top, at
+/// place `at` of `points`. The track then climbs into the top as no coast does, in one of two ways. The top is the highest
+/// sample, up to half an `interval_s` from the track's own top, and `stirs_m` what noise and steps may have moved the climb by.
+///
+/// - Further than a coast with the most drag ([`most_coast_m`]) in the same time, from any sample since then.
+/// - Less than one with none: from some sample since then, `t` before the top, it climbs less than [`LEAST_COAST_SHARE`] of the
+///   `g t²/2` a coast without drag does. Drag only makes a coast climb more in its last `t`. A motor that burned since makes it climb less, so no sample is
+///   asked from which the track still speeds up, by more than `stirs_m` could make of a chord over [`SPEED_WINDOW_S`].
+///
+/// A sensor that lets go does not stand at the rocket's height at once. If it is still behind when it meets the rocket
+/// coming down, the track's top is that meeting, and the rocket was higher.
+pub(super) fn caught_up_late(
+    points: &[(usize, f64, f64)],
+    (after, at): (usize, usize),
+    interval_s: f64,
+    stirs_m: f64,
+) -> bool {
+    let Some(&(_, top_s, top_m)) = points.get(at) else {
+        return false;
+    };
+    let since = points.partition_point(|(k, ..)| *k < after);
+    let mut coasts = Coasts::into(points, at, stirs_m);
+    (since..at).rev().any(|j| {
+        let (_, t, h) = points[j];
+        let (climbs_s, climbs_m) = (top_s - t, top_m - h);
+        let coasts_s = (climbs_s - 0.5 * interval_s).max(0.0);
+        let least_m = LEAST_COAST_SHARE * 0.5 * STANDARD_GRAVITY_MPS2 * coasts_s * coasts_s;
+        let slower = coasts.from(j) && climbs_m + stirs_m < least_m;
+        slower || climbs_m - stirs_m > most_coast_m(climbs_s + 0.5 * interval_s)
+    })
+}
+
+/// Whether the track still speeds up on the way to its top, as a motor makes it, asked back from the top.
+struct Coasts<'a> {
+    points: &'a [(usize, f64, f64)],
+    /// The far end of the last chord.
+    on: usize,
+    fastest_m_s: f64,
+    /// What noise and steps can make of a chord's speed, m/s.
+    stirs_m_s: f64,
+    coasts: bool,
+}
+
+impl<'a> Coasts<'a> {
+    fn into(points: &'a [(usize, f64, f64)], at: usize, stirs_m: f64) -> Self {
+        Self {
+            points,
+            on: at,
+            fastest_m_s: f64::NEG_INFINITY,
+            stirs_m_s: stirs_m / SPEED_WINDOW_S,
+            coasts: true,
+        }
+    }
+
+    /// Whether the track no longer speeds up from place `j` on, each `j` before the last one asked. The speed is the chord's to
+    /// the first sample [`SPEED_WINDOW_S`] later, if the top isn't sooner.
+    fn from(&mut self, j: usize) -> bool {
+        let (_, t, h) = self.points[j];
+        while self.on > j + 1 && self.points[self.on - 1].1 - t >= SPEED_WINDOW_S {
+            self.on -= 1;
+        }
+        let lasts_s = self.points[self.on].1 - t;
+        if lasts_s >= SPEED_WINDOW_S {
+            let speed_m_s = (self.points[self.on].2 - h) / lasts_s;
+            self.fastest_m_s = self.fastest_m_s.max(speed_m_s);
+            self.coasts &= speed_m_s + self.stirs_m_s >= self.fastest_m_s;
+        }
+        self.coasts
+    }
+}
+
+/// How much longer than it must a stretch may be over which the track is asked how it bends into its top
+/// ([`comes_in_straight`]), s, HPR Sim's choice. The last samples of a catch-up may be the falling rocket's own, which bends it.
+const BEND_ROOM_S: f64 = 1.0;
+
+/// A track that comes into its top too straight for a coast ([`comes_in_straight`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Straight {
+    /// How long before the top the stretch asked starts, s, and how far the track climbs in it, m.
+    pub(super) over_s: f64,
+    pub(super) climbs_m: f64,
+    /// How far the track stands above the straight line from the stretch's start to the top, m, and how far a coast
+    /// does at least.
+    pub(super) bends_m: f64,
+    pub(super) least_m: f64,
+}
+
+/// Whether the track comes into its top, at place `at` of `points`, as only a sensor that catches up does: straighter than
+/// gravity lets a coast, and with a corner at the top ([`turns_a_corner`]).
+///
+/// Gravity bends a coast: `a` after one sample and `b` before another, it stands `g a b/2` above the straight line between the
+/// two, and further with drag, which only slows it more. A sensor that stuck or fell behind and catches up at a steady speed
+/// comes in straight, at whatever speed, until it meets the rocket on its way down. The rocket was then higher than the
+/// track's top. Neither sign is enough alone. A weak motor that burned until a second or two before the top comes in straight,
+/// but turns there no sooner than gravity turns it. A canopy that stops the climb turns it sooner, but bends it further.
+///
+/// A charge that fires at a coast's top can lift the track for a moment, and that makes a straight end and a corner of it. So a
+/// stretch that the track coasts into ([`coasts_into`]) isn't a sensor's.
+///
+/// The bend is asked over the last stretch in which [`LEAST_COAST_SHARE`] of a coast's, at its middle, is more than the
+/// `stirs_m` noise and steps may make of it, and up to [`BEND_ROOM_S`] longer. The stretch starts no sooner than place `from`,
+/// the first in flight, nor where the track still speeds up ([`Coasts`]), as in a disturbance's swing or in a logger's repeated
+/// heights. The corner is asked at every sample back to there, of the `logged` heights where they are given: a median of three
+/// samples `interval_s` apart cuts a corner off.
+pub(super) fn comes_in_straight(
+    points: &[(usize, f64, f64)],
+    logged: Option<&[f64]>,
+    (from, at): (usize, usize),
+    interval_s: f64,
+    stirs_m: f64,
+) -> Option<Straight> {
+    let &(_, top_s, top_m) = points.get(at)?;
+    let mut coasts = Coasts::into(points, at, stirs_m);
+    let mut first_s = None;
+    // The samples the corner is asked of, and the place of their top, which the median puts up to a sample late or two early.
+    let turning: Vec<(usize, f64, f64)> = points
+        .iter()
+        .map(
+            |&(k, t, h)| match logged.and_then(|heights| heights.get(k)) {
+                Some(&as_logged) if as_logged.is_finite() => (k, t, as_logged),
+                _ => (k, t, h),
+            },
+        )
+        .collect();
+    let turns_at = (at.saturating_sub(1)..points.len().min(at + 3)).fold(at, |top, k| {
+        if turning[k].2 > turning[top].2 {
+            k
+        } else {
+            top
+        }
+    });
+    let mut corner = false;
+    for j in (from..at).rev() {
+        let (_, t, h) = points[j];
+        let over_s = top_s - t;
+        if first_s.is_some_and(|first_s| over_s > first_s + BEND_ROOM_S) || !coasts.from(j) {
+            return None;
+        }
+        corner = corner
+            || (j < turns_at && turns_a_corner(&turning, (j, turns_at), interval_s, stirs_m));
+        let middle = nearest(points, (j + 1, at), 0.5 * (t + top_s));
+        let (_, middle_s, middle_m) = points[middle];
+        let (a, b) = (middle_s - t, top_s - middle_s);
+        let least_m = LEAST_COAST_SHARE * 0.5 * STANDARD_GRAVITY_MPS2 * a * b;
+        if least_m <= stirs_m {
+            continue;
+        }
+        first_s.get_or_insert(over_s);
+        let bends_m = middle_m - (h * b + top_m * a) / over_s;
+        if corner && bends_m + stirs_m < least_m && !coasts_into(points, (from, j), interval_s) {
+            return Some(Straight {
+                over_s,
+                climbs_m: top_m - h,
+                bends_m,
+                least_m,
+            });
+        }
+    }
+    None
+}
+
+/// How long each of the two chords is that show a coast before a straight stretch ([`coasts_into`]), s, and how much the rocket
+/// slows from one to the next, in g. HPR Sim's choices: it slows by 1 g without drag, the half is room for noise, and a coast
+/// with more drag than the most isn't told. Without it a charge at the top costs more sound flights their apogee.
+const COAST_SEEN_S: f64 = 1.0;
+const COAST_SLOWS_G: std::ops::RangeInclusive<f64> = 0.5..=2.5;
+
+/// Whether the track slows into place `j` of `points`, from place `from` on, as a coast does. A sensor that catches up at a
+/// steady speed doesn't slow, and one that lets go speeds up.
+pub(super) fn coasts_into(
+    points: &[(usize, f64, f64)],
+    (from, j): (usize, usize),
+    interval_s: f64,
+) -> bool {
+    let over_s = COAST_SEEN_S.max(interval_s);
+    let (_, last_s, last_m) = points[j];
+    // A quarter of a chord short is still two chords.
+    if points[from].1 > last_s - 1.75 * over_s {
+        return false;
+    }
+    let (_, middle_s, middle_m) = points[nearest(points, (from, j), last_s - over_s)];
+    let (_, first_s, first_m) = points[nearest(points, (from, j), last_s - 2.0 * over_s)];
+    let slows_by_m_s =
+        (middle_m - first_m) / (middle_s - first_s) - (last_m - middle_m) / (last_s - middle_s);
+    // Two samples at one place or time give no number, and that is no coast.
+    let slows = slows_by_m_s / (0.5 * (last_s - first_s));
+    if !COAST_SLOWS_G.contains(&(slows / STANDARD_GRAVITY_MPS2)) {
+        return false;
+    }
+    // A sensor that stuck for a moment in there and then climbed on slows over the whole of it too, but climbs faster in a later
+    // half of a chord than in the one before. Where the samples are too far apart for halves, only the chords are asked.
+    let ends = [2.0, 1.5, 1.0, 0.5, 0.0].map(|chords| {
+        let (_, t, m) = points[nearest(points, (from, j), last_s - chords * over_s)];
+        (t, m)
+    });
+    let climbs = |k: usize| {
+        let ((from_s, from_m), (to_s, to_m)) = (ends[k], ends[k + 1]);
+        (to_s - from_s > 0.25 * over_s).then(|| (to_m - from_m) / (to_s - from_s))
+    };
+    let most_m_s = 0.5 * STANDARD_GRAVITY_MPS2 * over_s;
+    !(0..3).any(|k| {
+        climbs(k)
+            .zip(climbs(k + 1))
+            .is_some_and(|(before, after)| after - before > most_m_s)
+    })
+}
+
+/// The place in `first..=last` of the sample nearest to `at_s`, s.
+fn nearest(points: &[(usize, f64, f64)], (first, last): (usize, usize), at_s: f64) -> usize {
+    let after = points.partition_point(|(_, t, _)| *t < at_s).min(last);
+    if after > first && points[after].1 - at_s > at_s - points[after - 1].1 {
+        after - 1
+    } else {
+        after.max(first)
+    }
+}
+
+/// Whether the track turns at its top, at place `at` of `points`, more sharply than gravity turns a coast, judged by how far it
+/// climbs from place `j` and falls in as long after.
+///
+/// A coast that tops out `d` after its highest sample climbs `g (t + d)²/2 - g d²/2` in the `t` before that sample, and falls
+/// `g (t - d)²/2 - g d²/2` in the `t` after it: `g t²` in all, whatever `d` is, up to half an `interval_s`. Drag makes the climb
+/// more, by no more than [`most_coast_m`] has it. A motor that burned since makes it less, and drag or a canopy the fall. A
+/// sensor that meets the falling rocket at a steady `u` climbs `u t`, and is past `g t²` for some `t` unless `u` is slow.
+///
+/// Steps and noise count twice at the top. They are allowed a step, and [`STUCK_WITHIN_M`] at each.
+fn turns_a_corner(
+    points: &[(usize, f64, f64)],
+    (j, at): (usize, usize),
+    interval_s: f64,
+    stirs_m: f64,
+) -> bool {
+    let (_, from_s, from_m) = points[j];
+    let (_, top_s, top_m) = points[at];
+    let climbs_s = top_s - from_s;
+    let to = nearest(points, (at, points.len() - 1), top_s + climbs_s);
+    // With no height after the top, or none for longer than that, nothing says how it turned.
+    if to == at {
+        return false;
+    }
+    let (_, to_s, to_m) = points[to];
+    let falls_s = to_s - top_s;
+    // What the noise leaves of `stirs_m`, which counts both twice.
+    let step_m = 0.5 * stirs_m - NOISE_M;
+    let falls = |t: f64| 0.5 * STANDARD_GRAVITY_MPS2 * t.max(0.0).powi(2);
+    // The top is latest or soonest where the two times differ.
+    let late_s = 0.5 * interval_s;
+    let most_m = [late_s, -late_s]
+        .map(|d| most_coast_m((climbs_s + d).max(0.0)) + falls(falls_s - d) - 2.0 * falls(late_s));
+    let turns_m = (top_m - from_m) + (top_m - to_m);
+    turns_m - (2.0 * STUCK_WITHIN_M + step_m) > most_m[0].max(most_m[1])
+}
+
 /// How long a coast takes over its last `within_m`, and a fall from rest over its first, s: `√(2 d/g)`.
 fn coasts_s(within_m: f64) -> f64 {
     (2.0 * within_m / STANDARD_GRAVITY_MPS2).sqrt()
 }
 
+/// How many times the level of a stay that was told is read again ([`stays_on_the_way_down`]), HPR Sim's choice.
+const LEVEL_READS: usize = 2;
+
+/// How many times as long as a height lasts a stay that ends on the ground must be ([`stays_on_the_way_down`]), HPR Sim's choice. Two
+/// samples a second in 0.8 m of noise bring two heights of a sound descent together, then a drop past any fall's: it took 2 of the 2,000
+/// synthetic flights of sets A and B for stopped sensors at 1.
+const LANDS_AFTER: f64 = 2.0;
+
 /// The stays on the way down, among the samples from `from` to `to`: stretches over which the track holds one
 /// height while the rocket falls on. [`stays`] finds those before the top and about it.
 ///
-/// A canopy lets a rocket down no slower than [`SLOWEST_CANOPY_M_S`], and as it opens it may throw the rocket up, to
-/// fall back. So the track, as written, is within a step and [`STUCK_WITHIN_M`] of a height for no longer than either
-/// takes over a step more, and the median's window. Time in `lost`, the log's [`gaps`], isn't counted.
+/// Nothing falls faster than gravity lets it. So a rocket that stood `h` higher a time `T` ago falls at no more than
+/// `h/T + g T/2`, and in the `Δ` to the next height it comes no more than `Δ (h/T + g T/2) + g Δ²/2` lower. Every sample of the
+/// stay asks that, and the least counts. To each `h` a step and [`STUCK_WITHIN_M`] are added, `w`. A track that drops further
+/// than that, by more than `w` again, fell on unseen: the sensor stopped, not the rocket.
 ///
-/// A rocket may truly stay at a height, in a tree or on a hillside. From there it starts down at rest. Its last sample
-/// within `w`, a step and [`STUCK_WITHIN_M`], of that height may come as it falls, no faster than `√(2 g w)`. So by the
-/// next, `Δ` later, it is no more than `Δ √(2 g w) + g Δ²/2` lower. A track that drops further, by more than a height
-/// may wander, fell on unseen: the sensor stopped, not the rocket. Where the log lost the samples up to the next one,
-/// the track can't tell the two apart, so any drop past that wander ends a stay. A stay is looked for back from each
-/// such drop, no further than the drop before. The work goes as the samples.
+/// A stay is looked for back from each such drop, twice. The first look asks for samples within `w` of the last height,
+/// and a drop of more than `w` and [`NOISE_M`]. In loud noise the last height is no level: the running median takes it from both
+/// sides of the drop, so it is the stay's lowest. So the second look takes the median of the last [`MEDIAN_WINDOW_S`] for the
+/// level and lets each sample stand `w` and [`NOISE_M`] from it. The drop must then be more than twice that, out of the noise on both
+/// sides. In the last [`DESCENT_TAIL_S`], the least the main's rate is read over, once is enough: a stop there reads as the main. And the
+/// track must come down more slowly than the slowest canopy lets a rocket ([`SLOWEST_CANOPY_M_S`]): a sound track in a gust falls
+/// behind and catches up too.
+///
+/// The first look ends at the last drop, the second at the last that was as large as it asks. So the work goes as the samples.
+///
+/// The ground cuts the last drop short, so there the stay must instead last longer than the slowest canopy takes through `w`, and
+/// at least [`LANDS_AFTER`] times as long as a height lasts. And a
+/// logger may write each height several times before the next. So a stay lasts a height longer than the heights beside it do
+/// ([`heights_last_s`]), and `Δ` is no less than they last. Nor is one shorter than the median's window told.
+///
+/// Where the log lost the samples up to the next height, a fall from rest covers any drop in time, so how the track came
+/// down can't be told. Any drop past `w` then ends a stay, but it must last longer than a canopy could hold the rocket at
+/// one height, or a rocket hang there as its canopy throws it up: `d/v` for [`SLOWEST_CANOPY_M_S`] or `2√(2 d/g)`, `d` a step more
+/// than `w`, and the median's window. So must one whose drop is no more than noise makes. Time in
+/// `lost`, the log's [`gaps`], isn't counted.
+///
+/// What is left of a stay would read as a slow canopy. So once one is told, its level is read again over all of it, and its start with
+/// it, up to [`LEVEL_READS`] times, back past any drop to the last stay's end: the first sample within `w` of the level, with none
+/// further off between than `w` and [`NOISE_M`].
 ///
 /// `step_m` is the step the heights are written in.
 pub(super) fn stays_on_the_way_down(
@@ -797,50 +1110,162 @@ pub(super) fn stays_on_the_way_down(
     lost: &[Gap],
     step_m: f64,
 ) -> Vec<Gap> {
+    let g = STANDARD_GRAVITY_MPS2;
     let wanders_m = step_m + STUCK_WITHIN_M;
-    // How fast a rocket that starts down from rest may already fall at its last sample there.
-    let fallen_m_s = (2.0 * STANDARD_GRAVITY_MPS2 * wanders_m).sqrt();
-    let held: Vec<usize> = (from..=to).filter(|&k| filtered[k].is_finite()).collect();
-    let parted = |before: usize| at(lost, before).is_some_and(|gap| gap.before == before);
-    let mut found = Vec::new();
-    // The first sample after the last such drop.
-    let mut since = 0;
-    for next in 1..held.len() {
-        let (last, after) = (held[next - 1], held[next]);
-        let next_s = time[after] - time[last];
-        // Samples lost here hide how it came down, and a fall from rest covers any drop in time.
-        let falls_on_m = if parted(last) {
+    let near_m = wanders_m + NOISE_M;
+    let points: Vec<(usize, f64, f64)> = (from..=to)
+        .filter(|&k| filtered[k].is_finite())
+        .map(|k| (k, time[k], filtered[k]))
+        .collect();
+    let parted = |j: usize| at(lost, points[j].0).is_some_and(|gap| gap.before == points[j].0);
+    // The time from one sample to the next, but for what the log lost.
+    let logged_s = |j: usize| {
+        if parted(j) {
             0.0
         } else {
-            (fallen_m_s + 0.5 * STANDARD_GRAVITY_MPS2 * next_s) * next_s
+            points[j + 1].1 - points[j].1
+        }
+    };
+    let changes: Vec<(usize, f64)> = (1..points.len())
+        .filter(|&j| points[j].2 - points[j - 1].2 != 0.0)
+        .map(|j| (j, points[j].1))
+        .collect();
+    let falls_on_m = |speed_m_s: f64, over_s: f64| (speed_m_s + 0.5 * g * over_s) * over_s;
+    // The first sample within `wanders_m` of a level, back from place `at` to `since` with none between further off than `most_m`.
+    let back_to = |level_m: f64, most_m: f64, at: usize, since: usize| {
+        (since..at)
+            .rev()
+            .map(|j| (j, (points[j].2 - level_m).abs()))
+            .take_while(|(_, off_m)| *off_m <= most_m)
+            .filter(|(_, off_m)| *off_m <= wanders_m)
+            .last()
+            .map_or(at, |(j, _)| j)
+    };
+    let mut found = Vec::new();
+    // The first sample after the last drop, after the last as large as the second look asks, and after the last stay.
+    let (mut past_any, mut past_large, mut past_stay) = (0, 0, 0);
+    for next in 1..points.len() {
+        let last = next - 1;
+        let ((before, last_s, last_m), (after, after_s, after_m)) = (points[last], points[next]);
+        let (next_s, drop_m) = ((after_s - last_s).max(0.0), last_m - after_m);
+        // No stay lets a rocket fall less than this. Where samples are lost, a fall from rest covers any drop in time.
+        let least_m = if parted(last) {
+            0.0
+        } else {
+            falls_on_m(g * coasts_s(wanders_m), next_s)
         };
-        if filtered[last] - filtered[after] <= wanders_m + falls_on_m {
+        if drop_m <= wanders_m + least_m {
             continue;
         }
-        let (mut first, mut stayed_s) = (next - 1, 0.0);
-        while first > since && (filtered[held[first - 1]] - filtered[last]).abs() <= wanders_m {
-            first -= 1;
-            if !parted(held[first]) {
-                stayed_s += time[held[first + 1]] - time[held[first]];
+        let lands = next + 1 == points.len();
+        let level_m = |from: usize, over_s: f64| {
+            let mut stood: Vec<f64> = points[from..next]
+                .iter()
+                .rev()
+                .take_while(|(_, t, _)| last_s - t <= over_s)
+                .map(|(.., h)| *h)
+                .collect();
+            median(&mut stood).unwrap_or(last_m)
+        };
+        let stayed_s = |first: usize| (first..last).map(logged_s).sum::<f64>();
+        // Whether the drop is one that no fall from the stay back to place `first` makes.
+        let falls_too_far = |first: usize| {
+            let usual_s = heights_last_s(&changes, (first, next)).max(next_s);
+            let stood_s = stayed_s(first) + next_s - usual_s;
+            // The fastest the rocket may fall by the last height, by each sample of the stay.
+            let mut ago_s = next_s - usual_s;
+            let mut fastest_m_s = f64::INFINITY;
+            for j in (first..last).rev() {
+                ago_s += logged_s(j);
+                if ago_s > 0.0 {
+                    let fell_m = (points[j].2 - last_m).max(0.0) + wanders_m;
+                    fastest_m_s = fastest_m_s.min(fell_m / ago_s + 0.5 * g * ago_s);
+                }
             }
+            !parted(last)
+                && stood_s >= MEDIAN_WINDOW_S.max(usual_s * (1.0 - CLOCK_SHARE))
+                && drop_m > wanders_m + falls_on_m(fastest_m_s, usual_s)
+                // The ground cuts the last drop short, so there it is the time stood that tells it from noise. In a slow log two
+                // samples stand that long, and noise alone brings two together.
+                && (!lands
+                    || (stood_s > wanders_m / SLOWEST_CANOPY_M_S
+                        && stood_s >= LANDS_AFTER * usual_s * (1.0 - CLOCK_SHARE)))
+        };
+        let mut first = back_to(last_m, wanders_m, last, past_any);
+        let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, before, 0.0));
+        let hangs_m = 2.0 * step_m + STUCK_WITHIN_M;
+        let flown_s = (hangs_m / SLOWEST_CANOPY_M_S).max(2.0 * coasts_s(hangs_m));
+        let mut told = stayed_s(first) > flown_s + window_s
+            || ((lands || drop_m > near_m) && falls_too_far(first));
+        let in_tail = points[points.len() - 1].1 - after_s < DESCENT_TAIL_S;
+        if drop_m > if in_tail { near_m } else { 2.0 * near_m } {
+            if !told {
+                first = back_to(
+                    level_m(past_large, MEDIAN_WINDOW_S),
+                    near_m,
+                    last,
+                    past_large,
+                );
+                told =
+                    falls_too_far(first) && falls_at_m_s(&points[first..next]) < SLOWEST_CANOPY_M_S;
+            }
+            past_large = next;
+        }
+        past_any = next;
+        if !told {
+            continue;
+        }
+        for _ in 0..LEVEL_READS {
+            let sooner = back_to(level_m(first, f64::INFINITY), near_m, last, past_stay);
+            if sooner >= first {
+                break;
+            }
+            first = sooner;
         }
         // It starts at the last sample before it, or at its own first, right when written, just after a drop.
-        let before = held[first.saturating_sub(1).max(since)];
-        since = next;
-        let window_s = MEDIAN_WINDOW_S.max(2.0 * interval_beside(time, lost, last, 0.0));
-        let level_m = 2.0 * step_m + STUCK_WITHIN_M;
-        let flown_s = (level_m / SLOWEST_CANOPY_M_S).max(2.0 * coasts_s(level_m));
-        if stayed_s > flown_s + window_s {
-            found.push(Gap {
-                before,
-                after,
-                from_s: time[before],
-                to_s: time[after],
-                hides: Hides::Stuck,
-            });
-        }
+        let (before, from_s, _) = points[first.saturating_sub(1).max(past_stay)];
+        found.push(Gap {
+            before,
+            after,
+            from_s,
+            to_s: after_s,
+            hides: Hides::Stuck,
+        });
+        (past_large, past_stay) = (next, next);
     }
     found
+}
+
+/// How fast the track falls over `points`, m/s: the least-squares line's, or none where they span no time.
+fn falls_at_m_s(points: &[(usize, f64, f64)]) -> f64 {
+    let many = number_of_samples(points.len());
+    let mean = |of: fn(&(usize, f64, f64)) -> f64| points.iter().map(of).sum::<f64>() / many;
+    let (mean_s, mean_m) = (mean(|p| p.1), mean(|p| p.2));
+    let (down, over) = points.iter().fold((0.0, 0.0), |(down, over), (_, t, h)| {
+        (
+            down - (t - mean_s) * (h - mean_m),
+            over + (t - mean_s).powi(2),
+        )
+    });
+    if over > 0.0 { down / over } else { 0.0 }
+}
+
+/// How long the heights beside a stay last before the next, s: the median of [`RATE_INTERVALS`], on the side where they last
+/// longer. A logger that samples its sensor more slowly than it writes gives each height several times. `changes` are the
+/// samples whose height isn't the one before's, each its place and its time, and the stay runs from place `first` up to `next`.
+fn heights_last_s(changes: &[(usize, f64)], (first, next): (usize, usize)) -> f64 {
+    let last_s = |changes: &[(usize, f64)]| {
+        let mut lasts: Vec<f64> = changes
+            .windows(2)
+            .map(|pair| pair[1].1 - pair[0].1)
+            .collect();
+        median(&mut lasts).unwrap_or(0.0)
+    };
+    let before = changes.partition_point(|(j, _)| *j <= first);
+    let after = changes.partition_point(|(j, _)| *j < next);
+    let until = (after + RATE_INTERVALS + 1).min(changes.len());
+    let from = before.saturating_sub(RATE_INTERVALS + 1);
+    last_s(&changes[from..before]).max(last_s(&changes[after..until]))
 }
 
 /// A track without the samples of its sensor's [`stays_on_the_way_down`], as if the log had lost them. A window, a
@@ -902,72 +1327,6 @@ impl Falling {
             .partition_point(|kept| *kept <= index)
             .saturating_sub(1)
     }
-}
-
-/// The interval past which a log is slow, s: under about 2.2 samples a second, HPR Sim's choice. A clock that jumps in such a log
-/// with nothing lost leaves a gap that holds an interval's flight too, and near the top a rocket's speed changes by much of
-/// itself in one. The slower of the speeds beside the gap then takes any time to cover that height, and hides the jump. In
-/// a faster log what it hides is less than the bounds on the times leave room for.
-const SLOW_LOG_S: f64 = 0.45;
-
-/// How long before the track's top a sensor that let go is asked whether it still catches up ([`caught_up_late`]), s, or
-/// [`CATCH_UP_INTERVALS`] of a slower log's.
-const CATCH_UP_S: f64 = 1.0;
-
-/// The least of a log's intervals [`CATCH_UP_S`] spans. The last interval into a top is near level whatever came before it.
-/// HPR Sim's choice.
-const CATCH_UP_INTERVALS: f64 = 2.5;
-
-/// The share of `g t²/2` a coast is surely under its top `t` before it ([`caught_up_late`]). It is all of it for a coast. The
-/// tenth is HPR Sim's choice, room for the end of a burn, as a chord can't show just when the motor stopped.
-const LEAST_COAST_SHARE: f64 = 0.9;
-
-/// Whether a sensor that stayed at one height until sample `after` was still catching up as its track reached its top, at
-/// place `at` of `points`. The track then climbs into the top as no coast does, in one of two ways. The top is the highest
-/// sample, up to half an `interval_s` from the track's own top, and `stirs_m` what noise and steps may have moved the climb by.
-///
-/// - Sooner than a coast ([`least_coast_s`]), from any sample since then within [`CATCH_UP_S`] of it, or a slow log's few intervals, or from the last.
-/// - Slower than one: from some sample since then, `t` before the top, it climbs less than [`LEAST_COAST_SHARE`] of the
-///   `g t²/2` a coast without drag does. Drag only makes a coast climb more in its last `t`. A motor that burned since makes it climb less, so no sample is
-///   asked from which the track still speeds up, by more than `stirs_m` could make of a chord over [`SPEED_WINDOW_S`].
-///
-/// A sensor that lets go does not stand at the rocket's height at once. If it is still behind when it meets the rocket
-/// coming down, the track's top is that meeting, and the rocket was higher.
-pub(super) fn caught_up_late(
-    points: &[(usize, f64, f64)],
-    (after, at): (usize, usize),
-    interval_s: f64,
-    stirs_m: f64,
-) -> bool {
-    let Some(&(_, top_s, top_m)) = points.get(at) else {
-        return false;
-    };
-    let since = points.partition_point(|(k, ..)| *k < after);
-    let asked_s = CATCH_UP_S.max(CATCH_UP_INTERVALS * interval_s);
-    // The chord from place `j` to the first sample a good while later, if the top isn't sooner.
-    let speed_from = |j: usize, on: &mut usize| {
-        let (_, t, h) = points[j];
-        while *on > j + 1 && points[*on - 1].1 - t >= SPEED_WINDOW_S {
-            *on -= 1;
-        }
-        let lasts_s = points[*on].1 - t;
-        (lasts_s >= SPEED_WINDOW_S).then(|| (points[*on].2 - h) / lasts_s)
-    };
-    let (mut on, mut fastest_m_s, mut coasts) = (at, f64::NEG_INFINITY, true);
-    (since..at).rev().enumerate().any(|(back, j)| {
-        let (_, t, h) = points[j];
-        if let Some(speed_m_s) = speed_from(j, &mut on) {
-            fastest_m_s = fastest_m_s.max(speed_m_s);
-            coasts &= speed_m_s + stirs_m / SPEED_WINDOW_S >= fastest_m_s;
-        }
-        let (climbs_s, climbs_m) = (top_s - t, top_m - h);
-        let coasts_s = (climbs_s - 0.5 * interval_s).max(0.0);
-        let sooner =
-            climbs_s + 0.5 * interval_s < least_coast_s((climbs_m - stirs_m).max(0.0), 0.0);
-        let least_m = LEAST_COAST_SHARE * 0.5 * STANDARD_GRAVITY_MPS2 * coasts_s * coasts_s;
-        let slower = coasts && climbs_m + stirs_m < least_m;
-        slower || (sooner && (back == 0 || climbs_s <= asked_s))
-    })
 }
 
 /// The highest the rocket could have been while its sensor stayed at one height ([`stays`]), m on the filtered
@@ -1403,7 +1762,7 @@ pub(super) fn apart(
     let (mut lost_s, mut lost_m) = (0.0, 0.0);
     for gap in gaps
         .iter()
-        .filter(|gap| !canopies_told || gap.hides != Hides::Stuck)
+        .filter(|gap| !canopies_told || !matches!(gap.hides, Hides::Stuck | Hides::Behind))
     {
         let (a, b) = (gap.before.max(from), gap.after.min(to));
         if a < b {
@@ -1572,6 +1931,478 @@ mod tests {
                     stays[0].from_s <= 5.0 && stays[0].to_s >= 15.0 - 1e-9,
                     "{stays:?}"
                 );
+            }
+        }
+    }
+
+    /// The samples of `flight`, `every_s` apart from `phase` of an interval on, in steps of `step_m`, for 20 s.
+    fn sampled(
+        (every_s, step_m, phase): (f64, f64, f64),
+        flight: impl Fn(f64) -> f64,
+    ) -> (Vec<f64>, Vec<f64>) {
+        (0..)
+            .map(|k: u32| (f64::from(k) + phase) * every_s)
+            .take_while(|t| *t < 20.0)
+            .map(|t| {
+                let height = flight(t);
+                let written = if step_m > 0.0 {
+                    (height / step_m).round() * step_m
+                } else {
+                    height
+                };
+                (t, written)
+            })
+            .unzip()
+    }
+
+    /// A stop of a second is told in a fall at 6 m/s or more, at 4 samples a second and up, by its drop alone. A rocket
+    /// thrown up at up to 9 m/s that falls back under gravity makes no such drop, nor does a logger that writes each height
+    /// for half a second.
+    #[test]
+    fn a_short_stop_is_told_by_a_drop_no_fall_makes() {
+        for every_s in [0.01, 0.02, 0.05, 0.1, 0.2, 0.25] {
+            for step_m in [0.0, 0.304_8, 1.0] {
+                for quarters in 0..4_u32 {
+                    let logger = (every_s, step_m, 0.25 * f64::from(quarters));
+                    let stays = |flight: &dyn Fn(f64) -> f64| {
+                        let (time, heights) = sampled(logger, flight);
+                        let to = time.len() - 1;
+                        stays_on_the_way_down(&time, &heights, (0, to), &[], step_m)
+                    };
+                    for falls_m_s in [6.0, 9.0, 15.0, 30.0] {
+                        let steady = |t: f64| 900.0 - falls_m_s * t;
+                        let stopped =
+                            |t: f64| steady(if (5.0..6.0).contains(&t) { 5.0 } else { t });
+                        let what = format!("{falls_m_s} m/s, {logger:?}");
+                        let told = stays(&stopped);
+                        assert_eq!(told.len(), 1, "{what}: {told:?}");
+                        assert!(
+                            told[0].from_s <= 5.0 + every_s && told[0].to_s >= 6.0 - 1e-9,
+                            "{what}: {told:?}"
+                        );
+                        assert!(stays(&steady).is_empty(), "{what}");
+                        // One that loses no more than noise may is not told: 3 m, a step and a meter.
+                        let half_a_second =
+                            |t: f64| steady(if (5.0..5.5).contains(&t) { 5.0 } else { t });
+                        let lost_m = falls_m_s * (0.5 + every_s) + 0.5 * step_m;
+                        if lost_m < NOISE_M + step_m + STUCK_WITHIN_M {
+                            assert!(stays(&half_a_second).is_empty(), "{what}, half a second");
+                        }
+                        let repeats = |t: f64| steady((t / 0.5).floor() * 0.5);
+                        assert!(stays(&repeats).is_empty(), "{what}, repeated");
+                    }
+                    for up_m_s in [1.0, 3.0, 5.0, 7.0, 9.0] {
+                        let thrown = |t: f64| {
+                            let since = t - 5.0;
+                            if since < 0.0 {
+                                900.0 - 20.0 * t
+                            } else {
+                                800.0 + up_m_s * since - 0.5 * STANDARD_GRAVITY_MPS2 * since * since
+                            }
+                        };
+                        assert!(stays(&thrown).is_empty(), "up at {up_m_s} m/s, {logger:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// Noise that ends the look back inside a stop leaves none of it for the rocket's fall: the stop starts at the first height it
+    /// stood at. Without noise it starts at the last sample more than a meter above, and takes in none of the fall before.
+    #[test]
+    fn a_stop_in_noise_starts_at_the_first_height_it_stood_at() {
+        for every_s in [0.05, 0.1, 0.2] {
+            for falls_m_s in [5.0, 9.0, 20.0] {
+                for swings_m in [0.0, 3.0, -3.0] {
+                    let steady = |t: f64| 900.0 - falls_m_s * t;
+                    let flight = |t: f64| {
+                        let part = (t - 5.5).clamp(0.0, 1.0);
+                        let swing_m = swings_m * (std::f64::consts::PI * part).sin().powi(2);
+                        steady(if (5.0..8.0).contains(&t) { 5.0 } else { t }) + swing_m
+                    };
+                    let (time, heights) = sampled((every_s, 0.0, 0.0), flight);
+                    let to = time.len() - 1;
+                    let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 0.0);
+                    let what =
+                        format!("{falls_m_s} m/s every {every_s} s, a swing of {swings_m} m");
+                    assert_eq!(told.len(), 1, "{what}: {told:?}");
+                    let soonest_s = 5.0 - STUCK_WITHIN_M / falls_m_s - every_s;
+                    assert!(
+                        (soonest_s - 1e-9..=5.0 + 1e-9).contains(&told[0].from_s)
+                            && told[0].to_s >= 8.0 - 1e-9,
+                        "{what}: {told:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// `heights` with noise of up to `most_m` either way, the same for the same `seed`, as the running median reads them.
+    fn in_noise(every_s: f64, heights: &[f64], (most_m, seed): (f64, usize)) -> Vec<f64> {
+        let noisy: Vec<f64> = heights
+            .iter()
+            .enumerate()
+            .map(|(k, h)| {
+                let mixed = (k + 7_919 * seed + 1).wrapping_mul(2_654_435_761) >> 16 & 0xffff;
+                h + most_m * (number(mixed) / 32_767.5 - 1.0)
+            })
+            .collect();
+        running_median(&noisy, half_window(every_s))
+    }
+
+    /// Noise of up to 1.75 m, a standard deviation of 1 m, hides no stop of 2 s in a fall at 15 m/s or more, though the running
+    /// median's last height before the drop is then the stop's lowest. The stop is told whole: it starts within a sample and a
+    /// tenth of a second of where it did, but for one in a hundred. In the same noise a fall with no stop shows none.
+    #[test]
+    fn a_stop_in_loud_noise_is_told_whole_and_a_fall_in_it_is_none() {
+        let (mut late, mut asked) = (0, 0);
+        for every_s in [0.01, 0.02, 0.05, 0.1, 0.2] {
+            for falls_m_s in [15.0, 25.0, 40.0] {
+                for seed in 0..40 {
+                    let noise = (1.75, seed);
+                    let steady = |t: f64| 900.0 - falls_m_s * t;
+                    let what = format!("{falls_m_s} m/s every {every_s} s, noise {seed}");
+                    let (time, heights) = sampled((every_s, 0.0, 0.0), steady);
+                    let to = time.len() - 1;
+                    let sound = in_noise(every_s, &heights, noise);
+                    let none = stays_on_the_way_down(&time, &sound, (0, to), &[], 0.0);
+                    assert!(none.is_empty(), "{what}: {none:?}");
+                    let (time, heights) = sampled((every_s, 0.0, 0.0), |t| {
+                        steady(if (5.0..7.0).contains(&t) { 5.0 } else { t })
+                    });
+                    let stopped = in_noise(every_s, &heights, noise);
+                    let told = stays_on_the_way_down(&time, &stopped, (0, to), &[], 0.0);
+                    assert_eq!(told.len(), 1, "{what}: {told:?}");
+                    let (from_s, to_s) = (told[0].from_s, told[0].to_s);
+                    // The median carries a drop up to half its window.
+                    assert!((to_s - 7.0).abs() <= 0.15 + every_s, "{what}: {told:?}");
+                    assert!(
+                        from_s > 5.0 - 0.15 - 2.0 * every_s - 4.0 / falls_m_s,
+                        "{what}: {told:?}"
+                    );
+                    late += usize::from(from_s > 5.1 + every_s);
+                    asked += 1;
+                }
+            }
+        }
+        println!("{late} of {asked} stops in loud noise start late");
+        assert!(100 * late <= asked, "{late} of {asked}");
+    }
+
+    /// A track that falls as a canopy does and then drops by 9 m at once, as a charge's jolt or a gust moves it, didn't stand
+    /// still, so no sensor stopped. One that stood still before the same drop did.
+    #[test]
+    fn a_drop_out_of_a_steady_fall_ends_no_stay() {
+        for every_s in [0.02, 0.05, 0.1] {
+            for falls_m_s in [4.0, 5.0, 7.0, 10.0] {
+                let what = format!("{falls_m_s} m/s every {every_s} s");
+                let dropped = |t: f64| 900.0 - falls_m_s * t - if t > 5.0 { 9.0 } else { 0.0 };
+                let (time, heights) = sampled((every_s, 0.0, 0.0), dropped);
+                let to = time.len() - 1;
+                let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 0.0);
+                assert!(told.is_empty(), "{what}: {told:?}");
+                let (time, heights) = sampled((every_s, 0.0, 0.0), |t| {
+                    dropped(if (4.0..=5.0).contains(&t) { 4.0 } else { t })
+                });
+                let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 0.0);
+                assert_eq!(told.len(), 1, "{what}: {told:?}");
+            }
+        }
+    }
+
+    /// A stop that noise hides from the first look is told by a drop of 6 m only in the last 2 s, where it would read as the main.
+    /// Higher up a drop that small may be a gust's or a swing's, and only one of more than 8 m tells it.
+    #[test]
+    fn a_small_drop_out_of_noise_ends_a_stay_only_in_the_mains_tail() {
+        for every_s in [0.02, 0.05, 0.1] {
+            for (drops_m, lands_s, stays) in [
+                (6.0, 1.5, 1),
+                (6.0, 2.5, 0),
+                (6.0, 10.0, 0),
+                (10.0, 1.5, 1),
+                (10.0, 10.0, 1),
+            ] {
+                // Down at 6 m/s, level from 6 s to 7 s but for its last sample, which stands 2.5 m lower.
+                let (time, heights) = sampled((every_s, 0.0, 0.0), |t| {
+                    if t < 6.0 {
+                        506.0 - 6.0 * t
+                    } else if t < 7.0 - 1.5 * every_s {
+                        470.0
+                    } else if t < 7.0 - 0.5 * every_s {
+                        467.5
+                    } else {
+                        467.5 - drops_m - 6.0 * (t - 7.0)
+                    }
+                });
+                let to = time.partition_point(|t| *t <= 7.0 + lands_s);
+                let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 0.0);
+                let what =
+                    format!("{drops_m} m, {lands_s} s before the end, every {every_s} s: {told:?}");
+                assert_eq!(told.len(), stays, "{what}");
+            }
+        }
+    }
+
+    /// A stop's level is read twice. Its last 0.4 s stand 3 m lower than the rest, with heights of both between. The first level is
+    /// that of the end, and carries the start back only to those. The second is that of most of the stop, and carries it back whole.
+    #[test]
+    fn a_stops_level_is_read_again_from_where_it_started() {
+        let every_s = 0.05;
+        let falls_m = 25.0 * every_s;
+        let mut heights: Vec<f64> = (1..=100_u32)
+            .rev()
+            .map(|k| 303.0 + falls_m * f64::from(k))
+            .collect();
+        let starts = heights.len();
+        heights.extend([303.0; 30]);
+        heights.extend([301.9, 300.9, 303.0, 303.0, 303.0, 303.0].repeat(8));
+        heights.extend([301.9, 300.9]);
+        heights.extend([300.0; 8]);
+        let ends = heights.len();
+        heights.extend((1..=100_u32).map(|k| 280.0 - 0.5 * falls_m * f64::from(k)));
+        let time: Vec<f64> = (0_u32..)
+            .map(|k| f64::from(k) * every_s)
+            .take(heights.len())
+            .collect();
+        let told = stays_on_the_way_down(&time, &heights, (0, time.len() - 1), &[], 0.0);
+        assert_eq!(told.len(), 1, "{told:?}");
+        assert_eq!(
+            (told[0].before, told[0].after),
+            (starts - 1, ends),
+            "{told:?}"
+        );
+    }
+
+    /// A last drop of 3.75 m to the ground, in steps of 1 m, out of a fall at 5 m/s. The track passes a step and 1 m in 0.4 s, less than
+    /// the slowest canopy takes, so no sensor stopped. One that stood for a second before the same drop did.
+    #[test]
+    fn a_drop_to_the_ground_ends_a_stay_only_after_longer_than_a_canopy_takes() {
+        for (stands_s, stays) in [(0.0, 0), (1.0, 1)] {
+            let (time, mut heights) =
+                sampled((0.05, 0.0, 0.0), |t| 100.0 - 5.0 * t.min(10.0 - stands_s));
+            let to = time.partition_point(|t| *t <= 10.01);
+            heights[to] = heights[to - 1] - 3.75;
+            let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 1.0);
+            assert_eq!(told.len(), stays, "{stands_s} s: {told:?}");
+        }
+    }
+
+    /// Two descents of the synthetic census, sampled twice a second in about half a meter of noise. The last two heights above the
+    /// ground came together by chance, and then a drop larger than any fall's. Neither sensor stopped. A stay of three heights at
+    /// one level before that drop is one.
+    #[test]
+    fn two_heights_that_noise_brings_together_above_the_ground_are_no_stop() {
+        let last_of = |heights: &[f64]| {
+            let time: Vec<f64> = (0..heights.len()).map(|k| 0.5 * number(k)).collect();
+            stays_on_the_way_down(&time, heights, (0, heights.len() - 1), &[], 0.304_8).len()
+        };
+        let a_895 = [19.51, 15.85, 12.19, 8.23, 7.32, 1.22];
+        let b_426 = [16.76, 13.41, 10.06, 8.23, 6.4, 3.96, 3.96, -1.22];
+        assert_eq!((last_of(&a_895), last_of(&b_426)), (0, 0));
+        let stopped = [19.51, 15.85, 12.19, 8.23, 7.32, 7.62, 1.22];
+        assert_eq!(last_of(&stopped), 1);
+    }
+
+    /// Two stops with a tenth to half a second of the fall between them, in noise and without, are told as one or two stays, in
+    /// order, and neither starts before the other ends. Between them they hold every sample the sensor was stopped at, but for one
+    /// flight in a hundred in the loudest noise.
+    #[test]
+    fn two_stops_close_together_never_overlap() {
+        let (mut asked, mut short) = (0, 0);
+        for every_s in [0.02, 0.05, 0.1] {
+            for tenths in 1..=5_u32 {
+                for seed in 0..20 {
+                    let again_s = 6.0 + 0.1 * f64::from(tenths);
+                    let (time, heights) = sampled((every_s, 0.0, 0.0), |t| {
+                        let seen_s = if (5.0..6.0).contains(&t) {
+                            5.0
+                        } else if (again_s..again_s + 1.0).contains(&t) {
+                            again_s
+                        } else {
+                            t
+                        };
+                        900.0 - 25.0 * seen_s
+                    });
+                    let to = time.len() - 1;
+                    for most_m in [0.0, 1.0, 1.75] {
+                        let heights = in_noise(every_s, &heights, (most_m, seed));
+                        let told = stays_on_the_way_down(&time, &heights, (0, to), &[], 0.0);
+                        let what = format!(
+                            "{tenths} tenths apart every {every_s} s, {most_m} m, {seed}: {told:?}"
+                        );
+                        assert!((1..=2).contains(&told.len()), "{what}");
+                        for pair in told.windows(2) {
+                            assert!(pair[0].after <= pair[1].before, "{what}");
+                        }
+                        let (first, last) = (told[0], told[told.len() - 1]);
+                        let window_s = 0.15 + every_s;
+                        let whole = first.from_s <= 5.1 + window_s
+                            && (last.to_s - again_s - 1.0).abs() <= window_s;
+                        assert!(whole || most_m > 1.0, "{what}");
+                        (asked, short) = (asked + 1, short + u32::from(!whole));
+                    }
+                }
+            }
+        }
+        println!("{short} of {asked} pairs of stops aren't told whole");
+        assert!(100 * short <= asked, "{short} of {asked}");
+    }
+
+    /// A main that throws the rocket up as it opens is no sensor that stopped, however slowly it is logged. The rocket is back at
+    /// the height it was thrown from only by falling from its top, so it may fall further by the next sample than one that hung.
+    #[test]
+    fn a_rocket_thrown_up_in_a_slow_log_is_no_stop() {
+        for twentieths in 2..=24_u32 {
+            let every_s = 0.05 * f64::from(twentieths);
+            for step_m in [0.0, 0.304_8, 1.0] {
+                for eighths in 0..8_u32 {
+                    for halves in 2..=20_u32 {
+                        let up_m_s = 0.5 * f64::from(halves);
+                        let logger = (every_s, step_m, 0.125 * f64::from(eighths));
+                        let (time, heights) = sampled(logger, |t| {
+                            let since = t - 5.0;
+                            if since < 0.0 {
+                                800.0 - 20.0 * since
+                            } else {
+                                800.0 + up_m_s * since - 0.5 * STANDARD_GRAVITY_MPS2 * since * since
+                            }
+                        });
+                        let to = time.len() - 1;
+                        let told = stays_on_the_way_down(&time, &heights, (0, to), &[], step_m);
+                        assert!(told.is_empty(), "up at {up_m_s} m/s, {logger:?}: {told:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// The highest place of a track, and whether it comes into it as only a sensor that catches up does.
+    fn straight_into_its_top(
+        (every_s, step_m, phase): (f64, f64, f64),
+        flight: impl Fn(f64) -> f64,
+    ) -> Option<Straight> {
+        let (time, heights) = sampled((every_s, step_m, phase), flight);
+        let points: Vec<_> = (0..time.len()).map(|k| (k, time[k], heights[k])).collect();
+        let at = super::super::arg_max(&heights).unwrap();
+        comes_in_straight(&points, None, (0, at), every_s, 2.0 * (NOISE_M + step_m))
+    }
+
+    /// A coast to a top at 10 s, one after a motor that pushed the rocket up at a steady speed until 0.5 to 3 s before it, and
+    /// one a canopy cuts short don't come in as a sensor does that catches up. One that does at 10 m/s or more is told, whether
+    /// the rocket it meets falls free or under a canopy, and as straight.
+    #[test]
+    fn a_track_that_comes_into_its_top_straight_and_turns_there_is_no_coasts() {
+        let g = STANDARD_GRAVITY_MPS2;
+        for every_s in [0.01, 0.05, 0.1, 0.2] {
+            for step_m in [0.0, 0.304_8, 1.0] {
+                for quarters in 0..4_u32 {
+                    let logger = (every_s, step_m, 0.25 * f64::from(quarters));
+                    let coast = |t: f64| 800.0 - 0.5 * g * (t - 10.0).powi(2);
+                    assert_eq!(straight_into_its_top(logger, coast), None, "{logger:?}");
+                    for burns_to_s in [7.0, 8.0, 8.5, 9.0, 9.5] {
+                        let steady_m_s = g * (10.0 - burns_to_s);
+                        let pushed = |t: f64| {
+                            coast(t.max(burns_to_s)) - steady_m_s * (burns_to_s - t).max(0.0)
+                        };
+                        let what = format!("a motor to {burns_to_s} s, {logger:?}");
+                        assert_eq!(straight_into_its_top(logger, pushed), None, "{what}");
+                    }
+                    for cut_short_at_m_s in [15.0, 30.0, 60.0] {
+                        // It coasts to 10 s, where a canopy stops it at once.
+                        let cut = |t: f64| {
+                            let to = t - 10.0;
+                            800.0
+                                + if to < 0.0 {
+                                    cut_short_at_m_s * to - 0.5 * g * to * to
+                                } else {
+                                    -20.0 * to
+                                }
+                        };
+                        let what = format!("a canopy at {cut_short_at_m_s} m/s, {logger:?}");
+                        assert_eq!(straight_into_its_top(logger, cut), None, "{what}");
+                    }
+                    for catches_up_m_s in [10.0, 20.0, 50.0, 100.0] {
+                        for falls_m_s in [5.0, 20.0, 60.0] {
+                            // The sample nearest the corner may be this far from it, and that bends the track.
+                            if (catches_up_m_s + falls_m_s) * every_s > 12.0 {
+                                continue;
+                            }
+                            let behind = |t: f64| {
+                                let to = t - 10.0;
+                                800.0
+                                    + if to < 0.0 {
+                                        catches_up_m_s * to
+                                    } else {
+                                        -falls_m_s * to
+                                    }
+                            };
+                            let what = format!("{catches_up_m_s} m/s into {falls_m_s}, {logger:?}");
+                            let straight = straight_into_its_top(logger, behind);
+                            let bends_m = straight.map(|straight| straight.bends_m.abs());
+                            let least_m = catches_up_m_s.max(falls_m_s) * every_s + 2.0 * step_m;
+                            assert!(
+                                bends_m.is_some_and(|m| m <= least_m),
+                                "{what}: {straight:?}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A coast turns no corner at its top, however much drag it has down to a steady fall nose first of 30 m/s and whether it
+    /// then falls free or under a canopy, wherever its top lies between two samples. A sensor that
+    /// meets the falling rocket at 15 m/s or more turns one, at 5 samples a second and more.
+    #[test]
+    fn only_a_sensor_that_catches_up_turns_a_corner_at_its_top() {
+        let g = STANDARD_GRAVITY_MPS2;
+        let turns = |every_s: f64, phase: f64, flight: &dyn Fn(f64) -> f64| {
+            let (time, heights) = sampled((every_s, 0.0, phase), flight);
+            let points: Vec<_> = (0..time.len()).map(|k| (k, time[k], heights[k])).collect();
+            let at = super::super::arg_max(&heights).unwrap();
+            let from = points.partition_point(|(_, t, _)| *t < points[at].1 - 3.5);
+            (from..at).any(|j| turns_a_corner(&points, (j, at), every_s, 2.0 * NOISE_M))
+        };
+        for every_s in [0.01, 0.1, 0.2, 0.5, 1.0] {
+            for tenths in 0..10_u32 {
+                let phase = 0.1 * f64::from(tenths);
+                for nose_first_m_s in [30.0_f64, 45.0, 80.0, 200.0] {
+                    for falls_m_s in [5.0, 25.0, f64::INFINITY] {
+                        let v = nose_first_m_s;
+                        let coast = |t: f64| {
+                            let to = t - 12.0;
+                            if to < 0.0 {
+                                let angle = (-g * to / v).min(1.5);
+                                900.0 + v * v / g * angle.cos().ln()
+                            } else {
+                                900.0 - (0.5 * g * to * to).min(falls_m_s * to)
+                            }
+                        };
+                        let what = format!("{v} m/s, then {falls_m_s}, every {every_s} s, {phase}");
+                        assert!(!turns(every_s, phase, &coast), "{what}");
+                    }
+                }
+                for catches_up_m_s in [15.0, 40.0, 100.0] {
+                    if every_s > 0.2 {
+                        continue;
+                    }
+                    for falls_m_s in [5.0, 25.0] {
+                        let behind = |t: f64| {
+                            let to = t - 12.0;
+                            900.0
+                                + if to < 0.0 {
+                                    catches_up_m_s * to
+                                } else {
+                                    -falls_m_s * to
+                                }
+                        };
+                        let what = format!(
+                            "{catches_up_m_s} m/s into {falls_m_s}, every {every_s} s, {phase}"
+                        );
+                        assert!(turns(every_s, phase, &behind), "{what}");
+                    }
+                }
             }
         }
     }
