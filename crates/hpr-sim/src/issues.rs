@@ -2050,9 +2050,9 @@ impl IssueWarning {
             KnownIssue::FlareFallback => format!(
                 "a flare the shock-expansion method doesn't take moves the whole body off the \
                  method from Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or sits \
-                 behind a boattail or ahead of another part that lifts. On a test rocket with a \
-                 2° flare and fins 0.4 calibers in span, a slight boattail or second flare behind \
-                 the flare put the center of pressure 1.67 calibers aft of the method's at Mach 4. \
+                 behind a boattail or ahead of another part that lifts. One test rocket has a 2° \
+                 flare and fins 0.4 calibers in span. At Mach 4, a slight boattail or second flare \
+                 behind that flare put the center of pressure 1.67 calibers aft of the method's. \
                  Smaller fins moved it further. That is at zero angle of attack, where \
                  HPR Sim takes its margins, and sets one calculation against another, not a \
                  measurement. So the flight margin may read high, the side that flatters. A flare \
@@ -6226,9 +6226,9 @@ mod tests {
         for words in [
             "issue #2127: a flare the shock-expansion method doesn't take",
             "moves the whole body off the method from Mach 1.2",
-            "On a test rocket with a 2° flare and fins 0.4 calibers in span, a slight boattail or \
-             second flare behind the flare put the center of pressure 1.67 calibers aft of the \
-             method's at Mach 4. Smaller fins moved it further. That is at zero angle of attack, \
+            "One test rocket has a 2° flare and fins 0.4 calibers in span. At Mach 4, a slight boattail \
+             or second flare behind that flare put the center of pressure 1.67 calibers aft of the \
+             method's. Smaller fins moved it further. That is at zero angle of attack, \
              where HPR Sim takes its margins, and sets one calculation against another, not a \
              measurement",
             "So the flight margin may read high, the side that flatters. A flare behind a boattail \
@@ -6246,9 +6246,9 @@ mod tests {
             "off the method past Mach 1.2",
             "Such shapes include a widening transition leading the body",
             "the same happens if the method fails on a body",
-            "On test rockets led by such a transition, run to Mach 4, the center of pressure moved \
-             aft with fins, by up to 0.78 calibers, with the largest fins tried, 1.11 calibers in \
-             span. Without fins it moved forward at Mach 3. That is at zero angle of attack, where \
+            "On test rockets led by such a transition, run to Mach 4, the center of pressure sat \
+             aft of a nose cone's with fins, by up to 0.78 calibers, with the largest fins tried, \
+             1.11 calibers in span. Without fins, on a pointed one, it sat forward at Mach 3. That is at zero angle of attack, where \
              HPR Sim takes its margins, and sets one calculation against another, not a measurement",
             "So with fins the flight margin may read high, the side that flatters. The static \
              margin, taken at Mach 0, does not change",
