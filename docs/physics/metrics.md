@@ -721,8 +721,8 @@ separation), or after a powered separation the sustainer's. Each separated body 
 own landing, with its body number. Body 0 keeps the nose, and 1 is the stages aft of the split.
 
 Under a parachute the landing's time, drift and speed rest on one drag coefficient at every speed: the
-design's, or the middle of Knacke's range for the canopy's type. On long suspension lines that reads the
-drift short, and on short ones the landing speed low
+design's, or the middle of Knacke's range for the canopy's type. For a flat circular canopy on that middle,
+the drift reads short on long suspension lines, and the landing speed low on short ones
 ([which way it errs](recovery.md#which-way-one-drag-coefficient-errs)).
 
 A flight that did not land has no landing and no ground-hit speed: `None`. A test checks this for a

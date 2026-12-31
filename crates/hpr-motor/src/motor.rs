@@ -460,8 +460,12 @@ impl SolidMotor {
     ///
     /// It is never less than zero: a charge whose delay is shorter than the tail of the curve fires
     /// at burnout. A motor of no delay is the case that matters: its charge fires once the
-    /// propellant has burned through, and a stage that comes apart on it has to be spent.
+    /// propellant has burned through, and a stage that comes apart on it has to be spent. A NaN delay
+    /// gives NaN.
     pub fn charge_after_burnout_s(&self, delay_s: f64) -> f64 {
+        if delay_s.is_nan() {
+            return f64::NAN;
+        }
         (delay_s - (self.burnout_time_s() - self.burn_end_s())).max(0.0)
     }
 

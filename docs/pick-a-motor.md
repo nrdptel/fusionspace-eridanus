@@ -346,7 +346,7 @@ The last figures are a tolerance and the speeds at its short end and its long en
 code commercial motors are certified to, lets a delay miss its label by 1.5 s or 20%, whichever is
 greater, up to 3 s ([Choosing the numbers](monte-carlo.md#choosing-the-numbers)). It is the pass mark for
 a motor type's certification firings, not a limit on the motor you fly. At each end the line gives the
-vertical speed, up or down, and the airspeed. A parachute opens at the airspeed. A flight that leans, off a
+vertical speed, up or down, and the airspeed. The load on an opening parachute follows the airspeed. A flight that leans, off a
 tilted rail or into the wind, still moves sideways at its apogee, so the airspeed is the higher of the two,
 often by far.
 
@@ -372,11 +372,14 @@ model motors. It isn't the mean above, though the figures match.
 
 - The scatter is centered on the delay you give, so this run leaves out the early mean. As a share of
   the label, that mean was 9%. So run it again with a delay at least a tenth shorter, here `--delay 9`,
-  and take the faster of the two openings.
-- Take a sixth off a delay near 14 s flown at its full length, not drilled shorter. Twelve firings of one
-  motor's 14 s delay averaged 11.7 s ([the 2018 study](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tmt-delay-study-2018.md)).
+  and take the larger `95%` opening airspeed of the two runs.
+- A long delay flown at its full length may run shorter still. Twelve firings of one motor's 14 s delay
+  averaged 11.7 s ([the 2018 study](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tmt-delay-study-2018.md)).
+  Don't drill it for that, which would fire it sooner yet. Run `hpr mc` once more with `--delay 11.7`, to see
+  how fast it would open.
 - In the `opening airspeed` column, one flight in twenty opened faster than the `95%` row.
-- A charge more than 1 s past apogee counts there too, in a fall the simulator doesn't predict
+- That column also counts charges more than 1 s past apogee. Their speeds come from a fall the simulator
+  doesn't predict
   ([Monte Carlo dispersion](monte-carlo.md)).
 
 An end gets no speed where the flight with the charges held stops matching the one a charge

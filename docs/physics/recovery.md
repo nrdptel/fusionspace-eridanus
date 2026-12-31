@@ -458,7 +458,7 @@ A device's charge fires at its `Trigger`:
   ignition to that detection. For a timer set past apogee, the simulated canopy then opens slower
   than the real one, the side that flatters it.
 - `MotorDelay { motor }`: that motor's [ejection charge](../glossary.md#ejection-delay). It fires
-  its delay after its burn ends, where the thrust falls past a threshold, 5% of its peak, and never before its
+  its delay after its burn ends, where the thrust last falls to 5% of its peak, and never before its
   burnout ([Delays](motor.md#delays)). The motor must have a delay in seconds; a plugged motor or
   one with no delay set is refused.
 - `Burnout { motor, delay_s }`: a given delay after that motor's burnout, whatever its ejection
@@ -527,7 +527,7 @@ main's filling), `GroundHit`.
 Trigger times known before the flight (a time, or a motor delay) are
 [stop times](../glossary.md#stop-time), and so is every deployment and end of filling. So no
 integration step straddles a change in the drag area. A canopy that fills over a distance has more on the
-way, each measuring how far it has moved: 32 or so, and hundreds for a large canopy on a light load.
+way, each measuring how far it has moved: 32 or so, and more for a large canopy on a light load.
 
 ### Inflation
 
@@ -570,28 +570,33 @@ from Table 5-6's **unreefed** column (printed page 5-44): 8 for a flat circular 
 The time holds where the canopy only slows down as it fills. Near rest it doesn't. At an apogee in still
 air the airspeed is almost nothing, so $n D_0/v$ runs to many seconds, while the falling rocket soon covers
 the distance. So the simulator's canopy is full at whichever comes first: $t_f$ after line stretch, or once
-it has moved $n D_0$ through the air. With $s$ the distance it has moved, its drag area is
+it has moved $n D_0$ through the air. With $s$ the distance it has moved and $f$ the larger share, its drag area is
 
 $$
 \begin{aligned}
+f(t) &= \max\left(\frac{t - t_d}{t_f}, \frac{s}{n D_0}\right) \\
 (C_D S)(t) &= (C_D S)_0 \\
-&\quad \cdot \min\left(1, \max\left(\frac{t - t_d}{t_f}, \frac{s}{n D_0}\right)\right)^j
+&\quad \cdot \min\left(1, f(t)\right)^j
 \end{aligned}
 $$
 
 - **From rest**, $t_f$ is infinite and the distance alone fills the canopy.
-- **Fast**, $t_f$ comes first: from 12 m/s (39 ft/s) moving level and 23.3 m/s (76 ft/s) straight down,
-  for the canopy and rocket below. A falling rocket still speeds up as the canopy starts to fill, so the
-  distance leads early on. From 20 m/s (66 ft/s) up, that makes the peak load read up to 3% under Knacke's time
-  law for that pair. It reads up to 4.2% under for 12 others, of 2 to 35 kg (4.4 to 77 lb) under canopies 0.9 to
-  3.6 m (3.0 to 11.8 ft) across. A test pins the pair below and one near 4%.
-- **Below about 9 m/s (30 ft/s) moving level, or 7 m/s (23 ft/s) straight down**, it reads lower still
-  against his published time law: for the rocket below, by up to 14% and 5%, at peak forces under 145 N
-  (33 lbf). A heavier one under the same canopy reads lower: at 12 kg (26 lb), by up to 28% and 22%.
-  Knacke's time let the rocket speed up before the canopy filled.
+- **Fast**, $t_f$ comes first. A falling rocket still speeds up as the canopy starts to fill, so the
+  distance can lead early on, and the peak load reads a little under Knacke's time law.
+- **Slow**, the peak load reads further under his time law, and further again for a heavier rocket. His
+  time let the rocket speed up before the canopy filled.
 - **The larger of the two is the simulator's choice**, not Knacke's. The distance alone would fill a
-  canopy that slows down later than his time does. Against his published time law, it would read a fast
-  opening's peak load low, by 10% at 60 m/s (197 ft/s): the side that flatters a harness.
+  canopy that slows down later than his time does, so it would read a fast opening's peak load lower:
+  the side that flatters a harness.
+
+Tests hold how far under his time law the peak load reads, straight down unless the table says level:
+
+| a flat circular canopy | the rocket | opens at | the most its peak load reads under, rounded |
+|---|--:|--:|--:|
+| 1.5 m (4.9 ft) | 8.3 kg (18.3 lb) | 20 to 60 m/s (66 to 197 ft/s) | 3% under |
+| 2.5 m (8.2 ft) | 8.3 kg (18.3 lb) | 20 to 60 m/s (66 to 197 ft/s) | 4% under |
+| 1.5 m (4.9 ft) | 8.3 kg (18.3 lb) | 1 to 15 m/s (3.3 to 49 ft/s) | 5% under, and 14% moving level |
+| 1.5 m (4.9 ft) | 12 kg (26 lb) | 1 to 15 m/s (3.3 to 49 ft/s) | 22% under, and 28% moving level |
 
 A worked example: a flat circular canopy 1.5 m (4.9 ft) across has $n D_0$ = 12 m (39 ft). Let it open
 moving level at 1 m/s (3.3 ft/s) under an 8.3 kg (18.3 lb) rocket at sea level. Knacke's time would be
@@ -864,7 +869,7 @@ both landings, and let the range safety officer decide.
 
 `hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name seven known issues of the
 descent and the motor wherever a flight meets them. #741, #1038, #1165 and #1264 give both signs;
-#756's descent time and drift read short; #2133's landing speed reads low; #1813's charge fires late; #2073's thrust reads high unless its stand's pressure was
+#756's descent time and drift read short; #2133's landing speed reads low; #2073's thrust reads high unless its stand's pressure was
 above standard sea level's
 ([ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md),
 the nozzle's reference;
@@ -1304,7 +1309,7 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   held instead by what is left of it. For a device opened at apogee this holds by construction,
   as it takes out the apogee's own time. The evidence on the descent itself is the landing speed.
   On the dual-deploy flights it is also the drogue's speed as the main opens, within 0.07% on 5 of 6.
-- 33 devices open on a motor's charge. HPR Sim fires each up to 0.17 s sooner, since it starts the delay at
+- 33 devices are timed by a motor's charge. HPR Sim fires each up to 0.17 s sooner, since it starts the delay at
   the burn's end and OpenRocket at the thrust curve's last point
   ([where the delay starts](motor.md#delays)). With that taken out, the two agree to 0.001 s.
 - The *Base drag hack*'s three flights have no named cause either, but read high in apogee

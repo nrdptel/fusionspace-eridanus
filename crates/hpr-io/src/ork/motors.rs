@@ -1516,6 +1516,10 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
         .collect()
 }
 
+/// The most looks at a motor from a stage [`retime_charges`] takes: twice what one configuration of
+/// the most motors costs in a rocket of the most stages.
+const MAX_RETIMED: usize = 1 << 25;
+
 /// Works out again each time a saved design's motor lights or stage parts on a motor's ejection
 /// charge, where the time saved is the one a release before 0.3 worked out.
 ///
@@ -1526,14 +1530,23 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
 /// same charge is timed as it flies, so without this one charge would fire at two times.
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
-/// stays. So does every time of a configuration that couldn't be flown as its events say, and of a
+/// stays. So does every time of a configuration that couldn't be flown as its events say, of one of
+/// more motors than a design may place ([`MAX_MOTORS`](hpr_design::config::MAX_MOTORS)) and of a
 /// rocket of more stages than a design may hold parts
-/// ([`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS)), which is refused before it flies.
+/// ([`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS)): both are refused before they fly. And so
+/// does every time of a document whose stages, times its configurations and all their motors, come
+/// to more than 33,554,432 (2²⁵): one far past any rocket's, which would take many seconds to read.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
-    // Each separation's time costs a pass over the motors.
-    if rocket.stages.len() > hpr_design::tree::MAX_COMPONENTS {
+    // Each separation costs a look at every motor of its configuration, twice over.
+    let stages = rocket.stages.len();
+    let asked = motors
+        .configurations
+        .iter()
+        .map(|configuration| configuration.motors.len().saturating_add(1))
+        .fold(0_usize, usize::saturating_add);
+    if stages > hpr_design::tree::MAX_COMPONENTS || stages.saturating_mul(asked) > MAX_RETIMED {
         return;
     }
     let hung_on = hung_on(rocket);
@@ -1550,6 +1563,9 @@ pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[S
         let Some(flies) = flown.get_mut(configuration.id.as_str()) else {
             continue;
         };
+        if configuration.motors.len() > hpr_design::config::MAX_MOTORS {
+            continue;
+        }
         // Those releases' times are today's for delays longer by each motor's tail.
         let mut before = configuration.clone();
         let mut tails = false;

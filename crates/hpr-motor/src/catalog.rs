@@ -2279,6 +2279,7 @@ mod tests {
         for delay_s in [0.0, 1.0, 3.65] {
             assert_eq!(motor.charge_after_burnout_s(delay_s), 0.0);
         }
+        assert!(motor.charge_after_burnout_s(f64::NAN).is_nan());
 
         let (mut tails_s, mut offered) = (Vec::new(), 0);
         for entry in &catalog.motors {

@@ -695,7 +695,7 @@
       ]
     },
     "Landing": {
-      "description": "Where and how fast a body landed: where its center of mass came down to the launch site's\nheight on the ellipsoid. There is no terrain. Under a parachute the time, the drift and the\nspeeds rest on one drag coefficient at every speed: the design's, or the middle of Knacke's\nrange for a parachute type with none. Against his curves by speed, that middle reads the time and the drift\nshort on lines about as long as the canopy is wide, and the landing speed low on lines 0.6 as\nlong ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).",
+      "description": "Where and how fast a body landed: where its center of mass came down to the launch site's\nheight on the ellipsoid. There is no terrain. Under a parachute the time, the drift and the\nspeeds rest on one drag coefficient at every speed: the file's, or OpenRocket's own for a `.ork`\nthat states none. Against Knacke's curves by speed, a flat circular canopy on the middle of his\ntable's range reads the time and the drift short on lines about as long as it is wide, and the\nlanding speed low on lines 0.6 as long\n([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).",
       "type": "object",
       "properties": {
         "body": {
@@ -1634,7 +1634,7 @@
           ]
         },
         "optimum_delay_s": {
-          "description": "The ejection delay that would fire that motor's charge at apogee, s: from the end of its\nburn, where its thrust falls to 5% of its peak. A certified delay's clock starts there\n(NFPA 1125, §7.8.4), a little before burnout.",
+          "description": "The ejection delay that would fire a charge at apogee, s, for the motor whose burn ends last\nbefore it: from where that motor's thrust falls to 5% of its peak. A certified delay's clock\nstarts there (NFPA 1125, §7.8.4), a little before burnout. In a cluster of unlike motors\nthat can be another motor than `coast_s`'s.",
           "type": "number",
           "format": "double"
         }

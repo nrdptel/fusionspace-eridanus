@@ -510,7 +510,8 @@ Closed without removing the error, so their warnings still print: #1812, #1828 a
 [#1826](https://github.com/nrdptel/fusionspace-eridanus/issues/1826) and [#1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827), whose drag still reads high, and [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a large streamer is flown past
 the range of its drag fit, and a motor whose nozzle exit or test-stand pressure isn't given flies its curve as measured, whatever the air.
 [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741): one parachute drag coefficient still flies at every speed. The recovery
-page now gives which way that errs: the drift reads short on long lines, the landing energy low on short ones.
+page now gives which way that errs for a flat circular canopy on Knacke's middle figure: the drift reads short on long lines, the
+landing energy low on short ones.
 
 **The 54 that err on the flattering side:**
 

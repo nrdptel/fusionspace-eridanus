@@ -208,7 +208,7 @@ which opens when the motor's ejection charge fires.
   step](glossary.md#adaptive-time-step). With no wind, the airspeed is also the speed over the
   ground.
 - **Ejection:** at 13.13 s, at 9.2 m/s (30 ft/s). The charge fires 10 s after the burn's end, where the
-  thrust has fallen past a threshold, 5% of its peak, and a motor's [delay starts](physics/motor.md#delays): 3.13 s
+  thrust has fallen to 5% of its peak, and a motor's [delay starts](physics/motor.md#delays): 3.13 s
   for this motor. The ejection comes 0.54 s before apogee, while the rocket is still climbing.
 
 This motor has three times near the end of its burn, and they measure different things:

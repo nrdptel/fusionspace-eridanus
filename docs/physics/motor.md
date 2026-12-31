@@ -903,7 +903,7 @@ motors whose file lists a delay, Cesaroni's I100 has the longest tail, 2.64 s.
 
 **A charge never fires before burnout.** For the catalog's motors that matters only at a delay of 0,
 whose charge fires once the propellant has burned through. A stage dropped by that charge has to be
-spent. The other 1,702 delays are all longer than their motors' tails. A shorter one typed by hand fires
+spent. All 1,702 of the catalog's delays above 0 are longer than their motors' tails. A shorter one typed by hand fires
 at burnout, later than its label says. Before apogee, that makes the opening speed read low.
 
 - `SolidMotor::burn_end_s` is where the delay starts, and `charge_after_burnout_s` how long after

@@ -1,4 +1,4 @@
-# ADR-488: A motor's delay from its burn's end, a canopy filled over a distance, and what the descent and delay lines say (2026-12-22)
+# ADR-488: A motor's delay from its burn's end, a canopy filled over a distance, and what the descent and delay lines say (2026-12-31)
 
 - **Status:** accepted; closes [#1811][i1811], [#1813][i1813] and [#1830][i1830] by fixes, [#1870][i1870], whose fix pull request #2168 merged, and [#741][i741], whose error stays with its warning; amends [ADR-012][adr-012]; changes no tolerance and no validation reference
 - **Summary:** A motor's ejection delay now starts where NFPA 1125 starts it, where the thrust falls to 5% of its peak, not at the thrust curve's last point: a median 0.067 s sooner over 924 motors, 3.65 s on AeroTech's plugged L400W, and at most 2.64 s on a motor sold with a delay. A canopy on Knacke's fill constant is full after a distance through the air, or after his time, whichever comes first, so one that opens at rest at apogee fills. `hpr sim`'s delay line calls its band a tolerance for certification firings. The recovery page says which way one canopy drag coefficient errs. Release 0.2.0's list of known gaps stays, and names what is fixed since
@@ -44,14 +44,11 @@
 1. **A canopy on the fill constant is full at whichever comes first: $n D_0$ through the air since it opened, or
    $n D_0/v$ from its speed then.** Its drag area grows as $(\max(s/s_f,\,t/t_f))^j$, with $s$ the distance through the
    air.
-   - At speed the time comes first: from 12 m/s (39 ft/s) moving level, and from 23.3 m/s (76 ft/s) straight down, where
-     the rocket still speeds up at first. From 20 m/s (66 ft/s) up the peak load reads up to 3% under the time law's
-     for that canopy and weight, and up to 4.2% under for 12 other pairs. A test pins the first and one near 4%.
-     Straight down, the distance alone reads it 6% lower at 30 m/s (98 ft/s) and 10% lower at
-     60 m/s (197 ft/s): the side that flatters a harness.
-   - Below about 9 m/s (30 ft/s) moving level, or 7 m/s (23 ft/s) straight down, it reads lower still: by up to 14%
-     and 5%, at loads under 145 N (33 lbf). For a rocket of 12 kg (26 lb) that is up to 28% and 22%. There the time
-     law let the rocket speed up first.
+   - At speed the time comes first, though a falling rocket still speeds up at first. From 20 m/s (66 ft/s) up the peak
+     load reads about 3% under the time law's at most for that canopy and weight, and about 4% for a 2.5 m (8.2 ft)
+     canopy. The distance alone would read it lower: the side that flatters a harness.
+   - Slow, it reads lower still: at most about 14% under moving level and 5% straight down, and for a rocket of 12 kg
+     (26 lb) about 28% and 22%. There the time law let the rocket speed up first. Tests hold each of these.
    - Near rest the distance comes first. It is finite and continuous as the speed goes to zero, so ADR-012's special
      case goes.
    - A device that a filling canopy releases goes when that canopy would have been full, though a third device

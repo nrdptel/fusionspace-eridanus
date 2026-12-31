@@ -2842,6 +2842,12 @@ fn a_motor_charge_nothing_waits_on_is_noted() {
         assert!(notes.contains(&note), "{note}\n{notes}");
         assert_eq!(notes.matches("issue #1274").count(), 1, "{notes}");
     }
+    // A delay shorter than the thrust's tail fires at burnout, and the note says so.
+    let short = at_apogee.replacen("<delay>10.0</delay>", "<delay>0.1</delay>", 1);
+    let (notes, _) = fly("short.ork", &short);
+    let said = "`H170M`'s ejection charge fires at its burnout, as its 0.1 s delay is up before \
+                the thrust ends, at ";
+    assert!(tail_s("H170M") > 0.1 && notes.contains(said), "{notes}");
     // A split timed to the booster's charge fires with it: no note, though no device does.
     let payload = payload_ork(2.0, "lowerstageseparation").replace(
         "<deployevent>ejection</deployevent>",

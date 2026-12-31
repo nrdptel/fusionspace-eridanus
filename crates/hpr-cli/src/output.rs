@@ -710,9 +710,10 @@ pub struct SimHeld {
     /// The coast: from the last burnout before that apogee to the apogee, s. Burnout is the thrust
     /// curve's last point.
     pub coast_s: f64,
-    /// The ejection delay that would fire that motor's charge at apogee, s: from the end of its
-    /// burn, where its thrust falls to 5% of its peak. A certified delay's clock starts there
-    /// (NFPA 1125, §7.8.4), a little before burnout.
+    /// The ejection delay that would fire a charge at apogee, s, for the motor whose burn ends last
+    /// before it: from where that motor's thrust falls to 5% of its peak. A certified delay's clock
+    /// starts there (NFPA 1125, §7.8.4), a little before burnout. In a cluster of unlike motors
+    /// that can be another motor than `coast_s`'s.
     pub optimum_delay_s: f64,
     /// For a single motor lit at launch with a delay in seconds: how far that delay may run long
     /// or short, and how fast the rocket climbs or falls at either end. `None` otherwise.
@@ -1797,10 +1798,11 @@ pub struct Margin {
 
 /// Where and how fast a body landed: where its center of mass came down to the launch site's
 /// height on the ellipsoid. There is no terrain. Under a parachute the time, the drift and the
-/// speeds rest on one drag coefficient at every speed: the design's, or the middle of Knacke's
-/// range for a parachute type with none. Against his curves by speed, that middle reads the time and the drift
-/// short on lines about as long as the canopy is wide, and the landing speed low on lines 0.6 as
-/// long ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).
+/// speeds rest on one drag coefficient at every speed: the file's, or OpenRocket's own for a `.ork`
+/// that states none. Against Knacke's curves by speed, a flat circular canopy on the middle of his
+/// table's range reads the time and the drift short on lines about as long as it is wide, and the
+/// landing speed low on lines 0.6 as long
+/// ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
 pub struct Landing {
     /// The body: `null` for the rocket, or the index of a part that came apart from it.

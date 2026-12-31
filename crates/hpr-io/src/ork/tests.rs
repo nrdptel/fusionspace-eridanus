@@ -6005,6 +6005,7 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
         }
     }
     assert_ne!(saved.rocket, now.rocket);
+    many_charges_retime_in_time_with_their_count(&saved);
     retime_charges(
         &mut saved.rocket,
         &mut saved.motors,
@@ -6012,6 +6013,83 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
     );
     assert_eq!(saved.rocket, now.rocket);
     assert_eq!(saved.motors, now.motors);
+}
+
+/// Works the charges of `saved` out again with its bottom stage and motor copied `n` times: `stacked`
+/// as `n` stages, each lit and dropped by the charge of the one behind it, or as one stage of
+/// `n` - 1 mounts lit by one charge, in each of `alike` configurations of one id. Gives how long
+/// after a burnout each motor then lights, s.
+fn retimed_copies(saved: &Design, n: usize, stacked: bool, alike: usize) -> Vec<f64> {
+    let mut many = saved.clone();
+    let stages = if stacked { n } else { 2 };
+    let stage_of = |k: usize| if stacked { k } else { usize::from(k == n - 1) };
+    many.rocket.stages = vec![many.rocket.stages[2].clone(); stages];
+    let separations: Vec<StageSeparation> = (1..stages)
+        .map(|stage| {
+            let mut separation = many.recovery.separations[1].clone();
+            separation.stage = stage;
+            separation.configurations.clear();
+            separation.separation.event = Some(SeparationEvent::Ejection);
+            separation
+        })
+        .collect();
+    let mut three = many.motors.configurations[0].clone();
+    assert_eq!(three.id, "three");
+    let motor = three.motors[2].clone();
+    let mounts = (0..n).map(|k| {
+        let mut motor = motor.clone();
+        (motor.mount, motor.stage) = (format!("m{k}"), stage_of(k));
+        motor.ignition.event = IgnitionEvent::Automatic;
+        motor
+    });
+    three.motors = mounts.collect();
+    many.motors.configurations = vec![three; alike];
+    let flies = &mut many.rocket.configurations[0];
+    let motor = flies.motors[1].clone();
+    let mounts = (0..n).map(|k| {
+        let mut motor = motor.clone();
+        motor.mount = format!("m{k}");
+        motor.ignition = hpr_design::Ignition::Burnout {
+            mount: format!("m{}", if stacked { k + 1 } else { n - 1 }),
+            delay_s: 2.0,
+        };
+        motor
+    });
+    flies.motors = mounts.collect();
+    retime_charges(&mut many.rocket, &mut many.motors, &separations);
+    let flies = &many.rocket.configurations[0];
+    let lit_s = |motor: &hpr_design::MountedMotor| match motor.ignition {
+        hpr_design::Ignition::Burnout { delay_s, .. } => delay_s,
+        _ => panic!("each motor waits on a burnout"),
+    };
+    flies.motors.iter().map(lit_s).collect()
+}
+
+/// A saved design's charges are worked out again with a look at each motor from each stage and no
+/// more: 4,000 motors on 2,000 stages, a file of 2.9 MB, took 26 s, and 32,000 on one charge 50 s.
+/// One of more stages, motors or both than a rocket that flies has keeps its times.
+fn many_charges_retime_in_time_with_their_count(saved: &Design) {
+    let most = hpr_design::config::MAX_MOTORS;
+    for (stacked, what) in [(true, "stages on charges"), (false, "motors on one charge")] {
+        let lit_s = retimed_copies(saved, most, stacked, 1);
+        // The last lights at launch, whatever the document says.
+        let (at_launch, on_charges) = lit_s.split_last().expect("motors");
+        assert_eq!(*at_launch, 2.0);
+        assert!(
+            on_charges.iter().all(|s| *s < 2.0 - 1e-3 && *s > 1.0),
+            "{what}: {:?}",
+            &on_charges[..3]
+        );
+        assert_grows_with_its_size(what, most, 1.0, |n| {
+            retimed_copies(saved, n, stacked, 1);
+        });
+        let past = retimed_copies(saved, most + 1, stacked, 1);
+        assert!(past.iter().all(|s| *s == 2.0), "{what}: {:?}", &past[..3]);
+    }
+    // Each configuration asks every stage again: 33 of 1,000 stages and motors are worked out again,
+    // and 34 keep their times.
+    assert!(retimed_copies(saved, 1_000, true, 33)[0] < 2.0);
+    assert_eq!(retimed_copies(saved, 1_000, true, 34)[0], 2.0);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.

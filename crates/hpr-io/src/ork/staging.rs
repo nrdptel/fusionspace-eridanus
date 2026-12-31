@@ -124,15 +124,42 @@ pub struct Staging {
     pub drops_burning: bool,
 }
 
-/// The motors of `motors` in stage `stage`, with the one mount they sit in, or why there is no
-/// single such mount.
-fn one_mount(motors: &[OrkMotor], stage: usize) -> Result<Option<&OrkMotor>, String> {
-    let mut in_stage = motors.iter().filter(|m| m.stage == stage);
-    let Some(first) = in_stage.next() else {
+/// The indices of the motors in each of `stages` stages, in file order. A motor in no stage of the
+/// rocket's is in none. Worked out once for a configuration, as every stage and motor asks.
+fn motors_by_stage(motors: &[OrkMotor], stages: usize) -> Vec<Vec<usize>> {
+    let mut by_stage = vec![Vec::new(); stages];
+    for (index, motor) in motors.iter().enumerate() {
+        if let Some(in_stage) = by_stage.get_mut(motor.stage) {
+            in_stage.push(index);
+        }
+    }
+    by_stage
+}
+
+/// The first motor in each mount, by its index.
+fn first_in_mounts(motors: &[OrkMotor]) -> BTreeMap<&str, usize> {
+    let mut first = BTreeMap::new();
+    for (index, motor) in motors.iter().enumerate() {
+        first.entry(motor.mount.as_str()).or_insert(index);
+    }
+    first
+}
+
+/// The first of stage `stage`'s motors, `in_stage`, where they all sit in one mount, `None` when it
+/// holds none, or why there is no single such mount.
+fn one_mount(
+    motors: &[OrkMotor],
+    in_stage: &[usize],
+    stage: usize,
+) -> Result<Option<usize>, String> {
+    let Some(&first) = in_stage.first() else {
         return Ok(None);
     };
     // A mount holds one motor per configuration, so each other motor is another mount.
-    let others = in_stage.filter(|m| m.mount != first.mount).count();
+    let others = in_stage
+        .iter()
+        .filter(|&&i| motors[i].mount != motors[first].mount)
+        .count();
     if others > 0 {
         return Err(format!(
             "stage {stage} holds motors in {} mounts, and which fires its charge first is not \
@@ -167,20 +194,24 @@ pub(super) fn ignitions(
     let mut out_s: Vec<Result<Option<f64>, String>> = vec![Ok(None); motors.len()];
     // Each stage's first burnout, by the motor's index: `None` when it holds no motor.
     let mut firsts: Vec<Result<Option<usize>, String>> = vec![Ok(None); hung_on.len()];
-    for stage in (0..hung_on.len()).rev() {
-        let in_stage: Vec<usize> = (0..motors.len())
-            .filter(|&i| motors[i].stage == stage)
-            .collect();
-        for &i in &in_stage {
-            lit[i] = ignition(&motors[i], motors, hung_on, &firsts);
+    let by_stage = motors_by_stage(motors, hung_on.len());
+    let in_mounts = first_in_mounts(motors);
+    // Each stage's one mount, whose charge lights the stage above.
+    let one_mounts: Vec<Result<Option<usize>, String>> = by_stage
+        .iter()
+        .enumerate()
+        .map(|(stage, in_stage)| one_mount(motors, in_stage, stage))
+        .collect();
+    for (stage, in_stage) in by_stage.iter().enumerate().rev() {
+        for &i in in_stage {
+            lit[i] = ignition(&motors[i], motors, hung_on, &firsts, &one_mounts);
             let lit_s = match &lit[i] {
                 Ok(hpr_design::Ignition::Launch) => Ok(Some(0.0)),
                 Ok(hpr_design::Ignition::Time { time_s }) => Ok(Some(*time_s)),
-                Ok(hpr_design::Ignition::Burnout { mount, delay_s }) => motors
-                    .iter()
-                    .position(|m| m.mount == *mount)
+                Ok(hpr_design::Ignition::Burnout { mount, delay_s }) => in_mounts
+                    .get(mount.as_str())
                     .ok_or_else(|| format!("no motor sits in mount `{mount}`"))
-                    .and_then(|waited| out_s[waited].clone())
+                    .and_then(|&waited| out_s[waited].clone())
                     .map(|waited_s| waited_s.map(|waited_s| waited_s + delay_s)),
                 Ok(hpr_design::Ignition::Never) => Ok(None),
                 Ok(_) => Err(format!(
@@ -219,7 +250,7 @@ pub(super) fn ignitions(
     }
     // A motor in no stage of the rocket's waits on none of its stages.
     for i in (0..motors.len()).filter(|&i| motors[i].stage >= hung_on.len()) {
-        lit[i] = ignition(&motors[i], motors, hung_on, &firsts);
+        lit[i] = ignition(&motors[i], motors, hung_on, &firsts, &one_mounts);
     }
     lit
 }
@@ -236,9 +267,9 @@ fn delay(delay_s: f64, what: &str) -> Result<f64, String> {
 }
 
 /// When `motor` lights in HPR Sim's terms, given every motor of its configuration, the stage each
-/// stage hangs on (`None` for a stage on the axis, [`hpr_design::ParallelStage`]) and the first
-/// burnout of each stage aft of `motor`'s ([`ignitions`]); or why HPR Sim can't light it as the file
-/// says.
+/// stage hangs on (`None` for a stage on the axis, [`hpr_design::ParallelStage`]), the first
+/// burnout of each stage aft of `motor`'s ([`ignitions`]) and each stage's one mount
+/// ([`one_mount`]); or why HPR Sim can't light it as the file says.
 ///
 /// The stage below is the next stage on the axis: a parallel stage is beside its stage, not below
 /// it. A motor in a parallel stage lights `automatic`ally as one in the stage it hangs on does, at
@@ -250,6 +281,7 @@ fn ignition(
     motors: &[OrkMotor],
     hung_on: &[Option<usize>],
     firsts: &[Result<Option<usize>, String>],
+    one_mounts: &[Result<Option<usize>, String>],
 ) -> Result<hpr_design::Ignition, String> {
     let Ignition { event, delay_s } = &motor.ignition;
     let delay_s = delay(*delay_s, "ignition")?;
@@ -284,22 +316,19 @@ fn ignition(
         else {
             return Ok(None);
         };
-        if at_burnout {
-            firsts
-                .get(below)
-                .cloned()
-                .unwrap_or(Ok(None))?
-                .and_then(|first| motors.get(first))
-        } else {
-            one_mount(motors, below)?
-        }
-        .ok_or_else(|| {
-            format!(
-                "it lights at `{}` of the stage below, and stage {below} holds no motor",
-                event.as_str(),
-            )
-        })
-        .map(Some)
+        let of_stages = if at_burnout { firsts } else { one_mounts };
+        of_stages
+            .get(below)
+            .cloned()
+            .unwrap_or(Ok(None))?
+            .and_then(|first| motors.get(first))
+            .ok_or_else(|| {
+                format!(
+                    "it lights at `{}` of the stage below, and stage {below} holds no motor",
+                    event.as_str(),
+                )
+            })
+            .map(Some)
     };
     let ejection = || -> Result<hpr_design::Ignition, String> {
         let Some(below) = below(false)? else {
@@ -519,19 +548,19 @@ fn never_lit_in(mounts: &[&str], lit: &[hpr_design::Ignition]) -> Vec<bool> {
 /// The ignition of the motors in `stage` as a separation's trigger `delay_s` after it, when they
 /// light together at a time or a burnout.
 fn lit_at(
-    motors: &[OrkMotor],
     lit: &[hpr_design::Ignition],
+    in_stage: &[usize],
     stage: usize,
     delay_s: f64,
     what: &str,
 ) -> Result<StagingTrigger, String> {
-    let mut ignitions = motors.iter().zip(lit).filter(|(m, _)| m.stage == stage);
-    let Some((_, first)) = ignitions.next() else {
+    let mut ignitions = in_stage.iter().map(|&i| &lit[i]);
+    let Some(first) = ignitions.next() else {
         return Err(format!(
             "it separates at {what}'s ignition, and stage {stage} holds no motor"
         ));
     };
-    if ignitions.any(|(_, other)| other != first) {
+    if ignitions.any(|other| other != first) {
         return Err(format!(
             "it separates at {what}'s ignition, and stage {stage}'s motors light at different times"
         ));
@@ -576,10 +605,11 @@ pub(super) fn staging(
     // their burnout or ejection charge never comes, and OpenRocket keeps the stage on. A
     // parallel stage holding none keeps on too: OpenRocket 24.12 flies its parallel-booster
     // example's `[I115W-10; None]` with the boosters on to the ground (ADR-171).
+    let by_stage = motors_by_stage(motors, stages);
     let unlit = |stage: usize| {
-        let mut own = (0..motors.len()).filter(|&i| motors[i].stage == stage);
+        let own = &by_stage[stage];
         let parallel = hung_on.get(stage).is_some_and(Option::is_some);
-        (parallel || own.clone().next().is_some()) && own.all(|i| never[i])
+        (parallel || !own.is_empty()) && own.iter().all(|&i| never[i])
     };
     // Each stage's separation, the first of two: looked up, as every configuration asks for every
     // stage's.
@@ -622,6 +652,7 @@ pub(super) fn staging(
             active.len()
         ));
     }
+    let clock = Clock::of(motors, lit);
     // From the tail forward, as the stack drops them; each must come no earlier than the one
     // behind it, which holds its stages on until then.
     let mut flown: Vec<Staging> = Vec::with_capacity(active.len());
@@ -635,7 +666,15 @@ pub(super) fn staging(
                 event.as_str()
             ));
         }
-        let staging = separation(motors, lit, (stage, active.len() == 1), event, setting)?;
+        let clock = (&clock, by_stage.as_slice());
+        let staging = separation(
+            motors,
+            lit,
+            clock,
+            (stage, active.len() == 1),
+            event,
+            setting,
+        )?;
         if let Some(behind) = flown.last()
             && staging.time_s < behind.time_s
         {
@@ -652,34 +691,69 @@ pub(super) fn staging(
     Ok(flown)
 }
 
+/// When a configuration's motors light and how long they burn: worked out once, as every
+/// separation asks.
+struct Clock<'a> {
+    /// Each motor's burn time, s, and when it lights, s after launch (`None` when it never does);
+    /// or why they aren't known.
+    times: Result<MotorTimes, String>,
+    /// The first motor in each mount.
+    in_mounts: BTreeMap<&'a str, usize>,
+}
+
+/// Each motor's burn time, s, and when it lights, s after launch.
+struct MotorTimes {
+    burns_s: Vec<f64>,
+    lit_s: Vec<Option<f64>>,
+}
+
+impl<'a> Clock<'a> {
+    /// The clock of `motors`, lit by `lit` in the same order.
+    fn of(motors: &'a [OrkMotor], lit: &[hpr_design::Ignition]) -> Self {
+        let burns_s = motors.iter().map(burn_s).collect::<Result<Vec<_>, _>>();
+        let times = burns_s.and_then(|burns_s| {
+            ignition_times_s(motors, lit, &burns_s).map(|lit_s| MotorTimes { burns_s, lit_s })
+        });
+        Self {
+            times,
+            in_mounts: first_in_mounts(motors),
+        }
+    }
+}
+
 /// The separation at the boundary ahead of stage `stage` on `event`, or why HPR Sim can't fly it as
-/// the file says. `alone` says it is the configuration's only one: only then may it come with
+/// the file says. `clock` holds the motors' times, with each stage's motors. `alone` says it is the configuration's only one: only then may it come with
 /// nothing ahead of it left to burn.
 fn separation(
     motors: &[OrkMotor],
     lit: &[hpr_design::Ignition],
+    (clock, by_stage): (&Clock<'_>, &[Vec<usize>]),
     (stage, alone): (usize, bool),
     event: &SeparationEvent,
     setting: &super::recovery::Separation,
 ) -> Result<Staging, String> {
     let delay_s = delay(setting.delay_s.unwrap_or(0.0), "separation")?;
+    let own_motors = by_stage[stage].as_slice();
     let own = || {
-        one_mount(motors, stage)?
+        one_mount(motors, own_motors, stage)?
+            .map(|first| &motors[first])
             .ok_or_else(|| format!("stage {stage} separates at its own motor, and holds none"))
     };
-    let burns_s = motors.iter().map(burn_s).collect::<Result<Vec<_>, _>>()?;
-    let times_s = ignition_times_s(motors, lit, &burns_s)?;
+    let MotorTimes {
+        burns_s,
+        lit_s: times_s,
+    } = clock.times.as_ref().map_err(Clone::clone)?;
     // The stage's first burnout (ADR-172): its lit motors' earliest, the first in the file on a
     // tie; `staging` lets through only a stage with a motor that lights.
     let first_out = || {
-        if !motors.iter().any(|m| m.stage == stage) {
+        if own_motors.is_empty() {
             return Err(format!(
                 "stage {stage} separates at its own motor, and holds none"
             ));
         }
-        (0..motors.len())
-            .filter(|&i| motors[i].stage == stage)
-            .filter_map(|i| times_s[i].map(|lit_s| (lit_s + burns_s[i], i)))
+        own_motors
+            .iter()
+            .filter_map(|&i| times_s[i].map(|lit_s| (lit_s + burns_s[i], i)))
             .fold(
                 None,
                 |earliest: Option<(f64, usize)>, (out_s, i)| match earliest {
@@ -697,9 +771,10 @@ fn separation(
             ));
         }
         SeparationEvent::Launch => StagingTrigger::Time { time_s: delay_s },
-        SeparationEvent::Ignition => lit_at(motors, lit, stage, delay_s, "its own motor")?,
+        SeparationEvent::Ignition => lit_at(lit, own_motors, stage, delay_s, "its own motor")?,
         SeparationEvent::UpperIgnition => {
-            lit_at(motors, lit, stage - 1, delay_s, "the stage above")?
+            let above = by_stage[stage - 1].as_slice();
+            lit_at(lit, above, stage - 1, delay_s, "the stage above")?
         }
         SeparationEvent::Burnout => StagingTrigger::Burnout {
             mount: first_out()?.mount.clone(),
@@ -736,9 +811,9 @@ fn separation(
     let time_s = match &trigger {
         StagingTrigger::Time { time_s } => *time_s,
         StagingTrigger::Burnout { mount, delay_s } => {
-            let at = motors
-                .iter()
-                .position(|m| m.mount == *mount)
+            let at = *clock
+                .in_mounts
+                .get(mount.as_str())
                 .ok_or_else(|| format!("no motor sits in mount `{mount}`"))?;
             // The stage's motors light (`unlit` let through no other), so the time is known.
             let lit_s = times_s[at]
@@ -789,12 +864,12 @@ fn separation(
     // burn time is drawn on its own in a Monte Carlo run, so two alike burn out together in no
     // sample, and the flight would refuse every one whose other motor is the later. A split at
     // the ignition above is so timed too where that waits on this stage's burnout.
-    let in_stage = |i: usize| motors[i].stage == stage;
     let drops_burning = match &trigger {
         StagingTrigger::Burnout { mount, .. } if powered => {
-            (0..motors.len()).any(|i| in_stage(i) && motors[i].mount == *mount)
-                && (0..motors.len())
-                    .any(|i| in_stage(i) && motors[i].mount != *mount && times_s[i].is_some())
+            own_motors.iter().any(|&i| motors[i].mount == *mount)
+                && own_motors
+                    .iter()
+                    .any(|&i| motors[i].mount != *mount && times_s[i].is_some())
         }
         _ => false,
     };

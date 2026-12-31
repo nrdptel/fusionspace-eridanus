@@ -162,9 +162,7 @@ run.
   ([landing ellipse](glossary.md#landing-ellipse)).
 
   In calm air, as here, the landings bunch within about a meter of the pad, not as a normal spread.
-  So the counts and the shares differ. A wind (`--wind`) spreads them out. The last line under
-  them says that two of the flights fell for more than a second before the parachute opened, so
-  the ellipses are marked *not a prediction* ([the marks](cli.md#scattering-a-flight)).
+  So the counts and the shares differ. A wind (`--wind`) spreads them out.
 - **C, how far to trust it.** The spread comes from the scatter the command was
   told to apply, not from errors in the models, which move every run together. This note gives
   the miss on real flights, which the spread leaves out.

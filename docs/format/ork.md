@@ -2275,7 +2275,7 @@ To fly a motor none of the three places has, build the configuration yourself. R
 
 | the file says | it means | source |
 |---|---|---|
-| `<delay>6.0</delay>` | the ejection charge fires 6 s after the motor burns out. HPR Sim counts from the burn's end, where the thrust falls past a threshold, 5% of its peak; OpenRocket 24.12 counts from the curve's last point | OpenRocket's [technical documentation][techdoc], p. 8; [where the delay starts](../physics/motor.md#delays) |
+| `<delay>6.0</delay>` | the ejection charge fires 6 s after the motor burns out. HPR Sim counts from the burn's end, where the thrust last falls to 5% of its peak; OpenRocket 24.12 counts from the curve's last point | OpenRocket's [technical documentation][techdoc], p. 8; [where the delay starts](../physics/motor.md#delays) |
 | `<delay>0.0</delay>` | the charge fires at burnout | the same, p. 10: "zero-delay motors" |
 | `<delay>none</delay>` | plugged: no ejection charge | the same, p. 8 ("P … stands for plugged"); OpenRocket [issue #2002](https://github.com/openrocket/openrocket/issues/2002) |
 | `<ignitionevent>automatic</ignitionevent>` | the bottom stage lights at launch; a stage above lights at the ejection charge of the stage below | OpenRocket's [FAQ](https://wiki.openrocket.info/FAQ), "How do I create a staged rocket?" |

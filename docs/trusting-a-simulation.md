@@ -232,9 +232,7 @@ Read it in three parts. The table's `5%` and `95%` rows are
 `95/95` line under it reaches past these runs to all the flights this scatter could give, at the
 share and confidence its parentheses name. The first line's bound on the failed flights says how
 many of all such flights could fail, even where none of these did
-([the command line](cli.md#scattering-a-flight)). The landing distance is marked *not a prediction*
-because two of the flights fell for more than a second before the parachute opened. The mark doesn't
-touch the apogee.
+([the command line](cli.md#scattering-a-flight)).
 
 Like the table, the `95/95` line holds only the scatter the command was given, not the model's
 miss. So a ceiling needs room above it for that miss too. The note at the end gives the miss on

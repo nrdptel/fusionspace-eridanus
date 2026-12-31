@@ -176,6 +176,9 @@ pub fn unheard_charges(
         };
         let after = if delay_s == 0.0 {
             "at its burnout".to_owned()
+        } else if motor.mounted.motor.charge_after_burnout_s(delay_s) == 0.0 {
+            // The charge waits for the propellant to burn through (`charge_after_burnout_s`).
+            format!("at its burnout, as its {delay_s} s delay is up before the thrust ends")
         } else {
             format!("{delay_s} s after its burn ends")
         };

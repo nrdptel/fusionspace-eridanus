@@ -1556,7 +1556,8 @@ impl Run {
             let mut full_s = (deployed_s + run.filling_time_s <= next_s)
                 .then_some(deployed_s + run.filling_time_s);
             if fill.gone_at_m(next_s) >= fill.distance_m {
-                // The distance only grows, so halving the stretch closes on where it is covered.
+                // Covered by the stretch's end and not by its start, so halving it closes on where
+                // it is covered.
                 let (mut short_s, mut covered_s) = (t, next_s);
                 loop {
                     let middle_s = 0.5 * (short_s + covered_s);
@@ -6373,32 +6374,13 @@ mod tests {
         // the rocket slows sooner and the peak load reads a little lower: the side that flatters a
         // harness, so its size is pinned. Straight down, 8.3 kg under a 1.5 m canopy: 1.4% at
         // 20 m/s, 2.8% at 23 m/s, the most, and under 0.1% at 60 m/s. Under a 2.5 m canopy it is
-        // 4.1% at 21 m/s, about the most over the weights and canopies the recovery page gives.
-        let air = UniformAir::sea_level();
-        let kind = CanopyType::FlatCircular;
-        let peak_n = |diameter_m: f64, inflation: Inflation, speed_m_s: f64| {
-            let device =
-                open_at_start(DeviceDrag::canopy(kind, diameter_m)).with_inflation(inflation);
-            let sim = flight(analytic_environment(air, G), vec![device], 3600.0);
-            let mut recorder = Recorder::new(
-                vec![Channel::DynamicPressure, Channel::RecoveryDragArea],
-                None,
-            )
-            .unwrap();
-            let start = dropped(&sim, 500.0, DVec3::new(0.0, 0.0, -speed_m_s));
-            let result = sim.run_free(START_S, start, &mut recorder).unwrap();
-            assert_eq!(result.termination, Termination::GroundHit);
-            peak_load_n(&result, &recorder)
-        };
+        // 4.1% at 21 m/s.
         for (diameter_m, least, reached) in [(1.5, 0.97, 0.98), (2.5, 0.955, 0.965)] {
             let mut lowest: f64 = 1.0;
             for speed_m_s in [20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 30.0, 40.0, 60.0] {
-                let by_time = Inflation::FillingTime {
-                    time_s: 8.0 * diameter_m / speed_m_s,
-                    exponent: 2.0,
-                };
-                let ratio = peak_n(diameter_m, Inflation::knacke(kind).unwrap(), speed_m_s)
-                    / peak_n(diameter_m, by_time, speed_m_s);
+                let moving = DVec3::new(0.0, 0.0, -speed_m_s);
+                let (law_n, time_n) = peaks_by_either_law_n(diameter_m, 1.0, moving);
+                let ratio = law_n / time_n;
                 assert!(
                     ratio > least && ratio < 1.0 + 1e-3,
                     "{ratio} at {speed_m_s} m/s under {diameter_m} m"
@@ -6407,6 +6389,88 @@ mod tests {
             }
             assert!(lowest < reached, "{lowest} under {diameter_m} m");
         }
+    }
+
+    #[test]
+    fn a_slow_openings_peak_reads_well_under_knackes_time_law() {
+        // Near rest his `n D₀/v` lets the rocket speed up before the canopy fills, so the peak load
+        // by the filling distance is well under his: the recovery page gives the most, moving level
+        // and straight down, for 8.3 kg under 1.5 m, and for 12 kg. The rocket's mass is its
+        // motor's and airframe's, so the heavier one is flown as this one in air thinner by the
+        // ratio of the masses: its accelerations are the same, and so is the ratio of two loads.
+        let level = |speed: f64| DVec3::new(speed, 0.0, 0.0);
+        let down = |speed: f64| DVec3::new(0.0, 0.0, -speed);
+        let speeds = [
+            1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 15.0,
+        ];
+        for (heavier, level_low, down_low) in [(1.0, 0.86, 0.948), (12.0 / 8.3, 0.72, 0.78)] {
+            let lowest = |moving: &dyn Fn(f64) -> DVec3| {
+                let ratios = speeds.map(|speed| {
+                    let (law_n, time_n) = peaks_by_either_law_n(1.5, 1.0 / heavier, moving(speed));
+                    law_n / time_n
+                });
+                ratios.into_iter().fold(1.0, f64::min)
+            };
+            let (across, falling) = (lowest(&level), lowest(&down));
+            assert!((across - level_low).abs() < 5e-3, "{heavier}: {across}");
+            assert!((falling - down_low).abs() < 5e-3, "{heavier}: {falling}");
+        }
+    }
+
+    #[test]
+    fn a_canopy_opened_level_at_1_m_s_fills_in_12_m_not_over_knackes_12_s() {
+        // The recovery page's worked example (#1811): a 1.5 m flat circular canopy on 8.3 kg.
+        let kind = CanopyType::FlatCircular;
+        let filled = |inflation| {
+            let device = open_at_start(DeviceDrag::canopy(kind, 1.5)).with_inflation(inflation);
+            let full_m2 = device.drag.drag_area_m2();
+            let environment = analytic_environment(UniformAir::sea_level(), G);
+            let sim = flight(environment, vec![device], 3600.0);
+            let mass_kg = sim.assembly().mass_properties(START_S).mass_kg;
+            assert!((mass_kg - 8.3).abs() < 0.05, "{mass_kg} kg");
+            let mut recorder = fill_recorder();
+            let start = dropped(&sim, 2_000.0, DVec3::new(1.0, 0.0, 0.0));
+            sim.run_free(START_S, start, &mut recorder).unwrap();
+            filled_in_flight(&recorder, START_S, full_m2)
+        };
+        let by_time = filled(Inflation::FillingTime {
+            time_s: 12.0,
+            exponent: 2.0,
+        });
+        assert!((by_time.lost_m - 216.0).abs() < 0.5, "{by_time:?}");
+        assert!((by_time.top_m_s - 29.3).abs() < 0.05, "{by_time:?}");
+        let by_distance = filled(Inflation::knacke(kind).unwrap());
+        assert!((by_distance.after_s - 1.62).abs() < 5e-3, "{by_distance:?}");
+        assert!((by_distance.lost_m - 11.8).abs() < 0.05, "{by_distance:?}");
+        assert!((by_distance.top_m_s - 11.7).abs() < 0.05, "{by_distance:?}");
+    }
+
+    /// The peak loads, N, of the test rocket under a flat circular canopy `diameter_m` across that
+    /// opens as it moves at `velocity`, in still air of `thinner` times sea level's density: on
+    /// Knacke's fill constant, and on his time `n D₀/v` alone.
+    fn peaks_by_either_law_n(diameter_m: f64, thinner: f64, velocity: DVec3) -> (f64, f64) {
+        let mut air = UniformAir::sea_level();
+        air.0.density_kg_m3 *= thinner;
+        let kind = CanopyType::FlatCircular;
+        let peak_n = |inflation: Inflation| {
+            let device =
+                open_at_start(DeviceDrag::canopy(kind, diameter_m)).with_inflation(inflation);
+            let sim = flight(analytic_environment(air, G), vec![device], 3600.0);
+            let mut recorder = Recorder::new(
+                vec![Channel::DynamicPressure, Channel::RecoveryDragArea],
+                None,
+            )
+            .unwrap();
+            let start = dropped(&sim, 500.0, velocity);
+            let result = sim.run_free(START_S, start, &mut recorder).unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            peak_load_n(&result, &recorder)
+        };
+        let by_time = Inflation::FillingTime {
+            time_s: 8.0 * diameter_m / velocity.length(),
+            exponent: 2.0,
+        };
+        (peak_n(Inflation::knacke(kind).unwrap()), peak_n(by_time))
     }
 
     #[test]
@@ -6472,7 +6536,7 @@ mod tests {
         // in Knacke's Table 5-1 (printed page 5-3). His curves by speed for flat circular canopies
         // 45 in across, on lines taken as about one `D₀` long, read 0.83 at 22 ft/s to 0.97 at
         // 15 ft/s (Figures 5-16 and 5-18, printed pages 5-16 and 5-18). Lines of 0.6 `D₀` cost 12% to 20% of
-        // the drag (Figure 5-19a, printed page 5-19), 0.664 to 0.748 at 20 to 22 ft/s
+        // the drag (Figures 5-19a and 5-20, printed pages 5-19 and 5-20), 0.664 to 0.748 at 20 to 22 ft/s
         // (`docs/research/small-canopy-speed-cd.md`, §1 and §6). Each case is flown on the default and
         // on both ends of its real range, in a steady wind, and compared.
         let default = CanopyType::FlatCircular.drag_coefficient();
