@@ -95,8 +95,8 @@ can't fly as written, such as a payload that would coast with no drag after its 
   configuration, under an [anonymized id](#the-simulators-flights-of-the-private-designs)), the
   only supersonic flight, at +13.60%. Flown on OpenRocket's own drag it reads +1.11%, so its cause
   is in the drag. The nose hides part of the difference: HPR Sim gives it more drag than OpenRocket
-  does, which lowers HPR Sim's apogee. From Mach 1.3 most of that gap is a defect in OpenRocket
-  24.12. The base while a motor burns raises HPR Sim's apogee. Which code is right for the base,
+  does, which lowers HPR Sim's apogee. On a 3:1 tangent ogive most of that gap is HPR Sim reading high at
+  Mach 1 and 1.1, and a defect in OpenRocket 24.12 from Mach 1.3. The base rule while a motor burns raises HPR Sim's apogee. Which code is right for the base,
   and for the fins, is open
   ([#222: HPR Sim's supersonic pressure drag and base drag under power](https://github.com/nrdptel/fusionspace-eridanus/issues/222),
   [a supersonic flight](#a-supersonic-flight-and-a-cause-in-the-drag)).
@@ -3837,7 +3837,7 @@ two ways. They pull opposite ways:
   about twice OpenRocket's, read from OpenRocket's per-component output but not kept as a record.
   OpenRocket gives the nose almost none well above Mach 1, and the fins about a
   quarter of HPR Sim's. So HPR Sim's rule gives more supersonic pressure drag than OpenRocket's
-  ([#222: the supersonic drag gap to OpenRocket](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). On a tangent
+  ([#222: the supersonic drag gap to OpenRocket](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). On a 3:1 tangent
   ogive, most of the nose's gap from Mach 1.3 is a defect in OpenRocket 24.12. Most of it at Mach 1
   and 1.1 is HPR Sim's nose reading high, and it still does near Mach 1.5
   ([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
@@ -3870,7 +3870,7 @@ OpenRocket's base rule alone lowers its apogee from +13.60% to −10.71%, 24.3 p
 Switching the rest of the drag to OpenRocket's then raises it to +1.11%, 11.8 percentage points.
 A look at OpenRocket's per-component columns, not kept as a record, points that rest to the
 supersonic pressure drag. The second number is by subtraction, and the split depends on which
-change is made first. From Mach 1.3 most of the nose's part is a defect in OpenRocket 24.12. At
+change is made first. On a 3:1 tangent ogive, most of the nose's part from Mach 1.3 is a defect in OpenRocket 24.12. At
 Mach 1 and 1.1 most of it is HPR Sim's nose reading high, and it still does near Mach 1.5
 ([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
 Which is right for the fins is open. The public report has no supersonic flight.
@@ -3903,7 +3903,7 @@ and the nose's pressure drag, leave under a point of the gap.
 
 That holds for one flight, not for the library. `C03/5`, transonic and within 5% of OpenRocket's,
 moves from −4.83% to −3.35% with the column, and to −6.97% with the base rule as well. No
-committed data scores either code's nose against a measured tangent ogive yet. The published values
+committed fixture or report row scores either code's nose against a measured tangent ogive yet. The published values
 read so far put OpenRocket's nearer at Mach 1 and 1.1, and HPR Sim's nearer from Mach 1.3
 ([a tangent ogive past Mach 1](../physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)).
 

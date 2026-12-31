@@ -60,7 +60,7 @@
 <text x="52" y="935" xml:space="preserve" fill="#0B0F1C">    the ranges may read narrow, mostly at the low edge</text>
 <text x="52" y="951" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads high from Mach 0.7</text>
 <text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    (about twice a measured cone&apos;s at Mach 0.85, still +15% at 1.5). On MIL-HDBK-762&apos;s 3:1 tangent</text>
-<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    ogive HPR Sim gives 0.006 at Mach 0.7, where the handbook has 0. HPR Sim&apos;s drag is about 9</text>
+<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    ogive HPR Sim gives 0.006 at Mach 0.7, where the handbook has 0. HPR Sim&apos;s nose drag is about 9</text>
 <text x="52" y="999" xml:space="preserve" fill="#0B0F1C">    times the handbook&apos;s 0.007 at Mach 0.9, 3 times its value at Mach 1 and twice at 1.1 (#1828).</text>
 <text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    So the apogee, top speed and drift read low, and the flutter margin and largest dynamic</text>
 <text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s</text>

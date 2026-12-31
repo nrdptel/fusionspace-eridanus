@@ -7943,6 +7943,17 @@ mod tests {
                 "a step of {drop_m} m"
             );
         }
+        // Behind a flare the run took, the step is still the one named, not the flare (#2127).
+        let mut flared = flared_rocket(10.0);
+        let aft_r = 0.027 + 0.3 * f64::to_radians(10.0).tan() - 1e-3;
+        let end = component("end", body_part(0.05, aft_r, aft_r), None);
+        flared.stages[0].components.push(end);
+        assert_eq!(
+            model(&flared).supersonic_fallback(),
+            Some(SupersonicFallback::RadiusStep {
+                component: "end".to_owned()
+            })
+        );
     }
 
     /// What a **step in radius** costs, measured (M1.8e15, ADR-049).

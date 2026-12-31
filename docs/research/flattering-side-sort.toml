@@ -276,7 +276,11 @@ closed = [
   { number = 2073, by = "pull request #2099: Warn that a .ork nozzle's thrust correction assumes a sea-level test stand", fixed = true },
   { number = 2086, by = "pull request #2076: Fit flights relay their design's layout, and wall-clock tests run alone (the night run failed before it merged; closed by hand once a full run passed with it)", fixed = true },
   { number = 2132, by = "pull request #2146: Say which way and how far a mid-length motor center of mass moves the pad margin", fixed = true },
-  { number = 2127, by = "ADR-487's pull request: the warning names the flare and gives the size of the switch at zero angle of attack, held to the model by a test; the switch itself is unchanged, so its row and its warning stay", fixed = false },
+  { number = 2127, by = "ADR-487's pull request: the warning names the flare and gives the size of the switch at zero angle of attack, held to the model by a test; the switch itself is unchanged, so its row and its warning stay", fixed = false, after_audit = true },
+  { number = 1812, by = "ADR-487's pull request: #68's warning gives the size from Mach 0.6 to 0.9, held to the measured bases by a test; the base rule is unchanged, so its row and its warning stay", fixed = false, after_audit = true },
+  { number = 1826, by = "ADR-487's pull request: #70's warning covers every fin section and sizes a bevel, held to the note by a test; the model still has no beveled section, so its row and its warning stay", fixed = false, after_audit = true },
+  { number = 1827, by = "ADR-487's pull request: #72's and #73's warnings' ranges are held to the drag comparison by a test; the boattail rule is unchanged, so its row and its warning stay", fixed = false, after_audit = true },
+  { number = 1828, by = "ADR-487's pull request: #67's warning gives the ogive's sizes, held to the drag comparison by a test, and #222's says whose the gap is; the closed form is unchanged, so its row and its warning stay", fixed = false, after_audit = true },
   { number = 2150, by = "closed by hand on 2026-12-19: the night run's failed job, the site's page-vitals check, passed when rerun on the same commit; nothing on main to fix", fixed = false },
   { number = 1818, by = "pull request #2168 (ADR-451): the NMEA reader keeps a position its receiver marks as not measured (GGA quality 0 or 6, RMC status V) out of the fixes, and the ghost counts them apart as not_measured; a test on the cold-start sample", fixed = true },
   { number = 1831, by = "pull request #2168 (ADR-451): hpr motors list and show take a catalog motor's impulse class from its certified designation, and show names the curve's class where it differs; tests on both", fixed = true },
@@ -288,7 +292,7 @@ closed = [
 ]
 
 [since.audit]
-rule = "the 10 open issues of the issues since whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text; more than 1 disagreement on whether a warning is needed sorts them all again"
+rule = "the 10 issues since, of those open when it was drawn, whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text (an issue closed later carries `after_audit`); more than 1 disagreement on whether a warning is needed sorts them all again"
 sample = [1812, 1816, 1848, 1849, 1852, 1869, 1872, 2038, 2114, 2134]
 blind = "sorted from the issues alone, by a validation audit"
 
@@ -328,7 +332,7 @@ title = "Transonic cone and ogive drag reads 2 to 3 times the measured and handb
 sort = "flattering"
 bears_on = "nose pressure drag, apogee, top speed"
 side = "drag reads high Mach 0.7 to 1.5 (#1828)"
-evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +48% at 1.1 vs Stoney's TR R-100 cone; ogive 1.7 to 9x MIL-HDBK-762 from Mach 0.9 to 1.2 and 2.3x or more TN D-3516 to Mach 1.1; no low side shown."
+evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +48% at 1.1 vs Stoney's TR R-100 cone; ogive 1.7 to 9.3x MIL-HDBK-762 from Mach 0.9 to 1.2 and 2.3x or more TN D-3516 to Mach 1.1; no low side shown."
 warned = true
 warned_by = "issues.rs KnownIssue::TransonicNoseDrag (hpr sim, compare, fit, Python)"
 
@@ -2783,7 +2787,7 @@ title = "Start the base-drag warning where measured bases put the rule high, nea
 sort = "flattering"
 bears_on = "base drag, apogee, top speed (Mach 0.6 to 0.8)"
 side = "drag reads high from about Mach 0.6"
-evidence = "The rule reads 0.024 to 0.101 high on the base area at Mach 0.6 to 0.9 against six traced bases with no support behind them (Hart, Peck, Cubbage, Lee and Summers, TP-2638); #68 warned only from 0.8."
+evidence = "The rule reads 0.024 to 0.101 high on the base area at Mach 0.6 to 0.9 against traced bases with no support behind them (Hart, Peck, Cubbage, Lee and Summers, TP-2638); #68 warned only from 0.8."
 warned = true
 warned_by = "crates/hpr-sim/src/issues.rs KnownIssue::BaseDrag's message names it from Mach 0.6 (hpr sim, compare, fit, Python)"
 audit = "flattering"
@@ -3552,7 +3556,7 @@ title = "A flare that isn't conical takes the whole body off the supersonic meth
 sort = "flattering"
 bears_on = "supersonic center of pressure, stability margin"
 side = "CP aft, margin reads high"
-evidence = "A flare not conical, or ahead of a boattail or second flare, drops the body to slender-body theory past Mach 1.2; CP aft 1.67 calibers at Mach 4, 0 deg (2 deg flare, 0.4-caliber fin span), further on smaller fins."
+evidence = "A flare not conical, or ahead of a boattail or second flare, drops the body to slender-body theory past Mach 1.2; CP aft 1.67 calibers at Mach 4, 0 deg, with a boattail or second flare behind a 2 deg flare (0.4-caliber fin span), further on smaller fins."
 warned = true
 warned_by = "issues.rs KnownIssue::FlareFallback (#2127; hpr sim, compare, fit, Python), past Mach 1.2 on a flare the supersonic method doesn't take or stops at, naming the flare"
 since = true

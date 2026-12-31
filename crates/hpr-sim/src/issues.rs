@@ -19,7 +19,7 @@
 //! | [#68][i68] | base drag reads high from Mach 0.6 to 1.2, low from 1.5 and against one body by 1.28; its warning also names [#1812][i1812], measured bases with no sting 0.024 to 0.101 under the rule from Mach 0.6 to 0.9, and past Mach 0.8 [#635][i635], a measured rocket's whole drag, worked by hand from HPR Sim's formulas, 19% to 38% high from Mach 0.8 to 1.2, and [#709][i709], which would size what that does to the apogee | every rocket, past Mach 0.6 |
 //! | [#70][i70] | a sharp fin section's drag reads high, supersonic; its warning also names [#1826][i1826], a beveled fin drawn square or rounded | a fin set of any section, past Mach 1 |
 //! | [#72][i72] | a steep boattail's drag reads high, from its transonic rise; its warning also names [#1827][i1827], the rise from Mach 0.8 | a boattail steeper than 10°, past Mach 0.8 |
-//! | [#222][i222] | supersonic pressure drag about twice OpenRocket 24.12's in all on the one flight compared; on a tangent ogive most of the gap is HPR Sim's at Mach 1 and 1.1 and OpenRocket's confirmed defect from Mach 1.3, and HPR Sim reads high at Mach 1.5 | an `Ogive` nose or an `Airfoil` fin set, past Mach 1 |
+//! | [#222][i222] | supersonic pressure drag about twice OpenRocket 24.12's in all on the one flight compared; on a 3:1 tangent ogive most of the gap is HPR Sim's at Mach 1 and 1.1 and OpenRocket's confirmed defect from Mach 1.3, and HPR Sim reads high at Mach 1.5 | an `Ogive` nose or an `Airfoil` fin set, past Mach 1 |
 //! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +41.7% on a measured 16° one and 83% to 92% low on 10° ones | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
 //! | [#18][i18] | skin friction taken as fully turbulent reads high on a surface smooth enough for a laminar run; its warning also names [#585][i585], the finish drawn rougher than most hobby finishes, and [#782][i782], a bare print rougher than drawn | every flight ([`friction_issue_warnings`]) |
 //! | [#858][i858] | a fin's edges by Niskanen's rules: square and round leading edges read high, a square trailing edge low; its warning names [#614][i614], which sizes them against real flights | a fin or tube fin set, any flight |
@@ -262,8 +262,8 @@ pub const TRANSONIC_NOSE_DRAG_MACH: f64 = 0.7;
 
 /// Where base drag starts to read high: Mach 0.6 ([issue #68](https://github.com/nrdptel/fusionspace-eridanus/issues/68):
 /// Fleeman's formula gives 0.225 at Mach 0.9 where MIL-HDBK-762's measured data give 0.156).
-/// The bases measured with no support behind them, and traced to their reports, put the rule high
-/// from Mach 0.6, their slowest point that does ([issue #1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812),
+/// The bases measured with no support behind them that the warning quotes put the rule high from
+/// Mach 0.6, their slowest point that does ([issue #1812](https://github.com/nrdptel/fusionspace-eridanus/issues/1812),
 /// `docs/research/cylinder-base-drag.md` §2 and §5): on the base area, Cubbage's tunnel cylinder
 /// held from upstream +0.050 to +0.084 from Mach 0.6 to 0.9, Hart's finless body in free flight
 /// +0.028 at Mach 0.7 to +0.071 at 0.9, and the same body with fins +0.067 to +0.101, the most.
@@ -823,10 +823,10 @@ pub enum KnownIssue {
     /// is within 6% of NACA's two tests and both theories on that nose, high on a longer one
     /// ([#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706)), and near Mach 3 it
     /// lies inside the references' spread. An airfoil fin takes a round edge's drag on its whole
-    /// thickness, above what two-dimensional tests of airfoil sections give a thin one
-    /// (`docs/research/fin-wave-drag.md` §4, that note's inference, scaled from sections 9% and
-    /// 14% thick) and not a thick one; no whole fin settles it. So the message keeps its condition
-    /// on the sign.
+    /// thickness, above what two-dimensional tests of a 9% thick airfoil section give a 3 mm fin on
+    /// an 80 mm chord (`docs/research/fin-wave-drag.md` §4, that note's inference). A thick fin
+    /// isn't sized, and no test of a whole fin settles it. So the message keeps its condition on
+    /// the sign.
     SupersonicPressureDrag,
     /// [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87): a step in radius takes the whole
     /// body off the shock-expansion method faster than Mach 1.2.
@@ -1979,7 +1979,7 @@ impl IssueWarning {
                 "a cone-like nose's or shoulder's pressure drag reads high from Mach \
                  {TRANSONIC_NOSE_DRAG_MACH} (about twice a measured cone's at Mach 0.85, still \
                  +15% at 1.5). On MIL-HDBK-762's 3:1 tangent ogive HPR Sim gives 0.006 at Mach 0.7, \
-                 where the handbook has 0. HPR Sim's drag is about 9 times the handbook's \
+                 where the handbook has 0. HPR Sim's nose drag is about 9 times the handbook's \
                  0.007 at Mach 0.9, 3 times its value at Mach 1 and twice at 1.1 (#1828). So {low}"
             ),
             KnownIssue::BaseDrag => {
@@ -2024,13 +2024,13 @@ impl IssueWarning {
             ),
             KnownIssue::SupersonicPressureDrag => format!(
                 "HPR Sim's supersonic pressure drag was about twice OpenRocket 24.12's on the one \
-                 flight the project compared, from its ogive nose and airfoil fins. On a tangent \
-                 ogive at Mach 1 and 1.1 most of the gap is HPR Sim's, which reads high there \
+                 flight the project compared, from its ogive nose and airfoil fins. On a 3:1 \
+                 tangent ogive at Mach 1 and 1.1 most of the gap is HPR Sim's, which reads high there \
                  (#67). From Mach 1.3 most of it is OpenRocket's: its near-zero drag there is a \
                  defect its developers confirmed. HPR Sim still reads high at Mach 1.5: its 0.130 \
-                 on a 3:1 tangent ogive is 10% to 22% above a tunnel test and theory. A thin \
+                 on that nose is 10% to 22% above a tunnel test and theory. A thin \
                  airfoil fin (3 mm on an 80 mm chord) probably reads high too, scaled from tests \
-                 of airfoil sections. A thick one may not. If HPR Sim's drag is high, {low}"
+                 of one airfoil section. A thicker fin isn't sized. If HPR Sim's drag is high, {low}"
             ),
             KnownIssue::RadiusStepFallback | KnownIssue::SteepTipFallback => {
                 let switch = if self.issue == KnownIssue::RadiusStepFallback {
@@ -2042,7 +2042,7 @@ impl IssueWarning {
                     "{switch} takes the whole body off the shock-expansion method from Mach \
                      {SUPERSONIC_SWITCH_MACH}. With fins about a caliber in span, slender-body \
                      theory then puts the center of pressure aft, and the margin reads high. With \
-                     much smaller fins or none it can move forward"
+                     much smaller fins or none the center of pressure can move forward"
                 )
             }
             // The size: `hpr_aero`'s
@@ -2050,11 +2050,11 @@ impl IssueWarning {
             KnownIssue::FlareFallback => format!(
                 "a flare the shock-expansion method doesn't take moves the whole body off the \
                  method from Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or sits \
-                 behind a boattail or ahead of another part that lifts. Take a test rocket with a \
-                 2° flare and fins 0.4 calibers in span. At Mach 4, a slight boattail or second \
-                 flare behind the flare put the center of pressure 1.67 calibers aft of the \
-                 method's. Smaller fins moved it further. Both are at zero angle of attack, where \
-                 HPR Sim takes its margins, and set one calculation against another, not a \
+                 behind a boattail or ahead of another part that lifts. On a test rocket with a \
+                 2° flare and fins 0.4 calibers in span, a slight boattail or second flare behind \
+                 the flare put the center of pressure 1.67 calibers aft of the method's at Mach 4. \
+                 Smaller fins moved it further. That is at zero angle of attack, where \
+                 HPR Sim takes its margins, and sets one calculation against another, not a \
                  measurement. So the flight margin may read high, the side that flatters. A flare \
                  behind a boattail is not sized, and may read either way. The static margin, taken \
                  at Mach 0, does not change"
@@ -2066,8 +2066,9 @@ impl IssueWarning {
                  off the method past Mach {SUPERSONIC_SWITCH_MACH}. Such shapes include a \
                  widening transition leading the body; the same happens if the method fails on a \
                  body. On test rockets led by such a transition, run to Mach 4, the center of \
-                 pressure moved aft with fins, by up to 0.78 calibers, with the largest fins \
-                 tried, 1.11 calibers in span. Without fins it moved forward at Mach 3. That is at \
+                 pressure sat aft of a nose cone's with fins, by up to 0.78 calibers, with the \
+                 largest fins tried, 1.11 calibers in span. Without fins, on a pointed one, it sat \
+                 forward at Mach 3. That is at \
                  zero angle of attack, where HPR Sim takes its margins, and sets one calculation \
                  against another, not a measurement. So with fins the flight margin may read high, \
                  the side that flatters. The static margin, taken at Mach 0, does not change"
@@ -5579,7 +5580,7 @@ mod tests {
             subsonic.contains(&quoted.replace('-', "\u{2212}")),
             "{quoted:?} not in {subsonic}"
         );
-        // Every steep row past the edge reads high, the side the warning names.
+        // Every attached steep row past the edge reads high, the side the warning names.
         assert!(rise.iter().chain(&supersonic).all(|error| *error > 0.0));
         // The edge is where the drag leaves the subsonic rule: at it the rule's own value, and
         // a hair past it well above.
@@ -5794,7 +5795,7 @@ mod tests {
         has(
             &supersonic,
             &format!(
-                "high at Mach 1.5: its {hpr:.3} on a 3:1 tangent ogive is {:.0}% to {:.0}% above \
+                "high at Mach 1.5: its {hpr:.3} on that nose is {:.0}% to {:.0}% above \
                  a tunnel test and theory",
                 low * 100.0,
                 high * 100.0
@@ -6225,10 +6226,10 @@ mod tests {
         for words in [
             "issue #2127: a flare the shock-expansion method doesn't take",
             "moves the whole body off the method from Mach 1.2",
-            "Take a test rocket with a 2° flare and fins 0.4 calibers in span. At Mach 4, a slight \
-             boattail or second flare behind the flare put the center of pressure 1.67 calibers \
-             aft of the method's. Smaller fins moved it further. Both are at zero angle of attack, \
-             where HPR Sim takes its margins, and set one calculation against another, not a \
+            "On a test rocket with a 2° flare and fins 0.4 calibers in span, a slight boattail or \
+             second flare behind the flare put the center of pressure 1.67 calibers aft of the \
+             method's at Mach 4. Smaller fins moved it further. That is at zero angle of attack, \
+             where HPR Sim takes its margins, and sets one calculation against another, not a \
              measurement",
             "So the flight margin may read high, the side that flatters. A flare behind a boattail \
              is not sized, and may read either way. The static margin, taken at Mach 0, does not \
@@ -6304,7 +6305,7 @@ mod tests {
             for words in [
                 "With fins about a caliber in span, slender-body theory then puts the center of \
                  pressure aft, and the margin reads high",
-                "With much smaller fins or none it can move forward",
+                "With much smaller fins or none the center of pressure can move forward",
             ] {
                 assert!(message.contains(words), "{words:?} not in {message}");
             }

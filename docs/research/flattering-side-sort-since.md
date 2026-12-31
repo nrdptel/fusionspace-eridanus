@@ -13,8 +13,9 @@ way each issue opened, reopened or labeled `P-critical` or `env-core` after the 
 opened in that time, none reopened or labeled later. A merged fix had closed 43 of them by then, and
 pull request #2168 fixes 7 more; none of those has a row.
 #2150, a night run's timing flake closed by hand, keeps one.
-[ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request closes #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
-better one. The errors stay, so their rows do too. So 99 rows are sorted, each marked `since = true`.
+So 99 rows are sorted, each marked `since = true`.
+[ADR-487](../decisions/0487-the-warnings-figures-held-to-their-sources.md)'s pull request later closed five of them, #1812, #1826, #1827, #1828 and #2127, which asked for a warning or a
+better one. The errors stay, so their rows do too.
 
 ## What the sort found
 
@@ -31,7 +32,7 @@ better one. The errors stay, so their rows do too. So 99 rows are sorted, each m
 
 ## The blind audit
 
-The 10 open issues of these whose SHA-256 of `ADR-412:<n>` is lowest, sorted from the issues
+The 10 of these, open when it was drawn, whose SHA-256 of `ADR-412:<n>` is lowest, sorted from the issues
 alone by a validation audit. They are #1812, #1816, #1848, #1849, #1852, #1869, #1872, #2038, #2114 and #2134. It agreed with the sort on whether a warning is
 needed for 9. On #2114 it read mixed where the sort read safe, and the row takes mixed, the cautious sort (ADR-451
 decision 3): one disagreement, at the limit of 1 and not past it.

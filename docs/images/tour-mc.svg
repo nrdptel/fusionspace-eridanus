@@ -67,10 +67,10 @@
 <text x="52" y="1079" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight and 200 of 200 scattered, issue #67: a cone-like nose&apos;s or</text>
 <text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">    shoulder&apos;s pressure drag reads high from Mach 0.7 (about twice a measured cone&apos;s at Mach 0.85,</text>
 <text x="52" y="1111" xml:space="preserve" fill="#0B0F1C">    still +15% at 1.5). On MIL-HDBK-762&apos;s 3:1 tangent ogive HPR Sim gives 0.006 at Mach 0.7, where</text>
-<text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">    the handbook has 0. HPR Sim&apos;s drag is about 9 times the handbook&apos;s 0.007 at Mach 0.9, 3 times</text>
-<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">    its value at Mach 1 and twice at 1.1 (#1828). So the apogee, top speed and drift read low, and</text>
-<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    the flutter margin and largest dynamic pressure look better than they are. This flight reaches</text>
-<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    Mach 0.84 at 1.7 s</text>
+<text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">    the handbook has 0. HPR Sim&apos;s nose drag is about 9 times the handbook&apos;s 0.007 at Mach 0.9, 3</text>
+<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">    times its value at Mach 1 and twice at 1.1 (#1828). So the apogee, top speed and drift read</text>
+<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    low, and the flutter margin and largest dynamic pressure look better than they are. This flight</text>
+<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight and 200 of 200 scattered, issue #68: base drag reads high from</text>
 <text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    Mach 0.6 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). Against bases measured near zero</text>
 <text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    angle of attack with no support behind them, the rule reads 0.024 to 0.101 high on the base</text>

@@ -390,9 +390,9 @@ goes past Mach 1, expect HPR Sim's apogee to come out low rather than high. Its 
 flat aft end, has been compared with three references. The first is
 MIL-HDBK-762's worked example, a handbook calculation from Mach 0.5 to 3.2. The second is Love's
 correlation of measured bases. The base drag reads high from Mach 0.7 to 1.2 against the first,
-and low from Mach 1.5 against the second. A
-[research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cylinder-base-drag.md)
-reads more measured bases. Against them it reads high from Mach 0.6 to 0.9. Against one of them it
+and low from Mach 1.5 against the second. The third is a set of measured bases, read in a
+[research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cylinder-base-drag.md).
+Against them it reads high from Mach 0.6 to 0.9. Against one of them it
 reads low by Mach 1.28
 ([issue 68, the base drag's error](https://github.com/nrdptel/fusionspace-eridanus/issues/68);
 [the handbook's calculation](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation)).
