@@ -3266,9 +3266,10 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
     assert!(!whole.out.contains("opening figures"), "{}", whole.out);
     let spreads = SpreadsTable::of(&text.out);
     let column = spreads.column("opening shock", "m/s² (g)");
+    // Rounded up: a shock printed below the flight's own flatters the harness.
     assert_eq!(
         spreads.cell("nominal", column).si,
-        format!("{shock_m_s2:.1}"),
+        format!("{:.1}", (10.0 * shock_m_s2).ceil() / 10.0),
         "{}",
         text.out
     );
@@ -13520,6 +13521,28 @@ fn mc_spreads_the_opening_shock_and_airspeed() {
                     text.out
                 );
             }
+        }
+        // A load or an opening speed that reads low flatters the harness, so each rounds up, as
+        // `hpr sim` rounds the airspeed (#2041): never under the JSON's value, by less than a digit.
+        let key = if name == "opening shock" {
+            "opening_shock_m_s2"
+        } else {
+            "deployment_airspeed_m_s"
+        };
+        for (label, statistic) in [
+            ("mean", "mean"),
+            ("std dev", "standard_deviation"),
+            ("5%", "p05"),
+            ("median", "p50"),
+            ("95%", "p95"),
+        ] {
+            let (_, row) = spreads.rows.iter().find(|(l, _)| l == label).unwrap();
+            let shown: f64 = row[column].si.parse().unwrap();
+            let exact = document[key][statistic].as_f64().unwrap();
+            assert!(
+                (-1e-6..0.1).contains(&(shown - exact)),
+                "{name} {label}: {shown} for {exact}"
+            );
         }
     }
 }

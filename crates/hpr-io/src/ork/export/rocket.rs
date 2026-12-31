@@ -41,12 +41,15 @@ use hpr_design::{Density, Material};
 
 use super::super::Design;
 use super::super::attached::cluster_pattern;
+use super::super::component::{
+    overrides as read_overrides, stage_overrides as read_stage_overrides,
+};
 use super::super::document::Element;
 use super::super::extensions::{Kept, KeptAttribute, OpenRocketExtension, part_steps, tag_key};
 use super::super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS, nothing_depends};
 use super::super::motors::OrkMotor;
 use super::super::value::finite;
-use super::super::value::{Dimension, OVERRIDE_FLAGS};
+use super::super::value::{Dimension, OVERRIDE_FLAGS, Values};
 use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
 use super::{motors, recovery};
@@ -854,6 +857,22 @@ impl<'a> Writer<'a> {
                 );
             }
         }
+        let covers_drag = component.drag_override.map(|drag| drag.include_children);
+        // A pod set's override covers its pods whatever its flag says (`super::super::attached`),
+        // so its kept `false` stands.
+        let pods = matches!(component.part, Part::PodSet(_));
+        self.flags_give_way(
+            at,
+            [
+                component.overrides.mass_kg,
+                component.overrides.cg_aft_m,
+                component.drag_override.map(|drag| drag.coefficient),
+            ],
+            |values| {
+                let (_, read, drag) = read_overrides(values);
+                (pods || read == covers) && drag.map(|d| d.include_children) == covers_drag
+            },
+        );
         self.overrides(
             &mut element,
             at,
@@ -1416,6 +1435,48 @@ impl<'a> Writer<'a> {
         element.push(tag);
     }
 
+    /// Leaves out the override flags kept on the element at `at` ([`Self::superseded`]) once they say
+    /// something else than the design does. `holds` reads them back as the reader will, beside the
+    /// numbers the element is written with: its mass, center and drag coefficient. An unedited design's
+    /// were read by the same functions, so its flags stay as the file wrote them.
+    fn flags_give_way(
+        &mut self,
+        at: &str,
+        [mass_kg, cg_aft_m, cd]: [Option<f64>; 3],
+        holds: impl FnOnce(&mut Values<'_>) -> bool,
+    ) {
+        // In the file's order: where the older flag and a newer one disagree, the later wins (ADR-095).
+        // Its own tags alone ([`Self::held`]), so the time doesn't grow with the parts times the tags.
+        let flags: Vec<&Kept> = self
+            .held_at(at)
+            .into_iter()
+            .flat_map(|(read, held)| held.tags.iter().map(move |kept| (read, *kept)))
+            .filter(|(read, tag)| {
+                OVERRIDE_FLAGS.contains(&tag.element.name.as_str())
+                    && tag.at[read.len()..]
+                        .rsplit_once('/')
+                        .is_some_and(|(on, _)| on.is_empty())
+            })
+            .map(|(_, tag)| tag)
+            .collect();
+        if flags.is_empty() {
+            return;
+        }
+        let mut probe = xml::element("overrides");
+        probe
+            .maybe_number("overridemass", mass_kg)
+            .maybe_number("overridecg", cg_aft_m)
+            .maybe_number("overridecd", cd);
+        for flag in &flags {
+            probe.push(flag.element.clone());
+        }
+        let mut unused = Vec::new();
+        if !holds(&mut Values::new(&probe, at, &mut unused)) {
+            self.superseded
+                .extend(flags.iter().map(|flag| flag.at.clone()));
+        }
+    }
+
     /// The overrides and whether they cover the parts inside, as the reader puts them back
     /// together: the mass flag decides, unless only the center of gravity is overridden. The drag
     /// override, `drag`, has its own flag.
@@ -1545,6 +1606,20 @@ impl<'a> Writer<'a> {
             }
             added => added,
         };
+        let (mass_kg, cg_aft_m) = match added {
+            Some(added) => (Some(added.mass_kg), added.cg_aft_m.or(whole.cg_aft_m)),
+            None => (whole.mass_kg, whole.cg_aft_m),
+        };
+        self.flags_give_way(
+            at,
+            [mass_kg, cg_aft_m, drag.map(|d| d.coefficient)],
+            |values| {
+                let (read, read_added, read_drag) = read_stage_overrides(values);
+                (read.mass_kg, read.cg_aft_m) == (whole.mass_kg, whole.cg_aft_m)
+                    && read_added == added
+                    && read_drag.map(|d| d.include_children) == drag.map(|d| d.include_children)
+            },
+        );
         let Some(added) = added else {
             self.overrides(element, at, whole, !whole.is_empty(), drag);
             return;

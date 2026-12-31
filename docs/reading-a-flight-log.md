@@ -493,12 +493,13 @@ so a day given near a line could be on either side of it. Its interval then take
 reading, the farther limit of the two kinds'. On a day more than 15 K from standard the intervals are
 less sure than 90%, and the output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
 flight has checked them yet ([evidence row G42](evidence.md#g42)). After the readings, a
-`warning:` line names each of four known issues where it bears on them: that unchecked state; the
-thermometer's error and a logger that counts its pad as sea level; a humid field's top speed; and
+`warning:` line names each of five known issues where it bears on them: that unchecked state; the
+thermometer's error and a logger that counts its pad as sea level; a humid field's top speed; a
+humid field's heights, which may read low past their intervals; and
 on a day more than 12.9 K (23.2 °F) colder than standard, a height and descent rate that may read
 low past their intervals. The line is 2.1 K short of 15 K, the coldest day the intervals are
 fitted on. A thermometer's error and the pad's pressure altitude may misplace a day by that much
-([the four warnings](cli.md#the-days-air)). A corrected reading states no
+([the warnings](cli.md#the-days-air)). A corrected reading states no
 bound. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside it, not
 the corrected apogee or its interval. That holds on a day within 15 K of standard.
 

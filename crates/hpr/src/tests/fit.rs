@@ -932,15 +932,15 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     let lip = fitted(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
-    // flight path's, which aren't on the list but are the same flight's (#1020 on the steep tip,
-    // whose center of pressure passes a tenth of its fins' root chord near Mach 1.2). Every flight
+    // flight path's, which aren't on the list but are the same flight's (#1020 on all four,
+    // whose centers of pressure pass their fins' leading edge between Mach 1 and 1.25). Every flight
     // that leaves the rail meets #2134 and one past Mach 0.4 #2137; one whose motor's delay fires
     // a device #1813; the supersonic one #2139 and #2140 for its marched nose.
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 172,
-            1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 1020,
+            172, 1290, 1198, 1538, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
@@ -953,15 +953,15 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&lip),
         [
-            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290,
-            1198, 1538, 1201, 2134, 2137, 1521, 1019
+            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172,
+            1290, 1198, 1538, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
-            87, 172, 1290, 1198, 1538, 1201, 2134, 2137, 1521, 1019
+            1020, 87, 172, 1290, 1198, 1538, 1201, 2134, 2137, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of

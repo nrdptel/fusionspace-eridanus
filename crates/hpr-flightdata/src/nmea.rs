@@ -88,8 +88,12 @@
 //! | `GSV` | `PRN n SNR` | [`Quantity::Number`] | as written, dB, 00 to 99 |
 //!
 //! **Held positions.** A `GGA` whose fix quality is 0 (no fix) or 6 (estimated, dead reckoning),
-//! and an `RMC` whose status is `V` (void), don't give a measured position (*NMEA Revealed*, the
-//! `GGA` and `RMC` fields). The samples show such sentences repeating the last fix's position
+//! and an `RMC` whose status is `V` (void) or whose mode is `N` (no fix) or `E` (estimated, dead
+//! reckoning), don't give a measured position (*NMEA Revealed*, the `GGA` and `RMC` fields). A
+//! u-blox receiver that dead reckons within its limits writes status `A` with mode `E` (u-blox 8 /
+//! M8 *Receiver Description*, UBX-13003221 R28, §31.1.6, p. 141). NMEA before 2.3 has no mode
+//! field, and such a receiver then gives a dead-reckoned `GGA` quality 1 (p. 142), so there nothing
+//! in the sentence tells it from a fix. The samples show such sentences repeating the last fix's position
 //! while the receiver reports a speed, so a track that took them would stop for a second and
 //! catch up (#1818). Their `latitude` and `longitude` are gaps, counted in a note, and a channel
 //! such as `GPGGA position not measured` ([`NOT_MEASURED`]) holds 1 on each such sentence that
@@ -768,16 +772,26 @@ struct Reader {
 pub const NOT_MEASURED: &str = "position not measured";
 
 /// Whether a `GGA` or `RMC` sentence's position isn't a measured one: a `GGA` whose fix quality
-/// is 0, no fix, or 6, estimated (dead reckoning), or an `RMC` whose status is `V`, void
-/// (*NMEA Revealed*, "GGA - Global Positioning System Fix Data" and "RMC - Recommended Minimum
-/// Navigation Information"). A quality or status left empty or unreadable isn't taken as held.
+/// is 0, no fix, or 6, estimated (dead reckoning), or an `RMC` whose status is `V`, void, or whose
+/// mode is `N`, no fix, or `E`, estimated (*NMEA Revealed*, "GGA - Global Positioning System Fix
+/// Data" and "RMC - Recommended Minimum Navigation Information"; the [module](self)'s *Held
+/// positions* for status `A` with mode `E`). A quality, status or mode left empty or unreadable
+/// isn't taken as held, nor a quality of 7 (manual) or 8 (simulation), as a simulator's log would
+/// then hold no fix at all.
 fn held_position(kind: Kind, fields: &[&str]) -> bool {
     match kind {
         Kind::Gga => matches!(
             field_value(fields, 5, Rule::Number),
             Some(Ok(quality)) if quality == 0.0 || quality == 6.0
         ),
-        Kind::Rmc => fields.get(1).is_some_and(|status| status.trim() == "V"),
+        Kind::Rmc => {
+            let holds = |place: usize, marks: &[&str]| {
+                fields
+                    .get(place)
+                    .is_some_and(|field| marks.contains(&field.trim()))
+            };
+            holds(1, &["V"]) || holds(11, &["N", "E"])
+        }
         Kind::Gsa | Kind::Gsv => false,
     }
 }
@@ -1213,8 +1227,8 @@ impl Reader {
             notes.push(format!(
                 "{} `GGA` or `RMC` sentences write a position the receiver marks as not \
                  measured, a `GGA` fix quality of 0 (no fix) or 6 (dead reckoning) or an `RMC` \
-                 status of `V` (void): their latitude and longitude are gaps, so no track takes \
-                 them for fixes",
+                 status of `V` (void) or mode of `N` (no fix) or `E` (dead reckoning): their \
+                 latitude and longitude are gaps, so no track takes them for fixes",
                 self.held_positions
             ));
         }
@@ -1534,6 +1548,31 @@ mod tests {
 
     fn close(a: f64, b: f64) -> bool {
         (a - b).abs() <= 1e-12 * b.abs().max(1.0)
+    }
+
+    /// A receiver that dead reckons within its limits marks its `RMC` with status `A` and mode `E`
+    /// (u-blox 8 / M8 *Receiver Description*, p. 141): that position isn't measured, and is held as
+    /// a `V` one is. Mode `A`, autonomous, is a fix, and so is a sentence with no mode, as NMEA 2.1
+    /// writes it.
+    #[test]
+    fn a_dead_reckoned_rmc_with_status_a_is_held() {
+        let text = "$GPRMC,123519.000,A,4807.0380,N,01131.0000,E,022.4,084.4,230394,,,A*62\n\
+                    $GPRMC,123520.000,A,4807.0400,N,01131.0000,E,022.4,084.4,230394,,,E*63\n";
+        let log = read(text).unwrap();
+        let latitude = &channel(&log, "GPRMC latitude").values;
+        assert!(close(latitude[0], 48.0 + 7.038 / 60.0), "{latitude:?}");
+        assert!(latitude[1].is_nan(), "{latitude:?}");
+        let marked = &channel(&log, "GPRMC position not measured").values;
+        assert!(marked[0].is_nan() && marked[1] == 1.0, "{marked:?}");
+        // Mode `N`, no fix, is held as well.
+        let none = sentence_line("GPRMC,123521,A,4807.040,N,01131.000,E,022.4,084.4,230394,,,N");
+        assert!(
+            channel(&read(&none).unwrap(), "GPRMC latitude").values[0].is_nan(),
+            "no fix"
+        );
+        let old = sentence_line("GPRMC,123521,A,4807.040,N,01131.000,E,022.4,084.4,230394,,");
+        let log = read(&old).unwrap();
+        assert!(channel(&log, "GPRMC latitude").values[0].is_finite());
     }
 
     /// The checksum is the exclusive-or between `$` and `*`, as *NMEA Revealed*'s examples

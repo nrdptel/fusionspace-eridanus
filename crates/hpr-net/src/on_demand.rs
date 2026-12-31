@@ -160,7 +160,9 @@ impl Found {
     /// record states (`propWeightG`, `totalWeightG`), by the rule a bundled motor is held to
     /// ([`hpr_motor::catalog::file_mass_warnings`]): a propellant mass more than 5% light, a loaded
     /// mass more than 5% off either way, else a burnout mass (loaded less propellant, what the
-    /// rocket coasts with) more than 5% off either way, and a propellant share no record has.
+    /// rocket coasts with) more than 5% off either way, or, where the record states no loaded mass,
+    /// more than 5% lighter than the file's loaded mass less the record's propellant, and a
+    /// propellant share no record has.
     /// Empty when none holds, when the record states no mass to compare, or when the file's masses
     /// can't be read.
     #[must_use]

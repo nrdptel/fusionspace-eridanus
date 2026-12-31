@@ -333,7 +333,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
     (
         1346,
         "crates/hpr-sim/src/issues.rs",
-        "than in NASA TN 3671 and DATCOM (#1346)\",",
+        "than in NACA TN 3671 and DATCOM (#1346)\",",
     ),
     (
         234,
@@ -368,7 +368,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
     (
         633,
         "crates/hpr-sim/src/issues.rs",
-        "low on a minimum-diameter rocket (#633). So {high}. Two rockets flown \\",
+        "rocket (#633). So {high}. Two rockets flown \\",
     ),
     (
         667,
@@ -489,7 +489,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
     (
         2136,
         "crates/hpr-sim/src/issues.rs",
-        "22% to 41% below DRDC's 2000 fits, cause not found (#2136)\",",
+        "22% to 41% below DRDC's fits, cause not found (#2136)\",",
     ),
     (
         1830,
@@ -775,6 +775,38 @@ fn known_issues() -> BTreeMap<u32, String> {
     }
     assert_eq!(found.len(), variants, "{ISSUES_RS}: arms {found:?}");
     found
+}
+
+/// The pages that size each warning a flight can carry: the operating envelope's tables, and the
+/// recovery page's for the warnings about a descent.
+const WARNING_PAGES: [&str; 2] = ["docs/VALIDATION.md", "docs/physics/recovery.md"];
+
+/// The warnings those pages size in a paragraph, not a row: #1019, about the top Mach number a
+/// flight prints, and #1811, which a library caller's own law of filling meets.
+const WARNINGS_IN_PROSE: [u32; 2] = [1019, 1811];
+
+/// Every `KnownIssue` has a table row on one of [`WARNING_PAGES`] that links its issue, so a
+/// reader who meets the warning finds its size there.
+#[test]
+fn every_known_issue_has_a_row_on_a_warning_page() {
+    let pages = WARNING_PAGES.map(read);
+    // The row's own issue is its first cell's: a link in another's text doesn't size it.
+    let linked = |number: u32, rows_only: bool| {
+        let link = format!("/issues/{number})");
+        let own = format!("| [#{number}](");
+        pages
+            .iter()
+            .flat_map(|page| page.lines())
+            .any(|l| l.contains(&link) && (!rows_only || l.starts_with(&own)))
+    };
+    let missing: Vec<u32> = known_issues()
+        .into_keys()
+        .filter(|&n| !linked(n, !WARNINGS_IN_PROSE.contains(&n)))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "no row on {WARNING_PAGES:?} for {missing:?}"
+    );
 }
 
 /// Each issue the readings warn of (`ReadingsIssue::ALL`) has its needle above, the start of its

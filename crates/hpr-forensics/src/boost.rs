@@ -479,22 +479,9 @@ struct LowRun {
 }
 
 impl LowRun {
-    /// The run `so_far` with a reading `h` at `t` added, or one that begins there, under a pad at
-    /// `pad_m`.
-    fn with(so_far: Option<Self>, pad_m: f64, t: f64, h: f64) -> Self {
-        so_far.map_or(
-            Self {
-                pad_m,
-                from_s: t,
-                lowest_m: h,
-                last_m: h,
-            },
-            |run| Self {
-                lowest_m: run.lowest_m.min(h),
-                last_m: h,
-                ..run
-            },
-        )
+    /// Whether `h` is one of the run's readings: more than [`LIFTOFF_RISE_M`] under its pad.
+    fn holds(&self, h: f64) -> bool {
+        h < self.pad_m - LIFTOFF_RISE_M
     }
 
     /// Whether `h`, the reading after the run, shows its readings were bad: it stands within
@@ -507,6 +494,58 @@ impl LowRun {
         (h - self.pad_m).abs() <= BACK_ON_PAD_M
             && h - self.last_m > LIFTOFF_RISE_M
             && self.last_m - self.lowest_m <= BACK_ON_PAD_M
+    }
+}
+
+/// The runs of low readings the walk is in, the outermost first, each under a pad the line stood
+/// still at more than [`LIFTOFF_RISE_M`] below the last one's. After half a second of low readings
+/// the line stands still at them, whether they are bad or a step down that stays. So a reading as
+/// far under that level begins a run of its own, and the one around it is kept: the reading after
+/// them may come back to either pad.
+#[derive(Debug, Default)]
+struct LowRuns(Vec<LowRun>);
+
+impl LowRuns {
+    /// Takes the reading `h` at `t`, with the line last still at `still_pad_m`, and gives the run
+    /// that the reading shows was bad, or `None`. A run the reading isn't in ends with it. One
+    /// inside another ends first, and where it didn't end back on its own pad its readings count as
+    /// the outer one's, whether that one ends too or goes on: a climb's own rise is kept.
+    fn read(&mut self, still_pad_m: Option<f64>, t: f64, h: f64) -> Option<LowRun> {
+        if let Some(pad_m) = still_pad_m
+            && h < pad_m - LIFTOFF_RISE_M
+            && self.0.last().is_none_or(|run| run.holds(pad_m))
+        {
+            self.0.push(LowRun {
+                pad_m,
+                from_s: t,
+                lowest_m: h,
+                last_m: h,
+            });
+            return None;
+        }
+        let mut bad = None;
+        let mut inner: Option<LowRun> = None;
+        while let Some(run) = self.0.last_mut() {
+            if run.holds(h) {
+                if let Some(inner) = inner.filter(|_| bad.is_none()) {
+                    run.lowest_m = run.lowest_m.min(inner.lowest_m);
+                }
+                run.lowest_m = run.lowest_m.min(h);
+                run.last_m = h;
+                break;
+            }
+            let mut ended = *run;
+            if let Some(inner) = inner {
+                ended.lowest_m = ended.lowest_m.min(inner.lowest_m);
+                ended.last_m = inner.last_m;
+            }
+            if bad.is_none() && ended.ends_back_on_pad(h) {
+                bad = Some(ended);
+            }
+            inner = Some(ended);
+            self.0.pop();
+        }
+        bad
     }
 }
 
@@ -556,7 +595,7 @@ fn walk(
     let mut scratch = Scratch::default();
     let mut half: VecDeque<(f64, f64)> = VecDeque::new();
     // The readings under the pad since the last one that wasn't, before liftoff.
-    let mut low_run: Option<LowRun> = None;
+    let mut low_runs = LowRuns::default();
     for (index, (&t, &h)) in times.iter().zip(&heights).enumerate() {
         // A sample out of order or not a number is passed over, as it is read.
         if !t.is_finite() || !h.is_finite() || t <= last_s {
@@ -569,23 +608,17 @@ fn walk(
         // climb, a top above a short burn's own by too little for the refusal below to tell
         // (#2004).
         if lifted {
-            low_run = None;
+            low_runs.0.clear();
         } else if rules.raise_low_runs
-            && let Some(pad) = low_run.map(|run| run.pad_m).or(still_pad_m)
+            && let Some(run) = low_runs.read(still_pad_m, t, h)
         {
-            if h < pad - LIFTOFF_RISE_M {
-                low_run = Some(LowRun::with(low_run, pad, t, h));
-            } else if let Some(run) = low_run.take()
-                && run.ends_back_on_pad(h)
-            {
-                for (at_s, height_m) in &mut window {
-                    if *at_s >= run.from_s {
-                        *height_m = run.pad_m;
-                    }
+            for (at_s, height_m) in &mut window {
+                if *at_s >= run.from_s {
+                    *height_m = run.pad_m;
                 }
-                pad_m = Some(run.pad_m);
-                still_pad_m = Some(run.pad_m);
             }
+            pad_m = Some(run.pad_m);
+            still_pad_m = Some(run.pad_m);
         }
         window.push_back((t, h));
         while window.front().is_some_and(|&(s, _)| s < t - SPEED_WINDOW_S) {
@@ -1597,6 +1630,142 @@ mod tests {
         pad_bad_log_seeded(climb, burn_s, bad_m, stays, at_s, run, step_s, 0, 0.0)
     }
 
+    /// A run of readings 20 m low beside ignition is still moved after an earlier step down that
+    /// stays on the pad, 15 m a second into the log or from a start 30 m high: the cut is the clean
+    /// log's. Held to the step as one long run, the low readings were left where they were, and the
+    /// jump back read as a climb: the cut came early.
+    #[test]
+    fn a_low_run_after_a_step_down_on_the_pad_is_still_moved() {
+        let climb = |_tau: f64| 640.0;
+        let clean = try_cut(&pad_bad_log(&climb, 0.125, 0.0, false, 0.0, 0, 0.05))
+            .expect("the clean log is cut");
+        for (high_m, until_s) in [(15.0, 1.0), (30.0, 0.6)] {
+            let mut log = pad_bad_log(&climb, 0.125, -20.0, false, 2.8, 4, 0.05);
+            for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                if *t < until_s - 1e-9 {
+                    *h += high_m;
+                }
+            }
+            let cut = try_cut(&log);
+            assert!(
+                cut.as_ref().is_ok_and(|cut| cut.index == clean.index),
+                "{high_m} m: {cut:?}, clean {clean:?}"
+            );
+        }
+    }
+
+    /// A run of low readings that deepens is moved back whole. After half a second at 20 m low the
+    /// line stands still there, and a reading 15 m lower begins a run under that level. The next
+    /// reading is back on the pad, not on that level, so the outer run ends too, and both are the
+    /// barometer's.
+    #[test]
+    fn a_low_run_that_deepens_is_moved_back_to_the_first_pad() {
+        let climb = |_tau: f64| 640.0;
+        let clean = try_cut(&pad_bad_log(&climb, 0.125, 0.0, false, 0.0, 0, 0.05))
+            .expect("the clean log is cut");
+        let mut log = pad_bad_log(&climb, 0.125, -20.0, false, 2.5, 10, 0.05);
+        let low = |heights: &[f64]| heights.iter().filter(|h| **h < -10.0).count();
+        assert_eq!(low(&log.altitude_m), 10);
+        let last = log.altitude_m.iter().rposition(|h| *h < -10.0).unwrap();
+        log.altitude_m[last] -= 15.0;
+        let cut = try_cut(&log);
+        assert!(
+            cut.as_ref().is_ok_and(|cut| cut.index == clean.index),
+            "{cut:?}, clean {clean:?}"
+        );
+    }
+
+    /// The runs' own rule, by hand. A step down of 15 m that stays, then a dip under it, comes back
+    /// to the step's level: the dip was bad and the step's run goes on. A dip that comes back to the
+    /// first pad ends both, and the outer one is bad. A climb through either ends them, and neither
+    /// is.
+    #[test]
+    fn a_low_run_inside_another_ends_on_its_own_pad_or_the_outer_ones() {
+        let read = |heights: &[(f64, f64)]| {
+            let mut runs = LowRuns::default();
+            let mut bad = Vec::new();
+            for (i, &(still, h)) in heights.iter().enumerate() {
+                let run = runs.read(Some(still), i as f64, h);
+                bad.push(run.map(|run| (run.pad_m, run.from_s)));
+            }
+            (bad, runs.0.len())
+        };
+        let step = [(0.0, -15.0), (0.0, -15.0), (-15.0, -35.0)];
+        let then = |rest: &[(f64, f64)]| read(&[&step[..], rest].concat());
+        assert_eq!(
+            then(&[(-15.0, -15.0)]),
+            (vec![None, None, None, Some((-15.0, 2.0))], 1)
+        );
+        assert_eq!(
+            then(&[(-15.0, 0.0)]),
+            (vec![None, None, None, Some((0.0, 0.0))], 0)
+        );
+        assert_eq!(
+            then(&[(-15.0, -30.0), (-15.0, -20.0), (-15.0, -8.0)]),
+            (vec![None; 6], 0)
+        );
+        // A dip that had begun to climb doesn't jump back to the first pad; the step's own run,
+        // once the dip has ended on its level, does.
+        assert_eq!(then(&[(-15.0, -30.0), (-15.0, 0.0)]), (vec![None; 5], 0));
+        assert_eq!(
+            then(&[(-15.0, -15.0), (-15.0, 0.0)]),
+            (
+                vec![None, None, None, Some((-15.0, 2.0)), Some((0.0, 0.0))],
+                0
+            )
+        );
+        // The outer run goes on through a climb's first readings and keeps the lowest of them, so
+        // the rise shows that the next, near the first pad, isn't a jump back to it.
+        assert_eq!(
+            then(&[(-15.0, -30.0), (-15.0, -13.0), (-15.0, -1.0)]),
+            (vec![None; 6], 0)
+        );
+    }
+
+    /// Two steps down that stay, the second just before a hard climb, are not a low run: the climb
+    /// ends the inner one off its own pad, and passes the first pad's height at the sample after.
+    /// Each log is cut where the walk without the rule cuts it.
+    #[test]
+    fn two_steps_down_before_a_hard_climb_are_not_taken_for_a_low_run() {
+        let mut logs = 0;
+        for step_s in [0.1, 0.07] {
+            for climb_m_s2 in [400.0, 480.0, 560.0, 640.0] {
+                for top_m_s in [80.0, 120.0, 200.0] {
+                    let burn_s = top_m_s / climb_m_s2;
+                    let climb = |_tau: f64| climb_m_s2;
+                    for second_s in [2.75, 2.85, 2.95] {
+                        for (first_m, second_m) in [
+                            (11.0, 10.5),
+                            (11.0, 18.0),
+                            (12.0, 14.0),
+                            (14.0, 11.0),
+                            (16.0, 12.0),
+                        ] {
+                            for seed in 0..2_u64 {
+                                let mut log = pad_bad_log_seeded(
+                                    &climb, burn_s, -first_m, true, 1.5, 0, step_s, seed, 0.0,
+                                );
+                                for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                                    if *t >= second_s - 1e-9 {
+                                        *h -= second_m;
+                                    }
+                                }
+                                logs += 1;
+                                assert_eq!(
+                                    try_cut(&log),
+                                    walk(&log, HOLD_S, LOW_RUNS_KEPT, &mut |_, _, _| {}),
+                                    "{climb_m_s2} m/s² to {top_m_s} m/s every {step_s} s, draw \
+                                     {seed}, {first_m} m down, then {second_m} m from {second_s} s"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(logs, 720);
+    }
+
     /// [`pad_bad_log`] with its noise drawn from `seed` ([`draws_from`]), on a climb that loses
     /// `drag_per_m v²` to drag, 1/m.
     #[expect(
@@ -2325,10 +2494,11 @@ mod tests {
     #[test]
     fn a_low_run_ends_only_where_the_reading_jumps_back_to_the_pad() {
         let run_of = |heights: &[f64]| {
-            heights
-                .iter()
-                .fold(None, |run, &h| Some(LowRun::with(run, 100.0, 1.0, h)))
-                .expect("a run of at least one reading")
+            let mut runs = LowRuns::default();
+            for &h in heights {
+                assert!(runs.read(Some(100.0), 1.0, h).is_none());
+            }
+            runs.0.pop().expect("a run of at least one reading")
         };
         let low = run_of(&[85.0, 84.6, 85.3]);
         assert!(low.ends_back_on_pad(100.0));

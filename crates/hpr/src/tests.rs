@@ -2139,8 +2139,9 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
 
 /// #1020 through a flight (M10.2b22): a rocket's fins standing a centimeter past its tube's end,
 /// or canards ahead of its center of pressure, meet it, named; the same rocket with its fins
-/// flush with the end, its center of pressure ahead of their root chord at every speed it reaches,
-/// doesn't. On a normal-force table of its own it meets #672 in its place.
+/// flush with the end, on a motor that takes it to Mach 1.12, its center of pressure ahead of their
+/// root chord at every speed it reaches, doesn't. On one that takes it past Mach 1.2 it does: the
+/// center of pressure passes the fins' leading edge. On a normal-force table of its own it meets #672 in its place.
 #[test]
 fn a_flight_warns_of_its_fins_carryover() {
     let environment = environment();
@@ -2203,9 +2204,19 @@ fn a_flight_warns_of_its_fins_carryover() {
         ids
     };
     let fly = |rocket: &Rocket| Flight::builder(rocket, &environment, 1.8).fly().unwrap();
-    let flush = fly(&build(None, false));
-    assert!(flush.max_mach().unwrap() > 1.2, "{:?}", flush.max_mach());
-    assert_eq!(parts(&flush, 1020), None);
+    let flush = build(None, false);
+    let mut slower = flush.clone();
+    let smaller = Motor::from_catalog("I211").unwrap();
+    slower
+        .set_motor(smaller.with_delay_s(12.0).unwrap())
+        .unwrap();
+    let slower = fly(&slower);
+    let top = slower.max_mach().unwrap();
+    assert!((1.1..1.14).contains(&top), "{top}");
+    assert_eq!(parts(&slower, 1020), None);
+    let faster = fly(&flush);
+    assert!(faster.max_mach().unwrap() > 1.2, "{:?}", faster.max_mach());
+    assert_eq!(parts(&faster, 1020), Some(fin_ids(&flush)));
     let overhung = build(Some(Position::Bottom { aft_offset_m: 0.01 }), false);
     assert_eq!(parts(&fly(&overhung), 1020), Some(fin_ids(&overhung)));
     let canarded = build(None, true);
@@ -2244,9 +2255,9 @@ fn a_flight_warns_of_its_fins_carryover() {
 }
 
 /// #1020 reads each vehicle's center of pressure from Mach 0 to its own top speed: the short
-/// conical tip's center of pressure reaches its fins' leading tenth between Mach 1.17 and 1.198 and is back ahead of it
-/// by Mach 1.5. A vehicle top of 1.17 meets none; one of 1.198, off the 0.05 grid, meets it, and so
-/// do 1.25 and 1.5. A flight's top doesn't stand in for the vehicle's.
+/// conical tip's center of pressure reaches its fins' leading edge between Mach 1.0 and 1.15. The
+/// test finds where. A vehicle top just short of that meets none; one just past it, off the 0.05
+/// grid, meets it, and so do 1.25 and 1.5. A flight's top doesn't stand in for the vehicle's.
 #[test]
 fn the_carryover_warning_reads_each_vehicles_own_speed() {
     let environment = environment();
@@ -2263,30 +2274,33 @@ fn the_carryover_warning_reads_each_vehicles_own_speed() {
     let [fins] = aero.fin_sets() else {
         panic!("one fin set")
     };
-    // Read where the rule reads it: the center of pressure against the fins' leading tenth, which
+    // Read where the rule reads it: the center of pressure against the fins' leading edge, which
     // lies ahead of their own center of pressure.
-    let chord_m = layout
-        .components
-        .iter()
-        .find(|component| component.id == fins.id)
-        .unwrap()
-        .length_m;
-    let lead_m = fins.fore_station_m + hpr_sim::issues::CARRYOVER_FORE_CHORD_FRACTION * chord_m;
+    let lead_m = fins.fore_station_m;
     let cp_m = |mach: f64| {
         aero.normal_force(&hpr_aero::Flow::new(mach, 0.0, 0.0))
             .unwrap()
             .cp_station_m
             .unwrap()
     };
-    for mach in [0.0, 0.5, 1.0, 1.15, 1.17, 1.5] {
-        assert!(
-            cp_m(mach) < lead_m,
-            "{mach}: {} against {lead_m}",
-            cp_m(mach)
-        );
+    // The crossing, by halving. Every speed of the rule's grid below it is short of the edge too.
+    let (mut below, mut past) = (1.0_f64, 1.15_f64);
+    for mach in [0.0, 0.25, 0.5, 0.75, 0.9, below] {
+        assert!(cp_m(mach) < lead_m, "{mach}: {} m", cp_m(mach));
         assert!(fins.cp_station_m(mach).unwrap() > lead_m, "{mach}");
     }
-    assert!(cp_m(1.198) > lead_m, "{} against {lead_m}", cp_m(1.198));
+    assert!(cp_m(past) > lead_m, "{past}: {} m", cp_m(past));
+    while past - below > 1e-9 {
+        let middle = 0.5 * (below + past);
+        if cp_m(middle) > lead_m {
+            past = middle;
+        } else {
+            below = middle;
+        }
+    }
+    let (short, over) = (below - 1e-4, past + 1e-4);
+    // No speed of the 0.05 grid lies between the two, so only the top itself can tell them apart.
+    assert_eq!((short / 0.05).floor(), (over / 0.05).floor());
     let peak = |mach: f64| {
         Some(hpr_sim::metrics::Peak {
             value: mach,
@@ -2304,11 +2318,11 @@ fn the_carryover_warning_reads_each_vehicles_own_speed() {
         .collect()
     };
     let named = vec![(1020, vec![fins.id.clone()])];
-    assert!(warned(1.17, 1.17).is_empty());
-    assert_eq!(warned(1.198, 1.198), named);
+    assert!(warned(short, short).is_empty(), "{short}");
+    assert_eq!(warned(over, over), named, "{over}");
     assert_eq!(warned(1.25, 1.25), named);
     assert_eq!(warned(1.5, 1.5), named);
-    assert!(warned(1.17, 2.0).is_empty());
+    assert!(warned(short, 2.0).is_empty());
 }
 
 /// A staged flight warns of #179, its booster flying on as a point with only its tumble's drag

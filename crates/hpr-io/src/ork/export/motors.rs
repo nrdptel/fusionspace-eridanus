@@ -47,7 +47,7 @@ use super::super::Design;
 use super::super::document::Element;
 use super::super::extensions::{Counter, configuration_key};
 use super::super::motors::{
-    Airframe, Ignition, MotorConfiguration, OrkMotor, flown, flyable, stage_of,
+    Airframe, Curve, Ignition, MotorConfiguration, OrkMotor, flown, flyable, stage_of,
 };
 use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
@@ -303,6 +303,8 @@ fn delay(delay: Delay) -> String {
 ///   motor's charge never opens in OpenRocket. A charge at burnout needs a delay of 0 s.
 /// - **A motor in no mount.** A motor is written only into the motor mount it names
 ///   ([`mount`]); one naming a part that is no motor mount of the rocket is left out.
+/// - **A digest or a nozzle exit another curve has** ([`stale`]), as an edit that swaps a motor and
+///   not its digest leaves.
 /// - **The two lists of motors.** HPR Sim flies [`hpr_design::Rocket::configurations`]; the file
 ///   is written from [`super::super::Motors::configurations`]. Each configuration HPR Sim flies
 ///   is set beside the one the file would be read back as: the reader's own
@@ -374,6 +376,9 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
                         motor.designation, motor.mount
                     ),
                 );
+            }
+            if let Some(said) = stale(motor) {
+                warn(id, said);
             }
             let mut motor = motor.clone();
             motor.stage = stage;
@@ -564,6 +569,44 @@ fn said_ignition(ignition: &hpr_design::Ignition) -> String {
     }
 }
 
+/// What `motor`'s tags say of its thrust curve that the curve it holds doesn't, or `None`: the
+/// digest, OpenRocket's key for the curve, and the nozzle exit's diameter. The `.ork` is written
+/// with the tags, so it reads back with another curve or nozzle than the design flies. A digest
+/// in no table of the catalog's files can't be told from a right one.
+fn stale(motor: &OrkMotor) -> Option<String> {
+    let another = |digest: &str| match &motor.curve {
+        Curve::Embedded { entry, .. } => *entry != format!("thrustcurves/{digest}.rse"),
+        Curve::Supplied { digest: own, .. } => own != digest,
+        Curve::Catalog { simfile_id, .. } => {
+            let files = hpr_motor::openrocket_curves::files_for(digest);
+            !files.is_empty() && !files.contains(simfile_id)
+        }
+        Curve::Unresolved { .. } => false,
+    };
+    // The digest first: another curve's nozzle may differ too.
+    if let Some(digest) = motor.digest.as_deref().filter(|digest| another(digest)) {
+        return Some(format!(
+            "`{}` in mount `{}` keeps the digest `{digest}`, which names another thrust curve than \
+             the one it holds. The `.ork` is written with it, so a program that finds a curve by \
+             its digest flies the other one. Change the digest too, or take it out",
+            motor.designation, motor.mount
+        ));
+    }
+    let stated_m = motor.nozzle_exit_diameter_m.filter(|d| 0.5 * d > 0.0);
+    let flown_m = motor
+        .curve
+        .motor()?
+        .nozzle()
+        .map(|nozzle| 2.0 * nozzle.exit_radius_m);
+    (flown_m != stated_m).then(|| {
+        format!(
+            "`{}` in mount `{}` has another nozzle exit in its thrust curve than its \
+             `nozzle_exit_diameter_m`, which the `.ork` is written with",
+            motor.designation, motor.mount
+        )
+    })
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     //! Each hook's tags put in place of the ones the file was read from, and the file read again:
@@ -594,6 +637,131 @@ pub(super) mod tests {
         "separationdelay",
         "separationconfiguration",
     ];
+
+    /// A motor swapped by hand in both lists of motors under the digest it was read with is warned of:
+    /// the `.ork` names the old thrust curve, and a program that finds one by its digest flies it.
+    #[test]
+    fn a_motor_swapped_in_both_lists_under_the_old_digest_is_warned_of() {
+        let mut curves = supplied();
+        let thrust =
+            hpr_motor::ThrustCurve::new(vec![0.0, 0.05, 1.0, 1.1], vec![0.0, 40.0, 40.0, 0.0])
+                .unwrap();
+        let old = hpr_motor::SolidMotor::from_envelope(thrust, 0.029, 0.114, 0.025, 0.1).unwrap();
+        let case = CaseSize {
+            diameter_m: 0.029,
+            length_m: 0.114,
+        };
+        curves.insert("feedf00d", case, old).unwrap();
+        let xml = two_stage().replace(
+            "<designation>F15</designation>",
+            "<digest>feedf00d</digest><designation>F15</designation>",
+        );
+        let (original, _, _) = round_trip(&xml, &curves);
+        assert!(warnings(&original).is_empty(), "{:?}", warnings(&original));
+        let new = original
+            .motors
+            .configurations
+            .iter()
+            .flat_map(|c| &c.motors)
+            .find(|m| m.designation == "G80X")
+            .unwrap()
+            .clone();
+        let mut swapped = original.clone();
+        let flies = &mut swapped.rocket.configurations[0];
+        let (id, mount) = (flies.id.clone(), flies.motors[0].mount.clone());
+        flies.motors[0].designation.clone_from(&new.designation);
+        flies.motors[0].motor = new.curve.motor().unwrap().clone();
+        (flies.motors[0].diameter_m, flies.motors[0].length_m) = (0.029, 0.124);
+        let file = swapped
+            .motors
+            .configurations
+            .iter_mut()
+            .find(|c| c.id == id)
+            .unwrap();
+        let written = file.motors.iter_mut().find(|m| m.mount == mount).unwrap();
+        written.designation.clone_from(&new.designation);
+        written.curve = new.curve.clone();
+        (written.diameter_m, written.length_m) = (new.diameter_m, new.length_m);
+        let said = warnings(&swapped);
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].message.contains("keeps the digest `feedf00d`"),
+            "{said:?}"
+        );
+    }
+
+    /// Each kind of curve is held to the digest its motor states, and any to its nozzle exit. A
+    /// digest in no table can't be told from a right one, and a motor with no curve says nothing.
+    #[test]
+    fn a_curve_is_held_to_its_motors_digest_and_nozzle_exit() {
+        let (original, _, _) = round_trip(&two_stage(), &supplied());
+        let motor = original
+            .motors
+            .configurations
+            .iter()
+            .flat_map(|c| &c.motors)
+            .find(|m| m.designation == "G80X")
+            .unwrap();
+        let flown = Box::new(motor.curve.motor().unwrap().clone());
+        let said = |digest: Option<&str>, curve: Curve, exit_m: Option<f64>| {
+            let mut motor = motor.clone();
+            motor.digest = digest.map(str::to_owned);
+            motor.curve = curve;
+            motor.nozzle_exit_diameter_m = exit_m;
+            stale(&motor)
+        };
+        let embedded = || Curve::Embedded {
+            entry: "thrustcurves/0a1b2c3d.rse".to_owned(),
+            motor: flown.clone(),
+        };
+        assert_eq!(said(Some("0a1b2c3d"), embedded(), None), None);
+        assert_eq!(said(None, embedded(), None), None);
+        let another = said(Some("feedf00d"), embedded(), None).unwrap();
+        assert!(another.contains("keeps the digest `feedf00d`"), "{another}");
+        // The first entry of the committed table: the Ellis Mountain J330's file.
+        let (digest, file) = (
+            "000ea56772964127875b73391fc1892d",
+            "5f4294d20002e900000000ad",
+        );
+        let catalog = |simfile_id: &str| Curve::Catalog {
+            motor_id: "a motor's".to_owned(),
+            simfile_id: simfile_id.to_owned(),
+            motor: flown.clone(),
+        };
+        assert_eq!(said(Some(digest), catalog(file), None), None);
+        assert!(said(Some(digest), catalog("another file's"), None).is_some());
+        assert_eq!(said(Some("in no table"), catalog(file), None), None);
+        // This curve has no nozzle, so a stated exit is another's.
+        let nozzle = said(Some("0a1b2c3d"), embedded(), Some(0.012)).unwrap();
+        assert!(nozzle.contains("another nozzle exit"), "{nozzle}");
+        // Another curve's digest is told first.
+        let both = said(Some("feedf00d"), embedded(), Some(0.012)).unwrap();
+        assert!(both.contains("keeps the digest `feedf00d`"), "{both}");
+        assert_eq!(said(Some("0a1b2c3d"), embedded(), Some(0.0)), None);
+        // One with a nozzle is held to its exit's diameter, twice the radius the curve keeps.
+        let with_nozzle = || Curve::Embedded {
+            entry: "thrustcurves/0a1b2c3d.rse".to_owned(),
+            motor: Box::new(
+                (*flown)
+                    .clone()
+                    .with_nozzle(hpr_motor::Nozzle {
+                        exit_radius_m: 0.006,
+                        throat_radius_m: None,
+                        reference_pressure_pa: None,
+                    })
+                    .unwrap(),
+            ),
+        };
+        assert_eq!(said(Some("0a1b2c3d"), with_nozzle(), Some(0.012)), None);
+        for exit_m in [None, Some(0.006), Some(0.024)] {
+            assert!(said(Some("0a1b2c3d"), with_nozzle(), exit_m).is_some());
+        }
+        let none = Curve::Unresolved {
+            why: crate::ork::NoCurve::NotFound,
+            reason: "none".to_owned(),
+        };
+        assert_eq!(said(Some("feedf00d"), none, Some(0.012)), None);
+    }
 
     /// The component with id `id` anywhere in `design`'s rocket.
     pub(in super::super) fn component<'a>(design: &'a Design, id: &str) -> &'a Component {

@@ -24,7 +24,7 @@
 //!
 //! in geopotential height, exactly, below the tropopause. `H_pad` is the pad's pressure altitude
 //! and `T_std(H_pad) = 288.15 K − 6.5 K/km · H_pad`. Heights are then turned from geopotential to
-//! geometric (the standard's eq. 18, `Z = r₀ H/(r₀ − H)`), which adds about 0.1% at 3 km above a
+//! geometric (the standard's eq. 19, `Z = r₀ H/(r₀ − H)`), which adds about 0.1% at 3 km above a
 //! 1,500 m pad. A speed, the height's rate, goes as `k` times `dZ/dH` at its height, and the mean
 //! descent rate, the apogee's height over the descent's time, as the apogee's height does.
 //!
@@ -116,9 +116,9 @@ pub const GIVEN_PRESSURE_GROUND_REACH_M: f64 = 500.0;
 /// The share by which a corrected height or speed reads low against its geometric truth at a
 /// pad at geodetic latitude `latitude_deg` (#1942): `1 − γ(φ)/g₀`, negative where it reads high.
 ///
-/// The correction turns geopotential height into geometric by the 1976 standard's eq. 18,
+/// The correction turns geopotential height into geometric by the 1976 standard's eq. 19,
 /// `Z = r₀ H/(r₀ − H)`, whose gravity is g₀ = 9.80665 m/s² at sea level at every latitude
-/// (U.S. Standard Atmosphere, 1976, NOAA-S/T 76-1562, eqs. 17–18). The air's pressure falls as
+/// (U.S. Standard Atmosphere, 1976, NOAA-S/T 76-1562, eqs. 17–19). The air's pressure falls as
 /// `dp = −ρ g dz` with the real gravity, so a geopotential step `dH = g dz/g₀` is a geometric
 /// step `dz = (g₀/g) dH`: where `g` is below g₀ the standard's turn makes the height, and the
 /// speed its rate, short by `1 − γ/g₀`, to first order. `γ(φ)` is the WGS 84 normal gravity on

@@ -410,14 +410,17 @@ pub enum FlutterIssue {
     /// [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675): no measured flutter of
     /// a hobby rocket's fin checks eq. 18. In published tests, plies that couple bending to twist,
     /// built-up wings, wings stiff inboard with soft edges and solid swept wings fluttered below
-    /// its speed, and a fin's root mounting is left out (the [fin-flutter page][page]).
+    /// its speed, and a fin's root mounting is left out (the [fin-flutter page][page]). One wing
+    /// with soft edges, Langley's D2, sat at 0.17 to 0.18 on figure 3, below the band, and still
+    /// fluttered from about Mach 1.69 (NACA RM L54D12a).
     ///
     /// Its message names [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807)
     /// beside it, on the same every-reading condition, since a fin set doesn't say what its resin
     /// is or how its edges are shaped: two things put eq. 18's flutter speed high, the flattering
     /// side, by an amount nothing in the repository measures. The built-in shear moduli are
     /// room-temperature values, and a fin's surface heats toward its turbulent recovery
-    /// temperature, about 345 K at Mach 1.05 near sea level and 460 K at Mach 2 at 3 km (NACA
+    /// temperature, about 345 K at Mach 1.05 near sea level and 460 K at Mach 2 at 3 km, or 493 K
+    /// at Mach 2 at sea level and 528 K there on a 35 °C day (NACA
     /// TN 2077, eq. 1, `r = 0.89`; the page's *Moduli in a warm fin*), where a resin-dominated
     /// modulus softens: NCAMP's carbon prepreg keeps 0.34 of its 0.70 Msi `G₁₂` hot and wet
     /// (Table 3-3). And a section thinner toward its edges than an airfoil has
@@ -479,11 +482,13 @@ impl FlutterIssue {
             Self::NoHobbyFinMeasured => {
                 "issue #675: no measured flutter onset of a hobby rocket's fin checks this \
                  criterion. In published tests, coupled laminates, built-up wings, soft-edged \
-                 wings and solid swept wings fluttered below its speed. It leaves out how a fin \
-                 is mounted. Take its readings as a screen, not a bound. The built-in moduli are \
-                 room-temperature values, and a fin warms in flight, toward about 345 K at Mach \
-                 1.05 and 460 K at Mach 2; a section thinner toward its edges than an airfoil's, \
-                 such as a double wedge, is softer in torsion than its material's modulus gives. \
+                 wings and solid swept wings fluttered below its speed. One soft-edged wing did \
+                 though it passed figure 3's band too. It leaves out how a fin is mounted. Take \
+                 its readings as a screen, not a bound. The built-in moduli are room-temperature \
+                 values. A fin warms in flight, toward about 345 K at Mach 1.05 at sea level and \
+                 460 K at Mach 2 at 3 km up. It is hotter lower down or on a hot day. A section \
+                 thinner toward its edges than an airfoil's, such as a double wedge, is softer in \
+                 torsion than its material's modulus gives. \
                  Either puts the flutter speed high (#1807 names both). The built-in wood and \
                  plywood moduli are averages, so a sheet softer than average flutters below the \
                  speed given too"
@@ -1041,7 +1046,9 @@ mod tests {
         assert!(every.contains("(#1807 names both)"), "{every}");
         for words in [
             "room-temperature values",
-            "345 K at Mach 1.05 and 460 K at Mach 2",
+            "345 K at Mach 1.05 at sea level and 460 K at Mach 2 at 3 km up",
+            "hotter lower down or on a hot day",
+            "One soft-edged wing did though it passed figure 3's band too",
             "double wedge",
             "puts the flutter speed high",
             // The Wood Handbook's and Riga's tables both give means.

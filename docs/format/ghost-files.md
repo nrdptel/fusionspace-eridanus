@@ -118,7 +118,8 @@ Each track counts what it leaves out, in `fixes`, `heights_too_fast`, `heights_b
 
 - it is empty, out of range, or within 0.01° of latitude 0° and longitude 0°, which is a receiver's way of saying no fix;
 - its receiver marks it as not measured. In an NMEA 0183 log that is a `GGA` of fix quality 0
-  (no fix) or 6 (dead reckoning), or an `RMC` of status `V` (void). The reader keeps its position
+  (no fix) or 6 (dead reckoning), or an `RMC` of status `V` (void) or mode `N` (no fix) or `E`
+  (dead reckoning). The reader keeps its position
   as a gap ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)). These have a count
   of their own, `fixes.not_measured`, apart from the empty cells' `fixes.not_a_place`, and CZML
   and glTF say how many went;

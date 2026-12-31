@@ -290,6 +290,8 @@ Read the other way, the same formula gives the share of the next flight a plain 
 share of 84.9% of the next flight, were the landings normal; from 100 landings, a share of 94.2%.
 With 3 to 49 landings, `hpr mc` prints that share for each plain ellipse under its table and points
 to the next-flight row ([`hpr mc`](cli.md#hpr-mc)). For a range call, use the next-flight row.
+Each of these shares is of the flights that land. When some of a run's flights failed or ran out of
+time before the ground, `hpr mc` says so under the table, at any count.
 
 **Landings inside** counts the run's landings each ellipse really holds
 ([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the

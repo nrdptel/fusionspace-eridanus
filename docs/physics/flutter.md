@@ -277,12 +277,14 @@ balsa                 0.138         4.4              85               99        
 warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
   published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
-  fluttered below its speed. It leaves out how a fin is mounted. Take its readings as a screen,
-  not a bound. The built-in moduli are room-temperature values, and a fin warms in flight,
-  toward about 345 K at Mach 1.05 and 460 K at Mach 2; a section thinner toward its edges than
-  an airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
-  Either puts the flutter speed high (#1807 names both). The built-in wood and plywood moduli
-  are averages, so a sheet softer than average flutters below the speed given too
+  fluttered below its speed. One soft-edged wing did though it passed figure 3's band too. It
+  leaves out how a fin is mounted. Take its readings as a screen, not a bound. The built-in
+  moduli are room-temperature values. A fin warms in flight, toward about 345 K at Mach 1.05 at
+  sea level and 460 K at Mach 2 at 3 km up. It is hotter lower down or on a hot day. A section
+  thinner toward its edges than an airfoil's, such as a double wedge, is softer in torsion than
+  its material's modulus gives. Either puts the flutter speed high (#1807 names both). The
+  built-in wood and plywood moduli are averages, so a sheet softer than average flutters below
+  the speed given too
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
 ```
 
@@ -471,7 +473,8 @@ specific heats, and $r$ the recovery factor. In the turbulent boundary layer of 
 Mach 2.4, TN 2077 measured $0.884 \le r \le 0.897$ (p. 1). With $r = 0.89$ in the standard
 atmosphere, a fin at Mach 1.05 at sea level, the example rocket's top Mach number, heats toward a
 temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C) at Mach 1.5,
-460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3.
+460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3. Lower down it is hotter: at Mach 2 at sea
+level, 493 K (220 °C), and 528 K (254 °C) there on a day at 35 °C.
 
 The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2
 and an altitude of 3 km (1.9 mi), that temperature is 484 K (210 °C).

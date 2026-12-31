@@ -147,3 +147,11 @@ when*; M10.2b17's line is archived with this record. [The record][record] lists 
 214 kB in the crate. It carries the catalog's date, and a test fails if the catalog is updated
 without it. `CatalogMotor::curve_for_digest` returns a `DesignCurve`, which flies the file and
 gives its warnings, in place of a tuple.
+
+**Amended 2026-12-21: a record with no loaded mass.** Decision 7 rests on the burnout check, which
+needs a loaded mass on the record. 125 of the 1,004 bundled records have none, 84 of them for a
+motor with a curve to fly. On those a heavy propellant mass flew a light burnout mass, the side that
+reads the margin high, with no word. The file's own loaded mass less the record's propellant now
+stands in for the record's burnout mass, on the light side only and with the same bound. Six of the
+84 meet it: the G20, G35, G37 and H50 of Ellis Mountain, and the SK-38-640 and SK-75-3500 of Animal
+Motor Works, whose files give the mass after firing as propellant.

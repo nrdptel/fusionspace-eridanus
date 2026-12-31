@@ -208,7 +208,8 @@ pub enum MotorWarningKind {
     /// The loaded mass flown is more than [`LOADED_MASS_BOUND`] below the record's.
     LightLoadedMass,
     /// With the loaded mass within its bound, the burnout mass is more than
-    /// [`BURNOUT_MASS_BOUND`] from the record's, either way.
+    /// [`BURNOUT_MASS_BOUND`] from the record's, either way. Where the record states no loaded mass,
+    /// it is more than that lighter than the flown loaded mass less the record's propellant.
     BurnoutMass,
     /// The propellant's share of the loaded mass is outside [`PROPELLANT_SHARE_SPAN`].
     PropellantShare,
@@ -324,6 +325,8 @@ fn light_propellant_warning(
 /// - a propellant mass more than [`PROPELLANT_SHORT_BOUND`] below the record's;
 /// - a loaded mass more than [`LOADED_MASS_BOUND`] from the record's, either way, or else a burnout
 ///   mass, loaded less propellant, more than [`BURNOUT_MASS_BOUND`] from it, either way;
+/// - where the record states no loaded mass, a burnout mass more than [`BURNOUT_MASS_BOUND`] lighter
+///   than the file's loaded mass less the record's propellant;
 /// - a propellant share outside [`PROPELLANT_SHARE_SPAN`].
 ///
 /// Each names the file's mass and the record's. Masses are compared as [`CatalogMotor::mass_warnings`]
@@ -353,6 +356,8 @@ pub fn file_mass_warnings(
 ///   them, since the apogee's side turns on which is off ([`WHICH_WAY`]);
 /// - else a burnout mass, loaded less propellant, more than [`BURNOUT_MASS_BOUND`] of the
 ///   record's from it, either way, naming both;
+/// - where the record states no loaded mass, a burnout mass more than [`BURNOUT_MASS_BOUND`]
+///   lighter than the flown loaded mass less the record's propellant;
 /// - a propellant share outside [`PROPELLANT_SHARE_SPAN`], the span the records state.
 ///
 /// Compared as masses, so a mass exactly at its bound draws none. A NaN flown mass warns. A
@@ -414,6 +419,28 @@ fn record_mass_warnings(
             ),
         )),
         (None, None) => {}
+    }
+    // A record with no loaded mass holds no burnout mass: say what the file's own loaded mass
+    // means. Too light a burnout mass reads the margin high. A file that counts other mass the
+    // motor loses as propellant is right in both, so the bound is the burnout mass's own.
+    if record.loaded_g().is_none()
+        && let Some(record_g) = record
+            .propellant_g
+            .filter(|g| g.is_finite() && *g > 0.0 && *g < total_g)
+        && flown_burnout_g < (total_g - record_g) * (1.0 - BURNOUT_MASS_BOUND)
+    {
+        warnings.push(MotorWarning::new(
+            MotorWarningKind::BurnoutMass,
+            format!(
+                "{motor} flies {propellant_g:.1} g of propellant, {:+.1}% from ThrustCurve.org's \
+                 record of {record_g:.1} g, which gives no loaded mass. If the file's loaded mass \
+                 of {total_g:.1} g is right, its burnout mass of {flown_burnout_g:.1} g is {:.1}% \
+                 too light, unless the file counts other mass the motor loses as propellant. \
+                 {WHICH_WAY}",
+                (propellant_g / record_g - 1.0) * 100.0,
+                (1.0 - flown_burnout_g / (total_g - record_g)) * 100.0
+            ),
+        ));
     }
     let share = propellant_g / total_g;
     let (low, high) = PROPELLANT_SHARE_SPAN;
@@ -1672,8 +1699,9 @@ impl CatalogMotor {
     /// more than [`LOADED_MASS_BOUND`] from the record's, either way, naming both, and how far the
     /// propellant and the burnout mass each are from it where it states them; else a burnout mass,
     /// loaded less propellant, more than [`BURNOUT_MASS_BOUND`] of the record's from it, either way,
-    /// naming both; and a propellant share outside [`PROPELLANT_SHARE_SPAN`], the span the records
-    /// state. Empty when none holds, or when the file isn't bundled or doesn't read. Compared as
+    /// naming both, or, where the record states no loaded mass, that much lighter than the flown loaded
+    /// mass less the record's propellant; and a propellant share outside [`PROPELLANT_SHARE_SPAN`],
+    /// the span the records state. Empty when none holds, or when the file isn't bundled or doesn't read. Compared as
     /// masses, so one exactly at its bound draws none. A NaN flown mass warns. A record loaded
     /// mass that is NaN, infinite or not above zero, or a record propellant mass that is NaN,
     /// infinite, below zero or not below the loaded mass, counts as no record.
@@ -3520,6 +3548,61 @@ mod tests {
         }
         assert!(warned([100.0, 200.0], [Some(100.0), Some(200.0)]).is_empty());
         assert!(warned([100.0, 200.0], [None, None]).is_empty());
+    }
+
+    /// A record with no loaded mass holds no burnout mass, so a file with a heavy propellant mass
+    /// warns by its own loaded mass, the burnout mass's bound short: the SK-75-3500's file, whose
+    /// "propellant" is its record's burnout mass.
+    #[test]
+    fn a_light_burnout_mass_warns_where_the_record_has_no_loaded_mass() {
+        let warned = |propellant_g: f64, total_g: f64, record_g: f64| {
+            let record = RecordMasses {
+                propellant_g: Some(record_g),
+                total_g: None,
+            };
+            file_mass_warnings(
+                "Maker M1",
+                "f1",
+                &FlownMasses {
+                    propellant_g,
+                    total_g,
+                },
+                &record,
+            )
+        };
+        // The SK-75-3500's header, and its record: 1 - 1646.7/1887.7 = 12.8%.
+        let l666 = warned(1887.7, 3534.4, 1646.7);
+        assert_eq!(l666.len(), 1, "{l666:?}");
+        assert_eq!(l666[0].kind, MotorWarningKind::BurnoutMass);
+        assert!(
+            l666[0]
+                .message
+                .contains("burnout mass of 1646.7 g is 12.8% too light"),
+            "{l666:?}"
+        );
+        // The 320H565's mass expended (-4.7%) and the 1/4A2's rounding (-1.8%) are inside the bound.
+        assert!(warned(174.2, 362.2, 165.0).is_empty());
+        assert!(warned(0.8, 3.6, 0.75).is_empty());
+        let mut named: Vec<&str> = bundled()
+            .motors
+            .iter()
+            .filter(|motor| motor.stated.total_mass_g.is_none())
+            .filter(|motor| {
+                motor.default_curve().is_some_and(|curve| {
+                    motor
+                        .flight_warning_kinds(curve)
+                        .iter()
+                        .any(|w| w.kind == MotorWarningKind::BurnoutMass)
+                })
+            })
+            .map(|motor| motor.designation.as_str())
+            .collect();
+        named.sort_unstable();
+        // Counted from records.json and the default files' headers by a script of its own.
+        assert_eq!(
+            named,
+            ["G20", "G35", "G37", "H50", "SK-38-640", "SK-75-3500"]
+        );
     }
 
     /// ADR-302's light-propellant warning errs toward warning, the side a light file flatters:

@@ -117,7 +117,9 @@ flutter speed sits below the band. That says less than it seems to. The rocket t
 a fin above the band on a slower rocket: not that it's safe, and not that it will flutter.
 
 Below Mach 2.0, Martin's chart is the stricter of the two, and it's his own check. A fin below the
-band is among wings that flew faster than sound unharmed. Above Mach 2.0 the chart can pass a fin that
+band is among wings that flew faster than sound unharmed. That is no guarantee. One wing Langley
+flew on a rocket, stiff inboard with soft edges, sat below the band and still fluttered ([A
+rocket's fins](physics/flutter.md#a-rockets-fins)). Above Mach 2.0 the chart can pass a fin that
 flies faster than its flutter speed. Which way it errs there is not established, and HPR Sim names
 issue [#1769][issue-1769] when it happens. A ratio `V_f / V` above one says only that the rocket
 stays below the criterion's speed. No measurement known to this project sizes that speed's error
@@ -171,9 +173,10 @@ further aft and the flutter speed lower still. HPR Sim keeps Martin's reading.
 What the criterion leaves out may matter more than any of these. Martin's wings were clamped at the
 root. How stiff a fin glued to a tube is there has not been measured against a clamp, and in tunnel
 tests a softer root spring cut the flutter speed by a third or more, the flattering side ([Fin
-flutter](physics/flutter.md#in-short)). Sweep, which the guides' rocket's fins have, is left out,
-and no test pins which way it moves the speed. So a flutter speed only a little above the top speed
-isn't a margin anyone has measured.
+flutter](physics/flutter.md#in-short)). Sweep, which the guides' rocket's fins have, is left out.
+How the error changes with sweep isn't settled, but it can flatter: on solid swept wings in tests,
+HPR Sim's speed read more than a third too high at worst. So a flutter speed only a
+little above the top speed isn't a margin anyone has measured.
 
 ## What this guide leaves out
 

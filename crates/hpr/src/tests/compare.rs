@@ -46,13 +46,13 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; one whose motor's
     // delay fires a device #1813; the supersonic one #2139 and #2140 for its marched nose. Those
     // off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
-    // its join, and #1020 for the steep tip's center of pressure, which passes a tenth of its
-    // fins' root chord behind their leading edge near Mach 1.2) are the same flight's.
+    // its join, and #1020 for each center of pressure, which passes its fins' leading edge between
+    // Mach 1 and 1.25) are the same flight's.
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 172,
-            1290, 1198, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 1020,
+            172, 1290, 1198, 681, 2139, 2140, 1201, 2134, 106, 2137, 1521, 1019
         ]
     );
     assert_eq!(
@@ -65,15 +65,15 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&lip),
         [
-            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290,
-            1198, 1201, 2134, 2137, 1521, 1019
+            67, 68, 70, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 120, 172,
+            1290, 1198, 1201, 2134, 2137, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264,
-            87, 172, 1290, 1198, 1201, 2134, 2137, 1521, 1019
+            1020, 87, 172, 1290, 1198, 1201, 2134, 2137, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message. So are the four of
