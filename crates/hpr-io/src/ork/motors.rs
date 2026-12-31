@@ -1520,9 +1520,10 @@ pub(super) fn hung_on(rocket: &Rocket) -> Vec<Option<usize>> {
 /// the most motors a design may place, in a rocket of as many stages.
 pub(super) const MAX_RETIMED: usize = 1 << 26;
 
-/// No less than the work of [`retime_charges`] on a document, in looks at one thing from another
-/// and letters copied. Each motor of a configuration is looked at from each of its stages and
-/// separations, may read the whole curve of another, and copies the id of the mount it waits on.
+/// The work of [`retime_charges`] on a document past a pass over it, in looks at one thing from
+/// another and letters copied. Each motor of a configuration is looked at from each of its stages and
+/// separations, may read the whole curve of another, and copies the id of the mount it waits on, or
+/// its motor's designation to say why it can't.
 /// Each parallel stage looks through the rocket's parts for the one it hangs on.
 pub(super) fn retiming_work(
     rocket: &Rocket,
@@ -1547,7 +1548,11 @@ pub(super) fn retiming_work(
             let curve =
                 |motor: &OrkMotor| motor.curve.motor().map_or(0, |m| m.curve().times_s().len());
             let points = motors.iter().map(curve).max().unwrap_or(0);
-            let letters = motors.iter().map(|m| m.mount.len()).max().unwrap_or(0);
+            let letters = motors
+                .iter()
+                .map(|m| m.mount.len() + m.designation.len())
+                .max()
+                .unwrap_or(0);
             let each = asked.saturating_add(points).saturating_add(letters);
             each.saturating_mul(motors.len().saturating_add(1))
         })
@@ -1567,7 +1572,7 @@ pub(super) fn retiming_work(
 /// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
 /// flown as its events say, and of a document that would take too long to work out: its
 /// configurations' motors, each times the document's stages and separations, its longest curve's
-/// points and its longest mount id's letters, come past 67,108,864 (2²⁶), far past any rocket's.
+/// points and its longest mount id's and designation's letters, come past 67,108,864 (2²⁶), far past any rocket's.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
