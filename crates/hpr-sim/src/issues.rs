@@ -1992,12 +1992,13 @@ impl IssueWarning {
             ),
             // The sizes: `hpr_aero`'s `a_step_reads_between_nothing_and_potential_flow`.
             KnownIssue::RadiusStepFallback => format!(
-                "past Mach {SUPERSONIC_SWITCH_MACH} a step down in radius takes the share of a 16° \
-                 boattail, and a step up slender-body theory's. No wind-tunnel run of a bare step \
-                 was found to check either. On a 54 mm test rocket at Mach 3, a real share \
-                 anywhere from nothing to slender-body theory's leaves the center of pressure at \
-                 most 0.09 calibers too far aft for each millimeter of radius. With fins half the \
-                 size that is 0.35. So the margin may read high, the side that flatters"
+                "past Mach {SUPERSONIC_SWITCH_MACH} a step down in radius takes the share of a \
+                 16° boattail, and a step up slender-body theory's. No wind-tunnel run of a bare \
+                 step was found to check either. Say the real share is anywhere from nothing to \
+                 slender-body theory's. Then on a 54 mm test rocket at Mach 3, the center of \
+                 pressure sits at most 0.09 calibers too far aft for each millimeter of radius. \
+                 With fins half the size that is 0.35. So the margin may read high, the side that \
+                 flatters"
             ),
             // The sizes: `validation/fixtures/aero/cone-cylinders.json`, and `hpr_aero`'s
             // `a_steep_blunt_nose_against_slender_body_theory`.
@@ -2007,42 +2008,44 @@ impl IssueWarning {
                  at Mach 3. A blunt nose steeper than 24° to its base is read as a Newtonian cap \
                  whole. On four wind-tunnel \
                  bodies with tips of 33° and 40°, HPR Sim's nose and tube carried 75% to 112% of the \
-                 measured lift. Nothing measured checks such a blunt nose. On a 54 mm test rocket \
-                 with one of up to 60°, the center of pressure sits up to 0.8 calibers either way \
-                 from slender-body theory's, and up to 2 aft with fins half the size. Where the nose carries too \
-                 little, the center of pressure sits too far aft. So the margin may read high, the \
-                 side that flatters"
+                 measured lift. Nothing measured checks such a blunt nose. One of up to 60° on a \
+                 54 mm test rocket puts the center of pressure up to 0.8 calibers either way from \
+                 slender-body theory's. With fins half the size it is up to 2 aft. Where the nose \
+                 carries too little, the center of pressure sits too far aft. So the margin may \
+                 read high, the side that flatters"
             ),
             // The sizes: `hpr_aero`'s `a_flare_not_quite_conical_costs_its_own_share`.
             KnownIssue::FlareFallback => format!(
                 "a flare the shock-expansion method has no rule for carries slender-body theory's \
                  share past Mach {SUPERSONIC_SWITCH_MACH}. Such a flare is not conical, or has \
-                 another part that lifts behind it. On a flared test rocket from Mach 1.5 to 4, \
-                 that put the center of pressure 0.06 calibers forward to 0.05 aft of a true cone's. So \
-                 which way the margin errs isn't known"
+                 another part that lifts behind it. On a flared test rocket, that put the center \
+                 of pressure 0.06 calibers forward to 0.05 aft of a true cone's. That is from \
+                 Mach 1.5 to 4. So which way the margin errs isn't known"
             ),
             // The sizes: `hpr_aero`'s
             // `a_body_the_method_cannot_start_on_keeps_slender_body_terms`.
             KnownIssue::OtherShapeFallback => format!(
                 "the shock-expansion method doesn't fly this body, so slender-body theory carries \
-                 it past Mach {SUPERSONIC_SWITCH_MACH}. The body starts with a transition and not a \
-                 nose, or has a part that lifts behind a gap. On test rockets led by a widening \
+                 it past Mach {SUPERSONIC_SWITCH_MACH}. The body starts with a transition and not \
+                 a nose, or has a part that lifts behind a gap. On test rockets led by a widening \
                  transition, run to Mach 4, the center of pressure sat aft of a nose cone's with \
-                 fins, by up to 0.78 calibers, with the largest fins tried, 1.11 calibers in span. \
-                 Without fins, on a pointed one, it sat forward at Mach 3. That is at zero angle of \
-                 attack, where HPR Sim takes its margins, and sets one calculation against another, \
-                 not a measurement. So with fins the flight margin may read high, the side that \
-                 flatters. The static margin, taken at Mach 0, does not change"
+                 fins. That was by up to 0.78 calibers, with the largest fins tried, 1.11 \
+                 calibers in span. Without fins, on a pointed one, it sat forward at Mach 3. That \
+                 is at zero angle of attack, where HPR Sim takes its margins, and sets one \
+                 calculation against another, not a measurement. So with fins the flight margin \
+                 may read high, the side that flatters. The static margin, taken at Mach 0, does \
+                 not change"
             ),
             // The sizes: `hpr_aero`'s
             // `a_lip_out_of_its_wake_reads_too_far_aft_if_it_carries_nothing`.
             KnownIssue::LongLipFallback => format!(
                 "a lip reaches out of its boattail's wake, and past Mach {SUPERSONIC_SWITCH_MACH} \
-                 what is out of it carries slender-body theory's share of the lift. No measurement \
-                 of a lip out of the wake checks that. If its real share were nothing, the center \
-                 of pressure would sit too far aft. On a 54 mm test rocket at Mach 3, with lips up \
-                 to 300 mm long, that is up to 0.11 calibers for each millimeter of rise. With fins \
-                 half the size it is 0.32. So the margin may read high, the side that flatters"
+                 what is out of it carries slender-body theory's share of the lift. No \
+                 measurement of a lip out of the wake checks that. If its real share were \
+                 nothing, the center of pressure would sit too far aft. On a 54 mm test rocket at \
+                 Mach 3, that is up to 0.11 calibers for each millimeter of rise. With fins half \
+                 the size it is 0.32. Both are for lips up to 300 mm long. So the margin may read \
+                 high, the side that flatters"
             ),
             KnownIssue::MarginReadsHigh => format!(
                 "the static margin read up to {MARGIN_HIGH_BOUND_CAL} calibers above OpenRocket's \
@@ -2704,15 +2707,16 @@ impl IssueWarning {
             KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes \
                  Washington and Pettis's measured increment. It is within about 15% for conical \
                  boattails of 4° to 9.5°, unchecked on a whole rocket, and an extrapolation for \
-                 any other. One steeper than 16° takes the 16° reading. On one finless test body's \
-                 30° boattail, that holds the center of pressure 0.67 to 1.35 calibers forward of \
-                 letting the increment fade. Those figures span Mach 1.5 to 4.63. A tube behind a \
-                 boattail keeps the last share the method could read for it, or none. No tunnel \
-                 run checks that. On five finned test rockets from Mach 1.5 to 3.5, the center of \
-                 pressure sat from 0.20 calibers forward to 0.25 aft of where first-order \
-                 supersonic theory's share for the tube puts it, with 0.3 m of tail. With 1 m it \
-                 sat from 1.33 forward to 0.77 aft, and aft only at Mach 3 and above. Aft is the \
-                 side that flatters. A blunt or vertical nose tip takes a Newtonian cap checked on one sphere-cone only, where \
+                 any other. One steeper than 16° takes the 16° reading. On one finless test \
+                 body's 30° boattail, that holds the center of pressure 0.67 to 1.35 calibers \
+                 forward of letting the increment fade. Those figures span Mach 1.5 to 4.63. A \
+                 tube behind a boattail keeps the last share the method could read for it, or \
+                 none. No tunnel run checks that. First-order supersonic theory gives the tube \
+                 another share, and so another center of pressure. HPR Sim's sat from 0.20 \
+                 calibers forward to 0.25 aft of it on five finned test rockets from Mach 1.5 to \
+                 3.5. That is with 0.3 m of tail. With 1 m it sat from 1.33 forward to 0.77 aft, \
+                 and aft only at Mach 3 and above. Aft is the side that flatters. A blunt or \
+                 vertical nose tip takes a Newtonian cap checked on one sphere-cone only. There \
                  the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
                  power-series nose the body reads 40.2% high at Mach 1.5 and within 5% past Mach \
                  3. So the margin may read high or low"
@@ -2728,11 +2732,11 @@ impl IssueWarning {
                 .to_owned(),
             // The sizes: `validation/fixtures/aero/cone-cylinders.json`.
             KnownIssue::MarchedCenterOfPressure => "faster than sound, HPR Sim marches the body \
-                 from its nose as NACA TN 3527 does. On twelve wind-tunnel runs of cones on 5 \
-                 calibers of tube, from Mach 1.42 to 2.00, that put the center of pressure 0.05 to \
-                 0.56 calibers aft of the measured one. On eight with 2.5 calibers of tube it sat \
-                 from 0.46 forward to 0.05 aft. TN 3527 itself was tested from Mach 3 only. So the \
-                 margin may read high, the side that flatters"
+                 from its nose as NACA TN 3527 does. Twelve wind-tunnel runs tried cones on 5 \
+                 calibers of tube. On them, from Mach 1.42 to 2.00, the march put the center of \
+                 pressure 0.05 to 0.56 calibers aft of the measured one. On eight with 2.5 \
+                 calibers of tube it sat from 0.46 forward to 0.05 aft. TN 3527 itself was tested \
+                 from Mach 3 only. So the margin may read high, the side that flatters"
                 .to_owned(),
             KnownIssue::ImportedNormalForceTable => "the normal force and its center come from the \
                  flight's own table, read from a RASAero II export, and the damping from HPR Sim. \
@@ -6088,8 +6092,8 @@ mod tests {
                     "issue #120: a lip reaches out of its boattail's wake",
                     "No measurement of a lip out of the wake checks that. If its real share were \
                      nothing, the center of pressure would sit too far aft. On a 54 mm test rocket at \
-                     Mach 3, with lips up to 300 mm long, that is up to 0.11 calibers for each \
-                     millimeter of rise. With fins half the size it is 0.32",
+                     Mach 3, that is up to 0.11 calibers for each millimeter of rise. With fins half \
+                     the size it is 0.32. Both are for lips up to 300 mm long",
                     "So the margin may read high, the side that flatters",
                 ],
             ),
@@ -6099,8 +6103,9 @@ mod tests {
                     "issue #121: past Mach 1.2 a pointed nose tip is read no steeper than the cone the \
                      shock-expansion method can start from. That is 23° at Mach 1.5 and 44° at Mach 3",
                     "carried 75% to 112% of the measured lift. Nothing measured checks such a blunt nose. \
-                     On a 54 mm test rocket with one of up to 60°, the center of pressure sits up to 0.8 \
-                     calibers either way from slender-body theory's, and up to 2 aft with fins half the size",
+                     One of up to 60° on a 54 mm test rocket puts the center of pressure up to 0.8 \
+                     calibers either way from slender-body theory's. With fins half the size it is up to \
+                     2 aft",
                     "So the margin may read high, the side that flatters",
                 ],
             ),
@@ -6116,7 +6121,7 @@ mod tests {
                 Reading::WholeBody,
                 [
                     "issue #2169: the shock-expansion method doesn't fly this body",
-                    "aft of a nose cone's with fins, by up to 0.78 calibers, with the largest fins \
+                    "aft of a nose cone's with fins. That was by up to 0.78 calibers, with the largest fins \
                      tried, 1.11 calibers in span. Without fins, on a pointed one, it sat forward at \
                      Mach 3. That is at zero angle of attack",
                     "So with fins the flight margin may read high, the side that flatters",
@@ -8521,7 +8526,7 @@ mod tests {
         let message = warning.message();
         for words in [
             "issue #2139: faster than sound, HPR Sim marches the body from its nose",
-            "from Mach 1.42 to 2.00, that put the center of pressure 0.05 to 0.56 calibers aft of the \
+            "from Mach 1.42 to 2.00, the march put the center of pressure 0.05 to 0.56 calibers aft of the \
              measured one.",
             "So the margin may read high, the side that flatters.",
         ] {
@@ -8734,20 +8739,21 @@ mod tests {
         assert_eq!(
             message(KnownIssue::SupersonicBoattailOrBluntTip),
             "issue #681: faster than sound, a boattail takes Washington and Pettis's measured \
-             increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a \
-             whole rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
-             reading. On one finless test body's 30° boattail, that holds the center of pressure \
-             0.67 to 1.35 calibers forward of letting the increment fade. Those figures span Mach \
-             1.5 to 4.63. A tube behind a boattail keeps the last share the method could read for \
-             it, or none. No tunnel run checks that. On five finned test rockets from Mach 1.5 to \
-             3.5, the center of pressure sat from 0.20 calibers forward to 0.25 aft of where \
-             first-order supersonic theory's share for the tube puts it, with 0.3 m of tail. With 1 \
-             m it sat from 1.33 forward to 0.77 aft, and aft only at Mach 3 and above. Aft is the \
-             side that flatters. A blunt or vertical nose tip takes a Newtonian cap \
-             checked on one sphere-cone only, where the body's normal force reads 1.2% low to 32.1% high. On the \
-             Arcas Robin's power-series nose the body reads 40.2% high at Mach 1.5 and within 5% \
-             past Mach 3. So the margin may read high or low. This flight reaches Mach 2.50 at 2.5 \
-             s (https://github.com/nrdptel/fusionspace-eridanus/issues/681)"
+             increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on \
+             a whole rocket, and an extrapolation for any other. One steeper than 16° takes the \
+             16° reading. On one finless test body's 30° boattail, that holds the center of \
+             pressure 0.67 to 1.35 calibers forward of letting the increment fade. Those figures \
+             span Mach 1.5 to 4.63. A tube behind a boattail keeps the last share the method \
+             could read for it, or none. No tunnel run checks that. First-order supersonic theory \
+             gives the tube another share, and so another center of pressure. HPR Sim's sat from \
+             0.20 calibers forward to 0.25 aft of it on five finned test rockets from Mach 1.5 to \
+             3.5. That is with 0.3 m of tail. With 1 m it sat from 1.33 forward to 0.77 aft, and \
+             aft only at Mach 3 and above. Aft is the side that flatters. A blunt or vertical \
+             nose tip takes a Newtonian cap checked on one sphere-cone only. There the body's \
+             normal force reads 1.2% low to 32.1% high. On the Arcas Robin's power-series nose \
+             the body reads 40.2% high at Mach 1.5 and within 5% past Mach 3. So the margin may \
+             read high or low. This flight reaches Mach 2.50 at 2.5 s \
+             (https://github.com/nrdptel/fusionspace-eridanus/issues/681)"
         );
         assert_eq!(
             message(KnownIssue::ImportedNormalForceTable),

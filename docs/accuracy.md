@@ -2296,18 +2296,19 @@ rest.
   radius ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)) and a lip out of its
   boattail's wake ([#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120)) are read by
   rule. So is a flare that isn't conical, or has a part that lifts behind it
-  ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)). A step's reading may put the
-  center of pressure up to 0.09 calibers too far aft for each millimeter of radius, on a 54 mm (2.1 in)
-  test rocket at Mach 3. A lip's may put it up to 0.11 too far aft for each millimeter it rises, if it is
-  no longer than 300 mm (12 in). With fins half the size they are 0.35 and 0.32. The rest of the body keeps the measured method
+  ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)). The sizes
+  here are for a 54 mm (2.1 in) test rocket at Mach 3. A step's reading may put the center of pressure up
+  to 0.09 calibers too far aft for each millimeter of radius. A lip's may put it up to 0.11 too far aft
+  for each millimeter it rises. That is for a lip no longer than 300 mm (12 in). With fins half the size
+  they are 0.35 and 0.32. The rest of the body keeps the measured method
   ([a step](physics/aero.md#a-step-in-radius), [a lip](physics/aero.md#a-lip-in-a-boattails-wake)).
   A body led by a transition in place of a nose still takes [slender-body theory](glossary.md#slender-body-theory) whole
   ([#2169](https://github.com/nrdptel/fusionspace-eridanus/issues/2169)). On a test rocket with fins that reads more stable, by up to 0.78 calibers.
 - **A steep pointed nose reads more stable than it is on most measured runs.** Past Mach 1.2 a tip too
   steep for the method's start is read as the steepest cone that isn't
   ([#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121)). On four cone-cylinders with tips
-  of 33° and 40°, each at Mach 1.46 and 1.96, the body's push toward unstable reads 22% low to 7% high
-  ([cone-cylinder fixture][cone-cylinder-fixture],
+  of 33° and 40°, the body's push toward unstable reads 22% low to 7% high. Each was run at Mach 1.46
+  and 1.96 ([cone-cylinder fixture][cone-cylinder-fixture],
   [Aerodynamics](physics/aero.md#a-steep-pointed-tip)).
 - **The normal force near and far past Mach 1.** Against NASA's wind tunnel, between Mach 0.8
   and 1.2 HPR Sim's slope runs up to +27.1% high. Its center of pressure sits up to about 2.36
