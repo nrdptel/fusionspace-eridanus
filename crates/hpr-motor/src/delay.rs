@@ -1,4 +1,4 @@
-//! Ejection delays: the time from burnout to the ejection charge, or none for a plugged motor.
+//! Ejection delays: the time from the burn's end to the ejection charge, or none for a plugged motor.
 //!
 //! Motor files and catalogs write a motor's available delays as one string. The RASP spec gives
 //! "delays separated by dashes", with `0` for an ejection charge with no delay and `P` for plugged
@@ -64,8 +64,10 @@ fn shortened(text: &str) -> String {
 #[non_exhaustive]
 #[serde(deny_unknown_fields)]
 pub enum Delay {
-    /// The ejection charge fires this many seconds after burnout: positive, or zero where a file
-    /// says so plainly, as a `.ork` does for a charge at burnout (`hpr_io::ork`).
+    /// The ejection charge fires this many seconds after the burn ends, where the thrust last falls
+    /// to 5% of its peak ([`crate::SolidMotor::burn_end_s`]), and no sooner than burnout: positive,
+    /// or zero where a file says so plainly, as a `.ork` does for a charge at burnout
+    /// (`hpr_io::ork`).
     Seconds(f64),
     /// No ejection charge: the forward closure is plugged.
     Plugged,

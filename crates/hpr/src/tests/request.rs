@@ -637,7 +637,7 @@ fn cluster_and_core() -> Value {
 }
 
 /// A motor is named by its place in the design's list, which holds a cluster once, though the
-/// library counts each tube. The charge's parachute opens at that motor's delay after its burnout.
+/// library counts each tube. The charge's parachute opens at that motor's delay after its burn ends.
 #[test]
 fn a_motor_s_delay_is_the_listed_motor_s_whatever_the_cluster_before_it() {
     let mut request = with("/design", cluster_and_core());
@@ -656,7 +656,7 @@ fn a_motor_s_delay_is_the_listed_motor_s_whatever_the_cluster_before_it() {
     assert_eq!(motors[0].delay, Some(hpr_motor::Delay::Seconds(14.0)));
     assert_eq!(motors[1].delay, Some(hpr_motor::Delay::Seconds(10.0)));
     let opens_after = |request: &Value, delay_s: f64| {
-        let wanted_s = motors[0].motor.burnout_time_s() + delay_s;
+        let wanted_s = motors[0].motor.burn_end_s() + delay_s;
         let report = fly(request).unwrap().report;
         let opened = report
             .events

@@ -221,7 +221,8 @@ impl Motor {
         Ok(motor)
     }
 
-    /// The same motor with an ejection charge `delay_s` seconds after burnout.
+    /// The same motor with an ejection charge `delay_s` seconds after its burn ends, where its thrust
+    /// falls to 5% of its peak, as NFPA 1125 counts a delay.
     ///
     /// # Errors
     ///

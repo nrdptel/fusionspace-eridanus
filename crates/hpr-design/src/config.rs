@@ -73,8 +73,10 @@ pub enum Ignition {
         /// The time after launch, s.
         time_s: f64,
     },
-    /// A delay after another mount's motor burns out: a sustainer lit by the booster's burnout,
-    /// or by its ejection charge with the charge's delay.
+    /// A delay after another mount's motor burns out, at its thrust curve's last point: a sustainer
+    /// lit by the booster's burnout, or by its ejection charge. A charge's own delay runs from the
+    /// burn's end, a little earlier, so for one give
+    /// [`hpr_motor::SolidMotor::charge_after_burnout_s`] here.
     Burnout {
         /// The id of the mount whose motor's burnout lights this one.
         mount: String,

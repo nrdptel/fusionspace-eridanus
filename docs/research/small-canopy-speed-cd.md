@@ -110,7 +110,7 @@ or cross canopy was found measured against speed. This note feeds #741 and build
 - All rows are **Inference** from the measured C_D0, with the line factors of §4 applied to the 45 in curves as if
   those were flown on lines of about one D_0, which no source confirms.
 - On lines near one D_0, landing energy reads 7 to 25% high (safe side) and descent time short (flattering), as #741
-  says; its 5 to 14% (Figure 5-24, 24 to 100 ft) becomes 3.5 to 12%. On 0.6 D_0 lines at 20 to 22 ft/s both flip:
+  says. Its descent 5 to 14% slower (Figure 5-24, 24 to 100 ft) lasts 5 to 16% longer; here that is 3.5 to 12%. On 0.6 D_0 lines at 20 to 22 ft/s both flip:
   energy reads 3.5 to 14% low (flattering), descent time long (row 2). By Figure 5-19a the sign turns below 0.72 to
   0.79 D_0 at 20 to 22 ft/s and near 0.6 at 15 ft/s (0.43 for C_D0 0.97, at the end of Figure 5-20's 6.5 ft curve).
 - At an altitude field a canopy flies faster than its equivalent airspeed (Knacke's Figure 5-24 axis is EAS). Which

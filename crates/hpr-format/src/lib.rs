@@ -18,8 +18,8 @@
 //!
 //! [`to_json`] writes the canonical text: two-space indents, keys in the order the types declare
 //! them, and a final newline. So the same design always gives the same bytes, and a change shows
-//! as a small diff. [`from_json`] reads it back to the same value. It takes a document of an
-//! older version to the current one ([`migrate`]). It refuses one of another format or a newer
+//! as a small diff. [`from_json`] reads it back to the same value, but for a charge's time on the
+//! clock of a release before 0.3 ([`read_json`]). It takes a document of an older version to the current one ([`migrate`]). It refuses one of another format or a newer
 //! version, with the reason. [`schema`] is the document's JSON Schema, committed as
 //! [`schema/format/hpr-design-0.2.schema.json`][schema-file] beside the older versions' schemas.
 //! A [`container`] (`.hprz`) carries a design with other files, such as its flight logs.
@@ -648,7 +648,8 @@ pub enum FormatError {
 /// [`FormatError::NotRepresentable`] when the text would not read back as `document`,
 /// including when [`from_json`] would refuse it (a rule of [`SourceFile`]): every
 /// document written is read again and compared, so a value JSON cannot carry (a number that is
-/// not finite) is refused here rather than lost.
+/// not finite) is refused here rather than lost. It is compared as written, before [`read_json`]
+/// works any charge's time out again.
 pub fn to_json(document: &DesignFile) -> Result<String, FormatError> {
     if document.version != VERSION {
         return Err(FormatError::Invalid(format!(
@@ -660,8 +661,8 @@ pub fn to_json(document: &DesignFile) -> Result<String, FormatError> {
     let mut text = serde_json::to_string_pretty(document)
         .map_err(|error| FormatError::NotRepresentable(error.to_string()))?;
     text.push('\n');
-    match from_json(&text) {
-        Ok(back) if back == *document => Ok(text),
+    match read_as_written(&text) {
+        Ok(back) if back.value == *document => Ok(text),
         Ok(_) => Err(FormatError::NotRepresentable(
             "a value reads back differently".to_owned(),
         )),
@@ -699,6 +700,10 @@ pub struct Opened<T> {
 /// version this reader migrates from ([`migrate`]) is rewritten into the current version's shape
 /// and then read as one, so it is held to every rule a current document is.
 ///
+/// Each time a motor lights or a stage parts on a motor's ejection charge is worked out again where
+/// the document holds the one a release before 0.3 saved, which counted the motor's delay
+/// from its thrust curve's last point ([`ork::retime_charges`]). A time set by hand to that very figure is too.
+///
 /// A document this reader takes passes the [`schema`]: beyond the types, it refuses a source's
 /// SHA-256 that isn't 64 lowercase hexadecimal digits, and an array where the schema has an object
 /// (which serde alone reads as a struct's fields in order). It also refuses a few documents the
@@ -712,6 +717,19 @@ pub struct Opened<T> {
 /// [`FormatError`]: not JSON, not an HPR design, a version this reader doesn't take, or not
 /// valid.
 pub fn read_json(text: &str) -> Result<Opened<DesignFile>, FormatError> {
+    let mut opened = read_as_written(text)?;
+    let document = &mut opened.value;
+    ork::retime_charges(
+        &mut document.rocket,
+        &mut document.motors,
+        &document.recovery.separations,
+    );
+    Ok(opened)
+}
+
+/// [`read_json`] with every time as the text has it, which is what [`to_json`] compares with the
+/// document it wrote.
+fn read_as_written(text: &str) -> Result<Opened<DesignFile>, FormatError> {
     // A byte-order mark, which some Windows editors write at the start of UTF-8, is not JSON.
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     // The whole text is read once keeping almost nothing, so that a file that is no design, or

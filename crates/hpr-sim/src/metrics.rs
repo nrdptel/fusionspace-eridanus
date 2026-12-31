@@ -9,7 +9,7 @@
 //!   instant, and [`margin`] the margin of any flow. A margin that would be a ratio of nearly cancelling
 //!   slopes is `None`, with the pitch-moment slope beside it ([L33][l33]).
 //! - [`optimum_delays`] flies the rocket with its charges held and gives, for each motor, the delay
-//!   from its burnout to that apogee, so it doesn't depend on the delay flown ([L94][l94]).
+//!   from its burn's end to that apogee, so it doesn't depend on the delay flown ([L94][l94]).
 //! - Anything that did not happen is `None`, never a zero, and every height names its datum
 //!   ([L35][l35]).
 //!
@@ -313,6 +313,13 @@ pub struct Apogee {
 
 /// Where something landed: the center of mass as it reached the launch site's ellipsoidal
 /// height.
+///
+/// **Under a canopy, which way these err.** A canopy flies one `C_D0` at every speed: the design's
+/// own, or the middle of Knacke's range for its type ([`crate::CanopyType::drag_coefficient`]), at
+/// neither end of it. By his curves against speed, a flat circular main on lines about as long as
+/// the canopy is wide comes down 3.5% to 12% longer than that default gives, and drifts that much
+/// farther. On lines 0.6 as long its landing energy reads 3.5% to 14% low. Each is the side that
+/// flatters (`docs/physics/recovery.md`, "Which way one drag coefficient errs"; #741).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct Landing {
     /// Which separated body ([`crate::BodyFlight::body`]), or `None` for the flight itself: the
@@ -1505,18 +1512,22 @@ fn least_margin(
 pub struct OptimumDelay {
     /// The motor, by its index in [`hpr_design::Assembly::motors`].
     pub motor: usize,
-    /// When it burned out, s after launch.
+    /// When it burned out, the last point of its thrust curve, s after launch.
     pub burnout_s: f64,
+    /// When its burn ended as a delay counts it, its thrust below 5% of its peak
+    /// ([`hpr_motor::SolidMotor::burn_end_s`]), s after launch.
+    pub burn_end_s: f64,
     /// When the rocket reached apogee with its charges held, s after launch.
     pub apogee_s: f64,
     /// How high its center of mass was then, m above the launch site.
     pub apogee_height_above_ground_m: f64,
-    /// The delay from its burnout to that apogee, s.
+    /// The delay from its burn's end to that apogee, s: the label that fires its charge there.
     pub delay_s: f64,
 }
 
 /// The optimum ejection delay of each motor that burns out before apogee: the time from its
-/// burnout to the apogee of the same flight with every recovery charge held, so that the answer
+/// burn's end, where a delay's clock starts ([`hpr_motor::SolidMotor::burn_end_s`]), to the
+/// apogee of the same flight with every recovery charge held, so that the answer
 /// is a property of the rocket, its motors and its air, and not of the delay flown
 /// ([Loft lesson L94][l94]).
 ///
@@ -1579,12 +1590,14 @@ pub fn optimum_delays_observed(
                     .map(|event| event.sample.time_s)
                     .or(known.get(motor).copied().flatten())?;
                 let burnout_s = ignition_s + placed.mounted.motor.burnout_time_s();
+                let burn_end_s = ignition_s + placed.mounted.motor.burn_end_s();
                 (burnout_s <= apogee_s).then_some(OptimumDelay {
                     motor,
                     burnout_s,
+                    burn_end_s,
                     apogee_s,
                     apogee_height_above_ground_m,
-                    delay_s: apogee_s - burnout_s,
+                    delay_s: apogee_s - burn_end_s,
                 })
             })
             .collect(),
@@ -2301,8 +2314,8 @@ mod tests {
     #[test]
     fn optimum_delay_independent_of_flown_delay() {
         // L94: a delay of 1 s opens the canopy while the rocket climbs; one of 20 s opens it long
-        // after apogee. The optimum is the same for both, and is the time from burnout to the
-        // apogee of a flight with no recovery at all.
+        // after apogee. The optimum is the same for both, and is the time from the burn's
+        // end to the apogee of a flight with no recovery at all.
         let environment = || Environment::standard(site()).unwrap();
         let flown = |delay_s: f64| {
             valetudo(environment(), capped(600.0))
@@ -2337,10 +2350,17 @@ mod tests {
         let b = optimum_delays(&late).unwrap().unwrap();
         assert_eq!(a, b);
         assert_eq!(a.len(), 1);
-        let burnout_s = bare.assembly().motors[0].mounted.motor.burnout_time_s();
-        assert_eq!(a[0].burnout_s, burnout_s);
+        let motor = &bare.assembly().motors[0].mounted.motor;
+        assert_eq!(a[0].burnout_s, motor.burnout_time_s());
+        assert_eq!(a[0].burn_end_s, motor.burn_end_s());
+        assert!(a[0].burn_end_s < a[0].burnout_s, "{:?}", a[0]);
         close(a[0].apogee_s, bare_apogee_s, 1e-9, "apogee");
-        close(a[0].delay_s, bare_apogee_s - burnout_s, 1e-9, "delay");
+        close(
+            a[0].delay_s,
+            bare_apogee_s - motor.burn_end_s(),
+            1e-9,
+            "delay",
+        );
         // It doesn't touch the simulation it was given.
         assert_eq!(early.run(&mut ()).unwrap(), early_result);
     }

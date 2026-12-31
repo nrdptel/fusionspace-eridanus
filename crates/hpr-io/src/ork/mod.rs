@@ -62,6 +62,7 @@ pub(crate) use left_out::{NOTHING_DEPENDS, nothing_depends};
 pub use motors::{
     CaseSize, Curve, Ignition, IgnitionEvent, LeftOut, MAX_CURVE_SAMPLES, MAX_REASON_CHARS,
     MotorConfiguration, Motors, NoCurve, NotFlown, OrkMotor, SuppliedCurves, UnreadMotor,
+    retime_charges,
 };
 pub use recovery::{
     DeployEvent, Deployment, DeviceKind, EventSetting, Recovery, RecoveryDevice, Separation,

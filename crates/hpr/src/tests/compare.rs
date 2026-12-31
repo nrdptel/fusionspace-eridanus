@@ -43,9 +43,8 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Every
-    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; one whose motor's
-    // delay fires a device #1813; the supersonic one #2139 and #2140 for its marched nose. Those
-    // off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
+    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; the supersonic one
+    // #2139 and #2140 for its marched nose. Those off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
     // its join, and #1020 for each center of pressure, which passes its fins' leading edge between
     // Mach 1 and 1.25) are the same flight's.
     assert_eq!(
@@ -118,7 +117,7 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&slow),
         [
-            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     for number in [87, 120, 121, 222, 67, 70, 72, 68, 706, 1513] {

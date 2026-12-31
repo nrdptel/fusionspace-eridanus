@@ -113,7 +113,8 @@ the command, so a later run can be compared like for like.
   at most 3 s. The earliest is never before the burnout. The two times count from the last
   burnout, which the command took from the held flight itself. So it flew that flight twice:
   once for the burnout, then again watched at the two times
-  ([#1343](https://github.com/nrdptel/fusionspace-eridanus/issues/1343)).
+  ([#1343](https://github.com/nrdptel/fusionspace-eridanus/issues/1343)). The delay now
+  counts from the burn's end instead ([delays](physics/motor.md#delays)).
 - **The change.** That motor's burnout is known before the flight: it is the motor's burn time.
   The command now watches the first held flight at the two times that burn time gives. After the
   flight it works the two times out again from the flight's own last burnout. Where both are the

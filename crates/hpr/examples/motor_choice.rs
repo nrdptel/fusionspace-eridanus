@@ -79,7 +79,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let margin_cal = rocket.static_margin_cal(0.0, 0.3)?.ok_or("no margin")?;
         let launch = Flight::builder(&rocket, &environment, 1.8);
         let flight = launch.fly()?;
-        // The best delay: from burnout to apogee, with the parachute held. The builder has no
+        // The best delay: from the burn's end to apogee, with the parachute held. The builder has no
         // method for it, but hands over the simulation it flies, and `hpr_sim` has one.
         let delays = optimum_delays(&launch.simulation()?)?.ok_or("no apogee")?;
         let best_s = delays.first().ok_or("no burnout before apogee")?.delay_s;

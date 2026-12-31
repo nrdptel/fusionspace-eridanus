@@ -90,9 +90,9 @@ pub struct FlightArgs {
     /// Without it, the motor goes in the configuration's mount, or the design's only one
     #[arg(long, value_name = "NAME", requires = "motor")]
     pub mount: Option<String>,
-    /// The ejection delay of the motor --motor names: seconds from burnout to the charge (0 fires
-    /// it at burnout), or P for a plugged motor. It needs --motor. Without it, the motor fires no
-    /// charge
+    /// The ejection delay of the motor --motor names: seconds from the end of the burn to the
+    /// charge (0 fires it at burnout), or P for a plugged motor. It needs --motor. Without it, the
+    /// motor fires no charge
     #[arg(long, allow_hyphen_values = true, value_name = "S_OR_P", requires = "motor", value_parser = DelayArg)]
     pub delay: Option<Delay>,
     /// The launch site's latitude, degrees north (south is negative)
@@ -582,7 +582,7 @@ impl Setup {
                     Some(delay) => motor.with_delay(delay).map_err(|error| {
                         Failure::library(
                             format!("--delay: {error}"),
-                            "give the seconds from burnout to the charge, such as \
+                            "give the seconds from the burn's end to the charge, such as \
                              `--delay 10`, or `--delay P` for a plugged motor",
                         )
                     })?,
@@ -1341,8 +1341,8 @@ fn airframe_drag(builder: &FlightBuilder<'_>, flight: &Flight) -> Option<SimAirf
 }
 
 /// The flight with every recovery charge held, which the `delay` line reads (Loft lesson L94,
-/// [`metrics::optimum_delays`]): its apogee, the coast to it from the last burnout and, for a
-/// single motor lit at launch with a delay in seconds, how fast the rocket climbs or falls at
+/// [`metrics::optimum_delays`]): its apogee, the coast to it from the last burnout, the delay that
+/// would fire there and, for a single motor lit at launch with a delay in seconds, how fast the rocket climbs or falls at
 /// either end of the delay's tolerance. Until a device opens, the held flight is the one flown;
 /// [`predicted`] keeps the speeds only where no device off the charge has opened. `None` where the
 /// held flight can't be flown, reaches no apogee, or no motor burns out before it: the line then
@@ -1361,7 +1361,7 @@ fn held(builder: &FlightBuilder<'_>, motors: &[SimMotor]) -> Option<SimHeld> {
     let flown = fly_held(&simulation, band)?;
     let last = flown.last;
     let delay_band = band.map(|(delay_s, tolerance_s)| {
-        let [shortest_s, longest_s] = band_times_s(last.burnout_s, delay_s, tolerance_s);
+        let [shortest_s, longest_s] = band_times_s(Burn::of(&last), delay_s, tolerance_s);
         SimDelayBand {
             delay_s,
             tolerance_s,
@@ -1377,43 +1377,68 @@ fn held(builder: &FlightBuilder<'_>, motors: &[SimMotor]) -> Option<SimHeld> {
     });
     Some(SimHeld {
         apogee_s: last.apogee_s,
-        coast_s: last.delay_s,
+        coast_s: last.apogee_s - last.burnout_s,
+        optimum_delay_s: flown.delay_s,
         delay_band,
     })
 }
 
-/// The two ends of a delay's band on the flight's clock, s: the last burnout plus the delay less
-/// its tolerance (never before the burnout) and plus the delay and its tolerance.
-fn band_times_s(burnout_s: f64, delay_s: f64, tolerance_s: f64) -> [f64; 2] {
-    [
-        burnout_s + (delay_s - tolerance_s).max(0.0),
-        burnout_s + delay_s + tolerance_s,
-    ]
+/// When a motor's burn ends on the flight's clock, as its delay counts it and at its thrust
+/// curve's last point ([`metrics::OptimumDelay`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Burn {
+    /// Where its thrust falls to 5% of its peak, s: a delay's clock starts there.
+    end_s: f64,
+    /// Its burnout, s: no charge fires before it.
+    burnout_s: f64,
 }
 
-/// The last burnout the held flight should give, s, from what is known before it flies: the
-/// latest, over the motors whose ignition the design fixes beforehand
+impl Burn {
+    fn of(motor: &metrics::OptimumDelay) -> Self {
+        Self {
+            end_s: motor.burn_end_s,
+            burnout_s: motor.burnout_s,
+        }
+    }
+}
+
+/// The two ends of a delay's band on the flight's clock, s: the end of the last burn plus the
+/// delay, less its tolerance and plus it, neither before the burnout.
+fn band_times_s(burn: Burn, delay_s: f64, tolerance_s: f64) -> [f64; 2] {
+    [delay_s - tolerance_s, delay_s + tolerance_s]
+        .map(|delay_s| (burn.end_s + delay_s).max(burn.burnout_s))
+}
+
+/// The last burn the held flight should give, from what is known before it flies: the latest to
+/// burn out, over the motors whose ignition the design fixes beforehand
 /// ([`hpr_design::Assembly::ignition_times_s`] with no separation yet), of that ignition plus the
-/// motor's burn. `None` where no motor's ignition is known beforehand. It is only a guess, which
+/// motor's own times. `None` where no motor's ignition is known beforehand. It is only a guess, which
 /// [`fly_held_watching`] checks against the flight. It leaves out a motor lit by a separation,
 /// whose time only the flight gives; and it counts a motor that burns out after the held apogee
 /// and one in a body that drops away, which [`metrics::optimum_delays`] leaves out.
-fn expected_last_burnout_s(simulation: &hpr_sim::Simulation) -> Option<f64> {
+fn expected_last_burn(simulation: &hpr_sim::Simulation) -> Option<Burn> {
     let assembly = simulation.assembly();
     assembly
         .ignition_times_s(|_| None)
         .into_iter()
         .zip(&assembly.motors)
         .filter_map(|(ignition_s, placed)| {
-            Some(ignition_s? + placed.mounted.motor.burnout_time_s())
+            let (lit_s, motor) = (ignition_s?, &placed.mounted.motor);
+            Some(Burn {
+                end_s: lit_s + motor.burn_end_s(),
+                burnout_s: lit_s + motor.burnout_time_s(),
+            })
         })
-        .reduce(f64::max)
+        .reduce(|a, b| if b.burnout_s > a.burnout_s { b } else { a })
 }
 
 /// What [`fly_held`] reads from the held flight.
 struct HeldFlight {
     /// The last motor to burn out before the held apogee.
     last: metrics::OptimumDelay,
+    /// The delay that would fire at that apogee from the end of the last burn to end, s. In a
+    /// cluster that can be another motor's than `last`, whose thrust tails off for longer.
+    delay_s: f64,
     /// The speeds at each end of the band ([`band_times_s`]); `None` twice where no band was asked
     /// for.
     speeds_m_s: [Option<Moving>; 2],
@@ -1425,23 +1450,35 @@ struct HeldFlight {
     flights: u8,
 }
 
+/// Of the motors that burn out before the held apogee, the last to do so, and the delay that would
+/// fire there from the end of the last burn to end, s. A thrust that tails off for longer can make
+/// those two motors.
+fn last_burn(optimum: &[metrics::OptimumDelay]) -> Option<(metrics::OptimumDelay, f64)> {
+    let last = optimum
+        .iter()
+        .copied()
+        .reduce(|a, b| if b.burnout_s > a.burnout_s { b } else { a })?;
+    let delays_s = optimum.iter().map(|motor| motor.delay_s);
+    Some((last, delays_s.fold(last.delay_s, f64::min)))
+}
+
 /// Flies the held flight ([`metrics::optimum_delays`]) and reads its last burnout and, for
 /// `band` (a delay and its tolerance, s), the vertical speed and the airspeed at each end of the band.
 ///
-/// The band's times count from the last burnout, which only the flight gives. So the flight is
-/// watched at the times [`expected_last_burnout_s`] puts them at, and [`fly_held_watching`]
-/// keeps those speeds only where the flight's own burnout puts the band at the very same times.
+/// The band's times count from the last burn's end, which only the flight gives. So the flight is
+/// watched at the times [`expected_last_burn`] puts them at, and [`fly_held_watching`]
+/// keeps those speeds only where the flight's own burn puts the band at the very same times.
 fn fly_held(simulation: &hpr_sim::Simulation, band: Option<(f64, f64)>) -> Option<HeldFlight> {
     let watch_s = band
-        .zip(expected_last_burnout_s(simulation))
-        .map(|((delay_s, tolerance_s), burnout_s)| band_times_s(burnout_s, delay_s, tolerance_s));
+        .zip(expected_last_burn(simulation))
+        .map(|((delay_s, tolerance_s), burn)| band_times_s(burn, delay_s, tolerance_s));
     fly_held_watching(simulation, band, watch_s)
 }
 
 /// [`fly_held`], with the first held flight watched at `watch_s`, two times on the flight's
 /// clock, where there is a band and a guess of them.
 ///
-/// Where the flight's own last burnout puts both ends of the band at those very times, to the
+/// Where the flight's own last burn puts both ends of the band at those very times, to the
 /// bit, the watched speeds are the band's and the held flight has been flown once (#1343). With
 /// a band and any other `watch_s`, or none, the held flight is flown again and watched at the
 /// right times, as it was before, so the speeds never depend on the guess. With no band it is
@@ -1460,15 +1497,12 @@ fn fly_held_watching(
         None => metrics::optimum_delays(simulation),
     }
     .ok()??;
-    let last = optimum
-        .iter()
-        .copied()
-        .reduce(|a, b| if b.burnout_s > a.burnout_s { b } else { a })?;
+    let (last, delay_s) = last_burn(&optimum)?;
     let mut flights = 1;
     let speeds_m_s = match band {
         None => [None, None],
         Some((delay_s, tolerance_s)) => {
-            let times_s = band_times_s(last.burnout_s, delay_s, tolerance_s);
+            let times_s = band_times_s(Burn::of(&last), delay_s, tolerance_s);
             match watched {
                 Some(at) if at.times_s.map(f64::to_bits) == times_s.map(f64::to_bits) => {
                     at.speeds_m_s
@@ -1490,6 +1524,7 @@ fn fly_held_watching(
     };
     Some(HeldFlight {
         last,
+        delay_s,
         speeds_m_s,
         flights,
     })
@@ -1500,7 +1535,7 @@ fn fly_held_watching(
 /// on a motor's charge (on the apogee, a height, the launch or a split), which the held flight
 /// leaves shut, and no later than [`BRAKED_WITHIN_S`] after the held apogee, past which the held
 /// flight falls tail first with nothing open, a fall the aerodynamics don't hold for. A split set
-/// to the charge is read as one at burnout plus the delay, so a device it opens counts too: the
+/// to the charge is read as one a time after burnout, so a device it opens counts too: the
 /// band then gives no speed past it, which errs toward saying less. `recovery` is
 /// [`recovery_flown`]'s, one entry for each of `devices`.
 fn predicted(mut held: SimHeld, devices: &[hpr::Device], recovery: &[SimDevice]) -> SimHeld {
@@ -1932,7 +1967,7 @@ pub(crate) fn file_name(path: &str) -> String {
     )
 }
 
-/// `--delay`: seconds from burnout to the charge, at least 0, or `P` (either case) for a plugged
+/// `--delay`: seconds from the burn's end to the charge, at least 0, or `P` (either case) for a plugged
 /// motor. `-0` is read as 0. Spaces around it are trimmed and a comma read, as [`crate::typed`]
 /// reads numbers. The error is the hint to give: [`crate::typed::plain`]'s question about a comma,
 /// or what the option takes.
@@ -1944,7 +1979,7 @@ fn delay_arg(text: &str) -> Result<Delay, String> {
     match text.parse::<f64>() {
         Ok(delay_s) if delay_s.is_finite() && delay_s >= 0.0 => Ok(Delay::Seconds(delay_s + 0.0)),
         _ => Err(
-            "give the seconds from burnout to the charge, such as 10, or P for a plugged \
+            "give the seconds from the burn's end to the charge, such as 10, or P for a plugged \
                   motor"
                 .to_owned(),
         ),
@@ -4297,6 +4332,12 @@ fn contents(
     })
 }
 
+/// A time to the millisecond, s. One worked out from an ejection charge is the delay less the tail of
+/// the motor's burn, which has as many digits as the thrust curve gives it.
+fn to_ms(time_s: f64) -> f64 {
+    (time_s * 1e3).round() / 1e3
+}
+
 /// When a motor lights, in words.
 fn ignition(ignition: &Ignition, names: &[(String, String)]) -> String {
     match ignition {
@@ -4308,9 +4349,14 @@ fn ignition(ignition: &Ignition, names: &[(String, String)]) -> String {
                 .iter()
                 .find(|(id, name)| id == mount && !name.trim().is_empty())
                 .map_or(mount, |(_, name)| name);
-            format!("{delay_s} s after the motor in `{mount}` burns out")
+            format!(
+                "{} s after the motor in `{mount}` burns out",
+                to_ms(*delay_s)
+            )
         }
-        Ignition::Separation { delay_s } => format!("{delay_s} s after its stage separates"),
+        Ignition::Separation { delay_s } => {
+            format!("{} s after its stage separates", to_ms(*delay_s))
+        }
         Ignition::Never => "never".to_owned(),
         other => format!("{other:?}"),
     }
@@ -4732,6 +4778,27 @@ mod tests {
         assert!(north < snap_m, "{north} {snap_m}");
     }
 
+    /// In a cluster the last motor to burn out isn't always the last whose burn ends, where a
+    /// delay's clock starts: AeroTech's L400W ends its burn at 12.29 s and its curve at 15.94 s
+    /// (#1813). The coast runs from the last burnout, and the delay from the last burn's end.
+    #[test]
+    fn a_clusters_delay_runs_from_the_last_burn_to_end_not_the_last_burnouts() {
+        let motor = |motor, burn_end_s: f64, burnout_s| metrics::OptimumDelay {
+            motor,
+            burnout_s,
+            burn_end_s,
+            apogee_s: 30.0,
+            apogee_height_above_ground_m: 3_000.0,
+            delay_s: 30.0 - burn_end_s,
+        };
+        let (long_tail, other) = (motor(0, 12.25, 16.0), motor(1, 14.0, 14.5));
+        for cluster in [[long_tail, other], [other, long_tail]] {
+            assert_eq!(last_burn(&cluster), Some((long_tail, 16.0)));
+        }
+        assert_eq!(last_burn(&[other]), Some((other, 16.0)));
+        assert_eq!(last_burn(&[]), None);
+    }
+
     /// The held flight is flown once where the last burnout is known beforehand, a motor lit at
     /// launch (#1343), and the band's two speeds are, to the bit, those of flying it twice: once
     /// for the burnout, once watched at the band's times. A guess that is wrong at either end of
@@ -4752,7 +4819,8 @@ mod tests {
             .builder(&args.flight)
             .simulation()
             .expect("the guide's design flies");
-        let expected_s = expected_last_burnout_s(&simulation).expect("a motor lit at launch");
+        let expected = expected_last_burn(&simulation).expect("a motor lit at launch");
+        assert!(expected.end_s < expected.burnout_s, "{expected:?}");
         let bits = |speeds: [Option<Moving>; 2]| {
             speeds.map(|at| at.map(|at| [at.vertical_m_s, at.airspeed_m_s].map(f64::to_bits)))
         };
@@ -4761,7 +4829,7 @@ mod tests {
             let band = Some((delay_s, tolerance_s));
             let once = fly_held(&simulation, band).expect("an apogee");
             assert_eq!(once.flights, 1, "{delay_s} s");
-            assert_eq!(once.last.burnout_s.to_bits(), expected_s.to_bits());
+            assert_eq!(Burn::of(&once.last), expected);
             assert!(
                 once.speeds_m_s.iter().all(Option::is_some),
                 "{delay_s} s: both ends of the band are flown: {:?}",
@@ -4769,10 +4837,14 @@ mod tests {
             );
             // No guess; a guess a quarter second late; one wrong at the short end alone; one
             // wrong at the long end alone: each flies it twice, to the same speeds.
-            let [short_s, long_s] = band_times_s(expected_s, delay_s, tolerance_s);
+            let [short_s, long_s] = band_times_s(expected, delay_s, tolerance_s);
+            let late = Burn {
+                end_s: expected.end_s + 0.25,
+                burnout_s: expected.burnout_s + 0.25,
+            };
             for watch_s in [
                 None,
-                Some(band_times_s(expected_s + 0.25, delay_s, tolerance_s)),
+                Some(band_times_s(late, delay_s, tolerance_s)),
                 Some([short_s + 0.25, long_s]),
                 Some([short_s, long_s + 0.25]),
             ] {
@@ -5161,14 +5233,18 @@ mod tests {
         }
     }
 
-    /// The times the delay band's two speeds are read at, by hand: a 14 s delay after a burnout at
-    /// 2 s fires at 16 s, or 2.8 s, 20% of it, either side. A short end read later than that
+    /// The times the delay band's two speeds are read at, by hand: a 14 s delay after a burn that
+    /// ends at 2 s fires at 16 s, or 2.8 s, 20% of it, either side. A short end read later than that
     /// would show a slower climb than the canopy may open at. A 1 s delay can't fire before the
-    /// burnout.
+    /// burnout, here the tail's end at 2.3 s.
     #[test]
     fn a_delay_band_is_read_at_both_its_ends() {
-        for (delay_s, want_s) in [(14.0, [13.2, 18.8]), (1.0, [2.0, 4.5])] {
-            let got_s = band_times_s(2.0, delay_s, delay_tolerance_s(delay_s));
+        let burn = Burn {
+            end_s: 2.0,
+            burnout_s: 2.3,
+        };
+        for (delay_s, want_s) in [(14.0, [13.2, 18.8]), (1.0, [2.3, 4.5])] {
+            let got_s = band_times_s(burn, delay_s, delay_tolerance_s(delay_s));
             for (got_s, want_s) in got_s.into_iter().zip(want_s) {
                 assert!((got_s - want_s).abs() < 1e-12, "{got_s} against {want_s}");
             }
@@ -5341,13 +5417,13 @@ mod tests {
     fn a_charge_seconds_from_apogee_is_not_said_to_be_at_it() {
         let (flight, mut motors) = level_1();
         let apogee_s = flight.apogee_time_s().unwrap();
-        let burnout_s = motors[0].mounted.motor.burnout_time_s();
+        let burn_end_s = motors[0].mounted.motor.burn_end_s();
         for (from_apogee_s, against, climbs) in [
             (-3.0, "3.00 s before apogee", true),
             (0.0, "at apogee", false),
             (3.0, "3.00 s after apogee", false),
         ] {
-            let delay_s = apogee_s + from_apogee_s - burnout_s;
+            let delay_s = apogee_s + from_apogee_s - burn_end_s;
             motors[0].mounted.delay = Some(Delay::Seconds(delay_s));
             let notes = hpr::notes::unheard_charges(&motors, &[], &[], &flight);
             assert_eq!(notes.len(), 1, "{notes:?}");

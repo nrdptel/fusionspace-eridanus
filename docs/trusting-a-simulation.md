@@ -153,15 +153,14 @@ help: --config flies the others, by number or name: 2 [I175WS-9]
 200 simulated flights, seed 2026: 0 failed, up to 1.5% of flights at 95%
                 apogee  landing distance  opening shock  opening airspeed
             m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)
-nominal  1065.1 (3494)           0.7 (2)     11.6 (1.2)          5.1 (17)
-mean     1072.4 (3519)           0.7 (2)     15.2 (1.6)          4.7 (16)
-std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
-5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.8  (3)
-median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.7 (16)
-95%      1137.3 (3731)           0.8 (3)     34.7 (3.6)          8.8 (29)
+nominal  1065.1 (3494)           0.7 (2)      9.8 (1.0)          3.0 (10)
+mean     1072.4 (3519)           0.7 (2)     11.3 (1.2)          3.0 (10)
+std dev    41.5  (136)           0.0 (0)      3.9 (0.4)          2.0  (7)
+5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.4  (2)
+median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          2.7  (9)
+95%      1137.3 (3731)           0.8 (3)     20.2 (2.1)          6.7 (22)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a flight that gave no
-value counts above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft); the landing
-distance is not a prediction, as 2 of 200 flights had no recovery device open soon after apogee
+value counts above): apogee 1155.1 m (3790 ft); landing distance 0.9 m (3 ft)
 
 static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
@@ -178,13 +177,11 @@ one counted below): on the pad 1.52; off the rail 1.59; least in flight 1.59
 200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
-50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   74.5% (≥ 68.4%)
-95%                             0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.0% (≥ 95.4%)
-95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   98.5% (≥ 95.4%)
+50%                             0.0 m (0 ft)          0.0 m (0 ft)   090° T   72.0% (≥ 66.3%)
+95%                             0.1 m (0 ft)          0.0 m (0 ft)   090° T   99.5% (≥ 96.8%)
+95%, the next flight            0.1 m (0 ft)          0.0 m (0 ft)   090° T   99.5% (≥ 96.8%)
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95%,
 each landing judged by the ellipse of the others, a failed flight counted outside
-the ellipses are not a prediction, as 2 of 200 flights had no recovery device open soon after
-apogee
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
@@ -202,7 +199,6 @@ warning: drag of the nominal flight and 200 of 200 scattered, issue #858: a fin'
 warning: drag of the nominal flight and 200 of 200 scattered, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Near Mach 1 and above, the drag a tunnel model's fins added measured about twice what the fins alone give, so the drag there reads low too. This flight reaches Mach 0.84 at 1.7 s
 warning: drag of the nominal flight and 200 of 200 scattered, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag of the nominal flight and 200 of 200 scattered, issue #913: below Mach 1, base drag takes Fleeman's rule, 0.12 + 0.13M². From Mach 0.06 to 0.30 it reads 0.017 to 0.040 low against four tests of flat bases held without a rear sting (a rear sting lowers the base drag measured). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82 on a full-scale base, and by up to 0.101 on others up to Mach 0.9 (#68). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. While a motor burns, its case's area comes off the base first. Tests with a jet near Mach 0.6 to 1.0 put the base drag left 0.11 to 0.21 low on a minimum-diameter rocket (#633). So the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. Two rockets flown with their motors burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a motor burns it may read high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
-warning: flight of the nominal flight and 200 of 200 scattered, issue #1813: a motor's ejection delay is timed from its thrust curve's last point. NFPA 1125 §7.8.4, and the certifiers with it, start it where the thrust falls below 5% of its peak. On this flight's motor that point comes 0.22 s before the curve's last. On the 924 catalog motors' curves the last point comes a median 0.067 s later, up to 3.65 s. So a charge on the delay fires that much late, and the optimum delay reads that much short. Where the charge fires near or before apogee, the deployment speed reads low, the side that flatters; well after it, high
 warning: drag of the nominal flight and 200 of 200 scattered, issue #741: a parachute flies one drag coefficient at every speed, where a real canopy's changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main then falls slower than flown, so its descent time and drift read short. On lines 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to 0.90, so a drogue's figure may err either way
 warning: drag of the nominal flight and 200 of 200 scattered, issue #756: under an open device the descent leaves out the airframe's own drag. So the fall reads fast: the landing speed reads high, the safe side, and the descent time and a wind's drift read short, most under a small device such as a drogue. Logged descents have not yet sized it
 warning: drag of the nominal flight and 200 of 200 scattered, issue #1038: the opening shock is flown with a device's whole drag area at once, the default, or growing over a filling time. No measured hobby opening checks either. Six public 500 Hz logs of hobby mains each give one airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above it on four. On those four the opening shock reads low, the side that flatters a harness and its hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times that figure, so there it reads high. Don't size recovery hardware from it

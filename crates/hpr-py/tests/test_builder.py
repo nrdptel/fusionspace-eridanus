@@ -261,13 +261,12 @@ def test_a_subsonic_flight_meets_no_shape_drag_issue():
     # #1038 too (M10.2b25), at any speed. It has no rail button or launch lug, so its rail-exit
     # speed is an upper bound (#1201, M10.2b18). Its 5 m/s wind turns it past 5° in its first
     # second off the rail (#1538, M10.2b31). The Earth turns in its flight, so the rotational
-    # equations leave its rate out (#1521, M10.2b34). Its motor's delay fires the parachute,
-    # timed from the curve's end (#1813). It leaves a tilted rail, so a built rocket's center of
-    # gravity off its axis (#2134) and the rail's guide play (#2135) are left out, and past Mach
-    # 0.4 its pitch damping reads low (#2137).
+    # equations leave its rate out (#1521, M10.2b34). It leaves a tilted rail, so a built rocket's
+    # center of gravity off its axis (#2134) and the rail's guide play (#2135) are left out, and
+    # past Mach 0.4 its pitch damping reads low (#2137).
     warnings = example_flight(example_rocket()).issue_warnings
     assert [warning["issue"] for warning in warnings] == [
-        858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1538, 1201, 2134, 2135, 2137, 1521,
+        858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1538, 1201, 2134, 2135, 2137, 1521,
         1019,
     ]
 

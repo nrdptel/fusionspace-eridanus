@@ -10,7 +10,7 @@
 //! | `launch` plus `d` | at `t = d` |
 //! | `automatic` plus `d`, in the bottom stage | at `t = d` |
 //! | `automatic` plus `d`, in a stage above | as `ejectioncharge` |
-//! | `ejectioncharge` plus `d` | `x + d` after the burnout of the stage below's motor, whose ejection delay is `x` |
+//! | `ejectioncharge` plus `d` | `d` after the charge of the stage below's motor, which fires its ejection delay after its burn ends ([`hpr_motor::SolidMotor::charge_after_burnout_s`]) |
 //! | `burnout` plus `d` | `d` after the stage below's first burnout |
 //! | `never` | never ([`hpr_design::Ignition::Never`]) |
 //! | `burnout` or `ejectioncharge`, in the bottom stage | never: it has no stage below |
@@ -308,7 +308,7 @@ fn ignition(
         match below.delay {
             Some(Delay::Seconds(charge_s)) => Ok(hpr_design::Ignition::Burnout {
                 mount: below.mount.clone(),
-                delay_s: delay(charge_s, "ejection")? + delay_s,
+                delay_s: charge_after_burnout_s(below, charge_s)? + delay_s,
             }),
             // Plugged: no charge fires, and OpenRocket flies the motor unlit.
             Some(Delay::Plugged) => Ok(hpr_design::Ignition::Never),
@@ -340,6 +340,21 @@ fn burn_s(motor: &OrkMotor) -> Result<f64, String> {
         .curve
         .motor()
         .map(hpr_motor::SolidMotor::burnout_time_s)
+        .ok_or_else(|| format!("{} has no thrust curve", motor.designation))
+}
+
+/// How long after `motor`'s burnout its ejection charge fires, s, for a delay of `charge_s`: a
+/// delay runs from the burn's end, not the curve's last point
+/// ([`hpr_motor::SolidMotor::charge_after_burnout_s`]). It is the curve's as the file has it: where
+/// a dispersion stretches a motor's burn, a recovery device's charge moves with the stretched
+/// tail and a stage's split or ignition by this one, apart by the tail times the stretch, 6 ms
+/// at the catalog's median tail and a 9.2% stretch.
+fn charge_after_burnout_s(motor: &OrkMotor, charge_s: f64) -> Result<f64, String> {
+    let charge_s = delay(charge_s, "ejection")?;
+    motor
+        .curve
+        .motor()
+        .map(|curve| curve.charge_after_burnout_s(charge_s))
         .ok_or_else(|| format!("{} has no thrust curve", motor.designation))
 }
 
@@ -695,7 +710,7 @@ fn separation(
             match own.delay {
                 Some(Delay::Seconds(charge_s)) => StagingTrigger::Burnout {
                     mount: own.mount.clone(),
-                    delay_s: delay(charge_s, "ejection")? + delay_s,
+                    delay_s: charge_after_burnout_s(own, charge_s)? + delay_s,
                 },
                 _ => {
                     return Err(format!(

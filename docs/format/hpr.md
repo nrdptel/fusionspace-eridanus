@@ -287,6 +287,13 @@ key it doesn't know.
 |---|---|---|
 | version 0.1 | version 0.2 | `attachments` is renamed `source_files`, leaving "attachment" to mean a file in a `.hprz`. Whether the airframe was read exactly as written, which version 0.1 didn't record, is worked out from the motor configurations, or marked unknown |
 
+**One time is worked out again on reading.** A document holds when each stage parts and each motor lights,
+worked out from its `.ork`'s events. Releases before 0.3 counted a motor's ejection delay from its thrust curve's
+last point. It runs from [the burn's end](../physics/motor.md#delays), a median 0.067 s earlier. So where a
+stage or an ignition waits on a motor's charge, and the document holds the time one of them saved, the reader works
+it out again. A parachute on the same charge then opens at the same instant. A time set by hand
+since is kept, unless it is exactly the one they would have saved.
+
 **What the 0.1 migration can't recover.** 0.1 recorded why a `.ork`'s airframe wasn't read exactly
 as written only in a motor configuration left out for that reason. The `.ork` reader asks it after
 the configuration's motors and before its stages' separation. So a configuration left out for the

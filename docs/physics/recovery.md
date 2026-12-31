@@ -96,8 +96,7 @@ part drifts and lands.
     (#756), a streamer's pleats (#1165), an opening shock no measured hobby opening checks (#1038),
     a streamer past its correlation's fit or a motor's curve flown as measured at every air
     pressure (#1264), a motor's thrust corrected from a test stand assumed at sea level
-    (#2073), a drogue still open beside a main (#2133), and a charge timed from the end of the
-    motor's curve (#1813). [Its warnings](#its-warnings) gives each one's condition.
+    (#2073), and a drogue still open beside a main (#2133). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -146,8 +145,8 @@ ways:
 - The $C_{D0}$ range (Table 5-1 for solid textile canopies, Table 5-2 for slotted). Knacke prints
   a **range** for every type and no single value. The simulator's default is the middle of the range
   (flat circular: 0.75 to 0.80, so 0.775).
-- The fill constant $n$ (Table 5-6). It sets how long the canopy takes to fill: the filling
-  time is $n$ nominal diameters divided by the speed at line stretch ([Inflation](#inflation)).
+- The fill constant $n$ (Table 5-6). It sets how far the canopy moves through the air while it
+  fills: $n$ nominal diameters ([Inflation](#inflation)).
   The simulator takes it from the table's *unreefed* column, for a canopy that opens freely.
   (Reefing is a line round a canopy's edge that holds it partly closed at first, to cut the opening
   load.)
@@ -161,13 +160,49 @@ ways:
 Where Knacke prints "insufficient data" the simulator has `None`, and the user has to supply the
 number.
 
-A canopy's true $C_{D0}$ changes with its descent speed and its lines' length; the simulator flies one
-figure at every speed. Knacke's speed curves put his 45 in flat circular canopies at 0.83 to 0.97 at a
-main's 15 to 22 ft/s (4.6 to 6.7 m/s), above the table's 0.75 to 0.80
-([small canopies' speed](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/small-canopy-speed-cd.md),
-§1 and §6). Solid flat and conical canopies read about 0.75 to 0.90 at 30 ft/s (9.1 m/s) and above
-([hobby parachutes' drag](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-parachute-cd.md), §3).
-Issue #741's warning says which way that leans ([Its warnings](#its-warnings)).
+#### Which way one drag coefficient errs
+
+**With the default, the drift reads short on long lines, and the landing energy reads low on short
+ones.** A canopy's true $C_{D0}$ changes with its descent speed and its lines' length. The simulator flies
+one figure at every speed, the middle of Table 5-1's range, 0.775 for a flat circular canopy. That table
+gives no speed. The same manual's curves against speed put solid canopies higher, at about 0.85 to
+1.05 at 15 to 20 ft/s (4.6 to 6.1 m/s), where a main comes down:
+
+- **Large canopies**, 24 to 100 ft (7.3 to 30 m) across: solid flat circular, conical and triconical
+  ones have a drag coefficient of about 0.95 to 1.05 at descent speeds of 15 to 20 ft/s (4.6 to 6.1 m/s), and
+  about 0.75 at 30 ft/s (9.1 m/s) (Figure 5-24, printed page 5-25).
+- **Hobby-sized canopies**, 45 in (1.15 m) across: a flat circular one has a drag coefficient of 0.91 at a descent
+  speed of 15 ft/s (4.6 m/s), 0.84 at 20 and 0.80 at 30 (Figure 5-16, printed page 5-16). Figure 5-18 (printed
+  page 5-18) gives drag coefficients of 0.97 and 0.85, at 15 and 20 ft/s, for what is likely the same canopy.
+- **The cause** is a change from swinging to gliding as the canopy slows (printed page 5-18).
+- **Short lines take drag away.** By the printed curves of Figures 5-19 and 5-20, lines 0.6 times as long as
+  the canopy is wide cost it 12% to 20% of the drag it has on lines as long as it is wide. The loss of
+  20% of the drag was measured on an extended-skirt canopy; a flat circular one loses less there.
+
+So the way the default errs depends on the lines, and on each kind it flatters one number:
+
+| a flat circular main | its true drag coefficient, $C_{D0}$ | descent time and drift, against Knacke's curves | landing energy, against his curves |
+|---|--:|---|---|
+| lines about as long as the canopy is wide, 15 to 22 ft/s (4.6 to 6.7 m/s) | 0.83 to 0.97 | **read short**: the real ones are 3.5% to 12% longer | reads 7% to 25% high |
+| lines 0.6 times as long, 20 to 22 ft/s (6.1 to 6.7 m/s) | 0.66 to 0.75 | read long: the real ones are 2% to 7% shorter | **reads low**, by 3.5% to 14%: the real one is 4% to 17% higher |
+
+- The bold cells are the flattering side. For a field's size, allow for a longer drift. For the landing
+  energy on short lines, allow for a harder landing.
+- The sign turns where the ratio of the lines' length to the canopy's width is about 0.72 to 0.79 at 20 to
+  22 ft/s, and a ratio near 0.6 at 15 ft/s.
+- At one load, a descent's time goes as $\sqrt{C_{D0}}$ and its landing energy as $1/C_{D0}$. A
+  test flies both rows and checks each direction and size.
+- The canopies are from one 1949 series whose line length isn't printed, so both rows are inferences
+  ([small canopies' speed](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/small-canopy-speed-cd.md),
+  §1, §4 and §6).
+- **Other canopies go other ways.** On eight university flights with no reported fault, one maker's mains
+  showed 0.90 to 1.50 times their table's drag area. Five more read above 1.5, and were set aside as
+  likelier errors of measurement. Two other makers' mains showed 0.54 to 0.85 times, on five flights. At 0.54
+  the rocket lands with 1.85 times the energy its table gives. So a maker's figure can flatter the landing far
+  more than short lines do ([parachutes' low end](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/parachute-low-end-factor.md), §1 and §2).
+- A `.ork` file's parachute flies the file's own drag coefficient, one figure at every speed too.
+
+Issue #741's warning says this beside the descent numbers of every flight that opens a parachute ([Its warnings](#its-warnings)).
 
 RocketPy's default parachute $C_D$ of 1.4 is not a $C_{D0}$ in this sense. It is a hemispherical
 canopy's coefficient on the projected area. RocketPy uses it only to turn `cd_s` into a radius for its
@@ -422,9 +457,10 @@ A device's charge fires at its `Trigger`:
   charge given an altimeter's timer setting fires earlier here than in flight, by the time from
   ignition to that detection. For a timer set past apogee, the simulated canopy then opens slower
   than the real one, the side that flatters it.
-- `MotorDelay { motor }`: that motor's [ejection delay](../glossary.md#ejection-delay) after its
-  own burnout. The motor must have a delay in seconds; a plugged motor or one with no delay set is
-  refused.
+- `MotorDelay { motor }`: that motor's [ejection charge](../glossary.md#ejection-delay). It fires
+  its delay after its burn ends, where the thrust falls past a threshold, 5% of its peak, and never before its
+  burnout ([Delays](motor.md#delays)). The motor must have a delay in seconds; a plugged motor or
+  one with no delay set is refused.
 - `Burnout { motor, delay_s }`: a given delay after that motor's burnout, whatever its ejection
   delay; a stage separation timed from the booster's burnout, say
   ([Staging](staging.md#powered-separation)). A motor that never lights fires neither this nor
@@ -490,7 +526,8 @@ main's filling), `GroundHit`.
 
 Trigger times known before the flight (a time, or a motor delay) are
 [stop times](../glossary.md#stop-time), and so is every deployment and end of filling. So no
-integration step straddles a change in the drag area.
+integration step straddles a change in the drag area. A canopy that fills over a distance has more on the
+way, each measuring how far it has moved: 32 or so, and hundreds for a large canopy on a light load.
 
 ### Inflation
 
@@ -520,23 +557,50 @@ The exponent sets the shape of the growth:
   load. Near terminal speed, as at apogee, a filling time can give a higher one, because the rocket
   speeds up while the canopy fills.
 - `FillingTime { time_s, exponent }`: a filling time fixed in advance.
-- `FillConstant { constant, exponent }`: Knacke's $t_f = n D_0/v$ (printed page 5-43), with $v$ the
-  airspeed at line stretch. The canopy fill constant $n$ is from Table 5-6's **unreefed** column
-  (printed page 5-44): 8 for a flat circular canopy. A deployment at rest has no filling time in
-  this law ($n D_0/v$ diverges). So the canopy is taken as open at once and fills as the rocket
-  picks up speed.
+- `FillConstant { constant, exponent }`: Knacke's filling distance, below. `hpr sim`, an OpenRocket
+  file's flight and the Python package fly `Instant`; this law is the Rust library's.
 
-  Just above rest the time is long, not zero: Knacke's law is a filling distance, "parachutes
-  should open within a fixed distance", $s_f = n D_p$ (printed pp. 5-42 to 5-43), turned into a
-  time by a speed held through the fill. Fixed from a small airspeed, the time lets a canopy
-  deployed near rest fall almost drag-free while it fills. An 8.3 kg (18.3 lb) rocket's 1.5 m
-  (4.9 ft) flat circular canopy, deployed at apogee at 1 m/s (3.3 ft/s), lost 216 m (709 ft)
-  before full, against 12 m (39 ft) filled over the distance. So its descent reads short in time
-  and drift, the flattering side for a field, and its speeds high
-  ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), whose warning a library
-  flight whose device opens on the law carries, and `Inflation::issues` gives a caller without a
-  flight). `hpr sim`, an OpenRocket file's flight and the
-  Python package fly `Instant`, so none meets it.
+#### Filling over a distance
+
+Knacke's rule is a distance: "parachutes should open within a fixed distance", $s_f = n D_p$ (printed
+page 5-42), with $D_p$ the inflated canopy's diameter. He turns it into a time by the speed $v$ at line
+stretch, $t_f = n D_0/v$ (printed page 5-43), and gives $n$ for that form. The fill constant $n$ is
+from Table 5-6's **unreefed** column (printed page 5-44): 8 for a flat circular canopy.
+
+The time holds where the canopy only slows down as it fills. Near rest it doesn't. At an apogee in still
+air the airspeed is almost nothing, so $n D_0/v$ runs to many seconds, while the falling rocket soon covers
+the distance. So the simulator's canopy is full at whichever comes first: $t_f$ after line stretch, or once
+it has moved $n D_0$ through the air. With $s$ the distance it has moved, its drag area is
+
+$$
+\begin{aligned}
+(C_D S)(t) &= (C_D S)_0 \\
+&\quad \cdot \min\left(1, \max\left(\frac{t - t_d}{t_f}, \frac{s}{n D_0}\right)\right)^j
+\end{aligned}
+$$
+
+- **From rest**, $t_f$ is infinite and the distance alone fills the canopy.
+- **Fast**, $t_f$ comes first: from 12 m/s (39 ft/s) moving level and 23.3 m/s (76 ft/s) straight down,
+  for the canopy and rocket below. A falling rocket still speeds up as the canopy starts to fill, so the
+  distance leads early on. From 20 m/s (66 ft/s) up, that makes the peak load read up to 3% under Knacke's time
+  law for that pair. It reads up to 4.2% under for 12 others, of 2 to 35 kg (4.4 to 77 lb) under canopies 0.9 to
+  3.6 m (3.0 to 11.8 ft) across. A test pins the pair below and one near 4%.
+- **Below about 9 m/s (30 ft/s) moving level, or 7 m/s (23 ft/s) straight down**, it reads lower still
+  against his published time law: for the rocket below, by up to 14% and 5%, at peak forces under 145 N
+  (33 lbf). A heavier one under the same canopy reads lower: at 12 kg (26 lb), by up to 28% and 22%.
+  Knacke's time let the rocket speed up before the canopy filled.
+- **The larger of the two is the simulator's choice**, not Knacke's. The distance alone would fill a
+  canopy that slows down later than his time does. Against his published time law, it would read a fast
+  opening's peak load low, by 10% at 60 m/s (197 ft/s): the side that flatters a harness.
+
+A worked example: a flat circular canopy 1.5 m (4.9 ft) across has $n D_0$ = 12 m (39 ft). Let it open
+moving level at 1 m/s (3.3 ft/s) under an 8.3 kg (18.3 lb) rocket at sea level. Knacke's time would be
+12 s. In it the rocket falls 216 m (709 ft), reaching 29.3 m/s (96 ft/s) before the canopy holds it.
+Filled over the distance it is full after 1.6 s, 11.8 m (39 ft) lower, and never passes 11.7 m/s (38 ft/s).
+
+A separate integration, written for the test, checks the fill, from rest to 60 m/s (197 ft/s), falling, climbing and in
+wind. The flight matches its time to full within 0.00002 s and its height lost within 0.3 mm
+(0.01 in). No flight's log has been compared with the law at an apogee.
 
 #### The fill constant at hobby speeds
 
@@ -798,7 +862,7 @@ both landings, and let the range safety officer decide.
 
 ### Its warnings
 
-`hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name eight known issues of the
+`hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name seven known issues of the
 descent and the motor wherever a flight meets them. #741, #1038, #1165 and #1264 give both signs;
 #756's descent time and drift read short; #2133's landing speed reads low; #1813's charge fires late; #2073's thrust reads high unless its stand's pressure was
 above standard sea level's
@@ -823,11 +887,6 @@ push's assumed direction ([#673](https://github.com/nrdptel/fusionspace-eridanus
 | [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee and top speed read low, and the flutter margin high; from below it the rail-exit speed reads high, and the apogee and top speed read high, the safe side for a waiver, if the motor burns out below the stand's height |
 | [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073) | a motor burns with a nozzle whose test-stand pressure is standard sea level's, 101,325 Pa: every `.ork` motor with a nozzle exit, and a design file's that gives that pressure ([Thrust at altitude](motor.md#thrust-at-altitude)) | from a stand in thinner air the thrust reads high. That flatters two numbers: the rail-exit speed reads high, and a fixed delay's deployment speed soon after apogee reads low. The apogee and top speed read high too, the safe side for a waiver and for flutter. Only a stand at a higher pressure than standard sea level's turns each around |
 | [#2133](https://github.com/nrdptel/fusionspace-eridanus/issues/2133) | a device opens while an earlier one on its body is still open, as a main beside its drogue | their whole drag areas are added, so the descent rate and landing speed read low: the real fall is about 1% faster on a typical design, 0.5% to 2.7% by a research note's estimate, and 9.5% faster should a drogue a fifth of the main's drag area add nothing |
-| [#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813) | a device opens on a motor's delay | the delay is timed from the thrust curve's last point, where NFPA 1125 starts it as the thrust falls below 5% of its peak. So the charge fires late and the optimum delay reads short: by a median 0.067 s over the catalog's curves, and by up to 3.65 s. Near the apogee the deployment speed can read low, the side that flatters |
-
-A library flight on Knacke's fill law, which no command flies, names
-[#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811) too: that law's filling time runs from the line's stretch
-([Opening over a filling time](#the-opening-load)).
 
 - A drag area given directly may be a streamer's with a stated drag coefficient. It then warns as a
   parachute, an over-warning.
@@ -1212,7 +1271,7 @@ Some devices never open, and some are refused:
 - <a id="a-motors-charge-set-to-nothing"></a>**A motor's charge set to nothing.** A `.ork`
   motor's ejection charge fires in the flight only where a device, a split or another motor's
   ignition is set to it at its own instant. A device set to `ejection` opens at its stage's
-  first charge; an `ejectioncharge` split or ignition comes at the motor's burnout plus its delay.
+  first charge; an `ejectioncharge` split or ignition comes the motor's delay after its burn ends.
   - A charge nothing fires with is left out. `hpr sim` and `hpr mc` note it
     ([issue #1274](https://github.com/nrdptel/fusionspace-eridanus/issues/1274)), naming the
     motor, its delay and when it fires: before or after apogee, or after its stage was dropped.
@@ -1234,28 +1293,31 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
 
 - 48 flights: the report's 51 with no named cause for an apogee gap, less the *Base drag
   hack*'s three (below). The landing speed is +0.00% to +0.02% off
-  OpenRocket's, and the flight time −1.57% to +3.16% (0.68% on average, either way). Among them
+  OpenRocket's, and the flight time −1.57% to +3.16% (0.69% on average, either way). Among them
   are two of *Pods-\-powered with recovery deployment*. On its booster's flight, the two pods'
   parachutes open at launch + 5.35 s in both programs, and the flight time is −1.02% off.
 - 40 of those 48 meet every target as written. The other 8 miss only on a deployment's time.
   All 8 reach an apogee 0.63% to 4.34% below OpenRocket's, a climb gap the same report shows. And
   OpenRocket opens a device set to a height at the end of its time step. That is 0.06 to 12.6 m (0.20 to 41.3 ft) below
-  that height over the 15 such deployments. It is 0.36 to 11.2 m (1.2 to 36.7 ft) on the 8 that miss. With those two taken out, every deployment is within its target; the largest left
+  that height over the 15 such deployments. It is 0.36 to 11.2 m (1.2 to 36.7 ft) on the 8 that miss. With those two taken out, and the delay's start below, every deployment is within its target; the largest left
   is 0.33 s. That is what "met once sized" means in the report: each deployment that misses is
   held instead by what is left of it. For a device opened at apogee this holds by construction,
   as it takes out the apogee's own time. The evidence on the descent itself is the landing speed.
   On the dual-deploy flights it is also the drogue's speed as the main opens, within 0.07% on 5 of 6.
+- 33 devices open on a motor's charge. HPR Sim fires each up to 0.17 s sooner, since it starts the delay at
+  the burn's end and OpenRocket at the thrust curve's last point
+  ([where the delay starts](motor.md#delays)). With that taken out, the two agree to 0.001 s.
 - The *Base drag hack*'s three flights have no named cause either, but read high in apogee
   ([a part set to no drag](../format/ork.md#a-part-set-to-no-drag)). They land 0.11% to 0.12%
-  faster than OpenRocket, and their flight times are +1.72% to +7.07% off; the last misses its
+  faster than OpenRocket, and their flight times are +1.78% to +7.02% off; the last misses its
   target.
 - 2 flights with a named cause for an apogee gap. One is put down to HPR Sim's tube-fin drag.
   In the other, `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment*, the sustainer turns
   over before apogee in both programs. Both land at OpenRocket's speed (+0.00%), but their flight
-  times are −52.64% and +5.78% off.
+  times are −52.62% and +5.80% off.
 - The private designs. On 34 descents, published only as differences
   ([report][library-report]), the landing speed is −1.53% to +0.04% off OpenRocket's and the
-  flight time −4.98% to +3.72%. 31 of 34 meet every target as written. All 34 do once each
+  flight time −4.97% to +3.72%. 31 of 34 meet every target as written. All 34 do once each
   deployment that misses is held by what is left of it. That sizing rests on numbers the private
   report does not publish. The −1.53% landing speed is not explained.
 
@@ -1303,8 +1365,13 @@ name the [oracle](../glossary.md#oracle):
 | A descent's stretches, with the main's opening releasing the drogue or not | each stretch's open drag area and its ends; none for a flight that didn't end on the ground as one vehicle |
 | The airframe's stand-in beside a drogue that opens on a timer, on the way up | it waits for apogee and leaves the apogee where it was; opened with the drogue it cuts the apogee by more than 30 m (98 ft) and ends the fall more than 2 s sooner |
 | The Coriolis drift of a 3 km (1.9 mi) descent, Earth rotation on | 0.3666 m (1.203 ft) east against the steady prediction $2\Omega \cos\varphi \cdot v_t^2/g \cdot T$ = 0.3685 m, 0.52% apart, and 29 µm north |
-| Knacke's filling law, $t_f = n D_0/v$ and $(t/t_f)^j$ | the recorded drag area to 1e-9 of $(C_D S)_0$ |
+| Knacke's time law, $t_f = n D_0/v$ and $(t/t_f)^j$, on a climbing rocket, where the time leads throughout | the recorded drag area to 1e-9 of $(C_D S)_0$ |
 | Inflation against instant opening (deployed at 60 m/s (197 ft/s) under a 1.5 m (4.9 ft) flat circular canopy) | peak load 1,615 N against 3,020 N instant (a ratio of 0.53), between the closed-form 1,527 N without gravity and 1,670 N with it |
+| A canopy on Knacke's fill constant opened at apogee, off a vertical rail in still air ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811)) | full 12 m (39 ft) lower, its $n D_0$, to 1 mm (0.04 in). Knacke's time from the airspeed there would be over 100 times as long |
+| The same from rest to 60 m/s (197 ft/s), down, up and across, in still air and in wind | time to full, height lost and top speed follow a separate integration to 2e-5 s, 0.3 mm (0.01 in) and 3 mm/s (0.01 ft/s) |
+| The same on a separated body, its drogue released as the main fills | the body falls 12 m (39 ft) to 2 mm (0.08 in) before the drogue goes |
+| A motor-delay device on AeroTech's L400W, whose curve runs 3.65 s past its burn's end ([#1813](https://github.com/nrdptel/fusionspace-eridanus/issues/1813)) | fires its delay after the thrust falls past the threshold, 5% of its peak |
+| One $C_{D0}$ against the real one's ends, on long lines and on short ones, in a 5 m/s (16 ft/s) wind ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)) | time and drift read 3% to 11% short on long lines, landing energy 3.5% to 14% low on short ones, both as [above](#which-way-one-drag-coefficient-errs) |
 | An oversized canopy (5 m (16 ft)) opening at 100 m/s (328 ft/s), 10 km (6.2 mi) of descent at 2.95 m/s (9.7 ft/s) | lands in 3,392 s in 6,914 accepted steps and 2 rejected (a mean step of 0.49 s, where Loft's explicit [RK4](../glossary.md#dormand-prince-and-rk4) needed a 2e-4 s floor) |
 | A deployment with a 0.7 rad/s body rate, and another inside the burn in a crosswind | the center of mass keeps its velocity across the handover to 1e-12, and the nose tip's moves by exactly $\boldsymbol{\omega} \times \mathbf{r}_{\mathrm{cg}}$, turned into the launch frame |
 | A whole flight: drogue at apogee with a lag, main at 300 m (984 ft), drogue released | events in order; each stage settles within 2% of its own $v_e$ |

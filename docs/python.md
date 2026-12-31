@@ -140,9 +140,9 @@ It prints:
 
 ```text
 Stability at liftoff: 2.09 calibers
-Apogee:    1118.3 m at 13.67 s
+Apogee:    1117.0 m at 13.42 s
 Top speed: 190 m/s (Mach 0.57)
-Landing:   905 m from the pad, descending at 4.6 m/s
+Landing:   909 m from the pad, descending at 4.6 m/s
 ```
 
 Line by line:
@@ -225,11 +225,11 @@ for event in flight.events[:4]:
 
 ```text
 30 columns: time_s, position_east_m, position_north_m ...
-Highest recorded height: 1118.3 m at 13.67 s
+Highest recorded height: 1117.0 m at 13.42 s
    liftoff at  0.001 s
  rail_exit at  0.174 s
    burnout at  3.500 s
-   trigger at 13.500 s
+   trigger at 13.128 s
 ```
 
 Of the recording's 30 columns, those tied to a point on the rocket follow one of two. The position,
@@ -269,7 +269,8 @@ arrays to any plotting library, for example `matplotlib.pyplot.plot(time_s, heig
 holds its `kind`, the `index` of the parachute or motor it is about, its `time_s`, and the flight's state
 then, `sample`. The kinds are `"liftoff"`, `"rail_exit"`, `"burnout"`, `"apogee"`, `"trigger"` (a
 parachute's charge fires), `"deployment"` (it is open) and `"ground_hit"`. Here the parachute's
-charge fires at 13.5 s, the H54's burn time of 3.5 s plus its 10 s delay, 0.17 s before apogee.
+charge fires at 13.13 s: the H54's burn ends at 3.13 s, where its [delay starts](physics/motor.md#delays),
+and the delay is 10 s. The rocket is still climbing then.
 
 `flight.landing` is a dictionary of the landing. It holds its `time_s`, `latitude_deg`,
 `longitude_deg`, `east_m` and `north_m` of the pad, `distance_m`, `ground_hit_speed_m_s` and
@@ -577,7 +578,7 @@ except LookupError as error:
 ```
 
 ```text
-apogee 1109 m, landed 1963 m east
+apogee 1108 m, landed 1962 m east
 True
 LookupError no drag measured past Mach 0.3
 ```
@@ -657,7 +658,7 @@ print(f"mean landing: {numpy.nanmean(run['landing_east_m']):.0f} m east of the p
 ```text
 200 of 200 flights flown, 0 failed
 apogee: mean 1069 m, 5% to 95% 1002 to 1134 m
-mean landing: 842 m east of the pad
+mean landing: 843 m east of the pad
 ```
 
 The command line flies the same run: `hpr mc validation/fixtures/ork/guides/level-1.ork --runs

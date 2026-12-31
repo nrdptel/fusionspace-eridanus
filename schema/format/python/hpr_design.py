@@ -352,8 +352,10 @@ Delay = Union["DelaySeconds", "DelayPlugged", "DelayZeroOrPlugged"]
 
 
 class DelaySeconds(TypedDict):
-    """The ejection charge fires this many seconds after burnout: positive, or zero where a file
-    says so plainly, as a `.ork` does for a charge at burnout (`hpr_io::ork`).
+    """The ejection charge fires this many seconds after the burn ends, where the thrust last falls
+    to 5% of its peak (`crate::SolidMotor::burn_end_s`), and no sooner than burnout: positive,
+    or zero where a file says so plainly, as a `.ork` does for a charge at burnout
+    (`hpr_io::ork`).
     """
 
     kind: Literal["seconds"]
@@ -826,8 +828,10 @@ class IgnitionTimeTime(TypedDict):
 
 
 class IgnitionBurnout(TypedDict):
-    """A delay after another mount's motor burns out: a sustainer lit by the booster's burnout,
-    or by its ejection charge with the charge's delay.
+    """A delay after another mount's motor burns out, at its thrust curve's last point: a sustainer
+    lit by the booster's burnout, or by its ejection charge. A charge's own delay runs from the
+    burn's end, a little earlier, so for one give
+    `hpr_motor::SolidMotor::charge_after_burnout_s` here.
     """
 
     burnout: "IgnitionBurnoutBurnout"
@@ -1456,8 +1460,8 @@ class OrkMotor(TypedDict):
 
     delay: NotRequired[Union["Delay", None]]
     """`<delay>`: `none` is a plugged motor, with no ejection charge; a number is the seconds from
-    burnout to the charge, and `0` fires it at burnout (OpenRocket's technical documentation,
-    pages 8 and 10).
+    the end of the burn to the charge, and `0` fires it at burnout (OpenRocket's technical
+    documentation, pages 8 and 10).
     """
 
     designation: str

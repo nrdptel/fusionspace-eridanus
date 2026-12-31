@@ -249,7 +249,7 @@ export type Flown = {
   top_speed_in_fall: boolean;
 };
 
-/** Where something landed: the center of mass as it reached the launch site's ellipsoidal height. */
+/** Where something landed: the center of mass as it reached the launch site's ellipsoidal height. **Under a canopy, which way these err.** A canopy flies one `C_D0` at every speed: the design's own, or the middle of Knacke's range for its type (`crate::CanopyType::drag_coefficient`), at neither end of it. By his curves against speed, a flat circular main on lines about as long as the canopy is wide comes down 3.5% to 12% longer than that default gives, and drifts that much farther. On lines 0.6 as long its landing energy reads 3.5% to 14% low. Each is the side that flatters (`docs/physics/recovery.md`, "Which way one drag coefficient errs"; #741). */
 export type Landing = {
   /** Which separated body (`crate::BodyFlight::body`), or `None` for the flight itself: the stack, or after a powered separation the sustainer. */
   body: number | null;

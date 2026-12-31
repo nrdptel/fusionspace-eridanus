@@ -2058,7 +2058,9 @@ mod tests {
                 .motor
                 .burnout_time_s();
         assert!((best[0].burnout_s - burnout_s).abs() < 1e-9);
-        assert!((best[0].delay_s - (best[0].apogee_s - burnout_s)).abs() < 1e-9);
+        let burn_end_s = lit_s + sim.assembly().motors[sustainer].mounted.motor.burn_end_s();
+        assert_eq!(best[0].burn_end_s, burn_end_s);
+        assert!((best[0].delay_s - (best[0].apogee_s - burn_end_s)).abs() < 1e-9);
     }
 
     /// `Separation::powered_at` is the flight's own test, to its edge: the serial plan's split

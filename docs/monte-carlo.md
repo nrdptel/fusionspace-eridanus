@@ -133,7 +133,9 @@ How to read it:
   about 8 m (26 ft), and 1,072 m (3,517 ft) for the landing distance against 997 m (3,271 ft). It
   covers only the scatter the run was given, not the model's own error. [Accuracy](accuracy.md)
   gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
-  flights yet. A waiver needs room for that error too. The landing distance's bound says how far
+  flights yet. A waiver or a field needs room for that error too. For drift, one part is known: each parachute flies
+  one drag coefficient at every speed, which can read every flight's drift short. On long suspension lines the real one runs 3.5%
+  to 12% farther ([which way it errs](physics/recovery.md#which-way-one-drag-coefficient-errs)). Add that to the bound. The landing distance's bound says how far
   from the pad. The next-flight ellipse below shows where the simulated landings sit against the
   field's boundary, for the range safety officer to judge. Where some of the flights are unstable
   under power, the bounds and the ellipses are marked *not a prediction*, with how many: how high

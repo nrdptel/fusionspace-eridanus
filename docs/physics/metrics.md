@@ -101,19 +101,19 @@ At rail exit (0.37 s): static margin 3.09 cal, flight margin 3.09 cal at Mach 0.
 Least static margin:    3.09 cal at 0.37 s, 4 m up
 Least flight margin:    3.09 cal at 0.37 s, 4 m up
 
-Optimum delay:        10.6 s after burnout at 3.26 s (flown: 6.0 s), for an apogee of 780.0 m at 13.83 s
+Optimum delay:        10.6 s from the burn's end at 3.19 s, for an apogee of 780.0 m at 13.83 s
 Landing:              32.990000° N, 106.966932° W: 286.8 m east and 0.0 m north of the site, at 11.6 m/s, at 78.77 s
 ```
 
 The prose rounds each apogee to the digits a simulated apogee is known to
-([Digits](../writing.md#digits)). The 6 s delay is too short:
+([Digits](../writing.md#digits)). The charge, set 6 s after burnout at 3.26 s, is too early:
 
 - The charge fires at 9.26 s, and the canopy opens at 9.76 s: about 4 s ($13.83 - 9.76$) before
   the apogee it would have reached.
 - The rocket still rises 1.4 s more, to an apogee of 715 m (2,346 ft).
 - With the charge held, it would have coasted to 780 m (2,560 ft) at 13.83 s. That is the apogee of the
   [Getting started](../getting-started.md) flight, whose drogue fires at apogee.
-- So the optimum delay is 10.6 s. The opening shock, 141.9 m/s², is not counted as the boost's
+- So the optimum delay is 10.6 s, from the burn's end at 3.19 s, a little before burnout. The opening shock, 141.9 m/s², is not counted as the boost's
   peak. As loads, the shock is 2.5 times the boost's peak of 57.0 m/s²: its printed acceleration,
   47.2 m/s², with g added back ([Peaks](#peaks)).
 - Don't size a shock cord from the 141.9 m/s²; it is no bound either way. The canopy reaches
@@ -696,8 +696,8 @@ The delay that fires a charge at apogee, and where each body lands.
 
 ### Optimum ejection delay
 
-The optimum delay is the time from a motor's burnout to apogee: the delay that fires its charge at
-the top. [`optimum_delays`](../api/hpr_sim/metrics/fn.optimum_delays.html) flies the rocket again
+The optimum delay is the time from the end of a motor's burn, where its delay starts
+([Delays](motor.md#delays)), to apogee: the delay that fires its charge at the top. [`optimum_delays`](../api/hpr_sim/metrics/fn.optimum_delays.html) flies the rocket again
 with every recovery charge held, so that it coasts to the apogee it would reach untouched. So the
 answer belongs to the rocket, its motors and its air, not to the delay flown. A charge that fires
 too early cuts the coast short. Loft's optimum then came out too short as well, which advised an
@@ -719,6 +719,11 @@ latitude and longitude, and as east and north meters from the site in its local 
 at the ground hit is given too. The flight's own landing is the stack's (the whole rocket before any
 separation), or after a powered separation the sustainer's. Each separated body that lands has its
 own landing, with its body number. Body 0 keeps the nose, and 1 is the stages aft of the split.
+
+Under a parachute the landing's time, drift and speed rest on one drag coefficient at every speed: the
+design's, or the middle of Knacke's range for the canopy's type. On long suspension lines that reads the
+drift short, and on short ones the landing speed low
+([which way it errs](recovery.md#which-way-one-drag-coefficient-errs)).
 
 A flight that did not land has no landing and no ground-hit speed: `None`. A test checks this for a
 flight stopped by its time cap, and the JSON it writes, where the missing values are `null`.

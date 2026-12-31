@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 87] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -411,11 +411,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
         "Either puts the flutter speed high (#1807 names both)",
     ),
     (
-        1811,
-        "crates/hpr-sim/src/recovery.rs",
-        "\"issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \\",
-    ),
-    (
         1805,
         "crates/hpr-flightdata/src/readings/known_air.rs",
         "\"issue #1805: the corrected apogee and descent rate take",
@@ -467,11 +462,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
         "neither, the margin may read high or low (issue #2109)\",\n            self.motor.name(),",
     ),
     (
-        1870,
-        "crates/hpr-design/src/checks.rs",
-        "may read high (issue #1870, \\",
-    ),
-    (
         2138,
         "crates/hpr-sim/src/issues.rs",
         "78% high, 90% at Mach 0.8 (#2138). It shows in the body \\",
@@ -492,19 +482,9 @@ const OTHER_WARNINGS: [(u32, &str, &str); 91] = [
         "22% to 41% below DRDC's fits, cause not found (#2136)\",",
     ),
     (
-        1830,
-        "crates/hpr-cli/src/sim_text.rs",
-        "certification firings (flown delays leave it, most often early, #1830){soonest}: \\",
-    ),
-    (
         2114,
         "crates/hpr-sim/src/issues.rs",
         "flatters (#2114). Add the guides to the design for the speed it leaves at\"",
-    ),
-    (
-        1813,
-        "crates/hpr-cli/src/sim_text.rs",
-        "1125's burn end (#1813), with the charges held\",",
     ),
 ];
 
@@ -784,9 +764,9 @@ fn known_issues() -> BTreeMap<u32, String> {
 /// recovery page's for the warnings about a descent.
 const WARNING_PAGES: [&str; 2] = ["docs/VALIDATION.md", "docs/physics/recovery.md"];
 
-/// The warnings those pages size in a paragraph, not a row: #1019, about the top Mach number a
-/// flight prints, and #1811, which a library caller's own law of filling meets.
-const WARNINGS_IN_PROSE: [u32; 2] = [1019, 1811];
+/// The warning those pages size in a paragraph, not a row: #1019, about the top Mach number a
+/// flight prints.
+const WARNINGS_IN_PROSE: [u32; 1] = [1019];
 
 /// Every `KnownIssue` has a table row on one of [`WARNING_PAGES`] that links its issue, so a
 /// reader who meets the warning finds its size there.
@@ -1473,7 +1453,7 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
 /// list by number every issue this record sorts as flattering, mixed or of unknown sign, warned or
 /// not, each in its sort's table under a heading that counts it; and #462, #504 and the fit's drag
 /// interval (ADR-385), which the release goes ahead without. The release is out, so its entry keeps
-/// an issue fixed since (`listed_as`), and names it as fixed after 0.2.0 (ADR-456).
+/// an issue fixed since (`listed_as`), and names it as fixed after 0.2.0 (ADR-488).
 #[test]
 fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     let record = full_record();

@@ -502,7 +502,8 @@ pub enum FileFormat {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum Delay {
-    /// The ejection charge fires this many seconds after burnout.
+    /// The ejection charge fires this many seconds after the burn ends, where the thrust falls to
+    /// 5% of its peak, and no sooner than burnout.
     Seconds(f64),
     /// No ejection charge: the forward closure is plugged.
     Plugged,
@@ -706,23 +707,25 @@ pub struct SimAirframeDrag {
 pub struct SimHeld {
     /// Its apogee, s after launch.
     pub apogee_s: f64,
-    /// The coast: from the last burnout before that apogee to the apogee, s. The ejection delay
-    /// that would fire that motor's charge at apogee.
+    /// The coast: from the last burnout before that apogee to the apogee, s. Burnout is the thrust
+    /// curve's last point.
     pub coast_s: f64,
+    /// The ejection delay that would fire that motor's charge at apogee, s: from the end of its
+    /// burn, where its thrust falls to 5% of its peak. A certified delay's clock starts there
+    /// (NFPA 1125, §7.8.4), a little before burnout.
+    pub optimum_delay_s: f64,
     /// For a single motor lit at launch with a delay in seconds: how far that delay may run long
     /// or short, and how fast the rocket climbs or falls at either end. `None` otherwise.
     pub delay_band: Option<SimDelayBand>,
 }
 
-/// The span a motor's ejection delay may fire in, by NFPA 1125 (2019, §8.1.7 and §8.2.7): its
-/// label, give or take 1.5 s or 20 %, whichever is greater, but not more than 3 s. The code holds a
-/// motor type's certification firings to it; it bounds no single motor, nor a delay drilled to a
-/// time no label gives. Flown delays leave it, most often early
-/// ([#1830](https://github.com/nrdptel/fusionspace-eridanus/issues/1830)): 9 of 69 logged field
-/// flights, and 12 of 40 certified motors re-fired by Tripoli Motor Testing, 11 of them early.
+/// NFPA 1125's tolerance for a motor's ejection delay in the firings that certify its type (§8.1.7
+/// and §8.2.7): its label, give or take 1.5 s or 20 %, whichever is greater, but not more than 3 s.
+/// It bounds no single motor, nor a delay drilled to a time no label gives. Some flown delays leave it, most of those early: 9 of 69 logged field flights, and
+/// 12 of 40 certified motors re-fired by Tripoli Motor Testing, 11 of them early.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimDelayBand {
-    /// The motor's set delay, s after burnout.
+    /// The motor's set delay, s after the end of its burn (as `optimum_delay_s` counts it).
     pub delay_s: f64,
     /// How far the delay may fire either side of it, s.
     pub tolerance_s: f64,
@@ -796,7 +799,9 @@ pub struct McRun {
     pub nominal: McNominal,
     /// The apogee's spread, m above the site.
     pub apogee_m: McSpread,
-    /// The spread of the landing's distance from the pad, m.
+    /// The spread of the landing's distance from the pad, m. Each flight's parachutes keep the
+    /// design's one drag coefficient at every speed, which can read every drift short
+    /// ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).
     pub landing_distance_m: McSpread,
     /// The spread of the opening shock, m/s²: each flight's top specific force under its
     /// recovery devices, the opening load over the mass, the part that keeps the nose counting
@@ -1207,9 +1212,8 @@ pub struct SimIssue {
     /// with no humidity, 890 for a wind from a table, 1033 or 1348 for the roll damping canted
     /// fins spin against, 1521 for the Earth's rate the rotational equations leave out, 2137 for
     /// the pitch damping, 2134 for a built rocket's center of gravity off its axis, 2135 for a
-    /// tilted rail's guide play and launcher motion, 1813 for a charge on a motor's delay timed
-    /// from its curve's end and 2124 for a motor lit falling with no apogee before it, of kind
-    /// flight. Some messages name another
+    /// tilted rail's guide play and launcher motion, and 2124 for a motor lit falling with no
+    /// apogee before it, of kind flight. Some messages name another
     /// issue on the same condition: 18's names 585 and 782, 67's names 1828, 68's names 635, 709
     /// and 1812, 69's names 484, 70's names 1826, 72's names 1827, 1201's names 2114,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
@@ -1230,8 +1234,7 @@ pub struct SimIssue {
     /// (8) and the center of gravity's (219), for 670 and 1538, for the weather's (595, 890), for
     /// the Earth's rate (1521), for the pitch damping (2137), the launch's (2134, 2135) and a
     /// drogue beside a main (2133), and for a design with no rail guides (1201). For 1033 and 1348
-    /// the canted fin sets, for 1236 and 2124 the mounts of the motors lit late, for 1813 the
-    /// mounts of the motors whose delay fired a charge, for 2127 the flare, for 2139 and 2140 the
+    /// the canted fin sets, for 1236 and 2124 the mounts of the motors lit late, for 2127 the flare, for 2139 and 2140 the
     /// nose, for 213
     /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
     /// aft of each step, for 1572 the bases behind a boattail, and for 1424 and 1432 the stages
@@ -1793,7 +1796,11 @@ pub struct Margin {
 }
 
 /// Where and how fast a body landed: where its center of mass came down to the launch site's
-/// height on the ellipsoid. There is no terrain.
+/// height on the ellipsoid. There is no terrain. Under a parachute the time, the drift and the
+/// speeds rest on one drag coefficient at every speed: the design's, or the middle of Knacke's
+/// range for a parachute type with none. Against his curves by speed, that middle reads the time and the drift
+/// short on lines about as long as the canopy is wide, and the landing speed low on lines 0.6 as
+/// long ([#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741)).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
 pub struct Landing {
     /// The body: `null` for the rocket, or the index of a part that came apart from it.

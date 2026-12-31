@@ -934,8 +934,8 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
     // flight path's, which aren't on the list but are the same flight's (#1020 on all four,
     // whose centers of pressure pass their fins' leading edge between Mach 1 and 1.25). Every flight
-    // that leaves the rail meets #2134 and one past Mach 0.4 #2137; one whose motor's delay fires
-    // a device #1813; the supersonic one #2139 and #2140 for its marched nose.
+    // that leaves the rail meets #2134 and one past Mach 0.4 #2137; the supersonic one #2139 and
+    // #2140 for its marched nose.
     assert_eq!(
         numbers(&sharp),
         [
@@ -1009,7 +1009,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         super::numbers(&stated),
         [
-            858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 2134, 2137, 1521, 1019
         ]
     );
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
@@ -1018,8 +1018,8 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&faster),
         [
-            68, 858, 69, 18, 913, 1813, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137,
-            1521, 1019
+            68, 858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 2134, 2137, 1521,
+            1019
         ]
     );
     // That drag scale lies outside what its interval was tested over, and is marked so.

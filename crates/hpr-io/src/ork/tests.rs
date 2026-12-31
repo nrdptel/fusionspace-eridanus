@@ -5389,12 +5389,18 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
             .map(|m| m.ignition.clone())
             .collect()
     };
-    let burn_s = configuration("hh").motors[1]
-        .curve
-        .motor()
-        .expect("the catalog's F15")
-        .burnout_time_s();
+    let booster = configuration("hh").motors[1].curve.motor().cloned();
+    let booster = booster.expect("the catalog's F15");
+    let burn_s = booster.burnout_time_s();
     assert!((3.0..4.0).contains(&burn_s), "{burn_s}");
+    // A charge's delay runs from the end of the burn, where the thrust falls to 5% of its peak,
+    // just before the burnout (#1813).
+    let charge_s = |delay_s: f64| booster.charge_after_burnout_s(delay_s);
+    let early_s = burn_s - booster.curve().burn_window_s().1;
+    assert!(
+        early_s > 0.001 && (1.0 - charge_s(1.0) - early_s).abs() < 1e-12,
+        "{early_s}"
+    );
     let after_booster = |delay_s: f64| hpr_design::Ignition::Burnout {
         mount: "booster".to_owned(),
         delay_s,
@@ -5441,11 +5447,11 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
         &[after_booster(0.5), launch.clone()],
         staged(booster_burnout(0.5), burn_s + 0.5),
     );
-    // `ejection`: the booster's charge, 1 s after its burnout, which lights the sustainer too.
+    // `ejection`: the booster's charge, 1 s after its burn ends, which lights the sustainer too.
     flies(
         "ej",
-        &[after_booster(1.0), launch.clone()],
-        staged(booster_burnout(1.0), burn_s + 1.0),
+        &[after_booster(charge_s(1.0)), launch.clone()],
+        staged(booster_burnout(charge_s(1.0)), burn_s + charge_s(1.0)),
     );
     // A sustainer lit at 6 s, the booster dropped at 4 s: at `launch` plus 4, or at its own
     // motor's `ignition` (at launch) plus 5.
@@ -5463,7 +5469,11 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
     // sustainer lit on it.
     flies("apo", &[after_booster(0.0), launch.clone()], None);
     flies("desc", &[after_booster(0.0), launch.clone()], None);
-    flies("never", &[after_booster(2.0), launch.clone()], None);
+    flies(
+        "never",
+        &[after_booster(charge_s(2.0)), launch.clone()],
+        None,
+    );
     // A payload with no motor: at apogee plus a delay, after the climb, so the climb flies whole.
     flies("payapo", std::slice::from_ref(&launch), None);
 
@@ -5514,7 +5524,7 @@ fn ignitions_and_one_powered_separation_are_read_as_hpr_flies_them() {
     flies(
         "pay",
         std::slice::from_ref(&launch),
-        staged(booster_burnout(3.0), burn_s + 3.0),
+        staged(booster_burnout(charge_s(3.0)), burn_s + charge_s(3.0)),
     );
     flies(
         "both",
@@ -5966,6 +5976,42 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
     let pair = out("pair");
     assert_eq!(pair.why, NotFlown::IgnitionNotFlown);
     assert!(pair.message.contains("in 2 mounts"), "{}", pair.message);
+
+    // With a 2 s charge in each stage, a design as release 0.2.3 saved it, each charge 2 s after its
+    // motor's burnout, is worked out again to what the file reads as now: the second split moves
+    // by both motors' tails.
+    let charged = xml(upper, upper).replace("<delay>0.0</delay>", "<delay>2.0</delay>");
+    let now = design(&read(charged.as_bytes()).expect("a readable design").value).value;
+    let mut saved = now.clone();
+    let mut configurations = saved.motors.configurations.iter_mut();
+    let three = configurations.find(|c| c.id == "three").expect("three");
+    let tail_s = {
+        let motor = three.motors[2].curve.motor().expect("the F15's curve");
+        motor.burnout_time_s() - motor.burn_end_s()
+    };
+    assert!(tail_s > 1e-3, "{tail_s}");
+    let splits = three.staging.iter_mut().chain(&mut three.later_stagings);
+    for (split, before_s) in splits.zip([burn_s + 2.0, 2.0 * (burn_s + 2.0)]) {
+        let StagingTrigger::Burnout { delay_s, .. } = &mut split.trigger else {
+            panic!("each split waits on a burnout");
+        };
+        *delay_s = 2.0;
+        assert!(split.time_s < before_s - 0.9 * tail_s, "{}", split.time_s);
+        split.time_s = before_s;
+    }
+    for motor in &mut saved.rocket.configurations[0].motors {
+        if let hpr_design::Ignition::Burnout { delay_s, .. } = &mut motor.ignition {
+            *delay_s = 2.0;
+        }
+    }
+    assert_ne!(saved.rocket, now.rocket);
+    retime_charges(
+        &mut saved.rocket,
+        &mut saved.motors,
+        &saved.recovery.separations,
+    );
+    assert_eq!(saved.rocket, now.rocket);
+    assert_eq!(saved.motors, now.motors);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.

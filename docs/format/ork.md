@@ -2275,7 +2275,7 @@ To fly a motor none of the three places has, build the configuration yourself. R
 
 | the file says | it means | source |
 |---|---|---|
-| `<delay>6.0</delay>` | the ejection charge fires 6 s after burnout | OpenRocket's [technical documentation][techdoc], p. 8 |
+| `<delay>6.0</delay>` | the ejection charge fires 6 s after the motor burns out. HPR Sim counts from the burn's end, where the thrust falls past a threshold, 5% of its peak; OpenRocket 24.12 counts from the curve's last point | OpenRocket's [technical documentation][techdoc], p. 8; [where the delay starts](../physics/motor.md#delays) |
 | `<delay>0.0</delay>` | the charge fires at burnout | the same, p. 10: "zero-delay motors" |
 | `<delay>none</delay>` | plugged: no ejection charge | the same, p. 8 ("P … stands for plugged"); OpenRocket [issue #2002](https://github.com/openrocket/openrocket/issues/2002) |
 | `<ignitionevent>automatic</ignitionevent>` | the bottom stage lights at launch; a stage above lights at the ejection charge of the stage below | OpenRocket's [FAQ](https://wiki.openrocket.info/FAQ), "How do I create a staged rocket?" |
@@ -2308,7 +2308,7 @@ it. On a tie, the first in the file counts. The rules are also in the
 | `launch` plus $d$ | $d$ seconds after launch |
 | `automatic` plus $d$, in the bottom stage | $d$ seconds after launch (an [air start](../glossary.md#air-start) when $d$ is more than 0) |
 | `automatic` plus $d$, in a stage above | as `ejectioncharge` |
-| `ejectioncharge` plus $d$ | at the burnout of the stage below's motor, plus that motor's ejection delay, plus $d$; refused when the stage below has motors in more than one mount |
+| `ejectioncharge` plus $d$ | where the stage below's motor ends its burn, plus that motor's ejection delay, plus $d$; refused when the stage below has motors in more than one mount |
 | `burnout` plus $d$ | $d$ seconds after the stage below's first burnout: the first of its motors to burn out, by each one's ignition and curve |
 | `never` | never: the motor rides loaded, with no thrust |
 | `burnout` or `ejectioncharge`, in the bottom stage | never, since it has no stage below |
@@ -2758,7 +2758,7 @@ has the model and the full results. The reasoning is in
 - **How close.** On 48 of OpenRocket's example flights, the landing speed is +0.00% to +0.02% off
   OpenRocket's and the flight time −1.57% to +3.16%. The 48 are the report's 51 with no named cause
   for an apogee gap, less the *Base drag hack*'s three. The flight time of those three runs up to
-  +7.07%. 40 meet every target set before measuring. The other 8 miss only on a deployment's time,
+  +7.02%. 40 meet every target set before measuring. The other 8 miss only on a deployment's time,
   which the climb's own apogee gap and OpenRocket's time step explain
   ([the report's descents](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#descents)).
 - **The limits.** A device inside a part HPR Sim doesn't read and an unknown event are refused. The
@@ -3111,7 +3111,7 @@ OpenRocket's on ordinary hobby rockets.
   28.61° N, tips it. Its angle of attack passes 90° at 2.25 s. At `hpr sim`'s default site, on the
   equator, nothing tips it and it stays upright
   ([Stability margin](../physics/metrics.md#stability-margins)). Its descent lands at OpenRocket's
-  speed (+0.00%), but its flight time is 52.64% short. Since
+  speed (+0.00%), but its flight time is 52.62% short. Since
   [#329](https://github.com/nrdptel/fusionspace-eridanus/issues/329), HPR Sim's printed
   margin is the weakest direction's. `hpr sim` prints this configuration's least margin as
   −4.21 calibers, at the separation (0.86 s), where it printed +1.56 before
