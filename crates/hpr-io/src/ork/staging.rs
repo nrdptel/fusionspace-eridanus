@@ -170,6 +170,32 @@ fn one_mount(
     Ok(Some(first))
 }
 
+/// The charge of a stage's motors, which lights the stage above: worked out once for a stage, as it
+/// reads the motor's whole curve.
+struct Charge {
+    /// The motor whose charge it is ([`one_mount`]).
+    mount: Result<Option<usize>, String>,
+    /// How long after that motor's burnout it fires, s ([`charge_after_burnout_s`]); `None` for a
+    /// motor with no delay in seconds.
+    after_burnout_s: Option<Result<f64, String>>,
+}
+
+impl Charge {
+    /// The charge of stage `stage`, whose motors are `in_stage`.
+    fn of(motors: &[OrkMotor], in_stage: &[usize], stage: usize) -> Self {
+        let mount = one_mount(motors, in_stage, stage);
+        let motor = mount.as_ref().ok().and_then(|first| motors.get((*first)?));
+        let after_burnout_s = motor.and_then(|motor| match motor.delay {
+            Some(Delay::Seconds(charge_s)) => Some(charge_after_burnout_s(motor, charge_s)),
+            _ => None,
+        });
+        Self {
+            mount,
+            after_burnout_s,
+        }
+    }
+}
+
 /// Each of `motors`' ignition in HPR Sim's terms, in their order, given the stage each stage hangs on
 /// (`None` for a stage on the axis, [`hpr_design::ParallelStage`]); or, for each, why HPR Sim can't
 /// light it as the file says ([`ignition`]).
@@ -196,27 +222,14 @@ pub(super) fn ignitions(
     let mut firsts: Vec<Result<Option<usize>, String>> = vec![Ok(None); hung_on.len()];
     let by_stage = motors_by_stage(motors, hung_on.len());
     let in_mounts = first_in_mounts(motors);
-    // Each stage's one mount, whose charge lights the stage above.
-    let one_mounts: Vec<Result<Option<usize>, String>> = by_stage
+    let charges: Vec<Charge> = by_stage
         .iter()
         .enumerate()
-        .map(|(stage, in_stage)| one_mount(motors, in_stage, stage))
+        .map(|(stage, in_stage)| Charge::of(motors, in_stage, stage))
         .collect();
-    // How long after its burnout each such mount's charge fires, worked out once: it reads the curve.
-    let charges_s: Vec<Option<Result<f64, String>>> = one_mounts
-        .iter()
-        .map(|first| {
-            let motor = &motors[(*first.as_ref().ok()?)?];
-            let Some(Delay::Seconds(charge_s)) = motor.delay else {
-                return None;
-            };
-            Some(charge_after_burnout_s(motor, charge_s))
-        })
-        .collect();
-    let charges = (one_mounts.as_slice(), charges_s.as_slice());
     for (stage, in_stage) in by_stage.iter().enumerate().rev() {
         for &i in in_stage {
-            lit[i] = ignition(&motors[i], motors, hung_on, &firsts, charges);
+            lit[i] = ignition(&motors[i], motors, hung_on, &firsts, &charges);
             let lit_s = match &lit[i] {
                 Ok(hpr_design::Ignition::Launch) => Ok(Some(0.0)),
                 Ok(hpr_design::Ignition::Time { time_s }) => Ok(Some(*time_s)),
@@ -262,7 +275,7 @@ pub(super) fn ignitions(
     }
     // A motor in no stage of the rocket's waits on none of its stages.
     for i in (0..motors.len()).filter(|&i| motors[i].stage >= hung_on.len()) {
-        lit[i] = ignition(&motors[i], motors, hung_on, &firsts, charges);
+        lit[i] = ignition(&motors[i], motors, hung_on, &firsts, &charges);
     }
     lit
 }
@@ -280,8 +293,7 @@ fn delay(delay_s: f64, what: &str) -> Result<f64, String> {
 
 /// When `motor` lights in HPR Sim's terms, given every motor of its configuration, the stage each
 /// stage hangs on (`None` for a stage on the axis, [`hpr_design::ParallelStage`]), the first
-/// burnout of each stage aft of `motor`'s ([`ignitions`]) and each stage's one mount
-/// ([`one_mount`]) with how long after its burnout its charge fires, s; or why HPR Sim can't light it as the file says.
+/// burnout of each stage aft of `motor`'s ([`ignitions`]) and each stage's [`Charge`]; or why HPR Sim can't light it as the file says.
 ///
 /// The stage below is the next stage on the axis: a parallel stage is beside its stage, not below
 /// it. A motor in a parallel stage lights `automatic`ally as one in the stage it hangs on does, at
@@ -293,10 +305,7 @@ fn ignition(
     motors: &[OrkMotor],
     hung_on: &[Option<usize>],
     firsts: &[Result<Option<usize>, String>],
-    (one_mounts, charges_s): (
-        &[Result<Option<usize>, String>],
-        &[Option<Result<f64, String>>],
-    ),
+    charges: &[Charge],
 ) -> Result<hpr_design::Ignition, String> {
     let Ignition { event, delay_s } = &motor.ignition;
     let delay_s = delay(*delay_s, "ignition")?;
@@ -331,10 +340,12 @@ fn ignition(
         else {
             return Ok(None);
         };
-        let of_stages = if at_burnout { firsts } else { one_mounts };
-        of_stages
-            .get(below)
-            .cloned()
+        let first = if at_burnout {
+            firsts.get(below).cloned()
+        } else {
+            charges.get(below).map(|charge| charge.mount.clone())
+        };
+        first
             .unwrap_or(Ok(None))?
             .and_then(|first| motors.get(first))
             .ok_or_else(|| {
@@ -349,7 +360,10 @@ fn ignition(
         let Some(below) = below(false)? else {
             return Ok(hpr_design::Ignition::Never);
         };
-        match (&below.delay, charges_s.get(below.stage).cloned().flatten()) {
+        let after_burnout_s = charges
+            .get(below.stage)
+            .and_then(|c| c.after_burnout_s.clone());
+        match (&below.delay, after_burnout_s) {
             (_, Some(charge_s)) => Ok(hpr_design::Ignition::Burnout {
                 mount: below.mount.clone(),
                 delay_s: charge_s? + delay_s,
