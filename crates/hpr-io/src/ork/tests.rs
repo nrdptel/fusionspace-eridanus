@@ -6024,6 +6024,22 @@ fn two_separations_are_read_in_order_and_a_stage_of_two_mounts_is_left_out() {
     assert_eq!(repeated.rocket, now.rocket);
     assert_eq!(repeated.motors.configurations.pop(), Some(three));
     assert_eq!(repeated.motors, now.motors);
+    // So does a motor in a mount an earlier one has, which no flight takes, so that repeats don't
+    // copy the name of the mount they wait on.
+    let mut repeated = saved.clone();
+    let mounted = saved.rocket.configurations[0].motors[0].clone();
+    let on_charge = |ignition: &hpr_design::Ignition| matches!(ignition, hpr_design::Ignition::Burnout { delay_s, .. } if *delay_s == 2.0);
+    assert!(on_charge(&mounted.ignition));
+    let motors = &mut repeated.rocket.configurations[0].motors;
+    motors.push(mounted.clone());
+    retime_charges(
+        &mut repeated.rocket,
+        &mut repeated.motors,
+        &repeated.recovery.separations,
+    );
+    let motors = &mut repeated.rocket.configurations[0].motors;
+    assert_eq!(motors.pop(), Some(mounted));
+    assert_eq!(repeated.rocket, now.rocket);
     retime_charges(
         &mut saved.rocket,
         &mut saved.motors,
@@ -6155,8 +6171,9 @@ fn many_charges_retime_in_time_with_their_count(saved: &Design) {
             angle_rad: 0.0,
         },
     });
+    more.rocket.stages[1].parallel = more.rocket.stages[2].parallel.clone();
     let stages = motors::written(&more.rocket.stages);
-    assert_eq!(work(&more), base + stages);
+    assert_eq!(work(&more), base + 2 * stages);
 }
 
 /// One `.ork` stage: a nose and a body tube 50 mm in radius holding `inside`.

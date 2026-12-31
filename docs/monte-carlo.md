@@ -135,8 +135,8 @@ How to read it:
   gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
   flights yet. A waiver or a field needs room for that error too. For drift, one part is known: each parachute flies
   one drag coefficient at every speed, which can read every flight's drift short. A flat circular main on the middle of Knacke's
-  range, 0.775, drifts 3.5% to 12% farther than the run flies it on long suspension lines, at 15 to 22 ft/s (4.6 to 6.7 m/s). Allow
-  at least 12% of the drift under the main, not of the bound itself. A canopy on its maker's figure can be further out
+  range, 0.775, drifts 3.5% to 12% farther than the run flies it on long suspension lines, at 15 to 22 ft/s (4.6 to 6.7 m/s). Past
+  the bound, allow at least 12% of the drift under the main, not of the bound itself. A canopy on its maker's figure can be further out
   ([which way it errs](physics/recovery.md#which-way-one-drag-coefficient-errs)). The landing distance's bound says how far
   from the pad. The next-flight ellipse below shows where the simulated landings sit against the
   field's boundary, for the range safety officer to judge. Where some of the flights are unstable

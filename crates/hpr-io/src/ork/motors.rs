@@ -1576,8 +1576,9 @@ pub(super) fn written(value: &impl Serialize) -> usize {
 /// same charge is timed as it flies, so without this one charge would fire at two times.
 ///
 /// A time that differs from theirs, by more than 1 ns, was worked out since or set by hand, and
-/// stays. So does every time of a configuration whose id an earlier one has, of one that couldn't be
-/// flown as its events say, and of a document whose motors, stages and separations come past a cap.
+/// stays. So does the time of a motor in a mount an earlier one of its configuration has, and every
+/// time of a configuration whose id an earlier one has, of one that couldn't be flown as its events
+/// say, and of a document whose motors, stages and separations come past a cap.
 ///
 /// [adr-488]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0488-a-delay-from-the-burns-end-and-a-canopy-filled-over-a-distance.md
 pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[StageSeparation]) {
@@ -1624,11 +1625,13 @@ pub fn retime_charges(rocket: &mut Rocket, motors: &mut Motors, separations: &[S
         for ((motor, before), now) in configuration.motors.iter().zip(lit_before).zip(lit) {
             lights.entry(motor.mount.as_str()).or_insert((before, now));
         }
+        // Taken out too, so a mount the rocket's motors repeat is timed once: each time names the
+        // mount it waits on, however long that is, and would be copied for each of them.
         for mounted in flies.iter_mut() {
-            if let Some((before, now)) = lights.get(mounted.mount.as_str())
-                && same_ignition(&mounted.ignition, before)
+            if let Some((before, now)) = lights.remove(mounted.mount.as_str())
+                && same_ignition(&mounted.ignition, &before)
             {
-                mounted.ignition = now.clone();
+                mounted.ignition = now;
             }
         }
         let saved = configuration
